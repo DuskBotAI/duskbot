@@ -85,13 +85,15 @@ async function ask(feed: ReturnType<typeof createModelFeed>, headers: Record<str
   const served = await feed.serve({ method, headers } as never, res as never);
   return { served, ...got };
 }
+/** the file is the site's own, with nothing added */
+const bare = async (t: ReturnType<typeof setup>) => { const { body } = await ask(t.feed); return body === t.h.siteText; };
 const idsOf = (text: string, engine: string) => parseDuskModels(JSON.parse(text))!.engines[engine]!.models.map(item => item.id);
 
 describe("the job", () => {
   it("adds a model both sources name to the served file and so to the picker, with no code change", async () => {
     const t = setup();
     await t.feed.tick();
-    expect((await ask(t.feed)).served).toBe(false);
+    expect(await bare(t)).toBe(true);
     launch(t.h.w);
     t.h.now += HOUR;
     await t.feed.tick();
@@ -103,7 +105,7 @@ describe("the job", () => {
     const picker = curateModelCatalog(engineList, doc.engines.claude);
     expect(picker.options.map(option => option.label)).toEqual(["Claude Opus 5.6", "Claude Opus 5.5", "Claude Sonnet 5.5"]);
     expect(picker.default).toBe("claude-sonnet-5-5");
-    expect(Date.parse(doc.updatedAt)).toBe(t.h.now);
+    expect(doc.updatedAt).toBe("2026-12-12T12:00:01.000Z");
     expect(doc.codex).toEqual({ auto: true, blocked: ["0.160.1"] });
     expect(headers["cache-control"]).toBe("no-cache");
     expect(t.reports).toEqual([]);
@@ -144,12 +146,12 @@ describe("the job", () => {
     launch(t.h.w);
     t.h.broken[id] = answer;
     await t.feed.tick();
-    expect((await ask(t.feed)).served).toBe(false);
+    expect(await bare(t)).toBe(true);
     expect((await t.store.load()).additions).toEqual([]);
     delete t.h.broken[id];
     t.h.now += HOUR;
     await t.feed.tick();
-    expect((await ask(t.feed)).served).toBe(true);
+    expect(await bare(t)).toBe(false);
   });
 
   it("follows a vendor's redirect between its own hosts", async () => {
@@ -167,7 +169,7 @@ describe("the job", () => {
     const t = setup();
     for (let i = 1; i <= 9; i++) { t.h.w.dev.xai!.models[`grok-5.${i}`] = row(`grok-5.${i}`, `Grok 5.${i}`, "2026-12-21"); t.h.w.pages.grok += `| grok-5.${i} (x) | 1M | $1 |\n`; }
     await t.feed.tick();
-    expect((await ask(t.feed)).served).toBe(false);
+    expect(await bare(t)).toBe(true);
   });
 
   it("never takes a model away again, also after a restart or an outage of every source", async () => {
@@ -197,17 +199,17 @@ describe("the job", () => {
     expect((await ask(a.feed)).body).toBe((await ask(b.feed)).body);
   });
 
-  it("leaves the file to the site when it is switched off, or the owner said no to a model", async () => {
+  it("adds nothing when it is switched off, or the owner said no to a model", async () => {
     const off = setup(world(), { on: false });
     launch(off.h.w);
     await off.feed.tick();
-    expect((await ask(off.feed)).served).toBe(false);
+    expect(await bare(off)).toBe(true);
     expect((await off.store.load()).additions).toEqual([]);
     const t = setup();
     launch(t.h.w);
     t.h.siteText = JSON.stringify({ ...siteDoc(), feed: { skip: ["claude:claude-opus-5-6"] } });
     await t.feed.tick();
-    expect((await ask(t.feed)).served).toBe(false);
+    expect(await bare(t)).toBe(true);
     t.h.now += 2 * DAY;
     await t.feed.tick();
     expect(t.reports).toEqual([]);
@@ -227,18 +229,83 @@ describe("the job", () => {
 describe("the served file", () => {
   const addition: Addition = { engine: "claude", row: { id: "claude-opus-5-6", label: "Claude Opus 5.6", add: true }, released: "2026-12-21", addedAt: START };
 
-  it("is newer than the site's own copy, whichever was written last", () => {
-    const later = JSON.stringify({ ...siteDoc(), updatedAt: "2027-01-05T00:00:00.000Z" });
-    expect(JSON.parse(overlay(later, [addition])!).updatedAt).toBe("2027-01-05T00:00:01.000Z");
-    expect(JSON.parse(overlay(JSON.stringify(siteDoc()), [addition])!).updatedAt).toBe(new Date(START).toISOString());
+  const made = (text: string, additions: Addition[]) => overlay(text, additions)?.text;
+
+  it("is one second newer than the site's own copy, so a later edit by hand is newer still", () => {
+    expect(JSON.parse(made(JSON.stringify(siteDoc()), [addition])!).updatedAt).toBe("2026-12-12T12:00:01.000Z");
+    expect(JSON.parse(made(JSON.stringify(siteDoc()), [addition, { ...addition, row: { id: "claude-opus-5-7", label: "Claude Opus 5.7", add: true }, addedAt: START + 30 * DAY }])!).updatedAt).toBe("2026-12-12T12:00:01.000Z");
   });
 
-  it("is the site's own bytes once the site has the model, or when it is unreadable", () => {
+  it("is the site's own bytes once the site has the model, and nothing when the site's file is no model list", () => {
     const doc = siteDoc() as unknown as { engines: Record<string, { models: Row[] }> };
     doc.engines.claude!.models.unshift({ id: "claude-opus-5-6", label: "Claude Opus 5.6", add: true });
-    expect(overlay(JSON.stringify(doc), [addition])).toBeNull();
+    expect(made(JSON.stringify(doc), [addition])).toBe(JSON.stringify(doc));
     for (const text of ["", "{", "[]", JSON.stringify({ schema: 2, updatedAt: "2026-12-12T12:00:00.000Z", engines: {} })]) expect(overlay(text, [addition])).toBeNull();
-    expect(overlay(JSON.stringify(siteDoc()), [{ ...addition, row: { id: "bad id", label: "x", add: true } }])).toBeNull();
+  });
+
+  it("leaves out only the addition that does not hold up", () => {
+    const bad = { ...addition, row: { id: "bad id", label: "x", add: true as const } }, big = { ...addition, engine: "e".repeat(300_000) };
+    const out = overlay(JSON.stringify(siteDoc()), [bad, big, addition])!;
+    expect(idsOf(out.text, "claude")[0]).toBe("claude-opus-5-6");
+    expect(out.left.map(item => item.row.id).sort()).toEqual(["bad id", "claude-opus-5-6"]);
+  });
+
+  it("never gets shorter while the site or the store is away: the last good text, and 503 before there is one", async () => {
+    const t = setup();
+    launch(t.h.w);
+    await t.feed.tick();
+    const good = (await ask(t.feed)).body!;
+    for (const text of ["<html>", "{}", good.slice(0, 500)]) {
+      t.h.siteText = text;
+      t.h.now += 20_000;
+      expect(await ask(t.feed)).toMatchObject({ status: 200, body: good });
+    }
+    t.h.siteText = JSON.stringify(siteDoc());
+    t.h.siteUp = false;
+    t.h.now += 20_000;
+    expect(await ask(t.feed)).toMatchObject({ status: 200, body: good });
+    t.restart();
+    expect(await ask(t.feed)).toMatchObject({ served: true, status: 503 });
+    t.h.siteUp = true;
+    t.restart();
+    const load = t.store.load;
+    t.store.load = async () => { throw new Error("mongo is away"); };
+    expect(await ask(t.feed)).toMatchObject({ served: true, status: 503 });
+    t.store.load = load;
+    expect(idsOf((await ask(t.feed)).body!, "claude")[0]).toBe("claude-opus-5-6");
+  });
+
+  it("does not make an app wait for a store that hangs", async () => {
+    const t = setup();
+    t.store.load = () => new Promise(() => {});
+    vi.useFakeTimers();
+    try {
+      const answer = ask(t.feed);
+      await vi.advanceTimersByTimeAsync(4_000);
+      expect(await answer).toMatchObject({ served: true, status: 503 });
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("has a model whose write failed on the way back, and one another process added", async () => {
+    const t = setup(), add = t.store.add, load = t.store.load;
+    launch(t.h.w);
+    t.store.add = async items => { await add(items); t.store.load = async () => { throw new Error("gone"); }; throw new Error("timed out"); };
+    await t.feed.tick();
+    t.store.add = add; t.store.load = load;
+    expect(idsOf((await ask(t.feed)).body!, "claude")[0]).toBe("claude-opus-5-6");
+    await t.store.add([{ ...addition, engine: "grok", row: { id: "grok-5", label: "Grok 5", add: true } }]);
+    t.h.now += HOUR;
+    await t.feed.tick();
+    expect(idsOf((await ask(t.feed)).body!, "grok")).toContain("grok-5");
+  });
+
+  it("keeps what was added when the job is switched off, until the owner skips it", async () => {
+    const t = setup(world(), { on: false });
+    await t.store.add([addition]);
+    expect(idsOf((await ask(t.feed)).body!, "claude")[0]).toBe("claude-opus-5-6");
+    t.h.siteText = JSON.stringify({ ...siteDoc(), feed: { skip: ["claude:claude-opus-5-6"] } });
+    t.h.now += 20_000;
+    expect(await bare(t)).toBe(true);
   });
 
   it("answers 304 to its own tag, no body to HEAD, and changes its tag with the site's file", async () => {
@@ -252,9 +319,6 @@ describe("the served file", () => {
     t.h.siteText = JSON.stringify({ ...siteDoc(), updatedAt: "2027-01-05T00:00:00.000Z" });
     t.h.now += 20_000;
     expect((await ask(t.feed)).headers.etag).not.toBe(etag);
-    t.h.siteUp = false;
-    t.h.now += 20_000;
-    expect((await ask(t.feed)).served).toBe(false);
   });
 });
 
@@ -307,12 +371,60 @@ describe("what the owner hears", () => {
       for (let i = 0; i < 40; i++) await live.wait();
       await live.restart();
       for (let i = 0; i < 40; i++) await live.wait();
-      text = overlay(text, [{ engine: "claude", row: { id: "claude-opus-5-6", label: "Claude Opus 5.6", add: true }, released: "2026-12-21", addedAt: START }])!;
+      text = overlay(text, [{ engine: "claude", row: { id: "claude-opus-5-6", label: "Claude Opus 5.6", add: true }, released: "2026-12-21", addedAt: START }])!.text;
       for (let i = 0; i < 40; i++) await live.wait();
     }, w, { on: false, publicFile: () => text });
     expect(sent).toHaveLength(2);
     expect(sent[0]).toContain("Claude Opus 5.6 came out on 2026-12-21");
     expect(sent[1]).toContain("is in the model list now");
+  });
+
+  it("waits six hours of seeing a model missing, however old it is, so one failed write is no alarm", async () => {
+    const w = world();
+    launch(w);
+    const sent = await mails(async (t, live) => {
+      t.h.now = START + 10 * DAY;
+      const add = t.store.add;
+      t.store.add = async () => { throw new Error("timed out"); };
+      await live.wait();
+      t.store.add = add;
+      for (let i = 0; i < 12; i++) await live.wait();
+    }, w);
+    expect(sent).toEqual([]);
+    const still = await mails(async (t, live) => {
+      t.h.now = START + 10 * DAY;
+      for (let i = 0; i < 6; i++) await live.wait();
+    }, w, { on: false, publicFile: () => JSON.stringify(siteDoc()) });
+    expect(still).toEqual([]);
+    const late = await mails(async (t, live) => {
+      t.h.now = START + 10 * DAY;
+      for (let i = 0; i < 7; i++) await live.wait();
+    }, w, { on: false, publicFile: () => JSON.stringify(siteDoc()) });
+    expect(late).toHaveLength(1);
+  });
+
+  it("does not repeat an email when its state could not be saved before a restart, and still sends one for the next outage", async () => {
+    const w = world();
+    launch(w);
+    const lost = await mails(async (t, live) => {
+      for (let i = 0; i < 6; i++) await live.wait();
+      const save = t.store.save;
+      t.store.save = async () => { throw new Error("timed out"); };
+      for (let i = 0; i < 30; i++) await live.wait();
+      t.store.save = save;
+      await live.restart();
+      for (let i = 0; i < 40; i++) await live.wait();
+    }, w, { on: false, publicFile: () => JSON.stringify(siteDoc()) });
+    expect(lost).toHaveLength(1);
+    const twice = await mails(async (t, live) => {
+      for (let round = 0; round < 2; round++) {
+        t.h.broken.gemini = () => new Response("moved", { status: 404 });
+        for (let i = 0; i < 30; i++) await live.wait();
+        delete t.h.broken.gemini;
+        for (let i = 0; i < 3; i++) await live.wait();
+      }
+    });
+    expect(twice).toHaveLength(4);
   });
 
   it("names a row the pickers would leave out", async () => {
@@ -344,8 +456,37 @@ describe("the rules", () => {
     expect(names("`gpt-6.2-sol-fast`", "gpt-6.2-sol")).toBe(false);
     expect(names("gpt-6.2-sol.", "gpt-6.2-sol")).toBe(true);
     expect(names("/models/gpt-6.2-sol", "gpt-6.2-sol")).toBe(false);
-    const page = "Use Claude Code v2.1.354 or later with Opus 5.6 and Sonnet 5.6. Haiku 5.7 is there too.\nv2.1.360 or later with Opus 5.61.\n";
+    const page = "> Use Claude Code v2.1.354 or later with Opus 5.6 and Sonnet 5.6. Haiku 5.7 is there too.\nUse Claude Code v2.1.360 or later with Opus 5.61.\n";
     expect([claudeFloor(page, "Claude Opus 5.6"), claudeFloor(page, "Claude Sonnet 5.6"), claudeFloor(page, "Claude Haiku 5.7")]).toEqual(["2.1.354", "2.1.354", undefined]);
+  });
+
+  it("reads what a model itself requires, and nothing from a sentence about a feature", () => {
+    const page = "> Fable 5.2 requires Claude Code v2.1.321 or later, and Fable 5.1 requires v2.1.257 or later. If a request fails, run `claude update`.\n"
+      + "Use Claude Code v2.9.0 or later with Fable 5.2 for the new effort slider.\nAuto mode requires Claude Code v2.9.1 or later with Fable 5.2.\n"
+      + "* **Cloud providers**: v2.9.2 or later, on Fable 5.1 or later.\nThe slider on Fable 5.2 requires Claude Code v2.9.3 or later.\nFable 5.2 requires Claude Code v2.9.4 or later to use the slider.\n";
+    expect([claudeFloor(page, "Claude Fable 5.2"), claudeFloor(page, "Claude Fable 5.1")]).toEqual(["2.1.321", "2.1.257"]);
+  });
+
+  it("names a model by its id, whatever models.dev calls it", async () => {
+    const t = setup();
+    t.h.w.dev.google!.models["gemini-5-neon"] = row("gemini-5-neon", "Gemini 5 Neon 已停用 ⚠️", "2026-12-21");
+    t.h.w.pages.gemini += "`gemini-5-neon`\n";
+    await t.feed.tick();
+    expect(parseDuskModels(JSON.parse((await ask(t.feed)).body!))!.engines.gemini!.models.find(item => item.id === "gemini-5-neon")!.label).toBe("Gemini 5 Neon");
+  });
+
+  it("passes nothing new over in silence", () => {
+    const w = world();
+    Object.assign(w.dev.google!.models, { "gemini-3.9-pro": row("gemini-3.9-pro", "Gemini 3.9 Pro", "2026-12-20"), "gemini-4-pro-preview": row("gemini-4-pro-preview", "Gemini 4 Pro Preview", "2026-12-20"), "gemini-4-flash": row("gemini-4-flash", "Gemini 4 Flash", "2026-12-20", 1_000_000, { tool_call: false }) });
+    w.dev.xai!.models["grok-5"] = row("grok-5", "Grok 5", "2026-12-20", 1_000_000, { modalities: { output: ["text", "image"] } });
+    w.dev.openai!.models["gpt-7-pro"] = row("gpt-7-pro", "GPT-7 Pro", "2026-12-20");
+    w.pages.gemini += "`gemini-3.9-pro` `gemini-4-pro-preview` `gemini-4-flash`\n"; w.pages.codex += "`gpt-7-pro`\n";
+    w.pages.droid += "| Kimi K9 Pro | `kimi-k9-pro` | 1× |\n| Kimi K9 Pro Fast | `kimi-k9-pro-fast` | 2× |\n| Old<sup>‡</sup> | `old-1` | 1× |\n";
+    const { certain, unsure } = judge(parseDuskModels(siteDoc())!.engines, { dev: readDevLists(w.dev), pages: w.pages, failed: {} }, START);
+    expect(certain.map(item => item.row.id)).toContain("gemini-3.9-pro");
+    expect(unsure.map(item => `${item.id}: ${item.why}`).sort()).toEqual([
+      "gemini-4-flash: models.dev says it takes no tools", "gemini-4-pro-preview: a preview",
+      "grok-5: models.dev says it answers in more than text", "kimi-k9-pro: Factory offers it, from a vendor the job does not read"]);
   });
 
   it("puts a row above its predecessor, below newer ones, and a new line first", () => {
@@ -366,7 +507,7 @@ describe("the rules", () => {
     ["another name", { name: "Claude Nova" }, "name is given"],
     ["no date", { release_date: "soon" }, "release date"],
     ["a day still ahead", { release_date: "2027-02-01" }, null],
-    ["no tools", { tool_call: false }, null],
+    ["no tools", { tool_call: false }, "no tools"],
     ["a deprecated one", { status: "deprecated" }, null],
   ])("does not add %s", (_what, extra, why) => {
     const w = world();
@@ -410,13 +551,19 @@ describe("behind the account service", () => {
     expect(await (await fetch(`${url}${MODEL_FILE}?base`)).text()).toBe(text);
   });
 
-  it("passes the site's bytes on when there is nothing to add, the store fails or the file is broken", async () => {
+  it("answers with the site's file, and with 503 for one that is no model list or a store that fails, never the bare copy", async () => {
     expect(await (await fetch(`${url}${MODEL_FILE}`)).text()).toBe(text);
+    app.close();
+    await new Promise<void>(resolve => { server.closeAllConnections(); server.close(() => resolve()); });
+    const { port } = site.address() as { port: number };
+    const failing = { ...store, load: async (): ReturnType<typeof store.load> => { throw new Error("mongo is away"); } };
+    app = createDashboardApp({ dataDir: mkdtempSync(join(dataDir, "b-")), publicUrl: "https://dusk.test", mailer: memoryMailer(), staticDir: null, pageBase: "/dashboard", siteUpstream: `http://127.0.0.1:${port}`, modelFeed: { store: failing, on: true } });
+    server = createServer(app.handle);
+    url = await listen(server);
+    expect((await fetch(`${url}${MODEL_FILE}`)).status).toBe(503);
+    failing.load = store.load;
     text = "{ broken";
-    await store.add([{ engine: "claude", row: { id: "claude-opus-5-6", label: "Claude Opus 5.6", add: true }, released: "2026-12-21", addedAt: START }]);
-    const answer = await fetch(`${url}${MODEL_FILE}`);
-    expect([answer.status, await answer.text()]).toEqual([200, "{ broken"]);
-    store.load = async () => { throw new Error("mongo is away"); };
-    expect((await fetch(`${url}${MODEL_FILE}`)).headers.get("etag")).toBe("W/\"site\"");
+    expect((await fetch(`${url}${MODEL_FILE}`)).status).toBe(503);
+    expect(await (await fetch(`${url}${MODEL_FILE}?base`)).text()).toBe("{ broken");
   });
 });

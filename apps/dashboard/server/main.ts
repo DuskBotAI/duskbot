@@ -110,7 +110,7 @@ const testMail = createTestMailbox({ readable: environment === "preview" || dev 
 console.log(`test mail: ${testMail.readable ? "kept for harnesses" : "dropped"}`);
 // without MongoDB (development) reports are kept in memory; production refuses to start without it above
 const bugReportStore = database ? await mongoBugReportStore(database.db) : undefined;
-// dusk.bot's model list adds new models by itself; DUSK_MODEL_FEED=off serves the site's file untouched, development runs it only with "on"
+// dusk.bot's model list adds new models by itself; DUSK_MODEL_FEED=off adds no more, development runs it only with "on"
 const modelFeed = dev && process.env.DUSK_MODEL_FEED !== "on" ? null : { store: database ? await mongoModelFeedStore(database.db) : memoryModelFeedStore(), on: process.env.DUSK_MODEL_FEED !== "off" };
 const app = createDashboardApp({ modelFeed, errors: { service, page }, incidents, bugReports: { store: bugReportStore, mail: { on: alertsOn && process.env.DUSK_BUG_REPORT_MAIL === "1", to: () => alertEmails, mailers: fallbackMailer ? [mailer, fallbackMailer] : [mailer] } }, version, dataDir, publicUrl, mailer, testMail, oauth: providersFromEnv(process.env), dev,
   signupOpen: process.env.DUSK_AUTH_SIGNUP_OPEN !== "0", trustProxy: process.env.DUSK_TRUST_PROXY === "1", staticDir: staticDir || null,

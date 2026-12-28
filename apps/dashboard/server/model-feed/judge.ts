@@ -54,8 +54,8 @@ export const ENGINES: Readonly<Record<string, EngineRule>> = {
   minimax: { provider: "minimax", pages: ["minimax"], family: minimax, looksLike: /^MiniMax-/, add: true, context: true },
   droid: { provider: ["anthropic", "openai", "google", "xai"], pages: ["droid"], family: id => claude(id) ?? gpt(id) ?? grok(id) ?? gemini(id), looksLike: /^(?:claude|gpt|gemini|grok)-/, add: true, context: false, table: true },
 };
-/** not a chat model anyone picks for a bot: other media, dated copies, aliases and programs for vetted customers */
-const NOT_FOR_BOTS = /image|imagine|video|audio|live|tts|transcribe|translate|realtime|embed|search|computer|robotics|banana|latest|customtools|healthcare|cyber|daybreak|oss|codex|multi-agent|reasoning|chat|-pro$|-fast$|-ultrafast$|-\d{4,8}(?:-|$)|-preview/i;
+/** not a chat model anyone picks for a bot: other media, dated copies, aliases, OpenAI's slow "pro" and programs for vetted customers */
+const NOT_FOR_BOTS = /^gpt-.*-pro$|image|imagine|video|audio|live|tts|transcribe|translate|realtime|embed|search|computer|robotics|banana|latest|customtools|healthcare|cyber|daybreak|oss|codex|multi-agent|reasoning|chat|-fast$|-ultrafast$|-\d{4,8}(?:-|$)/i;
 
 export interface Certain { engine: string; row: CuratedModel; released: string }
 export interface Unsure { engine: string; id: string; why: string }
@@ -68,10 +68,19 @@ const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 export const names = (page: string, id: string) => new RegExp(`(?<![\\w./-])${escaped(id)}(?![\\w-]|\\.\\w)`).test(page);
 const says = (page: string, name: string) => new RegExp(`\\b${escaped(name)}(?!\\.?\\d)`).test(page);
 
-/** "Use Claude Code v2.1.354 or later with Opus 5.6 and Sonnet 5.6." */
+const NAMED = String.raw`(?:Claude )?[A-Z][a-z]+ \d+(?:\.\d+)?`, NAMES = `${NAMED}(?:(?:, and |, | and )${NAMED})*`;
+const USE = new RegExp(`^Use Claude Code v(\\d+\\.\\d+\\.\\d+) or later (?:with|for|to use) (${NAMES})\\.?$`);
+const NEEDS = String.raw`(${NAMES}) requires? (?:Claude Code )?v(\d+\.\d+\.\d+) or later`, REQUIRES = new RegExp(`^${NEEDS}(?:(?:, and |; |, )${NEEDS})*\\.?$`);
+/** the release a whole sentence gives for the model itself: "Use Claude Code v2.1.354 or later with Opus 5.6 and Sonnet 5.6." or
+ * "Fable 5.2 requires Claude Code v2.1.321 or later, and Fable 5.1 requires v2.1.257 or later." one that says more is about a feature */
 export function claudeFloor(page: string, name: string): string | undefined {
-  const short = name.replace(/^Claude /, "");
-  const found = [...page.matchAll(/v(\d+\.\d+\.\d+) or later (?:with|for|to use) ((?:(?!\.\s)[^\n])*)/g)].filter(match => says(match[2]!, short)).map(match => match[1]!);
+  const short = name.replace(/^Claude /, ""), found: string[] = [];
+  const note = (names: string, version: string) => { if (names.split(/, and |, | and /).some(one => one.replace(/^Claude /, "") === short)) found.push(version); };
+  for (const sentence of page.split(/\n|(?<=\.)\s+/).map(line => line.replace(/^[>*\s-]+/, "").trim())) {
+    const use = USE.exec(sentence);
+    if (use) note(use[2]!, use[1]!);
+    else if (REQUIRES.test(sentence)) for (const [, names, version] of sentence.matchAll(new RegExp(NEEDS, "g"))) note(names!, version!);
+  }
   return found.sort((a, b) => higher(numbers(a), numbers(b)) ? -1 : 1)[0];
 }
 
@@ -117,16 +126,19 @@ export function judge(engines: Record<string, CuratedEngine>, sources: Sources, 
     const newest = (id: string) => { const it = rule.family(id); return !!it && !offered.some(other => other.dev && other.dev.status !== "deprecated" && !NOT_FOR_BOTS.test(other.id) && rule.family(other.id)?.line === it.line && higher(rule.family(other.id)!.version, it.version)); };
     const certain: Certain[] = [];
     for (const { id, name, dev: model } of offered) {
+      if (rule.table && !rule.looksLike.test(id)) { if (!known.has(id) && !/-(?:ultra)?fast$/.test(id)) out.unsure.push({ engine, id, why: "Factory offers it, from a vendor the job does not read" }); continue; }
       if (!rule.looksLike.test(id) || NOT_FOR_BOTS.test(id)) continue;
-      if (!model) { if (aloneOnPage(id)) out.unsure.push({ engine, id, why: "the vendor lists it, models.dev does not" }); continue; }
+      if (!model) { if (!known.has(id)) out.unsure.push({ engine, id, why: "the vendor lists it, models.dev does not" }); continue; }
       const by = releasedBy(model.released), recent = now - by < NEW_MS;
-      if (by - DAY > now || model.status === "deprecated" || !model.tools || !model.textOnly || !(recent || (leads(id) && newest(id)))) continue;
+      if (by - DAY > now || model.status === "deprecated" || !(recent || (leads(id) && newest(id)))) continue;
       const doubt = (why: string) => { if (!known.has(id) && (recent || Number.isNaN(by))) out.unsure.push({ engine, id, why }); };
-      const label = prettyModelLabel(name, id), own = rule.context ? pages.map(page => pageContext(engine, page!, id, name)).find(limit => limit !== null) : null;
-      if (!rule.family(id)) doubt("a new family");
+      const label = prettyModelLabel("", id), own = rule.context ? pages.map(page => pageContext(engine, page!, id, name)).find(limit => limit !== null) : null;
+      if (!model.tools || !model.textOnly) { if (leads(id)) doubt(`models.dev says it ${model.tools ? "answers in more than text" : "takes no tools"}`); continue; }
+      if (/-preview/.test(id)) doubt("a preview");
+      else if (!rule.family(id)) doubt("a new family");
       else if (model.status) doubt(`models.dev calls it ${model.status}`);
       else if (Number.isNaN(by)) doubt("its release date is missing");
-      else if (plain(label) !== plain(id) && plain(name) !== plain(id)) doubt(`its name is given as "${name.slice(0, 60)}"`);
+      else if (plain(name) !== plain(id)) doubt(`its name is given as "${name.slice(0, 60)}"`);
       else if (model.context === null || model.context < 32_000 || model.context > 10_000_000) doubt("its context limit is missing");
       else if (own && Math.abs(own - model.context) / own > 0.05) doubt(`its context limit is ${own} on the vendor's page and ${model.context} on models.dev`);
       else if (!rule.table && !names(pages[0]!, id)) doubt("models.dev lists it, the vendor's page does not");

@@ -1,7 +1,8 @@
 import type { Db } from "mongodb";
 import type { Addition } from "./overlay.ts";
 
-export interface Mark { since: number; incidentId: string | null }
+/** an open incident; its id is null until it could be reported */
+export interface Mark { incidentId: string | null }
 export interface FeedState {
   /** when each source was last read and made sense */
   okAt: Record<string, number>;
@@ -10,9 +11,10 @@ export interface FeedState {
   /** models the public file lacks: when first noticed, and the open incident */
   missing: Record<string, { since: number; incident: Mark | null }>;
   stale: Mark | null;
-  checkedAt: number | null;
+  /** closed incidents, by what they were about: the next one gets a key of its own, and until then the key stays the same */
+  closed: Record<string, number>;
 }
-export const emptyState = (): FeedState => ({ okAt: {}, unsure: {}, missing: {}, stale: null, checkedAt: null });
+export const emptyState = (): FeedState => ({ okAt: {}, unsure: {}, missing: {}, stale: null, closed: {} });
 
 export interface ModelFeedStore {
   load(): Promise<{ additions: Addition[]; state: FeedState }>;

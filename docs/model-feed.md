@@ -21,17 +21,21 @@ A model is added by itself when all of this holds:
 Codex rows get a name only: Codex offers what the person's own account may use.
 
 The job never removes, renames or moves a row, and never changes `codex` or a default. More than eight new models of one
-engine at once is treated as a broken source. What it added is kept in MongoDB (`model_feed_additions`), so an outage or a
-restart changes nothing. The result is read with the app's own parser and picker code before it is served; on any failure
-the site's own file is served as it is.
+engine at once is treated as a broken source. A model's name is made from its id, never taken from a source. What it added is
+kept in MongoDB (`model_feed_additions`). Each addition is read with the app's own parser and picker code before it is served;
+one that does not hold up is left out alone.
 
-A model that is not certain for six hours is mailed to the owner once, with the reason.
+An app replaces its list with any valid answer, a shorter one too. So while the site or the database cannot be read, the last
+good file is served, or a 503 when there is none since the start, and apps keep what they have.
 
-## The check, every six hours
+A model that is not certain for six hours is mailed to the owner once, with the reason: a preview, a beta, a new family, a new
+version said to take no tools, sources that disagree, or a model Factory offers from another vendor. Not mailed: deprecated
+ones, dated copies, fast variants, aliases, OpenAI's "pro", and models for speech, images and the like (`NOT_FOR_BOTS`).
+
+## The check, every hour
 
 It reads the public file, as an app does, and compares it with the same sources. A certain model that is missing, or that is
-in the file without `add` so pickers leave it out, opens one incident. The sources give a release day and no hour, so the
-clock starts when the check first notices it or when that day ends (UTC), whichever is earlier, and runs six hours. A
+in the file without `add` so pickers leave it out, opens one incident. It has to be missing for six hours of checks. A
 source or the public file that cannot be used for a day opens one incident too. Each closes with one email. The admin
 health page shows the state as "model list" under services.
 
@@ -39,7 +43,8 @@ health page shows the state as "model list" under services.
 
 - One model: add `"feed": { "skip": ["claude:claude-opus-9"] }` to the site's file and deploy the site. The key is
   `engine:id`. It is no longer served or mailed about.
-- All of it: `DUSK_MODEL_FEED=off` on the account service. The site's file is served untouched; the check keeps running.
+- All of it: `DUSK_MODEL_FEED=off` on the account service. Nothing more is added. What was added stays, since apps would lose it
+  otherwise; `skip` takes one back. The check keeps running.
 
 A row someone adds by hand to the site's file always wins over the job's.
 
@@ -47,4 +52,8 @@ A row someone adds by hand to the site's file always wins over the job's.
 
 Set `updatedAt` to the present moment, in both copies. A site deploy ships whichever is newer, the checkout's file or the
 site's own one (`scripts/site-release-files.ts`). It reads the latter at `/releases/models.json?base`, which leaves out what the
-job added, so the job never makes an edit look old and its models never end up in the site's file.
+job added, so the job never makes an edit look old and its models never end up in the site's file. The served file is always one
+second newer than the site's.
+
+The deploy stops when the site's list cannot be read, and when a newer checkout lacks a model the site has. To take a model away
+on purpose, name it in `feed.skip`.

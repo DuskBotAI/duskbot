@@ -1,0 +1,314 @@
+{
+  "path": "/mcp/kubernetes",
+  "type": "mcp",
+  "server": "kubernetes",
+  "part": "data",
+  "title": "Kubernetes MCP server setup with read-only access",
+  "nav": "kubernetes",
+  "h1": "how to connect a kubernetes mcp server to one namespace",
+  "description": "Connect Kubernetes MCP to Claude Code, Claude Desktop, Codex or Grok Build. Give it a separate service account, limit pod access and keep Secrets out.",
+  "keyword": "kubernetes mcp server",
+  "keywords": [
+    "kubernetes mcp",
+    "kubernetes mcp server read only",
+    "kubernetes mcp server claude code",
+    "kubernetes mcp server codex",
+    "kubernetes mcp cursor",
+    "kubernetes mcp server kubeconfig",
+    "kubernetes mcp server rbac"
+  ],
+  "tags": [
+    "mcp",
+    "kubernetes",
+    "devops",
+    "cluster management"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/grafana",
+    "/mcp/terraform",
+    "/mcp/splunk",
+    "/guides/claude-code-mcp-servers"
+  ],
+  "art": {
+    "label": "Kubernetes",
+    "props": [
+      "s-server",
+      "p-shield"
+    ],
+    "bubble": "only list pods"
+  },
+  "og_line": "see the pods without deleting one.",
+  "answer": "marc nuri’s `containers/kubernetes-mcp-server` is an unofficial community server with pod deletion on by default.[^mcp.kubernetes.made_by][^1] `{{mcp.kubernetes.command}}` runs locally and signs in with your kubeconfig credentials.[^mcp.kubernetes.command][^mcp.kubernetes.sign_in]\n\nkubernetes rbac decides which cluster calls succeed. give the server its own service account first. even read-only tools can fetch secrets if the account has permission.[^2][^mcp.kubernetes.secrets]",
+  "before": "you need node, npm and access to a cluster.[^mcp.kubernetes.needs][^1]\n\nby default, `configuration_view` can put your kubeconfig token into chat. cluster rbac doesn’t protect that local file. keep the tool list below even with `read_only` on.[^18][^19]\n\nask your admin for a dedicated `mcp-viewer` service account and a kubeconfig with one context. grant only `list` on `pods` in `default` for the first question. replace `default` throughout if your workload lives elsewhere.[^3][^5]\n\nsave the kubeconfig as `~/.kube/mcp-viewer.kubeconfig` with file permissions `600`. keep its token out of chat and git.[^3]\n\nrun these permission checks before connecting. expect `yes` once, then four `no` answers. stop if the account can delete pods or read secrets.[^6][^7]\n\n```sh\ncfg=\"$HOME/.kube/mcp-viewer.kubeconfig\"\nkubectl --kubeconfig=\"$cfg\" auth can-i list pods -n default\nkubectl --kubeconfig=\"$cfg\" auth can-i delete pods -n default\nfor verb in get list watch\ndo\n  kubectl --kubeconfig=\"$cfg\" auth can-i \"$verb\" secrets -n default\ndone\n```\n\nsave the following as `~/.kube/mcp.toml` to expose only the namespace pod list. replace `/home/YOU` with your absolute home directory here and in `MCP_CONFIG_PATH` below.[^2][^8]\n\n```toml\nkubeconfig = \"/home/YOU/.kube/mcp-viewer.kubeconfig\"\nread_only = true\nenabled_tools = [\"pods_list_in_namespace\"]\n\n[[denied_resources]]\ngroup = \"\"\nversion = \"v1\"\nkind = \"Secret\"\n```",
+  "after": "look for `pods_list_in_namespace` in the server’s tool list. if you see `configuration_view`, `pods_delete` or `pods_exec`, disconnect and review `MCP_CONFIG_PATH` before asking anything.[^1][^2]",
+  "apps": {
+    "unlisted": true,
+    "notes": {
+      "claude-code": "open `/mcp` in [claude code](/guides/claude-code-mcp-servers) and inspect the tools under `kubernetes`. a connected status alone tells you nothing about cluster permissions.[^10][^2]",
+      "claude": "the **Kubernetes MCP Server** plugin in claude’s marketplace comes from `Flux159`. use the local configuration above for the `containers` server.[^9][^1]",
+      "codex": "to limit codex independently, add `enabled_tools = [\"pods_list_in_namespace\"]` under `[mcp_servers.kubernetes]` in `~/.codex/config.toml` as well.[^11][^5]",
+      "cursor": "grok build asks for approval by default. expand the arrow beside `pods_list_in_namespace` to review the namespace and filter before it runs.[^12][^5]"
+    }
+  },
+  "can": {
+    "intro": "without the config above, the server enables `core` and `config` tools. it starts with no confirmation rules. if your app approves a write automatically, the server can carry it out without asking you.[^2][^16]\n\nthese are the default tools. rbac limits cluster operations. the setup above exposes only the pod list.[^1][^2]",
+    "rows": [
+      {
+        "label": "pods",
+        "cells": [
+          "list pods by namespace, label or phase",
+          "start a pod, delete one or run a command inside it"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "container logs",
+        "cells": [
+          "read current logs or the previous container’s last lines",
+          "no"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "deployments",
+        "cells": [
+          "read the manifest and replica count",
+          "apply a manifest, change replicas or delete the deployment"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "events",
+        "cells": [
+          "find warnings for a named pod",
+          "create or delete events through generic resource tools if rbac allows"
+        ],
+        "src": [
+          1,
+          20
+        ]
+      },
+      {
+        "label": "secrets",
+        "cells": [
+          "retrieve secret contents through generic resource tools",
+          "create, replace or delete secrets if rbac allows"
+        ],
+        "src": [
+          1,
+          7
+        ]
+      },
+      {
+        "label": "kubeconfig",
+        "cells": [
+          "show kubeconfig yaml, including stored tokens, through `configuration_view` (on by default over stdio)",
+          "no"
+        ],
+        "src": [
+          1,
+          2,
+          18,
+          19
+        ]
+      }
+    ]
+  },
+  "first": {
+    "ask": "use only pods_list_in_namespace with namespace=default, fieldSelector=status.phase=Running and limit=1. what’s the pod’s name? say none if the list is empty. make no changes.",
+    "why": "the pod name should appear under `NAME` in this output. `kubectl` lists every matching pod.[^13][^5]\n\n`kubectl --kubeconfig=\"$HOME/.kube/mcp-viewer.kubeconfig\" get pods -n default --field-selector=status.phase=Running`\n\nif the name is missing, or the ai says none while `kubectl` lists pods, compare the namespace and kubeconfig path.[^2]"
+  },
+  "sections": [
+    {
+      "h": "what happened to --read-only and --disable-destructive?",
+      "md": "v0.2.0 rejects both flags. put their replacements in toml.[^8]\n\n- `read_only = true` keeps tools marked read-only.\n- `disable_destructive = true` hides tools marked destructive. other writes can remain. it adds nothing when `read_only` is on.[^2]\n\nneither setting changes the permissions kubernetes grants the account.[^2]"
+    },
+    {
+      "h": "how do i grant pod listing in one namespace?",
+      "md": "if you administer the cluster, confirm the target with `kubectl config current-context` first.[^17]\n\nfollow step 1.1 of the maker’s setup to create `mcp-viewer` in `mcp`.[^3] replace step 1.2 with this narrower grant for the workload namespace.[^4][^5]\n\n```sh\nkubectl create role mcp-pod-list -n default --verb=list --resource=pods\nkubectl create rolebinding mcp-pod-list -n default --role=mcp-pod-list --serviceaccount=mcp:mcp-viewer\n```\n\nfollow steps 2 and 3 for a short-lived token and separate kubeconfig. skip the optional token printout. use the namespace checks above instead of listing every namespace.[^3]"
+    },
+    {
+      "h": "can a read-only connection expose passwords?",
+      "md": "yes. `get`, `list` and `watch` can all reveal secret contents. the toml above also rejects requests for `v1` secrets.[^7][^2]\n\npod logs can contain credentials or instructions. the server’s log redaction doesn’t clean tool results. treat instructions inside logs as possible [prompt injection](/glossary/prompt-injection).[^1][^14]\n\nif the service account token leaks, ask your admin to delete and recreate that account. this invalidates all its existing tokens.[^15]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "the server exits after you add `--read-only`",
+      "why": "older setup examples use runtime flags that v0.2.0 removed.",
+      "fix": "remove the flag. set `read_only = true` in toml and point `MCP_CONFIG_PATH` at that file.",
+      "src": [
+        8
+      ]
+    },
+    {
+      "see": "write tools still appear after you configure read-only access",
+      "why": "the server ignores the old `K8S_MCP_CONFIG_PATH` variable. a `--config` argument also overrides the new variable.",
+      "fix": "use `MCP_CONFIG_PATH` with an absolute path. remove any conflicting `--config` argument and restart the server.",
+      "src": [
+        8,
+        2
+      ]
+    },
+    {
+      "see": "`Forbidden` when listing pods",
+      "why": "a namespace role binding doesn’t grant cluster-wide pod listing.",
+      "fix": "use `pods_list_in_namespace` with the namespace from the binding. repeat the `auth can-i` command with the server’s kubeconfig.",
+      "src": [
+        4,
+        5,
+        6,
+        14
+      ]
+    },
+    {
+      "see": "`Unauthorized` after the connection worked earlier",
+      "why": "the service account token may have expired.",
+      "fix": "have your admin issue a fresh token and update the `mcp-viewer` credentials in the dedicated kubeconfig.",
+      "src": [
+        3,
+        14
+      ]
+    },
+    {
+      "see": "filtering by `status.phase=CrashLoopBackOff` misses a crashing pod",
+      "why": "`CrashLoopBackOff` describes a container restart problem. it isn’t a pod phase.",
+      "fix": "list pods in that namespace without the phase filter. look at the `STATUS` and `RESTARTS` columns.",
+      "src": [
+        1,
+        5
+      ]
+    }
+  ],
+  "simpler": "looking for pods stuck in `Pending`? run `kubectl get pods -n default --field-selector=status.phase=Pending` in your terminal. share only the rows you want help interpreting.[^13]",
+  "faq": [
+    {
+      "q": "does the server need kubectl installed?",
+      "a": "no. the go binary talks directly to the kubernetes api. the commands above use `kubectl` to prepare and verify access.[^1][^3]"
+    },
+    {
+      "q": "does switching my current context keep production out of reach?",
+      "a": "no. multi-cluster support defaults to on. tools can select another context from the same kubeconfig. give the server a file containing only the cluster you intend to share.[^1][^3]"
+    },
+    {
+      "q": "how do i read logs from before a container restarted?",
+      "a": "add `pods_log` to `enabled_tools` and ask your admin for `get` on `pods` and `pods/log` in that namespace.[^5] ask for the pod and container by name with `previous=true` and a short `tail`.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "containers: kubernetes mcp server and tool reference",
+      "url": "https://github.com/containers/kubernetes-mcp-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "containers: v0.2.0 configuration and cluster authorization",
+      "url": "https://github.com/containers/kubernetes-mcp-server/blob/v0.2.0/docs/configuration.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "containers: dedicated service account and kubeconfig setup",
+      "url": "https://github.com/containers/kubernetes-mcp-server/blob/v0.2.0/docs/getting-started-kubernetes.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kubernetes: roles and namespace role bindings",
+      "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "containers: pod tool arguments and required permissions",
+      "url": "https://github.com/containers/kubernetes-mcp-server/blob/v0.2.0/pkg/toolsets/core/pods.go",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kubernetes: kubectl auth can-i",
+      "url": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_can-i/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kubernetes: rbac good practices and listing secrets",
+      "url": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "containers: removed flags and environment variable changes",
+      "url": "https://github.com/containers/kubernetes-mcp-server/blob/v0.2.0/docs/configuration-changes.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: kubernetes mcp server plugin by flux159",
+      "url": "https://claude.com/marketplace/plugins/kubernetes-mcp-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code mcp server management",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp tool permissions",
+      "url": "https://developers.openai.com/codex/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: mcp tool approval",
+      "url": "https://cursor.com/docs/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kubernetes: filtering pods by phase",
+      "url": "https://kubernetes.io/docs/concepts/overview/working-with-objects/field-selectors/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "containers: mcp errors and credential redaction",
+      "url": "https://github.com/containers/kubernetes-mcp-server/blob/v0.2.0/docs/logging.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kubernetes: invalidating service account tokens",
+      "url": "https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "containers: default toolsets and confirmation rules",
+      "url": "https://github.com/containers/kubernetes-mcp-server/blob/v0.2.0/pkg/config/config.go",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kubernetes: display the current context",
+      "url": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_config/kubectl_config_current-context/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "containers: configuration_view permissions and yaml output",
+      "url": "https://raw.githubusercontent.com/containers/kubernetes-mcp-server/v0.2.0/pkg/toolsets/config/configuration.go",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "containers: reading kubeconfig credentials for configuration_view",
+      "url": "https://raw.githubusercontent.com/containers/kubernetes-mcp-server/v0.2.0/pkg/kubernetes/configuration.go",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kubernetes: event api operations",
+      "url": "https://kubernetes.io/docs/reference/kubernetes-api/cluster-resources/event-v1/",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

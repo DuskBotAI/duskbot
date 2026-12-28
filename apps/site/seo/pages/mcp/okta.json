@@ -1,0 +1,347 @@
+{
+  "path": "/mcp/okta",
+  "type": "mcp",
+  "server": "okta",
+  "part": "data",
+  "title": "Okta MCP server setup for read-only group access",
+  "nav": "okta",
+  "h1": "how to connect okta mcp and read group assignments",
+  "description": "Connect Okta MCP to Claude Code, Claude, Codex or Grok Build with one read scope. Find the managed URL and see when to self-host.",
+  "keyword": "okta mcp",
+  "keywords": [
+    "okta mcp server",
+    "okta managed mcp server",
+    "okta mcp server url",
+    "okta mcp read only",
+    "okta mcp claude code",
+    "okta mcp codex",
+    "okta self-hosted mcp server"
+  ],
+  "tags": [
+    "mcp",
+    "okta",
+    "identity management",
+    "access control"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/splunk",
+    "/mcp/terraform",
+    "/mcp/grafana",
+    "/guides/claude-code-mcp-servers"
+  ],
+  "art": {
+    "label": "Okta",
+    "props": [
+      "s-key",
+      "p-shield"
+    ],
+    "bubble": "who gets access?"
+  },
+  "og_line": "find apps assigned to everyone.",
+  "answer": "okta hosts its official managed mcp server at `{{mcp.okta.address}}`.[^mcp.okta.address] register an oidc app, enter its client id and sign in through okta with pkce.[^2][^mcp.okta.client_id]\n\nonly workforce identity orgs qualify for early access. ask your okta account team to enable it.[^1] for group assignments, start with `okta.groups.read` alone.[^3]",
+  "before": "core identity requires universal directory, sso, mfa, adaptive mfa or lifecycle management. okta excludes government moderate, government high and us military orgs.[^1]\n\nyour client must support mcp `2025-11-25` or `2026-07-28`.[^mcp.okta.protocol] enable the early access features your group tools need. for self-service features, a super admin opens **Settings** → **Features** → **Edit**, selects them and clicks **Save**.[^24][^25]\n\nskip `okta.groups.manage`. adding someone to a group can give them its apps without an okta confirmation prompt.[^3][^4]\n\n1. in the admin console, click your username at the top right. copy the domain for `YOUR_OKTA_DOMAIN`.[^5]\n2. open **Applications and Resources** → **Applications** → **Create App Integration** → **Classic experience**. choose **OIDC - OpenID Connect**.[^6] choose **Web Application** for claude on web and desktop. anthropic hosts both connections. choose **Native Application** for the other clients.[^2][^8]\n3. click **Next**, name the app and select **Authorization code**. enter your client’s callback under **Sign-in redirect URIs**.[^2] if you need the client id first, save with a temporary loopback uri and replace it before signing in.[^6][^9]\n4. **Assignments** defaults to everyone. choose **Limit access to selected groups**, enter your group and click **Save**.[^6]\n5. ask a super admin to click **Grant** only for `okta.groups.read` under **Okta API Scopes**.[^mcp.okta.scope_grants][^3] under **General**, confirm **Proof Key for Code Exchange (PKCE)** and copy **Client ID**. for native apps, set **Client authentication** to **None**.[^2][^6]\n6. for clients that reveal their callback after setup, return to **General** → **General Settings** → **Edit**. replace the temporary entry under **Sign-in redirect URIs** and click **Save**.[^6]\n\naccess tokens last one hour.[^mcp.okta.token_lifetime] for automatic renewal, enable **Refresh Token** under **Grant type**.[^26] in codex, grok build and dusk bot (which we make), request `offline_access` as shown below. claude requests it automatically when okta advertises it. claude code adds it to pinned scopes under the same condition.[^7][^8]",
+  "after": "look for `read_group` in your app’s tools. if `manage_group` appears, review your grants before continuing.[^3]",
+  "apps": {
+    "unlisted": true,
+    "steps": {
+      "claude-code": [
+        {
+          "text": "register `http://localhost:8080/callback` in okta. the native app uses pkce, so leave out `--client-secret`.[^6][^7]"
+        },
+        {
+          "code": "claude mcp add-json okta '{\"type\":\"http\",\"url\":\"https://YOUR_OKTA_DOMAIN/mcp\",\"oauth\":{\"clientId\":\"YOUR_CLIENT_ID\",\"callbackPort\":8080,\"scopes\":\"okta.groups.read\"}}'",
+          "label": "run in your project’s terminal"
+        },
+        {
+          "text": "open claude code, type `/mcp` and select okta to sign in.[^7]"
+        }
+      ],
+      "codex": [
+        {
+          "code": "codex mcp add okta --url https://YOUR_OKTA_DOMAIN/mcp --oauth-client-id YOUR_CLIENT_ID",
+          "label": "run in your terminal"
+        },
+        {
+          "text": "before signing in, open `~/.codex/config.toml` and edit the existing `[mcp_servers.okta.oauth]` section. keep `client_id`. replace `YOUR_CALLBACK_ID` with the id codex printed after `/callback`. delete `/YOUR_CALLBACK_ID` only if codex printed none.[^9]"
+        },
+        {
+          "code": "callback_port = 8765\ncallback_url = \"http://127.0.0.1:8765/callback/YOUR_CALLBACK_ID\"",
+          "label": "set the same fixed port for the listener and callback"
+        },
+        {
+          "text": "copy the full updated `callback_url`, including any callback id, into okta’s **Sign-in redirect URIs**. click **Save**.[^6][^9]"
+        },
+        {
+          "code": "codex mcp login okta --scopes okta.groups.read",
+          "label": "sign in with group read access"
+        },
+        {
+          "text": "for refresh tokens, use `codex mcp login okta --scopes okta.groups.read,offline_access` instead.[^9][^26]"
+        }
+      ]
+    },
+    "notes": {
+      "claude": "choose **Your own OAuth client** on web and desktop. register `https://claude.ai/api/mcp/auth_callback` and enter the client id plus any secret okta issued.[^8] keep the secret out of chat and git. retire old secrets under **General** → **Client Secrets** → **Inactive**.[^27]",
+      "cursor": "on desktop, register `http://localhost:8787/callback` and set `\"auth\": {\"CLIENT_ID\":\"YOUR_CLIENT_ID\",\"scopes\":[\"okta.groups.read\"]}` beside `url`. for refresh tokens, add `\"offline_access\"` to that array.[^10][^26]",
+      "dusk": "under **Sign-in app**, enter **Client ID** and set **Scopes** to `okta.groups.read` or `okta.groups.read offline_access` for refresh tokens. save, then register the redirect uri the editor shows before signing in.[^11][^26]"
+    }
+  },
+  "can": {
+    "intro": "this setup allows group reads only. every action below needs both the matching scope and your own okta permissions.[^1][^12]",
+    "rows": [
+      {
+        "label": "groups",
+        "cells": [
+          "members, assigned apps and group rules with `okta.groups.read`",
+          "add or remove members and delete groups with `okta.groups.manage`"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "users",
+        "cells": [
+          "account status and enrolled factors with `okta.users.read`",
+          "reset factors, suspend users or permanently delete deactivated accounts with `okta.users.manage`"
+        ],
+        "src": [
+          13
+        ]
+      },
+      {
+        "label": "policies",
+        "cells": [
+          "sign-on policies and rules with `okta.policies.read`",
+          "change mfa rules or delete policies with `okta.policies.manage`"
+        ],
+        "src": [
+          14
+        ]
+      },
+      {
+        "label": "system log",
+        "cells": [
+          "sign-in events by user and time with `okta.logs.read`",
+          "no"
+        ],
+        "src": [
+          15
+        ]
+      }
+    ]
+  },
+  "first": {
+    "ask": "which apps does okta assign directly to the Everyone group? give up to three app names or say none. skip member details and make no changes.",
+    "why": "match each name under **Directory** → **Groups** → **Everyone** → **Applications**.[^4][^16]\n\nif the names differ, verify the org domain and group.[^5]"
+  },
+  "sections": [
+    {
+      "h": "managed or self-hosted?",
+      "md": "direct oidc needs no local install or okta for ai agents license. the catalog route through agent gateway requires that license.[^1][^18]\n\nfor a sandbox, okta also publishes an open source stdio server. enable **Device Authorization** on a native app and grant `okta.groups.read`. private cloud tenants need private key jwt instead.[^19][^20]\n\nwith python 3.13+ and uv installed, add a stdio server in your client. use `uvx` as the command and `okta-mcp-server` as its argument. set `OKTA_ORG_URL`, `OKTA_CLIENT_ID` and `OKTA_SCOPES=okta.groups.read` in its environment.[^20]\n\nconnect one at a time. their tools overlap.[^21]"
+    },
+    {
+      "h": "will okta ask before deleting a user?",
+      "md": "with mcp `2025-11-25`, the managed server skips confirmation, even for permanent deletion.[^1][^13]\n\nwith `2026-07-28`, okta asks in a dialog or chat. type `cancel` to stop a chat request.[^1]\n\nthe self-hosted server refuses deletions if your client can’t ask.[^20]"
+    },
+    {
+      "h": "can i restrict lookups to one group?",
+      "md": "**Assignments** limits who connects. `okta.groups.read` can expose other groups, their members and assigned apps within your permissions.[^2][^3]\n\nkeep separate oidc apps for readers and admins.[^2]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "okta rejects the redirect uri",
+      "why": "the callback differs from the registered address.",
+      "fix": "match the host, port and path under **General** → **Sign-in redirect URIs**. in codex, match `callback_port` to the port in `callback_url`.",
+      "src": [
+        6,
+        9
+      ]
+    },
+    {
+      "see": "sign-in works but `read_group` is missing",
+      "why": "okta hides tools outside your token scopes. your org also needs early access for the tools.",
+      "fix": "confirm early access, grant and request `okta.groups.read`, then reconnect.",
+      "src": [
+        3,
+        12,
+        24
+      ]
+    },
+    {
+      "see": "an older configuration uses `manage_group` for lookups",
+      "why": "release `2026.50.1` split reads from writes.",
+      "fix": "move group lookups to `read_group` before january 31, 2027. keep write tools off.",
+      "src": [
+        3,
+        22
+      ]
+    },
+    {
+      "see": "okta returns `429`",
+      "why": "your org hit 100 mcp requests per minute or another okta api limit.",
+      "fix": "pause and retry with one group.",
+      "src": [
+        1,
+        21
+      ]
+    }
+  ],
+  "simpler": "need to see who gets one app? open **Applications and Resources** → **Applications** and select it. under **Assignments** → **Filters**, choose **Groups** or **Users**.[^17]",
+  "faq": [
+    {
+      "q": "can i use an okta api token?",
+      "a": "no. the managed server requires oauth 2.0 and rejects api keys.[^2]"
+    },
+    {
+      "q": "does signing in to claude through okta connect my directory?",
+      "a": "no. enterprise-managed authorization can skip individual oauth prompts for [claude connectors](/guides/claude-connectors). directory access needs its own grants.[^23][^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "okta: managed mcp server eligibility and confirmations",
+      "url": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/mcpserver.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: create an oidc app with pkce",
+      "url": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/oidc-pkce-browser-based.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: managed mcp group tools and scopes",
+      "url": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/group-management.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: groups and application access",
+      "url": "https://help.okta.com/oie/en-us/content/topics/users-groups-profiles/usgp-about-groups.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: find your org domain",
+      "url": "https://developer.okta.com/docs/guides/find-your-domain/main/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: oidc app settings and default assignments",
+      "url": "https://help.okta.com/oie/en-us/content/topics/apps/apps_app_integration_wizard_oidc.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code oauth client id, callback port and scopes",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: custom connectors and oauth registration",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex oauth clients, callbacks and scopes",
+      "url": "https://developers.openai.com/codex/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: static oauth credentials and redirects",
+      "url": "https://cursor.com/docs/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "duskbotai: custom mcp servers with registered apps",
+      "url": "https://github.com/DuskBotAI/duskbot/blob/main/docs/custom-mcp-servers.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: scope-based tool loading",
+      "url": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/scope-based-tool-loading.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: managed mcp user management",
+      "url": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/user-management.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: managed mcp policy management",
+      "url": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/policy-management.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: managed mcp system log queries",
+      "url": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/system-log-management.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "airtable: finding the applications tab on an okta group",
+      "url": "https://support.airtable.com/articles/1437991116-managing-users-via-idp-sync",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: view app assignments by group or user",
+      "url": "https://help.okta.com/oie/en-us/content/Topics/apps/apps-manage-assignments.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: direct connections and agent gateway licensing",
+      "url": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/get-started.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: compare managed and self-hosted deployments",
+      "url": "https://developer.okta.com/docs/guides/okta-open-source-mcp-server/main/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: self-hosted server installation, scopes and confirmations",
+      "url": "https://github.com/okta/okta-mcp-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: managed mcp best practices",
+      "url": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/best-practices.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: december 2026 tool changes and migration deadline",
+      "url": "https://help.okta.com/mcp/en-us/content/topics/releasenotes/mcpserver/versions/release-mcp-2026-50-1.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: enterprise-managed connector authorization through okta",
+      "url": "https://claude.com/resources/articles/enterprise-managed-auth",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: early access and protocol prerequisites",
+      "url": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/oidc-app-setup.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: enable self-service early access features",
+      "url": "https://help.okta.com/oie/en-us/content/Topics/security/manage-ea-and-beta-features.htm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: refresh token grants and offline access",
+      "url": "https://developer.okta.com/docs/guides/refresh-tokens/main/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "okta: manage and retire oidc client secrets",
+      "url": "https://help.okta.com/oie/en-us/content/topics/apps/oauth-client-cred-mgmt.htm",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

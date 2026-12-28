@@ -193,6 +193,96 @@
     }
    }
   },
+  "context7": {
+   "name": "Context7",
+   "maker": "Upstash",
+   "kind": "official",
+   "url": "https://context7.com/docs/resources/all-clients",
+   "connect": {
+    "via": "url",
+    "name": "context7",
+    "auth": "oauth"
+   },
+   "facts": {
+    "made_by": {
+     "value": "upstash",
+     "source": "https://upstash.com/blog/context7-mcp",
+     "label": "upstash: context7 mcp announcement",
+     "checked": "2026-12-29",
+     "quote": "Context7 is built & maintained by the Upstash team"
+    },
+    "address": {
+     "value": "https://mcp.context7.com/mcp/oauth",
+     "source": "https://context7.com/docs/resources/all-clients",
+     "label": "context7: oauth server address",
+     "checked": "2026-12-29",
+     "quote": "https://mcp.context7.com/mcp/oauth"
+    },
+    "runs": {
+     "value": "context7 hosts the remote server",
+     "source": "https://context7.com/docs/clients/claude-code",
+     "label": "context7: hosted mcp server",
+     "checked": "2026-12-29",
+     "quote": "The Context7 plugin connects Claude Code to the hosted Context7 MCP server"
+    },
+    "sign_in": {
+     "value": "browser oauth with a choice of teamspace",
+     "source": "https://context7.com/docs/howto/oauth",
+     "label": "context7: oauth sign-in",
+     "checked": "2026-12-29",
+     "quote": "Context7 opens in your browser: sign in, pick the teamspace to use, and select Connect"
+    },
+    "needs": {
+     "value": "private repositories need pro or enterprise",
+     "source": "https://context7.com/plans",
+     "label": "context7: private repository access",
+     "checked": "2026-12-29",
+     "quote": "private repositories are only available on Pro and Enterprise plans."
+    },
+    "read_only": {
+     "value": "both core lookup tools are read-only",
+     "source": "https://raw.githubusercontent.com/upstash/context7/master/packages/mcp/src/index.ts",
+     "label": "upstash: mcp tool permissions",
+     "checked": "2026-12-29",
+     "quote": "readOnlyHint: true,\n        destructiveHint: false,"
+    },
+    "cost": {
+     "value": "1,000 free api calls a month when you sign in",
+     "source": "https://github.com/upstash/context7/blob/master/packages/mcp/README.md",
+     "label": "upstash: hosted mcp allowance",
+     "checked": "2026-12-29",
+     "quote": "Sign-in gives you 1,000 free calls per month."
+    },
+    "pro_price": {
+     "value": "$10 per seat per month",
+     "source": "https://context7.com/plans",
+     "label": "context7: pro pricing",
+     "checked": "2026-12-29",
+     "quote": "Pro plan costs $10 per seat per month."
+    },
+    "anonymous_limit": {
+     "value": "upstash does not publish the anonymous allowance",
+     "source": "https://github.com/upstash/context7/issues/3385",
+     "label": "upstash: anonymous access and limits",
+     "checked": "2026-12-29",
+     "quote": "We do not document an anonymous limit"
+    },
+    "experimental_tools": {
+     "value": "turn off automatic experimental tools in the dashboard under tools",
+     "source": "https://context7.com/docs/howto/experimental-tools",
+     "label": "context7: experimental tool controls",
+     "checked": "2026-12-29",
+     "quote": "To opt out, turn off Allow experimental tools by default in the Tools tab"
+    },
+    "query_storage": {
+     "value": "context7 keeps anonymous lookup queries for benchmarking outside enterprise",
+     "source": "https://context7.com/docs/security/data-privacy",
+     "label": "context7: query storage",
+     "checked": "2026-12-29",
+     "quote": "Context7 stores MCP-formulated queries anonymously and uses them to measure and improve retrieval accuracy. Context7 does not store queries from Enterprise teamspaces for benchmarking."
+    }
+   }
+  },
   "figma": {
    "name": "Figma",
    "maker": "Figma",
@@ -392,6 +482,89 @@
     }
    }
   },
+  "godot": {
+   "name": "Godot",
+   "maker": "Coding-Solo",
+   "kind": "community",
+   "url": "https://github.com/Coding-Solo/godot-mcp",
+   "connect": {
+    "via": "command",
+    "name": "godot",
+    "auth": "none"
+   },
+   "facts": {
+    "made_by": {
+     "value": "coding-solo",
+     "source": "https://github.com/Coding-Solo/godot-mcp",
+     "label": "coding-solo: godot mcp repository",
+     "checked": "2026-12-29",
+     "quote": "Coding-Solo/godot-mcp"
+    },
+    "command": {
+     "value": "npx @coding-solo/godot-mcp",
+     "source": "https://github.com/Coding-Solo/godot-mcp",
+     "label": "coding-solo: quick start",
+     "checked": "2026-12-29",
+     "quote": "npx @coding-solo/godot-mcp"
+    },
+    "runs": {
+     "value": "locally over stdio",
+     "source": "https://raw.githubusercontent.com/Coding-Solo/godot-mcp/main/src/index.ts",
+     "label": "coding-solo: server startup",
+     "checked": "2026-12-29",
+     "quote": "Godot MCP server running on stdio"
+    },
+    "sign_in": {
+     "value": "none, no api key",
+     "source": "https://raw.githubusercontent.com/Coding-Solo/godot-mcp/main/README.md",
+     "label": "coding-solo: setup without credentials",
+     "checked": "2026-12-29",
+     "quote": "claude mcp add godot -- npx @coding-solo/godot-mcp\n```\n\nThat's it. Restart Claude Code and your Godot MCP tools are available."
+    },
+    "needs": {
+     "value": "godot, node.js 18 or later and npm",
+     "source": "https://raw.githubusercontent.com/Coding-Solo/godot-mcp/main/README.md",
+     "label": "coding-solo: requirements",
+     "checked": "2026-12-29",
+     "quote": "- [Godot Engine](https://godotengine.org/download) installed on your system\n- Node.js (>=18.0.0) and npm"
+    },
+    "read_only": {
+     "value": "none that the docs show",
+     "source": "https://raw.githubusercontent.com/Coding-Solo/godot-mcp/main/README.md",
+     "label": "coding-solo: available environment settings",
+     "checked": "2026-12-29",
+     "quote": "| `GODOT_PATH` | Path to the Godot executable (overrides automatic detection) |\n| `DEBUG` | Set to `\"true\"` to enable detailed server-side debug logging |"
+    },
+    "cost": {
+     "value": "free under the mit license",
+     "source": "https://raw.githubusercontent.com/Coding-Solo/godot-mcp/main/LICENSE",
+     "label": "coding-solo: mit license",
+     "checked": "2026-12-29",
+     "quote": "Permission is hereby granted, free of charge, to any person obtaining a copy"
+    },
+    "uid_tools": {
+     "value": "uid tools need godot 4.4 or later",
+     "source": "https://raw.githubusercontent.com/Coding-Solo/godot-mcp/main/README.md",
+     "label": "coding-solo: uid management",
+     "checked": "2026-12-29",
+     "quote": "**UID Management** (for Godot 4.4+)"
+    },
+    "npm_build": {
+     "value": "npm 0.1.1 lacks a later security fix",
+     "source": "https://voyager.so/blog/godot-mcp",
+     "label": "voyager: godot mcp package versions",
+     "checked": "2026-12-29",
+     "quote": "its npm package (0.1.1, February 2026) lacks a later security fix."
+    },
+    "scene_fix": {
+     "value": "the github fix blocks script paths in node types only",
+     "source": "https://github.com/Coding-Solo/godot-mcp/pull/99",
+     "label": "coding-solo: security fix for scene tools",
+     "checked": "2026-12-29",
+     "quote": "validate nodeType and rootNodeType as simple identifiers"
+    }
+   }
+  },
   "jira": {
    "name": "Jira",
    "maker": "Atlassian",
@@ -439,11 +612,11 @@
      "quote": "If the tool is using OAuth 2.1, its domain is allowed in the Atlassian MCP server settings (on the Domains tab)."
     },
     "read_only": {
-     "value": "ask your organization admin to block write access for jira under mcp permissions",
+     "value": "ask your admin to block jira writes and turn off automatic approval for future write permissions",
      "source": "https://support.atlassian.com/security-and-access-policies/docs/configure-atlassian-mcp-server-permissions/",
      "label": "atlassian: mcp permissions by app",
      "checked": "2026-12-29",
-     "quote": "In the dialog box, review each app row and use the checkboxes to allow or block that permission for that app."
+     "quote": "Optionally turn on Allow all, apply permissions to future additions automatically so new apps or permission sets inherit these settings."
     },
     "cost": {
      "value": "enriched tools use rovo credits even if your site has ai turned off",
@@ -501,7 +674,7 @@
      "source": "https://blog.marcnuri.com/author/marcnuri",
      "label": "marc nuri: creator of the kubernetes mcp server",
      "checked": "2026-12-29",
-     "quote": "I'm Marc Nuri, a Senior Principal Software Engineer at Red Hat, based in Valencia, Spain. I created the Kubernetes MCP Server"
+     "quote": "I'm Marc Nuri, a Senior Principal Software Engineer at Red Hat, based in Valencia, Spain.\nI created the Kubernetes MCP Server"
     },
     "command": {
      "value": "npx -y kubernetes-mcp-server@latest",
@@ -630,6 +803,82 @@
     }
    }
   },
+  "microsoft-learn": {
+   "name": "Microsoft Learn",
+   "maker": "Microsoft",
+   "kind": "official",
+   "url": "https://learn.microsoft.com/en-us/training/support/mcp",
+   "connect": {
+    "via": "url",
+    "name": "microsoft-learn",
+    "auth": "none"
+   },
+   "facts": {
+    "made_by": {
+     "value": "microsoft",
+     "source": "https://devblogs.microsoft.com/engineering-at-microsoft/how-we-built-the-microsoft-learn-mcp-server/",
+     "label": "microsoft: how we built the learn mcp server",
+     "checked": "2026-12-29",
+     "quote": "How we built the Microsoft Learn MCP Server"
+    },
+    "address": {
+     "value": "https://learn.microsoft.com/api/mcp",
+     "source": "https://learn.microsoft.com/en-us/training/support/mcp",
+     "label": "microsoft: learn mcp server endpoint",
+     "checked": "2026-12-29",
+     "quote": "https://learn.microsoft.com/api/mcp"
+    },
+    "runs": {
+     "value": "microsoft hosts it on azure app service",
+     "source": "https://devblogs.microsoft.com/engineering-at-microsoft/how-we-built-the-microsoft-learn-mcp-server/",
+     "label": "microsoft: learn mcp server architecture",
+     "checked": "2026-12-29",
+     "quote": "hosted on Azure App Service."
+    },
+    "sign_in": {
+     "value": "no sign-in or api key",
+     "source": "https://github.com/MicrosoftDocs/mcp",
+     "label": "microsoft: learn mcp server authentication",
+     "checked": "2026-12-29",
+     "quote": "No API keys, no logins, no sign-ups required."
+    },
+    "needs": {
+     "value": "an mcp app that supports streamable http",
+     "source": "https://devblogs.microsoft.com/engineering-at-microsoft/how-we-built-the-microsoft-learn-mcp-server/",
+     "label": "microsoft: how apps connect to learn",
+     "checked": "2026-12-29",
+     "quote": "MCP clients connect over Streamable HTTP Transport."
+    },
+    "read_only": {
+     "value": "read-only by default. all three tools search or fetch content",
+     "source": "https://learn.microsoft.com/en-us/training/support/mcp",
+     "label": "microsoft: learn mcp server capabilities",
+     "checked": "2026-12-29",
+     "quote": "It allows agents to search through documentation, fetch a complete article, and search through code samples."
+    },
+    "cost": {
+     "value": "free",
+     "source": "https://learn.microsoft.com/en-us/training/support/mcp",
+     "label": "microsoft: learn mcp availability and pricing",
+     "checked": "2026-12-29",
+     "quote": "There's no charge to use the MCP server."
+    },
+    "rate_limits": {
+     "value": "microsoft limits requests to the public server",
+     "source": "https://learn.microsoft.com/en-us/training/support/mcp-faq",
+     "label": "microsoft: learn mcp throttling",
+     "checked": "2026-12-29",
+     "quote": "our service does have rate limits in place to ensure fair usage for all users."
+    },
+    "search_budget": {
+     "value": "you can cap search results. fetching an article still returns the whole article",
+     "source": "https://learn.microsoft.com/en-us/training/support/mcp-best-practices",
+     "label": "microsoft: learn mcp token budget",
+     "checked": "2026-12-29",
+     "quote": "The parameter only affects search results - fetch always returns the full page."
+    }
+   }
+  },
   "notion": {
    "name": "Notion",
    "maker": "Notion",
@@ -717,6 +966,186 @@
      "label": "notion: delete and restore content",
      "checked": "2026-12-29",
      "quote": "By default, pages stay in Trash for 30 days."
+    }
+   }
+  },
+  "obsidian": {
+   "name": "Obsidian",
+   "maker": "bitbonsai",
+   "kind": "community",
+   "url": "https://mcpvault.org/install/",
+   "connect": {
+    "via": "command",
+    "name": "obsidian",
+    "auth": "none"
+   },
+   "facts": {
+    "made_by": {
+     "value": "bitbonsai",
+     "source": "https://raw.githubusercontent.com/bitbonsai/mcpvault/main/package.json",
+     "label": "bitbonsai: mcpvault package metadata",
+     "checked": "2026-12-29",
+     "quote": "\"author\": \"bitbonsai\""
+    },
+    "command": {
+     "value": "npx -y @bitbonsai/mcpvault@latest /path/to/your/vault --read-only",
+     "source": "https://mcpvault.org/install/",
+     "label": "bitbonsai: install mcpvault",
+     "checked": "2026-12-29",
+     "quote": "npx -y @bitbonsai/mcpvault@latest /path/to/your/vault"
+    },
+    "runs": {
+     "value": "your app starts a local node.js process over stdio",
+     "source": "https://mcpvault.org/features/",
+     "label": "bitbonsai: how mcpvault runs",
+     "checked": "2026-12-29",
+     "quote": "MCP clients launch the server as a local Node.js process over stdio."
+    },
+    "sign_in": {
+     "value": "none, use a local folder path",
+     "source": "https://docs.ontheia.ai/en/getting-started/03_compatible-mcp-servers/",
+     "label": "ontheia: mcpvault configuration",
+     "checked": "2026-12-29",
+     "quote": "No API key required. The path points to the vault directory (folder with Markdown files)."
+    },
+    "needs": {
+     "value": "node.js 22.12.0 or later",
+     "source": "https://mcpvault.org/install/",
+     "label": "bitbonsai: installation requirements",
+     "checked": "2026-12-29",
+     "quote": "Requires Node.js 22.12.0 or later."
+    },
+    "read_only": {
+     "value": "add --read-only after the folder path",
+     "source": "https://mcpvault.org/install/",
+     "label": "bitbonsai: read-only mode",
+     "checked": "2026-12-29",
+     "quote": "Read-only mode: add --read-only after the vault path."
+    },
+    "cost": {
+     "value": "free",
+     "source": "https://mcpvault.org/",
+     "label": "bitbonsai: mcpvault license and price",
+     "checked": "2026-12-29",
+     "quote": "v0.20.0MIT LicenseFree"
+    },
+    "default_access": {
+     "value": "all tools, including writes and deletes",
+     "source": "https://github.com/bitbonsai/mcpvault/blob/main/README.md",
+     "label": "bitbonsai: default tool access",
+     "checked": "2026-12-29",
+     "quote": "All tools are enabled by default."
+    },
+    "deletion": {
+     "value": "deleting a note skips the trash by default",
+     "source": "https://github.com/bitbonsai/mcpvault/blob/main/README.md",
+     "label": "bitbonsai: delete note and trash modes",
+     "checked": "2026-12-29",
+     "quote": "`none` (default): permanent delete"
+    },
+    "privacy": {
+     "value": "your ai provider may receive note content",
+     "source": "https://mcpvault.org/features/",
+     "label": "bitbonsai: where note content goes",
+     "checked": "2026-12-29",
+     "quote": "Your AI client or provider may receive note content used in requests."
+    },
+    "exclusions": {
+     "value": "excluding a folder from search still allows direct access",
+     "source": "https://mcpvault.org/",
+     "label": "bitbonsai: folder exclusions",
+     "checked": "2026-12-29",
+     "quote": "Per-call exclusions add to those defaults, while direct reads and writes remain available"
+    }
+   }
+  },
+  "okta": {
+   "name": "Okta",
+   "maker": "Okta",
+   "kind": "official",
+   "url": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/mcpserver.htm",
+   "connect": {
+    "via": "url",
+    "name": "okta",
+    "auth": "client"
+   },
+   "facts": {
+    "made_by": {
+     "value": "okta",
+     "source": "https://help.okta.com/mcp/en-us/content/topics/releasenotes/mcpserver/versions/release-mcp-2026-08-2.htm",
+     "label": "okta: managed mcp server release announcement",
+     "checked": "2026-12-29",
+     "quote": "Fully managed by Okta"
+    },
+    "address": {
+     "value": "https://YOUR_OKTA_DOMAIN/mcp",
+     "source": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/mcp-client-configuration-overview.htm",
+     "label": "okta: mcp client configuration",
+     "checked": "2026-12-29",
+     "quote": "https://{yourOktaDomain}/mcp"
+    },
+    "runs": {
+     "value": "okta hosts the server in its cloud",
+     "source": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/mcpserver.htm",
+     "label": "okta: managed server architecture",
+     "checked": "2026-12-29",
+     "quote": "The Okta Managed MCP Server handles all processing in the Okta cloud"
+    },
+    "sign_in": {
+     "value": "openid connect with pkce",
+     "source": "https://developer.okta.com/docs/guides/okta-open-source-mcp-server/main/",
+     "label": "okta: authentication by deployment option",
+     "checked": "2026-12-29",
+     "quote": "OpenID Connect (OIDC) with Proof Key for Code Exchange (PKCE) for interactive users."
+    },
+    "needs": {
+     "value": "okta workforce identity only",
+     "source": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/mcpserver.htm",
+     "label": "okta: managed server eligibility",
+     "checked": "2026-12-29",
+     "quote": "The Okta Managed MCP Server is available only for Okta Workforce Identity (OWI) orgs."
+    },
+    "read_only": {
+     "value": "grant only read scopes to the oidc app",
+     "source": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/group-management.htm",
+     "label": "okta: read and write scopes for groups",
+     "checked": "2026-12-29",
+     "quote": "If your access token has only read scopes, the write tool doesn't appear in the tools list."
+    },
+    "cost": {
+     "value": "direct oidc connections need no okta for ai agents license",
+     "source": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/mcpserver.htm",
+     "label": "okta: managed server licensing",
+     "checked": "2026-12-29",
+     "quote": "You don't need the Okta for AI Agents license to connect an MCP client with your own OIDC app."
+    },
+    "client_id": {
+     "value": "use the client id of your own oidc app",
+     "source": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/oidc-app-setup.htm",
+     "label": "okta: direct connection with an oidc app",
+     "checked": "2026-12-29",
+     "quote": "Configure your MCP client with the client ID of the app."
+    },
+    "scope_grants": {
+     "value": "only a super admin can grant scopes to the app",
+     "source": "https://developer.okta.com/docs/guides/implement-oauth-for-okta/main/",
+     "label": "okta: granting oauth scopes",
+     "checked": "2026-12-29",
+     "quote": "Only the Super Admin role has permission to grant scopes to an app."
+    },
+    "protocol": {
+     "value": "mcp 2025-11-25 or 2026-07-28",
+     "source": "https://help.okta.com/mcp/en-us/content/topics/mcpserver/mcp-client-configuration-overview.htm",
+     "label": "okta: supported mcp versions",
+     "checked": "2026-12-29",
+     "quote": "The Okta Managed MCP Server supports the 2025-11-25 and 2026-07-28 MCP protocol versions."
+    },
+    "token_lifetime": {
+     "value": "okta api access tokens last one hour",
+     "source": "https://developer.okta.com/docs/guides/implement-oauth-for-okta/main/",
+     "label": "okta: oauth access token lifetime",
+     "checked": "2026-12-29",
+     "quote": "The lifetime for this token is fixed at one hour."
     }
    }
   },
@@ -824,6 +1253,186 @@
     }
    }
   },
+  "power-bi": {
+   "name": "Power BI",
+   "maker": "Microsoft",
+   "kind": "official",
+   "url": "https://learn.microsoft.com/en-us/fabric/iq/connectors/fabric-iq-mcp",
+   "connect": {
+    "via": "url",
+    "name": "fabriciq",
+    "auth": "client"
+   },
+   "facts": {
+    "made_by": {
+     "value": "microsoft",
+     "source": "https://learn.microsoft.com/en-us/rest/api/fabric/articles/mcp-servers/fabric-mcp-servers-list",
+     "label": "microsoft: fabric mcp servers",
+     "checked": "2026-12-29",
+     "quote": "Microsoft Fabric provides Model Context Protocol (MCP) servers"
+    },
+    "address": {
+     "value": "https://fabriciq.svc.cloud.microsoft/v1/mcp/fabriciq",
+     "source": "https://learn.microsoft.com/en-us/fabric/iq/connectors/fabric-iq-mcp",
+     "label": "microsoft: fabric iq mcp endpoint",
+     "checked": "2026-12-29",
+     "quote": "https://fabriciq.svc.cloud.microsoft/v1/mcp/fabriciq"
+    },
+    "runs": {
+     "value": "microsoft hosts the remote server",
+     "source": "https://learn.microsoft.com/en-us/rest/api/fabric/articles/mcp-servers/fabric-mcp-servers-list",
+     "label": "microsoft: remote fabric servers",
+     "checked": "2026-12-29",
+     "quote": "Microsoft hosts these servers."
+    },
+    "sign_in": {
+     "value": "microsoft entra id with oauth 2.0",
+     "source": "https://learn.microsoft.com/en-us/rest/api/fabric/articles/mcp-servers/fabric-mcp-servers-list",
+     "label": "microsoft: remote server authentication",
+     "checked": "2026-12-29",
+     "quote": "Microsoft Entra ID (OAuth 2.0)"
+    },
+    "needs": {
+     "value": "licensed access to the report or semantic model",
+     "source": "https://learn.microsoft.com/en-us/fabric/iq/connectors/item-search",
+     "label": "microsoft: fabric iq discovery and access",
+     "checked": "2026-12-29",
+     "quote": "You need permission and licensed access to the report or semantic model that you ask about."
+    },
+    "read_only": {
+     "value": "always read-only through fabric iq",
+     "source": "https://learn.microsoft.com/en-us/fabric/iq/connectors/governance",
+     "label": "microsoft: fabric iq governance",
+     "checked": "2026-12-29",
+     "quote": "the read-only Fabric IQ MCP server"
+    },
+    "cost": {
+     "value": "no microsoft 365 copilot license required",
+     "source": "https://learn.microsoft.com/en-us/fabric/iq/connectors/overview",
+     "label": "microsoft: fabric iq licensing and billing",
+     "checked": "2026-12-29",
+     "quote": "The Fabric IQ MCP connection doesn't require a Microsoft 365 Copilot license."
+    },
+    "region": {
+     "value": "your tenant’s home region must support all fabric workloads",
+     "source": "https://learn.microsoft.com/en-us/fabric/iq/connectors/fabric-iq-mcp",
+     "label": "microsoft: fabric iq prerequisites",
+     "checked": "2026-12-29",
+     "quote": "A tenant whose home region supports all Fabric workloads."
+    },
+    "build": {
+     "value": "no workspace role or build permission needed to connect",
+     "source": "https://learn.microsoft.com/en-us/fabric/iq/connectors/overview",
+     "label": "microsoft: fabric iq access requirements",
+     "checked": "2026-12-29",
+     "quote": "You don't need a workspace role or Build permission solely to connect."
+    },
+    "security": {
+     "value": "power bi still enforces row-level and object-level security",
+     "source": "https://learn.microsoft.com/en-us/fabric/iq/connectors/governance",
+     "label": "microsoft: identity and source permissions",
+     "checked": "2026-12-29",
+     "quote": "Existing permissions, RLS, and OLS restrict the returned data."
+    }
+   }
+  },
+  "salesforce": {
+   "name": "Salesforce",
+   "maker": "Salesforce",
+   "kind": "official",
+   "url": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/salesforce-mcp-server.html",
+   "connect": {
+    "via": "url",
+    "name": "salesforce",
+    "auth": "client"
+   },
+   "facts": {
+    "made_by": {
+     "value": "salesforce",
+     "source": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/references/reference/servers-reference.html",
+     "label": "salesforce: standard mcp servers",
+     "checked": "2026-12-29",
+     "quote": "Salesforce provides a set of standard MCP servers"
+    },
+    "address": {
+     "value": "https://api.salesforce.com/platform/mcp/v1/platform/headless",
+     "source": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/references/reference/salesforce-mcp.html",
+     "label": "salesforce: production server url",
+     "checked": "2026-12-29",
+     "quote": "https://api.salesforce.com/platform/mcp/v1/platform/headless"
+    },
+    "runs": {
+     "value": "salesforce hosts it",
+     "source": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/client-connection-overview.html",
+     "label": "salesforce: connecting an mcp client",
+     "checked": "2026-12-29",
+     "quote": "Salesforce-hosted MCP servers"
+    },
+    "sign_in": {
+     "value": "per-user oauth 2.0 with pkce",
+     "source": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/hosted-mcp-servers-overview.html",
+     "label": "salesforce: hosted mcp authentication",
+     "checked": "2026-12-29",
+     "quote": "Per-user OAuth 2.0 with PKCE"
+    },
+    "needs": {
+     "value": "api catalog in developer, enterprise, performance and unlimited editions",
+     "source": "https://help.salesforce.com/s/articleView?language=en_US&id=platform.api_catalog_manage_mcp_servers.htm&type=5",
+     "label": "salesforce: api catalog editions",
+     "checked": "2026-12-29",
+     "quote": "Available in: Developer, Enterprise, Performance, and Unlimited Editions"
+    },
+    "read_only": {
+     "value": "for record lookups, connect to the sobject reads server",
+     "source": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/references/reference/sobject-reads.html",
+     "label": "salesforce: sobject reads",
+     "checked": "2026-12-29",
+     "quote": "The `platform/sobject-reads` server provides read-only access to standard and custom objects in your Salesforce org."
+    },
+    "cost": {
+     "value": "production requires usage-based billing",
+     "source": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/hosted-mcp-servers-overview.html",
+     "label": "salesforce: hosted mcp billing",
+     "checked": "2026-12-29",
+     "quote": "In a production org, Salesforce Hosted MCP Servers require usage-based billing"
+    },
+    "registration": {
+     "value": "register your agent in the headless toolkit app to create its external client app",
+     "source": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/setup-overview.html",
+     "label": "salesforce: set up your org",
+     "checked": "2026-12-29",
+     "quote": "Registering your agent sets up the External Client App for you in the background"
+    },
+    "access": {
+     "value": "without a scope, the app gets your salesforce permissions",
+     "source": "https://help.salesforce.com/s/articleView?language=en_US&id=platform.headless_toolkit_app_control_third_party_agent_access.htm&type=5",
+     "label": "salesforce: control third-party agent access",
+     "checked": "2026-12-29",
+     "quote": "By default, a third-party agent works within the permissions of the user it acts for."
+    },
+    "activation": {
+     "value": "off by default until an admin activates it",
+     "source": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/activate-mcp-servers.html",
+     "label": "salesforce: activate mcp servers",
+     "checked": "2026-12-29",
+     "quote": "MCP servers are disabled in your org by default and must be enabled by an administrator"
+    },
+    "api_version": {
+     "value": "api v68.0 or later",
+     "source": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/references/reference/salesforce-mcp.html",
+     "label": "salesforce: minimum api version",
+     "checked": "2026-12-29",
+     "quote": "v68.0 and later"
+    },
+    "release": {
+     "value": "264.15 or later",
+     "source": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/references/reference/salesforce-mcp.html",
+     "label": "salesforce: minimum release",
+     "checked": "2026-12-29",
+     "quote": "264.15 or later"
+    }
+   }
+  },
   "salesforce-dx": {
    "name": "Salesforce DX",
    "maker": "Salesforce",
@@ -858,10 +1467,10 @@
     },
     "sign_in": {
      "value": "authorize your org in salesforce cli with sf org login web",
-     "source": "https://github.com/salesforcecli/mcp",
-     "label": "salesforce cli: authorize an org",
+     "source": "https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-mcp-server.html",
+     "label": "salesforce: authorize an org",
      "checked": "2026-12-29",
-     "quote": "Use the `org login web` Salesforce CLI command or the VS Code **SFDX: Authorize an Org** command from the command palette."
+     "quote": "Use the `org login web` Salesforce CLI command or the **VS Code SFDX: Authorize an Org** command from the command palette."
     },
     "needs": {
      "value": "node.js 20.0.0 or newer",
@@ -871,7 +1480,7 @@
      "quote": "\"node\": \">=20.0.0\""
     },
     "read_only": {
-     "value": "no server-wide switch. disable tools that write in your app",
+     "value": "disable tools that write in your app",
      "source": "https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-mcp-server.html",
      "label": "salesforce: disable individual mcp tools",
      "checked": "2026-12-29",
@@ -889,19 +1498,19 @@
      "source": "https://github.com/forcedotcom/mcp/issues/46",
      "label": "salesforce: existing installations",
      "checked": "2026-12-29",
-     "quote": "It stays installable, so existing and pinned setups (`0.30.15`) keep working."
+     "quote": "It stays installable, so existing and pinned setups (0.30.15) keep working."
     },
     "org_access": {
      "value": "pass one authorized username or alias to --orgs",
-     "source": "https://github.com/salesforcecli/mcp",
-     "label": "salesforce cli: restrict org access",
+     "source": "https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-mcp-server.html",
+     "label": "salesforce: restrict org access",
      "checked": "2026-12-29",
-     "quote": "Allow access to a specific org by specifying its username or alias."
+     "quote": "Allow access to a specific org by specifying its username or alias"
     },
     "telemetry": {
      "value": "on by default. turn it off with --no-telemetry",
-     "source": "https://github.com/salesforcecli/mcp",
-     "label": "salesforce cli: telemetry flag",
+     "source": "https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-mcp-server.html",
+     "label": "salesforce: telemetry flag",
      "checked": "2026-12-29",
      "quote": "Telemetry is enabled by default, so specify this flag to disable it."
     },
@@ -910,7 +1519,97 @@
      "source": "https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-mcp.html",
      "label": "salesforce: dx mcp security",
      "checked": "2026-12-29",
-     "quote": "Accesses pre-existing (encrypted) auth files on the user’s machine."
+     "quote": "Accesses pre-existing (encrypted) auth files on the user's machine."
+    }
+   }
+  },
+  "sharepoint": {
+   "name": "SharePoint",
+   "maker": "Microsoft",
+   "kind": "official",
+   "url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/sharepoint-iq",
+   "connect": {
+    "via": "url",
+    "name": "sharepoint",
+    "auth": "client"
+   },
+   "facts": {
+    "made_by": {
+     "value": "microsoft",
+     "source": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/claude",
+     "label": "microsoft: connect work iq to claude",
+     "checked": "2026-12-29",
+     "quote": "the Microsoft-owned Work IQ resource"
+    },
+    "address": {
+     "value": "https://workiq.svc.cloud.microsoft/mcp",
+     "source": "https://techcommunity.microsoft.com/blog/SPBlog/introducing-sharepoint-tools-in-work-iq/4569917",
+     "label": "microsoft: introducing sharepoint tools in work iq",
+     "checked": "2026-12-29",
+     "quote": "Point any MCP client at https://workiq.svc.cloud.microsoft/mcp"
+    },
+    "runs": {
+     "value": "microsoft hosts the remote work iq server",
+     "source": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/claude",
+     "label": "microsoft: connect work iq to claude",
+     "checked": "2026-12-29",
+     "quote": "the hosted Work IQ Model Context Protocol (MCP) server"
+    },
+    "sign_in": {
+     "value": "delegated sign-in through microsoft entra id",
+     "source": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/api-overview",
+     "label": "microsoft: work iq authentication",
+     "checked": "2026-12-29",
+     "quote": "Work IQ uses Microsoft Entra ID delegated authentication."
+    },
+    "needs": {
+     "value": "an admin must enable work iq and approve your app",
+     "source": "https://techcommunity.microsoft.com/blog/SPBlog/introducing-sharepoint-tools-in-work-iq/4569917",
+     "label": "microsoft: sharepoint tools setup",
+     "checked": "2026-12-29",
+     "quote": "An admin enables Work IQ for the tenant, consents to the app"
+    },
+    "read_only": {
+     "value": "request only the work iq read permission",
+     "source": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/sharepoint-iq",
+     "label": "microsoft: sharepoint read permissions",
+     "checked": "2026-12-29",
+     "quote": "Read SharePoint information without changing content or configuration."
+    },
+    "cost": {
+     "value": "microsoft bills work iq usage in copilot credits",
+     "source": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/claude",
+     "label": "microsoft: work iq billing",
+     "checked": "2026-12-29",
+     "quote": "Work IQ API usage is billed in Copilot Credits"
+    },
+    "license": {
+     "value": "you don’t need a microsoft 365 copilot license",
+     "source": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/",
+     "label": "microsoft: work iq licensing",
+     "checked": "2026-12-29",
+     "quote": "Work IQ API access is independent of Microsoft 365 Copilot licensing and available through usage-based billing."
+    },
+    "preview": {
+     "value": "sharepoint tools are in public preview",
+     "source": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/sharepoint-iq",
+     "label": "microsoft: sharepoint tools in work iq",
+     "checked": "2026-12-29",
+     "quote": "The SharePoint Tools are available in public preview."
+    },
+    "writes": {
+     "value": "work iq blocks changes by default",
+     "source": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/policy-governance-mcp",
+     "label": "microsoft: work iq mcp tenant policy",
+     "checked": "2026-12-29",
+     "quote": "By default, mutation operations aren't allowed for safety."
+    },
+    "budget": {
+     "value": "if you set a monthly user limit, allow at least 2,000 credits per person",
+     "source": "https://learn.microsoft.com/en-us/copilot/implement/usage-based-billing-manage-copilot-credits",
+     "label": "microsoft: copilot credit spending limits",
+     "checked": "2026-12-29",
+     "quote": "Monthly budget limit for users: Set at least 2,000 credits per user per month"
     }
    }
   },
@@ -965,7 +1664,7 @@
      "source": "https://docs.slack.dev/apis/web-api/real-time-search-api/",
      "label": "slack: minimum search permissions",
      "checked": "2026-12-29",
-     "quote": "Your app must contain at least the `search:read.public` scope and can optionally contain any of the scopes following that in this list."
+     "quote": "Your app must contain at least the search:read.public scope and can optionally contain any of the scopes following that in this list."
     },
     "registration": {
      "value": "slack doesn’t support dynamic client registration",
@@ -1001,6 +1700,82 @@
      "label": "slack: removing oauth permissions",
      "checked": "2026-12-29",
      "quote": "There is no way to remove scopes from an existing token without revoking it entirely."
+    }
+   }
+  },
+  "supabase": {
+   "name": "Supabase",
+   "maker": "Supabase",
+   "kind": "official",
+   "url": "https://supabase.com/docs/guides/ai-tools/mcp",
+   "connect": {
+    "via": "url",
+    "name": "supabase",
+    "auth": "oauth"
+   },
+   "facts": {
+    "made_by": {
+     "value": "supabase",
+     "source": "https://supabase.com/blog/mcp-server",
+     "label": "supabase: official mcp server announcement",
+     "checked": "2026-12-29",
+     "quote": "We are launching an official Supabase MCP server."
+    },
+    "address": {
+     "value": "https://mcp.supabase.com/mcp",
+     "source": "https://supabase.com/docs/guides/ai-tools/mcp.md",
+     "label": "supabase: hosted mcp address",
+     "checked": "2026-12-29",
+     "quote": "The hosted Supabase MCP server is available at `https://mcp.supabase.com/mcp`."
+    },
+    "runs": {
+     "value": "supabase hosts the server",
+     "source": "https://supabase.com/docs/guides/ai-tools/mcp.md",
+     "label": "supabase: remote mcp installation",
+     "checked": "2026-12-29",
+     "quote": "The hosted Supabase MCP server is available"
+    },
+    "sign_in": {
+     "value": "browser oauth with automatic client registration",
+     "source": "https://supabase.com/features/mcp-server",
+     "label": "supabase: mcp authentication",
+     "checked": "2026-12-29",
+     "quote": "The MCP Server now uses OAuth by default via dynamic client registration, so your AI tool authenticates through a browser-based flow."
+    },
+    "needs": {
+     "value": "a supabase owner or administrator approves organization-wide access",
+     "source": "https://supabase.com/docs/guides/platform/sso/enterprise-mcp-authorization",
+     "label": "supabase: approving an mcp client",
+     "checked": "2026-12-29",
+     "quote": "An organization owner or admin connects the MCP client to Supabase through the standard sign-in flow and approves it for your organization on the consent screen."
+    },
+    "read_only": {
+     "value": "add read_only=true to the url to allow only read queries",
+     "source": "https://supabase.com/docs/guides/ai-tools/mcp.md",
+     "label": "supabase: read-only queries",
+     "checked": "2026-12-29",
+     "quote": "`?read_only=true` to allow only read queries"
+    },
+    "project_scope": {
+     "value": "project_ref limits the session to one project. the oauth token can still cover others",
+     "source": "https://supabase.com/docs/guides/integrations/build-a-supabase-oauth-integration/mcp-scoped-access.md",
+     "label": "supabase: project limits and oauth grants",
+     "checked": "2026-12-29",
+     "quote": "`project_ref` pins the session to one project. It only limits which tools the session exposes, not the OAuth token"
+    },
+    "default_tools": {
+     "value": "all supported tool groups start on except storage",
+     "source": "https://supabase.com/docs/guides/ai-tools/mcp",
+     "label": "supabase: available mcp tools",
+     "checked": "2026-12-29",
+     "quote": "Groups that your connection supports are enabled by default, except Storage."
+    },
+    "production": {
+     "value": "use production only when the task requires evidence from production",
+     "source": "https://supabase.com/docs/guides/ai-tools/mcp",
+     "label": "supabase: protecting production data",
+     "checked": "2026-12-29",
+     "quote": "Connect to a production project only when the task requires production evidence."
     }
    }
   },
@@ -1055,7 +1830,7 @@
      "source": "https://developer.hashicorp.com/terraform/mcp-server/reference",
      "label": "hashicorp: individual tool selection",
      "checked": "2026-12-29",
-     "quote": "--tools | Comma-separated list of individual tool names to enable. When you set this flag, only the tools you name are available."
+     "quote": "When you set this flag, only the tools you name are available."
     },
     "hosted_beta": {
      "value": "requires an hcp terraform token even for public registry lookups",
@@ -1099,11 +1874,11 @@
      "quote": "The CLI drives a local Editor offline. It runs on your machine"
     },
     "sign_in": {
-     "value": "run unity auth login to sign in through your browser",
-     "source": "https://raw.githubusercontent.com/Unity-Technologies/skills/main/skills/unity-cli/references/auth-license-cloud.md",
-     "label": "unity: cli account sign-in",
+     "value": "no separate mcp sign-in. the cli reads the editor’s local token automatically",
+     "source": "https://raw.githubusercontent.com/Unity-Technologies/skills/main/skills/unity-cli/references/integration-advanced.md",
+     "label": "unity: local editor authentication",
      "checked": "2026-12-29",
-     "quote": "# Login (opens browser for OAuth)\nunity auth login"
+     "quote": "reads the port and token from the project's descriptor each time."
     },
     "needs": {
      "value": "unity 6.0 lts or later with the unity pipeline package",

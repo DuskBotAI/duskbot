@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 107,
+ "ready": 112,
  "pages": [
   {
    "order": 1,
@@ -6739,7 +6739,107 @@
    ],
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 157,
+   "page": "/mcp/github",
+   "type": "mcp",
+   "record": "seo/pages/mcp/github.json",
+   "cluster": "mcp",
+   "search": "github mcp",
+   "volume": 6600,
+   "difficulty": 32,
+   "ready": true,
+   "also": [
+    "github mcp server 4400/40"
+   ],
+   "must_have": "the remote server's sign-in differs per app: claude code and codex need a token unless the docs say otherwise. read-only and toolset headers/paths. when the gh command line tool is simpler",
+   "facts": [
+    "mcp.github"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 158,
+   "page": "/mcp/notion",
+   "type": "mcp",
+   "record": "seo/pages/mcp/notion.json",
+   "cluster": "mcp",
+   "search": "notion mcp",
+   "volume": 3600,
+   "difficulty": 30,
+   "ready": true,
+   "also": [
+    "notion mcp server 720/28"
+   ],
+   "must_have": "hosted server acts with your whole access; the older local server with an integration token is the way to limit it to some pages, if the sources say so and still maintain it",
+   "facts": [
+    "mcp.notion"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 159,
+   "page": "/mcp/kubernetes",
+   "type": "mcp",
+   "record": "seo/pages/mcp/kubernetes.json",
+   "cluster": "mcp",
+   "search": "kubernetes mcp server",
+   "volume": 320,
+   "difficulty": 20,
+   "ready": true,
+   "also": [
+    "kubernetes mcp 320/22"
+   ],
+   "must_have": "not from the kubernetes project itself: say who makes it. --read-only, --disable-destructive, a service account of its own, secrets",
+   "facts": [
+    "mcp.kubernetes"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 160,
+   "page": "/mcp/okta",
+   "type": "mcp",
+   "record": "seo/pages/mcp/okta.json",
+   "cluster": "mcp",
+   "search": "okta mcp",
+   "volume": 390,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "okta mcp server 320/6"
+   ],
+   "must_have": "managed server and self-hosted open source one. it can change who gets into everything: least scopes first",
+   "facts": [
+    "mcp.okta"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 161,
+   "page": "/mcp/salesforce-dx",
+   "type": "mcp",
+   "record": "seo/pages/mcp/salesforce-dx.json",
+   "cluster": "mcp",
+   "search": "salesforce dx mcp server",
+   "volume": 390,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "salesforce dx mcp"
+   ],
+   "must_have": "the developer server from salesforcecli: orgs, metadata, apex tests, code analysis. toolsets, --orgs, sandbox or scratch org first, never DEFAULT_TARGET_ORG on production",
+   "facts": [
+    "mcp.salesforce-dx"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 107
+ "written": 112
 }

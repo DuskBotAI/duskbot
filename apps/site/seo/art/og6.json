@@ -2166,16 +2166,46 @@
   "hash": "d9ad8932bf0ad89d"
  },
  {
+  "id": "mcp--github",
+  "seo": "/mcp/github",
+  "alt": "connect the github mcp server: a blue pixel bot standing beside the GitHub mark on a hill under a blue pixel sky",
+  "hash": "1a5f7035e62285b9"
+ },
+ {
+  "id": "mcp--kubernetes",
+  "seo": "/mcp/kubernetes",
+  "alt": "connect the kubernetes mcp server: a pink pixel bot standing beside the Kubernetes mark on a hill under a blue pixel sky",
+  "hash": "9e59b3d21ea6b3a7"
+ },
+ {
   "id": "mcp--linear",
   "seo": "/mcp/linear",
   "alt": "connect the linear mcp server: a mint pixel bot standing beside the Linear mark on a hill under a blue pixel sky",
   "hash": "2ea2ff2a80ac06da"
  },
  {
+  "id": "mcp--notion",
+  "seo": "/mcp/notion",
+  "alt": "connect the notion mcp server: a blue pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
+  "hash": "7d916e164156e52b"
+ },
+ {
+  "id": "mcp--okta",
+  "seo": "/mcp/okta",
+  "alt": "connect the okta mcp server: an orange pixel bot standing beside the Okta mark on a hill under a blue pixel sky",
+  "hash": "f038a520ff326046"
+ },
+ {
   "id": "mcp--playwright",
   "seo": "/mcp/playwright",
   "alt": "connect the playwright mcp server: a coral pixel bot standing beside the Playwright mark on a hill under a blue pixel sky",
   "hash": "c9d8e6ee7924449e"
+ },
+ {
+  "id": "mcp--salesforce-dx",
+  "seo": "/mcp/salesforce-dx",
+  "alt": "connect the salesforce dx mcp server: a green pixel bot standing beside the Salesforce DX mark on a hill under a blue pixel sky",
+  "hash": "dc9d2fe97b15f366"
  },
  {
   "id": "personal-ai-agent",

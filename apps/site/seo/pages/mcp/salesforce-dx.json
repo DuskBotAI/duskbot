@@ -1,0 +1,295 @@
+{
+  "path": "/mcp/salesforce-dx",
+  "type": "mcp",
+  "server": "salesforce-dx",
+  "part": "code",
+  "title": "Salesforce DX MCP server setup after end of life",
+  "nav": "salesforce dx",
+  "h1": "how to connect the salesforce dx mcp server to one sandbox",
+  "description": "Salesforce retired its DX MCP server in November 2026. Connect version 0.30.15 to one sandbox, limit its tools or switch to Salesforce skills.",
+  "keyword": "salesforce dx mcp server",
+  "keywords": [
+    "salesforce dx mcp",
+    "salesforce dx mcp server setup",
+    "salesforce dx mcp server claude code",
+    "salesforce mcp cursor",
+    "salesforce dx mcp codex",
+    "salesforce dx mcp toolsets",
+    "salesforce dx mcp end of life"
+  ],
+  "tags": [
+    "mcp",
+    "salesforce",
+    "apex",
+    "developer tools"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/salesforce",
+    "/mcp/github",
+    "/mcp/azure-devops",
+    "/guides/claude-code-mcp-servers"
+  ],
+  "art": {
+    "label": "Salesforce DX",
+    "props": [
+      "s-cloud",
+      "p-shield"
+    ],
+    "bubble": "sandbox only"
+  },
+  "og_line": "keep production out of your dx tools.",
+  "answer": "salesforce ended support for its official dx mcp server on november 2, 2026.[^mcp.salesforce-dx.support] sign in to a sandbox through salesforce cli before your app runs `{{mcp.salesforce-dx.command}}` locally.[^mcp.salesforce-dx.sign_in][^mcp.salesforce-dx.command]\n\nversion `0.30.15` remains installable. salesforce plans no further releases and recommends skills for new development.[^1] keep production out of the org list.",
+  "before": "start with a sandbox or scratch org. never use `DEFAULT_TARGET_ORG` if production could be your default. dx resolves it again on every tool call, even when you switch project folders.[^16]\n\ninstall salesforce cli and node.js 20 or newer. open your dx project and run `sf org list` in a terminal.[^5][^mcp.salesforce-dx.needs]\n\nalready see your development org? replace `dx-sandbox` below with its alias. otherwise, replace `MyDomainName` and `SandboxName` with your sandbox’s values. run this and sign in through your browser.[^4]\n\n```sh\nsf org login web --instance-url https://MyDomainName--SandboxName.sandbox.my.salesforce.com --alias dx-sandbox\n```\n\nkeep `--toolsets orgs` for the first connection. leave `--allow-non-ga-tools` out. adding it enables `delete_org` for sandboxes and scratch orgs.[^3] don’t count on recovering a deleted sandbox.[^6]\n\nthe launch command turns off telemetry.[^mcp.salesforce-dx.telemetry]",
+  "after": "look for `list_all_orgs` in your app’s tool list. dx also loads `get_username` and `resume_tool_operation` every time.[^3] disable the latter two if you want only the listing tool.[^mcp.salesforce-dx.read_only]",
+  "apps": {
+    "notes": {
+      "claude-code": "run `claude mcp get salesforce-dx` from your dx project to confirm the connection. if `/mcp` warns about duplicate names, resolve the conflict before choosing an org.[^7]",
+      "codex": "for the first lookup, put `enabled_tools = [\"list_all_orgs\"]` under `[mcp_servers.salesforce-dx]` in `~/.codex/config.toml` to hide every other dx tool.[^8]",
+      "cursor": "grok build asks before running tools by default. if you later enable `retrieve_metadata`, expand the arrow beside the call and check that `usernameOrAlias` names your sandbox before approving.[^9][^10]"
+    },
+    "unlisted": true
+  },
+  "can": {
+    "intro": "the setup above can list orgs without changing them. it exposes no deploy or delete tool. your app controls approval prompts if you enable more tools.[^2][^3]",
+    "rows": [
+      {
+        "label": "orgs",
+        "cells": [
+          "list allowed orgs, aliases and org ids",
+          "create scratch orgs or delete a sandbox or scratch org with non-ga tools enabled"
+        ],
+        "src": [
+          3,
+          11,
+          16
+        ]
+      },
+      {
+        "label": "metadata",
+        "cells": [
+          "retrieve components from your org",
+          "write or delete local files, or deploy project changes to the org"
+        ],
+        "src": [
+          3,
+          10
+        ]
+      },
+      {
+        "label": "apex tests",
+        "cells": [
+          "read test results and coverage",
+          "run a class, method or suite in your org"
+        ],
+        "src": [
+          12
+        ]
+      },
+      {
+        "label": "code analysis",
+        "cells": [
+          "list rules and filter violations",
+          "scan local source files and write a results file"
+        ],
+        "src": [
+          2,
+          13
+        ]
+      },
+      {
+        "label": "users",
+        "cells": [
+          "query users through the `data` toolset",
+          "assign permission sets through the `users` toolset"
+        ],
+        "src": [
+          3
+        ]
+      }
+    ],
+    "after": "commit or back up your project before approving a retrieve. `ignoreConflicts: true` can overwrite local edits. even with that flag off, a source-tracked retrieve without files or a manifest can delete local copies of components you deleted in the org.[^10]"
+  },
+  "first": {
+    "ask": "use only list_all_orgs in my current dx project. how many orgs can you see? if there’s exactly one, return its alias and the first 15 characters of its org id. make no changes.",
+    "why": "expect one org. in your sandbox, open **Setup** → **Company Information**. compare the first 15 characters of the org id.[^15]\n\nif they differ, stop and review the alias. a sandbox refresh can change its org id.[^14]\n\nthis lookup reads local authorizations. it doesn’t prove live api access.[^11][^16]"
+  },
+  "sections": [
+    {
+      "h": "how do i run apex tests without allowing deploys?",
+      "md": "add `--tools run_apex_test` to the launch arguments. in json, append `\"--tools\", \"run_apex_test\"` inside the `args` array. restart the server.[^17]\n\nname the test class and ask for `RunSpecifiedTests` to keep the run small.[^12] if you limited tools in codex, add `run_apex_test` to `enabled_tools` too.[^8]"
+    },
+    {
+      "h": "can i pull metadata without giving it deploy access?",
+      "md": "add `--tools retrieve_metadata` alone. the full `metadata` toolset also includes `deploy_metadata`.[^3]\n\nname the files or give a manifest. otherwise, source tracking can carry deletions from the org into your project.[^10]\n\nkeep `--orgs dx-sandbox` in place. `ALLOW_ALL_ORGS` would open every org you’ve authorized locally.[^17]"
+    },
+    {
+      "h": "which server should i use for opportunities?",
+      "md": "for accounts, cases or opportunities, use [salesforce’s hosted mcp server](/mcp/salesforce). its `platform/sobject-reads` server can query records and inspect fields without creating, editing or deleting records.[^18]\n\nfor a sandbox or scratch org, add this server url.[^18]\n\n```text\nhttps://api.salesforce.com/platform/mcp/v1/sandbox/platform/sobject-reads\n```"
+    }
+  ],
+  "errors": [
+    {
+      "see": "your launch arguments include only `--orgs`",
+      "why": "dx also requires one of `--toolsets`, `--tools` or `--dynamic-tools`.",
+      "fix": "add `--toolsets orgs` to the launch arguments and restart the server.",
+      "src": [
+        17
+      ]
+    },
+    {
+      "see": "the sandbox appears in `sf org list` but the app misses it",
+      "why": "dx filters local authorizations against its `--orgs` list.",
+      "fix": "copy the sandbox alias into `--orgs` and restart. keep the other orgs out.",
+      "src": [
+        3,
+        16
+      ]
+    },
+    {
+      "see": "retrieving changes asks for files or a manifest",
+      "why": "the org lacks source tracking or has it turned off.",
+      "fix": "name the source files to retrieve or give the tool the full path to your package manifest.",
+      "src": [
+        10
+      ]
+    },
+    {
+      "see": "code analyzer rejects a folder or a large batch",
+      "why": "the mcp tool accepts up to 10 individual files per call.",
+      "fix": "send absolute file paths in batches of 10 or fewer.",
+      "src": [
+        13
+      ]
+    }
+  ],
+  "simpler": "starting a new dx project? salesforce offers standalone skills for claude code, codex and cursor.[^1][^19]\n\n```sh\nnpx skills add forcedotcom/sf-skills\n```\n\nfor a local code review, run `sf code-analyzer run` from your project folder. salesforce cli installs the analyzer plugin on first use. salesforce ended support for the analyzer’s mcp tools in june 2026.[^20][^13]",
+  "faq": [
+    {
+      "q": "why didn’t my ai app ask me to sign in?",
+      "a": "dx reads the encrypted authorization files already on your computer. leave passwords and access tokens out of the mcp configuration.[^mcp.salesforce-dx.credentials]"
+    },
+    {
+      "q": "can i use code analysis without connecting to an org?",
+      "a": "code analyzer usually works locally. the dx server still requires `--orgs` even with only `--toolsets code-analysis` enabled. use the analyzer cli directly to skip that requirement.[^13][^20]"
+    },
+    {
+      "q": "how do i disconnect a sandbox without deleting it?",
+      "a": "remove its alias from `--orgs` or remove the server from your app. to end the cli login too, run `sf org logout --target-org dx-sandbox` and confirm.[^17][^21]\n\nkeep your scratch org login if you don’t have its password. logging out can lock you out of that org.[^21]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "salesforce: dx mcp retirement and replacement",
+      "url": "https://github.com/forcedotcom/mcp/issues/46",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce cli: org access, toolsets and individual tools",
+      "url": "https://github.com/salesforcecli/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: core dx mcp tools and prerequisites",
+      "url": "https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-mcp-use-core-tools.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce cli: browser login and org aliases",
+      "url": "https://developer.salesforce.com/docs/platform/salesforce-cli-reference/guide/cli_reference_org_login_web.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce cli: list authorized orgs",
+      "url": "https://developer.salesforce.com/docs/platform/salesforce-cli-reference/guide/cli_reference_org_list.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce stack exchange: sandbox recovery after deletion",
+      "url": "https://salesforce.stackexchange.com/questions/18541/recover-a-sandbox-after-accidental-refresh-deletion",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code mcp server status and conflicts",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp tool permissions",
+      "url": "https://developers.openai.com/codex/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: mcp tool approvals and arguments",
+      "url": "https://cursor.com/docs/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce cli: metadata retrieval, local conflicts and deletions",
+      "url": "https://raw.githubusercontent.com/salesforcecli/mcp/main/packages/mcp-provider-dx-core/src/tools/retrieve_metadata.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce cli: list allowed orgs implementation",
+      "url": "https://raw.githubusercontent.com/salesforcecli/mcp/main/packages/mcp-provider-dx-core/src/tools/list_all_orgs.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce cli: apex test selection and results",
+      "url": "https://raw.githubusercontent.com/salesforcecli/mcp/main/packages/mcp-provider-dx-core/src/tools/run_apex_test.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: code analyzer mcp support and limits",
+      "url": "https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/mcp.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "veeva support: sandbox refreshes and new salesforce org ids",
+      "url": "https://support.veeva.com/hc/en-us/articles/7992221235227-How-Does-MyInsights-Studio-Handle-Sandbox-Refreshes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: 15 and 18 character org ids",
+      "url": "https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-shape-enable-org-shape.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce cli: local authorization filtering and org id fields",
+      "url": "https://raw.githubusercontent.com/salesforcecli/mcp/main/packages/mcp/src/utils/auth.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: install and configure the dx mcp server",
+      "url": "https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-mcp-server.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: hosted read-only sobject server",
+      "url": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/sobject-reads.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: install standalone development skills",
+      "url": "https://github.com/forcedotcom/sf-skills",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: run code analyzer from the cli",
+      "url": "https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/analyze.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce cli: log out of one org",
+      "url": "https://developer.salesforce.com/docs/platform/salesforce-cli-reference/guide/cli_reference_org_logout.html",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

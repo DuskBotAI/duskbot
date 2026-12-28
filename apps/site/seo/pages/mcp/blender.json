@@ -152,7 +152,7 @@
       ]
     }
   ],
-  "simpler": "want to know which objects share a material? in **Object Mode**, select one object that uses it. press `Shift + L` and choose **Material**. blender selects the visible objects that share it.[^16]",
+  "simpler": "want to know which objects share a material? in **Object Mode**, select one object that uses it. press `Shift + L` and choose **Material**. blender selects the objects that share it.[^16]",
   "faq": [
     {
       "q": "do i need an api key for textures or generated models?",

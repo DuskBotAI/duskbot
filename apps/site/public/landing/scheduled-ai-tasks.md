@@ -150,7 +150,7 @@ set **Sending on your behalf** to **Ask every time** to review each send through
 
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**claude vs chatgpt for writing, research and everyday work** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
+- [**claude vs chatgpt: which should you use?** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
 - [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
 - [**google ai vs chatgpt** when to search and when to stay in chat.](https://dusk.bot/vs/google-ai-vs-chatgpt)
 - [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)

@@ -1,9 +1,9 @@
 {
   "path": "/claude-code-from-your-phone",
   "type": "pillar",
-  "title": "How to use Claude Code from your phone with Remote Control",
+  "title": "Claude Code Remote Control: how to use it from your phone",
   "nav": "claude code from your phone",
-  "h1": "how do i use claude code from my phone?",
+  "h1": "claude code remote control: how to use it from your phone",
   "description": "Connect an iPhone or Android phone to Claude Code, approve commands and fix missed alerts. Use a cloud session for GitHub work with your laptop off.",
   "keyword": "claude code remote control",
   "keywords": [
@@ -19,7 +19,7 @@
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
     "at": "2026-12-28"
   },
   "tags": [
@@ -202,6 +202,27 @@
     "caption": "to review commands and file changes in dusk bot, set **Before it acts** to **Ask for approval**.[^13] under **Sending on your behalf**, choose **Ask every time** to review each send through a connected app."
   },
   "figures": [
-    {"kind":"places","at":"which setup do i need?","h":"where the work happens while you hold the phone","items":[{"pic":"computer","name":"remote control","text":"on your computer, which has to stay awake."},{"pic":"cloud","name":"a cloud session","text":"on anthropic's computers, from a fresh github copy."},{"pic":"phone","name":"dusk bot","text":"where the bot lives: your computer, your server or dusk cloud."}]}
+    {
+      "kind": "places",
+      "at": "which setup do i need?",
+      "h": "where the work happens while you hold the phone",
+      "items": [
+        {
+          "pic": "computer",
+          "name": "remote control",
+          "text": "on your computer, which has to stay awake."
+        },
+        {
+          "pic": "cloud",
+          "name": "a cloud session",
+          "text": "on anthropic's computers, from a fresh github copy."
+        },
+        {
+          "pic": "phone",
+          "name": "dusk bot",
+          "text": "where the bot lives: your computer, your server or dusk cloud."
+        }
+      ]
+    }
   ]
 }

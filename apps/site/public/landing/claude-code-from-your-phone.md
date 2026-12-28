@@ -1,10 +1,10 @@
 ---
-title: "How to use Claude Code from your phone with Remote Control"
+title: "Claude Code Remote Control: how to use it from your phone"
 description: "Connect an iPhone or Android phone to Claude Code, approve commands and fix missed alerts. Use a cloud session for GitHub work with your laptop off."
 url: https://dusk.bot/claude-code-from-your-phone
 ---
 
-# how do i use claude code from my phone?
+# claude code remote control: how to use it from your phone
 
 type `/remote-control` in the claude code session on your computer. in the claude app on iphone or android, tap **code** and open that session. [4]
 

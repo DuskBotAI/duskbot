@@ -30,6 +30,23 @@ these are list prices, as a visitor in the united states sees them. tax can come
 - **reports.** free can search the web and create files. pro adds research and lets you schedule a report to run every week. [1]
 - **projects and apps.** pro lets you keep more projects. it also adds claude in chrome, microsoft 365 and google workspace (beta). [1]
 
+## how much time does claude pro need to save?
+
+| plan | a month | minutes a week that cover it | left over at your numbers |
+| --- | --- | --- | --- |
+| claude pro [1] | $20 | 7 | $23 a month |
+| claude max [1] | $100 | 35 | $57 short |
+
+shown for $40 an hour and 15 minutes saved a week.
+
+**a two-hour wait for a reset doesn’t always cost you two hours.**
+
+if you spent that time on another job, count only the minutes you lost getting back into the first one. compare pro and max separately with free.
+
+we average 52 weeks over 12 months and subtract the monthly fee from the value of the time you save. [1]
+
+see also: [is claude max worth it](https://dusk.bot/ai-plans/is-claude-max-worth-it), [claude pricing](https://dusk.bot/ai-plans/claude)
+
 ## is claude pro worth it for writing or long documents?
 
 **try pro if free keeps making you wait halfway through revisions.** a long document alone is a poor reason to upgrade. anthropic lists the same maximum chat length for free and pro. how much fits depends on the model. [1]
@@ -44,8 +61,6 @@ these are list prices, as a visitor in the united states sees them. tax can come
 open **settings**, then **usage**. the clock under **current session** starts with your first message. the weekly reset has its own fixed day and time. [3]
 
 suppose you hit your weekly limit in claude code on wednesday. if your week resets on friday, a new session on thursday still won't let you chat on your plan. [2] if this happens most weeks, [compare pro and max](https://dusk.bot/ai-plans/claude-pro-vs-max).
-
-see also: [is claude max worth it](https://dusk.bot/ai-plans/is-claude-max-worth-it), [claude pricing](https://dusk.bot/ai-plans/claude)
 
 ## should i pay monthly or yearly for claude pro?
 

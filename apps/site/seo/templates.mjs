@@ -97,7 +97,7 @@ export function templates(ctx) {
   // three columns or more turn into one card per row on a phone (seo.css .stack). each cell carries its column's name for
   // that, and the roles are spelled out because safari drops a table's meaning once its parts are laid out as blocks
   const stacked = (html) => html.replace(/<table><thead><tr>([\s\S]*?)<\/tr><\/thead><tbody>([\s\S]*?)<\/tbody><\/table>/g, (all, head, body) => {
-    const names = [...head.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim());
+    const names = [...head.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1].replace(/<sup[\s\S]*?<\/sup>/g, '').replace(/<[^>]+>/g, '').trim());
     if (names.length < 3) return all;
     const rows = body.replace(/<tr>([\s\S]*?)<\/tr>/g, (_, cells) => { let i = 0; return `<tr role="row">${cells.replace(/<(th|td)([^>]*)>([\s\S]*?)<\/\1>/g, (__, tag, attrs, value) => { const n = i++; return n === 0 ? `<${tag}${attrs} role="rowheader">${value}</${tag}>` : `<${tag}${attrs} role="cell" data-label="${names[n]}"><span>${value}</span></${tag}>`; })}</tr>`; });
     return `<table class="stack" role="table"><thead role="rowgroup"><tr role="row">${head.replace(/<th/g, '<th role="columnheader"')}</tr></thead><tbody role="rowgroup">${rows}</tbody></table>`;
@@ -110,7 +110,7 @@ export function templates(ctx) {
   const hero = (r) => `<figure class="seo-hero"><img src="/art/seo/${sceneId(r.path)}.webp" srcset="/art/seo/${sceneId(r.path)}-660.webp 660w, /art/seo/${sceneId(r.path)}.webp 1320w" sizes="(max-width: 760px) 100vw, 660px" alt="${esc(r.alt)}" width="1320" height="528" loading="lazy" decoding="async">${ownScene(r.path) || composed(r) ? '' : '<i class="seo-drift d1" aria-hidden="true"></i><i class="seo-drift d2" aria-hidden="true"></i>'}<i class="seo-twinkle t1" aria-hidden="true"></i><i class="seo-twinkle t2" aria-hidden="true"></i></figure>`;
   const section = (h, body, cls = '') => `<section class="seo-sec${cls ? ' ' + cls : ''}" aria-labelledby="${slug(h)}"><h2 id="${slug(h)}">${esc(h)}</h2>\n${body}\n</section>`;
   const list = (items) => `<ul>${items.map((i) => `<li>${inline(i)}</li>`).join('')}</ul>`;
-  const sections = (r) => (r.sections || []).map((s) => section(s.h, md(s.md))).join('\n');
+  const sections = (r) => (r.sections || []).map((s) => section(s.h, `${s.show ? plans.show(r, s.show, s.h) : ''}${md(s.md)}`)).join('\n');
   // the table scrolls sideways inside its box on a narrow screen, so the box is a named, focusable region
   const table = (head, rows, label = 'table') => stacked(`<div class="table" role="region" aria-label="${esc(label)}" tabindex="0"><table><thead><tr>${head.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((c, i) => (i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`);
   // a row's sources back every cell in it, so they sit on the row's name
@@ -162,7 +162,7 @@ export function templates(ctx) {
   // the body each kind of page is built around
   const BODY = {
     // sections that may open with a table drawn from seo/facts/plans.json (seo/plans/template.mjs)
-    plan: (r) => { const first = r.sections.findIndex((s) => s.show); return r.sections.map((s, i) => section(s.h, `${s.show ? plans.show(r, s.show, s.h) : ''}${i === first ? plans.taxLine(r) : ''}${s.md ? md(s.md) : ''}`)).join('\n'); },
+    plan: (r) => { const first = r.sections.findIndex((s) => s.show && s.show.t !== 'agents'); return r.sections.map((s, i) => section(s.h, `${s.show ? plans.show(r, s.show, s.h) : ''}${i === first ? plans.taxLine(r) : ''}${s.md ? md(s.md) : ''}`)).join('\n'); },
 
     guide: (r) => `${r.table ? section(r.table.h, `${r.table.intro ? md(r.table.intro) : ''}${table(r.table.cols.map(esc), r.table.rows.map((row) => [inline(row.label) + srcRefs(row.src), ...row.cells.map((c) => inline(c) || '')]), r.table.h)}`) : ''}${sections(r)}${r.steps ? section(r.steps.h, `<ol class="seo-steps">${r.steps.items.map((s) => `<li>${inline(s)}</li>`).join('')}</ol>`) : ''}`,
 

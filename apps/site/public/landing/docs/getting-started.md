@@ -28,7 +28,7 @@ after the hello, the app asks which ai your bots think with:
 
 - **the one already signed in on this computer**, in one tap, when it finds one.
 - **free models**: no account and no card. a good way to start; switch any time.
-- **my plan**: claude, chatgpt, grok and others you already pay for. pick one and sign in the usual way.
+- **my plan**: claude, chatgpt, grok and others you already pay for. pick one and sign in the usual way. no plan yet? here is what [claude costs](https://dusk.bot/ai-plans/claude) and what [chatgpt costs](https://dusk.bot/ai-plans/chatgpt).
 
 - **rather use an api key?** add one under **settings**, **API keys** (anthropic, xai, openrouter, groq and anything that speaks the openai api).
 - **want it all local?** start ollama or lm studio and choose **use a local model** in a bot's model picker.

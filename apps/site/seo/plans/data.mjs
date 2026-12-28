@@ -76,6 +76,10 @@ export const jobCost = (m, job) => { const r = isLong(m, job) ? m.long : m; retu
 
 // ---- records ----
 const FN = {
+  // the month a vendor's prices were last read in full, for titles: {{asof claude}} is "December 2026"
+  asof: (v) => new Date(`${oldest(Object.keys(PLANS.vendors[v].plans).map((id) => planRead(plan(`${v}.${id}`))))}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }),
+  // five coding hours, forty coding hours: {{hours claude-opus-5-6 40}}
+  hours: (id, n) => jobMoney(jobCost(model(id), JOBS.coding) * Number(n)),
   year12: (p) => money(plan(p).month.value * 12, plan(p).currency),
   peryear: (p) => { const x = plan(p); return money(Math.round(yearly(x) / 12 * 100) / 100, x.currency); },
   yearly: (p) => money(yearly(plan(p)), plan(p).currency),

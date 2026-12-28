@@ -340,8 +340,10 @@
      "checked": "2026-12-28"
     },
     "open_source": {
-     "value": null,
-     "note": "not stated on https://docs.grok.com/build, https://grok.com/product/build or https://cursor.com"
+     "value": "yes, the terminal app, apache 2.0 licence",
+     "source": "https://github.com/xai-org/grok-build",
+     "label": "grok build on github: license",
+     "checked": "2026-12-28"
     },
     "instructions_file": {
      "value": "agents.md, or rule files in .cursor/rules",
@@ -368,7 +370,7 @@
      "checked": "2026-12-28"
     },
     "scheduled_runs": {
-     "value": "yes, automations run cloud agents on a schedule",
+     "value": "yes, automations run cloud agents on a schedule; /loop repeats a prompt in a session",
      "source": "https://docs.grok.com/build/agents-window/cloud-agent/automations",
      "label": "grok build docs: automations",
      "checked": "2026-12-28"
@@ -511,8 +513,10 @@
      "checked": "2026-12-28"
     },
     "scheduled_runs": {
-     "value": null,
-     "note": "no scheduler in the docs index at https://opencode.ai/docs or the cli command list"
+     "value": "yes, through github actions",
+     "source": "https://opencode.ai/docs/github/",
+     "label": "opencode docs: github",
+     "checked": "2026-12-28"
     },
     "remote_or_phone": {
      "value": "through the web app from a browser, no phone app listed",

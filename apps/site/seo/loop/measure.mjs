@@ -62,6 +62,12 @@ async function inspect({ gsc, state, siteUrl, paths, today, log }) {
   return index;
 }
 
+// a search the living list has no page for takes the one a person named for it in seo/loop/tracked.json
+export function withPages(tracked, seeds) {
+  const named = new Map((seeds?.keywords || []).filter((k) => k.page).map((k) => [k.q.toLowerCase(), k.page]));
+  return { ...tracked, keywords: tracked.keywords.map((k) => (k.page || !named.has(k.q.toLowerCase()) ? k : { ...k, page: named.get(k.q.toLowerCase()) })) };
+}
+
 // new searches join the tracked list by themselves: the ones people make most, a few a day, up to the list's size. ones the
 // loop added leave again once nobody searches them
 export function growTracked(tracked, pages, max = TRACKED_MAX) {
@@ -101,7 +107,7 @@ export async function measure({ gsc, nimble, anyapi, openings = async (t) => t, 
   log(`search console ${from} to ${until}: ${Object.keys(pages).length} pages seen`);
   const index = await inspect({ gsc, state, siteUrl, paths, today, log });
 
-  let tracked = growTracked(state.read('tracked.json', seeds), pages);
+  let tracked = growTracked(withPages(state.read('tracked.json', seeds), seeds), pages);
   tracked = await openings(tracked);
   let ranks = state.read('ranks.json', {}), answers = state.read('answers.json', { day: null, rows: [] });
   const quietly = (work) => async (item) => { try { await work(item); } catch (err) { if (!(err instanceof BudgetSpent)) throw err; } };

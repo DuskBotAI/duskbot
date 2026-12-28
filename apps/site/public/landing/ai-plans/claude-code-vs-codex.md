@@ -12,13 +12,37 @@ by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources 
 
 paying $200 up front saves $40. [1] pick codex for automatic github reviews. [2] text replies on chatgpt instant also leave your codex allowance intact. [3]
 
+## what's the difference between claude code and codex?
+
+|  | claude code | codex |
+| --- | --- | --- |
+| models | own only, claude models | openai models by default, others through custom providers |
+| where you use it | terminal, vs code, jetbrains, desktop app, browser, phone app | terminal, editor extension, chatgpt desktop app, web, phone app |
+| where it runs | your machine, or anthropic's cloud | your machine, or openai's cloud |
+| what it does without asking | auto mode, a model reviews actions; manual mode asks first | auto preset, edits and runs inside the folder, asks beyond it |
+| sandbox | yes for shell commands, off until you turn it on | yes, on by default, with network access off |
+| scheduled runs | yes, in anthropic's cloud, in the desktop app or in a session | yes, scheduled tasks that run in the background |
+| from your phone | yes, remote control from the claude phone app or a browser | yes, from the chatgpt phone app |
+| open source | no, all rights reserved | yes, the cli, apache 2.0 licence |
+| a limit to know | no shell sandbox on native windows, only in wsl2 | cloud tasks do not let you change the default model |
+
+**where this was read**
+
+- on the makers' own pages, last read 28 dec 2026
+- claude code: [llm gateway](https://code.claude.com/docs/en/llm-gateway), [overview](https://code.claude.com/docs/en/overview), [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web), [permission modes](https://code.claude.com/docs/en/permission-modes), [sandboxing](https://code.claude.com/docs/en/sandboxing), [scheduled tasks](https://code.claude.com/docs/en/routines), [remote control](https://code.claude.com/docs/en/remote-control), [licence](https://raw.githubusercontent.com/anthropics/claude-code/main/LICENSE.md)
+- codex: [advanced configuration](https://learn.chatgpt.com/docs/config-file/config-advanced), [codex cloud](https://learn.chatgpt.com/docs/cloud), [codex on mobile](https://learn.chatgpt.com/docs/mobile), [approvals and security](https://learn.chatgpt.com/docs/agent-approvals-security), [scheduled tasks](https://learn.chatgpt.com/docs/automations), [licence](https://raw.githubusercontent.com/openai/codex/main/LICENSE), [workspace model availability](https://learn.chatgpt.com/docs/enterprise/workspace-model-availability)
+
+**pick codex if you want a sandbox in powershell on windows.**
+
+codex runs natively with its sandbox on and network access off by default. claude code runs on windows too. to sandbox its shell commands, run it in wsl2 and turn the sandbox on.
+
 ## does chat count against my coding limit?
 
 **claude chat and claude code share an allowance.** if you spend the morning drafting a design document in claude, you'll have less left to build the feature that afternoon. [4]
 
 on chatgpt plus, you can ask instant to explain a failing test without using your codex allowance. if chatgpt switches to higher reasoning, that part counts. so do voice and image generation. [3]
 
-see also: [claude code alternatives](https://dusk.bot/alternatives/claude-code), [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code), [claude vs chatgpt](https://dusk.bot/vs/claude-vs-chatgpt)
+see also: [claude code alternatives](https://dusk.bot/alternatives/claude-code), [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code)
 
 ## how many messages do i get with claude code or codex?
 
@@ -41,13 +65,16 @@ on chatgpt plus, openai is rolling out a 5-hour limit and a weekly limit, shared
 **if you regularly run out and can switch tools, try both before upgrading.** first, see which limit stopped you. type `/usage` in [claude code](https://dusk.bot/ai-plans/claude-code) or `/status` in the [codex cli](https://dusk.bot/ai-plans/codex). [6] [2]
 
 ```
-claude pro and chatgpt plus    $40 a month
-claude max                     $100 a month
-chatgpt pro 100                $100 a month
+a month
+claude pro and chatgpt plus  $40
+claude max                   $100
+chatgpt pro 100              $100
 ```
 
 - **you run out before lunch with plenty left for the week.** chatgpt pro 100 removes the session limit. [7] at $100 a month, claude max keeps both limits. each rises to 5 times the allowance on claude pro. [1]
 - **you've used up the week by thursday.** a fresh session won't refill a weekly allowance. open **settings** and select **usage** in claude or chatgpt to find your weekly reset time. [4] [3]
+
+see also: [claude vs chatgpt](https://dusk.bot/vs/claude-vs-chatgpt)
 
 ## which costs less if i code all year?
 
@@ -56,11 +83,11 @@ chatgpt pro 100                $100 a month
 say you use claude code year-round and want codex to review pull requests in your two busiest months.
 
 ```
-claude pro, paid yearly           $200
-plus for two months               $40
-total for the year                $240
+claude pro, paid yearly       $200
+plus for two months           $40
+total for the year            $240
 
-plus alone for 12 months          $240
+plus alone for 12 months      $240
 ```
 
 ## how can i tell which agent writes better code?

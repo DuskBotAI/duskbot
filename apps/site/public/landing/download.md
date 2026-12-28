@@ -37,7 +37,7 @@ mac (macos 12+), windows 10 or 11, or ubuntu 24.04.
 
 **an ai**
 
-claude, chatgpt, gemini, grok or another ai you use. an api key or a local model works too. no ai yet? the app comes with free models: no account, no card.
+claude, chatgpt, gemini, grok or another ai you use. an api key or a local model works too. see what [claude](https://dusk.bot/ai-plans/claude) and [chatgpt](https://dusk.bot/ai-plans/chatgpt) cost. no ai yet? the app comes with free models: no account, no card.
 
 first time? [the two minute guide](https://dusk.bot/docs/getting-started). comfortable with servers? [run it on your own](https://dusk.bot/docs/your-own-server).
 

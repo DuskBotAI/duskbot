@@ -6,7 +6,7 @@ order: 3
 art: s-mobile
 ---
 
-your bots keep running where they live. your phone is a window onto them: send messages, watch replies arrive, stop a bot, and tap **allow** on an approval without walking back to your desk.
+your bots keep running where they live. your phone is a window onto them: send messages, watch replies arrive, stop a bot, and tap **allow** on an approval without walking back to your desk. for claude code by itself, see [claude code remote control](/claude-code-from-your-phone).
 
 ## get the app
 

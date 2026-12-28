@@ -16,8 +16,8 @@
   "answer": "yes, grok can turn text or a photo into a video with sound.[^1][^2] the x subscription includes video on premium ({{plans.grok.premium.month}} a month), super and ultra.[^3] free and plus don't include it.[^3] open a regular grok chat and describe the video you want.[^1]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -56,11 +56,11 @@
     },
     {
       "h": "why did my 720p grok video come out at 480p?",
-      "md": "**grok drops to {{products.grok-video.fallback_resolution}} when you reach your plan's 720p cap.**[^products.grok-video.fallback_resolution] save the prompt for when 720p is available again. grok's help article gives no cap size or separate reset time.[^5]\n\nthe two [grok video limits](/guides/grok-video-limit) work differently. the 720p cap lowers resolution. the weekly allowance controls how much you can generate before paying extra.[^1]\n\n- **video generation stops altogether.** open **Settings → Usage** to see your weekly reset time and how much each product used.[^1] video draws on the same weekly allowance as chat.[^1] paid features pause when that allowance runs out unless you have extra usage credits.[^1]\n- **the clip has a grok watermark.** grok adds it to identify ai work. there's no switch to remove it.[^5] spacexsi's rules also prohibit hiding or changing it.[^1] if your brief requires footage without a watermark, use original footage.\n- **grok refuses the prompt.** video requests follow spacexsi's moderation rules.[^4][^6]\n\nbefore generating more clips, check whether **Auto Top Up** is on. it can buy more credits when your balance gets low.[^1]"
+      "md": "**grok drops to {{products.grok-video.fallback_resolution}} when you reach your plan's 720p cap.**[^products.grok-video.fallback_resolution] save the prompt for when 720p is available again. grok's help article gives no cap size or separate reset time.[^5]\n\nthe two [grok video limits](/guides/grok-video-limit) work differently. the 720p cap lowers resolution. the weekly allowance controls how much you can generate before paying extra.[^1]\n\n- **video generation stops altogether.** open **Settings → Usage** to see your weekly reset time and how much each product used.[^1] video draws on the same weekly allowance as chat.[^1] paid features pause when that allowance runs out unless you have extra usage credits.[^1]\n- **the clip has a grok watermark.** grok adds it to identify ai work. there's no switch to remove it.[^5] spacexsi's rules also prohibit hiding or changing it.[^1] if your brief requires footage without a watermark, use original footage.\n- **grok refuses the prompt.** video requests go through spacexsi's moderation.[^4][^6] if a harmless request keeps getting blocked, send feedback from help in the app.[^8]\n\nbefore generating more clips, check whether **Auto Top Up** is on. it can buy more credits when your balance gets low.[^1]"
     },
     {
       "h": "how much does the grok video api cost?",
-      "md": "**for `grok-imagine-video`, output costs {{products.grok-video-api.output_480p}} at 480p or {{products.grok-video-api.output_720p}} at 720p.**[^7]\n\ntext input costs nothing on that model. an input image adds $0.002 and input video costs $0.01 per second.[^7] use the [grok plan comparison](/ai-plans/grok) for subscription prices.\n\nfor text to video, set `duration` from 1 to 15 seconds. the default is 8 seconds.[^6] in reference-to-video mode, reference images guide the generated clip. on `grok-imagine-video`, that clip can last up to {{products.grok-video-api.reference_duration}}.[^products.grok-video-api.reference_duration]\n\nmaking a vertical clip from a landscape photo? crop the photo to 9:16 first. in image-to-video mode, the api follows the photo's proportions and ignores `aspect_ratio`.[^6]\n\ndownload the result if you want to keep it. the api returns a temporary video link.[^6]"
+      "md": "**the cheapest model costs $0.02 per second of video at 480p.**[^9] spacexsi recommends that one, `grok-imagine-video-1.5-lite`, for simple videos.[^6]\n\n| price per second | 480p | 720p | 1080p |\n| --- | --- | --- | --- |\n| `grok-imagine-video-1.5-lite`[^9] | $0.02 | $0.03 | $0.14 |\n| `grok-imagine-video-1.5`[^10] | $0.08 | $0.14 | $0.25 |\n| `grok-imagine-video`[^7] | $0.05 | $0.07 | no |\n\ntext input is free on all three. an input image adds $0.01 on the two 1.5 models.[^9][^10] on the original, an image adds $0.002 and input video costs $0.01 per second.[^7] use the [grok plan comparison](/ai-plans/grok) for subscription prices.\n\nfor text to video, set `duration` from 1 to 15 seconds. the default is 8 seconds.[^6] in reference-to-video mode, reference images guide the generated clip. on `grok-imagine-video`, that clip can last up to {{products.grok-video-api.reference_duration}}.[^products.grok-video-api.reference_duration]\n\nmaking a vertical clip from a landscape photo? crop the photo to 9:16 first. in image-to-video mode, the api follows the photo's proportions and ignores `aspect_ratio`.[^6]\n\ndownload the result if you want to keep it. the api returns a temporary video link.[^6]"
     }
   ],
   "faq": [
@@ -120,6 +120,16 @@
     {
       "label": "grokshelf on choosing video mode in the chat box",
       "url": "https://grokshelf.com/guides/grok-imagine-not-working",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok-imagine-video-1.5-lite api prices by resolution",
+      "url": "https://docs.grok.com/developers/models/grok-imagine-video-1.5-lite",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok-imagine-video-1.5 api prices by resolution",
+      "url": "https://docs.grok.com/developers/models/grok-imagine-video-1.5",
       "checked": "2026-12-29"
     }
   ],

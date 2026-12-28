@@ -44,7 +44,7 @@
     "them_title": "a device that still runs google assistant",
     "them": [
       "you rely on interpreter mode there. gemini on android lacks that mode.[^3]",
-      "you listen to podcasts through a service the gemini mobile app doesn't support.[^3]"
+      "you want podcasts or news by voice. google lists both as not supported in gemini on android yet.[^3]"
     ],
     "dusk_title": "gemini on android",
     "dusk": [
@@ -142,11 +142,11 @@
   "sections": [
     {
       "h": "where did the switch to google assistant button go?",
-      "md": "**google removed the shortcut from gemini's account menu.**[^2] by september 28, 2026, 9to5google found it missing with google app 17.60 stable and 17.62 beta.[^2]\n\nif you want to [turn off gemini](/guides/turn-off-gemini), you can still choose what happens when you reach for your phone.\n\nmenus vary by phone.[^products.gemini-android.power_path]\n\n- **stop the power button opening gemini.** try **{{products.gemini-android.power_path}}** or search settings for `power`, `side button` or `gesture`.[^products.gemini-android.power_search]\n- **remove the default assistant.** try **{{products.gemini-android.assistant_path}}** or search settings for `digital assistant app`.[^products.gemini-android.assistant_search] you can also choose another assistant app there.[^products.gemini-android.assistant_path]\n- **stop voice activation alone.** in gemini, open **{{products.gemini-android.voice_match_path}}** and turn off **hey google**.[^products.gemini-android.voice_match_path]"
+      "md": "**google removed the shortcut from gemini's account menu.**[^2] by september 28, 2026, 9to5google found it missing with google app 17.60 stable and 17.62 beta.[^2]\n\nif you want to [turn off gemini](/guides/turn-off-gemini), you can still choose what happens when you reach for your phone.\n\nmenus vary by phone.[^products.gemini-android.power_path]\n\n- **stop the power button opening gemini.** try **{{products.gemini-android.power_path}}** or search settings for `power`, `side button` or `gesture`.[^products.gemini-android.power_search]\n- **remove the default assistant.** try **{{products.gemini-android.assistant_path}}** or search settings for `digital assistant app`.[^products.gemini-android.assistant_search] you can also choose another assistant app there.[^products.gemini-android.assistant_path]\n- **stop voice activation alone.** in gemini, open **menu → your profile picture → settings → talk to gemini hands-free** and turn off **hey google**.[^products.gemini-android.assistant_return]"
     },
     {
       "h": "where does google assistant still work?",
-      "md": "**in a car, it matters which device runs the software.**[^7] android auto follows your phone. cars with google built-in kept assistant after the mobile cutoff, though some cars already offer gemini.[^7]\n\n- **watches and headphones.** the phone rollout included paired wear os watches and compatible headphones or earbuds.[^7]\n- **tvs.** some tvs still answer hey google through assistant.[^10] the september change left tvs alone.[^7] google gave no single tv cutoff date in its announcement.[^4]\n- **speakers and smart displays.** google says you'll need to take action to upgrade.[^8] the change applies across your household, and android authority reports you can't reverse it.[^9] check compatibility first. some third-party speakers may keep limited assistant support, and sonos commands can stop working.[^9]\n\nbefore you move your home over, look for **google home → profile picture → home settings → set up gemini for home**. if the banner is missing, look for **early access** at the bottom of home settings.[^9]"
+      "md": "**in a car, it matters which device runs the software.**[^7] android auto follows your phone. cars with google built-in kept assistant after the mobile cutoff, though some cars already offer gemini.[^7]\n\n- **watches and headphones.** the phone rollout included paired wear os watches and compatible headphones or earbuds.[^7]\n- **tvs.** some tvs still answer hey google through assistant.[^10] the september change left tvs alone.[^7] google gave no single tv cutoff date in its announcement.[^4]\n- **speakers and smart displays.** the upgrade is free, but it doesn't happen by itself. if you never upgrade, google says its own speakers and displays stop working once assistant is discontinued, and other brands' may too.[^8]\n- **the whole home moves.** the change applies across your household, and android authority reports you can't reverse it.[^9] check compatibility first. after the switch, some third-party speakers may keep limited assistant support, and sonos commands can stop working.[^9]\n\nbefore you move your home over, look for **google home → profile picture → home settings → set up gemini for home**. if the banner is missing, look for **early access** at the bottom of home settings.[^9]"
     },
     {
       "h": "why did my good morning routine stop working?",
@@ -244,8 +244,8 @@
   ],
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "voice": 2

@@ -15,8 +15,8 @@
   "answer": "to hide the prompt in google docs, choose gemini → bottom bar preferences → turn off.[^2] to disable gemini across workspace, open google drive → settings → settings → privacy → manage workspace smart feature settings.[^products.google-workspace-smart-features.drive_path] turn off smart features in google workspace and click save.[^1] you also lose automatic calendar events from gmail and personalized drive search.[^1]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -51,11 +51,11 @@
     },
     {
       "h": "does the setting carry over to my phone?",
-      "md": "**google says smart feature changes apply across {{products.google-workspace-smart-features.scope}}.**[^products.google-workspace-smart-features.scope] that includes the account you use in another browser.[^1]\n\non a phone, use the gmail app. google supports changing smart feature settings there on {{products.google-workspace-smart-features.mobile_devices}}.[^products.google-workspace-smart-features.mobile_devices]\n\non android, open **gmail → menu → settings → your gmail address**.[^7] under **general**, tap **google workspace smart features** and uncheck **smart features in google workspace**.[^7]\n\non iphone or ipad, select **iphone & ipad** in [google's smart feature instructions](https://support.google.com/mail/answer/15604322?hl=en) for the gmail app steps.[^1]\n\nif gmail didn't notify you about the change, update the app.[^1] google warns that some changes you make on a computer don't show up in mobile gmail.[^1]"
+      "md": "**google says smart feature changes apply across {{products.google-workspace-smart-features.scope}}.**[^products.google-workspace-smart-features.scope] that includes the account you use in another browser.[^1]\n\non a phone, use the gmail app. google supports changing smart feature settings there on {{products.google-workspace-smart-features.mobile_devices}}.[^products.google-workspace-smart-features.mobile_devices]\n\non android, open **gmail → menu → settings → data privacy → google workspace smart features**.[^9] uncheck **smart features in google workspace**.[^9]\n\non iphone or ipad, open **gmail → menu → settings → data privacy → google workspace smart features**. turn off **smart features in google workspace** and tap **done**.[^10]\n\nif gmail didn't notify you about the change, update the app.[^1] google warns that some changes you make on a computer don't show up in mobile gmail.[^1]"
     },
     {
       "h": "what if the switch is missing at work or school?",
-      "md": "**ask your administrator about gemini in workspace.** turning off access to the standalone gemini app leaves the ai features inside workspace alone.[^4]\n\nhere's a request you can copy.\n\n```\ni can't find the workspace smart features switch. could you turn off gemini in google docs for my group? please tell me which other apps that would affect before you make the change.\n```\n\n**for the administrator**, google requires a super administrator for these steps.[^4] the feature access panel covers {{products.gemini-workspace-admin.supported_editions}}.[^products.gemini-workspace-admin.supported_editions]\n\n1. in the google admin console, open **{{products.gemini-workspace-admin.console_path}}**.[^products.gemini-workspace-admin.console_path]\n2. click **feature access**. to limit the change to certain people, select an organizational unit or configuration group.[^4]\n3. find the service listing drive and docs. google groups them with sheets, slides, forms, drawings, vids and apps script.[^4]\n4. click **edit** beside the service, choose **off**, then click **save**.[^4]\n\nif someone in the department still has access, look at their configuration group. {{products.gemini-workspace-admin.group_priority}}.[^products.gemini-workspace-admin.group_priority]"
+      "md": "**ask your administrator about gemini in workspace.** turning off access to the standalone gemini app leaves the ai features inside workspace alone.[^4]\n\nhere's a request you can copy.\n\n```\ni can't find the workspace smart features switch. could you turn off gemini in google docs for my group? please tell me which other apps that would affect before you make the change.\n```\n\n**for the administrator**, google requires a super administrator for these steps.[^4] the feature access panel covers {{products.gemini-workspace-admin.supported_editions}}.[^products.gemini-workspace-admin.supported_editions]\n\nbusiness plans aren't on that list. an admin there can set workspace smart features to off by default, but people can turn them back on in their own settings.[^11]\n\n1. in the google admin console, open **{{products.gemini-workspace-admin.console_path}}**.[^products.gemini-workspace-admin.console_path]\n2. click **feature access**. to limit the change to certain people, select an organizational unit or configuration group.[^4]\n3. find the service listing drive and docs. google groups them with sheets, slides, forms, drawings, vids and apps script.[^4]\n4. click **edit** beside the service, choose **off**, then click **save**.[^4]\n\nif someone in the department still has access, look at their configuration group. {{products.gemini-workspace-admin.group_priority}}.[^products.gemini-workspace-admin.group_priority]"
     },
     {
       "h": "how do i know gemini is off?",
@@ -119,6 +119,21 @@
     {
       "label": "zdnet on gemini buttons that remain after turning off smart features",
       "url": "https://www.zdnet.com/article/turn-off-gemini-in-google-apps-gmail-photos-chrome/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help, smart feature steps in the gmail app on android",
+      "url": "https://support.google.com/mail/answer/15604322?hl=en&co=GENIE.Platform%3DAndroid",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help, smart feature steps in the gmail app on iphone and ipad",
+      "url": "https://support.google.com/mail/answer/15604322?hl=en&co=GENIE.Platform%3DiOS",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google workspace admin help on smart feature defaults",
+      "url": "https://knowledge.workspace.google.com/admin/security/manage-google-workspace-smart-features-for-your-users",
       "checked": "2026-12-29"
     }
   ],

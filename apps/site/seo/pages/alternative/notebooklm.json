@@ -45,7 +45,7 @@
     "them_title": "gemini notebook",
     "them": [
       "you want citations alongside answers drawn from your own sources.[^products.notebooklm.sources_shown]",
-      "you want the app to decline a question when your sources lack the answer.[^products.notebooklm.known_limit]",
+      "you want the app to decline a question when your sources lack the answer.[^products.notebooklm.known_limit] turn its web app off first.[^16]",
       "you want a video overview of the same reading material.[^products.notebooklm.video_generation]"
     ],
     "dusk_title": "an alternative",
@@ -85,7 +85,7 @@
         "cells": [
           "local file chat",
           "free download",
-          "unverified",
+          "yes[^15]",
           "meeting transcripts. xda found no podcast generator.[^11]",
           "web search starts on"
         ],
@@ -136,7 +136,7 @@
         "label": "claude projects",
         "cells": [
           "let colleagues question a draft",
-          "team standard {{plans.claude.team.month}} per seat monthly, at least {{plans.claude.team.min_seats}} seats[^plans.claude.team.month][^plans.claude.team.min_seats]",
+          "from {{plans.claude.free.month}} for up to 5 projects. sharing needs team, {{plans.claude.team.month}} per standard seat monthly, at least {{plans.claude.team.min_seats}} seats[^plans.claude.team.month][^plans.claude.team.min_seats]",
           "unverified",
           "unverified",
           "the beta lacks sharing"
@@ -163,7 +163,7 @@
   "sections": [
     {
       "h": "which open source notebooklm alternative keeps files on my computer?",
-      "md": "**start with anythingllm desktop if you want to skip docker.**[^5]\n\nit runs on macos, windows and linux. pick a local model or let the app recommend one for your hardware.[^5] web search starts on from your first chat. keep private material out of web searches.[^5]\n\nswitch the workspace from **chat** to **query**. in xda's review, query declined questions when it found no matching document context.[^11]\n\nopen notebook takes more setup. its default docker configuration exposes the app and api on every network interface without a password.[^1]\n\nbefore starting it on a shared network, change the port mappings in `docker-compose.yml` to `127.0.0.1:8502:8502` and `127.0.0.1:5055:5055`.[^1]\n\nits fallback encryption key is public.[^1] on a new install, set `OPEN_NOTEBOOK_ENCRYPTION_KEY` in `.env` beside `docker-compose.yml` to a long random secret before saving provider keys. keep that secret. preserve your existing custom key when upgrading.[^1]\n\nopen **manage → models**, find ollama and choose **add configuration**. enter a name and ollama's local base url. choose **add configuration**, then **test**.[^1]\n\nopen **models** and add a local language model and an embedding model. under **{{products.open-notebook.default_assignments}}**, choose **auto-assign defaults** or select your local models yourself.[^1]"
+      "md": "**start with anythingllm desktop if you want to skip docker.**[^5]\n\nit runs on macos, windows and linux. pick a local model or let the app recommend one for your hardware.[^5] web search starts on from your first chat. keep private material out of web searches.[^5] the app also sends anonymous usage data to its maker. turn that off under **privacy** in the sidebar.[^15]\n\nswitch the workspace from **chat** to **query**. in xda's review, query declined questions when it found no matching document context.[^11]\n\nxda's reviewer tried three open source options and recommended a different one, surfsense. it's built more for teams, and you can use the hosted version or run it yourself.[^11] open notebook is still our pick for one person who wants podcasts and local models.\n\nopen notebook takes more setup, and xda found it slow with local models.[^11] its default docker configuration exposes the app and api on every network interface without a password.[^1]\n\nbefore starting it on a shared network, change the port mappings in `docker-compose.yml` to `127.0.0.1:8502:8502` and `127.0.0.1:5055:5055`.[^1]\n\nits fallback encryption key is public.[^1] on a new install, set `OPEN_NOTEBOOK_ENCRYPTION_KEY` in `.env` beside `docker-compose.yml` to a long random secret before saving provider keys. keep that secret. preserve your existing custom key when upgrading.[^1]\n\nopen **manage → models**, find ollama and choose **add configuration**. enter a name and ollama's local base url. choose **add configuration**, then **test**.[^1]\n\nopen **models** and add a local language model and an embedding model. under **{{products.open-notebook.default_assignments}}**, choose **auto-assign defaults** or select your local models yourself.[^1]"
     },
     {
       "h": "which alternative can turn my notes into a podcast?",
@@ -175,7 +175,7 @@
     },
     {
       "h": "where can i write a draft with my team?",
-      "md": "**even with chat access, reviewers can see every project chat and download every file.**[^7] if they should see only the draft, put it in a separate project before inviting them.\n\nin chatgpt, open **share → only those invited**. enter each reviewer's email and choose **chat**. editors can remove files and invite others.[^7]\n\nwrite in canvas. teammates can branch a chat to try another version, but they can't work in the same chat simultaneously.[^7] when a reply captures a decision, open its message menu and choose **add to project sources**.[^7] keep the original evidence alongside that decision.\n\non personal accounts, openai can use shared project data for training only if the owner and every contributor enable **improve the model for everyone**.[^7] openai stores data in the us and other countries.[^products.chatgpt.data_stored_in]\n\nfor claude, choose a classic project on team or enterprise. you can share within your organization if its owner allows sharing.[^8] **can view** lets colleagues ask questions without editing the project.[^8] keep the original if you upgrade. deleting it also removes its chats from the new project.[^8]"
+      "md": "**even with chat access, reviewers can see every project chat and download every file.**[^7] if they should see only the draft, put it in a separate project before inviting them.\n\nin chatgpt, open **share → only those invited**. enter each reviewer's email and choose **chat**. editors can remove files and invite others.[^7]\n\nwrite in canvas. teammates can branch a chat to try another version, but they can't work in the same chat simultaneously.[^7] when a reply captures a decision, open its message menu and choose **add to project sources**.[^7] keep the original evidence alongside that decision.\n\non personal accounts, openai can use shared project data for training only if the owner and every contributor enable **improve the model for everyone**.[^7] in a private project, your own switch decides.[^7] openai stores data in the us and other countries.[^products.chatgpt.data_stored_in]\n\nfor claude, choose a classic project on team or enterprise. you can share within your organization if its owner allows sharing.[^8] **can view** lets colleagues ask questions without editing the project.[^8] keep the original if you upgrade. deleting it also removes its chats from the new project.[^8]"
     },
     {
       "h": "do i need to switch to get a notebooklm api?",
@@ -207,8 +207,8 @@
   ],
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "voice": 2,
@@ -282,6 +282,16 @@
     {
       "label": "google on exporting reports, data tables and citations from gemini notebook",
       "url": "https://support.google.com/gemininotebook/answer/16206563?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anythingllm's repository on citations and telemetry",
+      "url": "https://github.com/Mintplex-Labs/anything-llm",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on the web app and other connected apps in gemini notebook",
+      "url": "https://support.google.com/gemininotebook/answer/18784282?hl=en",
       "checked": "2026-12-29"
     }
   ]

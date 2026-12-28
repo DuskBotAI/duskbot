@@ -11,11 +11,11 @@
     "when is grok 5 coming out",
     "grok 5"
   ],
-  "answer": "as of 29 december 2026, spacexsi hasn't announced a grok 5 release date.[^1][^2] the company said in january that grok 5 was in training.[^3] elon musk's christmas eve post about a beta referred to grok 4.8.[^4] grok 4.7 remains the newest chat model spacexsi lists for the web and api.[^1][^5]",
+  "answer": "as of 29 december 2026, grok 5 has no release date.[^1][^2] elon musk's latest hint came on 10 november, when he said it should beat claude opus 5.5, “maybe” in 2 or 3 months.[^7] that points to january or february 2027. he missed an earlier target of early 2026.[^6] on 24 december he promised a beta of grok 4.8 “shortly after christmas”.[^4] grok 4.7 was still the newest model in spacexsi's docs when we checked early on 29 december.[^5]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -47,11 +47,11 @@
     },
     {
       "h": "what did musk mean by “2 or 3 months”?",
-      "md": "**someone asked musk how grok 4.8 compared with claude opus 5.5.** his answer on 10 november covered two versions of grok.[^7]\n\nmusk said 4.8 fell short of opus 5.5. he used the word “maybe” when discussing how long grok 5 might take to beat it.[^7] he gave no date for opening grok 5 to the public.[^7]\n\nthere's another problem with working forward from his earlier dates. musk changed which model he wanted to release as grok 4.8. on 24 december he chose the model he'd previously called grok 4.9.[^4]\n\nhe left open which model would take the 4.9 name.[^4] that makes the old gap between 4.8 and 4.9 a poor basis for dating grok 5."
+      "md": "**someone asked musk how grok 4.8 compared with claude opus 5.5.** his answer on 10 november covered two versions of grok.[^7]\n\nmusk said 4.8 fell short of opus 5.5. he used the word “maybe” when discussing how long grok 5 might take to beat it.[^7] he gave no date for opening grok 5 to the public.[^7] count forward from 10 november and you land between 10 january and 10 february 2027.\n\nthere's another problem with working forward from his earlier dates. musk changed which model he wanted to release as grok 4.8. on 24 december he chose the model he'd previously called grok 4.9.[^4]\n\nhe left open which model would take the 4.9 name.[^4] that makes the old gap between 4.8 and 4.9 a poor basis for dating grok 5."
     },
     {
       "h": "which december reports are about grok 5?",
-      "md": "**the 20-day training estimate and the 56.8 benchmark score concern different models.**[^9][^8]\n\n- **reported by tesla north on 25 december.** musk estimated about 20 days to train a model he described as having 3.6 trillion parameters.[^9] he had described its job as teaching and grading other models. he didn't call it grok 5.[^10]\n- **reported by tesla north on 27 december.** the 56.8 score came from musk's chart for grok 4.8. tesla north couldn't find 4.8 on the public artificial analysis leaderboard that morning.[^8]\n- **rumor about grok 5.** geo toolbox describes the 1.5 million token context window as an estimate.[^11] the maker's model table has no grok 5 entry to back that number.[^5]\n\nif you're planning to send a long document through the api, use the context column for the model you'll call. grok 4.7 has a {{products.grok-api.grok_47_context}} token window there.[^products.grok-api.grok_47_context] once your prompt reaches {{products.grok-api.grok_47_long_context_threshold}} tokens, the higher rates apply to every token in that request.[^products.grok-api.grok_47_long_context_threshold]"
+      "md": "**the 20-day training estimate and the 56.8 benchmark score concern different models.**[^9][^8]\n\n- **reported by tesla north on 25 december.** musk estimated about 20 days to train a model he described as having 3.6 trillion parameters.[^9] on 22 december he'd described its job as teaching and grading other models. he didn't call it grok 5.[^10]\n- **reported by tesla north on 27 december.** the 56.8 score came from musk's chart for grok 4.8. tesla north couldn't find 4.8 on the public artificial analysis leaderboard that morning.[^8]\n- **reported by wccftech on 28 december.** a tipster on x said grok 4.8 would likely arrive on tuesday 29 december.[^14] that tip isn't about grok 5. spacexsi's release notes had no grok 4.8 entry when we checked early that day.[^1][^2]\n- **rumor about grok 5.** in a post updated on 7 december, geo toolbox describes the 1.5 million token context window as an estimate.[^11] the maker's model table has no grok 5 entry to back that number.[^5]\n\nif you're planning to send a long document through the api, use the context column for the model you'll call. grok 4.7 has a {{products.grok-api.grok_47_context}} token window there.[^products.grok-api.grok_47_context] once your prompt reaches {{products.grok-api.grok_47_long_context_threshold}} tokens, the higher rates apply to every token in that request.[^products.grok-api.grok_47_long_context_threshold]"
     },
     {
       "h": "where can i use the newest grok today?",
@@ -59,7 +59,7 @@
     },
     {
       "h": "how will i know when grok 5 is out?",
-      "md": "**look for a release note that names the product you use.** the web app and the api have separate release records.[^1][^2]\n\n1. **for chat**, open the [grok changelog](https://grok.com/product/grok/changelog) and select **grok**. the header says 20 december 2026. the grok tab itself says 3 october 2026.[^1] read the date beside the model announcement.\n2. **for your account**, find the mode the announcement names. open the picker and see whether you can select it. the 4.7 announcement shows why a mode name matters even when you're looking for a version number.[^1]\n3. **for developers**, find `grok 5` in the [api release notes](https://docs.grok.com/developers/release-notes.md). then look under **text api pricing** in the [models list](https://docs.grok.com/developers/models.md). copy the exact model name from there before changing your request.[^2][^5]"
+      "md": "**look for a release note that names the product you use.** the web app and the api have separate release records.[^1][^2]\n\n1. **for chat**, open the [grok changelog](https://grok.com/product/grok/changelog) and select **grok**. early on 29 december, the header said 20 december 2026 and the grok tab itself said 3 october 2026.[^1] read the date beside the model announcement.\n2. **for your account**, find the mode the announcement names. open the picker and see whether you can select it. the 4.7 announcement shows why a mode name matters even when you're looking for a version number.[^1]\n3. **for developers**, find `grok 5` in the [api release notes](https://docs.grok.com/developers/release-notes.md). then look under **text api pricing** in the [models list](https://docs.grok.com/developers/models.md). copy the exact model name from there before changing your request.[^2][^5]"
     },
     {
       "h": "why does grok give me an old release date?",
@@ -141,13 +141,23 @@
       "checked": "2026-12-29"
     },
     {
-      "label": "grokmag on musk's reported 5 august release target",
+      "label": "grokmag's tracker of musk's grok 5 targets",
       "url": "https://grokmag.com/grok-5/",
       "checked": "2026-12-29"
     },
     {
       "label": "mindstudio on the grok 5 target reported from spacex's earnings call",
       "url": "https://www.mindstudio.ai/blog/grok-5-release-date-specs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wccftech on a tipster's 29 december date for grok 4.8",
+      "url": "https://wccftech.com/elon-musk-spacex-grok-4-8-artificial-analysis-score-60/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "transcript of spacex's earnings call on 4 august 2026",
+      "url": "https://www.webull.com/news/15387111038133248",
       "checked": "2026-12-29"
     }
   ],
@@ -186,14 +196,14 @@
         ]
       },
       {
-        "label": "5 aug 2026",
+        "label": "4 aug 2026",
         "cells": [
-          "grok 5 “within 2026”",
-          "musk on an earnings call, as reported by grokmag",
+          "grok 5 “should be out before the end of this year”",
+          "musk on spacex's earnings call",
           "no public release or exact date as of 29 december[^1][^2]"
         ],
         "src": [
-          12,
+          15,
           13
         ]
       },
@@ -223,12 +233,13 @@
       {
         "label": "10 nov 2026",
         "cells": [
-          "“2 or 3 months”",
+          "grok 5 “maybe” passes opus 5.5 in 2 or 3 months",
           "musk on x",
-          "a performance target for grok 5"
+          "the window runs from 10 january to 10 february 2027"
         ],
         "src": [
-          7
+          7,
+          12
         ]
       },
       {

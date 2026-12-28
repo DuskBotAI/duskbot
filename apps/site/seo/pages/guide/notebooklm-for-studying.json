@@ -15,8 +15,8 @@
   "answer": "to study with notebooklm, make a notebook for each exam and quiz yourself before rereading your notes.[^3][^1] google renamed it gemini notebook in july 2026.[^2] for each mistake, ask chat to cite the passage that settles the question.[^2] turn the distinction you missed into a flashcard.[^1]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -44,7 +44,7 @@
   "sections": [
     {
       "h": "monday: what's missing from your notebooklm sources?",
-      "md": "**find the gaps in your notes while you still have time to fill them.**\n\nask your teacher which materials you may upload and whether your course allows ai for practice. on the web, choose **{{products.notebooklm-study.create_path}}**.[^products.notebooklm-study.create_path]\n\nadd the exam outline, lecture slides and your class notes.[^2] include any relevant lab sheets here too. notebooklm can't consult several notebooks at once.[^3]\n\nsay you're studying the water cycle for a geography exam. start in **chat** with this prompt.[^2]\n\n```\ngo through the exam outline topic by topic. for each topic, cite where my notes or slides explain it. list anything that appears only in the outline. leave out the summaries.\n```\n\nlook closely at the diagrams. for a [youtube lecture](/guides/youtube-to-notebooklm), use a public video with captions.[^products.notebooklm-limits.youtube_sources] notebooklm imports {{products.notebooklm-youtube.import_content}}.[^products.notebooklm-youtube.import_content]\n\nnotebooklm may struggle with some uploaded images.[^products.notebooklm-study.image_limit] ask it to describe the arrows in your diagram and compare its answer with the original. type out any missing connections and hard-to-read handwriting. paste that text as a new source.[^products.notebooklm-study.pasted_text]\n\nif the answer is missing from your sources, notebooklm can leave your question unanswered.[^5] find the missing handout before you start the quiz."
+      "md": "**find the gaps in your notes while you still have time to fill them.**\n\nask your teacher which materials you may upload and whether your course allows ai for practice. on the web, choose **{{products.notebooklm-study.create_path}}**.[^products.notebooklm-study.create_path]\n\nadd the exam outline, lecture slides and your class notes.[^2] include any relevant lab sheets here too. notebooklm can't consult several notebooks at once.[^3]\n\nsay you're studying the water cycle for a geography exam. start in **chat** with this prompt.[^2]\n\n```\ngo through the exam outline topic by topic. for each topic, cite where my notes or slides explain it. list anything that appears only in the outline. leave out the summaries.\n```\n\nlook closely at the diagrams. for a [youtube lecture](/guides/youtube-to-notebooklm), use a public video with captions.[^products.notebooklm-limits.youtube_sources] notebooklm imports {{products.notebooklm-youtube.import_content}}.[^products.notebooklm-youtube.import_content]\n\nnotebooklm may struggle with some uploaded images.[^products.notebooklm-study.image_limit] ask it to describe the arrows in your diagram and compare its answer with the original. type out any missing connections and hard-to-read handwriting. paste that text as a new source.[^products.notebooklm-study.pasted_text]\n\nif the answer is missing from your sources, notebooklm can leave your question unanswered.[^5] find the missing handout before you start the quiz.\n\nchat can also pull in the web. to keep it on your own notes, choose **configure chat** in a browser and turn the **web** app off for this notebook.[^9]"
     },
     {
       "h": "tuesday: take a quiz before you reread anything",
@@ -66,11 +66,11 @@
   "faq": [
     {
       "q": "is notebooklm free for students?",
-      "a": "yes. you can sign up with gmail at no charge.[^7] without a google ai plan, you get up to {{products.notebooklm-study.free_notebooks}} notebooks.[^products.notebooklm-study.free_notebooks] each holds {{products.notebooklm-limits.free_sources}} sources besides notes, plus {{products.notebooklm-limits.notes_through_pro}} note sources.[^7]\n\ngenerating quizzes and audio uses your ai allowance.[^3][^products.notebooklm-limits.studio_usage] it refreshes every {{products.notebooklm-limits.refresh_interval}} until you reach your weekly limit.[^products.notebooklm-limits.refresh_interval] look at the bottom of chat for your next reset.[^products.notebooklm-limits.reset_location]\n\non desktop, open **settings → usage** to see your weekly limit.[^products.notebooklm-limits.usage_path] if you've run out, review the cards you already made. see [notebooklm pricing](/guides/notebooklm-pricing) for the higher allowances."
+      "a": "yes. you can sign up with gmail at no charge.[^7] without a google ai plan, you get up to {{products.notebooklm-study.free_notebooks}} notebooks.[^products.notebooklm-study.free_notebooks] each holds {{products.notebooklm-limits.free_sources}} sources besides notes, plus {{products.notebooklm-limits.notes_through_pro}} note sources.[^7]\n\ngenerating quizzes and audio uses your ai allowance.[^3][^products.notebooklm-limits.studio_usage] it refreshes every {{products.notebooklm-limits.refresh_interval}} until you reach your weekly limit.[^products.notebooklm-limits.refresh_interval] look at the bottom of chat for your next reset.[^products.notebooklm-limits.reset_location]\n\non desktop, open **settings → usage** to see your weekly limit.[^products.notebooklm-limits.usage_path] if you've run out, review the cards you already made. see [notebooklm pricing](/guides/notebooklm-pricing) for the higher allowances.\n\nschool accounts use daily counts instead. standard access allows 10 quizzes, 10 sets of flashcards and 3 audio overviews a day.[^10]\n\ngoogle's free year of google ai pro for us college students has a last redeem date of 31 december 2026. it's for verified students aged 18 or over, and signing up requires a payment method. when the free year ends, google charges {{plans.gemini.pro.month}} a month unless you cancel first.[^11]"
     },
     {
       "q": "how old do you have to be to use notebooklm?",
-      "a": "for browser access without an ai plan, you must meet your country's age requirement and live in a supported region.[^7] verify your age in your google account. if your school login fails, ask your workspace administrator to enable the app.[^5] immersive audio overviews have a separate minimum age of {{products.notebooklm-study.immersive_age}}.[^products.notebooklm-study.immersive_age]"
+      "a": "for browser access without an ai plan, you must meet your country's age requirement and live in a supported region.[^7] verify your age in your google account. if your school login fails, ask your workspace administrator to enable the app.[^5] immersive audio overviews have a separate minimum age of {{products.notebooklm-study.immersive_age}}.[^products.notebooklm-study.immersive_age]\n\non school accounts, students of any age can use notebooklm. under-18s get quizzes, flashcards and audio overviews, but not interactive audio, deep research, infographics or slides.[^12]"
     },
     {
       "q": "why can't i make a quiz in my teacher's notebook?",
@@ -120,6 +120,26 @@
     {
       "label": "google help on mobile quizzes, audio downloads and accuracy",
       "url": "https://support.google.com/gemininotebook/answer/16296687?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on the web app and other connected apps in gemini notebook",
+      "url": "https://support.google.com/gemininotebook/answer/18784282?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on notebook limits by work and school edition",
+      "url": "https://support.google.com/gemininotebook/answer/16337734?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google's student plan offer and its terms",
+      "url": "https://gemini.google/students/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google workspace on gemini notebook features by age",
+      "url": "https://knowledge.workspace.google.com/p/gemini-notebook",
       "checked": "2026-12-29"
     }
   ],

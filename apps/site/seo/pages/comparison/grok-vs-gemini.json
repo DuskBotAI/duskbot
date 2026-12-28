@@ -48,7 +48,7 @@
     ],
     "dusk_title": "gemini",
     "dusk": [
-      "you want to summarize a gmail thread and put the meeting on your google calendar.[^6]",
+      "you want ai inside gmail, docs and sheets themselves. docs and sheets need google ai pro.[^4]",
       "you want citations back to your own documents in gemini notebook, formerly notebooklm.[^products.notebooklm.sources_shown]"
     ]
   },
@@ -126,7 +126,7 @@
         "label": "video generation",
         "cells": [
           "premium, super and ultra",
-          "plus, pro and both ultra plans"
+          "plus, pro and both ultra plans in the app. google flow has free daily credits"
         ],
         "src": [
           1,
@@ -167,11 +167,11 @@
         "label": "chat training",
         "cells": [
           "chats may train grok. turn off improve the model to opt out",
-          "depends on chat content in gemini history. google doesn't state its default"
+          "on by default if you're over 18. turn off chat content in gemini history"
         ],
         "src": [
           9,
-          8
+          10
         ]
       },
       {
@@ -198,15 +198,15 @@
     },
     {
       "h": "can i keep gmail connected without training gemini?",
-      "md": "**yes. leave history on and turn off chat content in gemini history.**[^8] google then excludes future chats from generative ai training unless you send feedback. people can still review chats for other purposes.[^8]\n\ngoogle's default auto-delete period for gemini history is **{{products.gemini-history.auto_delete_default}}**.[^products.gemini-history.auto_delete_default] google can keep chats that people reviewed for up to 3 years, even after you delete them.[^8]\n\nspacexsi excludes google apps content it gets through google oauth from training.[^products.grok-privacy.google_oauth_training] to keep your grok chats out of training too, open **settings → data controls** and turn off **improve the model**.[^9]\n\nfor a single conversation, choose **private chat**. spacexsi excludes it from training.[^9] it normally deletes the chat within 30 days but can keep it longer for legal, compliance or safety reasons.[^products.grok-privacy.private_chat_deletion]\n\nneither privacy guide names a country where it stores personal chats.[^8][^9]"
+      "md": "**yes. leave history on and turn off chat content in gemini history.**[^8]\n\nthat setting is on by default if you're over 18.[^10] it covers data from the apps you connect.[^8] once it's off, google excludes future chats from generative ai training unless you send feedback. people can still review chats for other purposes.[^8]\n\ngoogle's default auto-delete period for gemini history is **{{products.gemini-history.auto_delete_default}}**.[^products.gemini-history.auto_delete_default] google can keep chats that people reviewed for up to 3 years, even after you delete them.[^8]\n\nspacexsi excludes google apps content it gets through google oauth from training.[^products.grok-privacy.google_oauth_training] to keep your grok chats out of training too, open **settings → data controls** and turn off **improve the model**.[^9]\n\nfor a single conversation, choose **private chat**. spacexsi excludes it from training.[^9] it normally deletes the chat within 30 days but can keep it longer for legal, compliance or safety reasons.[^products.grok-privacy.private_chat_deletion]\n\nspacexsi's privacy notice for europe says it processes all personal data in the united states.[^11] google's gemini privacy page names no country.[^8]"
     },
     {
       "h": "which plan should i buy for video?",
-      "md": "**start with google ai plus for a short clip from a few photos.** it includes limited access to gemini omni flash.[^4] you need to sign in and be at least 18.[^7]\n\non a computer, choose **{{products.gemini-video.web_path}}** and add your prompt.[^products.gemini-video.web_path] you can attach {{products.gemini-video.image_limit}}.[^products.gemini-video.image_limit] the initial clip can run up to 10 seconds, or 15 seconds on ultra.[^7]\n\nif you need more reference photos, pick the x subscription's premium plan.[^1] grok takes {{products.grok-video.web_references}} in the web chat.[^products.grok-video.web_references] it adds a watermark to the finished video. there's no setting to remove it.[^2]\n\ncompare the [gemini plans](/ai-plans/gemini) and [grok plans](/ai-plans/grok) before paying for more usage. video draws heavily on both allowances.[^2][^5]"
+      "md": "**to try it for free, start with google flow, google's separate video tool.** you get 50 credits a day without a plan. a 720p clip costs 3 credits a second.[^12] you must be 18 or older and in a supported region.[^13] at busy hours, google may block free video.[^12]\n\nto make clips in the gemini app, pick google ai plus. it includes limited access to gemini omni flash.[^4] you need to sign in and be at least 18.[^7]\n\non a computer, choose **{{products.gemini-video.web_path}}** and add your prompt.[^products.gemini-video.web_path] you can attach {{products.gemini-video.image_limit}}.[^products.gemini-video.image_limit] the initial clip can run up to 10 seconds, or 15 seconds on ultra.[^7]\n\nif you need more reference photos, pick the x subscription's premium plan.[^1] grok takes {{products.grok-video.web_references}} in the web chat.[^products.grok-video.web_references] it adds a watermark to the finished video. there's no setting to remove it.[^2] google marks gemini videos too, with an invisible one called synthid.[^14]\n\ncompare the [gemini plans](/ai-plans/gemini) and [grok plans](/ai-plans/grok) before paying for more usage. video draws heavily on both allowances.[^2][^5]"
     },
     {
       "h": "is grok or gemini better for coding?",
-      "md": "**pick grok premium if you want code review and app hosting on one bill.**[^1] watch the model picker in grok build. third-party models cost extra on premium, super and ultra.[^products.grok-build.third_party_plans] they draw on prepaid credit at api list prices from the first request.[^products.grok-billing.third_party_rate]\n\n**on a mac**, pick gemini if you want antigravity inside the gemini app.[^products.gemini.coding_tool] if you're running out of antigravity requests, skip the upgrade to plus. google lists limited requests on both the free plan and plus. pro is the first tier with expanded limits.[^4]\n\nfor a single bug, give either chat the failing code and the error first.[^2][^5]\n\n`trace the error to the line that caused it. show the smallest change that fixes it. give me a test that fails before the change and passes after it.`"
+      "md": "**pick grok premium if you want code review and app hosting on one bill.**[^1] watch the model picker in grok build. third-party models cost extra on premium, super and ultra.[^products.grok-build.third_party_plans] they draw on prepaid credit at api list prices from the first request.[^products.grok-billing.third_party_rate]\n\n**on a mac**, pick gemini if you want antigravity inside the gemini app. it's for users over 18, in english.[^products.gemini.coding_tool]\n\nif you're running out of antigravity requests, skip the upgrade to plus. google lists limited requests on both the free plan and plus. pro is the first tier with expanded limits.[^4]\n\nfor a single bug, give either chat the failing code and the error first.[^2][^5]\n\n`trace the error to the line that caused it. show the smallest change that fixes it. give me a test that fails before the change and passes after it.`"
     }
   ],
   "method": "we read the personal plan tables and help articles from spacexsi and google on 29 december 2026. we compared what each app can reach, what costs extra and which settings affect access. the concert example shows how to ask the same question from different starting points.",
@@ -273,12 +273,37 @@
       "label": "spacexsi, grok training controls and private chat retention",
       "url": "https://grok.com/safety",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "google on gemini history and the default for chat training",
+      "url": "https://support.google.com/gemini/answer/13278892?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi privacy notice for europe, where data is processed",
+      "url": "https://spacexsi.com/legal/europe-privacy-policy-addendum",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google flow credits, free daily allowance and video costs",
+      "url": "https://support.google.com/flow/answer/16526234?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "who can use google flow, with and without a google ai plan",
+      "url": "https://support.google.com/flow/answer/16353333?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on gemini video and the synthid watermark",
+      "url": "https://gemini.google/overview/video-generation/",
+      "checked": "2026-12-29"
     }
   ],
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "voice": 2

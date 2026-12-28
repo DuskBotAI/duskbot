@@ -78,10 +78,11 @@
         "cells": [
           "chat and image creation",
           "{{plans.chatgpt.free.month}} or {{plans.chatgpt.go.month}} for go",
-          "limited images at no charge. go may show ads"
+          "limited images at no charge. free and go may show ads"
         ],
         "src": [
-          3
+          3,
+          12
         ]
       },
       {
@@ -160,7 +161,7 @@
     },
     {
       "h": "which apps make images or video without paying?",
-      "md": "**for a video, the cheapest route depends on what you start with.**\n\n- **a description of a picture.** grok includes limited image creation at no charge.[^1] so do chatgpt and lumo.[^3][^7] for a concert poster, ask for `an empty outdoor stage at dusk, wide blank sky for the headline, no lettering`. add the date yourself.\n- **a photo you already have.** google lists a limited photo-to-video allowance in google photos on its free plan.[^4] the us plan table gives no exact count.[^4]\n- **a description of a video.** neither grok nor gemini includes text-to-video on its free personal plan.[^1][^5] grok video starts with the x subscription's premium plan at {{plans.grok.premium.month}} a month.[^1]\n\ngoogle ai plus includes limited access to gemini omni flash for {{plans.gemini.plus.month}} a month.[^4] for a personal account, gemini requires a google ai plan and a signed-in adult.[^5]\n\non a computer, go to `gemini.google.com` and choose **{{products.gemini-video.create_path}}** at the top left. enter your prompt and click **submit**.[^5]\n\nif the clip comes out wide, choose the aspect ratio before generating it. text prompts default to {{products.gemini-video.default_orientation}}. a reference image sets the shape instead.[^5]"
+      "md": "**for a video, the cheapest route depends on what you start with.**\n\n- **a description of a picture.** grok includes limited image creation at no charge.[^1] so do chatgpt and lumo.[^3][^7] for a concert poster, ask for `an empty outdoor stage at dusk, wide blank sky for the headline, no lettering`. add the date yourself.\n- **a photo you already have.** google lists a limited photo-to-video allowance in google photos on its free plan.[^4] the us plan table gives no exact count.[^4]\n- **a description of a video.** google flow gives you 50 credits a day without a plan. a 720p clip made with omni flash costs 3 credits a second.[^13] you must be 18 or older and in a supported region.[^14] at busy hours, google may block free video.[^13]\n\nthe grok and gemini apps don't include text-to-video on their free personal plans.[^1][^5] grok video starts with the x subscription's premium plan at {{plans.grok.premium.month}} a month.[^1]\n\ngoogle ai plus includes limited access to gemini omni flash for {{plans.gemini.plus.month}} a month.[^4] for a personal account, gemini requires a google ai plan and a signed-in adult.[^5]\n\non a computer, go to `gemini.google.com` and choose **{{products.gemini-video.create_path}}** at the top left. enter your prompt and click **submit**.[^5]\n\nif the clip comes out wide, choose the aspect ratio before generating it. text prompts default to {{products.gemini-video.default_orientation}}. a reference image sets the shape instead.[^5]"
     },
     {
       "h": "which grok alternative should i use for writing?",
@@ -168,7 +169,7 @@
     },
     {
       "h": "who can read my chats after i switch?",
-      "md": "**choose where you want the saved copy to live.** duck.ai keeps recent chats on your device. duckduckgo says it anonymizes conversations with outside models and doesn't train on your data.[^8]\n\nproton can't decrypt your saved lumo chats.[^products.lumo-privacy.saved_chats] it says it doesn't use your data to train ai models.[^products.lumo-privacy.model_training]\n\nopenai and anthropic store data in the us and other countries.[^products.chatgpt.data_stored_in][^products.claude.data_stored_in]\n\n- in chatgpt, training starts on. open **data controls** and turn off **improve the model for everyone**.[^products.chatgpt.training_on_your_chats]\n- claude lists training as opt-out on personal plans. find the switch under **settings → privacy**.[^6][^products.claude.training_on_your_chats]\n- in perplexity, open **{{products.perplexity-privacy.training_path}}** and turn it off.[^products.perplexity-privacy.training_path] the change covers data it collects from then on.[^products.perplexity-privacy.training_opt_out_scope]\n\ncompare [how other private ai apps handle your chats](/guides/best-private-ai)."
+      "md": "**choose where you want the saved copy to live.** duck.ai keeps recent chats on your device. duckduckgo says it anonymizes conversations with outside models and doesn't train on your data.[^8]\n\nproton can't decrypt your saved lumo chats.[^products.lumo-privacy.saved_chats] it says it doesn't use your data to train ai models.[^products.lumo-privacy.model_training]\n\nopenai and anthropic store data in the us and other countries.[^products.chatgpt.data_stored_in][^products.claude.data_stored_in]\n\n- in chatgpt, training starts on. open **data controls** and turn off **improve the model for everyone**.[^products.chatgpt.training_on_your_chats]\n- claude lists training as opt-out on personal plans. find the switch under **settings → privacy**.[^6][^products.claude.training_on_your_chats]\n- perplexity also trains by default on free, pro and max.[^products.perplexity-privacy.training_path] open **{{products.perplexity-privacy.training_path}}** and turn it off.[^products.perplexity-privacy.training_path] the change covers data it collects from then on.[^products.perplexity-privacy.training_opt_out_scope]\n- in gemini, training is on by default if you're over 18. open gemini history and turn off **chat content including text & uploads**.[^15]\n- mistral's vibe trains on your chats unless you opt out. in its admin panel, choose **vibe** and turn off **allow your interactions to be used to train our models**.[^16]\n\ncompare [how other private ai apps handle your chats](/guides/best-private-ai)."
     },
     {
       "h": "should i switch if grok keeps running out?",
@@ -196,8 +197,8 @@
   ],
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "voice": 2,
@@ -256,6 +257,31 @@
     {
       "label": "spacexsi on sign-in options for your account",
       "url": "https://docs.grok.com/x-subscription/sign-in.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on ads in the free and go plans",
+      "url": "https://help.openai.com/en/articles/20001047",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google flow credits, free daily allowance and video costs",
+      "url": "https://support.google.com/flow/answer/16526234?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "who can use google flow, with and without a google ai plan",
+      "url": "https://support.google.com/flow/answer/16353333?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on gemini history and the default for chat training",
+      "url": "https://support.google.com/gemini/answer/13278892?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "mistral on opting out of vibe training",
+      "url": "https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training",
       "checked": "2026-12-29"
     }
   ]

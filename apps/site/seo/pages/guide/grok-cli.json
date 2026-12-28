@@ -15,8 +15,8 @@
   "answer": "grok build is the official grok cli from spacexsi.[^1] the free plan includes limited grok build requests.[^plans.grok.free.tool] run the installer for your system, then type `grok` in your project folder.[^1] sign in through your browser.[^1] the similarly named `superagent-ai/grok-cli` is a community project that needs an api key.[^2]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -47,11 +47,11 @@
     },
     {
       "h": "how do i sign in and run my first prompt?",
-      "md": "**start in the folder you want grok to read.** grok uses the files there to answer your question.[^1]\n\n1. open a terminal in your project folder and run `grok`.[^1]\n2. finish signing in through the browser that opens. grok remembers your sign-in for later sessions.[^1] the current sign-in address is `{{products.grok-login.build_sign_in_host}}`. `accounts.x.ai` also works during the transition.[^products.grok-login.build_sign_in_host]\n3. back in the terminal, paste a question with an answer you can verify against a file.\n\n```\nfind the command for running a single test in this project. show me the file and line that define it. if you can't find one, say so. don't run tests or edit files.\n```\n\ngrok shows each step as it reads the project.[^1] to ask about a particular file, type `@` and choose it from the file picker.[^6]\n\n**working over ssh?** run `{{products.grok-cli.device_login}}` first to sign in with a device code.[^products.grok-cli.device_login] then start `grok` in your project folder.[^1]\n\n**seeing `Missing GROK_API_KEY`?** superagent lists that error for its community tool.[^2] before entering a key, look back at which installer you ran."
+      "md": "**start in the folder you want grok to read.** grok uses the files there to answer your question.[^1]\n\n1. open a terminal in your project folder and run `grok`.[^1]\n2. finish signing in through the browser that opens. grok remembers your sign-in for later sessions.[^1] the current sign-in address is `{{products.grok-login.build_sign_in_host}}`. `accounts.x.ai` also works during the transition.[^products.grok-login.build_sign_in_host]\n3. back in the terminal, paste a question with an answer you can verify against a file.\n\n```\nfind the command for running a single test in this project. show me the file and line that define it. if you can't find one, say so. don't run tests or edit files.\n```\n\ngrok shows each step as it reads the project.[^1] to ask about a particular file, type `@` and choose it from the file picker.[^6]\n\n**working over ssh?** run `{{products.grok-cli.device_login}}` first to sign in with a device code.[^products.grok-cli.device_login] then start `grok` in your project folder.[^1]\n\n**where your login is kept.** grok saves sign-in tokens in `~/.grok/auth.json`, readable only by your user account. anyone who gets that file can use them, so never share or commit it.[^10] an api key goes in the `XAI_API_KEY` variable.[^1]\n\n**where your code goes.** grok build sends prompts and code to model providers. **privacy mode** keeps code out of training. grok's help shows the switch in the desktop app under **settings → general**, and doesn't say if it's on for individuals.[^12]\n\n**seeing `Missing GROK_API_KEY`?** superagent lists that error for its community tool.[^2] before entering a key, look back at which installer you ran."
     },
     {
       "h": "what can grok change without asking?",
-      "md": "**even in plan mode, grok can edit a markdown readme before you approve the plan.**[^1]\n\nthe unified terminal starts in auto mode. a classifier can approve actions it judges safe without asking you.[^agents.cursor.permission_default] the terminal sandbox is off by default.[^agents.cursor.sandbox] start in a project you trust and keep a copy of unfinished work.\n\npress `shift+tab` until you reach **plan**.[^1] until you approve, grok limits edits to {{products.grok-cli.plan_edit_scope}}.[^products.grok-cli.plan_edit_scope] keep a copy of any unfinished notes you care about.\n\nif grok behaves differently in another repository, run `grok inspect --json` there. it lists the rules, hooks and plugins grok found.[^7] look in the project's `.grok/config.toml` for permission rules.[^5]\n\nautomatic approval lets grok run shell commands and change files without asking.[^6][^7] use a disposable project and review any permission requests yourself. leave `--always-approve` and its alias `--yolo` out of your launch command.[^7] auto mode can still approve some actions.[^agents.cursor.permission_default]"
+      "md": "**on a fresh install, grok can edit files and run commands without asking each time.**[^agents.cursor.permission_default]\n\nthe unified terminal starts in auto mode. a classifier approves actions it judges safe. dangerous ones may still prompt you.[^agents.cursor.permission_default] the terminal sandbox is off by default.[^agents.cursor.sandbox] start in a project you trust and commit or copy unfinished work first.\n\n**to rein it in**, start with `grok --sandbox workspace`. it can then write only to the current folder, `~/.grok` and temp files. it can still read everything and reach the internet. grok's docs describe the sandbox for macos and linux only, so don't count on it in windows.[^agents.cursor.sandbox]\n\n**to be asked first**, set `permission_mode = \"ask\"` under `[ui]` in `~/.grok/config.toml`.[^agents.cursor.permission_default]\n\npress `shift+tab` until you reach **plan**.[^1] until you approve, its edit tools touch {{products.grok-cli.plan_edit_scope}}.[^products.grok-cli.plan_edit_scope] plan mode doesn't stop the shell, so a command can still write to a file.[^11]\n\n**typing `&` on an empty prompt and pressing enter sends the session to the cloud.**[^3] grok can push uncommitted and untracked files to a temporary branch on `origin`. it skips ignored files, and key files such as `.env` unless you already committed them. any other file with a secret goes up.[^13]\n\nif grok behaves differently in another repository, run `grok inspect --json` there. it lists the rules, hooks and plugins grok found.[^7] look in the project's `.grok/config.toml` for permission rules.[^5]\n\nautomatic approval lets grok run shell commands and change files without asking.[^6][^7] use a disposable project and review any permission requests yourself. leave `--always-approve` and its alias `--yolo` out of your launch command.[^7]"
     },
     {
       "h": "when does grok cli cost money?",
@@ -128,6 +128,26 @@
     {
       "label": "grok build product site and installer address",
       "url": "https://x.ai/build",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build on where it stores sign-in tokens and api keys",
+      "url": "https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/02-authentication.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build docs: plan mode",
+      "url": "https://docs.grok.com/build/features/plan-mode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build help on privacy mode and training",
+      "url": "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build docs: cloud send",
+      "url": "https://docs.grok.com/build/features/cloud-send",
       "checked": "2026-12-29"
     }
   ],

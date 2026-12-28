@@ -4,7 +4,7 @@
   "title": "Grok free trial rules and when to cancel Premium",
   "nav": "grok free trial",
   "h1": "is there a grok free trial?",
-  "description": "Grok's US trial lasts two weeks. See who can send an invite, which cards qualify, what Premium costs afterward and when to cancel.",
+  "description": "Grok's US trial lasts two weeks, then charges your card. See who can send an invite, who qualifies, and why canceling early ends Premium at once.",
   "keyword": "grok free trial",
   "keywords": [
     "grok free trial",
@@ -12,11 +12,11 @@
     "grok premium free trial",
     "free grok premium"
   ],
-  "answer": "yes, a friend's referral gives new grok users in the us two weeks of premium.[^1] you need an eligible email address and a us-issued credit or debit card.[^1] grok sends a reminder 7 days before your first charge.[^1] premium costs {{plans.grok.premium.month}} monthly or {{plans.grok.premium.year}} yearly before tax.[^2]",
+  "answer": "yes, through a friend's referral. new grok users in the us get two weeks of premium after entering a us-issued credit or debit card.[^1] cancel before the trial ends or that card is charged every month.[^10] premium's list price is {{plans.grok.premium.month}} a month before tax.[^2] canceling ends the trial and your premium access immediately, so don't cancel on day one if you want the full two weeks.[^10]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -43,7 +43,7 @@
   "sections": [
     {
       "h": "how do i get the grok premium free trial?",
-      "md": "**get the invitation before you sign up.** buying a plan from the pricing screen doesn't count as a referral.[^1]\n\nask a friend in the us who pays for an individual plus, premium, super or ultra plan on the x subscription.[^1] they need to wait at least {{products.grok-trial.referrer_wait}} after their first payment.[^1] team plans don't qualify.[^1]\n\non plus, your friend needs the web dashboard to find the link.[^1] here's a message you can copy.\n\n```\ncould you open {{products.grok-trial.referrals_path}} and send me your invite link for the premium trial?\n```\n\nfriends who use grok bot can also tap **Invite** at the top right of any mobile chat.[^1] on desktop, they can click the gift icon beside **Connect apps** at the bottom left.[^1]\n\nskip third-party “free supergrok” offers and shared accounts. open your friend's referral link and sign up with your own eligible email address.[^1] purchases and upgrades through {{products.grok-trial.excluded_stores}} don't count as referrals.[^1]\n\nat checkout, look for the two-week premium trial.[^1] confirm the billing interval and total before you enter {{products.grok-trial.card}}.[^1][^2] grok offers monthly and annual billing, and sales tax can apply.[^2] the referral rules don't name a default billing interval.[^1]\n\nif grok declines the card, reopen the same link and try a different eligible card.[^1] cancel before the first charge if you don't want to pay.[^1]"
+      "md": "**get the invitation before you sign up.** buying a plan from the pricing screen doesn't count as a referral.[^1]\n\nask a friend in the us who pays for an individual premium, super or ultra plan on the x subscription. they must have bought it on the web with a credit card.[^10] they need to wait at least {{products.grok-trial.referrer_wait}} after their first payment.[^1] team plans don't qualify.[^1]\n\nspacexsi's pages disagree about plus. its help page says plus subscribers can refer.[^1] its program terms say they can't.[^10] ask someone on premium or higher if you can. here's a message you can copy.\n\n```\ncould you open {{products.grok-trial.referrals_path}} and send me your invite link for the premium trial?\n```\n\nfriends who use grok bot can also tap **Invite** at the top right of any mobile chat.[^1] on desktop, they can click the gift icon beside **Connect apps** at the bottom left.[^1]\n\nskip third-party “free supergrok” offers and shared accounts. open your friend's referral link and sign up with your own eligible email address.[^1] you both have to be at least 18.[^10] purchases and upgrades through {{products.grok-trial.excluded_stores}} don't count as referrals.[^1]\n\nat checkout, look for the two-week premium trial.[^1] you pay nothing that day, but you need {{products.grok-trial.card}}.[^10][^products.grok-trial.card] write down the first charge date and amount shown there.[^10] after the trial, the card is charged every month, plus any tax, until you cancel.[^10]\n\nif grok declines the card, reopen the same link and try a different eligible card.[^1]\n\n**don't change plans during the trial.** the trial ends and the new plan is charged at that moment.[^10]"
     },
     {
       "h": "what if i'm outside the us or see a supergrok free trial?",
@@ -55,17 +55,17 @@
     },
     {
       "h": "when should i cancel if i start on 5 january?",
-      "md": "**make the reminder your decision day.** grok asks for at least {{products.grok-billing.renewal_notice}} of notice before renewal.[^3] its referral rules give no separate cutoff for the first payment.[^1]\n\nthis example uses the renewal notice as a precaution.[^3]\n\n- **5 january.** start your {{products.grok-trial.duration}} of premium.[^1] assume the first charge falls at 10 am on 19 january.\n- **12 january.** expect grok's reminder, {{products.grok-trial.reminder_notice}} before the first charge.[^1] cancel now if you've decided against paying.\n- **18 january at 10 am.** that leaves 24 hours before the example charge. if you don't know the hour, use 17 january or earlier."
+      "md": "**cancel near the end, with a day to spare.** the program terms let you cancel any time before the trial ends.[^10] do it early and you lose the days you have left.[^10] grok's pricing page asks for at least {{products.grok-billing.renewal_notice}} of notice before a renewal, so use that as your margin.[^products.grok-billing.renewal_notice]\n\n- **5 january.** start your {{products.grok-trial.duration}} of premium.[^1] say checkout shows a first charge at 10 am on 19 january.\n- **12 january.** expect grok's reminder, {{products.grok-trial.reminder_notice}} before the first charge.[^1] decide now, but canceling today gives up the last week.\n- **17 january.** save any images, videos or bot files you want to keep.\n- **18 january, before 10 am.** cancel if you don't want to pay. if you don't know the hour, cancel on 17 january."
     },
     {
       "h": "how do i cancel the trial and what access do i keep?",
-      "md": "**open the billing dashboard and finish the cancellation prompts.**[^5]\n\n1. go to [grok.com/dashboard/billing](https://grok.com/dashboard/billing).[^5]\n2. open the options on the **Current plan** card and choose to cancel.[^5]\n3. follow the prompts to confirm.[^5]\n\ngrok doesn't say whether you keep the remaining trial days after you cancel.[^1][^5] if you've already started a paid period, you keep premium through its end. grok then returns your account to free.[^5]\n\nif the cancel option is missing, look at the plan name. an account showing **Free** has no active subscription to cancel.[^5] an unpaid invoice can also block cancellation.[^5]\n\nif you bought a separate subscription through apple, cancel it through apple.[^4] for a google play purchase, cancel in the google play store.[^4]"
+      "md": "**open the billing dashboard and finish the cancellation prompts.**[^5]\n\n1. go to [grok.com/dashboard/billing](https://grok.com/dashboard/billing).[^5]\n2. open the options on the **Current plan** card and choose to cancel.[^5]\n3. follow the prompts to confirm.[^5]\n\n**cancel during the trial and you keep no leftover days.** the trial and your premium access end immediately, and your card isn't charged.[^10] once you've paid, it works differently. you keep premium until the paid period ends, then your account returns to free.[^5]\n\nif the cancel option is missing, look at the plan name. an account showing **Free** has no active subscription to cancel.[^5] an unpaid invoice can also block cancellation.[^5]\n\nif you bought a separate subscription through apple, cancel it through apple.[^4] for a google play purchase, cancel in the google play store.[^4]"
     }
   ],
   "faq": [
     {
       "q": "do i need to connect gmail or outlook to start the trial?",
-      "a": "no. connecting an existing gmail or outlook account in grok bot affects when your friend earns their usage credit.[^1]\n\nyour friend can still earn the credit if you connect your own account before canceling the trial.[^1] grok must confirm the account has a history of use and is still active.[^1] each email account can earn the credit {{products.grok-trial.email_credit_limit}}.[^1]"
+      "a": "no. connecting an existing gmail or outlook account in grok bot affects when your friend earns their usage credit.[^1]\n\nyour friend can still earn the credit if you connect your own account before canceling the trial.[^1] spacexsi may look at when that account was created and how active it is. it says it doesn't read your emails for this.[^10] each email account can earn the credit {{products.grok-trial.email_credit_limit}}.[^1]"
     },
     {
       "q": "why has my friend run out of invitations?",
@@ -73,7 +73,7 @@
     },
     {
       "q": "can i get a refund if i missed the reminder?",
-      "a": "canceling stops future charges.[^7] it doesn't automatically refund a payment that went through.[^7] download the invoice from **Billing & invoices** and contact support about the charge.[^9] the referral and refund pages don't promise a refund for a missed reminder.[^1][^9]"
+      "a": "canceling stops future charges.[^7] it doesn't automatically refund a payment that went through.[^7] download the invoice from **Billing & invoices** and contact support about the charge.[^9] don't count on one. spacexsi's subscription terms call payments final unless the law where you live says otherwise.[^11]"
     },
     {
       "q": "why does my phone still ask me to upgrade?",
@@ -125,12 +125,22 @@
       "label": "spacexsi invoices and refunds for the x subscription",
       "url": "https://docs.grok.com/x-subscription/invoices-and-refunds.md",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "referral program terms on trial charges, canceling and who qualifies",
+      "url": "https://spacexsi.com/legal/referral-program-terms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi subscription terms on renewals and refunds",
+      "url": "https://spacexsi.com/legal/bundled-subscription-terms",
+      "checked": "2026-12-29"
     }
   ],
   "voice": 2,
   "table": {
     "h": "do i need premium for what i want to try?",
-    "intro": "**choose the feature you want before creating an account.** grok limits the referral trial to new users.[^1] its rules don't promise a trial to existing free users.[^1] here's how the [grok plans](/ai-plans/grok) compare.",
+    "intro": "**choose the feature you want before creating an account.** the trial is for new users.[^1] any earlier grok trial or paid plan with grok bot rules you out. so does paying for grok, supergrok, x premium, cursor or the x subscription in the last 3 months.[^10] here's how the [grok plans](/ai-plans/grok) compare.",
     "cols": [
       "what you want to try",
       "free plan",

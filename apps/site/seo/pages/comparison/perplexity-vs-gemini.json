@@ -167,11 +167,12 @@
         "label": "personal data defaults",
         "cells": [
           "ai training data collection on for free, pro and max",
-          "history auto-deletes after 18 months. google doesn't state the chat training default"
+          "history auto-deletes after 18 months. chat training is on by default if you're over 18"
         ],
         "src": [
           3,
-          9
+          9,
+          13
         ]
       }
     ]
@@ -191,18 +192,18 @@
     },
     {
       "h": "how far will the research allowance go?",
-      "md": "**count searches and reports separately.** perplexity standard includes 3 pro searches a day alongside its monthly research allowance.[^2] search applies pro search automatically when your plan includes it. there's no separate switch.[^1]\n\nthe [perplexity plans](/ai-plans/perplexity) also use different time periods. individual pro limits pro searches by the week and research by the month.[^2]\n\ngemini counts the work each request takes. deep research consumes more of your allowance than a short conversation.[^5] don't turn a plan's higher usage limit into a promised number of reports.\n\non the web, open **{{products.gemini-limits.web_path}}** to see your allowance.[^products.gemini-limits.web_path] near the daily research limit, gemini tells you how many requests remain.[^6] without a subscription, you can lose access to deep research during busy periods.[^5]"
+      "md": "**count searches and reports separately.** perplexity standard includes 3 pro searches a day alongside its monthly research allowance.[^2] search applies pro search automatically when your plan includes it. there's no separate switch.[^1]\n\nthe [perplexity plans](/ai-plans/perplexity) also use different time periods. individual pro limits pro searches by the week and research by the month.[^2] some free and pro accounts outside the us now get a weekly allowance instead, with no separate research count.[^12]\n\ngemini counts the work each request takes. deep research consumes more of your allowance than a short conversation.[^5] don't turn a plan's higher usage limit into a promised number of reports.\n\non the web, open **{{products.gemini-limits.web_path}}** to see your allowance.[^products.gemini-limits.web_path] near the daily research limit, gemini tells you how many requests remain.[^6] without a subscription, you can lose access to deep research during busy periods.[^5]"
     },
     {
       "h": "can i turn off training and keep gmail connected?",
-      "md": "**gemini has separate controls for history and chat training.** turning off history cuts off google workspace access. that's where to look if gmail disappears from your research sources.[^9]\n\nin **gemini history**, turn off **chat content** to exclude future chats from model training unless you send feedback.[^9] google can still have people review chats for other purposes. it keeps reviewed chats for up to 3 years, even after deletion.[^9]\n\nin perplexity, open **{{products.perplexity-privacy.training_path}}** and turn it off.[^products.perplexity-privacy.training_path] the change covers future collection. perplexity says it can't remove training data it collected earlier.[^3]\n\nneither privacy guide names a country where it keeps personal chats.[^3][^9]"
+      "md": "**gemini has separate controls for history and chat training.** turning off history cuts off google workspace access. that's where to look if gmail disappears from your research sources.[^9]\n\nin **gemini history**, turn off **chat content** to exclude future chats from model training unless you send feedback.[^9] google can still have people review chats for other purposes. it keeps reviewed chats for up to 3 years, even after deletion.[^9]\n\nin perplexity, open **{{products.perplexity-privacy.training_path}}** and turn it off.[^products.perplexity-privacy.training_path] the change covers future collection. perplexity says it can't remove training data it collected earlier.[^3]\n\nperplexity's privacy policy says your data can be stored and processed outside your country, including in the us.[^11] google's gemini privacy hub doesn't name a country where it keeps personal chats.[^9]"
     }
   ],
   "method": "we read perplexity's and google's help articles on 29 december 2026. we compared personal plans, source links and the steps for preparing a report. the example question has an answer you can look up in perplexity's own table.[^2] these sources don't tell us which app gets more questions right.",
   "faq": [
     {
       "q": "can perplexity connect to gmail too?",
-      "a": "yes. perplexity computer can connect to gmail, outlook, slack and notion.[^products.perplexity.connected_apps] some free accounts get a one-time allowance of computer turns.[^products.perplexity-computer.free_turns_reset] individual pro includes no monthly computer credits, so continued use can cost extra.[^products.perplexity-computer.pro_monthly_credits]"
+      "a": "yes. perplexity computer can connect to gmail, outlook, slack and notion.[^products.perplexity.connected_apps] some free accounts get a one-time allowance of computer turns.[^products.perplexity-computer.free_turns_reset] paid individual pro includes some computer usage each week, but no monthly credits.[^10][^products.perplexity-computer.pro_monthly_credits] after the weekly usage runs out, tasks use credits, which can cost extra.[^10]"
     },
     {
       "q": "can perplexity read the slides in a video?",
@@ -262,12 +263,32 @@
       "label": "google gemini privacy hub, history and model training controls",
       "url": "https://support.google.com/gemini/answer/13594961?hl=en",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on credits and weekly computer usage",
+      "url": "https://www.perplexity.ai/help-center/en/articles/13838041-how-credits-work-on-perplexity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity privacy policy, processing and storage in other countries",
+      "url": "https://www.perplexity.ai/hub/legal/privacy-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on search and computer merging, instant and weekly usage",
+      "url": "https://www.perplexity.ai/help-center/en/articles/2026121508-search-and-computer-are-now-one-in-perplexity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gemini help, chat training is on by default for people over 18",
+      "url": "https://support.google.com/gemini/answer/13278892?hl=en",
+      "checked": "2026-12-29"
     }
   ],
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "voice": 2

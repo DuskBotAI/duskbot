@@ -14,8 +14,8 @@
   "answer": "**to grok something is to understand it so well that it feels like second nature.**[^1] it rhymes with rock. the past tense is grokked, and the present participle is grokking.[^2] robert a. heinlein invented the word for his 1961 novel stranger in a strange land.[^1]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a claude that did not write it; nothing had to change",
     "at": "2026-12-29"
   },
   "tags": [

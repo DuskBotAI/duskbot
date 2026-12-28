@@ -15,8 +15,8 @@
   "answer": "yes, perplexity can generate images on pro, education pro, max and both enterprise plans.[^1] the image guide lists limited access on free, but the plan table says no.[^2][^1] before you pay, type “generate an image of a fox asleep in a teacup” in the search box.[^2]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -59,11 +59,11 @@
     },
     {
       "h": "can i sell images i make in perplexity?",
-      "md": "**a birthday card for a friend fits the personal use rule. selling packs of those cards doesn't.**[^2]\n\nas of 29 december 2026, perplexity limits images from free, individual pro and individual max to {{products.perplexity.individual_image_use}}.[^products.perplexity.individual_image_use] its image guide allows commercial use on {{products.perplexity-images.commercial_plans}}.[^products.perplexity-images.commercial_plans]\n\nthe [terms of service](https://www.perplexity.ai/hub/legal/terms-of-service) shown on 29 december take effect on 1 january 2027.[^5] section 5.2(a) generally prohibits offering material from the service for sale unless the terms expressly allow it.[^5]\n\ntwo other exceptions apply if perplexity gives written permission or the law prevents the restriction.[^products.perplexity-terms.sale_exceptions] separate model licenses may also restrict how you use the output.[^products.perplexity-terms.model_licenses] enterprise has separate terms.[^5]\n\nfor the version in force in december, follow **read the current terms**.[^5] check the terms for your plan before promising a client the artwork. this is a summary, not legal advice."
+      "md": "**a birthday card for a friend fits the personal use rule. selling packs of those cards doesn't.**[^2]\n\nas of 29 december 2026, perplexity limits images from free, individual pro and individual max to {{products.perplexity.individual_image_use}}.[^products.perplexity.individual_image_use] its image guide allows commercial use on {{products.perplexity-images.commercial_plans}}.[^products.perplexity-images.commercial_plans]\n\nthe [terms of service](https://www.perplexity.ai/hub/legal/terms-of-service-prior-2026-01-23) in force on 29 december limit the service to personal, non-commercial use. they also bar offering its material for sale.[^7]\n\nnew [terms](https://www.perplexity.ai/hub/legal/terms-of-service) take effect on 1 january 2027.[^5] section 5.2(a) still generally bars sale unless the terms expressly allow it.[^5]\n\ntwo other exceptions apply if perplexity gives written permission or the law prevents the restriction.[^products.perplexity-terms.sale_exceptions] separate model licenses may also restrict how you use the output.[^products.perplexity-terms.model_licenses] enterprise has separate terms.[^5]\n\ncheck the terms for your plan before promising a client the artwork. this is a summary, not legal advice."
     },
     {
       "h": "where can i make an image without paying?",
-      "md": "**if [perplexity free](/guides/is-perplexity-free) won't draw your scene, try the same prompt in an app you already have.**\n\n- **[chatgpt](https://chatgpt.com).** chatgpt images comes with every plan, including free.[^products.chatgpt.image_generation][^products.chatgpt.free_use]\n- **[gemini](https://gemini.google.com).** google offers limited image generation and editing on its free plan.[^products.gemini.free_use] its image maker uses nano banana.[^products.gemini.image_generation]\n- **[microsoft copilot](https://copilot.microsoft.com).** sign in with a personal microsoft account and ask for the picture in chat.[^products.copilot.image_generation][^products.copilot.free_use] on windows, the app's separate **create** section needs a microsoft 365 subscription.[^products.copilot.image_generation]\n\nfor a portrait in perplexity's illustration style, sign in to perplexify me.[^3] it offers {{products.perplexity-images.poster_styles}}.[^products.perplexity-images.poster_styles] regenerating gives you a variation in that same style.[^3]"
+      "md": "**if [perplexity free](/guides/is-perplexity-free) won't draw your scene, try the same prompt in an app you already have.**\n\n- **[chatgpt](https://chatgpt.com).** chatgpt images comes with every plan, including free.[^products.chatgpt.image_generation][^products.chatgpt.free_use]\n- **[gemini](https://gemini.google.com).** google offers limited image generation and editing on its free plan.[^products.gemini.free_use] its image maker uses nano banana.[^products.gemini.image_generation] you need to be at least 13, or your country's minimum age, to generate images. editing is for 18 and over.[^products.gemini.image_generation]\n- **[microsoft copilot](https://copilot.microsoft.com).** sign in with a personal microsoft account and ask for the picture in chat.[^products.copilot.image_generation][^products.copilot.free_use]\n\nfor a portrait in perplexity's illustration style, sign in to perplexify me.[^3] it offers {{products.perplexity-images.poster_styles}}.[^products.perplexity-images.poster_styles] regenerating gives you a variation in that same style.[^3]"
     }
   ],
   "faq": [
@@ -113,6 +113,11 @@
     {
       "label": "perplexity help on making and downloading videos",
       "url": "https://www.perplexity.ai/help-center/en/articles/11985060-generating-videos-with-perplexity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity terms of service in force until 1 january 2027, section 5",
+      "url": "https://www.perplexity.ai/hub/legal/terms-of-service-prior-2026-01-23",
       "checked": "2026-12-29"
     }
   ],

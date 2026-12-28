@@ -49,7 +49,7 @@
     "dusk_title": "claude pro with perplexity standard",
     "dusk": [
       "you keep separate writing instructions for each client and need more than {{products.claude-projects.free_limit}} claude projects.[^products.claude.projects_or_workspaces][^3]",
-      "you need public sources for your drafts. perplexity standard covers those lookups without interrupting your work.[^1][^2]"
+      "you only need the odd public source for your drafts. perplexity standard's basic searches are practically unlimited.[^2]"
     ]
   },
   "compare": {
@@ -161,7 +161,7 @@
     },
     {
       "h": "how much does a second paid plan add?",
-      "md": "**before buying both, see what happens if you switch which app gets the money.**\n\nsay you already pay for chatgpt plus and use perplexity standard.[^plans.chatgpt.plus.month][^plans.perplexity.free.month] here's the monthly bill if you upgrade perplexity too, at us prices on 29 december 2026.[^plans.perplexity.pro.month]\n\n```text\nplus + standard  {{plans.chatgpt.plus.month}} + {{plans.perplexity.free.month}}\nplus + pro       {{plans.chatgpt.plus.month}} + {{plans.perplexity.pro.month}}\n```\n\nif you're paying for perplexity pro to choose a model, open the **{{products.perplexity-search.model_menu}}**.[^products.perplexity-search.model_menu][^products.perplexity-search.model_selector] leave it on **{{products.perplexity-search.automatic_model}}** and perplexity picks a model for each question.[^products.perplexity-search.automatic_model] standard already picks a model for you.[^2]\n\nwatch for a second bill when you change your payment method. on the web, open **{{products.perplexity-billing.web_path}}**.[^products.perplexity-billing.web_path] perplexity warns that updating payment through an app store creates {{products.perplexity-billing.app_store_result}}.[^products.perplexity-billing.app_store_result]\n\nif searches held up the report, could perplexity pro handle the spreadsheet too? it can create spreadsheets, though it limits file and app requests every {{products.perplexity-create.limit_window}}.[^1][^products.perplexity-create.limit_window] file upload sessions have a separate {{products.perplexity-plans.pro_upload_window}} limit.[^products.perplexity-plans.pro_upload_window]\n\nif you still need frequent uploads in chatgpt, compare go with plus before keeping both.[^4] compare [perplexity and chatgpt](/vs/perplexity-vs-chatgpt) for the details."
+      "md": "**before buying both, see what happens if you switch which app gets the money.**\n\nsay you already pay for chatgpt plus and use perplexity standard.[^plans.chatgpt.plus.month][^plans.perplexity.free.month] here's the monthly bill if you upgrade perplexity too, at us prices on 29 december 2026.[^plans.perplexity.pro.month]\n\n```text\nplus + standard  {{plans.chatgpt.plus.month}} + {{plans.perplexity.free.month}}\nplus + pro       {{plans.chatgpt.plus.month}} + {{plans.perplexity.pro.month}}\n```\n\nif you're paying for perplexity pro to choose a model, open the **{{products.perplexity-search.model_menu}}**.[^products.perplexity-search.model_menu][^products.perplexity-search.model_selector] leave it on **{{products.perplexity-search.automatic_model}}** and perplexity picks a model for each question.[^products.perplexity-search.automatic_model] standard already picks a model for you.[^2]\n\nwatch for a second bill when you change your payment method. on the web, open **{{products.perplexity-billing.web_path}}**.[^products.perplexity-billing.web_path] perplexity warns that updating payment through an app store creates {{products.perplexity-billing.app_store_result}}.[^products.perplexity-billing.app_store_result]\n\nif you drop perplexity pro, cancel it before you delete the account, or you can still be charged.[^2]\n\nif searches held up the report, could perplexity pro handle the spreadsheet too? it can create spreadsheets, though it limits file and app requests every {{products.perplexity-create.limit_window}}.[^1][^products.perplexity-create.limit_window] file upload sessions have a separate {{products.perplexity-plans.pro_upload_window}} limit.[^products.perplexity-plans.pro_upload_window]\n\nif you still need frequent uploads in chatgpt, compare go with plus before keeping both.[^4] compare [perplexity and chatgpt](/vs/perplexity-vs-chatgpt) for the details."
     },
     {
       "h": "how do i move research into a draft or spreadsheet?",
@@ -169,11 +169,11 @@
     },
     {
       "h": "what if research takes longer but writing hits the limit?",
-      "md": "**pay for the part of the week you couldn't finish.**\n\nsay you spent six hours finding sources, four writing and two updating a spreadsheet. perplexity standard covered the research, but claude stopped you twice during revisions.\n\nin that example, i'd buy claude pro and keep perplexity standard. claude pro gives you more time between usage limits, even though research took more hours.[^3]\n\nif the spreadsheet needs occasional analysis instead of public sources, keep chatgpt free alongside claude pro.[^4] if both free plans lasted the week, spend nothing."
+      "md": "**pay for the part of the week you couldn't finish.**\n\nsay you spent six hours finding sources, four writing and two updating a spreadsheet. perplexity standard covered the research, but claude stopped you twice during revisions.\n\nin that example, i'd buy claude pro and keep perplexity standard. claude pro gives you more usage before a limit stops you, even though research took more hours.[^3]\n\nif the spreadsheet needs occasional analysis instead of public sources, keep chatgpt free alongside claude pro.[^4] if both free plans lasted the week, spend nothing."
     },
     {
       "h": "should both apps get the original spreadsheet?",
-      "md": "**keep the guest list out of the venue search.** room names and seating requirements are enough.\n\nopenai and anthropic store data in the us and other countries.[^products.chatgpt.data_stored_in][^products.claude.data_stored_in] the perplexity plan comparison doesn't name a storage country for personal accounts.[^2]\n\n- **chatgpt:** on personal free, plus and pro workspaces, training starts on.[^products.chatgpt.training_on_your_chats] turn off **improve the model for everyone** in data controls.[^products.chatgpt.training_on_your_chats]\n- **claude:** anthropic lists model training as opt-out on its personal plans.[^3]\n- **perplexity:** training starts on. turn off **ai data retention** under **settings → preferences → artificial intelligence**.[^products.perplexity.training_on_your_chats][^products.perplexity-privacy.training_path] the change covers data perplexity collects after you opt out.[^products.perplexity-privacy.training_opt_out_scope]"
+      "md": "**keep the guest list out of the venue search.** room names and seating requirements are enough.\n\nopenai and anthropic store data in the us and other countries.[^products.chatgpt.data_stored_in][^products.claude.data_stored_in] perplexity's privacy policy says your data can be stored and processed outside your country, including in the us.[^7]\n\n- **chatgpt:** on personal free, plus and pro workspaces, training starts on.[^products.chatgpt.training_on_your_chats] turn off **improve the model for everyone** in data controls.[^products.chatgpt.training_on_your_chats]\n- **claude:** anthropic lists model training as opt-out on its personal plans.[^3]\n- **perplexity:** training starts on. turn off **ai data retention** under **settings → preferences → artificial intelligence**.[^products.perplexity.training_on_your_chats][^products.perplexity-privacy.training_path] the change covers data perplexity collects after you opt out.[^products.perplexity-privacy.training_opt_out_scope]"
     }
   ],
   "method": "we read the makers' pricing and search guides on 29 december 2026. we compared individual plans with monthly billing. the recommendations follow the work each plan covers and the limits that can interrupt it. the sources don't tell us which app writes better prose.",
@@ -188,7 +188,7 @@
     },
     {
       "q": "can a teenager in the us use chatgpt and perplexity together?",
-      "a": "perplexity requires you to be at least {{products.perplexity.minimum_age}} and legally an adult where you live.[^products.perplexity.minimum_age] chatgpt's minimum age is {{products.chatgpt.minimum_age}}.[^products.chatgpt.minimum_age]"
+      "a": "perplexity requires you to be at least {{products.perplexity.minimum_age}} and legally an adult where you live.[^products.perplexity.minimum_age] chatgpt's minimum age is {{products.chatgpt.minimum_age}}.[^products.chatgpt.minimum_age] anthropic says claude isn't meant for under-18s.[^products.claude.data_stored_in]"
     }
   ],
   "sources": [
@@ -221,12 +221,17 @@
       "label": "anthropic help, web search and fetching links in claude",
       "url": "https://support.claude.com/en/articles/10684626-enabling-and-using-web-search",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity privacy policy, transfers to other countries",
+      "url": "https://www.perplexity.ai/hub/legal/privacy-policy",
+      "checked": "2026-12-29"
     }
   ],
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "voice": 2

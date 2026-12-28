@@ -14,8 +14,8 @@
   "answer": "cancel with whoever bills you before your next renewal.[^1] that could be perplexity, your app store or your phone company.[^1] on the web, open **{{products.perplexity-cancellation.web_manage_path}}**.[^1] open the **manage** menu, choose **cancel subscription** and confirm.[^1] for an app store purchase, select perplexity under **subscriptions** in that store.[^1]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -54,7 +54,7 @@
     },
     {
       "h": "can i get a refund after perplexity renews?",
-      "md": "**request a refund separately from canceling your subscription.**[^2][^3]\n\nrefund eligibility depends on where you paid and the regional rules that apply to you.[^2] google play purchases follow perplexity's refund deadlines too.[^products.perplexity-cancellation.play_refund_windows]\n\n- **web.** open **refunds** from the [pro billing faq](https://www.perplexity.ai/help-center/en/articles/10353002-billing-faq-for-pro-plan-subscribers) for current eligibility, regional rules and request instructions.[^2]\n- **iphone or ipad.** sign in at [reportaproblem.apple.com](https://reportaproblem.apple.com) with the apple id you used to pay. open your purchase history and tap **request a refund**.[^3]\n- **google play.** open **help → contact support** in perplexity. include your google play email or the order number starting with `GPA`.[^4] find it in the receipt email or under **{{products.perplexity-cancellation.play_order_path}}** in google play.[^4]\n- **samsung.** follow the galaxy store refund link in perplexity's cancellation instructions.[^1]"
+      "md": "**canceling stops the next charge. you only get money back inside the refund window.**[^6]\n\nperplexity counts from the purchase date.[^6]\n\n| where you live | how long you have |\n| --- | --- |\n| eea, uk or turkey | 14 days, monthly or yearly |\n| south korea or brazil | 7 days, monthly or yearly |\n| anywhere else, monthly plan | 24 hours |\n| anywhere else, yearly plan | 72 hours |\n\nthe first two rows ask you to cancel within that time. name your country in the request.[^6] computer credits you've used can shrink the refund.[^6] google play purchases follow perplexity's refund deadlines too.[^products.perplexity-cancellation.play_refund_windows]\n\n- **web.** follow the cancel steps above. if you qualify, choose **End subscription immediately and receive a refund**. no such option? open **help → contact support**.[^6] ending it immediately stops your paid access, so save what you need first.\n- **iphone or ipad.** sign in at [reportaproblem.apple.com](https://reportaproblem.apple.com) with the apple id you used to pay. open your purchase history and tap **request a refund**.[^3] apple handles it.\n- **google play.** open **help → contact support** in perplexity. include your google play email or the order number starting with `GPA`.[^4] find it in the receipt email or under **{{products.perplexity-cancellation.play_order_path}}** in google play.[^4]\n- **samsung.** in galaxy store, open **menu → my page → purchase history**. find perplexity and tap **refund** or **report problem**. perplexity says that option usually lasts about 48 hours.[^6]"
     },
     {
       "h": "what happens to my threads and projects when pro ends?",
@@ -62,13 +62,13 @@
     },
     {
       "h": "why did another charge appear after i canceled?",
-      "md": "**a web cancellation can leave an app store subscription running.**[^1]\n\nif you updated a web subscription's payment details through apple or google play, look there first. perplexity warns that doing so creates a separate subscription and another charge.[^2]\n\non iphone, confirm that apple no longer lists an active perplexity subscription.[^3] on android, look at [google play subscriptions](https://play.google.com/store/account/subscriptions) while signed in with the google account that paid.[^4]\n\ncheck the samsung galaxy store and any other perplexity accounts you use for an active subscription.[^1] if you still can't identify the charge, open **{{products.perplexity-plans.support_path}}**.[^1]\n\n**api credits have separate billing.** you buy them as you go or set up automatic top-offs.[^products.perplexity-plans.api_credits] if you use the api, review that setting too. look under **billing** in the api console for actual charges.[^products.perplexity-finance-api.cost_estimate]"
+      "md": "**a web cancellation can leave an app store subscription running.**[^1]\n\nif you updated a web subscription's payment details through apple or google play, look there first. perplexity warns that doing so creates a separate subscription and another charge.[^2]\n\non iphone, confirm that apple no longer lists an active perplexity subscription.[^3] on android, look at [google play subscriptions](https://play.google.com/store/account/subscriptions) while signed in with the google account that paid.[^4]\n\ntwo lines for the same amount can be a temporary bank hold.[^8]\n\ncheck the samsung galaxy store and any other perplexity accounts you use for an active subscription.[^1] if you still can't identify the charge, open **{{products.perplexity-plans.support_path}}**.[^1]\n\n**api credits have separate billing.** you buy them as you go or set up automatic top-offs.[^products.perplexity-plans.api_credits] if you use the api, review that setting too. look under **billing** in the api console for actual charges.[^products.perplexity-finance-api.cost_estimate]"
     }
   ],
   "faq": [
     {
       "q": "does deleting my perplexity account cancel pro?",
-      "a": "no. cancel your subscription before deleting your account. deleting the account alone leaves the subscription running.[^1]"
+      "a": "no. cancel your subscription before deleting your account. deleting the account alone leaves the subscription running.[^1] deletion also removes your search history and sessions for good within 30 days, so copy what you want first.[^7]"
     },
     {
       "q": "how do i cancel if i can't sign in to perplexity?",
@@ -107,6 +107,21 @@
     {
       "label": "perplexity enterprise billing and cancellation instructions",
       "url": "https://www.perplexity.ai/help-center/en/articles/11187557-how-to-manage-enterprise-billing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on refund windows by country and store",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10354288-refunds",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on deleting an account and what is removed",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10354879-account-deletion",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on unrecognized charges",
+      "url": "https://www.perplexity.ai/help-center/en/articles/2026120101-unrecognized-charges-or-finding-which-account-is-billed",
       "checked": "2026-12-29"
     }
   ],

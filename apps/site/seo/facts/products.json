@@ -453,8 +453,8 @@
      "value": "used while the training setting is on; turn it off in gemini history",
      "source": "https://support.google.com/gemini/answer/13594961?hl=en",
      "label": "gemini help: privacy hub",
-     "checked": "2026-12-28",
-     "note": "the page does not say how the setting starts out. google also says people may review some chats, so not to enter confidential information"
+     "checked": "2026-12-29",
+     "note": "on by default if you are over 18: https://support.google.com/gemini/answer/13278892?hl=en (read 2026-12-29). google also says people may review some chats, so not to enter confidential information"
     },
     "open_weights": {
      "value": "google's open models are a separate family, gemma",
@@ -685,8 +685,9 @@
      "value": "yes, after signing in with a microsoft account",
      "source": "https://support.microsoft.com/en-us/microsoft-365-copilot/access-microsoft-365-copilot-on-windows",
      "label": "microsoft support: copilot on windows",
-     "checked": "2026-12-28",
-     "note": "the create section of the app needs a microsoft 365 subscription"
+     "checked": "2026-12-29",
+     "note": "",
+     "quote": "Signing in with a personal Microsoft account gives you access to your chat history, image creation"
     },
     "video_generation": {
      "value": "not on personal accounts; work accounts can if clipchamp is turned on",
@@ -1904,10 +1905,11 @@
      "checked": "2026-12-28"
     },
     "web_search": {
-     "value": "yes, but to find sources you then add to a notebook",
-     "source": "https://support.google.com/gemininotebook/answer/16215270?hl=en",
-     "label": "gemini notebook help: add sources",
-     "checked": "2026-12-28"
+     "value": "yes, in chat with the web app on; it also finds sources to add",
+     "source": "https://support.google.com/gemininotebook/answer/18784282?hl=en",
+     "label": "gemini notebook help: connected apps",
+     "checked": "2026-12-29",
+     "quote": "When you turn off the Web app, Gemini Notebook chat cannot do web research for you. It can still use specific URLs from the web that you have personally added as sources."
     },
     "sources_shown": {
      "value": "yes, in-line citations to your own sources",
@@ -2729,11 +2731,11 @@
    "url": "https://gemini.google/overview/productivity/",
    "facts": {
     "import_path": {
-     "value": "settings → skills → upload",
-     "source": "https://gemini.google/overview/productivity/",
-     "label": "google on importing skills from other apps",
+     "value": "customize → skills → create → upload",
+     "source": "https://support.google.com/gemini/answer/17094296?hl=en",
+     "label": "google help on uploading a skill",
      "checked": "2026-12-29",
-     "quote": "To upload, go to Settings > skills > Upload."
+     "quote": "At the top of the Skills page, click Create > Upload. Select a SKILL.md file, or select a folder or .zip file that contains a SKILL.md file in its main folder."
     },
     "active_limit": {
      "value": "100",
@@ -3275,11 +3277,11 @@
      "quote": "follow US stocks through the overnight session on Perplexity Finance"
     },
     "web_only": {
-     "value": "internet sources only",
-     "source": "https://www.perplexity.ai/hub/workshops/financial-research-and-analysis",
+     "value": "automatic source choice; the choose sources picker is gone from the home search bar",
+     "source": "https://www.perplexity.ai/help-center/en/articles/10352914-what-is-internal-knowledge-search",
      "label": "perplexity financial research workshop on choosing web sources",
      "checked": "2026-12-29",
-     "quote": "Click \"Choose sources\" in your search bar and select from: Web: Uses only internet sources"
+     "quote": "Focus mode and the Choose sources picker are no longer in the home search bar. Perplexity automatically determines which sources to search based on your prompt."
     }
    }
   },
@@ -4470,6 +4472,13 @@
      "label": "google cloud's default recently viewed notebook count",
      "checked": "2026-12-29",
      "quote": "By default, the response lists the last 500 notebooks."
+    },
+    "license_price": {
+     "value": "$9",
+     "source": "https://cloud.google.com/resources/notebooklm-enterprise",
+     "label": "google cloud on gemini notebook for enterprise",
+     "quote": "30-day trial then $9 USD per license per month (minimum 15 licenses)",
+     "checked": "2026-12-29"
     }
    }
   },

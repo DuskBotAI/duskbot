@@ -15,8 +15,8 @@
   "answer": "gemini in google messages is a separate chat with google's ai where you can ask questions or draft replies.[^1] on android, tap **Start chat → Gemini**.[^1] when you tap **Send message**, your prompt goes to gemini.[^1] to text a contact by voice, use the gemini mobile app.[^2]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -43,7 +43,7 @@
   "sections": [
     {
       "h": "how do i remove gemini from google messages?",
-      "md": "**to hide the shortcut, tap your profile picture or initials in google messages.**[^1] open **{{products.gemini-messages.button_menu}}** and turn off **Show Gemini button**.[^products.gemini-messages.button_menu]\n\nwant the conversation gone too? where you delete it matters.\n\n- **delete the whole chat.** this removes the conversation from both google messages and gemini history.[^1] for one prompt, use the history option below. otherwise, open the gemini conversation in google messages. tap **{{products.gemini-messages.delete_path}}** and follow the prompts.[^products.gemini-messages.delete_path]\n- **delete one prompt from history.** at [gemini.google.com](https://gemini.google.com/), open **Menu → Settings → History**.[^1] find the entry marked **Google Messages** and tap **Delete history item**.[^1] the conversation stays in messages and any android backup.[^1]\n\nstill seeing the deleted chat on another device? go back to the phone you used to delete it. make sure it has internet access and rcs chats on.[^1]\n\nfor the assistant on the rest of your phone, see [how to turn off gemini](/guides/turn-off-gemini)."
+      "md": "**to hide the shortcut, tap your profile picture or initials in google messages.**[^1] open **{{products.gemini-messages.button_menu}}** and turn off **Show Gemini button**.[^products.gemini-messages.button_menu]\n\nwant the conversation gone too? where you delete it matters.\n\n- **delete the whole chat.** this removes the conversation from both google messages and gemini history.[^1] for one prompt, use the history option below. otherwise, open the gemini conversation in google messages. tap **{{products.gemini-messages.delete_path}}** and follow the prompts.[^products.gemini-messages.delete_path] copy out any draft you want to keep first.\n- **delete one prompt from history.** at [gemini.google.com](https://gemini.google.com/), open **Menu → Settings → History**.[^1] find the entry marked **Google Messages** and tap **Delete history item**.[^1] the conversation stays in messages and any android backup.[^1]\n\nstill seeing the deleted chat on another device? go back to the phone you used to delete it. make sure it has internet access and rcs chats on.[^1]\n\nfor the assistant on the rest of your phone, see [how to turn off gemini](/guides/turn-off-gemini)."
     },
     {
       "h": "why is the gemini button missing?",
@@ -51,7 +51,7 @@
     },
     {
       "h": "can gemini read my other text messages?",
-      "md": "**seeing the gemini button doesn't mean gemini can read your inbox**.[^1][^3] the original messages connection in the gemini app can send texts.[^2] it can't read or summarize conversations directly from your messaging app.[^2]\n\nwith **Device assistance** connected, gemini can read or reply to texts in your notifications. disconnecting messages alone leaves that access in place.[^2]\n\ngoogle now offers a separate connection called **google messages in android beta**. it starts {{products.gemini-messages-beta.default_state}}.[^products.gemini-messages-beta.default_state] if you're eligible and connect it, your phone encrypts eligible sent and received messages and syncs them to google's private ai compute.[^3]\n\ngemini can then receive relevant details, including summaries or individual texts you ask for.[^3] unused messages stay encrypted there. google doesn't use those unused messages to train generative ai models.[^3]\n\ndetails shared with gemini follow your gemini history settings. depending on those settings, google can use them to train models.[^3] gemini can also share them with other services you've connected.[^3]\n\nto stop syncing, disconnect **google messages in android beta** under **connected apps** in gemini.[^3] past gemini chats can still contain details it retrieved. delete those chats from gemini history separately.[^3]"
+      "md": "**seeing the gemini button doesn't mean gemini can read your inbox**.[^1][^3] the original messages connection in the gemini app sends texts, and google sets it up to work automatically.[^2] it can't read or summarize conversations directly from your messaging app.[^2]\n\nwith **Device assistance** connected, gemini can read or reply to texts in your notifications. disconnecting messages alone leaves that access in place.[^2] to end it, open **menu → customize → connectors** in the gemini app and disconnect **device assistance** too.[^2][^5]\n\ngoogle now offers a separate connection called **google messages in android beta**. it starts {{products.gemini-messages-beta.default_state}}.[^products.gemini-messages-beta.default_state] for now it's us and english only, on unlocked android 17+ flagship phones, for people 18 or over with gemini history on.[^4]\n\nif you connect it, your phone encrypts eligible sent and received messages and syncs them to google's private ai compute.[^3]\n\ngemini can then receive relevant details, including summaries or individual texts you ask for.[^3] unused messages stay encrypted there. google doesn't use those unused messages to train generative ai models.[^3]\n\ndetails shared with gemini follow your gemini history settings. depending on those settings, google can use them to train models.[^3] gemini can also share them with other services you've connected.[^3]\n\n**upgrading is one way.** once you move from the original messages connection to this one, you can't switch back.[^4]\n\nto stop syncing, open **menu → customize → connectors** in the gemini app and disconnect **google messages**.[^4][^5] past gemini chats can still contain details it retrieved. delete those chats from gemini history separately.[^3]"
     },
     {
       "h": "is the gemini chat in messages private?",
@@ -69,7 +69,7 @@
   "faq": [
     {
       "q": "can gemini send a text to a group chat?",
-      "a": "the original messages connection in the gemini mobile app can't create a group or text an existing group.[^2] draft the wording in gemini and send it yourself in the group conversation."
+      "a": "the original messages connection in the gemini mobile app can't create a group or text an existing group.[^2] google says the android beta connection can search and summarize group conversations.[^4] draft the wording in gemini and send it yourself in the group conversation."
     },
     {
       "q": "can i send someone a photo through the gemini app?",
@@ -98,6 +98,16 @@
     {
       "label": "gemini apps privacy hub on message access, encryption, training and history",
       "url": "https://support.google.com/gemini/answer/13594961?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on the google messages connection in android beta",
+      "url": "https://support.google.com/gemini/answer/19072376?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help on connecting and disconnecting apps in gemini",
+      "url": "https://support.google.com/gemini/answer/13695044?hl=en&co=GENIE.Platform%3DAndroid",
       "checked": "2026-12-29"
     }
   ],

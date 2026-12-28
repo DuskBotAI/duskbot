@@ -12,11 +12,11 @@
     "perplexity finance api",
     "is perplexity finance free"
   ],
-  "answer": "perplexity finance is a research tool that combines company filings, earnings calls and price charts with cited answers.[^1] you can browse [market and company pages](https://www.perplexity.ai/finance) for free without signing in.[^1] paid plans raise search limits.[^2] the agent api charges separately for finance searches and model tokens.[^2][^3]",
+  "answer": "perplexity finance is a research tool that combines company filings, earnings calls and price charts with cited answers.[^1] find my moat says you can browse [market and company pages](https://www.perplexity.ai/finance) without signing in.[^1] paid plans raise search limits.[^2] the agent api charges separately for finance searches and model tokens.[^2][^3]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -43,11 +43,11 @@
   "sections": [
     {
       "h": "where do the numbers in perplexity finance come from?",
-      "md": "**follow the citation beside the figure you want to use.** perplexity links to original sources so you can read them yourself.[^4]\n\nopen [perplexity finance](https://www.perplexity.ai/finance) and search for a company name or ticker.[^8] for example, here's [nvidia's company page](https://www.perplexity.ai/finance/NVDA).[^1][^3] the earnings section brings together calendars, releases, slides, call transcripts and audio.[^1]\n\non the company page, paste one of the prompts below and ask your question in plain language.[^1][^8] the api section is for developers.\n\nfind my moat lists financial modeling prep, quartr and morningstar among the data providers for finance.[^1] perplexity also searches the web for answers.[^5]\n\nfor reported revenue, go to the company's filing. for management's explanation, read the call transcript.[^3] a citation can point to the right report while you copy the wrong period. check the figure in the filing before you use it. this isn't financial advice."
+      "md": "**follow the citation beside the figure you want to use.** perplexity links to original sources so you can read them yourself.[^4]\n\nopen [perplexity finance](https://www.perplexity.ai/finance) and search for a company name or ticker.[^8] for example, here's [nvidia's company page](https://www.perplexity.ai/finance/NVDA).[^1][^3] the earnings section brings together calendars, releases, slides, call transcripts and audio.[^1]\n\non the company page, paste one of the prompts below and ask your question in plain language.[^1][^8] the api section is for developers.\n\nfind my moat lists financial modeling prep, quartr and morningstar among the data providers for finance.[^1] perplexity also searches the web for answers.[^5]\n\nfor reported revenue, go to the company's filing. for management's explanation, read the call transcript.[^3] a citation can point to the right report while you copy the wrong period. check the figure in the filing before you use it.\n\nperplexity's developer docs say finance search is for information only and doesn't provide investment advice.[^3] neither do we."
     },
     {
       "h": "how do i read a quarterly filing?",
-      "md": "**ask for enough detail to find the same number yourself.** a row label and a column heading give you somewhere to start when you open the report.\n\nfor a us quarterly report, ask for the company's 10-q filing with the sec.[^6] perplexity can summarize financial reports and link to its sources.[^5] swap nvidia for the company you're researching.\n\n```text\nfind nvidia's latest 10-q filing and link directly to it. give the fiscal quarter and end date. find total revenue on the income statement. copy the row label, column heading, units and amount. which note explains how the company counts revenue?\n```\n\non a us company's **Financials** tab, follow the line item's link to the exact page in the sec filing.[^9] read up to the column heading. look above the table for the units before you put the amount in a spreadsheet.\n\nif the answer links to a news story, ask for the original sec filing. leave the figure out until you can find it there."
+      "md": "**ask for enough detail to find the same number yourself.** a row label and a column heading give you somewhere to start when you open the report.\n\nfor a us quarterly report, ask for the company's 10-q filing with the sec.[^6] perplexity can summarize financial reports and link to its sources.[^5] swap nvidia for the company you're researching.\n\n```text\nfind nvidia's latest 10-q filing and link directly to it. give the fiscal quarter and end date. find total revenue on the income statement. copy the row label, column heading, units and amount. which note explains how the company counts revenue?\n```\n\non a us company's **Financials** tab, follow the line item's link to the exact page in the sec filing.[^9] read up to the column heading. look above the table for the units before you put the amount in a spreadsheet.\n\nif perplexity computer cites a number from a financial statement, select the citation. on the web, the filing opens at that line.[^10]\n\nif the answer links to a news story, ask for the original sec filing. leave the figure out until you can find it there."
     },
     {
       "h": "how do i compare revenue without mixing up periods?",
@@ -59,7 +59,7 @@
     },
     {
       "h": "why is a quote late or missing?",
-      "md": "**look for the time and trading session beside the price.** perplexity finance covers {{products.perplexity-finance.overnight_coverage}}.[^products.perplexity-finance.overnight_coverage] the api also offers pre-market and after-hours data.[^3]\n\n- **the price looks old.** ask for the quote time, time zone and session. if you need the closing price for a particular date, name that date in your question.[^3]\n- **the quote is missing.** give the company name, ticker and exchange. api coverage depends on the symbol, market and available source data.[^3]\n- **there's still no timestamp.** leave the time unknown in your notes. perplexity warns that market data can arrive late or be incomplete or unavailable for some symbols.[^3]"
+      "md": "**look for the time and trading session beside the price.** perplexity finance covers {{products.perplexity-finance.overnight_coverage}}.[^products.perplexity-finance.overnight_coverage] that session runs from 9 pm to 4 am eastern, sunday through thursday nights. it skips the night before a us market holiday.[^11] the api also offers pre-market and after-hours data.[^3]\n\n- **you only want regular trading hours.** on the web, open a stock's **1D** or **5D** chart. open **Advanced** and set **Extended Hours** to **Off**. it starts on.[^11]\n- **there's a gap in the evening.** after-hours trading ends at 8 pm eastern and the overnight session starts at 9 pm.[^11]\n- **the price looks old.** ask for the quote time, time zone and session. if you need the closing price for a particular date, name that date in your question.[^3]\n- **the quote is missing.** give the company name, ticker and exchange. api coverage depends on the symbol, market and available source data.[^3]\n- **there's still no timestamp.** leave the time unknown in your notes. perplexity warns that market data can arrive late or be incomplete or unavailable for some symbols.[^3]"
     },
     {
       "h": "how much does the perplexity finance api cost?",
@@ -69,11 +69,11 @@
   "faq": [
     {
       "q": "does perplexity pro include factset and crunchbase?",
-      "a": "no. the integrations are available on enterprise pro and enterprise max.[^2][^4] you also need a subscription to the data provider you want to use.[^4] factset provides access to deals and transcripts. crunchbase covers company information and funding.[^4]"
+      "a": "not the data itself. pro, max and enterprise users can connect either one if they already hold an eligible license with that provider.[^10] a standard factset workstation plan doesn't include the access you need by default.[^10] to connect, open **Plugins** in the sidebar, find the provider and select **Connect**.[^10]"
     },
     {
       "q": "how do i keep internal files out of a finance search?",
-      "a": "on enterprise pro, open **Choose sources** in the search bar and select **Web**. that limits the search to internet sources.[^products.perplexity-finance.web_only] choose **Web + Org Files** when you want to include your organization's files too.[^4]"
+      "a": "don't attach them, and start the search outside any project that holds them. perplexity picks sources by itself, and on enterprise it can search connected file services when they seem relevant.[^12] the old **Choose sources** picker is gone from the home search bar.[^12] ask your admin before you rely on a prompt to keep a connected drive out."
     },
     {
       "q": "which assets does the finance api cover?",
@@ -128,6 +128,21 @@
     {
       "label": "f9 finance on links from financial statements to sec filings",
       "url": "https://www.f9finance.com/perplexity-ai-for-finance/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on premium data sources, licensed connectors and filing citations",
+      "url": "https://www.perplexity.ai/help-center/en/articles/12870803-premium-data-sources",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on overnight stock prices and extended hours",
+      "url": "https://www.perplexity.ai/help-center/en/articles/2026122801-overnight-stock-prices-on-perplexity-finance",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on internal knowledge search and choosing sources",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10352914-what-is-internal-knowledge-search",
       "checked": "2026-12-29"
     }
   ],

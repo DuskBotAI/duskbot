@@ -14,11 +14,11 @@
     "grok video length limit",
     "when does grok video limit reset"
   ],
-  "answer": "grok publishes no fixed daily or weekly count for videos or images.[^1][^2] the x subscription includes video on premium, super and ultra.[^1] clips draw from the same weekly allowance as images and chat.[^2] open **settings → usage** for the percentage you've used and your next reset time.[^2]",
+  "answer": "grok publishes no fixed daily or weekly count for videos or images.[^1][^2] the x subscription includes video on premium, super and ultra. free and plus don't.[^1] clips draw from the same weekly allowance as images and chat.[^2] open **settings → usage** for the percentage you've used and your next reset time.[^2]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [

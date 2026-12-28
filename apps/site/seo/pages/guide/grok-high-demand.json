@@ -15,8 +15,8 @@
   "answer": "grok’s “high demand” message usually means the service is too busy to answer right now.[^1] it doesn’t prove you’ve hit your account limit.[^1][^products.grok-usage.limit_card] if grok shows a wait card, let it resume on its own.[^products.grok-usage.capacity_card] a usage limit card tells you when you can try again.[^products.grok-usage.limit_card]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -43,11 +43,11 @@
   "sections": [
     {
       "h": "what should i try when grok is under heavy usage?",
-      "md": "**if your request failed outright, save the prompt before you retry.** a wait card can pick up where grok stopped without another submission.[^products.grok-usage.capacity_card]\n\n1. **look for an outage.** check [grok’s service status](/is-grok-down). if an incident matches the time your chat stopped working, wait for an update. if everything looks operational, grok can still be busy.[^8] try the next step. piunikaweb reported both high demand and unavailable messages during the same disruption in april 2026.[^2]\n2. **try a lighter task in fast mode.** open the model picker and choose **fast** if you see it.[^products.grok.default_model] try a short text request. on a mac, `Cmd+/` opens the picker.[^products.grok-chat.picker_shortcut] with a keyboard, `Shift+Tab` cycles through modes in the message box.[^products.grok-chat.cycle_shortcut]\n3. **start a new chat.** try a short version of your original question that needs no files or earlier messages. on 12 june 2026, roboin reported that even resending the same message worked in the android app.[^1] that's one person's experience with an immediate retry.\n4. **come back later.** if the short request fails too, put the original prompt aside. roboin recommends waiting after an unsuccessful retry and gives no fixed interval.[^1]\n\nif the short request works, go back to the original job. for complex uploads, grok suggests asking separate follow-up questions.[^4]"
+      "md": "**if your request failed outright, save the prompt before you retry.** a wait card can pick up where grok stopped without another submission.[^products.grok-usage.capacity_card]\n\n1. **look for an outage.** check [our live grok status page](/is-grok-down) or the official one at [status.x.ai](https://status.x.ai).[^9] if an incident matches the time your chat stopped working, wait for an update. if everything looks operational, grok can still be busy.[^8] try the next step.\n2. **try a lighter task in fast mode.** open the model picker and choose **fast** if you see it.[^products.grok.default_model] try a short text request. on a mac, `Cmd+/` opens the picker.[^products.grok-chat.picker_shortcut] with a keyboard, `Shift+Tab` cycles through modes in the message box.[^products.grok-chat.cycle_shortcut]\n3. **start a new chat.** try a short version of your original question that needs no files or earlier messages. on 12 june 2026, roboin reported that even resending the same message worked in the android app.[^1] that's one person's experience with an immediate retry.\n4. **see if only one app is busy.** roboin says traffic can differ between grok.com, the grok app and grok inside x.[^1]\n5. **come back later.** if the short request fails too, put the original prompt aside. roboin recommends waiting after an unsuccessful retry and gives no fixed interval.[^1]\n\nif the short request works, go back to the original job. for complex uploads, grok suggests asking separate follow-up questions.[^4]"
     },
     {
       "h": "where can i see my grok usage and reset time?",
-      "md": "**if you have a paid plan, open Settings → Usage on the web or mobile.**[^products.grok-usage-meter.paid_allowance][^products.grok-usage.usage_path]\n\nthe percentage tells you how much of your weekly allowance you’ve **used**.[^products.grok-usage-meter.percentage_used] look for {{products.grok-usage-meter.reset_details}} and any extra usage credits you have left.[^4]\n\nthe free tier’s chat and voice limits reset separately from the paid weekly allowance.[^products.grok-usage.free_tier_reset] if you see a usage limit card, follow the reset time on that card.[^products.grok-usage.limit_card]\n\non the x subscription, eligible work in grok and grok build draws from the same weekly allowance.[^6] a long coding task can use far more of it than a chat message.[^4]\n\nfor a breakdown of what used your allowance, see [grok’s weekly limits](/ai-plans/grok-limits).\n\ngrok rounds the countdown up to {{products.grok-usage-meter.reset_unit}}.[^6] “it resets in 1 day” can mean less than 24 hours remain.[^6] use the date and time in **usage** to decide when to return.[^4]"
+      "md": "**if you have a paid plan, open Settings → Usage on the web or mobile.**[^products.grok-usage.usage_path]\n\nthe percentage tells you how much of your weekly allowance you’ve **used**.[^products.grok-usage-meter.percentage_used] look for {{products.grok-usage-meter.reset_details}} and any extra usage credits you have left.[^4]\n\nthe free tier’s chat and voice limits reset separately from the paid weekly allowance.[^products.grok-usage.free_tier_reset] if you see a usage limit card, follow the reset time on that card.[^products.grok-usage.limit_card]\n\non the x subscription, eligible work in grok and grok build draws from the same weekly allowance.[^6] a long coding task can use far more of it than a chat message.[^4]\n\nfor a breakdown of what used your allowance, see [grok’s weekly limits](/ai-plans/grok-limits).\n\ngrok rounds the countdown up to {{products.grok-usage-meter.reset_unit}}.[^6] “it resets in 1 day” can mean less than 24 hours remain.[^6] use the date and time in **usage** to decide when to return.[^4]"
     },
     {
       "h": "will paying for grok stop the high demand error?",
@@ -115,6 +115,11 @@
     {
       "label": "data studios on high demand while grok’s status shows operational",
       "url": "https://www.datastudios.org/post/grok-is-under-high-demand-what-the-message-means-why-it-appears-and-what-it-usually-indicates",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the official grok and xai status page",
+      "url": "https://status.x.ai",
       "checked": "2026-12-29"
     }
   ],

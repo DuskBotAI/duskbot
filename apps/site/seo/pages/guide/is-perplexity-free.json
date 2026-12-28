@@ -12,11 +12,11 @@
     "perplexity free vs pro",
     "perplexity free plan limits"
   ],
-  "answer": "yes, perplexity gives you 3 pro searches a day and 1 research query a month for free.[^1] ordinary web searches cost nothing and use no computer credits.[^2][^8] perplexity calls basic searches “practically unlimited” and gives no daily count.[^1] techpilot reports that you can search while signed out.[^10] perplexity lists no separate guest limits.[^1]",
+  "answer": "yes, perplexity gives you 3 pro searches a day and 1 research query a month for free.[^1] ordinary web searches cost nothing and use no computer credits.[^2][^8] perplexity calls basic searches “practically unlimited” and gives no daily count.[^1] techpilot reports that you can search while signed out.[^10] some accounts outside the us now get one weekly allowance in place of those counts.[^11]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -43,7 +43,7 @@
   "sections": [
     {
       "h": "how do i ask a question without spending computer credits?",
-      "md": "**look for the magnifying glass before you send your question.** the web home page remembers which mode you last used there.[^8]\n\n1. open the home page or select **New session** in the sidebar.[^8]\n2. choose **Search** in the message box. that's the magnifying glass.[^8]\n\n```\ncan i take a folding bike on a weekday morning train from london to brighton, and can you link to each operator's bike policy?\n```\n\nyou also get links to the original sources behind each web answer.[^3]\n\nperplexity can apply pro search automatically on eligible plans.[^3] if you started a computer task by mistake, open a new session. you can't switch an active computer session to search.[^8]"
+      "md": "**look for the magnifying glass before you send your question.** the web home page remembers which mode you last used there.[^8]\n\n1. open the home page or select **New session** in the sidebar.[^8]\n2. choose **Search** in the message box. that's the magnifying glass.[^8]\n\n```\ncan i take a folding bike on a weekday morning train from london to brighton, and can you link to each operator's bike policy?\n```\n\nyou also get links to the original sources behind each web answer.[^3]\n\nperplexity can apply pro search automatically on eligible plans.[^3] if you started a computer task by mistake, open a new session. you can't switch an active computer session to search.[^8]\n\n**see an effort menu that says Instant?** perplexity is merging search and computer on the web for free and pro accounts outside the us.[^11] **Instant** does what search did.[^11]\n\nfree accounts get a weekly instant allowance, and perplexity says it isn't unlimited.[^11] research reports draw from it too, with no monthly count of their own.[^11] see what's left in **Settings** → **Usage and credits**.[^11]"
     },
     {
       "h": "when is perplexity pro worth paying for?",
@@ -55,11 +55,11 @@
     },
     {
       "h": "how many images can i make for free?",
-      "md": "**perplexify me has its own daily allowance.** sign in at [perplexify me](https://www.perplexity.ai/perplexify_me) to make {{products.perplexity-posters.free_daily_limit}} without a subscription. the posters all use the same illustration style.[^9]\n\nfor [image generation in search](/guides/can-perplexity-generate-images), perplexity gives conflicting answers. its image help says free includes limited generations.[^4] its plan comparison says free includes none.[^1]\n\nif you have access, editing an image or clicking **Regenerate** uses another generation.[^4] even a failed request can count if perplexity processed it. access returns as older requests leave the rolling window.[^4]\n\nimages you generate on free and individual pro are for {{products.perplexity.individual_image_use}}.[^4]"
+      "md": "**perplexify me has its own daily allowance.** sign in at [perplexify me](https://www.perplexity.ai/perplexify_me) to make {{products.perplexity-posters.free_daily_limit}} without a subscription. the posters all use the same illustration style.[^9]\n\nfor [image generation in search](/guides/can-perplexity-generate-images), perplexity gives conflicting answers. its image help says free includes limited generations.[^4] its plan comparison says free includes none.[^1]\n\nif you have access, editing an image or clicking **Regenerate** uses another generation.[^4] even a failed request can count if perplexity processed it. access returns as older requests leave the rolling window.[^4]\n\nimages you generate on free, individual pro and max are for {{products.perplexity.individual_image_use}}.[^4]"
     },
     {
       "h": "what happens when free computer turns run out?",
-      "md": "**computer stops the task. changes it already made in connected apps stay in place.**[^8] check those changes before upgrading. you need a paid plan to resume the task, and it may restart automatically after the upgrade.[^8]\n\nfree turns never reset.[^products.perplexity-computer.free_turns_reset] every message costs a turn, including your replies to computer's questions.[^8] put the details in your first message. for changes to a live shop, ask for a plan first.\n\nindividual pro includes no monthly computer credits.[^products.perplexity-computer.pro_monthly_credits] perplexity offers paid pro subscribers {{plans.perplexity.pro.bonus_credits}} bonus credits once, for a limited time.[^8] they expire in {{products.perplexity-computer.pro_bonus_expiry}}.[^8]\n\nhow many credits a task uses depends on its complexity.[^8] if you run out of credits, computer pauses active tasks. once you have credits again, open the paused task and select **Resume**.[^8]\n\nview your balance at [perplexity's usage screen](https://www.perplexity.ai/account/usage). auto-refill starts off.[^8] leave it off to avoid automatic credit purchases. on pro, turning it on authorizes purchases when your balance falls below {{products.perplexity-computer.pro_auto_refill_threshold}}.[^8]"
+      "md": "**computer stops the task. changes it already made in connected apps stay in place.**[^8] check those changes before upgrading. you need a paid plan to resume the task, and it may restart automatically after the upgrade.[^8]\n\nfree turns never reset.[^products.perplexity-computer.free_turns_reset] every message costs a turn, including your replies to computer's questions.[^8] put the details in your first message. for changes to a live shop, ask for a plan first.\n\npaid individual pro includes some computer usage each week. it has no monthly credits.[^12] after the weekly usage runs out, tasks use credits.[^12] trials and free promotional pro plans don't get the weekly usage.[^12]\n\nperplexity also offers paid pro subscribers {{plans.perplexity.pro.bonus_credits}} bonus credits once, for a limited time.[^8] they expire in {{products.perplexity-computer.pro_bonus_expiry}}.[^8]\n\nhow many credits a task uses depends on its complexity.[^8] if you run out of credits, computer pauses active tasks. once you have credits again, open the paused task and select **Resume**.[^8]\n\nview your balance at [perplexity's usage screen](https://www.perplexity.ai/account/usage). auto-refill starts off.[^8] leave it off to avoid automatic credit purchases. on pro, turning it on authorizes purchases when your balance falls below {{products.perplexity-computer.pro_auto_refill_threshold}}.[^8]"
     },
     {
       "h": "how do i stop perplexity using my searches for training?",
@@ -81,7 +81,7 @@
     },
     {
       "q": "does perplexity free include api credits?",
-      "a": "no. the api has separate pay-as-you-go billing and no complimentary credits. developers can buy credits or set up automatic top-ups.[^1]"
+      "a": "no. the api has separate pay-as-you-go billing.[^1] perplexity says some new api accounts get a one-time $10 signup credit that expires after 60 days.[^13] after that, developers buy credits.[^1]"
     }
   ],
   "sources": [
@@ -133,6 +133,21 @@
     {
       "label": "techpilot on searching without an account",
       "url": "https://techpilot.ai/is-perplexity-ai-free/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on search and computer merging, instant and weekly usage",
+      "url": "https://www.perplexity.ai/help-center/en/articles/2026121508-search-and-computer-are-now-one-in-perplexity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on credits and weekly computer usage",
+      "url": "https://www.perplexity.ai/help-center/en/articles/13838041-how-credits-work-on-perplexity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on api credits and automatic top-ups",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10354847-api-payment-and-billing",
       "checked": "2026-12-29"
     }
   ],
@@ -212,11 +227,12 @@
         "label": "give computer a task",
         "cells": [
           "one-time turns on some accounts",
-          "expanded access, no monthly credits"
+          "weekly usage on paid pro, then credits"
         ],
         "src": [
           2,
-          8
+          8,
+          12
         ]
       },
       {

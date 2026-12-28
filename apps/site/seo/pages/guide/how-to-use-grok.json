@@ -16,8 +16,8 @@
   "answer": "open [grok.com](https://grok.com/) or the grok app, type your question in chat and send it.[^1] on x, select the grok icon in the navigation bar.[^2] try “i want to take my bike on a train. ask me one question at a time until you know which rules apply.”",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -44,7 +44,7 @@
   "sections": [
     {
       "h": "which privacy settings should i change first?",
-      "md": "**grok and x have separate training controls.**[^5][^2]\n\n- **in grok**, open **profile → settings → data controls**.[^3] turn off **improve the model** to keep your conversations out of training.[^5]\n- **memory.** if grok remembers the wrong kind of bike, select that detail in your memory summary. you can correct it or remove it.[^4]\n- **on x**, open settings, then **privacy & safety → data sharing and personalization → grok & third-party collaborators**.[^2] under **data sharing**, untick the option for training and fine-tuning.[^2] under **grok personalization**, untick **allow x to personalize your experience with grok** to stop x using your data to tailor replies.[^products.grok-on-x.personalization_option]\n\none catch on x. even after you opt out, giving a reply a thumbs up or down can make that conversation available for training.[^2] skip the rating if you want to keep it out."
+      "md": "**grok and x have separate training controls.**[^5][^2]\n\n- **in grok**, open **profile → settings → data controls**.[^3] turn off **improve the model** to keep new conversations out of training.[^5][^9] sign in first. in some regions outside the eu and uk, you can't opt out while signed out.[^9]\n- **memory.** if grok remembers the wrong kind of bike, select that detail in your memory summary. you can correct it or remove it.[^4]\n- **on x**, open settings, then **privacy & safety → data sharing and personalization → grok & third-party collaborators**.[^2] under **data sharing**, untick the option for training and fine-tuning.[^2] under **grok personalization**, untick **allow x to personalize your experience with grok** to stop x using your data to tailor replies.[^products.grok-on-x.personalization_option]\n\none catch in both places. feedback you choose to give can still be used for training after you opt out.[^2][^9] on x, that includes a thumbs up or down.[^2] skip the rating to keep a chat out."
     },
     {
       "h": "when should i switch between fast and expert?",
@@ -70,7 +70,7 @@
   "faq": [
     {
       "q": "do i need to pay to start using grok?",
-      "a": "no. you can start without paying, with a limited number of chat requests.[^1][^6] see [what the free plan includes](/guides/is-grok-free) before choosing a subscription."
+      "a": "no. you can start without paying, with a limited number of chat requests.[^1][^6] you must be at least 13, or your country's minimum age. under 18, you need a parent's permission.[^10] see [what the free plan includes](/guides/is-grok-free) before choosing a subscription."
     },
     {
       "q": "can i use grok without signing in with x?",
@@ -124,6 +124,16 @@
     {
       "label": "spacexsi privacy policy and its exclusion of grok on x",
       "url": "https://spacexsi.com/legal/privacy-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi consumer faq on training and signed-out use",
+      "url": "https://spacexsi.com/legal/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi consumer terms on minimum age",
+      "url": "https://spacexsi.com/legal/terms-of-service",
       "checked": "2026-12-29"
     }
   ],

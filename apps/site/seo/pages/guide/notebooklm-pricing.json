@@ -4,7 +4,7 @@
   "title": "NotebookLM pricing for Free, Plus, Pro and Ultra",
   "nav": "notebooklm pricing",
   "h1": "how much does notebooklm cost?",
-  "description": "Compare US prices, notebook limits and sources per notebook. See when to upgrade, when to wait and what your school or employer may already cover.",
+  "description": "Compare US prices, notebook and source limits, and the daily limits on work and school accounts. See when to upgrade and when to wait for a reset.",
   "keyword": "notebooklm pricing",
   "keywords": [
     "notebooklm pricing",
@@ -16,8 +16,8 @@
   "answer": "notebooklm is free on the web with gmail in supported regions if you meet local age requirements.[^2] google renamed it gemini notebook in july 2026.[^1] in the us, google ai plus costs {{plans.gemini.plus.month}} a month, pro {{plans.gemini.pro.month}}, ultra 5x {{plans.gemini.ultra_5x.month}} and ultra 20x {{plans.gemini.ultra_20x.month}}.[^4] each raises notebook limits without a separate notebooklm subscription.[^2]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -50,15 +50,15 @@
     },
     {
       "h": "why did notebooklm stop making audio overviews?",
-      "md": "**look below the chat for your next reset time.**[^3]\n\ngoogle weighs the complexity of your prompt, the model, the features and the length of your chat.[^3] that makes a fixed daily count of audio overviews a poor way to budget your work.\n\n1. at the top right, select **Settings**, then **Usage** to see your usage and weekly limit.[^products.notebooklm-limits.usage_path] your allowance refreshes every {{products.notebooklm-limits.refresh_interval}} until you reach that weekly limit.[^products.notebooklm-limits.refresh_interval]\n2. before you request an audio overview, look at the bar at the bottom of **Studio**.[^3] a fuller bar means google expects the job to take more of your allowance.[^3]\n3. if you run out, select an artifact in the **Studio** panel on the web. select **Generate later** at the bottom.[^3] it can take a couple of hours. turn on notifications for an alert when it's ready.[^3]\n\nif those waits keep interrupting your work on free, start with plus. it doubles your usage allowance.[^3]"
+      "md": "**look below the chat for your next reset time.**[^3]\n\ngoogle weighs the complexity of your prompt, the model, the features and the length of your chat.[^3] so on a personal account there's no fixed daily count of audio overviews to plan around.\n\n1. at the top right, select **Settings**, then **Usage** to see your usage and weekly limit.[^products.notebooklm-limits.usage_path] your allowance refreshes every {{products.notebooklm-limits.refresh_interval}} until you reach that weekly limit.[^products.notebooklm-limits.refresh_interval]\n2. before you request an audio overview, look at the bar at the bottom of **Studio**.[^3] a fuller bar means google expects the job to take more of your allowance.[^3]\n3. if you run out, select an artifact in the **Studio** panel on the web. select **Generate later** at the bottom.[^3] it can take a couple of hours. turn on notifications for an alert when it's ready.[^3]\n\nif those waits keep interrupting your work on free, start with plus. it doubles your usage allowance.[^3]"
     },
     {
       "h": "how do i upgrade without paying twice for google one storage?",
-      "md": "**find your current plan in the google one app before you buy anything.**[^5]\n\n1. compare the storage you use with what the [google ai plans](/ai-plans/gemini) include for gmail, drive and photos.[^5] google counts your original 15 gb toward the total.[^4]\n2. look at the storage amount beside the offer. google advertises plus with 400 gb and also lists a 2 tb option.[^5] pro includes {{plans.gemini.pro.storage_tb}} tb.[^4]\n3. check whether your family already shares google ai pro with you. family members can get its ai benefits at no extra cost.[^5] open [notebooklm](https://notebook.google/) with your own eligible account. look for an upgrade badge beside your profile picture.[^2] if you already have the plan you want, stop here.\n4. if you manage the storage subscription yourself, select **Upgrade** in chat or studio generation.[^3] before paying, confirm that the offer replaces your existing storage plan. make sure you know the amount and date of the next charge.\n\nif either is unclear, stop and ask google one support before paying.\n\n```\ni already pay for google one storage on this account. will this upgrade replace my current plan? which charge will renew, when, and what happens to the time i've already paid for?\n```"
+      "md": "**find your current plan in the google one app before you buy anything.**[^5]\n\n1. compare the storage you use with what the [google ai plans](/ai-plans/gemini) include for gmail, drive and photos.[^5] google counts your original 15 gb toward the total.[^4]\n2. look at the storage amount beside the offer. google advertises plus with 400 gb and also lists a 2 tb option.[^5] pro includes {{plans.gemini.pro.storage_tb}} tb.[^4]\n3. check whether your family already shares google ai pro with you. family members can get its ai benefits at no extra cost.[^5] open [notebooklm](https://notebook.google/) with your own eligible account. look for an upgrade badge beside your profile picture.[^2] if you already have the plan you want, stop here.\n4. if you manage the storage subscription yourself, select **Upgrade** in chat or studio generation.[^3] before paying, confirm that the offer replaces your existing storage plan. make sure you know the amount and date of the next charge. google gives no refund for part of a billing period, unless the law requires one.[^4]\n\nif either is unclear, stop and ask google one support before paying.\n\n```\ni already pay for google one storage on this account. will this upgrade replace my current plan? which charge will renew, when, and what happens to the time i've already paid for?\n```"
     },
     {
       "h": "do students and workspace users need a personal plan?",
-      "md": "**find out which edition your school or employer pays for first.** google sells individual ai plans to personal accounts only.[^5] its us subscription terms list a minimum age of 18 for those plans.[^4]\n\n- **students.** education fundamentals and education standard include standard notebook access.[^6] education plus and the teaching and learning add-on give you higher access.[^6] the google ai pro for education add-on gives you expanded access.[^6]\n- **at work.** business starter includes standard access.[^6] business standard, business plus, enterprise standard and enterprise plus include higher access.[^6] the ai expanded access add-on raises it further.[^6]\n\nbefore buying a personal plan, open **For Students** on [google's subscriptions page](https://gemini.google/subscriptions/) to look for a student offer.[^4] if you find one, confirm the eligible countries, age requirement, verification deadline and renewal price before entering payment details.\n\ngoogle's workspace table names these access levels without giving a notebook source count for each.[^6] ask your administrator which level you have before budgeting for a personal subscription."
+      "md": "**find out which edition your school or employer pays for first.** google sells individual ai plans to personal accounts only.[^5] you must be 18 or over.[^4]\n\nwork and school accounts get daily counts. google says they can change.[^6]\n\n| your edition or add-on | sources per notebook | chats a day | audio overviews a day |\n| --- | --- | --- | --- |\n| business starter, education fundamentals or education standard | 50 | 50 | 3 |\n| education plus, or the teaching and learning add-on | 100 | 200 | 6 |\n| business standard or plus, enterprise standard or plus, google ai pro for education | 300 | 500 | 20 |\n| ai expanded access add-on | 400 | 1,000 | 40 |\n| ai ultra access add-on | 600 | 5,000 | 200 |\n\nnot sure which one you have? ask your administrator before you pay for a personal plan.\n\n**google's free student year has a last redeem date of 31 december 2026.** it gives verified us college students aged 18 or over a year of google ai pro.[^9] signing up requires a payment method. when the free year ends, google charges {{plans.gemini.pro.month}} a month unless you cancel first.[^9]\n\n**buying for a company through google cloud?** gemini notebook for enterprise has a 30-day trial. after that it costs {{products.notebooklm-business.license_price}} per license a month, with a minimum of 15 licenses.[^products.notebooklm-business.license_price]"
     },
     {
       "h": "what won't a paid notebooklm plan give me?",
@@ -80,7 +80,7 @@
     },
     {
       "q": "can i still open my old notebooklm notebooks?",
-      "a": "yes. google kept your existing notebooks accessible after the name change.[^1] once you connect gemini notebook to gemini apps, changes sync between them.[^7][^products.gemini-notebook.eea_connection] in the european economic area, you need to connect them manually.[^products.gemini-notebook.eea_connection]"
+      "a": "yes. google kept your existing notebooks accessible after the name change.[^1] once you connect gemini notebook to gemini apps, changes sync between them.[^7][^products.gemini-notebook.eea_connection] that connection is automatic in most regions. in the european economic area, you need to connect them manually.[^products.gemini-notebook.eea_connection]"
     }
   ],
   "sources": [
@@ -110,8 +110,8 @@
       "checked": "2026-12-29"
     },
     {
-      "label": "google workspace access levels for business and education",
-      "url": "https://knowledge.workspace.google.com/admin/generative-ai/workspace-with-gemini/about-ai-usage-limits",
+      "label": "google help on notebook limits by work and school edition",
+      "url": "https://support.google.com/gemininotebook/answer/16337734?hl=en",
       "checked": "2026-12-29"
     },
     {
@@ -122,6 +122,11 @@
     {
       "label": "google help on notebook privacy and data shared with other google services",
       "url": "https://support.google.com/gemininotebook/answer/17004255?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google's student plan offer and its terms",
+      "url": "https://gemini.google/students/",
       "checked": "2026-12-29"
     }
   ],

@@ -13,11 +13,11 @@
     "cancel grok premium",
     "cancel grok free trial"
   ],
-  "answer": "cancel your grok subscription where you paid, at least {{products.grok-billing.renewal_notice}} before renewal.[^1][^products.grok-billing.renewal_notice] for the x subscription bought on grok.com, open [Billing & invoices](https://grok.com/dashboard/billing).[^1] open the **Current plan** card's options, choose to cancel and follow the prompts to confirm.[^2] for an older supergrok web plan, sign in and open [Settings → Billing](https://grok.com/?_s=billing), then **Manage Subscription**.[^4]",
+  "answer": "cancel your grok subscription where you paid, at least {{products.grok-billing.renewal_notice}} before renewal.[^1][^products.grok-billing.renewal_notice] bought on grok.com? open [Billing & invoices](https://grok.com/dashboard/billing), then the **Current plan** card's options, and cancel.[^2] on an older supergrok web plan, use [Settings → Billing](https://grok.com/?_s=billing) → **Manage Subscription**.[^4] paid through apple, google play or x? cancel there.[^1][^10] uninstalling the app won't cancel a google play plan.[^13]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -44,7 +44,7 @@
   "sections": [
     {
       "h": "how do i cancel a grok free trial before it charges me?",
-      "md": "**if you don't want to pay, cancel before your first charge.**[^products.grok-trial.reminder_notice]\n\nthe us [grok premium referral trial](/guides/grok-free-trial) lasts {{products.grok-trial.duration}}.[^products.grok-trial.eligibility][^products.grok-trial.duration] grok sends a reminder {{products.grok-trial.reminder_notice}} before your first charge.[^products.grok-trial.reminder_notice] if you signed up on grok.com, open [your billing dashboard](https://grok.com/dashboard/billing) when that reminder arrives.[^2]\n\ngrok's {{products.grok-billing.renewal_notice}} notice applies to renewals.[^products.grok-billing.renewal_notice] the referral terms give no separate cutoff for the first charge.[^products.grok-trial.reminder_notice]"
+      "md": "**cancel before the trial ends, or it renews at the normal price.**[^10]\n\nthe us [grok premium referral trial](/guides/grok-free-trial) lasts {{products.grok-trial.duration}}.[^products.grok-trial.eligibility][^products.grok-trial.duration] grok sends a reminder {{products.grok-trial.reminder_notice}} before your first charge.[^products.grok-trial.reminder_notice] if you signed up on grok.com, open [your billing dashboard](https://grok.com/dashboard/billing) when that reminder arrives.[^2]\n\ndon't leave it to the last day. the subscription terms ask for {{products.grok-billing.renewal_notice}} notice before a period ends.[^10] don't cancel on day one either, unless you're finished with it. the trial and your premium access end the moment you cancel, and you aren't charged.[^18]"
     },
     {
       "h": "why is there no cancel button?",
@@ -52,7 +52,7 @@
     },
     {
       "h": "how do i know the cancellation went through?",
-      "md": "**reopen the subscription where you paid and check whether it still renews.**[^1][^7] save a screenshot and look for a confirmation email.\n\ndeleted the app? look for an active subscription in the store that billed you.[^4] cancel there if renewal is still on.[^1][^7] for a purchase on x, contact x.[^4]\n\nyou can still use paid features until your current billing period ends. after that, grok puts you on free. older grok build accounts return to hobby.[^2] the referral terms don't say whether you keep unused trial days.[^products.grok-trial.reminder_notice]\n\nfor a grok web purchase, {{products.grok-cancel.billing_reply}} or contact grok support with a screenshot.[^products.grok-cancel.billing_reply][^2] include your account email, platform and receipt number.[^4] you can paste this into your reply.\n\n```\nplease confirm whether the subscription on this receipt will renew and when my paid access ends.\n```\n\ncancellation leaves your account and local project files intact.[^2] deleting your grok account is a separate step.[^4]"
+      "md": "**reopen the subscription where you paid and check whether it still renews.**[^1][^7] save a screenshot and look for a confirmation email.\n\non an iphone, a missing cancel button or a red expiration message means the plan is already canceled.[^12] deleted the android app? the google play subscription keeps running until you cancel it.[^13]\n\nturn off **auto top-up** too, under **additional usage credits** in billing & invoices. it charges your saved payment method separately from the plan.[^15]\n\nyou can still use paid features until your current billing period ends. after that, grok puts you on free. older grok build accounts return to hobby.[^2] a referral trial is different. cancel it and premium ends immediately.[^18]\n\nfor a grok web purchase, {{products.grok-cancel.billing_reply}} or contact grok support with a screenshot.[^products.grok-cancel.billing_reply][^2] include your account email, platform and receipt number.[^4] you can paste this into your reply.\n\n```\nplease confirm whether the subscription on this receipt will renew and when my paid access ends.\n```\n\ncancellation leaves your account and local project files intact.[^2] [deleting your account](/guides/delete-grok-account) is a separate step, so cancel first. grok bot's help says app store, google play, supergrok and x premium+ subscriptions each need their own cancellation.[^17]"
     },
     {
       "h": "why is apple still charging me after i switched plans?",
@@ -60,7 +60,7 @@
     },
     {
       "h": "can i get a refund for a grok renewal?",
-      "md": "**canceling stops future renewals. it doesn't reverse a payment that already went through.** you can cancel while support reviews your refund request.[^3]\n\n- **the x subscription.** for a grok.com purchase, download the invoice from [billing & invoices](https://grok.com/dashboard/billing).[^5] for a store purchase, download your receipt from the store's purchase history.[^5] contact support about the charge.[^5] grok doesn't publish a general refund window for this plan in its refund instructions.[^5]\n- **grok or supergrok on the web or google play.** sign in with the login you used to subscribe. open the [grok billing faq](https://docs.grok.com/grok/faq) and follow **SpaceXSI Refund Request form** under the refund question.[^products.grok-cancel.refund_form] spacexsi typically issues approved refunds to your original payment method within {{products.grok-cancel.refund_issue_time}}.[^4]\n- **older grok build plans through cursor.com.** for individual pro, pro+ and ultra plans, support can review your latest payment.[^3] standard review requires a charge within the last {{products.grok-cancel.build_refund_window}} and no usage that billing period.[^products.grok-cancel.build_refund_window] applicable consumer rights still apply.[^3]\n\nfor a grok build refund, contact support while signed in. include the amount, date, account email and what looks wrong. add an invoice id or receipt if available.[^3]\n\nif you don't recognize a charge, send support the amount and date. include the last four digits of the card that took the charge.[^3]"
+      "md": "**canceling stops future renewals. it doesn't reverse a payment that already went through.** you can cancel while support reviews your refund request.[^3]\n\n- **the x subscription.** payments are final unless the law says otherwise. you get nothing back for the days left after you cancel.[^10] if a charge looks wrong, download the invoice from [billing & invoices](https://grok.com/dashboard/billing) and contact support.[^5]\n- **where the law gives you a window.** in the eea, uk and switzerland you can withdraw from the x subscription within 14 days of signing up by telling support in writing. the refund is reduced for the days already used. it's 7 days in brazil, mexico and south korea, and 5 in taiwan.[^10]\n- **older grok or supergrok plans on the web or google play.** the terms call past payments non-refundable, except where the law requires it.[^16] you can still ask, see below.\n- **x premium.** x doesn't refund it unless the law requires it.[^11] bought in an app? ask apple or google.[^11]\n- **older grok build plans through cursor.com.** for individual pro, pro+ and ultra plans, support can review your latest payment.[^3] standard review requires a charge within the last {{products.grok-cancel.build_refund_window}} and no usage that billing period.[^products.grok-cancel.build_refund_window] applicable consumer rights still apply.[^3]\n\nto ask about an older grok or supergrok plan, sign in with the login you used to subscribe. open the [grok billing faq](https://docs.grok.com/grok/faq) and follow **SpaceXSI Refund Request form** under the refund question.[^products.grok-cancel.refund_form] spacexsi typically issues approved refunds to your original payment method within {{products.grok-cancel.refund_issue_time}}.[^4]\n\nfor a grok build refund, contact support while signed in. include the amount, date, account email and what looks wrong. add an invoice id or receipt if available.[^3]\n\nif you don't recognize a charge, send support the amount and date. include the last four digits of the card that took the charge.[^3]"
     }
   ],
   "faq": [
@@ -126,6 +126,51 @@
       "label": "spacexsi on the x subscription, workspaces and switching plans",
       "url": "https://docs.grok.com/x-subscription/overview",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "the x subscription terms on renewals, trials, refunds and regional rights",
+      "url": "https://spacexsi.com/legal/bundled-subscription-terms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "x help on canceling premium and premium refunds",
+      "url": "https://help.x.com/en/using-x/x-premium-faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "apple on canceling a subscription",
+      "url": "https://support.apple.com/en-us/118428",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google play on canceling a subscription",
+      "url": "https://support.google.com/googleplay/answer/7018481",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi on buying and combining plans, including app store purchases",
+      "url": "https://docs.grok.com/x-subscription/unify-accounts.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi on prepaid credit and automatic top-ups",
+      "url": "https://docs.x.ai/x-subscription/prepaid-balance.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi consumer terms on payments already made",
+      "url": "https://spacexsi.com/legal/terms-of-service",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot help on subscriptions that outlive a deleted account",
+      "url": "https://docs.grok.com/grok-bot/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "referral program terms on canceling during the trial",
+      "url": "https://spacexsi.com/legal/referral-program-terms",
+      "checked": "2026-12-29"
     }
   ],
   "voice": 2,
@@ -144,11 +189,12 @@
         "cells": [
           "[Billing & invoices](https://grok.com/dashboard/billing)",
           "open the **Current plan** card's options, choose to cancel and follow the prompts to confirm.[^products.grok-cancel.web_path]",
-          "grok support"
+          "grok support. payments are final unless the law says otherwise"
         ],
         "src": [
           1,
-          5
+          5,
+          10
         ]
       },
       {
@@ -166,24 +212,24 @@
         "label": "the x subscription bought on x",
         "cells": [
           "x",
-          "cancel in x. can't find the option? message @premium on x.",
-          "contact x about the charge"
+          "open your subscription settings in x and cancel there.",
+          "final unless the law says otherwise"
         ],
         "src": [
           1,
-          4
+          14,
+          10
         ]
       },
       {
         "label": "older x premium or premium+ on the web",
         "cells": [
           "x",
-          "open the [x premium faq](https://help.x.com/en/using-x/x-premium) and find “How do I pause or cancel my Premium subscription?”",
-          "x, where required by law"
+          "open **Settings** on x.com and cancel there. for help, message @Subscriptions on x.",
+          "x, only where the law requires it"
         ],
         "src": [
-          8,
-          4
+          11
         ]
       },
       {
@@ -198,18 +244,20 @@
         ]
       },
       {
-        "label": "supergrok through apple",
+        "label": "any other plan through apple: the x subscription, supergrok, grok bot, x premium",
         "cells": [
-          "apple app store",
-          "open the [grok billing faq](https://docs.grok.com/grok/faq) and choose **Cancel** under **Apple App Store (iOS)**.[^4]",
+          "iphone or ipad",
+          "open **Settings**, tap your name, then **Subscriptions**. tap the plan, then **Cancel Subscription**.",
           "apple"
         ],
         "src": [
+          12,
+          14,
           4
         ]
       },
       {
-        "label": "google play for grok or supergrok",
+        "label": "older grok or supergrok through google play",
         "cells": [
           "google play",
           "open your subscriptions and cancel the plan on your receipt.",
@@ -237,11 +285,11 @@
         "cells": [
           "google play",
           "find x premium in your subscriptions and cancel it there.",
-          "x, where required by law"
+          "google play"
         ],
         "src": [
           7,
-          4
+          11
         ]
       },
       {
@@ -249,11 +297,11 @@
         "cells": [
           "google play store",
           "open your subscriptions and cancel the plan on your receipt.",
-          "contact support about the charge"
+          "google play"
         ],
         "src": [
           1,
-          5
+          10
         ]
       },
       {

@@ -13,11 +13,11 @@
     "cancel copilot pro",
     "remove copilot from microsoft 365"
   ],
-  "answer": "first, find the plan and seller on your receipt.[^4] to keep office, look for a classic plan before you confirm a microsoft 365 cancellation.[^3][^7] for a separate microsoft copilot pro charge, choose **subscriptions → manage → cancel**.[^1] for github copilot, start in **settings → billing & licensing → licensing**.[^5]",
+  "answer": "first, find the plan and seller on your receipt.[^4] to keep office, check the microsoft 365 cancel screen for a classic plan without copilot. it may not be offered, so don't confirm a full cancel by mistake.[^2][^7] for a separate microsoft copilot pro charge, choose **subscriptions → manage → cancel**.[^1] for github copilot, start in **settings → billing & licensing → licensing**.[^5]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -45,23 +45,23 @@
   "sections": [
     {
       "h": "can i remove copilot from microsoft 365 and keep office?",
-      "md": "**you can open the cancel screen without giving up office.**[^2]\n\nif apple, google or a retailer bills you, switch through them.[^3]\n\n1. if microsoft bills you directly, sign in to [subscriptions](https://account.microsoft.com/services) with the account you used to buy microsoft 365.[^2][^3]\n2. beside your plan, select **manage**, then **cancel subscription**.[^3] the button may say **upgrade or cancel**.[^2]\n3. scroll past the monthly payment option.[^7] if **personal classic** or **family classic** appears, select **switch plan** in that box. choose a payment method and select **buy**.[^7]\n\nin january 2025, pcmag reported that classic kept the desktop office apps without copilot.[^7] only existing subscribers could switch, and personal classic required a current personal plan.[^7]\n\nmicrosoft lists both classic plans but doesn't say who can switch to them today.[^3] if neither appears, select **i want to keep my benefits** to stay on your plan.[^2]\n\nwhen you switch to a plan with fewer features, you keep your current benefits until renewal.[^3] that's when microsoft charges for the new plan.[^3]"
+      "md": "**you can open the cancel screen without giving up office.**[^2]\n\nif apple, google or a retailer bills you, switch through them.[^3]\n\n1. if microsoft bills you directly, sign in to [subscriptions](https://account.microsoft.com/services) with the account you used to buy microsoft 365.[^2][^3]\n2. beside your plan, select **manage**, then **cancel subscription**.[^3] the button may say **upgrade or cancel**.[^2]\n3. look for **personal classic** or **family classic**. if one appears, select **switch plan** in that box, then **buy**.[^7]\n\n**don't count on seeing classic.** in january 2025, pcmag reported it as an option for existing subscribers, without copilot.[^7] microsoft's current switch page lists classic only as a plan you upgrade from.[^3]\n\nno classic? select **i want to keep my benefits** to stay on your plan.[^2] you can clear **Enable Copilot** in each desktop app's settings instead. that turns copilot off in that app.[^11] your bill stays the same.\n\nwhen you switch to a plan with fewer features, you keep your current benefits until renewal.[^3] that's when microsoft charges for the new plan.[^3]"
     },
     {
       "h": "how do i stop microsoft from charging me again?",
-      "md": "**microsoft says to cancel {{products.microsoft-cancel.billing_cutoff}}.**[^products.microsoft-cancel.billing_cutoff]\n\n- **stop auto-renewal.** to keep access until expiry, select **{{products.microsoft-cancel.stop_renewal_label}}** in subscriptions.[^2][^products.microsoft-cancel.stop_renewal_label] for a microsoft 365 trial, do this before the trial ends.[^3]\n- **bought microsoft 365 directly?** review the terms, then cancel to check refund eligibility.[^2]\n- **already see {{products.microsoft-cancel.expiry_label}}?** leave it alone. your plan runs until the date shown and won't renew.[^products.microsoft-cancel.expiry_label]\n- **cancel copilot pro separately.** if it has its own entry, follow the prompts under **cancel** or **upgrade or cancel** there.[^1] leave the microsoft 365 entry alone if you want to keep office.\n\nno cancel option? select **manage** to see who handles billing.[^3] ask apple or google play to cancel or refund purchases from their stores.[^1] for retail purchases, contact the seller.[^4]\n\nif microsoft bills you directly, look for an expired payment card.[^4] you have to pay any overdue balance before you can cancel.[^4]\n\nbought in {{products.microsoft-cancel.no_sign_in_country}}? you can cancel without signing in.[^products.microsoft-cancel.no_sign_in_country]"
+      "md": "**microsoft says to cancel {{products.microsoft-cancel.billing_cutoff}}.**[^products.microsoft-cancel.billing_cutoff]\n\n- **stop auto-renewal.** to keep access until expiry, select **{{products.microsoft-cancel.stop_renewal_label}}** in subscriptions.[^2][^products.microsoft-cancel.stop_renewal_label] for a microsoft 365 trial, do this before the trial ends.[^3]\n- **bought microsoft 365 directly?** review the terms, then cancel to check refund eligibility.[^2]\n- **already see {{products.microsoft-cancel.expiry_label}}?** leave it alone. your plan runs until the date shown and won't renew.[^products.microsoft-cancel.expiry_label]\n- **cancel copilot pro separately.** if it has its own entry, follow the prompts under **cancel** or **upgrade or cancel** there.[^1] leave the microsoft 365 entry alone if you want to keep office.\n\nno cancel option? select **manage** to see who handles billing.[^3] ask apple or google play to cancel or refund purchases from their stores.[^1] for retail purchases, contact the seller.[^4]\n\nif microsoft bills you directly, look for an expired payment card.[^4]\n\nmicrosoft's pages disagree on overdue bills. one says you must pay first, another says you can cancel right away.[^4][^9] try **manage → cancel subscription**.\n\nbought in {{products.microsoft-cancel.no_sign_in_country}}? you can cancel without signing in.[^products.microsoft-cancel.no_sign_in_country]"
     },
     {
       "h": "what happens if i cancel microsoft 365 entirely?",
-      "md": "**check everyone's onedrive and outlook.com usage.** cancelling family or premium cuts storage for everyone.[^2]\n\nyour cloud allowance drops to {{products.microsoft-cancel.cloud_limit}}, including outlook.com attachments.[^products.microsoft-cancel.cloud_limit] outlook.com has a separate 15 gb storage allowance.[^2]\n\nif you're over the limit, you can't upload, edit or sync new files in onedrive.[^2] you also lose the ability to send and receive mail in outlook.com.[^2] after {{products.microsoft-cancel.deletion_delay}} over quota, microsoft may delete your onedrive and everything in it.[^products.microsoft-cancel.deletion_delay]\n\nready to cancel? open [your microsoft 365 subscription](https://account.microsoft.com/services/microsoft365) and select **cancel subscription**.[^2] read **please review** at the top.[^2] scroll to the bottom and choose **{{products.microsoft-cancel.confirm_cancel}}** to finish.[^products.microsoft-cancel.confirm_cancel]"
+      "md": "**check everyone's onedrive and outlook.com usage.** cancelling family or premium cuts storage for everyone.[^2] download what you need to keep before you cancel.\n\nyour cloud allowance drops to {{products.microsoft-cancel.cloud_limit}}, including outlook.com attachments.[^products.microsoft-cancel.cloud_limit] outlook.com has a separate 15 gb storage allowance.[^2]\n\nif you're over the limit, you can't upload, edit or sync new files in onedrive.[^2] you also lose the ability to send and receive mail in outlook.com.[^2] after {{products.microsoft-cancel.deletion_delay}} over quota, microsoft may delete your onedrive and everything in it.[^products.microsoft-cancel.deletion_delay] another microsoft page says 12 months. plan on 6.[^10]\n\nready to cancel? open [your microsoft 365 subscription](https://account.microsoft.com/services/microsoft365) and select **cancel subscription**.[^2] read **please review** at the top.[^2] scroll to the bottom and choose **{{products.microsoft-cancel.confirm_cancel}}** to finish.[^products.microsoft-cancel.confirm_cancel]"
     },
     {
       "h": "can i get a refund for copilot?",
-      "md": "**if you bought microsoft 365 directly from microsoft, you must cancel first to find out if you qualify.**[^2]\n\nus personal plan? open [microsoft's cancellation instructions](https://support.microsoft.com/en-us/accounts-billing/subscriptions/cancel-a-microsoft-365-subscription) and find **microsoft subscription refund policy** under **see also**.[^2] microsoft lists possible prorated refunds elsewhere.[^1]\n\n- **canada, israel, korea and turkey.** any subscription length can qualify.[^1]\n- **denmark, finland, germany, the netherlands, poland and portugal.** the subscription must run longer than one month and have renewed.[^1] for germany, the purchase must also date from 1 march 2022 or later.[^1]\n\nfor microsoft's copilot business offer, you have {{products.copilot-licenses.refund_window}} from the start of your paid subscription to cancel for a prorated refund.[^products.copilot-licenses.refund_window]"
+      "md": "**if you bought microsoft 365 directly from microsoft, you must cancel first to find out if you qualify.**[^2] if you get a refund, don't expect access to run to the end of the period.[^8]\n\nin most cases, including the us:\n\n- **new purchase.** cancel within 30 days, or before the first recurring charge if that's sooner.[^8]\n- **renewal.** cancel within 30 days of the latest charge. this works once per microsoft account, per product.[^8]\n\nsome countries also give a prorated refund:\n\n- **canada, denmark, france, israel, korea and turkey.** any subscription length.[^8][^9]\n- **finland, germany, the netherlands, poland and portugal.** microsoft lists plans longer than a month that have renewed.[^9] germany also needs a purchase after 1 march 2022.[^9] microsoft's main refund policy leaves these five out, so check on the cancel screen.[^8]\n- **premium or pro elsewhere.** prorated if you cancel within 14 days of your first purchase.[^8]\n\nfor microsoft's copilot business offer, you have {{products.copilot-licenses.refund_window}} from the start of your paid subscription to cancel for a prorated refund.[^products.copilot-licenses.refund_window]"
     },
     {
       "h": "how do i cancel github copilot pro, pro+ or max?",
-      "md": "**use the personal github account that pays for the plan.**[^5]\n\n1. click your profile picture, then **settings**.[^5] under **access**, choose **{{products.github-copilot-cancel.billing_menu}}**.[^products.github-copilot-cancel.billing_menu] on the original billing screen, use **{{products.github-copilot-cancel.original_menu}}** instead.[^products.github-copilot-cancel.original_menu]\n2. find **github copilot** and open **manage subscription** on the right.[^5] select **cancel subscription**.[^5]\n3. confirm with **cancel copilot pro**, **cancel copilot pro+** or **cancel copilot max**, matching your plan.[^5]\n\nyou keep your current features until the billing cycle ends.[^5] github then moves you to [{{products.github-copilot-cancel.next_plan}}](/ai-plans/github-copilot) automatically.[^products.github-copilot-cancel.next_plan]\n\nyou can't cancel free access as a verified student, teacher or maintainer of a popular open source project.[^5] disable copilot in your environment instead.[^5]"
+      "md": "**use the personal github account that pays for the plan.**[^5] bought it in the iphone or android app? cancel in the app store or google play.[^15]\n\n1. click your profile picture, then **settings**.[^5] under **access**, choose **{{products.github-copilot-cancel.billing_menu}}**.[^products.github-copilot-cancel.billing_menu] on the original billing screen, use **{{products.github-copilot-cancel.original_menu}}** instead.[^products.github-copilot-cancel.original_menu]\n2. find **github copilot** and open **manage subscription** on the right.[^5] select **cancel subscription**.[^5]\n3. confirm with **cancel copilot pro**, **cancel copilot pro+** or **cancel copilot max**, matching your plan.[^5]\n\nyou keep your current features until the billing cycle ends.[^5] github then moves you to [{{products.github-copilot-cancel.next_plan}}](/ai-plans/github-copilot) automatically.[^products.github-copilot-cancel.next_plan]\n\na cancelled monthly plan isn't prorated.[^13] extra usage you already ran up is still billed, so a charge can arrive after you cancel.[^14]\n\nyou can't cancel free access as a verified student, teacher or maintainer of a popular open source project.[^5] disable copilot in your environment instead.[^5]"
     },
     {
       "h": "what if work pays for copilot?",
@@ -71,7 +71,7 @@
   "faq": [
     {
       "q": "why did microsoft charge me after i cancelled?",
-      "a": "compare your billing date with the end date in **services & subscriptions**.[^4] you may have cancelled too late or used the wrong microsoft account.[^4] to investigate an unfamiliar charge, open **manage your payments** on the microsoft account dashboard.[^4]"
+      "a": "compare your billing date with the end date in **services & subscriptions**.[^4] you may have cancelled too late or used the wrong microsoft account.[^4] to investigate an unfamiliar charge, open **manage your payments** on the microsoft account dashboard.[^4] a renewal charge may be refundable if you cancel within 30 days of it.[^8]"
     },
     {
       "q": "can i keep word without another subscription?",
@@ -83,7 +83,7 @@
     },
     {
       "q": "do i need to cancel my personal github plan when work gives me a seat?",
-      "a": "github automatically cancels an active pro, pro+ or max plan when you get a seat through copilot business, copilot enterprise or copilot access.[^5]"
+      "a": "github automatically cancels an active pro, pro+ or max plan when you get a seat through copilot business, copilot enterprise or copilot access.[^5] it refunds the unused part of that billing cycle.[^13]"
     }
   ],
   "sources": [
@@ -121,12 +121,52 @@
       "label": "pcmag's january 2025 walkthrough of microsoft 365 classic eligibility",
       "url": "https://www.pcmag.com/explainers/dont-want-to-pay-for-copilot-ai-switch-to-microsoft-365-classic",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft subscription refund policy",
+      "url": "https://support.microsoft.com/en-us/accounts-billing/subscriptions/microsoft-subscription-refund-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft support on countries with prorated refunds",
+      "url": "https://support.microsoft.com/en-us/accounts-billing/subscriptions/countries-with-prorated-refunds-for-microsoft-subscriptions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft support on getting a refund, with storage warnings",
+      "url": "https://support.microsoft.com/en-us/accounts-billing/subscriptions/how-to-get-a-refund-on-a-microsoft-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft support on turning off copilot in microsoft 365 apps",
+      "url": "https://support.microsoft.com/en-us/office/turn-off-copilot-in-microsoft-365-apps-bc7e530b-152d-4123-8e78-edc06f8b85f1",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft's october 2025 announcement that it would stop selling copilot pro",
+      "url": "https://www.microsoft.com/en-us/microsoft-365/blog/2025/10/01/meet-microsoft-365-premium-your-ai-and-productivity-powerhouse/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github docs on copilot license billing and refunds",
+      "url": "https://docs.github.com/en/billing/concepts/product-billing/github-copilot-licenses",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github docs on individual copilot billing after cancellation",
+      "url": "https://docs.github.com/en/copilot/concepts/billing/billing-for-individuals",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github docs on copilot plans bought in the mobile app",
+      "url": "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing",
+      "checked": "2026-12-29"
     }
   ],
   "voice": 2,
   "table": {
     "h": "which copilot do you pay for?",
-    "intro": "look for the seller's name on your receipt. [microsoft and github](/vs/github-copilot-vs-microsoft-copilot) both mention copilot pro in their cancellation instructions.[^4][^5]",
+    "intro": "look for the seller's name on your receipt. **copilot pro** can mean two things. github sells one for coding.[^5] microsoft stopped selling its own in october 2025, so an old microsoft charge is worth a close look.[^12] see [microsoft and github copilot](/vs/github-copilot-vs-microsoft-copilot).",
     "cols": [
       "name on the bill",
       "where to start",

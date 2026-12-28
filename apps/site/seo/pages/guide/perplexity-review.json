@@ -16,8 +16,8 @@
   "answer": "perplexity is worth using for web research, even on the free plan.[^2][^4] you get direct links to the sources behind its answers.[^1] we'd pay for pro if search or upload limits keep interrupting work.[^2] for stories or marketing copy where voice matters, we'd pick chatgpt.[^3]",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "tags": [
@@ -49,19 +49,19 @@
     },
     {
       "h": "what do you get for the price of perplexity pro?",
-      "md": "**think about the last search you couldn't finish.** if the source didn't support the answer, keep your money.\n\n- **occasional lookups.** the [free plan](/guides/is-perplexity-free) includes {{products.perplexity.free_basic_searches}}.[^2] you also get 3 pro searches a day and 1 research query a month.[^2]\n- **regular research.** pro costs {{plans.perplexity.pro.month}} a month or {{plans.perplexity.pro.year}} a year.[^plans.perplexity.pro.month][^plans.perplexity.pro.year] perplexity limits pro searches weekly and research queries {{products.perplexity-plans.pro_research_window}} without listing counts for individual pro.[^products.perplexity-plans.pro_search_limit][^products.perplexity-plans.pro_research_window] pro lets you switch models, which helped jayaraman avoid stiff prose.[^products.perplexity-search.model_selector][^3] if the free allowance cuts you off mid-report, try a month before committing to a year.\n- **students and educators.** look at education pro first. it includes all pro features for {{plans.perplexity.facts.edu}} a month with {{products.perplexity-plans.education_verification}} verification.[^2]\n- **large reports.** in search, the limit per file rises from {{products.perplexity-uploads.free_file_size}} on free to {{products.perplexity-uploads.pro_file_size}} on pro.[^products.perplexity-uploads.free_file_size][^products.perplexity-uploads.pro_file_size] computer accepts files up to {{products.perplexity-uploads.computer_pro_file_size}} on pro, but tasks can use credits.[^products.perplexity-uploads.computer_pro_file_size][^products.perplexity-computer.credit_usage] for long reports, read the passages you need. perplexity may extract only selected parts.[^products.perplexity-uploads.long_file_extraction]\n\nif the hard part is writing the opening paragraph, [compare perplexity and chatgpt](/vs/perplexity-vs-chatgpt) with a draft of your own."
+      "md": "**think about the last search you couldn't finish.** if the source didn't support the answer, keep your money.\n\n- **occasional lookups.** the [free plan](/guides/is-perplexity-free) includes {{products.perplexity.free_basic_searches}}.[^2] you also get 3 pro searches a day and 1 research query a month.[^2] on some accounts outside the us, one weekly allowance replaces those counts.[^14]\n- **regular research.** pro costs {{plans.perplexity.pro.month}} a month or {{plans.perplexity.pro.year}} a year.[^plans.perplexity.pro.month][^plans.perplexity.pro.year] perplexity limits pro searches weekly and research queries {{products.perplexity-plans.pro_research_window}} without listing counts for individual pro.[^products.perplexity-plans.pro_search_limit][^products.perplexity-plans.pro_research_window] pro lets you switch models, which helped jayaraman avoid stiff prose.[^products.perplexity-search.model_selector][^3] if the free allowance cuts you off mid-report, try a month before committing to a year.\n- **students and educators.** look at education pro first. it includes all pro features for {{plans.perplexity.facts.edu}} a month with {{products.perplexity-plans.education_verification}} verification.[^2]\n- **large reports.** in search, the limit per file rises from {{products.perplexity-uploads.free_file_size}} on free to {{products.perplexity-uploads.pro_file_size}} on pro.[^products.perplexity-uploads.free_file_size][^products.perplexity-uploads.pro_file_size] computer accepts files up to {{products.perplexity-uploads.computer_pro_file_size}} on pro, but tasks can use credits.[^products.perplexity-uploads.computer_pro_file_size][^products.perplexity-computer.credit_usage] for long reports, read the passages you need. perplexity may extract only selected parts.[^products.perplexity-uploads.long_file_extraction]\n\nif the hard part is writing the opening paragraph, [compare perplexity and chatgpt](/vs/perplexity-vs-chatgpt) with a draft of your own."
     },
     {
       "h": "is perplexity legit despite its trustpilot score?",
-      "md": "**yes. pcmag's alan bradley used the basic service in place of google for a week.**[^4] the billing complaints deserve a closer look before you enter a card.\n\ng2's 10 february 2026 review reported a winter rating of 4.5 out of 5.[^3] on 29 december 2026, trustpilot showed **1.4 out of 5 from 889 reviews**.[^5] trustpilot says it doesn't verify individual claims and warns the reviews may not represent all customers.[^5]\n\non 20 december 2026, a trustpilot reviewer wrote that his account looked free while monthly charges continued.[^5] he said support refunded only the latest payment.[^5]\n\nperplexity says trials renew at {{products.perplexity-plans.trial_renewal_rate}} unless you cancel before the trial ends.[^products.perplexity-plans.trial_renewal_rate] set a reminder when you sign up. if a charge looks wrong, go to **{{products.perplexity-plans.support_path}}**.[^products.perplexity-plans.support_path]"
+      "md": "**yes. pcmag's alan bradley used the basic service in place of google for a week.**[^4] the billing complaints deserve a closer look before you enter a card.\n\ng2's 10 february 2026 review reported a winter rating of 4.5 out of 5.[^3] on 29 december 2026, trustpilot showed **1.4 out of 5 from 889 reviews**.[^5] the same page lists chatgpt at 1.5 and gemini at 1.4.[^5] trustpilot says it doesn't verify individual claims and warns the reviews may not represent all customers.[^5]\n\non 20 december 2026, a trustpilot reviewer wrote that their account looked free while monthly charges continued.[^5] they said support refunded only the latest payment.[^5] that's one person's account, not a finding.\n\nperplexity says trials renew at {{products.perplexity-plans.trial_renewal_rate}} unless you cancel before the trial ends.[^products.perplexity-plans.trial_renewal_rate] set a reminder when you sign up.\n\n**the refund window is short.** for most countries it's 24 hours on a monthly plan and 72 hours on a yearly one. it's 14 days in the eea, the uk and turkey, and 7 days in south korea and brazil.[^10] if a charge looks wrong, go to **{{products.perplexity-plans.support_path}}**.[^products.perplexity-plans.support_path]"
     },
     {
       "h": "what does perplexity do with your data?",
-      "md": "**turning off training only affects data perplexity collects afterward.**[^products.perplexity-privacy.training_opt_out_scope]\n\nperplexity turns on ai data retention by default for free, pro and max.[^6] open **settings > preferences > artificial intelligence** and turn off **ai data retention**.[^6] perplexity says it can't remove earlier training data.[^products.perplexity-privacy.prior_training_data]\n\nperplexity can still process data to run and improve the service.[^6] its data collection article doesn't name a storage country for personal searches.[^6]\n\ncomet is perplexity's browser. on 30 november 2026, reuters reported that two customers had sued perplexity over its privacy controls.[^7] as malwarebytes reported on 2 december 2026, they allege comet sent full web addresses even with history access off.[^8]\n\namazon separately alleged that perplexity used comet's assistant to access its site without permission.[^9] on 4 august 2026, the ninth circuit lifted a preliminary injunction and sent the case back to the lower court.[^9]"
+      "md": "**turning off training only affects data perplexity collects afterward.**[^products.perplexity-privacy.training_opt_out_scope]\n\nperplexity turns on ai data retention by default for free, pro and max.[^6] open **settings > preferences > artificial intelligence** and turn off **ai data retention**.[^6] perplexity says it can't remove earlier training data.[^products.perplexity-privacy.prior_training_data]\n\nperplexity can still process data to run and improve the service.[^6] its privacy policy says your data can be stored and processed outside your country, including in the us.[^16]\n\ncomet is perplexity's browser. on 30 november 2026, reuters reported that two customers had filed a proposed class action over its privacy controls.[^7] as malwarebytes reported on 2 december 2026, they allege comet sent full web addresses even with history access off.[^8] perplexity didn't immediately respond to reuters.[^7]\n\namazon separately sued, alleging that perplexity used comet's assistant to access its site without permission.[^9] on 4 august 2026, the ninth circuit appeals court lifted a preliminary injunction. it said amazon was unlikely to win its computer access claims on the record so far.[^9]\n\non 10 september, that court refused to rehear the case.[^11] on 30 november, district judge maxine chesney dismissed part of amazon's complaint. she let the rest go on, including the claims about comet's iphone and ipad app.[^12] perplexity has asked to appeal that order.[^12]\n\nreddit accuses perplexity of taking its users' posts in bulk. on 31 july 2026, federal judge paul engelmayer in new york let most of that suit go ahead, bloomberg law reported.[^13] these are allegations. we found no final ruling in any of the three cases by 29 december 2026."
     },
     {
       "h": "how to check perplexity on your own topic in 10 minutes",
-      "md": "**give perplexity a question you know part of the answer to.**\n\n1. **minutes 0 to 2.** start a new session. select **search** (the magnifying glass) before sending anything.[^products.perplexity-computer.search_mode] say you're comparing two cameras. you know what one weighs and need to know whether both can record while charging. keep the weight to yourself.\n2. **minutes 2 to 4.** adapt this prompt to your topic. ask for both the detail you know and the one you need.\n   ```\n   what does [model a] weigh with the battery installed? can [model a] and [model b] record video while charging? link to each manufacturer's manual. quote the relevant lines and flag any restrictions. if the manuals don't say, tell me what's missing.\n   ```\n3. **minutes 4 to 8.** open each citation. find the detail you knew. then read the lines around the new information. does each manual mention recording while charging, or only charging with the camera off?\n4. **minutes 8 to 10.** if a link falls short, ask “which sentence supports that? quote it or withdraw the claim.” drop anything you still can't find.\n\nwould you have found the answer faster in the manuals? go straight there next time. if the links saved time, keep using free. [compare plans](/ai-plans/perplexity) once you can name the limit that cost you time."
+      "md": "**give perplexity a question you know part of the answer to.**\n\n1. **minutes 0 to 2.** start a new session. select **search** (the magnifying glass) before sending anything.[^products.perplexity-computer.search_mode] if you see an effort menu, pick **instant**.[^14]\n\n   say you're comparing two cameras. you know what one weighs and need to know whether both can record while charging. keep the weight to yourself.\n2. **minutes 2 to 4.** adapt this prompt to your topic. ask for both the detail you know and the one you need.\n   ```\n   what does [model a] weigh with the battery installed? can [model a] and [model b] record video while charging? link to each manufacturer's manual. quote the relevant lines and flag any restrictions. if the manuals don't say, tell me what's missing.\n   ```\n3. **minutes 4 to 8.** open each citation. find the detail you knew. then read the lines around the new information. does each manual mention recording while charging, or only charging with the camera off?\n4. **minutes 8 to 10.** if a link falls short, ask “which sentence supports that? quote it or withdraw the claim.” drop anything you still can't find.\n\nwould you have found the answer faster in the manuals? go straight there next time. if the links saved time, keep using free. [compare plans](/ai-plans/perplexity) once you can name the limit that cost you time."
     }
   ],
   "faq": [
@@ -71,7 +71,7 @@
     },
     {
       "q": "does pro include monthly credits for perplexity computer?",
-      "a": "no. individual pro includes no monthly computer credits.[^products.perplexity-computer.pro_monthly_credits] for a limited time, perplexity offers paid pro subscribers a one-time bonus of {{plans.perplexity.pro.bonus_credits}} credits.[^products.perplexity-computer.pro_bonus_offer][^plans.perplexity.pro.bonus_credits] the credits expire after {{products.perplexity-computer.pro_bonus_expiry}}.[^products.perplexity-computer.pro_bonus_expiry]"
+      "a": "no. individual pro includes no monthly computer credits.[^products.perplexity-computer.pro_monthly_credits] paid pro does include some computer usage each week. after that, tasks use credits.[^15] for a limited time, perplexity offers paid pro subscribers a one-time bonus of {{plans.perplexity.pro.bonus_credits}} credits.[^products.perplexity-computer.pro_bonus_offer][^plans.perplexity.pro.bonus_credits] the credits expire after {{products.perplexity-computer.pro_bonus_expiry}}.[^products.perplexity-computer.pro_bonus_expiry]"
     },
     {
       "q": "can i delete my account to cancel perplexity pro?",
@@ -126,6 +126,41 @@
     {
       "label": "ninth circuit opinion in amazon v. perplexity ai, 4 august 2026",
       "url": "https://law.justia.com/cases/federal/appellate-courts/ca9/26-1444/26-1444-2026-08-04.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on refund windows by country and plan",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10354288-refunds",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "courthouse news on the ninth circuit declining to rehear amazon v. perplexity",
+      "url": "https://www.courthousenews.com/no-9th-circuit-rehearing-in-amazon-perplexity-case/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "companyscope register on amazon v. perplexity, with the 30 november 2026 district court order",
+      "url": "https://companyscope.io/register/air-2026-010",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "bloomberg law on reddit's scraping suit against perplexity and serpapi",
+      "url": "https://news.bloomberglaw.com/ip-law/reddit-advances-ai-scraping-suit-against-perplexity-serpapi",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on search and computer merging, instant and weekly usage",
+      "url": "https://www.perplexity.ai/help-center/en/articles/2026121508-search-and-computer-are-now-one-in-perplexity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on credits and weekly computer usage",
+      "url": "https://www.perplexity.ai/help-center/en/articles/13838041-how-credits-work-on-perplexity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity privacy policy, processing and storage in other countries",
+      "url": "https://www.perplexity.ai/hub/legal/privacy-policy",
       "checked": "2026-12-29"
     }
   ],

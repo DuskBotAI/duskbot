@@ -43,11 +43,11 @@
     "them_title": "google ai mode",
     "them": [
       "you want to compare baggage rules across train operators and read each policy yourself.[^1]",
-      "you want to point your camera at something and ask about it out loud with search live.[^9]"
+      "you want to carry on from an ai overview on your phone without retyping the question.[^2]"
     ],
     "dusk_title": "the gemini app",
     "dusk": [
-      "you need the booking details buried in a long gmail conversation.[^3]",
+      "you want the trip added to your google calendar, not only looked up.[^3]",
       "you want to set an alarm on your android phone before you forget.[^3]"
     ]
   },
@@ -175,7 +175,7 @@
     },
     {
       "h": "why does ai mode know something i told gemini?",
-      "md": "**search can use details from gemini chats if you connect gemini apps.**[^5]\n\nyou need a personal account with gemini history, {{products.google-ai-mode.personalization_settings}} on.[^5][^products.google-ai-mode.personalization_settings] you must be at least 18, and google must support the connection in your region and language.[^5]\n\non a computer, open **search services personalization** in your google account. under **additional personal intelligence → connected content apps**, look for **gemini apps**.[^5] the permission also covers other search services, including maps and shopping.[^5]\n\nfor example, an old preference could influence the restaurants you see near your station. to see what ai mode used, select **personalized for you** below the answer.[^8] then choose **{{products.google-ai-mode.unpersonalized_option}}** to get another answer without your personal information.[^products.google-ai-mode.unpersonalized_option]\n\nseeing a **personalizing** step alone doesn't mean google used anything it found.[^8]"
+      "md": "**search can use details from gemini chats if you connect gemini apps.**[^5]\n\nyou need a personal account with gemini history, {{products.google-ai-mode.personalization_settings}} on.[^5][^products.google-ai-mode.personalization_settings] you must be at least 18, and google must support the connection in your region and language. its country list leaves out the eu, the uk and switzerland.[^5]\n\non a computer, open **search services personalization** in your google account. under **additional personal intelligence → connected content apps**, look for **gemini apps**.[^5] the permission also covers other search services, including maps and shopping.[^5]\n\nfor example, an old preference could influence the restaurants you see near your station. to see what ai mode used, select **personalized for you** below the answer.[^8] then choose **{{products.google-ai-mode.unpersonalized_option}}** to get another answer without your personal information.[^products.google-ai-mode.unpersonalized_option]\n\nseeing a **personalizing** step alone doesn't mean google used anything it found.[^8]"
     },
     {
       "h": "does a google ai plan change both?",
@@ -183,7 +183,7 @@
     },
     {
       "h": "can i keep my chats without using them for ai training?",
-      "md": "**yes. search and gemini have separate training controls.**[^7][^products.gemini.training_on_your_chats]\n\nin **search services history**, clear **allow model training with your search services history**. google is still rolling out that setting.[^7] it covers future activity, with exceptions for feedback and safety.[^7]\n\nin **gemini history**, turn off **chat content**.[^products.gemini.training_on_your_chats] google won't train generative ai models on future chats unless you send feedback.[^products.gemini.training_on_your_chats] you can leave history on so gmail keeps working.[^products.gemini-history.workspace_requires_history]\n\nbe careful with connected apps in search. google can train on summaries and excerpts it draws from your emails or chats. for a short email, the summary could include the entire message.[^5]\n\ndisconnecting an app leaves earlier searches in your history. delete those separately if you want them out of your account.[^5]"
+      "md": "**yes. search and gemini have separate training controls.**[^7][^products.gemini.training_on_your_chats]\n\nin **search services history**, clear **allow model training with your search services history**. google is still rolling out that setting.[^7] it covers future activity, with exceptions for feedback and safety.[^7]\n\nin **gemini history**, turn off **chat content**.[^products.gemini.training_on_your_chats] it's on by default if you're over 18, so your chats can train google's models until you do.[^11] once it's off, google won't train generative ai models on future chats unless you send feedback.[^products.gemini.training_on_your_chats] you can leave history on so gmail keeps working.[^products.gemini-history.workspace_requires_history]\n\nbe careful with connected apps in search. google can train on summaries and excerpts it draws from your emails or chats. for a short email, the summary could include the entire message.[^5]\n\ndisconnecting an app leaves earlier searches in your history. delete those separately if you want them out of your account.[^5]"
     }
   ],
   "method": "we read google's search and gemini guides on 29 december 2026. we compared how google describes saved conversations for personal accounts. we counted a chat as carrying over only if you can reopen the conversation itself.",
@@ -202,7 +202,7 @@
     },
     {
       "q": "what happens if i delete a notebook in ai mode?",
-      "a": "google removes the notebook and its sources across all three services.[^4] the ai mode conversations return to your **recent** list. deleting the notebook leaves those threads intact.[^4]"
+      "a": "google deletes it, with its sources, from ai mode, gemini and gemini notebook. ai mode threads go back to your **recent** list.[^4] gemini chats you added to the notebook are deleted with it, so move or copy what you need first.[^10]"
     }
   ],
   "sources": [
@@ -250,12 +250,22 @@
       "label": "google, gemini models and search live in ai mode",
       "url": "https://search.google/ways-to-search/ai-mode/",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "gemini help, what deleting a notebook removes",
+      "url": "https://support.google.com/gemini/answer/16972047?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gemini help, chat training is on by default for people over 18",
+      "url": "https://support.google.com/gemini/answer/13278892?hl=en",
+      "checked": "2026-12-29"
     }
   ],
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
     "at": "2026-12-29"
   },
   "voice": 2

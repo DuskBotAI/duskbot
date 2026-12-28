@@ -43,6 +43,8 @@ export interface BoxSetup {
   engineRoots: readonly string[];
   /** Host unix sockets bridged to loopback ports inside the box, when the box has its own network. */
   bridges: readonly BoxBridge[];
+  /** The file /etc/resolv.conf leads to outside the folders below (resolver.ts), or none. */
+  resolver?: string | null;
   /** The descriptor number the box reads its seccomp filter from (`--seccomp FD`), or none. */
   seccompFd?: number;
   /** Security: on a host where engines must never reach the server's own files (a VPS install), no line may hold a
@@ -231,6 +233,7 @@ export function planBox(setup: BoxSetup, request: BoxRequest): BoxPlan {
   if (mutate.has("tmp-shared")) mounts.push({ kind: "bind", source: "/tmp", target: "/tmp" });
   else mounts.push({ kind: "tmpfs", target: "/tmp" });
   mounts.push({ kind: "tmpfs", target: "/var/tmp" }, { kind: "tmpfs", target: "/run" });
+  if (setup.resolver) mounts.push({ kind: "ro", source: setup.resolver, target: setup.resolver, optional: true });
 
   const writable: string[] = [];
   const rw = (path: string) => {

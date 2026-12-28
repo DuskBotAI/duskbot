@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { engineInstallRoots } from "../engine-roots.ts";
+import { resolverFile } from "./resolver.ts";
 import { BOX_MUTATIONS, BoxFenceError, CPU_LIST_FILES, argvPaths, boundFrom, bwrapArgs, planBox, serverOwned, taskWorkspaceIds, visibleInBox, type BoxMutation, type BoxSetup } from "./plan.ts";
 
 const home = "/data";
@@ -295,5 +296,31 @@ linuxBox("a Cloud home's box", () => {
     // HOME is in the box already; one that has another home never gets it, since the data folder is inside
     expect(serverOwned(home, dataDir, home)).toBe(false);
     expect(() => box({ cwd: home, home: join(dataDir, "engine-homes", "a") })).toThrow(BoxFenceError);
+  });
+});
+
+linuxBox("the resolver's file in a box", () => {
+  /** /etc/resolv.conf as each manager leaves it, and the path a box must have for it. */
+  const kinds: Array<[string, Record<string, string>, string | null]> = [
+    ["a plain file", {}, null],
+    ["no file", {}, null],
+    ["systemd-resolved's stub", { "/etc/resolv.conf": "../run/systemd/resolve/stub-resolv.conf" }, "/run/systemd/resolve/stub-resolv.conf"],
+    ["systemd-resolved's full file", { "/etc/resolv.conf": "/run/systemd/resolve/resolv.conf" }, "/run/systemd/resolve/resolv.conf"],
+    ["resolvconf", { "/etc/resolv.conf": "/etc/resolvconf/run/resolv.conf", "/etc/resolvconf/run": "/run/resolvconf" }, "/run/resolvconf/resolv.conf"],
+    ["NetworkManager", { "/etc/resolv.conf": "/var/run/NetworkManager/resolv.conf", "/var/run": "/run" }, "/var/run/NetworkManager/resolv.conf"],
+    ["a link inside /etc", { "/etc/resolv.conf": "resolv.conf.static" }, null],
+    ["systemd's own static file", { "/etc/resolv.conf": "../usr/lib/systemd/resolv.conf" }, null],
+    ["a loop", { "/etc/resolv.conf": "resolv.conf" }, null],
+  ];
+  it.each(kinds)("%s", (_kind, links, file) => {
+    const resolver = resolverFile((path) => links[path] ?? null);
+    expect(resolver).toBe(file);
+    for (const net of ["shared", "isolated"] as const) {
+      const plan = planBox({ ...setup(), resolver, guard: true }, { command: "claude", args: [], env: {}, net });
+      const from = plan.mounts.filter((mount) => "source" in mount && /^\/(?:var\/)?run\//.test(mount.source));
+      expect(from).toEqual(file ? [{ kind: "ro", source: file, target: file, optional: true }] : []);
+      if (file) expect(visibleInBox(plan, file)).toBe("ro");
+      for (const beside of ["/run/systemd/resolve/io.systemd.Resolve", "/run/dbus/system_bus_socket", "/run/docker.sock", "/run/systemd/private"]) expect(visibleInBox(plan, beside), beside).toBe("none");
+    }
   });
 });

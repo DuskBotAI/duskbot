@@ -16,6 +16,7 @@ import { boxWanted, cloudRole, detectBox, type BoxDetection, type BoxKind } from
 import { openBoxEgressGate, type BoxEgressGate, type EgressGateOptions } from "./egress-gate.ts";
 import { boxEnvironment } from "./env.ts";
 import { openHarnessGate, type HarnessGate } from "./harness-gate.ts";
+import { resolverFile } from "./resolver.ts";
 import { seccompBytes, seccompSupported, seccompTarget } from "./seccomp.ts";
 import { BoxFenceError, PATH_ENV_NAMES, boxUploadsDir, bwrapArgs, planBox, serverOwned, taskWorkspaceIds, type BoxBridge, type BoxFence, type BoxPlan, type BoxRequest, type BoxSetup } from "./plan.ts";
 
@@ -121,7 +122,7 @@ export class BoxRunner {
     const extraFds: number[] = [];
     const seccomp = this.options.seccompFile && !this.options.setup.mutate?.has("no-seccomp") ? this.options.seccompFile : null;
     if (seccomp) extraFds.push(openSync(seccomp, "r"));
-    const plan = planBox({ ...this.options.setup, seccompFd: seccomp ? BOX_SECCOMP_FD : undefined }, request);
+    const plan = planBox({ resolver: resolverFile(), ...this.options.setup, seccompFd: seccomp ? BOX_SECCOMP_FD : undefined }, request);
     const mutate = this.options.setup.mutate;
     const env = mutate?.has("env-all")
       ? Object.fromEntries(Object.entries(request.env).filter((entry): entry is [string, string] => entry[1] !== undefined))
@@ -337,7 +338,7 @@ export class BotBox {
    * Chrome on. bubblewrap's options before `--`; null when turns are not boxed here. */
   browserBox(seccompFd: number, ro: readonly string[]): { bwrap: string; options: string[]; seccomp: string | null } | null {
     if (!this.runner || !this.detection.tools) return null;
-    const setup = { ...this.runner.setup, engineRoots: [], guard: false };
+    const setup = { resolver: resolverFile(), ...this.runner.setup, engineRoots: [], guard: false };
     const seccomp = this.seccompFile && !setup.mutate?.has("no-seccomp") ? this.seccompFile : null;
     const plan = planBox({ ...setup, seccompFd: seccomp ? seccompFd : undefined }, { command: "chrome", args: [], env: {}, net: "shared", ro });
     const home = resolve(setup.home), dataDir = resolve(setup.dataDir);

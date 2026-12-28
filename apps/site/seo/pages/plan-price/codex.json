@@ -78,7 +78,7 @@
         "hours": 20,
         "note": "the token counts are an example. change them to match your own sessions. nothing leaves your browser."
       },
-      "md": "**one large request can cost more than several small ones with the same total input.**\n\nthe example counts tokens by the hour. openai applies higher rates when a single request exceeds {{longfrom chatgpt sol}} input tokens, including cached ones.[^openai-api]\n\nwe chose the starting figures and left out cache writes and tool fees. plus or pro only beats a higher api bill if the work fits your weekly limit.[^chatgpt-plus][^chatgpt-pro]"
+      "md": "**one large request can cost more than several small ones with the same total input.**\n\nthe example counts tokens by the hour. openai applies higher rates when a single request exceeds {{longfrom chatgpt sol}} input tokens, including cached ones.[^openai-api]\n\nwe chose the starting figures and left out cache writes and tool fees. plus or pro only beats a higher api bill if the work fits your limits.[^chatgpt-plus][^chatgpt-pro]"
     },
     {
       "h": "how much does codex cost with an api key?",
@@ -128,7 +128,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

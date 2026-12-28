@@ -24,6 +24,8 @@ dusk gives you bots with separate jobs, memories and ai choices. the provider bi
 - **you want distinct jobs.** each bot has its own chats and memory.
 - **you want to choose the ai.** start with personal jobs on your computer and keep provider billing separate.
 
+see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent)
+
 ## the work plan behind the headline price
 
 **count active people before comparing the headline price.** figures are as of 12 november 2026. lindy pools credits across the team; dusk bills ai separately and needs a license for work.
@@ -52,8 +54,6 @@ dusk lists 60+ connected apps and lets you add trusted mcp servers. [9] try the 
 - send the result to the place someone will read it
 
 [lindy versus dusk](https://dusk.bot/vs/lindy) gives the direct comparison. [ai employees](https://dusk.bot/ai-employees) helps narrow the job before you buy.
-
-see also: [relevance ai alternatives](https://dusk.bot/alternatives/relevance-ai)
 
 ## find out how fast your job spends credits
 

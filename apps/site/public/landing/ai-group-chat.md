@@ -47,6 +47,8 @@ start with: "@writer, shorten this introduction for a new reader. keep the claim
 
 pin the agreed brief. the room can pin one thing, so make it the constraints rather than another draft.
 
+see also: [discord](https://dusk.bot/integrations/discord)
+
 **one draft, passed round the room**
 
 1. **the writer** posts a draft and mentions the next bot.
@@ -86,8 +88,6 @@ put preferences such as your time zone and writing style in settings, **about me
 on **Full access**, where a new bot starts, ordinary app changes such as labels or page edits don't ask first. keep access read only or write "ask me before you change anything".
 
 you still decide whether the result is usable. the [ai teammates guide](https://dusk.bot/ai-teammates) covers fitting the room into a team's work.
-
-see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent)
 
 ## try it in 2 minutes
 

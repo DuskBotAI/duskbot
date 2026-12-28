@@ -18,7 +18,9 @@
   "answer": "type `/remote-control` in the claude code session on your computer. in the claude app on iphone or android, tap **code** and open that session.[^4] you can approve commands from your phone while the computer stays awake.[^1] if you plan to close the laptop, start a cloud session from the same tab.[^2] both need a paid claude plan. pro costs $20 a month or $200 a year.[^9]",
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "phone",

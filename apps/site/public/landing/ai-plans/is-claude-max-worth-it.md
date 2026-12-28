@@ -62,6 +62,8 @@ difference                 $160
 
 anthropic's own monthly average is $150 to $250 per developer, so 20 full days is a heavy month. [2] use your own api bill for this comparison. leave out any charges you'd still pay on max.
 
+see also: [claude pro vs max](https://dusk.bot/ai-plans/claude-pro-vs-max)
+
 ## why am i still paying extra on claude max?
 
 **max's $100 monthly api credit can't pay for chats, interactive claude code sessions or usage credits.** it's for building apps with the claude api. [6] [1]
@@ -80,8 +82,6 @@ if you see separate api charges, look for `ANTHROPIC_API_KEY` in your terminal e
 **consider ultra if long jobs keep hitting max's session limit while you still have weekly usage left.** ultra removes the session limit for verified accounts. it doubles both the monthly price and the weekly allowance. [1]
 
 look at the reset times in **settings** under **usage**. if you use up your [weekly allowance](https://dusk.bot/ai-plans/claude-limits) on wednesday and it resets on friday, starting a new session on thursday won't help. [5]
-
-see also: [claude pro vs max](https://dusk.bot/ai-plans/claude-pro-vs-max)
 
 ## do overnight jobs use my claude max allowance?
 

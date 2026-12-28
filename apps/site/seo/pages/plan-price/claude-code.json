@@ -74,7 +74,7 @@
         "hours": 20,
         "note": "in claude code, /usage shows what your session’s tokens would cost at api rates. nothing leaves your browser."
       },
-      "md": "**a cheaper plan saves you money only if your busiest week fits.**\n\nwe chose the token counts as an example. try lowering the share read from cache. even with the same hours, you’ll see the api bill rise.[^claude-api]\n\nwe leave out cache writes and tool fees. the pro price excludes fable, which uses paid credits. on max and ultra, fable can use up to half your weekly allowance.[^claude-pricing]"
+      "md": "**a cheaper plan saves you money only if your busiest week fits.**\n\nwe chose the token counts as an example. try lowering the share read from cache. even with the same hours, you’ll see the api bill rise.[^claude-api]\n\nwe leave out cache writes and tool fees. the pro price excludes fable, which uses paid credits. on max and ultra, fable can use up to half your weekly allowance.[^claude-pricing]\n\nhaiku 5.5 costs {{longrate claude haiku}} times as much for any request over {{longfrom claude haiku}} tokens. the table uses the lower rate.[^claude-api]"
     },
     {
       "h": "how long can i use claude code on pro?",
@@ -129,7 +129,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

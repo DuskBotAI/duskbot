@@ -12,6 +12,32 @@ by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources 
 
 selecting claude there requires premium ($30 a month) or higher. [3] pick claude code to delegate fixes. for tab completion, choose cursor, now grok build. plus includes grok for $8 a month. [4]
 
+## what's the difference between claude code and cursor?
+
+|  | claude code | cursor (now grok build) |
+| --- | --- | --- |
+| models | own only, claude models | grok, anthropic, openai, google, meta and others |
+| where you use it | terminal, vs code, jetbrains, desktop app, browser, phone app | desktop app and editor, terminal, web, phone app |
+| where it runs | your machine, or anthropic's cloud | your machine, or cloud agents |
+| what it does without asking | auto mode, a model reviews actions; manual mode asks first | auto, a classifier approves safe calls and may ask on others |
+| sandbox | yes for shell commands, off until you turn it on | yes, on in desktop auto-review, off by default in the terminal |
+| scheduled runs | yes, in anthropic's cloud, in the desktop app or in a session | yes, automations run cloud agents on a schedule; /loop repeats a prompt in a session |
+| from your phone | yes, remote control from the claude phone app or a browser | yes, ios and android apps with remote control |
+| open source | no, all rights reserved | yes, the terminal app, apache 2.0 licence |
+| a limit to know | no shell sandbox on native windows, only in wsl2 | free and plus plans do not include cloud agents |
+
+**where this was read**
+
+- on the makers' own pages, last read 28 dec 2026
+- claude code: [llm gateway](https://code.claude.com/docs/en/llm-gateway), [overview](https://code.claude.com/docs/en/overview), [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web), [permission modes](https://code.claude.com/docs/en/permission-modes), [sandboxing](https://code.claude.com/docs/en/sandboxing), [scheduled tasks](https://code.claude.com/docs/en/routines), [remote control](https://code.claude.com/docs/en/remote-control), [licence](https://raw.githubusercontent.com/anthropics/claude-code/main/LICENSE.md)
+- cursor (now grok build): [api keys](https://docs.grok.com/build/agents-window/help/models-and-usage/api-keys), [cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), [cloud agents](https://docs.grok.com/build/agents-window/cloud-agent), [permissions](https://docs.grok.com/build/features/permissions), [sandbox](https://docs.grok.com/build/features/sandbox), [automations](https://docs.grok.com/build/agents-window/cloud-agent/automations), [remote control](https://docs.grok.com/build/features/remote-control), [license](https://github.com/xai-org/grok-build), [cloud agents](https://docs.grok.com/build/agents-window/help/ai-features/cloud-agents)
+
+these are list prices, as a visitor in the united states sees them. tax can come on top.
+
+**pick claude code for scheduled tasks that run on your own computer.** they run while its desktop app is open and the computer is awake. [5]
+
+cursor is now called grok build. its scheduled automations run in the cloud, and the free and plus plans leave cloud agents out. inside an open session, `/loop` repeats a prompt until you stop it.
+
 ## can i use claude code in cursor without paying twice?
 
 **yes. pair claude pro with cursor's $0 plan.** cursor still limits requests to its own agent. [4]
@@ -31,8 +57,6 @@ if you also code with grok, claude pro and grok plus together cost $28 a month. 
 | usage | the base amount (1x), per 5 hours and per week | 4x plus, per week |
 | coding tool | claude code | grok build and grok bot |
 | last read | 28 dec 2026 | 28 dec 2026 |
-
-these are list prices, as a visitor in the united states sees them. tax can come on top.
 
 **claude pro includes opus.** [6] **grok premium's weekly allowance covers grok and composer.** [3]
 

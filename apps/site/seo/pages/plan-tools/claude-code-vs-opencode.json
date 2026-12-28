@@ -114,7 +114,7 @@
           }
         ]
       },
-      "md": "**choose claude code in manual mode if you want to approve edits yourself.**\n\nin auto mode, a model reviews actions for you. opencode can edit files outside your project folder without asking by default. keep that in mind if the next folder holds another client’s work."
+      "md": "**claude code’s manual mode asks before most edits.** in its default auto mode, a model reviews the actions for you.\n\nopencode edits without asking unless you add a rule that says ask, even outside your project folder. set that rule first if the next folder holds another client’s work."
     },
     {
       "h": "can i use my claude subscription in opencode?",
@@ -186,7 +186,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

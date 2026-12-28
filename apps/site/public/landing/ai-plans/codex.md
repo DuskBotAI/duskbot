@@ -1,5 +1,5 @@
 ---
-title: "Codex pricing by ChatGPT plan and the cost of API access"
+title: "Codex pricing (December 2026): plans, credits and API cost"
 description: "ChatGPT Plus includes the Codex CLI for $20 a month. Find out when Codex uses credits and what five nightly runs cost with an API key."
 url: https://dusk.bot/ai-plans/codex
 ---
@@ -46,6 +46,22 @@ expect fewer messages when codex traces a bug across a project. small edits can 
 before upgrading for more messages, type `/model` in the codex cli and try luna. at the low end of both ranges, openai estimates about 19.4 times as many messages on luna as on astra. [1]
 
 see also: [install codex cli](https://dusk.bot/guides/install-codex-cli)
+
+## codex cost calculator: api vs chatgpt plus and pro
+
+| model | one hour by api | your month by api | next to a plan |
+| --- | --- | --- | --- |
+| gpt-6.3 astra [5] | $4.62 | $92.48 | more than plus, less than pro 100 |
+| gpt-6.2 sol [5] | $1.16 | $23.12 | more than plus, less than pro 100 |
+| gpt-6 luna [5] | $0.07 | $1.43 | less than plus |
+
+shown for 20 hours a month.
+
+**one large request can cost more than several small ones with the same total input.**
+
+the example counts tokens by the hour. openai applies higher rates when a single request exceeds 272,000 input tokens, including cached ones. [5]
+
+we chose the starting figures and left out cache writes and tool fees. plus or pro only beats a higher api bill if the work fits your limits. [4] [3]
 
 ## how much does codex cost with an api key?
 
@@ -141,7 +157,7 @@ no. openai support can't reset codex or chatgpt usage limits. [3] if you don't w
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
-- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
+- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**is chatgpt plus worth $20 a month?** count only the time you save over free.](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
 

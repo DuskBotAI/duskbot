@@ -68,7 +68,7 @@
         "days": 4,
         "note": "look under settings > usage in claude. use the weekly figure and reset time. nothing leaves your browser."
       },
-      "md": "**if pro runs out on day four, a full week at that pace would use 35% of max.**\n\nenter 100% and the day you ran out. if pro already lasts the week, keep it for now. the estimate assumes the same mix of models. it skips the five-hour limit. on pro, fable costs extra credits.[^claude-pricing]\n\n{{until 2027-01-04 account created before december 21, 2026? anthropic counts usage at half rate until january 3, 2027 at 4 pm pacific. start measuring after that.[^claude-holiday]}}"
+      "md": "**if pro runs out on day four, a full week at that pace would use 35% of max.**\n\nenter 100% and the day you ran out. if pro already lasts the week, keep it for now. the estimate assumes the same mix of models. it skips the five-hour limit. on pro, fable costs extra credits.[^claude-pricing]\n\nif you run out only a day early, waiting or buying a little credit can cost less than upgrading.\n\n{{until 2027-01-04 account created before december 21, 2026? anthropic counts usage at half rate until january 3, 2027 at 4 pm pacific. start measuring after that.[^claude-holiday]}}"
     },
     {
       "h": "how can i tell which claude limit i hit?",
@@ -125,7 +125,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

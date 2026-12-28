@@ -55,7 +55,7 @@ composio holds the connection; dusk stores no provider tokens. **disconnect** re
 - **excel:** list worksheets before choosing one to read. [22]
 - **discord:** review the servers your account belongs to. [23]
 
-see also: [canva](https://dusk.bot/integrations/canva), [discord](https://dusk.bot/integrations/discord)
+see also: [canva](https://dusk.bot/integrations/canva), [find file in google drive](https://dusk.bot/integrations/google-drive/find-file)
 
 ## one connection can be enough
 

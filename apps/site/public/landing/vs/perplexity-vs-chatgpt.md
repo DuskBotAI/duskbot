@@ -40,8 +40,6 @@ see also: [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude), [per
 | what you pay for pro or plus [15] [16] | perplexity pro starts at $17 a month if you pay for a year | chatgpt plus costs $20 a month. you pay one month at a time |
 | before you quote a report [13] [17] | perplexity pulls out selected parts of a long file and can skip the passage you need | chatgpt can invent a quotation or a reference |
 
-see also: [claude vs chatgpt](https://dusk.bot/vs/claude-vs-chatgpt)
-
 ## which should i use? a three-question test
 
 go with the first question you answer yes to. if none fits, use whichever app you already have open.
@@ -49,6 +47,8 @@ go with the first question you answer yes to. if none fits, use whichever app yo
 1. **must your report stick to a list of approved sites?** choose chatgpt deep research if your plan and country support it. if you see the sites option, limit the report to your list. giving those sites priority still lets chatgpt search elsewhere. [6]
 2. **would finding the original report finish the job?** start with perplexity. follow the number beside the claim. [2] if you land on a news story, look for the report it quotes.
 3. **want to try a different argument and keep the first draft?** pick chatgpt. on the web, sign in and branch from the message with your notes. each draft gets its own conversation. [1]
+
+see also: [claude vs chatgpt](https://dusk.bot/vs/claude-vs-chatgpt)
 
 ## how do i tell which source backs a claim?
 
@@ -136,7 +136,7 @@ no. perplexity applies its own search tools, instructions and limits when you ch
 
 ## read next
 
-- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
+- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)

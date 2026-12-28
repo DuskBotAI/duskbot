@@ -114,7 +114,7 @@
           }
         ]
       },
-      "md": "**pick claude code if you want to schedule a task on your computer.**\n\nclaude code can run it in the desktop app or in anthropic’s cloud. cursor, now grok build, uses cloud agents for scheduled runs. its free and plus plans leave those agents out."
+      "md": "**pick claude code for scheduled tasks that run on your own computer.** they run while its desktop app is open and the computer is awake.[^claude-code-docs]\n\ncursor is now called grok build. its scheduled automations run in the cloud, and the free and plus plans leave cloud agents out. inside an open session, `/loop` repeats a prompt until you stop it."
     },
     {
       "h": "can i use claude code in cursor without paying twice?",
@@ -175,7 +175,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

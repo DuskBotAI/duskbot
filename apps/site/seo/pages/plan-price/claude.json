@@ -73,7 +73,7 @@
         "days": 4,
         "note": "in claude, open settings > usage for your weekly percentage and reset time. nothing leaves your browser."
       },
-      "md": "**if you use 80% of pro in four days, you’re on pace to run out on day five.**\n\nif you’ve already run out, enter 100% and the day it happened. the estimate uses anthropic’s weekly allowances and assumes the same mix of models. it can’t predict when you’ll hit a five-hour limit. on pro, fable uses paid credits.[^claude-pricing]\n\n{{until 2027-01-04 anthropic counts usage at half rate until january 3, 2027 at 4 pm pacific for accounts created before december 21, 2026. measure a fresh week after that.[^claude-holiday]}}"
+      "md": "**if you use 80% of pro in four days, you’re on pace to run out on day five.**\n\nif you’ve already run out, enter 100% and the day it happened. the estimate uses anthropic’s weekly allowances and assumes the same mix of models. it can’t predict when you’ll hit a five-hour limit. on pro, fable uses paid credits.[^claude-pricing]\n\nif you run out only a day early, waiting or buying a little credit can cost less than upgrading.\n\n{{until 2027-01-04 anthropic counts usage at half rate until january 3, 2027 at 4 pm pacific for accounts created before december 21, 2026. measure a fresh week after that.[^claude-holiday]}}"
     },
     {
       "h": "do claude max and ultra give me more usage per dollar?",
@@ -152,7 +152,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2
 }

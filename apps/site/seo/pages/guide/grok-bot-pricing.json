@@ -129,7 +129,7 @@
         "days": 4,
         "note": "open settings, usage & billing, usage limits in grok bot for your percentage. nothing leaves your browser."
       },
-      "md": "**if premium runs out on day four, super would last the week at that pace.** the sums use the weekly multiples in x's own price table.[^1]\n\nif you've already run out, enter 100 and the day it happened. grok chat and grok build draw on the same allowance, so count a normal week of all three.[^3] a legacy cursor or supergrok plan has its own limits and isn't in the table."
+      "md": "**if premium runs out on day four, super would last the week at that pace.** the sums use the weekly multiples in x's own price table.[^1]\n\nif you've already run out, enter 100 and the day it happened. grok chat and grok build draw on the same allowance, so count a normal week of all three.[^3] a legacy cursor or supergrok plan has its own limits and isn't in the table.\n\nif you run out only a day early, waiting or buying a little credit can cost less than upgrading."
     },
     {
       "h": "should i upgrade to super or buy extra credit?",
@@ -188,7 +188,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2,
   "connectors": [],

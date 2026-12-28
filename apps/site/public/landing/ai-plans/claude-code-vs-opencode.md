@@ -12,6 +12,32 @@ by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources 
 
 anthropic's published rules don't name opencode as approved. [4] use claude code directly if your project relies on its hooks. choose opencode to switch model providers in the same session.
 
+## what's the difference between claude code and opencode?
+
+|  | claude code | opencode |
+| --- | --- | --- |
+| models | own only, claude models | any, through listed providers or a custom one |
+| where you use it | terminal, vs code, jetbrains, desktop app, browser, phone app | terminal, desktop app, web app |
+| where it runs | your machine, or anthropic's cloud | your machine or your own server |
+| what it does without asking | auto mode, a model reviews actions; manual mode asks first | runs without asking, except reading .env files |
+| sandbox | yes for shell commands, off until you turn it on | the maker does not say |
+| scheduled runs | yes, in anthropic's cloud, in the desktop app or in a session | yes, through github actions |
+| from your phone | yes, remote control from the claude phone app or a browser | through the web app from a browser, no phone app listed |
+| open source | no, all rights reserved | yes, mit licence |
+| a limit to know | no shell sandbox on native windows, only in wsl2 | edits outside the project folder go ahead without a prompt |
+
+**where this was read**
+
+- on the makers' own pages, last read 28 dec 2026
+- claude code: [llm gateway](https://code.claude.com/docs/en/llm-gateway), [overview](https://code.claude.com/docs/en/overview), [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web), [permission modes](https://code.claude.com/docs/en/permission-modes), [sandboxing](https://code.claude.com/docs/en/sandboxing), [scheduled tasks](https://code.claude.com/docs/en/routines), [remote control](https://code.claude.com/docs/en/remote-control), [licence](https://raw.githubusercontent.com/anthropics/claude-code/main/LICENSE.md)
+- opencode: [providers](https://opencode.ai/docs/providers), [intro](https://opencode.ai/docs), [web](https://opencode.ai/docs/cli/web), [permissions](https://opencode.ai/docs/permissions), [github](https://opencode.ai/docs/github/), [licence](https://raw.githubusercontent.com/anomalyco/opencode/dev/LICENSE)
+
+these are list prices, as a visitor in the united states sees them. tax can come on top.
+
+**claude code’s manual mode asks before most edits.** in its default auto mode, a model reviews the actions for you.
+
+opencode edits without asking unless you add a rule that says ask, even outside your project folder. set that rule first if the next folder holds another client’s work.
+
 ## can i use my claude subscription in opencode?
 
 **opencode says yes. its [Claude Agent](https://opencode.ai/docs/claude-agent) runs the copy of claude code on your computer.** it doesn't work in remote workspaces. [2]
@@ -40,8 +66,6 @@ say you hit your [weekly claude limit](https://dusk.bot/ai-plans/claude-limits) 
 | usage | the base amount (1x), per 5 hours and per week | 5-hour, weekly and monthly allowance | higher limits on the same models |
 | coding tool | claude code | opencode, and other coding agents | opencode, and other coding agents |
 | last read | 28 dec 2026 | 28 dec 2026 | 28 dec 2026 |
-
-these are list prices, as a visitor in the united states sees them. tax can come on top.
 
 **[claude code](https://dusk.bot/ai-plans/claude-code) comes with claude pro at $20 a month.** [1] opencode is open source and the app itself costs nothing. [7]
 

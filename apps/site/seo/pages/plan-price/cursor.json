@@ -71,7 +71,7 @@
         "days": 3,
         "note": "open usage in the grok dashboard. use the percentage spent since your last reset. nothing leaves your browser."
       },
-      "md": "**if plus runs out on day three, premium would last the week at that pace.**[^x-pricing]\n\nuse the whole weekly pool. grok chat, grok build and grok bot share it. if you’ve run out, enter 100% and the day it happened. a week of coding can use a different amount than a week of chat.[^x-limits]\n\nthe estimate covers grok and composer only. claude and gpt in grok build cost extra credit from the first request.[^x-pricing]"
+      "md": "**if plus runs out on day three, premium would last the week at that pace.**[^x-pricing]\n\nuse the whole weekly pool. grok chat, grok build and grok bot share it. if you’ve run out, enter 100% and the day it happened. a week of coding can use a different amount than a week of chat.[^x-limits]\n\nthe estimate covers grok and composer only. claude and gpt need premium or higher, and cost extra credit from the first request.[^x-pricing]\n\nif you run out only a day early, waiting or buying a little credit can cost less than upgrading."
     },
     {
       "h": "how much does claude add to my cursor bill?",
@@ -135,7 +135,9 @@
   ],
   "updated": "2026-12-28",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2,
   "holds": [

@@ -43,8 +43,6 @@ see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatg
 | is there a coding app? [21] [25] | yes, grok build, the new name for cursor | yes, codex, inside the chatgpt desktop app and in the cloud |
 | what can go wrong? [18] [26] | can repeat misleading or wrong facts found in public information | can sound confident when wrong, and can make up quotes or citations |
 
-see also: [claude vs chatgpt](https://dusk.bot/vs/claude-vs-chatgpt)
-
 ## is grok better than chatgpt for breaking news?
 
 yes, if the story starts on x. grok can search public posts as people publish them. [7] either app can search the web for a company's own announcement. [18] [23]
@@ -52,6 +50,8 @@ yes, if the story starts on x. grok can search public posts as people publish th
 say customers are posting screenshots of a checkout error. ask grok for the earliest firsthand reports it can find, with links and timestamps. have grok group reposts under the original. a repost isn't another failed order.
 
 neither app can tell you how many orders failed from those posts alone. for that you need your checkout records.
+
+see also: [claude vs chatgpt](https://dusk.bot/vs/claude-vs-chatgpt)
 
 ## which is better for work?
 
@@ -141,7 +141,7 @@ yes. the x subscription gives grok, grok build and grok bot a shared weekly allo
 
 ## read next
 
-- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
+- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)

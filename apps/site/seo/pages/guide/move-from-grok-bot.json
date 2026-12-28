@@ -25,7 +25,8 @@
     "/alternatives/grok-bot",
     "/vs/grok-bot",
     "/guides/grok-bot-pricing",
-    "/guides/grok-bot-not-working"
+    "/guides/grok-bot-not-working",
+    "/vs/grok-bot-vs-hermes-agent"
   ],
   "art": {
     "label": "Grok Bot",

@@ -40,14 +40,14 @@
   },
   "og_line": "let ai read one folder of notes.",
   "answer": "obsidian’s docs list skills but no official mcp server.[^1][^2] bitbonsai’s community server mcpvault needs no login and allows permanent deletion by default, so use `{{mcp.obsidian.command}}` for read-only access.[^mcp.obsidian.sign_in][^mcp.obsidian.deletion]\n\nyour app needs a local copy of the folder. obsidian can stay closed. your ai provider may receive the note text your app retrieves.[^5]",
-  "before": "make sure `node -v` shows 22.12.0 or later.[^17][^mcp.obsidian.needs] `npx -y` downloads mcpvault if needed and skips the install prompt.[^4][^15]\n\nmake a test folder inside your vault. copy one `.md` note with at least three headings directly into it. replace `/path/to/your/vault` with the test folder’s full path. keep `--read-only` after the path to block changes.[^3][^4]\n\n- on mac, hold `Option` and right-click the folder in finder. choose **Copy \"...\" as Pathname**.[^4]\n- on windows, hold `Shift` and right-click the folder in file explorer. choose **Copy as path**.[^4]\n- on linux, run `pwd` inside the folder.[^4]",
+  "before": "make sure `node -v` shows 22.12.0 or later.[^17][^mcp.obsidian.needs] `npx -y` downloads mcpvault if needed and skips the install prompt.[^4][^15]\n\nmake a test folder inside your vault. copy one `.md` note with at least three headings directly into it. replace `/path/to/your/vault` with the test folder’s full path. keep `--read-only` after the path to block changes.[^3][^4]\n\n- on mac, hold `Option` and right-click the folder in finder. choose **Copy \"...\" as Pathname**.[^4]\n- on windows, hold `Shift` and right-click the folder in file explorer. choose **Copy as path**.[^4] in the json and toml examples, keep only one pair of quotes and double each backslash. your path should look like `\"C:\\\\Users\\\\you\\\\vault\\\\research\"`[^19][^20]\n- on linux, run `pwd` inside the folder.[^4]",
   "after": "look for `get_note_outline` in the obsidian tool list. if `write_note` or `delete_note` appears, restore `--read-only` and restart your ai app.[^3]",
   "apps": {
     "unlisted": true,
     "notes": {
       "claude-code": "leave `--scope user` out of bitbonsai’s example to keep this vault private to the current project.[^4][^7]",
       "claude": "obsidian’s own claude plugin adds skills. to see mcpvault’s tools in claude desktop, open **+** → **Connectors** in the chat box.[^1][^8]",
-      "cursor": "use `.cursor/mcp.json` in one project. the global file makes your notes available in every project.[^10]"
+      "dusk": "existing bots can read the folder by default. to limit access, stop each other bot’s running turns and deselect obsidian under **Tools** → **Access** → **MCP servers**.[^21]"
     },
     "steps": {
       "codex": [
@@ -56,6 +56,15 @@
         },
         {
           "code": "[mcp_servers.obsidian]\ncommand = \"npx\"\nargs = [\"-y\", \"@bitbonsai/mcpvault@latest\", \"/path/to/your/vault\", \"--read-only\"]",
+          "label": "replace the folder path before saving"
+        }
+      ],
+      "cursor": [
+        {
+          "text": "add this to `.cursor/mcp.json` in your project. use `~/.cursor/mcp.json` only if you want every project to access the folder.[^10]"
+        },
+        {
+          "code": "{\n  \"mcpServers\": {\n    \"obsidian\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@bitbonsai/mcpvault@latest\", \"/path/to/your/vault\", \"--read-only\"]\n    }\n  }\n}",
           "label": "replace the folder path before saving"
         }
       ]
@@ -161,6 +170,15 @@
       "src": [
         4,
         9
+      ]
+    },
+    {
+      "see": "`Saved, but off: the test failed` with a timeout",
+      "why": "we make dusk bot. its 8-second command test can end before `npx` finishes the first download.",
+      "fix": "press **Try again**.",
+      "src": [
+        4,
+        21
       ]
     }
   ],
@@ -268,6 +286,21 @@
     {
       "label": "microsoft: find executable paths with where",
       "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/where",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "model context protocol: windows paths in json",
+      "url": "https://modelcontextprotocol.io/docs/develop/connect-local-servers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "toml: backslashes in double-quoted strings",
+      "url": "https://toml.io/en/v1.0.0",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk: custom mcp servers, bot access and test timeouts",
+      "url": "https://github.com/DuskBotAI/duskbot/blob/main/docs/custom-mcp-servers.md",
       "checked": "2026-12-29"
     }
   ],

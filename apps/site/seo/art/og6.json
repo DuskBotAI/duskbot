@@ -786,6 +786,12 @@
   "hash": "faade8058c6f6ae1"
  },
  {
+  "id": "guides--best-mcp-servers",
+  "seo": "/guides/best-mcp-servers",
+  "alt": "best mcp servers by job: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "64d0b5bb85f3634a"
+ },
+ {
   "id": "guides--best-model-for-hermes-agent",
   "seo": "/guides/best-model-for-hermes-agent",
   "alt": "hermes models: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
@@ -2826,6 +2832,12 @@
   "hash": "02c67a4a0372343a"
  },
  {
+  "id": "mcp--azure-devops",
+  "seo": "/mcp/azure-devops",
+  "alt": "connect the azure devops mcp server: a yellow pixel bot standing beside the Azure DevOps mark on a hill under a blue pixel sky",
+  "hash": "94fde03b309df6fe"
+ },
+ {
   "id": "mcp--blender",
   "seo": "/mcp/blender",
   "alt": "connect the blender mcp server: an indigo pixel bot standing beside the Blender mark on a hill under a blue pixel sky",
@@ -2838,6 +2850,12 @@
   "hash": "f6298f1e50832854"
  },
  {
+  "id": "mcp--context7",
+  "seo": "/mcp/context7",
+  "alt": "connect the context7 mcp server: a green pixel bot standing beside the Context7 mark on a hill under a blue pixel sky",
+  "hash": "ba764bce9957cff5"
+ },
+ {
   "id": "mcp--figma",
   "seo": "/mcp/figma",
   "alt": "connect the figma mcp server: a purple pixel bot standing beside the Figma mark on a hill under a blue pixel sky",
@@ -2848,6 +2866,24 @@
   "seo": "/mcp/github",
   "alt": "connect the github mcp server: a blue pixel bot standing beside the GitHub mark on a hill under a blue pixel sky",
   "hash": "1a5f7035e62285b9"
+ },
+ {
+  "id": "mcp--gong",
+  "seo": "/mcp/gong",
+  "alt": "connect the gong mcp server: an orange pixel bot standing beside the Gong mark on a hill under a blue pixel sky",
+  "hash": "be9cf3b8cc200743"
+ },
+ {
+  "id": "mcp--google-drive",
+  "seo": "/mcp/google-drive",
+  "alt": "connect the google drive mcp server: a purple pixel bot standing beside the Google Drive mark on a hill under a blue pixel sky",
+  "hash": "63b5f2e23e10db16"
+ },
+ {
+  "id": "mcp--jira",
+  "seo": "/mcp/jira",
+  "alt": "connect the jira mcp server: an orange pixel bot standing beside the Jira mark on a hill under a blue pixel sky",
+  "hash": "c889b720a8bc6727"
  },
  {
   "id": "mcp--kubernetes",
@@ -2868,10 +2904,22 @@
   "hash": "c9d8e6ee7924449e"
  },
  {
+  "id": "mcp--postgres",
+  "seo": "/mcp/postgres",
+  "alt": "connect the postgres mcp server: a green pixel bot standing beside the Postgres mark on a hill under a blue pixel sky",
+  "hash": "ff1a39f05af2ab5c"
+ },
+ {
   "id": "mcp--power-bi",
   "seo": "/mcp/power-bi",
   "alt": "connect the power bi mcp server: a purple pixel bot standing beside the Power BI mark on a hill under a blue pixel sky",
   "hash": "e9e490c578feef13"
+ },
+ {
+  "id": "mcp--salesforce",
+  "seo": "/mcp/salesforce",
+  "alt": "connect the salesforce mcp server: a mint pixel bot standing beside the Salesforce mark on a hill under a blue pixel sky",
+  "hash": "093aaf67cb48adb1"
  },
  {
   "id": "mcp--servicenow",

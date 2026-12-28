@@ -1,0 +1,395 @@
+{
+  "path": "/mcp/google-drive",
+  "type": "mcp",
+  "server": "google-drive",
+  "part": "work",
+  "title": "Google Drive MCP server setup and sharing permissions",
+  "nav": "google drive",
+  "h1": "how to connect google drive mcp with read-only access",
+  "description": "Connect Google Drive MCP to Claude, Claude Code, Codex or Grok Build. Limit access, see which files it reads and find out who can open a link.",
+  "keyword": "google drive mcp",
+  "keywords": [
+    "google drive mcp server",
+    "google drive mcp url",
+    "google drive mcp read only",
+    "google drive mcp claude code",
+    "google drive mcp claude desktop",
+    "google drive mcp codex",
+    "google drive mcp cursor",
+    "google drive mcp oauth"
+  ],
+  "tags": [
+    "mcp",
+    "google drive",
+    "file sharing",
+    "google workspace"
+  ],
+  "connectors": [],
+  "related": [
+    "/integrations/google-drive",
+    "/mcp/gmail",
+    "/mcp/sharepoint",
+    "/guides/claude-connectors"
+  ],
+  "art": {
+    "logo": "drive",
+    "label": "Google Drive",
+    "props": [
+      "p-folder",
+      "p-magnifier"
+    ],
+    "bubble": "who has the link?"
+  },
+  "og_line": "see who can open that file.",
+  "answer": "google runs the official google drive mcp server at `{{mcp.google-drive.address}}`.[^mcp.google-drive.address] register an oauth client in google cloud, then sign in with google.[^mcp.google-drive.sign_in]\n\nyour drive role still applies. with write access, the app can edit private files without asking. google normally asks before sharing and always asks before moving files to trash.[^mcp.google-drive.permissions][^2]",
+  "before": "choose your access before signing in.\n\n- **names and sharing**: where your app accepts scopes, replace `drive.readonly` below with `drive.metadata.readonly`.[^3][^4] metadata and search results can include text snippets. ask the app to set `excludeContentSnippets=true` on both calls.[^3][^22]\n- **file contents**: grant only `https://www.googleapis.com/auth/drive.readonly` to view and download all your drive files. leave both `drive` and `drive.file` unchecked. the first allows changes across your drive, the second on files the app creates or you open with it.[^4][^5]\n\nfor your account alone, open [personal mode](https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=web&isAgent=true). choose a project, name your **Web application** and keep **Use this client for an AI-powered agent** on. under **Authorized redirect URIs** → **+ Add URI**, enter the callback from your app’s instructions.[^1]\n\naccept the policy and click **Continue**. save the client id and secret privately, outside chat and git. personal mode enables core workspace services. for drive alone or multiple users, follow [google’s manual setup](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server#enable-apis).[^1][^6]\n\nweb clients default to online access. where you can set scopes, `offline_access` lets your app renew access without asking every hour. omit it if you prefer to sign in again.[^1]",
+  "after": "open a google doc you own. choose **Share** → **Copy link**. paste the link above the first question below. leave sharing unchanged.[^7]",
+  "apps": {
+    "unlisted": true,
+    "notes": {
+      "claude-code": "already connected through claude.ai? look in `/mcp` first.[^8]",
+      "claude": "google lists pro, max, team and enterprise for this server. anthropic allows one custom connector on free but doesn’t confirm drive mcp there.[^1][^9]"
+    },
+    "steps": {
+      "claude-code": [
+        {
+          "text": "register `http://localhost:8080/callback` in google cloud. replace `YOUR_CLIENT_ID` below. enter the secret at the masked prompt.[^8]"
+        },
+        {
+          "code": "claude mcp add-json drive '{\"type\":\"http\",\"url\":\"https://drivemcp.googleapis.com/mcp/v1\",\"oauth\":{\"clientId\":\"YOUR_CLIENT_ID\",\"callbackPort\":8080,\"scopes\":\"https://www.googleapis.com/auth/drive.readonly offline_access\"}}' --client-secret",
+          "label": "run in your terminal"
+        },
+        {
+          "code": "claude mcp login drive",
+          "label": "sign in with google"
+        }
+      ],
+      "claude": [
+        {
+          "text": "register `https://claude.ai/api/mcp/auth_callback` in google cloud. open **Connectors** → **+ Add** → **Add custom connector**.[^1][^9]"
+        },
+        {
+          "text": "on team and enterprise, an owner adds it under **Organization settings** → **Connectors** → **Add** → **Custom** → **Web**.[^9]"
+        },
+        {
+          "code": "https://drivemcp.googleapis.com/mcp/v1",
+          "label": "paste as the remote server url"
+        },
+        {
+          "text": "click **Continue**. choose **OAuth** → **Your own OAuth client**. enter the id and secret. click **Add**, then **Connect**. claude requests the permissions the server advertises.[^9]"
+        },
+        {
+          "text": "on google’s consent screen, keep only permission to view and download all your drive files (`drive.readonly`). uncheck both `drive` and `drive.file` for read-only access.[^4][^5]"
+        },
+        {
+          "text": "claude handles `offline_access` automatically when the sign-in server lists it. without a refresh token, you may need to reconnect about every hour.[^9][^1]"
+        }
+      ],
+      "codex": [
+        {
+          "text": "register `http://127.0.0.1:5555/callback` in google cloud. replace both credentials locally. codex stores the secret in this file.[^10]"
+        },
+        {
+          "code": "[mcp_servers.drive]\nurl = \"https://drivemcp.googleapis.com/mcp/v1\"\nscopes = [\"https://www.googleapis.com/auth/drive.readonly\", \"offline_access\"]\n\n[mcp_servers.drive.oauth]\nclient_id = \"YOUR_CLIENT_ID\"\nclient_secret = \"YOUR_CLIENT_SECRET\"\ncallback_url = \"http://127.0.0.1:5555/callback\"\ncallback_port = 5555",
+          "label": "add to your private ~/.codex/config.toml"
+        },
+        {
+          "code": "codex mcp login drive",
+          "label": "sign in from your terminal"
+        }
+      ],
+      "cursor": [
+        {
+          "text": "for grok build desktop, register `http://localhost:8787/callback` in google cloud. set `DRIVE_CLIENT_ID` and `DRIVE_CLIENT_SECRET` in your environment.[^11]"
+        },
+        {
+          "code": "{\n  \"mcpServers\": {\n    \"drive\": {\n      \"url\": \"https://drivemcp.googleapis.com/mcp/v1\",\n      \"auth\": {\n        \"CLIENT_ID\": \"${env:DRIVE_CLIENT_ID}\",\n        \"CLIENT_SECRET\": \"${env:DRIVE_CLIENT_SECRET}\",\n        \"scopes\": [\"https://www.googleapis.com/auth/drive.readonly\", \"offline_access\"]\n      }\n    }\n  }\n}",
+          "label": "merge into .cursor/mcp.json for this project"
+        },
+        {
+          "text": "save and complete browser sign-in. use `~/.cursor/mcp.json` for every project.[^11]"
+        }
+      ],
+      "dusk": [
+        {
+          "text": "first, limit access under each bot’s **Tools** → **Access** → **MCP servers**. existing bots inherit all enabled global servers by default.[^12]"
+        },
+        {
+          "text": "open **Plugins** → **MCP servers** → **Add server**.[^12]"
+        },
+        {
+          "code": "https://drivemcp.googleapis.com/mcp/v1",
+          "label": "paste the server url"
+        },
+        {
+          "text": "click **Add**, then open **Edit details** on the saved server.[^12]"
+        },
+        {
+          "text": "under **Sign-in app**, enter the id and secret. set **Scopes** to `https://www.googleapis.com/auth/drive.readonly offline_access` and save.[^12]"
+        },
+        {
+          "text": "copy the redirect uri the editor shows. add it under **Google Auth Platform** → **Clients** → your client → **Authorized redirect URIs**. return and click **Sign in** if it appears.[^6][^12]"
+        },
+        {
+          "text": "connected without **Sign in**? ask the first question below. a tool call that returns `401` with sign-in details also reveals **Sign in**. otherwise see the `401` or `403` fix below.[^12][^18]"
+        }
+      ]
+    }
+  },
+  "can": {
+    "intro": "google lets personal accounts read without another confirmation. work accounts may need approval for outside files. the changes below require write access.[^2][^4]",
+    "rows": [
+      {
+        "label": "files and folders",
+        "cells": [
+          "find files by title or folder",
+          "create, copy, rename, move or trash files"
+        ],
+        "src": [
+          1,
+          20,
+          22
+        ]
+      },
+      {
+        "label": "sharing",
+        "cells": [
+          "list who has access and their roles",
+          "invite a person or group, or let anyone with the link in"
+        ],
+        "src": [
+          15,
+          23
+        ]
+      },
+      {
+        "label": "comments",
+        "cells": [
+          "read threads in docs, sheets and slides",
+          "reply or resolve a thread"
+        ],
+        "src": [
+          1,
+          14
+        ]
+      },
+      {
+        "label": "versions",
+        "cells": [
+          "list earlier revisions",
+          "replace the contents of an uploaded non-google-format file, including text files"
+        ],
+        "src": [
+          1,
+          21
+        ]
+      }
+    ],
+    "after": "`trash_file` leaves the file in **Trash**. right-click it there and choose **Restore** within 30 days.[^mcp.google-drive.trash][^13]"
+  },
+  "first": {
+    "ask": "for the google drive link above, call only get_file_metadata with includeRichMetadata=true and excludeContentSnippets=true. return the title and visibility code. can anyone with the link open it without signing in? change nothing.",
+    "why": "compare **Share** → **General access**. `UNLISTED` means **Anyone with the link**. `PUBLIC` also opens without sign-in. `PRIVATE` means **Restricted**, even when named people have access.[^3][^7]\n\n`PUBLIC_TO_DOMAIN` covers the owner’s domain. `UNLISTED_TO_DOMAIN` also requires the link. neither grants anonymous access.[^3]\n\nif the title differs, compare the file id in the link."
+  },
+  "sections": [
+    {
+      "h": "which files can google drive mcp read?",
+      "md": "`read_file_content` reads google docs, sheets and slides, pdf, doc, docx, xlsx, pptx, opendocument text, spreadsheets and presentations, png, jpeg and `text/*` files.[^14]\n\nvideo needs a transcript. very large files can return partial text. set `includeComments=true` to get comments inline with the text (docs, sheets and slides only).[^14]"
+    },
+    {
+      "h": "can i turn an editor into a viewer?",
+      "md": "`share_file` can raise an existing role. asking it to grant `reader` leaves an editor’s rights intact.[^15]\n\nopen **Share** in drive and change their role there. if they inherit edit access from a folder, change the folder permissions or move the file into a private folder.[^7]\n\nwatch for [prompt injection](/glossary/prompt-injection) in shared documents. before approving a share, compare the recipient and role with your request.[^1]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "sign-in stalls during automatic registration",
+      "why": "google requires a registered oauth client.",
+      "fix": "enter your google cloud client id and secret. in claude, select **Your own OAuth client**.",
+      "src": [
+        9,
+        18
+      ]
+    },
+    {
+      "see": "the tools appear but the first call returns `401`, `403` or `invalid token`",
+      "why": "google lists tools before sign-in. your client may also lack the agent setting.",
+      "fix": "finish oauth. verify the scopes and enable **Google Drive API** and **Drive MCP API**. under **Google Auth Platform** → **Clients**, select **Use this client for an AI-powered agent**.",
+      "src": [
+        1,
+        18
+      ]
+    },
+    {
+      "see": "`redirect_uri_mismatch`",
+      "why": "the callback differs from the one google expects.",
+      "fix": "match the host, port and full path in **Authorized redirect URIs**, including any suffix codex adds.",
+      "src": [
+        6,
+        10
+      ]
+    },
+    {
+      "see": "google asks you to sign in again every hour",
+      "why": "your web client may lack a refresh token.",
+      "fix": "in claude, reconnect when prompted. where your app lets you set scopes, request `offline_access` alongside your drive scope or use `access_type=offline`. if you already granted access, remove the app in [google account connections](https://myaccount.google.com/connections) and sign in again.",
+      "src": [
+        1,
+        9
+      ]
+    },
+    {
+      "see": "`MissingRequiredClientCapability`",
+      "why": "google needs an approval form your app cannot show.",
+      "fix": "use `https://drivemcp.googleapis.com/mcp/v1self` for limited results. it still includes write tools. handle sharing in drive.",
+      "src": [
+        2,
+        19
+      ]
+    }
+  ],
+  "simpler": "already using google drive in [claude’s connectors](/guides/claude-connectors)? for one document, click **+** → **Add from Google Drive** and paste its link.[^16]",
+  "faq": [
+    {
+      "q": "can i change one spreadsheet cell?",
+      "a": "add google’s separate sheets mcp server at `https://sheetsmcp.googleapis.com/mcp/v1` and sign in with write access. `update_values` accepts a range such as `B4`. grant `drive.file` for files the app can edit or `spreadsheets` for broader access.[^17][^18]"
+    },
+    {
+      "q": "how do i undo an always allow decision?",
+      "a": "open [workspace studio settings](https://studio.workspace.google.com/settings) → **Permissions** → **Non-Google**. click **Remove** beside the rule.[^2]\n\nrevoking access in [google account connections](https://myaccount.google.com/connections) blocks the app. saved approvals can survive for 90 days.[^2]"
+    },
+    {
+      "q": "when does google charge for drive mcp?",
+      "a": "standard includes 5,000 free requests per project each day. the quota resets at midnight pacific time. on the scaled tier, google starts charging from the first successful request on april 1, 2027.[^24]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "google: configure the drive mcp server",
+      "url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: workspace mcp approvals and saved permissions",
+      "url": "https://developers.google.com/workspace/guides/mcp-elicitation",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: file metadata, snippets and link visibility",
+      "url": "https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/get_file_metadata",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: choose drive api scopes",
+      "url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: choosing individual oauth permissions",
+      "url": "https://developers.google.com/identity/protocols/oauth2/resources/granular-permissions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: manage oauth clients and redirect uris",
+      "url": "https://support.google.com/cloud/answer/15549257?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: share and manage access to drive files and folders",
+      "url": "https://support.google.com/drive/answer/7166529?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code mcp credentials and callbacks",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: custom connectors using remote mcp",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp oauth registration and scopes",
+      "url": "https://developers.openai.com/codex/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: static oauth credentials and desktop callback",
+      "url": "https://cursor.com/docs/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "duskbotai: custom mcp servers and registered sign-in apps",
+      "url": "https://github.com/DuskBotAI/duskbot/blob/main/docs/custom-mcp-servers.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: restore files from drive trash",
+      "url": "https://support.google.com/drive/answer/1716222?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: supported file types and comment retrieval",
+      "url": "https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/read_file_content",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: share files and raise access levels",
+      "url": "https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/share_file",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: google workspace connectors",
+      "url": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: update spreadsheet values through sheets mcp",
+      "url": "https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_values",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: workspace mcp authentication and troubleshooting",
+      "url": "https://developers.google.com/workspace/guides/configure-mcp-servers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: drive mcp toolsets by endpoint",
+      "url": "https://developers.google.com/workspace/drive/api/reference/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: rename and move drive files",
+      "url": "https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/update_file",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: upload a file revision",
+      "url": "https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/upload_file_revision",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: search drive files and folders",
+      "url": "https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/search_files",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: list file permissions",
+      "url": "https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/get_file_permissions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: drive mcp usage limits and billing dates",
+      "url": "https://developers.google.com/workspace/drive/api/guides/quotas",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

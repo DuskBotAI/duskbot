@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 241,
+ "ready": 249,
  "pages": [
   {
    "order": 1,
@@ -6220,7 +6220,7 @@
    "search": "jira mcp",
    "volume": 3600,
    "difficulty": 31,
-   "ready": false,
+   "ready": true,
    "also": [
     "jira mcp server 1600/26",
     "atlassian mcp server 1600/49"
@@ -6229,7 +6229,8 @@
    "facts": [
     "mcp.jira"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 249,
@@ -6317,7 +6318,7 @@
    "search": "context7 mcp",
    "volume": 2400,
    "difficulty": 26,
-   "ready": false,
+   "ready": true,
    "also": [
     "context7 mcp server 720/38"
    ],
@@ -6325,7 +6326,8 @@
    "facts": [
     "mcp.context7"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 254,
@@ -6394,7 +6396,7 @@
    "search": "salesforce mcp",
    "volume": 2400,
    "difficulty": 18,
-   "ready": false,
+   "ready": true,
    "also": [
     "salesforce mcp server 720/11"
    ],
@@ -6402,7 +6404,8 @@
    "facts": [
     "mcp.salesforce"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 258,
@@ -6558,7 +6561,107 @@
    ],
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 266,
+   "page": "/mcp/postgres",
+   "type": "mcp",
+   "record": "seo/pages/mcp/postgres.json",
+   "cluster": "mcp",
+   "search": "postgres mcp",
+   "volume": 1000,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "postgres mcp server 480/18"
+   ],
+   "must_have": "the original reference server is archived with a known hole: say so. pick a maintained one, show read-only done in the database with a read-only role, not only in the server. a short sql block to create that role is useful (standard postgres, cite postgresql.org docs)",
+   "facts": [
+    "mcp.postgres"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 267,
+   "page": "/mcp/google-drive",
+   "type": "mcp",
+   "record": "seo/pages/mcp/google-drive.json",
+   "cluster": "mcp",
+   "search": "google drive mcp",
+   "volume": 1300,
+   "difficulty": 47,
+   "ready": true,
+   "also": [
+    "google drive mcp server 320/59"
+   ],
+   "must_have": "google's own drive server. must not repeat /mcp/gmail: center it on files, sharing rights, which file types it reads",
+   "facts": [
+    "mcp.google-drive"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 268,
+   "page": "/mcp/azure-devops",
+   "type": "mcp",
+   "record": "seo/pages/mcp/azure-devops.json",
+   "cluster": "mcp",
+   "search": "azure devops mcp",
+   "volume": 1300,
+   "difficulty": 31,
+   "ready": true,
+   "also": [
+    "azure devops mcp server 320/17"
+   ],
+   "must_have": "remote server with organisation in the address, which clients entra id lets in today, the local npx server for the rest. pick as main connect the one that works for most of these apps today by the sources",
+   "facts": [
+    "mcp.azure-devops"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 269,
+   "page": "/mcp/gong",
+   "type": "mcp",
+   "record": "seo/pages/mcp/gong.json",
+   "cluster": "mcp",
+   "search": "gong mcp",
+   "volume": 1000,
+   "difficulty": 10,
+   "ready": true,
+   "also": [
+    "gong mcp server 390/20"
+   ],
+   "must_have": "the direction confuses people: gong as a server that other ai apps use, and gong using other servers. admin setup, credits",
+   "facts": [
+    "mcp.gong"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 270,
+   "page": "/guides/best-mcp-servers",
+   "type": "guide",
+   "record": "seo/pages/guide/best-mcp-servers.json",
+   "cluster": "mcp",
+   "search": "best mcp servers",
+   "volume": 720,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "best mcp server 720/1",
+    "mcp servers 60500/66",
+    "mcp server list 590/67"
+   ],
+   "must_have": "a choice, not a directory: the directory is /mcp and must be linked. title like 'Best MCP servers by job'. one table of 10 to 14 rows, one per job (look up library docs, fix a web page in a browser, read issues, answer from a design, look at errors, ask a database, search company notes, and so on): the server, who makes it, how you sign in, how to keep it to reading. link every server to its page /mcp/<id>. pick from FACTS only. say how they were chosen in a short section: made or run by the product's own maker where there is one, can be held to reading or to one project, says what it changes, works in claude, claude code, codex and cursor. say plainly that this comes from the makers' docs and repositories read on 29 december 2026, that we did not run them, and that we make an app that uses mcp servers (dusk bot), once. then: three to start with that need no account; which to leave until you know what they can change (payments, sign-in rules, production databases); how many to add at once and why (tool names take context); when the best server is none. community-made ones are named as such. cite facts by name: [^mcp.linear.read_only] cites, {{mcp.linear.sign_in}} prints a value. 700 to 1000 words. do not copy the wording of the pages.",
+   "facts": [],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 257
+ "written": 262
 }

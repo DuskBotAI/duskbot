@@ -1,0 +1,360 @@
+{
+  "path": "/mcp/gong",
+  "type": "mcp",
+  "server": "gong",
+  "part": "work",
+  "title": "Gong MCP server setup, permissions and credits",
+  "nav": "gong",
+  "h1": "how to connect gong mcp and read sales calls",
+  "description": "Connect Gong MCP to Claude, Claude Code, Codex or Grok Build. Get the admin callbacks, limit access to reads and find a call without using Gong credits.",
+  "keyword": "gong mcp",
+  "keywords": [
+    "gong mcp server",
+    "gong mcp server url",
+    "gong mcp claude",
+    "gong mcp claude code",
+    "gong mcp codex",
+    "gong mcp cursor",
+    "gong mcp credits",
+    "gong mcp client"
+  ],
+  "tags": [
+    "mcp",
+    "gong",
+    "sales",
+    "call transcripts"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/salesforce",
+    "/mcp/slack",
+    "/mcp/zendesk",
+    "/guides/claude-connectors"
+  ],
+  "art": {
+    "label": "Gong",
+    "props": [
+      "p-bubbles",
+      "s-coins"
+    ],
+    "bubble": "what did they say?"
+  },
+  "og_line": "find a call without spending gong credits.",
+  "answer": "gong’s official mcp server at `{{mcp.gong.address}}` lets your ai app read gong calls.[^mcp.gong.address][^2] sign in to gong with oauth.[^mcp.gong.sign_in]\n\nany gong plan works, but you need a paid seat. collaborators can’t connect. a gong tech admin must enable your app before you can sign in.[^1]",
+  "before": "**approve read access only** when you sign in to gong.[^mcp.gong.read_only] with write access, `run_agent` can change gong or crm records. claude’s **Research** can call tools without asking again.[^1][^10]\n\nfind your admin under your profile → **My settings** → **Technical administrators** → **Show All**.[^21]\n\n**for the tech admin**\n\n1. open **Admin center** → **Settings** → **Ecosystem** → **MCP** → **MCP servers** → **New MCP server integration**.[^1]\n2. name it after the app. enter its callback from the setup row below in **Redirect URI**. gong requires https.[^1][^mcp.gong.callback]\n3. choose **Automatic** for the setup rows below. it skips client credentials and allows personal ai accounts. everyone still signs in. to block personal accounts, see the **Manual** instructions below.[^2]\n4. keep **Personal access**, the default, to respect each person’s gong permissions. **Shared access** exposes company-wide data. saving locks both choices. click **Save**.[^3][^23]\n5. to limit everyone to reads, open **More actions** → **Edit**. keep only `mcp:read` in the integration’s scopes. click **Save changes**.[^3][^23]",
+  "apps": {
+    "steps": {
+      "claude-code": [
+        {
+          "text": "use claude’s callback `https://claude.ai/api/mcp/auth_callback`[^1]\n\nwith a claude.ai login, look for gong in `/mcp` first.[^7]"
+        },
+        {
+          "code": "claude mcp add --web gong https://mcp.gong.io/mcp",
+          "label": "run in your terminal if gong is missing"
+        },
+        {
+          "text": "click **Connect** and sign in. run `/reload-plugins` then `/mcp`. `--web` needs v2.1.330 or later on pro, max or ultra, v2.1.332 or later on team or enterprise.[^7]"
+        }
+      ],
+      "claude": [
+        {
+          "text": "gong lists claude pro, max, team or enterprise. register `https://claude.ai/api/mcp/auth_callback`[^1]"
+        },
+        {
+          "text": "on web or desktop, open **Connectors** → **+** → **Gong** → **Connect**. sign in to gong. on team or enterprise, an owner enables gong first.[^8][^9]"
+        }
+      ],
+      "codex": [
+        {
+          "text": "gong lists chatgpt plus, pro, business, enterprise or edu. register chatgpt’s callback `https://chatgpt.com/connector/oauth/5WeF23mjRcsx`[^1]"
+        },
+        {
+          "text": "in chatgpt desktop, open **Plugins** → **Gong** → **+**. sign in to gong and start a new codex chat. the ide extension doesn’t support plugins.[^11][^12]"
+        },
+        {
+          "text": "codex cli defaults to an http callback, which gong rejects. use chatgpt desktop or point `mcp_oauth_callback_url` in `~/.codex/config.toml` at an https endpoint that forwards to codex. register the exact callback `codex mcp add` prints.[^24][^mcp.gong.callback]"
+        }
+      ],
+      "cursor": [
+        {
+          "text": "register `https://www.cursor.com/agents/mcp/oauth/callback`[^6]\n\nwith **Automatic**, the plugin’s self-registering client requests `mcp:read` and `mcp:write`. approve only read access in gong. for **Manual**, configure the credentials under **Dashboard** → **Plugins** → **Configure**.[^6][^1]"
+        },
+        {
+          "code": "/add-plugin gong",
+          "label": "type in grok build chat"
+        },
+        {
+          "text": "sign in to gong. if desktop sends you to `localhost`, use grok build on the web.[^13][^14]"
+        }
+      ],
+      "dusk": [
+        {
+          "text": "use **Automatic**. open the app remotely over https using **My Cloud**, a hosted workspace or an https server. register `https://YOUR_HOST/mcp-oauth/callback` using your workspace host.[^15]"
+        },
+        {
+          "text": "open **Plugins** → **MCP servers** → **Add server**. paste `{{mcp.gong.address}}`, choose **Add** and sign in to gong.[^15]"
+        }
+      ]
+    }
+  },
+  "can": {
+    "intro": "connecting alone runs no gong agent. your app can look up workspace and deal ids automatically.[^4]",
+    "rows": [
+      {
+        "label": "call search",
+        "cells": [
+          "find calls by title, participant, deal or date",
+          "no"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "transcripts",
+        "cells": [
+          "read one call in pages, with speakers and timestamps",
+          "no"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "accounts and deals",
+        "cells": [
+          "find objections, risks and next steps or generate a brief",
+          "no"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "conversation research",
+        "cells": [
+          "compare calls and emails in one workspace",
+          "no"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "gong agents",
+        "cells": [
+          "list available agents and read their details",
+          "`run_agent` can create or update gong and crm records"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      }
+    ]
+  },
+  "first": {
+    "ask": "what’s my latest gong call from the past seven days? use search_conversations with my email as a participant. ask for my workspace or email if needed. return only the title, date and duration. skip transcripts and ai analysis.",
+    "why": "in gong, open **Conversations** → **Search**. select yourself under **Participants** and sort by date, newest first. compare the first call card.[^16]\n\nif it differs, match the workspace and dates. this search uses no gong credits.[^4][^mcp.gong.free_lookups]"
+  },
+  "sections": [
+    {
+      "h": "why does my mcp connections show other apps?",
+      "md": "under your profile → **My MCP connections**, gong acts as the client. for example, ai briefer can pull [jira](/mcp/jira) tickets into a brief.[^17]\n\nwhen claude reads a gong call, gong acts as the server. your admin sets up that direction under **MCP servers**.[^18][^1]"
+    },
+    {
+      "h": "which requests spend gong credits?",
+      "md": "call searches, transcripts and id lookups cost no gong credits. account questions, deal questions, briefs and research spend credits on analysis. repeating a question spends credits again.[^5]\n\neach successful `run_agent` call spends company credits under your name.[^5]\n\n`ask_deal` looks back 30 days by default. `generate_brief` starts at 90. name one deal and give both dates to limit the analysis.[^4]"
+    },
+    {
+      "h": "can we block personal ai accounts?",
+      "md": "choose **Manual**. gong blocks marketplace connections. only the app with gong’s client id and secret can connect. keep the secret out of chat, git and shared files.[^2]\n\n- **claude and claude code**. an owner opens **Organization settings** → **Connectors** → **Add** → **Custom** → **Web**. enter `{{mcp.gong.address}}` and choose **OAuth** → **Your own OAuth client**. enter both credentials. claude code can use that connector through your claude.ai login.[^10][^7]\n- **codex cli**. use the https callback above. add `--oauth-client-id \"$GONG_CLIENT_ID\" --oauth-client-secret \"$GONG_CLIENT_SECRET\"` to `codex mcp add gong --url https://mcp.gong.io/mcp`. codex stores the secret in `config.toml`. keep it private.[^24]\n- **grok build**. under **Dashboard** → **Plugins** → **Configure**, enter **Gong Client ID** and **Gong Client Secret**. everyone still signs in.[^6]\n- **dusk bot**, which we make, uses an http callback for pre-registered clients. gong rejects it. use **Automatic** over https if your company allows it.[^15][^mcp.gong.callback]\n\nswitching registration types requires deleting and recreating the integration. gong revokes every token, so everyone must reconnect.[^23]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "gong says your company hasn’t authorized the app",
+      "why": "the app registered, but gong found no matching integration.",
+      "fix": "ask your tech admin to compare **Redirect URI** with your app’s https callback above and confirm the registration type.",
+      "src": [
+        1,
+        6
+      ]
+    },
+    {
+      "see": "briefs work but call search and transcripts are missing",
+      "why": "shared access excludes both tools.",
+      "fix": "request a personal integration. if you already have one, refresh the connector or reconnect.",
+      "src": [
+        2,
+        1
+      ]
+    },
+    {
+      "see": "search misses last quarter’s calls",
+      "why": "`search_conversations` defaults to the last 30 days.",
+      "fix": "give the quarter’s start and end dates and name the workspace.",
+      "src": [
+        4
+      ]
+    },
+    {
+      "see": "deal questions fail but call searches still work",
+      "why": "you may have reached your monthly cap or exhausted company credits.",
+      "fix": "ask your admin to review the balance and **Credit profiles** under **Admin center** → **Settings** → **Reports** → **Gong credits**.",
+      "src": [
+        5,
+        19,
+        22
+      ]
+    }
+  ],
+  "simpler": "need one quote? open the call’s **Transcript** tab in gong. type a phrase in **Search in transcript**. click the matching line to hear it.[^20]\n\nfor a one-off brief, generate it inside gong. that uses no gong credits.[^19]",
+  "faq": [
+    {
+      "q": "can i get a whole email thread?",
+      "a": "no. ask `research_conversations` to include sources. gong can return supporting email excerpts and links to the conversations it used.[^2][^4]"
+    },
+    {
+      "q": "what happens when a gong agent needs approval?",
+      "a": "the run stops and fails. gong charges your company credits for successful runs only.[^4][^5]"
+    },
+    {
+      "q": "how can an admin cut off access?",
+      "a": "in **MCP servers**, open the integration’s **More actions** menu and choose **Disable**. gong revokes all its active tokens. everyone must authorize again if you re-enable it.[^23]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "gong: enable supported ai tools",
+      "url": "https://help.gong.io/docs/enable-supported-ai-tools-for-gong",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gong: mcp server tools and access",
+      "url": "https://help.gong.io/docs/about-gong-mcp-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gong: create an mcp server integration",
+      "url": "https://help.gong.io/docs/create-an-integration-to-connect-to-the-mcp-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gong: mcp server tool reference",
+      "url": "https://help.gong.io/docs/gong-mcp-server-tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gong: how mcp tools consume credits",
+      "url": "https://help.gong.io/docs/how-mcp-server-tools-and-apis-consume-credits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: gong plugin setup and https callback",
+      "url": "https://raw.githubusercontent.com/cursor/plugins/main/third_party/gong/README.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code and web connectors",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: verified gong connector",
+      "url": "https://claude.com/marketplace/plugins/gong",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: connect services to claude",
+      "url": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: custom oauth clients and research approvals",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: gong plugin for chatgpt and codex",
+      "url": "https://openai.com/business/plugins/gong/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: install plugins in codex",
+      "url": "https://learn.chatgpt.com/docs/plugins?surface=cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: mcp oauth callbacks",
+      "url": "https://cursor.com/docs/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: gong marketplace plugin",
+      "url": "https://cursor.com/marketplace/cursor/gong",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "duskbotai: custom mcp servers and remote browser sign-in",
+      "url": "https://github.com/DuskBotAI/duskbot/blob/main/docs/custom-mcp-servers.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gong: search and sort calls",
+      "url": "https://help.gong.io/docs/search-for-calls",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gong: review your mcp connections",
+      "url": "https://help.gong.io/docs/review-your-mcp-connections",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gong: mcp client and server differences",
+      "url": "https://help.gong.io/docs/about-gong-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gong: credits, monthly limits and manual briefs",
+      "url": "https://help.gong.io/docs/about-gong-credits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gong: work with the call transcript",
+      "url": "https://help.gong.io/docs/view-a-call-transcript",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gong: find your technical admin",
+      "url": "https://help.gong.io/docs/find-your-technical-or-business-admin",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gong: create and manage credit profiles",
+      "url": "https://help.gong.io/docs/create-and-manage-credit-profiles",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gong: manage and disable mcp server integrations",
+      "url": "https://help.gong.io/docs/manage-mcp-server-integrations",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp oauth callbacks and plugin servers",
+      "url": "https://developers.openai.com/codex/mcp.md",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

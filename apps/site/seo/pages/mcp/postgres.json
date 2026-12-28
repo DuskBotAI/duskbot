@@ -1,0 +1,332 @@
+{
+  "path": "/mcp/postgres",
+  "type": "mcp",
+  "server": "postgres",
+  "part": "data",
+  "title": "Postgres MCP server setup with a read-only role",
+  "nav": "postgres",
+  "h1": "how to connect postgres mcp with a read-only role",
+  "description": "Connect Postgres MCP Pro to Claude Code, Claude Desktop, Codex or Grok Build. Limit reads to two columns and verify access without fetching orders.",
+  "keyword": "postgres mcp",
+  "keywords": [
+    "postgres mcp server",
+    "postgresql mcp",
+    "postgres mcp pro",
+    "postgres mcp read only",
+    "postgres mcp claude code",
+    "postgres mcp claude desktop",
+    "postgres mcp codex",
+    "postgres mcp cursor"
+  ],
+  "tags": [
+    "mcp",
+    "postgres",
+    "databases",
+    "sql"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/supabase",
+    "/guides/claude-code-mcp-servers",
+    "/guides/claude-desktop-mcp-servers",
+    "/glossary/prompt-injection"
+  ],
+  "art": {
+    "label": "Postgres",
+    "props": [
+      "s-server",
+      "p-shield"
+    ],
+    "bubble": "only two columns"
+  },
+  "og_line": "read order status, skip customer details.",
+  "answer": "postgresql has no official mcp server, and crystal dba’s community server allows writes by default.[^2][^mcp.postgres.default_access] run postgres mcp pro with `{{mcp.postgres.command}}` and a dedicated postgres login in `DATABASE_URI`.[^mcp.postgres.command][^mcp.postgres.sign_in]\n\nwithout the flag, auto-approved queries can delete rows if the role allows it.[^1][^12] use postgres 15 or later and limit the role first.[^mcp.postgres.needs][^mcp.postgres.read_only]",
+  "before": "use python 3.12 or later and install `uv` for `uvx`.[^mcp.postgres.python][^6] used this server before? change `postgres-mcp` to `postgres-mcp@0.4.0` below to avoid cached versions with security flaws.[^7][^5]\n\nhave your admin review `PUBLIC` grants. every login gets them, including function execution by default.[^9][^12] restricted mode in 0.4.0 can still call user-defined functions whose only required argument is a row type or a type like `anyelement`.[^5]\n\nin `psql`, have your admin connect to `demo_shop` and run this once. replace the database, schema, table and columns throughout.[^8][^9]\n\n```sql\ncreate role mcp_reader login;\nalter role mcp_reader set default_transaction_read_only = on;\ngrant connect on database demo_shop to mcp_reader;\ngrant usage on schema public to mcp_reader;\ngrant select (id, status) on public.orders to mcp_reader;\n```\n\nif the reader must never call one of those functions, revoking `PUBLIC` access can break your app. first grant execution to every role that needs it. replace `app_login` and the function signature in this example.[^9][^29]\n\n```sql\ngrant execute on function public.f(public.orders) to app_login;\nrevoke execute on function public.f(public.orders) from public, mcp_reader;\n```\n\ntransactions now start read-only for this login.[^10][^11] set its password in `psql` with `\\password mcp_reader`[^13]\n\nfor a command running on your computer, add this line to `~/.pgpass` on macos or linux, or `%APPDATA%\\postgresql\\pgpass.conf` on windows. match the host, port and database in `DATABASE_URI`.[^1][^14]\n\n```text\nlocalhost:5432:demo_shop:mcp_reader:YOUR_PASSWORD\n```\n\nreplace `YOUR_PASSWORD` locally. keep it out of chat and git. on macos and linux, run `chmod 0600 ~/.pgpass`[^14]",
+  "after": "the server runs `select 1` when it connects. it can still list tools after a failed login.[^19][^18] run the first question below and confirm `demo_shop` and `mcp_reader` before relying on the connection.[^20]",
+  "apps": {
+    "unlisted": true,
+    "notes": {
+      "claude-code": "if your old `postgres` entry runs `@modelcontextprotocol/server-postgres`, remove it first with `claude mcp remove postgres`[^4][^15]",
+      "claude": "use [claude desktop](/guides/claude-desktop-mcp-servers). publishing port `8000` for claude web gives anyone who reaches it your role’s access.[^16][^1]",
+      "codex": "in `~/.codex/config.toml` set `default_tools_approval_mode = \"prompt\"` under `[mcp_servers.postgres]` to require query approval.[^17] restricted mode marks `execute_sql` read-only, so `\"writes\"` can skip the prompt.[^18][^17]",
+      "cursor": "grok build asks by default. expand the arrow beside `execute_sql` to see which columns the query requests.[^3][^1] if enterprise policy blocks the server, ask your admin to allow the full `uvx` command under **Team Settings** → **MCP Configuration**.[^3]",
+      "dusk": "on this computer, the command uses the password file above. leave the password out of the pasted command.[^14][^19]"
+    }
+  },
+  "can": {
+    "intro": "these limits assume restricted mode and the grants above.[^1][^9]",
+    "rows": [
+      {
+        "label": "order data",
+        "cells": [
+          "read `id` and `status` with `execute_sql`",
+          "no inserts, updates or deletes"
+        ],
+        "src": [
+          1,
+          9
+        ]
+      },
+      {
+        "label": "table structure",
+        "cells": [
+          "see `id`, `status` and the table’s indexes with `get_object_details`. this login sees no constraints",
+          "no schema changes"
+        ],
+        "src": [
+          18,
+          27,
+          28
+        ]
+      },
+      {
+        "label": "query plans",
+        "cells": [
+          "see how postgres plans a query with `explain_query`",
+          "no changes to rows"
+        ],
+        "src": [
+          1,
+          22
+        ]
+      },
+      {
+        "label": "indexes",
+        "cells": [
+          "compare hypothetical indexes with `hypopg`",
+          "no new indexes on disk"
+        ],
+        "src": [
+          1,
+          22
+        ]
+      }
+    ]
+  },
+  "first": {
+    "ask": "can i read order status, edit it or delete orders? use postgres mcp to run only this query.\n\nselect current_database(), current_user,\n  has_column_privilege('public.orders', 'status', 'select') as can_read,\n  has_column_privilege('public.orders', 'status', 'update') as can_edit,\n  has_table_privilege('public.orders', 'delete') as can_delete;",
+    "why": "in pgadmin as `mcp_reader`, run the same sql in **Tools** → **Query Tool**. expect `demo_shop`, `mcp_reader`, `true`, `false`, `false` in **Data Output**.[^20][^21]\n\nif either write returns `true`, stop and review grants to `mcp_reader` and `PUBLIC`.[^9]"
+  },
+  "sections": [
+    {
+      "h": "why skip the original postgres mcp server?",
+      "md": "the mcp project archived `@modelcontextprotocol/server-postgres`. datadog found a sql injection flaw that let queries bypass its read-only transaction and run writes.[^4]"
+    },
+    {
+      "h": "does local mean the rows stay on my machine?",
+      "md": "the local server sends sql to postgres. your model provider receives tool results.[^mcp.postgres.runs][^22]\n\nask for counts by status when you only need totals. keep customer notes out of the grant. row text can carry [prompt injection](/glossary/prompt-injection).[^22]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "the server never starts because the app can’t find `uvx`",
+      "why": "the app needs `uvx` on its `PATH` or the full path to the executable.",
+      "fix": "run `which uvx` on macos or linux, or `where.exe uvx` on windows. put the full path in `command` and restart the app.",
+      "src": [
+        3,
+        6
+      ]
+    },
+    {
+      "see": "your app lists the tools but queries fail",
+      "why": "the server starts even if postgres refuses the connection.",
+      "fix": "run `psql -w -h localhost -p 5432 -U mcp_reader -d demo_shop` to connect without prompting. match the first four fields in your password file.",
+      "src": [
+        18,
+        13,
+        14
+      ]
+    },
+    {
+      "see": "`select *` fails on `public.orders`",
+      "why": "the table has columns outside your grant.",
+      "fix": "request only `select id, status from public.orders limit 1`",
+      "src": [
+        9,
+        24
+      ]
+    },
+    {
+      "see": "the owner sees orders but your query returns none",
+      "why": "row security can hide rows from `mcp_reader` even with a select grant.",
+      "fix": "ask the owner which select policy covers `mcp_reader`.",
+      "src": [
+        25
+      ]
+    },
+    {
+      "see": "`Error validating query` after asking for a plan with `analyze` set to `true`",
+      "why": "restricted mode refuses plans that run the query.",
+      "fix": "ask for `explain_query` with `analyze` set to `false`.",
+      "src": [
+        22,
+        23
+      ]
+    }
+  ],
+  "simpler": "need help with a join? run `\\d public.orders` in `psql` and share only the relevant column types and foreign keys.[^13]",
+  "faq": [
+    {
+      "q": "do i need postgres extensions?",
+      "a": "ordinary queries work without them. `get_top_queries` needs `pg_stat_statements`. index simulations need `hypopg`.[^1]"
+    },
+    {
+      "q": "how do i turn off this login?",
+      "a": "have an admin run `alter role mcp_reader nologin;` to block new connections.[^8][^10] they can end existing `mcp_reader` sessions with `pg_terminate_backend`[^26]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "crystal dba: postgres mcp pro setup and tools",
+      "url": "https://github.com/crystaldba/postgres-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "count: postgres mcp server choices",
+      "url": "https://count.co/ai/postgres-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: mcp commands, tool approval and enterprise allowlists",
+      "url": "https://cursor.com/docs/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "datadog security labs: read-only bypass in the reference server",
+      "url": "https://securitylabs.datadoghq.com/articles/mcp-vulnerability-case-study-SQL-injection-in-the-postgresql-mcp-server/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "crystal dba: security fixes and remaining limits in 0.4.0",
+      "url": "https://github.com/crystaldba/postgres-mcp/releases/tag/v0.4.0",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "astral: installing uv",
+      "url": "https://docs.astral.sh/uv/getting-started/installation/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "astral: uvx versions and caching",
+      "url": "https://docs.astral.sh/uv/concepts/tools/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "postgresql: create role",
+      "url": "https://www.postgresql.org/docs/current/sql-createrole.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "postgresql: grant",
+      "url": "https://www.postgresql.org/docs/current/sql-grant.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "postgresql: alter role",
+      "url": "https://www.postgresql.org/docs/current/sql-alterrole.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "postgresql: transaction defaults",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-client.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "postgresql: privileges",
+      "url": "https://www.postgresql.org/docs/current/ddl-priv.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "postgresql: psql commands and connection options",
+      "url": "https://www.postgresql.org/docs/current/app-psql.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "postgresql: the password file",
+      "url": "https://www.postgresql.org/docs/current/libpq-pgpass.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: managing servers in claude code",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: remote and local connectors",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp tool approvals",
+      "url": "https://developers.openai.com/codex/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "crystal dba: startup and sql tool permissions",
+      "url": "https://github.com/crystaldba/postgres-mcp/blob/v0.4.0/src/postgres_mcp/server.py",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "crystal dba: connection pool and startup query",
+      "url": "https://github.com/crystaldba/postgres-mcp/blob/v0.4.0/src/postgres_mcp/sql/sql_driver.py",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "postgresql: session and privilege functions",
+      "url": "https://www.postgresql.org/docs/current/functions-info.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "pgadmin: query tool and data output",
+      "url": "https://www.pgadmin.org/docs/pgadmin4/latest/query_tool.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "crystal dba: data exposure and restricted mode",
+      "url": "https://github.com/crystaldba/postgres-mcp/blob/v0.4.0/SPEC.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "crystal dba: restricted sql rules",
+      "url": "https://raw.githubusercontent.com/crystaldba/postgres-mcp/v0.4.0/src/postgres_mcp/sql/safe_sql.py",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "postgresql: select privileges",
+      "url": "https://www.postgresql.org/docs/current/sql-select.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "postgresql: row security policies",
+      "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "postgresql: ending a session",
+      "url": "https://www.postgresql.org/docs/current/functions-admin.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "postgresql: which table constraints a role can see",
+      "url": "https://www.postgresql.org/docs/current/infoschema-table-constraints.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "postgresql: which columns a role can see",
+      "url": "https://www.postgresql.org/docs/current/infoschema-columns.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "postgresql: revoking function execution privileges",
+      "url": "https://www.postgresql.org/docs/current/sql-revoke.html",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

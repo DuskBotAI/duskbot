@@ -46,7 +46,8 @@
     "notes": {
       "claude-code": "if you use a claude.ai login, look for linear in `/mcp` before adding another connection.[^6]",
       "claude": "first find **Linear** in **Connectors** and connect it there.[^1] for `/mcp/readonly` use a custom connector with **Automatic registration (DCR)**.[^1][^4]\n\nowners and primary owners can add custom connectors on team and enterprise. enterprise also allows custom roles with **Manage access to Libraries**.[^4]",
-      "codex": "skip the login line if `add` signed you in.[^1] to remove write access, revoke the grant in linear before running `codex mcp login linear --scopes read`[^5][^14]"
+      "codex": "skip the login line if `add` signed you in.[^1] to remove write access, revoke the grant in linear before running `codex mcp login linear --scopes read`[^5][^14]",
+      "cursor": "open **Customize**, find linear and sign in through your browser when prompted.[^9] linear supports automatic client registration, so leave out `CLIENT_ID` and the `auth` block.[^1][^9]"
     }
   },
   "can": {
@@ -218,7 +219,7 @@
       "checked": "2026-12-29"
     },
     {
-      "label": "grok build: mcp tool approval",
+      "label": "grok build: mcp setup, oauth and tool approval",
       "url": "https://cursor.com/docs/mcp.md",
       "checked": "2026-12-29"
     },

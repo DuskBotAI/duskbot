@@ -39,11 +39,11 @@
   },
   "og_line": "find the engine before editing a scene.",
   "answer": "godot has no known official mcp server, and coding-solo’s community server can overwrite scenes.[^4][^3] it runs locally with `{{mcp.godot.command}}` and needs no login or api key.[^mcp.godot.command][^mcp.godot.sign_in]\n\nyou need godot 4, node.js 18 or later and npm on the same machine.[^4][^mcp.godot.needs] npm `0.1.1` lacks a security fix for two scene tools.[^mcp.godot.npm_build][^5]",
-  "before": "keep automatic approvals off. coding-solo offers no read-only switch.[^mcp.godot.read_only] allow only `get_godot_version` to start. it needs no project path.[^2]\n\non npm `0.1.1`, decline `add_node` and `create_scene`. either tool can run a script through a node type.[^4][^5] the github fix below covers node types only.[^mcp.godot.scene_fix]\n\neven on github, expand each `add_node` call. decline it if `properties` contains a `res://` path to a `.gd` or another script.[^3] the `script` key can attach and run that script.[^16][^17]\n\nthe codex setup below allows only the version lookup. to read one project’s name later, add `get_project_info` to `enabled_tools` and give it the project folder.[^6][^2]\n\nin dusk bot, which we make, existing bots get new servers by default. before adding godot, stop each bot’s running tasks. under **Tools** → **Access** → **MCP servers**, choose the servers each bot needs.[^11]\n\non claude, godot tool calls show **Allow** or **Deny** cards by default. on codex, the bot’s on-request approval policy applies. acp engines pass on the agent’s own permission prompts.[^11]",
+  "before": "keep automatic approvals off. coding-solo offers no read-only switch.[^mcp.godot.read_only] allow only `get_godot_version` to start. it needs no project path.[^2]\n\non npm `0.1.1`, decline `add_node` and `create_scene`. either tool can run a script through a node type.[^4][^5] the github fix below covers node types only.[^mcp.godot.scene_fix]\n\neven on github, decline `add_node` if `properties` contains any `res://` path you didn’t choose. the server loads every such resource.[^3] a script or a resource with a script attached can run code.[^17][^18]\n\nthe codex setup below allows only the version lookup. to read one project’s name later, add `get_project_info` to `enabled_tools` and give it the project folder.[^6][^2]\n\nin dusk bot, which we make, existing bots get new servers by default. before adding godot, stop each bot’s running tasks. under **Tools** → **Access** → **MCP servers**, choose the servers each bot needs.[^11]\n\ntool approvals depend on the engine and approval mode.[^11]",
   "apps": {
     "unlisted": true,
     "notes": {
-      "claude-code": "run the add command from your game folder. [claude code](/guides/claude-code-mcp-servers) loads it only there by default. add `--scope user` before `godot` for every project.[^8] restart claude code and open `/mcp` to see the server.[^1][^8]",
+      "claude-code": "run the add command from your game folder. [claude code](/guides/claude-code-mcp-servers) loads it only there by default, but the server can still edit other projects.[^8][^2] restart claude code and open `/mcp` to see the server.[^1][^8]",
       "cursor": "grok build asks by default. expand the arrow beside `run_project` to inspect `projectPath` and `scene` before you approve.[^7][^2]",
       "dusk": "install godot, node.js and npm where the bot runs. on cloud, the command runs inside the bot’s own box.[^1][^11] after setup, enable godot only for one bot that needs it under **Tools** → **Access** → **MCP servers** [^11]"
     },
@@ -63,7 +63,7 @@
     }
   },
   "can": {
-    "intro": "at startup, the server looks for godot and runs `--version`. it waits for a tool call to run your game. it returns project paths, names or debug output to your app on request.[^2]\n\nwith automatic approval, a tool can save changes without another prompt.[^3][^7]",
+    "intro": "at startup, the server looks for godot and runs `--version`. it waits for a tool call to run your game. it returns project paths, names or debug output to your app on request.[^2]\n\nthe server can edit any godot project your account can write to. check `projectPath` on each call and `directory` for `list_projects` [^2][^3]\n\n`run_project` runs the project’s own scripts with your permissions.[^2][^4] with automatic approval, a tool can save changes without another prompt.[^3][^7]",
     "rows": [
       {
         "label": "projects",
@@ -119,11 +119,11 @@
   "sections": [
     {
       "h": "how do i point it at the right godot build?",
-      "md": "replace `/path/to/godot` with the executable’s full path. on mac, that’s often `/Applications/Godot.app/Contents/MacOS/Godot` [^1][^2]\n\n- in claude code, run `claude mcp remove godot` in your game folder, then repeat the add command with `-e GODOT_PATH=\"/path/to/godot\"` before `--` [^1][^8]\n- in claude desktop and grok build, add `\"env\": {\"GODOT_PATH\": \"/path/to/godot\"}` alongside `\"args\"` in the godot entry. separate the fields with a comma.[^1][^4]\n- in codex, add `env = { GODOT_PATH = \"/path/to/godot\" }` under `[mcp_servers.godot]` [^6]\n- in dusk, open **Edit details** → **Run a command**. add an environment row named `GODOT_PATH` with the executable’s full path.[^11][^1]\n\nrestart your app and ask for the version again.[^1] in dusk, switch the server off and on instead.[^11]"
+      "md": "replace `/path/to/godot` with the executable’s full path. on mac, that’s often `/Applications/Godot.app/Contents/MacOS/Godot` [^1][^2]\n\nin claude code, run these from your game folder.[^1][^8]\n\n```sh\nclaude mcp remove godot\nclaude mcp add godot -e GODOT_PATH=\"/path/to/godot\" -- npx @coding-solo/godot-mcp\n```\n\n- in claude desktop and grok build, add `\"env\": {\"GODOT_PATH\": \"/path/to/godot\"}` alongside `\"args\"` in the godot entry. separate the fields with a comma.[^1][^4]\n- in codex, add `env = { GODOT_PATH = \"/path/to/godot\" }` under `[mcp_servers.godot]` [^6]\n- in dusk, open **Edit details** → **Run a command**. add an environment row named `GODOT_PATH` with the executable’s full path.[^11][^1]\n\nrestart your app and ask for the version again.[^1] in dusk, switch the server off and on instead.[^11]"
     },
     {
       "h": "how do i get the fix for scene edits?",
-      "md": "coding-solo patched `nodeType` and `rootNodeType` on github in april 2026.[^5] `add_node` still loads resources from `properties` [^3]\n\nbuild the server from source.[^1] the last line prints the full path in quotes.[^14][^15]\n\n```sh\ngit clone https://github.com/Coding-Solo/godot-mcp.git\ncd godot-mcp\nnpm install\nnpm run build\nnode -p \"JSON.stringify(require('node:path').resolve('build/index.js'))\"\n```\n\nfor claude code, return to your game folder. replace the example path with the one you printed.[^4][^8]\n\n```sh\nclaude mcp remove godot\nclaude mcp add godot -- node \"/full/path/to/godot-mcp/build/index.js\"\n```\n\nif you set `GODOT_PATH`, put `-e GODOT_PATH=\"/path/to/godot\"` before `--` again.[^1][^8]\n\nin dusk, open **Edit details** → **Run a command**. enter `node` as the executable and the full path without quotes as its only argument.[^11][^1]\n\nin other apps, replace `npx` with `node` and the package name with the quoted path. in json or toml, make that path the only item in `args` [^1]\n\nrestart your app.[^1] in codex, keep `default_tools_approval_mode = \"prompt\"` and add only the tools you need to `enabled_tools` [^6]"
+      "md": "coding-solo patched `nodeType` and `rootNodeType` on github in april 2026.[^5] `add_node` still loads resources from `properties` [^3]\n\nbuild the server from source.[^1] the last line prints the full path in quotes.[^14][^15]\n\n```sh\ngit clone https://github.com/Coding-Solo/godot-mcp.git\ncd godot-mcp\nnpm install\nnpm run build\nnode -p \"JSON.stringify(require('node:path').resolve('build/index.js'))\"\n```\n\nfor claude code, return to your game folder. replace both example paths with your godot executable and the path you printed.[^4][^8]\n\n```sh\nclaude mcp remove godot\nclaude mcp add godot -e GODOT_PATH=\"/path/to/godot\" -- node \"/full/path/to/godot-mcp/build/index.js\"\n```\n\nfor automatic detection, omit `-e GODOT_PATH=\"/path/to/godot\"` [^1]\n\nin dusk, open **Edit details** → **Run a command**. enter `node` as the executable and the full path without quotes as its only argument.[^11][^1]\n\nin other apps, replace `npx` with `node` and the package name with the quoted path. in json or toml, make that path the only item in `args` [^1]\n\nrestart your app.[^1] in codex, keep `default_tools_approval_mode = \"prompt\"` and add only the tools you need to `enabled_tools` [^6]"
     },
     {
       "h": "which scene will it edit?",
@@ -270,6 +270,11 @@
     {
       "label": "godot: attaching and instantiating scripts",
       "url": "https://docs.godotengine.org/en/stable/classes/class_object.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "godot: resources with attached scripts",
+      "url": "https://docs.godotengine.org/en/stable/tutorials/scripting/resources.html",
       "checked": "2026-12-29"
     }
   ],

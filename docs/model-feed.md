@@ -42,3 +42,10 @@ health page shows the state as "model list" under services.
 - All of it: `DUSK_MODEL_FEED=off` on the account service. The site's file is served untouched; the check keeps running.
 
 A row someone adds by hand to the site's file always wins over the job's.
+
+## Editing the site's file by hand
+
+Set `updatedAt` to the present moment, in both copies. A site deploy ships whichever of the checkout's file and the live one
+is newer (`scripts/site-release-files.ts`), and the live one carries the time of the job's last addition: an edit dated
+earlier is left out of the deploy. For the same reason a model the job added can already be in the site's own file, so to take
+one back, delete its row there as well as adding it to `skip`.

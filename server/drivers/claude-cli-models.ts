@@ -4,6 +4,8 @@
 import type { ModelCatalog } from "../contracts.ts";
 import { modelContextWindow } from "../model-context-window.ts";
 import { prettyModelLabel } from "../model-catalog/dusk-models.ts";
+import { resolveCli } from "../procs.ts";
+import { fixtureFolders, fixtureServer, realEngine } from "../real-engines.ts";
 import { spawnBackgroundCall } from "./claude-background.ts";
 import { enterClaudeRenewal, killClaudeTree } from "./claude-stored-login.ts";
 
@@ -65,6 +67,10 @@ const LIST_ARGS = [
 
 /** Rejects when the CLI cannot say: it is missing, slow, or older than 2.1 and refuses a flag. */
 export async function readClaudeCliModels(cli: string, env: NodeJS.ProcessEnv, timeoutMs = LIST_TIMEOUT_MS): Promise<string[]> {
+  if (fixtureServer()) {
+    const { command, args } = resolveCli(cli, LIST_ARGS);
+    if (realEngine(command, args, fixtureFolders(), env.PATH)) throw new Error("a test fixture never starts a real Claude");
+  }
   const renewal = await enterClaudeRenewal(env);
   let spawned: ReturnType<typeof spawnBackgroundCall>;
   try { spawned = spawnBackgroundCall(cli, LIST_ARGS, env); } catch (error) { renewal.release(); throw error; }
@@ -92,6 +98,7 @@ export async function readClaudeCliModels(cli: string, env: NodeJS.ProcessEnv, t
         output = output.slice(newline + 1);
         let message: { type?: unknown; response?: { subtype?: unknown; response?: unknown } };
         try { message = JSON.parse(line); } catch { continue; }
+        if (message?.type === "result") return finish(new Error("Claude Code took the request for a message"));
         if (message?.type !== "control_response") continue;
         const ids = message.response?.subtype === "success" ? claudeModelsFrom(message.response.response) : [];
         finish(ids.length ? ids : new Error("Claude Code listed no models"));

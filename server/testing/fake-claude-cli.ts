@@ -1447,6 +1447,11 @@ process.stdin.on("data", (c) => {
       continue;
     }
     if ((prompt as { type?: unknown } | null)?.type === "control_request") {
+      const asked = prompt as { request_id?: string; request?: { subtype?: unknown } };
+      if (asked.request?.subtype === "initialize") {
+        out({ type: "control_response", response: { subtype: "success", request_id: asked.request_id, response: { models: [{ value: "opus", resolvedModel: "claude-opus-5-6" }] } } });
+        continue;
+      }
       const request = prompt as { request_id?: unknown };
       if (process.env.FAKE_CLAUDE_CONTROL_LOG) appendFileSync(process.env.FAKE_CLAUDE_CONTROL_LOG, `${line}\n`);
       out({ type: "control_response", response: { subtype: "success", request_id: request.request_id } });

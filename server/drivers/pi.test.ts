@@ -189,9 +189,14 @@ describe("buildMcpServers", () => {
     });
     expect(servers).toEqual({
       composio: { command: "node", args: ["c"], env: { A: "1" } },
-      agents: { command: "node", args: ["a"], env: { B: "2" } },
+      agents: { command: "node", args: ["a"], env: { B: "2", DUSK_AGENTS_DEFER: "1", DUSK_AGENTS_TOOL_BRIDGE_WIDE: "1" } },
       phone: { command: "node", args: ["p"], env: {} },
     });
+  });
+
+  it("gives a bot with a tool selection the whole agents list, since the selection is enforced on Pi's active tools", () => {
+    const servers = buildMcpServers({ threadId: "t", text: "hi", toolScope: { allow: ["mcp:agents:*"] }, integrations: { agents: { command: "node", args: ["a"], env: { B: "2" } } } });
+    expect(JSON.stringify(servers)).not.toContain("DUSK_AGENTS_DEFER");
   });
 
   it("passes a local computer (Cua/VPS) through as a direct stdio server", () => {

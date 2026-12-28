@@ -33,6 +33,7 @@ interface McpTool {
   name: string;
   description?: string;
   inputSchema?: unknown;
+  _meta?: Record<string, unknown>;
 }
 
 interface McpTextContent {
@@ -63,7 +64,7 @@ interface PiToolDefinition {
   description: string;
   parameters: TSchema;
   /** Pi 1.0+: declared to the model and never callable from other tools, as Pi documents for tools that ask the user. */
-  exposure?: "model-only";
+  exposure?: "model-only" | "deferred";
   execute(
     toolCallId: string,
     params: unknown,
@@ -79,7 +80,11 @@ interface PiExtensionApi {
   on(event: string, handler: (event?: Record<string, unknown>, context?: { abort?(): void }) => unknown): void;
   getActiveTools?(): string[];
   setActiveTools?(names: string[]): void;
+  getAllTools?(): Array<{ name: string }>;
 }
+
+/** Pi's own loader (0.99+): it finds a `deferred` tool and declares it under its own name from the next request on. */
+const PI_TOOL_SEARCH = "tool_search";
 
 const MCP_STARTUP_TIMEOUT_MS = 8_000;
 const MCP_TOOL_TIMEOUT_MS = AGENTS_TOOL_TIMEOUT_SECONDS * 1000;
@@ -594,6 +599,7 @@ export default async function (pi: PiExtensionApi): Promise<void> {
   const directoryTools = new Map<string, string>();
   let enforcementFailed = false;
   const clients: StdioMcp[] = [];
+  const deferredNames: string[] = [];
   const serverEntries = Object.entries(config.mcpServers ?? {}).filter(([name]) => scope === undefined || canUseMcpServer(scope, name));
 
   if (scope !== undefined) {
@@ -689,6 +695,7 @@ export default async function (pi: PiExtensionApi): Promise<void> {
       const directoryTool = def.directory === true && isDirectoryTool(toolName);
       if (scope !== undefined && !directoryTool && !allowsTool(scope, identity)) continue;
       const name = allocateToolName(serverName, toolName, used);
+      const deferred = scope === undefined && serverName === "agents" && tool._meta?.["anthropic/alwaysLoad"] === false;
       try {
         const parameters = toTypebox(tool.inputSchema);
         pi.registerTool({
@@ -696,6 +703,7 @@ export default async function (pi: PiExtensionApi): Promise<void> {
           label: `${serverName}:${toolName}`,
           description: typeof tool.description === "string" ? tool.description : `${toolName} (MCP tool from ${serverName})`,
           parameters,
+          ...(deferred ? { exposure: "deferred" as const } : {}),
           async execute(_toolCallId, params, signal, _onUpdate, ctx) {
             const target = directoryTool ? directoryCallTarget(toolName, params) : toolName;
             if (scope !== undefined && (enforcementFailed
@@ -727,6 +735,7 @@ export default async function (pi: PiExtensionApi): Promise<void> {
             return { content: res.content, details: {} };
           },
         });
+        if (deferred) deferredNames.push(name);
         used.add(name);
         identities.set(name, identity);
         if (directoryTool) directoryTools.set(name, serverName);
@@ -739,6 +748,20 @@ export default async function (pi: PiExtensionApi): Promise<void> {
 
     if (registered > 0) clients.push(client);
     else client.dispose();
+  }
+
+  if (deferredNames.length) {
+    const reach = () => {
+      const active = pi.getActiveTools?.();
+      if (!active || !pi.setActiveTools) return;
+      // A Pi without the loader, or a person who turned it off, gets every tool declared.
+      const wanted = pi.getAllTools?.().some((tool) => tool.name === PI_TOOL_SEARCH) ? [PI_TOOL_SEARCH] : deferredNames;
+      const missing = wanted.filter((name) => !active.includes(name));
+      if (!missing.length) return;
+      pi.setActiveTools([...active, ...missing]);
+      if (wanted !== deferredNames && !pi.getActiveTools!().includes(PI_TOOL_SEARCH)) pi.setActiveTools([...active, ...deferredNames]);
+    };
+    for (const event of ["session_start", "session_switch", "before_agent_start"]) pi.on(event, reach);
   }
 
   pi.on("session_shutdown", () => {

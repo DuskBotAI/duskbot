@@ -62,6 +62,8 @@ export interface StoredCheckout {
   pageClosed?: true;
   /** the operator was told it was charged and never started */
   unstartedTold?: true;
+  /** when it was first found paid beside a plan this person has, while its charge is looked for */
+  secondSince?: number;
   createdAt: number; openUntil: number; subscriptionId: string | null; amountCents: number; lines: CartLine[];
 }
 /** a keyed hash (trial-risk.ts trialKey) and when it is dropped */
@@ -189,7 +191,9 @@ export interface BillingState {
   providerCancels?: Array<{ id: string; completedAt: number | null; immediately?: true }>;
   /** a second subscription for a plan the account already has (a stale checkout page paid late, say): ended at the
    *  provider at once and every payment on it refunded */
-  duplicates?: Array<{ id: string; accountId: string; checkoutId: string; cancelledAt: number | null; payments: Array<{ id: string; refundedAt: number | null }> }>;
+  duplicates?: Array<{ id: string; accountId: string; checkoutId: string; cancelledAt: number | null; payments: Array<{ id: string; refundedAt: number | null }>;
+    /** the paid trial's charge the operator was told of */ feeTold?: string;
+    /** cancelled before its charge could be read: still looked for, to be refunded */ chargeOwed?: true }>;
   cloudActions?: CloudAction[];
   refunds?: Array<{ id: string; paymentId: string; amountCents: number; currency: string }>;
   customers: Array<{ accountId: string; email: string; providerCustomerId: string | null; attribution?: Attribution }>;

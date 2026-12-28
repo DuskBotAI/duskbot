@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 137,
+ "ready": 138,
  "pages": [
   {
    "order": 1,
@@ -7497,7 +7497,7 @@
    "search": "does copilot use chatgpt",
    "volume": 1600,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "is copilot chatgpt",
     "does microsoft copilot use chatgpt",
@@ -7510,10 +7510,7 @@
     "plans.chatgpt"
    ],
    "reviewed": "2026-12-29",
-   "written": true,
-   "problems": [
-    "more than two source marks on \"**microsoft copilot and chatgpt are separate apps that use the same fa\""
-   ]
+   "written": true
   }
  ],
  "written": 138

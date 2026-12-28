@@ -13,7 +13,7 @@
     "is copilot the same as chatgpt",
     "what model does copilot use"
   ],
-  "answer": "**microsoft copilot and chatgpt are separate apps that use the same family of openai gpt models.**[^1][^2] microsoft’s app can also use anthropic’s claude at work, enabled by default for most customers in commercial cloud unless an admin turns it off.[^20] your chatgpt conversations, saved memories and plus subscription don’t carry over to copilot.[^4][^5]",
+  "answer": "**microsoft copilot and chatgpt are separate apps that use the same family of openai gpt models.**[^1] microsoft’s app can also use anthropic’s claude at work, enabled by default for most customers in commercial cloud unless an admin turns it off.[^20] your chatgpt conversations, saved memories and plus subscription don’t carry over to copilot.[^4][^5]",
   "updated": "2026-12-29",
   "review": {
     "status": "approved",

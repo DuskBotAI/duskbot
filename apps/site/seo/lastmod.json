@@ -1357,7 +1357,7 @@
  },
  "/integrations": {
   "hash": "e6f1f614f11fa796",
-  "lastmod": "2026-12-28"
+  "lastmod": "2026-12-29"
  },
  "/use-cases": {
   "hash": "1e3b6e40ba1f6b3f",
@@ -1451,8 +1451,28 @@
   "hash": "7fb3f291c903b9f7",
   "lastmod": "2026-12-28"
  },
+ "/de/chatgpt-alternative": {
+  "hash": "b2b9b98b0fe72aa0",
+  "lastmod": "2026-12-29"
+ },
+ "/de/chatgpt-go-oder-plus": {
+  "hash": "4b21895f55a12c0c",
+  "lastmod": "2026-12-29"
+ },
  "/de/chatgpt-kosten": {
   "hash": "62cd80fe14b5f906",
+  "lastmod": "2026-12-29"
+ },
+ "/de/chatgpt-kostenlos": {
+  "hash": "486ff762fce1a30b",
+  "lastmod": "2026-12-29"
+ },
+ "/de/chatgpt-kuendigen": {
+  "hash": "57cd5d8f1d43a833",
+  "lastmod": "2026-12-29"
+ },
+ "/de/claude-code-installieren": {
+  "hash": "b800b67c62797efe",
   "lastmod": "2026-12-29"
  },
  "/de/claude-code-kosten": {
@@ -1471,12 +1491,44 @@
   "hash": "9a707b04e6945005",
   "lastmod": "2026-12-29"
  },
+ "/de/gemini-kosten": {
+  "hash": "9893bdf3b4edd36d",
+  "lastmod": "2026-12-29"
+ },
  "/de/grok-kosten": {
   "hash": "4b17b3edd6861c79",
   "lastmod": "2026-12-29"
  },
+ "/de/ki-studentenrabatt": {
+  "hash": "26952e578edbeeb4",
+  "lastmod": "2026-12-29"
+ },
+ "/de/microsoft-copilot-kosten": {
+  "hash": "0321f1e47b53d55d",
+  "lastmod": "2026-12-29"
+ },
  "/de/openclaw-alternative": {
   "hash": "1d59024aaefb5993",
+  "lastmod": "2026-12-29"
+ },
+ "/de/openclaw-installieren": {
+  "hash": "0473b171c97dae71",
+  "lastmod": "2026-12-29"
+ },
+ "/de/perplexity-kosten": {
+  "hash": "34c90234463a0889",
+  "lastmod": "2026-12-29"
+ },
+ "/pt-br/cancelar-chatgpt": {
+  "hash": "039ca4cb31218e52",
+  "lastmod": "2026-12-29"
+ },
+ "/pt-br/chatgpt-go-ou-plus": {
+  "hash": "4d59a9ead424d579",
+  "lastmod": "2026-12-29"
+ },
+ "/pt-br/chatgpt-gratis": {
+  "hash": "e608f6649c3b1cc0",
   "lastmod": "2026-12-29"
  },
  "/pt-br/chatgpt-preco": {
@@ -1487,12 +1539,96 @@
   "hash": "5caf404db98135b0",
   "lastmod": "2026-12-29"
  },
+ "/pt-br/claude-gratis": {
+  "hash": "d140ddfa498ad5ed",
+  "lastmod": "2026-12-29"
+ },
  "/pt-br/claude-ou-chatgpt": {
   "hash": "d14246c994992ef6",
   "lastmod": "2026-12-29"
  },
  "/pt-br/claude-preco": {
   "hash": "f9381e13f89800ec",
+  "lastmod": "2026-12-29"
+ },
+ "/pt-br/codex-preco": {
+  "hash": "417a654ec8bcb1e0",
+  "lastmod": "2026-12-29"
+ },
+ "/pt-br/gemini-preco": {
+  "hash": "4b24feb3b98d4767",
+  "lastmod": "2026-12-29"
+ },
+ "/pt-br/ia-para-estudantes": {
+  "hash": "4b11fa6ad7df0bae",
+  "lastmod": "2026-12-29"
+ },
+ "/pt-br/instalar-claude-code": {
+  "hash": "1815ea4bd2c87f13",
+  "lastmod": "2026-12-29"
+ },
+ "/pt-br/openclaw-como-instalar": {
+  "hash": "d1baa1c379c7390c",
+  "lastmod": "2026-12-29"
+ },
+ "/pt-br/perplexity-preco": {
+  "hash": "9366b61f4a709e45",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/ai-gakuwari": {
+  "hash": "99eb862fabcad7b7",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/chatgpt-go-plus": {
+  "hash": "e8dac9ac3f91b02f",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/chatgpt-kaiyaku": {
+  "hash": "78072c16b441c35d",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/chatgpt-muryo": {
+  "hash": "293f62b40f1ac118",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/chatgpt-ryokin": {
+  "hash": "f2a97aa0d46174a1",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/claude-code-install": {
+  "hash": "2a50be76f211d970",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/claude-code-ryokin": {
+  "hash": "ab4cf16e9aab0158",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/claude-cowork": {
+  "hash": "92ee4e461b4507c9",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/claude-muryo": {
+  "hash": "5a791a36d5564e92",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/claude-ryokin": {
+  "hash": "c3234e40029aefe4",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/codex-ryokin": {
+  "hash": "90fcaa964347d973",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/github-copilot-ryokin": {
+  "hash": "624326a9b318eda6",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/google-ai-pro-ryokin": {
+  "hash": "9a8586525d3a86fe",
+  "lastmod": "2026-12-29"
+ },
+ "/ja/openclaw-toha": {
+  "hash": "327b783b3637e3d2",
   "lastmod": "2026-12-29"
  }
 }

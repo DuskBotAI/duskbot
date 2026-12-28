@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/github-copilot
 
 github copilot costs $0 a month on free, $10 on pro, $39 on pro+ and $100 on max. teams pay $19 per seat each month for business or $39 for enterprise. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/github-copilot#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/github-copilot#how-made) · [日本語](https://dusk.bot/ja/github-copilot-ryokin)
 
 pro includes 1,500 ai credits worth $15 for chat and agents. on paid plans, code completions have no cap and use no credits. [2]
 

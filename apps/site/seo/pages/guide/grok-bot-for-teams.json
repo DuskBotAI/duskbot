@@ -1,0 +1,252 @@
+{
+  "path": "/guides/grok-bot-for-teams",
+  "type": "guide",
+  "title": "How Grok Bot works for teams and what stays private",
+  "nav": "grok bot for teams",
+  "h1": "how does grok bot work for teams?",
+  "description": "Share a Grok Bot in Slack or Microsoft Teams. See whose computer it uses, who can edit it and when a teammate can make changes through your login.",
+  "keyword": "grok bot teams",
+  "keywords": [
+    "grok bot for business",
+    "grok bot enterprise"
+  ],
+  "tags": [
+    "grok-bot",
+    "teams",
+    "slack",
+    "microsoft teams"
+  ],
+  "related": [
+    "/guides/grok-bot-marketplace",
+    "/guides/grok-bot-pricing",
+    "/guides/is-grok-bot-safe",
+    "/guides/grok-bot-connectors"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Grok Bot",
+    "props": [
+      "p-briefcase",
+      "p-bubbles"
+    ],
+    "bubble": "whose login is it?"
+  },
+  "og_line": "private chats can use a shared login.",
+  "answer": "you need a team or enterprise plan and at least one teammate to share a grok bot.[^commands.grok-bot-teams.requirement] only the owner and managers can edit its settings.[^commands.grok-bot-teams.control] your chats stay private, but you share the bot's apps, secrets, skills and files.[^commands.grok-bot-teams.shared_resources] in slack channels and group chats, the bot uses a shared computer.[^commands.grok-bot-teams.shared_computer]",
+  "table": {
+    "h": "who can edit a team bot or add it to slack?",
+    "intro": "**the owner and managers can do both, subject to your team's sharing policy.**[^1][^2]",
+    "cols": [
+      "role",
+      "what they can do",
+      "where to look"
+    ],
+    "rows": [
+      {
+        "label": "owner (creator)",
+        "cells": [
+          "everything a manager can do, plus stop sharing",
+          "**Share** > **Only you**"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "manager",
+        "cells": [
+          "edit settings, review suggestions, share and connect to slack",
+          "the bot's details beside the chat"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "collaborator",
+        "cells": [
+          "chat and suggest changes to team memory",
+          "**+** > **Browse Team Bots** > **Add**"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "grok team admin",
+        "cells": [
+          "change who can use the bot",
+          "**Shared Bots** > **Manage Bots** > **Access** on the dashboard"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "slack workspace admin",
+        "cells": [
+          "approve a pending installation",
+          "the owner sees **Awaiting admin approval**"
+        ],
+        "src": [
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which plan do we need?",
+      "md": "**you need a team or enterprise plan and at least one other person on your team.**[^commands.grok-bot-teams.requirement]\n\non a legacy account, you can get individual access by signing in with the grok account assigned a seat on a self-serve grok business plan.[^3][^commands.grok-bot-teams.legacy_business]\n\n- **teams.** grok bot is on by default. **Privacy Mode (Legacy)** and legacy request-based plans block it.[^3]\n- **enterprise.** an admin enables it at `grok.com/dashboard/grok-bot` and can limit access with **Manage Group Access**.[^3]\n\nthe x subscription's [team seats](/guides/grok-bot-pricing) start at {{plans.grok.team.month}} a month for premium. you can mix premium, super and ultra.[^7] the invite also offers a **Free** seat, which doesn't include grok bot.[^8][^commands.grok-bot-teams.free_seat] each paid seat gets a weekly allowance. the team shares prepaid credits for extra usage.[^9]\n\ninviting from a personal plan? **Seat** defaults to your tier. when your first teammate joins, you switch to a team plan and pay for their seat for the rest of the billing period.[^8]"
+    },
+    {
+      "h": "how do i share with one teammate or everyone?",
+      "md": "**open the cloud bot's chat and choose Share.** bots running on your computer stay personal. a [template](/guides/grok-bot-marketplace) gives each person a separate copy.[^2]\n\n1. in the sidebar, choose **+** > **Create a Bot**. name it and give it a job, like finding launch dates in a spreadsheet.[^2]\n2. add only what everyone you invite may use. only you see the **Draft**. choose **Publish** when ready.[^2]\n3. at the top right of the chat, open **Share** > **Who has access**. choose your team, **Everyone in your organization** or **People you invite**.[^2]\n4. invite individuals under **Add people or groups**. to let someone edit, open their role and choose **Manager**. choose **Copy link**.[^2]\n\nif **Share** is disabled, ask a team admin to share it. **Sharing** > **Bot sharing** defaults to **Everyone**. **Admins only** leaves existing shares intact.[^commands.grok-bot-teams.sharing_default][^3]\n\nif a teammate sees **Bot Not Found** or **No Access to This Bot**, ask the owner or a manager to share it with them.[^6]"
+    },
+    {
+      "h": "what stays private when we use the same bot?",
+      "md": "**the owner and managers can't read your private chat.** what the bot learns about you stays there.[^1]\n\n- **private chat or slack direct message.** the bot normally uses your cloud computer. teammates can't reach it. your personal bots share its files, browser sessions and logins.[^3][^commands.grok-bot-security.bots_not_boundary]\n- **slack channels, threads, group direct messages and grok bot group chats.** the bot uses a separate shared computer.[^3]\n\non desktop, click the bot's name and open **Library**. **Private to you** lists work it made for you. **Bot's files** includes the bot's files and pages shared with the team.[^10][^commands.grok-bot-teams.library]\n\nteam memory applies to everyone. lessons from the owner or managers take effect immediately. a collaborator's suggestion waits for review.[^commands.grok-bot-teams.learning_review] the owner or a manager opens **Review learnings** and chooses **Approve** or **Reject** under **To review**. approved suggestions appear under **Recently learned**.[^2]"
+    },
+    {
+      "h": "can a teammate make changes using my login?",
+      "md": "**yes. sharing a connector login lets anyone using the bot make changes as you.**[^2] **Sharing** > **Allow Shared Logins** is off by default.[^commands.grok-bot-teams.shared_logins]\n\nif an admin enables it, the owner or a manager can open **Setup** > **Service accounts** > **Shared connectors**. select the app and choose **Use individual accounts**. to end a shared login, choose **Stop sharing** on its row.[^2]\n\nkeep your login private. the owner or a manager can give the bot a separate login under **Manage** > **General** > **Bot's accounts** > **Add** > **Bot's vault login**.[^commands.grok-bot-teams.vault_login] some apps also let the bot sign in with its own account.[^2]\n\nin private, the bot asks before using your apps.[^1] it can't use your personal vault. keys under **Secrets** work in everyone's chat even though the values stay hidden.[^11]\n\n**don't count on an approval card in slack.** **Auto-review** starts on, and most actions run without asking.[^commands.grok-bot-safety-approvals.default][^12]\n\ngrok's guides disagree here. the user guide says only the requester can approve in slack threads and group chats.[^12] the security guide says nobody can and review is off there unless an enterprise admin enables **Enforce Auto-review**.[^13]\n\nfor the launch calendar in google sheets, give the connected account **Viewer** access. that account can look up a deadline without being able to move it.[^14]"
+    },
+    {
+      "h": "how do i get a reply in slack?",
+      "md": "**mention the team bot by its slack handle.**[^19]\n\n1. the owner or a manager shares the bot, then opens its details. under **Bring to your team's Slack**, choose **Connect**.[^commands.grok-bot-slack.team_setup]\n2. **Awaiting admin approval** means a slack workspace admin needs to approve the app. once **Connected**, mention the bot in a channel or thread and ask for the next deadline.[^2][^commands.grok-bot-slack.team_bots]\n3. choose **Connect** when asked. link once per workspace so the bot knows who you are. you can also choose **Link** under **Settings** > **General** > **Team Bots**.[^2]\n\nif slack keeps asking, unlink there, then choose **Connect** with your account on the bot's team.[^6]"
+    },
+    {
+      "h": "can people without a seat use the bot in slack?",
+      "md": "**yes, if the bot is shared organization-wide and workspace access is on.** full slack members can mention it without linking an account. some features are limited, and direct messages require linking.[^2][^3]\n\n**Sharing** > **Slack Workspace Access** defaults to on where available.[^commands.grok-bot-slack.workspace_access] it also covers team-wide sharing if yours is the only team in the organization or has no organization.[^3]\n\nchoose **People you invite** to limit access. slack guests, slack connect channels and other workspaces can't use the bot.[^2]\n\nreplies normally count against the person asking. replies to unlinked accounts or people outside the team use the team's allowance.[^1]\n\n**This Bot's owner has reached their usage limit** means grok billed the owner for that reply. ask them to check their plan.[^commands.grok-bot-teams.owner_billing]"
+    },
+    {
+      "h": "how do i add it to microsoft teams?",
+      "md": "**a microsoft teams admin must approve each published bot.**[^5]\n\n1. a grok team admin opens **Shared Bots** on the grok bot dashboard. choose **Enable** beside **Enable Microsoft Teams**. sign in as a microsoft teams or global administrator and accept the permissions.[^5]\n2. the owner or a manager opens the published bot's details. under **Bring to your team's Microsoft Teams**, choose **Connect Microsoft Teams** and sign in.[^5]\n3. at **Waiting on admin approval**, send your teams admin the link. microsoft doesn't notify them. they approve under **Teams apps** > **Manage apps** > **Pending approval**. choose **Check again**.[^5][^commands.grok-bot-teams.microsoft_approval]\n\n**Microsoft Teams didn't accept the app** means your organization blocks custom apps. choose **Download app package** and send it to your teams admin to upload.[^commands.grok-bot-teams.microsoft_custom_apps]\n\nsetup can take up to an hour. choose **Open in Teams**. the bot can read the channels of teams it joins. add it to a team and mention it for a reply under your post.[^5][^2]\n\nyou can also message it directly or add it to a group chat. choose **Link Account** if prompted.[^5]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "how do i reach my main bot in slack?",
+      "a": "message `@Bot` directly or tag it in a thread. the first message prompts you to link accounts.[^commands.grok-bot-slack.how][^commands.grok-bot-slack.account_link] a team admin opens `cursor.com/v2/grok-bot?focus=grok-bot-slack` and chooses **Enable** under **Enable Slack for main Bots**. choose **Allow** or **Request to install**. if approval is required, choose **Finish install** after a slack admin approves.[^4]"
+    },
+    {
+      "q": "can the team bot join a call?",
+      "a": "yes, if the team allows meetings. paste a google meet, zoom or microsoft teams link in chat. ask the bot to join and take notes, then approve the card. the host admits the bot. after the call, look in chat for a summary and action items.[^15]"
+    },
+    {
+      "q": "can my company keep copies of private chats?",
+      "a": "yes. enterprise admins can export messages and replies through **OpenTelemetry Export**. this is off by default.[^18][^commands.grok-bot-privacy.chat_export] grok bot stores chats and memory in the united states. with your team's **Privacy Mode** on, it doesn't use them for training.[^16][^commands.grok-bot-privacy.training]"
+    },
+    {
+      "q": "what happens if someone deletes the team bot?",
+      "a": "everyone loses their chats with it. the owner can delete it from the sidebar and admins can delete it under **Manage Bots**.[^2][^3] deletion permanently removes the bot, its memory, routines, attachments and slack app. files and logins on members' computers can remain.[^17][^3]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "team bots, roles and whose usage counts",
+      "url": "https://docs.grok.com/grok-bot/team-bots",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "creating, sharing and connecting a team bot",
+      "url": "https://docs.grok.com/grok-bot/create-a-team-bot",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot access and settings for team admins",
+      "url": "https://docs.grok.com/grok-bot/teams-and-enterprises",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the slack app for main bots",
+      "url": "https://docs.grok.com/grok-bot/slack",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft teams setup and approval messages",
+      "url": "https://docs.grok.com/grok-bot/microsoft-teams",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "fixes for missing bots and repeated slack prompts",
+      "url": "https://docs.grok.com/grok-bot/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the x subscription's monthly team seats",
+      "url": "https://docs.grok.com/x-subscription/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "team invites, seat selection and billing",
+      "url": "https://docs.grok.com/x-subscription/team-plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "weekly allowances and shared prepaid credits",
+      "url": "https://docs.grok.com/x-subscription/usage-limits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "finding private work and shared files on desktop",
+      "url": "https://docs.grok.com/grok-bot/files-and-results",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "personal vault and team bot secrets",
+      "url": "https://docs.grok.com/grok-bot/vault",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "who can answer approval cards in slack and group chats",
+      "url": "https://docs.grok.com/grok-bot/approvals-security-and-privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the security guide to team bot approvals and auto-review",
+      "url": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google sheets permissions for connected accounts",
+      "url": "https://docs.grok.com/grok-bot/computer-and-apps",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "meeting permissions, transcripts and notes",
+      "url": "https://docs.grok.com/grok-bot/meetings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot storage, isolation and training",
+      "url": "https://docs.grok.com/grok-bot/security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what grok bot keeps after deletion",
+      "url": "https://docs.grok.com/grok-bot/security/data-and-privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "enterprise conversation export settings",
+      "url": "https://docs.grok.com/grok-bot/security/logging-and-audit",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how slack handles and replies work",
+      "url": "https://docs.grok.com/grok-bot/chat-and-collaboration",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

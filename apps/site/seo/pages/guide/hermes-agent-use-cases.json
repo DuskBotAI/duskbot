@@ -1,0 +1,266 @@
+{
+  "path": "/guides/hermes-agent-use-cases",
+  "type": "guide",
+  "title": "5 Hermes Agent use cases with prompts to copy",
+  "nav": "hermes use cases",
+  "h1": "what can hermes agent do?",
+  "description": "Try five Hermes Agent jobs, from a morning journal to a pull request. See what to connect, when to review the work and how many runs to expect.",
+  "keyword": "hermes agent use cases",
+  "keywords": [
+    "hermes use cases",
+    "what can hermes agent do"
+  ],
+  "tags": [
+    "hermes",
+    "prompts",
+    "automation"
+  ],
+  "related": [
+    "/guides/hermes-agent-kanban",
+    "/guides/best-model-for-hermes-agent",
+    "/ai-plans/hermes-agent",
+    "/guides/hermes-agent-discord"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Hermes Agent",
+    "props": [
+      "s-notebook",
+      "s-clock"
+    ],
+    "bubble": "what changed overnight?"
+  },
+  "og_line": "start with tomorrow's plans.",
+  "answer": "hermes agent can turn daily briefs into a journal, sort email, research and write a report, open pull requests and monitor services.[^1] try a brief first. paste tomorrow's plans and ask hermes to put them in time order and flag missing details. you don't need calendar access.[^2]",
+  "table": {
+    "h": "what should i ask hermes to do, and how often will it run?",
+    "intro": "these are example schedules for a full week. zero means you start the job yourself. a scheduled run can delegate more work or run a script without calling a model.[^4][^5]\n\nall three schedules need a running gateway. run `hermes gateway` in another terminal and leave it open.[^commands.hermes-use-cases.gateway_required] on linux or macos, install a background service with `hermes gateway install` and start it with `hermes gateway start`.[^commands.hermes-use-cases.gateway_service][^18]\n\nif you need a [model](/guides/best-model-for-hermes-agent), choose one with `hermes model` first.[^commands.hermes-models.choose] open the interactive terminal with `hermes --tui` for the prompts below. it needs node.js 20 or later. if it won't open, run `hermes doctor` to verify the version.[^13]",
+    "cols": [
+      "job",
+      "what to ask",
+      "what it needs",
+      "what you review",
+      "when it starts",
+      "scheduled starts a week"
+    ],
+    "rows": [
+      {
+        "label": "morning journal",
+        "cells": [
+          "save today's plans as a dated note",
+          "file access and a writable folder",
+          "missing details",
+          "weekdays at 9am",
+          "5"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "inbox triage",
+        "cells": [
+          "draft the replies i owe today",
+          "gmail through nous and memory",
+          "deadlines and reply text",
+          "on request",
+          "0"
+        ],
+        "src": [
+          7,
+          8,
+          14
+        ]
+      },
+      {
+        "label": "research draft",
+        "cells": [
+          "compare the release notes with the help article",
+          "web search and delegation",
+          "quotes and source links",
+          "mondays at 9am",
+          "1"
+        ],
+        "src": [
+          3,
+          4,
+          6
+        ]
+      },
+      {
+        "label": "pull request",
+        "cells": [
+          "plan a bug fix and add a test",
+          "a git repository and a signed-in github cli",
+          "plan, changes and test results",
+          "on request",
+          "0"
+        ],
+        "src": [
+          1,
+          9,
+          10
+        ]
+      },
+      {
+        "label": "service monitor",
+        "cells": [
+          "alert me if any site fails",
+          "public health urls, python and discord",
+          "script and alert channel",
+          "every 30 minutes",
+          "336"
+        ],
+        "src": [
+          5,
+          11,
+          12
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i turn a morning brief into a journal?",
+      "md": "**give each day its own file so you can look back at what was still open on monday.**[^commands.hermes-use-cases.scheduled_ops]\n\ntry the format in chat first with the plans from the hermes starter exercise.[^2]\n\n```text\nsort these plans by time. list missing details separately.\ndinner at 19:00, address to come. cake pickup at 16:00.\nlibrary books due by noon.\n```\n\nthe books should come first. the dinner address belongs under missing details. if hermes fills it in, ask which note mentioned it.[^2]\n\nput your own dated plans in a file called `notes.md` inside a writable folder. replace `[notes folder]` with its full path. each scheduled run starts fresh, so include the instructions again.[^3][^commands.hermes-use-cases.fresh_session]\n\n```text\nweekdays at 9am, use [notes folder] as the working directory.\nuse the file toolset with no_mcp.\nread today's plans from notes.md. put timed items in order.\nlist missing details separately. save a new markdown file named\nfor today's date. if it exists, leave it alone. deliver locally.\n```\n\nreview the schedule and model on the approval card. hermes asks before saving a job with file-writing tools in interactive chat.[^3]\n\nkeep the journal separate from the usual cron output folder. {{commands.hermes-use-cases.output_retention}}.[^commands.hermes-use-cases.output_retention]"
+    },
+    {
+      "h": "what should my inbox assistant remember?",
+      "md": "**save your rule for spotting urgent mail. leave individual deadlines in the messages.**[^commands.hermes-use-cases.assistants][^14]\n\nasking for drafts alone won't stop hermes from sending mail. each tool defaults to `allow`.[^commands.hermes-permissions.per_tool] for a first pass without mailbox access, paste a redacted thread into chat.\n\nbefore connecting gmail, add this rule to `~/.hermes/config.yaml`. it asks before running any hosted gmail tool with `send` in its name.[^7][^commands.hermes-permissions.tool_globs]\n\n```yaml\napprovals:\n  tools:\n    \"connectors__gmail__*send*\": ask\n```\n\nask hermes to connect your gmail account as `work` and follow the link. the hosted connector uses a nous identity. by default, connecting your first app creates one if needed.[^7]\n\nask hermes to use `tool_search` to list gmail's send tools without calling them. replace `<tool>` below with each full name, including `connectors__gmail__`.[^7]\n\n```sh\nhermes approvals test --tool '<tool>' --args '{}'\n```\n\nlook for `ask`. the test sends nothing. if you see `allow`, add that exact tool name under `approvals.tools` with the value `ask` and test again before continuing.[^commands.hermes-permissions.test_tool][^commands.hermes-permissions.tool_globs]\n\nthe memory tool writes immediately by default.[^commands.hermes-use-cases.memory_approval] type `/memory approval on` to review new entries first.[^14]\n\n```text\nuse the memory tool to save this preference to my profile:\nput replies due today first and quote the line that sets the deadline.\napply that rule to unread gmail in work. draft replies here only.\ndon't send or change any mail.\n```\n\nif the save is pending, type `/memory pending` and read the entry. use its id in `/memory approve <id>` if it contains the preference alone.[^14]"
+    },
+    {
+      "h": "how do i split the research and keep the final edit?",
+      "md": "**give each research task a separate source and ask for the evidence alongside the draft.**[^commands.hermes-use-cases.research][^4]\n\ntry this when a product update might have made your help article wrong. replace both addresses with the pages you want compared.\n\n```text\nevery monday 9am, use web and delegation with no_mcp.\ndelegate two parallel tasks. find changes from the past week in\n[release notes url]. separately, find the current instructions at\n[help article url]. have each task return quotes and links.\ncompare them. draft a correction for each outdated instruction.\nif a source is missing, name it and stop. deliver locally.\n```\n\nthe scheduled job waits for both tasks. each spends tokens, and the default puts no cap on how many turns each can take.[^4][^commands.hermes-use-cases.child_iterations]\n\nif the job can't search, ask hermes to check for `web` in the job's `enabled_toolsets`.[^6] that list overrides the `cron` settings in `hermes tools`.[^commands.hermes-use-cases.toolset_priority] an empty `enabled_toolsets` list gives a job no tools. a nonempty list normally includes enabled mcp servers too. `no_mcp` excludes them.[^commands.hermes-use-cases.job_toolsets]\n\nopen the links before accepting a correction. if an editor needs to pick up the draft after a restart, use a [kanban card](/guides/hermes-agent-kanban) for the handoff.[^1]"
+    },
+    {
+      "h": "how do i see the plan before hermes opens a pull request?",
+      "md": "**use `/plan [task]` to get a written plan before implementation.**[^commands.hermes-commands.chat_plan]\n\nin a turn you request, hermes can push and merge without another prompt. keep repository write access off until you're ready to publish.[^commands.hermes-permissions.repo_writes]\n\n1. from your git repository, run `hermes --tui -w` for a separate branch and working folder.[^16][^9]\n2. send `/plan [task]` with the bug and a way to reproduce it in place of `[task]`. look in `.hermes/plans/` for the plan.[^15]\n3. once you agree, ask it to implement the plan, add a regression test and run it. ask it to leave changes unstaged. type `/diff` to inspect those changes and new files.[^15]\n4. sign in to github with `gh auth login` using an account that can push the branch.[^10] then send the message below.[^commands.hermes-use-cases.engineering]\n\n```text\ncommit only the fix and its test. push this branch and open a pull\nrequest. include the test result and return the link. leave the\nmerge to me.\n```\n\nwhen you quit, hermes can remove a clean, pushed worktree. keep copies of important ignored files elsewhere. even a worktree archive leaves those files out.[^16][^9]"
+    },
+    {
+      "h": "can hermes watch several services without a model call each time?",
+      "md": "**yes. have a script write the alert itself.**[^commands.hermes-use-cases.script_only]\n\nin a channel where you've [connected discord](/guides/hermes-agent-discord), send `/sethome` to make it the destination for alerts. choose a channel where the bot has **Send Messages** permission.[^12]\n\n```text\nwrite a python script to visit each public health url in [list] once.\nreport connection errors, timeouts and http errors with the service\nname. print nothing if all respond successfully. schedule it as a\nscript-only job every 30 minutes. deliver to my discord home channel.\n```\n\nread the script on the approval card before saving. it will run unattended.[^3] a successful script with empty output sends no message. if the script itself fails or times out, hermes sends an error alert.[^5]\n\nuse this for external services. a monitor running inside the hermes gateway can't warn you that the gateway itself went down.[^5]"
+    },
+    {
+      "h": "how many runs should i budget for each week?",
+      "md": "**the monitor accounts for 336 scheduled starts and uses no model tokens on those runs.**[^5][^11]\n\nhere's a full week on the example schedules, excluding setup chats, manual runs and retries. recurring schedules keep going by default.[^3][^4]\n\n```text\nmonitor      2 starts an hour × 24 hours × 7 days = 336\njournal      1 start per weekday × 5 weekdays = 5\nresearch     1 start on monday = 1\nscheduled    336 + 5 + 1 = 342 starts\nagent runs   5 briefs + 1 research draft = 6\ndelegated    1 research draft × 2 tasks = 2 extra tasks\n```\n\na model pinned to the journal or research job takes priority over `cron.model`. if neither is set, the job uses your main model at run time.[^commands.hermes-use-cases.model_order] set `cron.model` to keep chat model changes from affecting unpinned jobs.[^3]\n\nchanging the delivery address can change the [model bill](/ai-plans/hermes-agent). choose `bot-chat` and each delivery starts a full agent turn.[^commands.hermes-use-cases.bot_chat_cost]\n\nuse `/usage` for the current chat's token count and `/agents` for a breakdown of delegated work in that session.[^13]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can one hermes specialist handle several accounts?",
+      "a": "yes. in the interactive terminal, type `/connectors` and press `a` to add an account. pick the app, enter a name and open the link.[^15] there's no default account. when all active accounts have names, hermes must name one. a missing or invalid choice returns the valid names.[^17]"
+    },
+    {
+      "q": "why didn't my scheduled report arrive?",
+      "a": "run `hermes cron list` to find the job id, state and next start. use `hermes cron status` to see if the scheduler is running.[^3] if it's down, run `hermes gateway` in another terminal and leave it open.[^18] if the job ran, use `hermes cron runs <job_id>` to distinguish a failed delivery from a silent run.[^3]"
+    },
+    {
+      "q": "does a test run use up the next scheduled run?",
+      "a": "no, provided you start it early. a manual run can write files and send real alerts. review the destination before using `hermes cron run <job_id_or_name>` with your job id. if the job is already due, that run counts as the scheduled one.[^commands.hermes-use-cases.manual_run]"
+    },
+    {
+      "q": "how do i pause scheduled work without losing the jobs?",
+      "a": "use `hermes cron pause <job_id_or_name>` for one job. `hermes pause` holds new scheduled work, kanban dispatch and gateway turns, including interactive chats.[^3][^commands.hermes-commands.pause] active runs finish and manual triggers still work. due work can catch up after you run `hermes resume` again.[^3]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "hermes on recurring journals, inbox assistants and team workflows",
+      "url": "https://hermesagent.com/docs/user-guide/features/kanban",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes first-week planning and memory exercises",
+      "url": "https://hermesagent.com/docs/getting-started/first-week",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes scheduled tasks, approvals, delivery and run history",
+      "url": "https://hermesagent.com/docs/user-guide/features/cron",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes on parallel research and delegated work",
+      "url": "https://hermesagent.com/docs/user-guide/features/delegation",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes script-only jobs and alert delivery",
+      "url": "https://hermesagent.com/docs/guides/cron-script-only",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes file, web, memory and delegation tools",
+      "url": "https://hermesagent.com/docs/reference/toolsets-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes hosted connectors and account authorization",
+      "url": "https://hermesagent.com/docs/user-guide/features/tool-search",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes bundled inbox triage and github skills",
+      "url": "https://hermesagent.com/docs/reference/skills-catalog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes git worktrees, cleanup and recovery",
+      "url": "https://hermesagent.com/docs/user-guide/git-worktrees",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes github setup and command-line authentication",
+      "url": "https://hermesagent.com/docs/guides/github-pr-review-agent",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes automation examples for uptime monitoring and research",
+      "url": "https://hermesagent.com/docs/guides/automation-blueprints",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes discord permissions and home channel",
+      "url": "https://hermesagent.com/docs/user-guide/messaging/discord",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes interactive terminal requirements and usage panels",
+      "url": "https://hermesagent.com/docs/user-guide/tui",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes on saving preferences and approving memory writes",
+      "url": "https://hermesagent.com/docs/getting-started/memory-explained",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes planning, account and file review commands",
+      "url": "https://hermesagent.com/docs/reference/slash-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes terminal sessions and worktree cleanup on quit",
+      "url": "https://hermesagent.com/docs/user-guide/cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes on choosing between connected accounts",
+      "url": "https://hermesagent.com/docs/user-guide/features/tool-gateway",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes troubleshooting for missed schedules and missing reports",
+      "url": "https://hermesagent.com/docs/guides/cron-troubleshooting",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

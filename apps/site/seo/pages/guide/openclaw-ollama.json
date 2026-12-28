@@ -1,0 +1,267 @@
+{
+  "path": "/guides/openclaw-ollama",
+  "type": "guide",
+  "title": "How to use OpenClaw with Ollama and fix tool calls",
+  "nav": "openclaw with ollama",
+  "h1": "how do i run openclaw with a local ollama model?",
+  "description": "Set up OpenClaw with Ollama, fix tool calls that show up as JSON and see which model answered. Includes a read-only test and context settings.",
+  "keyword": "openclaw ollama",
+  "keywords": [
+    "openclaw local llm",
+    "openclaw with ollama",
+    "openclaw local model"
+  ],
+  "tags": [
+    "openclaw",
+    "ollama",
+    "local-models"
+  ],
+  "related": [
+    "/guides/openclaw-architecture",
+    "/guides/best-model-for-openclaw",
+    "/guides/is-openclaw-safe",
+    "/guides/claude-code-ollama"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Ollama",
+    "props": [
+      "s-plug",
+      "s-computer"
+    ],
+    "bubble": "did it run locally?"
+  },
+  "og_line": "see which model answered.",
+  "answer": "start ollama on the openclaw gateway computer and run `ollama pull gemma4`.[^3] in `openclaw onboard` choose **Ollama** > **Local only**. enter `http://127.0.0.1:11434` and select `gemma4` for chat.[^2][^3] leave off `/v1` or tool calls can appear as plain text.[^commands.openclaw-ollama-and-local-models.v1_warning] after a reply, send `/status` to see which model answered.[^commands.openclaw-change-model.reply_model]",
+  "table": {
+    "h": "which base url should i use for tool calls?",
+    "intro": "**use ollama's native address so openclaw can call `/api/chat` directly.**[^1] in `openclaw.json` spell the key `baseUrl` exactly. openclaw rejects `baseURL` during validation.[^1]\n\nreplace `host` below with the name your [openclaw gateway](/guides/openclaw-architecture) uses to reach the ollama computer.[^commands.openclaw-ollama-and-local-models.base_url][^3]",
+    "cols": [
+      "server",
+      "base address",
+      "tool calls"
+    ],
+    "rows": [
+      {
+        "label": "ollama on the gateway computer",
+        "cells": [
+          "`http://127.0.0.1:11434`",
+          "no suffix. `api: \"ollama\"` supports tools while the reply streams"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "ollama on another computer",
+        "cells": [
+          "`http://host:11434`",
+          "native tools work here too. use `ollama-local` as the key on a private network"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "ollama in openai compatibility mode",
+        "cells": [
+          "`http://host:11434/v1`",
+          "unreliable. the model can print the tool call as json in the chat"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "lm studio",
+        "cells": [
+          "`http://localhost:1234/v1`",
+          "keep `/v1` here. the server must support `/v1/messages` for chat"
+        ],
+        "src": [
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i start from scratch with ollama?",
+      "md": "**ollama can install openclaw and open a chat in your terminal.**[^8] get ollama from `https://ollama.com/download` and start it.[^2] openclaw needs node 24.16.0+ on 24.x or 26.1.0+. use 24.24.0+ or 26.15.1+ for security fixes.[^9]\n\nstart with a question you wrote yourself. by default, openclaw runs commands on the gateway computer without asking the trusted owner. sandboxing is off.[^10][^commands.openclaw-sandbox.default]\n\ndownload the model, then start the launcher.[^commands.openclaw-ollama-and-local-models.pull_model][^commands.openclaw-ollama-and-local-models.launch]\n\n```sh\nollama pull gemma4\nollama launch openclaw\n```\n\naccept the npm install if prompted. choose the downloaded `gemma4` entry. a `:cloud` tag means a hosted model.[^8][^2]\n\nollama sets your primary model, installs and starts the gateway in the background, and enables [web search](/guides/openclaw-web-search). local models need `ollama signin` for that search to work.[^8]"
+    },
+    {
+      "h": "how do i connect an existing openclaw install?",
+      "md": "**choose Local only in openclaw's ollama setup.** if you've run it before, save your custom model entries first. setup replaces the list in `models.providers.ollama` each time.[^commands.openclaw-ollama-and-local-models.setup_replaces_models]\n\n1. run `openclaw onboard` on the gateway computer and choose **Ollama** > **Local only**.[^2][^7]\n2. enter `localhost:11434` if both apps run there. use `ollama-local` as the key for a local or private network server.[^commands.openclaw-ollama-and-local-models.local_key][^2]\n3. pick a chat model. setup looks first for a loaded model with tool support and at least 16k of context. it tries a real reply before saving.[^commands.openclaw-ollama-and-local-models.setup_minimum] if none qualifies, setup asks before downloading one.[^2]\n\nfor hosted models alongside local ones, run `ollama signin` on the ollama computer before choosing **Cloud + Local**. for hosted models without a local server, pick **Ollama Cloud** and use a real api key. public remote servers also need a real credential.[^commands.openclaw-ollama-and-local-models.setups][^2]"
+    },
+    {
+      "h": "how do i know which model answered?",
+      "md": "**ask a short question, then send `/status` in that chat.** look for `ollama/gemma4` as the model that answered. if a fallback replied, openclaw shows it alongside your selection.[^commands.openclaw-change-model.reply_model][^3]\n\nsend `/model status` to see the server address and api mode.[^24] these terminal commands show the available models, your default and your fallbacks. `openclaw models status` leaves out the model you picked for an individual chat.[^3][^11]\n\n```sh\nopenclaw models list --provider ollama\nopenclaw models status\n```\n\n- **wrong default?** run `openclaw models set ollama/gemma4` to change it.[^3][^commands.openclaw-change-model.cli]\n- **old model in one chat?** send `/model default -s` to follow the default again.[^13]\n- **cloud model answered?** remove hosted fallbacks under **Settings → Agents → Overview**. an empty list turns fallback off.[^12]"
+    },
+    {
+      "h": "should i set 16k, 32k or 64k of context?",
+      "md": "**start with openclaw's default cap of 32,768 input tokens.** for a discovered model with a smaller window, openclaw uses the smaller limit.[^commands.openclaw-ollama-and-local-models.input_cap]\n\n16,384 tokens is the minimum for automatic setup.[^15] ollama recommends at least 64,000 for agent work.[^commands.openclaw-ollama-and-local-models.context_target] a longer window needs more memory.[^14]\n\nrun `ollama ps` during a reply. `CONTEXT` shows how much space ollama allocated. `PROCESSOR` shows the split between cpu and gpu.[^14] compare that with `Ctx` in the openclaw model list. when the input cap differs from the full window, it shows both.[^11]\n\nin `~/.openclaw/openclaw.json` find the model under `models.providers.ollama.models` and merge these fields into its entry.[^7][^3]\n\n```json\n{\n  \"contextTokens\": 32768,\n  \"params\": { \"num_ctx\": 32768 }\n}\n```\n\n`contextTokens` limits the input openclaw sends. ollama gets the same limit unless you set `params.num_ctx` separately.[^commands.openclaw-ollama-and-local-models.request_context][^4]\n\nif your model and memory can handle 64,000 tokens, set both values to `64000` for longer tasks. lower both if memory runs short. `maxTokens` limits the reply.[^3][^6]"
+    },
+    {
+      "h": "what can i trust a small local model with?",
+      "md": "**give it your own text to rewrite, with tools off.** an email or web page can hide instructions that trick a small model. keep it away from your inbox, shell commands and file changes.[^commands.openclaw-ollama-and-local-models.small_model_tools][^18]\n\nto try a prompt without tools, workspace files or chat history, run this in a terminal.[^19][^3]\n\n```sh\nopenclaw infer model run \\\n  --model ollama/gemma4 \\\n  --prompt \"Reply with exactly: ok\"\n```\n\n`ok` confirms the model can answer a short prompt.[^3] for tools, [pick a stronger model](/guides/best-model-for-openclaw). the `openclaw/small` profile shortens the prompt while keeping every tool you allow.[^18][^15]"
+    },
+    {
+      "h": "how can i test tool calls with read access only?",
+      "md": "**ask the model to find a filename in one file, then read the other.** that second step tests whether it can use the first tool result.[^15]\n\nmake an empty folder called `fixture` and save these files inside it.[^15]\n\n- `catalog.json` contains `{\"amber\":\"rec-41.json\"}`\n- `rec-41.json` contains `{\"value\":\"VX-5904\"}`\n\nby default, `openclaw agent exec` can run shell commands without approval. save this separate `local-test.json` beside the folder to allow only `read` for the test.[^16][^15] keep `read` in the list. an empty `tools.allow` adds no restriction.[^17][^23]\n\n```json\n{\n  \"models\": {\n    \"providers\": {\n      \"ollama\": {\n        \"baseUrl\": \"http://127.0.0.1:11434\",\n        \"apiKey\": \"ollama-local\",\n        \"api\": \"ollama\",\n        \"models\": [{ \"id\": \"gemma4\", \"name\": \"gemma4\", \"input\": [\"text\"] }]\n      }\n    }\n  },\n  \"tools\": { \"allow\": [\"read\"], \"deny\": [\"skills_read\"], \"toolSearch\": false }\n}\n```\n\nfrom the folder containing `local-test.json` run openclaw's test with `ollama/gemma4` as the model.[^3][^15]\n\n```sh\nopenclaw agent exec --config ./local-test.json --cwd ./fixture \\\n  --model \"ollama/gemma4\" --code-mode direct --json \\\n  \"Read catalog.json to find amber's record file. Read that file and return only its exact value.\"\n```\n\nlook for `VX-5904` in `final` and `read` under `toolSummary.tools` if present. `provider` and `model` identify the model for this run.[^15][^16] the command runs outside the gateway. it deletes the temporary session afterward and leaves your regular settings intact.[^16]\n\nif it stops at the filename, look in the server log for the first tool result in the next request. if it's there, inspect the chat template.[^15]\n\nif the test passes but chat prints json, check `models.providers.ollama` in `~/.openclaw/openclaw.json` for `api: \"ollama\"` and a `baseUrl` without `/v1` at the end.[^7][^6] a model's own `baseUrl` overrides that address, so look there too.[^commands.openclaw-ollama-and-local-models.model_url]"
+    },
+    {
+      "h": "can i use lm studio instead of ollama?",
+      "md": "**yes. load a model in the lm studio app first.** openclaw setup needs a model trained to use tools with at least 16k of context. it never downloads one.[^commands.openclaw-ollama-and-local-models.lmstudio_setup]\n\nif authentication is on, set `LM_API_TOKEN` before starting setup.[^5]\n\n```sh\nlms server start --port 1234\nopenclaw onboard\n```\n\nchoose **LM Studio** and enter `localhost:1234` at the server prompt. leave the key blank if authentication is off. pick your model at **Default model**.[^5]\n\nif setup asks for more context, reload the model with at least 32,768 tokens and try again.[^5] after a reply, use `/status` to look for a model starting with `lmstudio/` in that chat.[^5][^12]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i download an ollama model from the dashboard?",
+      "a": "yes. go to **Settings > Models** > **Pull a model**, pick **Ollama**, enter `gemma4:e4b` and press **Pull**. keep the browser open until it finishes. choose the download under **Defaults for all agents** > **Model** to make it the default. downloading alone leaves your selection unchanged.[^1]"
+    },
+    {
+      "q": "why does ollama work on my laptop but fail in docker?",
+      "a": "inside the gateway container, `127.0.0.1` points back to the container. for ollama running on the host, docker setup defaults to `http://host.docker.internal:11434` and needs ollama listening on an address docker can reach.[^20]"
+    },
+    {
+      "q": "why is my ollama model missing from openclaw?",
+      "a": "run `curl http://127.0.0.1:11434/api/tags` if both apps run on the same machine. if the connection fails, start `ollama serve` in another terminal.[^3][^6] if the model is missing from the response, pull it on that server.[^6] if it's there, run `openclaw models list --refresh` to update the catalog.[^11]"
+    },
+    {
+      "q": "does local only keep openclaw offline?",
+      "a": "no. chat apps still see messages you send through them.[^22] by default the gateway contacts openclaw for daily update checks, installation counts and update results. those reports exclude prompts. feature statistics are off by default.[^21] setting `update.checkOnStart: false` stops these reports and automatic updates.[^21]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw on the native ollama address and model downloads",
+      "url": "https://docs.openclaw.ai/providers/ollama",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on ollama setup, model selection and keys",
+      "url": "https://docs.openclaw.ai/providers/ollama/setup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw settings and test commands for local ollama",
+      "url": "https://docs.openclaw.ai/providers/ollama/recipes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on ollama tool calls and context limits",
+      "url": "https://docs.openclaw.ai/providers/ollama/advanced",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw setup and troubleshooting for lm studio",
+      "url": "https://docs.openclaw.ai/providers/lmstudio",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw fixes for missing models and tool calls as text",
+      "url": "https://docs.openclaw.ai/providers/ollama/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how to edit openclaw settings without replacing the file",
+      "url": "https://docs.openclaw.ai/gateway/configuration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ollama on launching openclaw and enabling web search",
+      "url": "https://docs.ollama.com/integrations/openclaw",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on supported node versions and security fixes",
+      "url": "https://docs.openclaw.ai/install/node",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw command approvals for a trusted operator",
+      "url": "https://docs.openclaw.ai/gateway/security/trust-model",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on saved model lists, context and defaults",
+      "url": "https://docs.openclaw.ai/cli/models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on the model that answered and how to turn off fallbacks",
+      "url": "https://docs.openclaw.ai/concepts/model-failover",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on model choices for individual chats",
+      "url": "https://docs.openclaw.ai/concepts/models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ollama on context length, memory and processor use",
+      "url": "https://docs.ollama.com/context-length",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on context requirements and the two-file tool test",
+      "url": "https://docs.openclaw.ai/gateway/local-models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw agent exec settings, temporary state and results",
+      "url": "https://docs.openclaw.ai/cli/agent",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on which tools an agent can use",
+      "url": "https://docs.openclaw.ai/gateway/sandbox-vs-tool-policy-vs-elevated",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on hidden instructions and small models",
+      "url": "https://docs.openclaw.ai/gateway/security/prompt-injection",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what a direct openclaw model request includes",
+      "url": "https://docs.openclaw.ai/cli/infer",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw in docker with ollama on the host",
+      "url": "https://docs.openclaw.ai/install/docker/networking-and-storage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw update requests, statistics and controls",
+      "url": "https://docs.openclaw.ai/gateway/telemetry",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "where openclaw keeps chats and who sees messages",
+      "url": "https://docs.openclaw.ai/help/faq/where-things-live-on-disk",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how openclaw matches an empty tool policy",
+      "url": "https://docs.openclaw.ai/plugins/sdk-entrypoints/tool-policy-and-sandbox",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw chat commands for inspecting a model's connection",
+      "url": "https://docs.openclaw.ai/tools/slash-commands",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

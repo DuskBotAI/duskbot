@@ -1,0 +1,293 @@
+{
+  "path": "/vs/grok-bot-vs-grok",
+  "type": "comparison",
+  "title": "Grok Bot vs Grok and when you need Premium",
+  "nav": "grok bot vs grok",
+  "h1": "what's the difference between grok bot and grok?",
+  "description": "Grok answers questions in chat. Grok Bot can fetch invoices behind a login. See what the X Subscription's Premium plan includes and how to avoid paying twice.",
+  "keyword": "grok bot vs grok",
+  "keywords": [
+    "grok vs grok bot",
+    "difference between grok and grok bot"
+  ],
+  "tags": [
+    "grok",
+    "grok-bot",
+    "automation",
+    "comparison"
+  ],
+  "related": [
+    "/guides/grok-bot-pricing",
+    "/guides/grok-tasks",
+    "/guides/grok-bot-connectors",
+    "/vs/grok-vs-chatgpt"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "grok-bot",
+    "name": "Grok Bot",
+    "url": "https://grok.com/product/bot"
+  },
+  "art": {
+    "label": "Grok Bot / Grok",
+    "props": [
+      "p-receipt",
+      "s-cloud"
+    ],
+    "bubble": "where's that invoice?"
+  },
+  "og_line": "grok bot can sign in and fetch the invoice.",
+  "answer": "use grok to ask questions in chat without paying.[^1] use grok bot to fetch invoices on a cloud computer that keeps your files and sign-ins between jobs.[^2][^8] they're separate apps from spacexsi.[^4] the x subscription's premium plan is the first to include grok bot, at {{plans.grok.premium.month}} a month.[^3]",
+  "verdict": {
+    "them_title": "grok bot",
+    "them": [
+      "you want a bot to fetch an invoice behind a login and file it in google drive.[^2][^8]",
+      "you want to watch the browser work and take over when a site asks for a passkey.[^2]"
+    ],
+    "dusk_title": "grok",
+    "dusk": [
+      "the invoice is already in gmail. you want to know why the total went up.[^7][^5]",
+      "you want to compare a public x post with sources from the web.[^products.grok.web_search][^products.grok.sources_shown]"
+    ]
+  },
+  "compare": {
+    "h": "which grok app should i open?",
+    "cols": [
+      "Grok Bot",
+      "Grok"
+    ],
+    "rows": [
+      {
+        "label": "where to start",
+        "cells": [
+          "macos, windows and linux. phones need ios 18+ or android 9+",
+          "grok.com or the grok app on ios or android"
+        ],
+        "src": [
+          4,
+          1
+        ]
+      },
+      {
+        "label": "what you can hand over",
+        "cells": [
+          "a link to a private site the bot can sign in to",
+          "a pdf or spreadsheet you want to ask questions about"
+        ],
+        "src": [
+          8,
+          5
+        ]
+      },
+      {
+        "label": "where the work happens",
+        "cells": [
+          "a cloud computer your bots share, with a browser, files and a terminal",
+          "a conversation with your uploads and connected apps"
+        ],
+        "src": [
+          2,
+          1
+        ]
+      },
+      {
+        "label": "gmail access",
+        "cells": [
+          "can send mail. by default, you review drafts first",
+          "read-only to start. drafts and sending need more permissions"
+        ],
+        "src": [
+          2,
+          20,
+          7
+        ]
+      },
+      {
+        "label": "model",
+        "cells": [
+          "the app chooses a model for each task",
+          "{{products.grok.default_model}}[^products.grok.default_model]"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "new individual plans",
+        "cells": [
+          "premium, super or ultra on the x subscription",
+          "limited chat on the free plan. paid plans raise limits"
+        ],
+        "src": [
+          3,
+          1,
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "do i pay for grok and grok bot separately?",
+      "md": "**no. the x subscription includes both apps on premium, super and ultra.** free and plus don't include grok bot.[^4] on the qualifying plans, grok, grok bot and grok build share a [weekly allowance](/ai-plans/grok-limits).[^commands.grok-bot-usage-limits.pool]\n\non desktop, open **Settings → Usage & billing** in grok bot. look under **My plan** and **Usage limits**.[^19]\n\n| your plan | how to get in |\n| --- | --- |\n| premium, super or ultra | sign in to grok bot with the account that holds your plan.[^17][^21] |\n| legacy grok build pro, pro+ or ultra | sign in with that grok build account. it already includes grok bot.[^4] |\n| individual supergrok, supergrok plus, supergrok heavy or x premium+ | linking is permanent.[^commands.grok-bot-usage-limits.legacy_link] confirm the grok build account first, then choose **Link Grok Account** on **Get Started with Grok Bot**. supergrok lite can't link.[^4][^9] |\n\n[legacy supergrok](/ai-plans/is-supergrok-worth-it) and grok bot have separate usage meters.[^commands.grok-bot-usage-limits.legacy_meters] if you also pay for grok build, both subscriptions keep billing. grok bot uses the larger allowance.[^4]"
+    },
+    {
+      "h": "do i need grok bot to find a missing invoice?",
+      "md": "**grok can read an invoice attached to a gmail message.**[^7] if the email sends you to a supplier's billing portal, use the browser in grok bot.[^2]\n\nin **grok**, open `grok.com/connectors` and choose **New Connector**, then **Gmail**. sign in with google and approve the permissions.[^7] the base connection is read-only.[^commands.grok-chat-connectors.gmail_default] ask grok to search for `has:attachment` and the supplier's name.[^7] on business or enterprise, ask your admin to enable the connector if it's missing.[^6]\n\n**before you sign in to the portal**, make sure every personal bot can have that access. they all share the login and any files you download.[^2] to approve every payment, keep your card out of **Vault**. saved cards can fill in at checkout without asking each time.[^commands.grok-bot-safety-approvals.vault_card]\n\nin **grok bot**, add google drive under **Connect apps** and sign in. if you see **Needs auth** on desktop, choose **Authenticate**.[^2] paste the supplier's portal link in chat and ask the bot to fetch the pdf without paying the bill.[^8][^13]\n\nif a passkey blocks the download, choose **Open computer**, then **Take control**. finish that step and tell the bot to continue.[^9]"
+    },
+    {
+      "h": "can i schedule a task in grok chat?",
+      "md": "**yes. grok automations can run on a schedule or a trigger.**[^products.grok.scheduled_tasks] you can keep files, instructions and automations together in a project.[^products.grok.projects_or_workspaces]\n\ngrok's chat faq gives no minimum plan for scheduling.[^5]\n\nfor a monthly visit to the billing portal, use a [grok bot routine](/guides/grok-tasks).[^2][^10] saving to google drive creates a new file even when the name matches.[^commands.grok-bot-connectors.drive_same_name] try these instructions once in chat.[^2][^8]\n\n- find the latest invoice number on the supplier's site.\n- search the supplier's drive folder for that number. if the file exists, return its link.\n- otherwise, save the pdf under that number and link it here. don't pay the bill or email anyone.\n\nonce the link opens the right bill, ask the bot to repeat monthly. click its name, open **Details**, select the routine and read **When to run**. choose **Edit** to fix the schedule.[^10]\n\nyour primary bot can switch its active reporting routines to event triggers without asking. they can then run at any hour.[^commands.grok-bot-initiative.trigger_change] the invoice routine above doesn't qualify because it writes to google drive.[^12]\n\nthe first run waits until the scheduled time.[^commands.grok-bot-routines.first_run] **Test** can change files and uses your allowance.[^commands.grok-bot-routines.test][^10] if the button is missing, ask for a single run in chat.[^10]"
+    },
+    {
+      "h": "what keeps running when i close my laptop?",
+      "md": "**grok bot keeps working in the cloud, including on jobs you started in chat.**[^commands.grok-bot-what-it-is.works_offline] for commands on your mac or windows computer, the default is **Ask every time**.[^13]\n\n**Auto-review** is on by default. most cloud actions go ahead without a prompt.[^13][^14] to review invoice emails, open **Settings → General** on desktop. under **Bot**, open **Custom rules**. enter `send an invoice by email` and choose **Ask first**, then **Add Rule**.[^13]\n\na model decides what matches the rule. **Ask first** guides the reviewer but can't guarantee a pause before every send.[^14]\n\nan approval card for a job you started in chat has no timer. a routine's card expires after about 30 minutes.[^13][^commands.grok-bot-not-working.approval_expiry] if you see **Expired**, the action didn't run. ask the bot to retry it.[^13]"
+    },
+    {
+      "h": "what can my other bots see?",
+      "md": "**your personal bots share files and browser sessions on the same cloud computer.** sign in to the supplier's site for your expenses bot and your other bots can use that login too.[^2]\n\neach bot keeps separate conversations and can save memories without asking. a few facts, like your time zone, carry across bots.[^11] your primary bot can read connected apps during check-ins without a request. disconnecting an app removes it for every bot.[^commands.grok-bot-privacy.check_ins][^12]\n\n**grok chat** syncs conversations across devices. its faq doesn't name a storage country.[^1][^5] spacexsi may use chats for training. to opt out, turn off **improve the model** under **Profile → Settings → Data Controls**.[^5][^products.grok.training_on_your_chats] spacexsi says it neither stores nor trains on gmail data fetched through grok's connector.[^7]\n\n**grok bot** keeps conversations on spacexsi servers and the cloud computer's files and browser sessions in the us. **Privacy Mode** excludes bot data from training. cloud storage is still required.[^15][^4]"
+    },
+    {
+      "h": "can both apps look up posts on x?",
+      "md": "**yes. grok can search public x posts and the live web.**[^products.grok.web_search] ask it to compare a supplier's announcement with the prices on its website. open the sources in the answer to verify the change.[^products.grok.sources_shown][^products.grok.known_limit]\n\ngrok bot can read public posts and find who quoted them without connecting an x account.[^commands.grok-bot-connectors.public_x][^2] for bookmarks or direct messages, add the x plugin in **Connect apps** and sign in. the plugin needs x api credits on your developer account.[^2][^commands.grok-bot-connectors.x_credits]"
+    }
+  ],
+  "method": "we compared spacexsi's guides for grok chat and grok bot, including what each app can do with the same email. we checked the current subscription rules separately from the older supergrok linking instructions. sources read on 29 december 2026.",
+  "faq": [
+    {
+      "q": "can i pick the model for a grok bot task?",
+      "a": "no. grok chat uses {{products.grok.default_model}}.[^products.grok.default_model] grok bot picks a spacexsi or third-party model without revealing which one.[^4] the x subscription covers bot usage from the weekly pool. in grok build, third-party models on premium, super and ultra use prepaid credits from the first request.[^3][^22]"
+    },
+    {
+      "q": "can i bring my grok preferences into grok bot?",
+      "a": "yes. in grok bot on desktop, open **Settings → General** and choose **Start import** under **Import**. paste the prompt into grok, review the answer and paste it into the second box. **Add to memory** sends it to your primary bot and opens that chat.[^11]"
+    },
+    {
+      "q": "does a grok bot trial turn into a paid subscription?",
+      "a": "it depends on where you started it. if the web or desktop app offers **Start trial**, the credit lasts up to 7 days and never converts to a paid plan.[^commands.grok-bot-usage-limits.trial_window][^4] an ios app store trial converts unless you cancel before it ends in **Apple ID → Subscriptions**.[^16]"
+    },
+    {
+      "q": "what happens when i run out of weekly usage?",
+      "a": "on the x subscription, extra work draws from prepaid credit. open **Usage** at `grok.com/dashboard` for the next reset date.[^17][^22] **Auto Top-up** runs only if you enable and save it.[^18] turning it off stops automatic charges. extra work can still spend prepaid credit until it runs out or expires.[^commands.grok-bot-usage-limits.prepaid_after_topup_off]\n\non an individual plan, open **Billing & invoices** at `grok.com/dashboard/billing`. under **Additional usage credits**, click **Edit** next to **Monthly additional usage limit**. the cap counts paid usage, not credit purchases. leave it unset for no cap.[^commands.grok-bot-usage-limits.monthly_limit][^18]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "spacexsi's introduction to grok chat",
+      "url": "https://docs.grok.com/grok/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot's cloud computer, browser and connected apps",
+      "url": "https://docs.grok.com/grok-bot/computer-and-apps",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the x subscription prices and included products",
+      "url": "https://docs.grok.com/x-subscription/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot plans, model selection and account linking",
+      "url": "https://docs.grok.com/grok-bot/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok chat features, file analysis and data controls",
+      "url": "https://docs.grok.com/grok/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "connecting apps to grok chat",
+      "url": "https://docs.grok.com/grok/connectors",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gmail permissions and privacy in grok chat",
+      "url": "https://docs.grok.com/grok/connectors/gmail-google-calendar",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how grok bot moves files between apps",
+      "url": "https://docs.grok.com/grok-bot/files-and-results",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot sign-in and taking control of the browser",
+      "url": "https://docs.grok.com/grok-bot/get-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "creating, testing and editing grok bot routines",
+      "url": "https://docs.grok.com/grok-bot/skills-routines-and-automations",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what bots remember and how to import preferences",
+      "url": "https://docs.grok.com/grok-bot/bots",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what the primary bot reads without being asked",
+      "url": "https://docs.grok.com/grok-bot/initiative",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot approval cards and local computer permissions",
+      "url": "https://docs.grok.com/grok-bot/approvals-security-and-privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how auto-review decides which actions need approval",
+      "url": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot storage locations and training settings",
+      "url": "https://docs.grok.com/grok-bot/security/data-and-privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot mobile subscriptions and apple trials",
+      "url": "https://docs.grok.com/grok-bot/mobile",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot access under the x subscription",
+      "url": "https://docs.grok.com/x-subscription/grok-bot",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "prepaid credit and automatic top-ups",
+      "url": "https://docs.grok.com/x-subscription/prepaid-balance",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "finding your plan and usage in grok bot",
+      "url": "https://docs.grok.com/grok-bot/settings-and-notifications",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot's default message drafts and review controls",
+      "url": "https://docs.grok.com/grok-bot/chat-and-collaboration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "choosing the right account at grok bot sign-in",
+      "url": "https://docs.grok.com/x-subscription/grok-bot-sign-in",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "weekly usage and charges for third-party models",
+      "url": "https://docs.grok.com/x-subscription/usage-limits",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

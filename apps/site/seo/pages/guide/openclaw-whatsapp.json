@@ -1,0 +1,236 @@
+{
+  "path": "/guides/openclaw-whatsapp",
+  "type": "guide",
+  "title": "OpenClaw WhatsApp setup with a second number and QR code",
+  "nav": "openclaw on whatsapp",
+  "h1": "how do i connect openclaw to whatsapp?",
+  "description": "See which WhatsApp number scans the QR code, which one goes on the allowlist and what to do if you get a pairing code instead of a reply.",
+  "keyword": "openclaw whatsapp",
+  "keywords": [
+    "openclaw whatsapp setup",
+    "openclaw whatsapp business"
+  ],
+  "tags": [
+    "openclaw",
+    "whatsapp",
+    "pairing",
+    "how to"
+  ],
+  "related": [
+    "/guides/openclaw-plugins",
+    "/guides/is-openclaw-safe",
+    "/guides/openclaw-telegram"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "WhatsApp",
+    "props": [
+      "s-mobile",
+      "s-key"
+    ],
+    "bubble": "which number scans?"
+  },
+  "og_line": "one number scans. the other sends.",
+  "answer": "run `openclaw channels login --channel whatsapp` to get a qr code.[^commands.openclaw-whatsapp.login] scan it with your second whatsapp account to add openclaw as a linked device.[^2][^commands.openclaw-whatsapp.method] set `dmPolicy` to `allowlist` and put your everyday number in `allowFrom`.[^1] keep the gateway running and text the second number.[^2] whatsapp restricts auto-messaging.[^3]",
+  "table": {
+    "h": "which code do i need for whatsapp?",
+    "intro": "if your number is already on the allowlist, expect a reply without a pairing code.[^4] you still need the login qr to connect the assistant’s account.[^1]",
+    "cols": [
+      "what you see",
+      "who uses it",
+      "what it grants"
+    ],
+    "rows": [
+      {
+        "label": "whatsapp login qr",
+        "cells": [
+          "you scan it in whatsapp on the phone with the assistant’s number",
+          "openclaw becomes a linked device on the account you selected"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "8 characters in a private chat",
+        "cells": [
+          "the sender gets the code. you review the request in openclaw",
+          "approval lets that sender chat privately. codes last 1 hour, with up to 3 requests pending per account"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "qr from `openclaw qr`",
+        "cells": [
+          "the openclaw mobile app scans this one. keep it private",
+          "it connects the mobile app to your gateway. you can skip it for whatsapp setup"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what do whatsapp’s terms say about bots and business use?",
+      "md": "**whatsapp lists auto-messaging and bulk messaging as examples of illegal or impermissible communications.**[^commands.whatsapp-terms.auto_messaging] its general terms require authorization for non-personal use. whatsapp can suspend or disable an account for violations.[^3]\n\nopenclaw’s plugin uses whatsapp web through baileys.[^commands.openclaw-whatsapp.method] its setup guide doesn’t confirm compatibility with the whatsapp business app or describe a business api connection.[^1]\n\nbefore automating customer replies, confirm that whatsapp authorizes your use. a successful scan only proves you linked the account.[^3][^1] whatsapp links to separate terms for the european region and the uk.[^3]"
+    },
+    {
+      "h": "why use a second number for openclaw?",
+      "md": "**a second number keeps messages meant for you out of the assistant’s inbox.** openclaw recommends a separate sim, esim or prepaid number. use that account for the scan and your personal one to send questions.[^2]\n\nif you choose your personal number during onboarding, openclaw adds it to `allowFrom`, selects `allowlist` and turns on `selfChatMode`. you can then talk to the assistant by messaging yourself.[^1]"
+    },
+    {
+      "h": "how do i add the whatsapp plugin?",
+      "md": "**whatsapp login offers to install the plugin if it’s missing.**[^commands.openclaw-whatsapp.plugin]\n\ninstall it first if you want to validate the access rules before linking.[^8][^commands.openclaw-commands.config_validate]\n\nstart with [openclaw set up](/guides/openclaw-tutorial) and a working chat model. for node.js security fixes, use 24.24.0 or later on 24.x, or 26.15.1 or later.[^7]\n\nyou need admin access to the gateway, the part of openclaw that keeps whatsapp connected.[^8][^commands.openclaw-architecture.gateway] [plugins run code](/guides/openclaw-plugins) on that computer. review the plugin before installing it and pin its version in production.[^commands.openclaw-plugins.review_first]\n\n```sh\nopenclaw plugins install @openclaw/whatsapp\n```\n\nif the plugin is disabled, run `openclaw plugins enable whatsapp` to turn it on.[^8][^19] on daytona, skipping this step leaves the channel configured but untrusted.[^commands.openclaw-whatsapp.daytona_enable]"
+    },
+    {
+      "h": "how do i let only my number message the bot?",
+      "md": "**put your everyday number on the list and switch off incoming group messages.**[^1] for a first whatsapp connection, merge these settings into `~/.openclaw/openclaw.json` and keep your other settings. replace `+15555550123` with your **personal** number, including the plus sign and country code.[^9][^1]\n\n```json\n{\n  \"channels\": {\n    \"whatsapp\": {\n      \"dmPolicy\": \"allowlist\",\n      \"allowFrom\": [\"+15555550123\"],\n      \"selfChatMode\": false,\n      \"groupPolicy\": \"disabled\"\n    }\n  }\n}\n```\n\n- **private messages.** unlisted numbers get no reply or code. an empty list admits no new senders.[^4] as of openclaw 2026.12.18, terminal setup requires at least one sender for this option.[^commands.openclaw-whatsapp.allowlist_minimum]\n- **self-chat.** `false` ignores messages the linked number sends itself. leaving this unset normally lets them through.[^1]\n- **groups.** the default `allowlist` policy uses `groupAllowFrom` for group senders. leave it out and openclaw falls back to `allowFrom`. with both lists empty, nobody can trigger a group reply.[^11][^commands.openclaw-whatsapp.group_sender_fallback]\n\nif you’ve approved senders before, those approvals can still count alongside your list.[^1] run `openclaw config validate` before linking. fix any reported errors. a running gateway keeps its last valid settings when an edit fails.[^commands.openclaw-commands.config_validate][^9]"
+    },
+    {
+      "h": "where do i scan the whatsapp qr code?",
+      "md": "**on the assistant’s phone, open whatsapp and go to Settings → Linked Devices → Link a Device.**[^commands.openclaw-whatsapp.link_menu]\n\nin a terminal on the computer running your gateway, start login.[^6][^commands.openclaw-whatsapp.login] to link a second account named `work`, add `--account work` to the command below.[^commands.openclaw-whatsapp.named_login]\n\n```sh\nopenclaw channels login --channel whatsapp\n```\n\nscan the live code in the terminal. a screenshot sent from a remote server can expire on the way.[^1] if login reports an expired qr, run the command again. if it timed out confirming a scan, inspect the connection before you retry.[^commands.openclaw-whatsapp.qr_expiry]\n\n**`status=408 Request Time-out` behind a proxy?** make sure the gateway inherits your proxy settings and `NO_PROXY` doesn’t match `mmg.whatsapp.net`.[^commands.openclaw-whatsapp.proxy_timeout]\n\nrun `openclaw gateway status` and look for `Runtime: running` with a successful connection.[^16] if the installed service is stopped, run `openclaw gateway start` to bring it back.[^commands.openclaw-commands.gateway_start] without a service, run `openclaw gateway` and leave that terminal open.[^10]\n\nfrom your everyday number, message the assistant’s whatsapp number.[^2]"
+    },
+    {
+      "h": "whose whatsapp pairing code should i approve?",
+      "md": "**approve only a request you can match to a sender you trust.** with `dmPolicy` unset, openclaw defaults to `pairing` for whatsapp. the classic wizard’s **QuickStart** defaults to `allowlist` and asks for a phone number.[^commands.openclaw-whatsapp.dm_policy][^commands.openclaw-whatsapp.classic_quickstart]\n\nin pairing mode, openclaw sends an unknown number a code and leaves the message unprocessed. repeat messages get no reply while the request waits.[^4]\n\n[review tool access](/guides/is-openclaw-safe) before inviting anyone else. if the assistant has `exec`, shell commands on the gateway computer can change or delete files without asking by default.[^commands.openclaw-commands.host_exec_default]\n\nin the openclaw dashboard, open **Settings → Channels → DM access requests**. pick the whatsapp account, verify the sender id and choose **Approve**. once you see **DM access approved**, ask the sender to send a fresh question.[^4]\n\nin the terminal, both pairing commands require `operator.admin` while the gateway runs.[^12] by default, `pairing list` shows requests for all accounts. add `--account work` to both pairing commands to limit them to `work`.[^12] list requests first.[^20]\n\n```sh\nopenclaw pairing list whatsapp\n```\n\nmatch the sender and replace `<code>` with the code from the chat, leaving out the brackets.[^20] approval grants private chat access. command ownership and group access stay separate.[^commands.openclaw-whatsapp.approve_sender][^4]\n\n```sh\nopenclaw pairing approve whatsapp <code>\n```\n\n**expired code?** after 1 hour, send a fresh direct message for another code.[^commands.openclaw-whatsapp.pairing_expiry]\n\n**all 3 slots full?** look for `queue-full` in the log. choose **Dismiss** on an unwanted request to free a slot. that sender can request access again.[^4]"
+    },
+    {
+      "h": "why is whatsapp linked but silent?",
+      "md": "**look for a blocked sender before scanning again.** even `OK` in the health table from `openclaw status --deep` only tells you the whatsapp channel is running.[^14]\n\nread the account status and the `whatsapp` settings. leave the log running while you send a message.[^6][^18]\n\n```sh\nopenclaw channels status --channel whatsapp --probe\nopenclaw config get channels\nopenclaw logs --follow\n```\n\n- **no incoming message.** make sure the linked phone is online and your sending number matches `allowFrom`.[^17]\n- **`Inbound message blocked (reason=...)`** means an access rule stopped the message. compare `dmPolicy` with the setting you meant to use. look for duplicate keys in the file. the last one wins.[^1][^18]\n- **the dashboard shows a reply.** look for `auto-reply delivery failed` in the log. if openclaw reports pending delivery, let it reconnect. don’t resend it.[^1]\n\n**logged out or stuck reconnecting?** relink if the logs show `loggedOut` or status codes `409-515`.[^commands.openclaw-whatsapp.relink] for a reconnect loop, fix the host’s connection and timing first. relink if the loop continues.[^1]\n\nlogout clears the saved sign-in. first back up the account’s auth directory, normally `~/.openclaw/credentials/whatsapp/<accountId>`.[^1] for a named account, add `--account work` to both commands, replacing `work` with your account id.[^17]\n\n```sh\nopenclaw channels logout --channel whatsapp && openclaw channels login --channel whatsapp --verbose\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "what if i scanned the qr with the wrong whatsapp account?",
+      "a": "logging out stops the listener and deletes the saved sign-in. that alone doesn’t confirm whatsapp revoked access.[^commands.openclaw-whatsapp.logout] for the default account, run `openclaw channels logout --channel whatsapp` and review linked devices on the phone. run `openclaw channels login --channel whatsapp` again with the intended account.[^6][^1]"
+    },
+    {
+      "q": "can people who text my assistant share chat history?",
+      "a": "yes. direct messages share the agent’s main session by default.[^commands.openclaw-whatsapp.dm_sessions] before inviting another person, set `session.dmScope` to `\"per-channel-peer\"` to separate conversations by channel and sender. this leaves tool permissions unchanged.[^13]"
+    },
+    {
+      "q": "will openclaw answer messages that arrived while it was offline?",
+      "a": "it can. after startup or reconnection, openclaw can automatically answer messages up to 20 minutes old in existing conversations.[^commands.openclaw-whatsapp.offline_replies]"
+    },
+    {
+      "q": "does openclaw include my whatsapp chats in usage reports?",
+      "a": "no. openclaw collects update details and installation counts by default. feature statistics are off. `update.checkOnStart: false` stops gateway reporting and automatic updates. set `CLAWHUB_DISABLE_TELEMETRY=1` in each process using clawhub to stop install reporting. requests to whatsapp and your model provider are separate.[^15]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw whatsapp linking, sender rules and troubleshooting",
+      "url": "https://docs.openclaw.ai/channels/whatsapp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw personal assistant setup with a dedicated number",
+      "url": "https://docs.openclaw.ai/start/openclaw",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "whatsapp terms of service and acceptable use",
+      "url": "https://www.whatsapp.com/legal/terms-of-service",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw direct message policies and pairing requests",
+      "url": "https://docs.openclaw.ai/channels/pairing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw mobile app qr codes and gateway access",
+      "url": "https://docs.openclaw.ai/cli/qr",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw channel login, logout and account status",
+      "url": "https://docs.openclaw.ai/cli/channels",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw setup requirements and chat model verification",
+      "url": "https://docs.openclaw.ai/start/getting-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw plugin installation and administrator requirements",
+      "url": "https://docs.openclaw.ai/tools/plugin",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw configuration file and validation",
+      "url": "https://docs.openclaw.ai/gateway/configuration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "running the openclaw gateway in a terminal",
+      "url": "https://docs.openclaw.ai/cli/gateway/running",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw whatsapp group senders and mentions",
+      "url": "https://docs.openclaw.ai/channels/group-messages",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw pairing command permissions",
+      "url": "https://docs.openclaw.ai/cli/pairing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw direct message privacy and session separation",
+      "url": "https://docs.openclaw.ai/gateway/security/access-control",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what openclaw status can confirm about whatsapp",
+      "url": "https://docs.openclaw.ai/cli/status",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw and clawhub usage reporting controls",
+      "url": "https://docs.openclaw.ai/gateway/telemetry",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw gateway health and connection signals",
+      "url": "https://docs.openclaw.ai/gateway/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw fixes for missing incoming whatsapp messages",
+      "url": "https://docs.openclaw.ai/gateway/health",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw channel delivery and access diagnostics",
+      "url": "https://docs.openclaw.ai/gateway/troubleshooting/channel-delivery-and-tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw whatsapp plugin activation and phone scanning instructions",
+      "url": "https://docs.openclaw.ai/install/daytona",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw whatsapp pairing commands and contact access",
+      "url": "https://docs.openclaw.ai/help/faq/security-and-access-control",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

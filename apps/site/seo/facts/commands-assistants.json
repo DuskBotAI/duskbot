@@ -52,6 +52,42 @@
      "source": "https://docs.openclaw.ai/install.md",
      "label": "openclaw: install",
      "checked": "2026-12-28"
+    },
+    "quick_start_access": {
+     "value": "quick start uses full access and skips memory import and app recommendations",
+     "source": "https://docs.openclaw.ai/start/onboarding.md",
+     "label": "openclaw: quick start access",
+     "checked": "2026-12-29",
+     "quote": "**Quick start** records the security acknowledgment, uses full access, leaves\ntelemetry consent unset, and skips memory import and app recommendations."
+    },
+    "background_choice": {
+     "value": "setup defaults to installing a background service. choosing no runs the gateway in the foreground",
+     "source": "https://docs.openclaw.ai/start/onboarding.md",
+     "label": "openclaw: background service choice",
+     "checked": "2026-12-29",
+     "quote": "Answer **Keep OpenClaw running in the background?** (default yes). Yes\n   installs the background service so the Gateway keeps running after the\n   terminal closes. No starts the Gateway in the foreground"
+    },
+    "first_run_identity": {
+     "value": "first-run setup saves the agent’s identity in workspace files and removes the bootstrap file when configured",
+     "source": "https://docs.openclaw.ai/start/bootstrapping.md",
+     "label": "openclaw: first-run identity setup",
+     "checked": "2026-12-29",
+     "risk": "blocking file changes before setup finishes can leave the agent asking for its identity again",
+     "quote": "Saves the agreed identity to `IDENTITY.md` and `SOUL.md`, which the agent reads,"
+    },
+    "gateway_auto_updates": {
+     "value": "automatic gateway updates are off by default",
+     "source": "https://docs.openclaw.ai/install/updating/automatic-updates.md",
+     "label": "openclaw: automatic gateway updates",
+     "checked": "2026-12-29",
+     "quote": "Headless nodes update automatically by default. Gateway automatic updates are off by\ndefault."
+    },
+    "macos_node_minimum": {
+     "value": "the terminal install with official node builds supports macos 13.5 or later",
+     "source": "https://docs.openclaw.ai/install/node-compatibility.md",
+     "label": "openclaw: node compatibility on macos",
+     "checked": "2026-12-29",
+     "quote": "Official Node 24+ macOS binaries are built for **macOS 13.5+**, the oldest release Node supports."
     }
    }
   },
@@ -454,6 +490,13 @@
     "mission_control_feature": {
      "value": null,
      "note": "no page named mission control in docs.openclaw.ai llms.txt; llms-full.txt uses the phrase only as a sample custom theme brand name and a telnyx portal. the docs do not describe an official mission control feature or a third party project by that name"
+    },
+    "browser_requirements": {
+     "value": "on a mac the dashboard needs safari 26.2 or later on macos 26.2 or later, or chrome or firefox from the last six months",
+     "source": "https://docs.openclaw.ai/web/control-ui.md",
+     "label": "openclaw: dashboard browser requirements",
+     "checked": "2026-12-29",
+     "quote": "Use Safari 26.2 or later on macOS 26.2, iOS 26.2, or iPadOS 26.2 or later, or\nChrome or Firefox released within the last six months"
     }
    }
   },
@@ -537,6 +580,13 @@
      "source": "https://docs.openclaw.ai/concepts/multi-agent.md",
      "label": "openclaw: multi-agent routing",
      "checked": "2026-12-28"
+    },
+    "wake": {
+     "value": "a repeating job that came due during sleep catches up once after waking",
+     "source": "https://docs.openclaw.ai/concepts/architecture.md",
+     "label": "openclaw: timed work after sleep",
+     "checked": "2026-12-29",
+     "quote": "If the machine sleeps, work that came due runs once after it wakes. Missed repeats\nare not run again one by one."
     }
    }
   },
@@ -552,10 +602,11 @@
      "checked": "2026-12-28"
     },
     "long_term_file": {
-     "value": "`MEMORY.md` holds long-term facts and decisions and loads each session",
-     "source": "https://docs.openclaw.ai/concepts/memory.md",
-     "label": "openclaw: memory",
-     "checked": "2026-12-28"
+     "value": "`MEMORY.md` holds long-term facts and decisions and loads only in private chats, never in group, channel, scheduled or subagent sessions",
+     "source": "https://docs.openclaw.ai/concepts/user-model.md",
+     "label": "openclaw: user model",
+     "checked": "2026-12-29",
+     "quote": "`MEMORY.md` is loaded only in eligible private sessions; subagent, cron, group, and channel sessions omit it."
     },
     "daily_notes": {
      "value": "dated files under memory/ hold daily notes",
@@ -582,6 +633,83 @@
      "source": "https://docs.openclaw.ai/concepts/memory.md",
      "label": "openclaw: memory",
      "checked": "2026-12-28"
+    },
+    "user_limit": {
+     "value": "`USER.md` has a separate cap of 4,000 characters that configuration can only lower",
+     "source": "https://docs.openclaw.ai/concepts/user-model.md",
+     "label": "openclaw: user file character limit",
+     "checked": "2026-12-29",
+     "quote": "`USER.md` has a fixed 4,000-character cap. `agents.defaults.bootstrapMaxChars` and `agents.entries.*.bootstrapMaxChars` can only lower it."
+    },
+    "daily_startup": {
+     "value": "recent daily notes can load on the first model run after `/new` or `/reset`",
+     "source": "https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap.md",
+     "label": "openclaw: daily notes after a reset",
+     "checked": "2026-12-29",
+     "quote": "Context added to the first model run after a reset, including recent daily\n`memory/*.md` files. `/new` and `/reset` on their own do not call the model, so\nthey do not load it."
+    },
+    "auto_flush": {
+     "value": "a silent turn reminds the agent to save important context before compaction by default",
+     "source": "https://docs.openclaw.ai/concepts/memory.md",
+     "label": "openclaw: automatic memory flush",
+     "checked": "2026-12-29",
+     "quote": "Before [compaction](/concepts/compaction) summarizes your conversation, OpenClaw runs a silent turn that reminds the agent to save important context to memory. This is on by default."
+    },
+    "import_host": {
+     "value": "the gateway reads memory imports from its own computer",
+     "source": "https://docs.openclaw.ai/web/control-ui/settings.md",
+     "label": "openclaw: memory import file location",
+     "checked": "2026-12-29",
+     "quote": "**Settings → Import memory** copies local Codex, Claude Code, or Hermes memory into an agent. The Gateway reads from its own host, not the browser computer."
+    },
+    "import_admin": {
+     "value": "importing memory through the control ui requires `operator.admin`",
+     "source": "https://docs.openclaw.ai/web/control-ui/settings.md",
+     "label": "openclaw: memory import permissions",
+     "checked": "2026-12-29",
+     "quote": "Importing needs `operator.admin`. It creates a backup and a report."
+    },
+    "search_sync": {
+     "value": "terminal memory search updates the index before returning results",
+     "source": "https://docs.openclaw.ai/concepts/memory-builtin.md",
+     "label": "openclaw: search index updates",
+     "checked": "2026-12-29",
+     "command": "openclaw memory search \"query\"",
+     "quote": "`openclaw memory search` updates the index before it returns."
+    },
+    "gateway_running": {
+     "value": "stop the gateway before running memory status, index or reset",
+     "source": "https://docs.openclaw.ai/cli/memory.md",
+     "label": "openclaw: memory commands while the gateway runs",
+     "checked": "2026-12-29",
+     "risk": "stopping the gateway pauses replies across all channels",
+     "quote": "**While the Gateway runs,** only `search` and `session-backfill` work. Stop the Gateway\nfor every other command, and for `session-backfill --archive-files`."
+    },
+    "force_index": {
+     "value": "a forced rebuild keeps the old search index available until the new one is ready",
+     "source": "https://docs.openclaw.ai/cli/memory.md",
+     "label": "openclaw: forced memory index rebuild",
+     "checked": "2026-12-29",
+     "command": "openclaw memory index --agent <agent-id> --force --verbose",
+     "risk": "rebuilding can incur embedding provider charges",
+     "quote": "Updates the index with new and changed files. `--force` rebuilds it completely. Search\nkeeps using the old index until the new one is ready."
+    },
+    "reset_prompt": {
+     "value": "memory reset asks for confirmation and clears the index and cached embeddings while keeping sessions, transcripts and memory files",
+     "source": "https://docs.openclaw.ai/cli/memory.md",
+     "label": "openclaw: memory reset confirmation and retained files",
+     "checked": "2026-12-29",
+     "command": "openclaw memory reset --agent <agent-id>",
+     "risk": "clears the search index and cached embeddings, which need rebuilding",
+     "quote": "Clears the index and cached embeddings. Sessions, transcripts, and memory files stay.\nThen rebuild the index.\n\nThe command asks for confirmation."
+    },
+    "private_recall": {
+     "value": "private conversation recall defaults to on when `session.dmScope` is unset or `\"main\"` with no binding override",
+     "source": "https://docs.openclaw.ai/reference/memory-config.md",
+     "label": "openclaw: private conversation recall defaults",
+     "checked": "2026-12-29",
+     "risk": "background indexing can send eligible chats to the embedding provider and incur charges before the first search",
+     "quote": "Recall is on by default when `session.dmScope` is unset or `\"main\"` and no binding overrides it."
     }
    }
   },
@@ -695,6 +823,74 @@
      "checked": "2026-12-28",
      "command": "ollama pull gemma4",
      "os": "any"
+    },
+    "launch": {
+     "value": "ollama can install openclaw, configure the model and start the gateway",
+     "source": "https://docs.ollama.com/integrations/openclaw",
+     "label": "ollama: launch openclaw",
+     "checked": "2026-12-29",
+     "command": "ollama launch openclaw",
+     "risk": "the launcher starts the gateway in the background and enables ollama web search",
+     "quote": "ollama launch openclaw"
+    },
+    "setup_replaces_models": {
+     "value": "running ollama setup again replaces the provider's model list",
+     "source": "https://docs.openclaw.ai/providers/ollama/setup.md",
+     "label": "openclaw: ollama setup",
+     "checked": "2026-12-29",
+     "risk": "save custom model entries before running setup again",
+     "quote": "Running Ollama onboarding again replaces the model list in\n    `models.providers.ollama`. Save any custom model entries first."
+    },
+    "setup_minimum": {
+     "value": "setup first looks for a loaded model with tool support and at least 16k of context, then tests a real reply",
+     "source": "https://docs.openclaw.ai/providers/ollama/setup.md",
+     "label": "openclaw: ollama model selection",
+     "checked": "2026-12-29",
+     "quote": "Setup first looks for a model already loaded in memory that supports tools\n        and has at least 16K of context. It tests the model with a real reply before\n        saving."
+    },
+    "model_url": {
+     "value": "a model's own base url overrides the ollama provider address",
+     "source": "https://docs.openclaw.ai/providers/ollama/configuration.md",
+     "label": "openclaw: ollama provider configuration",
+     "checked": "2026-12-29",
+     "quote": "To send\n    one model to a different server, set `baseUrl` on that model entry. It overrides the\n    provider URL."
+    },
+    "input_cap": {
+     "value": "openclaw caps active input for discovered ollama models at 32,768 tokens or the smaller model window",
+     "source": "https://docs.openclaw.ai/providers/ollama/advanced.md",
+     "label": "openclaw: ollama context windows",
+     "checked": "2026-12-29",
+     "quote": "OpenClaw reads each discovered model's context window from Ollama and caps\n    active input at 32,768 tokens, or less for smaller models."
+    },
+    "context_target": {
+     "value": "ollama recommends at least 64,000 tokens of context for agents",
+     "source": "https://docs.ollama.com/context-length",
+     "label": "ollama: context length",
+     "checked": "2026-12-29",
+     "risk": "larger context windows require more memory",
+     "quote": "Tasks which require large context like web search, agents, and coding tools should be set to at least 64000 tokens."
+    },
+    "request_context": {
+     "value": "the model's explicit num_ctx setting overrides the input cap for ollama's request context",
+     "source": "https://docs.openclaw.ai/providers/ollama/advanced.md",
+     "label": "openclaw: ollama request context",
+     "checked": "2026-12-29",
+     "quote": "| `params.num_ctx` | Sets Ollama's request context. Wins over `contextTokens`. |"
+    },
+    "small_model_tools": {
+     "value": "use small models for trusted chat with tools off",
+     "source": "https://docs.openclaw.ai/gateway/security/prompt-injection.md",
+     "label": "openclaw: prompt injection and small models",
+     "checked": "2026-12-29",
+     "risk": "hidden instructions in untrusted content can trick a small model into unsafe actions",
+     "quote": "Do not use older or smaller models for agents that run tools or read untrusted content. They are much easier to trick."
+    },
+    "lmstudio_setup": {
+     "value": "lm studio setup requires a loaded model with tool training and at least 16k of context and never downloads a model",
+     "source": "https://docs.openclaw.ai/providers/lmstudio.md",
+     "label": "openclaw: lm studio setup",
+     "checked": "2026-12-29",
+     "quote": "Setup offers a loaded model only if LM Studio reports tool training and at least 16K of\n    context. It tests the model with a real reply before saving, and never downloads a model."
     }
    }
   },
@@ -748,6 +944,91 @@
      "checked": "2026-12-28",
      "command": "agents.defaults.modelPolicy.allow",
      "os": "any"
+    },
+    "reply_model": {
+     "value": "chat status shows the selected model and the model that answered when they differ",
+     "source": "https://docs.openclaw.ai/concepts/model-failover.md",
+     "label": "openclaw: model failover",
+     "checked": "2026-12-29",
+     "command": "/status",
+     "quote": "`/status` shows the selected model and, when different, the model that answered. Fallback never changes the selected model."
+    },
+    "browse_models": {
+     "value": "list providers in chat, then name a provider to see its model ids",
+     "source": "https://docs.openclaw.ai/concepts/models.md",
+     "label": "openclaw: browse models in chat",
+     "checked": "2026-12-29",
+     "command": "/models <provider>",
+     "quote": "`/model list` (or `/models`) lists providers, and `/models <provider>` lists model refs."
+    },
+    "inherited_change": {
+     "value": "chats and scheduled jobs that inherit a changed default use it on their next run",
+     "source": "https://docs.openclaw.ai/gateway/config-agents/models.md",
+     "label": "openclaw: who inherits a model change",
+     "checked": "2026-12-29",
+     "risk": "changing a default can also change the model used by scheduled jobs",
+     "quote": "Agent and global changes also affect sessions and cron jobs that inherit the default, from their next run."
+    },
+    "scope_flags": {
+     "value": "the session, agent and global flags override the configured scope. agent and global changes need owner or admin access",
+     "source": "https://docs.openclaw.ai/gateway/config-agents/models.md",
+     "label": "openclaw: model selection scope",
+     "checked": "2026-12-29",
+     "command": "/model openai/gpt-5.4 -s",
+     "quote": "The `/model` flags `-s`/`--session`, `-a`/`--agent`, and `-g`/`--global` override this setting. Agent and global changes need owner or administrator access."
+    },
+    "failed_save": {
+     "value": "a chat keeps the chosen model even when saving the default fails",
+     "source": "https://docs.openclaw.ai/tools/slash-commands.md",
+     "label": "openclaw: failed default model changes",
+     "checked": "2026-12-29",
+     "quote": "If writing the default fails, the session still uses the model you chose."
+    },
+    "inherit_default": {
+     "value": "inherit default removes an agent’s override. selecting the shared model by name pins it",
+     "source": "https://docs.openclaw.ai/web/control-ui/settings.md",
+     "label": "openclaw: restore the shared model for an agent",
+     "checked": "2026-12-29",
+     "quote": "**Inherit default** removes the override; picking the shared value pins it."
+    },
+    "clear_session": {
+     "value": "clear the session’s model choice and keep a compatible account",
+     "source": "https://docs.openclaw.ai/concepts/models.md",
+     "label": "openclaw: return a chat to the default model",
+     "checked": "2026-12-29",
+     "command": "/model default -s",
+     "quote": "`/model default -s` clears the session's model. A compatible account choice stays."
+    },
+    "empty_allow": {
+     "value": "an omitted or empty model allowlist lets you select any model",
+     "source": "https://docs.openclaw.ai/concepts/models.md",
+     "label": "openclaw: empty model allowlist",
+     "checked": "2026-12-29",
+     "risk": "emptying the list removes its restrictions on model selection",
+     "quote": "When `modelPolicy.allow` is omitted or empty, you can select any `provider/model`, even one that is not in the picker."
+    },
+    "add_fallback": {
+     "value": "add a backup model or alias to the shared fallback list",
+     "source": "https://docs.openclaw.ai/cli/models.md",
+     "label": "openclaw: add a fallback model",
+     "checked": "2026-12-29",
+     "command": "openclaw models fallbacks add <model-or-alias>",
+     "risk": "another provider can receive conversation history and charge its own rates",
+     "quote": "openclaw models fallbacks add <model-or-alias>"
+    },
+    "agent_backups": {
+     "value": "an agent with its own primary model needs its own fallback list",
+     "source": "https://docs.openclaw.ai/web/control-ui/settings.md",
+     "label": "openclaw: per-agent fallback models",
+     "checked": "2026-12-29",
+     "quote": "An agent with its own primary model and no fallbacks uses none."
+    },
+    "rate_limit_window": {
+     "value": "after a rate limit the working backup goes first for 10 minutes after its last use, up to 30 minutes total",
+     "source": "https://docs.openclaw.ai/concepts/model-failover.md",
+     "label": "openclaw: how long a rate-limit fallback stays first",
+     "checked": "2026-12-29",
+     "quote": "the fallback is tried first for 10 minutes after its last use, up to 30 minutes in total."
     }
    }
   },
@@ -842,6 +1123,107 @@
      "source": "https://docs.openclaw.ai/channels/whatsapp.md",
      "label": "openclaw: whatsapp",
      "checked": "2026-12-28"
+    },
+    "dm_policy": {
+     "value": "direct messages default to pairing when the policy is unset",
+     "source": "https://docs.openclaw.ai/channels/whatsapp.md",
+     "label": "openclaw: whatsapp direct message policy",
+     "checked": "2026-12-29",
+     "quote": "`channels.whatsapp.dmPolicy` (default `pairing`) and `allowFrom` follow the shared [DM policies](/channels/pairing#dm-policies)."
+    },
+    "classic_quickstart": {
+     "value": "classic quickstart defaults to an allowlist and asks for a phone number",
+     "source": "https://docs.openclaw.ai/start/onboarding.md",
+     "label": "openclaw: classic quickstart defaults",
+     "checked": "2026-12-29",
+     "quote": "Telegram and WhatsApp DMs default to **allowlist**: Telegram asks for a numeric Telegram user ID, WhatsApp asks for a phone number"
+    },
+    "allowlist_minimum": {
+     "value": "terminal setup for a separate whatsapp phone requires at least one sender in allowlist mode",
+     "source": "https://docs.openclaw.ai/releases/2026.12.18.md",
+     "label": "openclaw: whatsapp allowlist setup requirement",
+     "checked": "2026-12-29",
+     "quote": "Requires at least one sender when you set up a separate WhatsApp phone for allowlist-only messages in the terminal."
+    },
+    "group_sender_fallback": {
+     "value": "an omitted group sender list falls back to the configured direct message senders",
+     "source": "https://docs.openclaw.ai/channels/whatsapp.md",
+     "label": "openclaw: whatsapp group sender fallback",
+     "checked": "2026-12-29",
+     "risk": "a number listed for private messages can also trigger the assistant in eligible groups",
+     "quote": "If `groupAllowFrom` is unset, sender checks use `allowFrom` when it has entries."
+    },
+    "link_menu": {
+     "value": "scan the terminal qr from settings, linked devices, link a device on the whatsapp phone",
+     "source": "https://docs.openclaw.ai/install/daytona.md",
+     "label": "openclaw: whatsapp linked devices menu",
+     "checked": "2026-12-29",
+     "risk": "scanning links the whatsapp account selected on the phone",
+     "quote": "On your phone: **Settings → Linked Devices → Link a Device**, then scan the QR\ncode shown in the terminal."
+    },
+    "qr_expiry": {
+     "value": "start a new login for an expired qr and inspect the connection after a confirmation timeout",
+     "source": "https://docs.openclaw.ai/releases/2026.12.18.md",
+     "label": "openclaw: whatsapp qr expiry and confirmation timeouts",
+     "checked": "2026-12-29",
+     "quote": "Clarifies WhatsApp login messages so you know to start a new login for an expired or unavailable QR code, or check again if OpenClaw couldn’t confirm the connection in time."
+    },
+    "dm_sessions": {
+     "value": "direct messages share the agent’s main session by default",
+     "source": "https://docs.openclaw.ai/channels/whatsapp.md",
+     "label": "openclaw: whatsapp direct message sessions",
+     "checked": "2026-12-29",
+     "risk": "people messaging the same assistant can share conversation context",
+     "quote": "direct chats follow `session.dmScope` (default `main`, the agent main session)."
+    },
+    "logout": {
+     "value": "logout stops the account and deletes its saved sign-in",
+     "source": "https://docs.openclaw.ai/cli/channels.md",
+     "label": "openclaw: channel logout",
+     "checked": "2026-12-29",
+     "command": "openclaw channels logout --channel whatsapp",
+     "risk": "removes the saved sign-in without confirming that whatsapp revoked access",
+     "quote": "Logout stops the account and deletes its saved sign-in. It does not prove that the provider revoked the token."
+    },
+    "offline_replies": {
+     "value": "existing conversations can receive automatic replies to offline messages up to 20 minutes old",
+     "source": "https://docs.openclaw.ai/channels/whatsapp.md",
+     "label": "openclaw: whatsapp replies after reconnect",
+     "checked": "2026-12-29",
+     "risk": "restarting the gateway can trigger replies to earlier messages",
+     "quote": "after startup or reconnect, established sessions can auto-reply to offline messages up to 20 minutes old."
+    },
+    "daytona_enable": {
+     "value": "on daytona, an installed plugin without enable leaves whatsapp configured but untrusted",
+     "source": "https://docs.openclaw.ai/install/daytona.md",
+     "label": "openclaw: whatsapp on daytona",
+     "checked": "2026-12-29",
+     "command": "openclaw plugins enable whatsapp",
+     "quote": "Without `enable`, the Gateway reports the channel as configured but untrusted."
+    },
+    "named_login": {
+     "value": "add the account flag to link a specific whatsapp account",
+     "source": "https://docs.openclaw.ai/channels/whatsapp.md",
+     "label": "openclaw: whatsapp account selection",
+     "checked": "2026-12-29",
+     "command": "openclaw channels login --channel whatsapp --account work",
+     "quote": "Add `--account work` to link a specific account."
+    },
+    "proxy_timeout": {
+     "value": "for a 408 during qr login, verify the gateway proxy settings and exclusions",
+     "source": "https://docs.openclaw.ai/channels/whatsapp.md",
+     "label": "openclaw: whatsapp qr login behind a proxy",
+     "checked": "2026-12-29",
+     "quote": "If login fails with `status=408 Request Time-out` or a TLS socket disconnect before showing a usable QR, check that the Gateway process inherits the proxy environment and that `NO_PROXY` does not match `mmg.whatsapp.net`."
+    },
+    "relink": {
+     "value": "relink whatsapp when logs show a logout or status codes 409-515",
+     "source": "https://docs.openclaw.ai/gateway/health.md",
+     "label": "openclaw: whatsapp reconnection and logout",
+     "checked": "2026-12-29",
+     "command": "openclaw channels logout --channel whatsapp && openclaw channels login --channel whatsapp --verbose",
+     "risk": "logout clears the saved sign-in, so back up the account auth directory first",
+     "quote": "`openclaw channels logout --channel whatsapp && openclaw channels login --channel whatsapp --verbose` when status codes 409-515 or `loggedOut` appear in logs. For a named account, add `--account <id>` to both commands."
     }
    }
   },
@@ -888,6 +1270,29 @@
      "checked": "2026-12-28",
      "command": "openclaw pairing approve telegram <CODE>",
      "os": "any"
+    },
+    "account_confirmation": {
+     "value": "confirming a telegram account during setup allows private messages from that account alone",
+     "source": "https://docs.openclaw.ai/channels/telegram/setup.md",
+     "label": "openclaw: telegram account confirmation",
+     "checked": "2026-12-29",
+     "risk": "the confirmed account can message the agent without a separate pairing step",
+     "quote": "Setup then sets `dmPolicy: \"allowlist\"` with\n    only that account, so you can skip the pairing step below."
+    },
+    "empty_dm_allowlist": {
+     "value": "an empty sender list in allowlist mode drops all telegram private messages",
+     "source": "https://docs.openclaw.ai/channels/telegram/access-control.md",
+     "label": "openclaw: empty telegram sender list",
+     "checked": "2026-12-29",
+     "quote": "`dmPolicy: \"allowlist\"` with empty `allowFrom` passes config validation with a warning, and all DMs are dropped."
+    },
+    "control_ui": {
+     "value": "an authorized telegram account can open the control ui in a private chat when the gateway has a published https address",
+     "source": "https://docs.openclaw.ai/channels/telegram/mini-app.md",
+     "label": "openclaw: telegram control ui mini app",
+     "checked": "2026-12-29",
+     "command": "/controlui",
+     "quote": "Run `/controlui` in a DM with the bot, then tap **Open Control UI**."
     }
    }
   },
@@ -930,6 +1335,118 @@
      "source": "https://docs.openclaw.ai/channels/discord.md",
      "label": "openclaw: discord",
      "checked": "2026-12-28"
+    },
+    "guild_policy": {
+     "value": "discord servers use an allowlist by default",
+     "source": "https://docs.openclaw.ai/channels/discord/access-control.md",
+     "label": "openclaw: discord server access",
+     "checked": "2026-12-29",
+     "quote": "Guild handling is controlled by `channels.discord.groupPolicy` (`open`, `allowlist`, or `disabled`; see [Group policy](/channels/groups#group-policy)). The default when `channels.discord` exists is `allowlist`."
+    },
+    "mention_gate": {
+     "value": "server messages need a mention by default and a reply to the bot counts",
+     "source": "https://docs.openclaw.ai/channels/discord/access-control.md",
+     "label": "openclaw: discord mentions",
+     "checked": "2026-12-29",
+     "quote": "Guild messages are mention-gated by default. An explicit bot mention, a configured mention pattern, or a reply to the bot counts"
+    },
+    "channel_map": {
+     "value": "omitting the channel map allows all visible channels and adding an entry restricts access to listed channels",
+     "source": "https://docs.openclaw.ai/channels/discord/access-control.md",
+     "label": "openclaw: discord channel allowlists",
+     "checked": "2026-12-29",
+     "risk": "omitting the channel map can let the bot answer across the entire allowed server",
+     "quote": "A guild entry with no `channels` map lets the bot work in every channel it can see, subject to the guild's `requireMention` and `users` rules. **Adding even one channel entry turns the map into an allowlist**: any channel without an entry is denied."
+    },
+    "token_config": {
+     "value": "normal startup needs a discord channel block even with the token in the environment",
+     "source": "https://docs.openclaw.ai/channels/discord/access-control.md",
+     "label": "openclaw: discord token configuration",
+     "checked": "2026-12-29",
+     "quote": "Discord does not start from `DISCORD_BOT_TOKEN` alone; it needs a `channels.discord` block."
+    },
+    "mention_only": {
+     "value": "if discord denies message content access, turn off the request and keep mentions required",
+     "source": "https://docs.openclaw.ai/gateway/config-channels/community-chat.md",
+     "label": "openclaw: discord without message content access",
+     "checked": "2026-12-29",
+     "quote": "Set `false` only if Discord does not grant the Message Content intent. The bot then reads DMs and messages that mention it. Keep `requireMention: true` on every server channel."
+    },
+    "join_intro": {
+     "value": "openclaw introduces itself by default when it joins an allowed server",
+     "source": "https://docs.openclaw.ai/channels/discord/messaging.md",
+     "label": "openclaw: automatic discord introductions",
+     "checked": "2026-12-29",
+     "risk": "the bot can read recent messages and post an introduction without waiting for a mention",
+     "quote": "Introductions are on by default, apply only to newly joined servers, and never run in DMs. Set `channels.discord.joinIntro: false` to turn them off"
+    },
+    "pairing_expiry": {
+     "value": "a discord pairing code expires after one hour",
+     "source": "https://docs.openclaw.ai/channels/discord/setup.md",
+     "label": "openclaw: discord pairing codes",
+     "checked": "2026-12-29",
+     "quote": "Pairing codes expire after 1 hour. After approval, chat with your agent in a Discord DM."
+    },
+    "guild_override": {
+     "value": "the default account's server list overrides the shared list even when empty",
+     "source": "https://docs.openclaw.ai/channels/troubleshooting.md",
+     "label": "openclaw: discord server list precedence",
+     "checked": "2026-12-29",
+     "quote": "An explicit `channels.discord.accounts.default.guilds` map overrides the top-level map, even when empty."
+    },
+    "channel_probe": {
+     "value": "check a discord channel's permissions and mention rules by numeric id",
+     "source": "https://docs.openclaw.ai/cli/channels.md",
+     "label": "openclaw: discord channel permissions",
+     "checked": "2026-12-29",
+     "command": "openclaw channels capabilities --channel discord --target channel:123",
+     "quote": "openclaw channels capabilities --channel discord --target channel:123"
+    },
+    "intent_review": {
+     "value": "discord requires review at 10,000 unique users with access across servers",
+     "source": "https://support-dev.discord.com/hc/en-us/articles/4404772028055-Message-Content-Privileged-Intent-FAQ",
+     "label": "discord: privileged intent review",
+     "checked": "2026-12-29",
+     "quote": "If your app has fewer than 10,000 users, you may access Privileged Intents by enabling them in the Developer Portal. However, once your app reaches 10,000 users, your app requires review for continued access."
+    },
+    "personal_dm": {
+     "value": "for a personal bot, use a dm allowlist with your own id",
+     "source": "https://docs.openclaw.ai/channels/pairing.md",
+     "label": "openclaw: dm pairing policies",
+     "checked": "2026-12-29",
+     "quote": "For a one-owner bot, prefer `allowlist` with your own ID over relying on an\n  earlier pairing approval."
+    },
+    "application_id": {
+     "value": "set the application id manually if discord blocks or rate-limits the startup lookup",
+     "source": "https://docs.openclaw.ai/channels/discord/setup.md",
+     "label": "openclaw: discord setup",
+     "checked": "2026-12-29",
+     "quote": "If Discord blocks or rate-limits the application lookup at startup, set `channels.discord.applicationId` to the application ID from the Developer Portal."
+    },
+    "first_owner": {
+     "value": "the owner flag makes the sender the first command owner only if none exists",
+     "source": "https://docs.openclaw.ai/channels/pairing.md",
+     "label": "openclaw: pairing and command ownership",
+     "checked": "2026-12-29",
+     "command": "openclaw pairing approve discord CODE --owner",
+     "risk": "grants owner-only commands and access to exec approval prompts",
+     "quote": "Add `--owner` to also make the sender the first command owner when\n`commands.ownerAllowFrom` is empty. This grants owner-only commands and exec\napproval prompts."
+    },
+    "pending_limit": {
+     "value": "up to 3 pending dm pairing requests per channel account",
+     "source": "https://docs.openclaw.ai/channels/pairing.md",
+     "label": "openclaw: pending dm requests",
+     "checked": "2026-12-29",
+     "quote": "Pending DM pairing requests are capped at **3 per channel account**."
+    },
+    "no_mention": {
+     "value": "turn off the mention requirement for a private server",
+     "source": "https://docs.openclaw.ai/channels/discord/setup.md",
+     "label": "openclaw: discord replies without mentions",
+     "checked": "2026-12-29",
+     "command": "openclaw config set 'channels.discord.guilds.YOUR_SERVER_ID.requireMention' false",
+     "risk": "ordinary messages from allowed senders can trigger replies without a mention",
+     "quote": "openclaw config set 'channels.discord.guilds.YOUR_SERVER_ID.requireMention' false"
     }
    }
   },
@@ -1025,6 +1542,107 @@
      "checked": "2026-12-28",
      "command": "channels.imessage.cliPath",
      "os": "any"
+    },
+    "basic_mode": {
+     "value": "basic mode is the default and supports text, media, history and chat lists with sip on",
+     "source": "https://docs.openclaw.ai/channels/imessage/private-api.md",
+     "label": "openclaw: imessage basic mode",
+     "checked": "2026-12-29",
+     "quote": "**Basic mode** (default): send and receive text and media, read history, and list chats."
+    },
+    "mac_permissions": {
+     "value": "the process running imsg needs full disk access to read messages and automation to send them",
+     "source": "https://docs.openclaw.ai/channels/imessage/setup.md",
+     "label": "openclaw: imessage permissions",
+     "checked": "2026-12-29",
+     "quote": "Full Disk Access is required for the process context running OpenClaw/`imsg` (Messages DB access).\n- Automation permission is required to send messages through Messages.app."
+    },
+    "sip_scope": {
+     "value": "disabling sip affects the whole mac and stops ios apps from installing and running on apple silicon",
+     "source": "https://docs.openclaw.ai/channels/imessage/private-api.md",
+     "label": "openclaw: system integrity protection",
+     "checked": "2026-12-29",
+     "risk": "turning off sip removes protection against modified system code across the mac",
+     "quote": "SIP protects macOS from modified system code, and turning it off affects the whole Mac. **On Apple Silicon it also stops iOS apps from installing and running.**"
+    },
+    "migration": {
+     "value": "bluebubbles history and pairing approvals do not transfer, so pair again or allow trusted handles",
+     "source": "https://docs.openclaw.ai/channels/imessage-from-bluebubbles.md",
+     "label": "openclaw: bluebubbles migration",
+     "checked": "2026-12-29",
+     "quote": "**Pairing approvals do not transfer.** Senders approved only through pairing must pair again, or you add their handles to `allowFrom`.\n- **History does not transfer.** iMessage starts new sessions."
+    },
+    "group_senders": {
+     "value": "in allowlist mode an explicit empty group sender list blocks everyone and an omitted list uses the direct message allowlist",
+     "source": "https://docs.openclaw.ai/channels/imessage/access-control.md",
+     "label": "openclaw: imessage group sender allowlist",
+     "checked": "2026-12-29",
+     "quote": "If unset, `allowFrom` is used. An empty list, including an explicit `[]`, blocks every group sender."
+    },
+    "probe_scope": {
+     "value": "the imessage probe checks rpc and read access but cannot confirm that messages can send",
+     "source": "https://docs.openclaw.ai/channels/troubleshooting.md",
+     "label": "openclaw: imessage probe and send failures",
+     "checked": "2026-12-29",
+     "command": "openclaw channels status --probe --channel imessage",
+     "quote": "`channels status --probe` checks RPC and read access, not whether Messages can send, so a healthy probe and working inbound do not prove Messages Automation is allowed."
+    },
+    "pairing_expiry": {
+     "value": "pairing codes expire after 1 hour and repeat messages get no reply while approval is pending",
+     "source": "https://docs.openclaw.ai/channels/pairing.md",
+     "label": "openclaw: pairing code expiry",
+     "checked": "2026-12-29",
+     "quote": "**Expire after 1 hour**. The bot sends a pairing code only when it creates a new request. Repeat DMs from a sender with a pending request get no reply."
+    },
+    "inbound_attachments": {
+     "value": "incoming attachments are off by default and attachment-only messages can disappear without a log entry",
+     "source": "https://docs.openclaw.ai/channels/imessage/media.md",
+     "label": "openclaw: incoming imessage attachments",
+     "checked": "2026-12-29",
+     "quote": "inbound attachments are **off by default**"
+    },
+    "recovery_window": {
+     "value": "missed message recovery covers about 2 hours and at most 500 recent rows locally or about 15 minutes over ssh",
+     "source": "https://docs.openclaw.ai/channels/imessage/messaging.md",
+     "label": "openclaw: imessage recovery after a restart",
+     "checked": "2026-12-29",
+     "quote": "| Gateway on the Messages Mac                 | Up to about 2 hours old, at most the 500 most recent rows |\n| Remote Mac through an SSH `cliPath` wrapper | Up to about 15 minutes old"
+    },
+    "dm_policy": {
+     "value": "private messages use pairing by default",
+     "source": "https://docs.openclaw.ai/channels/imessage/access-control.md",
+     "label": "openclaw: imessage direct message policy",
+     "checked": "2026-12-29",
+     "quote": "`channels.imessage.dmPolicy` (default `pairing`)"
+    },
+    "bot_account": {
+     "value": "a dedicated macos user can run imsg through an ssh wrapper with per-account command and database paths",
+     "source": "https://docs.openclaw.ai/channels/imessage/deployment.md",
+     "label": "openclaw: dedicated imessage account",
+     "checked": "2026-12-29",
+     "quote": "4. Create an SSH wrapper so OpenClaw can run `imsg` in that user context.\n    5. Point `channels.imessage.accounts.<id>.cliPath` and `.dbPath` to that user profile."
+    },
+    "cli_path": {
+     "value": "the default command is imsg and a remote gateway needs an absolute path to its ssh wrapper",
+     "source": "https://docs.openclaw.ai/channels/imessage-from-bluebubbles.md",
+     "label": "openclaw: imsg command path",
+     "checked": "2026-12-29",
+     "quote": "Path to `imsg` (default `imsg`). If the Gateway is not on the Messages Mac, use an absolute path to an SSH wrapper on the Gateway host."
+    },
+    "cutover": {
+     "value": "test private messages, groups and attachments before deleting the bluebubbles server",
+     "source": "https://docs.openclaw.ai/announcements/bluebubbles-imessage.md",
+     "label": "openclaw: tests before removing bluebubbles",
+     "checked": "2026-12-29",
+     "risk": "openclaw has no bluebubbles channel to switch back to",
+     "quote": "Test DMs, groups, attachments, and any private API actions you depend on before deleting your old BlueBubbles server."
+    },
+    "ssh_automation": {
+     "value": "over ssh macos assigns automation to the ssh server and may offer no switch to allow sends",
+     "source": "https://docs.openclaw.ai/channels/imessage/setup.md",
+     "label": "openclaw: macos automation over ssh",
+     "checked": "2026-12-29",
+     "quote": "macOS assigns the Automation permission to the SSH server (`/usr/libexec/sshd-keygen-wrapper`), and System Settings may offer no switch for it."
     }
    }
   },
@@ -1188,6 +1806,85 @@
      "source": "https://docs.openclaw.ai/gateway/heartbeat.md",
      "label": "openclaw: heartbeat migration",
      "checked": "2026-12-28"
+    },
+    "list_all": {
+     "value": "include disabled jobs when looking for a heartbeat",
+     "source": "https://docs.openclaw.ai/automation/cron-jobs/troubleshooting.md",
+     "label": "openclaw: finding disabled automations",
+     "checked": "2026-12-29",
+     "command": "openclaw automations list --all",
+     "quote": "Use `openclaw automations list --all` to find disabled automations, and check run history."
+    },
+    "verified_backup": {
+     "value": "create a full archive and verify it before upgrading",
+     "source": "https://docs.openclaw.ai/cli/backup.md",
+     "label": "openclaw: verified backup",
+     "checked": "2026-12-29",
+     "command": "openclaw backup create --verify",
+     "risk": "the archive contains saved credentials and must stay private",
+     "quote": "openclaw backup create --verify"
+    },
+    "managed_update": {
+     "value": "a managed update that supports heartbeat migration moves compatible jobs automatically",
+     "source": "https://docs.openclaw.ai/releases/2026.11.5.md",
+     "label": "openclaw: automatic heartbeat migration",
+     "checked": "2026-12-29",
+     "quote": "Managed updates that support Heartbeat migration move compatible checks automatically."
+    },
+    "file_import": {
+     "value": "doctor moves instructions to scratch and valid tasks to jobs, then archives and removes the file",
+     "source": "https://docs.openclaw.ai/reference/templates/HEARTBEAT.md",
+     "label": "openclaw: importing the old heartbeat file",
+     "checked": "2026-12-29",
+     "risk": "the original file leaves the workspace and later edits to it have no effect",
+     "quote": "Doctor imports its instructions into monitor scratch, converts valid legacy `tasks:` entries into cron jobs, archives the original under the state directory, and removes the workspace file."
+    },
+    "blocked_import": {
+     "value": "lint identifies a blocked heartbeat file conversion",
+     "source": "https://docs.openclaw.ai/gateway/heartbeat.md",
+     "label": "openclaw: blocked heartbeat migration",
+     "checked": "2026-12-29",
+     "command": "openclaw doctor --lint",
+     "quote": "Doctor names the setting or `tasks:` block it could not convert, and `openclaw doctor --lint` reports `heartbeat-file-migration-blocked`."
+    },
+    "scratch_replace": {
+     "value": "setting scratch replaces the entire note",
+     "source": "https://docs.openclaw.ai/gateway/heartbeat.md",
+     "label": "openclaw: replacing automation scratch",
+     "checked": "2026-12-29",
+     "risk": "overwrites the existing note and sends the new text to the model on each turn",
+     "quote": "`--set` and `--file` replace all of the text. Add `--expected-revision <n>` to refuse the write if the scratch changed."
+    },
+    "empty_scratch": {
+     "value": "the empty scratch rule skips an explicitly empty note but still runs when the note is missing",
+     "source": "https://docs.openclaw.ai/automation/cron-jobs/payloads.md",
+     "label": "openclaw: empty and missing scratch",
+     "checked": "2026-12-29",
+     "quote": "Skip the turn when its stored scratch is explicitly empty. Missing scratch still runs."
+    },
+    "manual_run": {
+     "value": "run a job once without turning on its schedule",
+     "source": "https://docs.openclaw.ai/cli/cron.md",
+     "label": "openclaw: manual automation runs",
+     "checked": "2026-12-29",
+     "command": "openclaw automations run <job-id>",
+     "risk": "a manual run can use tokens and take actions even while the schedule is off",
+     "quote": "`run` starts the job now, even if it is disabled, and returns a `runId`. It does not enable the schedule. Interrupting the CLI does not stop the run."
+    },
+    "token_use": {
+     "value": "each proactive run that reaches the model uses a full agent turn",
+     "source": "https://docs.openclaw.ai/start/openclaw.md",
+     "label": "openclaw: proactive automation token use",
+     "checked": "2026-12-29",
+     "quote": "Checks run full agent turns, so shorter intervals use more tokens."
+    },
+    "change_interval": {
+     "value": "set an existing automation to run every two hours",
+     "source": "https://docs.openclaw.ai/help/faq/sessions-and-chats.md",
+     "label": "openclaw: changing the heartbeat interval",
+     "checked": "2026-12-29",
+     "command": "openclaw cron edit <job-id> --every 2h",
+     "quote": "openclaw cron edit <job-id> --every 2h"
     }
    }
   },
@@ -1400,6 +2097,187 @@
      "checked": "2026-12-28",
      "command": "/btw <question>",
      "os": "any"
+    },
+    "host_exec_default": {
+     "value": "commands on the gateway and nodes run without approval by default",
+     "source": "https://docs.openclaw.ai/tools/exec.md",
+     "label": "openclaw: shell command defaults",
+     "checked": "2026-12-29",
+     "risk": "shell commands can create, change or delete files without asking",
+     "quote": "By default, commands on the Gateway and nodes run without approval (`mode=full`)."
+    },
+    "tool_allow": {
+     "value": "a nonempty tool allowlist blocks unlisted tools. an empty list removes that filter and deny rules still apply",
+     "source": "https://docs.openclaw.ai/gateway/sandbox-vs-tool-policy-vs-elevated.md",
+     "label": "openclaw: tool allowlist rules",
+     "checked": "2026-12-29",
+     "risk": "an empty allowlist does not turn off all tools",
+     "quote": "`deny` always wins. If `allow` is not empty, everything else is blocked."
+    },
+    "config_validate": {
+     "value": "checks settings without changing them or starting the gateway",
+     "source": "https://docs.openclaw.ai/cli/config.md",
+     "label": "openclaw: validate settings",
+     "checked": "2026-12-29",
+     "command": "openclaw config validate",
+     "quote": "Checks the config without changing it or starting the Gateway. It exits `1` if there is a problem."
+    },
+    "chat_tools": {
+     "value": "lists the tools available to the agent in the current conversation",
+     "source": "https://docs.openclaw.ai/tools/slash-commands.md",
+     "label": "openclaw: available tools in chat",
+     "checked": "2026-12-29",
+     "command": "/tools",
+     "quote": "`/tools` lists what the agent can use in this conversation. The list can change with the agent, channel, thread,\nsender, or model."
+    },
+    "channels_probe": {
+     "value": "runs a live connection check for configured channels",
+     "source": "https://docs.openclaw.ai/cli/channels.md",
+     "label": "openclaw: live channel connection check",
+     "checked": "2026-12-29",
+     "command": "openclaw channels status --probe",
+     "quote": "It does not contact the Gateway; use `channels status --probe` for a live check."
+    },
+    "automatic_replies": {
+     "value": "openclaw posts replies automatically when tool policy blocks the message tool",
+     "source": "https://docs.openclaw.ai/gateway/config-channels/mention-gating-and-history.md",
+     "label": "openclaw: automatic chat replies",
+     "checked": "2026-12-29",
+     "quote": "If tool policy blocks the message tool, replies are posted automatically and `openclaw doctor` warns."
+    },
+    "profile_extras": {
+     "value": "a tool profile accepts extra tools through `alsoAllow`, which cannot share an object with `allow`",
+     "source": "https://docs.openclaw.ai/gateway/config-tools/tool-policy.md",
+     "label": "openclaw: tool profiles and extra tools",
+     "checked": "2026-12-29",
+     "quote": "Do not set `allow` and `alsoAllow` in the same place. Validation rejects it. Use\n`profile` with `alsoAllow`, or `allow` on its own."
+    },
+    "chat_catalog": {
+     "value": "lists available chat commands or searches the list by keyword",
+     "source": "https://docs.openclaw.ai/tools/slash-commands.md",
+     "label": "openclaw: chat command search",
+     "checked": "2026-12-29",
+     "command": "/commands [words]",
+     "quote": "`/commands [words]` | Show the generated command catalog, or search it"
+    },
+    "doctor_lint": {
+     "value": "lint leaves settings and state unchanged while plain doctor can update them",
+     "source": "https://docs.openclaw.ai/cli/doctor.md",
+     "label": "openclaw: read-only diagnosis",
+     "checked": "2026-12-29",
+     "command": "openclaw doctor --lint",
+     "quote": "Plain `openclaw doctor` can also update old config and state. Use `--lint` if nothing may change."
+    },
+    "channel_stop_queue": {
+     "value": "a channel stop cancels waiting turns you control and keeps messages sent afterwards",
+     "source": "https://docs.openclaw.ai/concepts/queue.md",
+     "label": "openclaw: canceling queued channel messages",
+     "checked": "2026-12-29",
+     "command": "/stop",
+     "risk": "waiting requests can be canceled along with the current run",
+     "quote": "`/stop`, or `chat.abort` without a `runId`, cancels the queued turns you may control, then aborts the active runs. Messages sent after the stop are kept."
+    },
+    "browser_stop_queue": {
+     "value": "stopping a reply in the control ui keeps the draft and queued messages",
+     "source": "https://docs.openclaw.ai/web/control-ui/chat.md",
+     "label": "openclaw: browser stop behavior",
+     "checked": "2026-12-29",
+     "command": "/stop",
+     "risk": "requests already queued can run after the current reply stops",
+     "quote": "**Stop** and `/stop` end the current turn and its sub-agents. Your draft and queued messages are kept."
+    },
+    "reset_goal": {
+     "value": "starting fresh or resetting the current session clears its goal",
+     "source": "https://docs.openclaw.ai/tools/goal.md",
+     "label": "openclaw: goals after a reset",
+     "checked": "2026-12-29",
+     "risk": "the agent loses the objective attached to the session",
+     "quote": "`/new` and `/reset` clear the session goal."
+    },
+    "reset_history": {
+     "value": "chat resets keep the earlier transcript until disk cleanup can remove it",
+     "source": "https://docs.openclaw.ai/reference/session-management-compaction/maintenance.md",
+     "label": "openclaw: transcript retention after a reset",
+     "checked": "2026-12-29",
+     "risk": "old reset archives can be removed when storage exceeds its budget",
+     "quote": "Reset (`/new`, `/reset`, automatic reset) | Keeps the earlier transcript. The disk budget can remove it later."
+    },
+    "status_usage": {
+     "value": "shows remaining provider quota from the terminal",
+     "source": "https://docs.openclaw.ai/cli.md",
+     "label": "openclaw: remaining provider quota",
+     "checked": "2026-12-29",
+     "command": "openclaw status --usage",
+     "quote": "`openclaw status --usage` and the Control UI show how much of your provider quota is\nleft."
+    },
+    "restart_ack": {
+     "value": "a successful safe restart request still needs a gateway status check",
+     "source": "https://docs.openclaw.ai/cli/gateway/restart-and-supervision.md",
+     "label": "openclaw: safe restart exit code",
+     "checked": "2026-12-29",
+     "command": "openclaw gateway restart --safe",
+     "risk": "the command can succeed before the gateway restarts",
+     "quote": "With `--safe`, exit code `0` means only that the restart was requested."
+    },
+    "reset_preview": {
+     "value": "previews the databases, sessions and archives that a terminal reset would remove",
+     "source": "https://docs.openclaw.ai/cli/reset.md",
+     "label": "openclaw: local reset preview",
+     "checked": "2026-12-29",
+     "command": "openclaw reset --dry-run",
+     "quote": "Show what would be removed, including databases, sessions, and archive files."
+    },
+    "backup_verify": {
+     "value": "creates a backup archive and verifies it after writing",
+     "source": "https://docs.openclaw.ai/cli/backup.md",
+     "label": "openclaw: verified backup",
+     "checked": "2026-12-29",
+     "command": "openclaw backup create --verify",
+     "risk": "the archive contains credentials and skips managed chat worktrees",
+     "quote": "Verify the archive after writing it. Always on with `--to`."
+    },
+    "terminal_stop_queue": {
+     "value": "in terminal chat, esc lets the next queued item start while a session-wide /stop clears the queue",
+     "source": "https://docs.openclaw.ai/web/tui.md",
+     "label": "openclaw: terminal chat queue",
+     "checked": "2026-12-29",
+     "command": "/stop",
+     "risk": "clears queued messages when stopping the whole session",
+     "quote": "Esc stops the current run, and the next queued item starts. `/stop` also clears the queue."
+    },
+    "reset_queue": {
+     "value": "/new and /reset cancel waiting messages and discard waiting command results",
+     "source": "https://docs.openclaw.ai/concepts/session-controller.md",
+     "label": "openclaw: session reset and waiting work",
+     "checked": "2026-12-29",
+     "risk": "queued messages and pending command results are lost",
+     "quote": "| Reset (`/new`, `/reset`, `sessions.reset`) | Stops                      | Canceled         | Discarded                         | Stopped                      |"
+    },
+    "restart_environment": {
+     "value": "a safe restart can keep old environment variables, so use a plain restart after changing them",
+     "source": "https://docs.openclaw.ai/cli/gateway/restart-and-supervision.md",
+     "label": "openclaw: gateway restart and environment variables",
+     "checked": "2026-12-29",
+     "command": "openclaw gateway restart",
+     "risk": "a plain restart interrupts replies in progress",
+     "quote": "A `--safe` restart can also keep the old environment\nvariables of the process. After you change those, use a plain restart."
+    },
+    "backup_skipped_logs": {
+     "value": "backup archives skip completed transcripts and logs in the session, cron run and log folders",
+     "source": "https://docs.openclaw.ai/cli/backup.md",
+     "label": "openclaw: files omitted from backup archives",
+     "checked": "2026-12-29",
+     "risk": "a verified archive cannot restore these skipped files",
+     "quote": "These files change while OpenClaw runs, so archives skip them. **This includes completed `.jsonl` transcripts and logs in these folders.** Copy them separately if you need them."
+    },
+    "uninstall_selection": {
+     "value": "the interactive uninstaller preselects only the gateway service",
+     "source": "https://docs.openclaw.ai/install/uninstall.md",
+     "label": "openclaw: uninstall defaults",
+     "checked": "2026-12-29",
+     "command": "openclaw uninstall",
+     "risk": "selecting state or workspace permanently removes the corresponding local data",
+     "quote": "The prompt preselects only the Gateway service. To remove everything, also select\nstate, workspace, and app, or run `openclaw uninstall --all`."
     }
    }
   },
@@ -1578,6 +2456,119 @@
      "checked": "2026-12-28",
      "command": "openclaw gateway status --deep",
      "os": "macos"
+    },
+    "headless_mac": {
+     "value": "the mac launchagent needs a desktop login and openclaw ships no system launchdaemon",
+     "source": "https://docs.openclaw.ai/start/wizard-cli-reference.md",
+     "label": "openclaw: mac service requirements",
+     "checked": "2026-12-29",
+     "quote": "macOS: LaunchAgent\n      - Requires logged-in user session; for headless, use a custom LaunchDaemon (not shipped)."
+    },
+    "profile_label": {
+     "value": "the default label is ai.openclaw.gateway and named profiles use ai.openclaw.<profile>",
+     "source": "https://docs.openclaw.ai/gateway.md",
+     "label": "openclaw: mac gateway labels",
+     "checked": "2026-12-29",
+     "quote": "The LaunchAgent label is `ai.openclaw.gateway`, or `ai.openclaw.<profile>` for a named profile."
+    },
+    "app_background": {
+     "value": "the mac app starts and stops its gateway with the app by default",
+     "source": "https://docs.openclaw.ai/platforms/mac/bundled-gateway.md",
+     "label": "openclaw: mac app defaults",
+     "checked": "2026-12-29",
+     "quote": "On a fresh setup, the Gateway starts and stops with the app."
+    },
+    "install_service": {
+     "value": "install starts the service without waiting for it to be ready",
+     "source": "https://docs.openclaw.ai/cli/gateway.md",
+     "label": "openclaw: install the gateway service",
+     "checked": "2026-12-29",
+     "command": "openclaw gateway install",
+     "quote": "`openclaw gateway install` starts the service but does not wait until it is ready."
+    },
+    "next_login": {
+     "value": "a stopped mac service returns at login unless you disabled it",
+     "source": "https://docs.openclaw.ai/cli/gateway/service.md",
+     "label": "openclaw: mac service at login",
+     "checked": "2026-12-29",
+     "quote": "On macOS, the service starts again at the next login. `gateway stop --disable`\n  keeps it off until you run `gateway start`."
+    },
+    "port_listener": {
+     "value": "shows the process listening on the gateway port",
+     "source": "https://docs.openclaw.ai/gateway/stable-https-url.md",
+     "label": "openclaw: gateway port listener",
+     "checked": "2026-12-29",
+     "command": "lsof -nP -iTCP:<port> -sTCP:LISTEN",
+     "quote": "lsof -nP -iTCP:<port> -sTCP:LISTEN"
+    },
+    "service_port": {
+     "value": "an installed gateway keeps its old port until you update the service",
+     "source": "https://docs.openclaw.ai/gateway.md",
+     "label": "openclaw: change a saved service port",
+     "checked": "2026-12-29",
+     "command": "openclaw gateway install --force --port <port>",
+     "risk": "replaces the launcher and managed environment and may restart a running gateway",
+     "quote": "Installed services keep their port. After changing `gateway.port`, run `openclaw gateway install --force --port <port>` with the Gateway's profile, container, and environment."
+    },
+    "require_rpc": {
+     "value": "with --require-rpc a failed gateway read returns a nonzero exit code",
+     "source": "https://docs.openclaw.ai/cli/gateway/query.md",
+     "label": "openclaw: verify a gateway repair",
+     "checked": "2026-12-29",
+     "command": "openclaw gateway status --deep --require-rpc",
+     "quote": "Exit code `0` means the command finished, not that the Gateway is healthy. In\n  scripts and after repairs, use `gateway status --deep --require-rpc`. It exits\n  non-zero when the read check fails."
+    },
+    "node_uninstall": {
+     "value": "remove the node service only if the mac does not need node features",
+     "source": "https://docs.openclaw.ai/gateway/troubleshooting/gateway-service-and-process.md",
+     "label": "openclaw: duplicate gateway and node launchagents",
+     "checked": "2026-12-29",
+     "command": "openclaw node uninstall",
+     "risk": "removes the node service",
+     "quote": "If this Mac does not need node features, remove the node service. **Skip this step** if you use them:"
+    },
+    "system_inspect": {
+     "value": "inspect a system launchdaemon by its label",
+     "source": "https://docs.openclaw.ai/cli/doctor/recovery.md",
+     "label": "openclaw: inspect a system launchdaemon",
+     "checked": "2026-12-29",
+     "command": "sudo launchctl print system/<label>",
+     "quote": "OpenClaw does not manage system LaunchDaemons. Inspect it with `sudo launchctl print system/<label>` and stop it with the tool that installed it, or keep it as described below."
+    },
+    "system_bootout": {
+     "value": "unload the conflicting system job and move its plist before installing the user launchagent",
+     "source": "https://docs.openclaw.ai/gateway.md",
+     "label": "openclaw: switch from a system launchdaemon to a launchagent",
+     "checked": "2026-12-29",
+     "command": "sudo launchctl bootout system/<label>",
+     "risk": "unloads the system job that runs the gateway",
+     "quote": "To use the LaunchAgent, unload the system job with `sudo launchctl bootout system/<label>`, remove or relocate its actual plist, sign in to the macOS desktop as the target user, then run `openclaw gateway install`."
+    },
+    "doctor_cleanup": {
+     "value": "interactive doctor asks before removing old or duplicate services and --fix skips this cleanup",
+     "source": "https://docs.openclaw.ai/gateway/doctor/gateway-and-services.md",
+     "label": "openclaw: review old and duplicate gateway services",
+     "checked": "2026-12-29",
+     "command": "openclaw doctor",
+     "risk": "confirming cleanup stops and removes the selected services",
+     "quote": "Run `openclaw doctor` interactively to review legacy and extra gateway services (launchd/systemd/schtasks). Doctor names the services it can stop and remove; press Enter or choose **No** to keep them. `--fix` skips this cleanup."
+    },
+    "doctor_fix": {
+     "value": "doctor --fix applies repairs without prompts and restarts the managed gateway once",
+     "source": "https://docs.openclaw.ai/gateway/doctor/gateway-and-services.md",
+     "label": "openclaw: automatic gateway service repairs",
+     "checked": "2026-12-29",
+     "command": "openclaw doctor --fix",
+     "risk": "restarts the managed gateway even when nothing changed",
+     "quote": "Applies recommended repairs without prompts. Restarts the managed Gateway once, even when nothing changed."
+    },
+    "default_profile": {
+     "value": "select the default profile explicitly in each mac terminal",
+     "source": "https://docs.openclaw.ai/platforms/mac/switch-to-npm.md",
+     "label": "openclaw: selecting the default mac profile",
+     "checked": "2026-12-29",
+     "command": "export OPENCLAW_PROFILE=default",
+     "quote": "In every terminal you use for these steps, including rollback, first run\n`export OPENCLAW_PROFILE=default`, or `export OPENCLAW_PROFILE=<name>` for a named\nprofile."
     }
    }
   },
@@ -1629,6 +2620,13 @@
      "command": "sandboxMode: \"off\"",
      "os": "any",
      "risk": "removes the sandbox for that chat"
+    },
+    "docker_network": {
+     "value": "docker tool containers have no network access by default",
+     "source": "https://docs.openclaw.ai/gateway/sandboxing/docker-backend.md",
+     "label": "openclaw: docker sandbox defaults",
+     "checked": "2026-12-29",
+     "quote": "By default, containers have no network, a read-only root, no Linux capabilities, and\n`no-new-privileges`."
     }
    }
   },
@@ -1846,6 +2844,115 @@
      "source": "https://hermesagent.com/docs/user-guide/mobile.md",
      "label": "hermes: mobile",
      "checked": "2026-12-28"
+    },
+    "user_service": {
+     "value": "the linux user service tries to enable linger without sudo for logout and boot",
+     "source": "https://hermesagent.com/docs/user-guide/mobile.md",
+     "label": "hermes: background gateway on linux",
+     "checked": "2026-12-29",
+     "command": "hermes gateway install",
+     "quote": "`hermes gateway install` tries `loginctl enable-linger <user>` without `sudo` first so the user service survives logout and starts at boot."
+    },
+    "system_restart": {
+     "value": "a system service needs root for every restart",
+     "source": "https://hermesagent.com/docs/user-guide/messaging.md",
+     "label": "hermes: linux gateway services",
+     "checked": "2026-12-29",
+     "quote": "A system service needs root for every restart"
+    },
+    "docker_memory": {
+     "value": "the container needs 1 gb of memory without browser tools and at least 2 gb with them",
+     "source": "https://hermesagent.com/docs/user-guide/docker.md",
+     "label": "hermes: docker setup",
+     "checked": "2026-12-29",
+     "quote": "If you don't need browser tools, 1 GB is sufficient. With browser tools active, allocate at least 2 GB."
+    },
+    "local_files": {
+     "value": "the default local terminal has the same file access as the linux account running hermes",
+     "source": "https://hermesagent.com/docs/user-guide/profiles.md",
+     "label": "hermes: file access on the local backend",
+     "checked": "2026-12-29",
+     "quote": "On the default `local` terminal backend, the agent still has the same filesystem access as your user account."
+    },
+    "docker_gateway": {
+     "value": "run the gateway in the background without publishing a port",
+     "source": "https://hermesagent.com/docs/user-guide/docker.md",
+     "label": "hermes: docker setup",
+     "checked": "2026-12-29",
+     "command": "docker run -d --name hermes --restart unless-stopped -v ~/.hermes:/opt/data nousresearch/hermes-agent gateway run",
+     "risk": "the mounted directory contains credentials and chat history",
+     "quote": "docker run -d \\\n  --name hermes \\\n  --restart unless-stopped \\\n  -v ~/.hermes:/opt/data \\\n  nousresearch/hermes-agent gateway run"
+    },
+    "telegram_backlog": {
+     "value": "telegram queues messages for up to 24 hours and hermes answers the backlog on startup by default",
+     "source": "https://hermesagent.com/docs/user-guide/messaging/telegram.md",
+     "label": "hermes: telegram messages after a restart",
+     "checked": "2026-12-29",
+     "quote": "Messages sent while the gateway is off (a desktop shut down overnight, a\nrestart, an update) wait in Telegram's Bot API queue for up to 24 hours. By\ndefault the adapter keeps that queue on a cold boot and answers the backlog\nin order once it starts"
+    },
+    "webapp_link": {
+     "value": "a private web app link works once and expires after 60 seconds",
+     "source": "https://hermesagent.com/docs/reference/cli-commands.md",
+     "label": "hermes: web app links",
+     "checked": "2026-12-29",
+     "command": "hermes webapp --no-open",
+     "risk": "the link signs the browser in as you",
+     "quote": "The link is valid for 60 seconds and works once"
+    },
+    "gateway_budget": {
+     "value": "$5 a month",
+     "source": "https://hermesagent.com/docs/guides/team-telegram-assistant.md",
+     "label": "hermes: telegram gateway prerequisites",
+     "checked": "2026-12-29",
+     "quote": "A $5/month VPS is plenty for running the gateway."
+    },
+    "cloud_requirement": {
+     "value": "deployment needs an active subscription or at least $2 in credits",
+     "source": "https://portal.nousresearch.com/cloud",
+     "label": "nous portal: hermes cloud deployment",
+     "checked": "2026-12-29",
+     "quote": "$2 minimum in credits, or an active subscription, to deploy a Cloud Agent."
+    },
+    "model_context": {
+     "value": "choose a model with at least 64,000 tokens of context",
+     "source": "https://hermesagent.com/docs/getting-started/quickstart.md",
+     "label": "hermes: model requirements",
+     "checked": "2026-12-29",
+     "quote": "Hermes Agent requires a model with at least **64,000 tokens** of context."
+    },
+    "pairing_approve": {
+     "value": "approving a pairing code grants lasting access on that platform",
+     "source": "https://hermesagent.com/docs/user-guide/security.md",
+     "label": "hermes: direct message pairing",
+     "checked": "2026-12-29",
+     "command": "hermes pairing approve <platform> <code>",
+     "risk": "the approved sender can message your agent until you revoke access",
+     "quote": "The bot owner runs `hermes pairing approve <platform> <code>` on the CLI\n4. The user is permanently approved for that platform"
+    },
+    "update_restart": {
+     "value": "restart the gateway once after updating to load the regenerated systemd unit",
+     "source": "https://hermesagent.com/docs/user-guide/messaging.md",
+     "label": "hermes: gateway restart after updates",
+     "checked": "2026-12-29",
+     "command": "hermes gateway restart",
+     "quote": "After updating Hermes, run `hermes gateway restart` once so the running service picks up the regenerated unit that contains the `ExecStop=` line"
+    },
+    "docker_webapp_host": {
+     "value": "set webapp.host to 0.0.0.0 inside docker so the published port can reach it",
+     "source": "https://hermesagent.com/docs/user-guide/docker.md",
+     "label": "hermes: web app inside docker",
+     "checked": "2026-12-29",
+     "risk": "a non-loopback host requires a web app sign-in provider",
+     "quote": "Keep `host: 0.0.0.0` inside a container. The default (`127.0.0.1`) is the container's own loopback, which neither a published host port nor a reverse proxy in another container can reach."
+    },
+    "docker_webapp_port": {
+     "value": "publish the docker web app port on the host's loopback address only",
+     "source": "https://hermesagent.com/docs/user-guide/docker.md",
+     "label": "hermes: private docker port binding",
+     "checked": "2026-12-29",
+     "command": "-p 127.0.0.1:9120:9120",
+     "risk": "publishing plain http directly to the internet exposes session tokens",
+     "quote": "bind published ports to loopback (`-p 127.0.0.1:9120:9120`) behind a host TLS reverse proxy"
     }
    }
   },
@@ -1900,6 +3007,114 @@
      "command": "hermes webapp register",
      "os": "any",
      "risk": "do not expose it without tls"
+    },
+    "local_link": {
+     "value": "a local webapp link works once within 60 seconds and signs in one browser tab",
+     "source": "https://hermesagent.com/docs/user-guide/desktop.md",
+     "label": "hermes: local webapp sign-in",
+     "checked": "2026-12-29",
+     "risk": "an unused link signs a browser in as you",
+     "quote": "On loopback (`127.0.0.1`), `hermes webapp` mints a link valid for 60 seconds and a single use. The browser exchanges it for a tab-scoped sign-in that survives reloads and gateway restarts."
+    },
+    "webapp_status": {
+     "value": "show whether the gateway serves the webapp and at which address",
+     "source": "https://hermesagent.com/docs/user-guide/desktop.md",
+     "label": "hermes: webapp status",
+     "checked": "2026-12-29",
+     "command": "hermes webapp --status",
+     "quote": "**Checking status (`hermes webapp --status`).** Shows whether the gateway is serving the Webapp and at which address."
+    },
+    "migrated_address": {
+     "value": "the webapp takes over the old dashboard address and port after migration",
+     "source": "https://hermesagent.com/docs/user-guide/features/web-dashboard.md",
+     "label": "hermes: address after migration",
+     "checked": "2026-12-29",
+     "quote": "The gateway's Webapp takes over the **existing address** of `hermes dashboard` or `hermes serve`.\nIf the dashboard runs on `:9119` and the Webapp already runs on `:9120`, the Webapp moves to\n`:9119`."
+    },
+    "apply_backend": {
+     "value": "apply the move from a standalone backend to the gateway after reviewing the plan",
+     "source": "https://hermesagent.com/docs/user-guide/features/web-dashboard.md",
+     "label": "hermes: apply a backend migration",
+     "checked": "2026-12-29",
+     "command": "hermes gateway migrate --backends --apply",
+     "risk": "stops the old backend and replaces its dashboard pages at that address",
+     "quote": "hermes gateway migrate --backends --apply   # make the move after reviewing the plan"
+    },
+    "restore_backend": {
+     "value": "undo a finished automatic move unless the backed-up settings changed afterwards",
+     "source": "https://hermesagent.com/docs/user-guide/features/web-dashboard.md",
+     "label": "hermes: restore a dashboard backend",
+     "checked": "2026-12-29",
+     "command": "hermes gateway migrate --backends --restore",
+     "risk": "restores the previous settings and service from migration backups",
+     "quote": "**To undo a finished move**, run `hermes gateway migrate --backends --restore`. It puts back\n  `config.yaml` and `.env` from the backups, the gateway service as it was, and the old backend on its\n  address with the enablement it had. It refuses when one of those files changed after the move"
+    },
+    "full_gateway": {
+     "value": "opening the webapp replaces a chats-only gateway with the full gateway",
+     "source": "https://hermesagent.com/docs/user-guide/features/web-dashboard.md",
+     "label": "hermes: starting the full gateway",
+     "checked": "2026-12-29",
+     "risk": "configured messaging channels and scheduled jobs can start automatically",
+     "quote": "Starting the full gateway later (an installed gateway service, `hermes gateway run`, Hermes Desktop, or `hermes webapp`) replaces the sessions-only one, so your bots and scheduled jobs come up."
+    },
+    "register_url": {
+     "value": "register the https tunnel address with nous portal and save the webapp public url",
+     "source": "https://hermesagent.com/docs/user-guide/features/webapp-auth.md",
+     "label": "hermes: register a webapp address",
+     "checked": "2026-12-29",
+     "command": "hermes webapp register --public-url https://<machine>.<tailnet>.ts.net",
+     "risk": "the registered address enables remote sign-in to the agent and host terminal",
+     "quote": "`--public-url URL` | Register `<public_url>/auth/callback` for a reverse proxy or tunnel. Sets `webapp.enabled: true` and `webapp.public_url`."
+    },
+    "sign_in_check": {
+     "value": "the status endpoint reports whether sign-in is required and which providers are available",
+     "source": "https://hermesagent.com/docs/user-guide/features/webapp-auth.md",
+     "label": "hermes: verify webapp sign-in",
+     "checked": "2026-12-29",
+     "command": "curl -s http://<host>:9120/api/status | jq '.auth_required, .auth_providers'",
+     "quote": "curl -s http://<host>:9120/api/status | jq '.auth_required, .auth_providers'\n# true\n# [\"nous\"]"
+    },
+    "adopt_chats": {
+     "value": "bring older chats under the gateway so they can continue in the browser",
+     "source": "https://hermesagent.com/docs/user-guide/desktop.md",
+     "label": "hermes: continue older chats in the webapp",
+     "checked": "2026-12-29",
+     "command": "hermes sessions adopt",
+     "quote": "Chats written before the gateway owned sessions show their history but cannot be continued from the\nbrowser until they are adopted: run `hermes sessions adopt` once on the host"
+    },
+    "sign_out": {
+     "value": "sign out every browser and revoke unused local webapp links",
+     "source": "https://hermesagent.com/docs/user-guide/features/webapp-auth.md",
+     "label": "hermes: sign out all browsers",
+     "checked": "2026-12-29",
+     "command": "hermes webapp --sign-out",
+     "risk": "disconnects every active webapp session",
+     "quote": "run `hermes webapp --sign-out` on the host. It closes active Webapp sockets (including Agent Screen viewers), revokes one-use loopback links, and forces every browser logged in through the sign-in gate to sign in again."
+    },
+    "parallel_port": {
+     "value": "after migration the old dashboard can run alongside the gateway on a different port with separate chats",
+     "source": "https://hermesagent.com/docs/user-guide/features/web-dashboard.md",
+     "label": "hermes: keeping or restoring the dashboard",
+     "checked": "2026-12-29",
+     "command": "hermes dashboard --port 8080",
+     "quote": "Its message offers `--port <other>` to run it beside the gateway."
+    },
+    "gateway_service": {
+     "value": "install the gateway as a background service for remote access",
+     "source": "https://hermesagent.com/docs/user-guide/desktop.md",
+     "label": "hermes: keeping the remote gateway running",
+     "checked": "2026-12-29",
+     "command": "hermes gateway install",
+     "quote": "install it as a service (`hermes gateway install`) so it survives logout and reboots."
+    },
+    "register_lan": {
+     "value": "register direct lan access with nous portal and clear the public url",
+     "source": "https://hermesagent.com/docs/user-guide/features/webapp-auth.md",
+     "label": "hermes: direct lan registration",
+     "checked": "2026-12-29",
+     "command": "hermes webapp register --lan",
+     "risk": "plain http leaves traffic unencrypted and disables browser features that require https",
+     "quote": "Register for LAN / Tailscale access (`http://<ip>:<port>/auth/callback`). Sets `webapp.enabled: true` and `webapp.host: 0.0.0.0` (preserving an existing specific IP), and clears `webapp.public_url`."
     }
    }
   },
@@ -2028,6 +3243,13 @@
      "checked": "2026-12-28",
      "command": "hermes kanban boards create <slug>",
      "os": "any"
+    },
+    "kept_worktree": {
+     "value": "a kanban task using a git worktree keeps its working directory on completion",
+     "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
+     "label": "hermes: kanban worktree retention",
+     "checked": "2026-12-29",
+     "quote": "a git worktree under `.worktrees/<id>/` for coding tasks. Use `worktree:<path>` to pin the exact target path. Worker-side `git worktree add` creates it, using `--branch` when provided. **Preserved on completion.**"
     }
    }
   },
@@ -2129,6 +3351,45 @@
      "checked": "2026-12-28",
      "command": "hermes fallback add",
      "os": "any"
+    },
+    "claude_oauth": {
+     "value": "anthropic oauth requires claude max and purchased extra usage credits, leaving the base allowance untouched",
+     "source": "https://hermesagent.com/docs/integrations/providers.md",
+     "label": "hermes: claude max billing",
+     "checked": "2026-12-29",
+     "risk": "hermes can spend extra credits while the included max allowance is still unused",
+     "quote": "**It only works if you're on a Claude Max plan and have purchased extra usage credits.** The base Max plan allowance (the usage included in Claude Code by default) is not consumed by Hermes"
+    },
+    "claude_pro": {
+     "value": "claude pro cannot use the built-in anthropic oauth sign-in",
+     "source": "https://hermesagent.com/docs/integrations/providers.md",
+     "label": "hermes: claude pro eligibility",
+     "checked": "2026-12-29",
+     "quote": "Claude Pro subscribers cannot use this path."
+    },
+    "anthropic_key": {
+     "value": "an anthropic api key bills its organization per token independently of a claude subscription",
+     "source": "https://hermesagent.com/docs/integrations/providers.md",
+     "label": "hermes: anthropic api key billing",
+     "checked": "2026-12-29",
+     "risk": "api charges are separate from the claude subscription",
+     "quote": "requests are billed pay-per-token against that key's organization (standard API pricing, independent of any Claude subscription)."
+    },
+    "claude_code_alias": {
+     "value": "the claude-code provider flag selects the built-in anthropic provider",
+     "source": "https://hermesagent.com/docs/integrations/providers.md",
+     "label": "hermes: anthropic provider aliases",
+     "checked": "2026-12-29",
+     "command": "--provider claude-code",
+     "quote": "`--provider claude` and `--provider claude-code` also work as shorthand for `--provider anthropic`."
+    },
+    "borrow_login": {
+     "value": "hermes can borrow and refresh a claude code login when it has no usable login of its own",
+     "source": "https://hermesagent.com/docs/user-guide/security.md",
+     "label": "hermes: borrowed command-line logins",
+     "checked": "2026-12-29",
+     "risk": "refreshing a shared login can invalidate the other application's copy",
+     "quote": "When Hermes has no usable login of its own for `openai-codex` or `anthropic`, it can borrow the Codex CLI's `~/.codex/auth.json` and Claude Code's `~/.claude/.credentials.json` (or Keychain entry) and refresh them on your behalf."
     }
    }
   },
@@ -2166,6 +3427,108 @@
      "source": "https://hermesagent.com/docs/user-guide/features/kanban.md",
      "label": "hermes: kanban",
      "checked": "2026-12-28"
+    },
+    "fresh_session": {
+     "value": "scheduled jobs start fresh and need a self-contained prompt",
+     "source": "https://hermesagent.com/docs/user-guide/features/cron.md",
+     "label": "hermes: scheduled task context",
+     "checked": "2026-12-29",
+     "quote": "Cron jobs run in a completely fresh agent session. The prompt must contain everything the agent needs that is not already provided by attached skills."
+    },
+    "output_retention": {
+     "value": "hermes keeps the newest 50 cron output files per job by default",
+     "source": "https://hermesagent.com/docs/user-guide/features/cron.md",
+     "label": "hermes: cron output retention",
+     "checked": "2026-12-29",
+     "risk": "older journal entries can disappear from the cron output folder",
+     "quote": "The Markdown files under `cron/output/JOB_ID/` are separate from notes and execution history. Hermes keeps the newest 50 per job by default."
+    },
+    "job_toolsets": {
+     "value": "an empty job toolset list gives no tools and no_mcp excludes enabled mcp servers",
+     "source": "https://hermesagent.com/docs/user-guide/features/cron.md",
+     "label": "hermes: scheduled job tool access",
+     "checked": "2026-12-29",
+     "risk": "a nonempty list can include connected servers beyond the tools named",
+     "quote": "A non-empty list also gets every enabled MCP server, unless it names specific servers (then only those) or includes `no_mcp` (then none). An empty list (`[]`) means no tools at all."
+    },
+    "memory_approval": {
+     "value": "memory writes take place immediately by default",
+     "source": "https://hermesagent.com/docs/getting-started/memory-explained.md",
+     "label": "hermes: memory write approval",
+     "checked": "2026-12-29",
+     "command": "/memory approval on",
+     "risk": "the agent can save preferences without asking first",
+     "quote": "By default, `memory.write_approval` is `false`, and a save from the agent is written at once."
+    },
+    "child_iterations": {
+     "value": "delegated tasks have no iteration cap by default",
+     "source": "https://hermesagent.com/docs/user-guide/features/delegation.md",
+     "label": "hermes: delegated task limits",
+     "checked": "2026-12-29",
+     "risk": "delegated work can keep spending model tokens within one scheduled run",
+     "quote": "By default there is **no wall-clock timeout** on subagents, and no iteration cap either."
+    },
+    "script_only": {
+     "value": "script-only schedules deliver script output without calling a model",
+     "source": "https://hermesagent.com/docs/user-guide/features/cron.md",
+     "label": "hermes: script-only scheduled tasks",
+     "checked": "2026-12-29",
+     "risk": "the scheduled script runs unattended and its output goes to the delivery target",
+     "quote": "pass `no_agent=True` at creation time. The scheduler runs your script on schedule and delivers its stdout directly, skipping the agent entirely:"
+    },
+    "bot_chat_cost": {
+     "value": "each bot-chat delivery costs a full agent turn",
+     "source": "https://hermesagent.com/docs/user-guide/features/cron.md",
+     "label": "hermes: bot chat delivery cost",
+     "checked": "2026-12-29",
+     "quote": "Each delivery costs the target bot one full agent turn"
+    },
+    "manual_run": {
+     "value": "a manual run before the due time leaves the schedule and repeat count intact",
+     "source": "https://hermesagent.com/docs/user-guide/features/cron.md",
+     "label": "hermes: manual runs and repeat counts",
+     "checked": "2026-12-29",
+     "command": "hermes cron run <job_id_or_name>",
+     "risk": "a manual run can send real messages and change files",
+     "quote": "A manual run is an extra fire: the scheduled run still happens and the `repeat` count is not spent, so test-firing an `in 30m` reminder keeps the real one (a run once the slot is already due is that scheduled run)"
+    },
+    "gateway_required": {
+     "value": "scheduled jobs need a running gateway to fire automatically",
+     "source": "https://hermesagent.com/docs/guides/cron-troubleshooting.md",
+     "label": "hermes: scheduled jobs and the gateway",
+     "checked": "2026-12-29",
+     "command": "hermes gateway",
+     "quote": "If you're expecting jobs to fire automatically, you need a running gateway (`hermes gateway` for foreground, or `hermes gateway start` for the installed service)."
+    },
+    "gateway_service": {
+     "value": "install the gateway as a user service on linux or a launchd service on macos",
+     "source": "https://hermesagent.com/docs/user-guide/messaging.md",
+     "label": "hermes: gateway service installation",
+     "checked": "2026-12-29",
+     "command": "hermes gateway install",
+     "quote": "hermes gateway install      # Install as a user service (Linux) / launchd service (macOS)"
+    },
+    "toolset_priority": {
+     "value": "a job's enabled_toolsets overrides the cron platform's tool settings",
+     "source": "https://hermesagent.com/docs/user-guide/features/cron.md",
+     "label": "hermes: toolsets for individual scheduled jobs",
+     "checked": "2026-12-29",
+     "quote": "When `enabled_toolsets` is set on a job it wins; otherwise the `hermes tools` cron-platform config wins; otherwise Hermes falls back to the built-in defaults."
+    },
+    "model_order": {
+     "value": "scheduled jobs use the pinned model first, then cron.model, then the main model at run time",
+     "source": "https://hermesagent.com/docs/user-guide/features/cron.md",
+     "label": "hermes: model selection for scheduled jobs",
+     "checked": "2026-12-29",
+     "quote": "Resolution at fire time is: per-job pin → `cron.model` in `config.yaml` → the main agent model from `hermes model`."
+    },
+    "cron_status": {
+     "value": "show scheduler health, the last successful tick and the soonest scheduled run",
+     "source": "https://hermesagent.com/docs/user-guide/features/cron.md",
+     "label": "hermes: scheduler health",
+     "checked": "2026-12-29",
+     "command": "hermes cron status",
+     "quote": "`hermes cron status` reports whether the scheduler is alive (gateway process, ticker heartbeat, last successful tick) and the soonest scheduled run across your active jobs"
     }
    }
   },
@@ -2363,6 +3726,29 @@
      "command": "/yolo",
      "os": "any",
      "risk": "removes the approval safety check"
+    },
+    "chat_plan": {
+     "value": "write an implementation plan without executing the task",
+     "source": "https://hermesagent.com/docs/reference/slash-commands.md",
+     "label": "hermes: planning command",
+     "checked": "2026-12-29",
+     "command": "/plan [task]",
+     "quote": "Write a markdown implementation plan to `.hermes/plans/` in the active workspace"
+    },
+    "claude_code_skill": {
+     "value": "the bundled claude-code skill delegates coding tasks to the claude code command-line app",
+     "source": "https://hermesagent.com/docs/reference/skills-catalog.md",
+     "label": "hermes: bundled claude code skill",
+     "checked": "2026-12-29",
+     "quote": "Delegate coding to Claude Code CLI (features, PRs)."
+    },
+    "active_credential": {
+     "value": "the arrow in the credential list marks the currently selected login or key",
+     "source": "https://hermesagent.com/docs/user-guide/features/credential-pools.md",
+     "label": "hermes: selected credential",
+     "checked": "2026-12-29",
+     "command": "hermes auth list",
+     "quote": "The `←` marks the currently selected credential."
     }
    }
   },
@@ -2421,6 +3807,37 @@
      "command": "approvals.tools",
      "os": "any",
      "risk": "tools are allowed by default"
+    },
+    "repo_writes": {
+     "value": "a turn requested by a person can merge, publish and push without another prompt",
+     "source": "https://hermesagent.com/docs/user-guide/security.md",
+     "label": "hermes: remote repository writes",
+     "checked": "2026-12-29",
+     "risk": "repository changes can reach the remote before a separate human review",
+     "quote": "A turn a person asked for merges, publishes and pushes with no prompt: an attended session, or your own\n`hermes chat -q`."
+    },
+    "tool_globs": {
+     "value": "approval rules match exact tool names or case-insensitive glob patterns",
+     "source": "https://hermesagent.com/docs/user-guide/security.md",
+     "label": "hermes: per-tool approval rules",
+     "checked": "2026-12-29",
+     "quote": "A rule is a tool name or [fnmatch](https://docs.python.org/3/library/fnmatch.html) glob, matched case-insensitively."
+    },
+    "test_tool": {
+     "value": "preview a tool's approval verdict and matching rules without running it",
+     "source": "https://hermesagent.com/docs/user-guide/security.md",
+     "label": "hermes: preview tool approvals",
+     "checked": "2026-12-29",
+     "command": "hermes approvals test --tool",
+     "quote": "the verdict, the rule that decided it and every rule that matched, without running, prompting or saving anything (exit 0 allow, 2 ask, 3 deny"
+    },
+    "cron_push": {
+     "value": "scheduled jobs can still push branches other than main or master under the default local approval policy",
+     "source": "https://hermesagent.com/docs/user-guide/security.md",
+     "label": "hermes: unattended repository writes",
+     "checked": "2026-12-29",
+     "risk": "an unattended job can publish changes to a remote feature branch",
+     "quote": "A push to any other branch still runs, so cron jobs and woken turns keep pushing their work branches."
     }
    }
   },
@@ -2526,6 +3943,13 @@
      "source": "https://docs.grok.com/grok-bot/faq.md",
      "label": "grok docs: faq",
      "checked": "2026-12-28"
+    },
+    "model_reporting": {
+     "value": "usage and spending reports show grok bot without naming the provider or model",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok bot: faq",
+     "checked": "2026-12-29",
+     "quote": "Grok Bot does not show the underlying model for a request. Your usage and\nspending views record this activity as Grok Bot usage, not by provider or model\nname."
     }
    }
   },
@@ -2659,6 +4083,94 @@
      "source": "https://docs.grok.com/grok-bot/security.md",
      "label": "grok docs: security overview",
      "checked": "2026-12-28"
+    },
+    "shared_resources": {
+     "value": "teammates share apps, secrets, skills and files while individual chats stay private",
+     "source": "https://docs.grok.com/grok-bot/team-bots.md",
+     "label": "grok bot: shared resources and private chats",
+     "checked": "2026-12-29",
+     "risk": "anyone with access can use the resources added to the bot",
+     "quote": "Everyone works with the same Bot, with one set of apps, secrets, skills, and\nfiles. Each person's chat with it is private: the owner and Managers can't read\nyours, and you can't read theirs."
+    },
+    "shared_computer": {
+     "value": "slack channels, threads, group direct messages and group chats use a shared computer",
+     "source": "https://docs.grok.com/grok-bot/teams-and-enterprises.md",
+     "label": "grok bot: shared computers",
+     "checked": "2026-12-29",
+     "quote": "In Slack channels, threads, group DMs,\nand group chats, a Team Bot uses one computer of its own."
+    },
+    "sharing_default": {
+     "value": "everyone can share bots by default and admins can restrict sharing to admins",
+     "source": "https://docs.grok.com/grok-bot/teams-and-enterprises.md",
+     "label": "grok bot: sharing policy",
+     "checked": "2026-12-29",
+     "risk": "switching to admins only leaves existing shares in place",
+     "quote": "Find **Bot sharing** under\n**Sharing** on the Grok Bot page and pick **Everyone** or **Admins only**.\n**Everyone** is the default."
+    },
+    "library": {
+     "value": "the desktop library separates private results from team pages and bot files",
+     "source": "https://docs.grok.com/grok-bot/files-and-results.md",
+     "label": "grok bot: the team bot library",
+     "checked": "2026-12-29",
+     "quote": "On a [Team Bot](/grok-bot/team-bots), the desktop Library lists what the\nBot made for you under **Private to you**, and pages shared with your team and\nthe Bot's own files under **Bot's files**."
+    },
+    "learning_review": {
+     "value": "collaborator suggestions need review while owner and manager changes apply immediately",
+     "source": "https://docs.grok.com/grok-bot/team-bots.md",
+     "label": "grok bot: team memory and review",
+     "checked": "2026-12-29",
+     "quote": "When a Collaborator teaches it something for the team, the\nBot saves a suggestion, and the owner or a Manager approves or rejects it.\nChanges the owner or a Manager makes themselves apply right away."
+    },
+    "shared_logins": {
+     "value": "allow shared logins is off by default",
+     "source": "https://docs.grok.com/grok-bot/teams-and-enterprises.md",
+     "label": "grok bot: shared logins",
+     "checked": "2026-12-29",
+     "risk": "everyone using a shared connector can make changes through the same account",
+     "quote": "Find **Allow Shared Logins** under **Sharing** on the Grok Bot page. It's off\nby default. When it's on, everyone who uses the Bot acts through that Manager's\naccount, including for changes the Bot makes."
+    },
+    "microsoft_approval": {
+     "value": "a microsoft teams admin must approve each bot and gets no automatic notification",
+     "source": "https://docs.grok.com/grok-bot/microsoft-teams.md",
+     "label": "grok bot: microsoft teams approval",
+     "checked": "2026-12-29",
+     "quote": "While the dialog says **Waiting on admin approval**, a Microsoft Teams admin\n   needs to approve the Bot in the Teams admin center, under **Teams apps** >\n   **Manage apps** > **Pending approval**. Microsoft doesn't notify them, so\n   send them the link the dialog shows."
+    },
+    "legacy_business": {
+     "value": "on a legacy account, sign in with the grok account assigned a seat on a self-serve grok business plan",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok bot: legacy business access",
+     "checked": "2026-12-29",
+     "quote": "On a legacy account you can also link an\nindividual **SuperGrok**, **SuperGrok Plus**, **SuperGrok Heavy**, or\n**X Premium+** account, or sign in with a Grok account that has an assigned\nseat on a self-serve **Grok Business** plan."
+    },
+    "free_seat": {
+     "value": "a free team seat on the x subscription doesn't include grok bot",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok bot: eligible team seats",
+     "checked": "2026-12-29",
+     "quote": "Grok Bot is included on Premium, Super, and Ultra,\nfor individuals and team seats; Plus and Free don't include it."
+    },
+    "vault_login": {
+     "value": "the owner or a manager can add a separate vault login for a team bot under manage, general, bot's accounts",
+     "source": "https://docs.grok.com/grok-bot/vault.md",
+     "label": "grok bot: team bot vault logins",
+     "checked": "2026-12-29",
+     "risk": "the bot can use the login for anyone on the team",
+     "quote": "A Team Bot can have logins of its own. If you own or manage it, choose the\nwrench, **Manage**, and under **General** find **Bot's accounts**. Choose\n**Add**, then **Bot's vault login**, enter the **Website**, **Username or\nemail**, and **Password**, and choose **Save login**."
+    },
+    "owner_billing": {
+     "value": "the owner usage limit message means the reply was billed to the owner",
+     "source": "https://docs.grok.com/grok-bot/troubleshooting.md",
+     "label": "grok bot: owner usage limit",
+     "checked": "2026-12-29",
+     "quote": "**This Bot's owner has reached their usage limit** | The reply was billed to the owner. Ask them to check their plan."
+    },
+    "microsoft_custom_apps": {
+     "value": "when microsoft teams rejects the app because custom apps are blocked, download the package for a teams admin to upload",
+     "source": "https://docs.grok.com/grok-bot/microsoft-teams.md",
+     "label": "grok bot: microsoft teams custom app restrictions",
+     "checked": "2026-12-29",
+     "quote": "**Microsoft Teams didn't accept the app** | Your organization doesn't allow custom apps in Teams. A Teams admin can allow them. Choose **Download app package** and send it to your Teams admin to upload."
     }
    }
   },
@@ -2712,6 +4224,21 @@
      "source": "https://docs.grok.com/grok-bot/team-bots.md",
      "label": "grok docs: team bots",
      "checked": "2026-12-28"
+    },
+    "team_setup": {
+     "value": "the owner or a manager can connect a team bot to slack after sharing it",
+     "source": "https://docs.grok.com/grok-bot/create-a-team-bot.md",
+     "label": "grok bot: connecting a team bot to slack",
+     "checked": "2026-12-29",
+     "quote": "Share the Bot before you connect it. Then, as the owner or a Manager:\n\n1. Open the Bot's details and find **Bring to your team's Slack**.\n2. Choose **Connect**. If it says **Awaiting admin approval**, ask a Slack\n   workspace admin to approve the app."
+    },
+    "workspace_access": {
+     "value": "slack workspace access is on by default where available",
+     "source": "https://docs.grok.com/grok-bot/teams-and-enterprises.md",
+     "label": "grok bot: slack workspace access",
+     "checked": "2026-12-29",
+     "risk": "eligible workspace members outside the team can draw on the team's usage without linking",
+     "quote": "Find **Slack Workspace Access** under **Sharing**\non the Grok Bot page. It's on by default. In an organization, an organization\nadmin sets it for every team. The setting appears as it reaches your team."
     }
    }
   },
@@ -2750,6 +4277,36 @@
      "source": "https://docs.grok.com/grok-bot/security.md",
      "label": "grok docs: security overview",
      "checked": "2026-12-28"
+    },
+    "account_wide": {
+     "value": "a connected app is available to every bot you run",
+     "source": "https://docs.grok.com/grok-bot/computer-and-apps.md",
+     "label": "grok bot: computer and apps",
+     "checked": "2026-12-29",
+     "risk": "connecting a mailbox gives every personal bot access to it",
+     "quote": "A connected app is available to every Bot you run."
+    },
+    "drive_same_name": {
+     "value": "saving to google drive always creates a new file, even with the same name",
+     "source": "https://docs.grok.com/grok-bot/files-and-results.md",
+     "label": "grok bot: saving files to google drive",
+     "checked": "2026-12-29",
+     "risk": "repeated saves can create duplicate files",
+     "quote": "Saving to Google Drive always creates a new file,\neven when one with the same name exists."
+    },
+    "public_x": {
+     "value": "bots can search and read public x posts without a connected x account",
+     "source": "https://docs.grok.com/grok-bot/computer-and-apps.md",
+     "label": "grok bot: public x search",
+     "checked": "2026-12-29",
+     "quote": "Bots can search and read what's public on X without you connecting an X\naccount."
+    },
+    "x_credits": {
+     "value": "the x plugin needs x api credits on your developer account",
+     "source": "https://docs.grok.com/grok-bot/computer-and-apps.md",
+     "label": "grok bot: x plugin credits",
+     "checked": "2026-12-29",
+     "quote": "the [X](https://x.ai/bot/plugin/49086599) plugin needs X API credits on your X developer account."
     }
    }
   },
@@ -2908,6 +4465,22 @@
      "label": "grok docs: faq",
      "checked": "2026-12-28",
      "risk": "also deletes your grok build account"
+    },
+    "check_ins": {
+     "value": "the primary bot can read connected apps during check-ins without a request",
+     "source": "https://docs.grok.com/grok-bot/initiative.md",
+     "label": "grok bot: primary bot check-ins",
+     "checked": "2026-12-29",
+     "risk": "disconnecting an app to stop check-ins removes it for every bot",
+     "quote": "During a check-in it reads your [connected\napps](/grok-bot/computer-and-apps#connect-an-app), such as Google Calendar,\nwithout you asking, along with its chats, memory, and routines."
+    },
+    "chat_export": {
+     "value": "enterprise conversation export is off by default",
+     "source": "https://docs.grok.com/grok-bot/security/logging-and-audit.md",
+     "label": "grok bot: enterprise conversation export",
+     "checked": "2026-12-29",
+     "risk": "export can send member messages and bot replies to company systems",
+     "quote": "On Enterprise plans, **OpenTelemetry Export** can also send what members and\nBots said. It is off by default, and a team on **Privacy Mode (Legacy)** can't\nturn it on. To turn it on, opt in for the team, then turn on **Conversation\ncontent** on the destination."
     }
    }
   },
@@ -2963,10 +4536,11 @@
    "url": "https://docs.grok.com/grok-bot/approvals-security-and-privacy",
    "facts": {
     "auto_review": {
-     "value": "auto review checks each action before it runs",
-     "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
-     "label": "grok docs: approvals",
-     "checked": "2026-12-28"
+     "value": "auto-review checks risky actions before they run. it skips memory writes and most settings changes",
+     "source": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review.md",
+     "label": "grok docs: approvals and auto-review",
+     "checked": "2026-12-29",
+     "quote": "Auto-review doesn't look at memory writes or most settings changes"
     },
     "default": {
      "value": "auto review is on by default and members can turn it off",
@@ -2976,10 +4550,11 @@
      "risk": "turning it off removes a safety check"
     },
     "ask_first": {
-     "value": "ask first rules always show an approval card",
-     "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
-     "label": "grok docs: approvals",
-     "checked": "2026-12-28"
+     "value": "an ask first rule guides the reviewer to stop a matching action for approval. it is not a hard block",
+     "source": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review.md",
+     "label": "grok docs: approvals and auto-review",
+     "checked": "2026-12-29",
+     "quote": "They guide the reviewer; they aren't a hard block."
     },
     "model_judgment": {
      "value": "auto review is a model judgment, not a guarantee",
@@ -2998,6 +4573,58 @@
      "source": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review.md",
      "label": "grok docs: auto-review",
      "checked": "2026-12-28"
+    },
+    "vault_card": {
+     "value": "a card saved in vault can fill in at checkout without separate approval each time",
+     "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
+     "label": "grok bot: saved cards and payment approval",
+     "checked": "2026-12-29",
+     "risk": "keep cards out of vault if you want to approve every payment",
+     "quote": "A card saved in Vault fills in at checkout without a separate approval each\ntime. If you want to approve every payment, don't save the card"
+    },
+    "chat_email": {
+     "value": "a direct request to send from the built-in address can go through as soon as auto review allows it",
+     "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
+     "label": "grok bot: email requested in chat",
+     "checked": "2026-12-29",
+     "risk": "there may be no separate send confirmation",
+     "quote": "When you ask for an email in chat, it goes out once Auto Review allows it. If\n  Auto Review needs you, you see an approval card first."
+    },
+    "routine_email": {
+     "value": "mail a routine prepares from the built-in address waits as a draft until you press send",
+     "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
+     "label": "grok bot: email from background work",
+     "checked": "2026-12-29",
+     "quote": "Email from a routine, an incoming message, or other work you didn't start\n  with that request waits as a draft until you press **Send**."
+    },
+    "rule_card": {
+     "value": "a card triggered by an ask first rule offers allow and not now",
+     "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
+     "label": "grok bot: approval card buttons",
+     "checked": "2026-12-29",
+     "quote": "card paused by one of your **Ask first** rules shows **Allow** and **Not now**"
+    },
+    "card_closure": {
+     "value": "a new message closes an open approval in that chat and changing auto review settings closes open cards",
+     "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
+     "label": "grok bot: what closes an approval card",
+     "checked": "2026-12-29",
+     "quote": "If you send a new\nmessage instead of answering, any open card in that chat closes, and changing\nyour Auto Review settings also closes open cards."
+    },
+    "chat_card_timer": {
+     "value": "an approval for work you started in chat has no timer",
+     "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
+     "label": "grok bot: approval timing in chat",
+     "checked": "2026-12-29",
+     "quote": "When the work started from a chat message, the card waits for an answer and\ndoesn't expire on a timer."
+    },
+    "vault_form_save": {
+     "value": "a card form without the save checkbox saves the card straight to vault",
+     "source": "https://docs.grok.com/grok-bot/vault.md",
+     "label": "grok bot: saving payment cards",
+     "checked": "2026-12-29",
+     "risk": "the card can fill in later without a separate approval",
+     "quote": "A form\n  without that checkbox saves straight to Vault, so don't submit it."
     }
    }
   },
@@ -3046,6 +4673,74 @@
     "reset_day_and_time": {
      "value": null,
      "note": "the faq, mobile and x subscription pages say the limit resets weekly but give no day or time"
+    },
+    "routine_cost": {
+     "value": "an hourly schedule or busy slack trigger can use a week's allowance in a day",
+     "source": "https://docs.grok.com/grok-bot/skills-routines-and-automations.md",
+     "label": "grok bot: routines and usage",
+     "checked": "2026-12-29",
+     "risk": "frequent routines can exhaust the shared weekly allowance",
+     "quote": "An hourly schedule, a short interval, or a Slack trigger on a busy\nchannel can use a week of usage in a day."
+    },
+    "breakdown": {
+     "value": "desktop usage charts show grok bot usage by bot or by source",
+     "source": "https://docs.grok.com/grok-bot/settings-and-notifications.md",
+     "label": "grok bot: settings and notifications",
+     "checked": "2026-12-29",
+     "quote": "**Grok Bot usage** charts your Grok Bot usage, **By Bot** or **By source**."
+    },
+    "prepaid_after_topup_off": {
+     "value": "turning off auto top-up leaves existing prepaid credit available until used or expired",
+     "source": "https://docs.grok.com/x-subscription/prepaid-balance.md",
+     "label": "the x subscription: prepaid balance",
+     "checked": "2026-12-29",
+     "risk": "extra usage can still spend prepaid credit after auto top-up is off",
+     "quote": "Turning Auto Top-up off stops new automatic charges. Any prepaid credit you already bought stays available until it’s used or expires."
+    },
+    "trial_window": {
+     "value": "some accounts get a usage-credit trial lasting up to 7 days that never converts to a paid plan",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok bot: trial credit",
+     "checked": "2026-12-29",
+     "quote": "Some accounts can try Grok Bot before they pay: when the access screen offers\n**Start trial**, choose it. The trial is a usage credit, and a 7-day window also\napplies. It never turns into a paid plan."
+    },
+    "hidden_routines": {
+     "value": "hiding a bot from the sidebar leaves its routines active",
+     "source": "https://docs.grok.com/grok-bot/bots.md",
+     "label": "grok bot: hiding bots",
+     "checked": "2026-12-29",
+     "risk": "hidden bots can keep spending usage through active routines",
+     "quote": "**Hide from sidebar** removes a Bot from the main list without deleting its\n  work or pausing its routines. Hidden Bots stay active and keep their history."
+    },
+    "legacy_meters": {
+     "value": "legacy supergrok and grok bot have separate usage meters",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok bot: legacy usage meters",
+     "checked": "2026-12-29",
+     "quote": "They are two separate meters for two products. Grok Bot usage lives on your\nGrok Build account."
+    },
+    "legacy_link": {
+     "value": "linking a legacy supergrok account to grok build is permanent",
+     "source": "https://docs.grok.com/grok-bot/faq.md",
+     "label": "grok bot: account linking",
+     "checked": "2026-12-29",
+     "risk": "moving a link to another account requires support",
+     "quote": "A link is permanent, and you cannot move it yourself."
+    },
+    "premium_features": {
+     "value": "grok build lists cloud agents, automations and grok bot starting with premium",
+     "source": "https://docs.grok.com/build/agents-window/models-and-pricing.md",
+     "label": "grok build: features by plan",
+     "checked": "2026-12-29",
+     "quote": "* **Premium.** Everything in Plus, with 4x the usage. Adds Cloud Agents and Automations, code hosting on [Origin](/build/agents-window/origin), code review with [Bugbot](/build/agents-window/bugbot), third-party models at API list price, and Grok Bot."
+    },
+    "monthly_limit": {
+     "value": "individual plans can cap paid extra usage under additional usage credits",
+     "source": "https://docs.grok.com/x-subscription/prepaid-balance.md",
+     "label": "the x subscription: monthly spending cap",
+     "checked": "2026-12-29",
+     "risk": "the cap limits paid extra usage and does not limit purchases of prepaid credit",
+     "quote": "Under **Additional usage credits**, find \"Monthly additional usage limit\" and click **Edit** to set your spending cap. Leave it unset for no cap."
     }
    }
   },
@@ -3089,6 +4784,506 @@
      "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
      "label": "grok docs: approvals",
      "checked": "2026-12-28"
+    }
+   }
+  },
+  "grok-bot-initiative": {
+   "name": "Grok Bot",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/grok-bot/initiative",
+   "facts": {
+    "app_reads": {
+     "value": "the primary bot reads connected apps during check-ins without being asked",
+     "source": "https://docs.grok.com/grok-bot/initiative.md",
+     "label": "grok bot: initiative",
+     "checked": "2026-12-29",
+     "risk": "turning off notifications does not stop background reads",
+     "quote": "During a check-in it reads your [connected\napps](/grok-bot/computer-and-apps#connect-an-app), such as Google Calendar,\nwithout you asking, along with its chats, memory, and routines."
+    },
+    "trigger_change": {
+     "value": "the primary bot can move an active reporting routine to an event trigger without asking first",
+     "source": "https://docs.grok.com/grok-bot/initiative.md",
+     "label": "grok bot: initiative",
+     "checked": "2026-12-29",
+     "risk": "a routine can run more often than its original schedule",
+     "quote": "One change doesn't wait for a yes: moving a routine to an event trigger. The Bot\ntells you after each move."
+    }
+   }
+  },
+  "grok-chat-connectors": {
+   "name": "Grok Chat connectors",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/grok/connectors",
+   "facts": {
+    "gmail_default": {
+     "value": "the base gmail connection is read-only",
+     "source": "https://docs.grok.com/grok/connectors/gmail-google-calendar.md",
+     "label": "grok: gmail permissions",
+     "checked": "2026-12-29",
+     "quote": "The base connection is read-only; write and send capabilities are enabled progressively by your organization's administrators."
+    }
+   }
+  },
+  "grok-bot-routines": {
+   "name": "Grok Bot routines",
+   "maker": "SpaceXSI",
+   "url": "https://docs.grok.com/grok-bot/skills-routines-and-automations",
+   "facts": {
+    "first_run": {
+     "value": "a new scheduled routine waits until its next scheduled time",
+     "source": "https://docs.grok.com/grok-bot/skills-routines-and-automations.md",
+     "label": "grok bot: first scheduled run",
+     "checked": "2026-12-29",
+     "quote": "A new routine waits for its next scheduled time; it doesn't run when it's\ncreated."
+    },
+    "test": {
+     "value": "a routine test performs real work and can change files",
+     "source": "https://docs.grok.com/grok-bot/skills-routines-and-automations.md",
+     "label": "grok bot: testing routines",
+     "checked": "2026-12-29",
+     "risk": "a test can change files, call connected tools and spend usage",
+     "quote": "A test run performs real work. It can navigate websites, change files, and\n> call connected tools."
+    },
+    "watch_baseline": {
+     "value": "a new watch treats the contents it finds on its first visit as already seen",
+     "source": "https://docs.grok.com/grok-bot/routine-triggers.md",
+     "label": "grok bot: starting a website watch",
+     "checked": "2026-12-29",
+     "quote": "Before it saves the routine, the Bot runs one check to make sure it\nworks, and whatever is there then counts as already seen."
+    },
+    "web_watch_limits": {
+     "value": "a web page can be checked at most once every 15 minutes, with up to 5 pages across all routines",
+     "source": "https://docs.grok.com/grok-bot/routine-triggers.md",
+     "label": "grok bot: website monitoring limits",
+     "checked": "2026-12-29",
+     "quote": "It checks a web page no more often than every 15 minutes, and\nyou can watch up to 5 web pages across all your routines."
+    }
+   }
+  },
+  "whatsapp-terms": {
+   "name": "WhatsApp terms of service",
+   "maker": "WhatsApp",
+   "url": "https://www.whatsapp.com/legal/terms-of-service",
+   "facts": {
+    "auto_messaging": {
+     "value": "whatsapp lists auto-messaging and bulk messaging as examples of illegal or impermissible communications",
+     "source": "https://www.whatsapp.com/legal/terms-of-service",
+     "label": "whatsapp: acceptable use",
+     "checked": "2026-12-29",
+     "risk": "whatsapp can suspend or disable accounts for terms violations",
+     "quote": "involve sending illegal or impermissible communications such as bulk messaging, auto-messaging, auto-dialing, and the like"
+    }
+   }
+  },
+  "openclaw-codex": {
+   "name": "OpenClaw Codex",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/plugins/codex-harness",
+   "facts": {
+    "install": {
+     "value": "install the official codex runtime plugin",
+     "source": "https://docs.openclaw.ai/plugins/codex-harness.md",
+     "label": "openclaw: codex plugin installation",
+     "checked": "2026-12-29",
+     "command": "openclaw plugins install @openclaw/codex",
+     "risk": "plugins run code on the gateway computer",
+     "quote": "openclaw plugins install @openclaw/codex"
+    },
+    "enable": {
+     "value": "enable an installed codex plugin",
+     "source": "https://docs.openclaw.ai/nodes/session-hosting.md",
+     "label": "openclaw: enabling codex",
+     "checked": "2026-12-29",
+     "command": "openclaw plugins enable codex",
+     "quote": "If the plugin is installed but disabled, run `openclaw plugins enable codex` before restarting."
+    },
+    "oauth": {
+     "value": "sign in with a chatgpt subscription using codex oauth",
+     "source": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting.md",
+     "label": "openclaw: codex subscription login",
+     "checked": "2026-12-29",
+     "command": "openclaw models auth login --provider openai",
+     "quote": "For ChatGPT/Codex subscription access, run `openclaw models auth login --provider openai`."
+    },
+    "api_key": {
+     "value": "save an openai platform api key as the agent’s credential",
+     "source": "https://docs.openclaw.ai/providers/openai/authentication.md",
+     "label": "openclaw: openai api key login",
+     "checked": "2026-12-29",
+     "command": "openclaw models auth login --provider openai --method api-key",
+     "risk": "api usage is billed separately from the chatgpt plan",
+     "quote": "# OpenAI Platform API key\nopenclaw models auth login --provider openai --method api-key"
+    },
+    "set_model": {
+     "value": "select gpt-6 astra as the default model",
+     "source": "https://docs.openclaw.ai/providers/openai/models.md",
+     "label": "openclaw: select gpt-6 astra",
+     "checked": "2026-12-29",
+     "command": "openclaw models set openai/gpt-6-astra",
+     "risk": "the change also affects scheduled jobs that inherit the default",
+     "quote": "Select `openai/gpt-6-astra` with an API-key profile or a ChatGPT/Codex subscription that\nhas access to it.\n\n```bash\nopenclaw models set openai/gpt-6-astra"
+    },
+    "runtime_check": {
+     "value": "chat status identifies the native openai codex runtime",
+     "source": "https://docs.openclaw.ai/plugins/codex-harness.md",
+     "label": "openclaw: verify the codex runtime",
+     "checked": "2026-12-29",
+     "command": "/status",
+     "quote": "In the chat where you expect Codex, `/status` shows `Runtime: OpenAI Codex`."
+    },
+    "local_default": {
+     "value": "local stdio defaults to full host access without command prompts",
+     "source": "https://docs.openclaw.ai/plugins/codex-harness/approval-and-sandbox.md",
+     "label": "openclaw: local codex approval defaults",
+     "checked": "2026-12-29",
+     "risk": "codex can run commands on the host without asking",
+     "quote": "| YOLO              | Default for local stdio                                    | `\"never\"`        | `\"user\"`            | `\"danger-full-access\"` |"
+    },
+    "profile_fallback": {
+     "value": "a codex usage limit triggers the next profile without changing the model or runtime",
+     "source": "https://docs.openclaw.ai/plugins/codex-harness/auth.md",
+     "label": "openclaw: codex subscription limits and account fallback",
+     "checked": "2026-12-29",
+     "risk": "a backup api key can start incurring separate charges during the same job",
+     "quote": "When a subscription profile reaches its Codex limit, OpenClaw records the reset time and tries the next profile in the order for the same run. The model and runtime don't change."
+    },
+    "astra_estimate": {
+     "value": "openai estimates 5 to 45 local gpt-6 astra messages per five hours on plus and standard business",
+     "source": "https://learn.chatgpt.com/docs/pricing",
+     "label": "openai: gpt-6 astra included usage estimates",
+     "checked": "2026-12-29",
+     "quote": "| GPT-6 Astra | 5-45 | 5-45 |"
+    },
+    "one_shot": {
+     "value": "an agent can give codex one background task through acp and receive the result",
+     "source": "https://docs.openclaw.ai/tools/acp-agents/delivery.md",
+     "label": "openclaw: one-off codex jobs through acp",
+     "checked": "2026-12-29",
+     "risk": "acp runs outside the openclaw sandbox and project hooks can execute without an openclaw prompt",
+     "quote": "Ask an agent to call `sessions_spawn` with `runtime: \"acp\"`, `agentId: \"codex\"`,\n    `mode: \"run\"`, and the task `Reply with exactly LIVE-ACP-SPAWN-OK`."
+    },
+    "cli_login": {
+     "value": "using your existing codex login requires user home scope and no selected openclaw account",
+     "source": "https://docs.openclaw.ai/providers/openai/runtimes.md",
+     "label": "openclaw: codex account selection",
+     "checked": "2026-12-29",
+     "quote": "Your own Codex login, only if you set `appServer.homeScope: \"user\"` and no OpenClaw\n   account is selected."
+    },
+    "home_access": {
+     "value": "commands run by codex can read your user settings and tokens",
+     "source": "https://docs.openclaw.ai/plugins/codex-harness/auth.md",
+     "label": "openclaw: codex environment isolation",
+     "checked": "2026-12-29",
+     "risk": "a separate codex home still leaves user credentials accessible to commands",
+     "quote": "`HOME` is not isolated. Commands that Codex runs, such as `gh`, `git`, and cloud CLIs, can read your user config and tokens."
+    },
+    "full_access_plugins": {
+     "value": "choosing full access lets the agent install plugins that can run code on the host",
+     "source": "https://docs.openclaw.ai/gateway/permission-modes.md",
+     "label": "openclaw: full access and plugin installation",
+     "checked": "2026-12-29",
+     "risk": "installed plugins can run code on the gateway computer",
+     "quote": "**Full access** and `autoApproveChanges: true` let the agent install plugins and configure services, which can run code on the host."
+    },
+    "import_plan": {
+     "value": "preview the import of openai credentials for one agent",
+     "source": "https://docs.openclaw.ai/plugins/codex-harness/auth.md",
+     "label": "openclaw: preview a codex login import",
+     "checked": "2026-12-29",
+     "command": "openclaw migrate plan codex --from <codex-home> --agent <agent-id> --include-secrets --item auth:openai",
+     "quote": "openclaw migrate plan codex --from <codex-home> --agent <agent-id> --include-secrets --item auth:openai"
+    },
+    "import_login": {
+     "value": "import only the openai credentials from a codex home into one agent",
+     "source": "https://docs.openclaw.ai/plugins/codex-harness/auth.md",
+     "label": "openclaw: import a codex login",
+     "checked": "2026-12-29",
+     "command": "openclaw migrate apply codex --from <codex-home> --agent <agent-id> --include-secrets --item auth:openai --yes",
+     "risk": "imports credentials into the selected agent without asking for confirmation",
+     "quote": "openclaw migrate apply codex --from <codex-home> --agent <agent-id> --include-secrets --item auth:openai --yes"
+    }
+   }
+  },
+  "openclaw-ios": {
+   "name": "OpenClaw iOS",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/platforms/ios",
+   "facts": {
+    "minimum_os": {
+     "value": "ios 26.2 or later on iphone and ipados 26.2 or later on ipad",
+     "source": "https://docs.openclaw.ai/platforms/ios.md",
+     "label": "openclaw: iphone and ipad requirements",
+     "checked": "2026-12-29",
+     "quote": "The app requires iOS 26.2 or iPadOS 26.2 or later."
+    },
+    "gateway_host": {
+     "value": "the iphone app needs a gateway running on another device",
+     "source": "https://docs.openclaw.ai/platforms/ios.md",
+     "label": "openclaw: iphone gateway requirements",
+     "checked": "2026-12-29",
+     "quote": "Gateway running on another device (macOS, Linux, or Windows via WSL2)."
+    },
+    "limited_qr": {
+     "value": "creates a mobile setup code without administrator access",
+     "source": "https://docs.openclaw.ai/cli/qr.md",
+     "label": "openclaw: limited mobile pairing",
+     "checked": "2026-12-29",
+     "command": "openclaw qr --limited",
+     "risk": "anyone with the code can connect while it is valid",
+     "quote": "Pair without administrator access."
+    },
+    "code_lifetime": {
+     "value": "a mobile setup code works once and expires after 10 minutes",
+     "source": "https://docs.openclaw.ai/channels/pairing.md",
+     "label": "openclaw: mobile setup code expiry",
+     "checked": "2026-12-29",
+     "quote": "A setup code works once and expires after 10 minutes."
+    },
+    "automatic_pairing": {
+     "value": "official mobile apps pair automatically when the setup code details match",
+     "source": "https://docs.openclaw.ai/channels/pairing.md",
+     "label": "openclaw: automatic mobile app approval",
+     "checked": "2026-12-29",
+     "quote": "Official OpenClaw iOS and Android apps are approved automatically when their\nsetup-code metadata matches."
+    },
+    "approve_commands": {
+     "value": "phone commands need a separate approval id from the device request",
+     "source": "https://docs.openclaw.ai/nodes/command-policy.md",
+     "label": "openclaw: phone command approval",
+     "checked": "2026-12-29",
+     "command": "openclaw nodes approve <nodeRequestId>",
+     "risk": "approves the commands in the request for use on that device",
+     "quote": "Approve commands with `openclaw nodes pending` and `openclaw nodes approve <nodeRequestId>`. This ID differs from the device request ID."
+    },
+    "camera_capture": {
+     "value": "the gateway requires explicit permission for camera photos and clips",
+     "source": "https://docs.openclaw.ai/nodes/camera.md",
+     "label": "openclaw: camera capture permissions",
+     "checked": "2026-12-29",
+     "risk": "an authorized agent can capture photos or video while the app is in the foreground",
+     "quote": "Photos and clips also need `camera.snap` and `camera.clip` in `gateway.nodes.commands.allow`."
+    },
+    "offline_outbox": {
+     "value": "on reconnect up to 50 messages per gateway send in order and unsent messages expire after 48 hours",
+     "source": "https://docs.openclaw.ai/platforms/ios.md",
+     "label": "openclaw: iphone offline outbox",
+     "checked": "2026-12-29",
+     "risk": "queued messages can send automatically after you reconnect",
+     "quote": "On reconnect, up to 50 per Gateway send in order. They expire after 48 hours."
+    },
+    "reply_alerts": {
+     "value": "alerts for replies to chats started on this iphone are off by default",
+     "source": "https://docs.openclaw.ai/platforms/ios.md",
+     "label": "openclaw: iphone reply notifications",
+     "checked": "2026-12-29",
+     "quote": "In **Settings → Notifications**, turn on **Allow Notifications**, then **Agent finished** (off by default)."
+    },
+    "serve_operator": {
+     "value": "if serve cannot prompt for sudo, grant tailscale operator access to the gateway account and restart the gateway",
+     "source": "https://docs.openclaw.ai/gateway/stable-https-url.md",
+     "label": "openclaw: tailscale serve startup",
+     "checked": "2026-12-29",
+     "command": "sudo tailscale set --operator=$USER",
+     "risk": "grants tailscale operator access to the named account",
+     "quote": "On the Gateway host, grant Tailscale operator access to the user that runs the Gateway. If that is your current shell user, run this once in an interactive terminal:\n\n```bash\nsudo tailscale set --operator=$USER\nopenclaw gateway restart"
+    },
+    "limited_share": {
+     "value": "limited access requires separate approval for the share extension",
+     "source": "https://docs.openclaw.ai/platforms/ios.md",
+     "label": "openclaw: iphone share approval",
+     "checked": "2026-12-29",
+     "quote": "Limited connections need separate Share approval."
+    },
+    "dashboard_access": {
+     "value": "dashboard settings under advanced require operator.admin",
+     "source": "https://docs.openclaw.ai/platforms/ios.md",
+     "label": "openclaw: iphone dashboard access",
+     "checked": "2026-12-29",
+     "quote": "Dashboard settings for full-access (`operator.admin`) connections, including channels, skills, providers, and credentials."
+    }
+   }
+  },
+  "openclaw-android": {
+   "name": "OpenClaw Android",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/platforms/android",
+   "facts": {
+    "play_sms": {
+     "value": "the google play version cannot search text messages",
+     "source": "https://docs.openclaw.ai/platforms/mobile-privacy-disclosures.md",
+     "label": "openclaw: google play sms restrictions",
+     "checked": "2026-12-29",
+     "quote": "The Play variant's SMS handler returns an unavailable result."
+    },
+    "signed_apk": {
+     "value": "selected github releases offer a signed android apk outside google play",
+     "source": "https://docs.openclaw.ai/platforms/android.md",
+     "label": "openclaw: signed android downloads",
+     "checked": "2026-12-29",
+     "quote": "as a signed APK on selected [GitHub Releases](https://github.com/openclaw/openclaw/releases)"
+    },
+    "switch_channels": {
+     "value": "switching between google play and the standalone apk may require uninstalling the app",
+     "source": "https://docs.openclaw.ai/platforms/android.md",
+     "label": "openclaw: android update channels",
+     "checked": "2026-12-29",
+     "risk": "uninstalling deletes local app data",
+     "quote": "Android may require uninstalling the existing app before switching channels, which removes its local app data."
+    }
+   }
+  },
+  "chatgpt-work": {
+   "name": "ChatGPT Work",
+   "maker": "OpenAI",
+   "url": "https://learn.chatgpt.com/docs/pricing",
+   "facts": {
+    "usage_settings": {
+     "value": "settings > usage shows the remaining allowance and reset times",
+     "source": "https://learn.chatgpt.com/docs/pricing",
+     "label": "openai: finding chatgpt usage and reset times",
+     "checked": "2026-12-29",
+     "quote": "Check **Settings** > **Usage** for your remaining allowance and reset times."
+    },
+    "shared_cloud_allowance": {
+     "value": "local messages and cloud chats draw from the same usage allowance",
+     "source": "https://learn.chatgpt.com/docs/pricing",
+     "label": "openai: local and cloud usage",
+     "checked": "2026-12-29",
+     "quote": "Local messages and cloud chats share your plan’s usage allowance."
+    }
+   }
+  },
+  "openclaw-automations": {
+   "name": "OpenClaw automations",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/automation/cron-jobs",
+   "facts": {
+    "crash_retry": {
+     "value": "a scheduled agent run gets one automatic retry after a crash before delivery",
+     "source": "https://docs.openclaw.ai/automation/cron-jobs/how-it-works.md",
+     "label": "openclaw: interrupted scheduled runs",
+     "checked": "2026-12-29",
+     "risk": "the retry can repeat a tool action that already happened",
+     "quote": "It gets one automatic retry, one-shots included. Tool actions from the first attempt can happen twice."
+    },
+    "skip_missed": {
+     "value": "missed recurring jobs catch up by default and can be skipped at startup",
+     "source": "https://docs.openclaw.ai/automation/cron-jobs/managing-jobs.md",
+     "label": "openclaw: skipping missed schedules",
+     "checked": "2026-12-29",
+     "command": "cron.skipMissedJobs: true",
+     "risk": "missed recurring runs are skipped but one-time jobs still catch up",
+     "quote": "Set `cron.skipMissedJobs: true` to skip recurring slots missed while offline instead."
+    },
+    "chat_deletion": {
+     "value": "deleting a conversation leaves its automations in place",
+     "source": "https://docs.openclaw.ai/automation/cron-jobs/managing-jobs.md",
+     "label": "openclaw: deleting chats with scheduled jobs",
+     "checked": "2026-12-29",
+     "risk": "command automations can keep running after the conversation is gone",
+     "quote": "Deleting a conversation does not remove its automations"
+    }
+   }
+  },
+  "openclaw-permissions": {
+   "name": "OpenClaw permissions",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/gateway/security/tool-permissions",
+   "facts": {
+    "cross_chat_messages": {
+     "value": "the message tool can send to any conversation on any configured channel by default",
+     "source": "https://docs.openclaw.ai/gateway/security/tool-permissions.md",
+     "label": "openclaw: messaging across conversations",
+     "checked": "2026-12-29",
+     "risk": "an agent can send a message outside the chat where you asked it to work",
+     "quote": "By default, an agent with the message tool can send to any conversation on any configured channel."
+    }
+   }
+  },
+  "openclaw-usage": {
+   "name": "OpenClaw usage tracking",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/concepts/usage-tracking",
+   "facts": {
+    "unpriced": {
+     "value": "unpriced means openclaw has no known price for that usage",
+     "source": "https://docs.openclaw.ai/concepts/usage-tracking.md",
+     "label": "openclaw: missing prices in usage totals",
+     "checked": "2026-12-29",
+     "risk": "the provider can still charge for usage without a local price estimate",
+     "quote": "**Unpriced** means the usage has no known price"
+    }
+   }
+  },
+  "openclaw-self-learning": {
+   "name": "OpenClaw self-learning",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/tools/self-learning",
+   "facts": {
+    "background_review": {
+     "value": "a review is due after 10 eligible model calls and starts after 30 seconds of gateway inactivity",
+     "source": "https://docs.openclaw.ai/tools/self-learning.md",
+     "label": "openclaw: background skill reviews",
+     "checked": "2026-12-29",
+     "risk": "reviews can send conversation content and tool results to the model provider and incur charges",
+     "quote": "A review is due after a session makes 10 model calls since its last review. It starts once the\nGateway has been idle for 30 seconds."
+    }
+   }
+  },
+  "openclaw-macos-app": {
+   "name": "OpenClaw macOS app",
+   "maker": "OpenClaw",
+   "url": "https://docs.openclaw.ai/platforms/macos",
+   "facts": {
+    "download_build": {
+     "value": "the install site offers v2026.12.22 for apple silicon and intel",
+     "source": "https://openclaw.ai/install",
+     "label": "openclaw: mac download",
+     "checked": "2026-12-29",
+     "quote": "macOS 26.2 or later · Apple Silicon or Intel · v2026.12.22"
+    },
+    "minimum_macos": {
+     "value": "the mac app needs macos 26.2 or later from release 2026.10.10 onward",
+     "source": "https://docs.openclaw.ai/platforms/macos.md",
+     "label": "openclaw: macos app requirements",
+     "checked": "2026-12-29",
+     "quote": "**2026.10.10** and later, and builds from `main` | macOS 26.2 (Tahoe)"
+    },
+    "last_macos_15": {
+     "value": "2026.10.9 is the last app release for macos 15.0",
+     "source": "https://docs.openclaw.ai/platforms/macos.md",
+     "label": "openclaw: older macos releases",
+     "checked": "2026-12-29",
+     "quote": "**2026.10.9** is the last release that supports macOS 15.0."
+    },
+    "automatic_model": {
+     "value": "without a configured model, automatic setup tries up to three connections and saves the first that replies",
+     "source": "https://docs.openclaw.ai/start/onboarding.md",
+     "label": "openclaw: automatic model selection on mac",
+     "checked": "2026-12-29",
+     "quote": "It tries at most three detected connections and saves the first model that\npasses a live completion test."
+    },
+    "local_network": {
+     "value": "a gateway on the same mac needs no local network permission for local chat",
+     "source": "https://docs.openclaw.ai/start/onboarding.md",
+     "label": "openclaw: local network permission",
+     "checked": "2026-12-29",
+     "quote": "A Gateway on this Mac\ndoes not need Local Network access."
+    },
+    "computer_control": {
+     "value": "computer control starts on and needs accessibility and screen recording for desktop use",
+     "source": "https://docs.openclaw.ai/nodes/computer-use.md",
+     "label": "openclaw: mac computer control",
+     "checked": "2026-12-29",
+     "risk": "once approved, desktop actions do not ask for confirmation each time",
+     "quote": "**Allow Computer Control** enabled (the default), with **Accessibility** and **Screen Recording** granted to OpenClaw."
+    },
+    "quick_chat": {
+     "value": "quick chat starts off on new installs",
+     "source": "https://docs.openclaw.ai/platforms/mac/webchat.md",
+     "label": "openclaw: quick chat on mac",
+     "checked": "2026-12-29",
+     "quote": "Quick Chat is off on new installs. Updates keep your current settings.\nIn **Dashboard → Settings → This Mac → App**, turn on **Quick chat enabled**."
     }
    }
   }

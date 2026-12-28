@@ -284,8 +284,8 @@ export class ProviderRegistry {
         },
       };
     }
+    const raw = withAllowedCli(instanceId, entry.config, driver, this.droppedCli);
     try {
-      const raw = withAllowedCli(instanceId, entry.config, driver, this.droppedCli);
       const config = raw === undefined ? driver.defaultConfig() : driver.decodeConfig(raw);
       // The RAW config: decodeConfig fills in the driver default, which would flag every instance as overridden.
       const rawCli = cliOfRaw(raw);
@@ -307,7 +307,7 @@ export class ProviderRegistry {
           instanceId,
           driverKind: entry.driver,
           displayName: entry.displayName ?? driver.metadata.displayName,
-          cli: cliOfRaw(entry.config),
+          cli: cliOfRaw(raw),
           shadow: true,
           reason: e instanceof Error ? e.message : String(e),
         },

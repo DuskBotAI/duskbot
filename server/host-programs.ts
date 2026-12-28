@@ -57,6 +57,10 @@ function placeOf(file: string): Place {
 /** Whether a path the system reported is in a folder only the app writes. */
 export const appInstalled = (path: string): boolean => under(resolve(path), realOrSelf(join(dataDir(), "tools")));
 
+/** Whether the server may install into, or put back files in, this folder. Security: on a Cloud home only one of the app's
+ * own: npm runs a package's scripts from there, and a bot could have written what lies in any other. */
+export const installsInto = (folder: string): boolean => !guardsPrograms() || appInstalled(folder) || under(resolve(folder), join(dataDir(), "tools"));
+
 /** Where a program file lives, following each link by itself: a link anyone but root or the app could change refuses the
  * whole path. Null for a file that is missing or that a bot could have written. */
 export function programPlace(path: string): Place {
@@ -136,12 +140,13 @@ export function hostEnvironment(env: NodeJS.ProcessEnv = process.env): NodeJS.Pr
   return { ...env, PATH: hostPath(env.PATH ?? augmentedPath()), DOCKER_CONFIG: hostFolder("docker") };
 }
 
-/** npm's settings on a Cloud home: its own empty files and cache, since HOME's could name another registry or shell. */
+/** npm's settings on a Cloud home: its own HOME, empty files and cache, since the real HOME's could name another registry
+ * or shell, or be read by a package's install script. */
 export function hostNpmEnvironment(): Record<string, string> {
   if (!guardsPrograms()) return {};
   const dir = hostFolder("npm"), files = { user: join(dir, "npmrc-user"), global: join(dir, "npmrc-global") };
   for (const file of Object.values(files)) writeFileSync(file, "", { mode: 0o600 });
-  return { npm_config_userconfig: files.user, npm_config_globalconfig: files.global, npm_config_cache: join(dir, "cache") };
+  return { HOME: dir, npm_config_userconfig: files.user, npm_config_globalconfig: files.global, npm_config_cache: join(dir, "cache") };
 }
 
 /** The program and environment for a start outside the box, checked at that moment. A bare name is looked up only where

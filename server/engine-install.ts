@@ -14,7 +14,7 @@ import { registerStandaloneBinDirs, standaloneAssetFor, standaloneRunEnv } from 
 import { STANDALONE_RELEASES } from "./standalone-releases.ts";
 import { scriptInstallerOf } from "./engine-script-install.ts";
 import { augmentedPath, findCliCandidates, registerPathDir, resetPathCache } from "./env-path.ts";
-import { hostNpmEnvironment } from "./host-programs.ts";
+import { hostNpmEnvironment, installsInto } from "./host-programs.ts";
 import { execCli, killCliTree, spawnCli } from "./procs.ts";
 import { fixtureServer, inTemporaryFolder } from "./real-engines.ts";
 import { emptyPrefix, parseDryRun, treeBytes, unpackedTotal, watchFolder, type ProgressSink } from "./install-progress.ts";
@@ -180,6 +180,7 @@ interface Part { name: string; at: string; had: boolean }
 interface SwapRecord { put: string | null; parts: Part[] }
 
 async function replaceOnce(prefix: string, pkg: string, options: ReplaceOptions): Promise<void> {
+  if (!installsInto(prefix)) throw new Error(`${prefix} is not writable for updates: bots can write there`);
   const files = options.files ?? diskFiles, modules = npmModulesDir(prefix);
   mkdirSync(dirname(join(modules, pkg)), { recursive: true });
   mkdirSync(binDirOf(prefix), { recursive: true });
@@ -233,7 +234,7 @@ async function swapIn(prefix: string, stage: string, pkg: string, cli: string, e
 /** The parts `before` holds go back to their places; what stands there is moved, never deleted, first. A part that cannot go
  * back yet stays in `before`, and the commands start the kept copy from there until it can. */
 async function putBack(prefix: string, pkg: string, before: string, files: SwapFiles): Promise<void> {
-  const parts = recordOf(before)?.parts;
+  const parts = recordOf(before, prefix, pkg)?.parts;
   if (!parts) return discard(before, files);
   let whole = true;
   for (const { name, at, had } of parts) {
@@ -272,7 +273,7 @@ async function recoverOnce(prefix: string, pkg: string, cli: string, env: NodeJS
   let restored = false;
   const program = programOf(prefix, cli), home = join(npmModulesDir(prefix), pkg);
   for (const folder of leftovers(npmModulesDir(prefix))) {
-    const record = basename(folder).startsWith(BEFORE) ? recordOf(folder) : null;
+    const record = basename(folder).startsWith(BEFORE) ? recordOf(folder, prefix, pkg) : null;
     if (record) {
       // with the kept package gone from here, the one in place is that one
       const returned = record.parts.some(({ name, had }) => name === "package" && had) && !present(join(folder, "package"));
@@ -302,7 +303,7 @@ export async function recoverClaude(cli: string, env?: NodeJS.ProcessEnv): Promi
   let restored = false;
   for (const prefix of new Set(dirs.filter((dir) => windows || basename(dir) === "bin").map((dir) => windows ? dir : dirname(dir)))) {
     const key = `${prefix} ${CLAUDE_CODE_PACKAGE}`;
-    if (replacing.has(key) || !leftovers(npmModulesDir(prefix)).length || (fixtureServer() && !inTemporaryFolder(prefix))) continue;
+    if (!installsInto(prefix) || replacing.has(key) || !leftovers(npmModulesDir(prefix)).length || (fixtureServer() && !inTemporaryFolder(prefix))) continue;
     const run = recovering.get(key) ?? recoverOnce(prefix, CLAUDE_CODE_PACKAGE, "claude", npmInstallEnv(env)).catch(() => false).finally(() => recovering.delete(key));
     recovering.set(key, run);
     if (await run) restored = true;
@@ -341,8 +342,14 @@ function leftovers(modules: string): string[] {
   }).map((name) => join(modules, name));
 }
 
-function recordOf(before: string): SwapRecord | null {
-  try { return JSON.parse(readFileSync(join(before, RECORD), "utf8")) as SwapRecord; } catch { return null; }
+/** Security: a record moves files, so one that names any place but the package's and its commands' is none. */
+function recordOf(before: string, prefix: string, pkg: string): SwapRecord | null {
+  const ours = ({ name, at }: Part) => name === "package" ? at === relative(prefix, join(npmModulesDir(prefix), pkg))
+    : /^bin-[\w.-]+$/.test(name) && at === relative(prefix, join(binDirOf(prefix), name.slice(4)));
+  try {
+    const record = JSON.parse(readFileSync(join(before, RECORD), "utf8")) as SwapRecord;
+    return record.parts.every(ours) ? record : null;
+  } catch { return null; }
 }
 
 /** A folder keeps this when it is moved; a new one in its place has another. */

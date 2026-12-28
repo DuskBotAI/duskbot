@@ -8,6 +8,7 @@ import { claudeStartFailure } from "./drivers/claude-cli-models.ts";
 import { versionAtLeast } from "./drivers/acp/version-probe.ts";
 import { enginesBinDir, enginesPrefix, npmLatest, recoverClaude, registerEnginesBinDir, replaceNpmPackage } from "./engine-install.ts";
 import { augmentedPath, findCliCandidates, resetPathCache } from "./env-path.ts";
+import { guardsPrograms, programPlace } from "./host-programs.ts";
 import type { ProgressSink } from "./install-progress.ts";
 import { execCli } from "./procs.ts";
 import { redactSecretsInText } from "./redact.ts";
@@ -140,8 +141,13 @@ export async function updateClaudeCli(
       notAllowed = true;
       causes.push(`${install.npmPrefix} belongs to another account`);
     } else if (await attempt(`npm in ${install.npmPrefix}`, (accept) => tools.updateNpm(install.npmPrefix!, env, accept))) return { version: after! };
+  } else if (cli.trim() === "claude" && guardsPrograms() && install.path && !programPlace(install.path)) {
+    // security: a bot could have written this copy, so it is neither updated nor kept as the one to go back to
+    notAllowed = true;
+    causes.push(`${install.path} is in a folder bots can write`);
   } else {
-    const link = linkOf(install.path);
+    // security: on a Cloud home the link is a bot's to write too, and putting it back would write where it leads
+    const link = guardsPrograms() ? null : linkOf(install.path);
     const ran = await run(execute, cli, ["update"], { env, timeout: 180_000, killSignal: "SIGKILL", maxBuffer: 1024 * 1024 });
     const said = `${ran.stdout}\n${ran.stderr}`, wanted = OFFERED.exec(ran.stdout)?.[1];
     current = !ran.error && CURRENT.test(ran.stdout);

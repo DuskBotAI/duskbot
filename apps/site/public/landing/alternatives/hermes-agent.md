@@ -206,9 +206,9 @@ hermes also supports command approval, direct message pairing and container isol
 
 - [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
 - [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**why is my chatgpt not working?** find the error. start with the smallest fix.](https://dusk.bot/guides/chatgpt-not-working)
 - [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
-- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

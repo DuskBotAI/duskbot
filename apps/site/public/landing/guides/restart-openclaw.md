@@ -28,7 +28,7 @@ if openclaw runs on a server, open a terminal there. [8] commands from the docs,
 | start again after a stop [2] | `openclaw gateway start` | waits for the installed gateway to be ready |
 | diagnose a failed restart [3] [4] | `openclaw gateway status --deep` | shows whether the gateway answers, along with recent crashes and any duplicate services |
 
-see also: [openclaw qmd](https://dusk.bot/guides/openclaw-qmd)
+see also: [openclaw qmd](https://dusk.bot/guides/openclaw-qmd), [openclaw mission control](https://dusk.bot/guides/openclaw-mission-control)
 
 ## should i use --safe or --wait to restart openclaw?
 

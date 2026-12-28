@@ -167,6 +167,10 @@
   "hash": "455092c15f6fbfd6",
   "lastmod": "2026-12-29"
  },
+ "/ai-plans/chatgpt-go-vs-plus": {
+  "hash": "43ada2932bd9e17f",
+  "lastmod": "2026-12-29"
+ },
  "/ai-plans/chatgpt-limits": {
   "hash": "e6bcd73a542b45c8",
   "lastmod": "2026-12-28"
@@ -265,6 +269,10 @@
  },
  "/ai-plans/is-chatgpt-plus-worth-it": {
   "hash": "d73c35c51762c4db",
+  "lastmod": "2026-12-29"
+ },
+ "/ai-plans/is-chatgpt-pro-worth-it": {
+  "hash": "d6d290e925290d9d",
   "lastmod": "2026-12-29"
  },
  "/ai-plans/is-claude-max-worth-it": {
@@ -479,13 +487,121 @@
   "hash": "94a614a1a457a4b8",
   "lastmod": "2026-12-28"
  },
+ "/guides/best-chatgpt-apps": {
+  "hash": "3c86decb4eb4b366",
+  "lastmod": "2026-12-29"
+ },
  "/guides/best-model-for-openclaw": {
   "hash": "82b739e8da3e4865",
   "lastmod": "2026-12-28"
  },
+ "/guides/can-chatgpt-analyze-videos": {
+  "hash": "20d315fce9fd667c",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/can-chatgpt-edit-photos": {
+  "hash": "23232a8644c7c8aa",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/can-chatgpt-make-videos": {
+  "hash": "6546bf8712bb7d14",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/cancel-chatgpt-subscription": {
+  "hash": "823ca8289804faf2",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-archived-chats": {
+  "hash": "2e3479d9e5c27d98",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-canvas": {
+  "hash": "0e1c3da69ca5c235",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-cover-letter": {
+  "hash": "b79c1a2ced96642b",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-email": {
+  "hash": "edbf65ccfbbe60e1",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-family-plan": {
+  "hash": "70fef2369162f3e0",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-flyer": {
+  "hash": "6a268b73a78b15b6",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-for-brainstorming": {
+  "hash": "659a72ac2a81d040",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-for-content-creation": {
+  "hash": "e3b169c6af2969cb",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-for-small-business": {
+  "hash": "aa81d7ecd9671cb1",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-free-trial": {
+  "hash": "f366621f8a5a6ef5",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-gift-card": {
+  "hash": "22ccbcc8b756a806",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-grammar-check": {
+  "hash": "c405816f7fba8b37",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-image-limit": {
+  "hash": "914be8467318ba73",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-not-working": {
+  "hash": "66394c447cfc63eb",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-prompts": {
+  "hash": "7b99717640b0de43",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-resume-prompts": {
+  "hash": "3f70621600961796",
+  "lastmod": "2026-12-29"
+ },
  "/guides/chatgpt-scheduled-tasks": {
   "hash": "e1f90127719603b7",
   "lastmod": "2026-12-28"
+ },
+ "/guides/chatgpt-student-discount": {
+  "hash": "835faace6feae62f",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-translate": {
+  "hash": "404c713f57e17238",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-unusual-activity": {
+  "hash": "2bfb5769a3dcdc30",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-watermark": {
+  "hash": "dea093a540104058",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-without-login": {
+  "hash": "575907135a414303",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/chatgpt-wrapped": {
+  "hash": "d1d00f5e942b313d",
+  "lastmod": "2026-12-29"
  },
  "/guides/claude-api-pricing": {
   "hash": "32f3f3bb16e4a6cb",
@@ -587,6 +703,22 @@
   "hash": "9e7a98dfcc40c1a2",
   "lastmod": "2026-12-28"
  },
+ "/guides/delete-chatgpt-account": {
+  "hash": "1b18bb1cd4a9475b",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/delete-chatgpt-history": {
+  "hash": "878c26b827375140",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/does-copilot-use-chatgpt": {
+  "hash": "0dbd978274c8e52e",
+  "lastmod": "2026-12-29"
+ },
+ "/guides/export-chatgpt": {
+  "hash": "e84477818f3957e1",
+  "lastmod": "2026-12-29"
+ },
  "/guides/gemini-scheduled-actions": {
   "hash": "5153fdd827928960",
   "lastmod": "2026-12-28"
@@ -603,9 +735,17 @@
   "hash": "770eea0008d44bfc",
   "lastmod": "2026-12-28"
  },
+ "/guides/how-accurate-is-chatgpt": {
+  "hash": "86624694d87188fa",
+  "lastmod": "2026-12-29"
+ },
  "/guides/how-much-does-an-ai-agent-cost": {
   "hash": "eccfe09d571eba2f",
   "lastmod": "2026-12-28"
+ },
+ "/guides/how-much-water-does-chatgpt-use": {
+  "hash": "c9136512ec48f70f",
+  "lastmod": "2026-12-29"
  },
  "/guides/install-claude-code": {
   "hash": "f3c127deacb7921a",
@@ -618,6 +758,10 @@
  "/guides/install-codex-cli": {
   "hash": "ba4dfe5d9420451b",
   "lastmod": "2026-12-28"
+ },
+ "/guides/is-chatgpt-safe": {
+  "hash": "9607a32bfe2472ae",
+  "lastmod": "2026-12-29"
  },
  "/guides/is-it-safe-to-let-ai-control-your-computer": {
   "hash": "f37f8278ad0163e9",
@@ -703,6 +847,10 @@
   "hash": "2b8a7cecd336c2d2",
   "lastmod": "2026-12-29"
  },
+ "/guides/things-to-never-tell-chatgpt": {
+  "hash": "fdf57b22050af396",
+  "lastmod": "2026-12-29"
+ },
  "/guides/uninstall-claude-code": {
   "hash": "e3c662682297dbe5",
   "lastmod": "2026-12-28"
@@ -726,6 +874,10 @@
  "/guides/what-is-mcp": {
   "hash": "86718aa6881e8975",
   "lastmod": "2026-11-12"
+ },
+ "/guides/why-is-chatgpt-so-slow": {
+  "hash": "2a6f9b42c074f42c",
+  "lastmod": "2026-12-29"
  },
  "/integrations/airtable": {
   "hash": "f49a4a798756934e",
@@ -1348,8 +1500,8 @@
   "lastmod": "2026-12-29"
  },
  "/guides": {
-  "hash": "8838c3a8f6dd40fa",
-  "lastmod": "2026-12-28"
+  "hash": "37579e4795615077",
+  "lastmod": "2026-12-29"
  },
  "/alternatives": {
   "hash": "d53242af764f36ee",
@@ -1372,8 +1524,8 @@
   "lastmod": "2026-12-28"
  },
  "/ai-plans": {
-  "hash": "670c970423498047",
-  "lastmod": "2026-12-28"
+  "hash": "9a4ea2f036104088",
+  "lastmod": "2026-12-29"
  },
  "/tools": {
   "hash": "dfda8b94676e8fc6",

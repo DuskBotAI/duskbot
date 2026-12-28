@@ -54,7 +54,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [excel](https://dusk.bot/integrations/excel), [google calendar](https://dusk.bot/integrations/google-calendar)
+see also: [excel](https://dusk.bot/integrations/excel)
 
 ## more things a bot can do in Outlook
 
@@ -130,6 +130,8 @@ the permissions for a bot that asks before changing your calendar or sending mai
 - **mac.** set **Reading Pane** to **Right** or **Below** under **View**. look for **Claude** on the toolbar or in its three-dot menu. [7]
 
 the add-in doesn’t support a [gmail account](https://dusk.bot/integrations/gmail) you’ve added to outlook. [7] if you use both in dusk bot, gmail has separate actions for labels and drafts.
+
+see also: [chatgpt email](https://dusk.bot/guides/chatgpt-email)
 
 ## can claude cowork check my outlook inbox every morning?
 

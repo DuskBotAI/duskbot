@@ -43,7 +43,7 @@ on claude team, the multiples in the table apply per session. some teams also sh
 
 **a holiday offer runs until january 3, 2027 at 4 pm pacific time.** until then, what you use on pro, max, ultra, team or seat-based enterprise counts half as much toward your limits. your account, or your organization, must have been created before december 21, 2026. free plans and usage credits aren't included. [6]
 
-see also: [claude code agent teams](https://dusk.bot/guides/claude-code-agent-teams), [claude code /goal](https://dusk.bot/guides/claude-code-goal), [chatgpt work vs chat](https://dusk.bot/vs/chatgpt-work-vs-chat)
+see also: [claude code agent teams](https://dusk.bot/guides/claude-code-agent-teams), [claude code /goal](https://dusk.bot/guides/claude-code-goal)
 
 ## how many messages can i send on claude pro?
 

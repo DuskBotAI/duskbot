@@ -93,6 +93,9 @@
     }
   ],
   "updated": "2026-12-29",
+  "until": [
+    { "day": "2027-01-02", "text": "\n\n  try it before you pay. in a holiday offer that ends on 2 january 2027, eligible plus accounts outside those places get up to 60 minutes a week.[^chatgpt-skydive]" }
+  ],
   "review": {
     "status": "approved",
     "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then every later edit checked against the sources by a new reader who had not seen the page",

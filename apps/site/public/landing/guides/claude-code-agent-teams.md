@@ -81,7 +81,7 @@ to see how close you are to your [claude usage limits](https://dusk.bot/ai-plans
 
 the bars show how much of your plan you've used. look under **session** for the current conversation's token counts. claude code calculates **estimated cost** locally. use your billing statement for the actual charge. [3]
 
-see also: [claude code ultracode](https://dusk.bot/guides/claude-code-ultracode)
+see also: [claude alternatives](https://dusk.bot/alternatives/claude)
 
 ## how can i tell if claude started a team or subagents?
 
@@ -141,11 +141,11 @@ no. if you exit and resume the lead's conversation, teammates that ran inside th
 
 ## read next
 
+- [**what does claude code's ultracode switch do?** one workflow or a whole session.](https://dusk.bot/guides/claude-code-ultracode)
 - [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**what are gemini's usage limits and when do they reset?** find your reset time before buying credits.](https://dusk.bot/ai-plans/gemini-limits)
 - [**what are grok's usage limits?** your reset date is in the grok dashboard.](https://dusk.bot/ai-plans/grok-limits)
-- [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

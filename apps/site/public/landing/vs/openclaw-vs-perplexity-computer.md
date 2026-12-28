@@ -24,7 +24,7 @@ choose perplexity computer for a research agent that can compare companies and w
 - you want to turn web research into a spreadsheet without setting up any software. [1] [3]
 - you want a weekly report in your inbox without looking after a server. [4]
 
-see also: [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude), [perplexity vs chatgpt](https://dusk.bot/vs/perplexity-vs-chatgpt)
+see also: [perplexity vs chatgpt](https://dusk.bot/vs/perplexity-vs-chatgpt), [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude)
 
 ## what still sets openclaw and perplexity computer apart?
 

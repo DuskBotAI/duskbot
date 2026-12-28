@@ -61,7 +61,7 @@ final-final.pdf
 no files changed.
 ```
 
-see also: [dropbox inbox folder sort](https://dusk.bot/routines/dropbox-inbox-folder-sort)
+see also: [dropbox inbox folder sort](https://dusk.bot/routines/dropbox-inbox-folder-sort), [airtable](https://dusk.bot/integrations/airtable)
 
 ## what if two files get the same name?
 

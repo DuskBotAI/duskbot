@@ -33,8 +33,6 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 **try plus if you keep hitting the free plan's limits on chat or grok build.** premium is the first plan that includes [grok bot](https://dusk.bot/guides/grok-bot-pricing), xai's agent app. [4] [1]
 
-see also: [chatgpt work vs chat](https://dusk.bot/vs/chatgpt-work-vs-chat)
-
 ## why does grok build ask for credits when i have usage left?
 
 **claude and gpt in grok build draw on prepaid credit even when your weekly allowance is full.** they're available on premium, super and ultra. plus doesn't offer them. [2] [3]
@@ -74,6 +72,8 @@ if you use up premium by wednesday, the same work at the same rates would take a
 
 **grok chat, grok build and grok bot draw on the same allowance at different rates.** to see how much a coding task uses, compare the meter before and after the task. look under **Cursor** for grok build activity from your terminal or desktop app. [2]
 
+see also: [cursor pricing](https://dusk.bot/ai-plans/cursor)
+
 ## does grok have a daily or hourly limit?
 
 **xai lists no daily or hourly reset for the paid grok allowance.** [2]
@@ -85,7 +85,7 @@ if you use up premium by wednesday, the same work at the same rates would take a
 | [chatgpt plus](https://dusk.bot/ai-plans/chatgpt-limits) | a 5-hour limit and a weekly limit, shared with codex (rolling out) [6] |
 | [gemini on google ai pro](https://dusk.bot/ai-plans/gemini-limits) | Your limit refreshes every 5 hours until you reach your weekly limit. [7] |
 
-see also: [claude alternatives](https://dusk.bot/alternatives/claude)
+see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 
 ## can i keep a bot from using up my grok allowance?
 
@@ -126,7 +126,7 @@ no. on a self-serve team, each paid seat has its own weekly allowance. the team 
 
 ## read next
 
-- [**how much does cursor cost now?** what you give up when you leave cursor pro.](https://dusk.bot/ai-plans/cursor)
+- [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
 - [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
 - [**what does claude code's ultracode switch do?** one workflow or a whole session.](https://dusk.bot/guides/claude-code-ultracode)
 - [**when does codex usage reset?** find your reset time before you spend one.](https://dusk.bot/guides/codex-usage-reset)

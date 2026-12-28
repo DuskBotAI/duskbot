@@ -63,6 +63,8 @@ both session types offer **accept edits**, **plan** and **auto** when available.
 - on **iphone**, look under **settings**, **notifications**, **claude**. focus modes and scheduled summaries can delay alerts.
 - on **android**, exclude claude from battery optimisation. [1]
 
+see also: [codex mobile](https://dusk.bot/guides/codex-mobile)
+
 ## can i run claude code from my phone with my laptop off?
 
 **yes. start a cloud session in the claude app.** a local session pauses when your laptop sleeps. remote control reconnects when it wakes and gets back online. [1] [4]

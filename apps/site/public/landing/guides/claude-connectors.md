@@ -20,8 +20,6 @@ open the directory entry for its actual read and write abilities and availabilit
 
 anthropic also supports custom connections for services using mcp. the [mcp guide](https://dusk.bot/guides/what-is-mcp) explains that standard.
 
-see also: [claude vs copilot](https://dusk.bot/vs/claude-vs-copilot)
-
 ## dusk has its own connection screen
 
 **sign in once where you'll do the work.** in dusk, open **connected apps** and sign in on the app's own page. choose which bots may use it. [3]
@@ -55,7 +53,7 @@ composio holds the connection; dusk stores no provider tokens. **disconnect** re
 - **excel:** list worksheets before choosing one to read. [22]
 - **discord:** review the servers your account belongs to. [23]
 
-see also: [canva](https://dusk.bot/integrations/canva), [airtable](https://dusk.bot/integrations/airtable)
+see also: [canva](https://dusk.bot/integrations/canva), [discord](https://dusk.bot/integrations/discord)
 
 ## one connection can be enough
 

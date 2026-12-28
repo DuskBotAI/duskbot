@@ -52,8 +52,6 @@ in the chatgpt desktop app, codex defaults to **approve for me** unless you or y
 
 to decide for yourself, open the permissions menu below the message box in that desktop chat. choose **ask for approval** if your workspace allows it. this changes who reviews requests. routine edits can still go ahead. [4] [5]
 
-see also: [chatgpt and codex limits](https://dusk.bot/ai-plans/chatgpt-limits)
-
 ## can i close my laptop while codex works?
 
 yes, if you started the task in codex cloud. [3] for a local task, your phone loses access if the laptop sleeps or goes offline. quitting the chatgpt desktop app also breaks the connection. [2]
@@ -109,10 +107,10 @@ no. openai lists mobile remote control and codex cloud for chatgpt plus, pro, bu
 ## read next
 
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
+- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
+- [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
+- [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
+- [**does chatgpt have a student discount?** the plus offer closed. codex credits remain.](https://dusk.bot/guides/chatgpt-student-discount)
 - [**when does codex usage reset?** find your reset time before you spend one.](https://dusk.bot/guides/codex-usage-reset)
-- [**how to install codex cli on mac, linux or windows** find the copy your terminal opens.](https://dusk.bot/guides/install-codex-cli)
-- [**what is a personal ai agent, and which app should i use?** what runs before you open your laptop.](https://dusk.bot/personal-ai-agent)
-- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

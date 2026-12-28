@@ -49,7 +49,7 @@ total power (watts) → blank. the sheet says “one socket”.
 trader declaration → for curtis to read and sign
 ```
 
-see also: [append values to spreadsheet in google sheets](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet), [client onboarding](https://dusk.bot/use-cases/client-onboarding), [job applications](https://dusk.bot/use-cases/job-applications)
+see also: [append values to spreadsheet in google sheets](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet), [client onboarding](https://dusk.bot/use-cases/client-onboarding)
 
 ## how do i set up google sheets for form filling?
 

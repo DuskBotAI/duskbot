@@ -43,7 +43,7 @@ muse handles errands in the cloud for $0 up to a usage limit. [3] [12] for apps 
 | Hermes Agent [18] [6] [19] [40] | $0 to host yourself. nous portal plus includes hosting and ai for $20 | chatgpt, local models or a provider you choose | one or more agents, each with its own memory folder. they can start helpers |
 | Rakazo [20] [7] [21] | $0 to host yourself. $20 for standard, including $20 of credits for ai and the computer, up to 150 computer hours a month | chatgpt, claude, local models or api keys | several bots with separate memories on your server or rakazo’s |
 
-see also: [muse alternatives](https://dusk.bot/alternatives/muse), [grok bot vs muse vs dots](https://dusk.bot/vs/grok-bot-vs-muse)
+see also: [grok bot vs muse vs dots](https://dusk.bot/vs/grok-bot-vs-muse), [muse alternatives](https://dusk.bot/alternatives/muse)
 
 ## will i save money if i switch but keep chatgpt plus?
 

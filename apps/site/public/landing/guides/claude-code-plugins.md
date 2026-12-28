@@ -27,6 +27,8 @@ start with what runs on its own. even at local scope, a plugin's scripts can rea
 | team install [2] [5] | **project** | commit `.claude/settings.json` to share the setting. each teammate still installs the plugin |
 | removal [1] [4] | **installed** in `/plugin` | back up saved data before uninstalling at each scope. restart open sessions, then look for unused dependencies and cached files |
 
+see also: [claude code harness](https://dusk.bot/guides/claude-code-harness)
+
 ## what can a claude code plugin change without asking?
 
 a plugin's command hook can rewrite or delete files with your account's permissions. claude code runs these hooks, background monitors and local servers outside its sandbox. [1]
@@ -67,8 +69,6 @@ for a copy already on disk, this shell command lists components without starting
 ```
 claude --plugin-dir <plugin directory> plugin details <plugin name>
 ```
-
-see also: [openclaw plugins](https://dusk.bot/guides/openclaw-plugins)
 
 ## how do i install a claude code plugin and choose a scope?
 

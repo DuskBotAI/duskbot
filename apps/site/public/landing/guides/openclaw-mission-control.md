@@ -25,6 +25,8 @@ openclaw has no official feature called mission control. [3] a screenshot with t
 | find openclaw mission control on github [1] | `abhi1693/openclaw-mission-control` | skip a new install. the owner archived the project and ended security updates |
 | see agents at virtual desks [2] | tenacitos, a third-party dashboard | it runs on the same computer as openclaw and can edit workspace files |
 
+see also: [is chatgpt safe?](https://dusk.bot/guides/is-chatgpt-safe)
+
 ## how do i open the openclaw dashboard safely?
 
 use a browser profile only you control. the dashboard command opens the control ui and gives that browser administrator access. closing the tab leaves the browser paired. [4] [9]
@@ -101,8 +103,6 @@ match the device to the request you started. compare the permissions, called sco
 if you only want to display workboard cards, decline requests for write or admin access. `operator.read` covers the list. the `operator.write` permission a dashboard needs to move cards also lets it delete them. [8]
 
 ask whether a hosted dashboard keeps copies of your chats. if so, find out where and how to delete them. if the maker doesn't say, keep your chats in the control ui.
-
-see also: [is it safe to let ai use your computer](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
 
 ## questions
 

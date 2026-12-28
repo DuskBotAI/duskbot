@@ -42,7 +42,7 @@ async function download(fetcher: typeof fetch, address: string, max: number, hea
   let url = new URL(address);
   for (let hop = 0; ; hop++) {
     if (url.protocol !== "https:" || !HOSTS.has(url.hostname)) throw new Error(`refused to follow it to ${url.hostname}`);
-    const response = await fetcher(url.href, { redirect: "manual", signal, headers: { accept: "application/json, text/markdown, text/plain", "user-agent": "dusk bot model list", ...headers } });
+    const response = await fetcher(url.href, { redirect: "manual", signal, headers: { accept: "application/json, text/markdown, text/plain", "user-agent": "model-list/1.0", ...headers } });
     const location = response.headers.get("location");
     if (response.status >= 300 && response.status < 400 && response.status !== 304 && location) {
       void response.body?.cancel().catch(() => {});

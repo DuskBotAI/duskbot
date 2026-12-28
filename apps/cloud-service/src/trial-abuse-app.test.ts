@@ -1092,8 +1092,8 @@ describe("a paid trial for whoever gets no free one", () => {
     await pass(); expect(asked).toEqual([]); f.advance(3 * MINUTE); expect(await pass()).toEqual({ recovered: 0 }); expect(page.sub()).toMatchObject({ status: "pending", feeWait: expect.any(Object) }); expect(asked).toEqual(["subscriptions"]);
     const g = await attacked(), two = await refusedOnce(g); await pageOf(g, two.cookie); const quiet = lists(g, () => []); g.advance(3 * MINUTE);
     for (let n = 0; n < 20; n++) { await g.billing.service.recoverUnapplied({ timer: true }); g.advance(MINUTE); } expect(quiet).toHaveLength(2);
-    // once more after it closed, for one paid at the very end, and then never
-    g.advance(DAY); for (let n = 0; n < 5; n++) { await g.billing.service.recoverUnapplied({ timer: true }); g.advance(HOUR); } expect(quiet).toHaveLength(3);
+    // until an hour after it closed, for one paid at the very end (here at 24 and 25 hours), and then never
+    g.advance(DAY); for (let n = 0; n < 5; n++) { await g.billing.service.recoverUnapplied({ timer: true }); g.advance(HOUR); } expect(quiet).toHaveLength(4);
   });
   it.each(["a second $1", "the full price"])("the timer reads the charge of a second plan before it cancels it, and a webhook that comes after changes nothing (%s)", async what => {
     const f = await attacked(), one = await refusedOnce(f), fake = f.billing.fake!; fake.closeAnswer = "unavailable";

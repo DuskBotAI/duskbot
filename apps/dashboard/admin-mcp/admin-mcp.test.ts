@@ -240,7 +240,7 @@ describe("admin access for tools", () => {
       expect((await call("ops", { view: "me" })).text).toContain("Not signed in to local");
       const signed = await signIn(), { token } = JSON.parse(readFileSync(file, "utf8")) as { token: string };
       expect(signed.head).toMatchObject({ signed_in: true, as: OWNER, environment: `local (${url})` });
-      expect(statSync(file).mode & 0o777).toBe(0o600);
+      if (process.platform !== "win32") expect(statSync(file).mode & 0o777).toBe(0o600);
       const said = [signed, await call("session", { action: "status" }), await call("ops", { view: "me" })];
       expect(said[2]!.body.email).toBe(`[u] ${OWNER}`);
       for (const answer of said) expect(answer.text).not.toContain(token);

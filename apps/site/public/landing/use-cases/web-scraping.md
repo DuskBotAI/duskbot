@@ -136,10 +136,10 @@ list failures separately so the table's limits stay visible.
 ## read next
 
 - [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
+- [**what's the best computer use agent?** which agents leave your mouse alone.](https://dusk.bot/guides/best-computer-use-agent)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**an excel bot for the workbook you actually mean** connected workbooks or a file in chat.](https://dusk.bot/integrations/excel)
 - [**can ai fill out a web form from a spreadsheet?** see the answers before the bot types.](https://dusk.bot/use-cases/form-filling)
 - [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
-- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

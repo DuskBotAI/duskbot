@@ -81,7 +81,7 @@ our example hour costs about $2.31 at anthropic's standard opus 5.6 rates. [7] w
 
 the total uses unrounded rates and leaves out cache writes and tool fees. [grok build charges more for fast mode](https://docs.grok.com/build/agents-window/models/claude-opus-5-6).
 
-see also: [codex vs cursor](https://dusk.bot/ai-plans/codex-vs-cursor), [claude code vs github copilot](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
+see also: [cursor vs claude code vs codex](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex), [codex vs cursor](https://dusk.bot/ai-plans/codex-vs-cursor), [claude code vs github copilot](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 
 ## why does cursor ask me to buy credits when i have usage left?
 
@@ -144,9 +144,9 @@ spacex [acquired cursor](https://cursor.com/blog/joining-spacex). cursor's prici
 
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
+- [**what are the best cursor alternatives after the move to grok build?** which plan pays for the next edit?](https://dusk.bot/alternatives/cursor)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
-- [**claude opus 5 vs opus 4.8** same rates, different ways to spend tokens.](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

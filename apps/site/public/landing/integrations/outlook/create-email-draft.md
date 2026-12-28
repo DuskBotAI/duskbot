@@ -61,7 +61,7 @@ recipient: blank
 ready for you to agree before it goes into drafts.
 ```
 
-see also: [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief)
+see also: [chatgpt email](https://dusk.bot/guides/chatgpt-email)
 
 ## what can go wrong
 
@@ -137,9 +137,9 @@ turn on html for formatted drafts. otherwise the tags show up as plain text.
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**how do i connect claude to gmail?** save the draft. decide who can send it.](https://dusk.bot/integrations/gmail)
+- [**what is a meeting brief and how do i write one?** one meeting brief in six lines.](https://dusk.bot/routines/meeting-prep-brief)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
 - [**repurpose an article without losing the advice** shorter copy can still keep the caveat.](https://dusk.bot/use-cases/content-repurposing)
 - [**how can i use ai to follow up on overdue invoices?** two £480 invoices and one bank transfer.](https://dusk.bot/use-cases/invoice-follow-up)
-- [**turn your shipped work into posts you approve** real changes, reviewed before posting.](https://dusk.bot/use-cases/social-media-posting)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -41,6 +41,8 @@ the default data folder is `~/.openclaw` in your home directory. [3] a profile c
 
 **on older linux installs**, look for `clawdbot-gateway.service` or `openclaw.service` with `systemctl --user status` followed by the service name. if it belongs to this install, stop it before you back up. versions 2026.12.15 and 2026.11.33 can delete data while the old service still runs. [2]
 
+see also: [openclaw commands](https://dusk.bot/guides/openclaw-commands)
+
 ## how do i back up my agent before deleting openclaw?
 
 **save the archive somewhere you won't delete.** run this from a private folder outside your openclaw data and workspace. [4]
@@ -56,8 +58,6 @@ if verification fails, stop here. the `.tar.gz` archive includes settings, saved
 your instructions and notes live in `~/.openclaw/workspace` by default. save `AGENTS.md`, `SOUL.md`, `USER.md`, `MEMORY.md` and the `memory` folder elsewhere if you want a plain text copy. [3]
 
 if you're [switching apps](https://dusk.bot/alternatives/openclaw), [import your agent](https://dusk.bot/guides/uninstall-openclaw#can-i-move-my-agent-to-another-app-before-uninstalling) while the folder is still there.
-
-see also: [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 
 ## how do i uninstall openclaw on mac, windows or linux?
 
@@ -199,11 +199,11 @@ no. the gateway and its data stay on the server until you remove them there. [2]
 
 ## read next
 
+- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
-- [**how do i use openclaw mcp as a client or a server?** test the connection without sending a message.](https://dusk.bot/guides/openclaw-mcp)
-- [**what happened to openclaw qmd memory search?** your notes stay put. search changes.](https://dusk.bot/guides/openclaw-qmd)
-- [**how do i set up an openclaw slack bot?** two tokens, no public address.](https://dusk.bot/guides/openclaw-slack)
-- [**how do i set up an openclaw telegram bot?** a pairing code means your message got through.](https://dusk.bot/guides/openclaw-telegram)
-- [**how do i restart openclaw?** let the reply finish first.](https://dusk.bot/guides/restart-openclaw)
+- [**how do i use codex in openclaw?** same model, different bill.](https://dusk.bot/guides/openclaw-codex)
+- [**how do i set up an openclaw discord bot?** a working dm doesn't mean server access.](https://dusk.bot/guides/openclaw-discord)
+- [**how do i run openclaw with docker compose?** the agent sandbox has its own switch.](https://dusk.bot/guides/openclaw-docker)
+- [**how do i use gemini in openclaw?** ultra can cover chat while search bills a key.](https://dusk.bot/guides/openclaw-gemini)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

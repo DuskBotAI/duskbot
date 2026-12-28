@@ -21,7 +21,8 @@
     "/alternatives/openclaw",
     "/alternatives/hermes-agent",
     "/vs/openclaw-vs-claude",
-    "/alternatives/openclaw-hosting"
+    "/alternatives/openclaw-hosting",
+    "/vs/grok-bot-vs-hermes-agent"
   ],
   "competitor": {
     "key": "openclaw",

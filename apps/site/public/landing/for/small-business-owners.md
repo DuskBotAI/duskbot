@@ -59,8 +59,6 @@ each afternoon at 4:30, read tomorrow’s bookings in business google calendar. 
 
 **calendar read access is enough.** connect the diary that actually holds confirmed bookings.
 
-see also: [students](https://dusk.bot/for/students)
-
 ## give it the rules customers keep asking about
 
 **stop retyping your opening hours and cancellation policy.** attach the current rules, services and hours. name the version to use and have the bot bring exceptions to you.
@@ -78,6 +76,8 @@ you post the reply yourself in this setup. if the complaint needs investigation,
 **budget for business use from the start.** dusk cloud pro includes a work license for one person; see [pricing](https://dusk.bot/pricing). your ai provider bills usage separately. free personal use does not cover the shop’s work.
 
 local routines need dusk running on an awake computer. dusk cloud is another home for the bots. keep reviewing bookings normally during the trial; the bot only sees the mail, calendar and records you give it.
+
+see also: [lindy alternatives](https://dusk.bot/alternatives/lindy)
 
 ## what it looks like
 

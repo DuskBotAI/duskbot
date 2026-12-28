@@ -10,7 +10,7 @@ every plan in one table, each price with its source and the day we last read it.
 
 ## every plan, side by side
 
-every value was read on its vendor's own page, as a visitor in the united states sees it. last read: **28 dec 2026**. all 520 values were read that day. [download the table (csv)](https://dusk.bot/ai-plans.csv). you may reuse it with a link to this page.
+every value was read on its vendor's own page, as a visitor in the united states sees it. last read: **28 dec 2026**. all 524 values were read that day. [download the table (csv)](https://dusk.bot/ai-plans.csv). you may reuse it with a link to this page.
 
 | plan | a month | paid yearly | usage | runs in dusk bot | last read |
 | --- | --- | --- | --- | --- | --- |
@@ -49,10 +49,10 @@ every value was read on its vendor's own page, as a visitor in the united states
 | [github copilot](https://dusk.bot/ai-plans/github-copilot) max | $100 | not published | 20,000 ai credits a month | yes | 28 dec 2026 · [source](https://docs.github.com/en/copilot/get-started/plans) |
 | [github copilot](https://dusk.bot/ai-plans/github-copilot) business | $19 | not published | 1,900 ai credits per seat, pooled | yes | 28 dec 2026 · [source](https://docs.github.com/en/copilot/get-started/plans) |
 | [github copilot](https://dusk.bot/ai-plans/github-copilot) enterprise | $39 | not published | 3,900 ai credits per seat, pooled | yes | 28 dec 2026 · [source](https://docs.github.com/en/copilot/get-started/plans) |
-| perplexity free | free | - | 3 pro searches a day, 1 research query a month | no | 28 dec 2026 · [source](https://www.perplexity.ai/hub/pricing) |
-| perplexity pro | $20 | $200 a year ($16.67 a month) | weekly and monthly limits, "average use" | no | 28 dec 2026 · [source](https://www.perplexity.ai/hub) |
-| perplexity max | $200 | $2,000 a year ($166.67 a month) | weekly and monthly limits, "advanced use" | no | 28 dec 2026 · [source](https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max) |
-| perplexity enterprise pro | $40 | $400 a year ($33.33 a month) | 400 pro searches a week, 50 research queries a month | no | 28 dec 2026 · [source](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you) |
+| [perplexity](https://dusk.bot/ai-plans/perplexity) free | free | - | 3 pro searches a day, 1 research query a month | no | 28 dec 2026 · [source](https://www.perplexity.ai/hub/pricing) |
+| [perplexity](https://dusk.bot/ai-plans/perplexity) pro | $20 | $200 a year ($16.67 a month) | weekly and monthly limits, "average use" | no | 28 dec 2026 · [source](https://www.perplexity.ai/hub) |
+| [perplexity](https://dusk.bot/ai-plans/perplexity) max | $200 | $2,000 a year ($166.67 a month) | weekly and monthly limits, "advanced use" | no | 28 dec 2026 · [source](https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max) |
+| [perplexity](https://dusk.bot/ai-plans/perplexity) enterprise pro | $40 | $400 a year ($33.33 a month) | 400 pro searches a week, 50 research queries a month | no | 28 dec 2026 · [source](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you) |
 | [manus](https://dusk.bot/ai-plans/manus) free | free | - | daily credits, up to 1,500 a month, on manus 2.0 lite | no | 28 dec 2026 · [source](https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus) |
 | [manus](https://dusk.bot/ai-plans/manus) pro | $20 | 17% off, total not published | 4,000 credits a month | no | 28 dec 2026 · [source](https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus) |
 | [manus](https://dusk.bot/ai-plans/manus) pro, larger | $40 | 17% off, total not published | 8,000 credits a month | no | 28 dec 2026 · [source](https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus) |
@@ -69,9 +69,9 @@ every value was read on its vendor's own page, as a visitor in the united states
 | [kimi](https://dusk.bot/ai-plans/kimi) pro (china) | ¥199 | ¥1,908 a year (¥159 a month) | one monthly credit pool, no rollover | no | 28 dec 2026 · [source](https://www.kimi.com/en/help/membership/membership-pricing) |
 | [kimi](https://dusk.bot/ai-plans/kimi) max (china) | ¥699 | ¥6,708 a year (¥559 a month) | one monthly credit pool, no rollover | no | 28 dec 2026 · [source](https://www.kimi.com/en/help/membership/membership-pricing) |
 | [kimi](https://dusk.bot/ai-plans/kimi) ultra (china) | ¥1,399 | ¥13,428 a year (¥1,119 a month) | one monthly credit pool, no rollover | no | 28 dec 2026 · [source](https://www.kimi.com/en/help/membership/membership-pricing) |
-| openrouter free | free | - | 50 requests a day on free models | yes | 28 dec 2026 · [source](https://openrouter.ai/pricing) |
-| openrouter standard | no monthly fee: a cut of each top-up | no yearly fee | the model's own price, plus a fee when you buy credit | yes | 28 dec 2026 · [source](https://openrouter.ai/docs/faq) |
-| openrouter business | no monthly fee: a cut of each top-up | no yearly fee | as standard, with admin controls | yes | 28 dec 2026 · [source](https://openrouter.ai/pricing) |
+| [openrouter](https://dusk.bot/ai-plans/openrouter) free | free | - | 50 requests a day on free models | yes | 28 dec 2026 · [source](https://openrouter.ai/pricing) |
+| [openrouter](https://dusk.bot/ai-plans/openrouter) standard | no monthly fee: a cut of each top-up | no yearly fee | the model's own price, plus a fee when you buy credit | yes | 28 dec 2026 · [source](https://openrouter.ai/docs/faq) |
+| [openrouter](https://dusk.bot/ai-plans/openrouter) business | no monthly fee: a cut of each top-up | no yearly fee | as standard, with admin controls | yes | 28 dec 2026 · [source](https://openrouter.ai/pricing) |
 | opencode go | $10 | $108 a year ($9 a month) | 5-hour, weekly and monthly allowance | yes | 28 dec 2026 · [source](https://opencode.ai/docs/go) |
 | opencode go plus | $40 | $432 a year ($36 a month) | higher limits on the same models | yes | 28 dec 2026 · [source](https://opencode.ai/docs/go) |
 | opencode go teams | $20 | monthly billing only | each member gets their own limits | yes | 28 dec 2026 · [source](https://opencode.ai/docs/go) |
@@ -122,6 +122,8 @@ list prices, as a visitor in the united states sees them. rows marked china are 
 - [**how much does meta muse cost per month?** extra tokens don't need a subscription.](https://dusk.bot/ai-plans/muse)
 - [**how much does n8n cost?** a whole workflow counts as one execution.](https://dusk.bot/ai-plans/n8n)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
+- [**how much does openrouter cost?** each standard card top-up has a minimum fee.](https://dusk.bot/ai-plans/openrouter)
+- [**how much does perplexity cost?** upgrading from pro to max means paying monthly.](https://dusk.bot/ai-plans/perplexity)
 - [**how much does zapier cost?** one lead can use several tasks.](https://dusk.bot/ai-plans/zapier)
 
 ## usage limits
@@ -135,10 +137,12 @@ list prices, as a visitor in the united states sees them. rows marked china are 
 
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
+- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
 - [**is chatgpt plus worth $20 a month?** count only the time you save over free.](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
+- [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
 - [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
 - [**is claude pro worth $20 a month?** chat and claude code share a limit.](https://dusk.bot/ai-plans/is-claude-pro-worth-it)
 - [**is supergrok worth it?** your old plan may already cover grok bot.](https://dusk.bot/ai-plans/is-supergrok-worth-it)
@@ -147,6 +151,8 @@ list prices, as a visitor in the united states sees them. rows marked china are 
 
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 - [**codex vs cursor: do i need to pay for both?** chatgpt plus covers codex inside cursor.](https://dusk.bot/ai-plans/codex-vs-cursor)
+- [**should i use codex or opencode with chatgpt plus?** switching tools won't reset your limit.](https://dusk.bot/ai-plans/codex-vs-opencode)

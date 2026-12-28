@@ -26,7 +26,7 @@ in kiro, even revising the spec uses monthly credits. [3] on claude pro and max,
 - you want to review the changes inside intellij idea or pycharm. [20]
 - you already pay for claude pro or max and have room left under both limits. [4]
 
-see also: [claude code vs codex](https://dusk.bot/ai-plans/claude-code-vs-codex), [claude code vs opencode](https://dusk.bot/ai-plans/claude-code-vs-opencode)
+see also: [cline vs claude code](https://dusk.bot/vs/cline-vs-claude-code), [pi vs claude code](https://dusk.bot/vs/pi-vs-claude-code)
 
 ## how do kiro and claude code compare?
 
@@ -137,10 +137,10 @@ no. both work in the terminal. [21] [20] if you use vs code, kiro's extension ca
 ## read next
 
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
+- [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
+- [**devin vs claude code** count the time you spend reviewing the fix.](https://dusk.bot/vs/devin-vs-claude-code)
+- [**replit vs claude code: who hosts your app?** switch coding tools and keep your host.](https://dusk.bot/vs/replit-vs-claude-code)
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
-- [**what is the claude code harness?** how claude knew which line to change.](https://dusk.bot/guides/claude-code-harness)
-- [**is claude code free?** the download is free. model access costs money.](https://dusk.bot/guides/use-claude-code-free)
+- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

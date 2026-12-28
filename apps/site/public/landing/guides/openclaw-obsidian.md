@@ -71,6 +71,8 @@ use `memory_search` to find the decision in `notes/alpha.md` and the line that s
 
 open `drafts/decision.md` in obsidian and compare the line with the original. keep `drafts/` out of `extraPaths` so a later search won't mistake the draft file for another source. [1] [2]
 
+see also: [openclaw memory](https://dusk.bot/guides/openclaw-memory)
+
 ## what does the openclaw memory plugin do to my notes?
 
 openclaw's default memory plugin, `memory-core`, indexes your obsidian notes without rewriting the originals. the index normally lives in the agent's sqlite database. [21] a search alone won't add the matches to `MEMORY.md`. [19]

@@ -85,6 +85,8 @@ as of 28 december 2026, one pro subscription covers both claude code and [claude
 
 all paid plans include cowork. claude brings it into chat automatically for file work. some organisations still see a separate **Cowork** option. keep claude desktop open if cowork needs a folder on your computer. [2] [3]
 
+see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork)
+
 ## how do i try the same task in dusk bot?
 
 **choose claude code for a bot and drop both files into its chat.** for one invitation, i’d stay in claude desktop.
@@ -102,8 +104,6 @@ you can steer the bot as the reply comes in. each tool gets a line in chat. answ
 new bots start on **Full access**. with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. [6]
 
 set **Sending on your behalf** to **Ask every time** to review each one. this setting covers connected apps only. it won’t stop a bot clicking **Send** on a web page. [6]
-
-see also: [cowork on windows and linux](https://dusk.bot/guides/claude-cowork-windows)
 
 ![The dusk bot permissions panel shows Ask for approval under Before it acts and Ask every time for emails, messages and posts.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 

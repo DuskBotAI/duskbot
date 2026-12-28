@@ -55,7 +55,7 @@ open the ticket
 #703 · the latest comment has no readable text.
 ```
 
-see also: [intercom](https://dusk.bot/integrations/intercom)
+see also: [intercom](https://dusk.bot/integrations/intercom), [ai agents for ecommerce](https://dusk.bot/guides/ai-agents-for-ecommerce)
 
 ![A dusk bot chat where a bot called Echo sums up five new emails, says two need a reply, and lists all five in a table by priority, sender and subject.](https://dusk.bot/art/shots/inbox.webp?v=036f12df)
 

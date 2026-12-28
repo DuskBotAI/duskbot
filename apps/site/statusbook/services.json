@@ -2357,7 +2357,7 @@
 {"id":"cpanel","name":"cPanel","src":"cpanel","cat":"cloud","site":"cpanel.net","rank":270,"known":44,"url":"https://status.cpanel.net","vol":37},
 {"id":"brave","name":"Brave","src":"brave","cat":"other","site":"brave.com","rank":271,"known":52,"url":"https://status.brave.app","vol":81},
 {"id":"canva","name":"Canva","src":"canva","cat":"work","site":"canva.com","rank":286,"known":94,"url":"https://www.canvastatus.com","vol":31500,"asked":1},
-{"id":"claude","name":"Claude","src":"claude","cat":"ai","site":"claude.ai","rank":305,"known":94,"url":"https://status.claude.com","legacy":"claude","vol":222700,"asked":1},
+{"id":"claude","name":"Claude","src":"claude","cat":"ai","site":"claude.ai","rank":305,"known":94,"url":"https://status.claude.com","legacy":"claude","vol":222700,"asked":1,"vendor":"anthropic","from":"anthropic's status page"},
 {"id":"hubspot","name":"HubSpot","src":"hubspot","cat":"sales","site":"hubspot.com","rank":309,"known":71,"url":"https://status.hubspot.com","vol":2600,"asked":1},
 {"id":"grammarly","name":"Grammarly","src":"grammarly","cat":"ai","site":"grammarly.com","rank":315,"known":73,"url":"https://status.grammarly.com","vol":480,"asked":1},
 {"id":"appsflyer","name":"AppsFlyer","src":"appsflyer","cat":"sales","site":"appsflyer.com","rank":329,"known":25,"url":"https://status.appsflyer.com","vol":6},

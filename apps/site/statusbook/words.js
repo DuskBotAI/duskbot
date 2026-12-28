@@ -83,7 +83,7 @@ export function recordText(s, r, { parts, run, months, link, now }) {
   const out = [];
   if (r.count) {
     out.push([lengths(r, link), rated(r, esc(s.vendor))].filter(Boolean).join(' '));
-    const top = parts[0], next = parts[1];
+    const [top, next] = parts.filter((x) => small(x.name) !== s.low);
     if (top && top.list.length > 2) out.push(next && next.list.length === top.list.length ? `${esc(small(top.name))} and ${esc(small(next.name))} came up most, in ${count(top.list.length)} each.` : `${esc(small(top.name))} came up most, in ${count(top.list.length)} of them${next && next.list.length > 1 ? `, then ${esc(small(next.name))} with ${count(next.list.length)}` : ''}.`);
     const a = months.at(-1), b = months.at(-2);
     if (r.count > 2 && a && b && b.whole && (a.count || b.count) && a.month === iso(now).slice(0, 7) && new Date(now).getUTCDate() > 4) out.push(`${monthName(a.month, false)} has ${a.count ? count(a.count) : 'none'} so far; ${monthName(b.month, false)} had ${b.count ? count(b.count) : 'none'}.`);

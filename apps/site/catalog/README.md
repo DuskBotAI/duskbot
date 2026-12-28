@@ -109,10 +109,11 @@ node catalog/release.mjs --ping                                 # 500 a day; the
 Then add `DUSK_CATALOG_DIR=/var/lib/dusk-catalog` to `~/.config/dusk-seo.env` and bring `daily.sh` up to date with `git -C /code/duskbot pull`.
 
 **5. Take back.** `--back` takes an address, `'/status/github/*'`, a family or `wave-1`. They stay reachable and say `noindex` within 5 seconds. A copy
-at Cloudflare's edge can be some minutes older: purge it (Cloudflare, dusk.bot, Caching, Configuration, Custom purge by address; for a whole family Purge everything). They do not go out again until `--free` with the same words.
+at Cloudflare's edge, where pages are kept there at all (today they are not: `cf-cache-status: DYNAMIC`), can be as old as twice the page's cache time: 2 minutes for a service, 30 minutes for a model, 2 hours for
+a month or a notice that is over. Purge it then (Cloudflare, dusk.bot, Caching, Configuration, Custom purge by address; for a whole family Purge everything). They do not go out again until `--free` with the same words.
 
-**6. Switch off.** The `STOP` file (see switches) is for an hour or a day. A copy at the edge may still be shown for a
-few minutes; Purge everything ends that. `/status/claude` and the other old pages go on working. Search engines drop pages that answer 503 for long. For good: `--back` the families, then `DUSK_CATALOG=0` in
+**6. Switch off.** The `STOP` file (see switches) is for an hour or a day. The same goes for copies at
+the edge; Purge everything ends that. `/status/claude` and the other old pages go on working. Search engines drop pages that answer 503 for long. For good: `--back` the families, then `DUSK_CATALOG=0` in
 the site's environment and a deploy.
 
 ## the live status pages share the address
@@ -122,7 +123,7 @@ second, takes the answers for those five from the older pages' file, and rests a
 ever stop getting answers, write the `STOP` file first and look after.
 
 **7. The release file is gone or broken.** The site goes on with its backup and `/catalog/health.json` says so. Nothing can be released until a person runs `--restore`
-(the backup beside it) or `--restore ~/.local/state/dusk-seo-loop/catalog/released.json` (the daily job's copy). Look at `--status` after it.
+(the backup beside it, the same as the file was after its last change) or `--restore ~/.local/state/dusk-seo-loop/catalog/released.json` (the daily job's copy). What was taken back stays back in either case. Look at `--status` after it.
 
 ## load numbers
 

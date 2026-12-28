@@ -17,31 +17,32 @@ const text = (file) => { try { return fs.readFileSync(file, 'utf8'); } catch (er
 const parsed = (t) => { try { return t === null ? null : parseState(t); } catch { return null; } };
 export const sizeOf = (state) => Object.keys(state?.pages || {}).length;
 export class ReleaseLost extends Error {}
+// no page, no wave and nothing taken back: that is what a file looks like that was emptied. taking everything back on purpose leaves
+// its waves and what was held
+export const isBlank = (state) => !sizeOf(state) && !state.waves.length && !state.held.length;
 
 // with neither the file nor its backup nothing was ever released. a broken file, or one that is gone while its backup is there,
 // throws: nobody may go on as if nothing had been released, or write over what is left
 export function readState(dir) {
   const now = text(releaseFile(dir)), good = parsed(now);
-  if (good) return good;
-  const was = parsed(text(backup(dir)));
+  const was = good && !isBlank(good) ? null : parsed(text(backup(dir)));
+  if (good && !(isBlank(good) && sizeOf(was))) return good;
   if (now === null && !was) return emptyState();
-  throw new ReleaseLost(`the release file is ${now === null ? 'gone' : 'broken'}${was ? `; its backup has ${sizeOf(was)} pages (node catalog/release.mjs --restore)` : ' and there is no backup beside it (node catalog/release.mjs --restore <the copy in the loop\'s state folder>)'}`);
+  throw new ReleaseLost(`the release file is ${now === null ? 'gone' : good ? 'empty' : 'broken'}${was ? `; its backup has ${sizeOf(was)} pages (node catalog/release.mjs --restore)` : ' and there is no backup beside it (node catalog/release.mjs --restore <the copy in the loop\'s state folder>)'}`);
 }
 
-// to a new file that then takes the old one's place, with the one before kept beside it. an empty one never becomes the backup
-// of a fuller one
+const put = (file, state) => { const tmp = `${file}.${process.pid}.new`; fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(tmp, JSON.stringify(state) + '\n', { mode: 0o644 }); fs.renameSync(tmp, file); };
+// each time to a new file that takes the old one's place, and then the same to the backup, so there is one from the first wave on. a
+// state that says nothing at all never replaces a backup that says something
 export function writeState(dir, state) {
-  const file = releaseFile(dir), tmp = `${file}.${process.pid}.new`, was = readState(dir);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(tmp, JSON.stringify(state) + '\n', { mode: 0o644 });
-  if (sizeOf(was) || !sizeOf(parsed(text(backup(dir))))) try { fs.copyFileSync(file, backup(dir)); } catch (err) { if (err.code !== 'ENOENT') throw err; }
-  fs.renameSync(tmp, file);
+  readState(dir);
+  put(releaseFile(dir), state);
+  if (!isBlank(state) || !sizeOf(parsed(text(backup(dir))))) put(backup(dir), state);
 }
-// puts a good copy back: the backup beside it, or a file somebody names
-export function restoreState(dir, from = null) {
-  const good = parseState(fs.readFileSync(from || backup(dir), 'utf8')), file = releaseFile(dir), tmp = `${file}.${process.pid}.new`;
-  fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(tmp, JSON.stringify(good) + '\n', { mode: 0o644 }); fs.renameSync(tmp, file); return good;
-}
+// puts a good copy back over whatever is there. release.mjs (restore) decides what is good
+export const forceState = (dir, state) => { put(releaseFile(dir), state); put(backup(dir), state); };
+// every copy there is that can still be read, the file itself first
+export const copies = (dir) => [releaseFile(dir), backup(dir)].map((f) => parsed(text(f))).filter(Boolean);
 
 // the running server's view: read again when the file changes. when it is broken or gone, the last good answer stays, and a server
 // that has just started takes the backup, so pages never all turn to noindex by accident. trouble says so in health.json
@@ -52,7 +53,10 @@ export function watchState(dir, log) {
     const st = fs.statSync(file, { throwIfNoEntry: false }), now = st ? `${st.mtimeMs}:${st.size}` : '';
     if (now === mark) return false;
     mark = now;
-    try { use(readState(dir)); trouble = null; return true; } catch (err) {
+    try {
+      const next = readState(dir); if (pages.size && isBlank(next)) throw new ReleaseLost(`the release file is ${st ? 'empty' : 'gone'} and there is no backup beside it`);
+      use(next); trouble = null; return true;
+    } catch (err) {
       trouble = err.message; log.error(`catalog: ${err.message}; ${pages.size ? 'keeping the last good one' : 'using the backup'}`);
       if (pages.size) return false; const was = parsed(text(backup(dir))); if (was) use(was); return Boolean(was);
     }

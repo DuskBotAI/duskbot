@@ -1,6 +1,7 @@
 // gives addresses to search engines and takes them back. the only thing that writes release/released.json
 //   node catalog/release.mjs --status                          what is out, by wave and family
 //   node catalog/release.mjs --wave --count 2000 [--family f] [--dry-run]   the best pages not out yet, as one new wave
+//   node catalog/release.mjs --wave --first [--dry-run] [--list wave.tsv]   the first wave, in the mix of pace.json; --list writes it down to read
 //   node catalog/release.mjs --back <path | family | wave-3 | /status/github/*> [--why "..."]   back into stock, and it stays there
 //   node catalog/release.mjs --free <the same words>           lets something taken back go out again
 //   node catalog/release.mjs --ping [--dry-run]                tells indexnow about released pages it has not heard of, a few at a time
@@ -12,7 +13,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { FAMILIES, LIMITS } from './config.js';
 import { createHost } from './host.js';
 import { readState, writeState } from './state.js';
-import { mainText, problems } from '../check-index.mjs';
+import { problems } from '../check-index.mjs';
 import { localDay } from './rules.mjs';
 import { State } from '../seo/loop/state.mjs';
 
@@ -40,36 +41,54 @@ export function holds(held) {
   return (p, family) => families.has(family) || exact.has(p) || under.some((u) => p.startsWith(u));
 }
 
-// what keeps a page out of the sitemap. a stock page is read as if it were released. words like "page not found" mean an empty
-// page only on a short one: here they are often a company's own words about its trouble, or a search box with no match
+// what keeps a page out of the sitemap. a stock page is read as if it were released. whether a page is an empty one is read from
+// our own words only: a heading, a link, a block quote and what stands in quotation marks are often a company's words about
+// its trouble, and "page not found" is just what broke there
+const ours = (html) => html.replace(/<(h1|h2|a|blockquote|q)\b[\s\S]*?<\/\1>/gi, ' ').replace(/&quot;.*?&quot;/g, ' ');
 export function faults(at, out, siteUrl) {
-  const html = String(out.body).replace('content="noindex, follow"', 'content="max-image-preview:large"'), long = mainText(html).split(' ').length >= 300;
-  return problems(siteUrl + encodeURI(at), { status: out.status, headers: { 'content-type': out.type }, body: html }).filter((why) => !(long && why.startsWith('reads as empty')));
+  const html = String(out.body).replace('content="noindex, follow"', 'content="max-image-preview:large"'), look = (body) => problems(siteUrl + encodeURI(at), { status: out.status, headers: { 'content-type': out.type }, body }), empty = (why) => why.startsWith('reads as empty');
+  return [...look(html).filter((why) => !empty(why)), ...look(ours(html)).filter(empty)];
 }
 
+// the first wave's own limits (pace.json): fits() before a page is taken, took() after
+export function firstWave(f) {
+  const n = {}, key = (x) => (x.group === 'service' ? (x.score < f.least ? 'weak' : null) : x.group === 'part' ? 'part' : ['month', 'incident'].includes(x.group) ? `${x.group} ${x.path.split('/')[2]}` : null);
+  const room = (k) => (k === 'weak' ? f.weak_services : k === 'part' ? f.parts : k.startsWith('month ') ? f.months_each : f.incidents_each);
+  return {
+    fits(x) { const k = key(x); if (f.not.includes(x.group) || (x.group !== 'service' && x.score < f.least) || (/^(?:month|incident) /.test(k || '') && !f.months_of.includes(x.path.split('/')[2]))) return false; return !k || (n[k] || 0) < room(k); },
+    took(x) { const k = key(x); if (k) n[k] = (n[k] || 0) + 1; },
+  };
+}
+// "is claude down" already has its page. a page made from data never asks the same question as one the build wrote
+export function questions(root = landing) {
+  const out = new Set(); for (const d of fs.readdirSync(root)) if (/^is-.*-down$/.test(d)) { const t = /<title>([^<]*)/.exec(fs.readFileSync(path.join(root, d, 'index.html'), 'utf8'))?.[1], a = asks(t); if (a) out.add(a); out.add(d.slice(3, -5).replace(/-/g, ' ')); }
+  return out;
+}
+const asks = (title) => /^(?:is|are) (?:the )?(.+?) down\b/i.exec(title || '')?.[1].toLowerCase() || /^(.+?) status\b/i.exec(title || '')?.[1].toLowerCase() || null;
+
 // the best pages that are not out, each held to what a page in the sitemap must be before it is taken
-export async function choose({ hosts, state, count, siteUrl, log = console }) {
+export async function choose({ hosts, state, count, siteUrl, limits = null, taken: written = questions(), log = console }) {
   const held = holds(state.held), waiting = new Map();
-  for (const h of hosts) for (const x of h.family.list()) if (!state.pages[x.path] && !held(x.path, h.id) && x.score > 0) waiting.set(x.path, { path: x.path, score: x.score, host: h });
+  for (const h of hosts) for (const x of h.family.list()) if (!state.pages[x.path] && !held(x.path, h.id) && x.score > 0) waiting.set(x.path, { path: x.path, score: x.score, group: x.group, host: h });
   const order = [...waiting.values()].sort((a, b) => b.score - a.score || a.path.localeCompare(b.path)), taken = new Map(), titles = new Set(), skipped = [];
   async function take(x) {
-    if (taken.has(x.path) || x.no) return;
+    if (taken.has(x.path) || x.no || (limits && !limits.fits(x))) return;
     // the page above it goes first, so nothing is released that hangs in the air
     const above = waiting.get(x.path.slice(0, x.path.lastIndexOf('/')));
-    if (above) await take(above);
+    if (above) { await take(above); if (!taken.has(above.path)) return; }
     if (taken.size >= count) return;
     let why;
     try {
       const out = await x.host.answer(x.path);
       const html = out?.body && String(out.body), title = html && /<title>([^<]*)/.exec(html)?.[1];
-      why = !out ? 'no page' : out.location ? `goes to ${out.location}` : faults(x.path, out, siteUrl)[0] || (titles.has(title) ? `same title as another page: ${title}` : null);
-      if (!why) titles.add(title);
+      why = !out ? 'no page' : out.location ? `goes to ${out.location}` : faults(x.path, out, siteUrl)[0] || (titles.has(title) ? `same title as another page: ${title}` : written.has(asks(title)) ? `asks what an older page answers: ${title}` : null);
+      if (!why) { titles.add(title); x.title = title; }
     } catch (err) { why = `could not be made: ${err.message}`; }
-    if (why) { x.no = true; skipped.push({ path: x.path, why }); } else taken.set(x.path, x);
+    if (why) { x.no = true; skipped.push({ path: x.path, why }); } else { taken.set(x.path, x); limits?.took(x); }
   }
   for (const x of order) { if (taken.size >= count) break; await take(x); }
   if (skipped.length) log.log(`${skipped.length} pages did not pass and stay in stock, for example ${skipped.slice(0, 5).map((s) => `${s.path} (${s.why})`).join('; ')}`);
-  return { paths: [...taken.values()].map((x) => ({ path: x.path, family: x.host.id })), waiting: waiting.size, skipped };
+  return { paths: [...taken.values()].map((x) => ({ path: x.path, family: x.host.id, group: x.group, score: x.score, title: x.title })), waiting: waiting.size, skipped };
 }
 
 export function addWave(state, picked, today) {
@@ -147,16 +166,18 @@ export async function main(argv = process.argv.slice(2), env = process.env, log 
     });
   }
   if (!has('wave')) throw new Error('say --status, --wave, --back, --free, --ping or --go');
-  const count = Number(arg('count')), family = arg('family');
+  const first = has('first') ? pace.first_wave : null, count = first ? first.count : Number(arg('count')), family = arg('family'), list = arg('list');
   if (!Number.isInteger(count) || count < 1 || count > LIMITS.perSitemap) throw new Error(`--count is a number from 1 to ${LIMITS.perSitemap}`);
   if (family && !FAMILIES[family]) throw new Error(`there is no family ${family}`);
   const hold = heldBack(dir); if (hold && !dry) throw new Error(`on hold: ${hold}. look first, then --go`);
   await locked(dir, today, async () => {
     const hosts = await openHosts({ dir, siteUrl, only: family, named: env.DUSK_CATALOG_FAMILIES?.split(','), log });
     try {
-      const state = readState(dir), { paths, waiting } = await choose({ hosts, state, count, siteUrl, log }), next = addWave(state, paths, today), w = next.waves.at(-1);
+      const state = readState(dir), { paths, waiting } = await choose({ hosts, state, count, siteUrl, limits: first && firstWave(first), log }), next = addWave(state, paths, today), w = next.waves.at(-1);
       if (!paths.length) return log.log('nothing to release');
+      if (list) fs.writeFileSync(list, `address\tgroup\tscore\ttitle\n${paths.map((x) => `${siteUrl}${x.path}\t${x.group}\t${x.score.toFixed(1)}\t${x.title}`).join('\n')}\n`);
       if (!dry) writeState(dir, next);
+      const by = {}; for (const x of paths) by[x.group] = (by[x.group] || 0) + 1; log.log(`by kind: ${Object.entries(by).map(([g, n]) => `${n} ${g}`).join(', ')}`);
       log.log(`${dry ? 'would release' : 'released'} ${paths.length} of ${waiting} waiting as wave ${w.n}: ${Object.entries(w.families).map(([f, n]) => `${n} ${f}`).join(', ')}\nfirst: ${paths.slice(0, 12).map((x) => x.path).join(' ')}\nlast: ${paths.slice(-3).map((x) => x.path).join(' ')}`);
     } finally { await closeHosts(hosts); }
   });

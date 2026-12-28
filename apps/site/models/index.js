@@ -37,14 +37,13 @@ const written = (p) => fs.existsSync(new URL(`../public/landing${p}/index.html`,
 export function createFamily({ dataDir, siteUrl = SITE, asset, log = console, now = Date.now, fetchImpl = fetch, hasPage = written }) {
   const files = { css: asset('models.css'), js: asset('models.js'), explorer: asset('explorer.js') }, arts = load('bots'), notes = load('notes').notes, retired = load('retired'), searches = load('searches').q;
   const storeFile = path.join(dataDir, 'models.json'), changesFile = path.join(dataDir, 'changes.json'), tagFile = path.join(dataDir, 'etag.json');
-  let store = null, events = [], c = null, R = null, at = null, note = 'no data yet', timer = null, made = 0, asked = null, stopped = false;
+  let store = null, events = [], c = null, R = null, at = null, note = 'no data yet', timer = null, made = 0, stopped = false;
   const today = () => new Date(now()).toISOString().slice(0, 10), kept = new Map();
   function use(next, list) { store = next; events = list; c = compute(store, { searches, now: now(), hasPage }); R = renderer({ c, arts, notes, retired, files, hasPage, changes: events, now: now() }); made = now(); at = store.readAt || Date.parse(store.day); kept.clear(); note = `${store.models.length} models, ${c.pairs.size} pairs, prices of ${store.day}`; }
   function read() { const s = readJson(storeFile); if (s?.v === 1 && s.models?.length) use(s, readJson(changesFile) || []); return Boolean(store); }
   async function refresh() {
     try {
       const tag = readJson(tagFile)?.tag, res = await fetchImpl(API, { headers: { 'user-agent': 'dusk.bot models page (+https://dusk.bot/models)', ...(tag && store && { 'if-none-match': tag }) }, signal: AbortSignal.timeout(60_000) });
-      asked = now();
       if (res.status === 304) { store.day = today(); store.readAt = now(); writeJson(storeFile, store); use(store, events); return; }
       if (!res.ok) throw new Error(`models.dev answered ${res.status}`);
       const text = await res.text(); if (text.length > 60e6) throw new Error('the list is too large');

@@ -59,7 +59,7 @@ export async function createHost({ id, dir, root, siteUrl, siteData = null, log 
     if (out.redirect) return { status: 301, location: out.redirect, cache: 'public, max-age=300', keep: 300 };
     const html = page({ ...out, path: p, state }), canonical = /^https?:/.test(out.canonical || '') ? out.canonical : siteUrl + (out.canonical || p), cache = `public, max-age=0, s-maxage=${seconds}, stale-while-revalidate=${seconds}, stale-if-error=3600`;
     if (text) return { status: 200, type: 'text/markdown; charset=utf-8', body: typeof out.markdown === 'string' ? out.markdown : pageMarkdown(html, { url: siteUrl + p, title: out.title, description: out.description, base: siteUrl }), cache: md ? cache : 'no-store', keep: seconds, robots: 'noindex', vary: 'Accept, Accept-Encoding', headers: { Link: `<${canonical}>; rel="canonical"` } };
-    return { status: out.status || 200, type: 'text/html; charset=utf-8', body: html, cache, keep: seconds, robots: state === 'released' ? null : 'noindex, follow', vary: 'Accept, Accept-Encoding' };
+    return { status: out.status || 200, type: 'text/html; charset=utf-8', body: html, cache, keep: seconds, robots: state === 'released' ? null : 'noindex, follow', vary: 'Accept, Accept-Encoding', connect: (out.connect || []).filter((x) => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(x)).slice(0, 4) };
   }
 
   // this family's lines of each wave's sitemap, made a slice at a time so visitors never wait for it

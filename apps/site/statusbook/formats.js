@@ -54,6 +54,8 @@ const statuspage = {
     return { incidents, full: d.incidents.length < (/^[0-9A-Z]{26}$/.test(d.page?.id || '') ? 25 : 50) };
   },
 };
+// one notice in full, from the page's own address for it (/incidents/<id>.json)
+export function oneNotice(text, host) { const [i] = tidy([spIncident(obj(text), host)]); if (!i) throw new FeedError('not a notice'); return i; }
 // the page's own history, three months at a time: titles, times and the last word, but not the parts. read once, when the
 // data is first made, and only where robots.txt lets us
 const ZONE = { UTC: 0, GMT: 0, WET: 0, WEST: 1, BST: 1, IST: 5.5, CET: 1, CEST: 2, EET: 2, EEST: 3, MSK: 3, EST: -5, EDT: -4, CST: -6, CDT: -5, MST: -7, MDT: -6, PST: -8, PDT: -7, AKST: -9, AKDT: -8, HST: -10, JST: 9, KST: 9, SGT: 8, HKT: 8, AWST: 8, AEST: 10, AEDT: 11, ACST: 9.5, ACDT: 10.5, NZST: 12, NZDT: 13 };
@@ -126,6 +128,8 @@ function feedList(text, s, { parts = null, hosts = [s.h], all = false } = {}) {
 // ---- instatus ----
 const IN_STATE = { OPERATIONAL: 'up', UNDERMAINTENANCE: 'maintenance', DEGRADEDPERFORMANCE: 'degraded', PARTIALOUTAGE: 'degraded', MINOROUTAGE: 'degraded', MAJOROUTAGE: 'down' };
 const instatus = {
+  // open notices are only in the long list
+  openInList: true,
   urls: (s) => ({ now: `https://${s.h}/v2/components.json`, list: `https://${s.h}/history.atom` }),
   now(text) {
     const d = obj(text);
@@ -136,6 +140,25 @@ const instatus = {
     return { parts, open: null, planned: [] };
   },
   list: (text, s, parts) => feedList(text, s, { parts }),
+};
+
+// ---- sorry: parts at one address, the last notices with their latest word at another ----
+const SORRY = { operational: 'up', under_maintenance: 'maintenance', maintenance: 'maintenance', outage: 'down', major_outage: 'down', unavailable: 'down' };
+const sorry = {
+  openInList: true,
+  urls: (s) => ({ now: `https://${s.h}/api/v1/components`, list: `https://${s.h}/api/v1/notices` }),
+  now(text) {
+    const d = obj(text); if (!Array.isArray(d.components)) throw new FeedError('not a part list');
+    const names = new Map(d.components.map((c) => [c?.id, cut(c?.name, MAX.part)]));
+    const parts = d.components.filter((c) => c?.id && c.name && !(c.links?.children?.count > 0)).slice(0, MAX.parts).map((c) => ({ id: key(c.id), name: cut(c.name, MAX.part), ...(names.get(c.parent_id) ? { group: names.get(c.parent_id) } : {}), state: SORRY[c.state] || 'degraded' }));
+    if (!parts.length) throw new FeedError('no parts');
+    return { parts, open: null, planned: [] };
+  },
+  list(text, s) {
+    const d = obj(text); if (!Array.isArray(d.notices)) throw new FeedError('not a notice list');
+    const all = d.notices.filter((n) => n?.type !== 'planned' && n?.type !== 'maintenance'), incidents = tidy(all.map((n) => ({ id: key(n.id), title: cut(n.subject, MAX.title), url: link(n.url, [s.h]) || `https://${s.h}`, at: time(n.began_at) || time(n.created_at), end: n.state === 'resolved' || n.ended_at ? time(n.ended_at) || time(n.updated_at) : null, impact: null, stage: n.state === 'resolved' ? 'resolved' : stageOf(n.state), p: null, up: n.latest_update ? [[time(n.latest_update.created_at), stageOf(n.latest_update.state), cut(n.latest_update.content, MAX.text)]] : [] })));
+    readable(all.length, incidents.length, 'the notices'); return { incidents, full: false };
+  },
 };
 
 // ---- better stack: one address with everything, and a feed that reaches back further ----
@@ -266,6 +289,7 @@ const microsoft = {
   },
 };
 const xbox = {
+  accept: 'application/xml',
   urls: () => ({ now: 'https://xnotify.xboxlive.com/servicestatusv6/US/en-US' }),
   now(text) {
     if (!/<ServiceStatus\b/.test(text.slice(0, 400))) throw new FeedError('not a status answer');
@@ -276,7 +300,7 @@ const xbox = {
   },
 };
 
-export const KINDS = { statuspage, instatus, betterstack, statusio, rss, slack, google, apple, aws, heroku, playstation, microsoft, xbox, meta };
+export const KINDS = { statuspage, instatus, sorry, betterstack, statusio, rss, slack, google, apple, aws, heroku, playstation, microsoft, xbox, meta };
 export { slug, FeedError };
 // what the reading thread calls: kind, which address, the text, the source and the parts known so far
 export const read = (kind, name, text, source, parts) => KINDS[kind][name](text, source, parts);

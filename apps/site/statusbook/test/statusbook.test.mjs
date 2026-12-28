@@ -17,7 +17,7 @@ const inc = (id, from, to, x = {}) => ({ id, name: `Trouble ${id}`, status: to =
 const PARTS = [['p1', 'Website'], ['p2', 'API'], ['p3', 'Sign <b>in</b>']];
 const summary = (state = {}, incidents = [], planned = []) => JSON.stringify({ page: { id: 'x', name: 'Acme' }, status: { indicator: 'none' }, components: PARTS.map(([id, name]) => ({ id, name, status: state[id] || 'operational', group: false })), incidents, scheduled_maintenances: planned });
 const list = (incidents) => JSON.stringify({ page: { id: 'x' }, incidents });
-const REG = { sources: { acme: { id: 'acme', k: 'statuspage', h: 'status.acme.test', fast: 1 }, calm: { id: 'calm', k: 'statuspage', h: 'status.calm.test' }, big: { id: 'big', k: 'google', h: 'www.big.test', x: '/' } },
+const REG = { sources: { acme: { id: 'acme', k: 'statuspage', h: 'status.acme.test', t: 1 }, calm: { id: 'calm', k: 'statuspage', h: 'status.calm.test' }, big: { id: 'big', k: 'google', h: 'www.big.test', x: '/' } },
   services: [{ id: 'acme', name: 'Acme', src: 'acme', cat: 'work', site: 'acme.test', url: 'https://status.acme.test', vol: 5000 }, { id: 'calm', name: 'Calm', src: 'calm', cat: 'work', site: 'calm.test', url: 'https://status.calm.test', vol: 100 }, { id: 'big-mail', name: 'Big Mail', src: 'big', only: ['big-mail'], vendor: 'big', cat: 'work', site: 'mail.big.test', url: 'https://www.big.test/', vol: 900 }] };
 const INCS = [inc('i1', 30, 29, { parts: ['p2'] }), inc('i2', 100, 97, { parts: ['p2', 'p1'] }), inc('i3', 200, 199.5, { parts: ['p2'] }), inc('i4', 300, 298, { parts: ['p1'] }), inc('i5', 400, 399, { parts: ['p1'], name: 'Slow <script>alert(1)</script> pages \u2014 again' }), inc('i6', 420, 419, { parts: ['p1'] })];
 const good = (now = summary()) => ({ 'https://status.acme.test/api/v2/summary.json': now, 'https://status.acme.test/api/v2/incidents.json': list(INCS), 'https://status.calm.test/api/v2/summary.json': summary(), 'https://status.calm.test/api/v2/incidents.json': list([]), 'https://www.big.test/incidents.json': JSON.stringify([{ id: 'g1', begin: at(900), end: at(890), external_desc: 'Mail is late', status_impact: 'SERVICE_DISRUPTION', affected_products: [{ title: 'Big Mail' }], updates: [{ when: at(899), text: LONG }] }, { id: 'g2', begin: at(500), end: at(499), external_desc: 'Maps broke', status_impact: 'SERVICE_OUTAGE', affected_products: [{ title: 'Big Maps' }], updates: [] }]) });
@@ -78,19 +78,40 @@ test('the budget: conditional requests, the long list only when something moved,
   t += 5 * MIN; await f.book.check('acme'); assert.equal(ask.log.length, first + 1, 'nothing moved: one small request');
   answers['https://status.acme.test/api/v2/summary.json'] = summary({ p1: 'major_outage' }); t += 15 * MIN; await f.book.check('acme'); assert.equal(ask.log.length, first + 3, 'it moved: the list too');
   answers['https://status.acme.test/api/v2/summary.json'] = () => new Response('', { status: 429, headers: { 'retry-after': '900' } }); await f.book.check('acme'); const m = f.book.meta.get('acme'); assert.equal(m.fails, 1); assert.equal(m.retry, 900_000); assert.match(m.error, /429/);
-  assert.equal(BUDGET.popularEvery, MIN); assert.equal(BUDGET.every, 5 * MIN); assert.ok(BUDGET.atOnce <= 8); await f.stop();
+  assert.deepEqual(BUDGET.every, [5 * MIN, 30 * MIN, 180 * MIN]); assert.ok(BUDGET.atOnce <= 6); await f.stop();
 });
-test('one request at a time for each host', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')); let open = 0, most = 0, n = 0; const sources = Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`s${i}`, { k: 'statusio', h: 'x', x: `${i}` }]));
-  const b = createBook({ dir, sources, log: quiet, budget: { every: 1 }, fetch: async () => { n++; open++; most = Math.max(most, open); await new Promise((r) => { setTimeout(r, 40); }); open--; return new Response('', { status: 500 }); } });
-  b.start(); await new Promise((r) => { setTimeout(r, 1500); }); await b.stop(); assert.ok(n >= 3); assert.equal(most, 1);
+test('the rhythm: said as it is, faster with trouble, and an answer older than twice its time says nothing', async () => {
+  let t = NOW; const answers = good(), { f } = await family(answers, { now: () => t }), see = (p) => text(f.render(p));
+  assert.match(see('/status/acme'), /every 5 minutes/); assert.match(see('/status/calm'), /every 3 hours, more often while it has trouble, and again when somebody opens this page/); assert.doesNotMatch(see('/status/calm'), /every minute/);
+  t += 5 * 60 * MIN; assert.match(see('/status/calm'), /no\. calm is up/); assert.match(see('/status/calm'), /, 5 h ago/); assert.match(see('/status/acme'), /we can't tell right now/);
+  t += 61 * MIN; assert.match(see('/status/calm'), /we can't tell right now/);
+  answers['https://status.calm.test/api/v2/summary.json'] = summary({ p1: 'major_outage' }); await f.book.check('calm'); assert.equal(f.book.every('calm'), 5 * MIN); assert.match(see('/status/calm'), /every 5 minutes/); assert.equal(JSON.parse(f.files('/status/calm.json').body).read_every_minutes, 5); await f.stop();
+});
+test('opening an old page asks again, once, and not without end', async () => {
+  let t = NOW; const { f, ask } = await family(good(), { now: () => t }); f.book.start(); t += 20 * MIN; const n = ask.log.length; const o = f.render('/status/calm'); assert.match(o.body, /data-asked/); assert.match(text(o), /asking again now/); assert.ok(o.cacheSeconds <= 5);
+  await new Promise((r) => { setTimeout(r, 700); }); const calm = () => ask.log.slice(n).filter((x) => x.url.includes('calm')).length; assert.equal(calm(), 1); assert.doesNotMatch(f.render('/status/calm').body, /data-asked/); await f.stop();
+});
+// a poller on many made-up feeds of one provider and one of another, with the starts of its requests written down
+async function polled({ answer, ms = 1200, feeds = 40, before = () => {} }) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), hits = []; let open = 0, most = 0;
+  const sources = { ...Object.fromEntries(Array.from({ length: feeds }, (_, i) => [`s${i}`, { k: 'statuspage', h: `status.s${i}.test` }])), other: { k: 'betterstack', h: 'status.other.test' } };
+  const b = createBook({ dir, sources, log: quiet, budget: { gap: 50 }, fetch: async (url) => { const host = new URL(url).hostname, ours = !host.includes('other'); hits.push({ at: performance.now(), host }); if (ours) most = Math.max(most, ++open); await new Promise((r) => { setTimeout(r, 30); }); if (ours) open--; return answer(url); } });
+  before(b); b.start(); await new Promise((r) => { setTimeout(r, ms); }); const slowed = b.slowed(); await b.stop(); return { hits, most, slowed };
+}
+test('never more than the budget a second, long lists included, and one at a time for a provider whatever the company', async () => {
+  assert.equal(BUDGET.gap, 500); const { hits, most } = await polled({ answer: (url) => new Response(url.includes('incidents') ? list([]) : summary()) });
+  assert.ok(hits.length >= 8, `${hits.length}`); assert.equal(most, 1); for (let i = 1; i < hits.length; i++) assert.ok(hits[i].at - hits[i - 1].at >= 45, `${hits[i].at - hits[i - 1].at} ms apart`);
+});
+test('a 429 or a new 403 rests the whole provider and nobody else, and a page that was always closed rests nobody', async () => {
+  for (const status of [429, 403]) { const { hits, slowed } = await polled({ answer: (url) => new Response('', { status: url.includes('other') ? 500 : status }) }); assert.equal(hits.filter((h) => !h.host.includes('other')).length, 1); assert.equal(hits.filter((h) => h.host.includes('other')).length, 1); assert.deepEqual(slowed, ['statuspage']); }
+  const { hits, slowed } = await polled({ answer: () => new Response('', { status: 403 }), before: (b) => { for (const m of b.meta.values()) m.error = 'answered 403'; } }); assert.ok(hits.length > 5); assert.deepEqual(slowed, []);
 });
 test('a notice that leaves the list is closed, a failing feed keeps the last answer, a list that empties is not believed', async () => {
   let t = NOW; const answers = good(summary({ p1: 'major_outage' }, [inc('live', 1, null, { parts: ['p1'] })])), { f } = await family(answers, { now: () => t });
   assert.equal(f.book.get('acme').inc.find((i) => i.id === 'live').end, null);
   answers['https://status.acme.test/api/v2/summary.json'] = summary(); t += 5 * MIN; await f.book.check('acme'); const i = f.book.get('acme').inc.find((x) => x.id === 'live'); assert.ok(i.end !== null && i.guess);
   answers['https://status.acme.test/api/v2/incidents.json'] = list([]); t += 2 * DAY; const n = f.book.get('acme').inc.length; await f.book.check('acme', { list: true }); assert.equal(f.book.get('acme').inc.length, n); assert.match(f.book.meta.get('acme').listError, /empty/);
-  answers['https://status.acme.test/api/v2/summary.json'] = () => { throw new Error('gone'); }; await f.book.check('acme'); t += 6 * MIN; const o = f.render('/status/acme'); assert.match(text(o), /we can't tell right now/); assert.match(text(o), /we last got an answer/); assert.doesNotMatch(text(o), /no\. acme is up/); await f.stop();
+  answers['https://status.acme.test/api/v2/summary.json'] = () => { throw new Error('gone'); }; await f.book.check('acme'); t += 11 * MIN; const o = f.render('/status/acme'); assert.match(text(o), /we can't tell right now/); assert.match(text(o), /we last got an answer/); assert.doesNotMatch(text(o), /no\. acme is up/); await f.stop();
 });
 test('what is kept survives a restart, and broken files do not stop the start', async () => {
   const { f, dir } = await family(good()); await f.book.save(true); await f.stop(); fs.writeFileSync(path.join(dir, 'c', 'status', 's', 'calm.json'), '{"v":1');
@@ -112,6 +133,14 @@ test('words of a feed are never code, on any page or file', async () => {
   assert.doesNotMatch(f.files('/status/acme.xml').body, /<script/); const j = JSON.parse(f.files('/status/acme.json').body); assert.equal(j.state, 'up'); assert.equal(j.last_90_days.notices, 6);
   assert.match(f.files('/status/acme.svg').body, /^<svg/); assert.match(f.files('/status/acme.ics').body, /^BEGIN:VCALENDAR\r\n[\s\S]*END:VCALENDAR\r\n$/); assert.equal(f.files('/status/nobody.json'), null); assert.ok(JSON.parse(f.files('/status/all.json').body).services.length === 3); await f.stop();
 });
+test('two rivals get a page when both lists say something, at one address', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), answers = { ...good(), 'https://status.calm.test/api/v2/incidents.json': list([inc('c1', 40, 39), inc('c2', 2400, 2399)]) };
+  const f = createFamily({ dataDir: dir, registry: REG, rivals: [['calm', 'acme'], ['acme', 'calm'], ['acme', 'nobody']], fetch: net(answers), now: () => NOW, log: quiet }); await f.start({ poll: false }); for (const id of ['acme', 'calm']) await f.book.check(id, { list: true });
+  // acme's own list only reaches back 18 days, which is too little to compare
+  assert.ok(![...f.list()].some((x) => x.group === 'pair')); f.book.get('acme').made = NOW - 200 * DAY; f.book.put('acme', f.book.get('acme')); await f.stop();
+  const g = createFamily({ dataDir: dir, registry: REG, rivals: [['calm', 'acme']], now: () => NOW, log: quiet }); await f.book.save(true); await g.start({ poll: false });
+  assert.deepEqual([...g.list()].filter((x) => x.group === 'pair').map((x) => x.path), ['/status/acme-vs-calm']); const o = text(g.render('/status/acme-vs-calm')); assert.match(o, /calm, lately/); assert.match(o, /acme had a notice on 6 of the last 90 days, calm on 1/); assert.deepEqual(g.render('/status/calm-vs-acme'), { redirect: '/status/acme-vs-calm' }); assert.ok(!g.owns('/status/acme-vs-nobody')); await g.stop();
+});
 test('the older pages keep their address', async () => {
   const f = createFamily({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), log: quiet, now: () => NOW }); assert.deepEqual(f.render('/status/claude'), { redirect: '/is-claude-down' }); assert.ok(![...f.list()].some((x) => x.path === '/status/claude')); await f.stop();
 });
@@ -121,10 +150,24 @@ test('sentences', () => {
 });
 test('the list of services: every one has a feed, a name and a kind we can read, and no address twice', () => {
   const r = JSON.parse(fs.readFileSync(new URL('../services.json', import.meta.url), 'utf8')); assert.ok(r.services.length >= 1000); assert.equal(new Set(r.services.map((s) => s.id)).size, r.services.length);
-  for (const s of r.services) { assert.ok(r.sources[s.src], s.id); assert.ok(KINDS[r.sources[s.src].k], s.id); assert.match(s.id, /^[a-z0-9-]{1,40}$/); assert.ok(!['all', 'compare'].includes(s.id)); assert.ok(s.name && s.cat && s.site && /^https:\/\//.test(s.url), s.id); for (const u of Object.values(KINDS[r.sources[s.src].k].urls(r.sources[s.src]))) assert.match(u, /^https:\/\/[a-z0-9.-]+\//); }
-  assert.ok(Object.values(r.sources).filter((x) => x.fast).length <= BUDGET.popular);
+  for (const s of r.services) { assert.ok(r.sources[s.src], s.id); assert.ok(KINDS[r.sources[s.src].k], s.id); assert.match(s.id, /^[a-z0-9-]{1,40}$/); assert.ok(!['all', 'compare'].includes(s.id)); assert.ok(s.name && s.cat && s.site && s.url.startsWith('https://'), s.id); for (const u of Object.values(KINDS[r.sources[s.src].k].urls(r.sources[s.src]))) assert.match(u, /^https:\/\/[a-z0-9.-]+\//); }
+  const t = (n) => Object.values(r.sources).filter((x) => x.t === n).length; assert.ok(t(1) <= 150 && t(2) <= 500);
+});
+test('names: the service once, no address in it, an article where people use one', () => {
+  const s = { name: 'Box', low: 'box' }, n = (p, all = [p]) => W.fullName(s, p, all), twins = [{ name: 'Sign', group: 'Box Web' }, { name: 'Sign', group: 'Box Api' }];
+  assert.equal(n({ name: 'API (api.box.com)' }), 'the Box API'); assert.equal(n(twins[0], twins), 'Box Web Sign'); assert.equal(n({ name: 'Box - Uploads' }), 'Box Uploads'); assert.equal(n({ name: '\u{1f4b8} Transfers' }), 'Box Transfers'); assert.equal(W.fullName({ ...s, names: { X: 'the Box thing' } }, { name: 'X' }, []), 'the Box thing');
+});
+test('a notice about a part with a service of its own has one page', () => {
+  const d = { parts: [{ id: 'a', name: 'Login', group: 'Fort', state: 'up' }, { id: 'b', name: 'Shop', state: 'up' }, { id: 'c', name: 'Web', state: 'up' }], inc: ['1', '2', '3'].map((id, k) => ({ id, title: `Trouble ${id}`, at: NOW - (k + 1) * DAY, end: NOW - (k + 1) * DAY + 3 * H, impact: 'major', p: ['a'], up: [[NOW, 'resolved', LONG], [NOW - 1, '', LONG]] })), planned: [], full: true };
+  const all = [{ id: 'epic', name: 'Epic', vol: 9e5 }, { id: 'fort', name: 'Fort', only: ['group:Fort'], vol: 5 }], [epic, fort] = all.map((s) => planOf(s, d, NOW, all));
+  assert.equal(fort.bySlug.size, 3); assert.equal(epic.bySlug.size, 0); assert.equal([...epic.incidents.values()][0].owner, 'fort'); assert.equal(epic.parts.size, 0);
 });
 test('plan: parts that always fail together get one page', () => {
   const i = (id, p, h) => ({ id, title: id, at: NOW - h * H, end: NOW - h * H + H, impact: 'minor', p, up: [] }), d = { parts: ['a', 'b', 'c', 'd'].map((x) => ({ id: x, name: `part ${x}`, state: 'up' })), inc: [i('1', ['a', 'b'], 5), i('2', ['a', 'b'], 50), i('3', ['a', 'b'], 90), i('4', ['c'], 100)], planned: [], full: true };
   assert.equal(planOf({ id: 'x' }, d, NOW).parts.size, 1);
+});
+
+test('part names as a person would say them, and which ones nobody types', async () => {
+  const { saidName, typed } = await import('../words.js'); for (const [s, p, want] of [['Claude', 'Claude API (api.anthropic.com)', 'the Claude API'], ['Zoom', 'Zoom Phone', 'Zoom Phone'], ['Vercel', 'Dashboard Dashboard', 'the Vercel Dashboard'], ['Monzo', '\u{1F4B8} Outbound Bank Transfers', 'Monzo Outbound Bank Transfers'], ['Jira', 'Automation for Jira', 'Automation for Jira'], ['GitHub', 'Actions', 'GitHub Actions']]) assert.equal(saidName(s, p), want);
+  for (const [s, p] of [['1Password', 'USA/Global Sign in'], ['Turnitin', 'UK Feedback Studio Access'], ['ID.me', 'KBA-replacement Policies'], ['Toast', 'Mobile Dining Solutions (MDS)'], ['PowerSchool', 'HOST02'], ['Snowflake', 'AWS - US West (Oregon) Applications']]) assert.equal(typed(s, p), false, p); for (const [s, p] of [['GitHub', 'Actions'], ['Asana', 'US App'], ['Fortnite', 'Item Shop']]) assert.ok(typed(s, p));
 });

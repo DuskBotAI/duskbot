@@ -9,7 +9,7 @@ import test from 'node:test';
 import { createCatalog } from './index.js';
 import { covers, isCatalog, FAMILIES } from './config.js';
 import { readState, writeState, watchState } from './state.js';
-import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults } from './release.mjs';
+import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave } from './release.mjs';
 import { decide, fell, reasonsToStop, toInspect, addDays, perDay } from './rules.mjs';
 import { run } from './loop.mjs';
 import { State } from '../seo/loop/state.mjs';
@@ -61,6 +61,11 @@ test('markdown for assistants, json for programs, both never indexed, and css th
   assert.match((await get(css)).headers.get('cache-control'), /immutable/);
   assert.equal((await get(css.replace(/\.[0-9a-f]{10}\./, '.0123456789.'))).headers.get('cache-control'), 'no-cache');
   const first = await get('/fake/thing-1'), again = await get('/fake/thing-1', { 'if-none-match': first.headers.get('etag') }); assert.equal(again.status, 304);
+});
+
+test('a page may reach the addresses it names and no others', async (t) => {
+  const { createHost } = await import('./host.js'), host = await createHost({ id: 'fake', dir: folder(t), root: landing, siteUrl, log: quiet }); host.family.start(); const plain = host.family.render;
+  host.family.render = (...a) => ({ ...plain(...a), connect: ['https://github.com', 'https://evil.test; script-src *', 'http://a.test', "'unsafe-inline'"] }); assert.deepEqual((await host.answer('/fake/thing-1')).connect, ['https://github.com']);
 });
 
 test('a tracking tag shares the page, a question gets its own answer that is not kept', async (t) => {
@@ -150,9 +155,17 @@ test('thin, broken, moved and twin pages never go out, and a page follows the on
   assert.deepEqual(out.paths.map((p) => p.path), ['/x/a', '/x/a/deep', '/x/b']); assert.equal(out.skipped.length, 4);
 });
 
-test('"page not found" keeps a short page out, not a long one that tells of an outage', () => {
-  const made_ = (n) => faults('/x', { status: 200, type: 'text/html', body: `<head><meta name="robots" content="noindex, follow"><link rel="canonical" href="${siteUrl}/x"></head><main>${'word '.repeat(n)} page not found</main>` }, siteUrl);
-  assert.match(made_(150)[0], /reads as empty/); assert.deepEqual(made_(400), []); assert.match(made_(20)[0], /thin/);
+test('"page not found" keeps a page out when we say it, not when a company does', () => {
+  const made_ = (say, n = 150) => faults('/x', { status: 200, type: 'text/html', body: `<head><meta name="robots" content="noindex, follow"><link rel="canonical" href="${siteUrl}/x"></head><main>${'word '.repeat(n)} ${say}</main>` }, siteUrl);
+  assert.match(made_('<p>page not found</p>')[0], /reads as empty/); assert.match(made_('ok', 20)[0], /thin/);
+  for (const theirs of ['<blockquote><p>page not found</p></blockquote>', '<a href="/y"><span>page not found</span></a>', '<h1>page not found</h1>', 'posted &quot;page not found&quot; today']) assert.deepEqual(made_(theirs), []);
+});
+
+test('the first wave keeps to its limits, and never asks what an older page already answers', async () => {
+  const words = 'word '.repeat(150), rows = [['/s/a', 'service', 9], ['/s/b', 'service', 0.5], ['/s/c', 'service', 0.4], ['/s/a/x', 'part', 7], ['/s/a/y', 'part', 6], ['/s/a/2026-11', 'month', 5], ['/s/a/2026-10', 'month', 4], ['/s/z/2026-11', 'month', 8], ['/m/v', 'pair', 3], ['/m/w', 'pair', 0.9], ['/m/s', 'seller', 99], ['/s/claude', 'service', 50], ['/s/code', 'service', 49]];
+  const title = { '/s/claude': 'Is Claude down? Live status', '/s/code': 'Is the Claude Code down?' }, host = { id: 'fake', family: { list: () => rows.map(([p, group, score]) => ({ path: p, group, score })) }, answer: async (p) => ({ status: 200, type: 'text/html', body: `<head><title>${title[p] || p}</title><link rel="canonical" href="${siteUrl}${p}"></head><main>${words}</main>` }) };
+  const f = { least: 1, weak_services: 1, parts: 1, months_each: 1, incidents_each: 1, months_of: ['a'], not: ['seller'] }, out = await choose({ hosts: [host], state: { pages: {}, held: [] }, count: 100, limits: firstWave(f), siteUrl, log: quiet });
+  assert.deepEqual(out.paths.map((x) => x.path).sort(), ['/m/v', '/s/a', '/s/a/2026-11', '/s/a/x', '/s/b']); assert.ok(out.skipped.every((x) => /older page/.test(x.why)) && out.skipped.length === 2);
 });
 
 // ---- the rules, with made-up answers from google ----
@@ -241,4 +254,11 @@ test('the seo loop leaves these pages alone: they are not in its plan, and waves
   assert.ok(isCatalog('/status/github')); assert.ok(isCatalog('/models')); assert.ok(!isCatalog('/status')); assert.ok(!isCatalog('/models-of-care')); assert.ok(covers('/models', '/models.json'));
   const site_ = { '/sitemap.xml': '<sitemapindex><sitemap><loc>https://dusk.bot/sitemaps/core.xml</loc></sitemap><sitemap><loc>https://dusk.bot/sitemaps/wave-1.xml</loc></sitemap></sitemapindex>', '/sitemaps/core.xml': '<url><loc>https://dusk.bot/a</loc><lastmod>2026-12-01</lastmod></url>', '/releases/changelog.json': '{"releases":[{"version":"1.0.0"}]}' };
   const live = await readLive('https://dusk.bot', async (u) => { const at = new URL(u).pathname; assert.ok(site_[at], `${at} was asked for`); return new Response(site_[at]); }); assert.deepEqual([...live.pages.keys()], ['/a']);
+});
+
+test('a server started without a data folder has no catalog and asks nobody', async (t) => {
+  const port = 20000 + Math.floor(Math.random() * 20000), env = { ...process.env, PORT: String(port), MONGODB_URI: '', DUSK_STATUS: 'still' }; delete env.DUSK_CATALOG_DIR; delete env.DUSK_CATALOG;
+  const child = spawn(process.execPath, ['server.js', 'landing'], { cwd: new URL('..', import.meta.url), env, stdio: ['ignore', 'pipe', 'pipe'] }); t.after(() => child.kill());
+  const get = (at) => fetch(`http://127.0.0.1:${port}${at}`).catch(() => null); await until(async () => (await get('/healthz'))?.ok);
+  assert.equal((await get('/catalog/health.json')).status, 404); assert.equal((await get('/models')).status, 404); assert.equal((await get('/status')).status, 200);
 });

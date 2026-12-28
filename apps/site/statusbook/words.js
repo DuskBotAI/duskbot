@@ -1,5 +1,5 @@
 // how things are said. every sentence is made from that page's own numbers, and one with nothing to say is left out
-import { MIN, DAY, lengthOf, monthStart } from './facts.js';
+import { MIN, DAY, lengthOf, monthStart, clean } from './facts.js';
 
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]).replace(/[\u2014\u2013]/g, '-');
 export const plain = (v) => String(v ?? '').replace(/[\u2014\u2013]/g, '-');
@@ -20,7 +20,7 @@ const SMALL = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eig
 export const num = (n) => n.toLocaleString('en-US');
 export const count = (n) => (n >= 0 && n < 10 ? SMALL[n] : num(n));
 export const plural = (n, one, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`;
-export const its = (name) => `${name}'${/s$/.test(name) ? '' : 's'}`;
+export const its = (name) => `${name}'${/s$/i.test(name) ? '' : 's'}`;
 export function span(min) {
   if (min === null || !Number.isFinite(min)) return '';
   const m = Math.max(1, Math.round(min));
@@ -28,6 +28,10 @@ export function span(min) {
   if (m < 48 * 60) { const h = Math.floor(m / 60), r = m % 60; return r && h < 10 ? `${h} h ${r} min` : `${Math.round(m / 60)} h`; }
   return `${Math.round(m / 1440)} days`;
 }
+// how often something is asked: "every 5 minutes", "every 3 hours"
+export const often = (ms) => { const m = Math.round(ms / MIN); return m < 60 ? `every ${m} minutes` : m === 60 ? 'every hour' : `every ${Math.round(m / 60)} hours`; };
+// how old an answer is, once that is worth saying
+export const age = (at, now) => (now - at < 2 * MIN ? '' : `, ${span((now - at) / MIN)} ago`);
 // a company's title for a notice, as this site writes: small letters, no shouting, no full stop at the end
 export const small = (t) => plain(t).toLowerCase().replace(/\s+/g, ' ').trim().replace(/[\s.!]+$/, '');
 export const quote = (t, n = 90) => { const s = small(t); return `"${s.length > n ? `${s.slice(0, n - 3).replace(/\s+\S*$/, '')}...` : s}"`; };
@@ -38,7 +42,12 @@ const THEN = { up: 'was up', mostly: 'was mostly up', quiet: 'had no open notice
 export const TROUBLE = new Set(['mostly', 'degraded', 'down']);
 const badParts = (v) => (v.parts || []).filter((p) => p.state === 'down' || p.state === 'degraded').sort((a, b) => (a.state === 'down' ? 0 : 1) - (b.state === 'down' ? 0 : 1));
 // parts that share a name on one page are told apart by their group
-export function partName(p, all) { const same = all && all.some((q) => q !== p && q.name === p.name); return small(same && p.group ? `${p.group}, ${p.name}` : p.name); }
+export function partName(p, all) { const same = all && all.some((q) => q !== p && q.name === p.name); return small(same && p.group ? `${p.group}, ${clean(p.name)}` : clean(p.name)); }
+// what a part is called when it stands alone, in a title: with the service in front, once, and an article where people use one
+export function fullName(s, p, all) {
+  const nice = s.names?.[p.name]; if (nice) return nice;
+  return saidName(s.name, p.group && all.some((q) => q !== p && q.name === p.name) ? `${p.group} ${clean(p.name)}` : clean(p.name));
+}
 
 export function answer(name, v) {
   if (v.state === 'unknown') return v.checkedAt ? ["we can't tell", 'right now.'] : ["we can't tell", 'yet.'];
@@ -61,8 +70,8 @@ export function sentence(s, v) {
   if (v.state === 'maintenance') return `${from} marks ${n === 1 ? 'it' : `${plural(v.parts.filter((p) => p.state === 'maintenance').length, 'part')} of ${num(n)}`} as under planned maintenance.`;
   if (bad.length) return `${from} shows trouble with ${some(bad, 4)}.${rest > 1 && n > 2 ? ` the other ${num(rest)} parts work.` : ''}`;
   if (v.state !== 'up') return `${from} marks ${n === 1 ? 'it' : 'every part'} as working, but has an open notice: ${esc(quote(first.title))}, posted ${stamp(first.at)}.`;
-  const good = v.parts.map((p) => esc(partName(p, v.parts)));
-  return n === 1 ? `${from} says it works.` : n <= 4 ? `${from} shows ${list(good)} working.` : `${from} lists ${num(n)} parts, ${esc(good[0])} and ${esc(good[1])} among them, and marks ${v.parts.some((p) => p.state === 'maintenance') ? 'none of them as broken' : 'all of them as working'}.`;
+  const good = v.parts.map((p) => esc(partName(p, v.parts))), brief = good.filter((n) => n.length < 29).slice(0, 2);
+  return n === 1 ? `${from} says it works.` : n <= 4 ? `${from} shows ${list(good)} working.` : `${from} lists ${num(n)} parts${brief.length === 2 ? `, ${brief[0]} and ${brief[1]} among them,` : ''} and marks ${v.parts.some((p) => p.state === 'maintenance') ? 'none of them as broken' : 'all of them as working'}.`;
 }
 
 // ---- the last 90 days ----
@@ -71,7 +80,7 @@ export function recordHead(name, r) {
   if (!r.known) return 'no list of past notices yet';
   return r.count ? `${name} had a notice on ${r.touched} of ${window_(r)}` : `no notice about ${name} in ${window_(r)}`;
 }
-const rated = (r, who) => (r.count > 2 && r.rated === r.count && r.grave ? `${who} rated ${r.grave === r.count ? 'all' : num(r.grave)} of them major or critical.` : '');
+const rated = (r, who) => (r.count > 2 && r.rated === r.count && r.grave ? `${who} rated ${r.grave === r.count ? 'all' : count(r.grave)} of them major or critical.` : '');
 function lengths(r, link) {
   if (r.typical === null) return '';
   const l = r.longest, long = `the longest, ${link(l)}, was open for ${span(lengthOf(l))}`;
@@ -83,11 +92,11 @@ export function recordText(s, r, { parts, run, months, link, now }) {
   const out = [];
   if (r.count) {
     out.push([lengths(r, link), rated(r, esc(s.vendor))].filter(Boolean).join(' '));
-    const top = parts[0], next = parts[1];
-    if (top && r.count > 2 && top.list.length > 1) out.push(`${esc(small(top.name))} comes up most, in ${num(top.list.length)} of them${next && next.list.length > 1 ? `. ${esc(small(next.name))} follows with ${num(next.list.length)}` : ''}.`);
+    const [top, next] = parts.filter((x) => small(x.name) !== s.low);
+    if (top && top.list.length > 2) out.push(next && next.list.length === top.list.length ? `${esc(small(top.name))} and ${esc(small(next.name))} came up most, in ${count(top.list.length)} each.` : `${esc(small(top.name))} came up most, in ${count(top.list.length)} of them${next && next.list.length > 1 ? `, then ${esc(small(next.name))} with ${count(next.list.length)}` : ''}.`);
     const a = months.at(-1), b = months.at(-2);
-    if (a && b && b.whole && a.month === iso(now).slice(0, 7) && new Date(now).getUTCDate() > 4) out.push(`${monthName(a.month, false)} has ${a.count ? num(a.count) : 'none'} so far; ${monthName(b.month, false)} had ${b.count ? num(b.count) : 'none'}.`);
-    if (run && run.days >= 7 && r.touched > 4) out.push(`its longest quiet stretch was ${plural(run.days, 'day')}, up to ${date(run.to, false)}.`);
+    if (r.count > 2 && a && b && b.whole && (a.count || b.count) && a.month === iso(now).slice(0, 7) && new Date(now).getUTCDate() > 4) out.push(`${monthName(a.month, false)} has ${a.count ? count(a.count) : 'none'} so far; ${monthName(b.month, false)} had ${b.count ? count(b.count) : 'none'}.`);
+    if (run && run.days >= 7 && r.touched > 4) out.push(now - run.to < DAY ? `there has been none for the last ${plural(run.days, 'day')}, its longest quiet stretch here.` : `its longest quiet stretch was ${plural(run.days, 'day')}, up to ${date(run.to, false)}.`);
   } else out.push(`that is what ${s.from} says. short trouble may never be posted there.`);
   return out.filter(Boolean);
 }
@@ -105,7 +114,7 @@ export function whenText(name, w, total) {
 // ---- one part ----
 export function partText(s, p, r, all, { link, others, place, total }) {
   const out = [], who = esc(p.low);
-  out.push(`${who} is named in ${num(all.length)} of the ${num(total)} ${esc(s.low)} notices that say which part they touch${place === 1 ? ', more than any other part' : place === 2 ? ', second of all parts' : ''}.`);
+  out.push(`${num(all.length)} of the ${num(total)} ${esc(s.low)} notices that say which part they touch name ${who}.${place === 1 ? ' no other part comes up more often.' : place === 2 ? ' only one part comes up more often.' : ''}`);
   if (r.count) { const t = lengths(r, link); const all_ = r.count === all.length; if (t) out.push(`${all_ ? '' : r.count === 1 ? 'one of them falls in the last 90 days. ' : `${num(r.count)} fall in the last 90 days. `}${t}`); }
   else out.push(`none of them falls in the last 90 days. the last one, ${link(all[0])}, began on ${date(all[0].at)}.`);
   const pal = others[0];
@@ -117,10 +126,10 @@ export function partText(s, p, r, all, { link, others, place, total }) {
 export function monthText(s, m, r, before, { parts, link, busiest, over }) {
   const out = [], name = monthName(m, false);
   const diff = before ? r.count - before.count : null;
-  out.push(`${esc(s.vendor)} posted ${plural(r.count, 'notice')}${s.only ? ` about ${esc(s.low)}` : ''} ${over ? 'in' : 'so far in'} ${monthName(m)}${diff === null || !over ? '' : diff === 0 ? `, as many as in ${monthName(before.month, false)}` : `, ${num(Math.abs(diff))} ${diff > 0 ? 'more' : 'fewer'} than in ${monthName(before.month, false)}`}.`);
+  out.push(`${esc(s.vendor)} posted ${plural(r.count, 'notice')}${s.only ? ` about ${esc(s.low)}` : ''} ${over ? 'in' : 'so far in'} ${monthName(m)}${diff === null || !over ? '' : !before.count ? `, after none in ${monthName(before.month, false)}` : diff === 0 ? `, as many as in ${monthName(before.month, false)}` : `, ${num(Math.abs(diff))} ${diff > 0 ? 'more' : 'fewer'} than in ${monthName(before.month, false)}`}.`);
   const l = lengths(r, link); if (l) out.push(l);
   const g = rated(r, esc(s.vendor)); if (g) out.push(g);
-  const top = parts[0]; if (top && top.list.length > 1) out.push(`${esc(small(top.name))} came up most, in ${num(top.list.length)}.`);
+  const top = parts[0]; if (top && top.list.length > 1) out.push(`${esc(small(top.name))} came up most, in ${count(top.list.length)} of them.`);
   if (busiest && busiest.n > 2) out.push(`the busiest day was ${dayName(busiest.day, false)}, with ${num(busiest.n)} notices open.`);
   else if (over && r.touched <= 10 && r.touched > 0) out.push(`the other ${num(r.known - r.touched)} days of ${name} had none.`);
   return out;
@@ -129,12 +138,12 @@ export function monthText(s, m, r, before, { parts, link, busiest, over }) {
 // ---- one notice ----
 const STEP_WORDS = { 'cause found': 'the cause was found', 'watching the fix': 'a fix was in', resolved: 'it was closed' };
 export function incidentText(s, i, { names, longer, sized, sameDay, now }) {
-  const out = [], l = lengthOf(i), up = [...i.up].reverse(), parts = (i.p || []).map((p) => names.get(p)).filter(Boolean).map((n) => esc(small(n)));
-  const same = i.end !== null && new Date(i.at).toDateString() === new Date(i.end).toDateString();
+  const out = [], l = lengthOf(i), up = [...i.up].reverse(), parts = [...new Set((i.p || []).map((p) => names.get(p)).filter(Boolean).map((n) => esc(small(n))))];
+  const same = i.end !== null && Math.floor(i.at / DAY) === Math.floor(i.end / DAY);
   if (i.end === null) out.push(`this notice has been open since ${stamp(i.at)}, ${span((now - i.at) / MIN)} so far.`);
-  else if (l === null) out.push(`${esc(s.vendor)} posted this on ${stamp(i.at)}, without saying how long it lasted.`);
+  else if (l === null) out.push(`${esc(s.vendor)} posted this at ${stamp(i.at)}, without saying how long it lasted.`);
   else out.push(`this notice was open for ${span(l)}, from ${hm(i.at)}${same ? '' : ` on ${dayName(i.at, false)}`} to ${hm(i.end)} utc on ${dayName(i.end)}.${i.guess ? ' the end is when it left the list, give or take a few minutes.' : ''}`);
-  if (parts.length || (i.impact && i.impact !== 'info')) out.push(`${esc(s.vendor)} ${i.impact && i.impact !== 'info' ? `rated it ${i.impact}` : 'gave it no rating'}${parts.length ? ` and named ${parts.length === 1 ? parts[0] : `${count(new Set(parts).size)} parts: ${some([...new Set(parts)], 6)}`}` : ''}.`);
+  if (parts.length || (i.impact && i.impact !== 'info')) out.push(`${esc(s.vendor)} ${i.impact && i.impact !== 'info' ? `rated it ${i.impact}` : 'gave it no rating'}${parts.length ? ` and named ${parts.length === 1 ? parts[0] : `${count(parts.length)} parts: ${some(parts, 6)}`}` : ''}.`);
   const seen = new Set(), steps = []; for (const [at, stage] of up) if (STEP_WORDS[stage] && !seen.has(stage)) { seen.add(stage); if (at - i.at >= MIN) steps.push(`${STEP_WORDS[stage]} after ${span((at - i.at) / MIN)}`); }
   if (steps.length > 1) out.push(`${steps.join(', ')}.`.replace(/, ([^,]*)$/, ' and $1'));
   // longer: how many of the others it outlasted
@@ -142,5 +151,24 @@ export function incidentText(s, i, { names, longer, sized, sameDay, now }) {
   if (sameDay > 1) out.push(`it was one of ${num(sameDay)} notices that began that day.`);
   return out;
 }
+// lower case copy as a sentence for a search result, whole sentences only
+export function describe(sentences, most = 160) { let out = ''; for (const s of sentences) { const t = plain(s).trim(); if (!t) continue; const next = `${out}${out ? ' ' : ''}${cap(t)}`; if (next.length > most) { if (!out) return cutTitle(cap(t), most); break; } out = next; } return out; }
+// november in a title is a name
+export const titleDay = (t) => dayName(t).replace(/[a-z]+/, cap);
 export const cutTitle = (t, n) => { const s = plain(t).replace(/\s+/g, ' ').trim(); return s.length <= n ? s : `${s.slice(0, n - 3).replace(/\s+\S*$/, '').replace(/[\s,;:.-]+$/, '')}...`; };
 export { DAY, monthStart };
+
+// ---- names a person would type ----
+// "Claude API (api.anthropic.com)" is the Claude API: no address or bare initials in brackets, no picture signs, no word twice in a row
+export function saidName(service, part) {
+  const bare = plain(part).replace(/[\p{Extended_Pictographic}\uFE0F\u2122\u00AE]/gu, '').replace(/\s*\((?:[\w-]+\.)+[a-z]{2,}\)|\s*\([A-Z]{2,5}\)/g, '').replace(/\s+-\s+/g, ' ').replace(/\s+/g, ' ').trim();
+  let n = ` ${bare.toLowerCase()} `.includes(` ${service.toLowerCase()} `) || bare.toLowerCase().startsWith(service.toLowerCase()) ? bare : `${service} ${bare}`;
+  n = n.replace(/\b([\w.]+(?: [\w.]+)?) \1\b/gi, '$1');
+  return /\b(?:API|Console|App|Website|Network|Dashboard|Web Portal|Marketplace|Item Shop|Developer Portal|Mobile Apps?)$/i.test(n) && !/^the /i.test(n) ? `the ${n}` : n;
+}
+// would somebody type this part's name after the service's? four words at most, no codes, no places in front of a longer name
+export function typed(service, part) {
+  const n = saidName(service, part).replace(/^the /, ''), own = (n.toLowerCase().startsWith(service.toLowerCase()) ? n.slice(service.length) : n).trim(), w = own.split(/[\s,]+/).filter(Boolean);
+  if (w.length > 4 || /[/\\()&]|polic(?:y|ies)|\b\d{3}|\b[A-Z]{3,}\d{2}\b|\b[a-z]{2}-[a-z]+-\d\b|usability|solutions|components|provisioning|ingestion/i.test(own)) return false;
+  return !(w.length > 2 && /^(?:us|usa|uk|eu|emea|apac|latam|aws|azure|gcp|canada|europe|carrier)\b/i.test(own));
+}

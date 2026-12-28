@@ -3,7 +3,7 @@
 export const FAMILIES = {
   status: { module: '../statusbook/index.js', prefixes: ['/status/'], heapMb: 192 },
   models: { module: '../models/index.js', prefixes: ['/models', '/models/'], heapMb: 192 },
-  mcp: { module: '../mcp/index.js', prefixes: ['/mcp', '/mcp/'], heapMb: 128 },
+  mcp: { module: '../mcpbook/index.js', prefixes: ['/mcp', '/mcp/'], heapMb: 128 },
   // made-up pages for the tests and for load numbers; only there when DUSK_CATALOG_FAMILIES names it
   fake: { module: './fake/index.js', prefixes: ['/fake', '/fake/'], heapMb: 192, only: 'named' },
 };
@@ -18,7 +18,7 @@ export const LIMITS = {
   // requests one family may have open at once; the next ones hear "try again"
   waiting: 200,
   // answers kept in memory by the thread that serves visitors
-  cacheMb: 32,
+  cacheMb: 12,
   // a broken family is started again after 1 s, then twice as long each time, up to this
   restartMs: 5 * 60_000,
   // how often the release file and the STOP file are looked at

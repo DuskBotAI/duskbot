@@ -7,6 +7,8 @@ if (root) {
   const $ = (q, el = root) => el.querySelector(q), $$ = (q, el = root) => [...el.querySelectorAll(q)];
   const time = (d) => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), day = (d, year) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(year ? { year: 'numeric' } : {}) }).toLowerCase();
   const local = (el) => { for (const t of $$('time[data-t]', el)) { const d = new Date(t.dateTime); if (isNaN(d)) continue; t.title = t.dateTime; if (t.dataset.t === 'time') t.textContent = time(d); else if (t.dataset.t === 'full') t.textContent = `${time(d)}${d.toDateString() === new Date().toDateString() ? ' today' : ` on ${day(d, d.getFullYear() !== new Date().getFullYear())}`}`; else t.textContent = day(d, /\d{4}/.test(t.textContent)); } };
+  const AGE = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 2 ? '' : m < 60 ? `, ${m} min ago` : m < 600 && m % 60 ? `, ${Math.floor(m / 60)} h ${m % 60} min ago` : m < 2880 ? `, ${Math.round(m / 60)} h ago` : `, ${Math.round(m / 1440)} days ago`; };
+  const ages = () => { for (const a of $$('[data-age]')) a.textContent = AGE(Number(a.dataset.age)); };
   const moods = (el) => { for (const b of $$('svg.bot[data-mood]', el)) if (MOOD[b.dataset.mood]) window.duskBots?.state(b, MOOD[b.dataset.mood]); };
 
   // one day of the ground: point at it, touch it, or use the arrow keys
@@ -39,7 +41,7 @@ if (root) {
     const was = root.dataset.state;
     for (const el of $$('[data-slot]')) { const n = next.querySelector(`[data-slot="${el.dataset.slot}"]`); if (!n) continue; for (const a of n.attributes) el.setAttribute(a.name, a.value); el.replaceChildren(...[...n.childNodes].map((x) => document.importNode(x, true))); }
     root.dataset.rev = next.dataset.rev; root.dataset.at = next.dataset.at; root.classList.remove('is-lost'); if (next.dataset.state) root.dataset.state = next.dataset.state;
-    local(root); days(); filter();
+    local(root); days(); filter(); ages();
     if (was && was !== root.dataset.state) document.title = `${slot('answer').textContent.trim()} / dusk bot`;
   };
   // nothing here may sound sure of itself once it can no longer be checked
@@ -51,7 +53,7 @@ if (root) {
       const r = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(10000) }); if (!r.ok) throw new Error(r.status); now = await r.json();
       if (now.rev !== root.dataset.rev) { const p = await fetch(location.pathname, { cache: 'no-cache', signal: AbortSignal.timeout(10000) }); if (!p.ok) throw new Error(p.status); swap(await p.text()); } else if (now.checked_at && slot('check')) {
         const t = Object.assign(document.createElement('time'), { dateTime: now.checked_at }); t.dataset.t = 'full';
-        slot('check').replaceChildren(now.stale ? 'last answer at ' : 'checked at ', t, '. '); local(slot('check')); root.dataset.at = `${Date.parse(now.checked_at)}`;
+        const a = document.createElement('span'); a.dataset.age = Date.parse(now.checked_at); slot('check').replaceChildren(now.stale ? 'last answer at ' : 'checked at ', t, a, '. '); local(slot('check')); ages(); root.dataset.at = `${Date.parse(now.checked_at)}`;
       }
       good = Date.now();
     } catch { if (Date.now() - good > 4 * 60000 && root.dataset.page !== 'incident') lost("we can't tell right now.", 'this page lost its connection, so what is below may be old. it tries again by itself.'); } finally { busy = false; }
@@ -60,7 +62,7 @@ if (root) {
   // ---- is it just me ----
   const me = $('[data-me]');
   if (me) {
-    const run = $('[data-run]', me), rows = $$('li', me), verdict = $('[data-verdict]', me), { name, site, from, many } = me.dataset, is = many ? 'are' : 'is', host = new URL(site).hostname.replace(/^www\./, '');
+    const run = $('[data-run]', me), rows = $$('li', me), verdict = $('[data-verdict]', me), { site } = me.dataset, host = new URL(site).hostname.replace(/^www\./, '');
     const set = (i, how, text) => { rows[i].dataset.is = how; $('[data-out]', rows[i]).textContent = text; };
     const timed = async (what, options) => { const t = performance.now(); const r = await fetch(what, { cache: 'no-store', signal: AbortSignal.timeout(8000), ...options }); return [Math.max(1, Math.round(performance.now() - t)), r]; };
     run.addEventListener('click', async () => {
@@ -115,9 +117,11 @@ if (root) {
     if (chips) { chips.hidden = false; const have = new Set($$('.sb-broken li[data-c]').map((li) => li.dataset.c)); for (const b of $$('button', chips)) { if (b.dataset.cat && !have.has(b.dataset.cat)) b.hidden = true; b.addEventListener('click', () => { group = b.dataset.cat; for (const x of $$('button', chips)) x.setAttribute('aria-pressed', `${x === b}`); filter(); }); } }
   }
 
-  local(root); days(); filter(); moods(root);
+  local(root); days(); filter(); moods(root); ages();
+  // the server is asking the company again because this page was opened: look for the new answer soon
+  if ('asked' in root.dataset) for (const s of [6, 15]) setTimeout(ask, s * 1000);
   if (live) {
-    setInterval(ask, all ? 120000 : 60000);
+    setInterval(() => { ages(); ask(); }, all ? 120000 : 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - asked > 45000) ask(); });
     addEventListener('online', ask);
   }

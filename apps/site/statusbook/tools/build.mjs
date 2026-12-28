@@ -7,6 +7,7 @@ import path from 'node:path';
 import { createBook } from '../book.js';
 import { historyPage } from '../formats.js';
 import { monthStart } from '../facts.js';
+import { allowed } from './robots.mjs';
 
 const args = process.argv.slice(2), dir = path.resolve(args[0]), opt = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : args[i + 1]; };
 const { sources, services } = JSON.parse(fs.readFileSync(new URL('../services.json', import.meta.url), 'utf8'));
@@ -26,18 +27,6 @@ async function get(url) {
     return r?.ok ? r.text() : null;
   }
   return null;
-}
-// the rules for everybody (*) in a robots.txt: may we read this path
-export function allowed(robots, p) {
-  let mine = false, best = '', ok = true, last = '';
-  for (const line of String(robots || '').split('\n')) {
-    const m = /^\s*(user-agent|disallow|allow)\s*:\s*([^#]*)/i.exec(line); if (!m) continue; const k = m[1].toLowerCase(), v = m[2].trim();
-    if (k === 'user-agent') { mine = last === 'user-agent' ? mine || v === '*' : v === '*'; last = k; continue; }
-    last = k; if (!mine || !v) continue;
-    const re = new RegExp(`^${v.replace(/[.+?^{}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\\\$$|\$$/, '$')}`);
-    if (re.test(p) && v.length >= best.length) { ok = k === 'allow' || (v.length === best.length && ok); best = v; }
-  }
-  return ok;
 }
 async function past(id) {
   const s = sources[id], d = book.get(id); if (s.k !== 'statuspage' || d.past || (d.parts || []).some((p) => /^[0-9A-Z]{26}$/.test(p.id))) return;

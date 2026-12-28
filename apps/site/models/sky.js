@@ -51,7 +51,7 @@ const grass = (S, ground) => { const u = S.w > 800 ? 16 : 10; let a = '', b = ''
 export const bot = (art, x, y, size, cls = '') => `<g class="k-bot ${cls}" transform="translate(${x} ${y}) scale(${+(size / art.g).toFixed(4)})" fill="${art.c}"><path d="${art.b}"/><path fill="#fff" d="${art.e}"/></g>`;
 
 // marks: [{ m, label, art, href, main }]. live: every block is its own element so the explorer can filter it
-export function sky({ models, marks, arts, say, live = false, only = null }) {
+export function sky({ models, marks, say, live = false, only = null }) {
   const one = (size) => {
     const L = layout(models, marks.slice(0, size === 's' ? 5 : 8), size), { S, ground } = L;
     const box = (b) => `M${b.x} ${b.y}h${S.block}v${S.block}h-${S.block}z`;

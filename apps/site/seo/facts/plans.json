@@ -5223,6 +5223,11 @@
       "read": "im Monat, Ultra ([\\d.,]+) ?€",
       "comma": true
      }
+    },
+    "tax": {
+     "value": "Die angezeigten Preise verstehen sich ohne anfallende Steuern.",
+     "source": "claude-pricing-de",
+     "checked": "2026-12-28"
     }
    }
   },

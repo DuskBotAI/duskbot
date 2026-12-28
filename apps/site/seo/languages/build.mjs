@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PLANS, entry, plan, sourceRead, yearly, DUSK_SOURCES } from '../plans/data.mjs';
 import { loadRelease } from '../records.mjs';
+import { stacked } from '../templates.mjs';
 import { LANGS } from './words.mjs';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
@@ -63,7 +64,7 @@ export function resolve(rec) {
   const deep = (v) => (typeof v === 'string' ? words(v) : Array.isArray(v) ? v.map(deep) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x)])) : v);
   const out = { ...rec };
   for (const k of ['title', 'description', 'h1', 'answer', 'sections', 'faq']) out[k] = deep(rec[k]);
-  out.sources = order.map((id) => own[id] || (DUSK_SOURCES[id] ? { ...DUSK_SOURCES[id] } : { label: PLANS.sources[id].label, url: PLANS.sources[id].url, checked: sourceRead(id) }));
+  out.sources = order.map((id) => own[id] || (DUSK_SOURCES[id] ? { ...DUSK_SOURCES[id], label: LANGS[rec.lang].labels[id] || DUSK_SOURCES[id].label } : { label: LANGS[rec.lang].labels[id] || PLANS.sources[id].label, url: PLANS.sources[id].url, checked: sourceRead(id) }));
   return out;
 }
 
@@ -99,15 +100,15 @@ export function buildLanguages({ pages, site, layout, write, SITE_URL, markdown,
   for (const { raw, p } of ready) {
     const L = LANGS[p.lang];
     for (const f of problems(raw, p, { builtPaths: known })) console.warn(`language warning: ${f}`);
-    const md = (s) => markdown(s).replace(/aria-label="table"/g, `aria-label="${L.table}"`).replace(/\[\^(\d+)\]/g, (_, n) => `<sup><a href="#src-${n}" aria-label="${L.source} ${n}">${n}</a></sup>`);
+    const md = (s) => stacked(markdown(s)).replace(/aria-label="table"/g, `aria-label="${L.table}"`).replace(/\[\^(\d+)\]/g, (_, n) => `<sup><a href="#src-${n}" aria-label="${L.source} ${n}">${n}</a></sup>`);
     const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, '$1');
-    const side = `<ul>${ready.filter((x) => x.p.lang === p.lang).map(({ p: x }) => `<li><a href="${x.path}"${x.path === p.path ? ' aria-current="page"' : ''}>${esc(x.nav)}</a></li>`).join('')}</ul>`;
+    const side = `<div role="group" aria-label="${L.all}"><p class="nh" aria-hidden="true">${L.all}</p><ul>${ready.filter((x) => x.p.lang === p.lang).map(({ p: x }) => `<li><a href="${x.path}"${x.path === p.path ? ' aria-current="page"' : ''}>${esc(x.nav)}</a></li>`).join('')}</ul></div>`;
     const read = p.sources.map((s) => s.checked).filter(Boolean).sort()[0];
     const time = (iso) => `<time datetime="${iso}">${day(iso, p.lang)}</time>`;
     const secs = p.sections.map((s) => `<section class="seo-sec" aria-labelledby="${slug(s.h)}"><h2 id="${slug(s.h)}">${esc(s.h)}</h2>\n${md(s.md)}\n</section>`).join('\n');
-    const link = (s) => (s.url.startsWith('/') ? `<a href="${s.url}">${esc(s.label)}</a>` : `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`);
+    const link = (s) => (s.url.startsWith('/') ? `<a href="${s.url}">${esc(s.label)}</a>` : `<a href="${esc(s.url)}" rel="nofollow noopener">${esc(s.label)}</a>`);
     const body = `<div class="docs wrap seo">
-<aside class="docs-side"><nav class="docs-nav" aria-label="${L.all}"><h2>${L.all}</h2>${side}</nav></aside>
+<aside class="docs-side"><nav class="docs-nav" aria-label="${L.all}">${side}</nav></aside>
 <details class="docs-jump"><summary><span>${L.all}</span><b>${esc(p.nav)}</b></summary><nav class="docs-nav" aria-label="${L.all}">${side}</nav></details>
 <article class="doc prose seo-page">
 <p class="crumb"><a href="/">dusk bot</a><span aria-hidden="true">/</span>${L.name}${known.has(p.en) ? `<span aria-hidden="true">/</span><a href="${p.en}" hreflang="en" lang="en">English</a>` : ''}</p>
@@ -115,7 +116,7 @@ export function buildLanguages({ pages, site, layout, write, SITE_URL, markdown,
 <p class="lede seo-answer">${inline(p.answer)}</p>
 <p class="seo-meta seo-boiler">${L.by} <a href="/about">dusk bot</a> · ${L.edited} ${time(p.updated)}${read ? ` · ${L.sourcesRead} ${time(read)}` : ''}</p></header>
 ${secs}
-${p.faq?.length ? `<section class="seo-faq" aria-labelledby="questions"><h2 id="questions">${L.questionsH}</h2>${p.faq.map((q) => `<details><summary>${esc(q.q)}</summary>${md(q.a)}</details>`).join('')}</section>` : ''}
+${p.faq?.length ? `<section class="seo-sec seo-faq" aria-labelledby="questions"><h2 id="questions">${L.questionsH}</h2>${p.faq.map((q) => `<h3 id="${slug(q.q)}">${esc(q.q)}</h3>\n${md(q.a)}`).join('\n')}</section>` : ''}
 <aside class="seo-cta seo-boiler" aria-label="dusk bot">${bot('kit', 'violet')}<div><p>${esc(L.cta)}</p><a class="btn dark" href="/download">${esc(L.button)}</a></div></aside>
 <section class="seo-sources seo-boiler" aria-labelledby="sources"><h2 id="sources">${L.sources}</h2><ol>${p.sources.map((s, i) => `<li id="src-${i + 1}">${link(s)}${s.checked ? `, ${L.read} ${time(s.checked)}` : ''}</li>`).join('')}</ol></section>
 <p class="seo-made seo-boiler" id="how-made">${esc(L.made)}</p>

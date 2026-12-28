@@ -30,7 +30,7 @@ test('a page is read from the country its source names, and from the united stat
 test('the daily refresh reads every local price, and each has a source of that country', () => {
   const local = entries(PLANS).filter((e) => e.ref.startsWith('local.'));
   assert.ok(local.length >= 15);
-  for (const { ref, entry } of local) { assert.ok(entry.read, ref); assert.equal(PLANS.sources[entry.source]?.country, { de: 'DE', br: 'BR' }[ref.split('.')[1]], ref); }
+  for (const { ref, entry } of local) { assert.ok(entry.read || typeof entry.value === 'string', ref); assert.equal(PLANS.sources[entry.source]?.country, { de: 'DE', br: 'BR' }[ref.split('.')[1]], ref); }
 });
 test('money is written the way the language writes it, and sources are numbered', () => {
   const de = resolve(rec()), pt = resolve(rec({ lang: 'pt-br', path: '/pt-br/x', answer: '{{claude.pro.month}} {{local.br.chatgpt.plus.month}}' }));

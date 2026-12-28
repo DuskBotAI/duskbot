@@ -26,7 +26,7 @@ function api({ sonnet = [2, 10] } = {}) {
     cohere: { id: 'cohere', name: 'Cohere', models: by([m('command-r-08-2024', 'Command R', [0.15, 0.6], C('cohere/command-r-08-2024')), m('command-r-plus-08-2024', 'Command R+', [2.5, 10], C('cohere/command-r-plus-08-2024'))]) },
     openrouter: { id: 'openrouter', name: 'OpenRouter', npm: '@ai-sdk/openai-compatible', api: 'https://openrouter.ai/api/v1', models: by([...shared('x/'), flash('deepseek/deepseek-v4.1-flash-1214', [0.12, 0.5]), flash('deepseek/deepseek-v4.1-flash-1214:free', [0, 0]), ...filler.slice(0, 20)]) },
     'fireworks-ai': { id: 'fireworks-ai', name: 'Fireworks AI', npm: '@ai-sdk/openai-compatible', models: by([flash('a/deepseek-v4p1-flash-1214-flex-spot', [0.03, 0.3]), flash('a/deepseek-v4p1-flash-1214', [0.16, 0.6]), flash('a/deepseek-v4p1-flash-1214-us', [0.19, 0.75]), m('a/claude-opus-5-5', 'Claude Opus 5.5', [0.004, 0.02], C('anthropic/claude-opus-5-5'))]) },
-    'amazon-bedrock': { id: 'amazon-bedrock', name: 'Amazon Bedrock', models: by([...shared('anthropic.'), m('eu.anthropic.claude-opus-5-5', 'Claude Opus 5.5 (EU)', [4.4, 22], C('anthropic/claude-opus-5-5'))]) },
+    'amazon-bedrock': { id: 'amazon-bedrock', name: 'Amazon Bedrock', models: by([...shared('global.anthropic.'), m('anthropic.claude-opus-5-5', 'Claude Opus 5.5', [4.4, 22], C('anthropic/claude-opus-5-5')), m('eu.anthropic.claude-opus-5-5', 'Claude Opus 5.5 (EU)', [4.4, 22], C('anthropic/claude-opus-5-5'))]) },
     azure: { id: 'azure', name: 'Azure', models: by(shared('')) }, cheapo: { id: 'cheapo', name: 'Cheapo <script>', models: by([m('claude-opus-5.5', 'Claude Opus 5.5', [1, 5]), ...shared('y/').slice(1), ...filler.slice(0, 12)]) },
     'some-coding-plan': { id: 'some-coding-plan', name: 'A Plan', models: by([m('claude-opus-5-5', 'Claude Opus 5.5', [0, 0], C('anthropic/claude-opus-5-5'))]) },
   };
@@ -51,7 +51,7 @@ test('one page for one model: dates, latest names and sellers\' spellings end on
 test('command r+ is not command r', () => { assert.equal(slugOf('Command R+'), 'command-r-plus'); assert.equal(plain('command-r', 'cohere').in, 0.15); assert.equal(plain('command-r-plus', 'cohere').in, 2.5); });
 test('the plain price is the plain listing, never spare capacity, a region or a free version', () => {
   const slug = store.models.find((x) => x.maker === 'deepseek').slug;
-  assert.equal(plain(slug, 'fireworks-ai').in, 0.16); assert.equal(plain(slug, 'openrouter').in, 0.12); assert.equal(plain('claude-opus-5-5', 'amazon-bedrock').in, 4);
+  assert.equal(plain(slug, 'fireworks-ai').in, 0.16); assert.equal(plain(slug, 'openrouter').in, 0.12); assert.equal(plain('claude-opus-5-5', 'amazon-bedrock').in, 4); assert.equal(plain('claude-opus-5-5', 'amazon-bedrock').only, 'runs in any region');
   assert.equal(get(slug).price.p, 'deepseek'); assert.equal(plain(slug, 'deepseek').id, 'deepseek-flash', 'the name in use, not the old one');
   assert.equal(soldAs('x-flex-spot', 'a/x'), 'spare capacity, slow, can stop'); assert.equal(soldAs('glm-5.3-flash', 'zhipuai/glm-5.3-flash'), null); assert.equal(soldAs('eu.anthropic.claude-opus-5-5', 'anthropic/claude-opus-5-5'), 'in one region (eu)');
 });

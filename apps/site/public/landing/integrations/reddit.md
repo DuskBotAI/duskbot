@@ -165,8 +165,8 @@ see also: [customer support inbox](https://dusk.bot/use-cases/customer-support-i
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**how accurate is chatgpt?** one wrong date can spoil a good answer.](https://dusk.bot/guides/how-accurate-is-chatgpt)
 - [**an ai market research bot that shows its sources** get the brief. follow the evidence back.](https://dusk.bot/use-cases/market-research)
-- [**perplexity vs chatgpt for research and writing** find the source or work on the draft.](https://dusk.bot/vs/perplexity-vs-chatgpt)
-- [**perplexity vs claude** when a link is enough and when you need a file.](https://dusk.bot/vs/perplexity-vs-claude)
+- [**gemini notebook (formerly notebooklm) vs chatgpt** leave out the file with the answer.](https://dusk.bot/vs/notebooklm-vs-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

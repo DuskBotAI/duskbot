@@ -18,7 +18,7 @@ choose premium if you regularly make videos or need grok bot, xai's cloud agent.
 
 if you pay for supergrok and x premium separately, add up the monthly charges. if the total is close to $30, keep the separate limits. [xai can't undo the switch](https://docs.x.ai/x-subscription/grok-bot.md).
 
-see also: [grok usage limits](https://dusk.bot/ai-plans/grok-limits), [grok pricing](https://dusk.bot/ai-plans/grok)
+see also: [grok pricing](https://dusk.bot/ai-plans/grok)
 
 ## what does grok premium add to plus?
 
@@ -59,6 +59,8 @@ if you paid through an app store, [the refund rules](https://docs.x.ai/x-subscri
 - **grok build through apple** keeps renewing. cancel it in settings on your iphone or ipad and ask apple for a refund. [1]
 - **apple subscriptions for grok, grok bot or x premium** end automatically when you switch. apple decides on the refund.
 - **google play** may still show a renewal for grok, grok bot or x premium. if it does, cancel it there.
+
+see also: [best ai subscription](https://dusk.bot/ai-plans/best-ai-subscription)
 
 ## is grok premium worth it for coding?
 
@@ -123,11 +125,11 @@ no. ultra is the highest tier of the x subscription at $200 a month. if you alre
 
 ## read next
 
-- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
+- [**what are grok's usage limits?** your reset date is in the grok dashboard.](https://dusk.bot/ai-plans/grok-limits)
 - [**how do i schedule a task in grok bot?** estimate weekly usage before you schedule.](https://dusk.bot/guides/grok-tasks)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
+- [**what's the difference between grok bot and grok?** grok bot can sign in and fetch the invoice.](https://dusk.bot/vs/grok-bot-vs-grok)
 - [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
-- [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

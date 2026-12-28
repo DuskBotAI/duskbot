@@ -24,6 +24,8 @@ local bots pause when your computer sleeps. dusk cloud starts at $20 a month. [3
 - you prefer to keep chats and notes on your own disk. a cloud model still receives your prompts. [6]
 - you want to switch a bot from chatgpt to claude mid-project. it keeps its chats, files and memory. [7] [8]
 
+see also: [grok bot for windows](https://dusk.bot/guides/grok-bot-for-windows)
+
 ## can i use my chatgpt or claude plan?
 
 **yes, in dusk bot.** sign in with the plan you already have. [8] your provider's limits and charges still apply, even on dusk cloud. [7] [4] grok bot picks a model for each task. the work counts against your x or legacy grok build plan. [2]

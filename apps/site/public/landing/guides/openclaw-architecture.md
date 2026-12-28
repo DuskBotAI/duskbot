@@ -32,7 +32,7 @@ say you ask your telegram bot, “which gate should the movers use?” the answe
 | telegram delivery [4] [15] | the gateway sends the directions back to your original telegram chat | if telegram limits sends, the answer can sit in the delivery queue even after the model finishes |
 | optional node [16] [17] | a paired device can supply a photo or location. the agent can read the note without one | a disconnected phone can't take a photo for openclaw. text chat still works |
 
-see also: [openclaw gateway token](https://dusk.bot/guides/openclaw-gateway-token)
+see also: [openclaw openrouter](https://dusk.bot/guides/openclaw-openrouter)
 
 ## how can i tell where a telegram reply got stuck?
 
@@ -81,6 +81,8 @@ spelling matters. a binding that names an unknown agent stops with an error. a w
 direct messages to the same agent share history by default, even across chat apps. to separate conversations by sender and channel, set `session.dmScope` to the `per-channel-peer` option. [21]
 
 openclaw gives each agent its own files and transcripts. agents can still read each other's sessions by default. [35] for people who need privacy from each other, use separate gateways under different operating system accounts or on separate machines. [28]
+
+see also: [openclaw gui/501 error](https://dusk.bot/guides/openclaw-gui-501-gateway-error)
 
 ## can openclaw read files outside the workspace?
 
@@ -148,11 +150,11 @@ no. the original text stays in openclaw's transcript. by default, openclaw archi
 
 ## read next
 
+- [**where do i find my openclaw gateway token?** share the chat link. keep the token private.](https://dusk.bot/guides/openclaw-gateway-token)
+- [**why does openclaw say “pairing required”?** read the words after 1008.](https://dusk.bot/guides/openclaw-pairing-required)
+- [**how do i get started with openclaw?** a note to summarize, no files to open.](https://dusk.bot/guides/openclaw-tutorial)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 - [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
-- [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
-- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
-- [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

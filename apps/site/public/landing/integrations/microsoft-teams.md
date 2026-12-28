@@ -31,7 +31,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [meeting notes](https://dusk.bot/use-cases/meeting-notes), [confluence](https://dusk.bot/integrations/confluence)
+see also: [confluence](https://dusk.bot/integrations/confluence), [slack](https://dusk.bot/integrations/slack)
 
 ## connect Microsoft Teams
 
@@ -123,7 +123,7 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**how do i use claude in slack?** ask in the thread or keep the reply private.](https://dusk.bot/integrations/slack)
+- [**how do i get ai meeting notes without recording?** who agreed to what, in their own words.](https://dusk.bot/use-cases/meeting-notes)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
 - [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)

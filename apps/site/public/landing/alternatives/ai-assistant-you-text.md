@@ -41,8 +41,6 @@ see also: [whatsapp](https://dusk.bot/integrations/whatsapp), [poke vs dusk bot]
 | work that starts later [11] [16] [7] [9] [15] | routines created in chat; local computer must be awake | reminders and scheduled tasks; background automations on pro | built-in scheduler with delivery to chat channels | plain-language cron scheduling through the gateway | scheduled tasks and background monitoring consume credits |
 | can the laptop be off? [3] [4] [7] [9] [12] [14] | pair to dusk cloud; pairing to your computer needs it on with dusk running | work runs in poke's cloud | run the agent on your server instead of the laptop | use a server or the optional hosted cloud agent | use the cloud computer rather than local mode |
 
-see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents)
-
 ![A chat with a bot called Nova in dusk bot: asked for three days in Lisbon under 600 euros, it answers with a day by day table and a total of about 540 euros.](https://dusk.bot/art/shots/chat.webp?v=2146b4d2)
 
 you ask in a chat, and the answer comes back as something you can use. demo data.
@@ -149,11 +147,11 @@ yes. openclaw and hermes agent list sms. dusk bot answers sms on your own twilio
 
 ## read next
 
+- [**which ai agent can i text by sms?** plain sms, even on a flip phone.](https://dusk.bot/guides/ai-agent-you-can-text)
 - [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
-- [**how do i use codex mobile on iphone or android?** choose where the code runs before you leave.](https://dusk.bot/guides/codex-mobile)
-- [**what is a personal ai agent, and which app should i use?** what runs before you open your laptop.](https://dusk.bot/personal-ai-agent)
-- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
+- [**what's the best ai for real estate agents?** see who sends the first text.](https://dusk.bot/guides/ai-for-real-estate-agents)
+- [**what's the best ai app for android?** what to keep gemini for and what to add.](https://dusk.bot/guides/best-ai-app-for-android)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

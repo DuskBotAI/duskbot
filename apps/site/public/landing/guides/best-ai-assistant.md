@@ -27,7 +27,7 @@ we compared the makers' pricing pages, help articles and announcements on 28 dec
 | alexa+ [15] [16] | limited use in the alexa app and online | in the us, $19.99 or included with prime | the limited $0 option doesn't work on echo |
 | dusk bot [18] [19] [20] | personal use on your computer, with ai models included | work requires a licence ($12 for one person) | desktop routines pause when your computer sleeps |
 
-see also: [ai agents for business](https://dusk.bot/guides/ai-agents-for-business), [chatgpt alternatives](https://dusk.bot/alternatives/chatgpt)
+see also: [ai assistant for windows](https://dusk.bot/guides/ai-assistant-for-windows), [ai project manager](https://dusk.bot/guides/ai-project-manager)
 
 ## do i need a chatbot, an agent or separate bots?
 
@@ -53,6 +53,8 @@ if you enable usage credits, claude bills extra usage at api rates after you rea
 
 **copilot vision** can show you where to click on a shared screen. sign in to the windows app with a personal microsoft account. [22] microsoft 365 personal includes copilot in word. you can't combine the first-month offer with the trial. [10]
 
+see also: [best ai app for android](https://dusk.bot/guides/best-ai-app-for-android)
+
 ## which assistants can repeat a task?
 
 chatgpt free and go both cap active tasks at 3. plus allows 5 and pro allows 15. at $0 you can schedule at most once a day. you can choose a window like morning. you can't pick 8:15. [2]
@@ -67,7 +69,7 @@ want a task to start when an email arrives? free and go don't qualify. on eligib
 
 in auto mode, claude cowork can make changes in connected apps without asking if its automated check allows them. [38]
 
-for help on websites, compare ai agents that run errands for $0.
+for help on websites, compare [ai agents that run errands for $0](https://dusk.bot/guides/best-free-ai-agent).
 
 copilot cowork tasks can stop at the weekly limit in the us and canada. only us subscribers can buy extra credits. [39]
 
@@ -85,7 +87,7 @@ with model training enabled, google can train on your gemini chats, attachments,
 - use the **alexa+** privacy dashboard to choose how long amazon keeps recordings. [30]
 - **dusk bot** stores chats where your bots run. messages go directly to your ai provider if you use one. [31]
 
-if the text has to stay on your computer, compare private ai options.
+if the text has to stay on your computer, compare [private ai options](https://dusk.bot/guides/best-private-ai).
 
 ## what can i skip paying for?
 
@@ -113,7 +115,7 @@ yes, where available. in the eu you must be 18 or older. muse can fill in forms 
 
 ### which ai assistant can i text without opening a separate app?
 
-text poke in apple messages, whatsapp or telegram. [14] [34] connect email and calendar for $0 without a card. [13] compare ai agents you can text.
+text poke in apple messages, whatsapp or telegram. [14] [34] connect email and calendar for $0 without a card. [13] compare [ai agents you can text](https://dusk.bot/guides/ai-agent-you-can-text).
 
 ### where did chatgpt agent mode go?
 
@@ -164,11 +166,11 @@ openai retired agent mode. if chat and work have separate tabs, open work first.
 
 ## read next
 
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
-- [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
-- [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
-- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
-- [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
+- [**what is the best open source ai assistant?** read the licence before the feature list.](https://dusk.bot/guides/open-source-ai-assistant)
+- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
+- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
+- [**what are the best ai agents for ecommerce?** what 300 support tickets cost.](https://dusk.bot/guides/ai-agents-for-ecommerce)
+- [**what are the best ai agents for small business?** start with the software you already pay for.](https://dusk.bot/guides/ai-agents-for-small-business)
+- [**what's the best ai assistant for my mac?** match your chip and macos version first.](https://dusk.bot/guides/ai-assistant-for-mac)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

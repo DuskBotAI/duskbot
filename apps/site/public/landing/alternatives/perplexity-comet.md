@@ -39,8 +39,6 @@ see also: [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude)
 | a separate desktop [6] [9] | dusk cloud gives each bot its own desktop. you can also use a private desktop on your server | on your own server, you handle upkeep and provide the ai |
 | chrome bookmarks and extensions [1] [16] | comet, a chromium browser with a built-in assistant. import your settings and keep most extensions | extensions that replace the new tab page won’t work in comet |
 
-see also: [openclaw vs perplexity computer](https://dusk.bot/vs/openclaw-vs-perplexity-computer)
-
 ## how much does it cost to use comet as an agent?
 
 **perplexity pro costs $20 a month and includes browser agent queries.** [17] [4] comet is free to download. the free plan includes no browser agent queries. [2] [4]
@@ -57,6 +55,8 @@ perplexity estimates 350 to 950 credits for a report comparing prices and featur
 ```
 
 open **usage** in the session to see how many credits the report used. [19] perplexity max costs $200 a month and includes 10,000 credits each month. [18] [19]
+
+see also: [perplexity pricing](https://dusk.bot/ai-plans/perplexity)
 
 ## how do i use perplexity in chrome?
 
@@ -182,6 +182,6 @@ get the iphone app from the app store or the android `.apk` from [dusk bot downl
 - [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
 - [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
-- [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
+- [**what are the best cursor alternatives after the move to grok build?** which plan pays for the next edit?](https://dusk.bot/alternatives/cursor)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

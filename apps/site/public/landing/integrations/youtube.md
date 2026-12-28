@@ -53,7 +53,7 @@ paste a video link from your channel into chat with this request.
 read the questions under this video. fetch any replies missing from the thread preview. skip questions my channel has answered. if a thread is incomplete, flag it for me. otherwise, show the original question and a draft reply here. don’t post or moderate anything.
 ```
 
-see also: [x (twitter)](https://dusk.bot/integrations/twitter), [claude connectors](https://dusk.bot/guides/claude-connectors)
+see also: [x (twitter)](https://dusk.bot/integrations/twitter), [chatgpt video analysis](https://dusk.bot/guides/can-chatgpt-analyze-videos)
 
 ## routines to copy
 
@@ -150,11 +150,11 @@ if the download fails, skip the summary. you can still review titles, descriptio
 
 ## read next
 
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
+- [**can chatgpt make videos?** gifs in chat, realistic video by plugin.](https://dusk.bot/guides/can-chatgpt-make-videos)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
 - [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
 - [**how do i search github issues and pull requests with ai?** from a bug report to the proposed fix.](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
-- [**how do i use ai to label gmail messages in bulk?** archive the notices. keep the replies.](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
-- [**can ai draft gmail replies without sending them?** one draft per unanswered thread.](https://dusk.bot/integrations/gmail/create-email-draft)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

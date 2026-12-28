@@ -40,7 +40,7 @@ commands from the docs, read 28 december 2026. [1] [2]
 | the command still works [1] [2] | another copy or a shell alias | [find the remaining path](https://dusk.bot/guides/uninstall-claude-code#why-does-claude-still-run-after-i-uninstall-it) in a new terminal |
 | the folder returns [1] | the vs code extension, jetbrains plugin or claude desktop | keep the folder or [uninstall those extensions and apps](https://dusk.bot/guides/uninstall-claude-code#why-does-the-claude-folder-keep-coming-back) first |
 
-see also: [uninstall openclaw](https://dusk.bot/guides/uninstall-openclaw)
+see also: [claude code on ubuntu](https://dusk.bot/guides/install-claude-code-ubuntu)
 
 ## how do i uninstall claude code on mac, linux or wsl?
 
@@ -99,6 +99,8 @@ claude auth logout
 ```
 
 deleting `~/.claude/` can leave your claude code login in the mac keychain. on linux and windows, the folder contains your login in `.credentials.json` by default. keep backups private. [6]
+
+see also: [uninstall hermes](https://dusk.bot/guides/uninstall-hermes-agent)
 
 ## what files does claude code leave behind?
 
@@ -203,8 +205,6 @@ sed -i '\|downloads.claude.ai/claude-code/apk|d' /etc/apk/repositories
 rm /etc/apk/keys/claude-code.rsa.pub
 ```
 
-see also: [claude code pricing](https://dusk.bot/ai-plans/claude-code)
-
 ## questions
 
 ### can i delete one project's claude code history without uninstalling?
@@ -243,11 +243,11 @@ no. the vs code chat panel uses its own copy of claude code. the terminal comman
 
 ## read next
 
+- [**how do i change claude code themes?** pick a theme you can read.](https://dusk.bot/guides/claude-code-themes)
 - [**how to install claude code on mac, windows and linux** one command for your terminal. five fixes.](https://dusk.bot/guides/install-claude-code)
+- [**how do i uninstall openclaw completely?** remove the gateway before the command.](https://dusk.bot/guides/uninstall-openclaw)
+- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
-- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

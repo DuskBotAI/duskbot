@@ -72,6 +72,8 @@ keep them separate if you’d want to pause one without losing the other.
 
 the number of slots and your [chatgpt usage allowance](https://dusk.bot/ai-plans/chatgpt-limits) are separate limits. a task in chat can use your allowance even when it finds nothing worth sending. run it less often to reduce usage. [1]
 
+see also: [chatgpt work vs chat](https://dusk.bot/vs/chatgpt-work-vs-chat)
+
 ## can chatgpt alert me only when something changes?
 
 **yes. ask chatgpt to monitor a source, say which change matters and tell it when to stop.** a monitoring task can use earlier results to spot a change. [1]
@@ -152,8 +154,6 @@ if a monitoring task ran successfully, it may have found no change that matched 
 4. when a pull request opens in [repository], flag changes to payments or permissions. name the files to review first.
 5. when a pull request labelled [release] merges in [repository], draft a release note here. leave out internal changes.
 
-see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent)
-
 ## when should i use another scheduler?
 
 **stay with chatgpt if your daily briefing fits your plan.** [compare schedulers](https://dusk.bot/scheduled-ai-tasks) if you need more slots or shorter intervals.
@@ -207,11 +207,11 @@ yes. in **Scheduled**, open the **•••** menu for an eligible active or pau
 
 ## read next
 
-- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
-- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
-- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
-- [**is chatgpt plus worth $20 a month?** count only the time you save over free.](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
-- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
+- [**how many images can i generate with chatgpt free?** your reset time is in the limit notice.](https://dusk.bot/guides/chatgpt-image-limit)
+- [**what are the best chatgpt apps to connect?** which apps can read, edit or send?](https://dusk.bot/guides/best-chatgpt-apps)
+- [**can chatgpt analyze videos?** a timestamp doesn’t mean it heard the audio.](https://dusk.bot/guides/can-chatgpt-analyze-videos)
+- [**can chatgpt edit photos?** change the background. keep the freckles.](https://dusk.bot/guides/can-chatgpt-edit-photos)
+- [**can chatgpt make videos?** gifs in chat, realistic video by plugin.](https://dusk.bot/guides/can-chatgpt-make-videos)
+- [**how do i write a cover letter with chatgpt that sounds like me?** one good story fits on half a page.](https://dusk.bot/guides/chatgpt-cover-letter)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

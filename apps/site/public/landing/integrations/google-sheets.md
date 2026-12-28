@@ -49,7 +49,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [mailchimp](https://dusk.bot/integrations/mailchimp), [price monitoring](https://dusk.bot/use-cases/price-monitoring)
+see also: [ai for data analysis](https://dusk.bot/guides/best-ai-for-data-analysis), [mailchimp](https://dusk.bot/integrations/mailchimp), [price monitoring](https://dusk.bot/use-cases/price-monitoring)
 
 ## more things a bot can do in Google Sheets
 
@@ -96,7 +96,7 @@ every friday at 2 pm, read the weekly totals table in my sales sheet. report the
 
 fridays at 14:00 · a date range, missing weeks and a proposed chart
 
-see also: [airtable](https://dusk.bot/integrations/airtable), [typeform](https://dusk.bot/integrations/typeform)
+see also: [typeform](https://dusk.bot/integrations/typeform)
 
 ## what it asks you first
 

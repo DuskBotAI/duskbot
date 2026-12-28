@@ -25,8 +25,6 @@ get both tokens from the same slack app. [18] openclaw uses the app token to con
 | first direct message [16] [17] | send a direct message from the app's **messages** tab | approve your sender id under **dm access requests** |
 | first channel reply [6] [16] | add the bot to the channel and mention it with `@` | list the channel id under `channels.slack.channels` |
 
-see also: [openclaw qmd](https://dusk.bot/guides/openclaw-qmd)
-
 ## what will my slack workspace admin ask?
 
 your admin may ask why openclaw needs channel history if it waits for a mention. if your workspace requires approval, the owner or app manager sees the permissions you request. [4] use the comment to say what the bot will do and who'll maintain it. [5]
@@ -38,6 +36,8 @@ i'd like openclaw to summarize threads in `#incident-drills` when i mention it. 
 - **can the bot read messages without a mention?** yes. with the right history permission, slack lets the bot read messages in channels it has joined. [7] the mention rule controls when openclaw replies. [6]
 - **who else sees the messages?** openclaw saves conversations on the computer running its gateway. if you [choose a hosted model](https://dusk.bot/guides/best-model-for-openclaw), openclaw also sends messages to that provider. [9]
 - **can teammates use my personal tools?** yes, if you give them access to your personal agent. give the team a separate gateway with work accounts. [10] review [what openclaw can reach](https://dusk.bot/guides/is-openclaw-safe) before inviting anyone.
+
+see also: [openclaw raspberry pi](https://dusk.bot/guides/openclaw-raspberry-pi)
 
 ## how do i create the slack app?
 
@@ -55,6 +55,8 @@ openclaw plugins install @openclaw/slack
 4. open **oauth & permissions** and install the app in your workspace. copy the **bot user oauth token**. [1]
 
 minimal still requests `channels:history` for public channels, `groups:history` for private ones and `im:history` for direct messages. [2] [11] `chat:write` lets the bot reply. [11]
+
+see also: [openclaw sandbox](https://dusk.bot/guides/openclaw-sandbox)
 
 ## where do i put the tokens so openclaw can use them?
 
@@ -110,7 +112,7 @@ if the gateway isn't running, you can start it in a terminal instead. [2]
 openclaw gateway
 ```
 
-see also: [create a reminder in slack](https://dusk.bot/integrations/slack/create-a-reminder)
+see also: [openclaw on discord](https://dusk.bot/guides/openclaw-discord)
 
 ## why did openclaw send me a code instead of an answer?
 
@@ -185,11 +187,11 @@ no. the bot posts under the app's name. [11] in the separate user identity mode,
 
 ## read next
 
+- [**how do i use codex in openclaw?** same model, different bill.](https://dusk.bot/guides/openclaw-codex)
+- [**how do i run openclaw with docker compose?** the agent sandbox has its own switch.](https://dusk.bot/guides/openclaw-docker)
+- [**how do i use gemini in openclaw?** ultra can cover chat while search bills a key.](https://dusk.bot/guides/openclaw-gemini)
+- [**how do i connect openclaw to imessage?** keep system integrity protection on.](https://dusk.bot/guides/openclaw-imessage)
+- [**how do i set up openclaw on my iphone?** your phone still needs a running gateway.](https://dusk.bot/guides/openclaw-ios)
 - [**how do i use openclaw mcp as a client or a server?** test the connection without sending a message.](https://dusk.bot/guides/openclaw-mcp)
-- [**how do i set up an openclaw telegram bot?** a pairing code means your message got through.](https://dusk.bot/guides/openclaw-telegram)
-- [**how do i restart openclaw?** let the reply finish first.](https://dusk.bot/guides/restart-openclaw)
-- [**how do i uninstall openclaw completely?** remove the gateway before the command.](https://dusk.bot/guides/uninstall-openclaw)
-- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
-- [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

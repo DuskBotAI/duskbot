@@ -35,7 +35,7 @@ write steps you could follow yourself. "compare dates in the draft with the brie
 
 read its instructions and any scripts before enabling it, especially if someone else made the zip. start with a folder you understand.
 
-see also: [claude code plugins](https://dusk.bot/guides/claude-code-plugins), [claude code memory](https://dusk.bot/guides/claude-code-memory), [uninstall claude code](https://dusk.bot/guides/uninstall-claude-code)
+see also: [claude code plugins](https://dusk.bot/guides/claude-code-plugins), [claude.md vs agents.md](https://dusk.bot/guides/claude-md-vs-agents-md)
 
 ## work out which piece is missing
 

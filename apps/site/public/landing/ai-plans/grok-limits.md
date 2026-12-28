@@ -33,8 +33,6 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 **try plus if you keep hitting the free plan's limits on chat or grok build.** premium is the first plan that includes [grok bot](https://dusk.bot/guides/grok-bot-pricing), xai's agent app. [4] [1]
 
-see also: [chatgpt work vs chat](https://dusk.bot/vs/chatgpt-work-vs-chat)
-
 ## why does grok build ask for credits when i have usage left?
 
 **claude and gpt in grok build draw on prepaid credit even when your weekly allowance is full.** they're available on premium, super and ultra. plus doesn't offer them. [2] [3]
@@ -73,6 +71,8 @@ if you use up premium by wednesday, the same work at the same rates would take a
 | your spending cap [3] | "Leave it unset for no cap." | 28 dec 2026 |
 
 **grok chat, grok build and grok bot draw on the same allowance at different rates.** to see how much a coding task uses, compare the meter before and after the task. look under **Cursor** for grok build activity from your terminal or desktop app. [2]
+
+see also: [cursor pricing](https://dusk.bot/ai-plans/cursor)
 
 ## does grok have a daily or hourly limit?
 
@@ -126,8 +126,8 @@ no. on a self-serve team, each paid seat has its own weekly allowance. the team 
 
 ## read next
 
-- [**how much does cursor cost now?** what you give up when you leave cursor pro.](https://dusk.bot/ai-plans/cursor)
 - [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
+- [**how do i use claude code subagents?** a long search, a short answer.](https://dusk.bot/guides/claude-code-subagents)
 - [**what does claude code's ultracode switch do?** one workflow or a whole session.](https://dusk.bot/guides/claude-code-ultracode)
 - [**when does codex usage reset?** find your reset time before you spend one.](https://dusk.bot/guides/codex-usage-reset)
 - [**how do i schedule a task in grok bot?** estimate weekly usage before you schedule.](https://dusk.bot/guides/grok-tasks)

@@ -77,7 +77,7 @@ run lm studio offline to keep chats and documents on your computer. cloud models
 
 lumo's servers read your question, but proton can't decrypt saved chats. [10] if you send feedback on an apertus reply, an anonymized copy of your prompt, reply and feedback may help train apertus. [9] [10]
 
-compare who can read your chats in other private ai apps.
+compare [who can read your chats in other private ai apps](https://dusk.bot/guides/best-private-ai).
 
 ## can i take my chatgpt chats and memory with me?
 
@@ -177,11 +177,11 @@ no. in **settings**, open **data controls** and turn off **improve the model for
 
 ## read next
 
+- [**does chatgpt have a family plan?** one plus subscription covers one person.](https://dusk.bot/guides/chatgpt-family-plan)
+- [**how do i get chatgpt wrapped for 2026?** your highlights and your real chat counts.](https://dusk.bot/guides/chatgpt-wrapped)
+- [**how do i delete my chatgpt history?** an empty sidebar can still leave memories.](https://dusk.bot/guides/delete-chatgpt-history)
 - [**deepseek vs chatgpt: which should you use?** where your chats go and what one job costs.](https://dusk.bot/vs/deepseek-vs-chatgpt)
+- [**meta ai vs chatgpt** which chats can the assistant read?](https://dusk.bot/vs/meta-ai-vs-chatgpt)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
-- [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
-- [**what’s the best alternative to openai dots?** what $20 covers and who keeps your notes.](https://dusk.bot/alternatives/openai-dots)
-- [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
-- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

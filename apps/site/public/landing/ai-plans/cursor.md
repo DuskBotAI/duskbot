@@ -47,7 +47,7 @@ the estimate covers grok and composer only. claude and gpt need premium or highe
 
 if you run out only a day early, waiting or buying a little credit can cost less than upgrading.
 
-see also: [devin pricing](https://dusk.bot/ai-plans/devin)
+see also: [opencode vs cursor](https://dusk.bot/vs/opencode-vs-cursor), [devin pricing](https://dusk.bot/ai-plans/devin)
 
 ## how much does claude add to my cursor bill?
 
@@ -98,8 +98,6 @@ for jobs outside the editor, we make dusk bot, a desktop app for running ai bots
 
 personal use on your computer is free. routines stop while it sleeps. your ai provider handles usage charges. [9]
 
-see also: [codex vs cursor](https://dusk.bot/ai-plans/codex-vs-cursor)
-
 ## questions
 
 ### can i still buy cursor pro?
@@ -133,11 +131,11 @@ a premium seat costs $30 a month. teams can mix premium, super and ultra seats. 
 
 ## read next
 
+- [**codex vs cursor: do i need to pay for both?** chatgpt plus covers codex inside cursor.](https://dusk.bot/ai-plans/codex-vs-cursor)
 - [**how much does github copilot cost?** when extra credits cost less than pro+.](https://dusk.bot/ai-plans/github-copilot)
 - [**how much does grok cost?** when to pay for a year of grok.](https://dusk.bot/ai-plans/grok)
+- [**what are the best cursor alternatives after the move to grok build?** which plan pays for the next edit?](https://dusk.bot/alternatives/cursor)
 - [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
-- [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
-- [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
+- [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

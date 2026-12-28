@@ -24,8 +24,6 @@ a work licence costs $12 a month. [13] openclaw is the better pick for whatsapp 
 - you want your bots to hand work to each other in a group chat. each keeps its own model and permissions. [20]
 - you want to leave your laptop off without maintaining a server. dusk cloud plus includes daily backups for $20 a month. [12]
 
-see also: [openclaw and gmail](https://dusk.bot/guides/openclaw-gmail), [openclaw mcp](https://dusk.bot/guides/openclaw-mcp)
-
 ## what’s the difference between openclaw and dusk bot?
 
 openclaw runs a program called the gateway. it uses rules called bindings to route incoming chats to agents. [1] in dusk bot, you can message a bot directly or bring several into one conversation. [6] [20]
@@ -40,8 +38,6 @@ openclaw runs a program called the gateway. it uses rules called bindings to rou
 | limiting access [7] [22] | turn off an app for a bot, allow reading only, allow edits or choose specific actions | choose tools for each agent and turn on sandboxing to limit file access |
 | recurring jobs [9] [4] | ask in chat. the bot’s side panel lists routines and recent runs | automations can send results to a chat channel or a webhook |
 | who runs the computer [12] [15] | run it on your computer or server, or let us manage it on dusk cloud | you or a [third-party host](https://dusk.bot/alternatives/openclaw-hosting). openclaw offers no hosting plan |
-
-see also: [openclaw vs n8n](https://dusk.bot/vs/openclaw-vs-n8n)
 
 ## what happens if my laptop sleeps through a 9 am report?
 
@@ -78,6 +74,8 @@ a server under $38 a month makes self-hosting cheaper than the monthly pro plan.
 a workspace alone doesn’t keep an agent inside that folder. openclaw leaves sandboxing off by default. run `openclaw sandbox explain` to see which folders and tools the sandbox allows. [1] [22]
 
 in dusk bot, use separate bots for home and work. different threads with the same bot share its job and memory. [6] keep client details out of **settings → about me**. every bot sees what you put there. [21]
+
+see also: [openclaw sandbox](https://dusk.bot/guides/openclaw-sandbox)
 
 ## what can i bring over from openclaw?
 
@@ -168,10 +166,10 @@ yes, if the bots run elsewhere. openclaw’s phone apps need a gateway running o
 ## read next
 
 - [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+- [**how do i connect gmail to openclaw?** let the reader read. you press send.](https://dusk.bot/guides/openclaw-gmail)
+- [**should i install the openclaw macos app or use terminal?** your mac can run it without the app.](https://dusk.bot/guides/openclaw-macos-app)
+- [**how do i use openclaw mcp as a client or a server?** test the connection without sending a message.](https://dusk.bot/guides/openclaw-mcp)
+- [**how do i get started with openclaw?** a note to summarize, no files to open.](https://dusk.bot/guides/openclaw-tutorial)
 - [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
-- [**openclaw vs gemini spark** a file in drive or a file back home.](https://dusk.bot/vs/openclaw-vs-gemini-spark)
-- [**openclaw vs manus for a week of small jobs** your machine or a cloud computer on credits.](https://dusk.bot/vs/openclaw-vs-manus)
-- [**openclaw vs nanoclaw** what each assistant can change by default.](https://dusk.bot/vs/openclaw-vs-nanoclaw)
-- [**openclaw vs nemoclaw** same assistant. what can it reach?](https://dusk.bot/vs/openclaw-vs-nemoclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -168,6 +168,12 @@
   "hash": "8c1fe7797bab7b15"
  },
  {
+  "id": "ai-plans--chatgpt-go-vs-plus",
+  "seo": "/ai-plans/chatgpt-go-vs-plus",
+  "alt": "chatgpt go vs plus: an orange pixel bot beside tiles saying chatgpt go and plus, on a hill under a blue pixel sky",
+  "hash": "1617663fd81436fe"
+ },
+ {
   "id": "ai-plans--chatgpt-limits",
   "seo": "/ai-plans/chatgpt-limits",
   "alt": "what are the chatgpt plus limits?: a pink pixel bot looking at a tank that is nearly empty, another asleep, beside a tile saying Chatgpt, on a hill under a blue pixel sky",
@@ -330,6 +336,12 @@
   "hash": "a60eac2f5616c934"
  },
  {
+  "id": "ai-plans--is-chatgpt-pro-worth-it",
+  "seo": "/ai-plans/is-chatgpt-pro-worth-it",
+  "alt": "is chatgpt pro worth it: a pink pixel bot between a tile saying ChatGPT and a coin purse, making up its mind, on a hill under a blue pixel sky",
+  "hash": "19210ac4e21f3b64"
+ },
+ {
   "id": "ai-plans--is-claude-max-worth-it",
   "seo": "/ai-plans/is-claude-max-worth-it",
   "alt": "is claude max worth it: a blue pixel bot between a tile saying Claude and a coin purse, making up its mind, on a hill under a blue pixel sky",
@@ -456,12 +468,6 @@
   "hash": "beb1bc11cfefd96f"
  },
  {
-  "id": "alternatives--grok",
-  "seo": "/alternatives/grok",
-  "alt": "apps like grok: an orange pixel bot at a signpost, looking at a tile saying Grok, on a hill under a blue pixel sky",
-  "hash": "83062bb275484b99"
- },
- {
   "id": "alternatives--grok-bot",
   "seo": "/alternatives/grok-bot",
   "alt": "tried grok bot? read this first: a mint pixel bot at a signpost, looking at a tile saying Grok Bot, on a hill under a blue pixel sky",
@@ -502,12 +508,6 @@
   "seo": "/alternatives/n8n",
   "alt": "tried n8n? read this first: a green pixel bot at a signpost, looking at a tile saying n8n, on a hill under a blue pixel sky",
   "hash": "83df0a0ea9e54b85"
- },
- {
-  "id": "alternatives--notebooklm",
-  "seo": "/alternatives/notebooklm",
-  "alt": "tried notebooklm? read this first: an indigo pixel bot at a signpost, looking at a tile saying NotebookLM, on a hill under a blue pixel sky",
-  "hash": "eec36edcaf5bd586"
  },
  {
   "id": "alternatives--openai-dots",
@@ -660,12 +660,6 @@
   "hash": "f9fbecd0a9d8ec52"
  },
  {
-  "id": "glossary--what-does-grok-mean",
-  "seo": "/glossary/what-does-grok-mean",
-  "alt": "what does grok mean?: an orange pixel bot reading over an open notebook beside a stack of books, on a hill under a blue pixel sky",
-  "hash": "ea9107e4ca43cdc5"
- },
- {
   "id": "guides--ai-agent-you-can-text",
   "seo": "/guides/ai-agent-you-can-text",
   "alt": "ai agent you can text: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
@@ -756,6 +750,12 @@
   "hash": "6d5715ad19032c04"
  },
  {
+  "id": "guides--best-chatgpt-apps",
+  "seo": "/guides/best-chatgpt-apps",
+  "alt": "best chatgpt apps: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "3ce63865101fc518"
+ },
+ {
   "id": "guides--best-computer-use-agent",
   "seo": "/guides/best-computer-use-agent",
   "alt": "what's the best computer use agent?: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
@@ -766,6 +766,12 @@
   "seo": "/guides/best-free-ai-agent",
   "alt": "what's the best free ai agent?: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
   "hash": "faade8058c6f6ae1"
+ },
+ {
+  "id": "guides--best-model-for-hermes-agent",
+  "seo": "/guides/best-model-for-hermes-agent",
+  "alt": "hermes models: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
+  "hash": "f37909c6fa0126d8"
  },
  {
   "id": "guides--best-model-for-openclaw",
@@ -786,40 +792,166 @@
   "hash": "a5281c109cf887d6"
  },
  {
-  "id": "guides--can-perplexity-generate-images",
-  "seo": "/guides/can-perplexity-generate-images",
-  "alt": "can perplexity generate images?: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
-  "hash": "3f6f981016d342d7"
+  "id": "guides--can-chatgpt-analyze-videos",
+  "seo": "/guides/can-chatgpt-analyze-videos",
+  "alt": "can chatgpt analyze videos?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "11b2362ba89d0bd2"
  },
  {
-  "id": "guides--cancel-copilot-subscription",
-  "seo": "/guides/cancel-copilot-subscription",
-  "alt": "cancel copilot: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
-  "hash": "9ab3b8da1472d742"
+  "id": "guides--can-chatgpt-edit-photos",
+  "seo": "/guides/can-chatgpt-edit-photos",
+  "alt": "can chatgpt edit photos?: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
+  "hash": "fd95250b26277d43"
  },
  {
-  "id": "guides--cancel-gemini-subscription",
-  "seo": "/guides/cancel-gemini-subscription",
-  "alt": "cancel gemini subscription: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
-  "hash": "8de8aa6297d52f9d"
+  "id": "guides--can-chatgpt-make-videos",
+  "seo": "/guides/can-chatgpt-make-videos",
+  "alt": "can chatgpt make videos?: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
+  "hash": "265d33a5e9f54dbf"
  },
  {
-  "id": "guides--cancel-grok-subscription",
-  "seo": "/guides/cancel-grok-subscription",
-  "alt": "cancel grok: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
-  "hash": "31d035c7fc93c985"
+  "id": "guides--cancel-chatgpt-subscription",
+  "seo": "/guides/cancel-chatgpt-subscription",
+  "alt": "cancel chatgpt: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "57556b530d7ce620"
  },
  {
-  "id": "guides--cancel-perplexity-subscription",
-  "seo": "/guides/cancel-perplexity-subscription",
-  "alt": "cancel perplexity: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
-  "hash": "ba64722711e1f7bc"
+  "id": "guides--chatgpt-archived-chats",
+  "seo": "/guides/chatgpt-archived-chats",
+  "alt": "chatgpt archived chats: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "78d1412e36cd99c0"
+ },
+ {
+  "id": "guides--chatgpt-canvas",
+  "seo": "/guides/chatgpt-canvas",
+  "alt": "chatgpt canvas: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "d5c769e38cb5ad65"
+ },
+ {
+  "id": "guides--chatgpt-cover-letter",
+  "seo": "/guides/chatgpt-cover-letter",
+  "alt": "chatgpt cover letter: three pixel bots in a line, heading for a briefcase, on a hill under a blue pixel sky",
+  "hash": "33c417c89fee4601"
+ },
+ {
+  "id": "guides--chatgpt-email",
+  "seo": "/guides/chatgpt-email",
+  "alt": "chatgpt email: three pixel bots in a line, heading for a mailbox, on a hill under a blue pixel sky",
+  "hash": "4568eaee92c20572"
+ },
+ {
+  "id": "guides--chatgpt-family-plan",
+  "seo": "/guides/chatgpt-family-plan",
+  "alt": "does chatgpt have a family plan?: three pixel bots in a line, heading for a little house, on a hill under a blue pixel sky",
+  "hash": "70013f1858b3884f"
+ },
+ {
+  "id": "guides--chatgpt-flyer",
+  "seo": "/guides/chatgpt-flyer",
+  "alt": "chatgpt flyer: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
+  "hash": "b3f1678622517504"
+ },
+ {
+  "id": "guides--chatgpt-for-brainstorming",
+  "seo": "/guides/chatgpt-for-brainstorming",
+  "alt": "chatgpt for brainstorming: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "2111b47e064c2dc7"
+ },
+ {
+  "id": "guides--chatgpt-for-content-creation",
+  "seo": "/guides/chatgpt-for-content-creation",
+  "alt": "chatgpt for content creation: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "d9832c80f46c3bc3"
+ },
+ {
+  "id": "guides--chatgpt-for-small-business",
+  "seo": "/guides/chatgpt-for-small-business",
+  "alt": "chatgpt for small business: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "6a6f5042ae8a9fe2"
+ },
+ {
+  "id": "guides--chatgpt-free-trial",
+  "seo": "/guides/chatgpt-free-trial",
+  "alt": "chatgpt free trial: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "92d2e1bbfdd0f47e"
+ },
+ {
+  "id": "guides--chatgpt-gift-card",
+  "seo": "/guides/chatgpt-gift-card",
+  "alt": "chatgpt gift cards: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
+  "hash": "39a97b94e9192406"
+ },
+ {
+  "id": "guides--chatgpt-grammar-check",
+  "seo": "/guides/chatgpt-grammar-check",
+  "alt": "proofreading with chatgpt: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "f8fed5dc28ab4d9a"
+ },
+ {
+  "id": "guides--chatgpt-image-limit",
+  "seo": "/guides/chatgpt-image-limit",
+  "alt": "chatgpt image limits: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
+  "hash": "b9ad3816b92f0ddd"
+ },
+ {
+  "id": "guides--chatgpt-not-working",
+  "seo": "/guides/chatgpt-not-working",
+  "alt": "why is my chatgpt not working?: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "5e3bd17b7bbb8213"
+ },
+ {
+  "id": "guides--chatgpt-prompts",
+  "seo": "/guides/chatgpt-prompts",
+  "alt": "chatgpt prompts: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "e534e6e64bd135aa"
+ },
+ {
+  "id": "guides--chatgpt-resume-prompts",
+  "seo": "/guides/chatgpt-resume-prompts",
+  "alt": "chatgpt resume prompts: three pixel bots in a line, heading for a briefcase, on a hill under a blue pixel sky",
+  "hash": "c61e5238963d9a08"
  },
  {
   "id": "guides--chatgpt-scheduled-tasks",
   "seo": "/guides/chatgpt-scheduled-tasks",
   "alt": "chatgpt scheduled tasks: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
   "hash": "91abf7ca4f568d97"
+ },
+ {
+  "id": "guides--chatgpt-student-discount",
+  "seo": "/guides/chatgpt-student-discount",
+  "alt": "does chatgpt have a student discount?: three pixel bots in a line, heading for a graduation cap, on a hill under a blue pixel sky",
+  "hash": "37a687a9cf646d01"
+ },
+ {
+  "id": "guides--chatgpt-translate",
+  "seo": "/guides/chatgpt-translate",
+  "alt": "how do i use chatgpt translate?: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "818dacda9b97760c"
+ },
+ {
+  "id": "guides--chatgpt-unusual-activity",
+  "seo": "/guides/chatgpt-unusual-activity",
+  "alt": "chatgpt unusual activity: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
+  "hash": "505bea027005e0df"
+ },
+ {
+  "id": "guides--chatgpt-watermark",
+  "seo": "/guides/chatgpt-watermark",
+  "alt": "does chatgpt have a watermark?: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "f794cbb414d5416a"
+ },
+ {
+  "id": "guides--chatgpt-without-login",
+  "seo": "/guides/chatgpt-without-login",
+  "alt": "chatgpt without login: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "5f3f04ccc30e4e95"
+ },
+ {
+  "id": "guides--chatgpt-wrapped",
+  "seo": "/guides/chatgpt-wrapped",
+  "alt": "chatgpt wrapped: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
+  "hash": "f858d986edb8d87c"
  },
  {
   "id": "guides--claude-api-pricing",
@@ -1044,16 +1176,16 @@
   "hash": "56d13e173ef9897b"
  },
  {
-  "id": "guides--copilot-for-powerpoint",
-  "seo": "/guides/copilot-for-powerpoint",
-  "alt": "copilot for powerpoint: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
-  "hash": "cc94b099ce5c491b"
+  "id": "guides--delete-chatgpt-account",
+  "seo": "/guides/delete-chatgpt-account",
+  "alt": "delete your chatgpt account: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "f1d1d6105c436370"
  },
  {
-  "id": "guides--delete-grok-account",
-  "seo": "/guides/delete-grok-account",
-  "alt": "delete your grok account: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
-  "hash": "81a51fa20f6d3a2d"
+  "id": "guides--delete-chatgpt-history",
+  "seo": "/guides/delete-chatgpt-history",
+  "alt": "delete chatgpt history: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "11f746e1a792b34a"
  },
  {
   "id": "guides--discord-ai-bot",
@@ -1062,16 +1194,16 @@
   "hash": "f7e2f6a3e1f49941"
  },
  {
-  "id": "guides--gemini-gems",
-  "seo": "/guides/gemini-gems",
-  "alt": "gemini gems: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
-  "hash": "d192635d15d6fef9"
+  "id": "guides--does-copilot-use-chatgpt",
+  "seo": "/guides/does-copilot-use-chatgpt",
+  "alt": "does copilot use chatgpt?: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "e9829daa232cff46"
  },
  {
-  "id": "guides--gemini-in-google-messages",
-  "seo": "/guides/gemini-in-google-messages",
-  "alt": "gemini in google messages: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
-  "hash": "984cf5c26567baf2"
+  "id": "guides--export-chatgpt",
+  "seo": "/guides/export-chatgpt",
+  "alt": "export chatgpt: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "88965b574015c05b"
  },
  {
   "id": "guides--gemini-scheduled-actions",
@@ -1080,10 +1212,22 @@
   "hash": "27fbb807e8c33351"
  },
  {
-  "id": "guides--grok-5-release-date",
-  "seo": "/guides/grok-5-release-date",
-  "alt": "when is grok 5 coming out?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
-  "hash": "3cd34e46a2919982"
+  "id": "guides--grok-bot-connectors",
+  "seo": "/guides/grok-bot-connectors",
+  "alt": "grok bot connectors: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "79a463bc18dac9d6"
+ },
+ {
+  "id": "guides--grok-bot-for-teams",
+  "seo": "/guides/grok-bot-for-teams",
+  "alt": "grok bot for teams: three pixel bots in a line, heading for a briefcase, on a hill under a blue pixel sky",
+  "hash": "eaf6ce505fed7ccb"
+ },
+ {
+  "id": "guides--grok-bot-for-windows",
+  "seo": "/guides/grok-bot-for-windows",
+  "alt": "grok bot for windows: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "9c551c0454f40252"
  },
  {
   "id": "guides--grok-bot-marketplace",
@@ -1092,46 +1236,28 @@
   "hash": "9152082b0e03ac97"
  },
  {
+  "id": "guides--grok-bot-not-working",
+  "seo": "/guides/grok-bot-not-working",
+  "alt": "why is grok bot not working?: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "a0f425bde819eb15"
+ },
+ {
   "id": "guides--grok-bot-pricing",
   "seo": "/guides/grok-bot-pricing",
   "alt": "how much does grok bot cost?: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
   "hash": "4a634da5906eb996"
  },
  {
-  "id": "guides--grok-cli",
-  "seo": "/guides/grok-cli",
-  "alt": "grok cli: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
-  "hash": "e26d1a30d1ead191"
+  "id": "guides--grok-bot-prompts",
+  "seo": "/guides/grok-bot-prompts",
+  "alt": "grok bot prompts: three pixel bots in a line, heading for a mailbox, on a hill under a blue pixel sky",
+  "hash": "952cc80cf187ed7f"
  },
  {
-  "id": "guides--grok-free-trial",
-  "seo": "/guides/grok-free-trial",
-  "alt": "is there a grok free trial?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
-  "hash": "3a24cb47c65cd1ec"
- },
- {
-  "id": "guides--grok-heavy",
-  "seo": "/guides/grok-heavy",
-  "alt": "grok heavy: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
-  "hash": "88ef55a8549685c8"
- },
- {
-  "id": "guides--grok-high-demand",
-  "seo": "/guides/grok-high-demand",
-  "alt": "grok high demand: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
-  "hash": "8ed9724c7692684a"
- },
- {
-  "id": "guides--grok-login",
-  "seo": "/guides/grok-login",
-  "alt": "grok login: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
-  "hash": "2ca1eb724353cdec"
- },
- {
-  "id": "guides--grok-not-working",
-  "seo": "/guides/grok-not-working",
-  "alt": "why is grok not working?: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
-  "hash": "edf91c52f9b64fa2"
+  "id": "guides--grok-bot-review",
+  "seo": "/guides/grok-bot-review",
+  "alt": "is grok bot worth paying for?: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "0e92d8395243468f"
  },
  {
   "id": "guides--grok-tasks",
@@ -1140,16 +1266,58 @@
   "hash": "2f28df01491a4cbd"
  },
  {
-  "id": "guides--grok-video-generator",
-  "seo": "/guides/grok-video-generator",
-  "alt": "grok video generator: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
-  "hash": "7c7884a72308a153"
+  "id": "guides--hermes-agent-dashboard",
+  "seo": "/guides/hermes-agent-dashboard",
+  "alt": "hermes agent dashboard: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "ad1a4f055f64733f"
  },
  {
-  "id": "guides--grok-video-limit",
-  "seo": "/guides/grok-video-limit",
-  "alt": "what is the grok video limit?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
-  "hash": "87552a071bcf5384"
+  "id": "guides--hermes-agent-discord",
+  "seo": "/guides/hermes-agent-discord",
+  "alt": "hermes on discord: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "f8a1bdd5311ad1fe"
+ },
+ {
+  "id": "guides--hermes-agent-kanban",
+  "seo": "/guides/hermes-agent-kanban",
+  "alt": "hermes kanban: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "ee032c4dd3ad8c55"
+ },
+ {
+  "id": "guides--hermes-agent-mobile",
+  "seo": "/guides/hermes-agent-mobile",
+  "alt": "hermes on mobile: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
+  "hash": "e5d808b38b61f635"
+ },
+ {
+  "id": "guides--hermes-agent-plugins",
+  "seo": "/guides/hermes-agent-plugins",
+  "alt": "hermes plugins: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "27bcf6ff136c0bc1"
+ },
+ {
+  "id": "guides--hermes-agent-review",
+  "seo": "/guides/hermes-agent-review",
+  "alt": "is hermes agent worth hosting yourself?: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "c0163584fcee9d38"
+ },
+ {
+  "id": "guides--hermes-agent-use-cases",
+  "seo": "/guides/hermes-agent-use-cases",
+  "alt": "what can hermes agent do?: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "93b66f5d67051aa7"
+ },
+ {
+  "id": "guides--hermes-agent-vps",
+  "seo": "/guides/hermes-agent-vps",
+  "alt": "hermes on a vps: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "f1484b8768abcacf"
+ },
+ {
+  "id": "guides--how-accurate-is-chatgpt",
+  "seo": "/guides/how-accurate-is-chatgpt",
+  "alt": "how accurate is chatgpt?: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "7d2abe3461f4f0a7"
  },
  {
   "id": "guides--how-much-does-an-ai-agent-cost",
@@ -1158,10 +1326,10 @@
   "hash": "6fdb5dd25cbf145c"
  },
  {
-  "id": "guides--how-to-use-grok",
-  "seo": "/guides/how-to-use-grok",
-  "alt": "how to use grok: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
-  "hash": "dccf901ec8e985a8"
+  "id": "guides--how-much-water-does-chatgpt-use",
+  "seo": "/guides/how-much-water-does-chatgpt-use",
+  "alt": "how much water does chatgpt use?: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "5303fde3a081a5fa"
  },
  {
   "id": "guides--install-claude-code",
@@ -1188,10 +1356,16 @@
   "hash": "ae6316b52084f70d"
  },
  {
-  "id": "guides--is-grok-free",
-  "seo": "/guides/is-grok-free",
-  "alt": "is grok free?: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
-  "hash": "f0d2247debdc5495"
+  "id": "guides--is-chatgpt-safe",
+  "seo": "/guides/is-chatgpt-safe",
+  "alt": "is chatgpt safe to use?: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
+  "hash": "0ef1735c441283b6"
+ },
+ {
+  "id": "guides--is-grok-bot-safe",
+  "seo": "/guides/is-grok-bot-safe",
+  "alt": "grok bot safety: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "6e1385188167949f"
  },
  {
   "id": "guides--is-it-safe-to-let-ai-control-your-computer",
@@ -1206,46 +1380,10 @@
   "hash": "50c029a869c8e94f"
  },
  {
-  "id": "guides--is-perplexity-free",
-  "seo": "/guides/is-perplexity-free",
-  "alt": "is perplexity free?: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
-  "hash": "22e2c4a6947fdf38"
- },
- {
-  "id": "guides--microsoft-365-copilot-add-on-licenses",
-  "seo": "/guides/microsoft-365-copilot-add-on-licenses",
-  "alt": "microsoft 365 copilot licenses: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
-  "hash": "4fb54cb3eaee4422"
- },
- {
   "id": "guides--move-from-grok-bot",
   "seo": "/guides/move-from-grok-bot",
   "alt": "move from grok bot: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
   "hash": "2eb3495a66c04a91"
- },
- {
-  "id": "guides--notebooklm-api",
-  "seo": "/guides/notebooklm-api",
-  "alt": "does notebooklm have an api?: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
-  "hash": "78a3123c80ee6a18"
- },
- {
-  "id": "guides--notebooklm-for-studying",
-  "seo": "/guides/notebooklm-for-studying",
-  "alt": "notebooklm for studying: three pixel bots in a line, heading for a stack of books, on a hill under a blue pixel sky",
-  "hash": "d6c432a3462a267c"
- },
- {
-  "id": "guides--notebooklm-mcp",
-  "seo": "/guides/notebooklm-mcp",
-  "alt": "notebooklm mcp: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
-  "hash": "6b3201b904cd4435"
- },
- {
-  "id": "guides--notebooklm-pricing",
-  "seo": "/guides/notebooklm-pricing",
-  "alt": "how much does notebooklm cost?: three pixel bots in a line, heading for a stack of books, on a hill under a blue pixel sky",
-  "hash": "1ad7813eaef44278"
  },
  {
   "id": "guides--oh-my-claude-code",
@@ -1272,10 +1410,46 @@
   "hash": "b02694e7488665d5"
  },
  {
+  "id": "guides--openclaw-change-model",
+  "seo": "/guides/openclaw-change-model",
+  "alt": "switch openclaw models: three pixel bots in a line, heading for a signpost, on a hill under a blue pixel sky",
+  "hash": "eb0ec5bd22321860"
+ },
+ {
   "id": "guides--openclaw-clawdbot-moltbot-explained",
   "seo": "/guides/openclaw-clawdbot-moltbot-explained",
   "alt": "when did openclaw come out?: three pixel bots in a line, heading for a signpost, on a hill under a blue pixel sky",
   "hash": "2d0af49128b2400f"
+ },
+ {
+  "id": "guides--openclaw-codex",
+  "seo": "/guides/openclaw-codex",
+  "alt": "openclaw and codex: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "b113ee38e9687d3c"
+ },
+ {
+  "id": "guides--openclaw-command-not-found",
+  "seo": "/guides/openclaw-command-not-found",
+  "alt": "how do i fix “openclaw: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "7ca864f0393a3e4b"
+ },
+ {
+  "id": "guides--openclaw-commands",
+  "seo": "/guides/openclaw-commands",
+  "alt": "openclaw commands: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "4683cfe20eade95b"
+ },
+ {
+  "id": "guides--openclaw-discord",
+  "seo": "/guides/openclaw-discord",
+  "alt": "openclaw on discord: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "e35f81a691f0eac4"
+ },
+ {
+  "id": "guides--openclaw-docker",
+  "seo": "/guides/openclaw-docker",
+  "alt": "openclaw in docker: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
+  "hash": "80c793aa85fa3f56"
  },
  {
   "id": "guides--openclaw-gateway-token",
@@ -1284,10 +1458,34 @@
   "hash": "c4460faaa4e19943"
  },
  {
+  "id": "guides--openclaw-gemini",
+  "seo": "/guides/openclaw-gemini",
+  "alt": "openclaw with gemini: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "91e0f7e4e873db02"
+ },
+ {
   "id": "guides--openclaw-gmail",
   "seo": "/guides/openclaw-gmail",
   "alt": "openclaw and gmail: three pixel bots in a line, heading for a mailbox, on a hill under a blue pixel sky",
   "hash": "25e79b0f370f0dbe"
+ },
+ {
+  "id": "guides--openclaw-gui-501-gateway-error",
+  "seo": "/guides/openclaw-gui-501-gateway-error",
+  "alt": "openclaw gui/501 error: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "cba42d4e2866c000"
+ },
+ {
+  "id": "guides--openclaw-heartbeat",
+  "seo": "/guides/openclaw-heartbeat",
+  "alt": "what happened to openclaw heartbeat?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "18cc8adfa5901cf2"
+ },
+ {
+  "id": "guides--openclaw-home-assistant",
+  "seo": "/guides/openclaw-home-assistant",
+  "alt": "openclaw home assistant: three pixel bots in a line, heading for a little house, on a hill under a blue pixel sky",
+  "hash": "ee1108bb5b7b01bb"
  },
  {
   "id": "guides--openclaw-hooks",
@@ -1296,16 +1494,40 @@
   "hash": "b62daa2956aac08f"
  },
  {
+  "id": "guides--openclaw-imessage",
+  "seo": "/guides/openclaw-imessage",
+  "alt": "openclaw on imessage: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "ee220d350986d9d5"
+ },
+ {
+  "id": "guides--openclaw-ios",
+  "seo": "/guides/openclaw-ios",
+  "alt": "openclaw on iphone: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
+  "hash": "38b08e56c7083ce8"
+ },
+ {
   "id": "guides--openclaw-mac-mini",
   "seo": "/guides/openclaw-mac-mini",
   "alt": "openclaw on a mac mini: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
   "hash": "a07df81304fc962f"
  },
  {
+  "id": "guides--openclaw-macos-app",
+  "seo": "/guides/openclaw-macos-app",
+  "alt": "openclaw on mac: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "1f0a783648784902"
+ },
+ {
   "id": "guides--openclaw-mcp",
   "seo": "/guides/openclaw-mcp",
   "alt": "openclaw mcp: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
   "hash": "9e02ef2c1911788a"
+ },
+ {
+  "id": "guides--openclaw-memory",
+  "seo": "/guides/openclaw-memory",
+  "alt": "how does openclaw memory work?: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "fd047f1bef9116dd"
  },
  {
   "id": "guides--openclaw-mission-control",
@@ -1320,6 +1542,24 @@
   "hash": "5df0de27f1c5feda"
  },
  {
+  "id": "guides--openclaw-ollama",
+  "seo": "/guides/openclaw-ollama",
+  "alt": "openclaw with ollama: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "c4e4eb3fe8febb7c"
+ },
+ {
+  "id": "guides--openclaw-openrouter",
+  "seo": "/guides/openclaw-openrouter",
+  "alt": "openclaw openrouter: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "b4c44b8fdb0f0a90"
+ },
+ {
+  "id": "guides--openclaw-pairing-required",
+  "seo": "/guides/openclaw-pairing-required",
+  "alt": "why does openclaw say “pairing required”?: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "2ff68f2a7b949f72"
+ },
+ {
   "id": "guides--openclaw-plugins",
   "seo": "/guides/openclaw-plugins",
   "alt": "openclaw plugins: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
@@ -1332,10 +1572,34 @@
   "hash": "43fde4f3439b9c1b"
  },
  {
+  "id": "guides--openclaw-raspberry-pi",
+  "seo": "/guides/openclaw-raspberry-pi",
+  "alt": "openclaw raspberry pi: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "4c7a49974f471a41"
+ },
+ {
+  "id": "guides--openclaw-review",
+  "seo": "/guides/openclaw-review",
+  "alt": "is openclaw worth running yourself?: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "9cee10f8e168c4bd"
+ },
+ {
+  "id": "guides--openclaw-sandbox",
+  "seo": "/guides/openclaw-sandbox",
+  "alt": "is openclaw sandboxed by default?: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
+  "hash": "0559e5fb28bde94c"
+ },
+ {
   "id": "guides--openclaw-slack",
   "seo": "/guides/openclaw-slack",
   "alt": "openclaw on slack: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
   "hash": "c5736f426ec06dfc"
+ },
+ {
+  "id": "guides--openclaw-system-requirements",
+  "seo": "/guides/openclaw-system-requirements",
+  "alt": "openclaw requirements: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "3554404ea0a6144e"
  },
  {
   "id": "guides--openclaw-telegram",
@@ -1344,28 +1608,22 @@
   "hash": "d8406f5d3f16bce1"
  },
  {
+  "id": "guides--openclaw-tutorial",
+  "seo": "/guides/openclaw-tutorial",
+  "alt": "openclaw tutorial: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "8578aed62c0da3c1"
+ },
+ {
   "id": "guides--openclaw-web-search",
   "seo": "/guides/openclaw-web-search",
   "alt": "openclaw web search: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
   "hash": "f995c43eabf4b68b"
  },
  {
-  "id": "guides--perplexity-finance",
-  "seo": "/guides/perplexity-finance",
-  "alt": "perplexity finance: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
-  "hash": "df381c4be8fd2a20"
- },
- {
-  "id": "guides--perplexity-mcp",
-  "seo": "/guides/perplexity-mcp",
-  "alt": "perplexity mcp: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
-  "hash": "8f1b2512c982b235"
- },
- {
-  "id": "guides--perplexity-review",
-  "seo": "/guides/perplexity-review",
-  "alt": "perplexity review: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
-  "hash": "2118dea4e4117902"
+  "id": "guides--openclaw-whatsapp",
+  "seo": "/guides/openclaw-whatsapp",
+  "alt": "openclaw on whatsapp: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
+  "hash": "12761adfc687320c"
  },
  {
   "id": "guides--reduce-claude-code-token-usage",
@@ -1398,22 +1656,22 @@
   "hash": "527dc7b16bb0c424"
  },
  {
-  "id": "guides--turn-off-gemini",
-  "seo": "/guides/turn-off-gemini",
-  "alt": "how do i turn off gemini?: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
-  "hash": "23d7aacb1b8fb7b4"
- },
- {
-  "id": "guides--turn-off-gemini-in-google-docs",
-  "seo": "/guides/turn-off-gemini-in-google-docs",
-  "alt": "turn off gemini in google docs: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
-  "hash": "5683d2897c6d849f"
+  "id": "guides--things-to-never-tell-chatgpt",
+  "seo": "/guides/things-to-never-tell-chatgpt",
+  "alt": "what should you never tell chatgpt?: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "944f0bd7b867816b"
  },
  {
   "id": "guides--uninstall-claude-code",
   "seo": "/guides/uninstall-claude-code",
   "alt": "how do i uninstall claude code?: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
   "hash": "2a667ad010bc6c4c"
+ },
+ {
+  "id": "guides--uninstall-hermes-agent",
+  "seo": "/guides/uninstall-hermes-agent",
+  "alt": "how to uninstall hermes agent: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "3dc217c8d68cb336"
  },
  {
   "id": "guides--uninstall-openclaw",
@@ -1446,10 +1704,10 @@
   "hash": "b09e27549c9749b2"
  },
  {
-  "id": "guides--youtube-to-notebooklm",
-  "seo": "/guides/youtube-to-notebooklm",
-  "alt": "youtube to notebooklm: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
-  "hash": "616b9012597d8607"
+  "id": "guides--why-is-chatgpt-so-slow",
+  "seo": "/guides/why-is-chatgpt-so-slow",
+  "alt": "why is chatgpt so slow?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "bb2392a17dad8142"
  },
  {
   "id": "integrations--airtable",
@@ -2772,28 +3030,10 @@
   "hash": "f36cfbaa1deb7032"
  },
  {
-  "id": "vs--github-copilot-vs-microsoft-copilot",
-  "seo": "/vs/github-copilot-vs-microsoft-copilot",
-  "alt": "github copilot vs microsoft copilot: a yellow pixel bot beside tiles saying GitHub and Microsoft, on a hill under a blue pixel sky",
-  "hash": "b90e4a15c0138764"
- },
- {
-  "id": "vs--google-ai-mode-vs-gemini",
-  "seo": "/vs/google-ai-mode-vs-gemini",
-  "alt": "google ai mode vs gemini: a green pixel bot beside tiles saying AI Mode and Gemini, on a hill under a blue pixel sky",
-  "hash": "0caa18711e934e07"
- },
- {
   "id": "vs--google-ai-vs-chatgpt",
   "seo": "/vs/google-ai-vs-chatgpt",
   "alt": "google ai vs chatgpt: an orange pixel bot beside tiles saying Google AI and ChatGPT, on a hill under a blue pixel sky",
   "hash": "bc0283bfdda11640"
- },
- {
-  "id": "vs--google-assistant-vs-gemini",
-  "seo": "/vs/google-assistant-vs-gemini",
-  "alt": "google assistant vs gemini: a purple pixel bot beside tiles saying Google Assistant and Gemini, on a hill under a blue pixel sky",
-  "hash": "637954faf7d1094a"
  },
  {
   "id": "vs--gpt-5-6-sol-vs-fable-5",
@@ -2808,10 +3048,28 @@
   "hash": "36ca70a77a03df8b"
  },
  {
+  "id": "vs--grok-bot-vs-chatgpt",
+  "seo": "/vs/grok-bot-vs-chatgpt",
+  "alt": "grok bot vs chatgpt: a blue pixel bot beside tiles saying Grok Bot and ChatGPT, on a hill under a blue pixel sky",
+  "hash": "06bec0e57d8c4e59"
+ },
+ {
   "id": "vs--grok-bot-vs-claude",
   "seo": "/vs/grok-bot-vs-claude",
   "alt": "grok bot vs claude: a pink pixel bot beside tiles saying Grok Bot and Claude, on a hill under a blue pixel sky",
   "hash": "e2de4eb0879e1daa"
+ },
+ {
+  "id": "vs--grok-bot-vs-grok",
+  "seo": "/vs/grok-bot-vs-grok",
+  "alt": "grok bot vs grok: a green pixel bot beside tiles saying Grok Bot and Grok, on a hill under a blue pixel sky",
+  "hash": "b9f5d3bb57c69419"
+ },
+ {
+  "id": "vs--grok-bot-vs-hermes-agent",
+  "seo": "/vs/grok-bot-vs-hermes-agent",
+  "alt": "grok bot vs hermes agent: a blue pixel bot beside tiles saying Grok Bot and Hermes Agent, on a hill under a blue pixel sky",
+  "hash": "46c6b7af4ee0375b"
  },
  {
   "id": "vs--grok-bot-vs-muse",
@@ -2832,16 +3090,16 @@
   "hash": "19aa28e97d6db433"
  },
  {
-  "id": "vs--grok-vs-gemini",
-  "seo": "/vs/grok-vs-gemini",
-  "alt": "grok vs gemini: an indigo pixel bot beside tiles saying Grok and Gemini, on a hill under a blue pixel sky",
-  "hash": "528c070a9198d916"
+  "id": "vs--hermes-agent-vs-claude-code",
+  "seo": "/vs/hermes-agent-vs-claude-code",
+  "alt": "hermes agent vs claude code: a pink pixel bot beside tiles saying Hermes Agent and Claude Code, on a hill under a blue pixel sky",
+  "hash": "37b3fd32cfff4bbc"
  },
  {
-  "id": "vs--groq-vs-grok",
-  "seo": "/vs/groq-vs-grok",
-  "alt": "groq vs grok: a coral pixel bot beside tiles saying Groq and Grok, on a hill under a blue pixel sky",
-  "hash": "a51b897cb3a2e45c"
+  "id": "vs--hermes-agent-vs-opencode",
+  "seo": "/vs/hermes-agent-vs-opencode",
+  "alt": "hermes agent vs opencode: a mint pixel bot beside tiles saying Hermes Agent and OpenCode, on a hill under a blue pixel sky",
+  "hash": "5199973d7e0ede4e"
  },
  {
   "id": "vs--kimi-vs-claude",
@@ -2902,12 +3160,6 @@
   "seo": "/vs/notebooklm-vs-chatgpt",
   "alt": "gemini notebook (formerly notebooklm) vs chatgpt: an indigo pixel bot beside tiles saying Gemini Notebook and ChatGPT, on a hill under a blue pixel sky",
   "hash": "64ad21c2fd8a06bd"
- },
- {
-  "id": "vs--notebooklm-vs-gemini",
-  "seo": "/vs/notebooklm-vs-gemini",
-  "alt": "notebooklm vs gemini: a mint pixel bot beside tiles saying NotebookLM and Gemini, on a hill under a blue pixel sky",
-  "hash": "a17331b2aa0d4da3"
  },
  {
   "id": "vs--openbot",
@@ -3006,22 +3258,10 @@
   "hash": "7060cee55e45026d"
  },
  {
-  "id": "vs--perplexity-vs-chatgpt-vs-claude",
-  "seo": "/vs/perplexity-vs-chatgpt-vs-claude",
-  "alt": "perplexity vs chatgpt vs claude: an orange pixel bot beside tiles saying Perplexity, ChatGPT and Claude, on a hill under a blue pixel sky",
-  "hash": "18c0ed67b600c279"
- },
- {
   "id": "vs--perplexity-vs-claude",
   "seo": "/vs/perplexity-vs-claude",
   "alt": "perplexity vs claude: an indigo pixel bot beside tiles saying Perplexity and Claude, on a hill under a blue pixel sky",
   "hash": "c44c6d309cb13170"
- },
- {
-  "id": "vs--perplexity-vs-gemini",
-  "seo": "/vs/perplexity-vs-gemini",
-  "alt": "perplexity vs gemini: a purple pixel bot beside tiles saying Perplexity and Gemini, on a hill under a blue pixel sky",
-  "hash": "b7af59ce19c99ba9"
  },
  {
   "id": "vs--pi-vs-claude-code",
@@ -3325,5 +3565,263 @@
   "status": "/tools/token-counter",
   "alt": "how many tokens is this? a purple owl bot reading a long paper receipt on a hill",
   "hash": "dae9b84b3b8cc10b"
+ },
+ {
+  "id": "alternatives--grok",
+  "seo": "/alternatives/grok",
+  "alt": "apps like grok: an orange pixel bot at a signpost, looking at a tile saying Grok, on a hill under a blue pixel sky",
+  "hash": "83062bb275484b99"
+ },
+ {
+  "id": "alternatives--notebooklm",
+  "seo": "/alternatives/notebooklm",
+  "alt": "tried notebooklm? read this first: an indigo pixel bot at a signpost, looking at a tile saying NotebookLM, on a hill under a blue pixel sky",
+  "hash": "eec36edcaf5bd586"
+ },
+ {
+  "id": "glossary--what-does-grok-mean",
+  "seo": "/glossary/what-does-grok-mean",
+  "alt": "what does grok mean?: an orange pixel bot reading over an open notebook beside a stack of books, on a hill under a blue pixel sky",
+  "hash": "ea9107e4ca43cdc5"
+ },
+ {
+  "id": "guides--can-perplexity-generate-images",
+  "seo": "/guides/can-perplexity-generate-images",
+  "alt": "can perplexity generate images?: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
+  "hash": "3f6f981016d342d7"
+ },
+ {
+  "id": "guides--cancel-copilot-subscription",
+  "seo": "/guides/cancel-copilot-subscription",
+  "alt": "cancel copilot: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "9ab3b8da1472d742"
+ },
+ {
+  "id": "guides--cancel-gemini-subscription",
+  "seo": "/guides/cancel-gemini-subscription",
+  "alt": "cancel gemini subscription: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "8de8aa6297d52f9d"
+ },
+ {
+  "id": "guides--cancel-grok-subscription",
+  "seo": "/guides/cancel-grok-subscription",
+  "alt": "cancel grok: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "31d035c7fc93c985"
+ },
+ {
+  "id": "guides--cancel-perplexity-subscription",
+  "seo": "/guides/cancel-perplexity-subscription",
+  "alt": "cancel perplexity: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "ba64722711e1f7bc"
+ },
+ {
+  "id": "guides--copilot-for-powerpoint",
+  "seo": "/guides/copilot-for-powerpoint",
+  "alt": "copilot for powerpoint: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
+  "hash": "cc94b099ce5c491b"
+ },
+ {
+  "id": "guides--delete-grok-account",
+  "seo": "/guides/delete-grok-account",
+  "alt": "delete your grok account: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "81a51fa20f6d3a2d"
+ },
+ {
+  "id": "guides--gemini-gems",
+  "seo": "/guides/gemini-gems",
+  "alt": "gemini gems: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
+  "hash": "d192635d15d6fef9"
+ },
+ {
+  "id": "guides--gemini-in-google-messages",
+  "seo": "/guides/gemini-in-google-messages",
+  "alt": "gemini in google messages: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
+  "hash": "984cf5c26567baf2"
+ },
+ {
+  "id": "guides--grok-5-release-date",
+  "seo": "/guides/grok-5-release-date",
+  "alt": "when is grok 5 coming out?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "3cd34e46a2919982"
+ },
+ {
+  "id": "guides--grok-cli",
+  "seo": "/guides/grok-cli",
+  "alt": "grok cli: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "e26d1a30d1ead191"
+ },
+ {
+  "id": "guides--grok-free-trial",
+  "seo": "/guides/grok-free-trial",
+  "alt": "is there a grok free trial?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "3a24cb47c65cd1ec"
+ },
+ {
+  "id": "guides--grok-heavy",
+  "seo": "/guides/grok-heavy",
+  "alt": "grok heavy: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "88ef55a8549685c8"
+ },
+ {
+  "id": "guides--grok-high-demand",
+  "seo": "/guides/grok-high-demand",
+  "alt": "grok high demand: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "8ed9724c7692684a"
+ },
+ {
+  "id": "guides--grok-login",
+  "seo": "/guides/grok-login",
+  "alt": "grok login: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "2ca1eb724353cdec"
+ },
+ {
+  "id": "guides--grok-not-working",
+  "seo": "/guides/grok-not-working",
+  "alt": "why is grok not working?: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "edf91c52f9b64fa2"
+ },
+ {
+  "id": "guides--grok-video-generator",
+  "seo": "/guides/grok-video-generator",
+  "alt": "grok video generator: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
+  "hash": "7c7884a72308a153"
+ },
+ {
+  "id": "guides--grok-video-limit",
+  "seo": "/guides/grok-video-limit",
+  "alt": "what is the grok video limit?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "87552a071bcf5384"
+ },
+ {
+  "id": "guides--how-to-use-grok",
+  "seo": "/guides/how-to-use-grok",
+  "alt": "how to use grok: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "dccf901ec8e985a8"
+ },
+ {
+  "id": "guides--is-grok-free",
+  "seo": "/guides/is-grok-free",
+  "alt": "is grok free?: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
+  "hash": "f0d2247debdc5495"
+ },
+ {
+  "id": "guides--is-perplexity-free",
+  "seo": "/guides/is-perplexity-free",
+  "alt": "is perplexity free?: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "22e2c4a6947fdf38"
+ },
+ {
+  "id": "guides--microsoft-365-copilot-add-on-licenses",
+  "seo": "/guides/microsoft-365-copilot-add-on-licenses",
+  "alt": "microsoft 365 copilot licenses: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "4fb54cb3eaee4422"
+ },
+ {
+  "id": "guides--notebooklm-api",
+  "seo": "/guides/notebooklm-api",
+  "alt": "does notebooklm have an api?: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "78a3123c80ee6a18"
+ },
+ {
+  "id": "guides--notebooklm-for-studying",
+  "seo": "/guides/notebooklm-for-studying",
+  "alt": "notebooklm for studying: three pixel bots in a line, heading for a stack of books, on a hill under a blue pixel sky",
+  "hash": "d6c432a3462a267c"
+ },
+ {
+  "id": "guides--notebooklm-mcp",
+  "seo": "/guides/notebooklm-mcp",
+  "alt": "notebooklm mcp: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "6b3201b904cd4435"
+ },
+ {
+  "id": "guides--notebooklm-pricing",
+  "seo": "/guides/notebooklm-pricing",
+  "alt": "how much does notebooklm cost?: three pixel bots in a line, heading for a stack of books, on a hill under a blue pixel sky",
+  "hash": "1ad7813eaef44278"
+ },
+ {
+  "id": "guides--perplexity-finance",
+  "seo": "/guides/perplexity-finance",
+  "alt": "perplexity finance: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
+  "hash": "df381c4be8fd2a20"
+ },
+ {
+  "id": "guides--perplexity-mcp",
+  "seo": "/guides/perplexity-mcp",
+  "alt": "perplexity mcp: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "8f1b2512c982b235"
+ },
+ {
+  "id": "guides--perplexity-review",
+  "seo": "/guides/perplexity-review",
+  "alt": "perplexity review: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "2118dea4e4117902"
+ },
+ {
+  "id": "guides--turn-off-gemini",
+  "seo": "/guides/turn-off-gemini",
+  "alt": "how do i turn off gemini?: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
+  "hash": "23d7aacb1b8fb7b4"
+ },
+ {
+  "id": "guides--turn-off-gemini-in-google-docs",
+  "seo": "/guides/turn-off-gemini-in-google-docs",
+  "alt": "turn off gemini in google docs: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "5683d2897c6d849f"
+ },
+ {
+  "id": "guides--youtube-to-notebooklm",
+  "seo": "/guides/youtube-to-notebooklm",
+  "alt": "youtube to notebooklm: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "616b9012597d8607"
+ },
+ {
+  "id": "vs--github-copilot-vs-microsoft-copilot",
+  "seo": "/vs/github-copilot-vs-microsoft-copilot",
+  "alt": "github copilot vs microsoft copilot: a yellow pixel bot beside tiles saying GitHub and Microsoft, on a hill under a blue pixel sky",
+  "hash": "b90e4a15c0138764"
+ },
+ {
+  "id": "vs--google-ai-mode-vs-gemini",
+  "seo": "/vs/google-ai-mode-vs-gemini",
+  "alt": "google ai mode vs gemini: a green pixel bot beside tiles saying AI Mode and Gemini, on a hill under a blue pixel sky",
+  "hash": "0caa18711e934e07"
+ },
+ {
+  "id": "vs--google-assistant-vs-gemini",
+  "seo": "/vs/google-assistant-vs-gemini",
+  "alt": "google assistant vs gemini: a purple pixel bot beside tiles saying Google Assistant and Gemini, on a hill under a blue pixel sky",
+  "hash": "637954faf7d1094a"
+ },
+ {
+  "id": "vs--grok-vs-gemini",
+  "seo": "/vs/grok-vs-gemini",
+  "alt": "grok vs gemini: an indigo pixel bot beside tiles saying Grok and Gemini, on a hill under a blue pixel sky",
+  "hash": "528c070a9198d916"
+ },
+ {
+  "id": "vs--groq-vs-grok",
+  "seo": "/vs/groq-vs-grok",
+  "alt": "groq vs grok: a coral pixel bot beside tiles saying Groq and Grok, on a hill under a blue pixel sky",
+  "hash": "a51b897cb3a2e45c"
+ },
+ {
+  "id": "vs--notebooklm-vs-gemini",
+  "seo": "/vs/notebooklm-vs-gemini",
+  "alt": "notebooklm vs gemini: a mint pixel bot beside tiles saying NotebookLM and Gemini, on a hill under a blue pixel sky",
+  "hash": "a17331b2aa0d4da3"
+ },
+ {
+  "id": "vs--perplexity-vs-chatgpt-vs-claude",
+  "seo": "/vs/perplexity-vs-chatgpt-vs-claude",
+  "alt": "perplexity vs chatgpt vs claude: an orange pixel bot beside tiles saying Perplexity, ChatGPT and Claude, on a hill under a blue pixel sky",
+  "hash": "18c0ed67b600c279"
+ },
+ {
+  "id": "vs--perplexity-vs-gemini",
+  "seo": "/vs/perplexity-vs-gemini",
+  "alt": "perplexity vs gemini: a purple pixel bot beside tiles saying Perplexity and Gemini, on a hill under a blue pixel sky",
+  "hash": "b7af59ce19c99ba9"
  }
 ]

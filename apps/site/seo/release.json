@@ -1919,14 +1919,14 @@
       "live_at": "2026-12-29"
     },
     "/ai-plans/claude-code-vs-gemini-cli": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 50
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/ai-plans/codex-vs-opencode": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 45
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/ai-agents-for-business": {
       "status": "live",
@@ -1934,49 +1934,49 @@
       "live_at": "2026-12-28"
     },
     "/guides/ai-agents-for-small-business": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/ai-sales-agent": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/ai-for-real-estate-agents": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/ai-agents-for-ecommerce": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/best-ai-for-data-analysis": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/ai-project-manager": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/ai-agent-you-can-text": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/ai-plans/openrouter": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/ai-plans/perplexity": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/ai-plans/zapier": {
       "status": "live",
@@ -1989,44 +1989,44 @@
       "live_at": "2026-12-29"
     },
     "/guides/best-private-ai": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/best-free-ai-agent": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/open-source-ai-assistant": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/ai-assistant-for-mac": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/ai-assistant-for-windows": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/ai-assistant-for-linux": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/best-computer-use-agent": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/discord-ai-bot": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/alternatives/chatgpt": {
       "status": "live",
@@ -2034,19 +2034,19 @@
       "live_at": "2026-12-28"
     },
     "/alternatives/cursor": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/best-ai-app-for-android": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/guides/best-ai-app-for-iphone": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/alternatives/claude": {
       "status": "live",
@@ -2054,9 +2054,9 @@
       "live_at": "2026-12-29"
     },
     "/guides/telegram-ai-agent": {
-      "status": "draft",
-      "stock": "loop",
-      "score": 60
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-29"
     },
     "/vs/claude-chatgpt-gemini-grok": {
       "cohort": "auto-2026-12-28",
@@ -2324,6 +2324,566 @@
       "live_at": "2026-12-29"
     },
     "/vs/openclaw-vs-perplexity-computer": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/ai-plans/chatgpt-go-vs-plus": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/ai-plans/is-chatgpt-pro-worth-it": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/best-chatgpt-apps": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/can-chatgpt-analyze-videos": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/can-chatgpt-edit-photos": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/can-chatgpt-make-videos": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/cancel-chatgpt-subscription": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-archived-chats": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-canvas": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-cover-letter": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-email": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-family-plan": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-flyer": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-for-brainstorming": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-for-content-creation": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-for-small-business": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-free-trial": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-gift-card": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-grammar-check": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-image-limit": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-not-working": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-prompts": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-resume-prompts": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-student-discount": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-translate": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-unusual-activity": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-watermark": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-without-login": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/chatgpt-wrapped": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/delete-chatgpt-account": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/delete-chatgpt-history": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/does-copilot-use-chatgpt": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/export-chatgpt": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/how-accurate-is-chatgpt": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/how-much-water-does-chatgpt-use": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/is-chatgpt-safe": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/things-to-never-tell-chatgpt": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/why-is-chatgpt-so-slow": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/best-model-for-hermes-agent": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-bot-connectors": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-bot-for-teams": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-bot-for-windows": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-bot-not-working": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-bot-prompts": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/grok-bot-review": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/hermes-agent-dashboard": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/hermes-agent-discord": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/hermes-agent-kanban": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/hermes-agent-mobile": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/hermes-agent-plugins": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/hermes-agent-review": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/hermes-agent-use-cases": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/hermes-agent-vps": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/is-grok-bot-safe": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-change-model": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-codex": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-command-not-found": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-commands": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-discord": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-docker": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-gemini": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-gui-501-gateway-error": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-heartbeat": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-home-assistant": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-imessage": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-ios": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-macos-app": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-memory": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-ollama": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-openrouter": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-pairing-required": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-raspberry-pi": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-review": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-sandbox": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-system-requirements": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-tutorial": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/openclaw-whatsapp": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/uninstall-hermes-agent": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/grok-bot-vs-chatgpt": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/grok-bot-vs-grok": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/grok-bot-vs-hermes-agent": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/hermes-agent-vs-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/hermes-agent-vs-opencode": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-openrouter": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-settings": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/install-claude-code-ubuntu": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/chatgpt-work-vs-codex": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/cline-vs-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/devin-vs-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/perplexity-computer-vs-claude-cowork": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/gpt-5-6-sol-vs-fable-5": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-themes": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/restart-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/replit-vs-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-exited-with-code-1": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-cheat-sheet": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-md-vs-agents-md": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/reduce-claude-code-token-usage": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-subagents": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-mcp-servers": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-rules": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/pi-vs-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/codex-vs-copilot": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/qwen-vs-deepseek": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-tmux": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/lovable-vs-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/best-terminal-for-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/cursor-vs-claude-code-vs-codex": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/meta-ai-vs-chatgpt": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/notebooklm-vs-chatgpt": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/vs/opencode-vs-cursor": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-29"
+    },
+    "/guides/claude-code-compact": {
       "cohort": "auto-2026-12-28",
       "status": "live",
       "live_at": "2026-12-29"

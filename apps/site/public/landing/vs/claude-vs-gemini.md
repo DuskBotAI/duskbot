@@ -41,7 +41,7 @@ see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatg
 | standard api price per million tokens [15] [16] | opus 5.6 costs $4 for input and $20 for output | gemini 4 carbon costs $4 for input and $20 for output |
 | example job, 20,000 uncached input tokens and 4,000 billed output tokens [15] [16] | $0.16 on opus 5.6 | $0.16 on gemini 4 carbon |
 
-see also: [openclaw vs gemini spark](https://dusk.bot/vs/openclaw-vs-gemini-spark)
+see also: [openclaw vs gemini spark](https://dusk.bot/vs/openclaw-vs-gemini-spark), [claude code vs gemini cli](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 
 ## should i pick gemini if i use gmail and google docs?
 
@@ -76,8 +76,6 @@ choose claude code for a fix that spans several files. from your editor or termi
 gemini has an advantage when the bug is easier to show than to describe. the web app accepts screen recordings and can import a github repository. [22]
 
 in gemini for mac, you can comment on antigravity's plan before the agent edits your code. [14] antigravity also has its own desktop app, command line tool and editor extensions, and free accounts get a weekly quota. [18]
-
-see also: [antigravity vs claude code](https://dusk.bot/vs/antigravity-vs-claude-code)
 
 ## which api costs less per job?
 

@@ -59,7 +59,7 @@ say you upload a list of invoices. an instant text reply pointing out duplicate 
 
 the chat shows which reasoning level chatgpt used. [1] that level can stay on for follow-ups. switch back to instant before your next quick question. [2]
 
-on pro, chatgpt shares an allowance with codex, openai's coding tool. the same rule covers standard and premium seats in eligible self-serve business workspaces. openai is rolling out shared usage to plus. [5]
+on pro, chatgpt shares an allowance with [codex, openai's coding tool](https://dusk.bot/vs/chatgpt-work-vs-codex). the same rule covers standard and premium seats in eligible self-serve business workspaces. openai is rolling out shared usage to plus. [5]
 
 generating images and using voice on the web or mobile also count. [2] [3] a deep research report can use your allowance even if you start on instant. [1]
 
@@ -134,6 +134,6 @@ no. even the free plan supports one-time reminders and daily [scheduled tasks](h
 - [**when does codex usage reset?** find your reset time before you spend one.](https://dusk.bot/guides/codex-usage-reset)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 - [**claude vs chatgpt: which should you use?** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
-- [**microsoft copilot vs chatgpt** start with where your files live.](https://dusk.bot/vs/copilot-vs-chatgpt)
+- [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

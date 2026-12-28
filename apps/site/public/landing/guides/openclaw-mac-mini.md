@@ -25,6 +25,8 @@ use a computer that stays awake when you need openclaw. openclaw's gateway keeps
 | a mini that works overnight [6] [7] | the mini, with automatic sleep off and the gateway running in the background | the screen can go dark. after a restart, sign in again to start the gateway |
 | the lower two-year cost | rent if the server bill is less than the mini's drop in value plus power | in our example, the mini costs $275.04 over two years |
 
+see also: [openclaw on mac](https://dusk.bot/guides/openclaw-macos-app)
+
 ## when is a mac mini worth buying for openclaw?
 
 a mini makes sense if openclaw needs to send imessages while your only mac is asleep or in your bag. if you already have a mac that stays online, even a gateway on another computer can use it. [1]
@@ -57,7 +59,7 @@ renting costs less if the small server's full bill for those two years falls bel
 
 to count the time you spend on upkeep, put your numbers in the [always-on cost calculator](https://dusk.bot/tools/always-on-cost).
 
-see also: [openclaw cost](https://dusk.bot/ai-plans/openclaw)
+see also: [openclaw review](https://dusk.bot/guides/openclaw-review)
 
 ## how much memory does openclaw need?
 
@@ -76,8 +78,6 @@ keep the mini awake and stay signed in. you can still let the display turn off. 
 - **login.** lock the screen when you leave. logging out ends the session that runs openclaw's background service, called a launchagent. if openclaw stops after a period of inactivity, look for automatic logout under **system settings → privacy & security → advanced**. [7] [10]
 
 the gateway needs you signed in. [7] a locked screen interrupts tasks that need the mouse or keyboard. sign back in and restart any interrupted desktop task. openclaw's **keep computer awake** setting works only while the mac is connected and hosting the gateway. your screen lock settings still apply. [12]
-
-see also: [openclaw gateway token](https://dusk.bot/guides/openclaw-gateway-token)
 
 ## will openclaw come back after a power cut?
 
@@ -134,11 +134,11 @@ no. openclaw removed bluebubbles support. the official imessage plugin handles o
 
 ## read next
 
+- [**how much ram and disk space does openclaw need?** with a cloud model, 1 gb of ram can work.](https://dusk.bot/guides/openclaw-system-requirements)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**what are ai employees and how much do they cost?** five jobs and the bill for a team of three.](https://dusk.bot/ai-employees)
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
+- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
-- [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
-- [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -32,7 +32,7 @@ openclaw security audit
 | open chats [6] [9] | anyone who can message the agent shares its tools. most channels send strangers a pairing code. approve only your own account. |
 | a public gateway [5] [6] | keep the gateway port off the internet. it normally listens only on its own machine. containers are an exception and need authentication. |
 
-see also: [openclaw hooks](https://dusk.bot/guides/openclaw-hooks), [openclaw mission control](https://dusk.bot/guides/openclaw-mission-control)
+see also: [openclaw mission control](https://dusk.bot/guides/openclaw-mission-control)
 
 ## which version of openclaw should i run?
 
@@ -49,7 +49,7 @@ openclaw published 723 advisories from january to 28 december 2026. all but one 
 
 use `openclaw update --dry-run` to preview the changes. make a backup, then run `openclaw update` and follow the instructions for your installation. use `openclaw update status` to confirm the new gateway version. [4]
 
-see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
+see also: [openclaw on mac](https://dusk.bot/guides/openclaw-macos-app), [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
 
 ## what does the openclaw security audit fix?
 
@@ -59,7 +59,7 @@ see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-claw
 
 sandboxing is a separate setting. set `agents.defaults.sandbox.mode` to `all` to include every session by default. [12] even then, `tools.elevated` can let commands run outside the sandbox. if the job needs no commands, deny `exec` in the tool policy. [15]
 
-see also: [openclaw mcp](https://dusk.bot/guides/openclaw-mcp), [openclaw vs nemoclaw](https://dusk.bot/vs/openclaw-vs-nemoclaw)
+see also: [openclaw and gmail](https://dusk.bot/guides/openclaw-gmail)
 
 ## can an email trick openclaw if only i can message it?
 

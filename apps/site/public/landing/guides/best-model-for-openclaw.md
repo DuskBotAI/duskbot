@@ -28,7 +28,7 @@ prices are in us dollars per million tokens as of 28 december 2026. input is wha
 | titles and recaps [2] [14] | claude haiku 5.5 | $0.10 / $0.50 up to 100,000 input tokens, then $0.50 / $2.50 |
 | a local model [5] | qwen3.8 27b | no per-token fee on your own machine. you pay for power. |
 
-see also: [claude code with ollama](https://dusk.bot/guides/claude-code-ollama), [openclaw on slack](https://dusk.bot/guides/openclaw-slack)
+see also: [openclaw on slack](https://dusk.bot/guides/openclaw-slack)
 
 ## how much would openclaw cost per month?
 
@@ -94,8 +94,6 @@ install the llama.cpp plugin, run `openclaw onboard` and choose **managed local 
 
 on a cpu alone, the first reply can take minutes. leave some disk space beyond the download for the local server. [5]
 
-see also: [openclaw and obsidian](https://dusk.bot/guides/openclaw-obsidian)
-
 ## can i use a small model for my inbox?
 
 **use a stronger model for your inbox.** an email or a web page can hide instructions for the agent. openclaw warns that small or older models are easier to trick this way. [7]
@@ -104,7 +102,7 @@ the same advice goes for browsing, running commands or sending messages. save sm
 
 if you have to use a small model with tools, sandbox every session. limit it to read-only tools and disable `web_search`, `web_fetch` and `browser` for that agent. [sandboxing is off by default](https://dusk.bot/guides/is-openclaw-safe). [7]
 
-see also: [openclaw vs nemoclaw](https://dusk.bot/vs/openclaw-vs-nemoclaw), [openclaw architecture](https://dusk.bot/guides/openclaw-architecture)
+see also: [openclaw vs nemoclaw](https://dusk.bot/vs/openclaw-vs-nemoclaw)
 
 ## can i use my chatgpt, claude or google plan with openclaw?
 
@@ -181,11 +179,11 @@ yes. you choose a model for each bot. when you switch, that bot keeps its chats,
 
 ## read next
 
+- [**how do i run openclaw with a local ollama model?** see which model answered.](https://dusk.bot/guides/openclaw-ollama)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 - [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
+- [**how do i change the model in openclaw?** try it in one chat before you set the default.](https://dusk.bot/guides/openclaw-change-model)
 - [**do you need a mac mini for openclaw?** a sleeping mac can miss a job.](https://dusk.bot/guides/openclaw-mac-mini)
-- [**what are ai employees and how much do they cost?** five jobs and the bill for a team of three.](https://dusk.bot/ai-employees)
-- [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

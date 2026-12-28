@@ -70,6 +70,7 @@ Pages print facts from `seo/facts/{agents,products,models,commands-coding,comman
 - The old value stays beside the new one under `was`. A page that still types it is put right the same day, up to 10 a day, and a page in
   stock does not go out while it does. A rewritten page keeps the names of its facts, so the next change reaches it by itself.
 - A page held for a number that means something else goes free when Claude or the writer says its words are right (`cleared.json`).
+- Words that end on a known day, like an offer, stand in the record's `until` with that day. The first build after it leaves them out.
 - A source that is gone is reported and its facts stay. One that cannot be read changes nothing and is reported after two weeks. A
   value or command with another package, GitHub owner, address, currency or shell mark is refused and reported.
 - More than 15% of a file within 7 days, or more than 5 facts (20% on a big page) from one source: those stay as they are, the rest goes

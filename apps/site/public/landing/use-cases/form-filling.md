@@ -49,7 +49,7 @@ total power (watts) → blank. the sheet says “one socket”.
 trader declaration → for curtis to read and sign
 ```
 
-see also: [append values to spreadsheet in google sheets](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet), [client onboarding](https://dusk.bot/use-cases/client-onboarding), [job applications](https://dusk.bot/use-cases/job-applications)
+see also: [append values to spreadsheet in google sheets](https://dusk.bot/integrations/google-sheets/append-values-to-spreadsheet), [client onboarding](https://dusk.bot/use-cases/client-onboarding)
 
 ## how do i set up google sheets for form filling?
 
@@ -129,7 +129,7 @@ look for a saved draft or receipt before trying again. mark the row `hold` until
 - [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
+- [**what's the best computer use agent?** which agents leave your mouse alone.](https://dusk.bot/guides/best-computer-use-agent)
 - [**how do i use ai to prepare an expense report?** two slips can still mean one train fare.](https://dusk.bot/use-cases/expense-reports)
-- [**a lead research bot that explains why each company fits** a shortlist with reasons, not guesses.](https://dusk.bot/use-cases/lead-research)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

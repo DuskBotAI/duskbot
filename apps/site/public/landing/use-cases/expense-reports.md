@@ -60,7 +60,7 @@ monica, do you have the receipt?
 draft total         £23.60
 ```
 
-see also: [invoice follow-up](https://dusk.bot/use-cases/invoice-follow-up), [small business owners](https://dusk.bot/for/small-business-owners)
+see also: [dropbox inbox folder sort](https://dusk.bot/routines/dropbox-inbox-folder-sort), [invoice follow-up](https://dusk.bot/use-cases/invoice-follow-up)
 
 ## how do i match receipts to card transactions?
 

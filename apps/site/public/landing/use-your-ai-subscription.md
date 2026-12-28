@@ -47,6 +47,8 @@ dusk is independent. anthropic, openai, google and xai do not own, fund or affil
 
 for claude, openclaw can use a claude code sign-in on the same computer, though anthropic may charge extra for it. [10] the [openclaw comparison](https://dusk.bot/alternatives/openclaw) covers whatsapp and open-source picks.
 
+see also: [openmausbot vs dusk bot](https://dusk.bot/vs/openmausbot)
+
 ## can i use my claude pro or max plan in another app?
 
 **only through anthropic's own claude code app.** as of 28 december 2026, anthropic allows an end user’s own subscription sign-in to unmodified claude code, including on a hosted platform. [1]
@@ -82,8 +84,6 @@ the [provider sign-in log](https://dusk.bot/guides/apps-that-use-your-ai-subscri
 for local ai, run ollama or lm studio and choose use a local model. an api key still has a provider bill and terms. local setup has its own practical work too.
 
 choose around the task and the access your provider allows. [claude plans versus api](https://dusk.bot/guides/claude-subscription-vs-api) walks through costs. [scheduled ai tasks](https://dusk.bot/scheduled-ai-tasks) helps decide where repeating jobs should live.
-
-see also: [api or subscription](https://dusk.bot/ai-plans/api-or-plan)
 
 ## try it in 2 minutes
 
@@ -141,11 +141,11 @@ yes. openai lets chatgpt go, plus, pro and business plans pay for use in the app
 
 ## read next
 
+- [**what’s the best model for hermes agent?** side jobs go on the bill too.](https://dusk.bot/guides/best-model-for-hermes-agent)
 - [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
+- [**what's the best private ai assistant?** who sees your words before you get a reply.](https://dusk.bot/guides/best-private-ai)
+- [**why is my chatgpt not working?** find the error. start with the smallest fix.](https://dusk.bot/guides/chatgpt-not-working)
 - [**what is claude code router and do i need it?** see which provider got your request.](https://dusk.bot/guides/claude-code-router)
-- [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
-- [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)
-- [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
-- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
+- [**why is grok bot not working?** when to retry and when to wait.](https://dusk.bot/guides/grok-bot-not-working)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

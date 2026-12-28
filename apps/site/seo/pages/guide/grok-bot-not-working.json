@@ -1,0 +1,230 @@
+{
+  "path": "/guides/grok-bot-not-working",
+  "type": "guide",
+  "title": "Grok Bot not working? Fix login loops and failed replies",
+  "nav": "grok bot fixes",
+  "h1": "why is grok bot not working?",
+  "description": "Find the fix for a Grok Bot login loop, a failed reply or an unreachable computer. See when to wait and what a reset can cost you.",
+  "keyword": "grok bot not working",
+  "keywords": [
+    "grok bot failed to respond",
+    "grok bot login loop",
+    "grok bot computer unreachable"
+  ],
+  "tags": [
+    "grok-bot",
+    "troubleshooting",
+    "sign-in"
+  ],
+  "related": [
+    "/guides/grok-bot-pricing",
+    "/guides/grok-tasks",
+    "/guides/grok-bot-connectors",
+    "/guides/grok-bot-for-windows",
+    "/guides/grok-bot-prompts"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Grok Bot",
+    "props": [
+      "p-bubbles",
+      "s-clock"
+    ],
+    "bubble": "still waiting?"
+  },
+  "og_line": "when to retry and when to wait.",
+  "answer": "fully quit grok bot and reopen it. on a mac, choose **Quit** from the menu bar.[^1] if `status.cursor.com` shows a **Grok Bot** incident, wait. don't reset the computer or reinstall.[^1] otherwise, retry a failed message after a moment. for a login loop, update the app and sign back in. if the computer says **Reconnecting**, wait, then choose **Retry**.[^1]",
+  "table": {
+    "h": "what should i try first?",
+    "intro": "grok bot doesn't show outages in the app. check `status.cursor.com` or [our grok bot status page](/is-grok-bot-down) before changing the cloud computer.[^1] during an incident, wait until it clears to resend. a reset can lose unsaved changes.[^1]",
+    "cols": [
+      "what you see",
+      "first step",
+      "what comes next"
+    ],
+    "rows": [
+      {
+        "label": "**You're offline**",
+        "cells": [
+          "reconnect your device to the internet",
+          "chat refreshes automatically. work can continue while you see **Showing saved messages**"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "back at **Sign in**",
+        "cells": [
+          "leave grok bot open during browser sign-in",
+          "switch back to the app when the browser confirms success"
+        ],
+        "src": [
+          1,
+          7
+        ]
+      },
+      {
+        "label": "**Bot failed to respond** or **Model provider is overloaded**",
+        "cells": [
+          "if the computer is connected, wait a moment and resend",
+          "still silent? fully quit and reopen the app"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "**Needs attention**",
+        "cells": [
+          "open the chat",
+          "answer any question or approval card before sending another message"
+        ],
+        "src": [
+          3,
+          6
+        ]
+      },
+      {
+        "label": "**Unreachable** while chat works",
+        "cells": [
+          "try a phone hotspot",
+          "if it works, tell your network admin which network failed"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "**Reconnecting** or **Couldn't reach Grok Bot's computer**",
+        "cells": [
+          "give it a few minutes, then choose **Retry**",
+          "if that fails, quit and reopen the app. look for an update"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "**Update still running** or **Taking longer than usual**",
+        "cells": [
+          "choose **Keep waiting** while progress changes",
+          "if it stalls, look for recovery on desktop. keep waiting if unavailable"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "when should i resend after “bot failed to respond”?",
+      "md": "**wait a moment, then resend if there's no incident and the computer is connected.**[^1] the bot can't finish a reply while the computer says **Reconnecting**.[^4]\n\nread the last few lines of activity in chat first. cloud work can continue after a disconnect.[^9][^1] if you asked for a report in google drive, look in the folder. each save creates a new file, even with the same name.[^commands.grok-bot-connectors.drive_same_name]\n\nin an enterprise group chat on mobile, read the next line. if it says **Blocked by your organization's policy**, change the request or contact your admin.[^commands.grok-bot-not-working.mobile_policy_error]"
+    },
+    {
+      "h": "how do i get out of a grok bot login loop?",
+      "md": "**return to grok bot when your browser confirms the grok build sign-in.** choose **Sign in** again on the welcome screen. inside the app, choose **Sign in with Grok Build** in **Settings**.[^1]\n\nuse your work login for single sign-on. for a self-serve grok business seat, choose **Sign in with Grok** and use the account with the seat.[^1] on the x subscription, only premium, super and ultra include grok bot.[^2]\n\nif the loop continues, update the desktop app under **Settings → Updates → Check for Updates**. choose **Restart to Update** if offered. automatic updates are on by default.[^3]\n\n**Update required** appears when your version is more than 14 days old and a newer one is out. choose **Update**, wait for the download, then choose **Restart to update**.[^commands.grok-bot-not-working.update_required]\n\non linux, update `.deb` and `.rpm` installs with your package manager, then restart grok bot.[^1]\n\n**debian or ubuntu** (`.deb`)[^commands.grok-bot-not-working.deb_update]\n\n```sh\nsudo apt update && sudo apt install --only-upgrade grok-bot\n```\n\n**fedora or other rpm systems** (`.rpm`)[^commands.grok-bot-not-working.rpm_update]\n\n```sh\nsudo dnf upgrade --refresh grok-bot\n```\n\n1. sign out and back in.[^1]\n2. clear the cache and cookies for `cursor.com` and `x.ai` in your browser. retry in a private window.[^1]\n3. try `grok.com/product/bot` with the same grok build account. if your phone loops, sign in on desktop first.[^1]\n4. for a new error, wait 30 to 60 minutes and retry.[^1]\n\nif sign-in loops on your company network, ask IT to allow the sign-in domains, including `*.spacexsi.com` and `*.grok.com`.[^10] grok build sign-in moved to `accounts.spacexsi.com` and the `authenticator.cursor.sh` fallback ended on 30 november 2026.[^10]\n\nreinstalling rarely helps. for a phone verification block, send support the exact error and a screenshot of the blocked screen.[^1][^7]"
+    },
+    {
+      "h": "why is the computer unreachable when chat works?",
+      "md": "**your work network can let chat through and block the cloud computer.** they use different addresses.[^5]\n\nthe gateway needs both `*.cursorvm.com` and `*.*.cursorvm.com` for the computer. the first pattern alone misses the computer's full address.[^5]\n\non the affected network, run this in your laptop's terminal.[^5]\n\n```sh\nnslookup test.us9.cursorvm.com\n```\n\nexpect addresses for the test hostname. if none appear, show your network admin the result. if addresses appear but setup hangs, ask if the gateway inspects encrypted traffic or delays streaming replies.[^5]"
+    },
+    {
+      "h": "when should i use “recover computer”?",
+      "md": "**use desktop recovery if the computer still won't reconnect after a retry, app restart and any available update.** you can also recover a stalled update if the app offers it.[^1]\n\nin **Settings → Computer**, read the text under **Update Bot's computer** before choosing it. a software update keeps everything. a full computer update keeps bots, files and logins but removes installed apps and packages.[^4]\n\nif the computer reconnects, resend your message. if saving failed or bots disappeared, contact support before rebuilding.[^4]\n\nrecovery and reset both interrupt work and remove installed apps and packages. saved bots, files and logins return. recent changes can disappear if the computer couldn't save them. chats survive either way.[^4]\n\ngrok bot doesn't save `node_modules` or python virtual environments. reinstall them after a full computer update, **Recover** or **Reset**.[^commands.grok-bot-not-working.project_folders]\n\n- **Recover computer** saves what it can before rebuilding. the confirmation says **Recover Grok Bot's computer**. give it a few minutes.[^1]\n- **Reset Bot's computer** rebuilds from the last save. it's a last resort. don't interrupt a restore with another reset.[^4]\n\nif either fails, choose **Retry Recovery** or **Retry Reset** once. if that fails, stop and contact support.[^1]"
+    },
+    {
+      "h": "why did my approval request expire?",
+      "md": "**a routine's approval expires after about 30 minutes. work you start in chat has no approval timer.**[^2][^6]\n\na new message in that chat or a change to auto review settings closes the card.[^6] **Expired** means the action didn't run. ask the bot to retry that step.[^6]\n\nauto review is on by default and can allow actions without asking you.[^6] for alerts, tap the bot's name in chat on your phone. turn on **Notifications** and allow grok bot notifications in your phone settings too.[^3][^8]"
+    },
+    {
+      "h": "why does a site load on my laptop but time out for the bot?",
+      "md": "**some sites block grok build's shared network, the default for cloud traffic.** rebuilding won't help.[^1][^5]\n\nif you sign in on the cloud computer, your bots share that browser session.[^4] choose **Take over**, sign in on the site, then choose **I'm done** and ask the bot to continue. keep codes and passwords out of chat.[^6]\n\nfor a timeout, routing through your desktop shows sites your ip address. in **Settings → Computer → Your computer**, turn on **Route traffic through this computer**. keep the desktop app open and try a new connection.[^1][^3]\n\nan enterprise admin can lock the switch. private and vpn addresses stay blocked unless your organization allows them.[^3]"
+    },
+    {
+      "h": "what if the same message keeps failing?",
+      "md": "**if you're connected and the same request fails after restarting, send support the error title, full request id and a screenshot of the computer status.**[^1]\n\nright-click the message and choose **Copy request ID**. if it's missing, send the error text and screenshot instead.[^1]\n\nchoose **Support → About** in the account menu, then **Copy version info**. use `grok.com/help?contact=1` from your grok bot account. include the account email, bot name, time, time zone and steps you tried. leave out passwords, codes and keys.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "when can i use grok bot again after hitting my limit?",
+      "a": "if available, choose **Use reset** under **Settings → Usage & billing → Resets**, then **Confirm**, or **Use Reset** on the limit banner. weekly usage drops to 0% immediately.[^commands.grok-bot-usage-limits.desktop_reset] otherwise, wait until the time in **Usage limits**. enterprise members see spending limits.[^3]\n\ngrok, grok build and grok bot share the x subscription's weekly allowance. [extra usage](/guides/grok-bot-pricing) spends prepaid credits.[^2]"
+    },
+    {
+      "q": "how do i fix a blank or flickering window?",
+      "a": "in **Settings → General**, under **System**, turn off **Use hardware acceleration** and choose **Restart now**. it's on by default on macos and windows and off on linux.[^3]"
+    },
+    {
+      "q": "where did my bots and chats go?",
+      "a": "reopen the app. look on another device using the same account. try **Hidden Bots** then **Show in sidebar** on desktop, or **Show Hidden Bots** then **Unhide** on mobile. still missing everywhere? send support the bot's name and a sidebar screenshot. skip recovery and reset.[^1]"
+    },
+    {
+      "q": "why does grok bot say local tools are off when i allow them?",
+      "a": "under **Settings → Computer → Your computer**, find **Execution on this computer**. if it shows **Ask every time** (the default) or **Always allow**, a known grok build error can still say local tools are off. changing permissions or reinstalling won't fix that error.[^4][^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok bot troubleshooting and support",
+      "url": "https://docs.grok.com/grok-bot/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot accounts, plans and weekly usage",
+      "url": "https://docs.grok.com/grok-bot/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot settings, updates and notifications",
+      "url": "https://docs.grok.com/grok-bot/settings-and-notifications",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what grok bot keeps after an update, recovery or reset",
+      "url": "https://docs.grok.com/grok-bot/computer-and-apps",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot network checks for hosted computers",
+      "url": "https://docs.grok.com/grok-bot/proxies",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot approval cards and website sign-in",
+      "url": "https://docs.grok.com/grok-bot/approvals-security-and-privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot sign-in and phone verification",
+      "url": "https://docs.grok.com/x-subscription/grok-bot-sign-in",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot on iphone and android",
+      "url": "https://docs.grok.com/grok-bot/mobile",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what the grok bot chat history shows",
+      "url": "https://docs.grok.com/grok-bot/chat-and-collaboration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build sign-in domains for company networks",
+      "url": "https://docs.grok.com/x-subscription/sign-in-domains",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

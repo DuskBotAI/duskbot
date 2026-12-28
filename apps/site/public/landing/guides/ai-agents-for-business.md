@@ -29,13 +29,11 @@ we compared vendor prices and help pages on 28 december 2026. each example cover
 | glean [27] [29] [30] | search across company tools | ask for a quote | no price listed | sso and admin logs for scheduled runs that individual users activate |
 | dusk bot team [31] [32] [33] [34] | using your own computer and ai plan | $30 monthly for 2 seats, plus $20 monthly per extra seat | $490 for seats, plus any ai and hosting costs | confirm both before buying |
 
-see also: [best ai assistant](https://dusk.bot/guides/best-ai-assistant), [how much an ai agent costs](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
-
 ## what are ai agents for business good at?
 
 **“send our next order to the leeds office.”** ask the agent to find the open order and draft new delivery instructions. does it leave the customer's usual address alone? can it see delivery details without seeing payment history?
 
-compare [jobs by role](https://dusk.bot/ai-employees) or agents for small businesses.
+compare [jobs by role](https://dusk.bot/ai-employees) or [agents for small businesses](https://dusk.bot/guides/ai-agents-for-small-business).
 
 ## how much do ai agents cost for 25 people?
 
@@ -95,6 +93,8 @@ microsoft 365 business basic includes purview audit standard. [11] to manage cop
 salesforce stores einstein audit data and session traces in data 360. both need a qualifying einstein add-on with enterprise, performance or unlimited. [14] [15]
 
 people in a connected slack channel can invoke the agent, so limit channel access when its shared connections reach private data. [16]
+
+see also: [ai project manager](https://dusk.bot/guides/ai-project-manager), [ai sales agent](https://dusk.bot/guides/ai-sales-agent), [ai for data analysis](https://dusk.bot/guides/best-ai-for-data-analysis)
 
 ## when does dusk bot fit a business?
 
@@ -182,11 +182,11 @@ google workspace business plans take up to 300 users. [2] claude team covers 2 t
 
 ## read next
 
-- [**what is a personal ai agent, and which app should i use?** what runs before you open your laptop.](https://dusk.bot/personal-ai-agent)
-- [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
-- [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
-- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
-- [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
+- [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
+- [**what are the best ai agents for ecommerce?** what 300 support tickets cost.](https://dusk.bot/guides/ai-agents-for-ecommerce)
+- [**what's the best ai assistant for my mac?** match your chip and macos version first.](https://dusk.bot/guides/ai-assistant-for-mac)
+- [**which ai assistant is best for you?** what each does for $0 and where it stops.](https://dusk.bot/guides/best-ai-assistant)
+- [**what's the best free ai agent?** what $0 buys and what runs out first.](https://dusk.bot/guides/best-free-ai-agent)
+- [**what's the best ai bot for discord?** who pays for a reply and who can ask.](https://dusk.bot/guides/discord-ai-bot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

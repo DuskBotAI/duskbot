@@ -1,0 +1,1809 @@
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --background: var(--color-text-inverse, var(--color-background-primary)); --foreground: var(--color-text-primary);   /* Dusk's page colour is its inverse text colour; background-primary is the message box */
+    --muted-foreground: var(--color-text-secondary); --border: var(--color-border-primary); --ring: var(--color-text-secondary);
+    --chart-1: light-dark(#257de0, #407ede); --chart-2: light-dark(#00b894, #2bb4a2); --chart-3: light-dark(#f47230, #e3813e);
+    --text-1: light-dark(#0169cc, #6a9ff0); --text-2: light-dark(#007562, #2bb4a2); --text-3: light-dark(#b9480d, #e3813e);
+    --guide: color-mix(in srgb, var(--foreground) 9%, transparent); --axis: color-mix(in srgb, var(--foreground) 27%, transparent); --edge: color-mix(in srgb, var(--foreground) 22%, transparent); --soft: color-mix(in srgb, var(--foreground) 50%, transparent);
+    --track: color-mix(in srgb, var(--foreground) 17%, transparent); --pill: color-mix(in srgb, var(--foreground) 12%, var(--background));
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; }
+  body { font: 400 14px/1.45 var(--font-sans); color: var(--foreground); font-variant-numeric: tabular-nums; }
+  .viz { --knob: 16px; display: grid; gap: 12px; padding: 3px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+  .viz > * { min-width: 0; }
+  .viz > :empty { display: none !important; }
+  .viz h3 { font: 500 14px/1.45 var(--font-sans); margin: 0; }
+  .viz hr { width: 100%; border: 0; border-top: 1px solid var(--border); margin: 0; }
+  .viz .top, .viz .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+  .viz .bar { gap: 8px; }
+  .viz .top .toggle:first-of-type { margin-left: auto; }
+  .viz .sliders { display: flex; flex-wrap: wrap; gap: 8px clamp(18px, 4%, 36px); }
+  .viz .slider { flex: 1 1 150px; min-width: max-content; }
+  .viz .slider span { display: flex; justify-content: space-between; gap: 8px; }
+  .viz .slider i { font-style: normal; white-space: nowrap; }
+  .viz .slider output, .viz .keys b, .viz .clock b { font-weight: 500; color: var(--foreground); white-space: nowrap; }
+  .viz .slider output { text-align: right; }
+  .viz input[type=range] { --on: color-mix(in srgb, var(--foreground) 38%, transparent); appearance: none; display: block; width: 100%; height: 24px; margin: 0; background: none; cursor: pointer; }
+  .viz input[type=range]:is(:active, :focus-visible), .viz .held input[type=range], .viz:where(:not(.touch)) input[type=range]:hover { --on: var(--foreground); }
+  .viz input[type=range]::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: linear-gradient(90deg, var(--on) var(--at, 50%), var(--track) var(--at, 50%)); }
+  .viz input[type=range]::-moz-range-track { height: 2px; border-radius: 1px; background: var(--track); }
+  .viz input[type=range]::-moz-range-progress { height: 2px; border-radius: 1px; background: var(--on); }
+  .viz input[type=range]::-webkit-slider-thumb { appearance: none; width: var(--knob); height: var(--knob); margin-top: calc(1px - var(--knob)/2); border-radius: 50%; background: var(--foreground); }
+  .viz input[type=range]::-moz-range-thumb { width: var(--knob); height: var(--knob); border: 0; border-radius: 50%; background: var(--foreground); }
+  .viz .say { display: grid; align-items: center; flex: 1 1 140px; min-width: min-content; margin-left: 4px; }
+  .viz .say span { grid-area: 1/1; visibility: hidden; text-wrap: pretty; }
+  .viz .say .on { visibility: visible; }
+  .viz .count { margin-left: auto; }
+  @media (max-width: 479px) {
+    .viz button.reset { padding: 0; width: 32px; }
+    .viz button.reset span { display: none; }
+    .viz .top .toggle:first-of-type { margin-left: 0; }
+    .viz .say { order: 1; flex-basis: 100%; margin: 0; }
+  }
+  .viz button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 32px; padding: 0 14px; font: 500 13px/1 var(--font-sans); color: var(--foreground); background: var(--pill); border: 0; border-radius: 16px; cursor: pointer; }
+  .viz button:active, .viz:where(:not(.touch)) button:hover { background: color-mix(in srgb, var(--foreground) 19%, var(--background)); }
+  .viz button:disabled { opacity: .4; cursor: default; }
+  .viz button.main { min-width: 86px; color: var(--background); background: var(--foreground); }
+  .viz button.main:active, .viz:where(:not(.touch)) button.main:hover { background: color-mix(in srgb, var(--foreground) 88%, var(--background)); }
+  .viz button svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .viz input.scrub { --on: var(--muted-foreground); }
+  .viz .line { flex: 1 1 80px; min-width: 0; margin: 0 6px; }
+  .viz .clock { font-size: 13px; color: var(--muted-foreground); white-space: nowrap; }
+  .viz .tabs { display: inline-flex; flex-wrap: wrap; padding: 2px; border-radius: 16px; background: var(--pill); }
+  .viz .tabs button { height: 28px; padding: 0 12px; border-radius: 14px; background: none; color: var(--muted-foreground); }
+  .viz .tabs button[aria-pressed=true] { background: color-mix(in srgb, var(--foreground) 14%, var(--background)); box-shadow: 0 0 0 1px var(--track); color: var(--foreground); }
+  .viz .toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 22px; font-size: 13px; cursor: pointer; }
+  .viz .toggle input { appearance: none; width: 32px; height: 18px; margin: 0; border-radius: 9px; background: var(--track); cursor: pointer; transition: background .15s; }
+  .viz .toggle input::before { content: ""; display: block; width: 14px; height: 14px; margin: 2px; border-radius: 50%; background: light-dark(#fff, #ececee); transition: transform .15s; }
+  .viz .toggle input:checked { background: var(--foreground); }
+  .viz .toggle input:checked::before { transform: translateX(14px); background: var(--background); }
+  .viz .keys:empty { display: none; }
+  .viz .keys { display: flex; flex-wrap: wrap; gap: 3px 18px; font-size: 13px; color: var(--muted-foreground); }
+  .viz .keys span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .viz .keys svg { width: 18px; height: 12px; overflow: visible; }
+  .viz .caption { min-height: 20px; margin: 0; font-size: 13px; color: var(--muted-foreground); }
+  .viz .stage { display: block; width: 100%; overflow: visible; }
+  .viz .stage text { font: 400 12px var(--font-sans); fill: var(--muted-foreground); }
+  .viz .stage text.strong { font-size: 14px; font-weight: 500; fill: var(--foreground); }
+  .viz .stage text.tag { paint-order: stroke; stroke: var(--background); stroke-width: 4px; stroke-linejoin: round; }
+  .viz .stage .grab { cursor: grab; touch-action: none; }
+  .viz :is(.stage, .slider, .toggle, button) { -webkit-user-select: none; user-select: none; }
+  .viz :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+  .viz.touch { --knob: 22px; } /* hit areas of at least 44px around controls that look as small as before */
+  .viz.touch input[type=range] { height: 28px; pointer-events: none; }
+  .viz.touch :is(.slider, .line) { touch-action: pan-y; }
+  .viz.touch .line { padding: 8px 0; margin-block: -8px; }
+  .viz.touch :is(button, .toggle) { position: relative; }
+  .viz.touch :is(button, .toggle)::after { content: ""; position: absolute; inset: -6px -4px; }
+  .viz.touch button { height: 36px; border-radius: 18px; }
+  .viz.touch button.reset { min-width: 36px; }
+  .viz.touch .tabs { border-radius: 18px; }
+  .viz.touch .tabs button { height: 32px; border-radius: 16px; }
+  .viz.touch .tabs button::after { inset: -8px 0; }
+  .viz.touch .toggle { min-height: 32px; }
+  @media (prefers-reduced-motion: reduce) {
+    .viz * { transition: none !important; }
+  }
+</style>
+<script>
+  (() => {
+    const NS = "http://www.w3.org/2000/svg",
+      AROUND = [[0, -1], [0, 1], [1, 0], [-1, 0], [0.7, -0.7], [-0.7, -0.7], [0.7, 0.7], [-0.7, 0.7]];
+    const COL = {
+      blue: "var(--chart-1)",
+      green: "var(--chart-2)",
+      orange: "var(--chart-3)",
+      ink: "var(--foreground)",
+      soft: "var(--soft)",
+      line: "var(--axis)",
+      edge: "var(--edge)",
+      guide: "var(--guide)",
+      bg: "var(--background)",
+    };
+    const col = (c) => COL[c] || c,
+      tint = (c) => ({ blue: "var(--text-1)", green: "var(--text-2)", orange: "var(--text-3)", soft: "var(--muted-foreground)" })[c] || col(c);
+    const WORDS = {
+      en: {
+        play: "Play",
+        pause: "Pause",
+        again: "Replay",
+        reset: "Reset",
+        back: "Back",
+        next: "Next",
+        of: "of",
+        time: "Time",
+        mistake: "This drawing has a mistake: ",
+      },
+      de: {
+        play: "Start",
+        pause: "Pause",
+        again: "Nochmal",
+        reset: "Zurücksetzen",
+        back: "Zurück",
+        next: "Weiter",
+        of: "von",
+        time: "Zeit",
+        mistake: "Diese Zeichnung hat einen Fehler: ",
+      },
+      es: {
+        play: "Reproducir",
+        pause: "Pausa",
+        again: "Repetir",
+        reset: "Reiniciar",
+        back: "Atrás",
+        next: "Siguiente",
+        of: "de",
+        time: "Tiempo",
+        mistake: "Este dibujo tiene un error: ",
+      },
+      fr: {
+        play: "Lecture",
+        pause: "Pause",
+        again: "Rejouer",
+        reset: "Réinitialiser",
+        back: "Retour",
+        next: "Suivant",
+        of: "sur",
+        time: "Temps",
+        mistake: "Ce dessin contient une erreur : ",
+      },
+      it: {
+        play: "Avvia",
+        pause: "Pausa",
+        again: "Rivedi",
+        reset: "Da capo",
+        back: "Indietro",
+        next: "Avanti",
+        of: "di",
+        time: "Tempo",
+        mistake: "Questo disegno ha un errore: ",
+      },
+      pt: {
+        play: "Reproduzir",
+        pause: "Pausar",
+        again: "Repetir",
+        reset: "Reiniciar",
+        back: "Voltar",
+        next: "Avançar",
+        of: "de",
+        time: "Tempo",
+        mistake: "Este desenho tem um erro: ",
+      },
+    };
+    const word = (k) => (WORDS[String(viz.lang).slice(0, 2)] || WORDS.en)[k];
+    const neat = (t) => String(t).replace(/(^|[\s(=;,:≈])-(?=[\d.])/g, "$1−");
+    const make = (tag, a = {}, text) => {
+      const e = document.createElementNS(NS, tag);
+      for (const k in a) if (a[k] != null) e.setAttribute(k, a[k]);
+      if (text != null) e.textContent = neat(text);
+      return e;
+    };
+    const html = (tag, cls, text) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
+    };
+    // The whole row takes the finger: a tap goes there, a sideways drag moves the knob. Up and down scrolls the chat, and then nothing has changed.
+    const finger = (w, i) => {
+      let d = null;
+      const span = i.max - i.min,
+        tell = (v) => {
+          const old = i.value;
+          i.value = v;
+          if (i.value !== old) i.dispatchEvent(new Event("input", { bubbles: true }));
+        },
+        end = () => {
+          d = null;
+          w.classList.remove("held");
+        };
+      w.onpointerdown = (v) => {
+        if (!v.isPrimary) return;
+        const r = i.getBoundingClientRect(),
+          knob = parseFloat(getComputedStyle(i).getPropertyValue("--knob")),
+          room = r.width - knob,
+          at = (x) => (x - r.left - knob / 2) / room,
+          now = (i.value - i.min) / span;
+        d = { x: v.clientX, y: v.clientY, at, now, far: Math.abs(now - at(v.clientX)) * room, was: i.value };
+      };
+      w.onpointermove = (v) => {
+        if (!d || !v.isPrimary) return;
+        if (d.off == null) {
+          const a = Math.abs(v.clientX - d.x);
+          if (a < 4 || a < Math.abs(v.clientY - d.y)) return;
+          d.off = d.far < 24 ? d.now - d.at(v.clientX) : 0;
+          w.classList.add("held");
+        }
+        tell(+i.min + span * Math.max(0, Math.min(1, d.at(v.clientX) + d.off)));
+      };
+      w.onpointerup = (v) => {
+        if (!d || !v.isPrimary) return;
+        if (d.off == null && d.far > 14) tell(+i.min + span * Math.max(0, Math.min(1, d.at(v.clientX))));
+        end();
+      };
+      w.onpointercancel = (v) => {
+        if (!d || !v.isPrimary) return;
+        if (d.off != null) tell(d.was);
+        end();
+      };
+    };
+    const glyph = (d) => {
+      const e = make("svg", { viewBox: "0 0 16 16", "aria-hidden": "true" });
+      e.append(make("path", { d }));
+      return e;
+    };
+    const PLAY = "M4 2.5l9 5.5-9 5.5z",
+      PAUSE = "M5 3v10M11 3v10",
+      RESET = "M2.5 3v4h4M2.9 7a5.6 5.6 0 1 1 .5 4",
+      BACK = "M10 3L5 8l5 5",
+      NEXT = "M6 3l5 5-5 5";
+    const fill = (i, r = (i.value - i.min) / (i.max - i.min)) => i.style.setProperty("--at", `calc(${r * 100}% + ${0.5 - r}*var(--knob))`);
+    const ctx = document.createElement("canvas").getContext("2d");
+    let family;
+    const measure = (t, size = 12, bold) => {
+      family ??= getComputedStyle(document.documentElement).getPropertyValue("--font-sans");
+      ctx.font = (bold ? 500 : 400) + " " + size + "px " + family;
+      return ctx.measureText(t).width;
+    };
+    const fmt = (n, d = 1) =>
+      (Math.abs(n) < 0.5 * 10 ** -d ? 0 : n).toLocaleString(viz.lang || "en", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−");
+    const step = (span, n) => {
+      const r = span / Math.max(1, n),
+        p = 10 ** Math.floor(Math.log10(r)),
+        m = r / p;
+      return (m > 5 ? 10 : m > 2 ? 5 : m > 1 ? 2 : 1) * p;
+    };
+    const ICONS = {
+      laptop: "M5 5h14v10H5zM5 15l-3 4h20l-3-4",
+      phone: "M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 19h2",
+      server: "M4 3h16v7H4zM4 14h16v7H4zM7.5 6.5v.01M7.5 17.5v.01M11 6.5h5M11 17.5h5",
+      database: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
+      router: "M3 13h18v7H3zM7 16.5v.01M11 16.5v.01M12 13V9.5M8.5 6.5a5 5 0 0 1 7 0M6 4a8.5 8.5 0 0 1 12 0",
+      cloud: "M7 19a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4.8 4.8 0 0 1-.5 9.5z",
+      file: "M6 2h8l5 5v15H6zM14 2v5h5M9 13h7M9 17h7",
+      user: "M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM3.5 21a8.5 8.5 0 0 1 17 0",
+      lock: "M5 11h14v10H5zM8 11V7.5a4 4 0 0 1 8 0V11",
+      globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3.5 4 3.5 14 0 18M12 3c-3.5 4-3.5 14 0 18",
+      mail: "M3 5h18v14H3zM3 6l9 7 9-7",
+    };
+
+    // What axes must hold is [[from,to] across,[from,to] upwards]. g lists the directions that share one scale, room is the pixels for each.
+    const size = (n, d) => Math.max(1e-12, n[d][1] - n[d][0]),
+      fit = (n, g, room) => Math.min(...g.map((d) => room[d] / size(n, d)));
+    const cover = (a, b, more = 0) => a.map((r, d) => [Math.min(r[0], b[d][0]), Math.max(r[1], b[d][1] + more * size(b, d))]);
+
+    // One attribute on its way to a new value. Two curves with a different number of points first get the same number.
+    const NUM = /-?\d*\.?\d+(?:e-?\d+)?/g,
+      nums = (t) => (t.match(NUM) || []).map(Number),
+      MOVING = ["d", "x", "y", "width", "height", "transform"],
+      still = () => window.STILL || matchMedia("(prefers-reduced-motion:reduce)").matches;
+    let known = null; // while a stage is being drawn, every path is taken apart only once
+    const points = (d) => {
+      let p = known?.get(d);
+      if (p === undefined) {
+        const t = d.replace(/\s*Z\s*$/, "");
+        p =
+          /^[ML\d\s.,-]+$/.test(t) &&
+          t
+            .split("M")
+            .slice(1)
+            .map((r) => r.split("L").map((p) => p.match(NUM)?.map(Number)));
+        known?.set(d, p);
+      }
+      return p;
+    };
+    function between(a, b, v) {
+      const p = a.split(NUM),
+        q = b.split(NUM),
+        speeds = (n) => (v?.length === n ? v : Array(n).fill(0));
+      if (p.length === q.length && p.every((t, i) => t === q[i])) {
+        const from = nums(a);
+        return { text: q, from, to: nums(b), v: speeds(from.length) };
+      }
+      const A = points(a),
+        B = points(b);
+      if (!A || !B || A.length !== B.length || [...A, ...B].flat().some((q) => q?.length !== 2)) return null;
+      const all = speeds(A.flat(2).length),
+        text = [],
+        from = [],
+        to = [],
+        fast = [],
+        pick = (r, u) => {
+          const k = Math.floor(u),
+            z = r[Math.min(r.length - 1, k + 1)];
+          return r[k].map((v, i) => v + (z[i] - v) * (u - k));
+        };
+      let c = 0;
+      A.forEach((r, i) => {
+        const n = Math.max(r.length, B[i].length, 2),
+          V = r.map(() => [all[c++], all[c++]]);
+        for (let k = 0; k < n; k++) {
+          const u = k / (n - 1);
+          text.push(k ? "L" : "M", " ");
+          from.push(...pick(r, u * (r.length - 1)));
+          fast.push(...pick(V, u * (r.length - 1)));
+          to.push(...pick(B[i], u * (B[i].length - 1)));
+        }
+      });
+      return { text: [...text, /Z\s*$/.test(b) ? "Z" : ""], from, to, v: fast };
+    }
+    // Everything moves like a light spring that keeps its speed when the goal changes, so a drag over many values is one steady motion and not a row of small pushes.
+    const RATE = 1 / 45,
+      place = (m, t) => {
+        const q = Math.exp(-RATE * t);
+        return m.to.map((b, i) => {
+          const d = m.from[i] - b;
+          return b + (d + (m.v[i] + RATE * d) * t) * q;
+        });
+      },
+      speed = (m, t) => {
+        const q = Math.exp(-RATE * t);
+        return m.to.map((b, i) => (m.v[i] - RATE * (m.v[i] + RATE * (m.from[i] - b)) * t) * q);
+      };
+
+    const REST = 1e9,
+      TALL = [240, 290];
+    let lights = 0;
+    function makeStage(host, draw, ctl) {
+      const svg = make("svg", { class: "stage", role: "img" }),
+        defs = make("defs"),
+        base = make("g"),
+        top = make("g"),
+        paints = {};
+      svg.append(defs, base, top);
+      host.append(svg);
+      let boxes = [],
+        marks = [],
+        waiting = [],
+        plots = [],
+        into = base,
+        was = null,
+        gliding,
+        asked = [],
+        count = null,
+        home = {},
+        calm = {},
+        plan = {},
+        spots = {},
+        names = {},
+        maps = {},
+        seen = {},
+        clock = REST,
+        drawn = 0,
+        since = 0,
+        cut = null,
+        mains = [],
+        bodies = [],
+        shaded = false,
+        current = false,
+        trim = null,
+        ghosts;
+
+      // One light for everything. What has a colour has a body: strongest at the top, or at the head of an arrow, and running out towards the ground or the tail. What is neutral stays back.
+      // The paint belongs to the colour and not to the shape, so a shape can glide like everything else.
+      const light = (c, a, b, o = {}) =>
+        (paints[[c, a, b, o.to, o.solid]] ??= (() => {
+          const id = "light" + ++lights,
+            [x, y] = o.to || [0, 1],
+            p = col(c),
+            flat = (v) => `color-mix(in srgb,${p} ${Math.round(v * 100)}%,${o.solid ? "var(--background)" : "transparent"})`,
+            g = make("linearGradient", { id, x1: x < 0 ? 1 : 0, y1: y < 0 ? 1 : 0, x2: x > 0 ? 1 : 0, y2: y > 0 ? 1 : 0 });
+          for (const [offset, v] of [
+            [0, a],
+            [1, b],
+          ])
+            g.append(make("stop", { offset, "stop-color": flat(v) }));
+          defs.append(g);
+          return `url(#${id}) ${o.or || flat((a + b) / 2)}`;
+        })());
+      const lit = (c) => /^(blue|green|orange)$/.test(c);
+      // A curve on axes is known by its shape, however it was made: many points, inside the axes. It can only have a body if it runs from left to right in one piece.
+      const curveOn = (d, ask) => {
+        const R = points(d),
+          P = R && R.flat();
+        if (!P || P.some((p) => p?.length !== 2) || (P.length < 8 && !ask)) return null;
+        const has = (q, [x, y]) => x > q.l - 2 && x < q.r + 2 && y > q.t - 2 && y < q.b + 2,
+          all = plots.find((q) => P.every((p) => has(q, p))),
+          q = all || plots.find((q) => P.some((p) => has(q, p)));
+        return q && { ...q, whole: !!all && R.length === 1 && !cut?.has(d) && P.every((p, i) => !i || p[0] >= P[i - 1][0] - 0.1) };
+      };
+      // The main curve of a graph, its thickest coloured one, gets a fade down to zero. If the drawing shades something itself, that is what should stand out.
+      const shade = () => {
+        for (const j of new Set(mains.map((m) => m.j))) {
+          const m = mains.filter((m) => m.j === j && (m.ask || !shaded)).sort((a, b) => b.rank - a.rank)[0];
+          if (!m?.whole) continue;
+          const { e, floor } = m,
+            under = [
+              [Math.min, 0, floor > m.t + 1],
+              [Math.max, 1, floor < m.b - 1],
+            ]
+              .filter((q) => q[2])
+              .map(([side, down]) => {
+                const w = make("path", { fill: light(m.color, 0.2, 0.016, { to: [0, down ? -1 : 1], or: "none" }), opacity: m.opacity });
+                w.body = true;
+                e.before(w);
+                return [w, side];
+              });
+          const lay = (z) => {
+            const d = e.getAttribute("d"),
+              P = points(d)?.[0] || [],
+              ok = P.length > 1 && P.every((p, i) => p?.length === 2 && (!i || p[0] >= P[i - 1][0] - 0.1));
+            for (const [w, side] of under) {
+              w.style.visibility = ok ? "" : "hidden";
+              if (ok) w.setAttribute("d", `M${P[0][0]} ${z}L${P.map((p) => p[0] + " " + side(p[1], z)).join("L")}L${P.at(-1)[0]} ${z}`);
+            }
+          };
+          const { set, fade } = e;
+          lay(floor);
+          bodies.push((view) => lay(view ? view[[j, 1]][0] + view[[j, 1]][1] * m.zero : floor));
+          e.set = (d) => {
+            set(d);
+            lay(floor);
+          };
+          e.fade = (a) => {
+            fade(a);
+            for (const [w] of under) w.style.opacity = a;
+          };
+          for (const [w] of under) w.style.opacity = e.style.opacity;
+        }
+      };
+
+      // The axes stand still while a slider moves. Before drawing, the code above s.axes is run with other slider values, to see which range it would ask for there.
+      const run = (vals) => {
+        asked = [];
+        ctl.trial = vals;
+        try {
+          draw(s);
+        } catch {}
+        ctl.trial = null;
+        return asked;
+      };
+      const look = () => {
+        const S = ctl.sliders,
+          now = S.map((q) => +q.input.value),
+          start = S.map((q) => q.start),
+          at = (v) => (ctl.memo[v] ??= run(v)),
+          fine = (n) => n && n.need.flat().every(isFinite);
+        if (count === null) {
+          count = 1e9;
+          count = run(now).length;
+          home = {};
+          calm = {};
+          ctl.memo = {};
+        }
+        plan = {};
+        if (!count) {
+          trim ??= 0;
+          return;
+        }
+        // Everything the sliders can make of it from these values, one slider after the other: only those that are calm, or every one of them.
+        // Calm means its whole reach fits in one picture without making the first one smaller than half.
+        const reach = (vals, j, g, mode) => {
+          let all = at(vals)[j];
+          if (!fine(all)) return null;
+          const { room, grid } = all,
+            one = fit(all.need, g, room);
+          all = all.need;
+          vals = [...vals];
+          S.forEach((q, i) => {
+            const id = [i, j, g] + "";
+            if (!mode && !calm[id]) return;
+            let sum = all,
+              low = Infinity,
+              far = vals[i];
+            for (const x of q.tries) {
+              const w = [...vals];
+              w[i] = x;
+              const n = at(w)[j];
+              if (!fine(n)) continue;
+              sum = cover(sum, n.need);
+              const k = fit(n.need, g, room);
+              if (k < low) {
+                low = k;
+                far = x;
+              }
+            }
+            if (mode === "learn") calm[id] = one > 1e9 || fit(sum, g, room) >= one * (grid && g.length > 1 ? 0.71 : 0.499);
+            if (calm[id] || mode === "all") {
+              all = sum;
+              vals[i] = far;
+            }
+          });
+          return all;
+        };
+        at(now).forEach((n, j) =>
+          n.groups.forEach((g) => {
+            const id = [j, g] + "",
+              first = at(start)[j];
+            if (!home[id] && fine(first)) {
+              const box = cover(cover(first.need, first.need, 0.1), reach(start, j, g, "learn"), 0.04),
+                most = cover(box, reach(start, j, g, "all"), 0.04),
+                one = fit(box, g, first.room),
+                part = fit(most, g, first.room) / one;
+              home[id] = { most, near: one * 1000, power: part > 0.93 ? 1 : Math.log(0.85) / Math.log(part), step0: first.step0 };
+            }
+            const h = home[id],
+              all = h && (h.power === 1 ? fine(n) && n.need : reach(now, j, g));
+            if (all) plan[id] = { ...h, need: cover(all, all, 0.04) };
+          }),
+        );
+        // What the first picture needs across the whole width, and part of the way to what the tallest other setting needs. It stays that way, so the controls below never move.
+        if (trim === null) {
+          trim = 0;
+          const h = count === 1 && home["0,0,1"];
+          if (h) {
+            const {
+                room: [W, H],
+              } = at(start)[0],
+              high = (n) => Math.min(H, (size(n, 1) * W) / size(n, 0)),
+              low = high(cover(at(start)[0].need, at(start)[0].need, 0.1)),
+              most = Math.max(low, ...Object.values(ctl.memo).map((m) => (fine(m[0]) ? high(m[0].need) : 0)));
+            trim = Math.max(0, Math.round(H - Math.max(s.narrow ? 110 : 130, low * (most / low) ** 0.3)));
+            if (trim) {
+              count = null;
+              s.size(s.narrow ? TALL[0] : TALL[1]);
+              look();
+            }
+          }
+        }
+      };
+      // The range to show. If all sliders are calm it's one range for everything and never changes. Otherwise the drawing starts at 85% of the space and grows
+      // with the sliders until it fills it, while the axes zoom along evenly. The same values always give the same picture.
+      const range = (j, g, need, room) => {
+        const p = !ctl.trial && plan[[j, g] + ""];
+        if (!p) return cover(need, need, 0.1);
+        const { most: h, need: q } = p,
+          all = fit(h, g, room),
+          k = Math.min(fit(q, g, room), p.near),
+          share = Math.min(1, (all / k) ** p.power);
+        let z = 1;
+        for (const d of g) {
+          const more = Math.max(0, q[d][0] - h[d][0]) + Math.max(0, h[d][1] - q[d][1]);
+          if (more) z = Math.min(z, Math.max(0, (room[d] / (share * k) - size(q, d)) / more));
+        }
+        return cover(
+          q.map((r, d) => [r[0] - z * Math.max(0, r[0] - h[d][0]), r[1] + z * Math.max(0, h[d][1] - r[1])]),
+          need,
+        );
+      };
+
+      // Everything on screen and how fast it's moving, by what it looks like. Numbers on the axes go by their value.
+      const shot = () => {
+        const all = new Map();
+        for (const e of svg.querySelectorAll("path,rect,text,g[transform]")) {
+          if (e.body) continue;
+          const key =
+            e.key ||
+            [
+              e.tagName,
+              ...["class", "stroke", "fill", "stroke-width", "stroke-dasharray"].map((n) => e.getAttribute(n)),
+              e.style.fill,
+              e.style.fontSize,
+              ...(e.tagName === "g" ? [...e.children].map((c) => [c.tagName, c.getAttribute("fill"), c.getAttribute("stroke"), c.getAttribute("r")]) : []),
+            ].join("|");
+          if (!all.has(key)) all.set(key, []);
+          all
+            .get(key)
+            .push({
+              e,
+              at: MOVING.map((n) => e.getAttribute(n)),
+              v: MOVING.map((n) => e.going?.[n] && speed(e.going[n], clock)),
+              text: e.tagName === "text" ? e.textContent : null,
+              o: e.shown ? place(e.shown, clock)[0] : 1,
+              ov: e.shown ? speed(e.shown, clock)[0] : 0,
+            });
+        }
+        return all;
+      };
+      const made = (draw) => {
+        const old = [into, top].map((g) => [g, g.childElementCount]);
+        draw();
+        return old.flatMap(([g, n]) => [...g.children].slice(n));
+      };
+      const can = (e, also) => {
+          e.fade = (a) => {
+            for (const q of [e, also]) if (q) q.style.opacity = a;
+          };
+          return e;
+        },
+        over = (e) => {
+          (into === base ? top : into).append(e);
+          return can(e);
+        };
+      const s = {
+        svg,
+        w: 0,
+        h: 0,
+        narrow: false,
+        measure,
+        size(h) {
+          s.h = Math.round(h - (trim || 0));
+          svg.setAttribute("viewBox", `0 0 ${s.w} ${s.h}`);
+          svg.style.height = s.h + "px";
+        },
+        add(tag, a, t) {
+          const e = make(tag, a, t);
+          into.append(e);
+          return can(e);
+        },
+        group(draw) {
+          const g = s.add("g", {}),
+            old = into;
+          into = g;
+          draw();
+          into = old;
+          g.set = (x, y) => g.setAttribute("transform", `translate(${x} ${y})`);
+          return g;
+        },
+        // What belongs to one step gets its rank from the kit: the current one in full, those before calmer, those to come faint.
+        step(i, draw) {
+          const n = ctl.step?.() ?? i,
+            k = i === n ? 1 : i < n ? 0.55 : 0.3,
+            old = current;
+          current = i === n;
+          for (const e of made(() => draw(current))) if (k < 1) e.setAttribute("opacity", +(e.getAttribute("opacity") ?? 1) * k);
+          current = old;
+        },
+        // One and the same thing before and after a step. It travels to its new place.
+        thing(id, draw) {
+          made(draw).forEach((e, i) => (e.thing = id + " " + i));
+        },
+        describe(t) {
+          svg.setAttribute("aria-label", t);
+        },
+        reserve(x, y, w, h) {
+          boxes.push({ x, y, w, h });
+        },
+        path(d, o = {}) {
+          const e = s.add("path", {
+            d: d || "M0 0",
+            fill: !o.fill ? "none" : lit(o.fill) ? light(o.fill, 1, 0.68) : col(o.fill),
+            stroke: o.fill && !o.color ? "none" : col(o.color || "ink"),
+            "stroke-width": o.width ?? 2,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            "stroke-dasharray": o.dash === "dots" ? "1 6" : o.dash ? "6 6" : null,
+            opacity: o.opacity,
+          });
+          e.set = (d) => e.setAttribute("d", d || "M0 0");
+          if (into === base && !o.fill && d && (o.fade ?? lit(o.color))) {
+            const q = curveOn(d, o.fade);
+            if (q)
+              mains.push({
+                ...q,
+                e,
+                color: o.color || "blue",
+                ask: o.fade,
+                rank: o.fade ? 1e9 : (o.width ?? 2),
+                opacity: o.opacity < 0.5 ? o.opacity * 2 : null,
+              });
+          }
+          if (into === base && o.color !== "guide") {
+            e.weight = o.color === "line" || o.color === "edge" ? 14 : 70;
+            marks.push(e);
+          }
+          return e;
+        },
+        line(x1, y1, x2, y2, o = {}) {
+          const e = s.path(`M${x1} ${y1}L${x2} ${y2}`, { width: 1, color: "line", ...o });
+          e.set = (x1, y1, x2, y2) => e.setAttribute("d", `M${x1} ${y1}L${x2} ${y2}`);
+          return e;
+        },
+        area(d, color = "blue") {
+          shaded = true;
+          return s.add("path", { d, fill: light(color, 0.26, 0.07) });
+        },
+        box(x, y, w, h, o = {}) {
+          const e = s.add("g", { opacity: o.opacity });
+          e.append(
+            make("rect", {
+              x,
+              y,
+              width: w,
+              height: h,
+              rx: o.round ?? 8,
+              fill: light(o.color || "ink", ...(o.color ? [0.25, 0.09] : [0.09, 0.035]), { solid: true }),
+              stroke: light(o.color || "ink", ...(o.color ? [0.62, 0.32] : [0.3, 0.16]), { solid: true }),
+            }),
+          );
+          if (o.text) {
+            let z = o.size || 13,
+              t = String(o.text).split("\n"),
+              sub = t.splice(1),
+              W = w - 10;
+            while (z > 11 && measure(t[0], z, true) > W) z--;
+            if (!sub.length && measure(t[0], z, true) > W && t[0].includes(" ")) {
+              const c = t[0],
+                k = [...c]
+                  .map((q, i) => (q === " " ? i : -1))
+                  .filter((i) => i > 0)
+                  .sort((a, b) => Math.abs(a - c.length / 2) - Math.abs(b - c.length / 2))[0];
+              t = [c.slice(0, k), c.slice(k + 1)];
+            }
+            const rows = [...t.map((q) => [q, z, 1]), ...sub.map((q) => [q, measure(q, 12) > W ? 11 : 12, 0])];
+            let at = y + h / 2 - rows.reduce((n, r) => n + r[1] * 1.3, 0) / 2;
+            for (const [q, z, strong] of rows) {
+              e.append(
+                make("text", { x: x + w / 2, y: at + z * 1.02, "text-anchor": "middle", class: strong ? "strong" : null, style: "font-size:" + z + "px" }, q),
+              );
+              at += z * 1.3;
+            }
+          }
+          return e;
+        },
+        bar(x, y, w, h, o = "blue") {
+          const { color = "blue", opacity } = o.color || o.opacity != null ? o : { color: o };
+          return s.add("rect", {
+            x,
+            y,
+            width: Math.max(0, w),
+            height: Math.max(0, h),
+            rx: Math.max(0, Math.min(5, w / 4, h / 2)),
+            fill: light(color, ...(lit(color) || color === "ink" ? [1, 0.86] : [0.52, 0.42])),
+            opacity,
+          });
+        },
+        dot(x, y, o = {}) {
+          const c = col(o.color || "blue"),
+            g = s.add("g", { opacity: o.opacity }),
+            R = o.r || (o.open ? 4 : 6);
+          if (into === base && (x || y)) s.reserve(x - R, y - R, 2 * R, 2 * R);
+          if (o.halo) g.append(make("circle", { r: (o.r || 6) + 7, fill: c, opacity: 0.18 }));
+          g.append(
+            make("circle", {
+              r: o.r || (o.open ? 4 : 6),
+              fill: o.open ? "var(--background)" : c,
+              stroke: o.open ? c : "var(--background)",
+              "stroke-width": 1.6,
+            }),
+          );
+          g.set = (x, y) => g.setAttribute("transform", `translate(${x} ${y})`);
+          g.set(x, y);
+          return g;
+        },
+        arrow(x1, y1, x2, y2, o = {}) {
+          const c = col(o.color || "ink"),
+            w = o.width ?? (current ? 2.2 : 1.5),
+            g = s.add("g", { opacity: o.opacity }),
+            l = make("path", o.dash ? { stroke: c, "stroke-width": w, "stroke-dasharray": "5 5", fill: "none" } : {}),
+            p = make("path", { fill: c }),
+            below = o.below ? 1 : -1,
+            words = [
+              [o.text, below, { bold: true, size: 13 }],
+              [o.sub, -below, { size: 12 }],
+            ]
+              .filter((q) => q[0])
+              .map(([t, side, q]) => ({ t, side, q, w: measure(t, q.size, q.bold) }));
+          // over the middle of the arrow and clear of it: a slanted one pushes the text up, a steep one to the side where it falls away
+          const spot = ({ side, q, w }, x1, y1, x2, y2) => {
+            const m = (x1 + x2) / 2,
+              n = (y1 + y2) / 2,
+              k = (y2 - y1) / (Math.abs(x2 - x1) < 0.5 ? 0.5 : x2 - x1),
+              t = Math.abs(k),
+              lift = (w / 2) * t;
+            if (t > 1.2) return [m + (m + w + 10 > s.w ? -1 : 1) * (w / 2 + 10), n + 4.5 + (words.length > 1 ? side * 9 : 0)];
+            return [lift > 14 ? m - side * Math.sign(k) * (w / 2 - 14 / t) : m, n + side * (8 + Math.min(14, lift)) + (side > 0 ? q.size * 0.72 : 0)];
+          };
+          const beam = current ? make("path", { stroke: c, "stroke-width": 12, "stroke-linecap": "round", fill: "none", opacity: 0.16 }) : null;
+          g.append(...(beam ? [beam] : []), l, p);
+          l.weight = 70;
+          if (into === base) marks.push(l);
+          g.set = (x1, y1, x2, y2) => {
+            const L = Math.hypot(x2 - x1, y2 - y1) || 1,
+              h = Math.min(5 + 2 * w, L * 0.65),
+              b = h * 0.5,
+              u = (x2 - x1) / L,
+              v = (y2 - y1) / L,
+              bx = x2 - u * h,
+              by = y2 - v * h;
+            g.style.visibility = L < 2 ? "hidden" : "";
+            const way = [x2 - x1, y2 - y1].map((q) => (Math.abs(q) < 3 ? 0 : Math.sign(q))),
+              r = w / 2;
+            if (o.dash) l.setAttribute("d", `M${x1} ${y1}L${bx} ${by}`);
+            else {
+              l.setAttribute("fill", light(o.color || "ink", 0.34, 1, { to: way[0] || way[1] ? way : [1, 0] }));
+              l.setAttribute("d", `M${x1 + v * r} ${y1 - u * r}L${bx + v * r} ${by - u * r}L${bx - v * r} ${by + u * r}L${x1 - v * r} ${y1 + u * r}Z`);
+            }
+            beam?.setAttribute("d", `M${x1} ${y1}L${x2} ${y2}`);
+            p.setAttribute("d", `M${x2} ${y2}L${bx - v * b} ${by + u * b}L${bx + v * b} ${by - u * b}Z`);
+            for (const q of words) {
+              if (!q.e) continue;
+              const same = x1 === at0[0] && y1 === at0[1] && x2 === at0[2] && y2 === at0[3];
+              q.e.style.visibility = L < Math.min(30, q.w * 0.6) ? "hidden" : "";
+              if (q.e.set) q.e.set(q.t, ...(same ? [] : spot(q, x1, y1, x2, y2)));
+              else ["x", "y"].forEach((n, i) => q.e.setAttribute(n, spot(q, x1, y1, x2, y2)[i]));
+            }
+          };
+          const at0 = [x1, y1, x2, y2];
+          g.set(x1, y1, x2, y2);
+          for (const q of words) {
+            const dummy = Math.hypot(x2 - x1, y2 - y1) < 30;
+            q.e = s.label(...spot(q, x1, y1, x2, y2), q.t, { ...q.q, opacity: o.opacity, fixed: dummy });
+            if (dummy && into === base) boxes.pop();
+          }
+          const fade = g.fade;
+          g.fade = (a) => {
+            fade(a);
+            for (const q of words) q.e.fade(a);
+          };
+          if (Math.hypot(x2 - x1, y2 - y1) < 30) g.set(x1, y1, x2, y2);
+          return g;
+        },
+        angle(x, y, from, to, o = {}) {
+          const r = o.r ?? (s.narrow ? 28 : 36),
+            c = col(o.color || "blue"),
+            g = s.add("g", { opacity: o.opacity }),
+            w = make("path", { fill: light(o.color || "blue", 0.22, 0.07) }),
+            l = make("path", { fill: "none", stroke: c, "stroke-width": 1.4 });
+          g.append(w, l);
+          const at = (v, R) => [x + R * Math.cos((v * Math.PI) / 180), y - R * Math.sin((v * Math.PI) / 180)],
+            put = (a, b) => {
+              const arc = Array.from({ length: 49 }, (_, i) =>
+                at(a + ((b - a) * i) / 48, r)
+                  .map((q) => q.toFixed(2))
+                  .join(" "),
+              ).join("L");
+              w.setAttribute("d", `M${x} ${y}L${arc}Z`);
+              l.setAttribute("d", "M" + arc);
+            },
+            say = (a, b) => o.text ?? fmt(Math.abs(b - a), 0) + "°",
+            spot = (a, b) => {
+              const [X, Y] = at((a + b) / 2, r + 11);
+              return [X, Y + 4];
+            };
+          put(from, to);
+          const side = Math.cos(((from + to) * Math.PI) / 360),
+            e =
+              o.text === ""
+                ? null
+                : s.label(...spot(from, to), say(from, to), { align: side > 0.3 ? "start" : side < -0.3 ? "end" : "middle", opacity: o.opacity });
+          can(g, e);
+          g.set = (a, b, t) => {
+            put(a, b);
+            e?.set(t ?? say(a, b), ...spot(a, b));
+          };
+          return g;
+        },
+        label(x, y, text, o = {}) {
+          if (into !== base)
+            return s.add(
+              "text",
+              {
+                x,
+                y,
+                "text-anchor": o.align || "middle",
+                class: o.bold ? "strong tag" : "tag",
+                style: (o.color ? "fill:" + tint(o.color) + ";" : "") + "font-size:" + (o.size || (o.bold ? 14 : 12)) + "px",
+                opacity: o.opacity,
+              },
+              text,
+            );
+          const size = o.size || (o.bold ? 14 : 12),
+            w = measure(text, size, o.bold),
+            h = size * 1.2;
+          let al = o.align || "middle",
+            wx = x;
+          const at = (x, y, W = w, wish = wx) => ({
+            x: Math.max(
+              o.fixed ? 1 : plots.findLast((q) => wish >= q.l && y > q.t - 16 && y < q.b)?.l + 6 || 1,
+              Math.min(s.w - W - 1, al === "middle" ? x - W / 2 : al === "end" ? x - W : x),
+            ),
+            y: Math.max(0, Math.min(s.h - h, y - size * 0.88)),
+            w: W,
+            h,
+          });
+          let aside = [0, 0];
+          const home = at(x, y),
+            e = over(
+              make(
+                "text",
+                {
+                  x: home.x,
+                  y: home.y + size * 0.88,
+                  opacity: o.opacity,
+                  class: o.bold ? "strong tag" : "tag",
+                  style: (o.color ? "fill:" + tint(o.color) + ";" : "") + (o.size ? "font-size:" + size + "px" : "") || null,
+                },
+                text,
+              ),
+            );
+          // it goes to the nearest good spot: never onto another label, across a curve only if every spot nearby is, and a thin neutral line counts as much as 14px of distance
+          if (o.fixed) boxes.push(home);
+          else
+            waiting.push((points) => {
+              const cost = (b) => {
+                if (boxes.some((q) => b.x < q.x + q.w + 6 && q.x < b.x + w + 6 && b.y < q.y + q.h + 2 && q.y < b.y + h + 2)) return 999;
+                let c = 0;
+                for (const [X, Y, n] of points) if (n > c && X > b.x - 3 && X < b.x + w + 3 && Y > b.y && Y < b.y + h) c = n;
+                return c;
+              };
+              let b = home,
+                best = 1e4,
+                go = [0, 0, 0];
+              const homes = [[x, y, al], ...(o.or || [])],
+                live = (n) => ([x, y, al] = [wx] = homes[n]);
+              homes.forEach((_, n) => {
+                live(n);
+                for (let d = 0; d <= 66 && d + 8 * n < best; d += 3)
+                  for (const [i, j] of d ? AROUND : [[0, 0]]) {
+                    const q = at(x + i * d, y + j * d),
+                      c = d + 8 * n + cost(q);
+                    if (c < best) {
+                      best = c;
+                      b = q;
+                      go = [i * d, j * d, n];
+                    }
+                  }
+              });
+              const id = text.replace(/[^\p{L}]/gu, ""),
+                k = id + (names[id] = (names[id] || 0) + 1),
+                had = spots[k];
+              if (had && homes[had[2]]) {
+                live(had[2]);
+                const q = at(x + had[0], y + had[1]);
+                if (cost(q) <= cost(b) && Math.hypot(had[0], had[1]) < Math.hypot(go[0], go[1]) + 24) {
+                  b = q;
+                  go = had;
+                }
+              }
+              spots[k] = go;
+              live(go[2]);
+              const own = at(x, y);
+              boxes.push(b);
+              aside = [b.x - own.x, b.y - own.y];
+              e.setAttribute("x", b.x);
+              e.setAttribute("y", b.y + size * 0.88);
+            });
+          e.set = (t, nx = x + aside[0], ny = y + aside[1]) => {
+            t = neat(t);
+            const q = at(nx, ny, measure(t, size, o.bold), nx);
+            e.textContent = t;
+            e.setAttribute("x", q.x);
+            e.setAttribute("y", q.y + size * 0.88);
+          };
+          return e;
+        },
+        dim(x1, y1, x2, y2, text, o = {}) {
+          const tw = measure(text, 14, true),
+            own = (d) => {
+              const p = s.path(d, { color: o.color || "line", width: 1 });
+              p.weight = 70;
+              return p;
+            },
+            side = (homes) => {
+              const [[x, y, align], ...or] = homes.filter(Boolean),
+                e = s.label(x, y, text, { bold: true, align, or });
+              if (into === base) waiting.unshift(waiting.pop());
+              return e;
+            };
+          if (Math.abs(y2 - y1) < Math.abs(x2 - x1) || y1 === y2) {
+            const a = Math.min(x1, x2),
+              b = Math.max(x1, x2),
+              m = (a + b) / 2,
+              fits = b - a > tw + 32,
+              y = y1;
+            const p = own(`M${a} ${y - 5}v10m0-5${fits ? `H${m - tw / 2 - 8}M${m + tw / 2 + 8} ${y}` : ""}H${b}m0-5v10`);
+            return can(
+              fits
+                ? s.label(m, y + 5, text, { bold: true, fixed: true })
+                : side([b + tw + 12 < s.w && [b + 10, y + 5, "start"], a - tw - 12 > 0 && [a - 10, y + 5, "end"], [m, y - 9, "middle"], [m, y + 19, "middle"]]),
+              p,
+            );
+          }
+          const p = own(`M${x1 - 5} ${y1}h10m-5 0V${y2}m-5 0h10`),
+            left = o.side === "left" || (o.side !== "right" && x1 + tw + 12 > s.w);
+          const n = (y1 + y2) / 2 + 5,
+            L = x1 - tw - 12 > 0 && [x1 - 10, n, "end"],
+            R = x1 + tw + 12 < s.w && [x1 + 10, n, "start"];
+          return can(
+            side([
+              ...(left ? [L || [x1 - 10, n, "end"], R] : [R || [x1 + 10, n, "start"], L]),
+              [x1, Math.min(y1, y2) - 9, "middle"],
+              [x1, Math.max(y1, y2) + 17, "middle"],
+            ]),
+            p,
+          );
+        },
+        icon(name, x, y, size = 32, color = "soft", opacity) {
+          const k = size / 24;
+          return s.add("path", {
+            opacity,
+            d: ICONS[name] || ICONS.file,
+            fill: light(color, 0.24, 0.05),
+            stroke: tint(color),
+            "stroke-width": 1.5 / k,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            transform: `translate(${x - size / 2} ${y - size / 2}) scale(${k})`,
+          });
+        },
+        node(x, y, icon, text, o = {}) {
+          const size = o.size || 34;
+          y = Math.max(y, size / 2);
+          const parts = [s.icon(icon, x, y, size, o.color || "soft", o.opacity)];
+          s.reserve(x - size / 2, y - size / 2, size, size);
+          if (text) parts.push(s.label(x, y + size / 2 + 16, text, { bold: true, size: 13, fixed: true, opacity: o.opacity }));
+          if (o.sub) parts.push(s.label(x, y + size / 2 + 31, o.sub, { fixed: true, opacity: o.opacity }));
+          return {
+            x,
+            y,
+            fade: (a) => parts.forEach((q) => q.fade(a)),
+            left: x - size / 2 - 8,
+            right: x + size / 2 + 8,
+            top: y - size / 2 - 8,
+            bottom: y + size / 2 + (o.sub ? 38 : text ? 22 : 8),
+          };
+        },
+        axes(o) {
+          const n = s.narrow,
+            ux = o.unitX ?? o.unit ?? "",
+            uy = o.unitY ?? o.unit ?? "",
+            l = o.left ?? (n ? 40 : 50),
+            r = o.right ?? 14,
+            t = o.top ?? 28,
+            b = o.bottom ?? 30,
+            W = s.w - l - r,
+            H = s.h - t - b;
+          const need = [o.x, o.y],
+            room = [W, H],
+            groups = o.equal ? [[0, 1]] : [[0], [1]],
+            step0 = [o.stepX, o.stepY],
+            j = asked.push({ need, room, groups, step0, grid: o.grid !== false }) - 1;
+          if (ctl.trial && asked.length === count) throw 0;
+          const both = groups.map((g) => range(j, g, need, room)),
+            [x0, x1] = both[0][0],
+            [y0, y1] = both.at(-1)[1],
+            kx = o.equal ? fit(both[0], [0, 1], room) : W / (x1 - x0),
+            ky = o.equal ? kx : H / (y1 - y0);
+          const X = (v) => l + (v - x0) * kx,
+            Y = (v) => t + H - (v - y0) * ky,
+            zero0 = Math.max(y0, Math.min(y1, 0)),
+            floor = Y(zero0),
+            ask = (d, k, least, own) => {
+              const q = plan[[j, groups.length > 1 ? [d] : [0, 1]] + ""]?.step0[d] ?? step0[d];
+              return q && q * k >= least && q * k < room[d] * 0.8 ? q : own;
+            },
+            sx = ask(0, kx, 28, step(W / kx, W / (n ? 58 : o.nameX ? 88 : Math.max(64, 24 + Math.max(...[x0, x1].map((v) => measure(fmt(v, 0) + ux))))))),
+            sy = ask(1, ky, 17, ((q) => (H / ky / q < 2 ? step(q, 2.6) : q))(step(H / ky, H / (n ? 40 : 50)))),
+            d = (q) => Math.max(0, -Math.floor(Math.log10(q) + 1e-9)),
+            zero = (v) => Math.abs(v) < 1e-9;
+          if (!ctl.trial)
+            [
+              [l - x0 * kx, kx],
+              [t + H + y0 * ky, -ky],
+            ].forEach((to, dir) => (maps[[j, dir]] = { from: to, v: [0, 0], ...seen[[j, dir]], to }));
+          if (o.grid !== false) {
+            const put = (dir, v, text, gone) => {
+              const p = dir ? Y(v) : X(v),
+                id = [j, dir] + "",
+                start = zero(v - (dir ? y0 : x0)),
+                out = [],
+                add = (e, at) =>
+                  out.push(Object.assign(e, { key: [id, +v.toPrecision(9), e.tagName] + "", axis: id, v, at, gone, lo: dir ? t : l, hi: dir ? t + H : l + W }));
+              if (!start) {
+                const e = dir ? s.line(l, p, l + W, p, { color: "guide" }) : s.line(p, t, p, t + H, { color: "guide" });
+                add(e, (p) => (dir ? e.set(l, p, l + W, p) : e.set(p, t, p, t + H)));
+              }
+              if (gone || (dir ? !start : p + 12 < s.w)) {
+                const e = s.label(dir ? l - 9 : p, dir ? p + 4 : t + H + 19, text, { align: dir ? "end" : "middle", fixed: true }),
+                  w = measure(e.textContent);
+                add(e, (p) => (dir ? e.setAttribute("y", p + 4) : e.setAttribute("x", Math.max(1, Math.min(s.w - w - 1, p - w / 2)))));
+              }
+              return out;
+            };
+            for (let v = Math.ceil(x0 / sx - 1e-9) * sx; X(v) <= l + W + 0.5; v += sx)
+              put(0, v, o.nameX?.(v) === "" ? "" : zero(v) ? "0" : (o.nameX?.(v) ?? fmt(v, d(sx)) + ux));
+            for (let v = Math.ceil(y0 / sy - 1e-9) * sy; Y(v) >= t - 0.5; v += sy) put(1, v, o.nameY?.(v) ?? fmt(v, d(sy)) + uy);
+            // numbers that no longer belong leave along with the scale: over the edge, or fading out on the way
+            if (!ctl.trial && was) {
+              const here = new Set([...svg.querySelectorAll("text")].map((e) => e.key));
+              for (const [key, [old]] of was) {
+                const [a, dir, v] = key.split(",").map(Number);
+                if (a !== j || old.text === null || !key.endsWith(",text") || here.has(key)) continue;
+                put(dir, v, old.text, true);
+                boxes.pop();
+              }
+            }
+          }
+          if (y0 < 0 && y1 > 0) s.line(l, Y(0), l + W, Y(0), { color: "edge" });
+          if (x0 < 0 && x1 > 0) s.line(X(0), t, X(0), t + H, { color: "edge" });
+          s.path(`M${l} ${t}V${t + H}H${l + W}`, { color: "edge", width: 1 });
+          plots.push({ j, l, r: l + W, t, b: t + H, floor, zero: zero0 });
+          if (o.labelX) s.label(l + W, t + H - 8, o.labelX, { align: "end" });
+          if (o.labelY) s.label(l + 8, t + 4, o.labelY, { align: "start" });
+          return {
+            x: X,
+            y: Y,
+            kx,
+            ky,
+            left: l,
+            right: l + W,
+            top: t,
+            bottom: t + H,
+            toX: (p) => x0 + (p - l) / kx,
+            toY: (p) => y0 + (t + H - p) / ky,
+            at: ([x, y]) => [X(x), Y(y)],
+            // a gap where f has no value, and an end exactly where it leaves the axes: roots, jumps and asymptotes come out right
+            curve(f, a, c, m = Math.max(160, Math.min(400, Math.round(W * 0.6)))) {
+              const at = (u) => {
+                  const v = f(u),
+                    [x, y] = Array.isArray(v) ? v : [u, v],
+                    q = [X(x), Y(y)];
+                  if (v == null || y == null || !isFinite(q[0] + q[1])) return null;
+                  if (q[1] >= t - 1 && q[1] <= t + H + 1) return q;
+                  svg.dataset.cut = 1;
+                  return null;
+                },
+                pt = (q) => q[0].toFixed(1) + " " + q[1].toFixed(1);
+              let p = "",
+                was = null,
+                old = a,
+                whole = true;
+              for (let i = 0; i <= m; i++) {
+                const u = a + ((c - a) * i) / m,
+                  q = at(u);
+                if (i && !q !== !was) {
+                  let yes = q ? u : old,
+                    no = q ? old : u,
+                    e = q || was;
+                  for (let n = 0; n < 16; n++) {
+                    const h = (yes + no) / 2,
+                      z = at(h);
+                    if (z) {
+                      yes = h;
+                      e = z;
+                    } else no = h;
+                  }
+                  p += (q ? "M" : "L") + pt(e);
+                }
+                if (q) p += (i ? "L" : "M") + pt(q);
+                else whole = false;
+                was = q;
+                old = u;
+              }
+              if (!whole) cut?.add(p);
+              return p;
+            },
+          };
+        },
+        drag(e, on) {
+          e.classList.add("grab");
+          if (host.closest(".touch")) {
+            if (e.tagName === "g") {
+              const b = e.getBBox(),
+                w = Math.max(44, b.width),
+                h = Math.max(44, b.height);
+              e.append(make("rect", { x: b.x + (b.width - w) / 2, y: b.y + (b.height - h) / 2, width: w, height: h, opacity: 0 }));
+            }
+            svg.ontouchstart ??= (v) => {
+              if (v.target.closest(".grab")) v.preventDefault();
+            };
+          }
+          const move = (v) => {
+            const r = svg.getBoundingClientRect();
+            on(v.clientX - r.left, v.clientY - r.top);
+          };
+          e.onpointerdown = (v) => {
+            v.preventDefault();
+            const before = svg.onpointermove;
+            svg.setPointerCapture(v.pointerId);
+            svg.onpointermove = move;
+            svg.onpointerup = svg.onpointercancel = () => {
+              svg.onpointermove = before;
+              svg.onpointerup = svg.onpointercancel = null;
+            };
+            move(v);
+          };
+        },
+        hover(on) {
+          svg.style.touchAction = "pan-y";
+          svg.onpointerdown = svg.onpointermove = (v) => {
+            const r = svg.getBoundingClientRect();
+            on(v.clientX - r.left, v.clientY - r.top);
+          };
+          svg.onpointerleave = (v) => {
+            if (v.pointerType === "mouse") on(null);
+          };
+        },
+        fresh(all) {
+          count = null;
+          spots = {};
+          if (all) trim = null;
+        },
+        // After a step, a tab or a button: what stays the same stays, a thing travels, a change of rank fades, and the rest comes and goes softly.
+        cast() {
+          const R = svg.getBoundingClientRect();
+          return [base, top]
+            .flatMap((g) => [...g.children])
+            .map((e) => {
+              const r = e.getBoundingClientRect(),
+                c = e.cloneNode(true);
+              c.removeAttribute("opacity");
+              c.style.opacity = "";
+              return { e, id: e.thing ?? c.outerHTML, a: +getComputedStyle(e).opacity, x: r.x + r.width / 2 - R.x, y: r.y + r.height / 2 - R.y };
+            });
+        },
+        blend(old) {
+          const left = new Map(),
+            how = { duration: 300, easing: "cubic-bezier(.3,0,.2,1)" };
+          for (const q of old) left.has(q.id) ? left.get(q.id).push(q) : left.set(q.id, [q]);
+          for (const q of s.cast()) {
+            const p = left.get(q.id)?.shift(),
+              a = {},
+              b = {};
+            if (!p || Math.abs(p.a - q.a) > 0.01) {
+              a.opacity = p ? p.a : 0;
+              b.opacity = q.a;
+            }
+            if (p && q.e.thing && Math.hypot(p.x - q.x, p.y - q.y) > 0.5) {
+              a.translate = p.x - q.x + "px " + (p.y - q.y) + "px";
+              b.translate = "0px 0px";
+            }
+            if (p || q.a) if ("opacity" in a || a.translate) q.e.animate([a, b], how);
+          }
+          ghosts?.remove();
+          const g = (ghosts = make("g"));
+          g.append(...[...left.values()].flat().map((q) => q.e));
+          svg.insertBefore(g, base);
+          g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }).onfinish = () => g.remove();
+        },
+        redraw(smooth) {
+          if (!s.w) return;
+          cancelAnimationFrame(gliding);
+          was = smooth && !still() ? shot() : null;
+          seen = {};
+          if (was) for (const id in maps) seen[id] = { from: place(maps[id], clock), v: speed(maps[id], clock) };
+          maps = {};
+          since = clock < REST ? drawn : 0;
+          clock = REST;
+          s.size(s.narrow ? TALL[0] : TALL[1]);
+          look();
+          base.replaceChildren();
+          top.replaceChildren();
+          into = base;
+          current = false;
+          boxes = [];
+          marks = [];
+          waiting = [];
+          asked = [];
+          names = {};
+          plots = [];
+          mains = [];
+          bodies = [];
+          shaded = false;
+          cut = new Set();
+          known = new Map();
+          s.size(s.narrow ? TALL[0] : TALL[1]);
+          draw(s);
+          cut = null;
+          shade();
+          const lines = [];
+          if (waiting.length)
+            for (const e of marks) {
+              const n = e.weight,
+                at = points(e.getAttribute("d"));
+              if (at && at.flat().every((q) => q?.length === 2))
+                for (const r of at)
+                  for (let k = 1, left = 0; k < r.length; k++) {
+                    const [a, b] = r[k - 1],
+                      [c, d] = r[k],
+                      L = Math.hypot(c - a, d - b);
+                    for (; left <= L; left += 5) lines.push([a + ((c - a) * left) / (L || 1), b + ((d - b) * left) / (L || 1), n]);
+                    left -= L;
+                  }
+              else {
+                const L = e.getTotalLength(),
+                  gap = Math.max(5, L / 200);
+                if (L > 12)
+                  for (let d = 0; d <= L; d += gap) {
+                    const p = e.getPointAtLength(d);
+                    lines.push([p.x, p.y, n]);
+                  }
+              }
+            }
+          for (const place of waiting) place(lines);
+          known = null;
+        },
+        // what was on screen moves to its new place. Parts that look the same go by their order if there are as many as before, texts otherwise by what they say
+        glide() {
+          if (!was) return;
+          const moves = [],
+            ticks = [],
+            moved = (m) => m.from.some((a, i) => a !== m.to[i] || m.v[i]);
+          for (const [key, list] of shot()) {
+            let old = was.get(key) || [];
+            if (old.length !== list.length)
+              old =
+                list[0].text === null
+                  ? []
+                  : list.map((q) => {
+                      const i = old.findIndex((p) => p.text === q.text);
+                      return i < 0 ? null : old.splice(i, 1)[0];
+                    });
+            list.forEach((q, i) => {
+              const e = q.e,
+                p = old[i];
+              if (e.at) {
+                const m = maps[e.axis],
+                  off = ([a, k]) => +(a + k * e.v < e.lo - 0.5 || a + k * e.v > e.hi + 0.5);
+                e.shown = { from: [p ? p.o : seen[e.axis] ? off(m.from) : 0], to: [e.gone ? off(m.to) : 1], v: [p ? p.ov : 0] };
+                if (e.gone || moved(m) || moved(e.shown)) ticks.push(e);
+              } else if (p)
+                MOVING.forEach((name, n) => {
+                  const a = p.at[n],
+                    b = q.at[n],
+                    m = a !== null && b !== null && (a !== b || p.v[n]?.some(Boolean)) && between(a, b, p.v[n]);
+                  if (m) {
+                    (e.going ??= {})[name] = m;
+                    moves.push(Object.assign(m, { e, name, end: b }));
+                  }
+                });
+            });
+          }
+          was = null;
+          if (!moves.length && !ticks.length) return;
+          const start = since || performance.now() - 16;
+          const go = (now) => {
+            clock = now - start;
+            drawn = now;
+            const end = clock > 8 / RATE,
+              view = {};
+            for (const id in maps) view[id] = end ? maps[id].to : place(maps[id], clock);
+            // the axis is one piece: every line and number sits where the scale of this moment puts it, and fades over the last 12px past an edge
+            for (const e of ticks) {
+              if (end && e.gone) {
+                e.remove();
+                continue;
+              }
+              const p = view[e.axis][0] + view[e.axis][1] * e.v,
+                far = Math.max(0, e.lo - p, p - e.hi);
+              e.at(p);
+              e.style.opacity = end ? "" : Math.max(0, Math.min(1, (place(e.shown, clock)[0] * 1.8 - 0.8) * (1 - far / 12)));
+            }
+            for (const m of moves) {
+              if (m.last !== undefined && m.e.getAttribute(m.name) !== m.last) {
+                delete m.e.going[m.name];
+                continue;
+              } // the drawing has moved it itself since
+              let t = "";
+              if (end) t = m.end;
+              else {
+                const v = place(m, clock);
+                m.text.forEach((q, i) => {
+                  t += (i && !q && i < v.length ? " " : q) + (i < v.length ? Math.round(v[i] * 1000) / 1000 : "");
+                });
+              }
+              m.e.setAttribute(m.name, t);
+              m.last = m.e.getAttribute(m.name);
+            }
+            for (const body of bodies) body(end ? null : view); // it hangs from its curve, so the two can't come apart
+            if (end) clock = REST;
+            else gliding = requestAnimationFrame(go);
+          };
+          go(performance.now());
+        },
+      };
+      return s;
+    }
+
+    const oops = (m) => {
+      if (document.getElementById("broken")) return;
+      const p = html("p", "caption", word("mistake") + m);
+      p.id = "broken";
+      document.body.append(p);
+    };
+    const safe = (f) => {
+      try {
+        return f();
+      } catch (e) {
+        oops(e.message);
+        throw e;
+      }
+    };
+    function viz(root) {
+      root = typeof root === "string" ? document.querySelector(root) : root;
+      root.classList.add("viz");
+      const touch = window.TOUCH ?? matchMedia("(pointer:coarse)").matches;
+      if (touch) {
+        root.classList.add("touch");
+        root.addEventListener("touchstart", () => {}, { passive: true });
+      } // without a listener iPhones don't show a button being pressed
+      const top = html("div", "top"),
+        area = html("div"),
+        bar = html("div", "bar"),
+        sliders = html("div", "sliders"),
+        keys = html("div", "keys"),
+        caption = html("p", "caption");
+      caption.setAttribute("aria-live", "polite");
+      root.append(top, area, bar, sliders); // what you look at first, then what you move
+      let st, pl, queued, smooth, soft;
+      const ctl = { sliders: [], trial: null, memo: {} };
+      const paint = (glide, blend) =>
+        safe(() => {
+          const old = blend && !still() && st?.w ? st.cast() : null;
+          ctl.mark?.();
+          st?.redraw(glide);
+          pl?.show(true);
+          if (glide) st?.glide();
+          else if (old) st.blend(old);
+        });
+      // a slider keeps the moment as a part of the whole, a toggle keeps the time, anything else goes back to the start
+      const changed = (how) => {
+        if (ctl.trial) return;
+        if (!how) ctl.memo = {};
+        smooth = how === "slide" || how === "keep";
+        soft = !how;
+        if (how === "slide") pl?.hold();
+        else if (how !== "keep") pl?.clear();
+        if (!queued) {
+          queued = true;
+          requestAnimationFrame(() => {
+            queued = false;
+            paint(smooth, soft);
+          });
+        }
+      };
+      const button = (label, d, cls) => {
+        const b = html("button", cls);
+        b.type = "button";
+        if (d) b.append(glyph(d));
+        b.append(html("span", "", label));
+        return b;
+      };
+      const v = {
+        root,
+        changed,
+        slider(label, o) {
+          const w = html("label", "slider"),
+            top = html("span"),
+            out = html("output"),
+            i = html("input");
+          Object.assign(i, { type: "range", min: o.min, max: o.max, step: o.step || 1, value: o.value });
+          i.setAttribute("aria-label", label);
+          const n = ctl.sliders.length,
+            lo = +i.min,
+            hi = +i.max,
+            by = +i.step || (hi - lo) / 99,
+            k = Math.min(8, Math.round((hi - lo) / by));
+          ctl.sliders.push({
+            input: i,
+            start: +i.value,
+            tries: Array.from({ length: k + 1 }, (_, q) => +(lo + Math.round(((hi - lo) * q) / (k || 1) / by) * by).toFixed(9)),
+          });
+          const c = {
+              input: i,
+              get value() {
+                return ctl.trial ? ctl.trial[n] : +i.value;
+              },
+              set value(x) {
+                if (ctl.trial) return;
+                i.value = x;
+                show();
+                changed("slide");
+              },
+            },
+            text = (n) => neat(o.show ? o.show(n) : fmt(n, String(o.step || 1).split(".")[1]?.length || 0) + (o.unit || "")),
+            show = () => {
+              const t = text(+i.value);
+              out.textContent = t;
+              i.setAttribute("aria-valuetext", t);
+              fill(i);
+            };
+          out.style.minWidth = Math.ceil(Math.max(...[o.min, o.max].map((n) => measure(text(n), 13, true)))) + "px";
+          top.append(html("i", "", label), out);
+          w.append(top, i);
+          sliders.append(w);
+          if (touch) finger(w, i);
+          i.oninput = () => {
+            show();
+            o.on?.(+i.value);
+            changed("slide");
+          };
+          show();
+          return c;
+        },
+        tabs(label, names, value = 0, on) {
+          const g = html("div", "tabs"),
+            c = {
+              get value() {
+                return value;
+              },
+              set value(n) {
+                if (ctl.trial) return;
+                value = n;
+                mark();
+                st?.fresh(true);
+                changed();
+              },
+            },
+            mark = () => [...g.children].forEach((b, i) => b.setAttribute("aria-pressed", i === value));
+          g.setAttribute("role", "group");
+          g.setAttribute("aria-label", label);
+          names.forEach((t, i) => {
+            const b = button(t);
+            b.onclick = () => {
+              if (i === value) return;
+              value = i;
+              mark();
+              on?.(i);
+              st?.fresh(true);
+              changed();
+            };
+            g.append(b);
+          });
+          mark();
+          top.insertBefore(g, top.querySelector(".keys,.toggle"));
+          return c;
+        },
+        toggle(label, value = false, on) {
+          const w = html("label", "toggle"),
+            i = html("input");
+          i.type = "checkbox";
+          i.checked = value;
+          i.setAttribute("role", "switch");
+          w.append(i, html("span", "", label));
+          top.append(w);
+          i.onchange = () => {
+            on?.(i.checked);
+            st?.fresh();
+            changed("keep");
+          };
+          return {
+            input: i,
+            get value() {
+              return i.checked;
+            },
+          };
+        },
+        button(label, on) {
+          const b = button(label);
+          b.onclick = () => {
+            st?.fresh();
+            on(b);
+          };
+          bar.append(b);
+          return b;
+        },
+        key(label, color, mark = "line") {
+          const w = html("span"),
+            m = make("svg", { viewBox: "0 0 18 12", "aria-hidden": "true" }),
+            b = html("b"),
+            c = col(color),
+            A = { fill: "none", stroke: c, "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" };
+          const D = {
+            line: "M1 6H17",
+            dash: "M1 6h3M8 6h3M15 6h2",
+            dots: "M2 6v.01M7 6v.01M12 6v.01M17 6v.01",
+            "→": "M1 6H16M12 2l4 4-4 4",
+            "←": "M17 6H2M6 2L2 6l4 4",
+            "↑": "M9 12V1M5 5l4-4 4 4",
+            "↓": "M9 0v11M5 7l4 4 4-4",
+          };
+          m.append(
+            mark === "dot"
+              ? make("circle", { cx: 9, cy: 6, r: 4.5, fill: c })
+              : mark === "box"
+                ? make("rect", { x: 3, y: 0, width: 12, height: 12, rx: 3, fill: c })
+                : make("path", { ...A, d: D[mark] || D.line }),
+          );
+          w.append(m, label, b);
+          if (!keys.parentNode) top.insertBefore(keys, top.querySelector(".toggle"));
+          keys.append(w);
+          return {
+            set(t, mk) {
+              if (ctl.trial) return;
+              t = neat(t);
+              if (b.textContent !== t) {
+                b.textContent = t;
+                const n = Math.ceil(measure(t, 13, true));
+                if (n > (b.room || 0)) b.style.minWidth = (b.room = n) + "px";
+              }
+              if (mk && D[mk]) m.firstChild.setAttribute("d", D[mk]);
+            },
+            show(on) {
+              if (!ctl.trial) w.style.display = on ? "" : "none";
+            },
+          };
+        },
+        caption(t) {
+          if (ctl.trial) return;
+          t = neat(t);
+          if (!caption.parentNode) root.append(caption);
+          if (caption.textContent !== t) caption.textContent = t;
+        },
+        stage(draw) {
+          st = makeStage(area, draw, ctl);
+          let w = 0,
+            due = 0;
+          const fit = () => {
+              due = 0;
+              const n = Math.floor(area.getBoundingClientRect().width);
+              if (n && n !== w) {
+                w = st.w = n;
+                st.narrow = n < 480;
+                st.fresh(true);
+                paint();
+              }
+            },
+            later = () => {
+              due ||= requestAnimationFrame(fit);
+            };
+          later();
+          new ResizeObserver(later).observe(area);
+          return st;
+        },
+        steps(names, on) {
+          let n = 0,
+            said;
+          const back = button(word("back"), BACK),
+            next = button(word("next"), NEXT, "main next"),
+            say = html("span", "say"),
+            count = html("span", "clock count"),
+            all = () => (typeof names === "function" ? names() : names);
+          next.append(next.firstChild);
+          say.setAttribute("aria-live", "polite");
+          // every sentence has its place already, so nothing below moves when a longer one comes
+          const mark = () => {
+              const list = all().map(neat);
+              n = Math.min(n, list.length - 1);
+              if (said !== list + "") say.replaceChildren(...list.map((t) => html("span", "", t)));
+              said = list + "";
+              [...say.children].forEach((e, i) => (e.className = i === n ? "on" : ""));
+              back.disabled = !n;
+              next.disabled = n === list.length - 1;
+              count.textContent = n + 1 + " " + word("of") + " " + list.length;
+            },
+            go = (i) => {
+              if (ctl.trial) return;
+              n = i;
+              mark();
+              on?.(n);
+              st?.fresh();
+              changed();
+            };
+          ctl.step = () => n;
+          ctl.mark = mark;
+          back.onclick = () => go(n - 1);
+          next.onclick = () => go(n + 1);
+          bar.prepend(back, next, say, count);
+          mark();
+          return {
+            get value() {
+              return n;
+            },
+            set value(i) {
+              go(i);
+            },
+          };
+        },
+        play(o) {
+          let t = 0,
+            rest = true,
+            on = false,
+            raf,
+            last,
+            held = null,
+            len = 0,
+            home = null;
+          const L = () => (typeof o.length === "function" ? o.length() : o.length),
+            b = button(word("play"), PLAY, "main play"),
+            r = button(word("reset"), RESET, "reset"),
+            i = html("input", "scrub"),
+            k = html("span", "clock");
+          Object.assign(i, { type: "range", min: 0, max: 1, step: "any", value: 0 });
+          i.setAttribute("aria-label", word("time"));
+          r.setAttribute("aria-label", word("reset"));
+          if (o.clock === false) k.hidden = true;
+          const line = html("span", "line");
+          line.append(i);
+          if (touch) finger(line, i);
+          bar.prepend(b, r, line, k);
+          const face = () => {
+              b.firstChild.firstChild.setAttribute("d", on ? PAUSE : PLAY);
+              b.lastChild.textContent = word(on ? "pause" : !rest && t >= L() ? "again" : "play");
+            },
+            say = (t, l) => (o.clock ? o.clock(t, l) : fmt(t, 2) + " / " + fmt(l, 2) + " s");
+          const show = (fresh) => {
+            const l = L();
+            t = rest ? l * (o.finished ? 1 : (o.rest ?? 0.25)) : held === null ? Math.min(t, l) : held * l;
+            held = null;
+            len = l;
+            if (fresh) face();
+            safe(() => o.frame(t, l));
+            const p = l ? t / l : 0;
+            i.value = p;
+            fill(i, p);
+            if (k.hidden) return;
+            const c = neat(say(t, l));
+            if (fresh) k.style.minWidth = Math.ceil(measure(say(l, l), 13, true)) + "px";
+            if (k.textContent !== c) {
+              k.replaceChildren(...c.split(/([−-]?\d[\d.,]*(?: ?(?:[mµ]?s|min|h|%|°)(?![\p{L}\d]))?)/u).map((q, n) => (n % 2 ? html("b", "", q) : q)));
+              i.setAttribute("aria-valuetext", c);
+            }
+          };
+          const set = (x) => {
+            on = x;
+            cancelAnimationFrame(raf);
+            last = null;
+            face();
+            if (on) raf = requestAnimationFrame(tick);
+          };
+          const tick = (now) => {
+            const l = L();
+            if (home) {
+              const p = Math.min(1, (now - (home.at ??= now)) / 260);
+              t = home.t * (1 - p * p * (3 - 2 * p));
+              last = now;
+              show();
+              if (p === 1) home = null;
+              if (on) raf = requestAnimationFrame(tick);
+              return;
+            }
+            if (last != null) t = Math.min(l, t + ((now - last) / 1000) * (o.seconds ? l / o.seconds : o.speed || 1));
+            last = now;
+            show();
+            if (t >= l) set(false);
+            else if (on) raf = requestAnimationFrame(tick);
+          };
+          b.onclick = () => {
+            home = !on && (rest || t >= L()) && t > 0 && !still() ? { t } : null;
+            if (!on && (rest || t >= L()) && !home) t = 0;
+            rest = false;
+            set(!on);
+          };
+          r.onclick = () => {
+            rest = true;
+            set(false);
+            show();
+          };
+          i.oninput = () => {
+            const p = +i.value;
+            rest = false;
+            t = p * L();
+            set(false);
+            show();
+          };
+          document.addEventListener("visibilitychange", () => {
+            if (document.hidden && on) set(false);
+          });
+          return (pl = {
+            show,
+            clear() {
+              rest = true;
+              held = null;
+              set(false);
+            },
+            hold() {
+              if (on) set(false);
+              if (!rest && held === null) held = len ? t / len : 0;
+            },
+            start() {
+              rest = false;
+              t = 0;
+              set(true);
+            },
+            get time() {
+              return t;
+            },
+          });
+        },
+      };
+      return v;
+    }
+    Object.assign(viz, {
+      fmt,
+      measure,
+      lang: "en",
+      icons: Object.keys(ICONS),
+      clamp: (x, a, b) => Math.max(a, Math.min(b, x)),
+      mix: (a, b, t) => a + (b - a) * t,
+      part: (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a))),
+    });
+    window.viz = viz;
+    addEventListener("error", (e) => {
+      if (e.lineno) oops(e.message);
+    });
+  })();
+</script>

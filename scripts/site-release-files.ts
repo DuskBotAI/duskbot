@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PINNED_RELEASE_KEYS, parseReleaseKeys, verifyRelease, type ReleaseKey } from "../apps/cloud-service/src/release-signing.ts";
 import { verifyPolicy } from "../apps/cloud-service/src/update-policy.ts";
+import { skipped } from "../apps/dashboard/server/model-feed/overlay.ts";
 import { parseDuskModels } from "../server/model-catalog/dusk-models.ts";
 
 export const SOURCES = {
@@ -54,7 +55,7 @@ function checkModels(text: string | null) {
 
 const readOr = (file: string) => (existsSync(file) ? readFileSync(file, "utf8") : null);
 
-/** returns what changed; throws when neither dusk.bot nor GitHub could say which release is the newest */
+/** returns what changed; throws, before it writes anything, when nothing says which release is the newest or a model would be lost */
 export async function syncSiteRelease(o: SyncOptions): Promise<string[]> {
   const keys = o.keys ?? [...PINNED_RELEASE_KEYS, ...parseReleaseKeys(process.env.DUSK_RELEASE_PUBLIC_KEYS)];
   const src = o.sources ?? SOURCES, log = o.log ?? (line => console.log(line));
@@ -65,9 +66,21 @@ export async function syncSiteRelease(o: SyncOptions): Promise<string[]> {
 
   const localText = readOr(join(dir, "latest.json"));
   const local = checkManifest(localText, keys);
-  const [siteText, ghText, sitePolicyText] = await Promise.all([get(`${src.site}/latest.json`), get(`${src.downloads}/latest/download/latest.json`), get(`${src.site}/update-policy.json`)]);
+  // ?base is the site's own model list: with the models the account service added since (docs/model-feed.md) it would not say
+  // what an earlier deploy put there
+  const [siteText, ghText, sitePolicyText, listText] = await Promise.all([get(`${src.site}/latest.json`), get(`${src.downloads}/latest/download/latest.json`), get(`${src.site}/update-policy.json`), get(`${src.site}/models.json?base`)]);
   const remote = [checkManifest(siteText, keys), checkManifest(ghText, keys)].filter((m): m is Manifest => m !== null);
   if (!remote.length) throw new Error("neither dusk.bot nor GitHub answered with a signed latest.json, so this deploy cannot tell whether the checkout's release is the newest; retry, or set DUSK_RELEASE_SYNC=0 to deploy the checkout's files as they are");
+
+  const modelsFile = join(dir, "models.json"), hereText = readOr(modelsFile);
+  const here = checkModels(hereText), there = checkModels(listText);
+  if (!there) throw new Error("dusk.bot did not answer with its model list, so this deploy cannot tell whether it would take a model away from every app; retry, or set DUSK_RELEASE_SYNC=0 to deploy the checkout's files as they are");
+  const takeTheirs = !here || there.updatedAt > here.updatedAt;
+  if (!takeTheirs) {
+    const said = skipped(hereText!);
+    const lost = Object.entries(there.engines).flatMap(([engine, { models }]) => models.filter(row => !here.engines[engine]?.models.some(own => own.id === row.id)).map(row => `${engine}:${row.id}`)).filter(key => !said.has(key));
+    if (lost.length) throw new Error(`this checkout's models.json is newer than the site's but lacks ${lost.join(", ")}, so every app would lose it; add the row back, or name it in "feed": {"skip": [...]} to take it away on purpose`);
+  }
 
   let best = local;
   for (const m of remote) if (!best || compareVersions(m.version, best.version) > 0) best = m;
@@ -113,13 +126,9 @@ export async function syncSiteRelease(o: SyncOptions): Promise<string[]> {
     changed.push(`update-policy.json serial ${localSerial ?? "(none)"} -> ${liveSerial}`);
   }
 
-  // a checkout cut before a model was added would take that model away from every app. ?base is the site's own file: with the
-  // models the account service added since (docs/model-feed.md) it would always look newer than an edit made by hand
-  const modelsFile = join(dir, "models.json"), liveText = await get(`${src.site}/models.json?base`);
-  const listed = checkModels(readOr(modelsFile)), live = checkModels(liveText);
-  if (live && (!listed || live.updatedAt > listed.updatedAt)) {
-    writeFileSync(modelsFile, liveText!.endsWith("\n") ? liveText! : `${liveText}\n`);
-    changed.push(`models.json ${listed?.updatedAt ?? "(none)"} -> ${live.updatedAt}`);
+  if (takeTheirs) {
+    writeFileSync(modelsFile, listText!.endsWith("\n") ? listText! : `${listText}\n`);
+    changed.push(`models.json ${here?.updatedAt ?? "(none)"} -> ${there.updatedAt}`);
   }
   return changed;
 }

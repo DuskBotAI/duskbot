@@ -7,7 +7,7 @@ import {
   instanceSettingsSchema,
   newClaudeAccount,
 } from "../claude-accounts.ts";
-import { updateClaudeCli } from "../claude-update.ts";
+import { ClaudeUpdateError, updateClaudeCli } from "../claude-update.ts";
 import { persistableInstanceConfigs, saveConfig, withInstanceCli, type AppConfig } from "../config.ts";
 import { addEndpoint, addEndpointSchema, isAddedEndpoint, withEndpointUrls } from "../openai-compat-endpoints.ts";
 import type { InstanceConfigMap, ModelSelection, ProviderInstance } from "../contracts.ts";
@@ -29,7 +29,7 @@ import { installProgress } from "../install-progress.ts";
 export interface InstanceRouteDeps {
   store: Pick<Store, "bots" | "tasks">;
   cfg: AppConfig;
-  registry: Pick<ProviderRegistry, "get" | "refreshModels" | "installRuntime" | "cliTarget" | "forgetSnapshots"> & Partial<Pick<ProviderRegistry, "freshenModelLists">>;
+  registry: Pick<ProviderRegistry, "get" | "refreshModels" | "installRuntime" | "cliTarget" | "entries" | "forgetSnapshots"> & Partial<Pick<ProviderRegistry, "freshenModelLists">>;
   sessions: Pick<SessionRegistry, "isLive">;
   providerAuthSessions: Pick<ProviderAuthSessions, "status" | "start" | "revokeOwner" | "signOut" | "complete" | "cancel" | "abandon">;
   providerConfigBusy: BusyFlag;
@@ -365,9 +365,11 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       try {
         const result = await updateClaudeCli(target.cli, cliProbeEnvironment());
         resetPathCache();
+        const sharing = registry.entries().map((entry) => entry.instanceId).filter((id) => registry.cliTarget(id)?.cli === target.cli);
+        await Promise.allSettled(sharing.map((id) => registry.refreshModels(id)));
         return json(res, 200, { ok: true, version: result.version });
       } catch (error) {
-        return json(res, 500, { error: error instanceof Error ? error.message : String(error) });
+        return json(res, 500, { error: error instanceof Error ? error.message : String(error), ...(error instanceof ClaudeUpdateError ? { command: error.command } : {}) });
       } finally {
         claudeUpdatesInFlight.delete(target.cli);
         // Even a failed update may have replaced the executable.

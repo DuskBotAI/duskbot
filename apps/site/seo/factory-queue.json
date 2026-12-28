@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 115,
+ "ready": 113,
  "pages": [
   {
    "order": 1,
@@ -6631,7 +6631,7 @@
    "search": "no-code ai agent builder",
    "volume": 5400,
    "difficulty": 18,
-   "ready": true,
+   "ready": false,
    "also": [
     "no code ai agent builder",
     "no-code ai agent platforms 880/5",
@@ -6640,7 +6640,6 @@
     "free ai agent builder"
    ],
    "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table by what the reader wants to build (a chat agent on a website, an inbox helper, a workflow across apps, something inside microsoft or google): lindy, gumloop, zapier agents, n8n, relevance ai, microsoft copilot studio, make, mindstudio or others whose own pages you read today; for each the free allowance, first paid price, what one unit (credit, task, run) really buys, and the catch. a worked sum for one job run 20 times a workday on each unit system where the maker publishes the rate. what \"no-code\" still asks of you (connecting accounts, writing instructions, testing). how to build a first one in general steps that work in any of them. when you do not need a builder at all, because a normal assistant with scheduled tasks does it. say plainly who writes the usual lists: builders ranking themselves; and say the same of us.",
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6794,7 +6793,7 @@
    "search": "ai design agent",
    "volume": 880,
    "difficulty": 15,
-   "ready": true,
+   "ready": false,
    "also": [
     "ai design agents",
     "ai agent for design",
@@ -6802,7 +6801,6 @@
     "ai graphic design agent"
    ],
    "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table by what you need made (social posts and brand assets, app screens, slides, full campaigns): canva ai, figma make and figma agent, lovart, google stitch, adobe firefly or express assistant, claude design if it exists today, chatgpt images: price, does it give editable layers or a flat picture, who owns the output or commercial use terms from the maker's terms, how many free tries. what makes something a design agent rather than an image generator. a copyable brief that gets better first results (brand facts, sizes, what to avoid, reference). what to check before you print or publish: text spelling, fonts licence, trademark. when a human designer is the better spend.",
-   "reviewed": "2026-12-29",
    "written": true
   },
   {

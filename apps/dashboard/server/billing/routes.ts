@@ -73,7 +73,7 @@ export function createBillingRoutes(ctx: BillingContext) {
         if (!ctx.opsToken || !opsAllowed(req.headers.authorization, ctx.opsToken)) throw new BillingError(404, "not_found");
         const owner = ctx.findAccount(text((await body(req)).email).trim().toLowerCase());
         if (!owner) throw new BillingError(404, "not_found");
-        json(res, 200, { ok: true, accountId: owner.id, trialDays: service.allowTrial(owner) }); return true;
+        json(res, 200, { ok: true, accountId: owner.id, ...service.allowTrial(owner) }); return true;
       }
       const purge = /^\/v1\/billing\/ops\/clouds\/(c[0-9a-f]{24})\/delete$/.exec(path);
       if (purge && method === "POST") {

@@ -63,6 +63,8 @@ import type { LedgerEntry } from "./billing/ledger.ts";
 import type { WaitlistSource } from "./admin/waitlist.ts";
 import type { LiveData } from "./admin/live.ts";
 import { workspaceTurns } from "./admin/metrics.ts";
+import { factWords } from "./admin/subscribers.ts";
+import { createClientActivity } from "./billing/client-activity.ts";
 import { createIncidents, type Incidents } from "./incidents/index.ts";
 import { memoryIncidentStore } from "./incidents/store.ts";
 import { createIncidentRoutes, IncidentRouteError } from "./incidents/routes.ts";
@@ -381,10 +383,17 @@ export function createDashboardApp(options: DashboardAppOptions) {
   const growthEmails = options.admin?.growthEmails ?? parseAdminEmails(process.env.DUSK_GROWTH_ADMIN_EMAILS);
   const requestIp = new AsyncLocalStorage<string>();
   const trialExempt = new Set([...adminEmails, ...growthEmails, process.env.DUSK_REVIEW_EMAIL ?? ""].map(email => email.trim().toLowerCase()).filter(Boolean));
+  /** what the trial rules may know of an account's use of our own pages and apps: event names, never their content */
+  const clientActivity = createClientActivity({ now, events: query => analytics.sink.events(query), optedOut: id => analytics.optedOut(id), bots: id => state.workspaces.some(ws => ws.ownerAccountId === id && workspaceTurns(ws) > 0) });
+  analytics.onTrack((name, input = {}) => clientActivity.saw(name, input.accountId));
+  auth.onAccountDeleted(id => clientActivity.forget(id));
   const billing = createBilling({ trials: { secret: auth.derivedKey("trial-checks"), address: () => requestIp.getStore() ?? null, ...(options.mailResolver ? { resolver: options.mailResolver } : {}),
       person: id => { const owner = auth.account(id); return owner && { createdAt: owner.createdAt, identities: auth.directory().identities.filter(item => item.accountId === id).map(item => `${item.provider}:${item.subject}`) }; },
       // security: the public repository names the e2e runs' address shape, so only domains nobody else can receive mail at are exempt
       exempt: email => isTestAddress(email) || isReservedAddress(email) || trialExempt.has(email.trim().toLowerCase()),
+      desktops: () => auth.directory().sessions.filter(session => session.kind === "desktop"), client: clientActivity,
+      onPause: pause => incidents.report({ source: "server", name: "TrialPaused", key: `trial-paused-${pause.cloudId}-${pause.since}`, route: "/admin",
+        message: `a free trial was paused, cloud ${pause.cloudId.slice(0, 8)}: ${pause.score} points of ${pause.line}, ${pause.percent}% of its machine busy. ${factWords(pause.signals)}. nothing was charged and its files are kept. if that is wrong, allow the account in admin: the trial goes on with the time it lost` }),
       onDecision: ({ action, accountId, cloudId, ...detail }) => { void analytics.sink.audit({ id: `aud_${random(12)}`, at: now(), actor: "system", action, target: cloudId ?? accountId, detail: { ...(cloudId ? { accountId } : {}), ...detail } }).catch(() => {}); },
       onSurge: count => incidents.report({ source: "server", name: "TrialSurge", key: `trial-surge-${new Date(now()).toISOString().slice(0, 10)}`, route: "/admin",
         message: `${count} free trials started within an hour. ordinary ones still start; high-risk ones get none. look at the newest in admin > subscribers` }) },

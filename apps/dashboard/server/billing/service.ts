@@ -18,6 +18,7 @@ import { checkoutName } from "./dodo-provider.ts";
 import { emailStem, trialEmail } from "./trial-risk.ts";
 import { abusive, createTrialGuard } from "./trial-guard.ts";
 import type { TrialGuardOptions, TrialNote } from "./trial-guard.ts";
+import type { HomeWork, MachineUse, UseLook } from "./trial-use.ts";
 
 export class BillingError extends Error {
   status: number; code: BillingErrorCode; url?: string | null; blockers?: DeletionBlocker[];
@@ -186,7 +187,7 @@ export function createBillingService(options: BillingServiceOptions) {
   /** one the provider would still renew: a plan already set to end, or one made in the other provider mode (which that
    * provider can't find, so it refuses every call), needs no cancel */
   function renews(sub: StoredSubscription) {
-    return sub.status !== "ended" && sub.status !== "cancelled" && !sub.cancelAtPeriodEnd && !!sub.providerSubscriptionId && (sub.mode === undefined || sub.mode === mode);
+    return sub.status !== "ended" && sub.status !== "cancelled" && !sub.trialHold && !sub.cancelAtPeriodEnd && !!sub.providerSubscriptionId && (sub.mode === undefined || sub.mode === mode);
   }
   function closeAccount(account: AccountRef, input: { destroyDesktopsNow: boolean }) {
     return serialized(account.id, async () => {
@@ -221,6 +222,8 @@ export function createBillingService(options: BillingServiceOptions) {
       });
     }
     await step("desktops", () => {
+      // a paused trial's renewal is already off, or waits in the queue for it
+      for (const sub of state.subscriptions) if (sub.accountId === account.id && sub.trialHold) { sub.cancelAtPeriodEnd = true; sub.updatedAt = now(); sub.version++; }
       for (const cloud of clouds.list(account.id, true)) if (cloud.status !== "destroyed") {
         if (cloud.status === "checkout") { clouds.abandon(cloud.id); continue; }
         clouds.setReview(cloud.id, false);
@@ -322,9 +325,14 @@ export function createBillingService(options: BillingServiceOptions) {
       for (const entry of state.providerCancels!) if (entry.completedAt === null) {
         try {
           if (entry.immediately) await cancelledAtProvider(entry.id);
-          else await provider.cancelAtPeriodEnd(entry.id, true);
+          // one it won't stop renewing is ended there instead: nothing may charge it by itself
+          else await provider.cancelAtPeriodEnd(entry.id, true).catch(error => { if (error instanceof BillingProviderError && error.code === "refused") return cancelledAtProvider(entry.id); throw error; });
           entry.completedAt = now(); store.commit();
         } catch (error) { console.warn(`billing: cancelling ${entry.id} at the provider failed, retried later (${(error as Error).message})`); failed ??= error; }
+      }
+      for (const sub of state.subscriptions.filter(row => row.trialResumed?.pending)) {
+        try { await renewAgain(sub.id); }
+        catch (error) { console.warn(`billing: renewing the resumed trial ${sub.id} at the provider failed, retried later (${(error as Error).message})`); failed ??= error; }
       }
       for (const entry of state.duplicates!) {
         if (entry.cancelledAt === null) { await cancelledAtProvider(entry.id); entry.cancelledAt = now(); store.commit(); }
@@ -431,11 +439,14 @@ export function createBillingService(options: BillingServiceOptions) {
     if (providerCustomerId) { entry.providerCustomerId = providerCustomerId; releaseDeletedCustomers(providerCustomerId); }
     return entry;
   }
+  /** a paused trial reads as one that is over: its paid time stops at the pause, which is what every app's own check goes by */
+  const periodEndOf = (sub: StoredSubscription) => sub.trialHold && sub.currentPeriodEnd !== null ? Math.min(sub.currentPeriodEnd, sub.trialHold.since) : sub.currentPeriodEnd;
   function view(sub: StoredSubscription): SubscriptionView {
     return copy({ id: sub.id, cart: sub.cart, bundle: quote(sub.cart, config).bundle, lines: sub.lines, totalCents: sub.totalCents, status: sub.status,
-      licenseId: sub.licenseId, cloudId: sub.cloudId, currentPeriodEnd: sub.currentPeriodEnd, cancelAtPeriodEnd: sub.cancelAtPeriodEnd, createdAt: sub.createdAt,
-      ...(sub.trialEndsAt !== undefined && now() < sub.trialEndsAt ? { trialEndsAt: sub.trialEndsAt } : {}),
-      ...(sub.status === "payment_problem" && sub.paymentProblem && !sub.cancelAtPeriodEnd ? { fixBy: sub.paymentProblem.fixBy, ...(sub.paymentProblem.trial ? { trialUnpaid: true as const } : {}) } : {}),
+      licenseId: sub.licenseId, cloudId: sub.cloudId, currentPeriodEnd: periodEndOf(sub), cancelAtPeriodEnd: sub.cancelAtPeriodEnd, createdAt: sub.createdAt,
+      ...(sub.trialEndsAt !== undefined && !sub.trialHold && now() < sub.trialEndsAt ? { trialEndsAt: sub.trialEndsAt } : {}),
+      ...(sub.status === "payment_problem" && sub.paymentProblem && !sub.cancelAtPeriodEnd ? { fixBy: sub.paymentProblem.fixBy, ...(sub.paymentProblem.trial ? { trialUnpaid: true as const } : {}),
+        ...(sub.trialHold ? { trialHold: { since: sub.trialHold.since } } : {}) } : {}),
       ...(sub.scheduledChange ? { scheduledChange: { cart: sub.scheduledChange.cart, bundle: quote(sub.scheduledChange.cart, config).bundle, totalCents: sub.scheduledChange.totalCents, at: sub.scheduledChange.at } } : {}) });
   }
   /** the free days a first cloud plan of this account starts with: one trial per account, and per email across accounts
@@ -450,10 +461,11 @@ export function createBillingService(options: BillingServiceOptions) {
     return state.subscriptions.some(sub => owners.has(sub.accountId) && usedPlan(sub)) ? null : config.trial.days;
   }
   const trialSize = (cart: Pick<Cart, "desktop">) => cart.desktop.kind === "shared_s" ? "small" as const : "large" as const;
-  function trialDays(account: AccountRef | null, cart?: Cart): number | null {
+  /** `starting`: at the checkout itself, where what analytics saw of the person counts too */
+  function trialDays(account: AccountRef | null, cart?: Cart, starting = false): number | null {
     const days = firstTrial(account, cart);
     if (days === null || !account || !guard) return days;
-    const allowed = guard.allowed(account);
+    const allowed = guard.allowed(account, starting);
     return (cart ? allowed[trialSize(cart)] : allowed.small) ? days : null;
   }
   /** the free days on this account's page or app, and the desktops they cover when that is not all of them. what it leaves out
@@ -469,19 +481,20 @@ export function createBillingService(options: BillingServiceOptions) {
   /** why this account's newest trial was ended before it ran, for the app's offer; a week after, nothing */
   function trialRefusal(account: AccountRef): TrialRefusal | "card_region" | null {
     const latest = state.checkouts.filter(checkout => checkout.accountId === account.id && checkout.trialDays !== undefined).sort((a, b) => b.createdAt - a.createdAt)[0];
-    return latest?.trialRefused && latest.createdAt > now() - 7 * day ? latest.trialCardRegion ? "card_region" : latest.trialRefused : null;
+    return latest?.trialRefused && latest.createdAt > now() - 7 * day ? latest.trialCardRegion || latest.trialCardGroup ? "card_region" : latest.trialRefused : null;
   }
   const cardKey = (card: ProviderCard) => createHash("sha256").update(`trial-card\n${card.network}\n${card.last4}\n${card.country ?? ""}\n${card.exp ?? ""}`).digest("base64url").slice(0, 32);
   /** a trial checkout's first payment, the provider's card check: a prepaid card, a UnionPay card issued in China or a card that already ran a trial on
    *  another account, ends the trial before it runs. that account may still buy the plan, paid from day one */
   function checkTrialCard(checkout: StoredCheckout, card: ProviderCard) {
     const key = cardKey(card);
-    checkout.card = { key, type: card.type, country: card.country };
+    checkout.card = { key, type: card.type, country: card.country, network: card.network };
     const ran = (other: StoredCheckout) => other.id !== checkout.id && other.accountId !== checkout.accountId && other.card?.key === key && other.trialDays !== undefined && !other.trialRefused
       && state.subscriptions.some(sub => sub.checkoutId === other.id && usedPlan(sub));
     const region = card.network === "unionpay" && card.country === "CN";
     if (region) checkout.trialCardRegion = true;
-    const refusal: TrialRefusal | null = region ? "card_used" : card.type === "prepaid" ? "prepaid" : state.checkouts.some(ran) ? "card_used" : null;
+    let refusal: TrialRefusal | null = region ? "card_used" : card.type === "prepaid" ? "prepaid" : state.checkouts.some(ran) ? "card_used" : null;
+    if (!refusal && guard?.card(checkout, checkout.card)) { checkout.trialCardGroup = true; refusal = "card_used"; }
     if (refusal) { checkout.trialRefused = refusal; refuseTrial(checkout); }
   }
   /** ends a refused trial's subscription here and at the provider before anything is charged. a cloud that already
@@ -491,7 +504,7 @@ export function createBillingService(options: BillingServiceOptions) {
     if (checkout.providerSubscriptionId) queueProviderCancel(checkout.providerSubscriptionId, true);
     const sub = state.subscriptions.find(row => row.checkoutId === checkout.id);
     if (!sub || sub.status === "ended") return;
-    delete sub.trialEndsAt; sub.currentPeriodStart = null; sub.currentPeriodEnd = null; sub.cancelAtPeriodEnd = false; sub.trialRefused = checkout.trialRefused; if (checkout.trialCardRegion) sub.trialCardRegion = true;
+    delete sub.trialEndsAt; sub.currentPeriodStart = null; sub.currentPeriodEnd = null; sub.cancelAtPeriodEnd = false; sub.trialRefused = checkout.trialRefused; if (checkout.trialCardRegion) sub.trialCardRegion = true; if (checkout.trialCardGroup) sub.trialCardGroup = true;
     const started = sub.cloudId !== null && clouds.get(sub.cloudId)?.status !== "checkout";
     if (!started) dropNeverPaid(sub, checkout);
     else endSubscription(sub, checkout.email);
@@ -511,10 +524,11 @@ export function createBillingService(options: BillingServiceOptions) {
   const bought = (sub: StoredSubscription) => !sub.review && sub.source !== "admin_comp" && sub.source !== "ops_grant";
   /** the free trial this cloud runs on, for an account that never paid for anything. a paying customer's cloud, a grant, a
    *  comp, App Review's cloud and a trial already past its end (its first charge may be on its way) are never one */
-  function freeTrialOf(cloud: StoredCloud): StoredSubscription | null {
+  function freeTrialOf(cloud: StoredCloud, paused = false): StoredSubscription | null {
     const sub = state.subscriptions.find(row => row.id === cloud.subscriptionId);
     if (!sub || sub.cloudId !== cloud.id || sub.accountId !== cloud.accountId || cloud.review || cloud.ended || cloud.reopenedUntil !== undefined) return null;
-    if (!bought(sub) || !inTrial(sub) || closureFor(sub.accountId)) return null;
+    if (!bought(sub) || closureFor(sub.accountId)) return null;
+    if (!inTrial(sub) && !(paused && sub.trialHold && now() < (sub.trialEndsAt ?? 0))) return null;
     return state.invoices.some(row => row.accountId === sub.accountId && row.status !== "failed" && row.amountCents > 0) ? null : sub;
   }
   /** a blocked trial's plan is over at the provider before anything is charged, and here at the trial's end; its files stay
@@ -523,6 +537,9 @@ export function createBillingService(options: BillingServiceOptions) {
     const before = copy(state);
     try {
       if (heldAtProvider(sub)) queueProviderCancel(sub.providerSubscriptionId!, true);
+      // proven abuse on a paused trial: it is a blocked one from here on
+      if (sub.trialHold) { delete sub.trialHold; delete sub.paymentProblem; sub.status = "active"; if (sub.cloudId) cloudAction({ kind: "payment", cloudId: sub.cloudId, problem: false }); }
+      delete sub.trialResumed;
       sub.cancelAtPeriodEnd = true; sub.providerEndedAt ??= now(); delete sub.pendingChange; delete sub.scheduledChange; sub.updatedAt = now(); sub.version++;
       for (const row of state.winbacks!) if (row.subscriptionId === sub.id && row.sentAt === null) row.skipped = "closed";
       guard?.blocked(sub.accountId); also?.();
@@ -535,8 +552,8 @@ export function createBillingService(options: BillingServiceOptions) {
     let cancelled = 0;
     for (const cloud of clouds.all?.() ?? []) {
       if (!abusive(cloud)) continue;
-      const sub = freeTrialOf(cloud);
-      if (!sub || !heldAtProvider(sub)) continue;
+      const sub = freeTrialOf(cloud, true);
+      if (!sub || !sub.trialHold && !heldAtProvider(sub)) continue;
       // a change sent a moment ago may be being charged right now: asked again once it settled
       if (sub.pendingChange && (sub.pendingChange.at ?? 0) > now() - PENDING_CHANGE_TTL_MS) continue;
       const email = state.customers.find(row => row.accountId === sub.accountId)?.email || state.checkouts.find(row => row.id === sub.checkoutId)?.email;
@@ -554,7 +571,7 @@ export function createBillingService(options: BillingServiceOptions) {
    *  again at any point: the lock is marked answered last */
   function abuseLocked(cloud: StoredCloud, reason: string | null, since: number): boolean {
     if (guard?.mode !== "on" || !reason?.startsWith("abuse_") || !cloud.backend) return false;
-    const sub = freeTrialOf(cloud), lock = `${cloud.id}:${since}`;
+    const sub = freeTrialOf(cloud, true), lock = `${cloud.id}:${since}`;
     // the card may be being charged for it right now: asked again once the provider answered
     if (sub?.pendingChange) return false;
     const email = sub && (state.customers.find(row => row.accountId === sub.accountId)?.email || state.checkouts.find(row => row.id === sub.checkoutId)?.email);
@@ -587,8 +604,129 @@ export function createBillingService(options: BillingServiceOptions) {
     cancelBlockedTrials();
     // a blocked trial's cancel the provider did not take yet must land before the trial's end
     const waiting = new Set(state.providerCancels!.filter(row => row.completedAt === null).map(row => row.id));
-    if (waiting.size && state.subscriptions.some(sub => sub.status === "active" && sub.providerEndedAt !== undefined && sub.providerSubscriptionId !== null && waiting.has(sub.providerSubscriptionId))) kickProviderCancels();
+    if (waiting.size && state.subscriptions.some(sub => sub.trialHold ? waiting.has(sub.providerSubscriptionId ?? "") : sub.status === "active" && sub.providerEndedAt !== undefined && sub.providerSubscriptionId !== null && waiting.has(sub.providerSubscriptionId))) kickProviderCancels();
+    else if (state.subscriptions.some(sub => sub.trialResumed?.pending)) kickProviderCancels();
+    tellHolds();
     return blocked;
+  }
+  /** one look of the watcher at a cloud's machine (trial-use.ts). true when the trial is paused now, so its machine should stop */
+  function trialUse(cloud: StoredCloud, use: MachineUse, work: HomeWork | null): boolean {
+    const live = state.subscriptions.find(row => row.id === cloud.subscriptionId);
+    if (live?.trialHold && live.cloudId === cloud.id) return true;
+    if (!guard || cloud.suspended !== null || use.serverId !== cloud.serverId) return false;
+    const sub = freeTrialOf(cloud);
+    // the card may be being charged right now, for a change or at the trial's end
+    if (!sub || sub.pendingChange || sub.trialEndsAt! - now() < guard.endMs) return false;
+    const email = state.customers.find(row => row.accountId === sub.accountId)?.email || state.checkouts.find(row => row.id === sub.checkoutId)?.email;
+    if (!email) return false;
+    const seen = guard.look(sub, email, cloud, use, work);
+    if (!seen) return false;
+    if (seen.due) { holdTrial(sub, seen.look); return true; }
+    if (seen.changed) store.changed();
+    return false;
+  }
+  /** pauses a trial: its cloud stops with its files kept, the provider is told not to renew it, and it reads as a trial that is
+   *  over. One commit holds all of it; the cloud's stop and the provider's cancel wait in their queues, so a crash finishes later */
+  function holdTrial(sub: StoredSubscription, look: UseLook) {
+    const before = copy(state), at = now(), end = sub.trialEndsAt!;
+    try {
+      sub.trialHold = { since: at, score: look.score, signals: look.signals, percent: look.percent, ...(sub.cancelAtPeriodEnd ? { cancelled: true as const } : {}) };
+      // the date its data would have gone had the trial run out by itself
+      sub.paymentProblem = { since: at, fixBy: end + (sub.cancelAtPeriodEnd ? config.graceDays : TRIAL_DATA_DAYS) * day, sent: ["first"], trial: true };
+      sub.status = "payment_problem"; sub.cancelAtPeriodEnd = false; delete sub.trialResumed; delete sub.scheduledChange;
+      if (heldAtProvider(sub)) queueProviderCancel(sub.providerSubscriptionId!);
+      const license = state.licenses.find(row => row.id === sub.licenseId); if (license) { license.status = "grace"; license.validUntil = at; }
+      if (sub.cloudId) cloudAction({ kind: "payment", cloudId: sub.cloudId, problem: true });
+      sub.updatedAt = at; sub.version++;
+      store.commit();
+    } catch (error) { Object.assign(state, before); throw error; }
+    console.warn(`billing: WARN the free trial on cloud ${sub.cloudId} is paused (${look.score} points: ${look.signals.join(", ")}); nothing is charged and its files are kept`);
+    try { options.trials?.onDecision?.({ action: "trial.paused", accountId: sub.accountId, ...(sub.cloudId ? { cloudId: sub.cloudId } : {}), score: look.score, signals: look.signals.join(" ") }); } catch { console.warn("billing: a trial decision was not recorded"); }
+    tellHolds(); flushCloudActions(); kickProviderCancels();
+  }
+  /** the operator hears of each pause once, also when a restart cut in between */
+  function tellHolds() {
+    const due = state.subscriptions.filter(sub => sub.trialHold && !sub.trialHold.told);
+    if (!due.length || !options.trials?.onPause) return;
+    for (const sub of due) {
+      const { since, score, signals, percent } = sub.trialHold!;
+      try { options.trials.onPause({ accountId: sub.accountId, cloudId: sub.cloudId ?? "", since, score, line: guard?.line ?? score, signals, percent }); }
+      catch (error) { console.warn(`billing: telling of a paused trial failed, tried again (${(error as Error).message})`); continue; }
+      sub.trialHold!.told = true;
+    }
+    store.commit();
+  }
+  /** a paused trial runs again. `giveBack`: the time it lost is added to its end. nothing is charged before the new end */
+  function liftHold(sub: StoredSubscription, giveBack: boolean) {
+    const hold = sub.trialHold!, lostMs = giveBack ? Math.max(0, now() - hold.since) : 0, quit = sub.cancelAtPeriodEnd || hold.cancelled === true;
+    delete sub.trialHold; delete sub.paymentProblem; sub.status = "active";
+    sub.trialEndsAt = sub.trialEndsAt! + lostMs; sub.currentPeriodEnd = Math.max(sub.currentPeriodEnd ?? 0, sub.trialEndsAt);
+    // off until the provider renews it again from the new date (renewAgain); one the provider or its owner ended stays off
+    const again = giveBack && !quit && heldAtProvider(sub);
+    sub.cancelAtPeriodEnd = quit || giveBack;
+    if (giveBack) sub.trialResumed = { at: now(), lostMs, ...(again ? { pending: true as const } : {}) };
+    const email = state.checkouts.find(row => row.id === sub.checkoutId)?.email ?? "";
+    refreshLicense(sub, email);
+    if (sub.cloudId) {
+      cloudAction({ kind: "payment", cloudId: sub.cloudId, problem: false });
+      cloudAction(sub.cancelAtPeriodEnd ? { kind: "schedule", cloudId: sub.cloudId, at: sub.currentPeriodEnd + config.graceDays * day } : { kind: "keep", cloudId: sub.cloudId });
+    }
+    sub.updatedAt = now(); sub.version++;
+    return lostMs;
+  }
+  /** tells the provider to renew a resumed trial again: its first charge is moved to the new end before the renewal is turned back
+   *  on, so no order of failures charges early. one the provider already ended, or won't change, runs its time here and ends without a charge */
+  async function renewAgain(subscriptionId: string) {
+    const find = () => state.subscriptions.find(row => row.id === subscriptionId && row.trialResumed?.pending && row.status === "active");
+    const sub = find();
+    const done = (renews: boolean, over = false) => {
+      const row = find();
+      if (!row) return;
+      delete row.trialResumed!.pending;
+      if (over) row.providerEndedAt ??= now();
+      if (renews) { row.cancelAtPeriodEnd = false; const license = state.licenses.find(item => item.id === row.licenseId); if (license) license.validUntil = row.currentPeriodEnd; if (row.cloudId) cloudAction({ kind: "keep", cloudId: row.cloudId }); }
+      row.updatedAt = now(); row.version++; store.commit(); flushCloudActions();
+    };
+    if (!sub) return;
+    const id = sub.providerSubscriptionId!, until = sub.trialEndsAt!, ended = () => cancelledAtProvider(id).then(() => done(false, true));
+    if (!heldAtProvider(sub) || until <= now()) return ended();
+    try {
+      const { status } = await provider.subscription(id);
+      if (status === "cancelled" || status === "expired" || status === "failed") return done(false, true);
+      if (!provider.setNextBillingDate) return ended();
+      await provider.setNextBillingDate(id, until);
+      if (!find()) return;
+      await provider.cancelAtPeriodEnd(id, false);
+      // its owner cancelled, or it was blocked, while the provider answered
+      if (!find()) { queueProviderCancel(id, true); store.commit(); return; }
+    } catch (error) {
+      if (!(error instanceof BillingProviderError) || error.code !== "refused") throw error;
+      console.warn(`billing: WARN the provider won't renew the resumed trial ${sub.id} again: it runs to its new end and ends there without a charge`);
+      return ended();
+    }
+    done(true);
+  }
+  /** the operator's word for an account: never scored again, and a paused trial of it runs again with the time it lost */
+  function allowTrial(account: AccountRef) {
+    const paused = closureFor(account.id) ? [] : state.subscriptions.filter(sub => sub.accountId === account.id && sub.trialHold);
+    if (!guard && !paused.length) fail(503, "unavailable");
+    const before = copy(state);
+    const resumed: Array<{ subscriptionId: string; cloudId: string | null; lostMs: number; trialEndsAt: number }> = [];
+    try {
+      guard?.allow(account.id);
+      for (const sub of paused) {
+        // a cancel the provider was not told yet is not told any more
+        state.providerCancels = state.providerCancels!.filter(row => row.id !== sub.providerSubscriptionId || row.completedAt !== null || row.immediately);
+        const lostMs = liftHold(sub, true);
+        // a checkout opened to buy the paused cloud back has nothing to bring back any more
+        for (const row of state.checkouts) if (row.accountId === account.id && row.status === "open" && row.revive && row.cloudId === sub.cloudId) row.status = "expired";
+        resumed.push({ subscriptionId: sub.id, cloudId: sub.cloudId, lostMs, trialEndsAt: sub.trialEndsAt! });
+      }
+      store.commit();
+    } catch (error) { Object.assign(state, before); throw error; }
+    for (const row of resumed) options.trials?.onDecision?.({ action: "trial.resumed", accountId: account.id, ...(row.cloudId ? { cloudId: row.cloudId } : {}) });
+    if (resumed.length) { flushCloudActions(); kickProviderCancels(); void clouds.reconcile().catch(() => {}); }
+    return { trialDays: trialDays(account), resumed: resumed[0] ?? null };
   }
   /** a subscription that ran: live now, or ever had a period, a trial or a payment. one whose checkout's card check or
    *  first payment failed ended before any of that and spent nothing */
@@ -599,7 +737,7 @@ export function createBillingService(options: BillingServiceOptions) {
   function cap(accountId: string) { if (clouds.list(accountId, true).filter(cloud => cloud.status !== "destroyed").length >= config.maxCloudsPerAccount) fail(409, "cap"); }
   /** a live subscription this cart would duplicate: the same plan, or a second work license */
   function duplicateOf(accountId: string, cart: Cart, exceptProviderId: string | null = null) {
-    return state.subscriptions.find(sub => sub.accountId === accountId && ["pending", "active", "payment_problem"].includes(sub.status)
+    return state.subscriptions.find(sub => sub.accountId === accountId && ["pending", "active", "payment_problem"].includes(sub.status) && !sub.trialHold
       && (exceptProviderId === null || sub.providerSubscriptionId !== exceptProviderId)
       && (sameCart(sub.cart, cart) || cart.license.kind !== "none" && sub.cart.license.kind !== "none")) ?? null;
   }
@@ -607,9 +745,22 @@ export function createBillingService(options: BillingServiceOptions) {
   function revivableCloud(accountId: string, cart: Cart) {
     if (cart.desktop.kind === "none") return null;
     const plan = desktopPlan(cart);
+    const paused = clouds.list(accountId, true).find(cloud => pausedOn(cloud.id) && canRevive(cloud.id, plan));
+    if (paused) return paused;
     return clouds.list(accountId, true).filter(cloud => cloud.ended && clouds.revivable(cloud.id, plan)
       && !state.subscriptions.some(sub => sub.cloudId === cloud.id && sub.status !== "ended"))
       .sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0))[0] ?? null;
+  }
+  /** the paused trial this cloud waits on, if any */
+  const pausedOn = (cloudId: string) => state.subscriptions.find(sub => sub.cloudId === cloudId && sub.trialHold && sub.status === "payment_problem") ?? null;
+  const canRevive = (cloudId: string, plan: DesktopPlan) => clouds.revivable(cloudId, plan, { paused: pausedOn(cloudId) !== null });
+  /** a paid plan takes a paused trial's place: the trial ends here and at the provider, and its cloud goes over to the plan */
+  function replacePaused(accountId: string, cloudId: string) {
+    const sub = pausedOn(cloudId);
+    if (!sub || sub.accountId !== accountId) return;
+    if (heldAtProvider(sub)) queueProviderCancel(sub.providerSubscriptionId!, true);
+    endSubscription(sub, state.checkouts.find(row => row.id === sub.checkoutId)?.email ?? ""); sub.updatedAt = now(); sub.version++;
+    record(draft({ key: `subscription.expired:${sub.providerSubscriptionId ?? sub.id}`, at: now(), type: "subscription.expired", via: "app", ...subFields(sub), status: "ended", reason: "trial_replaced" }));
   }
   /** a signed event for a cart checkout of ours whose account already has this plan under another provider subscription */
   function duplicateEvent(event: Extract<BillingEvent, { kind: "subscription" | "payment" }>, checkout: StoredCheckout): event is typeof event & { subscriptionId: string } {
@@ -632,7 +783,7 @@ export function createBillingService(options: BillingServiceOptions) {
     if (checkout.cloudId && !checkout.revive && !checkout.subscriptionId) clouds.abandon(checkout.cloudId);
   }
   function licenseAvailable(accountId: string, cart: Cart, except?: string) {
-    if (cart.license.kind !== "none" && state.subscriptions.some(sub => sub.accountId === accountId && sub.id !== except && sub.status !== "ended" && sub.cart.license.kind !== "none")) fail(409, "already_subscribed");
+    if (cart.license.kind !== "none" && state.subscriptions.some(sub => sub.accountId === accountId && sub.id !== except && sub.status !== "ended" && !sub.trialHold && sub.cart.license.kind !== "none")) fail(409, "already_subscribed");
   }
   function refreshLicense(sub: StoredSubscription, email: string) {
     let license = state.licenses.find(license => license.id === sub.licenseId);
@@ -683,7 +834,7 @@ export function createBillingService(options: BillingServiceOptions) {
   }
   /** plans the provider already ended in their trial, ended here once the trial is over */
   function endCancelledTrials() {
-    const due = state.subscriptions.filter(sub => sub.providerEndedAt !== undefined && sub.status !== "ended" && (sub.currentPeriodEnd ?? 0) <= now() && !closureFor(sub.accountId));
+    const due = state.subscriptions.filter(sub => sub.providerEndedAt !== undefined && sub.status !== "ended" && !(sub.trialHold && !sub.cancelAtPeriodEnd) && (sub.currentPeriodEnd ?? 0) <= now() && !closureFor(sub.accountId));
     if (!due.length) return 0;
     const before = copy(state);
     try {
@@ -813,7 +964,7 @@ export function createBillingService(options: BillingServiceOptions) {
     if ((event.type === "active" || event.type === "renewed") && (event.nextBillingAt === null || event.nextBillingAt <= now())) return;
     if (!sub && checkout?.cart && checkout.kind === "cart" && !checkout.subscriptionId) {
       const previousCloud = checkout.cloudId ? clouds.get(checkout.cloudId) : null;
-      const lost = checkout.revive ? !clouds.revivable(checkout.cloudId!, desktopPlan(checkout.cart)) : previousCloud?.status === "destroyed";
+      const lost = checkout.revive ? !canRevive(checkout.cloudId!, desktopPlan(checkout.cart)) : previousCloud?.status === "destroyed";
       if (event.type === "active" && lost && previousCloud && checkout.cart.desktop.kind !== "none") {
         delete checkout.revive;
         checkout.cloudId = `c${randomBytes(12).toString("hex")}`;
@@ -830,6 +981,7 @@ export function createBillingService(options: BillingServiceOptions) {
     if (checkout.trialRefused) { refuseTrial(checkout); return; }
     customer(sub.accountId, checkout.email, event.customerId);
     sub.lastEventAt = at;
+    if (sub.trialHold && !pausedEvent(sub, event)) { sub.updatedAt = now(); sub.version++; return; }
     const changing = ["plan_changed", "active", "renewed"].includes(event.type) && event.status === "active";
     if (sub.pendingChange && changing && matchesProduct(event, sub.pendingChange.products)) applyChange(sub, sub.pendingChange, checkout.email, event.nextBillingAt);
     // a scheduled change lands with the renewal that bills it; a renewal of the old plan past its date means the provider dropped it
@@ -854,6 +1006,7 @@ export function createBillingService(options: BillingServiceOptions) {
       if (trialStarts && sub.currentPeriodEnd !== null) { sub.currentPeriodStart = now(); sub.trialEndsAt = sub.currentPeriodEnd; if (checkout.trialSmall) sub.trialSmall = true; flagTrial(sub, checkout); guard?.ran(checkout); }
       refreshLicense(sub, checkout.email);
       if (sub.cloudId && sub.cart.desktop.kind !== "none") {
+        if (first && checkout.revive && sub.cloudId === checkout.cloudId) replacePaused(sub.accountId, sub.cloudId);
         if (first) cloudAction({ kind: checkout.revive && sub.cloudId === checkout.cloudId ? "revive" : "activate", cloudId: sub.cloudId, subscriptionId: sub.id, plan: desktopPlan(sub.cart) });
         cloudAction({ kind: "payment", cloudId: sub.cloudId, problem: false });
         if (!sub.cancelAtPeriodEnd) cloudAction({ kind: "keep", cloudId: sub.cloudId });
@@ -888,6 +1041,19 @@ export function createBillingService(options: BillingServiceOptions) {
     }
     sub.updatedAt = now(); sub.version++;
   }
+  /** an event of a paused trial's subscription: true when it goes on as usual. the provider ending it, or repeating what it was, changes
+   *  nothing here; a charge that beat our cancel is the person's money, so they get the plan they paid for */
+  function pausedEvent(sub: StoredSubscription, event: Extract<BillingEvent, { kind: "subscription" }>): boolean {
+    if (event.type === "cancelled" || event.type === "expired") { sub.providerEndedAt ??= now(); return false; }
+    if (event.type === "on_hold" || event.type === "failed") { if (heldAtProvider(sub)) queueProviderCancel(event.subscriptionId, true); return false; }
+    if (event.type !== "renewed" || event.nextBillingAt === null || event.nextBillingAt <= sub.trialEndsAt!) return false;
+    paidWhilePaused(sub); return true;
+  }
+  function paidWhilePaused(sub: StoredSubscription) {
+    console.warn(`billing: WARN the paused trial ${sub.id} was charged before its cancel landed: the plan runs again`);
+    liftHold(sub, false);
+    state.providerCancels = state.providerCancels!.filter(row => row.id !== sub.providerSubscriptionId || row.completedAt !== null);
+  }
   function applyPayment(event: Extract<BillingEvent, { kind: "payment" }>) {
     let sub = state.subscriptions.find(sub => sub.providerSubscriptionId === event.subscriptionId);
     const checkout = state.checkouts.find(checkout => checkout.id === (sub?.checkoutId ?? event.checkoutId));
@@ -919,6 +1085,7 @@ export function createBillingService(options: BillingServiceOptions) {
       const row = state.subscriptions.find(row => row.checkoutId === checkout.id);
       if (row && !checkout.trialRefused) flagTrial(row, checkout);
     }
+    if (sub?.trialHold && event.type === "succeeded" && event.amountCents > 0) paidWhilePaused(sub);
     settleRefunds(event.paymentId);
   }
   // the tax inside a charge in its own currency (prices are tax exclusive), kept so revenue can count before tax
@@ -1192,7 +1359,7 @@ export function createBillingService(options: BillingServiceOptions) {
   }
   function retryDue(sub: StoredSubscription) {
     const problem = sub.paymentProblem, attempt = problem?.retries ?? 0;
-    if (sub.status !== "payment_problem" || !problem || sub.cancelAtPeriodEnd || !sub.providerSubscriptionId || closureFor(sub.accountId)) return null;
+    if (sub.status !== "payment_problem" || !problem || sub.trialHold || sub.cancelAtPeriodEnd || !sub.providerSubscriptionId || closureFor(sub.accountId)) return null;
     if (retryMode === "off" || retryMode === "paid" && (problem.trial || unpaidTrial(sub))) return null;
     if (attempt >= PAYMENT_RETRY_DAYS.length || now() >= problem.fixBy || now() < problem.since + PAYMENT_RETRY_DAYS[attempt] * day) return null;
     // retries stay spaced from the last one sent, even when several are past due
@@ -1217,7 +1384,7 @@ export function createBillingService(options: BillingServiceOptions) {
     if (closureFor(account.id)) fail(409, "billing_active");
     if (!item || typeof item !== "object" || item.kind !== "cart") fail(400, "invalid_request");
     const url = returnUrl(input.returnPath);
-    const looking = guard && !input.operator && firstTrial(account) !== null ? guard.ready(account) : undefined;
+    const looking = guard && !input.operator && firstTrial(account) !== null ? guard.ready(account, true) : undefined;
     if (looking) await looking;
     const source = input.operator?.source ?? checkoutSource(input.source);
     expireCheckouts(account.id, input.operator !== undefined);
@@ -1239,9 +1406,9 @@ export function createBillingService(options: BillingServiceOptions) {
     if (((item.name !== undefined && (typeof item.name !== "string" || !item.name.trim() || item.name.trim().length > 100)) || (item.color !== undefined && !CLOUD_SWATCHES.includes(item.color)))) fail(400, "invalid_request");
     if (reused) return { v: 1, checkoutId: reused.id, checkoutUrl: reused.url!, cloudId: reused.cloudId, revives: reused.revive === true };
     const lines = providerCart(cart);
-    const first = input.operator ? null : firstTrial(account, cart), trial = first === null ? null : trialDays(account, cart);
+    const first = input.operator ? null : firstTrial(account, cart), trial = first === null ? null : trialDays(account, cart, true);
     if (first !== null && guard) {
-      const size = trialSize(cart), allowed = guard.allowed(account);
+      const size = trialSize(cart), allowed = guard.allowed(account, true);
       guard.noted(account, size); store.commit();
       // nobody is taken to a page that charges today after a button that said free: said once, then the next click buys it
       if (trial === null && !guard.told(account.id, size)) {
@@ -1257,7 +1424,7 @@ export function createBillingService(options: BillingServiceOptions) {
     if (cart.desktop.kind !== "none" && !revive) cap(account.id);
     const cloud = revive ?? (cart.desktop.kind !== "none" ? clouds.order({ ...desktopPlan(cart), ...teamOf(cart, account.id, account.email), accountId: account.id, name: item.name?.trim() ?? "My Cloud", color: item.color ?? null, region: cart.desktop.region! }) : null);
     const entry: StoredCheckout = { id: id("chk"), accountId: account.id, email: emailOf(account.email), kind: "cart", cart,
-      cloudId: cloud?.id ?? null, ...(revive ? { revive: true } : {}), providerSessionId: null, url: null, status: "open", source, ...(trial ? { trialDays: trial, ...(guard && !guard.allowed(account).large ? { trialSmall: true as const } : {}) } : {}), createdAt: now(), openUntil: now() + config.checkoutOpenMinutes * 60_000,
+      cloudId: cloud?.id ?? null, ...(revive ? { revive: true } : {}), providerSessionId: null, url: null, status: "open", source, ...(trial ? { trialDays: trial, ...(guard && !guard.allowed(account, true).large ? { trialSmall: true as const } : {}) } : {}), createdAt: now(), openUntil: now() + config.checkoutOpenMinutes * 60_000,
       subscriptionId: null, amountCents: amount(quote(cart, config).totalCents), lines: quote(cart, config).lines };
     state.checkouts.push(entry); const owner = customer(account.id, account.email);
     if (!input.operator) record(draft({ key: `checkout.started:${entry.id}`, at: entry.createdAt, type: "checkout.started", via: "app", accountId: account.id, providerRef: entry.id,
@@ -1278,7 +1445,7 @@ export function createBillingService(options: BillingServiceOptions) {
   /** its cloud still runs: paid to a date ahead, or active past it because the renewal's event is late or nothing sends one.
    *  the managed backend keeps such a cloud up (retention.ts entitlementOf), so no app may call it stopped or free */
   function runsOn(sub: StoredSubscription): boolean {
-    if (sub.currentPeriodEnd === null) return false;
+    if (sub.currentPeriodEnd === null || sub.trialHold) return false;
     if (sub.currentPeriodEnd > now()) return true;
     const cloud = sub.cloudId === null ? null : clouds.get(sub.cloudId);
     return sub.status === "active" && !sub.cancelAtPeriodEnd && sub.providerEndedAt === undefined && !cloud?.ended && !(cloud?.endsAt !== undefined && cloud.endsAt <= now());
@@ -1323,6 +1490,11 @@ export function createBillingService(options: BillingServiceOptions) {
   async function setCancel(account: AccountRef, subscriptionId: string, cancel: boolean, survey?: CancelSurvey) {
     return serialized(account.id, async () => {
       let sub = editable(account.id, subscriptionId);
+      if (sub.trialResumed?.pending) {
+        // cancelled by its owner before the provider renews it again: it stays off. a keep waits for the renewal's own turn
+        if (cancel) { delete sub.trialResumed.pending; store.commit(); }
+        else { await drainProviderCancels(); sub = editable(account.id, subscriptionId); }
+      }
       if (!cancel && (sub.status !== "active" || sub.currentPeriodEnd === null || sub.currentPeriodEnd <= now() || sub.providerEndedAt !== undefined)) fail(409, "not_subscribed");
       const cancelledBefore = sub.cancelAtPeriodEnd;
       const answer = survey === undefined ? undefined : surveyOf(survey);
@@ -1598,7 +1770,7 @@ export function createBillingService(options: BillingServiceOptions) {
     const before = copy(state);
     try {
       sub.source = "admin_comp"; sub.totalCents = 0; sub.status = "active"; sub.cancelAtPeriodEnd = false;
-      delete sub.trialEndsAt; delete sub.paymentProblem; delete sub.pendingChange; delete sub.scheduledChange; delete sub.providerEndedAt;
+      delete sub.trialEndsAt; delete sub.trialHold; delete sub.trialResumed; delete sub.paymentProblem; delete sub.pendingChange; delete sub.scheduledChange; delete sub.providerEndedAt;
       if (sub.cloudId) { cloudAction({ kind: "payment", cloudId: sub.cloudId, problem: false }); cloudAction({ kind: "keep", cloudId: sub.cloudId }); }
       store.commit();
     } catch (error) { Object.assign(state, before); throw error; }
@@ -1675,7 +1847,8 @@ export function createBillingService(options: BillingServiceOptions) {
       clouds: clouds.list(account.id).filter(paidCloud).map(cloud => clouds.view(cloud)), invoices: invoices(account.id), retention: retentionView(account.id) };
   }
   function appState(account: AccountRef) {
-    const primary = state.subscriptions.find(sub => sub.accountId === account.id && sub.cart.desktop.kind !== "none" && ["active", "payment_problem", "cancelled"].includes(sub.status)) ?? null;
+    const live = state.subscriptions.filter(sub => sub.accountId === account.id && sub.cart.desktop.kind !== "none" && ["active", "payment_problem", "cancelled"].includes(sub.status));
+    const primary = live.find(sub => !sub.trialHold) ?? live[0] ?? null;
     const active = primary !== null && runsOn(primary);
     if (!active) {
       // an operator's no-charge reopen of an ended cloud: the app's entitlement runs with it, to its end
@@ -1830,7 +2003,7 @@ export function createBillingService(options: BillingServiceOptions) {
     trialOffer: guarded(trialOffer),
     /** resolves within a moment, whatever the lookup does */
     trialReady: guarded(async (account: AccountRef) => { if (guard && firstTrial(account) !== null) await guard.ready(account); }),
-    allowTrial: guarded((account: AccountRef) => { if (!guard) fail(503, "unavailable"); guard.allow(account.id); store.commit(); return trialDays(account); }),
+    allowTrial: guarded(allowTrial), trialUse: guarded(trialUse), trialLine: guard?.line ?? null,
     seenDevice: guarded((accountId: string, install: string) => { if (guard?.device(accountId, install)) store.changed(); }),
     trialNotes: guarded((): Map<string, TrialNote> => guard?.notes() ?? new Map()),
     abuseLocked: guarded(abuseLocked), freeTrial: guarded(freeTrial), answerLocks: guarded(answerLocks),
@@ -1840,6 +2013,9 @@ export function createBillingService(options: BillingServiceOptions) {
     feedback: guarded(feedback), retentionStep: guarded(retentionStep), cloudRetentionStep: guarded(cloudRetentionStep), retentionDiscount: guarded(retentionDiscount), previewChange: guarded(previewChange), change: guarded(change),
     operatorChange: guarded(operatorChange), setPeriodEnd: guarded(setPeriodEnd), leftover, compLeftover: guarded(compLeftover), moveRenewal: guarded(moveRenewal), endNow: guarded(endNow), mode,
     updateCard: guarded(async (account: AccountRef, subscriptionId: string, path?: string) => {
+      const paused = owned(account.id, subscriptionId);
+      // released apps' "upgrade" on a trial that is over asks for the card page: a paused trial has no charge to fix, so it is a new checkout
+      if (paused.trialHold && paused.status === "payment_problem") return { url: (await checkout(account, { kind: "cart", cart: paused.cart }, { source: "dash_billing", ...(path === undefined ? {} : { returnPath: path }) })).checkoutUrl };
       const url = returnUrl(path), sub = editable(account.id, subscriptionId);
       try { return await provider.updatePaymentMethod(sub.providerSubscriptionId!, url); }
       catch (error) { console.warn(`billing: the card page for subscription ${sub.id} (${sub.status}) did not open (${(error as Error).message})`); throw error; }

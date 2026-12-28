@@ -87,7 +87,7 @@ export function createAdminRoutes(ctx: BillingContext) {
       ...(["stopped", "ended"].includes(status) && c.destroyAt !== null ? { deleteAfter: c.destroyAt } : {}),
       removable: status === "ended" || status === "checkout",
       ...(isPrimary && runs ? { renewal: { trial: sub.trialEndsAt !== undefined, endsAt: sub.cancelAtPeriodEnd ? sub.currentPeriodEnd : null, keptDays: config.graceDays } } : {}),
-      ...(owing ? { payment: { fixBy: sub!.fixBy!, ...(sub!.trialUnpaid ? { trial: true } : {}) } } : {}),
+      ...(owing ? { payment: { fixBy: sub!.fixBy!, ...(sub!.trialUnpaid ? { trial: true } : {}), ...(sub!.trialHold ? { hold: sub!.trialHold } : {}) } } : {}),
       cancelAtPeriodEnd: sub?.cancelAtPeriodEnd ?? false, renewsAt: sub?.currentPeriodEnd ?? null };
   }
   /** `moves`: the app may move this computer's (or a server's) bots into this ready Cloud by itself; only its owner's */
@@ -163,7 +163,7 @@ export function createAdminRoutes(ctx: BillingContext) {
         const add = route === "clouds", cart = bundleCart(add ? data.tier : data.plan, add ? data.interval : "month");
         const source = add ? optionalText(data.source) : text(data.source);
         if (add && service.licenseCheck(account).license?.status === "active") cart.license = { kind: "none" };
-        if (!add && service.subscriptions(account.id).some(s => s.status !== "ended")) throw new BillingError(409, "already_subscribed");
+        if (!add && service.subscriptions(account.id).some(s => s.status !== "ended" && !s.trialHold)) throw new BillingError(409, "already_subscribed");
         const name = add ? cloudName(data.name) : undefined;
         const swatch = !add || data.color === undefined ? null : color(data.color);
         const answer = await service.checkout(account, { kind: "cart", cart, ...(name ? { name } : {}), ...(swatch ? { color: swatch } : {}) }, { source });

@@ -8,6 +8,7 @@ import type { BillingState, StoredSubscription } from "../billing/store.ts";
 import type { StoredWorkspace } from "../store.ts";
 import { isOpsMade } from "./money-mode.ts";
 import type { TrialNote } from "../billing/trial-guard.ts";
+import type { TrialRules } from "../billing/trial-risk.ts";
 import { paysOf, receivedIn, refundsOf } from "../analytics/subscriptions.ts";
 
 const DAY = 86_400_000;
@@ -23,7 +24,7 @@ export type Place = "this computer" | "own server" | "dusk cloud";
 /** a short name for a person that says nothing about who they are; the same account always gets the same one */
 export const handleOf = (accountId: string) => `p-${createHash("sha256").update(accountId).digest("hex").slice(0, 6)}`;
 
-type Sub = Pick<StoredSubscription, "id" | "accountId" | "status" | "cancelAtPeriodEnd" | "trialEndsAt" | "createdAt" | "currentPeriodStart" | "currentPeriodEnd" | "totalCents" | "cart" | "mode" | "review" | "source"> & Partial<Pick<StoredSubscription, "paymentProblem" | "trialFlags" | "trialRefused" | "trialCardRegion">>;
+type Sub = Pick<StoredSubscription, "id" | "accountId" | "status" | "cancelAtPeriodEnd" | "trialEndsAt" | "createdAt" | "currentPeriodStart" | "currentPeriodEnd" | "totalCents" | "cart" | "mode" | "review" | "source"> & Partial<Pick<StoredSubscription, "paymentProblem" | "trialHold" | "trialFlags" | "trialRefused" | "trialCardRegion" | "trialCardGroup">>;
 /** a subscription that counts: bought (no grant or review plan) and past its checkout; the view it is read through already holds one money mode */
 export const countsAsBought = (sub: Sub) => !isOpsMade(sub) && sub.status !== "pending";
 
@@ -49,7 +50,7 @@ export function statusLine(sub: Sub, now: number): string {
   const trial = inTrial ? `trial day ${Math.min(Math.max(1, Math.ceil((sub.trialEndsAt! - sub.createdAt) / DAY)), Math.floor((now - sub.createdAt) / DAY) + 1)} of ${Math.max(1, Math.ceil((sub.trialEndsAt! - sub.createdAt) / DAY))}` : null;
   if (bucket === "cancelling") return trial ? `${trial}, cancelling` : "cancelling";
   if (bucket === "cancelled") return "cancelled";
-  if (bucket === "payment_problem") return "payment problem";
+  if (bucket === "payment_problem") return sub.trialHold ? "trial paused" : "payment problem";
   return trial ?? "paid";
 }
 
@@ -101,20 +102,46 @@ export interface SubscriberRow {
 }
 const FLAG_LABEL: Record<NonNullable<Sub["trialFlags"]>[number], string> = { email_sibling: "address like another trial's", declined_first: "a card declined first" };
 function trialCheck(sub: Sub): string | null {
-  if (sub.trialRefused) return sub.trialCardRegion ? "trial refused: China UnionPay card" : sub.trialRefused === "prepaid" ? "trial refused: prepaid card" : "trial refused: card had a trial";
+  if (sub.trialRefused) return sub.trialCardRegion ? "trial refused: China UnionPay card" : sub.trialCardGroup ? "trial refused: a kind of card whose trials were just blocked" : sub.trialRefused === "prepaid" ? "trial refused: prepaid card" : "trial refused: card had a trial";
   return sub.trialFlags?.length ? `flagged: ${sub.trialFlags.map(flag => FLAG_LABEL[flag]).join(", ")}` : null;
 }
 const SIGNAL_WORDS: Record<string, string> = { own_domain: "own mail domain", disposable_domain: "throwaway mail domain", shared_mail_server: "mail server shared with other trials' domains", domain_repeat: "another trial from its domain today",
   sibling_address: "address like another's today", network_repeat: "another trial from its network today", network_crowd: "many trials from its network today", device_repeat: "app install had a trial",
   fresh_account: "minutes-old account", largest_size: "largest size", refused_card: "a card refused", refused_cards: "several cards refused", same_payer: "billing name like another trial's",
-  linked_blocked: "device or domain of a blocked account", near_blocked: "network of a blocked account", same_person: "same sign-in or mailbox had a trial" };
+  linked_blocked: "device or domain of a blocked account", near_blocked: "network of a blocked account", same_person: "same sign-in or mailbox had a trial",
+  no_client_activity: "no page or app activity ever seen", silent_app: "a desktop app signed in and never sent anything", quick_checkout: "checkout within minutes of the sign-up", email_signup: "signed up with an email code", scripted_signup: "no activity, an instant checkout and an email code together",
+  caught_card: "most trials on this kind of card were just blocked", caught_device: "most trials with this device name were just blocked", caught_domain: "most trials from this mail domain were just blocked",
+  unexplained_use: "the machine is busy with work no bot, job, browser or update explains", unexplained_hour: "for an hour", detached_program: "one program left running on its own holds it", no_bot_turn: "no bot worked",
+  long_connection: "that program keeps a long outside connection", signup_medium: "medium sign-up risk", signup_high: "high sign-up risk", caught_trait: "shares a card kind, device name or domain with trials just blocked" };
+const wordsOf = (signal: string) => SIGNAL_WORDS[signal] ?? signal.replace(/_/g, " ");
+export const factWords = (signals: readonly string[]) => signals.map(wordsOf).join(", ");
 /** the trial rules' view of a person in one line, or null when there is nothing to look at */
-export function trialRiskLine(note: TrialNote | undefined, emails: ReadonlyMap<string, string>): string | null {
-  if (!note) return null;
-  const words = note.signals.map(signal => SIGNAL_WORDS[signal] ?? signal.replace(/_/g, " "));
-  const parts = [note.blocked ? "blocked for abuse" : null, note.allowed ? "trial allowed by an admin" : null, note.level ? `${note.level} risk${words.length ? `: ${words.join(", ")}` : ""}` : null,
+export function trialRiskLine(note: TrialNote | undefined, emails: ReadonlyMap<string, string>, paused = false): string | null {
+  if (!note) return paused ? "trial paused" : null;
+  const words = note.signals.map(wordsOf);
+  const parts = [paused ? "trial paused" : null, note.blocked ? "blocked for abuse" : null, note.allowed ? "trial allowed by an admin" : null, note.level ? `${note.level} risk${words.length ? `: ${words.join(", ")}` : ""}` : null,
     note.linked.length ? `shares ${[...new Set(note.linked.flatMap(link => link.by))].join(", ")} with blocked ${note.linked.slice(0, 3).map(link => emails.get(link.accountId) ?? "deleted account").join(", ")}${note.linked.length > 3 ? ` and ${note.linked.length - 3} more` : ""}` : null];
   return parts.filter(Boolean).join(" · ") || null;
+}
+export interface TrialFact { fact: string; points: number; words: string }
+/** the trial rules' whole view of an account: what the sign-up scored, what the machine scored, and what was done about it */
+export interface TrialScore {
+  signup: { score: number; line: number; level: string | null; facts: TrialFact[] };
+  use: { score: number; line: number; looks: number; cloudId: string; at: number; busyPercent: number; facts: TrialFact[] } | null;
+  /** `resumed`: an operator's allow lifted a pause; `would_pause`: only recorded, the rules run in watch mode */
+  done: "none" | "refused" | "small_only" | "would_pause" | "paused" | "resumed" | "blocked" | "allowed"; since: number | null; gaveBackMs: number | null;
+}
+export function trialScore(note: TrialNote | undefined, subs: ReadonlyArray<Pick<StoredSubscription, "trialHold" | "trialResumed" | "trialRefused">>, rules: TrialRules): TrialScore | null {
+  const held = subs.find(sub => sub.trialHold)?.trialHold, resumed = subs.find(sub => sub.trialResumed)?.trialResumed;
+  if (!note && !held && !resumed) return null;
+  const facts = (signals: readonly string[], weights: Record<string, number>) => signals.map(fact => ({ fact, points: weights[fact] ?? 0, words: wordsOf(fact) })).sort((a, b) => b.points - a.points);
+  const use = note?.use;
+  const done = note?.blocked ? "blocked" : held ? "paused" : resumed ? "resumed" : note?.allowed ? "allowed" : use?.wouldAt !== undefined ? "would_pause"
+    : subs.some(sub => sub.trialRefused) || note?.level === "high" && !subs.some(sub => (sub as StoredSubscription).trialEndsAt !== undefined) ? "refused" : note?.level === "medium" ? "small_only" : "none";
+  return { signup: { score: note?.score ?? 0, line: rules.levels.high, level: note?.level ?? null, facts: facts(note?.signals ?? [], rules.weights) },
+    use: held ? { score: held.score, line: rules.use.line, looks: rules.use.looks, cloudId: use?.cloudId ?? "", at: held.since, busyPercent: held.percent, facts: facts(held.signals, rules.use.weights) }
+      : use ? { score: use.score, line: rules.use.line, looks: rules.use.looks, cloudId: use.cloudId, at: use.at, busyPercent: use.percent, facts: facts(use.signals, rules.use.weights) } : null,
+    done, since: held?.since ?? resumed?.at ?? use?.wouldAt ?? null, gaveBackMs: resumed?.lostMs ?? null };
 }
 export interface SubscribersInput {
   /** the trial rules' line per account (trialRiskLine) */

@@ -216,8 +216,9 @@ export interface CloudsService {
   reopen?(cloudId: string, until: number, destroyAt: number): boolean;
   /** a checkout that never completed */
   abandon(cloudId: string): void;
-  /** an ended cloud whose data is still kept, so a new plan of this placement (and backend) brings it back */
-  revivable(cloudId: string, plan: DesktopPlan): boolean;
+  /** an ended cloud whose data is still kept, so a new plan of this placement (and backend) brings it back. `paused`: its trial was
+   *  paused, so it counts like an ended one */
+  revivable(cloudId: string, plan: DesktopPlan, options?: { paused?: boolean }): boolean;
   /** a new subscription brings an ended cloud back with its data; false when it no longer can (deleted meanwhile) */
   revive(cloudId: string, subscriptionId: string, plan: DesktopPlan): boolean;
   scrubAccount(accountId: string, anonId: string): void;

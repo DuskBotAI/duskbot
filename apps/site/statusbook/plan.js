@@ -1,0 +1,59 @@
+// which pages a service has earned. a part, a month or a notice gets one only when it has something of its own to say
+import { DAY, MIN, dayStart, monthOf, monthStart, monthEnd, partsOf, noticesOf, nameMap, knownFrom, lengthOf } from './facts.js';
+
+export const RULES = {
+  part: { notices: 3, most: 24 },       // named in at least this many notices, and not simply in all of them
+  month: { notices: 3 },                // or two when one of them was major
+  incident: { words: 170, updates: 2, minutes: 45, keepDays: 400 },
+};
+const slug = (n, most = 60) => { const s = String(n).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return s.length <= most ? s : s.slice(0, most).replace(/-[^-]*$/, ''); };
+// what every company writes says nothing about this one
+const STOCK = /(?:this incident has been resolved|(?:we are|we're|our team is) (?:currently |continuing to |still )?(?:investigat|monitor|work)\w*[^.]*|a fix has been implemented[^.]*|the issue has been identified[^.]*|(?:we |we'll |we will )?(?:appreciate|apologi[sz]e|thank you)[^.]*|we (?:will|'ll) (?:provide|share|post)[^.]*|the issue has been resolved|all systems (?:are )?operational)[.!]?/gi;
+export const ownWords = (i) => i.up.reduce((n, u) => n + String(u[2]).replace(STOCK, ' ').replace(/\s+/g, ' ').trim().length, 0);
+const grave = (i) => i.impact === 'major' || i.impact === 'critical';
+export function worthReading(i, now) {
+  if (i.m || now - i.at > RULES.incident.keepDays * DAY || i.up.length < RULES.incident.updates) return false;
+  const long = i.end === null ? (now - i.at) / MIN : lengthOf(i) || 0;
+  return ownWords(i) >= RULES.incident.words && (grave(i) || long >= RULES.incident.minutes);
+}
+
+export function planOf(s, d, now) {
+  const list = noticesOf(s, d), names = nameMap(d), from = knownFrom(d), parts = new Map(), months = new Map(), incidents = new Map(), bySlug = new Map();
+  // ---- parts ----
+  const named = list.filter((i) => i.p?.length), own = partsOf(s, d), seen = new Set(), taken = new Set();
+  if (own && own.length > 2) {
+    const count = new Map(own.map((p) => [p.id, []])); for (const i of named) for (const p of i.p) count.get(p)?.push(i);
+    const all = own.map((p) => ({ p, list: count.get(p.id) })).filter((x) => x.list.length >= RULES.part.notices && x.list.length < named.length * 0.97).sort((a, b) => b.list.length - a.list.length);
+    for (const x of all) {
+      if (parts.size >= RULES.part.most) break;
+      // parts that always fail together would be the same page twice: the first one stands for them
+      const mark = x.list.map((i) => i.id).join(); if (seen.has(mark)) continue;
+      const twin = own.some((q) => q !== x.p && q.name === x.p.name), at = slug(twin && x.p.group ? `${x.p.group} ${x.p.name}` : x.p.name);
+      if (!at || taken.has(at) || /^\d{4}-\d{2}/.test(at)) continue; seen.add(mark); taken.add(at);
+      parts.set(at, { id: x.p.id, slug: at, place: parts.size + 1, n: x.list.length, at: x.list[0].at });
+    }
+  }
+  // ---- months ----
+  if (from !== null && from !== undefined) {
+    const by = new Map(); for (const i of list) { const m = monthOf(i.at); if (!by.has(m)) by.set(m, []); by.get(m).push(i); }
+    for (const [m, l] of by) if (monthStart(m) >= dayStart(from) && (l.length >= RULES.month.notices || (l.length === 2 && l.some(grave)))) months.set(m, { month: m, n: l.length, at: Math.max(...l.map((i) => i.end ?? now)), over: monthEnd(m) <= now });
+  }
+  // ---- notices ----
+  for (const i of list) if (worthReading(i, now)) {
+    const base = `${new Date(i.at).toISOString().slice(0, 10)}-${slug(i.title, 56) || 'notice'}`; let at = base, k = 2; while (bySlug.has(at)) at = `${base}-${k++}`;
+    bySlug.set(at, i.id); incidents.set(i.id, { slug: at, at: i.up[0]?.[0] || i.at, began: i.at, grave: grave(i) });
+  }
+  return { parts, partById: new Map([...parts.values()].map((p) => [p.id, p])), months, incidents, bySlug, names, total: list.length, named: named.length };
+}
+
+// expected search visits a month. demand is how often people ask for a service being down, its status or an outage (measured
+// for about 230 of them in december 2026, worked out from how well known the name is for the rest); a page of ours can hope for a
+// small share of that, a part, a month or an old notice for a smaller one
+export const SHARE = { service: 0.03, part: 0.0045, month: 0.0012, incident: 0.002 };
+export function scoreOf(kind, demand, x, now) {
+  if (kind === 'service') return demand * SHARE.service * (x.n ? 1 : 0.6);
+  if (kind === 'part') return demand * SHARE.part * (0.4 + 1.6 * x.share);
+  const age = Math.max(0, now - x.at) / DAY;
+  if (kind === 'month') return demand * SHARE.month * Math.exp(-age / 120) * (0.6 + Math.min(1.4, x.n / 15));
+  return demand * SHARE.incident * Math.exp(-age / 45) * (x.grave ? 1.5 : 0.8);
+}

@@ -960,6 +960,12 @@
   "hash": "240691bbf8c1b439"
  },
  {
+  "id": "guides--claude-desktop-mcp-servers",
+  "seo": "/guides/claude-desktop-mcp-servers",
+  "alt": "claude desktop mcp: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "83f50c15307f0a75"
+ },
+ {
   "id": "guides--claude-md-vs-agents-md",
   "seo": "/guides/claude-md-vs-agents-md",
   "alt": "claude.md vs agents.md: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
@@ -1030,6 +1036,12 @@
   "seo": "/guides/how-much-does-an-ai-agent-cost",
   "alt": "how much an ai agent costs: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
   "hash": "6fdb5dd25cbf145c"
+ },
+ {
+  "id": "guides--how-to-build-an-mcp-server",
+  "seo": "/guides/how-to-build-an-mcp-server",
+  "alt": "build an mcp server: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "93c5165121544473"
  },
  {
   "id": "guides--install-claude-code",
@@ -2136,6 +2148,18 @@
   "hash": "02c67a4a0372343a"
  },
  {
+  "id": "mcp--linear",
+  "seo": "/mcp/linear",
+  "alt": "connect the linear mcp server: a mint pixel bot standing beside the Linear mark on a hill under a blue pixel sky",
+  "hash": "2ea2ff2a80ac06da"
+ },
+ {
+  "id": "mcp--playwright",
+  "seo": "/mcp/playwright",
+  "alt": "connect the playwright mcp server: a coral pixel bot standing beside the Playwright mark on a hill under a blue pixel sky",
+  "hash": "c9d8e6ee7924449e"
+ },
+ {
   "id": "personal-ai-agent",
   "seo": "/personal-ai-agent",
   "alt": "a personal ai agent, done right: three pixel bots in a line, heading for a little house, on a hill under a blue pixel sky",
@@ -2812,6 +2836,12 @@
   "seo": "/glossary",
   "alt": "ai agent words, minus the jargon: a green pixel bot reading over an open notebook beside a stack of books, on a hill under a blue pixel sky",
   "hash": "dd05796b76b4065f"
+ },
+ {
+  "id": "mcp",
+  "seo": "/mcp",
+  "alt": "mcp servers, one at a time: an indigo pixel bot beside a plug, a friend next to it, on a hill under a blue pixel sky",
+  "hash": "c4a92a5118564025"
  },
  {
   "id": "tools",

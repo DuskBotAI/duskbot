@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 100,
+ "ready": 104,
  "pages": [
   {
    "order": 1,
@@ -6601,7 +6601,85 @@
      }
     ]
    }
+  },
+  {
+   "order": 150,
+   "page": "/guides/how-to-build-an-mcp-server",
+   "type": "guide",
+   "record": "seo/pages/guide/how-to-build-an-mcp-server.json",
+   "cluster": "mcp",
+   "search": "node js mcp server",
+   "volume": 720,
+   "difficulty": 3,
+   "ready": true,
+   "also": [
+    "how to build an mcp server 480/5",
+    "build mcp server"
+   ],
+   "must_have": "title and h1 must serve both 'how to build an mcp server' and 'node js mcp server'. plain javascript, one file, no build step, the current v2 packages (many tutorials still show the old @modelcontextprotocol/sdk). order: the four commands and the file that work, connect it to claude code and codex, look at it with the inspector, then the http version, then what to change to make it yours (tool names and descriptions, input schema, errors, read only first), what breaks it (console.log on stdout, relative paths, old package names), what a public server needs that this one does not have (sign-in, host and origin). say python has its own sdk, one line. OUR OWN RUN is in the sources: use those files exactly, letter for letter.",
+   "facts": [],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 151,
+   "page": "/guides/claude-desktop-mcp-servers",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-desktop-mcp-servers.json",
+   "cluster": "mcp",
+   "search": "claude desktop mcp server",
+   "volume": 320,
+   "difficulty": 10,
+   "ready": true,
+   "also": [
+    "claude desktop mcp 320/6",
+    "add mcp server to claude desktop 90/10"
+   ],
+   "must_have": "the thing that confuses people: three ways in (desktop extension, claude_desktop_config.json, custom connector) and which one fits. table of the three: what it is for, where it runs, who sees it, what it needs. then each way as short steps with the exact menu names of today and the file paths on mac, windows and linux, a valid json example with one local server, how to add a second, why a remote url in the json file is not the way, quit fully and reopen, where the logs are, the usual failures (npx not found, json comma, windows backslashes, relative path). what a local server can reach on the computer. free plan limit on custom connectors. it must not repeat /guides/claude-connectors (what connectors are) or /guides/claude-code-mcp-servers (the terminal tool).",
+   "facts": [],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 152,
+   "page": "/mcp/linear",
+   "type": "mcp",
+   "record": "seo/pages/mcp/linear.json",
+   "cluster": "mcp",
+   "search": "linear mcp",
+   "volume": 3600,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "linear mcp server 590/17"
+   ],
+   "must_have": "official address, sign-in, what it reads and changes, narrower access",
+   "facts": [
+    "mcp.linear"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 153,
+   "page": "/mcp/playwright",
+   "type": "mcp",
+   "record": "seo/pages/mcp/playwright.json",
+   "cluster": "mcp",
+   "search": "playwright mcp",
+   "volume": 14800,
+   "difficulty": 26,
+   "ready": true,
+   "also": [
+    "playwright mcp server 1600/33"
+   ],
+   "must_have": "the project now also points coding agents at playwright cli with skills: say plainly when the cli is the better pick. say what a browser profile keeps, and how --isolated and origin limits work, and that they are not a security boundary if the docs say so",
+   "facts": [
+    "mcp.playwright"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 100
+ "written": 104
 }

@@ -1,0 +1,232 @@
+{
+  "path": "/guides/claude-desktop-mcp-servers",
+  "type": "guide",
+  "title": "How to add a Claude Desktop MCP server",
+  "nav": "claude desktop mcp",
+  "h1": "how to add an mcp server to claude desktop",
+  "description": "Choose a desktop extension, a local JSON command or a remote URL. Copy a read-only filesystem config and find the logs if Claude can’t connect.",
+  "keyword": "claude desktop mcp server",
+  "keywords": [
+    "claude desktop mcp",
+    "add mcp server to claude desktop",
+    "claude desktop mcp config",
+    "claude_desktop_config.json",
+    "claude desktop mcp server not showing up",
+    "claude desktop remote mcp server"
+  ],
+  "tags": [
+    "claude",
+    "mcp",
+    "desktop",
+    "setup"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/filesystem",
+    "/guides/claude-connectors",
+    "/guides/claude-code-mcp-servers",
+    "/guides/how-to-build-an-mcp-server"
+  ],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "p-laptop",
+      "s-plug"
+    ],
+    "bubble": "local or remote?"
+  },
+  "og_line": "a file, a command or a remote url.",
+  "answer": "use a desktop extension for a `.mcpb` file and `claude_desktop_config.json` for a local command.[^1][^2] for a remote mcp url, choose **Connectors** → **+ Add** → **Add custom connector**.[^3] claude starts local servers on your computer. anthropic connects to remote servers from its cloud, even when you use the desktop app.[^2][^3]",
+  "table": {
+    "h": "which way should you add the server?",
+    "intro": "look at what the server developer gives you. a package, a launch command and a web address each have a different place in claude.",
+    "cols": [
+      "",
+      "what it’s for",
+      "where it runs",
+      "who sees it",
+      "what you need"
+    ],
+    "rows": [
+      {
+        "label": "desktop extension",
+        "cells": [
+          "local files, apps or databases",
+          "your computer",
+          "you in desktop and claude code",
+          "an extension under **Browse extensions** or a `.mcpb` file"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "local json config",
+        "cells": [
+          "a server you start with a command",
+          "your computer",
+          "you in desktop and local cowork sessions",
+          "the command, arguments and runtime"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "custom connector",
+        "cells": [
+          "a hosted mcp service",
+          "the provider’s server",
+          "your account across devices, or members who connect",
+          "an https endpoint and any required credentials"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what a local server can reach",
+      "md": "install only code you trust. a local mcp server runs with your account’s permissions. it can read files you can read, including ssh keys and browser profiles. it can also open network connections and access credentials it inherits.[^5]\n\na folder you choose in the config tells the server where to work. mcp itself provides no sandbox. start with one folder containing nothing sensitive.[^5]"
+    },
+    {
+      "h": "install a desktop extension",
+      "md": "1. open **Settings** → **Desktop app**. click **Manage** next to **Extensions**. older versions use **Settings** → **Extensions**.[^1]\n2. click **Browse extensions**, choose the tool and click **Install**.[^1]\n3. fill in any required settings, such as an api key or folder path.[^1]\n\non team or enterprise, your owner can limit which extensions you install. if one is missing, ask them about your organization’s policy.[^1]\n\nalready have a `.mcpb` file? open **Advanced settings** instead. under **Extension Developer**, click **Install Extension…** and select your file.[^1]\n\nclaude desktop includes node.js for extensions. you can skip the separate node installation for a node-based extension.[^1]"
+    },
+    {
+      "h": "find claude_desktop_config.json",
+      "md": "1. open **Settings** → **Desktop app** → **Manage** next to **Extensions**.\n2. under **Local MCP servers**, click **Edit config**. in the older layout, use **Settings** → **Developer** → **Edit Config**.[^6][^2]\n3. quit claude desktop fully before editing. the running app can overwrite your changes.[^6]\n\nif you want to open the file directly, use the path for your computer.[^2]\n\n- mac `~/Library/Application Support/Claude/claude_desktop_config.json`\n- windows `%APPDATA%\\Claude\\claude_desktop_config.json`\n- linux `~/.config/Claude/claude_desktop_config.json`\n\nkeep any settings already in the file. if you see an existing `mcpServers` object, add your server inside it."
+    },
+    {
+      "h": "add a local filesystem server",
+      "md": "the filesystem server needs node.js 24 or later. run this in a terminal to see your version.[^8]\n\n```sh\nnode --version\n```\n\ncreate an empty folder called `mcp-demo` in your home folder. replace `username` below with your computer username.\n\n`-y` lets npm install the package without asking again. verify the package name first. these examples pin version `2.6.0` and use `--read-only` to leave out write tools. `--confine-roots` keeps any folders the client requests within your chosen directory.[^8][^9]\n\n**mac and linux**\n\nuse the mac path below. on linux, change the last argument to `/home/username/mcp-demo` if that’s where you created the folder.\n\n```json\n{\n  \"mcpServers\": {\n    \"filesystem\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@modelcontextprotocol/server-filesystem@2.6.0\",\n        \"--read-only\",\n        \"--confine-roots\",\n        \"/Users/username/mcp-demo\"\n      ]\n    }\n  }\n}\n```\n\n**windows**\n\nthe filesystem developer recommends launching `npx` through `cmd /c` on windows. double each backslash inside a json string.[^8][^10]\n\n```json\n{\n  \"mcpServers\": {\n    \"filesystem\": {\n      \"command\": \"cmd\",\n      \"args\": [\n        \"/c\", \"npx\", \"-y\",\n        \"@modelcontextprotocol/server-filesystem@2.6.0\",\n        \"--read-only\",\n        \"--confine-roots\",\n        \"C:\\\\Users\\\\username\\\\mcp-demo\"\n      ]\n    }\n  }\n}\n```\n\nsave the file and reopen claude desktop. in a chat, click **+** → **Connectors** and look for `filesystem` in the list.[^1]\n\nask claude to run `list_allowed_directories` and show you the result. confirm the folder matches the one you chose before asking it to read files.[^8]"
+    },
+    {
+      "h": "add a second local server",
+      "md": "give each server its own name inside the same `mcpServers` object. put a comma after the first server’s closing brace. leave the last one without a comma.[^10][^13]\n\nhere’s the mac example with a second server for time zone conversions. use it if you have `uvx` available. it downloads and runs the time package, so review that package too.[^11][^12]\n\n```json\n{\n  \"mcpServers\": {\n    \"filesystem\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@modelcontextprotocol/server-filesystem@2.6.0\",\n        \"--read-only\",\n        \"--confine-roots\",\n        \"/Users/username/mcp-demo\"\n      ]\n    },\n    \"time\": {\n      \"command\": \"uvx\",\n      \"args\": [\n        \"--from\",\n        \"mcp-server-time==2026.12.25\",\n        \"mcp-server-time\"\n      ]\n    }\n  }\n}\n```\n\nkeep your own filesystem path and launch command. the time server version comes from the december 25 release.[^9]\n\nquit fully and reopen claude after each config change. closing the window alone leaves the app running.[^7]"
+    },
+    {
+      "h": "add a remote mcp server by url",
+      "md": "the json file tells desktop which programs to launch. a remote url belongs in your account’s connectors. anthropic needs to reach the endpoint over https on port 443.[^2][^3]\n\nreview the permissions first. a remote server can change data in the connected service. a shared api key gives everyone using it the same access.[^3]\n\non team, only owners and primary owners can add one. enterprise also allows custom roles with **Manage access to Libraries**. members ask an owner to add it, then click **Connect** under **Connectors**.[^3]\n\nowners use **Organization settings** → **Connectors** → **Add** → **Custom** → **Web**, then start at step 2.[^3]\n\non free, pro, max or ultra, start at step 1. the free plan allows one custom connector.[^3]\n\n1. open [**Connectors**](https://claude.ai/customize/connectors) and click **+ Add** → **Add custom connector**.\n2. paste the provider’s complete mcp address, including its path. click **Continue**.\n3. confirm the name and **Sign-in method**. choose **OAuth**, **API key** or **No sign-in** to match the server.[^3]\n   - **OAuth** → choose **Claude's OAuth client (CIMD)** or **Automatic registration (DCR)** as the provider directs. choose **Your own OAuth client** only if the provider requires it. enter the client id and any secret it issued. register `https://claude.ai/api/mcp/auth_callback` as the redirect url.[^3]\n   - **API key** → paste the key and choose the provider’s header under **Send as**. **Authorization: Bearer** adds the prefix for you.[^3]\n4. click **Add**. complete sign-in if prompted.\n5. in your chat, open **+** → **Connectors** and enable the connector.[^3]"
+    },
+    {
+      "h": "find the logs when a server won’t start",
+      "md": "open **Settings** → **Desktop app** → **Manage** next to **Extensions**. look under **Local MCP servers** for connection status and logs.[^1]\n\nstart with `mcp.log` for connection failures. open `mcp-server-filesystem.log` for output from the filesystem server. for another server, substitute its name from your config.[^1][^2]\n\n- mac `~/Library/Logs/Claude`\n- windows `%LOCALAPPDATA%\\Claude\\logs`\n- linux `~/.config/Claude/logs`\n\nanthropic lists the windows folder above. the mcp project lists `%APPDATA%\\Claude\\logs` instead. look there too if the first folder has no logs.[^1][^7]\n\nremove credentials and personal details before sharing any log excerpts.[^7]"
+    }
+  ],
+  "mistakes": [
+    {
+      "mistake": "claude can’t find npx",
+      "fix": "run `which npx` on mac or `where npx` in windows command prompt. on mac, put the full executable path in `command` if desktop can’t find it. on windows, use the `cmd` example above.[^13][^8]"
+    },
+    {
+      "mistake": "the first server disappears after you add another",
+      "fix": "keep one `mcpServers` object. separate the server entries with a comma and remove any trailing comma.[^10][^13]"
+    },
+    {
+      "mistake": "windows rejects the folder path",
+      "fix": "write `C:\\\\Users\\\\username\\\\mcp-demo` inside the json string. a single backslash starts an escape sequence.[^10]"
+    },
+    {
+      "mistake": "the folder works in your terminal but fails in claude",
+      "fix": "replace `./mcp-demo` with the full folder path. desktop can start the server from a different working directory.[^7]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i put a remote mcp url in claude_desktop_config.json?",
+      "a": "use **Add custom connector** for a hosted endpoint. the desktop config launches a local process using `command` and `args`. pasting a url alone gives desktop no program to start.[^2][^3]"
+    },
+    {
+      "q": "why does the remote server work in my browser but fail in claude?",
+      "a": "your browser can reach your laptop or vpn. anthropic’s cloud needs its own route to the server on port 443. a private endpoint needs network access from anthropic or an eligible enterprise mcp tunnel.[^3]"
+    },
+    {
+      "q": "can i use my local filesystem server on claude.ai?",
+      "a": "no. the local config stays on your computer. desktop and cowork sessions running on that device can use it. cloud cowork sessions and claude.ai can’t.[^3]"
+    },
+    {
+      "q": "how do i quit claude desktop completely?",
+      "a": "on mac, press `Command-Q` while claude is active. on windows, right-click the claude icon in the system tray and choose **Quit**. reopen the app to load your changes.[^13][^7]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic, local mcp servers and desktop extensions",
+      "url": "https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "model context protocol, connect to local servers",
+      "url": "https://modelcontextprotocol.io/docs/develop/connect-local-servers.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic, custom connectors using remote mcp",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic, when to use desktop and web connectors",
+      "url": "https://support.claude.com/en/articles/11725091-when-to-use-desktop-and-web-connectors",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "model context protocol, local server security",
+      "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic, finding and editing the desktop config",
+      "url": "https://claude.com/docs/third-party/claude-desktop/move-to-new-device",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "model context protocol, debugging desktop servers",
+      "url": "https://modelcontextprotocol.io/docs/2026-07-28/tools/debugging.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "model context protocol, filesystem server options and configuration",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "model context protocol, reference server release v2.10.0",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.10.0",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ietf, json syntax and escaping",
+      "url": "https://datatracker.ietf.org/doc/html/rfc8259",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "model context protocol, time server configuration",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/main/src/time/README.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "astral, running versioned tools with uvx",
+      "url": "https://docs.astral.sh/uv/guides/tools/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "naive, troubleshooting missing servers in claude desktop",
+      "url": "https://usenaive.ai/blogs/mcp-server-not-showing-claude-desktop",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

@@ -1,0 +1,454 @@
+{
+ "checked": "2026-12-29",
+ "_about": "mcp servers, read on their makers own docs or repositories, one entry per page under /mcp. connect is how the setup lines are worked out (seo/mcp.mjs)",
+ "items": {
+  "figma": {
+   "name": "Figma",
+   "maker": "Figma",
+   "kind": "official",
+   "url": "https://developers.figma.com/docs/figma-mcp-server/",
+   "connect": {
+    "via": "url",
+    "name": "figma",
+    "auth": "oauth"
+   },
+   "facts": {
+    "made_by": {
+     "value": "figma",
+     "source": "https://help.figma.com/hc/en-us/articles/32132100833559-Get-started-with-the-Figma-MCP-server",
+     "label": "figma: getting started with mcp",
+     "checked": "2026-12-29",
+     "quote": "Figma offers a remote and a desktop version of the MCP server."
+    },
+    "address": {
+     "value": "https://mcp.figma.com/mcp",
+     "source": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/",
+     "label": "figma: remote server setup",
+     "checked": "2026-12-29",
+     "quote": "The remote server connects directly to Figma at https://mcp.figma.com/mcp."
+    },
+    "runs": {
+     "value": "figma hosts it. you can connect without the desktop app",
+     "source": "https://developers.figma.com/docs/figma-mcp-server/",
+     "label": "figma: remote and desktop servers",
+     "checked": "2026-12-29",
+     "quote": "Connects directly to Figma’s hosted endpoint at https://mcp.figma.com/mcp, without the Figma desktop app."
+    },
+    "sign_in": {
+     "value": "oauth with your figma account",
+     "source": "https://help.figma.com/hc/en-us/articles/41992841175959-Set-up-enterprise-managed-authorization-for-Figma-MCP",
+     "label": "figma: mcp authorization",
+     "checked": "2026-12-29",
+     "quote": "Normally, the Figma MCP server requires each user to follow an OAuth login flow to get access."
+    },
+    "needs": {
+     "value": "an app in the figma mcp catalog",
+     "source": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/",
+     "label": "figma: supported mcp clients",
+     "checked": "2026-12-29",
+     "quote": "Only clients listed in the Figma MCP catalog, such as VS Code, Cursor, and Claude Code, can connect to the Figma MCP server."
+    },
+    "read_only": {
+     "value": "in codex, set enabled_tools to allow only read tools",
+     "source": "https://developers.openai.com/codex/mcp.md",
+     "label": "openai: codex tool permissions",
+     "checked": "2026-12-29",
+     "quote": "`enabled_tools` (optional): Tool allow list."
+    },
+    "cost": {
+     "value": "canvas writes are free during beta. figma plans to charge by usage",
+     "source": "https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs",
+     "label": "figma: write to canvas pricing",
+     "checked": "2026-12-29",
+     "quote": "Writing to the canvas is free during the beta period and will eventually become a usage-based paid feature."
+    },
+    "canvas": {
+     "value": "remote only. you need a full seat to edit designs outside your drafts",
+     "source": "https://developers.figma.com/docs/figma-mcp-server/",
+     "label": "figma: write to canvas requirements",
+     "checked": "2026-12-29",
+     "quote": "This feature requires the remote Figma MCP server and a Full seat to write outside your drafts."
+    },
+    "file_access": {
+     "value": "your figma account needs access to the file",
+     "source": "https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/",
+     "label": "figma: file permissions",
+     "checked": "2026-12-29",
+     "quote": "You can only use the MCP server with Figma files you already have access to."
+    },
+    "starter_limit": {
+     "value": "up to 20 read calls a month on starter",
+     "source": "https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/",
+     "label": "figma: starter rate limits",
+     "checked": "2026-12-29",
+     "quote": "Starter plan (20 per month)"
+    }
+   }
+  },
+  "github": {
+   "name": "GitHub",
+   "maker": "GitHub",
+   "kind": "official",
+   "url": "https://github.com/github/github-mcp-server",
+   "connect": {
+    "via": "url",
+    "name": "github",
+    "auth": "bearer",
+    "secret": {
+     "env": "GITHUB_PAT_TOKEN",
+     "header": "Authorization",
+     "prefix": "Bearer "
+    }
+   },
+   "facts": {
+    "made_by": {
+     "value": "github",
+     "source": "https://docs.github.com/en/copilot/concepts/customizations/mcp",
+     "label": "github: model context protocol",
+     "checked": "2026-12-29",
+     "quote": "The GitHub MCP server is a Model Context Protocol (MCP) server provided and maintained by GitHub."
+    },
+    "address": {
+     "value": "https://api.githubcopilot.com/mcp/",
+     "source": "https://github.com/github/github-mcp-server/blob/main/docs/remote-server.md",
+     "label": "github: remote mcp server",
+     "checked": "2026-12-29",
+     "quote": "https://api.githubcopilot.com/mcp/"
+    },
+    "runs": {
+     "value": "github hosts the remote server",
+     "source": "https://github.com/github/github-mcp-server",
+     "label": "github: official mcp server",
+     "checked": "2026-12-29",
+     "quote": "The remote GitHub MCP Server is hosted by GitHub"
+    },
+    "sign_in": {
+     "value": "personal access token, or oauth through an app registered with github",
+     "source": "https://github.com/github/github-mcp-server/blob/main/docs/policies-and-governance.md",
+     "label": "github: mcp authentication by app",
+     "checked": "2026-12-29",
+     "quote": "While PATs work with any remote MCP-compatible host, OAuth and GitHub App authentication are only available if the host has registered an app with GitHub."
+    },
+    "needs": {
+     "value": "enterprise managed users need an enterprise admin to enable personal access tokens",
+     "source": "https://docs.github.com/en/copilot/how-tos/copilot-in-your-ide/customize-copilot/extend-copilot-with-tools-and-context/set-up-the-github-mcp-server",
+     "label": "github: managed accounts and token access",
+     "checked": "2026-12-29",
+     "quote": "If you are an Enterprise Managed User, then PAT is disabled by default, unless enabled by an enterprise administrator."
+    },
+    "approval": {
+     "value": "your organization may require approval for a fine-grained token",
+     "source": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens",
+     "label": "github: fine-grained token approval",
+     "checked": "2026-12-29",
+     "quote": "Organization owners can require approval for any fine-grained personal access tokens"
+    },
+    "sso": {
+     "value": "if your organization requires sso, sign in before creating the token",
+     "source": "https://github.com/github/github-mcp-server/blob/main/docs/policies-and-governance.md",
+     "label": "github: sso enforcement",
+     "checked": "2026-12-29",
+     "quote": "Users must have a valid SSO session for your organization or enterprise when signing into the app or creating the token"
+    },
+    "read_only": {
+     "value": "append /readonly to the server path to remove write tools",
+     "source": "https://github.com/github/github-mcp-server/blob/main/docs/remote-server.md",
+     "label": "github: read-only toolsets",
+     "checked": "2026-12-29",
+     "quote": "Add `/readonly` to the end of any URL to restrict the tools in the toolset to only those that enable read access."
+    },
+    "cost": {
+     "value": "available on every github plan",
+     "source": "https://docs.github.com/en/copilot/how-tos/copilot-in-your-ide/customize-copilot/extend-copilot-with-tools-and-context/set-up-the-github-mcp-server",
+     "label": "github: mcp server availability",
+     "checked": "2026-12-29",
+     "quote": "The GitHub MCP server is available to all GitHub users regardless of plan type."
+    },
+    "defaults": {
+     "value": "context, issues, pull_requests, repos and users",
+     "source": "https://github.com/github/github-mcp-server/blob/main/docs/server-configuration.md",
+     "label": "github: default toolsets",
+     "checked": "2026-12-29",
+     "quote": "the server uses the **default toolsets**: `context`, `issues`, `pull_requests`, `repos`, `users`."
+    },
+    "public_reads": {
+     "value": "a fine-grained token can still read all public repositories",
+     "source": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens",
+     "label": "github: public repository access",
+     "checked": "2026-12-29",
+     "quote": "Tokens always include read-only access to all public repositories on GitHub."
+    },
+    "recovery": {
+     "value": "you have 90 days to restore eligible repositories. fork networks can prevent recovery",
+     "source": "https://docs.github.com/en/repositories/creating-and-managing-repositories/restoring-a-deleted-repository",
+     "label": "github: restoring a deleted repository",
+     "checked": "2026-12-29",
+     "quote": "A deleted repository can be restored within 90 days, unless the repository was part of a fork network that is not currently empty."
+    }
+   }
+  },
+  "linear": {
+   "name": "Linear",
+   "maker": "Linear",
+   "kind": "official",
+   "url": "https://linear.app/docs/mcp",
+   "connect": {
+    "via": "url",
+    "name": "linear",
+    "auth": "oauth"
+   },
+   "facts": {
+    "made_by": {
+     "value": "linear",
+     "source": "https://linear.app/changelog/2025-05-01-mcp",
+     "label": "linear: official mcp server announcement",
+     "checked": "2026-12-29",
+     "quote": "Your AI models and agents can use our official MCP server to access your Linear data"
+    },
+    "address": {
+     "value": "https://mcp.linear.app/mcp",
+     "source": "https://linear.app/docs/mcp",
+     "label": "linear: mcp server setup",
+     "checked": "2026-12-29",
+     "quote": "Read-write access is provided through `https://mcp.linear.app/mcp` by default."
+    },
+    "runs": {
+     "value": "linear hosts and manages the server",
+     "source": "https://linear.app/docs/mcp",
+     "label": "linear: mcp server",
+     "checked": "2026-12-29",
+     "quote": "the server is centrally hosted and managed."
+    },
+    "sign_in": {
+     "value": "oauth 2.1 with automatic client registration",
+     "source": "https://linear.app/docs/mcp",
+     "label": "linear: mcp authentication",
+     "checked": "2026-12-29",
+     "quote": "The interactive setup flow uses OAuth 2.1 with dynamic client registration."
+    },
+    "needs": {
+     "value": "paid workspaces can require approval for third-party apps",
+     "source": "https://linear.app/docs/third-party-application-approvals",
+     "label": "linear: third-party app approvals",
+     "checked": "2026-12-29",
+     "quote": "Third-party application approvals are available on any paid plan."
+    },
+    "read_only": {
+     "value": "choose read-only at sign-in or use the read-only endpoint",
+     "source": "https://linear.app/docs/mcp",
+     "label": "linear: read-only access",
+     "checked": "2026-12-29",
+     "quote": "Select read-only access on the consent screen when authenticating\n* Connect to `https://mcp.linear.app/mcp/readonly`, which only ever exposes read tools."
+    },
+    "team_access": {
+     "value": "you can limit team data to selected teams. workspace data stays visible",
+     "source": "https://linear.app/docs/mcp",
+     "label": "linear: team scoping",
+     "checked": "2026-12-29",
+     "quote": "This allows you to scope down the MCP connection and only expose data for selected teams if you wish. Note that this only applies to team data and not workspace data, which will still be available."
+    },
+    "acts_as": {
+     "value": "changes appear under your name by default",
+     "source": "https://linear.app/developers/oauth-actor-authorization",
+     "label": "linear: oauth actor authorization",
+     "checked": "2026-12-29",
+     "quote": "actions performed with the OAuth token will appear to come from that user"
+    },
+    "recovery": {
+     "value": "you can restore deleted issues from the team archive for 30 days",
+     "source": "https://linear.app/docs/delete-archive-issues",
+     "label": "linear: delete and archive issues",
+     "checked": "2026-12-29",
+     "quote": "Recently deleted issues are stored in the archives for 30 days"
+    }
+   }
+  },
+  "playwright": {
+   "name": "Playwright",
+   "maker": "Microsoft",
+   "kind": "official",
+   "url": "https://playwright.dev/docs/getting-started-mcp",
+   "connect": {
+    "via": "command",
+    "name": "playwright",
+    "auth": "none"
+   },
+   "facts": {
+    "made_by": {
+     "value": "microsoft",
+     "source": "https://raw.githubusercontent.com/microsoft/playwright-mcp/main/package.json",
+     "label": "microsoft: playwright mcp package metadata",
+     "checked": "2026-12-29",
+     "quote": "Microsoft Corporation"
+    },
+    "command": {
+     "value": "npx @playwright/mcp@latest --isolated --no-webmcp",
+     "source": "https://playwright.dev/docs/getting-started-mcp",
+     "label": "playwright: getting started with mcp",
+     "checked": "2026-12-29",
+     "quote": "npx @playwright/mcp@latest"
+    },
+    "runs": {
+     "value": "locally over stdio",
+     "source": "https://code.claude.com/docs/en/mcp.md",
+     "label": "anthropic: mcp launch commands",
+     "checked": "2026-12-29",
+     "quote": "A launch command means the server runs as a local stdio process."
+    },
+    "sign_in": {
+     "value": "none for the local server",
+     "source": "https://agentndx.ai/blog/spotlight-playwright-mcp-browser-automation-for-ai-agents/",
+     "label": "agentndx: playwright mcp authentication",
+     "checked": "2026-12-29",
+     "quote": "It runs entirely locally with no authentication."
+    },
+    "needs": {
+     "value": "node.js 20 or newer",
+     "source": "https://github.com/microsoft/playwright-mcp",
+     "label": "microsoft: playwright mcp requirements",
+     "checked": "2026-12-29",
+     "quote": "Node.js 20 or newer"
+    },
+    "read_only": {
+     "value": "none that the docs show",
+     "source": "https://playwright.dev/mcp/capabilities",
+     "label": "playwright: core mcp tools",
+     "checked": "2026-12-29",
+     "quote": "always available, cannot be disabled."
+    },
+    "cost": {
+     "value": "no license fee for the local server",
+     "source": "https://raw.githubusercontent.com/microsoft/playwright-mcp/main/LICENSE",
+     "label": "microsoft: playwright mcp license",
+     "checked": "2026-12-29",
+     "quote": "worldwide, non-exclusive, no-charge, royalty-free, irrevocable"
+    },
+    "profile": {
+     "value": "the default profile keeps logins, cookies and local storage between sessions",
+     "source": "https://playwright.dev/mcp/configuration/user-profile",
+     "label": "playwright: browser profiles and state",
+     "checked": "2026-12-29",
+     "quote": "Login state, cookies, and local storage are preserved between sessions."
+    },
+    "isolated": {
+     "value": "--isolated keeps the browser profile in memory",
+     "source": "https://github.com/microsoft/playwright-mcp",
+     "label": "microsoft: isolated browser profiles",
+     "checked": "2026-12-29",
+     "quote": "keep the browser profile in memory, do not save it to disk."
+    },
+    "no_webmcp": {
+     "value": "--no-webmcp turns off tools that websites add",
+     "source": "https://playwright.dev/docs/getting-started-mcp",
+     "label": "playwright: webmcp tools",
+     "checked": "2026-12-29",
+     "quote": "The tools of the current tab are offered as MCP tools named webmcp_<tool>. Pass --no-webmcp to turn this off."
+    },
+    "origins": {
+     "value": "the browser can request any origin by default",
+     "source": "https://github.com/microsoft/playwright-mcp",
+     "label": "microsoft: allowed origins",
+     "checked": "2026-12-29",
+     "quote": "Default is to allow all."
+    },
+    "unsafe_code": {
+     "value": "browser_run_code_unsafe can run arbitrary javascript in the server process",
+     "source": "https://playwright.dev/mcp/tools/code-execution",
+     "label": "playwright: code execution",
+     "checked": "2026-12-29",
+     "quote": "This tool executes arbitrary JavaScript in the Playwright server process and is RCE-equivalent."
+    },
+    "browser": {
+     "value": "a visible browser window opens by default",
+     "source": "https://playwright.dev/mcp/installation",
+     "label": "playwright: mcp installation",
+     "checked": "2026-12-29",
+     "quote": "The browser opens in headed mode by default so you can watch."
+    }
+   }
+  },
+  "slack": {
+   "name": "Slack",
+   "maker": "Slack",
+   "kind": "official",
+   "url": "https://docs.slack.dev/ai/slack-mcp-server/",
+   "connect": {
+    "via": "url",
+    "name": "slack",
+    "auth": "client"
+   },
+   "facts": {
+    "made_by": {
+     "value": "slack",
+     "source": "https://docs.slack.dev/ai/slack-mcp-server/",
+     "label": "slack: mcp server overview",
+     "checked": "2026-12-29",
+     "quote": "This guide discusses the MCP server offerings from Slack"
+    },
+    "address": {
+     "value": "https://mcp.slack.com/mcp",
+     "source": "https://docs.slack.dev/ai/slack-mcp-server/",
+     "label": "slack: streamable http endpoint",
+     "checked": "2026-12-29",
+     "quote": "https://mcp.slack.com/mcp"
+    },
+    "runs": {
+     "value": "slack hosts and manages the server",
+     "source": "https://docs.slack.dev/ai/slack-mcp-server/developing/",
+     "label": "slack: developing with the mcp server",
+     "checked": "2026-12-29",
+     "quote": "Slack hosts and manages the MCP Server"
+    },
+    "sign_in": {
+     "value": "oauth with your slack workspace",
+     "source": "https://docs.slack.dev/ai/slack-mcp-server/connect-to-claude/",
+     "label": "slack: workspace sign-in",
+     "checked": "2026-12-29",
+     "quote": "You will be prompted to authenticate into your Slack workspace via OAuth."
+    },
+    "needs": {
+     "value": "a ready-made partner connection or your own internal slack app",
+     "source": "https://docs.slack.dev/ai/slack-mcp-server/",
+     "label": "slack: partner connections",
+     "checked": "2026-12-29",
+     "quote": "If you'd rather not build a Slack app, you can use the Slack MCP server through a partner-built client, no coding needed."
+    },
+    "read_only": {
+     "value": "in your own slack app, grant only search:read.public for public channel search",
+     "source": "https://docs.slack.dev/apis/web-api/real-time-search-api/",
+     "label": "slack: minimum search permissions",
+     "checked": "2026-12-29",
+     "quote": "Your app must contain at least the `search:read.public` scope and can optionally contain any of the scopes following that in this list."
+    },
+    "registration": {
+     "value": "slack doesn’t support dynamic client registration",
+     "source": "https://docs.slack.dev/ai/slack-mcp-server/",
+     "label": "slack: client registration",
+     "checked": "2026-12-29",
+     "quote": "We do not support SSE-based connections or Dynamic Client Registration at this time."
+    },
+    "acts_as": {
+     "value": "writes appear under your name",
+     "source": "https://docs.slack.dev/authentication/tokens/",
+     "label": "slack: user token identity",
+     "checked": "2026-12-29",
+     "quote": "Write actions with user tokens are performed as if by the user themselves."
+    },
+    "admin_approval": {
+     "value": "if your workspace requires app approval, a slack admin must approve the app before you sign in",
+     "source": "https://docs.slack.dev/ai/slack-mcp-server/connect-to-harnesses/",
+     "label": "slack: app approval",
+     "checked": "2026-12-29",
+     "quote": "If your workspace requires app approval, a workspace admin has to approve your app before you can authorize it."
+    },
+    "tools": {
+     "value": "slack offers tools based on your token’s permissions",
+     "source": "https://docs.slack.dev/ai/mcp-overview/",
+     "label": "slack: tool discovery",
+     "checked": "2026-12-29",
+     "quote": "The server responds with machine-readable tool descriptions that match the token provided."
+    }
+   }
+  }
+ }
+}

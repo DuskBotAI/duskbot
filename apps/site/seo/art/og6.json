@@ -2982,6 +2982,12 @@
   "hash": "093aaf67cb48adb1"
  },
  {
+  "id": "mcp--salesforce-dx",
+  "seo": "/mcp/salesforce-dx",
+  "alt": "connect the salesforce dx mcp server: a green pixel bot standing beside the Salesforce DX mark on a hill under a blue pixel sky",
+  "hash": "dc9d2fe97b15f366"
+ },
+ {
   "id": "mcp--sentry",
   "seo": "/mcp/sentry",
   "alt": "connect the sentry mcp server: a mint pixel bot standing beside the Sentry mark on a hill under a blue pixel sky",
@@ -3004,6 +3010,12 @@
   "seo": "/mcp/slack",
   "alt": "connect the slack mcp server: a mint pixel bot standing beside the Slack mark on a hill under a blue pixel sky",
   "hash": "8cf5af039bc44bff"
+ },
+ {
+  "id": "mcp--splunk",
+  "seo": "/mcp/splunk",
+  "alt": "connect the splunk mcp server: a purple pixel bot standing beside the Splunk mark on a hill under a blue pixel sky",
+  "hash": "c2bfc89c5111eea1"
  },
  {
   "id": "mcp--stripe",

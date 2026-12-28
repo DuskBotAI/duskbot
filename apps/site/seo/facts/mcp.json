@@ -406,11 +406,11 @@
      "quote": "Each system.ai MCP is a Unity Catalog securable invoked through Unity Gateway."
     },
     "sign_in": {
-     "value": "oauth with a preconfigured client id",
+     "value": "oauth with a client id and the shared ai-gateway scope",
      "source": "https://docs.databricks.com/aws/en/ai-gateway/coding-agent-mcp-skills",
      "label": "databricks: oauth for other mcp clients",
      "checked": "2026-12-29",
-     "quote": "Databricks MCP endpoints don't support dynamic client registration, so the client must accept a preconfigured client ID."
+     "quote": "For manual OAuth setup, have an account admin register a custom OAuth application with the client's exact redirect URLs and the ai-gateway scope."
     },
     "needs": {
      "value": "workspace assignment plus execute, use catalog and use schema privileges",
@@ -420,11 +420,18 @@
      "quote": "Callers need `EXECUTE` on the MCP, `USE CATALOG` and `USE SCHEMA` on its parents, and assignment to the workspace."
     },
     "read_only": {
-     "value": "use a service policy to deny ontology_create_page and ontology_submit_feedback",
+     "value": "ask an admin with manage to block ontology_create_page and ontology_submit_feedback with a custom guardrail",
      "source": "https://docs.databricks.com/aws/en/agents/mcp-tools/unity-ontology.md",
      "label": "databricks: unity ontology mcp tools",
      "checked": "2026-12-29",
      "quote": "If a read-only policy applies to the MCP, `ontology_create_page` and `ontology_submit_feedback` aren't available."
+    },
+    "policy_access": {
+     "value": "attaching a guardrail needs manage on the mcp, use catalog and use schema",
+     "source": "https://docs.databricks.com/aws/en/ai-gateway/govern-mcp-service",
+     "label": "databricks: permissions to attach a policy",
+     "checked": "2026-12-29",
+     "quote": "You need MANAGE on the MCP, plus USE CATALOG and USE SCHEMA on its parent catalog and schema, to attach a policy."
     },
     "cost": {
      "value": "ontology reads are free within limits. genie questions count toward genie usage",
@@ -453,6 +460,13 @@
      "label": "databricks: genie one oauth scope",
      "checked": "2026-12-29",
      "quote": "include the `ai-gateway` OAuth scope"
+    },
+    "gateway_access": {
+     "value": "the default execute grant on system.ai can cover both mcp servers and models",
+     "source": "https://docs.databricks.com/aws/en/ai-gateway/govern-mcp-service.md",
+     "label": "databricks: inherited gateway permissions",
+     "checked": "2026-12-29",
+     "quote": "For Databricks-provided MCPs in `system.ai`, you must remove the default schema-level `EXECUTE` grant before the tag restricts anything. That grant also covers models"
     },
     "default_apps": {
      "value": "databricks provides client ids for claude, claude code, codex and cursor",

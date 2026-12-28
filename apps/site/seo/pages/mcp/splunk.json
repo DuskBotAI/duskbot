@@ -73,7 +73,7 @@
     }
   },
   "can": {
-    "intro": "claude **Research** can call tools without further approval. fresh 2.2 installs enable background searches and cancellation. upgrades leave those tools off.[^6][^12] on cloud with machine data lake, ask your admin to restrict `mdl_*` tools by role.[^1][^8]",
+    "intro": "claude **Research** can call tools without further approval. fresh 2.2 installs enable background searches and cancellation. upgrades leave those tools off.[^6][^12]\n\nask your admin to restrict machine data lake (`mdl_*`), enterprise security (`es_*`) and observability (`o11y_*`) tools by role wherever available.[^1][^8]",
     "rows": [
       {
         "label": "alert rules",
@@ -94,6 +94,16 @@
         ],
         "src": [
           2,
+          8
+        ]
+      },
+      {
+        "label": "users, kv store and config",
+        "cells": [
+          "list all users with roles and authentication details, kv store stats, knowledge objects and instance info",
+          "no"
+        ],
+        "src": [
           8
         ]
       },
@@ -154,7 +164,7 @@
     },
     {
       "h": "how do we give each claude user their own login?",
-      "md": "oauth is for splunk cloud only. for claude web, desktop and claude code, use cloud 10.7 or later. splunk’s compatibility table lists mcp server 2.2.0 or later for web and desktop.[^15][^19]\n\nask your admin to open **Settings** → **Authentication methods** → **Splunk OAuth Clients** → **New OAuth Client**. set the client authentication method to `client_secret_post`.[^15][^19]\n\nif **Splunk OAuth Clients** is missing, ask splunk support to enable oauth. save the client secret immediately. splunk shows it once.[^15]\n\n**claude web and desktop:** register `https://claude.ai/api/mcp/auth_callback` as the redirect uri. in [claude connectors](/guides/claude-connectors), choose **OAuth** → **Your own OAuth client**. enter the client id and secret. each user signs in separately.[^6][^15]\n\n**claude code 2.1.114 or later:** register `http://localhost:8787/callback` as the redirect uri. use a free port that matches the command below.[^9][^15]\n\n```sh\nclaude mcp add --transport http --callback-port 8787 --client-id YOUR_CLIENT_ID --client-secret splunk YOUR_MCP_URL\n```\n\npaste the client secret when prompted. run `/mcp` inside claude code and sign in to splunk in your browser.[^9]"
+      "md": "oauth is for splunk cloud only. for claude web, desktop and claude code, use cloud 10.7 or later. splunk’s compatibility table lists mcp server 2.2.0 or later for web and desktop.[^15][^19]\n\nask your admin to open **Settings** → **Authentication methods** → **Splunk OAuth Clients** → **New OAuth Client**. set the client authentication method to `client_secret_post`.[^15][^19]\n\nif **Splunk OAuth Clients** is missing, ask splunk support to enable oauth. save the client secret immediately. splunk shows it once.[^15]\n\n**claude web and desktop**\n\nregister `https://claude.ai/api/mcp/auth_callback` as the redirect uri. in [claude connectors](/guides/claude-connectors), choose **OAuth** → **Your own OAuth client**. enter the client id and secret. each user signs in separately.[^6][^15]\n\n**claude code 2.1.114 or later**\n\nregister `http://localhost:8787/callback` as the redirect uri. use a free port that matches the command below.[^9][^15]\n\nif you added splunk with a token above, run `claude mcp remove splunk` first. deactivate the old token once no other client needs it.[^21][^7]\n\n```sh\nclaude mcp add --transport http --callback-port 8787 --client-id YOUR_CLIENT_ID --client-secret splunk YOUR_MCP_URL\n```\n\npaste the client secret when prompted. open `~/.claude.json` and find the `splunk` entry. add `\"scopes\": \"openid offline_access\"` inside its `oauth` block. claude code has no flag for this.[^9][^15]\n\nsave the file. run `/mcp` inside claude code and sign in to splunk in your browser.[^9]"
     },
     {
       "h": "how do i revoke one token?",
@@ -177,6 +187,15 @@
       "fix": "allow anthropic’s ip ranges on port 443 or use an eligible enterprise mcp tunnel.",
       "src": [
         6
+      ]
+    },
+    {
+      "see": "claude code reports `Query argument scope is required`",
+      "why": "the oauth request lacks the scopes splunk requires.",
+      "fix": "in `~/.claude.json` set `oauth.scopes` to `openid offline_access` for `splunk`. run `/mcp` again.",
+      "src": [
+        9,
+        15
       ]
     },
     {
@@ -308,11 +327,18 @@
       "label": "mcp-remote: authorization headers and spaces in codex arguments",
       "url": "https://github.com/punkpeye/mcp-remote",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: remove an existing claude code server before adding oauth credentials",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
     }
   ],
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
   },
   "voice": 2
 }

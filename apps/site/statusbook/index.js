@@ -156,7 +156,9 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
   // while a newer answer is on its way, the page is kept only for a moment
   const soon = (out, f) => out && (f.asked ? { ...out, cacheSeconds: Math.min(out.cacheSeconds, 5) } : out);
   // a page we had and have no more goes to where its notice or part is now, or else to its service
-  const gone = (s, slug, { d, p }) => { const key = d.moved && Object.hasOwn(d.moved, `${s.id}/${slug}`) ? d.moved[`${s.id}/${slug}`] : null; return key ? { redirect: whereIs(s, p, key) || href(s) } : null; };
+  const gone = (s, slug, { d, p }) => { const key = d.moved && Object.hasOwn(d.moved, `${s.id}/${slug}`) ? d.moved[`${s.id}/${slug}`] : null; if (key) return { redirect: whereIs(s, p, key) || href(s) };
+    // a notice about several services has its page at one of them, and the others lead there
+    const x = [...p.incidents.values()].find((y) => y.owner && y.slug === slug); return x ? { redirect: `/status/${x.owner}/${x.slug}` } : null; };
   const wear = (out) => out && { kind: 'p-status p-book', styles: [css], scripts: [js], card: 'status', ...out };
   return {
     id: 'status', book, rows, sum,

@@ -3,7 +3,7 @@ import { typed, fullName, noticeTitle } from './words.js';
 import { DAY, MIN, dayStart, monthOf, monthStart, monthEnd, partsOf, noticesOf, nameMap, knownFrom, lengthOf, clean } from './facts.js';
 
 export const RULES = {
-  part: { notices: 3, most: 24 },       // named in at least this many notices, and not simply in all of them
+  part: { notices: 3, most: 40 },       // named in at least this many notices, and not simply in all of them
   month: { notices: 3 },                // or two when one of them was major
   incident: { words: 170, updates: 2, minutes: 45, keepDays: 400 },
 };
@@ -21,14 +21,18 @@ export function worthReading(i, now) {
 // siblings: other services on the same feed that are about a part of it (gmail beside google workspace). a notice has one page,
 // at the narrowest service it is about, and a part with a service of its own has none here
 export function planOf(s, d, now, siblings = []) {
-  const list = noticesOf(s, d), names = nameMap(d), from = knownFrom(d), parts = new Map(), months = new Map(), incidents = new Map(), bySlug = new Map();
+  const list = noticesOf(s, d), names = nameMap(d), from = knownFrom(d), parts = new Map(), spare = new Map(), months = new Map(), incidents = new Map(), bySlug = new Map();
   const inside = (o, p) => o.only.includes(p.id) || o.only.includes(`group:${p.group}`), taken_ = (p) => !s.only && siblings.some((o) => o.only && inside(o, p)), rank = (o) => (o.only ? 1e9 : 0) + (o.vol || 0), above = siblings.filter((o) => o !== s && rank(o) > rank(s)).sort((a, b) => rank(b) - rank(a)), byId = new Map((d.parts || []).map((p) => [p.id, p]));
   const ownerOf = (i) => (i.p?.length ? above.find((o) => !o.only || i.p.some((id) => o.only.includes(id) || (byId.has(id) && inside(o, byId.get(id))))) : null);
   // ---- parts ----
   const named = list.filter((i) => i.p?.length), own = partsOf(s, d), seen = new Set(), taken = new Set(), heads = new Set(), labels = new Set();
   if (own && own.length > 2) {
     const count = new Map(own.map((p) => [p.id, []])); for (const i of named) for (const p of i.p) count.get(p)?.push(i);
-    const all = own.map((p) => ({ p, list: count.get(p.id) })).filter((x) => x.list.length >= RULES.part.notices && x.list.length < named.length * 0.97).sort((a, b) => b.list.length - a.list.length);
+    const twinOf = (p) => (own.some((q) => q !== p && q.name === p.name) && p.group ? `${p.group} ${p.name}` : p.name), said = (p) => Boolean(s.names?.[p.name]) || typed(s.name || '', twinOf(p));
+    // the ones people would type go first, so host names never take their place
+    const some = own.map((p) => ({ p, list: count.get(p.id), typed: said(p) })).filter((x) => x.list.length), all = some.filter((x) => x.list.length >= RULES.part.notices && x.list.length < named.length * 0.97).sort((a, b) => b.typed - a.typed || b.list.length - a.list.length);
+    // an address that was good once stays good: a part that no longer earns a page still answers, unlisted and unlinked
+    for (const x of some) for (const at of [slug(x.p.name.replace(/\s*\([^)]*\)/g, '')), slug(twinOf(x.p))]) if (at && !spare.has(at) && !/^\d{4}-\d{2}/.test(at) && !s.elsewhere?.has(x.p.name) && !taken_(x.p)) spare.set(at, { id: x.p.id, slug: at, place: 0, n: x.list.length, at: x.list[0].at });
     for (const x of all) {
       if (parts.size >= RULES.part.most) break;
       // parts that always fail together would be the same page twice: the first one stands for them
@@ -38,7 +42,7 @@ export function planOf(s, d, now, siblings = []) {
       const twin = own.some((q) => q !== x.p && q.name === x.p.name), short = slug(x.p.name.replace(/\s*\([^)]*\)/g, '')), full = slug(twin && x.p.group ? `${x.p.group} ${x.p.name}` : x.p.name), at = !twin && short.length > 1 && !taken.has(short) ? short : full;
       // two long names that only differ at their end would read the same in a title
       const head = at.slice(0, 34), label = fullName({ name: '', ...s }, x.p, own).toLowerCase(); if (!at || taken.has(at) || heads.has(head) || labels.has(label) || /^\d{4}-\d{2}/.test(at)) continue; seen.add(mark); taken.add(at); labels.add(label); if (at.length >= 34) heads.add(head);
-      parts.set(at, { id: x.p.id, slug: at, place: parts.size + 1, typed: Boolean(s.names?.[x.p.name]) || typed(s.name || '', twin && x.p.group ? `${x.p.group} ${x.p.name}` : x.p.name), n: x.list.length, at: x.list[0].at });
+      parts.set(at, { id: x.p.id, slug: at, place: 1 + some.filter((y) => y.list.length > x.list.length).length, typed: x.typed, n: x.list.length, at: x.list[0].at });
     }
   }
   // ---- months ----
@@ -55,7 +59,7 @@ export function planOf(s, d, now, siblings = []) {
     const other = ownerOf(i); if (other) { incidents.set(i.id, { slug: at, owner: other.id }); continue; }
     bySlug.set(at, i.id); incidents.set(i.id, { slug: at, at: i.up[0]?.[0] || i.at, began: i.at, grave: grave(i) });
   }
-  return { parts, partById: new Map([...parts.values()].map((p) => [p.id, p])), months, incidents, bySlug, names, total: list.length, named: named.length };
+  return { parts, spare, partById: new Map([...parts.values()].map((p) => [p.id, p])), months, incidents, bySlug, names, total: list.length, named: named.length };
 }
 
 // expected search visits a month. demand is how often people ask for a service being down, its status or an outage (measured

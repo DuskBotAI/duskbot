@@ -148,6 +148,8 @@ test('the older pages keep their address', async () => {
   const f = createFamily({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), log: quiet, now: () => NOW }); assert.deepEqual(f.render('/status/claude'), { redirect: '/is-claude-down' }); assert.ok(![...f.list()].some((x) => x.path === '/status/claude')); await f.stop();
 });
 test('sentences', () => {
+  // words written after it was closed are not steps on the way
+  assert.doesNotMatch(W.incidentText({ low: 'acme', vendor: 'acme' }, { at: NOW - 6 * H, end: NOW - 5 * H, up: [[NOW - H, 'watching the fix', 'x'], [NOW - 5 * H, 'resolved', 'x'], [NOW - 5.5 * H, 'cause found', 'x']], p: null, impact: 'minor' }, { names: new Map(), longer: 0, sized: 0, sameDay: 1, now: NOW }).join(' '), /fix was in/);
   assert.equal(W.small('[Resolved] Slow Pages'), 'slow pages'); assert.equal(W.small('Resolved: slow pages'), 'slow pages'); assert.equal(W.small('Resolved'), 'resolved'); assert.equal(W.small('Resolver is slow'), 'resolver is slow');
   assert.match(W.incidentText({ low: 'acme', vendor: 'acme' }, { at: NOW - 90 * DAY, end: null, up: [[NOW - 89 * DAY, '', 'x']], p: null, impact: null }, { names: new Map(), longer: 0, sized: 0, sameDay: 1, now: NOW })[0], /never closed it/);
   assert.equal(W.its('atlassian'), "atlassian's"); assert.equal(W.its('epic games'), "epic games'"); assert.equal(W.span(75), '1 h 15 min'); assert.equal(W.span(0.2), '1 min'); assert.equal(W.list(['a', 'b', 'c']), 'a, b and c'); assert.equal(W.some(['a', 'b', 'c', 'd', 'e']), 'a, b and 3 more'); assert.equal(W.small('  SLOW Pages.  '), 'slow pages');
@@ -169,7 +171,7 @@ test('a notice about a part with a service of its own has one page', () => {
 });
 test('plan: parts that always fail together get one page', () => {
   const i = (id, p, h) => ({ id, title: id, at: NOW - h * H, end: NOW - h * H + H, impact: 'minor', p, up: [] }), d = { parts: ['a', 'b', 'c', 'd'].map((x) => ({ id: x, name: `part ${x}`, state: 'up' })), inc: [i('1', ['a', 'b'], 5), i('2', ['a', 'b'], 50), i('3', ['a', 'b'], 90), i('4', ['c'], 100)], planned: [], full: true };
-  assert.equal(planOf({ id: 'x' }, d, NOW).parts.size, 1);
+  const p = planOf({ id: 'x' }, d, NOW); assert.equal(p.parts.size, 1); assert.ok(p.spare.has('part-b') && !p.partById.has('b'), 'the other one answers at its address, and nobody links to it');
 });
 
 test('part names as a person would say them, and which ones nobody types', async () => {

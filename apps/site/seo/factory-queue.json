@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 100,
+ "ready": 109,
  "pages": [
   {
    "order": 1,
@@ -6601,7 +6601,190 @@
      }
     ]
    }
+  },
+  {
+   "order": 150,
+   "page": "/guides/autonomous-ai-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/autonomous-ai-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "autonomous ai agent",
+   "volume": 6600,
+   "difficulty": 16,
+   "ready": true,
+   "also": [
+    "autonomous ai agents",
+    "what is an autonomous ai agent",
+    "autonomous agents",
+    "fully autonomous ai agent"
+   ],
+   "must_have": "answer first: an autonomous agent gets a goal, picks its own steps, uses tools and carries on until done or stopped; how autonomous it is depends on what it may do without asking. the centrepiece is a table of real products at their DEFAULT setting: what runs without asking, what waits for a yes, what can stop it (claude code, codex, openclaw, manus, chatgpt work, gemini or grok bot where a maker page says it). then: a simple ladder from \"suggests\" to \"runs on a schedule alone\" with one everyday job placed on each step; how long agents really work alone (a published measurement such as metr's time horizons, with its exact meaning); what goes wrong and which limits to set first (spending cap, folder, allowlist, undo). a first job worth giving one.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 151,
+   "page": "/guides/no-code-ai-agent-builder",
+   "type": "guide",
+   "record": "seo/pages/guide/no-code-ai-agent-builder.json",
+   "cluster": "ai agents and best lists",
+   "search": "no-code ai agent builder",
+   "volume": 5400,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "no code ai agent builder",
+    "no-code ai agent platforms 880/5",
+    "ai agent builder",
+    "best no code ai agent builder",
+    "free ai agent builder"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table by what the reader wants to build (a chat agent on a website, an inbox helper, a workflow across apps, something inside microsoft or google): lindy, gumloop, zapier agents, n8n, relevance ai, microsoft copilot studio, make, mindstudio or others whose own pages you read today; for each the free allowance, first paid price, what one unit (credit, task, run) really buys, and the catch. a worked sum for one job run 20 times a workday on each unit system where the maker publishes the rate. what \"no-code\" still asks of you (connecting accounts, writing instructions, testing). how to build a first one in general steps that work in any of them. when you do not need a builder at all, because a normal assistant with scheduled tasks does it. say plainly who writes the usual lists: builders ranking themselves; and say the same of us.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 152,
+   "page": "/guides/open-source-ai-coding-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/open-source-ai-coding-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "open source ai coding agent",
+   "volume": 5400,
+   "difficulty": 12,
+   "ready": true,
+   "also": [
+    "best open source ai coding agent",
+    "open source ai coding assistant",
+    "open source coding agents",
+    "open source claude code alternative",
+    "open source cursor alternative"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table: opencode, codex cli, cline, kilo code, aider, goose, pi, qwen code, openhands (read its repo today): licence, last release and its date, where it runs, which plans or local models it takes, what it does without asking. say which are dead or closing (roo code archived, continue read-only, cline accounts winding down after the replit news) and what still works. a pick per situation: terminal, vs code, jetbrains, fully offline, your chatgpt plan. install command for each pick, exactly from its readme. how to tell open source from \"open repo\" (claude code and copilot cli are not). the privacy point: open source tool, closed model, where the code goes. a local model setup in a few lines (ollama or lm studio) with the honest limit.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 153,
+   "page": "/guides/enterprise-ai-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/enterprise-ai-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "enterprise ai agent",
+   "volume": 2900,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "enterprise ai agents",
+    "enterprise ai agent platform",
+    "ai agents for enterprise",
+    "best enterprise ai agents"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table of the real choices (microsoft copilot studio with agent 365, salesforce agentforce, google gemini enterprise, servicenow, aws bedrock agentcore, chatgpt enterprise, claude enterprise): how each charges in its own unit (credit, conversation, action, seat) with the published number, where the agent runs, how identity and permissions work, what gets logged. one worked sum for a clear example of a help desk job at published rates, or say which vendors publish none. the questions for the security review (whose identity does it act as, what can it write to, what is logged, how is it switched off, data residency, training). a pilot plan with a stop rule. gartner's or another named study's figure on cancelled projects only if you open the original page.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 154,
+   "page": "/guides/ai-agent-platforms",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-agent-platforms.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agent platforms",
+   "volume": 2400,
+   "difficulty": 12,
+   "ready": true,
+   "also": [
+    "best ai agent platforms",
+    "ai agent platform",
+    "agentic ai platforms",
+    "top ai agent platforms"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. sort the market into kinds first (ready-made agents you just use; no-code builders; developer frameworks and their hosting; company suites; self-hosted open source), one decision table from \"who runs it and who builds it\" to the kind to look at, then two or three named examples per kind with one published price or licence each and one real limit each. what you are locked into with each kind (prompts, connections, history: what can be exported). which kinds need a developer. what to try first for free. links to our deeper page for each kind.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 155,
+   "page": "/guides/ai-marketing-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-marketing-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai marketing agent",
+   "volume": 2400,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "ai marketing agents",
+    "ai agents for marketing",
+    "ai agent for marketing",
+    "best ai marketing agent"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table by job (research and competitor watching, drafting posts and newsletters, ads, seo, email campaigns, reporting) naming tools that do that job today with price and what still needs a person: for example hubspot breeze, canva, jasper, google ads or meta ads built-in agents, sintra, relevance ai, general assistants like chatgpt and claude. for each: can it publish or spend money by itself, and how to stop that. a week with one agent: what it does on which day. a copyable brief to give any agent for a monday competitor and numbers report. the rules that bite: disclosure of ai content on ad platforms, email consent, and google's stance on mass-made pages, each from the rule maker's own page.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 156,
+   "page": "/guides/how-to-build-an-ai-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/how-to-build-an-ai-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "how to build an ai agent",
+   "volume": 1900,
+   "difficulty": 23,
+   "ready": true,
+   "also": [
+    "how to build ai agents",
+    "build an ai agent",
+    "how to create an ai agent",
+    "how to make an ai agent",
+    "building ai agents for beginners"
+   ],
+   "must_have": "a choice in the first lines: no code (instructions, a connected app and a schedule in an assistant you have) or code. then the smallest useful agent in python: a loop, one harmless tool (read files in one folder), a step limit; complete and copyable, following the current openai or anthropic sdk docs you open today (cite them), with the install command and the environment variable name for the key. every line must be real api use, no pseudo code; keep it under 45 lines in one code block in a section. say what each part does. then: how to add one tool safely, how to test it with ten saved cases, how to cap cost, and the mistakes that sink first agents (too many tools, no stop rule, no log, write access on day one). a small table of frameworks (openai agents sdk, claude agent sdk, langgraph, google adk, pydantic ai) with licence, language and when to pick it. never say the script was run.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 157,
+   "page": "/vs/ai-agent-vs-agentic-ai",
+   "type": "comparison",
+   "record": "seo/pages/comparison/ai-agent-vs-agentic-ai.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agent vs agentic ai",
+   "volume": 1600,
+   "difficulty": 10,
+   "ready": true,
+   "also": [
+    "agentic ai vs ai agents",
+    "ai agents vs agentic ai",
+    "difference between ai agent and agentic ai",
+    "agentic ai vs generative ai"
+   ],
+   "must_have": "answer first in two sentences: an ai agent is a thing (one piece of software with a goal and tools); agentic ai is the quality or the wider approach (systems that plan and act, often several agents). then be honest: vendors use the terms loosely; quote how two or three named sources (nist or iso if they define it, ibm, anthropic, google, openai) word it and where they disagree, short quotes under 15 words each. a compare table: what the word names, example, who decides the next step, what to ask a vendor, common misuse. one everyday example told once as a single agent and once as an agentic system. generative ai placed next to both in one line. a short \"which word do i use\" rule. how to spot agent washing.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 158,
+   "page": "/guides/ai-agent-examples",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-agent-examples.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agent examples",
+   "volume": 1600,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "examples of ai agents",
+    "real world ai agent examples",
+    "ai agents examples",
+    "ai agent use cases"
+   ],
+   "must_have": "real, named, sourced examples only: each with who, what the agent does step by step, what a person still does, the result the company or maker published and the link (open the original page for each). mix: everyday (inbox, calendar, files, price watching), coding, support, shopping or travel, research, science or operations. include at least two that went wrong or were pulled back, with the source (for example klarna's change of course, replit deleting a database, air canada's chatbot only if labelled as a chatbot). a table to sort them: example, trigger, tools, who approves, could you copy it. then two you can set up today with an exact message to paste into chatgpt, claude or any agent. say which famous \"examples\" are really chatbots or fixed automations. textbook types (simple reflex, goal-based and so on) in one short section because students search for it.",
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 100
+ "written": 109
 }

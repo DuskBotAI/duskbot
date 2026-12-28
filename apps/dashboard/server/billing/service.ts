@@ -1480,7 +1480,8 @@ export function createBillingService(options: BillingServiceOptions) {
       : { chargeCents: 0, taxCents: 0 };
     return { timing, mode, priced, lines, chargeCents: charge.chargeCents, taxCents: charge.taxCents };
   }
-  async function previewChange(account: AccountRef, subscriptionId: string, input: unknown): Promise<ChangePreview> {
+  /** `operator`: asked for by an admin, so the confirmation the customer has open on their own page stays good */
+  async function previewChange(account: AccountRef, subscriptionId: string, input: unknown, { operator = false }: { operator?: boolean } = {}): Promise<ChangePreview> {
     let sub = editable(account.id, subscriptionId);
     const cart = sameRegion(sub, parsed(input));
     await settlePending(account.id);
@@ -1490,10 +1491,10 @@ export function createBillingService(options: BillingServiceOptions) {
     const plan = await planChange(sub, cart);
     sub = editable(account.id, subscriptionId);
     const expiresAt = now() + 600_000, confirmation = random(32), periodEnd = sub.currentPeriodEnd!;
-    for (const [token, preview] of confirmations) if (preview.expiresAt <= now() || preview.accountId === account.id && preview.subscriptionId === sub.id) confirmations.delete(token);
+    for (const [token, preview] of confirmations) if (preview.expiresAt <= now() || !operator && preview.accountId === account.id && preview.subscriptionId === sub.id) confirmations.delete(token);
     confirmations.set(confirmation, { accountId: account.id, subscriptionId, cart, total: plan.priced.totalCents, expiresAt, version: sub.version, timing: plan.timing, chargeCents: plan.chargeCents });
     const nextChargeAt = plan.mode === "new_cycle" || plan.mode === "end_trial" ? oneInterval(now(), cart.interval) : periodEnd;
-    return { v: 1, quote: plan.priced, timing: plan.timing, chargeNowCents: plan.chargeCents, taxCents: plan.taxCents, effectiveAt: plan.timing === "scheduled" ? periodEnd : now(),
+    return { v: 1, quote: plan.priced, timing: plan.timing, chargeNowCents: plan.chargeCents, taxCents: plan.taxCents, ...(plan.mode === "end_trial" ? { endsTrial: true as const } : {}), effectiveAt: plan.timing === "scheduled" ? periodEnd : now(),
       nextChargeCents: plan.priced.totalCents, nextChargeAt, confirmation, expiresAt };
   }
   async function change(account: AccountRef, subscriptionId: string, confirmation: string): Promise<{ subscription: SubscriptionView; paymentUrl?: string }> {
@@ -1553,9 +1554,12 @@ export function createBillingService(options: BillingServiceOptions) {
       flushCloudActions(); return { subscription: view(owned(account.id, subscriptionId)) };
     });
   }
-  /** the operator's change of a live plan: the owner's own preview and change, without the round trip through their page */
-  async function operatorChange(account: AccountRef, subscriptionId: string, input: unknown) {
-    const changed = await change(account, subscriptionId, (await previewChange(account, subscriptionId, input)).confirmation);
+  /** the operator's change of a live plan: the owner's own preview and change, without the round trip through their page, and never for
+   *  more than `maxChargeCents` now */
+  async function operatorChange(account: AccountRef, subscriptionId: string, input: unknown, maxChargeCents = Infinity) {
+    const shown = await previewChange(account, subscriptionId, input, { operator: true });
+    if (shown.chargeNowCents > maxChargeCents) { confirmations.delete(shown.confirmation); fail(409, "price_changed"); }
+    const changed = await change(account, subscriptionId, shown.confirmation);
     const sub = owned(account.id, subscriptionId);
     if (sub.source === "admin_comp" && sub.totalCents !== 0) { sub.totalCents = 0; sub.updatedAt = now(); sub.version++; store.commit(); return view(sub); }
     return changed.subscription;

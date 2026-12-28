@@ -525,7 +525,8 @@ export function createDashboardApp(options: DashboardAppOptions) {
   const auditAs = (actor: string, action: string, target: string, detail: Record<string, string | number | boolean | null>) => {
     void analytics.sink.audit({ id: `aud_${random(12)}`, at: now(), actor, action, target, detail: withSource(detail) }).catch(() => { analytics.stats.failed++; });
   };
-  auth.onAdminGrant((event, grant) => auditAs(grant.accountId, `admin.access.${event}`, grant.accountId, { name: grant.name }));
+  auth.onAdminGrant((event, grant) => auditAs(grant.accountId, `admin.access.${event}`, grant.accountId, { name: grant.name, grant: grant.id }));
+  auth.dropStaleAdminGrants();
   const incidentRoutes = createIncidentRoutes({ incidents, json, readBody, bodyObject, rate, onClientError: (error, page) => { errorsSeen.note("page"); options.errors?.page.capture(error, { tags: { page } }); },
     admin: ownerId, audit: auditAs });
   const reportMail = options.bugReports?.mail;
@@ -1281,7 +1282,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
         if (res.statusCode >= 500 && !reported.has(res) && !(res.statusCode === 503 && (closed || HOME_DID_NOT_ANSWER.test(req.url ?? ""))))
           incidents.report({ source: "server", name: `Http${res.statusCode}`, message: `${req.method ?? "GET"} answered ${res.statusCode}`, key: `http-${res.statusCode}`, route: req.url, status: res.statusCode, requestId });
       });
-      return requestIp.run(clientIp(req, options.trustProxy ?? false), () => auth.bearsAdminGrant(req) ? asTool(() => route(req, res)) : route(req, res)).catch(error => {
+      return requestIp.run(clientIp(req, options.trustProxy ?? false), () => { const grant = auth.adminGrantId(req); return grant ? asTool(grant, () => route(req, res)) : route(req, res); }).catch(error => {
         if (error instanceof RequestError || error instanceof AuthError || error instanceof AdminError || error instanceof IncidentRouteError) json(res, error.status, req.url?.startsWith("/api/cloud/") ? { error: error.code } : { error: error.message, code: error.code });
         else {
           reported.add(res);

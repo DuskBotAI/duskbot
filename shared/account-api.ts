@@ -154,7 +154,8 @@ export const ACCOUNT_ROUTES = {
   /** POST { deviceName, platform, appVersion?, intent?, email?, loopbackPort? }: loopbackPort is the app's one-off listener on
    *  127.0.0.1 for this sign-in (DESKTOP_HOP_PATH), which lets the website skip the approve page */
   desktopAuthorize: "/api/cloud/desktop/authorize",
-  /** with POST { scope: "admin" } the code ends in an AdminGrant, never an app session, and only an owner's click on the approve page gives it */
+  /** with POST { scope: "admin" } the code ends in an AdminGrant, never an app session. the answer then also has `approvalCode`: only the tool shows it,
+   *  and a full admin types it on the approve page */
   /** POST { deviceCode, grant? }: `grant` is the one the website sent to the app's listener; without it, the usual polling */
   desktopToken: "/api/cloud/desktop/token",
   /** bearer admin grant: DELETE {} -> { ok: true }, ends that grant */
@@ -210,7 +211,7 @@ export const NOTIFICATION_DEFAULTS: NotificationPrefs = { cloudStatus: true, pro
 /** `onboarded`: the page's first-run steps were finished, in any browser */
 export interface AccountAnswer { account: AccountView; identities: IdentityView[]; sessions: SessionView[]; notifications: NotificationPrefs; onboarded: boolean }
 export interface DeviceLookupAnswer { /** this browser signed in after the app asked: approved without a click */ fresh?: boolean; /** and the account was made by this sign-in */ created?: true; device: { name: string; platform: string }; userCode: string; expiresAt: number; /** the app's account step, bound to this sign-in */ intent?: AccountIntent; /** where the website goes once approved */ next?: string; /** the app on this computer can take the sign-in itself: ask deviceHop */ hop?: true;
-  /** it asks for admin access, not an app sign-in: approving sends the same scope back */ scope?: "admin"; /** and it was asked for from another network than this browser's */ elsewhere?: true }
+  /** it asks for admin access, not an app sign-in: approving sends the scope back with the approval code the tool shows */ scope?: "admin"; /** it was asked for from another network than this browser's, or that can't be told; absent when it is the same one */ network?: "other" | "unknown"; /** this browser has to sign in again before it can approve */ reauth?: true }
 /** the path of the desktop app's one-off loopback listener: GET ?code=<userCode>&grant=<grant>, answered with a 302 back to the website */
 export const DESKTOP_HOP_PATH = "/dusk-signin";
 /** the website's answer to a hop: the app's listener address with the code and grant */
@@ -296,4 +297,4 @@ export type AccountErrorCode =
   | "invalid_request" | "invalid_email" | "wrong_code" | "invalid_code" | "expired" | "rate_limited" | "signup_closed"
   | "used" | "signed_out" | "confirm" | "other_account" | "invalid_token" | "forbidden" | "csrf" | "not_found" | "last_identity" | "identity_taken"
   | "authorization_pending" | "slow_down" | "access_denied" | "expired_token" | "invalid_grant" | "provider_unavailable" | "failed"
-  | "mail_unavailable" | "email_undeliverable" | "not_admin" | "direct_sign_in";
+  | "mail_unavailable" | "email_undeliverable" | "not_admin" | "direct_sign_in" | "reauth_required";

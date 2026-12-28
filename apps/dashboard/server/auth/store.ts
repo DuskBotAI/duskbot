@@ -26,7 +26,7 @@ export interface StoredCode { id: string; email: string; codeHash: string; pendi
 /** a desktop sign-in waiting for its approval, keyed by the device code's hash, kept so a restart between the app opening the
  *  approve page and the person approving it does not end it */
 export interface StoredDevice { id: string; userCode: string; device: { name: string; platform: string; appVersion: string | null }; expiresAt: number; interval: number; lastPollAt: number | null; accountId: string | null; denied: boolean; intent?: AccountIntent; createdAt?: number;
-  loopback?: number; emailed?: true; network?: string; v6?: true; hop?: { grantHash: string; accountId: string; expiresAt: number }; fallbackNoted?: true; scope?: "admin" }
+  loopback?: number; emailed?: true; network?: string; v6?: true; hop?: { grantHash: string; accountId: string; expiresAt: number }; fallbackNoted?: true; scope?: "admin"; approvalHash?: string; wrongCodes?: number }
 /** admin access an owner approved for a tool. security: kept apart from sessions, so no app or web sign-in ever reads as one and
  *  it opens nothing but the admin routes; `expiresAt` never moves */
 export interface AdminGrant { id: string; accountId: string; tokenHash: string; name: string; platform: string; createdAt: number; lastSeenAt: number; expiresAt: number }

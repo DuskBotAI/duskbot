@@ -9,5 +9,16 @@
   "file": "seo/pages/guide/openclaw-clawdbot-moltbot-explained.json",
   "after": "dff62c2961704c91d752297158a5d2c26fdb4b15",
   "note": "Moved the first release dates up and added a sourced timeline to explain why OpenClaw and Clawdbot have different launch dates."
+ },
+ {
+  "id": "2026-12-28-improve-guides--chatgpt-scheduled-tasks",
+  "path": "/guides/chatgpt-scheduled-tasks",
+  "kind": "improve",
+  "at": "2026-12-28",
+  "live_at": null,
+  "before": "34f276095d4c7bd3ebb28ac5552bb159715264e3",
+  "file": "seo/pages/guide/chatgpt-scheduled-tasks.json",
+  "after": "5596082591eb81a09e6307a97a091ae266f64ac5",
+  "note": "Moved setup and task management up, clarified plan limits and missing alerts, and grouped the prompts so readers can find useful examples faster."
  }
 ]

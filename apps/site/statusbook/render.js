@@ -23,7 +23,7 @@ const reading = (days, { first, mid, last, say }) => `<div class="wrap sb-read" 
 
 export function createPages({ siteUrl, bot, book, api }) {
   // links to our own page about a notice when it has one, and to the company's page when it does not
-  const noticeLink = (s, p, i, max) => { const own = p.incidents.get(i.id), t = max ? quote(i.title, max) : small(i.title); return own ? `<a href="/status/${s.id}/${own.slug}">${esc(t)}</a>` : `<a href="${esc(i.url)}" rel="nofollow noopener">${esc(t)}</a>`; };
+  const noticeLink = (s, p, i, max) => { const own = p.incidents.get(i.id), t = max ? quote(i.title, max) : small(i.title); return own ? `<a href="/status/${own.owner || s.id}/${own.slug}">${esc(t)}</a>` : `<a href="${esc(i.url)}" rel="nofollow noopener">${esc(t)}</a>`; };
   const quoted = (s, p) => (i) => noticeLink(s, p, i, 80);
   const state = (v) => (v.stale ? 'unknown' : v.state);
   const checkLine = (v, now, asked) => (v.checkedAt ? `${v.stale ? 'last answer' : 'checked'} at ${stamp(v.checkedAt)}<span data-age="${v.checkedAt}">${W.age(v.checkedAt, now)}</span>. ${asked ? 'asking again now. ' : ''}` : '');
@@ -110,7 +110,7 @@ ${source(s, d, m)}
   // ---- one part of a service ----
   function part(s, slug, { d, v, p, m, now, asked }) {
     const x = p.parts.get(slug); if (!x) return null;
-    const own = partsOf(s, d), q = own.find((y) => y.id === x.id), low = partName(q, own), full = low.includes(s.low) || s.low.includes(low) ? low : `${s.low} ${low}`, twin = q.group && own.some((y) => y !== q && y.name === q.name) ? `${q.group} ` : '', title_ = W.plain(q.name.toLowerCase().includes(s.name.toLowerCase()) && !twin ? q.name : `${s.name} ${twin}${q.name}`);
+    const own = partsOf(s, d), q = own.find((y) => y.id === x.id), low = partName(q, own), title_ = W.fullName(s, q, own);
     const listed = noticesOf(s, d).filter((i) => i.p?.length), mine = listed.filter((i) => i.p.includes(x.id)), start = listed.at(-1).at, r = record(mine, partsFrom(d, noticesOf(s, d)), now), st = v.stale ? 'unknown' : q.state, open = v.open.filter((i) => i.p?.includes(x.id));
     const others = byPart(mine, p.names).filter((o) => o.id !== x.id).map((o) => ({ ...o, n: o.list.length })), whole = sums(listed, now), here = sums(mine, now), link = quoted(s, p);
     const ans = { up: ['no.', 'it is up.'], degraded: ['partly.', 'it is having trouble.'], down: ['yes.', 'it is down.'], maintenance: ['partly.', 'it is being worked on.'], unknown: ["we can't tell", 'right now.'] }[st];
@@ -119,7 +119,7 @@ ${source(s, d, m)}
     if (here.typical !== null && whole.typical !== null && here.sized > 4) { const a = here.typical, b = whole.typical; text.push(a > b * 1.3 ? `its notices last longer than most here: half are over within ${span(a)}, against ${span(b)} for all of ${esc(s.low)}.` : a < b * 0.75 ? `its notices are shorter than most here: half are over within ${span(a)}, against ${span(b)} for all of ${esc(s.low)}.` : ''); }
     const body = `<div class="sb" data-status="${s.id}" data-state="${st}" data-rev="${api.rev(v)}" data-at="${v.checkedAt || 0}"${asked ? ' data-asked' : ''}>
 <header class="sb-top wrap">${crumb(['status', FRONT], [s.low, api.href(s)], [low])}
-<h1>is ${esc(full)} down?</h1>
+<h1>is ${esc(title_.toLowerCase())} down?</h1>
 <p class="sb-answer" data-slot="answer" aria-live="polite"><b>${ans[0]}</b> ${ans[1]}</p>
 <p class="sb-now" data-slot="now">${st === 'unknown' ? W.sentence(s, v) : `${s.from} marks ${esc(low)} as ${st === 'up' ? 'working' : st === 'down' ? 'down' : st === 'maintenance' ? 'under maintenance' : 'having trouble'}.${open.length ? ` an open notice names it: ${noticeLink(s, p, open[0], 80)}.` : ''}${st === 'up' && v.state !== 'up' && v.state !== 'quiet' && !open.length ? ` other parts of ${esc(s.low)} do have trouble.` : ''}`}</p>
 <p class="sb-check"><span data-slot="check">${checkLine(v, now, asked)}</span><a href="${api.href(s)}">all of ${esc(s.low)}</a></p></header>
@@ -165,7 +165,7 @@ ${source(s, d, m)}</div>`;
     // the picture's steps: the first time each stage was named
     const steps = [{ at: i.at, stage: 'start', word: 'opened' }]; for (const [when, stage] of ups) { const word = { 'cause found': 'cause found', 'watching the fix': 'fix in', resolved: 'closed' }[stage]; if (word && when > steps.at(-1).at && !steps.some((x) => x.stage === stage)) steps.push({ at: when, stage, word }); }
     if (!open && steps.at(-1).stage !== 'resolved') steps.push({ at: Math.max(i.end, steps.at(-1).at + MIN), stage: 'resolved', word: 'closed' });
-    const idx = all.indexOf(i), before = all.slice(idx + 1).find((x) => p.incidents.has(x.id)), after = all.slice(0, idx).reverse().find((x) => p.incidents.has(x.id)), beside = api.beside(s, i);
+    const idx = all.indexOf(i), before = all.slice(idx + 1).find((x) => p.incidents.has(x.id) && !p.incidents.get(x.id).owner), after = all.slice(0, idx).reverse().find((x) => p.incidents.has(x.id) && !p.incidents.get(x.id).owner), beside = api.beside(s, i);
     const title = `${s.name}: ${W.cutTitle(i.title, 44)}, ${W.titleDay(i.at)}`, desc = named(W.describe(text.map(words)), { low: s.vendor, name: s.vendorName }, s);
     const story = (t_, k) => { const same = k && dayStart(t_) === dayStart(ups[k - 1][0]); return `<time datetime="${iso(t_)}" data-t="${same ? 'time' : 'full'}">${hm(t_)} utc${same ? '' : ` on ${dayName(t_, false)}`}</time>`; };
     const body = `<div class="sb" data-status="${s.id}" data-page="incident" data-rev="${open ? api.rev(v) : ''}" data-at="${v.checkedAt || 0}">
@@ -260,13 +260,13 @@ ${tops[0].length || tops[1].length ? `<section class="wrap" aria-labelledby="wha
 const CODE = { quiet: 'no_open_notice', watching: 'fix_being_watched', mostly: 'mostly_up' };
 export const code = (s) => CODE[s] || s;
 export function serviceJson(s, { d, v, p, m, now, href, rev, every }) {
-  const mine = noticesOf(s, d), r = record(mine, knownFrom(d), now), st = v.stale ? 'unknown' : v.state, out = (i) => ({ title: i.title, url: i.url, page: p.incidents.has(i.id) ? `${SITE}/status/${s.id}/${p.incidents.get(i.id).slug}` : null, started_at: iso(i.at), ended_at: i.end === null || i.unsure ? null : iso(i.end), open: i.end === null, rated: i.impact || null, parts: (i.p || []).map((x) => p.names.get(x)).filter(Boolean) });
+  const mine = noticesOf(s, d), r = record(mine, knownFrom(d), now), st = v.stale ? 'unknown' : v.state, out = (i) => ({ title: i.title, url: i.url, page: p.incidents.has(i.id) ? `${SITE}/status/${p.incidents.get(i.id).owner || s.id}/${p.incidents.get(i.id).slug}` : null, started_at: iso(i.at), ended_at: i.end === null || i.unsure ? null : iso(i.end), open: i.end === null, rated: i.impact || null, parts: (i.p || []).map((x) => p.names.get(x)).filter(Boolean) });
   return { id: s.id, name: s.name, state: code(st), answer: W.answer(s.low, v).join(' '), checked_at: v.checkedAt ? iso(v.checkedAt) : null, stale: v.stale, last_known_state: code(v.last), read_every_minutes: Math.round(every / 60000), rev, page: SITE + href, official_page: s.url, parts: (v.parts || []).map((x) => ({ name: x.name, group: x.group || null, state: v.stale ? 'unknown' : x.state })), open: v.open.map(out), planned: (d.planned || []).slice(0, 10).map((i) => ({ title: i.title, url: i.url, from: iso(i.at), until: i.until ? iso(i.until) : null })), last_90_days: { days_on_record: r.known, notices: r.count, days_with_a_notice: r.touched, typical_minutes: r.typical === null ? null : Math.round(r.typical), longest_minutes: r.longest ? lengthOf(r.longest) : null }, recent: mine.slice(0, 10).map(out), watching_since: m.since ? iso(m.since) : null, note: 'read from the company\'s own status page. dusk bot does not test the service and is not affiliated with it.' };
 }
 const x = (v) => esc(v).replace(/&#39;/g, '&apos;');
 export function serviceRss(s, { d, p, href }) {
   const mine = noticesOf(s, d).slice(0, 40), all = mine.flatMap((i) => [{ i, at: i.at, end: false }, ...(i.end !== null && !i.unsure ? [{ i, at: i.end, end: true }] : [])]).sort((a, b) => b.at - a.at).slice(0, 60);
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${x(s.low)} status</title><link>${SITE}${href}</link><atom:link href="${SITE}/status/${s.id}.xml" rel="self" type="application/rss+xml"/><description>notices from the company's own status page, read by dusk bot, which is not affiliated with it</description><language>en</language>\n${all.map(({ i, at, end }) => `<item><title>${x(`${i.title}${end ? ` (over after ${span((i.end - i.at) / MIN)})` : ''}`)}</title><link>${x(p.incidents.has(i.id) ? `${SITE}/status/${s.id}/${p.incidents.get(i.id).slug}` : i.url)}</link><guid isPermaLink="false">${x(`${s.id}:${i.id}:${end ? 'end' : 'start'}`)}</guid><pubDate>${new Date(at).toUTCString()}</pubDate><description>${x(i.up[0]?.[2] || i.title)}</description></item>`).join('\n')}\n</channel></rss>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${x(s.low)} status</title><link>${SITE}${href}</link><atom:link href="${SITE}/status/${s.id}.xml" rel="self" type="application/rss+xml"/><description>notices from the company's own status page, read by dusk bot, which is not affiliated with it</description><language>en</language>\n${all.map(({ i, at, end }) => `<item><title>${x(`${i.title}${end ? ` (over after ${span((i.end - i.at) / MIN)})` : ''}`)}</title><link>${x(p.incidents.has(i.id) ? `${SITE}/status/${p.incidents.get(i.id).owner || s.id}/${p.incidents.get(i.id).slug}` : i.url)}</link><guid isPermaLink="false">${x(`${s.id}:${i.id}:${end ? 'end' : 'start'}`)}</guid><pubDate>${new Date(at).toUTCString()}</pubDate><description>${x(i.up[0]?.[2] || i.title)}</description></item>`).join('\n')}\n</channel></rss>\n`;
 }
 // planned work as a calendar
 export function serviceIcs(s, { d }) {

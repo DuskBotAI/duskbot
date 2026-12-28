@@ -16,15 +16,15 @@ const hash = (t) => { let a = 5381; for (let i = 0; i < t.length; i++) a = ((a *
 const breathe = () => new Promise((r) => { setImmediate(r); });
 const FINE = new Set(['up', 'mostly', 'quiet']), OLD_FILES = ['ai-status.json', 'ai-status-preview.json'];
 
-export function prepare({ sources, services }) {
+export function prepare({ sources, services }, names = {}) {
   const old = new Map(OLD.map((s) => [s.id, s]));
   // parts that already have a page of their own (/is-claude-code-down): the ones that decide that page's answer
   const elsewhere = (src) => { const m = new Map(); for (const o of OLD) if (o.source.length === 1 && o.source[0] === src) for (const p of o.parts) if (p.core) for (const n of p.feed || [p.name]) if (!m.has(n)) m.set(n, o.path); return m.size ? m : undefined; };
-  return services.map((s) => { const low = s.low || s.name.toLowerCase(), vendor = s.vendor || low, before = s.legacy && old.get(s.legacy); return { ...s, low, vendor, vendorName: s.vendor && s.vendor !== low ? s.vendor.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s.name, officialName: s.vendor && s.vendor !== low ? s.vendor.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s.name, from: s.from || `${its(vendor)} status page`, tier: sources[s.src].t || 3, vol: s.vol || 10, elsewhere: elsewhere(s.src), ...(before ? { path: before.path, bot: before.bot } : {}) }; });
+  return services.map((s) => { const low = s.low || s.name.toLowerCase(), vendor = s.vendor || low, before = s.legacy && old.get(s.legacy); return { ...s, low, vendor, vendorName: s.vendor && s.vendor !== low ? s.vendor.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s.name, officialName: s.vendor && s.vendor !== low ? s.vendor.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s.name, from: s.from || `${its(vendor)} status page`, tier: sources[s.src].t || 3, vol: s.vol || 10, elsewhere: elsewhere(s.src), names: names[s.src], ...(before ? { path: before.path, bot: before.bot } : {}) }; });
 }
 
-export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'), siteUrl = SITE, asset = (f) => f, log = console, now = Date.now, registry = read('./services.json'), rivals = read('./pairs.json'), kit = read('./bots.json'), fetch, budget }) {
-  const services = prepare(registry), byId = new Map(services.map((s) => [s.id, s])), bySource = new Map();
+export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'), siteUrl = SITE, asset = (f) => f, log = console, now = Date.now, registry = read('./services.json'), rivals = read('./pairs.json'), nice = read('./names.json'), kit = read('./bots.json'), fetch, budget }) {
+  const services = prepare(registry, nice), byId = new Map(services.map((s) => [s.id, s])), bySource = new Map();
   for (const s of services) { if (!bySource.has(s.src)) bySource.set(s.src, []); bySource.get(s.src).push(s); }
   const css = asset('statusbook.css'), js = asset('statusbook.js'), bot = createBots(kit), counts = {}, sum = new Map(); let ready = false, polling = false;
   const book = createBook({ dir: dataDir, sources: registry.sources, now, log, extra: counts, budget, ...(fetch ? { fetch } : {}), onChange: changed });
@@ -37,11 +37,11 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
 
   // ---- what is kept in memory for each service ----
   function work(s) {
-    const d = book.get(s.src), t = now(), at = okAt(s), v = stateOf(s, d, { okAt: at, now: at || t, staleAfter: Infinity }), p = planOf(s, d, t), mine = noticesOf(s, d), from = knownFrom(d);
+    const d = book.get(s.src), t = now(), at = okAt(s), v = stateOf(s, d, { okAt: at, now: at || t, staleAfter: Infinity }), p = planOf(s, d, t, bySource.get(s.src)), mine = noticesOf(s, d), from = knownFrom(d);
     const bad = (v.parts || []).filter((x) => x.state === 'down' || x.state === 'degraded').map((x) => [x.id, x.state]);
-    sum.set(s.id, { state: v.last, open: v.open.slice(0, 3).map((i) => ({ id: i.id, title: i.title, at: i.at, stage: i.stage, up: [[i.up[0]?.[0] || i.at]] })), say: bad.length ? (bad.length === v.parts.length ? 'every part is marked as broken' : v.last === 'mostly' ? answer(s.low, { ...v, state: v.last })[1] : `${bad.length} of ${v.parts.length} parts have trouble`) : answer(s.low, { ...v, state: v.last })[1], strip: daysOf(mine, from, t).map(depth), day: Math.floor(t / DAY), last: mine[0]?.at || null, n: mine.length, from, r: ((x) => ({ known: x.known, count: x.count }))(record(mine, from, t)), starts: isWatched.has(s.id) ? mine.map((i) => [i.at, p.incidents.get(i.id)?.slug || '']) : null,
+    sum.set(s.id, { state: v.last, open: v.open.slice(0, 3).map((i) => ({ id: i.id, title: i.title, at: i.at, stage: i.stage, up: [[i.up[0]?.[0] || i.at]] })), say: bad.length ? (bad.length === v.parts.length ? 'every part is marked as broken' : v.last === 'mostly' ? answer(s.low, { ...v, state: v.last })[1] : `${bad.length} of ${v.parts.length} parts have trouble`) : answer(s.low, { ...v, state: v.last })[1], strip: daysOf(mine, from, t).map(depth), day: Math.floor(t / DAY), last: mine[0]?.at || null, n: mine.length, from, r: ((x) => ({ known: x.known, count: x.count }))(record(mine, from, t)), starts: isWatched.has(s.id) ? mine.map((i) => { const x = p.incidents.get(i.id); return [i.at, x && !x.owner ? x.slug : '']; }) : null,
       rev: hash(JSON.stringify([v.last, bad, v.parts?.length, v.open.map((i) => [i.id, i.stage, i.up[0]?.[0]]), mine[0]?.id, mine[0]?.end, d.planned?.length])),
-      pages: { parts: [...p.parts.values()].map((x) => [x.slug, x.n / Math.max(1, p.named), x.at]), months: [...p.months.values()].map((x) => [x.month, x.n, x.at]), incidents: [...p.incidents.values()].map((x) => [x.slug, x.began, x.at, x.grave]) } });
+      pages: { parts: [...p.parts.values()].map((x) => [x.slug, x.n / Math.max(1, p.named), x.at]), months: [...p.months.values()].map((x) => [x.month, x.n, x.at]), incidents: [...p.incidents.values()].filter((x) => !x.owner).map((x) => [x.slug, x.began, x.at, x.grave]) } });
   }
   // one with trouble, or with a notice nobody closed yet, is asked more often
   const heat = (id) => { book.meta.get(id).hot = (bySource.get(id) || []).some((s) => { const x = sum.get(s.id); return x && (x.open.length || !['up', 'quiet'].includes(x.state)); }); };
@@ -111,7 +111,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
   const pages = createPages({ siteUrl, bot, book, api });
   function facts(s) {
     if (!sum.has(s.id)) work(s);
-    const asked = book.want(s.src), d = book.get(s.src), m = book.meta.get(s.src), t = now(), v = stateOf(s, d, { okAt: m.okAt, now: t, staleAfter: staleAfter(s) }), p = planOf(s, d, t);
+    const asked = book.want(s.src), d = book.get(s.src), m = book.meta.get(s.src), t = now(), v = stateOf(s, d, { okAt: m.okAt, now: t, staleAfter: staleAfter(s) }), p = planOf(s, d, t, bySource.get(s.src));
     p.partCount = new Map(); for (const i of noticesOf(s, d)) for (const x of i.p || []) p.partCount.set(x, (p.partCount.get(x) || 0) + 1);
     v.rev = `${sum.get(s.id).rev}${v.stale ? 's' : ''}`;
     return { d, v, p, m, now: t, asked };

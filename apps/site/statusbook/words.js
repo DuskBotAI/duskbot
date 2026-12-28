@@ -1,5 +1,5 @@
 // how things are said. every sentence is made from that page's own numbers, and one with nothing to say is left out
-import { MIN, DAY, lengthOf, monthStart } from './facts.js';
+import { MIN, DAY, lengthOf, monthStart, clean } from './facts.js';
 
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]).replace(/[\u2014\u2013]/g, '-');
 export const plain = (v) => String(v ?? '').replace(/[\u2014\u2013]/g, '-');
@@ -42,7 +42,14 @@ const THEN = { up: 'was up', mostly: 'was mostly up', quiet: 'had no open notice
 export const TROUBLE = new Set(['mostly', 'degraded', 'down']);
 const badParts = (v) => (v.parts || []).filter((p) => p.state === 'down' || p.state === 'degraded').sort((a, b) => (a.state === 'down' ? 0 : 1) - (b.state === 'down' ? 0 : 1));
 // parts that share a name on one page are told apart by their group
-export function partName(p, all) { const same = all && all.some((q) => q !== p && q.name === p.name); return small(same && p.group ? `${p.group}, ${p.name}` : p.name); }
+export function partName(p, all) { const same = all && all.some((q) => q !== p && q.name === p.name); return small(same && p.group ? `${p.group}, ${clean(p.name)}` : clean(p.name)); }
+// what a part is called when it stands alone, in a title: with the service in front, once, and an article where people use one
+export function fullName(s, p, all) {
+  const nice = s.names?.[p.name]; if (nice) return nice;
+  const twin = p.group && all.some((q) => q !== p && q.name === p.name), own = plain(clean(p.name)), whole = `${twin ? `${plain(p.group)} ` : ''}${own}`.replace(/\b(\w[\w ]{2,}) \1\b/gi, '$1'), has = whole.toLowerCase().includes(s.name.toLowerCase());
+  const t = (has ? whole : `${s.name} ${whole}`).replace(new RegExp(`^(${s.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}) - `, 'i'), '$1 ');
+  return /\b(?:API|console|dashboard|website|web app|mobile app|developer portal)$/i.test(t) && !/^the /i.test(t) ? `the ${t}` : t;
+}
 
 export function answer(name, v) {
   if (v.state === 'unknown') return v.checkedAt ? ["we can't tell", 'right now.'] : ["we can't tell", 'yet.'];

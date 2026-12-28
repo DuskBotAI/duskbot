@@ -153,6 +153,15 @@ test('the list of services: every one has a feed, a name and a kind we can read,
   for (const s of r.services) { assert.ok(r.sources[s.src], s.id); assert.ok(KINDS[r.sources[s.src].k], s.id); assert.match(s.id, /^[a-z0-9-]{1,40}$/); assert.ok(!['all', 'compare'].includes(s.id)); assert.ok(s.name && s.cat && s.site && /^https:\/\//.test(s.url), s.id); for (const u of Object.values(KINDS[r.sources[s.src].k].urls(r.sources[s.src]))) assert.match(u, /^https:\/\/[a-z0-9.-]+\//); }
   const t = (n) => Object.values(r.sources).filter((x) => x.t === n).length; assert.ok(t(1) <= 150 && t(2) <= 500);
 });
+test('names: the service once, no address in it, an article where people use one', () => {
+  const s = { name: 'Box', low: 'box' }, n = (p, all = [p]) => W.fullName(s, p, all), twins = [{ name: 'Sign', group: 'Box Web' }, { name: 'Sign', group: 'Box Api' }];
+  assert.equal(n({ name: 'API (api.box.com)' }), 'the Box API'); assert.equal(n(twins[0], twins), 'Box Web Sign'); assert.equal(n({ name: 'Box - Uploads' }), 'Box Uploads'); assert.equal(n({ name: '\u{1f4b8} Transfers' }), 'Box Transfers'); assert.equal(W.fullName({ ...s, names: { X: 'the Box thing' } }, { name: 'X' }, []), 'the Box thing');
+});
+test('a notice about a part with a service of its own has one page', () => {
+  const d = { parts: [{ id: 'a', name: 'Login', group: 'Fort', state: 'up' }, { id: 'b', name: 'Shop', state: 'up' }, { id: 'c', name: 'Web', state: 'up' }], inc: ['1', '2', '3'].map((id, k) => ({ id, title: `Trouble ${id}`, at: NOW - (k + 1) * DAY, end: NOW - (k + 1) * DAY + 3 * H, impact: 'major', p: ['a'], up: [[NOW, 'resolved', LONG], [NOW - 1, '', LONG]] })), planned: [], full: true };
+  const all = [{ id: 'epic', name: 'Epic', vol: 9e5 }, { id: 'fort', name: 'Fort', only: ['group:Fort'], vol: 5 }], [epic, fort] = all.map((s) => planOf(s, d, NOW, all));
+  assert.equal(fort.bySlug.size, 3); assert.equal(epic.bySlug.size, 0); assert.equal([...epic.incidents.values()][0].owner, 'fort'); assert.equal(epic.parts.size, 0);
+});
 test('plan: parts that always fail together get one page', () => {
   const i = (id, p, h) => ({ id, title: id, at: NOW - h * H, end: NOW - h * H + H, impact: 'minor', p, up: [] }), d = { parts: ['a', 'b', 'c', 'd'].map((x) => ({ id: x, name: `part ${x}`, state: 'up' })), inc: [i('1', ['a', 'b'], 5), i('2', ['a', 'b'], 50), i('3', ['a', 'b'], 90), i('4', ['c'], 100)], planned: [], full: true };
   assert.equal(planOf({ id: 'x' }, d, NOW).parts.size, 1);

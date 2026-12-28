@@ -1,5 +1,5 @@
 // which pages a service has earned. a part, a month or a notice gets one only when it has something of its own to say
-import { DAY, MIN, dayStart, monthOf, monthStart, monthEnd, partsOf, noticesOf, nameMap, knownFrom, lengthOf } from './facts.js';
+import { DAY, MIN, dayStart, monthOf, monthStart, monthEnd, partsOf, noticesOf, nameMap, knownFrom, lengthOf, clean } from './facts.js';
 
 export const RULES = {
   part: { notices: 3, most: 24 },       // named in at least this many notices, and not simply in all of them
@@ -17,10 +17,14 @@ export function worthReading(i, now) {
   return ownWords(i) >= RULES.incident.words && (grave(i) || long >= RULES.incident.minutes);
 }
 
-export function planOf(s, d, now) {
+// siblings: other services on the same feed that are about a part of it (gmail beside google workspace). a notice has one page,
+// at the narrowest service it is about, and a part with a service of its own has none here
+export function planOf(s, d, now, siblings = []) {
   const list = noticesOf(s, d), names = nameMap(d), from = knownFrom(d), parts = new Map(), months = new Map(), incidents = new Map(), bySlug = new Map();
+  const inside = (o, p) => o.only.includes(p.id) || o.only.includes(`group:${p.group}`), taken_ = (p) => !s.only && siblings.some((o) => o.only && inside(o, p)), rank = (o) => (o.only ? 1e9 : 0) + (o.vol || 0), above = siblings.filter((o) => o !== s && rank(o) > rank(s)).sort((a, b) => rank(b) - rank(a)), byId = new Map((d.parts || []).map((p) => [p.id, p]));
+  const ownerOf = (i) => (i.p?.length ? above.find((o) => !o.only || i.p.some((id) => o.only.includes(id) || (byId.has(id) && inside(o, byId.get(id))))) : null);
   // ---- parts ----
-  const named = list.filter((i) => i.p?.length), own = partsOf(s, d), seen = new Set(), taken = new Set(), heads = new Set();
+  const named = list.filter((i) => i.p?.length), own = partsOf(s, d), seen = new Set(), taken = new Set(), heads = new Set(), labels = new Set();
   if (own && own.length > 2) {
     const count = new Map(own.map((p) => [p.id, []])); for (const i of named) for (const p of i.p) count.get(p)?.push(i);
     const all = own.map((p) => ({ p, list: count.get(p.id) })).filter((x) => x.list.length >= RULES.part.notices && x.list.length < named.length * 0.97).sort((a, b) => b.list.length - a.list.length);
@@ -29,10 +33,10 @@ export function planOf(s, d, now) {
       // parts that always fail together would be the same page twice: the first one stands for them
       const mark = x.list.map((i) => i.id).join(); if (seen.has(mark)) continue;
       // the part another page of ours is already about keeps that page (s.elsewhere: its name to the address)
-      if (s.elsewhere?.has(x.p.name) || /^(?:others?|misc\w*|general|all|various|test\w*|n\/a)$/i.test(x.p.name)) continue;
+      if (s.elsewhere?.has(x.p.name) || taken_(x.p) || [s.name, s.also].some((n) => n && n.toLowerCase() === x.p.name.toLowerCase()) || /^(?:others?|misc\w*|general|all|various|test\w*|n\/a)$/i.test(x.p.name)) continue;
       const twin = own.some((q) => q !== x.p && q.name === x.p.name), short = slug(x.p.name.replace(/\s*\([^)]*\)/g, '')), full = slug(twin && x.p.group ? `${x.p.group} ${x.p.name}` : x.p.name), at = !twin && short.length > 1 && !taken.has(short) ? short : full;
       // two long names that only differ at their end would read the same in a title
-      const head = at.slice(0, 34); if (!at || taken.has(at) || heads.has(head) || /^\d{4}-\d{2}/.test(at)) continue; seen.add(mark); taken.add(at); if (at.length >= 34) heads.add(head);
+      const head = at.slice(0, 34), label = `${twin ? x.p.group : ''} ${clean(x.p.name)}`.toLowerCase(); if (!at || taken.has(at) || heads.has(head) || labels.has(label) || /^\d{4}-\d{2}/.test(at)) continue; seen.add(mark); taken.add(at); labels.add(label); if (at.length >= 34) heads.add(head);
       parts.set(at, { id: x.p.id, slug: at, place: parts.size + 1, n: x.list.length, at: x.list[0].at });
     }
   }
@@ -47,6 +51,7 @@ export function planOf(s, d, now) {
     const base = `${new Date(i.at).toISOString().slice(0, 10)}-${slug(i.title, 56) || 'notice'}`; const head = base.slice(0, 46), at = first.get(head) || base; first.set(head, at);
     // the same words (or nearly) twice on one day: one page is enough, the one that says more
     if (bySlug.has(at)) { const was = list.find((x) => x.id === bySlug.get(at)); if (ownWords(was) >= ownWords(i)) continue; incidents.delete(was.id); }
+    const other = ownerOf(i); if (other) { incidents.set(i.id, { slug: at, owner: other.id }); continue; }
     bySlug.set(at, i.id); incidents.set(i.id, { slug: at, at: i.up[0]?.[0] || i.at, began: i.at, grave: grave(i) });
   }
   return { parts, partById: new Map([...parts.values()].map((p) => [p.id, p])), months, incidents, bySlug, names, total: list.length, named: named.length };

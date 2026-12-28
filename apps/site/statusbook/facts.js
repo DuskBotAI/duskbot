@@ -17,7 +17,9 @@ export function noticesOf(s, d) {
   const own = new Set(d.parts ? partsOf(s, d).map((p) => p.id) : s.only);
   return d.inc.filter((i) => !i.m && i.p?.some((p) => own.has(p)));
 }
-export const nameMap = (d) => new Map([...(d.names || []), ...(d.parts || []).map((p) => [p.id, p.name])]);
+// a name without the address or the picture some companies put in it
+export const clean = (n) => { const t = String(n).replace(/\s*\((?:https?:\/\/)?(?:[\w-]+\.)+[a-z]{2,}(?:\/\S*)?\)\s*$/i, '').replace(/[\p{Extended_Pictographic}\ufe0f\u200d]/gu, '').replace(/\s+/g, ' ').trim(); return t.length > 1 ? t : String(n); };
+export const nameMap = (d) => new Map([...(d.names || []), ...(d.parts || []).map((p) => [p.id, clean(p.name)])]);
 
 // an open notice nobody has touched for a week no longer speaks for today: many pages forget to close one
 export const FORGOTTEN = 7 * DAY;

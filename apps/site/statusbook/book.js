@@ -83,7 +83,7 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
   }
 
   // ---- how gently. companies that rent their status page from the same place count as one provider ----
-  const HOSTED = new Set(['statuspage', 'instatus', 'betterstack', 'statusio']), providers = new Map(), clock = () => performance.now(); let paced = false, free = 0;
+  const HOSTED = new Set(['statuspage', 'instatus', 'betterstack', 'statusio', 'sorry']), providers = new Map(), clock = () => performance.now(); let paced = false, free = 0;
   const providerOf = (id) => { const s = sources[id], key = HOSTED.has(s.k) ? s.k : new URL(KINDS[s.k].urls(s).now).hostname; if (!providers.has(key)) providers.set(key, { key, busy: false, at: 0, gap: 0, strikes: 0, calm: 0, until: 0 }); return providers.get(key); };
   // every request of the poller waits here for its turn, the long lists too. the build tool, away from the server, does not
   async function turn(p) { if (!paced) return; const t = clock(), at = Math.max(t, free, p.at); free = at + B.gap; p.at = at + p.gap; if (at > t) await new Promise((r) => { setTimeout(r, at - t); }); }

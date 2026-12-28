@@ -27,6 +27,7 @@ export const STORE_LAYOUTS: Record<string, StoreLayout> = {
     codes: { collection: "auth_codes", key: byId, expireAt: "expiresAt" },
     devices: { collection: "auth_devices", key: byId, expireAt: "expiresAt" },
     phoneCodes: { collection: "auth_phone_codes", key: row => row.codeHash as string, indexes: [{ keys: { accountId: 1 } }], expireAt: "purgeAt" },
+    adminGrants: { collection: "auth_admin_grants", key: byId, indexes: [{ keys: { tokenHash: 1 }, unique: true }, { keys: { accountId: 1 } }], expireAt: "expiresAt" },
   },
   billing: {
     customers: { collection: "billing_customers", key: row => row.accountId as string },

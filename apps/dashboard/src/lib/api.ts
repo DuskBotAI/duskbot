@@ -200,6 +200,7 @@ export const api = {
   deleteAccount: async (email: string, options: DeleteAccountOptions = {}) => { const answer = await (FIXTURE ? send("/v1/account", "DELETE", { confirm: email, ...options }) : send("/v1/account/delete", "POST", { email, ...options })); clearSession(); return answer; },
   deviceLookup: (code: string) => call<DeviceLookupAnswer>(`/v1/auth/device?code=${encodeURIComponent(code)}`),
   deviceApprove: (userCode: string) => send("/v1/auth/device/approve", "POST", { userCode }),
+  deviceApproveAdmin: (userCode: string, approvalCode: string) => send("/v1/auth/device/approve", "POST", { userCode, scope: "admin", approvalCode }),
   deviceDeny: (userCode: string) => send("/v1/auth/device/deny", "POST", { userCode }),
   deviceHop: (userCode: string) => send<DeviceHopAnswer>("/v1/auth/device/hop", "POST", { userCode }),
   deviceHopSkipped: (userCode: string, skipped: "mobile" | "failed") => send("/v1/auth/device/hop", "POST", { userCode, skipped }),

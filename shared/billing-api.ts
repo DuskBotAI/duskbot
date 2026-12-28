@@ -282,6 +282,8 @@ export interface ChangePreview {
   chargeNowCents: number;
   /** the tax inside `chargeNowCents` */
   taxCents: number;
+  /** it ends the free trial today */
+  endsTrial?: true;
   /** when the new plan (and its machine) starts */
   effectiveAt: number;
   /** the next charge after this change, at the new plan's price before tax, and when */

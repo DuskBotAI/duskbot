@@ -1,8 +1,7 @@
 // A stand-in for the @anthropic-ai/claude-code npm package, laid out as npm does on this OS (a link in bin, or a .cmd).
-import { execFile } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { resolveCli } from "../procs.ts";
+import { execCli } from "../procs.ts";
 
 const windows = process.platform === "win32";
 export const PACKAGE = "@anthropic-ai/claude-code";
@@ -54,7 +53,5 @@ export const npmLays = (version: string, kind: Kind = "full") => async (args: st
 
 /** What the command answers now, null when it does not start. */
 export function answers(cli: string): Promise<string | null> {
-  if (!existsSync(cli)) return Promise.resolve(null);
-  const { command, args } = resolveCli(cli, ["--version"]);
-  return new Promise((resolve) => execFile(command, args, (error, stdout) => resolve(error ? null : stdout.trim().split(" ")[0]!)));
+  return new Promise((resolve) => execCli(cli, ["--version"], {}, (error, stdout) => resolve(error ? null : stdout.trim().split(" ")[0]!)));
 }

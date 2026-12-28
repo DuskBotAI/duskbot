@@ -1,5 +1,6 @@
 // Provider instance registry, port of upstream's ProviderInstanceRegistryLive behavior, minus Effect.
 import { findCliCandidates } from "../env-path.ts";
+import { engineProgramNames, engineProgramRefusal } from "../host-programs.ts";
 import { installNpmEngine, npmAvailable, serverInstallFor, standaloneLookupPath } from "../engine-install.ts";
 import { installStandaloneEngine, isAppStandaloneCopy, type StandaloneInstalled } from "../engine-standalone.ts";
 import type { ProgressSink } from "../install-progress.ts";
@@ -70,6 +71,16 @@ function cliDefaultOf(driver: AnyProviderDriver | undefined): string | undefined
 function cliOfRaw(raw: unknown): string | undefined {
   const cli = (raw as { cli?: unknown } | undefined)?.cli;
   return typeof cli === "string" && cli ? cli : undefined;
+}
+
+/** The saved settings without a program path this home may not run (host-programs.ts), so the engine runs from where the
+ * app installed it: a path saved before the check, or restored from a backup, never starts. */
+function withAllowedCli(instanceId: InstanceId, raw: unknown, driver: AnyProviderDriver): unknown {
+  const cli = cliOfRaw(raw);
+  if (!cli || !engineProgramRefusal(cli, engineProgramNames([driver]))) return raw;
+  console.warn(`engines: ${instanceId} is set to a program outside dusk bot's own engine folders, so its default runs instead`);
+  const { cli: _cli, ...rest } = raw as Record<string, unknown>;
+  return rest;
 }
 
 export const SNAPSHOT_DEADLINE_MS = 60_000;
@@ -257,9 +268,10 @@ export class ProviderRegistry {
       };
     }
     try {
-      const config = entry.config === undefined ? driver.defaultConfig() : driver.decodeConfig(entry.config);
+      const raw = withAllowedCli(instanceId, entry.config, driver);
+      const config = raw === undefined ? driver.defaultConfig() : driver.decodeConfig(raw);
       // The RAW config: decodeConfig fills in the driver default, which would flag every instance as overridden.
-      const rawCli = cliOfRaw(entry.config);
+      const rawCli = cliOfRaw(raw);
       if (rawCli) this.cliByInstance.set(instanceId, rawCli);
       const live = withLocalContext(withUnaskedStops(withEngineHomes(withEngineMemory(await driver.create({
         instanceId,

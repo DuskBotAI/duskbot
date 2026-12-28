@@ -41,7 +41,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
     const bad = (v.parts || []).filter((x) => x.state === 'down' || x.state === 'degraded').map((x) => [x.id, x.state]);
     sum.set(s.id, { state: v.last, open: v.open.slice(0, 3).map((i) => ({ id: i.id, title: i.title, at: i.at, stage: i.stage, up: [[i.up[0]?.[0] || i.at]] })), say: bad.length ? (bad.length === v.parts.length ? 'every part is marked as broken' : v.last === 'mostly' ? answer(s.low, { ...v, state: v.last })[1] : `${bad.length} of ${v.parts.length} parts have trouble`) : answer(s.low, { ...v, state: v.last })[1], strip: daysOf(mine, from, t).map(depth), day: Math.floor(t / DAY), last: mine[0]?.at || null, n: mine.length, from, r: ((x) => ({ known: x.known, count: x.count }))(record(mine, from, t)), starts: isWatched.has(s.id) ? mine.map((i) => { const x = p.incidents.get(i.id); return [i.at, x && !x.owner ? x.slug : '']; }) : null,
       rev: hash(JSON.stringify([v.last, bad, v.parts?.length, v.open.map((i) => [i.id, i.stage, i.up[0]?.[0]]), mine[0]?.id, mine[0]?.end, d.planned?.length])),
-      pages: { parts: [...p.parts.values()].map((x) => [x.slug, x.n / Math.max(1, p.named), x.at]), months: [...p.months.values()].map((x) => [x.month, x.n, x.at]), incidents: [...p.incidents.values()].filter((x) => !x.owner).map((x) => [x.slug, x.began, x.at, x.grave]) } });
+      pages: { parts: [...p.parts.values()].map((x) => [x.slug, x.n / Math.max(1, p.named), x.at, x.typed]), months: [...p.months.values()].map((x) => [x.month, x.n, x.at]), incidents: [...p.incidents.values()].filter((x) => !x.owner).map((x) => [x.slug, x.began, x.at, x.grave]) } });
   }
   // one with trouble, or with a notice nobody closed yet, is asked more often
   const heat = (id) => { book.meta.get(id).hot = (bySource.get(id) || []).some((s) => { const x = sum.get(s.id); return x && (x.open.length || !['up', 'quiet'].includes(x.state)); }); };
@@ -108,7 +108,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
   const api = { pairsOf, topPairs, href, near, beside, watched: (t) => watched.filter((s) => { const x = sum.get(s.id); return x && x.from !== null && x.from !== undefined && x.from <= t; }).length, byId: (id) => byId.get(id), countOf: (c) => cats.get(c)?.length || 0, rev: (v) => v.rev || '', revAll: () => hash(services.map((s) => sum.get(s.id)?.state || '').join()),
     // said only after a week of our own checks
     every: (s) => book.every(s.src), proof: (s) => { const c = counts[s.id], m = book.meta.get(s.src); return c && c[0] >= 50 && now() - m.since > 7 * DAY ? { n: c[0], share: (Math.floor((c[1] / c[0]) * 1000) / 10).toFixed(1) } : null; } };
-  const pages = createPages({ siteUrl, bot, book, api });
+  const pages = createPages({ siteUrl, bot, api });
   function facts(s) {
     if (!sum.has(s.id)) work(s);
     const asked = book.want(s.src), d = book.get(s.src), m = book.meta.get(s.src), t = now(), v = stateOf(s, d, { okAt: m.okAt, now: t, staleAfter: staleAfter(s) }), p = planOf(s, d, t, bySource.get(s.src));
@@ -152,7 +152,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
       for (const s of services) {
         const x = sum.get(s.id); if (!x || !okAt(s)) continue; const base = `/status/${s.id}`;
         if (!s.path) yield { path: base, score: scoreOf('service', s.vol, x, t), family: 'status', updatedAt: x.last || okAt(s), group: 'service' };
-        for (const [slug, share, at] of x.pages.parts) yield { path: `${base}/${slug}`, score: scoreOf('part', s.vol, { share }, t), family: 'status', updatedAt: at, group: 'part' };
+        for (const [slug, share, at, typed] of x.pages.parts) yield { path: `${base}/${slug}`, score: scoreOf('part', s.vol, { share, typed }, t), family: 'status', updatedAt: at, group: 'part' };
         for (const [ym, n, at] of x.pages.months) yield { path: `${base}/${ym}`, score: scoreOf('month', s.vol, { n, at }, t), family: 'status', updatedAt: at, group: 'month' };
         for (const [slug, , at, grave] of x.pages.incidents) yield { path: `${base}/${slug}`, score: scoreOf('incident', s.vol, { at, grave }, t), family: 'status', updatedAt: at, group: 'incident' };
       }

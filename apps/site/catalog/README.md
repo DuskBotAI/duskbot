@@ -77,7 +77,7 @@ install -d -o agent -g agent -m 755 /var/lib/dusk-catalog/release
 
 **2. First data.** Build it on the Mac or Oracle, never on the server, into one folder `<data>`:
 
-- status: `node statusbook/tools/build.mjs <data>/status` (about 20 minutes, see `statusbook/README.md`)
+- status: `node statusbook/tools/build.mjs <data>/status` (about 25 minutes, see `statusbook/README.md`)
 - models: a few seconds with `node models/refresh.mjs <data>/models`. The first set, made on 29 december 2026, is copied as it is, so the price history starts that day
 
 Hold each against the site with `DUSK_CATALOG_DIR=<data> node catalog/audit.mjs status` (or `models`). Then copy it while the site is not using the folder: before the
@@ -96,8 +96,8 @@ Then `apps/site/deploy.sh landing`. Look at `https://dusk.bot/catalog/health.jso
 ```sh
 git -C /code/duskbot fetch origin && git -C /code/duskbot worktree add --detach /tmp/dusk-wave origin/seo/auto && cd /tmp/dusk-wave/apps/site
 export DUSK_CATALOG_DIR=/var/lib/dusk-catalog
-nice node catalog/release.mjs --wave --count 2000 --dry-run     # read the first and last ones
-nice node catalog/release.mjs --wave --count 2000
+nice node catalog/release.mjs --wave --first --dry-run --list ~/wave-1.tsv    # address, kind, score and title of each: read it
+nice node catalog/release.mjs --wave --first                                 # its limits are first_wave in pace.json, about 2,000 in all
 node catalog/release.mjs --status
 node catalog/release.mjs --ping                                 # 500 a day; the daily job sends the rest
 ```
@@ -109,6 +109,12 @@ the page's cache time at the edge) and do not go out again until `--free` with t
 
 **6. Switch off.** The `STOP` file (see switches) is for an hour or a day. Search engines drop pages that answer 503 for long. For good: `--back` the families, then `DUSK_CATALOG=0` in
 the site's environment and a deploy.
+
+## the live status pages share the address
+
+`/is-claude-down` and its kind keep their own poller and ask the same provider from the same server address. The status family therefore stays under 2 requests a
+second and rests a provider that refuses it (`BUDGET` in `statusbook/book.js`). In the first days look for `asked us to slow down` in the app's log. If the old pages
+ever stop getting answers, write the `STOP` file first and look after.
 
 ## load numbers
 

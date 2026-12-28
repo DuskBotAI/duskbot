@@ -46,9 +46,7 @@ export function partName(p, all) { const same = all && all.some((q) => q !== p &
 // what a part is called when it stands alone, in a title: with the service in front, once, and an article where people use one
 export function fullName(s, p, all) {
   const nice = s.names?.[p.name]; if (nice) return nice;
-  const twin = p.group && all.some((q) => q !== p && q.name === p.name), own = plain(clean(p.name)), whole = `${twin ? `${plain(p.group)} ` : ''}${own}`.replace(/\b(\w[\w ]{2,}) \1\b/gi, '$1'), has = whole.toLowerCase().includes(s.name.toLowerCase());
-  const t = (has ? whole : `${s.name} ${whole}`).replace(new RegExp(`^(${s.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}) - `, 'i'), '$1 ');
-  return /\b(?:API|console|dashboard|website|web app|mobile app|developer portal)$/i.test(t) && !/^the /i.test(t) ? `the ${t}` : t;
+  return saidName(s.name, p.group && all.some((q) => q !== p && q.name === p.name) ? `${p.group} ${clean(p.name)}` : clean(p.name));
 }
 
 export function answer(name, v) {
@@ -159,3 +157,18 @@ export function describe(sentences, most = 160) { let out = ''; for (const s of 
 export const titleDay = (t) => dayName(t).replace(/[a-z]+/, cap);
 export const cutTitle = (t, n) => { const s = plain(t).replace(/\s+/g, ' ').trim(); return s.length <= n ? s : `${s.slice(0, n - 3).replace(/\s+\S*$/, '').replace(/[\s,;:.-]+$/, '')}...`; };
 export { DAY, monthStart };
+
+// ---- names a person would type ----
+// "Claude API (api.anthropic.com)" is the Claude API: no address or bare initials in brackets, no picture signs, no word twice in a row
+export function saidName(service, part) {
+  const bare = plain(part).replace(/[\p{Extended_Pictographic}\uFE0F\u2122\u00AE]/gu, '').replace(/\s*\((?:[\w-]+\.)+[a-z]{2,}\)|\s*\([A-Z]{2,5}\)/g, '').replace(/\s+-\s+/g, ' ').replace(/\s+/g, ' ').trim();
+  let n = ` ${bare.toLowerCase()} `.includes(` ${service.toLowerCase()} `) || bare.toLowerCase().startsWith(service.toLowerCase()) ? bare : `${service} ${bare}`;
+  n = n.replace(/\b([\w.]+(?: [\w.]+)?) \1\b/gi, '$1');
+  return /\b(?:API|Console|App|Website|Network|Dashboard|Web Portal|Marketplace|Item Shop|Developer Portal|Mobile Apps?)$/i.test(n) && !/^the /i.test(n) ? `the ${n}` : n;
+}
+// would somebody type this part's name after the service's? four words at most, no codes, no places in front of a longer name
+export function typed(service, part) {
+  const n = saidName(service, part).replace(/^the /, ''), own = (n.toLowerCase().startsWith(service.toLowerCase()) ? n.slice(service.length) : n).trim(), w = own.split(/[\s,]+/).filter(Boolean);
+  if (w.length > 4 || /[/\\()&]|polic(?:y|ies)|\b\d{3}|\b[A-Z]{3,}\d{2}\b|\b[a-z]{2}-[a-z]+-\d\b|usability|solutions|components|provisioning|ingestion/i.test(own)) return false;
+  return !(w.length > 2 && /^(?:us|usa|uk|eu|emea|apac|latam|aws|azure|gcp|canada|europe|carrier)\b/i.test(own));
+}

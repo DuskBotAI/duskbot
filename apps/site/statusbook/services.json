@@ -2346,7 +2346,7 @@
 {"id":"shopify","name":"Shopify","src":"shopify","cat":"shops","site":"shopify.com","rank":150,"known":89,"url":"https://www.shopifystatus.com","vol":13200,"asked":1},
 {"id":"meraki","name":"Meraki","src":"meraki","cat":"cloud","site":"meraki.com","rank":173,"known":49,"url":"https://status.meraki.net","vol":60},
 {"id":"hcaptcha","name":"hCaptcha","src":"hcaptcha","cat":"security","site":"hcaptcha.com","rank":174,"known":37,"url":"https://www.hcaptchastatus.com","vol":18},
-{"id":"discord","name":"Discord","src":"discord","cat":"social","site":"discord.gg","rank":177,"known":99,"url":"https://discordstatus.com","vol":129300,"asked":1},
+{"id":"discord","name":"Discord","src":"discord","cat":"social","site":"discord.com","rank":177,"known":99,"url":"https://discordstatus.com","vol":129300,"asked":1},
 {"id":"w3c","name":"W3C","src":"w3c","cat":"developer","site":"w3.org","rank":181,"known":18,"url":"https://status.w3.org","vol":5},
 {"id":"wikimedia","name":"Wikimedia","src":"wikimedia","cat":"public","site":"wikimedia.org","rank":204,"known":42,"url":"https://www.wikimediastatus.net","vol":30},
 {"id":"medium","name":"Medium","src":"medium","cat":"media","site":"medium.com","rank":211,"known":56,"url":"https://status.medium.com","vol":70,"asked":1},

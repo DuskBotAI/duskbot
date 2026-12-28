@@ -32,7 +32,7 @@ export function build(api, { retired = {}, today, kept = null }) {
   const home = family(canon);
   // the same name twice under one maker is one model ("ministral 3 8b" has three ids)
   const names = new Map();
-  for (const { pid, m } of listings) { const id = m.canonical_model_id || match(m, pid, everyNorm)?.id; if (!id) continue; const at = home.get(id); if (!at || at.to !== id) continue; (names.get(id) || names.set(id, { own: null, all: [] }).get(id)); const n = names.get(id), maker = id.split('/')[0]; if (isFirstParty(pid, maker) && norm(m.id) === norm(id)) n.own = cleanName(m.name); n.all.push(cleanName(m.name)); }
+  for (const { pid, m } of listings) { const id = m.canonical_model_id || match(m, pid, everyNorm)?.id; if (!id) continue; const at = home.get(id); if (!at || at.to !== id) continue; if (!names.has(id)) names.set(id, { own: null, all: [] }); const n = names.get(id), maker = id.split('/')[0]; if (isFirstParty(pid, maker) && norm(m.id) === norm(id)) n.own = cleanName(m.name); n.all.push(cleanName(m.name)); }
   const nameOf = (id) => nameFor(id) || names.get(id)?.own || top(names.get(id)?.all || []) || id.split('/')[1];
   const byName = new Map(), size = (id) => names.get(id)?.all.length || 0;
   for (const id of [...names.keys()].sort((a, b) => size(b) - size(a))) { const k = `${id.split('/')[0]}|${slugOf(nameOf(id)).replace(/-preview(?=-|$)/, '')}`, first = byName.get(k); if (!first) byName.set(k, id); else home.set(id, { ...home.get(id), to: first }); }
@@ -79,7 +79,7 @@ export function build(api, { retired = {}, today, kept = null }) {
     // one row per seller and way of selling: the newest version, then the lower price
     const seen = new Map();
     for (const o of kept.sort((a, b) => Number(a.twin) - Number(b.twin) || Number(a.status === 'deprecated') - Number(b.status === 'deprecated') || (b.v || '').localeCompare(a.v || '') || Number(norm(b.id) === norm(id)) - Number(norm(a.id) === norm(id)) || (blend(a) ?? 1e9) - (blend(b) ?? 1e9))) { const k = `${o.p}|${o.mode || ''}`; if (!seen.has(k)) seen.set(k, o); }
-    const list = [...seen.values()].map(({ twin, ...o }) => o);
+    const list = [...seen.values()].map(({ twin: _twin, ...o }) => o);
     // a seller that only sells it by region or in a sealed machine: that is its plain price
     for (const p of new Set(list.map((o) => o.p))) { const mine = list.filter((o) => o.p === p); if (mine.some((o) => !o.mode)) continue; const o = mine.find((x) => /region|sealed/.test(x.mode)); if (o) { o.only = o.mode; o.mode = null; } }
     const plain = list.filter((o) => !o.mode && o.in > 0 && (o.out > 0 || oneWay || !output.includes('text')));
@@ -116,7 +116,7 @@ export function build(api, { retired = {}, today, kept = null }) {
   for (const [a, s] of claims) if (s && !/^(auto|latest|default|chat|free)$/.test(a)) alias[a] = s;
   for (const m of good) delete m.ids;
   const providers = {};
-  for (const [pid, p] of Object.entries(api)) { if (TWIN[pid]) continue; const n = good.filter((m) => m.offers.some((o) => o.p === pid)).length; providers[pid] = { name: CALLED[pid] || String(p.name || pid).slice(0, 60), doc: /^https:\/\//.test(p.doc || '') ? p.doc : null, api: p.api || null, compat: /openai/.test(p.npm || ''), n, known: KNOWN.has(pid), router: ROUTERS.has(pid), plan: isPlan(pid), listed: Object.keys(p.models || {}).length }; }
+  for (const [pid, p] of Object.entries(api)) { if (TWIN[pid]) continue; const n = good.filter((m) => m.offers.some((o) => o.p === pid)).length; providers[pid] = { name: CALLED[pid] || String(p.name || pid).slice(0, 60), doc: p.doc?.startsWith?.('https://') ? p.doc : null, api: p.api || null, compat: /openai/.test(p.npm || ''), n, known: KNOWN.has(pid), router: ROUTERS.has(pid), plan: isPlan(pid), listed: Object.keys(p.models || {}).length }; }
   return { v: 1, day: today, models: good, alias, providers, counts: { listings: listings.length, ids: new Set(listings.map((l) => l.m.id)).size, sellers: Object.keys(api).length, models: good.length, thin: out.length - good.length, ...dropped, odd: dropped.odd.length }, odd: dropped.odd };
 }
 

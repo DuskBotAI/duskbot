@@ -1,4 +1,5 @@
 // which pages a service has earned. a part, a month or a notice gets one only when it has something of its own to say
+import { typed } from './words.js';
 import { DAY, MIN, dayStart, monthOf, monthStart, monthEnd, partsOf, noticesOf, nameMap, knownFrom, lengthOf, clean } from './facts.js';
 
 export const RULES = {
@@ -37,7 +38,7 @@ export function planOf(s, d, now, siblings = []) {
       const twin = own.some((q) => q !== x.p && q.name === x.p.name), short = slug(x.p.name.replace(/\s*\([^)]*\)/g, '')), full = slug(twin && x.p.group ? `${x.p.group} ${x.p.name}` : x.p.name), at = !twin && short.length > 1 && !taken.has(short) ? short : full;
       // two long names that only differ at their end would read the same in a title
       const head = at.slice(0, 34), label = `${twin ? x.p.group : ''} ${clean(x.p.name)}`.toLowerCase(); if (!at || taken.has(at) || heads.has(head) || labels.has(label) || /^\d{4}-\d{2}/.test(at)) continue; seen.add(mark); taken.add(at); labels.add(label); if (at.length >= 34) heads.add(head);
-      parts.set(at, { id: x.p.id, slug: at, place: parts.size + 1, n: x.list.length, at: x.list[0].at });
+      parts.set(at, { id: x.p.id, slug: at, place: parts.size + 1, typed: Boolean(s.names?.[x.p.name]) || typed(s.name || '', twin && x.p.group ? `${x.p.group} ${x.p.name}` : x.p.name), n: x.list.length, at: x.list[0].at });
     }
   }
   // ---- months ----
@@ -64,7 +65,8 @@ export const SHARE = { service: 0.03, pair: 0.004, part: 0.0045, month: 0.0012, 
 export function scoreOf(kind, demand, x, now) {
   if (kind === 'service') return demand * SHARE.service * (x.n ? 1 : 0.6);
   if (kind === 'pair') return demand * SHARE.pair;
-  if (kind === 'part') return demand * SHARE.part * (0.4 + 1.6 * x.share);
+  // a part nobody would type has a page for whoever follows a link, and is never offered to search engines
+  if (kind === 'part') return x.typed === false ? 0 : demand * SHARE.part * (0.4 + 1.6 * x.share);
   const age = Math.max(0, now - x.at) / DAY;
   if (kind === 'month') return demand * SHARE.month * Math.exp(-age / 120) * (0.6 + Math.min(1.4, x.n / 15));
   return demand * SHARE.incident * Math.exp(-age / 45) * (x.grave ? 1.5 : 0.8);

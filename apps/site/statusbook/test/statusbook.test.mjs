@@ -150,7 +150,7 @@ test('sentences', () => {
 });
 test('the list of services: every one has a feed, a name and a kind we can read, and no address twice', () => {
   const r = JSON.parse(fs.readFileSync(new URL('../services.json', import.meta.url), 'utf8')); assert.ok(r.services.length >= 1000); assert.equal(new Set(r.services.map((s) => s.id)).size, r.services.length);
-  for (const s of r.services) { assert.ok(r.sources[s.src], s.id); assert.ok(KINDS[r.sources[s.src].k], s.id); assert.match(s.id, /^[a-z0-9-]{1,40}$/); assert.ok(!['all', 'compare'].includes(s.id)); assert.ok(s.name && s.cat && s.site && /^https:\/\//.test(s.url), s.id); for (const u of Object.values(KINDS[r.sources[s.src].k].urls(r.sources[s.src]))) assert.match(u, /^https:\/\/[a-z0-9.-]+\//); }
+  for (const s of r.services) { assert.ok(r.sources[s.src], s.id); assert.ok(KINDS[r.sources[s.src].k], s.id); assert.match(s.id, /^[a-z0-9-]{1,40}$/); assert.ok(!['all', 'compare'].includes(s.id)); assert.ok(s.name && s.cat && s.site && s.url.startsWith('https://'), s.id); for (const u of Object.values(KINDS[r.sources[s.src].k].urls(r.sources[s.src]))) assert.match(u, /^https:\/\/[a-z0-9.-]+\//); }
   const t = (n) => Object.values(r.sources).filter((x) => x.t === n).length; assert.ok(t(1) <= 150 && t(2) <= 500);
 });
 test('names: the service once, no address in it, an article where people use one', () => {
@@ -165,4 +165,9 @@ test('a notice about a part with a service of its own has one page', () => {
 test('plan: parts that always fail together get one page', () => {
   const i = (id, p, h) => ({ id, title: id, at: NOW - h * H, end: NOW - h * H + H, impact: 'minor', p, up: [] }), d = { parts: ['a', 'b', 'c', 'd'].map((x) => ({ id: x, name: `part ${x}`, state: 'up' })), inc: [i('1', ['a', 'b'], 5), i('2', ['a', 'b'], 50), i('3', ['a', 'b'], 90), i('4', ['c'], 100)], planned: [], full: true };
   assert.equal(planOf({ id: 'x' }, d, NOW).parts.size, 1);
+});
+
+test('part names as a person would say them, and which ones nobody types', async () => {
+  const { saidName, typed } = await import('../words.js'); for (const [s, p, want] of [['Claude', 'Claude API (api.anthropic.com)', 'the Claude API'], ['Zoom', 'Zoom Phone', 'Zoom Phone'], ['Vercel', 'Dashboard Dashboard', 'the Vercel Dashboard'], ['Monzo', '\u{1F4B8} Outbound Bank Transfers', 'Monzo Outbound Bank Transfers'], ['Jira', 'Automation for Jira', 'Automation for Jira'], ['GitHub', 'Actions', 'GitHub Actions']]) assert.equal(saidName(s, p), want);
+  for (const [s, p] of [['1Password', 'USA/Global Sign in'], ['Turnitin', 'UK Feedback Studio Access'], ['ID.me', 'KBA-replacement Policies'], ['Toast', 'Mobile Dining Solutions (MDS)'], ['PowerSchool', 'HOST02'], ['Snowflake', 'AWS - US West (Oregon) Applications']]) assert.equal(typed(s, p), false, p); for (const [s, p] of [['GitHub', 'Actions'], ['Asana', 'US App'], ['Fortnite', 'Item Shop']]) assert.ok(typed(s, p));
 });

@@ -18,7 +18,7 @@ const APP_PATH = (process.env.DUSK_APP_URL || '/dashboard').replace(/\/+$/, '');
 const ELSEWHERE = APP_PATH.startsWith('/') ? [APP_PATH, '/v1'] : ['/v1'];
 // addresses the server makes from data (catalog/): the family itself says whether it has them. it needs no data for that
 const families = [];
-for (const [id, f] of Object.entries(FAMILIES)) if (!f.only && fs.existsSync(new URL(f.module, new URL('catalog/', import.meta.url)))) families.push({ ...f, made: (await import(new URL(f.module, new URL('catalog/', import.meta.url)).href)).createFamily({ dataDir: path.join(here, 'data', 'none'), siteUrl: 'https://dusk.bot', asset: (x) => x, log: { log() {}, warn() {}, error() {} }, state: () => 'stock', page: () => '', now: Date.now }) });
+for (const f of Object.values(FAMILIES)) if (!f.only && fs.existsSync(new URL(f.module, new URL('catalog/', import.meta.url)))) families.push({ ...f, made: (await import(new URL(f.module, new URL('catalog/', import.meta.url)).href)).createFamily({ dataDir: path.join(here, 'data', 'none'), siteUrl: 'https://dusk.bot', asset: (x) => x, log: { log() {}, warn() {}, error() {} }, state: () => 'stock', page: () => '', now: Date.now }) });
 const fromData = (p) => families.some((f) => f.prefixes.some((x) => covers(x, p)) && f.made.owns(p));
 const servedElsewhere = (p) => ELSEWHERE.some((pre) => p === pre || p.startsWith(`${pre}/`));
 // the app's own interface is built elsewhere and checked there

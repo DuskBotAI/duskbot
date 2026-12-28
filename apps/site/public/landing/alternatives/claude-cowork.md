@@ -10,7 +10,7 @@ dusk bot, which we make, is a claude cowork alternative for people who want more
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/claude-cowork#how-made)
 
-dusk bot keeps several bots in one desktop app, each on claude, chatgpt, gemini, grok or a local model. [3] switch a bot's ai and it keeps its chats, files and memory. [7] personal use costs $0, and your ai provider bills you separately. [8] if claude alone does the job, stay with it: it runs on windows, macos and linux (beta). [2]
+dusk bot keeps several bots in one desktop app, each on claude, chatgpt, gemini, grok or a local model. [3] [14] switch a bot's ai and it keeps its chats, files and memory. [7] personal use costs $0, and your ai provider bills you separately. [8] if claude alone does the job, stay with it: it runs on windows, macos and linux (beta). [2]
 
 ## the short version
 
@@ -118,6 +118,7 @@ match your distribution and version to the supported systems.
 11. [dusk ai apps on the bot machine](https://dusk.bot/docs/your-own-server)
 12. [claude help: use claude cowork on web, desktop and mobile](https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile), checked 29 december 2026
 13. [claude help: schedule recurring tasks in claude cowork](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork), checked 12 november 2026
+14. [dusk bot docs: common questions](https://dusk.bot/docs/faq)
 
 ## read next
 

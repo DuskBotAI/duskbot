@@ -81,7 +81,7 @@ hostinger and elestio handle server security, updates and backups. [4] [5] you s
 
 ## what else can i use instead of managed openclaw hosting?
 
-**dusk cloud runs your dusk bots on a computer we look after, from $20 a month.** pick it if you want a hosted agent and don't need it to be openclaw. it sleeps when idle, wakes up in seconds and includes daily backups. [14] your ai provider bills you separately. [19]
+**dusk cloud runs your dusk bots on a computer we look after, from $20 a month.** pick it if you want a hosted agent and don't need it to be openclaw. it sleeps when idle and wakes up in seconds. [14] your ai provider bills you separately. [19]
 
 if openclaw runs on the same computer as dusk bot, the app can bring its bots in, with their memory, skills and routine list. it can't read an openclaw that lives on a host's server.
 

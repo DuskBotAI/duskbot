@@ -33,7 +33,7 @@ openclaw and hermes agent can both join a whatsapp group. [34] [35] rakazo repli
 | Muse [7] [8] [9] [10] | yes | $0 with a weekly limit | meta’s cloud, with muse spark |
 | OpenClaw [13] [14] [5] [34] | yes. group replies need a mention by default | $0 for software. you cover the computer and ai | your computer or server. cloud or local models |
 | Hermes Agent [6] [15] [35] | yes. groups need bot mode and a separate number | $0 on your computer. $20 for nous portal plus with ai | your computer or a server at nous. you pick the model |
-| Rakazo [16] [17] [26] [39] | direct chats only | $0 to host yourself. $20 for standard with ai and $7.50 of computer time | your computer or rakazo’s cloud. chatgpt, claude or local models |
+| Rakazo [16] [17] [26] [39] | direct chats only | $0 to host yourself. $20 for standard with $20 of credits for ai and the computer, up to 150 computer hours a month | your computer or rakazo’s cloud. chatgpt, claude or local models |
 | OpenAI dots [1] [2] | not listed | $20 for chatgpt plus. daily task limit | openai’s cloud and models |
 | Claude Duet [3] [4] | not listed | $20 for claude pro. background work uses your weekly allowance | anthropic’s cloud and claude models |
 | Grok Bot [11] [12] | not listed | $30 for premium on the x subscription | xai’s cloud. grok bot picks the model for each task |
@@ -146,7 +146,7 @@ no. meta ai is the chat assistant in meta’s apps. muse is a separate personal 
 13. [openclaw faq: what it is and who funds it](https://docs.openclaw.ai/help/faq/what-is-openclaw), checked 28 december 2026
 14. [openclaw model sign-in](https://docs.openclaw.ai/concepts/oauth), checked 28 december 2026
 15. [hermes model providers](https://hermesagent.com/docs/integrations/providers), checked 28 december 2026
-16. [rakazo pricing](https://rakazo.com/pricing), checked 28 december 2026
+16. [rakazo pricing](https://rakazo.com/pricing), checked 29 december 2026
 17. [rakazo chat apps](https://rakazo.com/docs/messaging-apps), checked 28 december 2026
 18. [dusk bot: getting started](https://dusk.bot/docs/getting-started)
 19. [dusk bot: dusk cloud](https://dusk.bot/docs/dusk-cloud)

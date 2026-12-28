@@ -6,7 +6,7 @@ url: https://dusk.bot/use-your-ai-subscription
 
 # run ai agents on the chatgpt or claude plan you already pay for
 
-dusk bot, which we make, is a desktop app that runs ai agents on the chatgpt, claude, gemini or grok plan you already have. [8]
+dusk bot, which we make, is a desktop app that runs ai agents on the chatgpt, claude, gemini or grok plan you already have. [8] [17]
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-your-ai-subscription#how-made)
 
@@ -137,6 +137,7 @@ yes. openai lets chatgpt go, plus, pro and business plans pay for use in the app
 14. [dusk bot: about](https://dusk.bot/about)
 15. [dusk bot: account and billing](https://dusk.bot/docs/account-and-billing)
 16. [anthropic: archived legal page, 30 august 2026](https://web.archive.org/web/20260830094710/https://code.claude.com/docs/en/legal-and-compliance), checked 12 november 2026
+17. [dusk bot docs: common questions](https://dusk.bot/docs/faq)
 
 ## read next
 

@@ -41,7 +41,7 @@ muse handles errands in the cloud for $0 up to a usage limit. [3] [12] for apps 
 | Grok Bot [14] [4] [35] | $30 for premium on the x subscription | grok bot picks a model for each task | several bots in xai’s cloud. ask each bot to change its memory in chat |
 | OpenClaw [15] [5] [16] [17] | $0 for the software, plus any model and server costs | chatgpt, claude, local models and other providers | each agent can keep its own memory in plain text files |
 | Hermes Agent [18] [6] [19] [40] | $0 to host yourself. nous portal plus includes hosting and ai for $20 | chatgpt, local models or a provider you choose | one or more agents, each with its own memory folder. they can start helpers |
-| Rakazo [20] [7] [21] | $0 to host yourself. $20 for standard, including ai and $7.50 of computer time | chatgpt, claude, local models or api keys | several bots with separate memories on your server or rakazo’s |
+| Rakazo [20] [7] [21] | $0 to host yourself. $20 for standard, including $20 of credits for ai and the computer, up to 150 computer hours a month | chatgpt, claude, local models or api keys | several bots with separate memories on your server or rakazo’s |
 
 see also: [muse alternatives](https://dusk.bot/alternatives/muse), [grok bot vs muse vs dots](https://dusk.bot/vs/grok-bot-vs-muse)
 
@@ -155,7 +155,7 @@ choose grok bot for a team bot in slack. [4] for shared team computers on your o
 17. [where openclaw keeps its files](https://docs.openclaw.ai/help/faq/where-things-live-on-disk), checked 28 december 2026
 18. [hermes agent and nous portal plans](https://hermesagent.com/), checked 28 december 2026
 19. [hermes agent repository](https://github.com/NousResearch/hermes-agent), checked 28 december 2026
-20. [rakazo pricing](https://rakazo.com/pricing), checked 28 december 2026
+20. [rakazo pricing](https://rakazo.com/pricing), checked 29 december 2026
 21. [rakazo repository](https://github.com/elie222/rakazo), checked 28 december 2026
 22. [dusk bot: dusk cloud](https://dusk.bot/docs/dusk-cloud)
 23. [dusk bot: bots](https://dusk.bot/docs/bots)

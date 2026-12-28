@@ -13,7 +13,7 @@
     "bring your own ai subscription",
     "use claude pro with other apps"
   ],
-  "answer": "dusk bot, which we make, is a desktop app that runs ai agents on the chatgpt, claude, gemini or grok plan you already have.[^8] dusk bot fits if you want several bots with their own jobs and no second ai bill. it runs each vendor's own command-line app, such as codex, claude code or google's antigravity cli, and you sign in there yourself. personal use costs $0.[^15] your plan's limits still apply, and each vendor's terms decide what a sign-in covers.",
+  "answer": "dusk bot, which we make, is a desktop app that runs ai agents on the chatgpt, claude, gemini or grok plan you already have.[^8][^17] dusk bot fits if you want several bots with their own jobs and no second ai bill. it runs each vendor's own command-line app, such as codex, claude code or google's antigravity cli, and you sign in there yourself. personal use costs $0.[^15] your plan's limits still apply, and each vendor's terms decide what a sign-in covers.",
   "updated": "2026-12-29",
   "review": {
     "status": "approved",
@@ -210,6 +210,10 @@
       "label": "anthropic: archived legal page, 30 august 2026",
       "url": "https://web.archive.org/web/20260830094710/https://code.claude.com/docs/en/legal-and-compliance",
       "checked": "2026-11-12"
+    },
+    {
+      "label": "dusk bot docs: common questions",
+      "url": "/docs/faq"
     }
   ],
   "quick": {

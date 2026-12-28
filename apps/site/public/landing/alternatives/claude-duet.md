@@ -38,7 +38,7 @@ claude pro covers both duet and cowork for $20 a month where duet is available. 
 | dusk bot [7] [20] [21] [29] | $0 for personal use on your computer. $20 for dusk cloud plus | separate bots that use the models you pick | work use needs a licence. you pay your ai provider separately |
 | OpenClaw [27] [40] [41] | $0 self-hosted | scheduled reminders in signal or whatsapp | you keep the computer or server running |
 | Hermes Agent [15] [16] [43] | $0 self-hosted. $20 for nous portal plus | an open-source assistant with hosting and ai on plus | you can’t sign in with claude pro |
-| Rakazo [17] [18] [19] | $0 self-hosted. $20 for standard | separate bots in slack or whatsapp. standard includes hosting and ai | standard covers $7.50 of computer time a month |
+| Rakazo [17] [18] [19] | $0 self-hosted. $20 for standard | separate bots in slack or whatsapp. standard includes hosting and ai | standard covers 150 computer hours a month |
 
 see also: [openai dots alternatives](https://dusk.bot/alternatives/openai-dots), [muse alternatives](https://dusk.bot/alternatives/muse)
 
@@ -163,7 +163,7 @@ rakazo and dusk bot have windows apps. [28] [7] running rakazo locally requires 
 14. [grok bot faq](https://docs.x.ai/grok-bot/faq.md), checked 28 december 2026
 15. [hermes agent and nous portal plans](https://hermesagent.com/), checked 28 december 2026
 16. [hermes model providers](https://hermesagent.com/docs/integrations/providers), checked 28 december 2026
-17. [rakazo pricing](https://rakazo.com/pricing), checked 28 december 2026
+17. [rakazo pricing](https://rakazo.com/pricing), checked 29 december 2026
 18. [rakazo repository](https://github.com/elie222/rakazo), checked 28 december 2026
 19. [rakazo chat apps](https://rakazo.com/docs/messaging-apps), checked 28 december 2026
 20. [dusk bot: dusk cloud](https://dusk.bot/docs/dusk-cloud)

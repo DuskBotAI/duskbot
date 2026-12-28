@@ -89,7 +89,7 @@ if you don’t need claude, dusk cloud plus comes with free models. [25] grok bo
 
 **yes. dusk bot is a desktop app that needs no api key, account or card for personal use on your own computer.** [9] [10] free ai models come with it, so you can make a bot and give it a job right away. [25]
 
-later you can sign in with a chatgpt, claude, gemini or grok plan, add an api key or run a local model. [9]
+later you can sign in with a chatgpt, claude, gemini or grok plan, add an api key or run a local model. [9] [25]
 
 we make it, for macos, windows and linux (beta). if one daily digest is all you want, chatgpt's $0 plan is simpler. it needs no api key either. [6]
 

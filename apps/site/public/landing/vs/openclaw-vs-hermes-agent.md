@@ -118,7 +118,7 @@ keep either app up to date, read skills before installing them and keep the gate
 
 ## what if i want several bots with separate jobs?
 
-**openclaw can already run several separate agents behind one gateway.** [6] dusk bot does it in a desktop app, and you pick a different ai for each bot. they can work together in a group chat.
+**openclaw can already run several separate agents behind one gateway, each on its own model.** [6] dusk bot does the same with bots you make in a desktop app. they can work together in a group chat.
 
 it can bring in bots from both openclaw and hermes agent. personal use on your computer costs $0. [32]
 

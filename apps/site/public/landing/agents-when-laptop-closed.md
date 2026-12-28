@@ -131,7 +131,7 @@ in dusk bot, see which computer runs your bots before you close the lid.
 
 ## where can i host an ai agent without setting up a server?
 
-**dusk cloud is a computer we host and look after for your dusk bots.** pick a plan, sign in under settings, and it's ready in about a minute. [2] plus costs $20 a month with 2 vcpu, 4 gb of ram, a 20 gb disk and daily backups.
+**dusk cloud is a computer we host and look after for your dusk bots.** pick a plan, sign in under settings, and it's ready in about a minute. [2] plus costs $20 a month with 2 vcpu, 4 gb of ram and a 20 gb disk.
 
 for work, pro costs $50 and includes a license for one person. [3] you sign in to your own ai from the app, or start with the free models it comes with. if you'd rather run openclaw or hermes agent, hostinger and nous research host those. [25] [26]
 

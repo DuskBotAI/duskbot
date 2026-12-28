@@ -97,7 +97,7 @@
         "label": "hosting, billed monthly",
         "cells": [
           "dusk cloud plus costs $20 for 2 vcpu, 4 gb of ram and 20 gb of disk",
-          "standard costs $20 with ai and $7.50 in computer time"
+          "standard costs $20 with $20 of credits and 150 computer hours a month"
         ],
         "src": [
           6,
@@ -167,7 +167,7 @@
     },
     {
       "h": "what does $20 a month buy on each cloud plan?",
-      "md": "**rakazo standard meters computer time. dusk cloud plus charges by machine size.**[^3][^6]\n\nstandard includes ai and $7.50 a month in computer time. the meter pauses when the computer sits idle. rakazo says most jobs never use it.[^3]\n\nsay your bot opens a supplier's website once a day to check a price. if nothing else uses the computer, here's the budget for a 30-day month.\n\n```text\n$7.50 ÷ 30 visits = $0.25 per visit on average\n```\n\nrakazo's 7-day trial includes $1 of computer time.[^3] look at **Settings → Billing** before and after a typical run.[^17] if a visit uses more than a quarter of the trial's computer time, 30 visits at that rate would exceed standard's allowance.\n\ndusk cloud plus comes with models you can use without a separate ai subscription.[^8] if you connect your own paid plan or api key, your provider bills you separately.[^7]"
+      "md": "**rakazo standard counts computer hours. dusk cloud plus charges by machine size.**[^3][^6]\n\nstandard includes $20 of credits and a computer for 150 hours a month. hours count only while a bot uses its computer, and rakazo says most work doesn't need one.[^3]\n\nsay your bot opens a supplier's website once a day to check a price. if nothing else uses the computer, here's how long each visit could take in a 30-day month.\n\n```text\n150 hours ÷ 30 visits = 5 hours per visit\n```\n\nthe credits may run out before the hours do, because ai and the computer both draw on them.[^3] you can also connect your own chatgpt or claude plan.[^3] **Settings → Billing** shows the computer hours you have left.[^17]\n\ndusk cloud plus comes with models you can use without a separate ai subscription.[^8] if you connect your own paid plan or api key, your provider bills you separately.[^7]"
     },
     {
       "h": "can i keep my chatgpt or claude subscription?",
@@ -178,7 +178,7 @@
       "md": "**dusk bot has no direct rakazo import.** copy the parts you want to keep by hand.\n\n1. choose **Export** on your rakazo bot to save its instructions, memory and routines.[^11]\n2. in dusk bot, choose **New bot** and copy over the job. add the notes you want to keep in the bot's **Memory** settings.[^18][^19]\n3. before connecting apps, set **Sending on your behalf** to **Ask every time** if you want to review sends. this setting doesn't cover clicks on a website.[^20]\n4. pause the old routine before giving the new bot the same schedule. choose **Run now** in the side panel to see the result.[^14]\n\na new bot starts on **Full access**. by default, emails through connected apps wait for your approval. messages, comments and posts through those apps can go out without asking, up to 25 a day.[^20]"
     }
   ],
-  "method": "we compared rakazo's repository, docs and pricing with dusk bot's on 28 december 2026. we didn't run rakazo's hosted plan. the example shows a budget per visit. rakazo lists $7.50 in computer time, but we couldn't verify a fixed number of hours.[^3][^17]",
+  "method": "we compared rakazo's repository, docs and pricing with dusk bot's on 28 december 2026, and read its pricing again on 29 december. we didn't run rakazo's hosted plan. the example divides the hours rakazo lists by the number of visits.[^3][^17]",
   "faq": [
     {
       "q": "is rakazo free and open source?",
@@ -219,7 +219,7 @@
     {
       "label": "rakazo pricing",
       "url": "https://rakazo.com/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-29"
     },
     {
       "label": "dusk bot: getting started",
@@ -281,7 +281,7 @@
     {
       "label": "rakazo account and billing",
       "url": "https://rakazo.com/docs/account/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-29"
     },
     {
       "label": "dusk bot setup and chats",
@@ -302,6 +302,6 @@
     "caption": "the models screen in dusk bot shows which accounts you've connected."
   },
   "figures": [
-    {"kind":"places","at":"what does $20 a month buy on each cloud plan?","h":"what $20 a month buys","items":[{"pic":"coins","name":"rakazo","text":"ai, and $7.50 of computer time."},{"pic":"cloud","name":"dusk cloud","text":"the computer, with starter models. or bring your own ai."}]}
+    {"kind":"places","at":"what does $20 a month buy on each cloud plan?","h":"what $20 a month buys","items":[{"pic":"coins","name":"rakazo","text":"$20 of credits, and a computer for 150 hours a month."},{"pic":"cloud","name":"dusk cloud","text":"the computer, with starter models. or bring your own ai."}]}
   ]
 }

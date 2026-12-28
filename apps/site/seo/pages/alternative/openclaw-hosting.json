@@ -180,7 +180,7 @@
     },
     {
       "h": "what else can i use instead of managed openclaw hosting?",
-      "md": "**dusk cloud runs your dusk bots on a computer we look after, from $20 a month.** pick it if you want a hosted agent and don't need it to be openclaw. it sleeps when idle, wakes up in seconds and includes daily backups.[^14] your ai provider bills you separately.[^19]\n\nif openclaw runs on the same computer as dusk bot, the app can bring its bots in, with their memory, skills and routine list. it can't read an openclaw that lives on a host's server.\n\nif you want ai usage in the price, hermes agent's $20 plan includes it.[^13] if you rely on whatsapp, stay with openclaw or pick hermes. dusk bot doesn't support it."
+      "md": "**dusk cloud runs your dusk bots on a computer we look after, from $20 a month.** pick it if you want a hosted agent and don't need it to be openclaw. it sleeps when idle and wakes up in seconds.[^14] your ai provider bills you separately.[^19]\n\nif openclaw runs on the same computer as dusk bot, the app can bring its bots in, with their memory, skills and routine list. it can't read an openclaw that lives on a host's server.\n\nif you want ai usage in the price, hermes agent's $20 plan includes it.[^13] if you rely on whatsapp, stay with openclaw or pick hermes. dusk bot doesn't support it."
     },
     {
       "h": "do i need a mac mini for openclaw?",

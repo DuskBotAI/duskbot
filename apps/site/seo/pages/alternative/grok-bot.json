@@ -39,7 +39,7 @@
     "bubble": "what do you need?"
   },
   "og_line": "what it costs and which chats come with you.",
-  "answer": "dusk bot, which we make, is a grok bot alternative that costs $0 for personal use on windows, macos and ubuntu (beta).[^4][^6] dusk bot fits if you want several bots on your own chatgpt, claude, gemini or grok plan. it can import a grok bot with its skills, memories and paused routines. bots stop when your computer sleeps.[^39] rakazo is open source, with hosting and ai for $20, billed monthly.[^23][^21] to keep your grok bot chats, use openmausbot's desktop connector.[^34]",
+  "answer": "dusk bot, which we make, is a grok bot alternative that costs $0 for personal use on windows, macos and ubuntu (beta).[^4][^6] dusk bot fits if you want several bots on your own chatgpt, claude, gemini or grok plan.[^7] it can import a grok bot with its skills, memories and routines, which arrive paused. bots stop when your computer sleeps.[^39] rakazo is open source, with hosting and ai for $20, billed monthly.[^23][^21] to keep your grok bot chats, use openmausbot's desktop connector.[^34]",
   "verdict": {
     "them_title": "grok bot",
     "them": [

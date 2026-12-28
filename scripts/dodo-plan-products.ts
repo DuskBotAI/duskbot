@@ -104,7 +104,7 @@ async function trials() {
     const plan = (await read(`/products/${encodeURIComponent(source!)}`))!;
     if (plan.price?.type !== "recurring_price") stop(`${from}: ${source} is not a subscription product`);
     const want = { name: plan.name as string, description: (plan.description ?? null) as string | null, tax_category: plan.tax_category as string, addons: (plan.addons ?? []) as string[],
-      price: { ...plan.price, trial_period_days: days, trial_amount: TRIAL_FEE_CENTS, trial_apply_discounts: false }, metadata: { ...(plan.metadata ?? {}), dusk_key: own } };
+      price: { ...plan.price, trial_period_days: days, trial_amount: TRIAL_FEE_CENTS, trial_apply_discounts: false }, metadata: { ...plan.metadata, dusk_key: own } };
     const known = ids[own] ?? made.get(own);
     if (!known) {
       console.log(`${own}: create "${want.name}", ${want.price.price} cents as ${from}, ${TRIAL_FEE_CENTS} cents today for ${days} days`);

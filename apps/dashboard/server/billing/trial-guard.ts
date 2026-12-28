@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { StoredCloud } from "../clouds/types.ts";
 import type { BillingState, StoredCheckout, StoredSubscription, TrialCheck } from "./store.ts";
 import type { ClientActivity } from "./client-activity.ts";
-import { domainOf, isCaught, keyUntil, kindOf, levelOf, liveKeys, NO_FACTS, personKeys, scoreOf, SILENT_SIGNALS, TRAIT_SIGNALS, TRIAL_SIGNALS, traitKeys, trialEmail, trialKey, trialSignals, trialVerdict } from "./trial-risk.ts";
+import { domainOf, isCaught, keyUntil, kindOf, levelOf, liveKeys, NO_FACTS, personKeys, SILENT_SIGNALS, TRAIT_SIGNALS, TRIAL_SIGNALS, traitKeys, trialEmail, trialKey, trialSignals, trialVerdict } from "./trial-risk.ts";
 import type { MailLookup, Trait, TraitCount, TrialLevel, TrialMode, TrialPerson, TrialRules, TrialSignal, TrialVerdict } from "./trial-risk.ts";
 import { nextLook } from "./trial-use.ts";
 import type { HomeWork, MachineUse, UseLook } from "./trial-use.ts";
@@ -134,6 +134,7 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
     return found;
   }
   const facts = (accountId: string) => options.client?.peek(accountId) ?? NO_FACTS;
+  const isKnown = (accountId: string, identities: readonly string[]) => identities.length > 0 || facts(accountId).seen === true;
   /** nobody was ever seen on it, for certain: a web checkout of an account no app has anything to do with. a request that asked not
    *  to be tracked, now or before, and every doubt about analytics itself read as not known */
   function unseen(accountId: string, start: TrialStart | undefined) {
@@ -172,10 +173,10 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
     const others = blockedAccounts(); others.delete(account.id);
     const blocked = new Set(keysOf(others).keys());
     const signals = trialSignals(who, keys, { at: now(), checkouts: state.checkouts, invoices: state.invoices, checks: checks(), blocked, caught: caughtOf(account) }, rules);
-    const context = { attack: attack().on, known: who.identities.length > 0 }, fresh = trialVerdict(signals, rules, context), row = rowOf(account.id);
+    const context = { attack: attack().on, known: isKnown(account.id, who.identities) }, fresh = trialVerdict(signals, rules, context), row = rowOf(account.id);
     // a decision made stands for a while: waiting for the account to age does not undo it
     const kept = row && (row.heldAt ?? row.at) > now() - rules.windowHours.hold * 3_600_000 ? heldSignals(row.signals) : [];
-    const held = kept.length > 0 && scoreOf(kept, rules) > fresh.score;
+    const held = kept.length > 0 && trialVerdict(kept, rules, context).score > fresh.score;
     return { keys, blocked, held, verdict: held ? trialVerdict([...new Set([...kept, ...signals.filter(signal => !HELD(signal))])], rules, context) : fresh };
   }
   /** the same mailbox or sign-in already ran a trial or was blocked, on whatever account, a deleted one included */
@@ -269,7 +270,7 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
       // what the checkout found, unless somebody was seen on the account since
       const gone = client.seen === true || client.paired || who?.app === true || row.quiet === true;
       row.signals = [...new Set([...known(row.signals).filter(signal => !TRAIT_SIGNALS.includes(signal) && !(gone && SILENT_SIGNALS.includes(signal))), ...caught.map(trait => `caught_${trait}` as const)])];
-      const verdict = trialVerdict(known(row.signals), rules, { attack: attack().on, known: (who?.identities.length ?? 0) > 0 });
+      const verdict = trialVerdict(known(row.signals), rules, { attack: attack().on, known: isKnown(account.id, who?.identities ?? []) });
       if (verdict.uncounted.length) row.uncounted = [...verdict.uncounted]; else delete row.uncounted;
       row.score = verdict.score; row.level = verdict[size]; keep(row, [emailKey(account.email)]);
       if (verdict[size] !== "high") return false;
@@ -283,7 +284,7 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
       if (skip(account)) return null;
       // read again behind this look, for the next one
       void options.client?.ready(account.id);
-      const stored = rowOf(account.id), signup = levelOf(trialVerdict(heldSignals(stored?.signals ?? []), rules).score, rules), client = facts(account.id);
+      const stored = rowOf(account.id), signup = levelOf(trialVerdict(heldSignals(stored?.signals ?? []), rules, { attack: true, known: isKnown(account.id, options.person(account.id)?.identities ?? []) }).score, rules), client = facts(account.id);
       const card = state.checkouts.find(row => row.id === sub.checkoutId)?.card ?? null;
       const look = nextLook(stored?.use, cloud.id, { use, work, at: now(), upSince: cloud.powerSince, createdAt: cloud.createdAt, client: stored?.quiet ? { ...NO_FACTS, bots: client.bots } : client, desktop: hasDesktop(account.id), signup, caught: caughtOf(account, card).length > 0 }, rules);
       if (!look) return null;

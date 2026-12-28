@@ -7,13 +7,13 @@ import { afterEach, expect, it } from "vitest";
 const script = new URL("../../scripts/trial-risk-replay.mjs", import.meta.url), HOUR = 3_600_000, dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
-interface One { miner?: boolean; seen?: boolean; google?: boolean; app?: boolean; waitMs: number; busy: number; turns?: number; paid?: boolean; device?: string; plan?: string; blockedAfterMs?: number }
+interface One { miner?: boolean; seen?: boolean; google?: boolean; app?: boolean; waitMs: number; busy: number; turns?: number; paid?: boolean; device?: string; plan?: string; blockedAfterMs?: number; email?: string }
 /** a data folder of these accounts, one after another; two hours of other people's page views sit under all of it unless `quiet` */
 function folder(people: One[], everyMs: number, quiet = false) {
   const dir = mkdtempSync(join(tmpdir(), "dusk-replay-")); dirs.push(dir);
   const base = Date.now() - people.length * everyMs - HOUR, rows = { accounts: [] as object[], identities: [] as object[], sessions: [] as object[], checkouts: [] as object[], subscriptions: [] as object[], invoices: [] as object[], clouds: [] as object[], activity: [] as object[], turns: [] as object[], blocks: [] as object[], active: [] as object[] };
   people.forEach((o, n) => {
-    const id = `acct_${n}`, at = base + n * everyMs, start = at + o.waitMs, email = `person${"abcdefghij"[n % 10]}${n}x@gmail.com`;
+    const id = `acct_${n}`, at = base + n * everyMs, start = at + o.waitMs, email = o.email ?? `person${"abcdefghij"[n % 10]}${n}x@gmail.com`;
     rows.accounts.push({ id, email, createdAt: at, ...(o.app ? { signedUpFrom: { at } } : {}) }); if (o.google) rows.identities.push({ accountId: id, provider: "google", subject: `s${n}` });
     // a miner's desktop session comes after the checkout, a person's app is there before it
     if (o.device) rows.sessions.push({ accountId: id, kind: "desktop", name: o.device, platform: "linux", createdAt: o.app ? at : start + 60_000 });
@@ -35,7 +35,7 @@ const row = (out: string, title: string, name: string) => { const table = out.sp
 const WEB = "gate A, people who came from the web", APP = "gate A, people who came through an app";
 
 it("replays gate A as it would have run, app sign-ups apart, writes nothing and names nobody", () => {
-  const miners: One[] = Array.from({ length: 10 }, (_, n) => ({ miner: true, seen: n === 9, waitMs: 60_000, busy: 40, device: "kitchen-box" }));
+  const miners: One[] = Array.from({ length: 10 }, (_, n) => ({ miner: true, seen: n === 9, waitMs: 60_000, busy: 40, device: "kitchen-box", ...(n < 2 ? { email: ["qu.ilt.er@gmail.com", "q1u2i3@quilt.example"][n]! } : {}) }));
   const dir = folder([...miners, { seen: true, google: true, waitMs: HOUR, busy: 3, turns: 9, paid: true }, { seen: true, waitMs: 90_000, busy: 60, turns: 4 }, { seen: true, google: true, waitMs: HOUR, busy: 5 }, { google: true, waitMs: HOUR, busy: 80, turns: 2 },
     // new in the released desktop app: the checkout opens right after the code, before any event of theirs
     { app: true, device: "marias-laptop", waitMs: 2_000, busy: 3, turns: 5, paid: true }, { app: true, device: "toms-laptop", waitMs: 2_000, busy: 3, turns: 5, plan: "shared_m" }], HOUR);
@@ -48,8 +48,9 @@ it("replays gate A as it would have run, app sign-ups apart, writes nothing and 
   // what the last version of these rules would have done to them can't hide here
   expect(row(out, "silent facts true of people from an app", "scripted_signup")).toEqual([0, 1, 1, 0]); expect(row(out, "silent facts true of people from the web", "no_client_activity")).toEqual([9, 0, 1, 0]);
   expect(row(out, "gate B", "paused, at most")).toEqual([9, 0, 0, 0]);
+  expect(row(out, "how the address looks", "odd_dots")).toEqual([1, 0, 0, 0]); expect(row(out, "how the address looks", "made_up_name")).toEqual([1, 0, 0, 0]);
   expect(run(dir, "--card-any-network")).toContain("gate A");
-  expect(out).not.toMatch(/person\w|gmail|acct_|kitchen|laptop|XX/);
+  expect(out).not.toMatch(/person\w|gmail|quilt|acct_|kitchen|laptop|XX/);
   expect(readdirSync(dir).map(name => readFileSync(join(dir, name), "utf8"))).toEqual(before);
   expect(readFileSync(script, "utf8")).not.toMatch(/\.(?:insert|update|replace|delete|bulk|create|drop|findOneAnd)\w*\(/);
 });

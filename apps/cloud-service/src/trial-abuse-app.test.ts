@@ -818,6 +818,16 @@ describe("a running trial that works for nobody", () => {
   });
 });
 
+it("one mailbox under other dots is the same person: its second account gets no trial of either kind, and the operator reads the address in plain words", async () => {
+  const f = await fixture({ DUSK_DODO_PRODUCTS: JSON.stringify({ "trial_desktop_shared_s:month": "a", "trial_desktop_shared_s:year": "b", "trial_plan_pro:month": "c", "trial_plan_pro:year": "d" }) });
+  await f.trial("quilt.maker@gmail.com"); const other = await f.login("qu.ilt.mak.er@gmail.com"), page = await f.catalog(other);
+  expect(page).not.toHaveProperty("trialDays"); expect(page).not.toHaveProperty("trialPaid");
+  // the free days a stranger with such an address asks for are theirs
+  const stranger = await f.login("m.a.khan@gmail.com"); expect((await f.checkout(stranger, "pro")).status).toBe(200); expect(f.state().checkouts.at(-1)).toMatchObject({ trialDays: 3 });
+  const admin = await f.login("admin@example.test"), users = await (await f.page("/v1/admin/users?q=khan", undefined, admin)).json() as { users: Array<{ trialScore: { signup: { facts: Array<{ words: string; points: number }> } } }> };
+  expect(users.users[0]!.trialScore.signup.facts).toContainEqual({ fact: "odd_dots", words: "odd dots in the address", points: 0 });
+});
+
 describe("a paid trial for whoever gets no free one", () => {
   const PRODUCTS = { "trial_desktop_shared_s:month": "pdt_try_plus", "trial_desktop_shared_s:year": "pdt_try_plus_year", "trial_plan_pro:month": "pdt_try_pro", "trial_plan_pro:year": "pdt_try_pro_year" };
   const on = { DUSK_DODO_PRODUCTS: JSON.stringify(PRODUCTS) };

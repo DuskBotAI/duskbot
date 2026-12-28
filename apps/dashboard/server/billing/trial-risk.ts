@@ -7,7 +7,7 @@ import type { StoredCheckout, StoredInvoice, TrialCheck, TrialKey } from "./stor
 /** what can count toward a trial's risk. Each is one fact; none reaches `high` alone (trialRules refuses such a table) */
 export const TRIAL_SIGNALS = ["own_domain", "disposable_domain", "shared_mail_server", "domain_repeat", "sibling_address", "network_repeat", "network_crowd", "device_repeat",
   "fresh_account", "largest_size", "refused_card", "refused_cards", "same_payer", "linked_blocked", "near_blocked",
-  "no_client_activity", "quick_checkout", "email_signup", "scripted_signup", "caught_card", "caught_device", "caught_domain"] as const;
+  "no_client_activity", "quick_checkout", "email_signup", "scripted_signup", "caught_card", "caught_device", "caught_domain", "odd_dots", "made_up_name"] as const;
 export type TrialSignal = (typeof TRIAL_SIGNALS)[number];
 export type TrialLevel = "low" | "medium" | "high";
 /** facts that rest on analytics showing nobody, which a person can also turn off or block: judged anew each time, never held, and
@@ -15,6 +15,9 @@ export type TrialLevel = "low" | "medium" | "high";
 export const SILENT_SIGNALS: readonly TrialSignal[] = ["no_client_activity", "quick_checkout", "email_signup", "scripted_signup"];
 /** facts about others who look alike: judged anew too, and here they only add to an account nobody was seen on */
 export const TRAIT_SIGNALS: readonly TrialSignal[] = ["caught_card", "caught_device", "caught_domain"];
+/** how an address looks. many real people's do too, so it counts only beside a real sign, and never for somebody known */
+export const ADDRESS_SIGNALS: readonly TrialSignal[] = ["odd_dots", "made_up_name"];
+const REAL_SIGNS: readonly TrialSignal[] = ["network_crowd", "sibling_address", "scripted_signup", ...TRAIT_SIGNALS];
 /** what a running trial's use can show (trial-use.ts). Nothing pauses without `unexplained_use` */
 export const USE_SIGNALS = ["unexplained_use", "unexplained_hour", "detached_program", "no_bot_turn", "no_client_activity", "silent_app", "long_connection", "signup_medium", "signup_high", "caught_trait"] as const;
 export type UseSignal = (typeof USE_SIGNALS)[number];
@@ -33,7 +36,7 @@ export const TRIAL_RULES = {
     fresh_account: 1, largest_size: 1, refused_card: 1, refused_cards: 3, same_payer: 3, linked_blocked: 4, near_blocked: 2,
     // no activity at all, a checkout within minutes and an email-code sign-up count only together: the three at once are a script
     no_client_activity: 1, quick_checkout: 1, email_signup: 1, scripted_signup: 3,
-    caught_card: 4, caught_device: 4, caught_domain: 4 } as Record<TrialSignal, number>,
+    caught_card: 4, caught_device: 4, caught_domain: 4, odd_dots: 3, made_up_name: 3 } as Record<TrialSignal, number>,
   counts: { sharedMailServerDomains: 3, addressCrowd: 5, networkCrowd: 8, refusedCards: 3, freshMinutes: 30, quickMinutes: 2,
     /** after "no trial" was said, a click this many seconds later is a decision to pay; an earlier one is the same click twice */
     decideSeconds: 3 },
@@ -91,6 +94,7 @@ export function trialRules(json: string | undefined): TrialRules {
   const use = rules.use.weights, machine = use.unexplained_use + use.unexplained_hour + use.detached_program + use.long_connection;
   if (Math.max(...Object.values(use)) >= rules.use.line || machine + use.no_client_activity >= rules.use.line || rules.use.looks < 1 || rules.use.busyPercent < 1
     || rules.counts.decideSeconds < 1 || rules.attack.blocked > 0 && rules.attack.hours < 1 || rules.caught.commonAccounts < 1 || rules.caught.blocked < 1 || rules.caught.percent < 1 || rules.caught.days < 1) throw new Error("Invalid DUSK_TRIAL_RULES.");
+  for (const signal of ADDRESS_SIGNALS) if (trialVerdict([...ORDINARY_SIGNALS, signal], rules).score >= high) throw new Error("Invalid DUSK_TRIAL_RULES.");
   // nobody loses a trial for being quiet in quiet times
   if (rules.attack.blocked < 1 && [...SILENT_SIGNALS, "fresh_account" as const].reduce((sum, signal) => sum + rules.weights[signal], 0) >= high) throw new Error("Invalid DUSK_TRIAL_RULES.");
   return rules;
@@ -108,6 +112,18 @@ export function trialEmail(email: string) {
 export function emailStem(email: string) {
   const [local = "", domain = ""] = trialEmail(email).split("@"), stem = local.replace(/[\d._-]+$/, "");
   return stem.length >= 5 && stem !== local ? `${stem}@${domain}` : null;
+}
+const GMAIL = new Set(["gmail.com", "googlemail.com"]);
+const localOf = (email: string) => (cleaned(email).split("@")[0] ?? "").split("+")[0]!;
+/** a gmail name cut by dots into pieces of one or two characters: gmail ignores them, so one mailbox has many such spellings */
+export const oddDots = (email: string) => { const pieces = localOf(email).split(".").filter(Boolean); return GMAIL.has(domainOf(email)) && pieces.length > 1 && pieces.some(piece => piece.length <= 2); };
+/** a name that keeps switching between letters and digits, on a domain that is no common provider, school or government: those hand out
+ *  such names themselves */
+export function madeUpName(email: string) {
+  const kind = knownMail(domainOf(email))?.kind, name = localOf(email).replace(/[._-]/g, "");
+  if (kind === "common" || kind === "hosted") return false;
+  const switches = (name.match(/[a-z](?=\d)|\d(?=[a-z])/g) ?? []).length;
+  return switches >= 3 || /^\d/.test(name) && switches >= 2;
 }
 const siblings = (a: string, b: string) => trialEmail(a) !== trialEmail(b) && (emailStem(a) !== null || emailStem(b) !== null) && (emailStem(a) ?? trialEmail(a)) === (emailStem(b) ?? trialEmail(b));
 
@@ -286,6 +302,8 @@ export function trialSignals(person: TrialPerson, keys: readonly string[], evide
   const near = keys.filter(key => evidence.blocked.has(key)).map(kindOf);
   if (near.some(kind => kind === "device" || kind === "domain" || kind === "mailServer")) found.add("linked_blocked");
   else if (near.includes("address")) found.add("near_blocked");
+  if (!person.identities.length && oddDots(person.email)) found.add("odd_dots");
+  if (!person.identities.length && madeUpName(person.email)) found.add("made_up_name");
   for (const trait of evidence.caught ?? []) found.add(`caught_${trait}`);
   if (person.unseen) {
     const quick = person.createdAt !== null && at - person.createdAt < rules.counts.quickMinutes * 60_000, byEmail = !person.identities.length;
@@ -300,12 +318,14 @@ export function trialSignals(person: TrialPerson, keys: readonly string[], evide
 export const scoreOf = (signals: readonly TrialSignal[], rules: TrialRules) => signals.reduce((sum, signal) => sum + rules.weights[signal], 0);
 export const levelOf = (score: number, rules: TrialRules): TrialLevel => score >= rules.levels.high ? "high" : score >= rules.levels.medium ? "medium" : "low";
 /** the largest size a trial covers runs only at low risk; the small one until high. `attack`: whether the silent facts count.
- *  `known`: signed in with google or apple, so a trait shared with others says nothing about them */
+ *  `known`: signed in with google or apple, or seen, so what others share or how the address looks says nothing about them */
 export function trialVerdict(signals: readonly TrialSignal[], rules: TrialRules, { attack, known }: { attack: boolean; known: boolean } = { attack: true, known: false }) {
   const alone = !attack || known || !signals.includes("no_client_activity");
   // being unseen costs nothing by itself, in an attack either: only as a whole script, or beside a trait that was caught
   const quiet = !attack || !signals.includes("scripted_signup") && (alone || !signals.some(signal => TRAIT_SIGNALS.includes(signal)));
   const uncounted = signals.filter(signal => quiet && SILENT_SIGNALS.includes(signal) || alone && TRAIT_SIGNALS.includes(signal));
+  const signed = !known && signals.some(signal => REAL_SIGNS.includes(signal) && !uncounted.includes(signal));
+  if (!signed) uncounted.push(...signals.filter(signal => ADDRESS_SIGNALS.includes(signal)));
   const score = scoreOf(signals.filter(signal => !uncounted.includes(signal)), rules), small = levelOf(score, rules), large = levelOf(score + rules.weights.largest_size, rules);
   return { score, signals, uncounted, small, large, trialOnSmall: small !== "high", trialOnLarge: large === "low" };
 }

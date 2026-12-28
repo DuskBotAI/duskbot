@@ -96,6 +96,17 @@ test("a trial kept to plus shows on plus only, with the reason in plain words", 
   expect(button(/^checkout$/)).not.toBeNull();
 });
 
+test("a paid trial says the charge today and the price after, never free, and tells the service it did", async () => {
+  const checkout = vi.fn(async () => true);
+  state.cloud = { catalog: { ...fixtureCatalog, trialPaid: { days: 3, today: 1 }, trialNote: "$1 is charged today." }, billing: billingFor(null), checkout };
+  const { PlanSheet } = await import("./plan-sheet");
+  await mount(createElement(PlanSheet, { source: "dash_billing", start: "starter", onClose: () => {} }));
+  expect(document.body.textContent).toContain("$1 today for 3 days, then billed monthly, + tax where applicable"); expect(document.body.textContent).toContain("$1 is charged today.");
+  expect(document.body.textContent).not.toMatch(/free (?:for|trial)|day free/);
+  await act(async () => button(/^try 3 days for \$1$/)!.click());
+  expect(checkout).toHaveBeenCalledWith(expect.objectContaining({ trialPaid: true }));
+});
+
 test("buying a work license on its own: one click asks once, the button holds while the page opens, and says so if it can't", async () => {
   let fail = (_ok: boolean) => {};
   const checkout = vi.fn((_req: object) => new Promise<boolean>((done) => { fail = done; }));

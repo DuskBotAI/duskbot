@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createClientActivity } from "./client-activity.ts";
 import { countTraits, type GroupTrial } from "./trial-guard.ts";
-import { isCaught, knownMail, ORDINARY_SIGNALS, personKeys, traitKeys, TRIAL_RULES, trialRules, trialSignals, trialVerdict } from "./trial-risk.ts";
+import { isCaught, knownMail, madeUpName, oddDots, ORDINARY_SIGNALS, personKeys, traitKeys, TRIAL_RULES, trialRules, trialSignals, trialVerdict } from "./trial-risk.ts";
 import type { ClientFacts, Trait, TrialPerson } from "./trial-risk.ts";
 import { nextLook, noteWork, useScore, useSignals } from "./trial-use.ts";
 import type { MachineUse, UseInput, UseLook, UseSplit } from "./trial-use.ts";
@@ -44,6 +44,26 @@ describe("how a trial starts", () => {
     expect(start({ ...old, mail: { kind: "own", server: null } }, "ana@verve.family", every).trialOnSmall).toBe(true);
     expect(start({ ...old, unseen: true, identities: ["google:1"] }, undefined, every, { attack: true, known: true }).trialOnSmall).toBe(true);
     expect(start({ ...old, unseen: true }, undefined, ["device"])).toMatchObject({ trialOnSmall: false });
+  });
+  it("reads odd dots in gmail names and names that look made up, and nothing into ordinary ones", () => {
+    for (const email of ["m.a.khan@gmail.com", "li.na@gmail.com", "qu.i.l.t@googlemail.com", "quil.t+one@gmail.com"]) expect([email, oddDots(email)]).toEqual([email, true]);
+    for (const email of ["maria.lopez@gmail.com", "marialopez@gmail.com", "maria+a.b@gmail.com", "li.na@outlook.com", "li.na@verve.family"]) expect([email, oddDots(email)]).toEqual([email, false]);
+    for (const email of ["a1b2c@verve.family", "x9-k2_m@verve.family", "7ab3@verve.family"]) expect([email, madeUpName(email)]).toEqual([email, true]);
+    for (const email of ["ana@verve.family", "ana2024@verve.family", "2ana@verve.family", "r2d@verve.family", "a1b2c3@gmail.com", "x7k2p9@privaterelay.appleid.com", "s1a2b3@cs.ox.ac.uk", "a1b2c3@qq.com"]) expect([email, madeUpName(email)]).toEqual([email, false]);
+  });
+  it("an address refuses nobody with every everyday fact, seen or not, in an attack or not, and never somebody seen or signed in with google", () => {
+    const everyday = [...ORDINARY_SIGNALS, "no_client_activity", "email_signup"] as const;
+    for (const signal of ["odd_dots", "made_up_name"] as const) for (const context of [attack, quietTimes]) expect(trialVerdict([...everyday, signal], rules, context)).toMatchObject({ uncounted: expect.arrayContaining([signal]) });
+    for (const signal of ["odd_dots", "made_up_name"] as const) {
+      expect(trialVerdict([...ORDINARY_SIGNALS.filter(one => one !== "largest_size"), signal], rules).trialOnSmall).toBe(true);
+      expect(trialVerdict(["sibling_address", signal], rules, quietTimes)).toMatchObject({ score: 7, trialOnSmall: false }); expect(trialVerdict(["sibling_address", signal], rules, { attack: true, known: true })).toMatchObject({ score: 4, trialOnSmall: true });
+      expect(trialVerdict(["fresh_account", "network_crowd", signal], rules, quietTimes)).toMatchObject({ score: 6, trialOnSmall: true });
+      // a trait that itself is only recorded is no sign to stand beside
+      expect(trialVerdict(["fresh_account", "own_domain", "caught_domain", signal], rules, quietTimes)).toMatchObject({ score: 3, trialOnSmall: true });
+    }
+    expect(trialVerdict(["odd_dots", "made_up_name", "fresh_account"], rules)).toMatchObject({ score: 1 });
+    expect(start({ identities: ["google:1"] }, "m.a.khan@gmail.com").signals).toEqual(["fresh_account"]); expect(start({}, "m.a.khan@gmail.com")).toMatchObject({ signals: ["fresh_account", "odd_dots"], score: 1, trialOnLarge: true });
+    expect(() => trialRules('{"weights":{"odd_dots":7}}')).toThrow("DUSK_TRIAL_RULES");
   });
   it("refuses a table where silence could refuse anyone in quiet times", () => {
     expect(() => trialRules('{"attack":{"blocked":0}}')).toThrow("DUSK_TRIAL_RULES"); expect(() => trialRules('{"attack":{"hours":0}}')).toThrow("DUSK_TRIAL_RULES");

@@ -19,7 +19,7 @@ import { pathToFileURL } from "node:url";
 import { ALIVE_ACCOUNTS, ALIVE_MS, APP_EVENTS, PAIRED_EVENTS, PERSON_EVENTS } from "../server/billing/client-activity.ts";
 import { paidFor } from "../server/billing/store.ts";
 import { countTraits } from "../server/billing/trial-guard.ts";
-import { isCaught, keyUntil, knownMail, domainOf, personKeys, SILENT_SIGNALS, TRAIT_SIGNALS, traitKeys, trialRules, trialSignals, trialVerdict } from "../server/billing/trial-risk.ts";
+import { ADDRESS_SIGNALS, isCaught, keyUntil, knownMail, domainOf, personKeys, SILENT_SIGNALS, TRAIT_SIGNALS, traitKeys, trialRules, trialSignals, trialVerdict } from "../server/billing/trial-risk.ts";
 import { useScore, useSignals } from "../server/billing/trial-use.ts";
 
 const DAY = 86_400_000, HOUR = 3_600_000;
@@ -72,7 +72,7 @@ export function replay(data, { rules, now, days = 14, cardAnyNetwork = false }) 
     const at = row.createdAt, client = factsAt(row.accountId, at), mail = knownMail(domainOf(row.email)), app = appAt(row, at), attack = attackAt(at);
     const person = { accountId: row.accountId, email: row.email, createdAt: accounts.get(row.accountId)?.createdAt ?? null, identities: (identities.get(row.accountId) ?? []).map(item => `${item.provider}:${item.subject}`), address: null, device: null, mail };
     const keys = personKeys(secret, person), blocked = new Set(kept.filter(item => item.accountId !== row.accountId && blockedBy(item.accountId, at)).flatMap(item => item.keys.map(({ k }) => k)));
-    const evidence = { at, checkouts: trials, invoices: data.invoices, checks: kept, blocked }, caught = caughtAt(row.accountId, row.email, null, at), context = { attack, known: person.identities.length > 0 };
+    const evidence = { at, checkouts: trials, invoices: data.invoices, checks: kept, blocked }, caught = caughtAt(row.accountId, row.email, null, at), context = { attack, known: person.identities.length > 0 || client.seen === true };
     const silent = client.seen === false, unseen = silent && !app && worksAt(row.accountId, at);
     const signals = trialSignals({ ...person, unseen }, keys, { ...evidence, caught }, rules);
     kept.push({ id: row.id, accountId: row.accountId, at, expiresAt: at, score: 0, signals: [], keys: keys.map(k => ({ k, until: keyUntil(k, at, rules) })), ranAt: at });
@@ -84,7 +84,7 @@ export function replay(data, { rules, now, days = 14, cardAnyNetwork = false }) 
     started.set(row.accountId, { level: trialVerdict(signals.filter(signal => !SILENT_SIGNALS.includes(signal) && !TRAIT_SIGNALS.includes(signal)), rules).small, caught: withCard.some(signal => signal.startsWith("caught_")) });
     // the same facts with no regard for where the checkout came from: what they would touch if the rules forgot to ask
     const anyone = trialSignals({ ...person, unseen: silent }, keys, { ...evidence, caught }, rules).filter(signal => SILENT_SIGNALS.includes(signal));
-    a.push({ label: labelOf(row.accountId), app, attack, works: worksAt(row.accountId, at), outcome, counted: withCard.filter(signal => !second.uncounted.includes(signal)), anyone });
+    a.push({ label: labelOf(row.accountId), app, attack, works: worksAt(row.accountId, at), outcome, counted: withCard.filter(signal => !second.uncounted.includes(signal)), anyone, address: signals.filter(signal => ADDRESS_SIGNALS.includes(signal)) });
   }
 
   const b = [];
@@ -117,6 +117,7 @@ export function report({ a, b, cards }, days) {
   for (const [name, app] of [["from the web", false], ["through an app", true]]) table(`gate A, people who came ${name}`, LABELS, [...outcomes.map(outcome => [outcome, ...count(a, row => row.app === app && row.outcome === outcome)]), ["all", ...count(a, row => row.app === app)]]);
   table("gate A, facts that counted", LABELS, facts(row => row.counted));
   for (const [name, app] of [["the web", false], ["an app", true]]) table(`silent facts true of people from ${name}, counted or not`, LABELS, SILENT_SIGNALS.map(fact => [fact, ...count(a, row => row.app === app && row.anyone.includes(fact))]));
+  table("how the address looks, counted or not", LABELS, ADDRESS_SIGNALS.map(fact => [fact, ...count(a, row => row.address.includes(fact))]));
   table("gate B, while it runs", LABELS, [["paused, known", ...count(b, row => row.known === true)], ["paused, at most", ...count(b, row => row.most === true)], ["never measured", ...count(b, row => row.known === null)], ["all", ...count(b, () => true)]]);
   lines.push("", `cards whose network is known: ${cards.withNetwork} of ${cards.all}`);
   return lines.join("\n");

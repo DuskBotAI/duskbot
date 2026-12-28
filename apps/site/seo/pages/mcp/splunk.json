@@ -41,15 +41,15 @@
     "bubble": "what fired overnight?"
   },
   "og_line": "see what fired without opening the logs.",
-  "answer": "splunk’s official mcp server uses `{{mcp.splunk.address}}` on splunk cloud.[^mcp.splunk.made_by][^mcp.splunk.address] sign in with the mcp app’s encrypted token as a bearer token.[^mcp.splunk.sign_in]\n\nyour role needs `mcp_tool_execute`. the token acts as you, with your existing index access.[^1][^2] on fresh 2.2 installs, your app can cancel background searches and delete their results.[^12]",
-  "before": "in splunk web, open **Apps** → **Manage Apps**. find **Splunk MCP Server** and its **Version**. eligible cloud deployments include it from 10.6. otherwise, ask your admin to install [splunkbase app 7931](https://splunkbase.splunk.com/app/7931) on your search head.[^2][^3]\n\nask your admin to set up access first. these menus follow 2.2.\n\n1. allow api access. token authentication defaults to off. choose **Settings** → **Tokens** → **Enable Token Authentication**.[^3][^4] on cloud, add the client’s source ip to `search-ui` for splunk web.[^1]\n2. under **Settings** → **Roles**, select a limited role. add `mcp_tool_execute` under **Capabilities**. review **Indexes** → **Included** and inherited access. `mcp_tool_admin` bypasses role restrictions on tools.[^1][^5]\n3. for the first question, keep only `splunk_list_fired_alerts`. restrict each other tool under **Setting** → **Tools** → **>** → **Edit roles** → **Roles allowed** → **Save**. choose other authorized roles. an empty list grants access to everyone with `mcp_tool_execute`.[^1][^8]\n\nskip personal tokens for claude team and enterprise. everyone using the shared connector gets that token’s access. see the oauth option below.[^6]\n\nfrom 2.1, creating your own token takes `mcp_edit_tokens_own` and `edit_tokens_own`. otherwise, ask an admin to issue yours.[^7]\n\nopen **Splunk MCP Server** → **Setting** → **Encrypted Tokens** → **Create token**. choose a short expiry, then **Create** → **Copy token**. splunk shows it once.[^7]\n\nexpand **How to set up your MCP client**. use that full url in place of the cloud example, especially on enterprise. keep the token and generated json out of chat and git.[^7][^3]",
+  "answer": "splunk’s official mcp app shows your splunk web address on port 443.[^mcp.splunk.made_by][^14] on splunk cloud, use an address like `{{mcp.splunk.address}}` with the app’s encrypted bearer token.[^mcp.splunk.address][^mcp.splunk.sign_in]\n\nyour role needs `mcp_tool_execute`. the token acts as you, with your existing index access.[^1][^2] on fresh 2.2 installs, your app can cancel background searches and delete their results.[^12]",
+  "before": "in splunk web, open **Apps** → **Manage Apps**. find **Splunk MCP Server** and its **Version**. eligible cloud deployments include it from 10.6. otherwise, ask your admin to install [splunkbase app 7931](https://splunkbase.splunk.com/app/7931) on your search head.[^2][^3]\n\nask your admin to set up access first. these menus follow 2.2.\n\n1. allow api access. token authentication defaults to off. choose **Settings** → **Tokens** → **Enable Token Authentication**.[^3][^4] on cloud, add the client’s source ip to `search-ui` for splunk web.[^1]\n2. under **Settings** → **Roles**, select a limited role. add `mcp_tool_execute` under **Capabilities**. review **Indexes** → **Included** and inherited access.[^1][^5]\n3. for the first question, keep only `splunk_list_fired_alerts`. restrict each other tool under **Setting** → **Tools** → **>** → **Edit roles** → **Roles allowed** → **Save**.[^1][^8]\n\nthese mappings affect everyone. include every role that should keep access. an empty list grants access to everyone with `mcp_tool_execute`. admins with `mcp_tool_admin` bypass restrictions.[^1]\n\nskip personal tokens for claude team and enterprise. everyone using the shared connector gets that token’s access. see the oauth option below.[^6]\n\nfrom 2.1, creating your own token takes `mcp_edit_tokens_own` and `edit_tokens_own`. otherwise, ask an admin to issue yours.[^7]\n\nopen **Splunk MCP Server** → **Setting** → **Encrypted Tokens** → **Create token**. choose a short expiry, then **Create** → **Copy token**. splunk shows it once.[^7]\n\nexpand **How to set up your MCP client**. use that full url in place of the cloud example, especially on enterprise. keep the token and generated json out of chat and git.[^7][^3]",
   "after": "look for `splunk_list_fired_alerts` in your app’s tools. if you requested alerts alone and see other tools, review the role mappings before proceeding.[^1][^8]",
   "apps": {
     "unlisted": true,
     "notes": {
       "claude-code": "keep `--header` last so it doesn’t consume the server name or url as arguments.[^9]",
       "claude": "for a personal connection, choose **API key** → **Authorization: Bearer**. paste only the encrypted token because claude adds the prefix.[^6]",
-      "cursor": "grok build asks by default. expand `splunk_run_query` to inspect the index and time range before approving.[^11][^8]"
+      "cursor": "set `SPLUNK_MCP_TOKEN` to the encrypted token without `Bearer` in your shell profile or system environment, then restart grok build.[^11] grok build asks by default. expand `splunk_run_query` to inspect the index and time range before approving.[^11][^8]"
     },
     "steps": {
       "codex": [
@@ -60,11 +60,11 @@
           "text": "use the `mcp-remote` workaround from the codex issue. this third-party bridge runs locally with node.js and receives your token.[^14][^17]"
         },
         {
-          "text": "set `SPLUNK_MCP_TOKEN` in the environment that starts codex. use the encrypted token without `Bearer`. replace `YOUR_STACK` below and replace any existing splunk entry.[^10][^17]"
+          "text": "set `SPLUNK_AUTH_HEADER` to `Bearer YOUR_ENCRYPTED_TOKEN` in the environment that starts codex. this keeps spaces out of `args`.[^10][^20] replace the example url with yours and replace any existing splunk entry."
         },
         {
           "label": "paste into ~/.codex/config.toml",
-          "code": "[mcp_servers.splunk]\ncommand = \"npx\"\nargs = [\n  \"-y\",\n  \"mcp-remote\",\n  \"https://YOUR_STACK.splunkcloud.com/en-US/splunkd/__raw/services/mcp\",\n  \"--header\",\n  \"Authorization: Bearer ${SPLUNK_MCP_TOKEN}\",\n]\nenv_vars = [\"SPLUNK_MCP_TOKEN\"]\nenabled_tools = [\"splunk_list_fired_alerts\"]\nstartup_timeout_sec = 30\ntool_timeout_sec = 60"
+          "code": "[mcp_servers.splunk]\ncommand = \"npx\"\nargs = [\n  \"-y\",\n  \"mcp-remote\",\n  \"https://YOUR_STACK.splunkcloud.com/en-US/splunkd/__raw/services/mcp\",\n  \"--header\",\n  \"Authorization:${SPLUNK_AUTH_HEADER}\",\n]\nenv_vars = [\"SPLUNK_AUTH_HEADER\"]\nenabled_tools = [\"splunk_list_fired_alerts\"]\nstartup_timeout_sec = 30\ntool_timeout_sec = 60"
         },
         {
           "text": "restart codex. `enabled_tools` limits this connection to fired alerts.[^10][^8]"
@@ -109,6 +109,17 @@
         ]
       },
       {
+        "label": "saved searches",
+        "cells": [
+          "run reports, alerts and searches by name with `splunk_run_saved_search`",
+          "review the saved search before running it. splunk gives no read-only guarantee"
+        ],
+        "src": [
+          8,
+          18
+        ]
+      },
+      {
         "label": "background searches",
         "cells": [
           "fetch results by search id",
@@ -143,7 +154,7 @@
     },
     {
       "h": "how do we give each claude user their own login?",
-      "md": "oauth is on by default from splunk cloud 10.5.2506.8. splunk’s table lists 10.3.2512.11 as the minimum, but its troubleshooting says 10.3.x isn’t supported. on 10.3 or 10.4, ask your splunk contact first.[^15]\n\nfor mcp 2.2, ask your admin to register `https://claude.ai/api/mcp/auth_callback` under **Settings** → **Authentication methods** → **Splunk OAuth Clients** → **New OAuth Client**.[^15][^6]\n\nif **Splunk OAuth Clients** is missing, ask splunk support to enable oauth. save the client secret immediately. splunk shows it once.[^15]\n\nin [claude connectors](/guides/claude-connectors), choose **OAuth** → **Your own OAuth client**. enter the client id and secret. each user signs in separately.[^6][^15]"
+      "md": "oauth is for splunk cloud only. for claude web, desktop and claude code, splunk lists cloud 10.7 or later.[^15][^19]\n\nfor claude web and desktop, ask your admin to register `https://claude.ai/api/mcp/auth_callback` under **Settings** → **Authentication methods** → **Splunk OAuth Clients** → **New OAuth Client**.[^15][^6] set the client authentication method to `client_secret_post`.[^19]\n\nif **Splunk OAuth Clients** is missing, ask splunk support to enable oauth. save the client secret immediately. splunk shows it once.[^15]\n\nin [claude connectors](/guides/claude-connectors), choose **OAuth** → **Your own OAuth client**. enter the client id and secret. each user signs in separately.[^6][^15]"
     },
     {
       "h": "how do i revoke one token?",
@@ -289,8 +300,13 @@
       "checked": "2026-12-29"
     },
     {
-      "label": "splunk: mcp server 2.2 release notes and mdl eligibility",
+      "label": "splunk: claude oauth requirements, 2.2 release notes and mdl eligibility",
       "url": "https://help.splunk.com/en/splunk-cloud-platform/mcp-server-for-splunk-platform/2.2/release-notes/mcp-server-release-notes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "mcp-remote: authorization headers and spaces in codex arguments",
+      "url": "https://github.com/punkpeye/mcp-remote",
       "checked": "2026-12-29"
     }
   ],

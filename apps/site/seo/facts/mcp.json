@@ -2741,10 +2741,10 @@
     },
     "cost": {
      "value": "microsoft bills work iq usage in copilot credits",
-     "source": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/claude",
+     "source": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/",
      "label": "microsoft: work iq billing",
      "checked": "2026-12-29",
-     "quote": "Work IQ API usage is billed in Copilot Credits"
+     "quote": "Work IQ API usage consumes Copilot Credits shared with other eligible services."
     },
     "license": {
      "value": "you don’t need a microsoft 365 copilot license",
@@ -2892,7 +2892,7 @@
     "address": {
      "value": "https://YOUR_STACK.splunkcloud.com/en-US/splunkd/__raw/services/mcp",
      "source": "https://www.pulumi.com/docs/ai/agents/integrations/splunk/index.md",
-     "label": "pulumi: splunk cloud platform web endpoint",
+     "label": "pulumi: example splunk cloud web endpoint",
      "checked": "2026-12-29",
      "quote": "https://<stack>.splunkcloud.com/en-US/splunkd/__raw/services/mcp"
     },

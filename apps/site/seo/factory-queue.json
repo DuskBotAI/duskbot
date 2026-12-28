@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 258,
+ "ready": 262,
  "pages": [
   {
    "order": 1,
@@ -6162,7 +6162,7 @@
    "search": "okta mcp",
    "volume": 390,
    "difficulty": 6,
-   "ready": false,
+   "ready": true,
    "also": [
     "okta mcp server 320/6"
    ],
@@ -6170,7 +6170,8 @@
    "facts": [
     "mcp.okta"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 246,
@@ -6261,7 +6262,7 @@
    "search": "obsidian mcp",
    "volume": 2900,
    "difficulty": 16,
-   "ready": false,
+   "ready": true,
    "also": [
     "obsidian mcp server 590/21"
    ],
@@ -6269,7 +6270,8 @@
    "facts": [
     "mcp.obsidian"
    ],
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 251,
@@ -6708,7 +6710,47 @@
    ],
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 273,
+   "page": "/mcp/gmail",
+   "type": "mcp",
+   "record": "seo/pages/mcp/gmail.json",
+   "cluster": "mcp",
+   "search": "gmail mcp",
+   "volume": 1600,
+   "difficulty": 21,
+   "ready": true,
+   "also": [
+    "gmail mcp server 590/21"
+   ],
+   "must_have": "google's own gmail server: whether it can send, preview or not, the google cloud project and oauth client it needs. claude's own gmail connector is the plain route: verify",
+   "facts": [
+    "mcp.gmail"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 274,
+   "page": "/mcp/zendesk",
+   "type": "mcp",
+   "record": "seo/pages/mcp/zendesk.json",
+   "cluster": "mcp",
+   "search": "zendesk mcp",
+   "volume": 880,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "zendesk mcp server 390/1"
+   ],
+   "must_have": "zendesk's own server is in an early access program by the sources: who can get in, and what to use meanwhile",
+   "facts": [
+    "mcp.zendesk"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 264
+ "written": 266
 }

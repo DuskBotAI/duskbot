@@ -2874,6 +2874,12 @@
   "hash": "1a5f7035e62285b9"
  },
  {
+  "id": "mcp--gmail",
+  "seo": "/mcp/gmail",
+  "alt": "connect the gmail mcp server: an indigo pixel bot standing beside the Gmail mark on a hill under a blue pixel sky",
+  "hash": "b80c8c7571e3b916"
+ },
+ {
   "id": "mcp--godot",
   "seo": "/mcp/godot",
   "alt": "connect the godot mcp server: a yellow pixel bot standing beside the Godot mark on a hill under a blue pixel sky",
@@ -2938,6 +2944,18 @@
   "seo": "/mcp/notion",
   "alt": "connect the notion mcp server: a blue pixel bot standing beside the Notion mark on a hill under a blue pixel sky",
   "hash": "7d916e164156e52b"
+ },
+ {
+  "id": "mcp--obsidian",
+  "seo": "/mcp/obsidian",
+  "alt": "connect the obsidian mcp server: a green pixel bot standing beside the Obsidian mark on a hill under a blue pixel sky",
+  "hash": "7f661a5ab2f02212"
+ },
+ {
+  "id": "mcp--okta",
+  "seo": "/mcp/okta",
+  "alt": "connect the okta mcp server: an orange pixel bot standing beside the Okta mark on a hill under a blue pixel sky",
+  "hash": "f038a520ff326046"
  },
  {
   "id": "mcp--playwright",
@@ -3010,6 +3028,12 @@
   "seo": "/mcp/zapier",
   "alt": "connect the zapier mcp server: an orange pixel bot standing beside the Zapier mark on a hill under a blue pixel sky",
   "hash": "27cd83c19a270940"
+ },
+ {
+  "id": "mcp--zendesk",
+  "seo": "/mcp/zendesk",
+  "alt": "connect the zendesk mcp server: a blue pixel bot standing beside the Zendesk mark on a hill under a blue pixel sky",
+  "hash": "ebe659010cf95449"
  },
  {
   "id": "personal-ai-agent",

@@ -68,7 +68,7 @@ openai is rolling out a 5-hour limit and a weekly limit, shared with codex on ch
 
 for the shorter window, openai estimates 17 to 180 local codex messages on gpt-6.2 sol. a change across many files can use far more per message than a quick fix. [4]
 
-both tools run in a terminal. to compare claude code and codex, look at **usage** before and after a job you do every week.
+both tools run in a terminal. to compare [claude code and codex](https://dusk.bot/ai-plans/claude-code-vs-codex), look at **usage** before and after a job you do every week.
 
 ## is it worth paying for both subscriptions?
 

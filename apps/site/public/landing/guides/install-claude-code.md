@@ -29,7 +29,7 @@ the native commands download and run a script from `claude.ai` without a progres
 | new terminal after install [3] | `claude --version` | a version number followed by `(Claude Code)` |
 | your project folder [3] | `claude` | a browser sign-in prompt on first use |
 
-see also: [cowork on windows and linux](https://dusk.bot/guides/claude-cowork-windows)
+see also: [claude code on windows](https://dusk.bot/guides/install-claude-code-windows)
 
 ## how do i sign in to claude code?
 
@@ -208,11 +208,11 @@ the vs code extension keeps a private copy for its chat panel. it doesn't add cl
 
 ## read next
 
+- [**how do i uninstall claude code?** remove the command and keep your chats.](https://dusk.bot/guides/uninstall-claude-code)
+- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 - [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
-- [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
-- [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

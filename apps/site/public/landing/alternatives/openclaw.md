@@ -24,7 +24,7 @@ routines stop when it sleeps. [27] for whatsapp, hermes agent is the closest ope
 - you already pay for claude pro and want a weekly report. cowork comes with your plan. [14] [15]
 - you want to use whatsapp without looking after a computer. meta’s muse has a $0 plan with a usage limit. [4] [18]
 
-see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained), [openclaw vs dusk bot](https://dusk.bot/vs/openclaw), [openclaw vs claude](https://dusk.bot/vs/openclaw-vs-claude)
+see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained), [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
 
 ## which openclaw alternative fits my setup?
 
@@ -176,11 +176,11 @@ get the iphone app from the app store or the android `.apk` from [our download p
 
 ## read next
 
+- [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
 - [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
-- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
-- [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
-- [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
-- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
+- [**openclaw vs gemini spark** a file in drive or a file back home.](https://dusk.bot/vs/openclaw-vs-gemini-spark)
+- [**openclaw vs manus for a week of small jobs** your machine or a cloud computer on credits.](https://dusk.bot/vs/openclaw-vs-manus)
+- [**openclaw vs n8n for automation** a fixed path or a judgement call.](https://dusk.bot/vs/openclaw-vs-n8n)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -28,8 +28,6 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 comparing several bids against a spreadsheet can use more of your allowance than summarising a paragraph. the model and reasoning level matter too. [2]
 
-see also: [find file in google drive](https://dusk.bot/integrations/google-drive/find-file)
-
 ## how can i tell which limit stopped me?
 
 **open Settings in chatgpt, then Usage.** you'll see what's left and when each limit resets. if a feature still shows a separate limit, use the reset time in that notice. [1]
@@ -54,7 +52,7 @@ pro 100 and api  $100 + $100 - $100 = $100
 
 to claim the credit, open **Settings**, then **Billing** and link an api organisation you own. use the same email for both accounts. your paid pro plan must be at least seven days old. [4] openai prorates your first credit for the rest of the billing cycle. unused credit expires when that cycle ends. [3]
 
-see also: [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
+see also: [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it), [chatgpt pricing](https://dusk.bot/ai-plans/chatgpt)
 
 ## should i choose pro 100, pro 200 or pro 500?
 
@@ -110,10 +108,10 @@ not necessarily. if you switch from pro 200 to pro 100 in the same usage week, o
 
 ## read next
 
-- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
+- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 - [**claude vs chatgpt for writing, research and everyday work** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
 

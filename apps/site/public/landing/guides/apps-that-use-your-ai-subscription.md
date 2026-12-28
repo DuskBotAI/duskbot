@@ -32,8 +32,6 @@ openclaw models auth login --provider openai --method siwc
 | codex login [10] | codex usage on your chatgpt plan | chat, plus image generation and transcription if your account includes them. no per-app cap. |
 | openai api key [10] [11] | separate api bill | models and tools your api project can access. plus doesn't cover these charges. |
 
-see also: [chatgpt alternatives](https://dusk.bot/alternatives/chatgpt)
-
 ## how do i stop openclaw from using up my chatgpt plan?
 
 **in chatgpt, open settings, then usage.** under **app limits**, find openclaw, choose a weekly percentage and select **save**. [1]
@@ -111,7 +109,7 @@ if you want a weekly chatgpt cap for the app, choose openclaw. dusk bot isn't on
 
 dusk bot has no model of its own. the desktop app comes with free models through opencode. [8] you can also add a key under **settings**, then **api keys**. for a local model, start ollama or lm studio and choose **use a local model**. [8]
 
-see also: [the ai you already sign in to](https://dusk.bot/use-your-ai-subscription)
+see also: [the ai you already sign in to](https://dusk.bot/use-your-ai-subscription), [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
 
 ![The Models screen in dusk bot's settings, with ChatGPT, Claude, Grok, Cursor and GitHub Copilot connected, and Gemini, OpenRouter and a local model still to connect.](https://dusk.bot/art/shots/models.webp?v=bb23963d)
 
@@ -161,11 +159,11 @@ yes. google can permanently withdraw pilot access if you use an unlisted app. [4
 
 ## read next
 
-- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
+- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

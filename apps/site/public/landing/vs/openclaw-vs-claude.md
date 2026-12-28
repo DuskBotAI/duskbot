@@ -26,6 +26,8 @@ we make dusk bot for people who want claude and chatgpt bots in one chat on thei
 - you want a spreadsheet, a slide deck or a tidy folder. cowork is part of the claude app. [7]
 - you want an assistant to message you first. [claude duet](https://dusk.bot/vs/grok-bot-vs-claude) sends morning briefs in supported countries. [24]
 
+see also: [manus vs claude](https://dusk.bot/vs/manus-vs-claude)
+
 ## how do openclaw, claude code and claude cowork compare?
 
 openclaw lets you switch models. [6] claude code and cowork share the five-hour and weekly limits on [claude pro](https://dusk.bot/guides/claude-cowork-pricing). a long coding session can leave less room for a report later that day. [18]
@@ -41,7 +43,7 @@ openclaw lets you switch models. [6] claude code and cowork share the five-hour 
 | what needs approval? [13] [2] | you choose who can reach the agent and which tools it may use | a scheduled run can pause for permission [12] | choose manual or auto approval. by default, permanent deletions in connected folders need your yes |
 | what licence applies? [27] [7] | open source under mit | proprietary [28] | proprietary |
 
-see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork), [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork)
 
 ## can openclaw write code like claude code?
 
@@ -184,11 +186,11 @@ openclaw leaves sandboxing off by default. turn it on to limit which files its t
 
 ## read next
 
+- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
+- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
-- [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
-- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
-- [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

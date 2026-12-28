@@ -41,6 +41,8 @@ on 6 october 2026, anthropic removed **only on your computer** for new cowork ta
 
 look for the mismatch you already know about. if claude says the dates agree, open both links to see which versions it compared.
 
+see also: [claude chat vs cowork](https://dusk.bot/vs/claude-chat-vs-cowork)
+
 ## why aren’t my claude cowork scheduled tasks working?
 
 **open scheduled to see whether the task started.** compare the last run with the next one due. [1]
@@ -63,8 +65,6 @@ every morning at 8 am, review pull requests merged in the past 24 hours. flag ch
 select **run now**, then open the session under **history**. if a review starts at the wrong hour, look at the time zone. presets use local time. a five-field cron schedule without a time zone uses utc. [2]
 
 for files that only exist on your laptop, open **scheduled** in the **code** tab and choose **new task**. under **advanced settings**, open **general** and turn on **only on this computer**. if you see a choice of local or cloud, pick **local**. [3]
-
-see also: [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
 
 ## can claude code run a task every 15 minutes?
 
@@ -131,11 +131,11 @@ no. claude cowork excludes accounts linked through personal finance from schedul
 
 ## read next
 
+- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
 - [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

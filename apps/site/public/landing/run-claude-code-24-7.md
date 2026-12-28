@@ -44,6 +44,8 @@ keep the **stop when** line. without it, claude can keep spending your plan's al
 
 to start from your phone, tap **code** in the claude app. choose the repository and branch, then send the task. [18]
 
+see also: [when your laptop is closed](https://dusk.bot/agents-when-laptop-closed)
+
 ## how do i run claude code every night?
 
 **use `/schedule` in a local claude code session or open [scheduled tasks](https://claude.ai/code/routines).** these cloud tasks, formerly called routines, are in research preview. [2]
@@ -75,7 +77,7 @@ start with a fresh server. give it access only to the files and test databases y
 
 if you use an api key, skip remote control. run `claude` in step 4 and reconnect over ssh. [3]
 
-see also: [update claude code](https://dusk.bot/guides/update-claude-code), [skip permissions in claude code](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
+see also: [always-on cost calculator](https://dusk.bot/tools/always-on-cost)
 
 ## why did claude code stop overnight?
 
@@ -157,11 +159,11 @@ yes, in a running session. try `/loop 15m look for new test failures`. if claude
 
 ## read next
 
-- [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 - [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
-- [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
+- [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
 - [**how do i use claude code for marketing?** does a $50 order qualify?](https://dusk.bot/guides/claude-code-for-marketing)
 - [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
+- [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -24,6 +24,8 @@ for whatsapp groups or signal, openclaw is the closest open-source alternative. 
 - you want several bots in one chat. in **dusk bot**, each keeps its own job, memory and permissions. bots hand work to each other by @mention. [15] [8]
 - you want to choose which skills to bring over. **openclaw** and **rakazo** both let you pick them individually. [19] [17]
 
+see also: [openclaw vs nanoclaw](https://dusk.bot/vs/openclaw-vs-nanoclaw)
+
 ## what moves over from hermes agent?
 
 all three alternatives can read your saved memory and skills. if you depend on a monday report, look at the schedule first.
@@ -127,7 +129,7 @@ if a late report is fine, you may not need hosting. on your computer, dusk bot r
 
 your own server can also [run jobs with your laptop closed](https://dusk.bot/agents-when-laptop-closed). you maintain it and bring your own ai. [11]
 
-see also: [hermes agent pricing](https://dusk.bot/ai-plans/hermes-agent), [self-hosted ai agents](https://dusk.bot/guides/self-hosted-ai-agent)
+see also: [hermes agent pricing](https://dusk.bot/ai-plans/hermes-agent)
 
 ## how we checked
 
@@ -202,11 +204,11 @@ hermes also supports command approval, direct message pairing and container isol
 
 ## read next
 
+- [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
 - [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 - [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
-- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

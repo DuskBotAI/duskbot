@@ -29,6 +29,8 @@ if the first draft fits but the edits have to wait until tomorrow, consider pro.
 
 pro also comes with 8,000 credits for $40 a month. you pay the same per credit, so buy the size you'll use. annual billing takes 17% off either one. [3]
 
+see also: [manus vs claude](https://dusk.bot/vs/manus-vs-claude)
+
 ## how much does manus charge per task?
 
 **manus has no fixed price per task.** longer or more complex jobs use more credits. we used manus's own examples to calculate each task's share of the monthly pro fee. [2]
@@ -70,6 +72,8 @@ that leaves no monthly credits for a fifth monday or an extra chart for friday's
 to budget for your own report, run it once with the model you'll use. open [settings > usage](https://help.manus.im/en/articles/12520235-where-can-i-check-my-credit-consumption-usage) and find the task. multiply its credit cost by the number of weekdays in your billing cycle.
 
 on lite, note your balance before and after the run. [daily credits don't appear in the transaction details](https://help.manus.im/en/articles/11985189-what-should-i-do-if-my-daily-refresh-credits-have-not-refreshed).
+
+see also: [openclaw vs manus](https://dusk.bot/vs/openclaw-vs-manus)
 
 ## does manus charge extra to keep a website online?
 

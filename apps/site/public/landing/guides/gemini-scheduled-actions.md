@@ -22,7 +22,7 @@ chat schedules repeat at a time you choose. on google ai pro or ultra, a new ema
 | task mode without a subscription or with google ai plus [4] | 10 | up to once a day per task. choose overnight, daytime or evening. |
 | task mode with google ai pro or ultra [4] | 50 | once, hourly, daily, weekly, monthly or yearly. you can also monitor gmail or a topic. |
 
-see also: [gemini pricing](https://dusk.bot/ai-plans/gemini), [apps that use your subscription](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+see also: [apps that use your subscription](https://dusk.bot/guides/apps-that-use-your-ai-subscription), [gemini pricing](https://dusk.bot/ai-plans/gemini)
 
 ## how do i schedule a weekly update in gemini chat?
 

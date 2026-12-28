@@ -1178,6 +1178,7 @@
   "settings.profile.subtitle": "Wyświetlany w panelu bocznym. Zapisywany na bieżąco.",
   "settings.profile.sharedSubtitle": "Twoje dane i udostępniany kontekst. Zapisywane na bieżąco.",
   "settings.profile.name": "Twoje imię",
+  "settings.profile.namePlaceholder": "Alex",
   "settings.profile.avatar.choose": "Wybierz zdjęcie",
   "settings.profile.avatar.uploading": "Przesyłanie…",
   "settings.profile.avatar.remove": "Usuń zdjęcie",

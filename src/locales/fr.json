@@ -456,6 +456,7 @@
   "settings.profile.title": "Profil",
   "settings.profile.subtitle": "Affiché dans la barre latérale. Enregistré au fil de la saisie.",
   "settings.profile.name": "Votre nom",
+  "settings.profile.namePlaceholder": "Alex",
   "settings.roomTurns.range": "Saisissez un nombre entier de 1 à 1 440.",
   "settings.language.title": "Langue",
   "settings.talkingStyle.title": "Style de conversation",

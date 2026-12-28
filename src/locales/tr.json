@@ -841,6 +841,7 @@
   "settings.profile.subtitle": "Kenar çubuğunda gösterilir. Siz ilerledikçe kaydedilir.",
   "settings.profile.sharedSubtitle": "Bilgileriniz ve paylaşılan bağlam. Siz ilerledikçe kaydedilir.",
   "settings.profile.name": "Adınız",
+  "settings.profile.namePlaceholder": "Deniz",
   "settings.profile.aboutMe": "Hakkımda",
   "settings.profile.aboutMeHelp": "Özel ve grup sohbetlerinde her botla paylaşılır. Otomatik olarak kaydedilir.",
   "settings.profile.saving": "Kaydediliyor…",

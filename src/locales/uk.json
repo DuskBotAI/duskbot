@@ -550,6 +550,7 @@
   "settings.profile.title": "Профіль",
   "settings.profile.subtitle": "Показується в бічній панелі. Зберігається на ходу.",
   "settings.profile.name": "Ваше ім'я",
+  "settings.profile.namePlaceholder": "Олекса",
   "settings.threadDisplay.title": "Гілки",
   "settings.roomTurns.range": "Введіть ціле число від 1 до 1 440.",
   "settings.language.title": "Мова",

@@ -1232,6 +1232,7 @@
   "settings.profile.subtitle": "사이드바에 표시돼요. 입력하는 대로 저장돼요.",
   "settings.profile.sharedSubtitle": "내 정보와 공유 맥락이에요. 입력하는 대로 저장돼요.",
   "settings.profile.name": "이름",
+  "settings.profile.namePlaceholder": "민준",
   "settings.profile.avatar.choose": "사진 선택",
   "settings.profile.avatar.uploading": "업로드 중…",
   "settings.profile.avatar.remove": "사진 제거",

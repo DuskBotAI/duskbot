@@ -1184,6 +1184,7 @@
   "settings.profile.subtitle": "Отображается на боковой панели. Сохраняется по мере ввода.",
   "settings.profile.sharedSubtitle": "Ваши данные и общий контекст. Сохраняется по мере ввода.",
   "settings.profile.name": "Ваше имя",
+  "settings.profile.namePlaceholder": "Алекс",
   "settings.profile.avatar.choose": "Выбрать фото",
   "settings.profile.avatar.uploading": "Загрузка…",
   "settings.profile.avatar.remove": "Удалить фото",

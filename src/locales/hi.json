@@ -456,6 +456,7 @@
   "settings.profile.title": "प्रोफ़ाइल",
   "settings.profile.subtitle": "साइडबार में दिखता है। लिखते ही सहेजा जाता है।",
   "settings.profile.name": "आपका नाम",
+  "settings.profile.namePlaceholder": "एलेक्स",
   "settings.roomTurns.range": "1 से 1,440 के बीच पूर्ण संख्या दर्ज करें।",
   "settings.language.title": "भाषा",
   "settings.talkingStyle.title": "बात करने का अंदाज़",

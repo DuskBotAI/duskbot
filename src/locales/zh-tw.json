@@ -1029,6 +1029,7 @@
   "settings.profile.subtitle": "會顯示在側邊欄，並隨時自動儲存。",
   "settings.profile.sharedSubtitle": "你的個人資訊與共用背景資訊，並隨時自動儲存。",
   "settings.profile.name": "你的名稱",
+  "settings.profile.namePlaceholder": "小明",
   "settings.profile.emailInvalid": "請使用類似 you@example.com 的電子郵件地址。未儲存。",
   "settings.profile.avatar.choose": "選擇照片",
   "settings.profile.avatar.uploading": "正在上傳…",

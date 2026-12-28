@@ -394,6 +394,20 @@ Every page is also served as markdown at its address with .md on the end.
 - [OpenClaw pricing for self-hosting, ChatGPT and API use](https://dusk.bot/ai-plans/openclaw): OpenClaw is free. Hostinger's VM 1 renews at $9.99 a month. Compare the total with ChatGPT Plus and the API cost of a daily or hourly briefing.
 - [Zapier pricing, task limits and when to pay yearly](https://dusk.bot/ai-plans/zapier): Zapier Professional starts at $29.99 a month or $19.99 a month billed yearly. See how a week of extra leads can push you past 750 tasks.
 
+## in other languages
+
+- [ChatGPT-Kosten in Deutschland: Go, Plus und Pro im Vergleich](https://dusk.bot/de/chatgpt-kosten): ChatGPT Plus kostet in Deutschland 23 € im Monat, Go 8 € und Pro ab 103 €. Alle Tarife in einer Tabelle und Tipps, welches Abo zu dir passt.
+- [Was kostet Claude Code in Deutschland? Abo und API im Vergleich](https://dusk.bot/de/claude-code-kosten): Was Claude Code in Deutschland inklusive Mehrwertsteuer kostet, warum /usage einen Betrag anzeigt und wie du Zusatzkosten vermeidest.
+- [Claude-Kosten in Deutschland: Pro, Max, Ultra und Team](https://dusk.bot/de/claude-kosten): Claude Pro kostet 20 $ im Monat ohne Steuern, in Deutschland laut gradually.ai 21,42 € mit Mehrwertsteuer. Alle Tarife im Überblick.
+- [Claude-Limit erreicht? Wann du weiterschreiben kannst](https://dusk.bot/de/claude-limit): Wo du in Claude die Restzeit siehst, wann das Fünf-Stunden-Limit und das Wochenlimit zurückgesetzt werden und wann ein neuer Chat hilft.
+- [Claude oder ChatGPT? Gratisversionen und Preise im Vergleich](https://dusk.bot/de/claude-oder-chatgpt): Claude für die Hausarbeit, ChatGPT fürs Referat zu zweit? So unterscheiden sich die Gratisversionen, die Preise in Deutschland und der Datenschutz.
+- [Was kostet Grok? Alle Tarife von Free bis Ultra](https://dusk.bot/de/grok-kosten): Grok Plus kostet 8 $ im Monat, Premium mit Grok Bot 30 $. Mit dem Jahresabo sparst du bei Premium 60 $. Alle Preise in US-Dollar vor Steuern.
+- [OpenClaw-Alternativen: Sechs KI-Agenten im Vergleich](https://dusk.bot/de/openclaw-alternative): Welche OpenClaw-Alternative passt zu deinem Messenger? Sechs KI-Agenten mit Tipps zum Umzug deiner Routinen und zu den Senderechten.
+- [Planos e preços do ChatGPT no Brasil](https://dusk.bot/pt-br/chatgpt-preco): O ChatGPT Plus custa R$ 99,90 por mês no Brasil. Compare os planos, veja o que muda do Free para o Go e quando vale a pena pagar pelo Pro.
+- [Claude Code: preço por plano em reais e dólares](https://dusk.bot/pt-br/claude-code-preco): Compare os preços do Pro, Max e Ultra em reais e dólares. Veja como usar o Claude Code pela assinatura e evitar cobranças extras da API.
+- [Claude ou ChatGPT: qual escolher e quanto custam no Brasil](https://dusk.bot/pt-br/claude-ou-chatgpt): Compare o Claude e o ChatGPT para estudar, escrever e criar imagens. Veja preços em reais, limites dos planos grátis e como controlar o uso das suas conversas.
+- [Planos e preços do Claude em reais e dólares](https://dusk.bot/pt-br/claude-preco): Compare os preços do Claude Pro, Max e Ultra em reais e dólares. Veja quando compensa pagar o Pro por ano e em que casos há IOF na fatura.
+
 ## legal and security
 
 - [acceptable use policy / dusk bot](https://dusk.bot/acceptable-use): What you may not use dusk bot, its bots or dusk cloud desktops for, and what happens when someone does.

@@ -8,7 +8,7 @@ url: https://dusk.bot/alternatives/openclaw
 
 we make dusk bot for people who want separate bots on their existing chatgpt or claude plan. [11] personal use on your computer costs $0. [26]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/openclaw#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/openclaw#how-made) · [Deutsch](https://dusk.bot/de/openclaw-alternative)
 
 routines stop when it sleeps. [27] for whatsapp, hermes agent is the closest open-source match. [1] rakazo imports your schedules. in hermes you recreate them. [5] [2] both offer hosting with ai from $20 a month. [1] [3]
 

@@ -86,6 +86,15 @@ export function shotOf(r) {
   return { ...base, ...own };
 }
 
+// three columns or more turn into one card per row on a phone (seo.css .stack). each cell carries its column's name for
+// that, and the roles are spelled out because safari drops a table's meaning once its parts are laid out as blocks
+export const stacked = (html) => html.replace(/<table><thead><tr>([\s\S]*?)<\/tr><\/thead><tbody>([\s\S]*?)<\/tbody><\/table>/g, (all, head, body) => {
+  const names = [...head.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1].replace(/<sup[\s\S]*?<\/sup>|<[^>]+>|\[\^\d+\]/g, '').trim());
+  if (names.length < 3) return all;
+  const rows = body.replace(/<tr>([\s\S]*?)<\/tr>/g, (_, cells) => { let i = 0; return `<tr role="row">${cells.replace(/<(th|td)([^>]*)>([\s\S]*?)<\/\1>/g, (__, tag, attrs, value) => { const n = i++; return n === 0 ? `<${tag}${attrs} role="rowheader">${value}</${tag}>` : `<${tag}${attrs} role="cell" data-label="${names[n]}"><span>${value}</span></${tag}>`; })}</tr>`; });
+  return `<table class="stack" role="table"><thead role="rowgroup"><tr role="row">${head.replace(/<th/g, '<th role="columnheader"')}</tr></thead><tbody role="rowgroup">${rows}</tbody></table>`;
+});
+
 export function templates(ctx) {
   const { markdown, esc, icon, bot, records, byPath, config, cta, preview } = ctx;
   // a planned seo address with no built page (queued, rejected, not written yet) stays as plain words
@@ -94,14 +103,6 @@ export function templates(ctx) {
   // a link to a seo page that is not out yet stays as words, so no page ever links to something that is not there
   const guard = (html) => html.replace(/<a href="(\/[^"#?]*)([^"]*)">([\s\S]*?)<\/a>/g, (all, at, rest, words) => (linkable(at.replace(/\/$/, '') || '/') ? all : words));
   const sup = (html) => html.replace(/\[\^(\d+)\]/g, (_, n) => `<sup><a href="#src-${n}" aria-label="source ${n}">${n}</a></sup>`);
-  // three columns or more turn into one card per row on a phone (seo.css .stack). each cell carries its column's name for
-  // that, and the roles are spelled out because safari drops a table's meaning once its parts are laid out as blocks
-  const stacked = (html) => html.replace(/<table><thead><tr>([\s\S]*?)<\/tr><\/thead><tbody>([\s\S]*?)<\/tbody><\/table>/g, (all, head, body) => {
-    const names = [...head.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1].replace(/<sup[\s\S]*?<\/sup>/g, '').replace(/<[^>]+>/g, '').trim());
-    if (names.length < 3) return all;
-    const rows = body.replace(/<tr>([\s\S]*?)<\/tr>/g, (_, cells) => { let i = 0; return `<tr role="row">${cells.replace(/<(th|td)([^>]*)>([\s\S]*?)<\/\1>/g, (__, tag, attrs, value) => { const n = i++; return n === 0 ? `<${tag}${attrs} role="rowheader">${value}</${tag}>` : `<${tag}${attrs} role="cell" data-label="${names[n]}"><span>${value}</span></${tag}>`; })}</tr>`; });
-    return `<table class="stack" role="table"><thead role="rowgroup"><tr role="row">${head.replace(/<th/g, '<th role="columnheader"')}</tr></thead><tbody role="rowgroup">${rows}</tbody></table>`;
-  });
   const md = (s) => guard(sup(stacked(markdown(String(s || '')))));
   const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, '$1');
   const slug = (s) => s.toLowerCase().replace(/<[^>]+>|&\w+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -340,7 +341,7 @@ export function templates(ctx) {
 <p class="crumb"><a href="/">dusk bot</a><span aria-hidden="true">/</span><a href="${hub.at}">${esc(hub.nav)}</a>${r.parent ? `<span aria-hidden="true">/</span><a href="${r.parent.path}">${esc(r.parent.nav)}</a>` : ''}</p>
 <header class="seo-top"><h1>${esc(r.h1)}</h1>
 <p class="lede seo-answer">${inline(lede)}</p>
-<p class="seo-meta seo-boiler">by <a href="${config.author_url}">${esc(config.byline)}</a> · edited <time datetime="${updated}">${shortDay(updated)}</time>${read ? ` · sources read <time datetime="${read}">${shortDay(read)}</time>` : ''} · <a href="#how-made">how we made this</a></p></header>
+<p class="seo-meta seo-boiler">by <a href="${config.author_url}">${esc(config.byline)}</a> · edited <time datetime="${updated}">${shortDay(updated)}</time>${read ? ` · sources read <time datetime="${read}">${shortDay(read)}</time>` : ''} · <a href="#how-made">how we made this</a>${ctx.languageLinks?.(r.path) || ''}</p></header>
 ${rest ? `<p class="seo-answer seo-answer-more">${inline(rest)}</p>\n` : ''}${main}
 ${faq(r)}
 ${ctaBlock(r)}

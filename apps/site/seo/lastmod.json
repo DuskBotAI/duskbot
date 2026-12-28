@@ -1450,5 +1450,49 @@
  "/tools/token-counter": {
   "hash": "7fb3f291c903b9f7",
   "lastmod": "2026-12-28"
+ },
+ "/de/chatgpt-kosten": {
+  "hash": "62cd80fe14b5f906",
+  "lastmod": "2026-12-29"
+ },
+ "/de/claude-code-kosten": {
+  "hash": "1509f9bc649acd2c",
+  "lastmod": "2026-12-29"
+ },
+ "/de/claude-kosten": {
+  "hash": "0c5c343a3631a441",
+  "lastmod": "2026-12-29"
+ },
+ "/de/claude-limit": {
+  "hash": "33c9a700f4dadf54",
+  "lastmod": "2026-12-29"
+ },
+ "/de/claude-oder-chatgpt": {
+  "hash": "9a707b04e6945005",
+  "lastmod": "2026-12-29"
+ },
+ "/de/grok-kosten": {
+  "hash": "4b17b3edd6861c79",
+  "lastmod": "2026-12-29"
+ },
+ "/de/openclaw-alternative": {
+  "hash": "1d59024aaefb5993",
+  "lastmod": "2026-12-29"
+ },
+ "/pt-br/chatgpt-preco": {
+  "hash": "f6dfd8cee3d7b1f1",
+  "lastmod": "2026-12-29"
+ },
+ "/pt-br/claude-code-preco": {
+  "hash": "5caf404db98135b0",
+  "lastmod": "2026-12-29"
+ },
+ "/pt-br/claude-ou-chatgpt": {
+  "hash": "d14246c994992ef6",
+  "lastmod": "2026-12-29"
+ },
+ "/pt-br/claude-preco": {
+  "hash": "f9381e13f89800ec",
+  "lastmod": "2026-12-29"
  }
 }

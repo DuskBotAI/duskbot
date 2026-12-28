@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/claude-limits
 
 claude free gives you "limited usage" every 5 hours and every week. claude pro ($20 a month) raises both limits. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/claude-limits#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/claude-limits#how-made) · [Deutsch](https://dusk.bot/de/claude-limit)
 
 chat, claude code and cowork share your allowance. [2] your first message starts the session. your weekly limit resets at a fixed time for your account. open settings and choose usage to see when each resets. [3]
 

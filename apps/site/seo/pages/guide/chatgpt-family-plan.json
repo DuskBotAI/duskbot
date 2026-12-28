@@ -19,8 +19,8 @@
   "answer": "**as of 29 december 2026, there’s no chatgpt family plan in the us.**[^1] you can’t share plus with family. openai’s terms say you may not “share your account credentials or make your account available to anyone else”.[^3] start each person on the free plan and upgrade only those who need more.",
   "updated": "2026-12-29",
   "review": {
-    "status": "approved",
-    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "status": "needs_review",
+    "by": "edited by hand after its last review, waiting for a fresh reader",
     "at": "2026-12-29"
   },
   "tags": [

@@ -16,8 +16,8 @@
   "answer": "**yes, in supported regions you can open [chatgpt.com](https://chatgpt.com/), type a question and send it without an account.**[^1] if you have to log in first, openai isn’t offering signed-out chat for that visit.[^2] access can vary by location or network.[^2] copy any reply you need before starting a new chat.[^2]",
   "updated": "2026-12-29",
   "review": {
-    "status": "approved",
-    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "status": "needs_review",
+    "by": "edited by hand after its last review, waiting for a fresh reader",
     "at": "2026-12-29"
   },
   "tags": [

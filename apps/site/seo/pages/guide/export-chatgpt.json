@@ -20,8 +20,8 @@
   "answer": "for a zip of your chatgpt history, open your profile menu on the web, choose **Settings** → **Data controls**, then under **Export data**, select **Export** → **Confirm export**.[^1] to save one chat as a pdf, open it in desktop chrome or edge, choose **Print** and set the destination to **Save as PDF**.[^8][^9]",
   "updated": "2026-12-29",
   "review": {
-    "status": "approved",
-    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "status": "needs_review",
+    "by": "edited by hand after its last review, waiting for a fresh reader",
     "at": "2026-12-29"
   },
   "tags": [

@@ -16,8 +16,8 @@
   "answer": "**a long chat can make chatgpt lag or freeze, so start a new chat with a short summary.**[^1] for slow replies, reduce thinking time with **Instant** where available,[^2] or check for an outage if every chat stalls. if the service looks fine, try a private browser window with extensions off.",
   "updated": "2026-12-29",
   "review": {
-    "status": "approved",
-    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "status": "needs_review",
+    "by": "edited by hand after its last review, waiting for a fresh reader",
     "at": "2026-12-29"
   },
   "tags": [

@@ -16,8 +16,8 @@
   "answer": "**start a chatgpt project with samples of your writing and one customer question you’ve answered.**[^1] ask chatgpt to turn your reply into an article, a short video script, three social posts and a newsletter.[^2] compare each draft with your original reply before publishing, especially any promises you make.",
   "updated": "2026-12-29",
   "review": {
-    "status": "approved",
-    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "status": "needs_review",
+    "by": "edited by hand after its last review, waiting for a fresh reader",
     "at": "2026-12-29"
   },
   "tags": [

@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 138,
+ "ready": 120,
  "pages": [
   {
    "order": 1,
@@ -6685,7 +6685,7 @@
    "search": "can chatgpt make videos",
    "volume": 12100,
    "difficulty": 4,
-   "ready": true,
+   "ready": false,
    "also": [
     "can chatgpt create videos",
     "chatgpt video generator",
@@ -6697,7 +6697,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6733,7 +6732,7 @@
    "search": "chatgpt go vs plus",
    "volume": 8100,
    "difficulty": 0,
-   "ready": true,
+   "ready": false,
    "also": [
     "chatgpt go vs plus vs pro",
     "chatgpt go or plus",
@@ -6745,7 +6744,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6781,7 +6779,7 @@
    "search": "chatgpt wrapped",
    "volume": 6600,
    "difficulty": 4,
-   "ready": true,
+   "ready": false,
    "also": [
     "your year with chatgpt",
     "chatgpt wrapped 2026",
@@ -6793,7 +6791,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6805,7 +6802,7 @@
    "search": "how to delete chatgpt account",
    "volume": 6600,
    "difficulty": 0,
-   "ready": true,
+   "ready": false,
    "also": [
     "delete chatgpt account",
     "how to delete chatgpt account on iphone",
@@ -6817,7 +6814,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6829,7 +6825,7 @@
    "search": "why is chatgpt so slow",
    "volume": 8100,
    "difficulty": 1,
-   "ready": true,
+   "ready": false,
    "also": [
     "chatgpt slow",
     "chatgpt running slow",
@@ -6841,7 +6837,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6925,7 +6920,7 @@
    "search": "chatgpt for content creation",
    "volume": 4400,
    "difficulty": 0,
-   "ready": true,
+   "ready": false,
    "also": [
     "chatgpt for content creators",
     "how to use chatgpt for content creation",
@@ -6937,7 +6932,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -6996,7 +6990,7 @@
    "search": "why is my chatgpt not working",
    "volume": 4400,
    "difficulty": 18,
-   "ready": true,
+   "ready": false,
    "also": [
     "chatgpt not working",
     "chatgpt not loading",
@@ -7008,7 +7002,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7092,7 +7085,7 @@
    "search": "chatgpt family plan",
    "volume": 2900,
    "difficulty": 5,
-   "ready": true,
+   "ready": false,
    "also": [
     "does chatgpt have a family plan",
     "can you share chatgpt plus",
@@ -7104,7 +7097,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7164,7 +7156,7 @@
    "search": "chatgpt watermark",
    "volume": 2400,
    "difficulty": 8,
-   "ready": true,
+   "ready": false,
    "also": [
     "does chatgpt have a watermark",
     "chatgpt watermark remover",
@@ -7176,7 +7168,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7188,7 +7179,7 @@
    "search": "chatgpt gift card",
    "volume": 1900,
    "difficulty": 0,
-   "ready": true,
+   "ready": false,
    "also": [
     "openai gift card",
     "can you gift chatgpt plus",
@@ -7200,7 +7191,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7236,7 +7226,7 @@
    "search": "how accurate is chatgpt",
    "volume": 2900,
    "difficulty": 6,
-   "ready": true,
+   "ready": false,
    "also": [
     "is chatgpt accurate",
     "is chatgpt reliable",
@@ -7248,7 +7238,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7260,7 +7249,7 @@
    "search": "things to never tell chatgpt",
    "volume": 2400,
    "difficulty": 0,
-   "ready": true,
+   "ready": false,
    "also": [
     "what not to tell chatgpt",
     "what not to share with chatgpt",
@@ -7272,7 +7261,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7330,7 +7318,7 @@
    "search": "chatgpt for brainstorming",
    "volume": 1900,
    "difficulty": 0,
-   "ready": true,
+   "ready": false,
    "also": [
     "chatgpt brainstorming prompts",
     "brainstorm with chatgpt",
@@ -7341,7 +7329,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7377,7 +7364,7 @@
    "search": "is chatgpt pro worth it",
    "volume": 1600,
    "difficulty": 0,
-   "ready": true,
+   "ready": false,
    "also": [
     "chatgpt pro worth it",
     "should i get chatgpt pro",
@@ -7389,7 +7376,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7401,7 +7387,7 @@
    "search": "chatgpt export",
    "volume": 1900,
    "difficulty": 19,
-   "ready": true,
+   "ready": false,
    "also": [
     "how to export chatgpt data",
     "export chatgpt conversations",
@@ -7413,7 +7399,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7449,7 +7434,7 @@
    "search": "chatgpt without login",
    "volume": 2400,
    "difficulty": 29,
-   "ready": true,
+   "ready": false,
    "also": [
     "chatgpt no login",
     "use chatgpt without account",
@@ -7461,7 +7446,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7473,7 +7457,7 @@
    "search": "best chatgpt apps",
    "volume": 1600,
    "difficulty": 2,
-   "ready": true,
+   "ready": false,
    "also": [
     "chatgpt apps",
     "best apps in chatgpt",
@@ -7485,7 +7469,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   },
   {
@@ -7497,7 +7480,7 @@
    "search": "does copilot use chatgpt",
    "volume": 1600,
    "difficulty": 0,
-   "ready": true,
+   "ready": false,
    "also": [
     "is copilot chatgpt",
     "does microsoft copilot use chatgpt",
@@ -7509,7 +7492,6 @@
     "products.chatgpt",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-29",
    "written": true
   }
  ],

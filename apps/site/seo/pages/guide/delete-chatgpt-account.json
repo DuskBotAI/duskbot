@@ -16,8 +16,8 @@
   "answer": "in chatgpt on the web, open **Settings** → **Account**, then choose **Delete** beside **Delete account**.[^1] enter your email or phone number, type `DELETE` and select **Permanently delete my account**.[^1] **you can’t undo this.** download your data and cancel any active apple or google play subscription first.[^3][^4]",
   "updated": "2026-12-29",
   "review": {
-    "status": "approved",
-    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "status": "needs_review",
+    "by": "edited by hand after its last review, waiting for a fresh reader",
     "at": "2026-12-29"
   },
   "tags": [

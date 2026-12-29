@@ -4,7 +4,7 @@
   "title": "Perplexity vs Claude for research, writing and spreadsheets",
   "nav": "perplexity vs claude",
   "h1": "perplexity vs claude",
-  "description": "Choose Perplexity for a cited answer or Claude for a file you can edit. See what changes when you pick Claude inside Perplexity and when to pay for Pro.",
+  "description": "Compare what Perplexity and Claude can do with a real billing rule. Get a spreadsheet formula for renewals and see when selecting Sonnet uses credits.",
   "keyword": "perplexity vs claude",
   "keywords": [
     "claude vs perplexity"
@@ -19,7 +19,8 @@
     "/ai-plans/perplexity",
     "/ai-plans/claude",
     "/ai-plans/claude-limits",
-    "/guides/claude-connectors"
+    "/guides/claude-connectors",
+    "/vs/perplexity-computer-vs-claude-cowork"
   ],
   "connectors": [],
   "competitor": {
@@ -36,23 +37,23 @@
     "bubble": "link or attachment?"
   },
   "og_line": "when a link is enough and when you need a file.",
-  "answer": "pick perplexity for a direct answer with links you can check.[^1] pick claude for a draft you can revise or a spreadsheet that recalculates when you change a figure.[^2] perplexity pro lets you choose claude sonnet for a search.[^3] if you hit a limit, perplexity can switch to another model.[^4]",
+  "answer": "pick perplexity for a cited answer you can send to a colleague.[^1] pick claude for a draft you can revise or an excel workbook with formulas you can change, even on the free plan.[^2][^18] perplexity pro lets you choose claude sonnet for a search, but another model can answer if you hit a limit.[^3][^4]",
   "verdict": {
     "them_title": "perplexity",
     "them": [
-      "you need to show where each figure came from.[^1]",
-      "you want another model's take on the same question.[^10]",
-      "you're writing a research report and want citations built into the document.[^5]"
+      "you need to trace a charge to the sentence in a vendor’s billing policy.[^1]",
+      "you want a different model’s answer to the same question without leaving the search.[^4][^10]",
+      "the report needs its citations when you send the word document to a colleague.[^5]"
     ],
     "dusk_title": "claude",
     "dusk": [
-      "you already have the data and need to turn several files into one workbook.[^2]",
-      "you want cowork to edit files in a folder on your computer.[^11]",
-      "you want claude code on the same plan you use for writing.[^products.claude.coding_tool]"
+      "you need an excel workbook that brings together data from several files.[^2]",
+      "you want to highlight one part of a draft and ask for a rewrite.[^18]",
+      "your work calls for both cowork and claude code on the same paid plan.[^11][^products.claude.coding_tool]"
     ]
   },
   "compare": {
-    "h": "what do you get with perplexity and claude?",
+    "h": "what do i get on the free and pro plans?",
     "cols": [
       "Perplexity",
       "Claude"
@@ -61,8 +62,8 @@
       {
         "label": "best fit",
         "cells": [
-          "an answer engine for tracing a claim back to its source",
-          "a workbench for turning notes and data into editable files"
+          "a policy answer with a link beside the claim",
+          "an editable budget drawn from your notes and files"
         ],
         "src": [
           1,
@@ -85,8 +86,8 @@
       {
         "label": "access to claude",
         "cells": [
-          "on pro, choose sonnet 5.6, gpt or gemini for search. another model may answer",
-          "the free plan starts with sonnet 5.6. paid plans offer more claude models"
+          "sonnet 5.6, gpt and gemini in pro search. another model can answer",
+          "sonnet 5.6 by default on free. opus 5.6 on paid plans"
         ],
         "src": [
           3,
@@ -99,7 +100,7 @@
         "label": "free plan in the us",
         "cells": [
           "basic search, {{plans.perplexity.free.usage}}",
-          "web search and file creation with limits every 5 hours and each week"
+          "web search and file creation. usage limits every 5 hours and each week"
         ],
         "src": [
           8,
@@ -114,18 +115,19 @@
         ],
         "src": [
           5,
-          2
+          2,
+          10
         ]
       },
       {
         "label": "editing a draft",
         "cells": [
-          "ask for changes and go back to earlier versions in the same session",
-          "highlight a paragraph in a doc or markdown draft and tell claude what to change[^18]"
+          "ask for changes and revisit older versions in the same session",
+          "highlight text in a doc or markdown artifact and choose edit with claude"
         ],
         "src": [
           5,
-          11
+          18
         ]
       },
       {
@@ -139,150 +141,235 @@
       {
         "label": "pro price in the us",
         "cells": [
-          "{{plans.perplexity.pro.year_month}} a month when you pay for a year",
-          "{{plans.claude.pro.year}} a year or {{plans.claude.pro.month}} a month"
+          "{{plans.perplexity.pro.month}} monthly or {{plans.perplexity.pro.year}} up front for a year",
+          "{{plans.claude.pro.month}} monthly or {{plans.claude.pro.year}} up front for a year"
         ],
         "src": [
-          17,
+          19,
+          7
+        ]
+      },
+      {
+        "label": "when pro can spend credits",
+        "cells": [
+          "choosing a model yourself for deep research in computer on the web",
+          "using fable on pro costs usage credits"
+        ],
+        "src": [
+          12,
           7
         ]
       }
-    ]
+    ],
+    "intro": "both apps can find a policy and make a file. compare the type of file, the model you can choose and what happens when you reach a limit. us prices as of 30 december 2026."
   },
   "sections": [
     {
       "h": "when is a cited answer enough?",
-      "md": "a link is enough when the next person only needs to verify a claim.\n\nsay your team wants to know whether a software vendor charges for guest accounts. send them the billing policy perplexity found. if finance needs next year's budget, ask claude for a sheet that updates the total when the guest count changes.\n\nput the source link beside each published rate. keep your estimates in separate cells so the next person knows which numbers to change."
+      "md": "**a link is enough to settle who needs a seat. a budget needs a second step.** say a contractor finishes their work in your paid notion workspace. a colleague joins before the next renewal.\n\nask perplexity to find notion’s rules for guests and paid seats. open the link beside the answer. the detail that changes the budget is what happens to the seat after somebody leaves.[^1][^20]\n\n| who left? | can the new colleague use that seat? |\n| --- | --- |\n| an external guest with free page access | no. the guest never held a paid seat.[^20] |\n| a member you removed during the billing period | yes. the seat stays available to fill until renewal.[^20] |\n| a member you haven’t removed | no. the seat still belongs to that member.[^20] |\n\na colleague using your company’s email joins as a member. if they need a new seat, the invoice can include charges for part of a period. removing a member doesn’t reduce the bill mid-cycle.[^20]"
+    },
+    {
+      "h": "how can i tell if the spreadsheet will work next month?",
+      "md": "**change a member into a guest in a copy of your forecast.** the estimated renewal should fall by one seat. the amount you already paid should stay put.\n\nask claude to build an excel sheet for a paid notion workspace. give it the seat price for your next billing period and a count for each role. you can leave out names and email addresses. claude can also pull tables from a pdf.[^2]\n\nuse one price per seat. keep tax, discounts and any partial period charges out of this estimate. here’s the layout to ask for.\n\n```text\nB2    price per seat for the full period\nB3    members at renewal\nB4    outside guests with free page access\nB5    estimated renewal    =B2*B3\n```\n\ndownload the file. change only the guest count in B4. if the total changes, find the reference to B4 and remove it. if changing B3 does nothing, look for a fixed total where a formula belongs.\n\nthe formula assumes the same rate for each member. it estimates the next full period. don’t use it to dispute the current invoice.[^20]"
     },
     {
       "h": "is using claude in perplexity the same as using claude directly?",
-      "md": "no. in perplexity pro, sonnet can write the answer using sources perplexity finds.[^1][^3] you can switch to gemini in the same conversation.[^10] claude code and cowork come with a separate paid plan from anthropic.[^7][^11]\n\nif sonnet is unavailable or can't handle a request, perplexity can send your question to another model. you can't turn that off. the rewrite menu won't always tell you which model answered.[^4]\n\namong individual plans, only perplexity max lists opus 5.6 for search.[^3] if you only want sonnet 5.6, claude's free plan already gives you that model by default.[^products.claude.default_model]"
+      "md": "**no. perplexity finds the sources and sets the usage limits.** on the web, choose **Model** in search and select sonnet if it’s on your list. want another take? open **Rewrite** and pick gemini.[^3][^4]\n\nif sonnet is unavailable, can’t handle the request or hits a limit, perplexity can send the question to another model. you can’t turn this off. the rewrite menu won’t always tell you which model answered.[^4]\n\nin perplexity’s 19 december 2026 list for individual search plans, pro includes sonnet 5.6. opus 5.6 requires max.[^3] claude already uses sonnet 5.6 by default on free. its paid plans include opus 5.6.[^9]\n\nif you need [claude code](/ai-plans/claude-code) or cowork, look at anthropic’s plans separately.[^7][^11]"
     },
     {
       "h": "can perplexity make the file too?",
-      "md": "yes. for a report with automatic citations, ask perplexity pro for a word document or pdf. for slides or a spreadsheet, ask for the links separately. if you need your company's slide template, you'll have to apply it yourself after downloading the deck.[^5]\n\nclaude can pull tables out of pdfs and build excel formulas around the figures, even in a regular chat.[^2] change an input in the downloaded workbook. if the total stays put, look for a fixed number where the formula should be.\n\nwith a paid plan, claude cowork can also edit files in folders you choose on your mac or windows computer. claude desktop has to stay open and connected while cowork needs those files.[^11]"
+      "md": "**yes. perplexity pro can make a spreadsheet, slides and a report.** automatic citations go in the document. keep the word file or pdf alongside the workbook and ask for source links in a separate column. apply your company’s slide template yourself after downloading the deck.[^5][^10]\n\nto revise a claude doc or markdown artifact, highlight the paragraph, choose **Edit with Claude** and describe the change.[^18] for the seat example, ask for a version that explains why the next bill could differ from the forecast.\n\nif you need [cowork to work on local files](/vs/perplexity-computer-vs-claude-cowork), keep claude desktop open and connected on your mac or windows computer. on pro, the task runs in the cloud. closing the laptop can cut off access to those folders while the task continues.[^11][^21]"
     },
     {
       "h": "which is better for deep research?",
-      "md": "pick perplexity computer if you want to turn a research report into slides in the same session.[^12] pick claude research if you've already connected the inbox and documents you need there.[^13] both can search the web and connected apps.[^12][^13]\n\nperplexity deep research normally picks its own models. on the web, pro and max subscribers can choose a model in perplexity computer. choosing one yourself uses credits even if you have research left on your plan.[^12]\n\nclaude research picks its own model regardless of your chat selection. start on the web or desktop if you need [claude connectors](/guides/claude-connectors). on your phone, research skips connected apps without warning and searches only the web.[^13]"
+      "md": "**start claude research on the web or desktop if the proof is in your inbox.** on a paid plan, it can use [connected apps](/guides/claude-connectors), including gmail. if you start on mobile, it quietly skips the connectors and searches the web only.[^13]\n\nturn on web search before starting. research uses its own model regardless of your chat choice. it can use connector tools without asking each time, so enable just the ones you want it to use.[^13]\n\nchoose perplexity computer to go from online research to slides in one session. it can use connectors too.[^12][^5] on the web, pro and max normally use the included research allowance first. choosing a model yourself or changing the effort in a follow-up spends credits instead.[^12]\n\nlook for **Instant** on the perplexity home screen. on free and pro accounts in the web rollout outside the us, deep research comes out of weekly instant usage. there’s no separate monthly research cap there.[^22]"
     },
     {
       "h": "is perplexity pro or claude pro worth paying for?",
-      "md": "skip both upgrades for occasional searches and the odd spreadsheet. claude's free plan covers both jobs.[^plans.claude.free.usage]\n\nchoose [perplexity pro](/ai-plans/perplexity) if you keep running out of pro searches or want to switch models. each advanced model query counts against your weekly pro search allowance.[^10]\n\nchoose [claude pro](/ai-plans/claude) for cowork or claude code.[^11][^products.claude.coding_tool] the [claude usage limits](/ai-plans/claude-limits) cover chat and code together. a long coding session can leave less room to finish a report.[^plans.claude.facts.shared]"
+      "md": "**try claude free first if you only need an occasional search and a spreadsheet.** it has limits every five hours and each week.[^7][^plans.claude.free.usage]\n\n- pick [perplexity pro](/ai-plans/perplexity) when you keep running out of pro searches or need a choice of models. in search, each advanced model query counts against the weekly pro search limit.[^10]\n- pick [claude pro](/ai-plans/claude) if you need cowork or claude code.[^11][^products.claude.coding_tool] [chat and code share usage](/ai-plans/claude-limits). leave room to finish your report after a long coding session.[^plans.claude.facts.shared]\n\nperplexity shows {{plans.perplexity.pro.year_month}} a month when billed annually.[^17] the annual charge is {{plans.perplexity.pro.year}}. paying for just one month costs {{plans.perplexity.pro.month}}.[^19] compare the full charge before buying a plan for a single project."
+    },
+    {
+      "h": "what should i remove before uploading a bill?",
+      "md": "**keep the seat counts and remove personal details.** both companies can transfer personal data to the us and other countries.[^23][^24]\n\non perplexity free, pro and max, **AI data retention** starts on. turn it off under **Settings**, **Preferences** before you upload. opting out covers future data.[^25]\n\nanthropic lists training as opt-out on personal plans.[^7] review your choice under **Settings**, **Privacy**. feedback and material flagged for safety review can still contribute to improvements.[^26][^24]"
     }
   ],
-  "method": "we read perplexity's and anthropic's help articles and individual plan details on 28 december 2026. we compared what each app can produce and what counts against your plan. perplexity's search model list dates from 19 december 2026. the choices in your account can change.[^3]",
+  "method": "we read the makers’ plans and help articles on 30 december 2026. perplexity’s search model list dates from 19 december. your selector shows the choices available to you.[^3] we based the renewal example on notion’s billing policy.[^20] we didn’t test either model on a company’s accounts.",
   "faq": [
     {
       "q": "is perplexity more accurate than claude?",
-      "a": "a citation alone can't tell you that. perplexity's trusted label applies to the website as a whole.[^15] anthropic warns that claude can invent convincing quotes.[^products.claude.known_limit] for an exact quote, skip both summaries and find the words in the original."
+      "a": "a citation count can’t tell you that. perplexity’s trusted label applies to the website as a whole.[^15] anthropic warns that claude can invent convincing quotes.[^products.claude.known_limit] for an exact quote, find the words in the original."
     },
     {
       "q": "can i move my claude chats into perplexity?",
-      "a": "no. perplexity computer can import memories, skills and project details from claude. your claude.ai chat history stays behind, so save any decisions buried in the conversation before you switch.[^14] claude code is the exception: perplexity for engineering can import chats from it.[^products.perplexity.coding_tool]"
+      "a": "no. perplexity computer can import memories, skills and project details from claude. your claude.ai chat history stays behind. save any decisions buried in the conversation before moving.[^14] for claude code chats, perplexity for engineering offers a separate import.[^products.perplexity.coding_tool]"
     },
     {
       "q": "does anthropic train claude on my perplexity searches?",
-      "a": "perplexity says its agreement bars anthropic from training on that data.[^16] perplexity's own training setting starts on for individual accounts. to opt out, turn off ai data retention under preferences in perplexity's settings.[^products.perplexity.training_on_your_chats]"
+      "a": "no. perplexity says its agreements bar anthropic from training on perplexity data. providers may retain it briefly to monitor abuse.[^16] perplexity’s training setting is separate. turn off **AI data retention** under **Preferences** to opt out.[^products.perplexity.training_on_your_chats]"
     }
   ],
   "sources": [
     {
       "label": "how perplexity finds and cites answers",
       "url": "https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "creating and editing files with claude",
       "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "perplexity search models by plan",
       "url": "https://www.perplexity.ai/help-center/en/articles/10354919-what-advanced-ai-models-are-included-in-my-subscription",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "why perplexity can switch models",
       "url": "https://www.perplexity.ai/help-center/en/articles/12802813-how-do-i-change-to-my-preferred-ai-model",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "perplexity file formats, citations and edit history",
       "url": "https://www.perplexity.ai/help-center/en/articles/12528830-creating-assets-with-perplexity-overview",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "web search and citations in claude",
       "url": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude plans and prices",
       "url": "https://claude.com/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "perplexity plans and search allowances",
       "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic's default model on the free plan",
       "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "perplexity pro model choices and weekly limits",
       "url": "https://www.perplexity.ai/help-center/en/articles/10352901-what-is-perplexity-pro",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude cowork and access to local files",
       "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "perplexity deep research and credits",
       "url": "https://www.perplexity.ai/help-center/en/articles/10738684-what-is-research-mode",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude research on web, desktop and mobile",
       "url": "https://support.claude.com/en/articles/11088861-use-research-on-claude",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "what perplexity can import from claude",
       "url": "https://www.perplexity.ai/help-center/en/articles/10354972-can-i-install-chatgpt-plugins-or-transfer-data-from-chatgpt-or-claude-ai",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "what perplexity's source labels mean",
       "url": "https://www.perplexity.ai/help-center/en/articles/20260806-understanding-source-labels",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "perplexity's training agreements with model providers",
       "url": "https://www.perplexity.ai/help-center/en/articles/10354963-are-third-party-model-providers-training-on-my-data",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "perplexity pricing for individuals",
-      "url": "https://www.perplexity.ai/hub/pricing",
-      "checked": "2026-12-28"
+      "url": "https://www.perplexity.ai/en-GB/hub/pricing",
+      "checked": "2026-12-30"
     },
     {
       "label": "claude help on editing drafts in artifacts",
       "url": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "perplexity faq on pro monthly and annual charges",
+      "url": "https://www.perplexity.ai/hub",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "notion on members, outside guests and reusing seats",
+      "url": "https://www.notion.com/help/members-and-billing",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "claude cowork on local folders and cloud tasks",
+      "url": "https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "perplexity on instant, research and the web rollout",
+      "url": "https://www.perplexity.ai/help-center/en/articles/2026121508-search-and-computer-are-now-one-in-perplexity",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "perplexity privacy notice on storage and transfers",
+      "url": "https://www.perplexity.ai/en-GB/hub/legal/privacy-notice",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on international transfers and model improvement",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "perplexity controls for model training",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "claude model improvement controls",
+      "url": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
+      "checked": "2026-12-30"
     }
   ],
-  "updated": "2026-12-28",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "route",
+      "h": "what happens to a paid seat before renewal?",
+      "at": "when is a cited answer enough?",
+      "items": [
+        {
+          "pic": "work",
+          "name": "member leaves",
+          "text": "remove them. the paid seat stays until the period ends."
+        },
+        {
+          "pic": "clock",
+          "name": "before renewal",
+          "text": "a new member can fill that seat without a second charge."
+        },
+        {
+          "pic": "bill",
+          "name": "at renewal",
+          "text": "notion counts the paid seats still in use."
+        }
+      ],
+      "note": "a free guest leaves no seat to reuse.[^20]"
+    }
+  ]
 }

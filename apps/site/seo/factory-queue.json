@@ -144,7 +144,7 @@
     "plans.perplexity",
     "plans.claude"
    ],
-   "reviewed": "2026-12-28",
+   "reviewed": "2026-12-30",
    "written": true
   },
   {
@@ -815,7 +815,7 @@
     "plans.chatgpt"
    ],
    "written": true,
-   "reviewed": "2026-12-28"
+   "reviewed": "2026-12-30"
   },
   {
    "order": 36,

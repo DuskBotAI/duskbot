@@ -6,7 +6,7 @@ url: https://dusk.bot/integrations/slack/add-reaction-to-message
 
 # how do i get ai to react to a slack message?
 
-**connect slack in dusk bot and tell the bot which message to react to and which emoji to add.**
+**connect slack in dusk bot, the desktop app we make.** tell the bot which message to react to and which emoji to add.
 
 by [the dusk bot team](https://dusk.bot/about) · edited 30 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/integrations/slack/add-reaction-to-message#how-made)
 
@@ -54,7 +54,7 @@ show me the exact post and time for each candidate here. ask before adding eyes 
 
 **when**
 
-weekdays at 4:45 pm in your time zone. keep your computer awake and dusk bot open for a local run. [2]
+weekdays at 4:45 pm in your time zone. keep your computer awake and the app open for a local run. [2]
 
 **needs**
 

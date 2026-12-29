@@ -5,7 +5,7 @@ const [cli, ...args] = process.argv.slice(2);
 for (const kind of ["cmd", "exe", "none"]) {
   const dir = mkdtempSync(join(tmpdir(), "probe-")), env = { ...process.env, NO_COLOR: "1" };
   if (kind === "cmd") { writeFileSync(join(dir, "open.cmd"), '@echo off\r\n>>"%~dp0seen" echo RAW %*\r\n>>"%~dp0seen" echo LINE %cmdcmdline%\r\n'); env.BROWSER = join(dir, "open.cmd"); }
-  if (kind === "exe") env.BROWSER = process.env.RECORD_EXE, env.RECORD_TO = join(dir, "seen");
+  if (kind === "exe") { env.BROWSER = process.env.RECORD_EXE; env.RECORD_TO = join(dir, "seen"); }
   if (kind === "none") delete env.BROWSER;
   const at = Date.now(), child = spawn(cli, args, { env, stdio: ["pipe", "pipe", "pipe"], shell: /\.cmd$/i.test(cli) }); let out = "", linkAt = null, seenAt = null;
   const on = d => { out += d; if (!linkAt && /https:/.test(out)) linkAt = Date.now() - at; }; child.stdout.on("data", on); child.stderr.on("data", on); child.on("error", e => { out += "ERR " + e.message; });

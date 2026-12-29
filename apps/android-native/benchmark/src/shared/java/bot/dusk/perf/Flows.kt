@@ -15,7 +15,8 @@ import androidx.test.uiautomator.Until
 // the flows the benchmarks and the baseline profile generator walk; they find things by the app's own
 // accessibility labels (content descriptions and text), so no test tags are needed in the app
 object Dusk {
-    const val PKG = "bot.dusk.mobile"
+    /** The app under test: the beta by default, as the build (`-e appId bot.dusk.mobile` for a store build). */
+    val PKG: String get() = InstrumentationRegistry.getArguments().getString("appId") ?: "bot.dusk.mobile.beta"
     const val SETTINGS = "You and settings"
     const val LONG_CHAT = "Longread"
     const val STREAM_CHAT = "Pulse"

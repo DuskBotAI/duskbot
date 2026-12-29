@@ -5,8 +5,25 @@ plugins {
     alias(libs.plugins.baselineprofile)
 }
 
-// google-services.json is kept out of git; a checkout without it builds with push off
-if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
+// a release input: the environment, else ~/.gradle/gradle.properties, never the repo (as apps/mobile/android/app/build.gradle)
+fun releaseValue(name: String): String? =
+    (providers.environmentVariable(name).orNull ?: providers.gradleProperty(name).orNull)?.takeIf { it.isNotBlank() }
+
+// beta: a second app beside the current one. store: the current app's own id, for the day this replaces it
+val channel = releaseValue("DUSK_ANDROID_CHANNEL") ?: "beta"
+require(channel == "beta" || channel == "store") { "DUSK_ANDROID_CHANNEL must be beta or store, not $channel" }
+val appId = if (channel == "beta") "bot.dusk.mobile.beta" else "bot.dusk.mobile"
+
+// google-services.json is kept out of git. Without one that lists this app id the build has push off, and says so
+val hasPush = file("google-services.json").let { it.exists() && Regex("\"package_name\"\\s*:\\s*\"${Regex.escape(appId)}\"").containsMatchIn(it.readText()) }
+if (hasPush) apply(plugin = "com.google.gms.google-services")
+
+// without all four values the release build is left unsigned
+val uploadKeystore = releaseValue("ANDROID_UPLOAD_KEYSTORE_PATH")?.let(::file)?.takeIf { it.exists() }
+val uploadAlias = releaseValue("ANDROID_UPLOAD_KEY_ALIAS")
+val uploadStorePassword = releaseValue("ANDROID_UPLOAD_STORE_PASSWORD")
+val uploadKeyPassword = releaseValue("ANDROID_UPLOAD_KEY_PASSWORD")
+val uploadSigning = uploadKeystore != null && uploadAlias != null && uploadStorePassword != null && uploadKeyPassword != null
 
 android {
     namespace = "bot.dusk.mobile"
@@ -14,15 +31,30 @@ android {
         version = release(37) { minorApiLevel = 1 }
     }
     defaultConfig {
-        applicationId = "bot.dusk.mobile"
+        applicationId = appId
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        // an update installs over the last one only with a higher code
+        versionCode = (releaseValue("DUSK_ANDROID_VERSION_CODE") ?: "2").toInt()
+        versionName = releaseValue("DUSK_ANDROID_VERSION_NAME") ?: "0.2.0"
+        buildConfigField("boolean", "PUSH", "$hasPush")
+        // the APK people download carries phone processors only (DUSK_ANDROID_ABIS=arm64-v8a,armeabi-v7a)
+        releaseValue("DUSK_ANDROID_ABIS")?.let { abis -> ndk { abiFilters += abis.split(',').map(String::trim) } }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    signingConfigs {
+        if (uploadSigning) create("upload") {
+            storeFile = uploadKeystore
+            storePassword = uploadStorePassword
+            keyAlias = uploadAlias
+            keyPassword = uploadKeyPassword
+        }
+    }
+    // the app's name and its launcher shortcuts, which must name their own package
+    sourceSets.getByName("main").res.srcDir("src/$channel/res")
     buildTypes {
         release {
+            if (uploadSigning) signingConfig = signingConfigs.getByName("upload")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

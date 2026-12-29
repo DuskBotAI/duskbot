@@ -60,7 +60,7 @@ it("lists every notice over the chat, four rows at a time, without taking more r
   const height = stack().style.height;
   press("Show all");
   expect(stack().style.height).toBe(height);
-  expect(list().style.height).toBe("188px");
+  expect(list().style.height).toBe("182px");
   expect(list().hasAttribute("data-scrolls")).toBe(true);
   expect(page.textContent).toContain("Not sent: “four”");
   press("Show less");

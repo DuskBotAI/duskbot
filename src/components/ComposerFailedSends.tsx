@@ -17,18 +17,9 @@ export interface FailedSendActions {
   onDismiss: (failed: FailedComposerSend) => void;
 }
 
-/** The messages that did not send, as rows at the top of a phone's message box. */
-export function ComposerFailedSends({ sends, ...actions }: FailedSendActions & { sends: FailedComposerSend[] }) {
-  return (
-    <div className="mb-1.5 max-h-36 shrink-0 divide-y divide-ink/10 overflow-y-auto border-b border-ink/10">
-      {sends.map((failed) => <FailedSend key={failed.id} failed={failed} {...actions} />)}
-    </div>
-  );
-}
-
 /** One message that did not send, or with `all` the line that answers for every one of them. */
-export function FailedSend({ failed, all, sheet, asleep, onRetry, onEdit, onDismiss, children }: FailedSendActions & {
-  failed: FailedComposerSend; all?: FailedComposerSend[]; sheet?: boolean; asleep?: boolean; children?: ReactNode;
+export function FailedSend({ failed, all, phone, asleep, onRetry, onEdit, onDismiss, children }: FailedSendActions & {
+  failed: FailedComposerSend; all?: FailedComposerSend[]; phone?: boolean; asleep?: boolean; children?: ReactNode;
 }) {
   const { state, dispatch } = useStore();
   const error = state.error && !errorWaitsForFix(state.error) ? state.error : undefined;
@@ -44,7 +35,7 @@ export function FailedSend({ failed, all, sheet, asleep, onRetry, onEdit, onDism
   };
   return (
     <div role="alert" data-failed-send="">
-      <SheetRow sheet={sheet} asleep={asleep} icon={<CircleAlert size={16} strokeWidth={1.75} className="text-danger" />} detail={tells ? why : null}
+      <SheetRow phone={phone} asleep={asleep} icon={<CircleAlert size={16} strokeWidth={1.75} className="text-danger" />} detail={tells ? why : null}
         text={all ? t("composer.failed.count", { count: all.length }) : t("composer.failed.notSent", { text: failed.text.trim() || t("composer.failed.attachment") })}>
         {children}
         <SheetAction icon={RotateCcw} label={t(all ? "composer.failed.retryAll" : "chat.retry")} onClick={settling(onRetry)} />

@@ -15,7 +15,8 @@ vi.mock("@/state/store", async (importOriginal) => ({
 const { setLocale } = await import("@/lib/i18n");
 const limits = await import("@/lib/limit-resets");
 const { USAGE_DISPLAY_KEY, setUsageDisplay } = await import("@/lib/usage-display");
-const { UsageBanner, UsageMeterRow } = await import("../native/UsageMeter");
+const { ComposerSheets } = await import("../ComposerSheets");
+const { UsageMeterRow } = await import("../native/UsageMeter");
 const { ProviderSummary } = await import("./ProviderSummary");
 const { UsageDisplayRow } = await import("./UsageDisplayRow");
 
@@ -37,7 +38,7 @@ function mount(limit: EngineLimit) {
     createElement(UsageDisplayRow),
     createElement(ProviderSummary, { limits: [limit], now: NOW }),
     createElement(UsageMeterRow, { engine: "claude" }),
-    createElement(UsageBanner, { usageEngine: "claude", onSeeUsage: () => {} }),
+    createElement(ComposerSheets, { phone: true, sends: [], onRetry: vi.fn(), onEdit: vi.fn(), onDismiss: vi.fn(), usageEngine: "claude", onSeeUsage: () => {} }),
   )));
   return container;
 }

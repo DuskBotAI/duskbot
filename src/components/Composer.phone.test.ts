@@ -34,6 +34,7 @@ vi.mock("./CallView", () => ({ CallButton: (props: Record<string, unknown>) => {
 } }));
 
 import { Composer } from "./Composer";
+import { hasStrips } from "@/mobile/native-glass-strips";
 import { composerButtons } from "@/mobile/native-glass";
 
 const bot: Bot = {
@@ -201,6 +202,17 @@ describe("the phone composer", () => {
     expect(opened[2]?.hasAttribute("capture")).toBe(false);
   });
 
+  it("keeps unsent messages outside the native phone composer", () => {
+    const draftId = `bot:${bot.id}:${bot.threadId}`;
+    const failed = rememberFailedComposerSend(draftId, { sendId: "lost", text: "hello", requestText: "hello", threadId: bot.threadId });
+    render({ bot });
+    const shell = container.querySelector("[data-tour=composer]")!;
+    expect(container.querySelector(".composer-stack[data-phone] [data-failed-send]")).not.toBeNull();
+    expect(shell.querySelector("[data-failed-send]")).toBeNull();
+    expect(hasStrips(shell)).toBe(false);
+    forgetFailedComposerSend(draftId, failed.id);
+  });
+
   it("edit on a failed send puts its words back in the field, focused with the cursor at the end", async () => {
     const draftId = `bot:${bot.id}:${bot.threadId}`;
     rememberFailedComposerSend(draftId, { sendId: "lost", text: "ship it friday", requestText: "ship it friday", threadId: bot.threadId });
@@ -213,7 +225,7 @@ describe("the phone composer", () => {
     expect(document.activeElement).toBe(field);
     expect(field.selectionStart).toBe("ship it friday".length);
     expect(failedComposerSends(draftId)).toEqual([]);
-    expect(container.querySelector("[data-failed-send]")).toBeNull();
+    expect(container.querySelector(".composer-stack:not([data-notice-leaving]) [data-failed-send]")).toBeNull();
   });
 
   it.each([
@@ -225,8 +237,8 @@ describe("the phone composer", () => {
     for (const sendId of ["older", "lost"]) rememberFailedComposerSend(draftId, { sendId, text: sendId, requestText: sendId, threadId: bot.threadId });
     fixture.error = { error: "This message was refused.", errorSendId: "lost" };
     render({ bot });
+    click(container.querySelector('[aria-label="Show all"]'));
     const [older, lost] = [...container.querySelectorAll("[data-failed-send]")];
-    expect(lost!.closest("[data-tour=composer]"), "it is part of the message box").not.toBeNull();
     fixture.error = {};
     render({ bot });
     expect(lost!.textContent, "the reason outlives the app's error").toContain("This message was refused.");

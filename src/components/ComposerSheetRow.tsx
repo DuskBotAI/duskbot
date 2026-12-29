@@ -13,25 +13,23 @@ export function SheetAction({ icon: Icon, label, onClick, ...marks }: {
   );
 }
 
-/** What a message box notice says and does: one 40px line on a sheet, or two lines on a phone. */
-export function SheetRow({ icon, text, detail, sheet = false, wraps = false, asleep = false, children }: {
+export function SheetRow({ icon, text, detail, phone = false, asleep = false, children }: {
   icon: ReactNode;
   text: string;
   detail?: string | null;
-  sheet?: boolean;
-  wraps?: boolean;
+  phone?: boolean;
   /** Under another sheet, where its buttons cannot be reached. */
   asleep?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className={cn("flex items-center gap-2 text-[13px] leading-5 text-ink", sheet ? "h-10 px-[9px]" : "py-1.5")}>
+    <div className={cn("flex items-center text-[13px] text-ink", phone ? "h-[60px] gap-1 px-1.5 leading-4" : "h-10 gap-2 px-[9px] leading-5")}>
       <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center">{icon}</span>
-      <div className={cn("min-w-0 flex-1", sheet ? "flex gap-2" : "py-1")}>
-        <span dir="auto" data-tip-clipped={text} className={cn("block min-w-0", !wraps && "truncate")}>{text}</span>
-        {detail && <span dir="auto" data-tip-clipped={detail} className={cn("block text-ink-secondary", sheet ? "max-w-[60%] shrink-0 truncate" : "text-[12px] leading-4")}>{detail}</span>}
+      <div className={cn("min-w-0 flex-1", phone ? "line-clamp-3 break-words" : "flex gap-2")}>
+        <span dir="auto" data-tip-clipped={text} className={cn("block min-w-0", phone ? "text-balance" : "truncate")}>{text}</span>
+        {detail && <span dir="auto" data-tip-clipped={detail} className={cn("block text-ink-secondary", phone ? "text-[12px]" : "max-w-[60%] shrink-0 truncate")}>{detail}</span>}
       </div>
-      <div inert={asleep} className="flex shrink-0 items-center gap-0.5 pointer-coarse:gap-2">{children}</div>
+      <div inert={asleep} className={cn("flex shrink-0 items-center", phone ? "[&>button]:size-11" : "gap-0.5 pointer-coarse:gap-2")}>{children}</div>
     </div>
   );
 }

@@ -142,19 +142,13 @@ export function useUsageWarning(engine: string | undefined): UsageWarning | null
   };
 }
 
-export function UsageRow({ usage, sheet, asleep, onSeeUsage }: { usage: UsageWarning; sheet?: boolean; asleep?: boolean; onSeeUsage: () => void }) {
+export function UsageRow({ usage, phone, asleep, onSeeUsage }: { usage: UsageWarning; phone?: boolean; asleep?: boolean; onSeeUsage: () => void }) {
   return (
     <div role="status" data-usage-banner={usage.out ? "reached" : "near"}>
-      <SheetRow sheet={sheet} wraps={!sheet} asleep={asleep} icon={<Gauge size={16} strokeWidth={1.75} className="text-warning" />} text={usage.text} detail={usage.reset}>
+      <SheetRow phone={phone} asleep={asleep} icon={<Gauge size={16} strokeWidth={1.75} className="text-warning" />} text={usage.text} detail={usage.reset}>
         <SheetAction icon={ChartColumn} label={t("nativeUsage.banner.see")} onClick={onSeeUsage} data-usage-see="" />
         <SheetAction icon={X} label={t("nativeUsage.banner.dismiss")} onClick={usage.dismiss} />
       </SheetRow>
     </div>
   );
-}
-
-/** The usage warning as a card above a phone's message box. */
-export function UsageBanner({ usageEngine, onSeeUsage }: { usageEngine: string | undefined; onSeeUsage: () => void }) {
-  const usage = useUsageWarning(usageEngine);
-  return usage && <div data-composer-sheet="warning" className="composer-sheet mb-2 px-2"><UsageRow usage={usage} onSeeUsage={onSeeUsage} /></div>;
 }

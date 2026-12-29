@@ -40,7 +40,7 @@ see also: [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude)
 | what you pay for pro or plus [15] [16] | perplexity pro starts at $17 a month if you pay for a year | chatgpt plus costs $20 a month. you pay one month at a time |
 | before you quote a report [13] [17] | perplexity pulls out selected parts of a long file and can skip the passage you need | chatgpt can invent a quotation or a reference |
 
-see also: [openclaw vs perplexity computer](https://dusk.bot/vs/openclaw-vs-perplexity-computer)
+see also: [perplexity vs chatgpt vs claude](https://dusk.bot/vs/perplexity-vs-chatgpt-vs-claude)
 
 ## which should i use? a three-question test
 
@@ -74,11 +74,13 @@ openai has combined chat and work on chatgpt pro and business. the change is rol
 
 for occasional web searches, no. both free plans cover that. [11] [3]
 
-perplexity pro makes sense if you want to choose which model answers a search. [18] in the merged version, choosing a model counts as higher effort. paid pro includes a separate weekly allowance for that, then draws on credits. auto-refill can buy more credits if you turn it on. [9]
+[perplexity pro](https://dusk.bot/ai-plans/perplexity) makes sense if you want to choose which model answers a search. [18] in the merged version, choosing a model counts as higher effort. paid pro includes a separate weekly allowance for that, then draws on credits. auto-refill can buy more credits if you turn it on. [9]
 
 if uploads are the problem, [chatgpt go](https://dusk.bot/ai-plans/chatgpt) gives you more than the free plan. chatgpt plus adds more deep research where available. [20]
 
 on chatgpt plus with [shared usage limits](https://dusk.bot/ai-plans/chatgpt-limits), a web search in an instant text reply leaves your allowance intact. a deep research report can use that allowance even on instant. [6]
+
+see also: [perplexity vs gemini](https://dusk.bot/vs/perplexity-vs-gemini)
 
 ## do perplexity and chatgpt train on my searches?
 
@@ -132,17 +134,17 @@ no. perplexity applies its own search tools, instructions and limits when you ch
 17. [openai on invented quotes and references](https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth), checked 28 december 2026
 18. [perplexity on choosing a model and how it differs from the maker’s app](https://www.perplexity.ai/help-center/en/articles/10354919-what-advanced-ai-models-are-included-in-my-subscription), checked 28 december 2026
 19. [perplexity help: computer](https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer), checked 28 december 2026
-20. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
+20. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
 21. [perplexity help: data collection](https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity), checked 28 december 2026
 22. [chatgpt help: data controls](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt), checked 28 december 2026
 
 ## read next
 
+- [**gemini notebook (formerly notebooklm) vs chatgpt** leave out the file with the answer.](https://dusk.bot/vs/notebooklm-vs-chatgpt)
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
-- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
-- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
-- [**microsoft copilot vs chatgpt** start with where your files live.](https://dusk.bot/vs/copilot-vs-chatgpt)
+- [**how accurate is chatgpt?** one wrong date can spoil a good answer.](https://dusk.bot/guides/how-accurate-is-chatgpt)
+- [**is perplexity free?** what you get before you pay for pro.](https://dusk.bot/guides/is-perplexity-free)
+- [**what is perplexity finance and is it free?** find the filing behind the number.](https://dusk.bot/guides/perplexity-finance)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

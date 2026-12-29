@@ -114,7 +114,7 @@ yes. on pro, max or ultra, open claude code in a browser and connect a github re
 14. [claude pricing and model training by plan](https://claude.com/pricing), checked 28 december 2026
 15. [claude: product overview](https://claude.com/product/overview), checked 28 december 2026
 16. [claude code docs: setup](https://code.claude.com/docs/en/setup), checked 28 december 2026
-17. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 28 december 2026
+17. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 29 december 2026
 18. [claude code docs: authentication](https://code.claude.com/docs/en/authentication), checked 28 december 2026
 19. [claude code docs: permission modes](https://code.claude.com/docs/en/permission-modes), checked 28 december 2026
 20. [claude code docs: worktrees](https://code.claude.com/docs/en/worktrees), checked 28 december 2026
@@ -127,7 +127,7 @@ yes. on pro, max or ultra, open claude code in a browser and connect a github re
 - [**claude opus 5 vs opus 4.8** same rates, different ways to spend tokens.](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
 - [**deepseek vs claude for coding and chat** one bug fix, down to the last cache read.](https://dusk.bot/vs/deepseek-vs-claude)
+- [**gpt-5.6 sol vs claude fable 5** one code review, four api bills.](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
 - [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
-- [**kimi vs claude for coding and everyday work** what an hour of coding costs.](https://dusk.bot/vs/kimi-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -38,7 +38,7 @@ see also: [manus vs claude](https://dusk.bot/vs/manus-vs-claude)
 | scheduled jobs while your laptop sleeps [9] [10] [8] | yes if another machine runs openclaw and can reach the files | yes in the cloud. local jobs in manus studio need your computer awake |
 | access to your files [21] [8] | tools can reach outside the workspace unless sandboxing is on | studio can edit files in the folder you choose. commands can read beyond it |
 
-see also: [manus vs dusk bot](https://dusk.bot/vs/manus)
+see also: [openclaw review](https://dusk.bot/guides/openclaw-review)
 
 ## what does a week of small jobs cost?
 
@@ -158,7 +158,7 @@ manus requires you to be at least 18 and a legal adult where you live. [19] its 
 20. [openclaw with a chatgpt sign-in or openai api key](https://docs.openclaw.ai/providers/openai/authentication), checked 28 december 2026
 21. [openclaw workspace boundaries](https://docs.openclaw.ai/concepts/agent-workspace), checked 28 december 2026
 22. [openai docs: pricing](https://developers.openai.com/api/docs/pricing), checked 28 december 2026
-23. [manus help: membership pricing](https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus), checked 28 december 2026
+23. [manus help: membership pricing](https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus), checked 29 december 2026
 24. [manus docs: projects](https://manus.im/docs/features/projects), checked 28 december 2026
 25. [manus: privacy policy](https://manus.im/privacy), checked 28 december 2026
 26. [openclaw docs: security audit](https://docs.openclaw.ai/gateway/security/running-the-audit), checked 28 december 2026
@@ -169,10 +169,10 @@ manus requires you to be at least 18 and a legal adult where you live. [19] its 
 ## read next
 
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
+- [**should i use manus or dusk bot?** what the two $20 plans cover.](https://dusk.bot/vs/manus)
 - [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
 - [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
 - [**openclaw vs gemini spark** a file in drive or a file back home.](https://dusk.bot/vs/openclaw-vs-gemini-spark)
 - [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
-- [**openclaw vs n8n for automation** a fixed path or a judgement call.](https://dusk.bot/vs/openclaw-vs-n8n)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

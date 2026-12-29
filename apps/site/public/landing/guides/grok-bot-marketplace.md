@@ -25,7 +25,7 @@ you can preview a template on the web. to add your copy, you need grok bot, spac
 | share a template [2] [6] | in bot details, choose **share**, then **create a copy**. remove secrets before you choose **publish** and **copy link** | a new template link is public by default. anyone with the link can read the bot's identity, description, skills and routines |
 | turn off the link [2] | **share**, then **delete template** | the link stops working without deleting the original bot or its chats |
 
-see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt), [grok pricing](https://dusk.bot/ai-plans/grok)
+see also: [grok bot fixes](https://dusk.bot/guides/grok-bot-not-working), [grok bot vs grok](https://dusk.bot/vs/grok-bot-vs-grok)
 
 ## what should i read before adding a grok bot template?
 
@@ -47,6 +47,8 @@ yes. every personal bot on your grok bot account can use the apps you've connect
 all your bots share one persistent cloud computer. [3] they share its files and signed-in browser sessions too. if a new bot must never see those files, skip the import on that account. [7]
 
 grok bot turns on **auto review** by default. most actions go ahead without a prompt. [8] if you want the final say on outgoing email, open **settings**, then **general**. under **auto-review**, open **custom rules** and add an **ask first** rule for sending email. matching actions then wait for your approval. [8]
+
+see also: [grok bot prompts](https://dusk.bot/guides/grok-bot-prompts)
 
 ## how do i add a bot someone sent me?
 
@@ -113,6 +115,6 @@ on the x subscription, premium, super and ultra include grok bot. free and plus 
 - [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
 - [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
 - [**should i use grok bot, meta's muse or openai's dots?** grok bot and muse can both call to book.](https://dusk.bot/vs/grok-bot-vs-muse)
-- [**how do i export my grok bot setup?** save the setup. keep chats separately.](https://dusk.bot/guides/move-from-grok-bot)
+- [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

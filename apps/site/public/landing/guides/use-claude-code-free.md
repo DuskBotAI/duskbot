@@ -31,7 +31,7 @@ claude code edits your files and runs commands. [29] the model decides what to c
 | claude chat on the free plan [18] [24] | limited coding help in chat | no claude code. you apply the fix to your files |
 | shared logins or keys [19] | access to someone else's account | skip these offers. anthropic bars credential sharing |
 
-see also: [claude code router](https://dusk.bot/guides/claude-code-router), [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code)
+see also: [claude code router](https://dusk.bot/guides/claude-code-router)
 
 ## how do i try claude code without getting charged?
 
@@ -87,7 +87,7 @@ see also: [claude code with ollama](https://dusk.bot/guides/claude-code-ollama)
 
 if you can switch coding tools, [opencode](https://dusk.bot/ai-plans/claude-code-vs-opencode) offers hosted models at no charge inside its own app. read the privacy notes for the model you pick. for instance, the provider behind big pickle can use your data to improve the model. [17]
 
-openrouter offers 50 requests a day on free models. [30] a single bug fix can take several requests because claude code sends tool results back to the model. [2]
+[openrouter](https://dusk.bot/ai-plans/openrouter) offers 50 requests a day on free models. [30] a single bug fix can take several requests because claude code sends tool results back to the model. [2]
 
 adding an openrouter key changes who bills you. it doesn't select a free model. [16] `openrouter/free` chooses among free models. leave paid models out of the fallback list or you can get a bill when the free models are busy. [15] openrouter only guarantees compatibility with claude code when anthropic serves the model directly. [16]
 
@@ -162,7 +162,7 @@ yes. remove secrets, then paste the error and the smallest piece of code that re
 27. [qwen3.5 model downloads and tool support in ollama](https://ollama.com/library/qwen3.5), checked 28 december 2026
 28. [ollama help: claude code](https://docs.ollama.com/integrations/claude-code), checked 28 december 2026
 29. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 28 december 2026
-30. [openrouter pricing](https://openrouter.ai/pricing), checked 28 december 2026
+30. [openrouter pricing](https://openrouter.ai/pricing), checked 29 december 2026
 
 ## read next
 

@@ -16,11 +16,11 @@ new subscribers need premium or higher to use claude or gpt. both cost extra fro
 
 | plan | a month | paid yearly | usage | last read |
 | --- | --- | --- | --- | --- |
-| free [2] [4] | free | - | limited | 28 dec 2026 |
-| plus [2] [4] | $8 | $80 a year ($6.67 a month) | the base weekly pool | 28 dec 2026 |
-| premium [2] [4] | $30 | $300 a year ($25 a month) | 4x plus, per week | 28 dec 2026 |
-| super [2] [4] | $100 | $1,000 a year ($83.33 a month) | 15x plus, per week | 28 dec 2026 |
-| ultra [2] [4] | $200 | $2,000 a year ($166.67 a month) | 50x plus, per week | 28 dec 2026 |
+| free [2] [4] | free | - | limited | 29 dec 2026 |
+| plus [2] [4] | $8 | $80 a year ($6.67 a month) | the base weekly pool | 29 dec 2026 |
+| premium [2] [4] | $30 | $300 a year ($25 a month) | 4x plus, per week | 29 dec 2026 |
+| super [2] [4] | $100 | $1,000 a year ($83.33 a month) | 15x plus, per week | 29 dec 2026 |
+| ultra [2] [4] | $200 | $2,000 a year ($166.67 a month) | 50x plus, per week | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -47,7 +47,7 @@ the estimate covers grok and composer only. claude and gpt need premium or highe
 
 if you run out only a day early, waiting or buying a little credit can cost less than upgrading.
 
-see also: [devin pricing](https://dusk.bot/ai-plans/devin)
+see also: [opencode vs cursor](https://dusk.bot/vs/opencode-vs-cursor), [devin pricing](https://dusk.bot/ai-plans/devin)
 
 ## how much does claude add to my cursor bill?
 
@@ -70,11 +70,11 @@ we assume 3 million input tokens per hour, 92% from cache, and 40,000 output tok
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| cursor's pricing page today [1] | "One subscription. Access to everything. Grok Chat, Grok Build, Grok Bot and your X benefits on one plan." | 28 dec 2026 |
-| your current plan [2] | "Existing Grok Build, SuperGrok, and X Premium plans continue unless you change or cancel them." | 28 dec 2026 |
-| if you switch [2] | "When you switch, eligible monthly and annual plans are cancelled, and you get a prorated refund for unused time." | 28 dec 2026 |
-| if apple bills you [2] | "If you pay for Grok Build through the Apple App Store, switching doesn't cancel that subscription, and we can't refund it." | 28 dec 2026 |
-| where usage shows up [3] | "Unified Grok Build terminal and desktop usage is recorded on the Cursor product line in the usage breakdown." | 28 dec 2026 |
+| cursor's pricing page today [1] | "One subscription. Access to everything. Grok Chat, Grok Build, Grok Bot and your X benefits on one plan." | 29 dec 2026 |
+| your current plan [2] | "Existing Grok Build, SuperGrok, and X Premium plans continue unless you change or cancel them." | 29 dec 2026 |
+| if you switch [2] | "When you switch, eligible monthly and annual plans are cancelled, and you get a prorated refund for unused time." | 29 dec 2026 |
+| if apple bills you [2] | "If you pay for Grok Build through the Apple App Store, switching doesn't cancel that subscription, and we can't refund it." | 29 dec 2026 |
+| where usage shows up [3] | "Unified Grok Build terminal and desktop usage is recorded on the Cursor product line in the usage breakdown." | 29 dec 2026 |
 
 **keep cursor pro if you rely on its included claude usage.** look under **Other Models** in your editor settings. [legacy cursor pro, pro+ and ultra](https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans) include that allowance. if you switch to the x subscription, you lose it permanently.
 
@@ -98,8 +98,6 @@ for jobs outside the editor, we make dusk bot, a desktop app for running ai bots
 
 personal use on your computer is free. routines stop while it sleeps. your ai provider handles usage charges. [9]
 
-see also: [codex vs cursor](https://dusk.bot/ai-plans/codex-vs-cursor)
-
 ## questions
 
 ### can i still buy cursor pro?
@@ -120,24 +118,24 @@ a premium seat costs $30 a month. teams can mix premium, super and ultra seats. 
 
 ## sources
 
-1. [cursor pricing (opens grok pricing)](https://cursor.com/pricing), checked 28 december 2026
-2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 28 december 2026
-3. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 28 december 2026
-4. [grok plans and pricing](https://grok.com/pricing), checked 28 december 2026
-5. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 28 december 2026
+1. [cursor pricing (opens grok pricing)](https://cursor.com/pricing), checked 29 december 2026
+2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 29 december 2026
+3. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 29 december 2026
+4. [grok plans and pricing](https://grok.com/pricing), checked 29 december 2026
+5. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 29 december 2026
 6. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 28 december 2026
-7. [claude pricing](https://claude.com/pricing), checked 28 december 2026
+7. [claude pricing](https://claude.com/pricing), checked 29 december 2026
 8. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 9. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-10. [the x subscription: grok build token rate](https://docs.x.ai/x-subscription/cursor-token-rate), checked 28 december 2026
+10. [the x subscription: grok build token rate](https://docs.x.ai/x-subscription/cursor-token-rate), checked 29 december 2026
 
 ## read next
 
+- [**codex vs cursor: do i need to pay for both?** chatgpt plus covers codex inside cursor.](https://dusk.bot/ai-plans/codex-vs-cursor)
 - [**how much does github copilot cost?** when extra credits cost less than pro+.](https://dusk.bot/ai-plans/github-copilot)
 - [**how much does grok cost?** when to pay for a year of grok.](https://dusk.bot/ai-plans/grok)
+- [**what are the best cursor alternatives after the move to grok build?** which plan pays for the next edit?](https://dusk.bot/alternatives/cursor)
 - [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
-- [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
-- [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
+- [**which grok cli is official and how do i install it?** two tools answer to the same command.](https://dusk.bot/guides/grok-cli)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

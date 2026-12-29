@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/grok-limits
 
 each paid seat on the x subscription gets a weekly grok allowance. plus costs $8 a month. premium gets 4 times the plus allowance, super 15 times and ultra 50 times. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/grok-limits#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/grok-limits#how-made)
 
 xai doesn't publish a fixed message count. grok chat and grok build share the allowance. on premium and above, grok bot uses it too. [1] third-party models in grok build cost extra from the first request. [2]
 
@@ -18,22 +18,22 @@ xai doesn't publish a fixed message count. grok chat and grok build share the al
 
 say you run out on tuesday and your allowance resets on friday. you can wait until friday or use prepaid credit to keep working. [3]
 
+see also: [grok high demand](https://dusk.bot/guides/grok-high-demand), [grok video limit](https://dusk.bot/guides/grok-video-limit)
+
 ## how much grok usage does each plan include?
 
 | plan | a month | usage | last read |
 | --- | --- | --- | --- |
-| free [1] [4] | free | limited | 28 dec 2026 |
-| plus [1] [4] | $8 | the base weekly pool | 28 dec 2026 |
-| premium [1] [4] | $30 | 4x plus, per week | 28 dec 2026 |
-| super [1] [4] | $100 | 15x plus, per week | 28 dec 2026 |
-| ultra [1] [4] | $200 | 50x plus, per week | 28 dec 2026 |
-| team, premium seat [1] | $30 | same as the matching personal plan | 28 dec 2026 |
+| free [1] [4] | free | limited | 29 dec 2026 |
+| plus [1] [4] | $8 | the base weekly pool | 29 dec 2026 |
+| premium [1] [4] | $30 | 4x plus, per week | 29 dec 2026 |
+| super [1] [4] | $100 | 15x plus, per week | 29 dec 2026 |
+| ultra [1] [4] | $200 | 50x plus, per week | 29 dec 2026 |
+| team, premium seat [1] | $30 | same as the matching personal plan | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
 **try plus if you keep hitting the free plan's limits on chat or grok build.** premium is the first plan that includes [grok bot](https://dusk.bot/guides/grok-bot-pricing), xai's agent app. [4] [1]
-
-see also: [chatgpt work vs chat](https://dusk.bot/vs/chatgpt-work-vs-chat)
 
 ## why does grok build ask for credits when i have usage left?
 
@@ -65,12 +65,12 @@ if you use up premium by wednesday, the same work at the same rates would take a
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| what shares it [2] | "It is shared across eligible Grok and Grok Build surfaces for that seat rather than split into separate product quotas." | 28 dec 2026 |
-| what it covers [2] | "The pool covers eligible first-party usage only." | 28 dec 2026 |
-| why it moves unevenly [2] | "Usage rates vary by product, so different activities can draw different amounts from the pool." | 28 dec 2026 |
-| other companies' models [1] | "Third-party models in Grok Build aren't part of the included usage, so they use these credits from the first use." | 28 dec 2026 |
-| automatic top-ups [3] | "Auto Top-up only runs after you turn it on and save it" | 28 dec 2026 |
-| your spending cap [3] | "Leave it unset for no cap." | 28 dec 2026 |
+| what shares it [2] | "It is shared across eligible Grok and Grok Build surfaces for that seat rather than split into separate product quotas." | 29 dec 2026 |
+| what it covers [2] | "The pool covers eligible first-party usage only." | 29 dec 2026 |
+| why it moves unevenly [2] | "Usage rates vary by product, so different activities can draw different amounts from the pool." | 29 dec 2026 |
+| other companies' models [1] | "Third-party models in Grok Build aren't part of the included usage, so they use these credits from the first use." | 29 dec 2026 |
+| automatic top-ups [3] | "Auto Top-up only runs after you turn it on and save it" | 29 dec 2026 |
+| your spending cap [3] | "Leave it unset for no cap." | 29 dec 2026 |
 
 **grok chat, grok build and grok bot draw on the same allowance at different rates.** to see how much a coding task uses, compare the meter before and after the task. look under **Cursor** for grok build activity from your terminal or desktop app. [2]
 
@@ -115,22 +115,22 @@ no. on a self-serve team, each paid seat has its own weekly allowance. the team 
 
 ## sources
 
-1. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 28 december 2026
-2. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 28 december 2026
-3. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 28 december 2026
-4. [grok plans and pricing](https://grok.com/pricing), checked 28 december 2026
-5. [claude pricing](https://claude.com/pricing), checked 28 december 2026
-6. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
-7. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 28 december 2026
+1. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 29 december 2026
+2. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 29 december 2026
+3. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 29 december 2026
+4. [grok plans and pricing](https://grok.com/pricing), checked 29 december 2026
+5. [claude pricing](https://claude.com/pricing), checked 29 december 2026
+6. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
+7. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 29 december 2026
 8. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 
 ## read next
 
 - [**how much does cursor cost now?** what you give up when you leave cursor pro.](https://dusk.bot/ai-plans/cursor)
-- [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
-- [**what does claude code's ultracode switch do?** one workflow or a whole session.](https://dusk.bot/guides/claude-code-ultracode)
-- [**when does codex usage reset?** find your reset time before you spend one.](https://dusk.bot/guides/codex-usage-reset)
-- [**how do i schedule a task in grok bot?** estimate weekly usage before you schedule.](https://dusk.bot/guides/grok-tasks)
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
+- [**why is grok not working?** save your prompt before you reload.](https://dusk.bot/guides/grok-not-working)
+- [**is grok free?** chat and images have limits. video costs extra.](https://dusk.bot/guides/is-grok-free)
+- [**how do i log in to grok?** get back to your chats and paid plan.](https://dusk.bot/guides/grok-login)
+- [**how do i use grok for the first time?** four prompts for your first ten minutes.](https://dusk.bot/guides/how-to-use-grok)
+- [**is grok better than gemini?** pick the one closest to your information.](https://dusk.bot/vs/grok-vs-gemini)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

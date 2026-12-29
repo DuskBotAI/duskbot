@@ -123,8 +123,6 @@ a bot's morning inbox summary, in the app. the shop and its orders are demo data
 
 on team or enterprise, an owner may need to enable gmail first. if google blocks sign-in, ask your google workspace administrator whether your organisation allows claude. [5]
 
-see also: [real estate agents](https://dusk.bot/for/real-estate-agents)
-
 ## do i need claude pro for gmail?
 
 **no. claude's $0 plan includes the gmail connector.** [5] [6] if you already pay for pro, you can schedule a morning brief in claude. [9]

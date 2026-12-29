@@ -26,7 +26,8 @@ export function worth(price, hour, mins) {
 }
 export function planBlocks({ esc, table, srcRefs, day }) {
   const short = (iso) => `<time datetime="${iso}">${day(iso).replace(/ ([a-z]{3})[a-z]* /, ' $1 ')}</time>`;
-  const newest = entries({ vendors: PLANS.vendors }).map(({ entry: e }) => e.checked).sort().at(-1);
+  // the last full read of the prices. a single fact added by hand on a later day must not make every price look old
+  const newest = entries({ vendors: Object.fromEntries(Object.entries(PLANS.vendors).map(([k, v]) => [k, v.plans])) }).map(({ entry: e }) => e.checked).sort().at(-1);
   // a value last read before the newest read carries its own day, right beside it
   const dated = (html, ...list) => { const old = list.filter((e) => e?.checked && e.checked < newest).map((e) => e.checked).sort()[0]; return old ? `${html} <small>(read ${short(old)})</small>` : html; };
   const none = (e) => (e?.note ? esc(e.note) : NONE);

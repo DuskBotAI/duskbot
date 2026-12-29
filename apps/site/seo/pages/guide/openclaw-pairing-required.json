@@ -1,0 +1,251 @@
+{
+  "path": "/guides/openclaw-pairing-required",
+  "type": "guide",
+  "title": "How to fix OpenClaw “pairing required” (1008)",
+  "nav": "openclaw pairing required",
+  "h1": "why does openclaw say “pairing required”?",
+  "description": "Match an OpenClaw device request or chat code to the right approval command. See when to refuse access and what to do if the pending list is empty.",
+  "keyword": "openclaw pairing required",
+  "keywords": [
+    "openclaw pairing",
+    "openclaw disconnected 1008 pairing required",
+    "openclaw approve device"
+  ],
+  "tags": [
+    "openclaw",
+    "pairing",
+    "gateway",
+    "how to"
+  ],
+  "related": [
+    "/guides/openclaw-gateway-token",
+    "/guides/openclaw-telegram",
+    "/guides/is-openclaw-safe",
+    "/guides/openclaw-whatsapp",
+    "/guides/openclaw-ios"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-key",
+      "s-mobile"
+    ],
+    "bubble": "was that your device?"
+  },
+  "og_line": "read the words after 1008.",
+  "answer": "`disconnected (1008): pairing required` means openclaw’s gateway answered and is waiting for device approval.[^1][^commands.openclaw-gateway-errors.pairing_required] leave the tab open. run `openclaw devices list` on the gateway computer.[^1] if you recognize the device and expect those permissions, run `openclaw devices approve <requestId>` with the pending request id.[^2] a pairing code from your first private message is for sender approval.[^3]",
+  "table": {
+    "h": "do i approve a device, a person or neither?",
+    "intro": "for `1008`, read the words after the number.[^1][^5] for a code, start with where you saw it.[^3][^4]",
+    "cols": [
+      "what you see",
+      "what it means",
+      "what to verify",
+      "next step"
+    ],
+    "rows": [
+      {
+        "label": "`disconnected (1008): pairing required`",
+        "cells": [
+          "a device wants to connect",
+          "its request id, role and permissions",
+          "review the pending device on the gateway computer"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "a code under **Pair this browser**",
+        "cells": [
+          "approval gives that browser administrator access",
+          "you requested the code yourself",
+          "use only the command in your own tab"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "a pairing code in a direct message",
+        "cells": [
+          "a sender wants chat access",
+          "channel, account and sender id",
+          "open **Settings → Channels → DM access requests**"
+        ],
+        "src": [
+          3,
+          8
+        ]
+      },
+      {
+        "label": "`1008` with `invalid handshake`",
+        "cells": [
+          "the gateway received an invalid first message",
+          "websocket address, port and proxy",
+          "correct the connection and retry"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "`1008` with `unauthorized`",
+        "cells": [
+          "the dashboard couldn’t sign in",
+          "the gateway’s sign-in method",
+          "for a token or password, use **Gateway secret**"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i approve the right openclaw device?",
+      "md": "**use the pending request id, even if the device already appears as paired.** a device can ask for a new role or extra permissions, called scopes. it keeps its existing access while you decide.[^2]\n\nleave the disconnected tab open. on the computer running the gateway, open a terminal and list the requests.[^1]\n\n```sh\nopenclaw devices list\n```\n\n1. find the device you tried to connect. if the error shows a `requestId`, match it to the pending entry.[^7]\n2. compare the requested role and scopes with the access you intended. if the request changes, list it again for the new id.[^2]\n3. to grant that access, replace `<requestId>` including the brackets with the matching request id.[^commands.openclaw-pairing.approve_device]\n\n```sh\nopenclaw devices approve <requestId>\n```\n\nthe tab should connect on its own. if it says **Access request expired**, choose **Request again** and get the new id.[^1]\n\nif the gateway refuses to list or approve devices, pass `--token <token>` or `--password <password>`.[^2]\n\nstopping the gateway means your agent stops answering on every channel.[^commands.openclaw-gateway-restart-stop.stop] if it runs as a service, run `openclaw gateway stop` on the gateway host. rerun the approval command without credentials.[^commands.openclaw-pairing.offline_approval] then run `openclaw gateway start` so the tab can reconnect.[^commands.openclaw-gateway-restart-stop.start][^1]\n\nif the terminal itself needs pairing, run your `openclaw tui` or `openclaw attach` command with `--token` or `--password` once for that gateway address.[^commands.openclaw-pairing.terminal_first_contact] open **Settings > Devices** in an administrator browser that’s already connected. approve the matching terminal request there, then retry your command.[^11]"
+    },
+    {
+      "h": "when should i refuse a pairing request?",
+      "md": "**say no if you can’t identify the device or sender, or the permissions surprise you.** display names can change. use the sender id to verify a person.[^2][^3]\n\nfor a device, decline the pending request by id. the device can ask again.[^commands.openclaw-pairing.reject_device]\n\n```sh\nopenclaw devices reject <requestId>\n```\n\nfor an unexpected chat code, choose **Dismiss** under **DM access requests**. this removes the request without permanently blocking the sender.[^commands.openclaw-pairing.dismiss_sender]\n\ndirect messages share the agent’s main conversation by default. another sender could see details from your chat.[^12]\n\nbefore inviting someone, run `openclaw config file` to find your settings. set `session.dmScope` to `\"per-channel-peer\"` to separate conversations by channel and sender.[^17][^12]\n\nthe agent keeps its [tool permissions](/guides/is-openclaw-safe). by default, it can run shell commands on the gateway computer without asking.[^12][^commands.openclaw-commands.host_exec_default]"
+    },
+    {
+      "h": "why is my pending device list empty?",
+      "md": "**try connecting from the browser or app first.** running `openclaw gateway status` never creates a pairing.[^commands.openclaw-pairing.status_no_pairing]\n\n- **wrong profile.** compare `Config (cli)` and `Config (service)` in the status output. different paths point to different profiles or state directories.[^9][^5] use the gateway’s profile on every command, such as `--profile work` for a profile named `work`.[^1]\n- **limited access.** device commands need `operator.pairing`. without `operator.admin`, a paired device sees only its own entry. use an administrator session for another device or a node.[^2][^10]\n- **automatic approval.** by default, a browser on `localhost` can pair automatically with a gateway token or password and no proxy headers. browsers connecting over the local network need approval.[^1] to require approval on `localhost` too, set `gateway.nodes.pairing.autoApproveLocal: false`.[^commands.openclaw-pairing.local_approval]\n- **tailscale serve.** a verified tailscale identity gets automatic approval with `gateway.auth.allowTailscale: true`.[^commands.openclaw-pairing.tailscale_approval]\n- **expired node request.** a node’s device request expires 5 minutes after its last retry.[^commands.openclaw-pairing.node_request_expiry] if retries paused, run `openclaw node restart` on the node and list devices again.[^15]"
+    },
+    {
+      "h": "can i use a browser code someone sent me?",
+      "md": "**no. approving it gives their browser administrator control of your gateway.** never forward your browser code or command either.[^commands.openclaw-pairing.browser_admin][^1]\n\ncodes from **Pair this browser** don’t appear in the pending device list.[^1] if you requested one yourself, copy the `openclaw pair` command from your tab, including any profile prefix. run it on the gateway computer with `operator.admin` while the gateway is running.[^4]\n\nover ssh, use `ssh -t host openclaw pair ABCD-EFGH` with your host and code. without `-t`, there’s no confirmation prompt and nothing gets approved.[^commands.openclaw-pairing.ssh_terminal]\n\nmatch **Code** to your tab and verify **Address** before confirming. the browser can fake fields marked `(reported)`.[^4] leave the tab open without pressing **Connect**. it should connect within seconds.[^1] the code works once and expires after 10 minutes.[^commands.openclaw-pairing.browser_code_lifetime]\n\nwithout terminal access, choose **Cancel**, then **Back to sign-in**. use normal sign-in if the gateway has `gateway.roles` configured or you connect through openclaw id.[^1]"
+    },
+    {
+      "h": "how do i approve someone who messaged my bot?",
+      "md": "**match their sender id in the dashboard or approve their chat code in the terminal.** on most channels, unknown senders get a code by default. openclaw waits for approval before processing their messages.[^16]\n\nif you received the code in a private chat, share it privately with the bot owner.[^13]\n\nas the owner, open **Settings → Channels → DM access requests**. filter by channel and account, verify the sender id and choose **Approve**. **DM access approved** confirms access even if the notification failed.[^3]\n\nin the terminal, both commands need `operator.admin` while the gateway runs.[^commands.openclaw-pairing.sender_permissions] replace `<channel>` with the channel name, such as `telegram`. for several accounts, add `--account <id>` to both commands to select one.[^16][^8]\n\n```sh\nopenclaw pairing list --channel <channel>\n```\n\nmatch the listed sender id and code. replace `<code>` with that chat code.[^8][^16]\n\n```sh\nopenclaw pairing approve --channel <channel> <code>\n```\n\nask the sender to send a fresh question. approval covers private messages only. group access and command ownership are separate.[^3][^8]"
+    },
+    {
+      "h": "what if 1008 says “invalid handshake” or “unauthorized”?",
+      "md": "**neither message calls for device approval.** start with the connection for `invalid handshake` and your sign-in for `unauthorized`.[^5][^6]\n\n**invalid handshake.** the gateway didn’t get a valid `connect` message first. compare the connection address with `Listening:` in the output of `openclaw gateway status` on the host. the default profile falls back to `18789`. named profiles have their own default ports.[^5] use `wss://` behind https and make sure a proxy isn’t changing the request.[^commands.openclaw-gateway-errors.invalid_handshake_1008][^5]\n\n**unauthorized.** enter the current [gateway token](/guides/openclaw-gateway-token) or password in **Gateway secret** and reconnect. if your gateway uses a trusted proxy, sign in through its address.[^6]\n\n**`AUTH_SCOPE_MISMATCH`** means the token is valid. review the requested permissions and leave the shared token alone.[^7]"
+    },
+    {
+      "h": "how do i get back into my own dashboard?",
+      "md": "**if you own the gateway, you can pair a trusted browser directly from the gateway computer.** the browser gets lasting administrator access, so use a profile only you control.[^1][^commands.openclaw-commands.dashboard]\n\n```sh\nopenclaw dashboard\n```\n\nkeep dashboard output private. the json can contain your gateway token or password.[^commands.openclaw-gateway-token.leak_warning]\n\non a server without a browser, this command leaves those secrets out. the one-time link still grants administrator access.[^commands.openclaw-pairing.browser_only][^6]\n\n```sh\nopenclaw dashboard --json --browser-only\n```\n\nopen `browserUrl` in your own browser within 10 minutes. keep the link out of logs and support requests.[^14]\n\nif the link points to the server’s loopback address, replace its base address with your current dashboard address. set `gatewayUrl` in the link to that same gateway’s websocket address. leave everything else unchanged.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does openclaw devices approve --latest exit with 1?",
+      "a": "`openclaw devices approve --latest` previews the newest request and exits with `1` without approving it. leaving out the request id does the same. verify the device, then use the exact request id to approve it.[^commands.openclaw-pairing.latest_preview]"
+    },
+    {
+      "q": "why does the same laptop need pairing again?",
+      "a": "openclaw treats each browser profile as a separate device. switching browsers, using a private window or clearing site data means pairing again. the browser also needs a new pairing after the gateway token or password changes.[^1]"
+    },
+    {
+      "q": "why won’t my bot send a new pairing code?",
+      "a": "the bot sends one code per request and ignores repeat messages while you wait. the code expires after 1 hour.[^3] each channel account holds up to 3 pending requests. for `queue-full`, dismiss an unwanted request and try again.[^commands.openclaw-discord.pending_limit][^3]\n\non [telegram](/guides/openclaw-telegram), `dmPolicy: \"allowlist\"` sends no code. an empty `allowFrom` in that mode blocks every private message.[^commands.openclaw-telegram.empty_dm_allowlist][^3]"
+    },
+    {
+      "q": "how do i undo a browser approval?",
+      "a": "**Cancel** only withdraws a pending code. find the approved browser in `openclaw devices list` and copy its device id.[^2][^4] run `openclaw devices remove <deviceId>` with that id to end its access. you can pair it again later. manage browsers marked `(OpenClaw ID)` on the **Access** page instead.[^2][^4]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw browser pairing, automatic approvals and connection messages",
+      "url": "https://docs.openclaw.ai/web/control-ui/connect-and-pair",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw device requests, permissions, approval and removal",
+      "url": "https://docs.openclaw.ai/cli/devices",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw sender pairing, chat policies and pending requests",
+      "url": "https://docs.openclaw.ai/channels/pairing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw browser codes and administrator access",
+      "url": "https://docs.openclaw.ai/cli/pair",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw gateway ports, sign-in problems and invalid handshake errors",
+      "url": "https://docs.openclaw.ai/help/faq/gateway-ports-and-remote-mode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw dashboard sign-in methods and error 1008",
+      "url": "https://docs.openclaw.ai/web/dashboard",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw connection errors and requested permissions",
+      "url": "https://docs.openclaw.ai/gateway/troubleshooting/agent-replies-and-control-ui",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw commands for listing and approving chat senders",
+      "url": "https://docs.openclaw.ai/cli/pairing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw gateway status and configuration paths",
+      "url": "https://docs.openclaw.ai/cli/gateway/query",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw permissions for reviewing another device",
+      "url": "https://docs.openclaw.ai/gateway/operator-scopes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw terminal connections and first-time device approval",
+      "url": "https://docs.openclaw.ai/concepts/session-attachment",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw shared chat history and direct message isolation",
+      "url": "https://docs.openclaw.ai/gateway/security/access-control",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw guidance on sharing a chat code with the bot owner",
+      "url": "https://docs.openclaw.ai/releases/2026.12.18",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw dashboard links and private terminal output",
+      "url": "https://docs.openclaw.ai/cli/dashboard",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw node request expiry and reconnecting a paused node",
+      "url": "https://docs.openclaw.ai/nodes/pairing-and-status",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw default chat access and channel-specific approval commands",
+      "url": "https://docs.openclaw.ai/help/faq/security-and-access-control",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw configuration file and how to find it",
+      "url": "https://docs.openclaw.ai/gateway/configuration",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

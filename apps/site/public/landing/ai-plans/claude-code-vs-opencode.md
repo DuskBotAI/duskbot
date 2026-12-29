@@ -65,7 +65,7 @@ see also: [claude code harness](https://dusk.bot/guides/claude-code-harness)
 | paid yearly | $200 a year ($16.67 a month) | $108 a year ($9 a month) | $432 a year ($36 a month) |
 | usage | the base amount (1x), per 5 hours and per week | 5-hour, weekly and monthly allowance | higher limits on the same models |
 | coding tool | claude code | opencode, and other coding agents | opencode, and other coding agents |
-| last read | 28 dec 2026 | 28 dec 2026 | 28 dec 2026 |
+| last read | 29 dec 2026 | 29 dec 2026 | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -73,7 +73,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 the optional opencode go subscription covers a selection of lower-cost models, mostly open-weight. kimi k3 is one example. go plus raises the limits on the same models. [3]
 
-see also: [claude code alternatives](https://dusk.bot/alternatives/claude-code), [claude code for free](https://dusk.bot/guides/use-claude-code-free), [kimi vs claude](https://dusk.bot/vs/kimi-vs-claude), [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode), [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi)
+see also: [kimi vs claude](https://dusk.bot/vs/kimi-vs-claude), [claude code alternatives](https://dusk.bot/alternatives/claude-code), [claude code for free](https://dusk.bot/guides/use-claude-code-free), [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode)
 
 ## how long does opencode go last?
 
@@ -119,7 +119,7 @@ anthropic charges by the token. our [coding example](https://dusk.bot/ai-plans/a
 
 **yes. openai lists opencode as a supported integration.** in opencode, run `/connect`, select **OpenAI** and choose **Sign in with ChatGPT**. on plus or pro, allow the app to use your plan and pick a model with `/models`. [9] [2]
 
-opencode spends the same allowance as codex. to limit its share, open **Settings** in chatgpt and select **Usage**. under **App limits**, choose a weekly percentage for opencode and select **Save**. [9]
+opencode spends the same allowance as [codex](https://dusk.bot/ai-plans/codex-vs-opencode). to limit its share, open **Settings** in chatgpt and select **Usage**. under **App limits**, choose a weekly percentage for opencode and select **Save**. [9]
 
 ## when would i use dusk bot?
 
@@ -143,25 +143,25 @@ try a free model in opencode first. pay for go if you want one of its models for
 
 ## sources
 
-1. [claude pricing](https://claude.com/pricing), checked 28 december 2026
-2. [opencode docs: providers](https://opencode.ai/docs/providers), checked 28 december 2026
-3. [opencode go docs](https://opencode.ai/docs/go), checked 28 december 2026
-4. [claude code docs: legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), checked 28 december 2026
-5. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 28 december 2026
-6. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 28 december 2026
-7. [opencode docs](https://opencode.ai/docs), checked 28 december 2026
+1. [claude pricing](https://claude.com/pricing), checked 29 december 2026
+2. [opencode docs: providers](https://opencode.ai/docs/providers), checked 29 december 2026
+3. [opencode go docs](https://opencode.ai/docs/go), checked 29 december 2026
+4. [claude code docs: legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), checked 29 december 2026
+5. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 29 december 2026
+6. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
+7. [opencode docs](https://opencode.ai/docs), checked 29 december 2026
 8. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 28 december 2026
-9. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 28 december 2026
+9. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 29 december 2026
 10. [dusk bot docs: faq](https://dusk.bot/docs/faq)
 11. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 
 ## read next
 
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
+- [**how much does openrouter cost?** each standard card top-up has a minimum fee.](https://dusk.bot/ai-plans/openrouter)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
-- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

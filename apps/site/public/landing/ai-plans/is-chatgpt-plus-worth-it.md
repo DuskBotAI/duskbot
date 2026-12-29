@@ -19,7 +19,7 @@ if you only need more uploads or images, try chatgpt go at $8 a month first. [1]
 | a month | free | $8 | $20 |
 | usage | "unlimited text chats", limited uploads, images and research | more messages with tools, uploads and images than free | a 5-hour limit and a weekly limit, shared with codex |
 | coding tool | codex, in the desktop app only, limited | codex, "limited trial access" | codex: web, cli, ide and ios |
-| last read | 28 dec 2026 | 28 dec 2026 | 28 dec 2026 |
+| last read | 29 dec 2026 | 29 dec 2026 | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -43,7 +43,7 @@ each row uses the minutes you enter. count only the time that plan saves you ove
 
 we spread 52 weeks over 12 months. what’s left is the value of your time after the monthly fee. [1] [5]
 
-see also: [chatgpt plus vs pro](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro), [is claude pro worth it](https://dusk.bot/ai-plans/is-claude-pro-worth-it)
+see also: [is chatgpt pro worth it](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it), [is claude pro worth it](https://dusk.bot/ai-plans/is-claude-pro-worth-it)
 
 ## how do i know if plus pays for itself?
 
@@ -122,24 +122,24 @@ yes. openai bills plus monthly. if you paid on the web, open **Settings**, then 
 
 ## sources
 
-1. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
+1. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
 2. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
-3. [openai help: choosing a model](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 28 december 2026
-4. [openai help: ads in chatgpt](https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt), checked 28 december 2026
-5. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 28 december 2026
-6. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
+3. [openai help: choosing a model](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 29 december 2026
+4. [openai help: ads in chatgpt](https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt), checked 29 december 2026
+5. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
+6. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
 7. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
-8. [codex pricing](https://chatgpt.com/codex/pricing/), checked 28 december 2026
-9. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 28 december 2026
-10. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 28 december 2026
+8. [codex pricing](https://chatgpt.com/codex/pricing/), checked 29 december 2026
+9. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 29 december 2026
+10. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 29 december 2026
 
 ## read next
 
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
+- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
+- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
-- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
-- [**what’s the best alternative to openai dots?** what $20 covers and who keeps your notes.](https://dusk.bot/alternatives/openai-dots)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

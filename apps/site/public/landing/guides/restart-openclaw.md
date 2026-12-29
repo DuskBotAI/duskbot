@@ -89,6 +89,8 @@ openclaw config validate
 
 fix the setting openclaw names, then start the service again. [1] [8]
 
+see also: [openclaw not found](https://dusk.bot/guides/openclaw-command-not-found), [openclaw commands](https://dusk.bot/guides/openclaw-commands)
+
 ## how do i stop openclaw for now?
 
 a stop cuts off replies and background commands in progress, so let the current job finish first. [5] stop the gateway from a terminal outside openclaw. use the account and profile that own the service. [2] [1]
@@ -161,8 +163,6 @@ openclaw channels status --probe
 
 if [telegram](https://dusk.bot/guides/openclaw-telegram) answers in private but ignores a group, look for a required mention or a group missing from the allowed list. [13]
 
-see also: [openclaw architecture](https://dusk.bot/guides/openclaw-architecture)
-
 ## questions
 
 ### how do i restart openclaw if i never installed the service?
@@ -214,11 +214,11 @@ no. by default, openclaw uses your [new model](https://dusk.bot/guides/best-mode
 
 ## read next
 
-- [**where do i find my openclaw gateway token?** share the chat link. keep the token private.](https://dusk.bot/guides/openclaw-gateway-token)
-- [**how do i use openclaw mcp as a client or a server?** test the connection without sending a message.](https://dusk.bot/guides/openclaw-mcp)
-- [**how do i set up an openclaw slack bot?** two tokens, no public address.](https://dusk.bot/guides/openclaw-slack)
-- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
-- [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
-- [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**why does openclaw say “pairing required”?** read the words after 1008.](https://dusk.bot/guides/openclaw-pairing-required)
+- [**how do i open the hermes agent dashboard?** your old port can open the new webapp.](https://dusk.bot/guides/hermes-agent-dashboard)
+- [**openclaw architecture explained through one telegram message** follow a telegram message there and back.](https://dusk.bot/guides/openclaw-architecture)
+- [**how do i use codex in openclaw?** same model, different bill.](https://dusk.bot/guides/openclaw-codex)
+- [**how do i set up an openclaw discord bot?** a working dm doesn't mean server access.](https://dusk.bot/guides/openclaw-discord)
+- [**how do i run openclaw with docker compose?** the agent sandbox has its own switch.](https://dusk.bot/guides/openclaw-docker)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

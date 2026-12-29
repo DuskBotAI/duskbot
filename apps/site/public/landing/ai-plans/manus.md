@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/manus
 
 manus pro starts at $20 a month for 4,000 credits. manus free gives you daily credits for manus 2.0 lite only, up to 1,500 a month. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/manus#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/manus#how-made)
 
 manus used 200 credits to chart nba scoring and 900 to build a web app. [2] at those rates, pro's monthly credits cover about 20 charts or 4 web apps. unused monthly credits expire. [1]
 
@@ -16,10 +16,10 @@ manus used 200 credits to chart nba scoring and 900 to build a web app. [2] at t
 
 | plan | a month | paid yearly | credits a month | last read |
 | --- | --- | --- | --- | --- |
-| free [1] [3] | free | - | 1,500 | 28 dec 2026 |
-| pro [3] | $20 | 17% off, total not published | 4,000 | 28 dec 2026 |
-| pro, larger [3] | $40 | 17% off, total not published | 8,000 | 28 dec 2026 |
-| team [3] [7] | $20 | $200 a year ($16.67 a month) | 4,000 | 28 dec 2026 |
+| free [1] [3] | free | - | 1,500 | 29 dec 2026 |
+| pro [3] | $20 | 17% off, total not published | 4,000 | 29 dec 2026 |
+| pro, larger [3] | $40 | 17% off, total not published | 8,000 | 29 dec 2026 |
+| team [3] [7] | $20 | $200 a year ($16.67 a month) | 4,000 | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -49,10 +49,10 @@ see also: [genspark pricing](https://dusk.bot/ai-plans/genspark)
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| unused credits [1] | "Manus does not allow unused subscription credits to roll over to the next cycle." | 28 dec 2026 |
-| credits you bought on top [1] | "Add-on credits require an active paid subscription to be used." | 28 dec 2026 |
-| when nothing runs [1] | "Credits are only consumed during active task processing." | 28 dec 2026 |
-| when manus breaks [1] | "We provide a full refund of consumed credits for tasks that fail due to technical issues on our end." | 28 dec 2026 |
+| unused credits [1] | "Manus does not allow unused subscription credits to roll over to the next cycle." | 29 dec 2026 |
+| credits you bought on top [1] | "Add-on credits require an active paid subscription to be used." | 29 dec 2026 |
+| when nothing runs [1] | "Credits are only consumed during active task processing." | 29 dec 2026 |
+| when manus breaks [1] | "We provide a full refund of consumed credits for tasks that fail due to technical issues on our end." | 29 dec 2026 |
 
 **manus clears unused subscription credits every month, even if you pay yearly.** credits reset on the day of the month you signed up for pro. [1]
 
@@ -111,21 +111,21 @@ no. a paid seat starts at $20 a month. [3] on [manus team](https://manus.im/team
 
 ## sources
 
-1. [manus help: credit rules](https://help.manus.im/en/articles/11711097-what-are-the-rules-for-credits-consumption-and-how-can-i-obtain-them), checked 28 december 2026
-2. [manus: what tasks cost in credits](https://manus.im/help/credits), checked 28 december 2026
-3. [manus help: membership pricing](https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus), checked 28 december 2026
+1. [manus help: credit rules](https://help.manus.im/en/articles/11711097-what-are-the-rules-for-credits-consumption-and-how-can-i-obtain-them), checked 29 december 2026
+2. [manus: what tasks cost in credits](https://manus.im/help/credits), checked 29 december 2026
+3. [manus help: membership pricing](https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus), checked 29 december 2026
 4. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 5. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 6. [dusk bot docs: dusk cloud](https://dusk.bot/docs/dusk-cloud)
-7. [manus team](https://manus.im/team), checked 28 december 2026
+7. [manus team](https://manus.im/team), checked 29 december 2026
 
 ## read next
 
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
+- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**what can i use instead of genspark?** claw still spends credits in local mode.](https://dusk.bot/alternatives/genspark)
-- [**lindy ai alternatives for a smaller team of bots** fit the team before comparing the bill.](https://dusk.bot/alternatives/lindy)
-- [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
+- [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

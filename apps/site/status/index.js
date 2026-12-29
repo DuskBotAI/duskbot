@@ -19,7 +19,7 @@ const DATA_CACHE = 'public, max-age=30, s-maxage=30, stale-while-revalidate=30, 
 const BADGE_CACHE = 'private, max-age=30';
 const FILE = /^\/status(?:\/([a-z-]{2,20}))?\.(json|xml|svg)$/;
 
-export function createStatus({ root, dir, file, fetch, now = Date.now, log = console, every } = {}) {
+export function createStatus({ root, dir, file, fetch, now = Date.now, log = console, every, sitemapIndex = (xml) => xml, more = () => false } = {}) {
   const poller = createPoller({ dir, file, fetch, now, log, every });
   let art = null, pictures = '';
   const shells = new Map(), kept = new Map(), asks = new Map();
@@ -49,7 +49,7 @@ export function createStatus({ root, dir, file, fetch, now = Date.now, log = con
   // one answer is made for each round of checks and kept until the next, whole and zipped
   function keep(key, make) {
     // the minute is part of it: "we can't tell" has to appear even when no check ever finishes
-    const mark = `${poller.rev}:${Math.floor(now() / 60_000)}:${pictures}`, was = kept.get(key);
+    const mark = `${poller.rev}:${Math.floor(now() / 60_000)}:${pictures}:${more()}`, was = kept.get(key);
     if (was?.mark === mark) return was;
     const text = make();
     if (text === null) return null;
@@ -62,7 +62,7 @@ export function createStatus({ root, dir, file, fetch, now = Date.now, log = con
   function html(at) {
     const s = byPath.get(at), sh = shell(at), a = artNow();
     if (!sh || !a) return null;
-    const views = all(), t = now(), body = s ? serviceBody(a, s, views[s.id], poller.sourceFor(s), { now: t, since: poller.since, all: views }) : hubBody(a, views, { now: t, since: poller.since, sourceFor: poller.sourceFor, checkedAt: oldest(views) });
+    const views = all(), t = now(), body = s ? serviceBody(a, s, views[s.id], poller.sourceFor(s), { now: t, since: poller.since, all: views }) : hubBody(a, views, { now: t, since: poller.since, sourceFor: poller.sourceFor, checkedAt: oldest(views), more: more() });
     const moved = s ? movedAt(s) : Math.max(...SERVICES.map(movedAt));
     return `${moved ? sh.head.replace(/"dateModified":"([^"]*)"/, (all_, was) => (new Date(moved).toISOString() > was ? `"dateModified":"${new Date(moved).toISOString().slice(0, 19)}Z"` : all_)) : sh.head}<!--st-->${body}${sh.tail}`;
   }
@@ -114,7 +114,7 @@ export function createStatus({ root, dir, file, fetch, now = Date.now, log = con
         return send(req, res, entry, { json: 'application/json; charset=utf-8', xml: 'application/rss+xml; charset=utf-8', svg: 'image/svg+xml; charset=utf-8' }[m[2]], m[2] === 'svg' ? BADGE_CACHE : DATA_CACHE);
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return false;
-      if (urlPath === '/sitemap.xml' || urlPath === '/sitemaps/status.xml') { const entry = keep(urlPath, () => sitemap(urlPath)); return entry ? send(req, res, entry, 'application/xml; charset=utf-8', 'public, max-age=300') : false; }
+      if (urlPath === '/sitemap.xml' || urlPath === '/sitemaps/status.xml') { const entry = keep(urlPath, () => { const xml = sitemap(urlPath); return xml && urlPath === '/sitemap.xml' ? sitemapIndex(xml) : xml; }); return entry ? send(req, res, entry, 'application/xml; charset=utf-8', 'public, max-age=300') : false; }
       const md = urlPath.endsWith('.md') && isPage(urlPath.slice(0, -3)), at = md ? urlPath.slice(0, -3) : urlPath;
       if (!md && !isPage(at)) return false;
       if (md || wants) {

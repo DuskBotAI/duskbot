@@ -1,0 +1,220 @@
+{
+  "path": "/guides/grok-bot-prompts",
+  "type": "guide",
+  "title": "5 Grok Bot prompts to copy, each with a stop rule",
+  "nav": "grok bot prompts",
+  "h1": "five grok bot prompts for everyday work",
+  "description": "Copy five Grok Bot prompts for morning briefs, Gmail drafts, competitor research, travel and meetings. See what to connect and where each job stops.",
+  "keyword": "grok bot prompts",
+  "keywords": [
+    "grok bot use cases",
+    "grok bot chief of staff"
+  ],
+  "tags": [
+    "grok-bot",
+    "prompts",
+    "automation"
+  ],
+  "related": [
+    "/guides/grok-bot-connectors",
+    "/guides/grok-tasks",
+    "/guides/is-grok-bot-safe",
+    "/guides/grok-bot-marketplace",
+    "/guides/grok-bot-for-windows"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Grok Bot",
+    "props": [
+      "s-mailbox",
+      "p-briefcase"
+    ],
+    "bubble": "draft it, then stop"
+  },
+  "og_line": "you get the draft. you decide what goes out.",
+  "answer": "tell grok bot what to read, what matters and where to stop.[^2] try this chief of staff prompt in chat with gmail and google calendar connected.[^1][^3] “which of today’s meetings moved overnight? link the emails and show the old and new times. flag clashes here. don’t reply or edit my calendar.”",
+  "table": {
+    "h": "how do i turn a vague request into a grok bot prompt?",
+    "intro": "name the result you want and the step you’ll handle yourself.[^commands.grok-bot-prompts.advice] connect only the apps you need. every personal bot on your account can use them.[^commands.grok-bot-connectors.account_wide] your primary bot can read them during check-ins without you asking.[^11][^commands.grok-bot-initiative.app_reads]",
+    "cols": [
+      "vague request",
+      "connect or provide",
+      "what to ask for",
+      "stop rule"
+    ],
+    "rows": [
+      {
+        "label": "be my chief of staff",
+        "cells": [
+          "gmail, google calendar, slack and google drive",
+          "list overnight changes that need my decision today",
+          "keep the brief in chat"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "sort my inbox",
+        "cells": [
+          "gmail",
+          "group unread mail by deadline and draft urgent replies",
+          "save drafts in gmail. don’t send"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "watch our competitors",
+        "cells": [
+          "release notes, pricing links and any earlier prices",
+          "list this week’s launches and price changes with links",
+          "don’t publish the report"
+        ],
+        "src": [
+          1,
+          8
+        ]
+      },
+      {
+        "label": "plan my trip",
+        "cells": [
+          "dates, budget and public travel sites",
+          "pair each flight with a hotel and show the full cost",
+          "don’t reserve or pay"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "prep me for my call",
+        "cells": [
+          "google calendar, gmail and notes you attach",
+          "fit the guests, promises and open questions on one page",
+          "don’t contact guests or edit the invite"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where do i paste a grok bot prompt?",
+      "md": "**send it in a private chat with your bot.**[^4] these steps use the grok bot desktop app on macos, windows or linux.[^2]\n\n1. choose **Connect apps** in the sidebar. find and add the [apps you need](/guides/grok-bot-connectors) for the job.[^3]\n2. choose **Authorize** or **Authenticate** when asked. finish signing in through your browser. look for the app under **Installed**.[^3]\n3. select your bot in the sidebar. type `@` to attach the app, then paste your prompt.[^4][^commands.grok-bot-connectors.attach_app]"
+    },
+    {
+      "h": "how do i get a morning brief with only overnight changes?",
+      "md": "**in the morning, ask what changed overnight and what needs you today.**[^commands.grok-bot-prompts.morning_briefing] swap in your slack channel. add yesterday’s sign-off time, your time zone and a link to the project brief below the prompt.[^4]\n\n```text\nread gmail, google calendar, #team in slack and the\ngoogle drive brief linked below. since i signed off\nyesterday, what changed that needs my decision today?\ncombine repeats. show what changed, the deadline and\na source link. name any source you couldn't read.\nreply here only. don't post or edit anything.\n```\n\nif the brief comes back empty, ask which sources it reached. a quiet night and a disconnected inbox can look the same."
+    },
+    {
+      "h": "can grok bot leave replies in gmail drafts?",
+      "md": "**yes. ask for the list in chat and the drafts in gmail.**[^3][^commands.grok-bot-prompts.inbox] a draft saved in gmail keeps your signature. skip the extra sign-off.[^commands.grok-bot-connectors.gmail_signature]\n\n```text\ngroup unread gmail threads here by reply due today,\nreply later or no reply needed. quote each deadline.\nflag requests with no date.\nsave gmail drafts only for replies due today.\nskip threads that already have a draft. leave off the\nsign-off. don't send, archive or label anything.\n```\n\n**in chat**, look for **Needs approval** on an editable draft card.[^4] grok bot drafts outgoing messages for review by default.[^commands.grok-bot-safety-approvals.draft_default] if you turned drafts off for that bot, ask it to turn them back on before you start.[^4]\n\n**in gmail**, look for the saved replies in the mailbox you connected. gmail connects one mailbox at a time.[^commands.grok-bot-connectors.gmail_mailbox] to switch, disconnect it and authorize the other mailbox.[^3]"
+    },
+    {
+      "h": "how do i catch launches and price changes each week?",
+      "md": "**ask for launch links and a dated price before and after each change.**[^commands.grok-bot-prompts.competitors] paste the links and last week’s report if you have it.[^4]\n\n```text\nread the pricing pages and release notes for the three\ncompanies linked below. link to this week's launches.\ncompare prices with last week's report. match plan,\ncurrency and billing period. date and link both prices.\nif there's no earlier price, list today's as a starting\npoint. reply here only. don't publish anything.\n```\n\nthe routine’s **Test** button runs the job for real. it can change files, call connected tools and use up part of your allowance.[^commands.grok-bot-routines.test]\n\nonce the comparison looks right, ask grok bot to [repeat it every friday](/guides/grok-tasks) using the previous report.[^8]\n\nclick the bot’s name above the chat. under **Details**, select the routine and read **When to run**. choose **Edit** if the timing is wrong.[^8] a new schedule waits for the next run time.[^commands.grok-bot-routines.first_run]\n\nyour primary bot can switch an active routine that only reports its findings to an event trigger without asking. you could get reports more than once a week.[^commands.grok-bot-initiative.trigger_change]\n\napproval requests from routines expire after 30 minutes.[^5] requests for work you started in chat have no timer.[^commands.grok-bot-safety-approvals.chat_card_timer]"
+    },
+    {
+      "h": "how do i compare flights and hotels without booking?",
+      "md": "**ask for a shortlist that ends before checkout.**[^commands.grok-bot-prompts.travel] swap in your destination and preferred neighborhood.\n\n```text\nask for my departure airport, dates and budget first.\nuse public sites to compare flights to austin and hotels\nnear downtown. skip overnight flights.\nshow two options with arrival times, links and the total\nfor flights and the full stay. flag any missing fees.\ndon't sign in, hold a room, book or pay.\n```\n\na card saved in **Vault** can fill in at checkout without asking each time.[^commands.grok-bot-safety-approvals.vault_card] if you want to approve every payment, keep your card out of **Vault**.\n\nleave **Securely save to Bot's vault** unchecked.[^9] if the form has no checkbox, don’t submit it. it saves the card straight to **Vault**.[^commands.grok-bot-safety-approvals.vault_form_save]\n\non grok bot 0.75.2 or later, go to **Settings → Vault**, select a saved card and choose **Remove**.[^9]"
+    },
+    {
+      "h": "what goes in a one-page meeting brief?",
+      "md": "**list who’s attending, what you last discussed and what’s still open.**[^commands.grok-bot-prompts.meeting] change the meeting time and attach your notes in chat.[^4]\n\n```text\nfind today's 2 pm meeting in google calendar. if several\nmatch, ask which one. use the invite, my attached notes\nand the latest gmail thread with the guests.\non one page, list the decision, attendees, last agreement\nand open questions. link each promise to its source.\ndon't contact guests or change the invite.\n```\n\nif a proposal appears as a promise, ask for the exact line where the other person agreed. move it back to open questions if there isn’t one."
+    },
+    {
+      "h": "when should i add an ask first rule?",
+      "md": "**add a rule before a job could send mail, publish a post or spend money.**[^5] **Auto-review** is on by default.[^commands.grok-bot-safety-approvals.default] most actions run without asking you.[^5]\n\n1. on desktop, go to **Settings → General**. under **Bot**, leave **Auto-review** on and choose **Custom rules**.[^5]\n2. under **When Grok Bot wants to:**, enter a single action such as `send email from gmail`.[^5][^6]\n3. under **It should:**, choose **Ask first** and press **Add Rule**.[^5]\n\na model decides what matches, so a rule can miss an action.[^commands.grok-bot-safety-approvals.ask_first] when a rule catches one, the approval card offers **Allow** and **Not now**.[^commands.grok-bot-safety-approvals.rule_card] turning off **Auto-review** hides your custom rules and stops using them.[^commands.grok-bot-safety-approvals.rules_off]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why can’t grok bot read gmail when it says added?",
+      "a": "**Added** confirms installation. you may still need to sign in.[^commands.grok-bot-connectors.added_status] on desktop, choose **Connect apps** and select gmail. for **Needs auth** or **Disconnected**, choose **Authenticate** and finish in your browser. once it says **Connected**, send a new message asking it to try again.[^7]"
+    },
+    {
+      "q": "can i reuse a grok bot prompt without scheduling it?",
+      "a": "yes. ask the bot to save the steps, sources and stop rule as a skill.[^8] give the skill a name and ask for it by name next time.[^commands.grok-bot-routines.skill_by_name] a routine sets when the work runs.[^8]"
+    },
+    {
+      "q": "how do i stop grok bot halfway through a task?",
+      "a": "message the bot directly with `Stop now`. that won’t undo actions it already took.[^commands.grok-bot-prompts.stop_now] closing your laptop leaves cloud work running.[^commands.grok-bot-what-it-is.works_offline]"
+    },
+    {
+      "q": "which x subscription plans include grok bot?",
+      "a": "premium, super and ultra include grok bot. plus doesn’t.[^10] each routine run uses some of your allowance.[^8] after the shared weekly pool runs out, [extra usage](/guides/grok-bot-pricing) can draw on prepaid credits.[^10]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok bot use cases and starter prompts",
+      "url": "https://docs.grok.com/grok-bot/use-cases",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot desktop setup and first task",
+      "url": "https://docs.grok.com/grok-bot/get-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot app connections, gmail drafts and calendar access",
+      "url": "https://docs.grok.com/grok-bot/computer-and-apps",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot chat, draft cards and stopping work",
+      "url": "https://docs.grok.com/grok-bot/chat-and-collaboration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot approval cards and custom rules",
+      "url": "https://docs.grok.com/grok-bot/approvals-security-and-privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how grok bot decides which actions need approval",
+      "url": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot fixes for app sign-in and connection errors",
+      "url": "https://docs.grok.com/grok-bot/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot skills and scheduled routines",
+      "url": "https://docs.grok.com/grok-bot/skills-routines-and-automations",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot vault and saved payment cards",
+      "url": "https://docs.grok.com/grok-bot/vault",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot plans, weekly usage and cloud work",
+      "url": "https://docs.grok.com/grok-bot/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "when grok bot reads connected apps without a request",
+      "url": "https://docs.grok.com/grok-bot/initiative",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

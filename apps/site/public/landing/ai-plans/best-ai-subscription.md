@@ -86,7 +86,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 we compared prices, included tools and usage limits on the vendors' own pages. we didn't score the answers.
 
-see also: [chatgpt pricing](https://dusk.bot/ai-plans/chatgpt), [muse pricing](https://dusk.bot/ai-plans/muse)
+see also: [chatgpt pricing](https://dusk.bot/ai-plans/chatgpt), [perplexity vs chatgpt vs claude](https://dusk.bot/vs/perplexity-vs-chatgpt-vs-claude)
 
 ## why am i paying for api use on top of my subscription?
 
@@ -124,29 +124,29 @@ none of these plans covers every task without limits. on chatgpt plus, you can s
 
 ## sources
 
-1. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
-2. [claude pricing](https://claude.com/pricing), checked 28 december 2026
-3. [google help: gemini features in workspace](https://support.google.com/docs/answer/13952129?hl=en), checked 28 december 2026
-4. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
-5. [google ai plans](https://gemini.google/subscriptions/), checked 28 december 2026
-6. [grok plans and pricing](https://grok.com/pricing), checked 28 december 2026
-7. [github copilot plans](https://github.com/features/copilot/plans), checked 28 december 2026
-8. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 28 december 2026
-9. [perplexity help: which plan is right for you](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you), checked 28 december 2026
-10. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 28 december 2026
-11. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 28 december 2026
-12. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 28 december 2026
-13. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 28 december 2026
-14. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 28 december 2026
-15. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 28 december 2026
+1. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
+2. [claude pricing](https://claude.com/pricing), checked 29 december 2026
+3. [google help: gemini features in workspace](https://support.google.com/docs/answer/13952129?hl=en), checked 29 december 2026
+4. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
+5. [google ai plans](https://gemini.google/subscriptions/), checked 29 december 2026
+6. [grok plans and pricing](https://grok.com/pricing), checked 29 december 2026
+7. [github copilot plans](https://github.com/features/copilot/plans), checked 29 december 2026
+8. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 29 december 2026
+9. [perplexity help: which plan is right for you](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you), checked 29 december 2026
+10. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 29 december 2026
+11. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 29 december 2026
+12. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
+13. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
+14. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 29 december 2026
+15. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 29 december 2026
 16. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
 17. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 18. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 19. [dusk bot docs: dusk cloud](https://dusk.bot/docs/dusk-cloud)
-20. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 28 december 2026
-21. [antigravity pricing](https://antigravity.google/pricing), checked 28 december 2026
-22. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 28 december 2026
-23. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 28 december 2026
+20. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 29 december 2026
+21. [antigravity pricing](https://antigravity.google/pricing), checked 29 december 2026
+22. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 29 december 2026
+23. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 29 december 2026
 
 ## read next
 
@@ -155,6 +155,6 @@ none of these plans covers every task without limits. on chatgpt plus, you can s
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
+- [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

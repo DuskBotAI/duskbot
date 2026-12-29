@@ -25,7 +25,7 @@ if you need work to continue while your only computer is off, neither fits. both
 | can i use an api key? [1] [2] | yes, an anthropic console key | no. sign in on pro, max, ultra, team or enterprise |
 | can i approve tool use from my phone? [2] [3] | yes, if the channel relays permission prompts to your chat | yes, in the connected claude app |
 
-see also: [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack), [openclaw on telegram](https://dusk.bot/guides/openclaw-telegram)
+see also: [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack), [claude code with openrouter](https://dusk.bot/guides/claude-code-openrouter)
 
 ## do claude code channels still work if i close the terminal?
 
@@ -205,8 +205,8 @@ anthropic leaves `--channels` out of the help listing during the research previe
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
-- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

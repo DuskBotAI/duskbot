@@ -28,7 +28,7 @@ cursor's [pull request view](https://cursor.com/changelog/05-07-26) shows your t
 | paid yearly | monthly billing only | $80 a year ($6.67 a month) | $300 a year ($25 a month) |
 | usage | a 5-hour limit and a weekly limit, shared with codex | the base weekly pool | 4x plus, per week |
 | coding tool | codex: web, cli, ide and ios | grok build | grok build and grok bot |
-| last read | 28 dec 2026 | 28 dec 2026 | 28 dec 2026 |
+| last read | 29 dec 2026 | 29 dec 2026 | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -38,7 +38,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 grok premium gives you 4 times the weekly allowance of grok plus. grok build shares that allowance with grok chat and, on premium, with xai's agent app grok bot. [4]
 
-see also: [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor), [claude code vs codex](https://dusk.bot/ai-plans/claude-code-vs-codex)
+see also: [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor), [cursor vs claude code vs codex](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 
 ## is chatgpt plus worth adding if i keep grok premium?
 
@@ -65,7 +65,7 @@ each hour assumes 3 million input tokens, 92% from cache, and 40,000 output toke
 3. select the codex icon. if it's missing, run `Codex: Open Codex Sidebar` from the command palette.
 4. choose **Sign in with ChatGPT**. an api key puts the work on a separate bill. [1]
 
-openai also lists apps such as opencode that can use your chatgpt plan directly. they draw on your existing allowance. [7]
+openai also lists apps such as [opencode](https://dusk.bot/ai-plans/codex-vs-opencode) that can use your chatgpt plan directly. they draw on your existing allowance. [7]
 
 ## why can't i use codex after my session resets?
 
@@ -104,27 +104,27 @@ no. chatgpt plus includes [codex](https://dusk.bot/ai-plans/codex) in your termi
 ## sources
 
 1. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
-2. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 28 december 2026
-3. [cursor pricing (opens grok pricing)](https://cursor.com/pricing), checked 28 december 2026
-4. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 28 december 2026
-5. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 28 december 2026
-6. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 28 december 2026
-7. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 28 december 2026
-8. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
+2. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 29 december 2026
+3. [cursor pricing (opens grok pricing)](https://cursor.com/pricing), checked 29 december 2026
+4. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 29 december 2026
+5. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 29 december 2026
+6. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 29 december 2026
+7. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 29 december 2026
+8. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
 9. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 10. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-11. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 28 december 2026
-12. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 28 december 2026
-13. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
-14. [grok plans and pricing](https://grok.com/pricing), checked 28 december 2026
+11. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 29 december 2026
+12. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
+13. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
+14. [grok plans and pricing](https://grok.com/pricing), checked 29 december 2026
 
 ## read next
 
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
-- [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
-- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
-- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
-- [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
+- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
+- [**how do i set up perplexity mcp?** bring search into your editor or tools into chat.](https://dusk.bot/guides/perplexity-mcp)
+- [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
+- [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
+- [**is github copilot the same as microsoft copilot?** one name. separate accounts and bills.](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot)
+- [**gpt-5.6 sol vs claude fable 5** one code review, four api bills.](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -59,7 +59,7 @@ say you upload a list of invoices. an instant text reply pointing out duplicate 
 
 the chat shows which reasoning level chatgpt used. [1] that level can stay on for follow-ups. switch back to instant before your next quick question. [2]
 
-on pro, chatgpt shares an allowance with codex, openai's coding tool. the same rule covers standard and premium seats in eligible self-serve business workspaces. openai is rolling out shared usage to plus. [5]
+on pro, chatgpt shares an allowance with [codex, openai's coding tool](https://dusk.bot/vs/chatgpt-work-vs-codex). the same rule covers standard and premium seats in eligible self-serve business workspaces. openai is rolling out shared usage to plus. [5]
 
 generating images and using voice on the web or mobile also count. [2] [3] a deep research report can use your allowance even if you start on instant. [1]
 
@@ -123,7 +123,7 @@ no. even the free plan supports one-time reminders and daily [scheduled tasks](h
 10. [chatgpt help: file uploads](https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt), checked 28 december 2026
 11. [chatgpt help: what is chatgpt](https://help.openai.com/en/articles/12677804-what-is-chatgpt-faq), checked 28 december 2026
 12. [chatgpt docs: chat and work](https://learn.chatgpt.com/docs/whats-new/chat-and-work), checked 28 december 2026
-13. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
+13. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
 14. [chatgpt help: does chatgpt tell the truth](https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth), checked 28 december 2026
 15. [chatgpt help: scheduled tasks](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt), checked 28 december 2026
 
@@ -134,6 +134,6 @@ no. even the free plan supports one-time reminders and daily [scheduled tasks](h
 - [**when does codex usage reset?** find your reset time before you spend one.](https://dusk.bot/guides/codex-usage-reset)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 - [**claude vs chatgpt: which should you use?** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
-- [**microsoft copilot vs chatgpt** start with where your files live.](https://dusk.bot/vs/copilot-vs-chatgpt)
+- [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

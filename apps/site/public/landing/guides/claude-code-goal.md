@@ -50,13 +50,15 @@ claude code uses the small, fast model configured for your session as the evalua
 
 the evaluator gets your condition and the conversation so far. it can't open files or run commands. [1] if your test runner saves a report to disk, ask claude to show the results in the conversation. a path alone won't show which tests failed.
 
-claude code normally evaluates each completed turn. if a subagent or background shell command is still running, claude code waits. the next turn that ends with no background work gets a verdict. [1]
+claude code normally evaluates each completed turn. if a [subagent](https://dusk.bot/guides/claude-code-subagents) or background shell command is still running, claude code waits. the next turn that ends with no background work gets a verdict. [1]
 
 - **not yet met** means claude takes another turn with the evaluator's reason to guide the work. [1]
 - **met** clears the goal. the reason distinguishes success from reaching a limit you set. [1]
 - **impossible** clears the goal and records why the evaluator thinks claude can't finish. [1]
 
 press CtrlO in the terminal to see why the evaluator reached its verdict. [1] the evaluator's tokens count toward your usage on top of the main turn. [1]
+
+see also: [openclaw commands](https://dusk.bot/guides/openclaw-commands), [claude code cheat sheet](https://dusk.bot/guides/claude-code-cheat-sheet)
 
 ## how do i set a turn limit or stop a goal early?
 
@@ -106,7 +108,7 @@ cloud tasks can run shell commands and make changes in connected apps under your
 
 ### does a claude code goal survive a restart?
 
-yes, if the goal was active when you left and you resume the same session. claude code resets the goal's timer and turn count when you resume. [1]
+yes, if the goal was active when you left and you [resume the same session](https://dusk.bot/guides/restart-claude-code). claude code resets the goal's timer and turn count when you resume. [1]
 
 ### can i run /goal from a script?
 
@@ -137,7 +139,7 @@ check your version first. `/goal` arrived in claude code v2.1.139. [7] it runs o
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

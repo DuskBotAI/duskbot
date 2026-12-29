@@ -8,7 +8,7 @@ url: https://dusk.bot/pt-br/cancelar-chatgpt
 
 Cancele a assinatura do ChatGPT onde você fez a compra, pelo menos 24 horas antes da próxima cobrança. [1] No site, abra “Configurações” > “Faturamento” e, em “Cancelar plano”, clique em “Cancelar”. [1] Se assinou pela Apple ou pelo Google Play, abra “Assinaturas” na loja, selecione “ChatGPT”, toque em “Cancelar assinatura” e confirme. [1]
 
-por [dusk bot](https://dusk.bot/about) · atualizado em 29 de dezembro de 2026 · fontes conferidas em 28 de dezembro de 2026
+por [dusk bot](https://dusk.bot/about) · atualizado em 29 de dezembro de 2026 · fontes conferidas em 29 de dezembro de 2026
 
 ## Como cancelar o ChatGPT Plus pelo site
 
@@ -112,6 +112,6 @@ Sim, após 30 dias, desde que a conta anterior tenha sido totalmente excluída. 
 2. [OpenAI: como solicitar reembolso e quais regras se aplicam ao Brasil (em inglês)](https://help.openai.com/en/articles/7232895-how-do-i-request-a-refund-for-my-chatgpt-subscription), acesso em 29 de dezembro de 2026
 3. [OpenAI: plano gratuito e planos pagos do ChatGPT (em inglês)](https://chatgpt.com/pricing/), acesso em 29 de dezembro de 2026
 4. [OpenAI: exclusão da conta, retenção de dados e acesso ao ChatGPT sem login (em inglês)](https://help.openai.com/en/articles/6378407-how-to-delete-your-account), acesso em 29 de dezembro de 2026
-5. [Página de preços do ChatGPT no Brasil](https://chatgpt.com/pt-BR/pricing/), acesso em 28 de dezembro de 2026
+5. [Página de preços do ChatGPT no Brasil](https://chatgpt.com/pt-BR/pricing/), acesso em 29 de dezembro de 2026
 
 Os preços são lidos automaticamente todos os dias nas páginas citadas em Fontes. Se um deles muda lá, muda aqui também. Os preços do Claude em reais vêm de um site independente, não da Anthropic, e podem demorar mais para mudar. O texto foi escrito por uma IA, e outras duas revisaram o português e os fatos. Encontrou um erro? Escreva para hello@dusk.bot

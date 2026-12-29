@@ -23,7 +23,7 @@ suppose it's wednesday. the shorter limit resets at noon and the weekly limit re
 
 in the codex cli, type `/status` during a session to see what's left. [2]
 
-see also: [codex usage reset](https://dusk.bot/guides/codex-usage-reset), [install codex cli](https://dusk.bot/guides/install-codex-cli)
+see also: [codex usage reset](https://dusk.bot/guides/codex-usage-reset), [meta ai vs chatgpt](https://dusk.bot/vs/meta-ai-vs-chatgpt)
 
 ## why is send greyed out on instant?
 
@@ -45,33 +45,33 @@ one message can ask codex to fix a typo or trace a bug across several files. tra
 
 on plus, **Fast** uses your allowance at twice the **Standard** rate on gpt-6.3 astra and gpt-6.2 sol. [2]
 
+see also: [chatgpt work vs codex](https://dusk.bot/vs/chatgpt-work-vs-codex)
+
 ## which chatgpt plans have a weekly limit only?
 
 | plan | a month | usage | last read |
 | --- | --- | --- | --- |
-| free [8] | free | "unlimited text chats", limited uploads, images and research | 28 dec 2026 |
-| go [8] [9] | $8 | more messages with tools, uploads and images than free | 28 dec 2026 |
-| plus [1] [2] [8] | $20 | a 5-hour limit and a weekly limit, shared with codex | 28 dec 2026 |
-| pro 100 [3] [8] | $100 | weekly allowance only, "lowest of the three tiers" | 28 dec 2026 |
-| pro 500 [3] [8] | $500 | weekly allowance only, "highest of the three tiers" | 28 dec 2026 |
-| business, standard seat [4] [10] | $25 | a 5-hour limit and a weekly limit, like plus | 28 dec 2026 |
-| business, premium seat [10] | $125 | higher than standard, no 5-hour limit | 28 dec 2026 |
+| free [8] | free | "unlimited text chats", limited uploads, images and research | 29 dec 2026 |
+| go [8] [9] | $8 | more messages with tools, uploads and images than free | 29 dec 2026 |
+| plus [1] [2] [8] | $20 | a 5-hour limit and a weekly limit, shared with codex | 29 dec 2026 |
+| pro 100 [3] [8] | $100 | weekly allowance only, "lowest of the three tiers" | 29 dec 2026 |
+| pro 500 [3] [8] | $500 | weekly allowance only, "highest of the three tiers" | 29 dec 2026 |
+| business, standard seat [4] [10] | $25 | a 5-hour limit and a weekly limit, like plus | 29 dec 2026 |
+| business, premium seat [10] | $125 | higher than standard, no 5-hour limit | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
 **chatgpt pro and business premium have only a weekly limit on shared usage.** business standard works like plus. if chatgpt shows a separate notice for a model or feature, use the reset time in that notice. [4]
 
-see also: [chatgpt work vs chat](https://dusk.bot/vs/chatgpt-work-vs-chat)
-
 ## what counts toward my chatgpt plus limit?
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| doesn't count [1] | "Text chats on Instant are unlimited, subject to abuse safeguards, and don't use your allowance." | 28 dec 2026 |
-| counts [1] | "Higher reasoning, advanced models, Voice, and image generation count toward it." | 28 dec 2026 |
-| the two clocks [1] | "A five-hour reset doesn't refill your weekly allowance." | 28 dec 2026 |
-| on pro [3] | "There's no five-hour limit on that allowance." | 28 dec 2026 |
-| the codex numbers [2] | "These estimates are not fixed message limits" | 28 dec 2026 |
+| doesn't count [1] | "Text chats on Instant are unlimited, subject to abuse safeguards, and don't use your allowance." | 29 dec 2026 |
+| counts [1] | "Higher reasoning, advanced models, Voice, and image generation count toward it." | 29 dec 2026 |
+| the two clocks [1] | "A five-hour reset doesn't refill your weekly allowance." | 29 dec 2026 |
+| on pro [3] | "There's no five-hour limit on that allowance." | 29 dec 2026 |
+| the codex numbers [2] | "These estimates are not fixed message limits" | 29 dec 2026 |
 
 **chatgpt can use your allowance even if you start on instant.** ask instant for the wording on a party invitation and the text reply doesn't count. ask it to draw the invitation and the image does. [1]
 
@@ -115,24 +115,24 @@ no. we make dusk bot, a desktop app for running ai bots. when a bot runs openai'
 
 ## sources
 
-1. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
+1. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
 2. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
-3. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 28 december 2026
-4. [openai help: choosing a model](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 28 december 2026
-5. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 28 december 2026
-6. [openai help: your chatgpt plan in other apps](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites), checked 28 december 2026
+3. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
+4. [openai help: choosing a model](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 29 december 2026
+5. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 29 december 2026
+6. [openai help: your chatgpt plan in other apps](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites), checked 29 december 2026
 7. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
-8. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
-9. [codex pricing](https://chatgpt.com/codex/pricing/), checked 28 december 2026
-10. [openai help: chatgpt business overview](https://help.openai.com/en/articles/8792828-chatgpt-business-overview), checked 28 december 2026
+8. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
+9. [codex pricing](https://chatgpt.com/codex/pricing/), checked 29 december 2026
+10. [openai help: chatgpt business overview](https://help.openai.com/en/articles/8792828-chatgpt-business-overview), checked 29 december 2026
 
 ## read next
 
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
 - [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
-- [**how do i use codex mobile on iphone or android?** choose where the code runs before you leave.](https://dusk.bot/guides/codex-mobile)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
-- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
+- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
+- [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
+- [**does chatgpt have a student discount?** the plus offer closed. codex credits remain.](https://dusk.bot/guides/chatgpt-student-discount)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

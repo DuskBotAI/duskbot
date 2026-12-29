@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/grok
 
 grok has a $0 plan with limited chat and image generation. [1] in the us, plus costs $8 a month, premium $30, super $100 and ultra $200. [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/grok#how-made) · [Deutsch](https://dusk.bot/de/grok-kosten)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/grok#how-made) · [Deutsch](https://dusk.bot/de/grok-kosten)
 
 premium is the first plan with grok bot, xai's agent app. [1] paying yearly saves about 17% on any paid personal plan. [2]
 
@@ -16,11 +16,11 @@ premium is the first plan with grok bot, xai's agent app. [1] paying yearly save
 
 | plan | a month | paid yearly | usage | coding tool | last read |
 | --- | --- | --- | --- | --- | --- |
-| free [1] [2] | free | - | limited | grok build, limited | 28 dec 2026 |
-| plus [1] [2] | $8 | $80 a year ($6.67 a month) | the base weekly pool | grok build | 28 dec 2026 |
-| premium [1] [2] | $30 | $300 a year ($25 a month) | 4x plus, per week | grok build and grok bot | 28 dec 2026 |
-| super [1] [2] | $100 | $1,000 a year ($83.33 a month) | 15x plus, per week | grok build and grok bot | 28 dec 2026 |
-| ultra [1] [2] | $200 | $2,000 a year ($166.67 a month) | 50x plus, per week | grok build and grok bot | 28 dec 2026 |
+| free [1] [2] | free | - | limited | grok build, limited | 29 dec 2026 |
+| plus [1] [2] | $8 | $80 a year ($6.67 a month) | the base weekly pool | grok build | 29 dec 2026 |
+| premium [1] [2] | $30 | $300 a year ($25 a month) | 4x plus, per week | grok build and grok bot | 29 dec 2026 |
+| super [1] [2] | $100 | $1,000 a year ($83.33 a month) | 15x plus, per week | grok build and grok bot | 29 dec 2026 |
+| ultra [1] [2] | $200 | $2,000 a year ($166.67 a month) | 50x plus, per week | grok build and grok bot | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -42,8 +42,6 @@ september to may     9 × $30 = $270
 full year monthly   12 × $30 = $360
 full year up front             $300
 ```
-
-see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
 
 ## which grok plan gives the most usage per dollar?
 
@@ -72,6 +70,8 @@ to manage extra charges, open [Billing & invoices](https://grok.com/dashboard/bi
 
 - **Auto Top-up** charges your card when your balance runs low. it stays off until you turn it on and save it. [5]
 - **Monthly additional usage limit** caps how much credit you use. you can still buy more than that amount. leave the limit blank and there's no cap. [5]
+
+see also: [grok heavy](https://dusk.bot/guides/grok-heavy), [grok 5 release date](https://dusk.bot/guides/grok-5-release-date)
 
 ## do i have to switch from supergrok?
 
@@ -111,22 +111,22 @@ at standard global rates, grok 4.7 costs $2 per million input tokens and $6 per 
 
 ## sources
 
-1. [grok plans and pricing](https://grok.com/pricing), checked 28 december 2026
-2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 28 december 2026
-3. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 28 december 2026
-4. [claude pricing](https://claude.com/pricing), checked 28 december 2026
-5. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 28 december 2026
+1. [grok plans and pricing](https://grok.com/pricing), checked 29 december 2026
+2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 29 december 2026
+3. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 29 december 2026
+4. [claude pricing](https://claude.com/pricing), checked 29 december 2026
+5. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 29 december 2026
 6. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 7. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-8. [xai api pricing](https://docs.x.ai/developers/pricing), checked 28 december 2026
+8. [xai api pricing](https://docs.x.ai/developers/pricing), checked 29 december 2026
 
 ## read next
 
-- [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
-- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
-- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
-- [**which ai assistant is best for you?** what each does for $0 and where it stops.](https://dusk.bot/guides/best-ai-assistant)
-- [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
+- [**is grok free?** chat and images have limits. video costs extra.](https://dusk.bot/guides/is-grok-free)
+- [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
+- [**how do i log in to grok?** get back to your chats and paid plan.](https://dusk.bot/guides/grok-login)
+- [**why is grok not working?** save your prompt before you reload.](https://dusk.bot/guides/grok-not-working)
+- [**how do i use grok for the first time?** four prompts for your first ten minutes.](https://dusk.bot/guides/how-to-use-grok)
+- [**is grok better than gemini?** pick the one closest to your information.](https://dusk.bot/vs/grok-vs-gemini)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -26,9 +26,11 @@ claude code starts with your organization's instructions, then your preferences.
 | as needed [1] | topic files beside `MEMORY.md` | notes claude writes about your preferences, corrections, project decisions and where to find outside information |
 | in a subfolder [1] | nested `CLAUDE.md` and `CLAUDE.local.md` | extra instructions once claude reads, writes or edits another file in that subfolder |
 
+see also: [claude code rules](https://dusk.bot/guides/claude-code-rules)
+
 ## how do i see which files claude code loaded?
 
-in a new claude code session, use this slash command to see which files loaded at startup. [1]
+in a new claude code session, use this [slash command](https://dusk.bot/guides/claude-code-cheat-sheet) to see which files loaded at startup. [1]
 
 ```
 /context all
@@ -40,6 +42,8 @@ look under **memory files** for the path you expected. the `/memory` menu also l
 - **file present, rule ignored?** look for a conflicting line in a parent folder. claude code keeps both instructions and may follow either one. writing the opposite in `CLAUDE.local.md` won't reliably cancel a team rule. [1]
 
 commands from the docs, read 28 december 2026. [2]
+
+see also: [claude code /compact](https://dusk.bot/guides/claude-code-compact)
 
 ## what does claude code auto memory save on its own?
 
@@ -54,7 +58,7 @@ claude writes a separate markdown file for each note. the `type` field near the 
 
 claude skips details it can read from the code or `CLAUDE.md` files. asking claude to remember something saves it in your auto memory. [1] if the whole team needs the correction, add it to the project's `CLAUDE.md` and commit the file.
 
-see also: [agent memory](https://dusk.bot/glossary/agent-memory), [obsidian](https://dusk.bot/integrations/obsidian)
+see also: [openclaw memory](https://dusk.bot/guides/openclaw-memory)
 
 ## where does claude code store auto memory?
 
@@ -87,6 +91,8 @@ for a single session, pass this environment variable to the claude code process.
 ```
 CLAUDE_CODE_DISABLE_AUTO_MEMORY=1
 ```
+
+see also: [claude code settings](https://dusk.bot/guides/claude-code-settings)
 
 ## how do i trim a long claude.md?
 
@@ -142,7 +148,7 @@ claude code looks for build steps, tests and project conventions. if a `CLAUDE.m
 
 ### does claude code read agents.md if i have a claude.local.md?
 
-no. by default, a `CLAUDE.local.md` in your starting folder or a parent folder stops claude code from reading `AGENTS.md` directly. a project `CLAUDE.md` or `.claude/CLAUDE.md` has the same effect. to use both instruction files, put `@AGENTS.md` on its own line in the same folder's `CLAUDE.md` file. [1]
+no. by default, a `CLAUDE.local.md` in your starting folder or a parent folder stops claude code from reading `AGENTS.md` directly. a project `CLAUDE.md` or `.claude/CLAUDE.md` has the same effect. to [use both instruction files](https://dusk.bot/guides/claude-md-vs-agents-md), put `@AGENTS.md` on its own line in the same folder's `CLAUDE.md` file. [1]
 
 ### does clearing the conversation erase claude code memory?
 
@@ -176,7 +182,7 @@ claude code looks for the managed file in a system folder. your organization can
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

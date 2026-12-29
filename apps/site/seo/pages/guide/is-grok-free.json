@@ -1,0 +1,235 @@
+{
+  "path": "/guides/is-grok-free",
+  "type": "guide",
+  "title": "Is Grok free? What you get on Free, Plus and Premium",
+  "nav": "is grok free?",
+  "h1": "is grok free?",
+  "description": "Grok has a free plan for chat and images. See when Plus is enough, why video needs Premium and how to avoid a surprise charge.",
+  "keyword": "is grok free",
+  "keywords": [
+    "is grok free",
+    "is grok ai free",
+    "grok free plan",
+    "grok free limits"
+  ],
+  "answer": "yes, you can use grok for free on [grok.com](https://grok.com), in the ios and android apps, or on x.[^1][^4] the free plan limits chat, image generation and grok build.[^1] grok's pricing and usage guides give no fixed message count for free chat.[^1][^3] video generation and grok bot both start with the x subscription's premium plan.[^1][^2]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "grok",
+    "pricing",
+    "usage limits",
+    "x"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/grok-free-trial",
+    "/ai-plans/grok-limits",
+    "/guides/grok-video-generator"
+  ],
+  "art": {
+    "props": [
+      "s-coins",
+      "p-bubbles"
+    ],
+    "bubble": "can i keep chatting?",
+    "label": "Grok"
+  },
+  "og_line": "chat and images have limits. video costs extra.",
+  "sections": [
+    {
+      "h": "how do i use grok on x without paying?",
+      "md": "**a standard x account is enough to ask grok a question.**[^2][^4]\n\n1. visit [x.com](https://x.com) or open the x app on iphone or android.[^4]\n2. select the **{{products.grok-on-x.navigation}}**.[^products.grok-on-x.navigation]\n3. type a question or pick one of the suggestions.[^4]\n\ngrok decides when to search public x posts and the web.[^4] say you've seen a post about a last-minute change of concert venue. paste the public post with this request.\n\n```\nfind the latest venue announcement for this show. compare the organizer's most recent post on x with the venue's events calendar. give me both links and the date of each update. flag anything they disagree on.\n```\n\nopen the original announcement before you head out. grok can miss context or summarize a post incorrectly.[^4]"
+    },
+    {
+      "h": "how many messages can i send before grok stops answering?",
+      "md": "**look for a reset time in the chat itself.**[^products.grok-usage.limit_card]\n\nthe pricing table gives no daily message or image count.[^1] free chat resets on its own schedule, separate from the weekly allowance on paid plans.[^5]\n\nwhat you do next depends on the notice you see.\n\n- **usage limit.** the card shows when your limit resets. wait until then to continue.[^products.grok-usage.limit_card][^5]\n- **at capacity.** leave the chat open. the wait card resumes on its own when grok has room.[^products.grok-usage.capacity_card]\n\nalready paying? open **{{products.grok-usage.usage_path}}** on the web or mobile.[^products.grok-usage.usage_path] see [grok usage limits](/ai-plans/grok-limits) for paid allowances, resets and extra credit charges."
+    },
+    {
+      "h": "when is grok plus worth paying for?",
+      "md": "**try the edit you need before you buy a plan.** grok offers precise edit tools on every plan, including color changes and edits to several parts of an image.[^6]\n\nsay you're making the concert poster. ask grok to create the image in chat.[^5] if the poster needs a different color, try **Colors** in **Precise Edit**.[^6] if you see **Text Edit (beta)**, you can also try changing the lettering.[^6] a change to the poster alone is a poor reason to subscribe.\n\neven on paid plans, there's no setting to remove the grok watermark from generated images.[^5]\n\nif you regularly run out of requests while revising posters and captions, try plus at {{plans.grok.plus.month}} a month.[^1][^2] if the job calls for a [video invitation](/guides/grok-video-generator), skip plus. you'll need premium or higher to generate the clip.[^1] {{products.grok-plans.latest_models_tier}} is also the first plan to list the latest grok models.[^1]\n\nbuilding the ticket site too? grok build and chat draw from the same paid weekly allowance.[^3] a long coding task can use far more of it than a chat message.[^5] premium gives you {{plans.grok.premium.usage_x}} times the weekly allowance of plus.[^2]"
+    },
+    {
+      "h": "how do i stay on free without a surprise charge?",
+      "md": "**on [grok's pricing screen](https://grok.com/pricing), choose get started under free.**[^1]\n\n- **someone sent you a trial link.** the premium trial lasts {{products.grok-trial.duration}}, then charges your card every month until you cancel.[^products.grok-trial.duration][^10] it's for {{products.grok-trial.eligibility}}.[^products.grok-trial.eligibility] skip that checkout if you want the regular free plan.[^1]\n- **you already started the referral trial.** look for the reminder {{products.grok-trial.reminder_notice}} before your first charge.[^products.grok-trial.reminder_notice] if you don't want to pay, [cancel before the trial ends](/guides/grok-free-trial).[^10] premium stops the moment you cancel, so save anything you need first.[^10]\n- **you already subscribe.** cancel at least {{products.grok-billing.renewal_notice}} before renewal to avoid another charge.[^products.grok-billing.renewal_notice] if grok bills you directly, open [Billing & invoices](https://grok.com/dashboard/billing).[^9] open the options on your current plan and follow the prompts to cancel.[^9] if you subscribed through x, apple or google play, cancel there instead.[^9]\n- **you bought extra credits.** leave **auto top-up** off if you don't want grok to buy more when your balance runs low.[^3][^5] look under **{{products.grok-usage.top_up_invoices}}** for invoices from automatic purchases.[^products.grok-usage.top_up_invoices]\n\n**already paid but seeing an upgrade prompt?** before buying again, sign in with the same account and login method you used at checkout.[^5]\n\nfor benefits from an existing x subscription, open grok.com and go to **{{products.grok-account.connect_x_path}}** with a personal x account.[^products.grok-account.connect_x_path][^7] x says organization-managed accounts, including affiliates, can't connect.[^7] finish signing in on x so grok can retrieve your subscription status.[^5]\n\non an x premium business account, or an affiliate of one? you can claim the premium plan at no extra charge in x's [premium hub](https://x.com/i/premium).[^11]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i talk to grok for free?",
+      "a": "yes, grok has a free voice allowance.[^5] tap the waveform in the chat bar to start a conversation. tap **x** to end it.[^5] on paid plans, even the quiet stretches of an open call count toward your weekly usage.[^5]"
+    },
+    {
+      "q": "can i still use grok on x if i turn off model training?",
+      "a": "yes.[^4] in x settings, open **{{products.grok-on-x.training_path}}**.[^products.grok-on-x.training_path] deselect the option that allows training and fine-tuning.[^4] if you give a reply a thumbs up or down, x may still use that conversation for training.[^4]"
+    },
+    {
+      "q": "do i have to switch from supergrok or x premium?",
+      "a": "no. existing supergrok and x premium plans continue until you change or cancel them.[^2] new customers choose from the x subscription plans.[^2] if you decide to switch, x says the change is permanent. even support can't undo it.[^7]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok pricing and feature comparison",
+      "url": "https://grok.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi on the x subscription plans and prices",
+      "url": "https://docs.grok.com/x-subscription/pricing.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi on weekly usage and extra charges",
+      "url": "https://docs.grok.com/x-subscription/usage-limits.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "x help on using grok and controlling training",
+      "url": "https://help.x.com/en/using-x/about-grok",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok faq on free allowances, billing and sign-in",
+      "url": "https://docs.grok.com/grok/faq.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok release notes on chat notices, image editing and billing",
+      "url": "https://grok.com/product/grok/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "x help on managing and switching subscriptions",
+      "url": "https://help.x.com/en/using-x/x-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi on referral trial eligibility and payment reminders",
+      "url": "https://docs.grok.com/x-subscription/referral-program.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi cancellation instructions by billing provider",
+      "url": "https://docs.grok.com/x-subscription/cancel.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "referral program terms on trial charges and canceling",
+      "url": "https://spacexsi.com/legal/referral-program-terms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi on x subscription eligibility for x business accounts",
+      "url": "https://docs.grok.com/x-subscription/eligibility.md",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "what do grok free, plus and premium include?",
+    "intro": "these are individual plans under the x subscription.[^2] monthly prices exclude taxes and fees.[^1] on paid plans, included usage still has a weekly limit.[^3]",
+    "cols": [
+      "feature",
+      "free",
+      "plus",
+      "premium"
+    ],
+    "rows": [
+      {
+        "label": "monthly price",
+        "cells": [
+          "{{plans.grok.free.month}}",
+          "{{plans.grok.plus.month}}",
+          "{{plans.grok.premium.month}}"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "grok chat",
+        "cells": [
+          "limited",
+          "included",
+          "included"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "image generation",
+        "cells": [
+          "limited",
+          "included",
+          "included"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "video generation",
+        "cells": [
+          "no",
+          "no",
+          "included"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "grok build agent",
+        "cells": [
+          "limited",
+          "included",
+          "included"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "grok bot",
+        "cells": [
+          "no",
+          "no",
+          "included"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "cloud agents and automations",
+        "cells": [
+          "no",
+          "no",
+          "included"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "grok api access",
+        "cells": [
+          "no",
+          "yes, see usage pricing",
+          "yes, see usage pricing"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  }
+}

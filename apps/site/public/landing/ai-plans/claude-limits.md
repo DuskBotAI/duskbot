@@ -24,12 +24,12 @@ if you use up your weekly allowance on tuesday and it resets on thursday, starti
 
 | plan | a month | usage | last read |
 | --- | --- | --- | --- |
-| free [1] | free | "limited usage" every 5 hours and every week | 28 dec 2026 |
-| pro [1] | $20 | the base amount (1x), per 5 hours and per week | 28 dec 2026 |
-| max [1] | $100 | 5x pro, per 5 hours and per week | 28 dec 2026 |
-| ultra [1] | $200 | 10x pro per week, no 5-hour limit on verified accounts | 28 dec 2026 |
-| team, standard seat [1] [5] [10] | $25 | 1.25x pro per session | 28 dec 2026 |
-| team, premium seat [1] [5] [10] | $125 | 6.25x pro per session | 28 dec 2026 |
+| free [1] | free | "limited usage" every 5 hours and every week | 29 dec 2026 |
+| pro [1] | $20 | the base amount (1x), per 5 hours and per week | 29 dec 2026 |
+| max [1] | $100 | 5x pro, per 5 hours and per week | 29 dec 2026 |
+| ultra [1] | $200 | 10x pro per week, no 5-hour limit on verified accounts | 29 dec 2026 |
+| team, standard seat [1] [5] [10] | $25 | 1.25x pro per session | 29 dec 2026 |
+| team, premium seat [1] [5] [10] | $125 | 6.25x pro per session | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -43,7 +43,7 @@ on claude team, the multiples in the table apply per session. some teams also sh
 
 **a holiday offer runs until january 3, 2027 at 4 pm pacific time.** until then, what you use on pro, max, ultra, team or seat-based enterprise counts half as much toward your limits. your account, or your organization, must have been created before december 21, 2026. free plans and usage credits aren't included. [6]
 
-see also: [claude code agent teams](https://dusk.bot/guides/claude-code-agent-teams), [claude code /goal](https://dusk.bot/guides/claude-code-goal), [chatgpt work vs chat](https://dusk.bot/vs/chatgpt-work-vs-chat)
+see also: [claude code /goal](https://dusk.bot/guides/claude-code-goal), [lovable vs claude code](https://dusk.bot/vs/lovable-vs-claude-code)
 
 ## how many messages can i send on claude pro?
 
@@ -59,11 +59,11 @@ your model, effort level and tools also affect how quickly you reach the limit. 
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| the five-hour limit [3] | "The five-hour limit controls how much you can use Claude within a five-hour period. The period starts when you send your first message, and your limit resets in full five hours later." | 28 dec 2026 |
-| the weekly limit [3] | "Weekly limits reset at a fixed time each week that is assigned to your account." | 28 dec 2026 |
-| what shares it [3] | "Note that your usage of all different Claude product surfaces (claude.ai, Claude Code, Claude Desktop, Claude Duet) counts towards the same usage limit." | 28 dec 2026 |
-| fable on max and ultra [1] | "Fable included, up to half your weekly limit" | 28 dec 2026 |
-| can it change? [3] | "We may adjust usage limits at our discretion to manage capacity and ensure fair access to all users." | 28 dec 2026 |
+| the five-hour limit [3] | "The five-hour limit controls how much you can use Claude within a five-hour period. The period starts when you send your first message, and your limit resets in full five hours later." | 29 dec 2026 |
+| the weekly limit [3] | "Weekly limits reset at a fixed time each week that is assigned to your account." | 29 dec 2026 |
+| what shares it [3] | "Note that your usage of all different Claude product surfaces (claude.ai, Claude Code, Claude Desktop, Claude Duet) counts towards the same usage limit." | 29 dec 2026 |
+| fable on max and ultra [1] | "Fable included, up to half your weekly limit" | 29 dec 2026 |
+| can it change? [3] | "We may adjust usage limits at our discretion to manage capacity and ensure fair access to all users." | 29 dec 2026 |
 
 **a morning spent in [claude code](https://dusk.bot/ai-plans/claude-code) leaves less for chat and cowork.** claude duet's automatic morning brief and check-ins count toward your weekly limit only. [3]
 
@@ -95,7 +95,7 @@ if you pay monthly, [moving from pro to max](https://dusk.bot/ai-plans/claude-pr
 
 max includes $100 in api credits each month. those credits can't pay for extra usage in claude, claude code or cowork. [1] [4]
 
-see also: [claude alternatives](https://dusk.bot/alternatives/claude)
+see also: [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code), [claude alternatives](https://dusk.bot/alternatives/claude)
 
 ## questions
 
@@ -117,24 +117,24 @@ yes, if a bot runs claude code under your plan. we make dusk bot, a desktop app 
 
 ## sources
 
-1. [claude pricing](https://claude.com/pricing), checked 28 december 2026
-2. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 28 december 2026
-3. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 28 december 2026
-4. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 28 december 2026
-5. [claude help: what is the team plan](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), checked 28 december 2026
-6. [claude help: holiday 2026 usage](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion), checked 28 december 2026
-7. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 28 december 2026
+1. [claude pricing](https://claude.com/pricing), checked 29 december 2026
+2. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 29 december 2026
+3. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
+4. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 29 december 2026
+5. [claude help: what is the team plan](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), checked 29 december 2026
+6. [claude help: holiday 2026 usage](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion), checked 29 december 2026
+7. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 29 december 2026
 8. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 28 december 2026
 9. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
-10. [claude code](https://claude.com/product/claude-code), checked 28 december 2026
+10. [claude code](https://claude.com/product/claude-code), checked 29 december 2026
 
 ## read next
 
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
+- [**how can i cut my claude code token cost?** a short prompt can carry a long log.](https://dusk.bot/guides/reduce-claude-code-token-usage)
 - [**is claude code free?** the download is free. model access costs money.](https://dusk.bot/guides/use-claude-code-free)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
-- [**claude opus 5 vs opus 4.8** same rates, different ways to spend tokens.](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -20,7 +20,7 @@ keep plus for everyday work. choose pro if the shorter limit keeps interrupting 
 | usage | a 5-hour limit and a weekly limit, shared with codex | weekly allowance only, "lowest of the three tiers" | weekly allowance only, "more than pro 100" | weekly allowance only, "highest of the three tiers" |
 | coding tool | codex: web, cli, ide and ios | codex | codex, ultrafast on one model | codex, ultrafast on more models |
 | api credit a month | none | $100 | $200 | $500 |
-| last read | 28 dec 2026 | 28 dec 2026 | 28 dec 2026 | 28 dec 2026 |
+| last read | 29 dec 2026 | 29 dec 2026 | 29 dec 2026 | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -37,6 +37,8 @@ comparing several bids against a spreadsheet can use more of your allowance than
 
 plain text replies on instant don't use the shared allowance on either plan. if chatgpt switches to higher reasoning, that step counts. [1] [2]
 
+see also: [is chatgpt pro worth it](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
+
 ## when does the api credit pay for the upgrade?
 
 **pro 100 breaks even at $80 a month in eligible api charges you'd pay anyway.** openai bills api use separately on plus. eligible pro 100 subscribers can claim up to $100 a month. [1] [3]
@@ -52,7 +54,7 @@ pro, api  $100 + $100 - $100 = $100
 
 to claim the credit, open **Settings**, then **Billing** and link an api organisation you own. use the same email for both accounts. your paid pro plan must be at least seven days old. [4] openai prorates your first credit for the rest of the billing cycle. unused credit expires when that cycle ends. [3]
 
-see also: [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it), [chatgpt pricing](https://dusk.bot/ai-plans/chatgpt)
+see also: [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
 
 ## should i choose pro 100, pro 200 or pro 500?
 
@@ -97,22 +99,22 @@ not necessarily. if you switch from pro 200 to pro 100 in the same usage week, o
 
 ## sources
 
-1. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
-2. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 28 december 2026
-3. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
-4. [openai docs: api credits for chatgpt plans](https://developers.openai.com/api/docs/guides/chatgpt-api-credits), checked 28 december 2026
-5. [openai help: choosing a model](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 28 december 2026
-6. [claude pricing](https://claude.com/pricing), checked 28 december 2026
+1. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
+2. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
+3. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
+4. [openai docs: api credits for chatgpt plans](https://developers.openai.com/api/docs/guides/chatgpt-api-credits), checked 29 december 2026
+5. [openai help: choosing a model](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 29 december 2026
+6. [claude pricing](https://claude.com/pricing), checked 29 december 2026
 7. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 8. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
 
 ## read next
 
+- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
 - [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
-- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
-- [**claude vs chatgpt: which should you use?** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
+- [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

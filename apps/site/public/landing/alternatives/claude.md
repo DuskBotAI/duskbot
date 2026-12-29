@@ -87,7 +87,7 @@ for a watercolour of your wedding venue, pick chatgpt. [1] claude can draw the s
 
 you must be 18 or older to edit photos in gemini, and availability depends on your app's supported countries and languages. [44]
 
-**on linux**, neither the claude desktop beta nor the chatgpt desktop preview offers screen control. [30] [31] dusk bot offers it in beta on ubuntu 24.04 with xorg. [7] [32] see ai assistants for linux.
+**on linux**, neither the claude desktop beta nor the chatgpt desktop preview offers screen control. [30] [31] dusk bot offers it in beta on ubuntu 24.04 with xorg. [7] [32] see [ai assistants for linux](https://dusk.bot/guides/ai-assistant-for-linux).
 
 a new dusk bot starts on full access. it can change files or click send on your screen without asking. [32]
 
@@ -114,7 +114,7 @@ we used monthly prices, including kimi's international rates in dollars. its chi
 
 ### does mistral keep my chats in europe?
 
-by default, yes. some vibe features temporarily send data outside the eu. [4] mistral trains on personal chats unless you opt out. even then, rating a reply with a comment lets mistral use that exchange to improve its models. [16] for offline chat, download a model in jan. [5]
+by default, yes. some vibe features temporarily send data outside the eu. [4] mistral trains on personal chats unless you opt out. even then, rating a reply with a comment lets mistral use that exchange to improve its models. [16] for [offline chat](https://dusk.bot/guides/best-private-ai), download a model in jan. [5]
 
 ### what can i use instead of claude code without a subscription?
 

@@ -16,16 +16,16 @@ you pay extra only for credit top-ups. enterprise pricing is by quote.
 
 | plan | a month | seats | usage | last read |
 | --- | --- | --- | --- | --- |
-| free [1] | free | one person | "light quota", unlimited tab completions | 28 dec 2026 |
-| pro [1] | $20 | one person | "increased quotas", extra at api pricing | 28 dec 2026 |
-| max [1] | $200 | one person | "significantly higher quotas" | 28 dec 2026 |
-| teams [1] | $80 | up to 100 | shared on-demand credits for the whole team | 28 dec 2026 |
+| free [1] | free | one person | "light quota", unlimited tab completions | 29 dec 2026 |
+| pro [1] | $20 | one person | "increased quotas", extra at api pricing | 29 dec 2026 |
+| max [1] | $200 | one person | "significantly higher quotas" | 29 dec 2026 |
+| teams [1] | $80 | up to 100 | shared on-demand credits for the whole team | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
 **devin pro adds cloud agents and access to every model.** it also raises your agent quota. if you mainly use tab completions and inline edits, stay on free. devin puts no limit on either feature. [1]
 
-see also: [cursor pricing](https://dusk.bot/ai-plans/cursor), [antigravity pricing](https://dusk.bot/ai-plans/antigravity)
+see also: [cursor pricing](https://dusk.bot/ai-plans/cursor)
 
 ## how much does devin teams cost for five developers?
 
@@ -66,6 +66,8 @@ choose devin cloud if you want to hand over a ticket and come back to review a p
 
 for inbox summaries or research, you can skip devin. we make dusk bot, a desktop app for running ai bots. it can prepare a daily report using your claude or chatgpt plan. [7] personal use on your computer is free. work requires a license. [8] local [routines](https://dusk.bot/docs/routines) pause while your computer sleeps.
 
+see also: [devin vs claude code](https://dusk.bot/vs/devin-vs-claude-code)
+
 ## questions
 
 ### is devin free?
@@ -82,22 +84,22 @@ no. devin bills pro, max and teams [monthly only](https://docs.devin.ai/admin/bi
 
 ## sources
 
-1. [devin pricing](https://devin.ai/pricing), checked 28 december 2026
-2. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 28 december 2026
-3. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
-4. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 28 december 2026
-5. [claude pricing](https://claude.com/pricing), checked 28 december 2026
+1. [devin pricing](https://devin.ai/pricing), checked 29 december 2026
+2. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 29 december 2026
+3. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
+4. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 29 december 2026
+5. [claude pricing](https://claude.com/pricing), checked 29 december 2026
 6. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
 7. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 8. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 
 ## read next
 
+- [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
+- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
-- [**codex vs cursor: do i need to pay for both?** chatgpt plus covers codex inside cursor.](https://dusk.bot/ai-plans/codex-vs-cursor)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

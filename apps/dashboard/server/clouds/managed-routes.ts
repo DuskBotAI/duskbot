@@ -3,10 +3,10 @@
 // as every other deletion (apps/cloud-service). Cookie session with its CSRF header, a sign-in from the last 10 minutes to ask,
 // the owner only, rate limited; confirming needs a fresh sign-in too.
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { FRESH_SIGN_IN_MS } from "../auth/fresh.ts";
 import { ManagedCloudError } from "./managed.ts";
 import type { CloudsService } from "./types.ts";
 
-export const FRESH_SIGN_IN_MS = 10 * 60_000;
 const DELETE_ROUTE = /^\/v1\/clouds\/([^/]+)\/delete-data(?:\/(confirm|cancel))?$/;
 
 export interface ManagedRoutesOptions {

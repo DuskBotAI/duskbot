@@ -158,7 +158,7 @@ function refreshListing(apiKey: string, project: string): Promise<ListingEntry> 
     (listing): ListingEntry => ({ listing, expiresAt: Date.now() + LISTING_TTL_MS }),
     (error): ListingEntry => {
       const readError = error instanceof Error ? error.message : String(error);
-      console.warn(`[composio] could not read the project's auth configs (${readError}); Sessions keep the last list`);
+      if (listings.get(project)?.readError !== readError) console.warn(`[composio] could not read the project's auth configs (${readError}); Sessions keep the last list`);
       return {
         listing: listings.get(project)?.listing ?? { byToolkit: new Map() },
         expiresAt: Date.now() + LISTING_RETRY_MS,

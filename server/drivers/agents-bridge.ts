@@ -61,6 +61,16 @@ export const BRIDGE_HOT_TOOL_NAMES: ReadonlySet<string> = new Set([
   "read_pages",
 ]);
 
+/** "1" beside the bridge's own switch: only RARELY_ASKED_TOOL_NAMES wait behind find_tool. */
+export const TOOL_BRIDGE_WIDE_ENV = "DUSK_AGENTS_TOOL_BRIDGE_WIDE";
+
+/** What a hosted model's bridge hides: tools a bot uses in its own work, and two that models did look up. A weaker model
+ * asked a plain question ("which documents have you made?") says there are none sooner than search for the tool, so a
+ * tool a person's words can call for stays listed (docs/agents-tool-bridge.md has the runs). */
+export const RARELY_ASKED_TOOL_NAMES: ReadonlySet<string> = new Set([
+  "assignment_status", "background_job", "checklist", "close_thread", "decide", "extract", "mcp_server", "memory_log", "x_search",
+]);
+
 /** A listed tool bigger than this goes in short: the lead of its description and of each field's, with every type,
  * enum, limit and required field kept; find_tool gives the whole of it. */
 export const BRIDGE_COMPACT_OVER_CHARS = 2_000;
@@ -86,10 +96,41 @@ function compactSchema(schema: unknown, depth = 0): unknown {
         : [[key, compactSchema(value, key === "properties" || key === "items" ? depth + 1 : depth)]]));
 }
 
+const shortTool = (tool: BridgeTool, guide: string): BridgeTool =>
+  ({ ...tool, description: `${lead(tool.description, LEAD_CHARS)} ${guide}`, inputSchema: compactSchema(tool.inputSchema) as Json });
+
 /** The short listing of a big tool; the same name, call shape and checks as the whole one. */
 export function compactBridgeTool(tool: BridgeTool): BridgeTool {
   if (JSON.stringify(tool).length <= BRIDGE_COMPACT_OVER_CHARS && !BRIDGE_ALWAYS_SHORT.has(tool.name)) return tool;
-  return { ...tool, description: `${lead(tool.description, LEAD_CHARS)} Before your first call in a chat, read its full guide with ${FIND_TOOL}("${tool.name}").`, inputSchema: compactSchema(tool.inputSchema) as Json };
+  return shortTool(tool, `Before your first call in a chat, read its full guide with ${FIND_TOOL}("${tool.name}").`);
+}
+
+/** The short trigger with what a one-time, daily or weekly schedule is written from kept whole. */
+function withPlainSchedule(tool: BridgeTool, guide: string): BridgeTool {
+  const short = shortTool(tool, guide);
+  const whole = (tool.inputSchema.properties as Record<string, Json>).schedule!;
+  const properties = short.inputSchema.properties as Record<string, Json>;
+  const { at, time, weekdays } = whole.properties as Record<string, Json>;
+  const schedule = { ...properties.schedule, description: whole.description, properties: { ...properties.schedule!.properties as Json, at, time, weekdays } };
+  return { ...short, inputSchema: { ...short.inputSchema, properties: { ...properties, schedule } } };
+}
+
+/** `trigger` for an engine with its own tool search: that search never returns a tool already listed, so
+ * trigger_info gives the guide. A plain reminder needs no extra round. */
+export function shortTrigger(tools: readonly BridgeTool[]): BridgeTool[] {
+  if (!tools.some((tool) => tool.name === "trigger_info")) return [...tools];
+  return tools.map((tool) => {
+    if (tool.name === "trigger") return withPlainSchedule(tool, "For relative dates use the current time given with the person's message. A one-time reminder or a plain daily or weekly schedule can be set at once; for anything else (events, webhooks, checks, a series of runs, chains, cron, updates) first read the full guide with trigger_info action=guide.");
+    if (tool.name !== "trigger_info") return tool;
+    const properties = tool.inputSchema.properties as Record<string, Json>;
+    return { ...tool, description: `${tool.description} guide: trigger's full description and input schema.`,
+      inputSchema: { ...tool.inputSchema, properties: { ...properties, action: { ...properties.action, enum: [...properties.action!.enum as string[], "guide"] } } } };
+  });
+}
+
+/** One tool as find_tool and trigger_info action=guide print it. */
+export function toolGuide(tool: BridgeTool): string {
+  return JSON.stringify({ name: tool.name, description: tool.description, inputSchema: tool.inputSchema });
 }
 
 /** Matches per search; each carries its full input schema. */
@@ -192,9 +233,9 @@ export function listedUpFront(name: string, profile: ReadonlySet<string>): boole
 }
 
 /** The bridge over one turn's profile: `tools` is the whole of what the turn may call. */
-export function createToolBridge(tools: readonly BridgeTool[]): ToolBridge {
+export function createToolBridge(tools: readonly BridgeTool[], wide = false): ToolBridge {
   const profile = new Set(tools.map((tool) => tool.name));
-  const hot = tools.filter((tool) => listedUpFront(tool.name, profile) || calledByItsOwnName(tool.name));
+  const hot = tools.filter((tool) => (wide ? !RARELY_ASKED_TOOL_NAMES.has(tool.name) : listedUpFront(tool.name, profile)) || calledByItsOwnName(tool.name));
   const hotNames = new Set(hot.map((tool) => tool.name));
   const hidden = tools.filter((tool) => !hotNames.has(tool.name));
 

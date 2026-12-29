@@ -514,3 +514,8 @@ test("the session's teams are read with their role and their Cloud as the machin
   assert.deepEqual(CLOUD_TEAM_ROLES, ["owner", "admin", "member"]);
   assert.deepEqual(["owner", "admin", "member", "x", undefined].map(teamRoleLabel), ["Super admin", "Admin", "User", "User", "User"]);
 });
+
+test("the reason a free trial was ended reaches the app, and an unknown one does not", () => {
+  for (const reason of ["card_used", "prepaid", "card_region"]) assert.equal(parseCloudOffer({ plans: catalog(), trialRefused: reason }).trialRefused, reason);
+  assert.equal(parseCloudOffer({ plans: catalog(), trialRefused: "something" }).trialRefused, undefined);
+});

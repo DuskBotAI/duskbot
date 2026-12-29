@@ -1,0 +1,277 @@
+{
+  "path": "/vs/kiro-vs-claude-code",
+  "type": "comparison",
+  "title": "Kiro vs Claude Code for the same feature request",
+  "nav": "kiro vs claude code",
+  "h1": "kiro vs claude code",
+  "description": "Follow a CSV export request through a Kiro spec and a Claude Code prompt. Compare Kiro’s monthly credits with Claude’s shared session and weekly limits.",
+  "keyword": "kiro vs claude code",
+  "keywords": [
+    "claude code vs kiro",
+    "aws kiro vs claude code"
+  ],
+  "tags": [
+    "kiro",
+    "claude code",
+    "coding agents",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/claude-code",
+    "/ai-plans/claude-limits",
+    "/guides/claude-api-pricing"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Kiro / Claude Code",
+    "props": [
+      "s-notebook",
+      "p-laptop"
+    ],
+    "bubble": "spec or prompt?"
+  },
+  "og_line": "one feature, two ways to start.",
+  "answer": "pick kiro if your team wants to agree on a written spec before anyone starts coding.[^1] pick claude code if you can describe the change and the test it should pass.[^2] in kiro, even revising the spec uses monthly credits.[^3] on claude pro and max, claude code and chat share a five-hour limit and a weekly limit.[^4]",
+  "verdict": {
+    "them_title": "kiro",
+    "them": [
+      "you want to flag gaps in the requirements before you settle on a design.[^11]",
+      "you need a task list that shows the next developer what's left to build.[^5]",
+      "you want to switch between claude and openai models in the same coding tool.[^agents.kiro.models]"
+    ],
+    "dusk_title": "claude code",
+    "dusk": [
+      "you can point to a failing test and ask for a fix in the same prompt.[^2]",
+      "you want to review the changes inside intellij idea or pycharm.[^agents.claude-code.runs_on]",
+      "you already pay for claude pro or max and have room left under both limits.[^4]"
+    ]
+  },
+  "compare": {
+    "h": "how do kiro and claude code compare?",
+    "cols": [
+      "Kiro",
+      "Claude Code"
+    ],
+    "rows": [
+      {
+        "label": "best fit",
+        "cells": [
+          "a team deciding what a feature should do",
+          "a developer with a clear request or a failing test"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "what you review",
+        "cells": [
+          "a feature spec with requirements, a design and tasks you can start individually",
+          "the patch and test results, or the proposed changes in plan mode"
+        ],
+        "src": [
+          1,
+          2,
+          18
+        ]
+      },
+      {
+        "label": "where the plan lives by default",
+        "cells": [
+          "in the project under `.kiro/specs/`",
+          "in your home folder under `~/.claude/plans`"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      },
+      {
+        "fact": "agents.runs_on",
+        "of": [
+          "kiro",
+          "claude-code"
+        ],
+        "label": "where you can work"
+      },
+      {
+        "label": "supported models",
+        "cells": [
+          "claude, gpt, grok and open weight models, depending on your plan",
+          "claude models only"
+        ],
+        "src": [
+          3,
+          17
+        ]
+      },
+      {
+        "label": "without paying",
+        "cells": [
+          "kiro free includes 50 credits a month and a smaller choice of models",
+          "claude's free plan doesn't include claude code"
+        ],
+        "src": [
+          3,
+          7,
+          8
+        ]
+      },
+      {
+        "label": "individual pro plan",
+        "cells": [
+          "1,000 credits per full billing month",
+          "a five-hour limit and a weekly limit, both shared with claude chat"
+        ],
+        "src": [
+          7,
+          4
+        ]
+      },
+      {
+        "label": "when pro runs out",
+        "cells": [
+          "wait for the next billing month or buy a pack of credits",
+          "wait for the limit to reset or pay for more usage at api rates"
+        ],
+        "src": [
+          9,
+          10
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how would each handle the same feature request?",
+      "md": "kiro can flag a gap in the spec before you approve the design.[^11] in claude code, you can spell out the rule in a test from the start.[^2]\n\nour request, “export filtered orders to csv,” leaves a choice between the visible rows and every matching order.\n\n- **spec first in kiro.** choose all matches in `requirements.md`, then review how `design.md` keeps the filters and drops the page limit.[^1]\n- **prompt first in claude code.** ask for a failing test that includes a match from the next page and excludes a filtered-out order.[^2]\n\nin kiro, pick the work to start in `tasks.md`.[^1] look for an asterisk beside the test. that means it's optional, so kiro can mark the parent task complete without it.[^5]\n\nin claude code, ask for the smallest change that makes the test pass.[^2] read the test alongside the patch. did the code change, or did the agent relax the test?"
+    },
+    {
+      "h": "can claude code write a spec too?",
+      "md": "yes. ask claude code to interview you about the open questions and save the decisions in a project file such as `SPEC.md`.[^2] a teammate who pulls your branch can read a spec you commit. they won't get the plan that claude code keeps in your home folder by default.[^6]\n\nkiro also lets you skip the spec. if the ticket already covers the edge cases, use a regular chat.[^12] the full spec adds review steps, and every round of revisions uses credits.[^1][^3]"
+    },
+    {
+      "h": "how do kiro credits compare with claude's weekly limit?",
+      "md": "kiro gives you a monthly balance.[^3] claude pro and max can stop you for the week even if your current session shows room.[^14] neither plan tells you how many features you can ship.[^3][^plans.claude.facts.shared]\n\na short edit in kiro can cost a fraction of a credit. a spec task can cost more than one. your choice of model also affects how quickly you spend the balance.[^3]\n\nhere's what's left at kiro's 80% warning.[^13] our calculation uses a full month of kiro pro with 1,000 plan credits and no trial or add-on credits.[^7]\n\n```text\n1,000 × 80% = 800 credits used\n1,000 − 800 = 200 credits left\n```\n\nto see how far that balance will go, compare the dashboard before and after a similar task. start before you ask kiro to draft the spec. kiro can take up to five minutes to update the balance.[^3]\n\nunused plan credits expire at the end of the month.[^3] kiro spends them before any add-on credits, which last 12 months from purchase.[^9]\n\non claude pro and max, the five-hour clock starts with your first message.[^plans.claude.facts.five_hour] the weekly reset happens at a fixed time for your account. you can see both reset times under settings, then usage.[^plans.claude.facts.weekly]\n\nif you've hit the [weekly limit](/ai-plans/claude-limits), waiting for a fresh session won't help. switching models only helps if the warning names a particular model family.[^14]\n\nif you turn on usage credits, anthropic charges for work beyond the limit at [api rates](/guides/claude-api-pricing). set a monthly spending cap before you continue.[^10]"
+    },
+    {
+      "h": "is it worth using both?",
+      "md": "yes, if you want to hand a kiro spec to a teammate who uses claude code. working solo on claude pro or max? start with the [claude code access](/ai-plans/claude-code) your plan includes.[^4]\n\nfor a handoff, include the kiro spec files in the branch. point claude code at the requirements and design, then name the task you want it to take.[^5][^2] ask the reviewer to match each requirement to a test. they can spot missing work without reading either chat."
+    }
+  ],
+  "method": "we read kiro's workflow and billing docs alongside anthropic's claude code docs and plan guidance on 28 december 2026. the csv request is our example. the arithmetic uses kiro's published figures for a full billing month.",
+  "faq": [
+    {
+      "q": "is using claude in kiro the same as using claude code?",
+      "a": "no. kiro offers several claude models. kiro still handles the spec and charges kiro credits for the work.[^agents.kiro.models][^3] claude code is anthropic's separate coding tool. a claude pro or max subscription includes access to it.[^4]"
+    },
+    {
+      "q": "do i need an aws account to use kiro?",
+      "a": "no. aws builds kiro, but you can sign in with github or google.[^agents.kiro.maker][^15] {{agents.kiro.known_limit}}.[^agents.kiro.known_limit]"
+    },
+    {
+      "q": "do i have to switch editors to use kiro or claude code?",
+      "a": "no. both work in the terminal.[^agents.kiro.runs_on][^agents.claude-code.runs_on] if you use vs code, kiro's extension can open specs and start tasks on every plan.[^16] claude code's extension shows edits and lets you review a plan in the editor.[^agents.claude-code.runs_on]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "kiro's requirements-first workflow",
+      "url": "https://kiro.dev/docs/specs/feature-specs/requirements-first",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on prompts, specs and tests in claude code",
+      "url": "https://code.claude.com/docs/en/best-practices",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kiro credit use, models and monthly resets",
+      "url": "https://kiro.dev/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code on pro, max and ultra",
+      "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kiro spec files and optional tasks",
+      "url": "https://kiro.dev/docs/specs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "where claude code saves plans",
+      "url": "https://code.claude.com/docs/en/settings-reference#plansdirectory",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kiro plan credits and partial months",
+      "url": "https://kiro.dev/docs/billing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code account requirements",
+      "url": "https://code.claude.com/docs/en/setup",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kiro add-on credits and expiry",
+      "url": "https://kiro.dev/docs/billing/add-on-credits",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic usage credits and spending limits",
+      "url": "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "how kiro finds gaps in requirements",
+      "url": "https://kiro.dev/docs/specs/analyze-requirements",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kiro chat and optional workflows",
+      "url": "https://kiro.dev/docs/ide/chat",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kiro's low credit warning",
+      "url": "https://kiro.dev/docs/billing/proactive-usage-notifications",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code session, weekly and model limits",
+      "url": "https://code.claude.com/docs/en/errors#youve-hit-your-session-limit",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kiro account options",
+      "url": "https://kiro.dev/faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kiro for vs code",
+      "url": "https://kiro.dev/docs/extensions/vscode",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "which models anthropic supports in claude code",
+      "url": "https://code.claude.com/docs/en/llm-gateway",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "reviewing a proposal in claude code plan mode",
+      "url": "https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

@@ -40,6 +40,7 @@ const OAUTH_ERROR: Record<string, string> = {
   provider_unavailable: "that sign-in option isn't available right now. use your email instead.",
   signup_closed: "new accounts aren't open yet.",
   identity_taken: "that account is already linked to another dusk bot account. sign in with it instead.",
+  direct_sign_in: "the app signed this browser in. sign in on the website yourself first, then link another way to sign in.",
 };
 
 type Mode = "signin" | "signup";
@@ -335,6 +336,8 @@ export function AuthScreen({ mode, note, forApp = false }: { mode: Mode; note?: 
  * shows the sign-in form on this same address, so its `next` carries them back to the artifact */
 export function SwitchAccountScreen() {
   const { account, setAccount } = useSession();
+  const { query } = useLocation();
+  const first = query.get("error") === "direct_sign_in";
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const signOut = () => {
@@ -342,11 +345,11 @@ export function SwitchAccountScreen() {
     api.signOut().then(() => setAccount(null), () => { setBusy(false); setFailed(true); });
   };
   return (
-    <SkyEmpty title="use another account?" className="w-full max-w-[520px]" action={<>
-      <Button variant="primary" onClick={signOut} disabled={busy}>{busy ? <Busy>signing out</Busy> : "use another account"}</Button>
+    <SkyEmpty title={first ? "sign in here first" : "use another account?"} className="w-full max-w-[520px]" action={<>
+      <Button variant="primary" onClick={signOut} disabled={busy}>{busy ? <Busy>signing out</Busy> : first ? "sign in again" : "use another account"}</Button>
       <Button onClick={() => history.back()} disabled={busy}>go back</Button>
     </>}>
-      {failed ? "couldn't sign out just now. check your connection and try again." : <>this browser is signed in as <span className="text-ink [overflow-wrap:anywhere]">{account?.email}</span>.</>}
+      {failed ? "couldn't sign out just now. check your connection and try again." : first ? OAUTH_ERROR.direct_sign_in : <>this browser is signed in as <span className="text-ink [overflow-wrap:anywhere]">{account?.email}</span>.</>}
     </SkyEmpty>
   );
 }

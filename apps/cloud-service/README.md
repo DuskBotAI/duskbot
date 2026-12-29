@@ -5,7 +5,7 @@ with `DUSK_MANAGED=1` and talks to it only through `apps/dashboard/server/clouds
 provider lives here: the provider client (`src/instabox.ts`), the lifecycle (`src/lifecycle.ts`), the machine setup
 (`src/home.ts`), backups, retention, the stray-machine sweep, the fake provider API for tests, the home package
 builder, the e2e harnesses, the home's edge config (`deploy/Caddyfile`), the public edge (`edge/worker.js`, notes in `docs/edge.md`) and
-the provider notes (`docs/provider.md`).
+the provider notes (`docs/provider.md`). What keeps miners off the clouds is in `docs/mining-watch.md`.
 
 The app, the home server and the public docs never name the provider. `scripts/provider-names.test.ts` fails the build if
 `src`, `electron`, `shared`, `server`, `apps/mobile` or the README does. The provider is named here, in the privacy

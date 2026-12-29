@@ -1,0 +1,231 @@
+{
+  "path": "/guides/openclaw-qmd",
+  "type": "guide",
+  "title": "What replaced OpenClaw QMD? How to migrate memory search",
+  "nav": "openclaw qmd",
+  "h1": "what happened to openclaw qmd memory search?",
+  "description": "OpenClaw removed QMD. See which settings Doctor moves, how to keep searches local and how to find a missing note after the switch to built-in search.",
+  "keyword": "openclaw qmd",
+  "keywords": [
+    "qmd openclaw",
+    "openclaw qmd memory"
+  ],
+  "tags": [
+    "openclaw",
+    "memory",
+    "qmd",
+    "how to"
+  ],
+  "related": [
+    "/guides/openclaw-obsidian",
+    "/guides/restart-openclaw"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "p-magnifier",
+      "s-notebook"
+    ],
+    "bubble": "where are my notes?"
+  },
+  "og_line": "your notes stay put. search changes.",
+  "answer": "openclaw dropped qmd, a local search engine for notes, in version 2026.8.1.[^2][^9] openclaw now uses built-in sqlite search for memory by default.[^commands.openclaw-memory.default_engine] skip the qmd install in older guides. if you used qmd with openclaw, back up before running doctor, the repair tool.[^3] doctor moves your folder list into openclaw's new search settings.[^commands.openclaw-qmd.migration] your markdown files stay put.[^1]",
+  "table": {
+    "h": "what should i do with an old openclaw qmd setup guide?",
+    "intro": "keep the list of folders. pick a note in each one so you can tell if openclaw still finds it after the move.",
+    "cols": [
+      "if the guide mentions",
+      "what openclaw does now",
+      "what to do"
+    ],
+    "rows": [
+      {
+        "label": "installing qmd",
+        "cells": [
+          "openclaw removed the qmd memory backend in 2026.8.1",
+          "skip the install. openclaw uses {{commands.openclaw-memory.default_engine}}"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "the qmd settings",
+        "cells": [
+          "doctor removes `memory.backend`, `memory.qmd` and `memory.search.qmd`",
+          "back up before the repair. doctor rewrites your config"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "collections",
+        "cells": [
+          "doctor moves supported paths and collections to `memory.search.extraPaths`",
+          "look for your folders there after the repair"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "chat history",
+        "cells": [
+          "doctor carries over session indexing if you had it on in qmd",
+          "search with the original agent. built-in memory search can't look through other agents' chats"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "local embeddings",
+        "cells": [
+          "openclaw defaults to openai for embeddings",
+          "choose llama.cpp for local search by meaning. set `memory.search.provider` to `\"none\"` for keywords alone"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "reranking or hyde",
+        "cells": [
+          "{{commands.openclaw-qmd.lost_features}}",
+          "skip those settings. the same note can rank differently"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "the old qmd folder",
+        "cells": [
+          "doctor removes only empty qmd folders",
+          "keep the folder. a separate qmd installation may still use it"
+        ],
+        "src": [
+          1,
+          11
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i move from qmd to built-in memory search?",
+      "md": "let doctor read your old settings before you remove anything.[^commands.openclaw-qmd.migration] an openclaw update may have done the work already.[^3] if the qmd settings are gone and your folders appear under `memory.search.extraPaths` in `openclaw.json`, skip the repair.[^1][^5]\n\nall commands below come from the docs, read 28 december 2026. use a terminal on the machine running openclaw, outside the gateway. start with a report that makes no changes.[^3]\n\n```sh\nopenclaw doctor --lint\n```\n\nback up your settings, agent databases and workspace. the archive includes credentials, so run this from a private folder outside your workspace. copy external notes separately. save any `.jsonl` transcripts you need too, since the archive skips those in session folders.[^6]\n\n```sh\nopenclaw backup create --verify\n```\n\nif verification fails, stop here. if you use qmd separately, make a copy of its folder too. openclaw added protection for standalone qmd settings and indexes in version 2026.9.7.[^11]\n\nby default, openclaw uses an existing openai key for embeddings. that sends text from your notes and searches to openai. if you want to keep both local, choose keyword search or local embeddings before your next sync.[^1][^4]\n\ndoctor rewrites your config and applies other recommended repairs too.[^3] choose the command that fits your gateway.\n\n**openclaw manages the gateway.** doctor stops the gateway for the repair and starts it again on success.[^3]\n\n```sh\nopenclaw doctor --fix\n```\n\n**you use a separate service manager.** stop the gateway through that manager first. in a unix shell, run the repair as the account that owns the data, with the service's settings. start the gateway through the manager after a successful repair.[^12]\n\n```sh\nOPENCLAW_SERVICE_REPAIR_POLICY=external openclaw doctor --fix\n```\n\nif doctor can't finish, the gateway can stay stopped. fix the problem doctor names before you [restart openclaw](/guides/restart-openclaw).[^3]"
+    },
+    {
+      "h": "can i still search my notes locally without qmd?",
+      "md": "yes. for keywords alone, set `memory.search.provider` to `\"none\"` in `openclaw.json`. openclaw calls this mode `fts-only`.[^4][^5]\n\nan embedding model lets openclaw find a note when you remember the idea but forget the wording. llama.cpp runs that model on your computer.[^4]\n\nfor a fresh llama.cpp setup, the first command switches memory search to local. the second asks before downloading the server and model. your chat model stays the same. use the same openclaw profile for both commands.[^8]\n\n```sh\nopenclaw config set memory.search.provider local\nopenclaw models auth login --provider llama-cpp --method local\n```"
+    },
+    {
+      "h": "how do i know if openclaw can still find my notes?",
+      "md": "search for a distinctive word from a note in an old qmd collection. your agent can quote `MEMORY.md` even if search is broken. openclaw loads that file at the start of a session.[^commands.openclaw-memory.long_term_file]\n\nopenclaw indexes the original notes again at the next sync.[^1] the first search can start a rebuild. a paid embedding provider can charge you for that work.[^7]\n\nyou can leave the gateway running for this search. replace `query` with the word you picked.[^commands.openclaw-memory.storage][^7]\n\n```sh\nopenclaw memory search \"query\"\n```\n\nlook for the original file path in the results. the command searches your default agent unless you choose another with `--agent`.[^7]\n\n- **daily notes turn up, but the collection is missing.** compare the folder with `memory.search.extraPaths`. openclaw skips symbolic links. for an [obsidian vault](/guides/openclaw-obsidian), use the real folder's full path.[^5]\n- **openclaw finds the filename but misses a paraphrase.** a filename match can work without embeddings. in the control ui, open **memory → overview → test** to see if the provider responds.[^4][^7]\n- **openclaw warns that results are stale.** give the rebuild time to finish. openclaw can still show matches from the previous index while it works.[^1][^7]"
+    },
+    {
+      "h": "when do i need to rebuild the memory index myself?",
+      "md": "rebuild if results stay stale or openclaw reports an index mismatch after you change embedding models. a change to the folder list alone starts a rebuild on the next search.[^1][^5]\n\nstop the gateway before indexing. your embedding provider may charge for the full rebuild. replace `main` with the affected agent's id. start the gateway again when indexing finishes.[^1][^7]\n\n```sh\nopenclaw memory index --force --agent main\n```"
+    },
+    {
+      "h": "why do the same notes come back in a different order?",
+      "md": "qmd could ask a model to sort the matches a second time. openclaw's built-in search skips that step.[^9][^commands.openclaw-qmd.lost_features]\n\nqmd could also expand a question into several searches. one technique, hyde, drafts a possible answer and looks for notes that resemble it. openclaw retired that feature along with the qmd backend.[^10][^2]\n\nopenclaw's hybrid search combines keyword matches with matches by meaning. openclaw gives older daily notes less weight. age doesn't count against undated notes. try the filename if you know which decision you're after.[^4]"
+    },
+    {
+      "h": "can i delete the old qmd folder?",
+      "md": "yes, though it's safe to leave `~/.openclaw/agents/<agentId>/qmd/` where it is. deleting it is permanent and could wipe a separate qmd index. back up the folder and confirm no other qmd installation uses it before removing it.[^commands.openclaw-qmd.old_data][^11]\n\nkeep `openclaw-agent.sqlite` and its companion files. that database holds sessions and transcripts alongside the search index. rebuilding the index can't bring back deleted conversations.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i still use qmd outside openclaw?",
+      "a": "yes. qmd still runs as a separate local search tool. installing qmd again won't make it an openclaw memory backend.[^9][^commands.openclaw-qmd.status]"
+    },
+    {
+      "q": "do i need to import my openclaw memory after qmd?",
+      "a": "no. openclaw stores notes as {{commands.openclaw-memory.storage}}.[^commands.openclaw-memory.storage] the control ui's import option brings in notes from codex, claude code and hermes. openclaw reads your existing notes where they are.[^commands.openclaw-memory.import][^2]"
+    },
+    {
+      "q": "what if i already deleted the qmd settings?",
+      "a": "recover the folder list from your backup and add the paths to `memory.search.extraPaths` in `openclaw.json`. openclaw searches subfolders too. for a folder outside the workspace, `excludePaths` won't keep private notes out of the index. point to a narrower folder or use `pattern` to select the files you want.[^5]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw built-in memory and migration from qmd",
+      "url": "https://docs.openclaw.ai/concepts/memory-builtin.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw 2026.8.1 release notes on retiring qmd",
+      "url": "https://docs.openclaw.ai/releases/2026.8.1/memory.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw doctor checks and repairs",
+      "url": "https://docs.openclaw.ai/cli/doctor/running.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw memory search, embeddings and ranking",
+      "url": "https://docs.openclaw.ai/concepts/memory-search.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw memory settings and additional folders",
+      "url": "https://docs.openclaw.ai/reference/memory-config.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw backup contents and skipped files",
+      "url": "https://docs.openclaw.ai/cli/backup.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw memory commands and gateway requirements",
+      "url": "https://docs.openclaw.ai/cli/memory.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw local embeddings with llama.cpp",
+      "url": "https://docs.openclaw.ai/plugins/llama-cpp.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "qmd search engine and model reranking",
+      "url": "https://github.com/tobi/qmd",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "qmd query expansion and hyde",
+      "url": "https://github.com/tobi/qmd/blob/main/docs/SYNTAX.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw 2026.9.7 release notes on standalone qmd files",
+      "url": "https://docs.openclaw.ai/releases/2026.9.7.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw repairs with an external gateway supervisor",
+      "url": "https://docs.openclaw.ai/cli/doctor/recovery.md",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

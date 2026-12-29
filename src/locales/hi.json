@@ -456,6 +456,7 @@
   "settings.profile.title": "प्रोफ़ाइल",
   "settings.profile.subtitle": "साइडबार में दिखता है। लिखते ही सहेजा जाता है।",
   "settings.profile.name": "आपका नाम",
+  "settings.profile.namePlaceholder": "एलेक्स",
   "settings.roomTurns.range": "1 से 1,440 के बीच पूर्ण संख्या दर्ज करें।",
   "settings.language.title": "भाषा",
   "settings.talkingStyle.title": "बात करने का अंदाज़",
@@ -2353,6 +2354,9 @@
   "botPanel.backups.remove": "{model} को बैकअप से हटाएँ",
   "botPanel.backups.choose": "बैकअप AI चुनें",
   "model.fallback.add": "बैकअप AI जोड़ें",
+  "planUsage.days": "{count} दिन",
+  "planUsage.hours": "{count} घंटे",
+  "planUsage.minutes": "{count} मिनट",
   "planUsage.fiveHour": "5 घंटे",
   "planUsage.weekly": "साप्ताहिक",
   "planUsage.left": "{remaining}% बाकी",
@@ -3414,5 +3418,7 @@
   "chat.setupCard.close": "सवाल बंद करें",
   "giveFeedback.history": "भेजा गया फ़ीडबैक",
   "giveFeedback.historyOneImage": "1 चित्र",
-  "giveFeedback.historyImages": "{n} चित्र"
+  "giveFeedback.historyImages": "{n} चित्र",
+  "settings.docs.ws.showThisMac": "सर्वर मेन्यू में यह Mac दिखाएँ",
+  "settings.docs.ws.showThisComputer": "सर्वर मेन्यू में यह कंप्यूटर दिखाएँ"
 }

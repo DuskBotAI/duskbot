@@ -1232,6 +1232,7 @@
   "settings.profile.subtitle": "사이드바에 표시돼요. 입력하는 대로 저장돼요.",
   "settings.profile.sharedSubtitle": "내 정보와 공유 맥락이에요. 입력하는 대로 저장돼요.",
   "settings.profile.name": "이름",
+  "settings.profile.namePlaceholder": "민준",
   "settings.profile.avatar.choose": "사진 선택",
   "settings.profile.avatar.uploading": "업로드 중…",
   "settings.profile.avatar.remove": "사진 제거",
@@ -2838,6 +2839,9 @@
   "keys.vps.aria": "직접 호스팅하는 VPS의 SSH 설정 별칭",
   "usage.title": "사용량",
   "planUsage.title": "요금제 사용량",
+  "planUsage.days": "{count}일",
+  "planUsage.hours": "{count}시간",
+  "planUsage.minutes": "{count}분",
   "planUsage.fiveHour": "5시간",
   "planUsage.weekly": "주간",
   "planUsage.left": "{remaining}% 남음",
@@ -6656,5 +6660,7 @@
   "botPanel.closePanel": "패널 닫기",
   "giveFeedback.history": "보낸 피드백",
   "giveFeedback.historyOneImage": "이미지 1개",
-  "giveFeedback.historyImages": "이미지 {n}개"
+  "giveFeedback.historyImages": "이미지 {n}개",
+  "settings.docs.ws.showThisMac": "서버 메뉴에 이 Mac 표시",
+  "settings.docs.ws.showThisComputer": "서버 메뉴에 이 컴퓨터 표시"
 }

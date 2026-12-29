@@ -96,7 +96,7 @@
       "output": "a proposed merge order with any missing dependencies"
     }
   ],
-  "asks": "**leave approval, merge and retry off the action list.** these actions change gitlab and can run without a send prompt. keep reviews read only. if you enable a change later, write “ask me before you change anything” into that routine. replying to a discussion counts as a send and asks first by default.\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.",
+  "asks": "**leave approval, merge and retry off the action list.** these actions change gitlab and can run without a send prompt. keep reviews read only. if you enable a change later, write “ask me before you change anything” into that routine. replying to a discussion counts as a send.\n\na new bot starts on **Full access**, where replies and comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.",
   "cannot": [
     "**see a private blocker through its dependent request.** gitlab omits the blocking request details when your account lacks access.",
     "**tell which approval rule passed from the approver list alone.** rule-level approval state needs gitlab premium or ultimate.",

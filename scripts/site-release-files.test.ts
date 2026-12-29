@@ -1,5 +1,5 @@
 import { createHash, createPublicKey, generateKeyPairSync } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -27,11 +27,17 @@ function site(version: string, serial: number) {
   writeFileSync(join(rel, "latest.json"), manifest(version));
   writeFileSync(join(rel, version, "SHA256SUMS"), sumsOf(version));
   writeFileSync(join(rel, "update-policy.json"), policy(serial));
+  writeFileSync(join(rel, "models.json"), SAME);
   writeFileSync(join(dir, "releases.json"), `${JSON.stringify({ version, date: "2026-11-29", files: { "mac-arm64": "DuskBot.dmg", windows: "DuskBot-setup.exe" }, sizes: { "mac-arm64": 1, windows: 2 } }, null, 2)}\n`);
   return { dir, rel, latest: () => JSON.parse(readFileSync(join(rel, "latest.json"), "utf8")).version as string, releases: () => JSON.parse(readFileSync(join(dir, "releases.json"), "utf8")) };
 }
 
-const web = (pages: Record<string, string>) => {
+const LIST = `${SOURCES.site}/models.json?base`;
+const list = (updatedAt: string, ids: string[], more: object = {}) => `${JSON.stringify({ schema: 1, updatedAt, engines: { claude: { models: ids.map(id => ({ id, label: id, add: true })) } }, ...more })}\n`;
+const SAME = list("2026-12-01T00:00:00.000Z", ["model-a"]);
+/** what dusk.bot and GitHub answer; the model list is the checkout's own unless a test says otherwise */
+const web = (own: Record<string, string | undefined>) => {
+  const pages: Record<string, string | undefined> = { [LIST]: SAME, ...own };
   const asked: string[] = [];
   return { asked, fetchImpl: async (url: string) => { asked.push(url); const body = pages[url]; return { ok: body !== undefined, status: body === undefined ? 404 : 200, text: async () => body ?? "" }; } };
 };
@@ -61,6 +67,51 @@ describe("the site's release files before a deploy", () => {
     expect(await syncSiteRelease({ siteDir: s.dir, fetchImpl, keys, log: () => {} })).toEqual([]);
     expect(s.latest()).toBe("0.2.43");
     expect(JSON.parse(JSON.parse(readFileSync(join(s.rel, "update-policy.json"), "utf8")).body).serial).toBe(44);
+  });
+
+  const old = list("2026-12-12T12:00:00.000Z", ["model-a"]), fresh = list("2026-12-28T18:00:00.000Z", ["model-a", "model-b"]);
+  const after = async (here: string | null, live: string | undefined) => {
+    const s = site("0.2.43", 44), file = join(s.rel, "models.json");
+    if (here === null) rmSync(file); else writeFileSync(file, here);
+    const { fetchImpl } = web({ [`${SOURCES.site}/latest.json`]: manifest("0.2.44"), [`${SOURCES.site}/0.2.44/SHA256SUMS`]: sumsOf("0.2.44"), [LIST]: live });
+    const run = syncSiteRelease({ siteDir: s.dir, fetchImpl, keys, log: () => {} }).then(changed => changed.filter(line => line.startsWith("models.json")), (error: Error) => error.message);
+    return { changed: await run, text: existsSync(file) ? readFileSync(file, "utf8") : null, version: s.latest() };
+  };
+
+  it("keeps the newer model list, whichever side has it", async () => {
+    expect(await after(old, fresh)).toMatchObject({ changed: ["models.json 2026-12-12T12:00:00.000Z -> 2026-12-28T18:00:00.000Z"], text: fresh });
+    expect(await after(fresh, old)).toMatchObject({ changed: [], text: fresh });
+    expect(await after(null, fresh)).toMatchObject({ text: fresh });
+  });
+
+  it("stops before it changes anything when the site's model list cannot be read", async () => {
+    for (const bad of [undefined, "<html>", "{}", JSON.stringify({ schema: 2, updatedAt: "2027-01-01T00:00:00.000Z", engines: {} })]) {
+      expect(await after(old, bad)).toEqual({ changed: expect.stringMatching(/did not answer with its model list.*DUSK_RELEASE_SYNC=0/), text: old, version: "0.2.43" });
+    }
+  });
+
+  it("stops and names a model a newer checkout would take away, unless the checkout skips it on purpose", async () => {
+    const less = ["2026-12-29T00:00:00.000Z", ["model-a"]] as const;
+    for (const stamp of [less[0], "2026-12-28T18:00:00.000Z"]) expect(await after(list(stamp, [...less[1]]), fresh)).toMatchObject({ changed: expect.stringContaining("lacks claude:model-b"), version: "0.2.43" });
+    const said = list(less[0], [...less[1]], { feed: { skip: ["claude:model-b"] } });
+    expect(await after(said, fresh)).toMatchObject({ changed: [], text: said });
+    // a row without its "add" is as good as gone from the pickers
+    const unmarked = JSON.stringify({ schema: 1, updatedAt: less[0], engines: { claude: { models: [{ id: "model-a", label: "model-a", add: true }, { id: "model-b", label: "model-b" }] } } });
+    expect(await after(unmarked, fresh)).toMatchObject({ changed: expect.stringContaining("claude:model-b") });
+  });
+
+  it("lets no date in the future outrank a real edit", async () => {
+    const typo = list("2099-12-29T00:00:00.000Z", ["model-a", "model-b"]);
+    expect(await after(typo, fresh)).toMatchObject({ changed: expect.stringContaining("in the future"), version: "0.2.43" });
+    expect(await after(fresh, typo)).toMatchObject({ changed: [], text: fresh });
+  });
+
+  it("says which model of an older checkout does not ship", async () => {
+    const s = site("0.2.43", 44), said: string[] = [];
+    writeFileSync(join(s.rel, "models.json"), list("2026-12-12T12:00:00.000Z", ["model-a", "model-c"]));
+    const { fetchImpl } = web({ [`${SOURCES.site}/latest.json`]: manifest("0.2.43"), [LIST]: fresh });
+    await syncSiteRelease({ siteDir: s.dir, fetchImpl, keys, log: line => said.push(line) });
+    expect(said).toEqual([expect.stringMatching(/claude:model-c.*updatedAt/)]);
   });
 
   it("never takes a newer version no pinned key signed", async () => {

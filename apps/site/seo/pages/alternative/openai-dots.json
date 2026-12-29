@@ -1,0 +1,427 @@
+{
+  "path": "/alternatives/openai-dots",
+  "type": "alternative",
+  "title": "7 OpenAI dots alternatives compared by cost and memory",
+  "nav": "openai dots alternatives",
+  "h1": "what’s the best alternative to openai dots?",
+  "description": "ChatGPT Plus includes a dot for $20 a month. Compare 7 alternatives by price, model choice and whether you can edit a memory without deleting your assistant.",
+  "keyword": "openai dots alternative",
+  "keywords": [
+    "openai dots alternatives",
+    "chatgpt dots alternative",
+    "open source dots alternative",
+    "dots alternative"
+  ],
+  "tags": [
+    "dots",
+    "chatgpt",
+    "alternatives",
+    "personal agent"
+  ],
+  "related": [
+    "/alternatives/claude-duet",
+    "/vs/grok-bot-vs-muse",
+    "/alternatives/muse",
+    "/guides/chatgpt-scheduled-tasks"
+  ],
+  "competitor": {
+    "key": "openai-dots",
+    "name": "OpenAI dots",
+    "url": "https://chatgpt.com/dots"
+  },
+  "art": {
+    "label": "OpenAI dots",
+    "props": [
+      "s-signpost",
+      "p-chart"
+    ],
+    "bubble": "one dot or many bots?"
+  },
+  "og_line": "what $20 covers and who keeps your notes.",
+  "answer": "dusk bot, the app we make, runs several bots on your chatgpt or claude plan.[^8][^23] you can edit each bot’s memory.[^24] personal use on your computer costs $0, but it must stay awake for scheduled jobs.[^30][^31] choose openclaw for an open-source option.[^39] if you already pay $20 a month for chatgpt plus, keep your dot for overnight work. it has its own cloud computer.[^9][^11]",
+  "verdict": {
+    "them_title": "a dot",
+    "them": [
+      "you want the same assistant to follow several projects. your dot starts with what chatgpt remembers about you.[^29][^9]",
+      "you rely on one of the 10,000+ plugins in chatgpt’s directory.[^10]",
+      "you want to call your dot in chatgpt or through apple carplay.[^10]",
+      "you use chatgpt wallet in the us. on plus and pro, you approve every purchase your dot makes.[^10]"
+    ],
+    "dusk_title": "an alternative",
+    "dusk": [
+      "you want claude, gemini or a local model. a dot runs on openai’s models.[^10][^29]",
+      "you want to correct a single note. muse lets you edit it directly, and openclaw keeps it in a text file.[^13][^17]",
+      "you want separate bots for different jobs in the same chat. grok bot and dusk bot both support this.[^4][^37]",
+      "you only need a daily reminder. chatgpt free allows 3 active [scheduled tasks](/guides/chatgpt-scheduled-tasks) with flexible times.[^38]"
+    ]
+  },
+  "compare": {
+    "h": "how much do openai dots alternatives cost?",
+    "intro": "muse handles errands in the cloud for $0 up to a usage limit.[^3][^12] for apps you host yourself, the $0 price covers the software. you pay any server and model fees separately.",
+    "cols": [
+      "monthly cost (usd)",
+      "model choice",
+      "agents and memory"
+    ],
+    "rows": [
+      {
+        "label": "OpenAI dots",
+        "cells": [
+          "$20 for chatgpt plus",
+          "openai models only",
+          "one personal dot. clearing its own saved memories requires deleting it"
+        ],
+        "src": [
+          11,
+          10,
+          9
+        ]
+      },
+      {
+        "label": "dusk bot",
+        "cells": [
+          "$0 on your computer for personal use. dusk cloud plus costs $20, with ai billed separately",
+          "chatgpt, claude, gemini, grok or a local model per bot",
+          "several bots, each with its own editable text files"
+        ],
+        "src": [
+          8,
+          22,
+          23,
+          24,
+          30
+        ]
+      },
+      {
+        "label": "Muse",
+        "cells": [
+          "$0 until the limit, then wait for a reset or upgrade",
+          "meta’s muse spark",
+          "one assistant. you can read, edit or delete the memories meta stores"
+        ],
+        "src": [
+          3,
+          12,
+          13
+        ]
+      },
+      {
+        "label": "Claude Duet",
+        "cells": [
+          "$20 for claude pro",
+          "choose a claude model for tasks you start. briefs use the default",
+          "one assistant with separate channels. they share your claude memory, which you can reset"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "Grok Bot",
+        "cells": [
+          "$30 for premium on the x subscription",
+          "grok bot picks a model for each task",
+          "several bots in xai’s cloud. ask each bot to change its memory in chat"
+        ],
+        "src": [
+          14,
+          4,
+          35
+        ]
+      },
+      {
+        "label": "OpenClaw",
+        "cells": [
+          "$0 for the software, plus any model and server costs",
+          "chatgpt, claude, local models and other providers",
+          "each agent can keep its own memory in plain text files"
+        ],
+        "src": [
+          15,
+          5,
+          16,
+          17
+        ]
+      },
+      {
+        "label": "Hermes Agent",
+        "cells": [
+          "$0 to host yourself. nous portal plus includes hosting and ai for $20",
+          "chatgpt, local models or a provider you choose",
+          "one or more agents, each with its own memory folder. they can start helpers"
+        ],
+        "src": [
+          18,
+          6,
+          19,
+          40
+        ]
+      },
+      {
+        "label": "Rakazo",
+        "cells": [
+          "$0 to host yourself. $20 for standard, including ai and $7.50 of computer time",
+          "chatgpt, claude, local models or api keys",
+          "several bots with separate memories on your server or rakazo’s"
+        ],
+        "src": [
+          20,
+          7,
+          21
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "will i save money if i switch but keep chatgpt plus?",
+      "md": "**no. chatgpt plus costs $20 a month with or without a dot.**[^9][^11] these monthly totals assume personal use within your plan limits.[^30][^22]\n\n```text\nchatgpt plus and a dot            $20 +  $0 = $20\nchatgpt plus and dusk bot at home $20 +  $0 = $20\nchatgpt plus and dusk cloud plus  $20 + $20 = $40\n```\n\nthe extra $20 pays for a cloud computer that wakes up for a midnight report.[^22] on your own laptop, dusk bot catches up once if the report is less than 12 hours late. wake the laptop at 9 am and the report runs. wake it at 1 pm and dusk bot skips it.[^31]\n\nto run dusk bot without a subscription, start ollama or lm studio and choose **Use a local model**.[^8]"
+    },
+    {
+      "h": "which open-source alternatives work with my chatgpt plan?",
+      "md": "**openclaw, hermes agent and rakazo can all use a chatgpt plan.** openai lists openclaw and hermes agent for eligible go, plus, pro and business accounts.[^32] rakazo needs available codex usage.[^7]\n\n- **openclaw** has the widest choice of chat apps here, including signal and wechat.[^33] it uses the mit licence. on a laptop, it stops when the computer sleeps.[^39][^27]\n- **hermes agent** turns complex tasks into skills it can reuse. it also uses the mit licence.[^19][^18]\n- **rakazo** has web and phone apps and uses the apache 2.0 licence.[^34][^21]\n\nconnecting an app gives you no extra allowance. to cap how much it uses, open **Settings** in chatgpt, then **Usage**. under **App limits**, select the percentage next to a listed app. set its weekly limit and choose **Save**.[^32]\n\ndusk bot is source-available under polyform noncommercial. work use requires a separate licence. it costs $12 a month for one person.[^26][^30]"
+    },
+    {
+      "h": "what’s the claude equivalent of openai dots?",
+      "md": "**claude duet is the closest match.** it sends a morning brief and checks your connected apps every few hours, even with the app closed.[^1]\n\nduet comes with claude pro at $20 a month in 153 countries.[^1][^2] if claude bills you in the uk, switzerland or the eea, [duet](/alternatives/claude-duet) still has a waitlist. dots are available in all three regions.[^10][^1]\n\nrakazo accepts claude pro and max sign-ins.[^7] in dusk bot, you sign in to claude code yourself or add an api key.[^8][^36] hermes agent requires max and purchased credits for claude sign-in, even with your full plan allowance left.[^6]\n\nas of 28 december 2026, anthropic allows you to sign in to its unmodified claude code app. it bars developers from offering claude.ai login in their own apps.[^25] check anthropic’s current terms before connecting your account."
+    },
+    {
+      "h": "can i delete one memory without deleting my dot?",
+      "md": "**no. to erase your dot’s own memories, you have to delete the dot.** on your phone, open **Customize**, then **Memory**. that screen shows what chatgpt remembers and shares with your dot.[^9]\n\nsay your dot picked up an old address from a gmail receipt. disconnecting gmail won’t erase the address from your dot’s notes.[^9]\n\n- in **openclaw**, look for the address in `MEMORY.md` in the agent’s workspace. daily notes go in `memory/YYYY-MM-DD.md`.[^17]\n- in **dusk bot**, edit the note in the bot’s **Memory** settings or open its markdown files in a text editor. for details every bot sees, look under **About me** in **Settings**.[^24]"
+    },
+    {
+      "h": "how do i stop my dot before switching?",
+      "md": "**pause your dot and stop any separate tasks you’re moving.** otherwise, you could end up with two copies of the same report.[^9]\n\n1. open your dot’s profile, select the three dots and choose **Pause**.[^9]\n2. open **Activity** and select the report. choose **Pause** from its menu before you schedule a replacement.[^9]\n3. look in [Scheduled](/guides/chatgpt-scheduled-tasks) for independent tasks. review separate chatgpt work and codex threads too. stop any jobs you no longer want.[^38][^9]\n\nsave anything you need before deleting your dot. deletion is permanent. chatgpt archives the main conversation and keeps separate work and codex chats.[^9]"
+    },
+    {
+      "h": "will dusk bot ask before sending a message?",
+      "md": "**a new dusk bot can send up to 25 messages, comments and posts a day through connected apps without asking.** it starts on **Full access**. with no sending rule, emails through those apps still wait for your yes.[^28]\n\nset **Sending on your behalf** to **Ask every time** to review each one first. this only covers connected apps. a bot can still click send or post on a web page without asking.[^28]"
+    }
+  ],
+  "method": "we compared prices, model options and memory controls in each provider’s own guides on 28 december 2026. the monthly totals assume you own a computer. we didn’t run the same jobs on all eight products.",
+  "faq": [
+    {
+      "q": "do i need the $100 chatgpt pro plan to get a dot?",
+      "a": "no. chatgpt plus includes a dot for $20 a month.[^11][^9] openai began the worldwide rollout on 2 december 2026 for people aged 18 and over.[^9] pro includes dots too. free and go don’t.[^9]\n\nsome plus accounts are still waiting. open [dots](https://chatgpt.com/dots) in your personal workspace on a desktop browser to see if you have access.[^9]"
+    },
+    {
+      "q": "what happens when my dot hits its daily limit?",
+      "a": "on plus, you can keep chatting. your dot can’t start new tasks in other threads until the limit resets. openai temporarily raised the daily limit and says it may drop again. tasks your dot starts in chatgpt work or codex count against those allowances too.[^9]"
+    },
+    {
+      "q": "can i have more than one dot?",
+      "a": "openai offers one personal dot per person. it has discussed teams of dots as a future option.[^9][^29] grok bot and rakazo offer several agents now.[^4][^21] in dusk bot, each bot keeps its own model and permissions in a [group chat](/ai-group-chat). bots don’t learn from group messages.[^37][^24]"
+    },
+    {
+      "q": "what’s the best dots alternative for a small team?",
+      "a": "choose grok bot for a team bot in slack.[^4] for shared team computers on your own server, choose rakazo.[^21] if everyone has an eligible chatgpt business seat, dots already come with it.[^9] openai starts charging for enabled enterprise dots on 14 january 2027.[^9]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2,
+  "connectors": [],
+  "sources": [
+    {
+      "label": "claude help: claude duet",
+      "url": "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude plans and prices",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse plans, meta help centre",
+      "url": "https://www.meta.com/help/subscriptions/1021145227643680/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot faq",
+      "url": "https://docs.x.ai/grok-bot/faq.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw model sign-in",
+      "url": "https://docs.openclaw.ai/concepts/oauth",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes model providers",
+      "url": "https://hermesagent.com/docs/integrations/providers",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo model subscriptions",
+      "url": "https://rakazo.com/docs/model-subscriptions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: getting started",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "openai help: your dot",
+      "url": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai brings dots to plus",
+      "url": "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai help: chatgpt plus",
+      "url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta introduces muse",
+      "url": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse security and privacy",
+      "url": "https://muse.ai/security-and-privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "x subscription prices",
+      "url": "https://docs.x.ai/x-subscription/pricing.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw faq: what it is and who funds it",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw multi-agent routing",
+      "url": "https://docs.openclaw.ai/concepts/multi-agent",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "where openclaw keeps its files",
+      "url": "https://docs.openclaw.ai/help/faq/where-things-live-on-disk",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent and nous portal plans",
+      "url": "https://hermesagent.com/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent repository",
+      "url": "https://github.com/NousResearch/hermes-agent",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo pricing",
+      "url": "https://rakazo.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo repository",
+      "url": "https://github.com/elie222/rakazo",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: dusk cloud",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "dusk bot: bots",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "dusk bot: memory",
+      "url": "/docs/memory"
+    },
+    {
+      "label": "claude code legal and compliance",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: faq",
+      "url": "/docs/faq"
+    },
+    {
+      "label": "openclaw faq: hardware and hosting",
+      "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: computer and permissions",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "openai introduces dots",
+      "url": "https://openai.com/index/introducing-dots/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot plans and work licences",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "dusk bot routines and missed runs",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "openai on using a chatgpt plan in other apps",
+      "url": "https://learn.chatgpt.com/docs/sign-in-with-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw chat channels",
+      "url": "https://docs.openclaw.ai/channels",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo chat apps",
+      "url": "https://rakazo.com/docs/messaging-apps",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot memory controls",
+      "url": "https://docs.grok.com/grok-bot/bots.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot and ai sign-in on your own server",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "dusk bot group chats",
+      "url": "/docs/group-chats"
+    },
+    {
+      "label": "openai on managing scheduled tasks",
+      "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw repository and mit licence",
+      "url": "https://github.com/openclaw/openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent profiles",
+      "url": "https://hermesagent.com/docs/user-guide/profiles",
+      "checked": "2026-12-28"
+    }
+  ],
+  "shot": {
+    "id": "room",
+    "at": "can i delete one memory without deleting my dot?",
+    "alt": "Nova reports on shipping and Quill asks for an email subject line in a dusk bot group chat called Shop standup.",
+    "caption": "the bots in this demo share a chat. to give a bot something to remember, tell it in a direct message."
+  }
+}

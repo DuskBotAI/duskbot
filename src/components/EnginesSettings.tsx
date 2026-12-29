@@ -18,7 +18,8 @@ import { CacheKeepWarmSettings } from "./CacheKeepWarmSettings";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { PixelIcon } from "./ui/PixelIcon";
 import { Select } from "./Select";
-import { Card, FormDialog, FormField, ItemRow, NavRow, NoteRow, useSubPage } from "./ListRows";
+import { claudeUpdateCommandIn } from "./ClaudeUpdatePrompt";
+import { Card, CopyRow, FormDialog, FormField, ItemRow, NavRow, NoteRow, useSubPage } from "./ListRows";
 import { textFieldCls } from "./ui/GrokDialog";
 import { InstanceProviderMark } from "./ProviderIcons";
 import { OtherOpenAiCompatServers } from "./OpenAiCompatServers";
@@ -161,6 +162,7 @@ function EngineAdvanced({ instance }: { instance: InstanceInfo }) {
   const [updating, setUpdating] = useState(false);
   const [updatedVersion, setUpdatedVersion] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fixCommand, setFixCommand] = useState<string | null>(null);
   const wasOpenFor = useRef<string | null>(null);
 
   useEffect(() => {
@@ -188,6 +190,7 @@ function EngineAdvanced({ instance }: { instance: InstanceInfo }) {
     setUpdating(true);
     setUpdatedVersion(null);
     setError(null);
+    setFixCommand(null);
     api(`/api/instances/${encodeURIComponent(instance.instanceId)}/claude-update`, {
       method: "POST",
       body: JSON.stringify({}),
@@ -196,11 +199,14 @@ function EngineAdvanced({ instance }: { instance: InstanceInfo }) {
         setUpdatedVersion(version);
         await Promise.resolve(refreshInstances()).catch(() => {});
       })
-      .catch((e: unknown) => setError(friendlyError(e)))
+      .catch((e: unknown) => {
+        setError(friendlyError(e));
+        setFixCommand(claudeUpdateCommandIn(e));
+      })
       .finally(() => setUpdating(false));
   };
 
-  const path = instance.cli ?? instance.cliDefault;
+  const path = instance.cli ?? instance.cliCandidates?.[0] ?? instance.cliDefault;
   return (
     <RowsCard label={t("engines.library.advanced")}>
       <ItemRow title={t("settings.s2.engine.program")} hint={[path, instance.snapshot.version].filter(Boolean).join(" · ") || t("settings.s2.engine.programDefault")}>
@@ -218,6 +224,7 @@ function EngineAdvanced({ instance }: { instance: InstanceInfo }) {
       <NavRow data-settings-open="engine-cli" title={t("engines.setCli")} hint={t("settings.s2.engine.setCliHint")} disabled={updating} onClick={() => setOpen(true)} />
       {updatedVersion && <NoteRow>{t("engines.claudeUpdated", { version: updatedVersion })}</NoteRow>}
       {error && <NoteRow tone="danger">{error}</NoteRow>}
+      {error && fixCommand && <CopyRow title={t("settings.s2.engine.command")} text={fixCommand} copyLabel={t("engineSetup.copyCommand")} />}
       <AnimatePresence>{open && (
         <CustomPicker key="custom-picker"
           instance={instance}

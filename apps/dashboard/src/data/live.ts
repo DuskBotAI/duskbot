@@ -38,6 +38,9 @@ export function catalogFromWire(catalog: Catalog): PlanCatalog {
     yearlyDiscount: catalog.yearlyDiscountPercent / 100,
     workFreeUntil: catalog.freeWorkUntil,
     ...(catalog.trialDays ? { trialDays: catalog.trialDays } : {}),
+    ...(catalog.trialDesktops ? { trialDesktops: catalog.trialDesktops.map((kind) => desktopIds[kind]) } : {}),
+    ...(catalog.trialPaid ? { trialPaid: { days: catalog.trialPaid.days, today: catalog.trialPaid.todayCents / 100 } } : {}),
+    ...(catalog.trialNote ? { trialNote: catalog.trialNote } : {}),
   };
 }
 

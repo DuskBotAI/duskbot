@@ -7,6 +7,7 @@ import { useStore } from "@/state/store";
 import { loadAppCards } from "./bot-settings/useBotApps";
 import { preloadConnectedApps } from "@/lib/connected-apps";
 import { ServiceTile, type TileArt, type ToolkitCard } from "./ServiceIcon";
+import { useSidebarAppsHidden } from "@/lib/sidebar-preferences";
 import { appLogo } from "./connect-apps/logos";
 import notionMark from "@/assets/notion-mark.svg";
 import { Icon } from "./Icon";
@@ -51,12 +52,13 @@ export interface SidebarApps {
   connected: boolean;
 }
 
-export function useSidebarApps(): SidebarApps {
+export function useSidebarApps(): SidebarApps | null {
+  const hidden = useSidebarAppsHidden();
   const { state } = useStore();
   const window = useConnectApps().open;
   const [apps, setApps] = useState<SidebarApps>(() => ({ faces: appFaces([], new Map()), connected: false }));
   useEffect(() => {
-    if (state.pluginsOpen || window) return;
+    if (hidden || state.pluginsOpen || window) return;
     let alive = true;
     void preloadConnectedApps()
       .then(async (inventory) => {
@@ -66,8 +68,8 @@ export function useSidebarApps(): SidebarApps {
       })
       .catch(() => {});
     return () => { alive = false; };
-  }, [state.pluginsOpen, window]);
-  return apps;
+  }, [hidden, state.pluginsOpen, window]);
+  return hidden ? null : apps;
 }
 
 /**
@@ -99,12 +101,14 @@ export function SidebarConnectApps({ circle = false }: { circle?: boolean }) {
 }
 
 /** The button for apps already read by its caller, as the footer does to fold it to a circle once one is connected. */
-export function ConnectAppsButton({ circle, apps: { faces }, engaged = false, onEngage }: {
-  circle: boolean; apps: SidebarApps;
+export function ConnectAppsButton({ circle, apps, engaged = false, onEngage }: {
+  circle: boolean; apps: SidebarApps | null;
   /** grok's folded footer button: under the pointer or focus it widens into the Connect apps pill */
   engaged?: boolean; onEngage?: (engaged: boolean) => void;
 }) {
   const open = useConnectApps().open;
+  if (!apps) return <ConnectAppsHost />;
+  const { faces } = apps;
   const label = t("sidebar.connectApps");
   // only the footer's folded button widens; the rail's stays a glyph
   const logos = circle && onEngage ? faces : [];

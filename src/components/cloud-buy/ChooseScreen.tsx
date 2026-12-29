@@ -136,5 +136,6 @@ function PlanCard({ card, on, land, lines, onPick }: {
 }
 
 function refusedLine(offer: CloudOffer): string | null {
-  return offer.trialRefused === "card_used" ? t("cloudBuy.trialRefused.cardUsed") : offer.trialRefused === "prepaid" ? t("cloudBuy.trialRefused.prepaid") : null;
+  return offer.trialRefused === "card_used" ? t("cloudBuy.trialRefused.cardUsed") : offer.trialRefused === "prepaid" ? t("cloudBuy.trialRefused.prepaid")
+    : offer.trialRefused === "card_region" ? t("cloudBuy.trialRefused.cardRegion") : null;
 }

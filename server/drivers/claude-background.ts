@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { trackClaude } from "../claude-in-use.ts";
 import { spawnCli } from "../procs.ts";
 
 type BackgroundFlag = "--tools" | "--no-session-persistence" | "--strict-mcp-config" | "--setting-sources" | "--disable-slash-commands";
@@ -35,7 +36,7 @@ export function spawnBackgroundCall(cli: string, args: string[], env: NodeJS.Pro
   const cwd = mkdtempSync(join(tmpdir(), "dusk-claude-background-"));
   const removeCwd = () => { try { rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch {} };
   try {
-    return { child: spawnCli(cli, args, { cwd, stdio: ["pipe", "pipe", "pipe"], env, botWork: true }), removeCwd };
+    return { child: trackClaude(cli, spawnCli(cli, args, { cwd, stdio: ["pipe", "pipe", "pipe"], env, botWork: true })), removeCwd };
   } catch (error) {
     removeCwd();
     throw error;

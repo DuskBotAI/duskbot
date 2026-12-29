@@ -1,7 +1,7 @@
 {
   "released": true,
-  "version": "0.2.49",
-  "date": "2026-12-22",
+  "version": "0.2.50",
+  "date": "2026-12-27",
   "base": "https://github.com/DuskBotAI/duskbot-releases/releases/latest/download/",
   "files": {
     "mac-arm64": "DuskBot.dmg",
@@ -19,11 +19,11 @@
   "ios": "https://apps.apple.com/app/id6834725640",
   "android": "",
   "sizes": {
-    "mac-arm64": 177590739,
-    "mac-x64": 188924612,
-    "windows": 278272214,
-    "linux-deb": 291268516,
-    "linux-appimage": 344270186,
-    "android": 24410085
+    "mac-arm64": 177826631,
+    "mac-x64": 189115979,
+    "windows": 278298714,
+    "linux-deb": 291333176,
+    "linux-appimage": 344298862,
+    "android": 24467611
   }
 }

@@ -1178,6 +1178,7 @@
   "settings.profile.subtitle": "Wyświetlany w panelu bocznym. Zapisywany na bieżąco.",
   "settings.profile.sharedSubtitle": "Twoje dane i udostępniany kontekst. Zapisywane na bieżąco.",
   "settings.profile.name": "Twoje imię",
+  "settings.profile.namePlaceholder": "Alex",
   "settings.profile.avatar.choose": "Wybierz zdjęcie",
   "settings.profile.avatar.uploading": "Przesyłanie…",
   "settings.profile.avatar.remove": "Usuń zdjęcie",
@@ -2630,6 +2631,9 @@
   "keys.vps.aria": "Alias konfiguracji SSH samodzielnie hostowanego VPS",
   "usage.title": "Wykorzystanie",
   "planUsage.title": "Wykorzystanie planu",
+  "planUsage.days": "{count}-dniowe",
+  "planUsage.hours": "{count}-godzinne",
+  "planUsage.minutes": "{count}-minutowe",
   "planUsage.fiveHour": "5-godzinne",
   "planUsage.weekly": "Tygodniowe",
   "planUsage.left": "Pozostało: {remaining}%",
@@ -6245,5 +6249,7 @@
   "chat.setupCard.close": "Zamknij pytanie",
   "giveFeedback.history": "Wysłane opinie",
   "giveFeedback.historyOneImage": "1 obraz",
-  "giveFeedback.historyImages": "Obrazy: {n}"
+  "giveFeedback.historyImages": "Obrazy: {n}",
+  "settings.docs.ws.showThisMac": "Pokazuj ten Mac w menu serwerów",
+  "settings.docs.ws.showThisComputer": "Pokazuj ten komputer w menu serwerów"
 }

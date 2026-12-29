@@ -841,6 +841,7 @@
   "settings.profile.subtitle": "Kenar çubuğunda gösterilir. Siz ilerledikçe kaydedilir.",
   "settings.profile.sharedSubtitle": "Bilgileriniz ve paylaşılan bağlam. Siz ilerledikçe kaydedilir.",
   "settings.profile.name": "Adınız",
+  "settings.profile.namePlaceholder": "Deniz",
   "settings.profile.aboutMe": "Hakkımda",
   "settings.profile.aboutMeHelp": "Özel ve grup sohbetlerinde her botla paylaşılır. Otomatik olarak kaydedilir.",
   "settings.profile.saving": "Kaydediliyor…",
@@ -2167,6 +2168,9 @@
   "keys.vps.aria": "Kendi barındırdığınız VPS SSH yapılandırma takma adı",
   "usage.title": "Kullanım",
   "planUsage.title": "Plan kullanımı",
+  "planUsage.days": "{count} günlük",
+  "planUsage.hours": "{count} saatlik",
+  "planUsage.minutes": "{count} dakikalık",
   "planUsage.fiveHour": "5 saatlik",
   "planUsage.weekly": "Haftalık",
   "planUsage.left": "%{remaining} kaldı",
@@ -5237,5 +5241,7 @@
   "chat.setupCard.close": "Soruyu kapat",
   "giveFeedback.history": "Gönderilen geri bildirim",
   "giveFeedback.historyOneImage": "1 görsel",
-  "giveFeedback.historyImages": "{n} görsel"
+  "giveFeedback.historyImages": "{n} görsel",
+  "settings.docs.ws.showThisMac": "Bu Mac'i sunucu menüsünde göster",
+  "settings.docs.ws.showThisComputer": "Bu bilgisayarı sunucu menüsünde göster"
 }

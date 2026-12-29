@@ -65,6 +65,7 @@ function harness(
     opensCard: boolean,
   ) => { ok: true } | { ok: false; status: number; error: string },
   autoApply?: DirectApplyCheck,
+  pendingOnce?: () => number,
 ) {
   const clock = { now: start };
   const dir = mkdtempSync(join(tmpdir(), "dusk-routine-request-"));
@@ -86,6 +87,7 @@ function harness(
     cloudReady,
     canPersist,
     autoApply,
+    pendingOnce,
   });
   return { clock, routines, service, store };
 }
@@ -118,6 +120,17 @@ describe("RoutineRequestService", () => {
       botId: "bot-a", name: "Already scheduled", prompt: "Summarize the overnight support queue.",
       schedule: { type: "daily", time: "09:00", weekdays: [1, 3] },
     };
+
+    it("reads the owner's number of waiting one-time routines at each request", async () => {
+      let cap = 2;
+      const { service, routines, clock } = harness(undefined, undefined, undefined, undefined, () => cap);
+      const at = clock.now + 24 * 60 * 60_000;
+      for (const name of ["Call mom", "Pay rent"]) routines.create({ botId: "bot-a", name, prompt: `Remind them: ${name}.`, schedule: { type: "once", at } });
+      const next = createProposal({ name: "Water plants", instructions: "Remind them to water the plants.", schedule: { type: "once", at: new Date(at).toISOString() } });
+      await expect(service.propose({ botId: "bot-a", threadId: "thread-a", proposal: next })).rejects.toThrow("2 one-time routines waiting to run");
+      cap = 3;
+      await expect(service.propose({ botId: "bot-a", threadId: "thread-a", proposal: next })).resolves.toBeTruthy();
+    });
 
     it("refuses a second check of the same page, pointing at the paused one", async () => {
       const { service, routines, store } = harness();

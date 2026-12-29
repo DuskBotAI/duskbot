@@ -4,6 +4,7 @@ import type { PowerMemory } from "./power/rails.ts";
 import type { PlannedRun } from "./power/schedule.ts";
 import type { HomeUpdateState } from "./home-update.ts";
 import type { EgressState } from "./egress.ts";
+import type { PoolState } from "./pools.ts";
 import type { ComputerState } from "./computer-health.ts";
 import type { DiskState } from "./disk-upkeep.ts";
 
@@ -38,12 +39,16 @@ export interface HomeLifecycleState {
   controlTryAt?: number | null;
   /** this UTC day's awake time and the part of it a bot worked (a turn or a run), from the power reads; `flagged`: a
    *  finished day awake over half of it without work, until the daily check alerts about it */
+  /** on a free trial: when the home last said something worked, so a job a person asked for explains the machine's use */
+  homeWork?: import("../../dashboard/server/billing/trial-use.ts").HomeWork | null;
   awakeDay?: { day: string; at: number; awakeMs: number; workMs: number } | null;
   flaggedDay?: { day: string; awakeMs: number; workMs: number } | null;
   /** what the current awake stretch began with: the person's routines (scheduled runs and checks), or anything else */
   wokeFor?: "routine" | "person" | null;
   /** the power policy's memory of this home: its starts, stops, failed starts, breaker and learned activity */
   power?: PowerMemory;
+  /** the newest missed run it was already woken for: never woken for it again */
+  lateRunAt?: number | null;
   /** the runs ahead as the home last reported them */
   upcoming?: PlannedRun[] | null;
   /** what asked for the pending wake: a webhook (a connector) or the app */
@@ -66,6 +71,9 @@ export interface HomeLifecycleState {
   /** the provider refused to resume this machine for its own reason (an unpaid workspace): since when, and whether the
    *  operator was alerted (one alert per incident) */
   providerPause?: { since: number; code: string; alerted: boolean } | null;
+  /** the provider paused this machine itself (an abuse check) and refuses its starts: it waits for the operator, who heard
+   *  of it once; `retry`: the operator allowed one more try */
+  providerLock?: { serverId: string; since: number; reason: string | null; until: number | null; retry: boolean } | null;
   backups: Array<{ file: string; at: number; bytes: number; sha256: string; verifiedAt: number | null; snapshotAt: number }>;
   lastBackupTryAt: number | null;
   backupProblem: string | null;
@@ -95,6 +103,8 @@ export interface HomeLifecycleState {
   restoreSnapshot?: string | null;
   /** this month's internet upload and what the egress guard did about it (egress.ts) */
   egress?: EgressState | null;
+  /** the mining guard's last look at this machine (pools.ts) */
+  pools?: PoolState | null;
   recoveries: number;
   hold: boolean;
   /** first setups that failed on their machine */
@@ -109,6 +119,8 @@ export interface HomeLifecycleState {
   setupErrorAt?: number | null;
   /** the operator asked for the next setup attempt now (admin "retry setup now"); cleared when that attempt starts */
   setupRetryAskedAt?: number | null;
+  /** the operator lifted a block that had cut off its setup: the setup waits until somebody wakes the cloud */
+  setupHeld?: boolean;
   /** wakes for a final backup since the plan ended that brought none */
   finalWakes?: number;
   /** when the current machine's setup began */

@@ -4531,6 +4531,8 @@
   "/routines/monthly-customer-churn",
   "/routines/google-calendar-rsvp-check",
   "/routines/missing-job-runs",
-  "/vs/rakazo-vs-mausbot"
+  "/vs/rakazo-vs-mausbot",
+  "/guides/claude-code-to-codex",
+  "/guides/codex-computer-use"
  ]
 }

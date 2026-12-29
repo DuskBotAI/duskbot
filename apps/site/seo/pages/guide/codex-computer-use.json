@@ -1,0 +1,248 @@
+{
+  "path": "/guides/codex-computer-use",
+  "type": "guide",
+  "title": "How to set up Codex computer use on Mac and Windows",
+  "nav": "codex computer use",
+  "h1": "how do i let codex use a desktop app?",
+  "description": "Set up Codex computer use, allow one drawing app and remove a saved approval. See what changes when you lock your Mac or use Windows from a phone.",
+  "keyword": "codex computer use",
+  "keywords": [
+    "codex computer use mac",
+    "codex computer use windows",
+    "codex any app missing",
+    "codex computer use permissions",
+    "codex locked use"
+  ],
+  "tags": [
+    "codex",
+    "computer use",
+    "mac",
+    "windows",
+    "remote control"
+  ],
+  "related": [
+    "/guides/codex-chrome-extension",
+    "/guides/codex-mobile",
+    "/guides/codex-remote-control",
+    "/guides/is-it-safe-to-let-ai-control-your-computer"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "s-computer",
+      "s-palette"
+    ],
+    "bubble": "just this app"
+  },
+  "og_line": "give the bot a canvas. keep your inbox closed.",
+  "answer": "to let codex control an app on mac or windows, open **settings → computer use** in the chatgpt desktop app and enable **any app**.[^1] in codex, type `@Computer`, name the window and approve the app you want it to use.[^1] macs need screen recording and accessibility permissions. on windows, codex takes over the active desktop while it works.[^1]",
+  "table": {
+    "h": "can codex work while i use my computer?",
+    "intro": "on mac, a task can run in the background. on windows, expect codex to move the pointer and type on your active desktop. these controls apply in supported regions as of 30 december 2026.[^1]",
+    "cols": [
+      "your setup",
+      "what happens",
+      "what to do"
+    ],
+    "rows": [
+      {
+        "label": "mac, working in another app",
+        "cells": [
+          "a task can continue in the background",
+          "give codex a particular window and keep sensitive apps closed"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "mac, screen locked",
+        "cells": [
+          "locked use can let a connected device start a task on an awake mac",
+          "read how temporary unlocking works before you enable it"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "windows, app visible",
+        "cells": [
+          "codex uses the foreground and controls the pointer",
+          "give it the desktop for the duration of the task"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "windows, session locked",
+        "cells": [
+          "computer use needs an unlocked session",
+          "resume when you can supervise the desktop"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "sleeping host",
+        "cells": [
+          "remote access stops until the computer is available again",
+          "wake the machine and make sure the desktop app is running"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "windows virtual machine",
+        "cells": [
+          "the task takes over the virtual desktop",
+          "run the chatgpt desktop app inside the virtual machine"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where do i turn on computer use in codex?",
+      "md": "**open the chatgpt desktop app on the computer where the target app runs.** start in codex. if you start in a chatgpt chat instead, choose a thinking effort above `Instant`.[^1]\n\n1. open `Settings → Computer use`. under `Control`, find `Any App`.[^1]\n2. if it says `Install`, select it and follow the prompts. turn on the switch. some versions show a computer use plugin page with setup instructions instead.[^1]\n3. on a mac, review the system permission requests. on windows, bring the target window into view.[^1]\n4. type `@Computer` in codex and describe one task. read the app name on the approval prompt before you select `Allow`.[^1]\n\nif you see a switch for chrome alone, that control covers the browser. it gives no access to a drawing app. on a work account, your administrator can disable computer use or restrict the apps available to you.[^1][^3]"
+    },
+    {
+      "h": "how can i try it without giving it my inbox?",
+      "md": "**close your mail app and open a blank canvas in a drawing app.** review the `Always-allowed apps` list first. remove any approval you no longer want codex to reuse.[^1]\n\ntry a task with an outcome you can see at a glance.\n\n```text\n@Computer use only the drawing app with the blank canvas.\ndraw a green pixel pear with a brown stem.\nleave the drawing open. do not save or export it.\nstop if you need another app or a different window.\n```\n\nif the approval names your drawing app, choose `Allow` for this task. `Always allow` lets future tasks use that app without asking again. cancel if you see an unexpected app or codex starts using the wrong window.[^1]\n\nthe permission covers an app. naming a window tells codex where to work. if the same drawing app has a private client draft open, close that draft first. codex can process screenshots and visible content in an app you allow.[^1]"
+    },
+    {
+      "h": "why can codex see my mac app but not click it?",
+      "md": "**screen recording lets codex see the app. accessibility lets it click and type.** look for `Codex Computer Use` under `System Settings → Privacy & Security`.[^1]\n\n- **no view of the app.** open `Screen & System Audio Recording`. look at which apps can record the screen. an audio-only permission won’t give codex a view of the window.[^4]\n- **no clicks or typing.** open `Accessibility`. grant access only if you trust the app making the request. you can turn it off here later.[^5]\n- **the app still asks.** the mac permissions and the per-app approval in chatgpt are separate. codex can’t approve your computer’s security or privacy prompts for you.[^1]\n\nonce you’ve finished, you can remove a saved app approval under `Settings → Computer use` in chatgpt. to withdraw the mac permissions too, return to the system controls above.[^1][^5]"
+    },
+    {
+      "h": "can i use codex from my phone after locking the screen?",
+      "md": "**on a mac, locked use can handle that while the computer stays awake and online.** windows needs an unlocked session. putting either host to sleep stops remote access.[^1][^2]\n\npair your phone using the [codex mobile setup](/guides/codex-mobile). keep the desktop app running on the host. sign in to the same account and workspace on both devices.[^2]\n\non mac, `Settings → Computer use` has an optional `Locked use` control. enabling it installs an authorization plugin. for an eligible task from a connected device, chatgpt temporarily unlocks the mac, covers its displays and blocks local use.[^1]\n\nlocal keyboard or pointer input makes chatgpt lock the mac again. automatic unlocking pauses until you open your mac session again yourself. if you don’t need that access, leave the option off.[^1]\n\nif the laptop needs to be off, move the job to a machine that can run it. we make **dusk bot**, which can give a bot its own desktop on a server. a routine on your [sleeping laptop](/agents-when-laptop-closed) still has to wait.[^7][^8]"
+    },
+    {
+      "h": "what can computer use change outside my project?",
+      "md": "**an approved app can change things outside your project folder.** for example, a browser can submit a form from an account you already signed in to. stay present for account and payment steps. don’t rely on a second approval before each click.[^1]\n\nfor a local website preview, start with the built-in browser. it uses a separate profile. use the [codex chrome extension](/guides/codex-chrome-extension) when the task needs an existing tab or sign-in.[^6]\n\nfile reads, edits and shell commands still follow the task’s sandbox and approval settings. changes inside an app can stay out of the review pane until you save them to a file the project tracks. inspect the app itself before you close it.[^1]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "at": "how can i try it without giving it my inbox?",
+      "h": "what to look for on the first run",
+      "items": [
+        {
+          "pic": "computer",
+          "name": "one blank canvas",
+          "text": "close any other drafts in the drawing app."
+        },
+        {
+          "pic": "shield",
+          "name": "one app approval",
+          "text": "read the app name. decline any request for mail."
+        },
+        {
+          "pic": "looking",
+          "name": "one visible result",
+          "text": "look for the pear. keep the drawing unsaved."
+        }
+      ],
+      "note": "the window name is an instruction. the approval applies to the app.[^1]"
+    },
+    {
+      "kind": "places",
+      "at": "can i use codex from my phone after locking the screen?",
+      "h": "a locked screen and a sleeping computer",
+      "items": [
+        {
+          "pic": "phone",
+          "name": "locked mac",
+          "text": "an awake mac can accept a task with locked use enabled."
+        },
+        {
+          "pic": "computer",
+          "name": "locked windows pc",
+          "text": "computer use needs the active desktop unlocked."
+        },
+        {
+          "pic": "laptop",
+          "name": "asleep",
+          "text": "remote access waits for the computer to wake."
+        }
+      ],
+      "note": "a phone uses the connected computer’s apps and permissions.[^2]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does turning on any app approve every app?",
+      "a": "no. codex asks before using an app unless you already saved permission for it. review the always-allowed list under `Settings → Computer use`.[^1]"
+    },
+    {
+      "q": "can codex computer use operate a terminal?",
+      "a": "no. computer use can’t automate terminal apps or chatgpt itself. shell commands have separate sandbox and approval settings.[^1]"
+    },
+    {
+      "q": "why can’t i find any app on linux?",
+      "a": "as of 30 december 2026, openai lists macos and windows in supported regions for desktop computer use. the [codex desktop setup guide](/guides/codex-app-mac-linux) covers other features on linux.[^1]"
+    },
+    {
+      "q": "can i stop codex if it opens the wrong window?",
+      "a": "yes. cancel the task or take back control. before you restart, close unrelated windows and remove saved access to apps the task doesn’t need.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on computer use, app approvals and locked use",
+      "url": "https://learn.chatgpt.com/docs/computer-use",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on remote connections and sleep",
+      "url": "https://learn.chatgpt.com/docs/remote-connections",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on workspace restrictions for desktop apps",
+      "url": "https://learn.chatgpt.com/docs/enterprise/managed-configuration",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "apple on screen and audio recording permissions",
+      "url": "https://support.apple.com/guide/mac-help/control-access-to-screen-and-system-audio-recording-mchld6aa7d23/mac",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "apple on granting and revoking accessibility access",
+      "url": "https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on separate browser profiles and extensions",
+      "url": "https://learn.chatgpt.com/docs/browser",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "separate desktops and computer access",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "when a local routine can run",
+      "url": "/docs/routines"
+    }
+  ],
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2
+}

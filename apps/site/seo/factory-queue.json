@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 437,
+ "ready": 439,
  "pages": [
   {
    "order": 1,
@@ -10427,7 +10427,51 @@
    "facts": [],
    "written": true,
    "reviewed": "2026-12-30"
+  },
+  {
+   "order": 439,
+   "page": "/guides/claude-code-to-codex",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-to-codex.json",
+   "cluster": "product help",
+   "search": "claude code to codex",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "import claude code into codex",
+    "codex /import",
+    "migrate claude code to codex",
+    "transfer claude code sessions to codex",
+    "import claude code skills into codex"
+   ],
+   "must_have": "Use /import in Codex CLI or the ChatGPT desktop settings. Find missing Claude Code chats, try a converted slash command and review hooks before they run.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
+  },
+  {
+   "order": 440,
+   "page": "/guides/codex-computer-use",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-computer-use.json",
+   "cluster": "product help",
+   "search": "codex computer use",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "codex computer use mac",
+    "codex computer use windows",
+    "codex any app missing",
+    "codex computer use permissions",
+    "codex locked use"
+   ],
+   "must_have": "Set up Codex computer use, allow one drawing app and remove a saved approval. See what changes when you lock your Mac or use Windows from a phone.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
   }
  ],
- "written": 437
+ "written": 439
 }

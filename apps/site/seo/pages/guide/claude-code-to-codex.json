@@ -1,0 +1,228 @@
+{
+  "path": "/guides/claude-code-to-codex",
+  "type": "guide",
+  "title": "How to import Claude Code projects and chats into Codex",
+  "nav": "claude code to codex",
+  "h1": "how do i move a claude code project to codex?",
+  "description": "Use /import in Codex CLI or the ChatGPT desktop settings. Find missing Claude Code chats, try a converted slash command and review hooks before they run.",
+  "keyword": "claude code to codex",
+  "keywords": [
+    "import claude code into codex",
+    "codex /import",
+    "migrate claude code to codex",
+    "transfer claude code sessions to codex",
+    "import claude code skills into codex"
+  ],
+  "tags": [
+    "claude code",
+    "codex",
+    "skills",
+    "project instructions"
+  ],
+  "related": [
+    "/guides/codex-plugin-for-claude-code",
+    "/guides/codex-agents-md",
+    "/guides/codex-hooks",
+    "/guides/codex-skills"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "p-folder",
+      "s-parcel"
+    ],
+    "bubble": "which skills?"
+  },
+  "og_line": "bring the chat. verify the work.",
+  "answer": "type `/import` in an idle codex cli session, choose **claude code** and select the project files, settings and recent chats you want.[^1][^2] in the chatgpt desktop app, open **settings → import** and choose **claude code**.[^1] the import leaves your claude code setup intact. the desktop app uses the same project folders, so later edits affect the original files.[^1]",
+  "table": {
+    "h": "what does the desktop app bring over from claude code?",
+    "intro": "choose one project you know well for the first import. compare the results with the original before you bring across the rest.[^1]",
+    "cols": [
+      "in claude code",
+      "where to look after import",
+      "what to verify"
+    ],
+    "rows": [
+      {
+        "label": "existing project",
+        "cells": [
+          "a project using the same folder",
+          "look at the path before asking for edits"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "project instructions",
+        "cells": [
+          "`AGENTS.md`",
+          "find the rule for the folder you actually work in"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "`settings.json`",
+        "cells": [
+          "`config.toml`",
+          "inspect permissions before the first task"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "slash commands",
+        "cells": [
+          "skills",
+          "try a command that takes a file path as an argument"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "project memories",
+        "cells": [
+          "memories",
+          "compare a saved decision with the project today"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "hooks",
+        "cells": [
+          "codex hooks",
+          "review each command and when it runs"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "mcp servers",
+        "cells": [
+          "codex mcp settings",
+          "look for connections that need a fresh sign-in"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "recent conversations",
+        "cells": [
+          "chats from the past 30 days as of 30 december 2026",
+          "match the last message to the changes on disk"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "should i start in the terminal or the desktop app?",
+      "md": "**use the terminal for a particular checkout. use desktop if you want ongoing updates from claude code.** the desktop app keeps an import history and offers automatic updates under `Settings → Import`.[^1]\n\n**in the terminal**, open [codex cli](/guides/install-codex-cli) in the folder where you worked. let the current task finish. then enter this at the codex prompt, following openai’s instructions as of 30 december 2026.[^2]\n\n```text\n/import\n```\n\nchoose `Claude Code`. select the files and chat for the job you want to continue. review the configuration before you ask codex to act.[^1][^2]\n\n**on desktop**, open `Settings → Import`. if the section is missing, look under `General → Import other agent setup`. select `Import`, choose `Claude Code` and click `Continue`. pick the items you want, continue and open the imported project.[^1]\n\nfor the first pass, leave automatic updates off. if an instruction changes while you compare both setups, you’ll have to work out which version you read."
+    },
+    {
+      "h": "why is my claude code chat missing from codex?",
+      "md": "**look on the computer that ran the original conversation.** when codex cli connects to a local daemon or remote server, it reads settings and chats there. as of 30 december 2026, the cli brings in up to 50 chats from the past 30 days.[^1][^2]\n\nsuppose claude code ran on your laptop yesterday. today you open the same project on a remote linux machine. both folders have the checkout, but the chat lives on the laptop. start a local codex session there and look again.[^2]\n\nif the chat falls outside the import window, open the old conversation yourself. copy just the decision, the files you touched and the next question. leave out credentials and any material you can’t share with another provider."
+    },
+    {
+      "h": "how do i know codex picked up the right project rules?",
+      "md": "**ask about a rule whose answer changes by folder.** codex reads instructions from the project root down to the working directory. closer files take priority. within a folder, `AGENTS.override.md` comes before `AGENTS.md`.[^3]\n\nsay a receipt app has a general rule to round amounts for display. the billing folder has a narrower rule to keep exact amounts until the final total. start in that folder and ask this before making edits.\n\n```text\nwhich rounding rule applies to billing receipts here?\nname the instruction file and point to the rule.\nthen show where the current code rounds the amount.\nread only. do not edit or run tests.\n```\n\nopen both files yourself. if the answer gives the general rule, compare the working directory with the [codex instruction search order](/guides/codex-agents-md). if the code still rounds early, the chat may describe a decision you haven’t implemented yet."
+    },
+    {
+      "h": "where did my custom slash command go?",
+      "md": "**look for a skill.** the desktop import turns slash commands into skills. in chatgpt, type `@` to choose one. in codex cli, open `/skills` or type `$` to mention an available skill.[^1][^4]\n\nsuppose you had a custom `/receipt` command that took a sample filename. open the imported `SKILL.md` and look for the argument that stands for that file. openai calls out argument handling, shell expressions and path substitutions as things to review after import.[^1][^4]\n\ntry a harmless sample with an obvious name like `receipt-demo.csv`. ask the skill to identify its input before writing anything. if you see the argument name instead of the sample filename, stop and fix the [skill instructions](/guides/codex-skills)."
+    },
+    {
+      "h": "what should i review before the first real run?",
+      "md": "**start with anything that can run a command or reach another account.** an imported hook can behave differently, and a connection can need a new sign-in.[^1]\n\n- **hooks.** in the cli, open `/hooks`. read the command and its trigger. codex skips new or changed non-managed hooks until you review and trust them. leave unfamiliar [codex hooks](/guides/codex-hooks) off.[^5]\n- **connections.** on desktop, look for the status card at the lower left. select `Finish` for a plugin or connection you recognise. confirm the account before using it.[^1]\n- **skills and subagents.** read the tool permissions. if the job only needs a local sample, leave access to live customer data out of it.[^1]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "at": "how do i know codex picked up the right project rules?",
+      "h": "did the rounding fix actually land?",
+      "items": [
+        {
+          "pic": "chat",
+          "name": "the old chat",
+          "text": "find the decision about when to round."
+        },
+        {
+          "pic": "notes",
+          "name": "the folder rule",
+          "text": "read the instructions that apply to billing."
+        },
+        {
+          "pic": "file",
+          "name": "the code",
+          "text": "find the calculation and compare it with the decision."
+        }
+      ],
+      "note": "a chat can describe a fix that never reached the file."
+    }
+  ],
+  "faq": [
+    {
+      "q": "does importing delete anything from claude code?",
+      "a": "no. openai says the import leaves the original setup in place. on desktop the projects use the same folders, so save a separate copy of unfinished work before either agent edits it.[^1]"
+    },
+    {
+      "q": "can codex cli also import claude cowork?",
+      "a": "openai lists claude code and cursor for the cli. for claude cowork, use the chatgpt desktop import. that’s the list as of 30 december 2026.[^1]"
+    },
+    {
+      "q": "do i need the codex plugin for claude code first?",
+      "a": "no. `/import` starts inside codex cli.[^2] if you want to call codex while staying in claude code, see the [codex plugin for claude code](/guides/codex-plugin-for-claude-code)."
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on importing projects, settings and chats from claude code",
+      "url": "https://learn.chatgpt.com/docs/import",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai cli commands, import limits and remote file locations",
+      "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on how codex finds instructions in a project",
+      "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on finding and invoking skills",
+      "url": "https://learn.chatgpt.com/docs/build-skills",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on reviewing and trusting hooks",
+      "url": "https://learn.chatgpt.com/docs/hooks",
+      "checked": "2026-12-30"
+    }
+  ],
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2
+}

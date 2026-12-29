@@ -1590,6 +1590,12 @@
   "hash": "c642ee7a3f19d6f1"
  },
  {
+  "id": "guides--claude-code-to-codex",
+  "seo": "/guides/claude-code-to-codex",
+  "alt": "claude code to codex: a blue bear bot pilots a paddlewheel ferry carrying a folder marked skills from the Claude Code dock to the Codex dock. a bubble says \"which skills?\"",
+  "hash": "7e19077a0fe70a98"
+ },
+ {
   "id": "guides--claude-code-to-figma",
   "seo": "/guides/claude-code-to-figma",
   "alt": "claude code to figma: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
@@ -1882,6 +1888,12 @@
   "seo": "/guides/codex-cloud",
   "alt": "codex cloud: three pixel bots in a line, heading for a cloud, on a hill under a blue pixel sky",
   "hash": "3fa9fa26c35e8438"
+ },
+ {
+  "id": "guides--codex-computer-use",
+  "seo": "/guides/codex-computer-use",
+  "alt": "codex computer use: an orange cat bot draws a green pear in a paint window while a separate mail window stays in the background. a bubble says \"just this app\"",
+  "hash": "6bc867dfd8adbb34"
  },
  {
   "id": "guides--codex-config-toml",

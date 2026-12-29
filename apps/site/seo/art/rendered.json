@@ -795,5 +795,7 @@
  "routines--missing-job-runs": "46da5ece8bca6820",
  "routines--monthly-customer-churn": "cd81247bb28b282c",
  "routines--shipping-labels-without-scans": "b31bf56fe9f323db",
- "vs--rakazo-vs-mausbot": "700f76ef67063e9f"
+ "vs--rakazo-vs-mausbot": "700f76ef67063e9f",
+ "guides--claude-code-to-codex": "f7247558d36f03c7",
+ "guides--codex-computer-use": "a05a32c5e61f94fb"
 }

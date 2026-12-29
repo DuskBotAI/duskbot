@@ -32,6 +32,13 @@
       "pr": 835
     },
     {
+      "text": "Scrolling back through a long chat keeps your place. It no longer jumps or lands on an almost empty screen.",
+      "area": "all",
+      "kind": "fixed",
+      "icon": "check",
+      "pr": 845
+    },
+    {
       "text": "New chats start lighter: bots load the tools they rarely need only when they need them, which uses less of your plan.",
       "area": "all",
       "kind": "better",
@@ -120,12 +127,6 @@
       "kind": "fixed",
       "icon": "cloud",
       "pr": 810
-    },
-    {
-      "text": "When a free trial of dusk cloud is paused, the app says why and shows how to go on.",
-      "area": "all",
-      "kind": "new",
-      "icon": "cloud"
     },
     {
       "text": "dusk cloud is locked down further. Tools inside a chat app still reach the web, but can no longer connect straight to a database.",

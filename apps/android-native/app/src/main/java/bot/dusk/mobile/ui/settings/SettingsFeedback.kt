@@ -3,6 +3,8 @@ package bot.dusk.mobile.ui.settings
 import androidx.activity.compose.BackHandler
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Build
+import bot.dusk.mobile.BuildConfig
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -107,6 +109,12 @@ internal fun rememberSentFeedback(): Boolean {
     return sent.isNotEmpty()
 }
 
+/** The app, phone and Android the feedback is about: the place only knows its own version. */
+private fun sentFrom(): String {
+    val app = if (BuildConfig.APPLICATION_ID.endsWith(".beta")) "dusk bot beta" else "dusk bot"
+    return "$app ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) on Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}"
+}
+
 /** What was typed and picked survives Back for the rest of the session; a send that went clears it. */
 private object FeedbackDraft {
     val text = TextFieldState()
@@ -180,7 +188,7 @@ internal fun FeedbackPane(session: PlaceSession?, onBack: () -> Unit) {
         trouble = null
         val images = pictures.map { it.base64 }
         scope.launch {
-            when (val result = repo.send(words, images)) {
+            when (val result = repo.send(words, images, sentFrom = sentFrom())) {
                 is FeedbackResult.Sent -> {
                     history.add(SentFeedback(result.id, words, System.currentTimeMillis(), images.size))
                     haptics.play(Haptic.Success)
@@ -220,7 +228,7 @@ internal fun FeedbackPane(session: PlaceSession?, onBack: () -> Unit) {
         item(key = "form") {
             SettingsSection(
                 title = "What happened, or what would you change?",
-                hint = { SectionHint(pictureLine ?: "Goes to the dusk bot team", danger = pictureLine != null) },
+                hint = { SectionHint(pictureLine ?: "Goes to the dusk bot team, with this app's version", danger = pictureLine != null) },
             ) {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(c.menu)) {
                     Box(Modifier.fillMaxWidth().heightIn(min = 132.dp).padding(horizontal = 16.dp, vertical = 12.dp)) {
@@ -230,7 +238,7 @@ internal fun FeedbackPane(session: PlaceSession?, onBack: () -> Unit) {
                             Modifier.fillMaxWidth().semantics { contentDescription = "What happened, or what would you change?" },
                             enabled = !sending,
                             textStyle = DuskType.field.copy(color = c.ink),
-                            inputTransformation = InputTransformation.maxLength(FeedbackLimits.TEXT),
+                            inputTransformation = InputTransformation.maxLength(FeedbackLimits.WORDS),
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                             cursorBrush = SolidColor(c.ink),
                         )

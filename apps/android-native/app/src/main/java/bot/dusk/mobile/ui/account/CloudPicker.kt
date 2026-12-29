@@ -49,6 +49,7 @@ import bot.dusk.core.account.CloudPairing
 import bot.dusk.core.account.ComputerPair
 import bot.dusk.core.account.TeamCloud
 import bot.dusk.core.pairing.PairingInput
+import bot.dusk.core.place.PlaceCloud
 import bot.dusk.core.place.PlaceRecord
 import bot.dusk.mobile.R
 import bot.dusk.mobile.ui.onboarding.parts.FirstRunScreen
@@ -136,7 +137,13 @@ fun CloudPicker(
                     is Spot.Own, is Spot.Team -> {
                         val result = if (s is Spot.Own) CloudPairing.pair(client, s.c) else client.pairTeamCloud((s as Spot.Team).t)
                         when (result) {
-                            is CloudPair.Paired -> { onLinked(dusk.pairing.pairLegacy(CloudPairing.legacyInput(s.name, result.grant))); null }
+                            is CloudPair.Paired -> {
+                                val record = dusk.pairing.pairLegacy(CloudPairing.legacyInput(s.name, result.grant))
+                                // kept so it is still known as this account's once the cloud ends or the account signs out
+                                grant?.account?.id?.let { owner -> dusk.places.setClouds(mapOf(record.id to PlaceCloud(if (s is Spot.Own) s.c.id else (s as Spot.Team).t.id, owner))) }
+                                onLinked(record)
+                                null
+                            }
                             CloudPair.Asleep -> "${s.name} is still starting up. Try again in a minute."
                             CloudPair.Unavailable -> "${s.name} isn't running right now."
                             CloudPair.SignedOut -> "Sign in again to see your clouds."

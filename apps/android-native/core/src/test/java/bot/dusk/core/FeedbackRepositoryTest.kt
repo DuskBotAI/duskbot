@@ -70,6 +70,16 @@ class FeedbackRepositoryTest {
         assertEquals(FeedbackLimits.TEXT, take().json()["text"]!!.jsonPrimitive.content.length)
     }
 
+    @Test fun theAppAndPhoneAreNamedUnderTheWordsWhateverTheirLength() = runBlocking {
+        answer(201, """{"id":"fb_4"}""")
+        repo.send("Stuck", sentFrom = "dusk bot beta 0.2.0 (2) on Android 16, Google Pixel 9")
+        assertEquals("Stuck\n\nSent from dusk bot beta 0.2.0 (2) on Android 16, Google Pixel 9", take().json()["text"]!!.jsonPrimitive.content)
+        answer(201, """{"id":"fb_5"}""")
+        repo.send("a".repeat(FeedbackLimits.TEXT), sentFrom = "dusk bot beta 0.2.0")
+        val long = take().json()["text"]!!.jsonPrimitive.content
+        assertTrue(long.length <= FeedbackLimits.TEXT && long.endsWith("Sent from dusk bot beta 0.2.0"))
+    }
+
     @Test fun aRefusalCarriesThePlacesOwnSentence() = runBlocking {
         answer(400, """{"error":"Write what happened, and add at most three pictures."}""")
         assertEquals(FeedbackResult.Refused("Write what happened, and add at most three pictures."), repo.send("x"))

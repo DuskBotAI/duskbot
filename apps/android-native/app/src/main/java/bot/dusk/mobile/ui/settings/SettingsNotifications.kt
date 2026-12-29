@@ -24,6 +24,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import bot.dusk.core.PlaceSession
 import bot.dusk.core.net.DuskException
+import bot.dusk.mobile.BuildConfig
 import bot.dusk.mobile.R
 import bot.dusk.mobile.ui.theme.DuskTheme
 import bot.dusk.mobile.ui.theme.Haptic
@@ -175,7 +176,9 @@ internal fun NotificationsSection(session: PlaceSession?, prefs: PhonePrefs, sta
         hint = enrollHint(enrollFailed && !granted),
     ) {
         inbox?.invoke()
-        if (!granted) {
+        if (!BuildConfig.PUSH) {
+            NoticeRow("No notifications in this version", "It can't tell you about new replies while it's closed. Open it to see them.", null, {}, icon = R.drawable.settings_ic_notifications_off)
+        } else if (!granted) {
             SettingsRow(
                 "Turn on notifications",
                 icon = R.drawable.settings_ic_notifications_off,

@@ -3,6 +3,9 @@ package bot.dusk.mobile.ui.account
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
+import bot.dusk.core.account.AccountClouds
+import bot.dusk.core.account.PausedCloud
+import bot.dusk.mobile.DuskApplication
 import bot.dusk.core.account.AccountClient
 import bot.dusk.core.account.AccountDevice
 import bot.dusk.core.account.AccountEnvironment
@@ -33,6 +36,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The screens' view of the phone's dusk bot account over :core's [AccountClient] (protocol 1.7): who is signed in, the
@@ -169,9 +173,49 @@ class AccountStore private constructor(context: Context) {
     suspend fun loadPlaces() {
         if (!signedIn) return
         _listing.value = Listing.Loading
-        val read = client().places()
+        val c = client()
+        val owner = c.account.value?.id
+        val read = c.places()
         _places.value = read ?: _places.value
+        if (read != null && owner != null) learnClouds(mapOf(owner to read))
         _listing.value = if (read == null) Listing.Failed else Listing.Loaded
+    }
+
+    private val dusk get() = (app as DuskApplication).dusk
+
+    private suspend fun learnClouds(answers: Map<String, AccountPlaces>) {
+        val refs = dusk.places.places.value.mapNotNull { r -> answers.firstNotNullOfOrNull { (id, places) -> AccountClouds.refOf(r, id, places) }?.let { r.id to it } }
+        dusk.places.setClouds(refs.toMap())
+    }
+
+    private val _paused = MutableStateFlow<Map<String, PausedCloud>>(emptyMap())
+    /** Saved places that are a dusk cloud stopped for its plan, by place id, as the accounts here last said. */
+    val paused: StateFlow<Map<String, PausedCloud>> = _paused.asStateFlow()
+
+    /** Asks every account signed in here which saved places are its paused clouds; one that doesn't answer changes nothing. */
+    suspend fun checkPaused() {
+        val c = client()
+        val answers = c.accounts.value.mapNotNull { a -> c.places(a.id)?.let { a.id to it } }.toMap()
+        if (answers.isEmpty()) return
+        learnClouds(answers)
+        _paused.value = dusk.places.places.value.mapNotNull { r ->
+            val ref = r.cloud?.takeIf { it.accountId in answers }
+            val now = if (ref != null) answers[ref.accountId]?.clouds?.firstOrNull { it.id == ref.id }?.let(AccountClouds::paused) else _paused.value[r.id]
+            now?.let { r.id to it }
+        }.toMap()
+    }
+
+    private suspend fun cloudsHere(c: AccountClient): List<String> {
+        val owner = c.account.value?.id ?: return emptyList()
+        val listed = _places.value ?: withTimeoutOrNull(LIST_MS) { c.places() }
+        return AccountClouds.leaving(dusk.places.places.value, owner, listed, onlyAccount = c.accounts.value.size <= 1)
+    }
+
+    /** Each cloud drops this phone, so it stops sending it notifications, and leaves with what was saved from it. */
+    private suspend fun leave(placeIds: List<String>) {
+        // the open place goes last: the app would open the next one, which may be leaving too
+        val open = dusk.places.activeId.value
+        placeIds.sortedBy { it == open }.forEach { dusk.removePlace(it) }
     }
 
     private fun placesChanged() {
@@ -183,9 +227,13 @@ class AccountStore private constructor(context: Context) {
 
     // leaving
 
+    /** Signs the account in use out, here and on its dusk clouds. */
     suspend fun signOut() {
-        client().signOut()
+        val c = client()
+        val clouds = cloudsHere(c)
+        c.signOut()
         placesChanged()
+        leave(clouds)
     }
 
     suspend fun switchTo(other: AccountGrant) {
@@ -195,8 +243,11 @@ class AccountStore private constructor(context: Context) {
 
     /** Throws when the service could not delete it, so the alert can say so. */
     suspend fun deleteAccount() {
-        if (client().deleteAccount() == DeleteAccount.Failed) throw DuskException.Protocol("delete account failed")
+        val c = client()
+        val clouds = cloudsHere(c)
+        if (c.deleteAccount() == DeleteAccount.Failed) throw DuskException.Protocol("delete account failed")
         placesChanged()
+        leave(clouds)
     }
 
     /** Debug builds only: the account service address, so sign-in can run against a local stand-in. */
@@ -207,6 +258,7 @@ class AccountStore private constructor(context: Context) {
     }
 
     companion object {
+        private const val LIST_MS = 8_000L
         private const val DEBUG_ORIGIN = "debug.accountOrigin"
 
         @Volatile private var instance: AccountStore? = null

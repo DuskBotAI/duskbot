@@ -28,10 +28,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bot.dusk.core.Dusk
 import bot.dusk.core.PlaceState
 import bot.dusk.core.place.PlaceRecord
+import bot.dusk.mobile.ui.account.AccountStore
 import bot.dusk.mobile.ui.onboarding.parts.FirstRunScreen
 import bot.dusk.mobile.ui.onboarding.parts.PixelArt
 import bot.dusk.mobile.ui.onboarding.parts.PixelArtImage
@@ -60,14 +63,14 @@ internal fun retryDelay(attempt: Int): Int = listOf(5, 10, 20, 40).getOrElse(att
 @Composable
 fun ConnectionState(dusk: Dusk, place: PlaceState, onRelink: () -> Unit, onOpenAnother: () -> Unit, modifier: Modifier = Modifier) {
     // connecting swaps what is on screen and would cancel this composable's own scope, so it runs on the app's
-    val scope = (androidx.compose.ui.platform.LocalContext.current.applicationContext as bot.dusk.mobile.DuskApplication).appScope
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = (context.applicationContext as bot.dusk.mobile.DuskApplication).appScope
     val haptics = DuskTheme.haptics
     val places by dusk.places.places.collectAsStateWithLifecycle()
     val record = when (place) {
         is PlaceState.Unreachable -> place.record
         is PlaceState.Refused -> place.record
         is PlaceState.Gone -> place.record
-        is PlaceState.Asleep -> place.record
         else -> return
     }
     val others = places.filter { it.id != record.id }
@@ -76,12 +79,26 @@ fun ConnectionState(dusk: Dusk, place: PlaceState, onRelink: () -> Unit, onOpenA
         haptics.play(Haptic.Medium)
         dusk.removePlace(record.id)
     }
+    // a dusk cloud stopped for its plan says so, on whichever account here owns it
+    val account = remember { AccountStore.get(context) }
+    val paused by account.paused.collectAsStateWithLifecycle()
+    LaunchedEffect(place) { account.load(); account.checkPaused() }
+    paused[record.id]?.let { p ->
+        // bought back meanwhile, it opens when the app comes to the front again
+        LifecycleEventEffect(Lifecycle.Event.ON_START) { retry() }
+        return Paused(p.keptUntil?.let(::keptDay), others.isNotEmpty(), onOpenAnother, ::remove, modifier)
+    }
     when (place) {
         is PlaceState.Unreachable -> Unreachable(record.label, others, ::retry, onOpenAnother, ::remove, modifier)
         is PlaceState.Refused -> Refused(record.label, ::retry, onRelink, ::remove, modifier)
         is PlaceState.Gone -> Gone(record.label, others.isNotEmpty(), onOpenAnother, ::remove, modifier)
-        is PlaceState.Asleep -> Paused(null, others.isNotEmpty(), onOpenAnother, ::remove, modifier)
     }
+}
+
+/** "December 20", with the year once it isn't this one. */
+private fun keptDay(at: Long): String {
+    val day = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+    return java.time.format.DateTimeFormatter.ofPattern(if (day.year == java.time.LocalDate.now().year) "MMMM d" else "MMMM d, yyyy").format(day)
 }
 
 @Composable
@@ -174,7 +191,7 @@ internal fun Gone(name: String, hasOthers: Boolean, onOpenAnother: () -> Unit, o
 internal fun Paused(keptUntil: String?, hasOthers: Boolean, onOpenAnother: () -> Unit, onRemove: () -> Unit, modifier: Modifier = Modifier) {
     FirstRunScreen(
         title = "Your cloud is paused",
-        message = keptUntil?.let { "Your bots and their chats are kept until $it." },
+        message = keptUntil?.let { "Your bots and their chats are kept until $it." } ?: "Your bots and their chats are kept for now.",
         modifier = modifier,
         art = { PixelArtImage(PixelArt.Cloud, 84.dp) },
     ) {
@@ -184,7 +201,7 @@ internal fun Paused(keptUntil: String?, hasOthers: Boolean, onOpenAnother: () ->
 }
 
 /** How long the place has been quiet decides what the card on Home says (design-spec 2.14). */
-enum class Quiet { Reconnecting, Stuck, StuckCloud, WakeSlow }
+enum class Quiet { Reconnecting, Stuck, StuckCloud, Asleep, Waking, WakeSlow }
 
 /** Nothing for 2.5s, then reconnecting; stuck after 15s; a cloud slow to wake after 90s. */
 fun quietAfter(ms: Long, cloud: Boolean, waking: Boolean): Quiet? = when {
@@ -213,6 +230,8 @@ fun ConnectionProblemCard(name: String, quiet: Quiet, trying: Boolean, onRetry: 
         Quiet.Reconnecting -> return
         Quiet.Stuck -> "Can't reach $name" to "Check that it's on and online. New messages won't show up here until it answers."
         Quiet.StuckCloud -> "Can't reach $name" to "Your dusk cloud isn't answering, so new messages won't show up here yet."
+        Quiet.Asleep -> "$name is asleep" to "Your cloud sleeps while nobody's using it. Waking it takes under a minute."
+        Quiet.Waking -> "$name is waking up" to "Usually under a minute."
         Quiet.WakeSlow -> "$name is taking a while to wake" to "It usually wakes in under a minute. Try again, or check back in a moment."
     }
     Row(
@@ -223,11 +242,11 @@ fun ConnectionProblemCard(name: String, quiet: Quiet, trying: Boolean, onRetry: 
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        PixelArtImage(if (quiet == Quiet.StuckCloud || quiet == Quiet.WakeSlow) PixelArt.Cloud else PixelArt.Computer, 44.dp)
+        PixelArtImage(if (quiet == Quiet.Stuck) PixelArt.Computer else PixelArt.Cloud, 44.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = DuskType.rowName.copy(fontWeight = FontWeight(600)), color = c.ink)
             Text(body, style = DuskType.rowPreview.copy(lineHeight = 21.sp), color = c.inkSecondary)
-            QuietButton(if (trying) "Trying" else "Try again", onRetry, enabled = !trying, modifier = Modifier.padding(top = 4.dp).offset(x = (-12).dp))
+            if (quiet != Quiet.Waking) QuietButton(if (quiet == Quiet.Asleep) "Wake it up" else if (trying) "Trying" else "Try again", onRetry, enabled = !trying, modifier = Modifier.padding(top = 4.dp).offset(x = (-12).dp))
         }
     }
 }

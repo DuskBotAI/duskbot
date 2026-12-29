@@ -559,7 +559,8 @@ private fun SettingsList(
                 busy = asking,
                 onAction = {
                     asking = true
-                    scope.launch {
+                    // its clouds leave too, which can swap the screen under this one, so it runs on the app's scope
+                    (context.applicationContext as bot.dusk.mobile.DuskApplication).appScope.launch {
                         account.signOut()
                         haptics.play(Haptic.Success)
                         asking = false
@@ -578,7 +579,7 @@ private fun SettingsList(
             onAction = {
                 asking = true
                 askFailed = null
-                scope.launch {
+                (context.applicationContext as bot.dusk.mobile.DuskApplication).appScope.launch {
                     try {
                         account.deleteAccount()
                         haptics.play(Haptic.Success)

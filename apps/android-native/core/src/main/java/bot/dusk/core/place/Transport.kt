@@ -47,6 +47,14 @@ data class PlaceCapabilities(
     val openOnDesktop: Boolean = true,
 )
 
+/** The account dusk cloud a saved place is. */
+@Serializable
+data class PlaceCloud(
+    val id: String,
+    /** The signed-in account that owns it, which may not be the one in use. */
+    val accountId: String,
+)
+
 /** One saved place (shared/mobile-link.ts MobileConnectionRecord). The session token lives in the secret store. */
 @Serializable
 data class PlaceRecord(
@@ -64,6 +72,8 @@ data class PlaceRecord(
     val capabilities: PlaceCapabilities = PlaceCapabilities(),
     val addedAt: Long,
     val lastUsedAt: Long,
+    /** The dusk cloud this place is, once an account here said so. */
+    val cloud: PlaceCloud? = null,
 ) {
     /** Every route to try: `via` (or the one it was redeemed over for records without it), and a relay opened after pairing. */
     val routes: List<Transport>

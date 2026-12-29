@@ -140,6 +140,15 @@ class PlaceStore(private val prefs: KeyValueStore, private val secrets: SecretSt
         updated
     }
 
+    /** Remembers which account's dusk cloud each place is, by place id. */
+    suspend fun setClouds(clouds: Map<String, PlaceCloud>) = lock.withLock {
+        ready()
+        val next = _places.value.map { r -> clouds[r.id]?.let { r.copy(cloud = it) } ?: r }
+        if (next == _places.value) return@withLock
+        persist(next)
+        _places.value = next
+    }
+
     /** Renames a place on this phone only. False when there is no such place or [name] is not a name ([cleanLabel]). */
     suspend fun rename(id: String, name: String): Boolean = lock.withLock {
         val label = cleanLabel(name) ?: return@withLock false

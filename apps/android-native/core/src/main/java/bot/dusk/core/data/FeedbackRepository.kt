@@ -18,6 +18,8 @@ import kotlinx.serialization.json.intOrNull
 /** Limits of `POST /api/feedback` (server/routes/feedback.ts FEEDBACK_LIMITS) and of the pictures it takes. */
 object FeedbackLimits {
     const val TEXT = 5_000
+    /** What a person may write: the rest of [TEXT] is for the line that names the app. */
+    const val WORDS = TEXT - 200
     const val IMAGES = 3
     /** Pictures are shrunk to at most this many pixels across either way, and this many bytes (server/workspace-banner.ts). */
     const val IMAGE_SIDE = 1600
@@ -48,10 +50,11 @@ sealed interface FeedbackResult {
  * the team's own endpoint here: a failed send asks the person to try again.
  */
 class FeedbackRepository(private val api: ApiClient) {
-    suspend fun send(text: String, images: List<String> = emptyList(), email: String? = null): FeedbackResult {
+    /** [sentFrom] names the app and phone, in a line under the words. */
+    suspend fun send(text: String, images: List<String> = emptyList(), email: String? = null, sentFrom: String? = null): FeedbackResult {
         val trimmed = text.trim()
         if (trimmed.isEmpty()) return FeedbackResult.Refused("Write what happened first.")
-        val body = FeedbackBody(trimmed.take(FeedbackLimits.TEXT), images.take(FeedbackLimits.IMAGES).ifEmpty { null }, email?.ifBlank { null })
+        val body = FeedbackBody((if (sentFrom == null) trimmed else trimmed.take(FeedbackLimits.WORDS) + "\n\nSent from $sentFrom").take(FeedbackLimits.TEXT), images.take(FeedbackLimits.IMAGES).ifEmpty { null }, email?.ifBlank { null })
         val answer = try {
             api.send("POST", "/api/feedback", body = api.jsonBody(FeedbackBody.serializer(), body), timeoutMs = 30_000)
         } catch (e: DuskException) {

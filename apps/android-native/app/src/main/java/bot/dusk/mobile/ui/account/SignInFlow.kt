@@ -14,7 +14,10 @@ import androidx.compose.ui.platform.LocalDensity
 import bot.dusk.mobile.ui.onboarding.parts.rememberReduceMotion
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.browser.customtabs.CustomTabsIntent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.browser.auth.AuthTabIntent
+import bot.dusk.mobile.DuskApplication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -116,6 +119,13 @@ fun SignInFlow(onDone: () -> Unit, onBack: () -> Unit, startEmail: String = "") 
         if (busy?.startsWith("browser:") == true) scope.launch { delay(1_200); if (busy?.startsWith("browser:") == true && account.browserResult.value == null) busy = null }
     }
 
+    // the browser hands the sign-in straight back to the app that asked; an older one opens duskbot://auth instead, which
+    // comes back through AuthCallbackActivity (and asks which app, when both dusk bot apps are installed)
+    val authTab = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val link = result.data?.data?.takeIf { result.resultCode == AuthTabIntent.RESULT_OK } ?: return@rememberLauncherForActivityResult
+        (context.applicationContext as DuskApplication).appScope.launch { account.browserFinish(link.toString()) }
+    }
+
     fun browserSignIn(provider: OAuthProvider) {
         if (busy != null) return
         busy = "browser:${provider.wire}"
@@ -123,7 +133,7 @@ fun SignInFlow(onDone: () -> Unit, onBack: () -> Unit, startEmail: String = "") 
         scope.launch {
             try {
                 val url = account.browserStart(provider)
-                CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, Uri.parse(url))
+                AuthTabIntent.Builder().build().launch(authTab, Uri.parse(url), AUTH_SCHEME)
             } catch (e: Exception) {
                 fail(AccountFailure.NoBrowser)
             }
@@ -262,6 +272,8 @@ fun SignInFlow(onDone: () -> Unit, onBack: () -> Unit, startEmail: String = "") 
     }
     }
 }
+
+private const val AUTH_SCHEME = "duskbot"
 
 @Composable
 private fun OrRule() {

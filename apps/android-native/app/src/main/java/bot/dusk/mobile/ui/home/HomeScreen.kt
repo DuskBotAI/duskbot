@@ -90,6 +90,7 @@ import bot.dusk.core.net.StreamState
 import bot.dusk.core.model.SearchHit
 import bot.dusk.mobile.ui.chat.ChatFocus
 import bot.dusk.mobile.ui.chat.ChatFocusTarget
+import bot.dusk.mobile.DuskApplication
 import bot.dusk.mobile.R
 import bot.dusk.mobile.ui.glass.duskGlassSource
 import bot.dusk.mobile.ui.onboarding.AiConsentSheet
@@ -176,14 +177,19 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
         is PlaceState.Gone -> p.record
         PlaceState.NoPlace -> null
     }
-    val status = if (place is PlaceState.Asleep) "Your bots are waking up" else null
     val ready = place is PlaceState.Ready || place is PlaceState.Asleep
     // the list the disk cache kept shows while the place connects; what needs the place waits for it
     val shown = home.loaded && (ready || place is PlaceState.Connecting)
     // TTFD for startup benchmarks: Home is fully drawn once its chat list has loaded
     ReportDrawnWhen { shown }
-    val quiet = rememberQuiet(stream, waking = place is PlaceState.Asleep, cloud = record?.isComputer == false, active = ready && home.loaded)
     var trying by remember { mutableStateOf(false) }
+    val waking by PlaceWake.waking.collectAsStateWithLifecycle()
+    val asleep = place as? PlaceState.Asleep
+    val quiet = rememberQuiet(stream, asleep = asleep != null, waking = asleep != null && (asleep.record.id in waking || asleep.state == "waking"), cloud = record?.isComputer == false, active = ready && (home.loaded || asleep != null))
+    val fixQuiet = {
+        haptics.play(Haptic.Light)
+        if (asleep != null) PlaceWake.wake(context.applicationContext as DuskApplication, dusk, asleep.record.id) else { trying = true; vm.retryStream() }
+    }
     LaunchedEffect(trying) { if (trying) { delay(1_500); trying = false } }
     val insets = WindowInsets.statusBars.asPaddingValues()
     // home only makes room for the keyboard it raised itself (search); beside an open chat the keyboard is the chat's
@@ -204,6 +210,10 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
                 Text("Connecting to ${(place as PlaceState.Connecting).record.label}", style = DuskType.rowPreview, color = c.inkSecondary)
             }
             !ready && place !is PlaceState.Connecting -> ConnectionState(dusk, place, onRelink = onRelink, onOpenAnother = { switcherOpen = true }, modifier = Modifier.fillMaxSize())
+            // a sleeping cloud this phone has no list of: say so rather than load without end
+            !home.loaded && asleep != null -> Box(Modifier.fillMaxSize().padding(padding)) {
+                quiet?.let { ConnectionProblemCard(asleep.record.label, it, trying, fixQuiet, Modifier.padding(horizontal = 16.dp)) }
+            }
             !home.loaded -> LoadingIndicator(Modifier.align(Alignment.Center).size(48.dp), color = c.ink)
             else -> {
                 val arrive = remember { Animatable(0f) }
@@ -232,11 +242,10 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
                             else -> BoxWithConstraints(Modifier.fillMaxSize()) {
                               val columns = (maxWidth / TILE_SLOT).toInt().coerceIn(4, 6)
                               LazyColumn(Modifier.fillMaxSize().markFirstDraw("home-content"), state = list, contentPadding = padding) {
-                                if (status != null) item(key = "status", contentType = "status") { HomeStatusLine(status) }
                                 if (quiet != null) item(key = "problem", contentType = "problem") {
                                     ConnectionProblemCard(
                                         name = record?.label ?: "Your computer", quiet = quiet, trying = trying,
-                                        onRetry = { trying = true; haptics.play(Haptic.Light); vm.retryStream() },
+                                        onRetry = fixQuiet,
                                         modifier = Modifier.animateItem().padding(horizontal = 16.dp).padding(bottom = 12.dp),
                                     )
                                 }
@@ -315,17 +324,17 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
     }
 }
 
-/** How long the live stream has been down, as the problem card's stage; while a cloud wakes only a slow wake shows. */
+/** How long the live stream has been down, as the problem card's stage; a sleeping cloud says so, and that it is waking. */
 @Composable
-private fun rememberQuiet(stream: StreamState, waking: Boolean, cloud: Boolean, active: Boolean): Quiet? {
-    val down = active && (waking || stream is StreamState.Retrying || stream is StreamState.Refused || stream is StreamState.Connecting)
+private fun rememberQuiet(stream: StreamState, asleep: Boolean, waking: Boolean, cloud: Boolean, active: Boolean): Quiet? {
+    val down = active && (asleep || stream is StreamState.Retrying || stream is StreamState.Refused || stream is StreamState.Connecting)
     var quiet by remember { mutableStateOf<Quiet?>(null) }
-    LaunchedEffect(down, waking, cloud) {
+    LaunchedEffect(down, asleep, waking, cloud) {
         quiet = null
         if (!down) return@LaunchedEffect
         val since = SystemClock.uptimeMillis()
         while (true) {
-            quiet = quietAfter(SystemClock.uptimeMillis() - since, cloud, waking).takeIf { !waking || it == Quiet.WakeSlow }
+            quiet = quietAfter(SystemClock.uptimeMillis() - since, cloud, waking).let { if (!asleep || it == Quiet.WakeSlow) it else if (waking) Quiet.Waking else Quiet.Asleep }
             delay(500)
         }
     }

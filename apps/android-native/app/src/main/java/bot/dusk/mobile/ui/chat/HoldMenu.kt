@@ -1,5 +1,7 @@
 package bot.dusk.mobile.ui.chat
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import bot.dusk.mobile.ui.theme.*
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -97,7 +99,7 @@ fun Modifier.holdToOpen(enabled: Boolean, onHold: (Rect) -> Unit): Modifier = co
         .onGloballyPositioned { bounds = it.boundsInRoot() }
         // TalkBack can't press and hold a pointer: double tap and hold opens the same menu
         .semantics { if (enabled) onLongClick(label = "Message options") { fire(bounds); true } }
-        .graphicsLayer { scaleX = scale.value; scaleY = scale.value }
+        // outside the shrinking layer: inside it a still finger far from a tall bubble's middle reads as a moving one
         .pointerInput(Unit) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
@@ -133,6 +135,7 @@ fun Modifier.holdToOpen(enabled: Boolean, onHold: (Rect) -> Unit): Modifier = co
                 }
             }
         }
+        .graphicsLayer { scaleX = scale.value; scaleY = scale.value }
 }
 
 /**
@@ -212,12 +215,14 @@ fun HoldOverlay(
         val barH = with(density) { REACTION_BAR.toPx() }
         val barBelow = reactions != null && b.top - gap - barH < margin * 4
         val belowExtra = if (barBelow) barH + gap else 0f
+        // a menu with room on neither side covers the row's place, so the row moves under it
+        var menuEnd by remember { mutableStateOf(0f) }
         if (reactions != null) {
             Row(
                 Modifier
                     .layout { m, k ->
                         val p = m.measure(k.copy(minWidth = 0, minHeight = 0))
-                        val y = if (barBelow) b.bottom + gap else b.top - gap - p.height
+                        val y = if (barBelow) b.bottom + gap else (b.top - gap - p.height).let { if (menuEnd > it) menuEnd + gap else it }
                         val x = if (held.row.mine) (b.right - p.width).coerceAtLeast(margin) else b.left.coerceAtMost(screenW - p.width - margin).coerceAtLeast(margin)
                         layout(k.maxWidth, k.maxHeight) { p.place(x.roundToInt(), y.roundToInt()) }
                     }
@@ -256,12 +261,14 @@ fun HoldOverlay(
         Column(
             Modifier
                 .layout { m, k ->
-                    val p = m.measure(k.copy(minWidth = 0, minHeight = 0))
+                    // with large text the whole menu can be taller than the screen: it scrolls inside what there is
+                    val p = m.measure(k.copy(minWidth = 0, minHeight = 0, maxHeight = (screenH - margin * 8 - belowExtra).roundToInt().coerceAtLeast(0)))
                     val fits = b.bottom + belowExtra + gap + p.height < screenH - margin * 4
                     below = fits
                     val aboveBar = if (reactions != null && !barBelow) barH + gap else 0f
                     val y = if (fits) b.bottom + belowExtra + gap else (b.top - aboveBar - gap - p.height).coerceAtLeast(margin * 4)
                     val x = if (held.row.mine) (b.right - p.width).coerceAtLeast(margin) else b.left.coerceAtMost(screenW - p.width - margin)
+                    menuEnd = if (fits) 0f else y + p.height
                     layout(k.maxWidth, k.maxHeight) { p.place(x.roundToInt(), y.roundToInt()) }
                 }
                 .width(IntrinsicSize.Max)
@@ -274,7 +281,8 @@ fun HoldOverlay(
                     translationY = (1f - p) * 6.dp.toPx() * if (below) -1 else 1
                     transformOrigin = TransformOrigin(originX, if (below) 0f else 1f)
                 }
-                .semantics { contentDescription = "Message actions" },
+                .semantics { contentDescription = "Message actions" }
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(MenuDefaults.GroupSpacing),
         ) {
             val colors = menuItemColors()

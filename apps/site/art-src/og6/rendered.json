@@ -767,7 +767,7 @@
  "vs--grok-bot-vs-claude": "e2de4eb0879e1daa",
  "vs--grok-bot-vs-grok": "b9f5d3bb57c69419",
  "vs--grok-bot-vs-hermes-agent": "46c6b7af4ee0375b",
- "vs--grok-bot-vs-muse": "fd366419ad70fdee",
+ "vs--grok-bot-vs-muse": "9bc1a3883b490aae",
  "vs--grok-build-vs-claude-code": "bb3cab403c1478fa",
  "vs--grok-vs-chatgpt": "976f36f328fecad0",
  "vs--grok-vs-claude": "19aa28e97d6db433",
@@ -837,5 +837,6 @@
  "routines--google-calendar-rsvp-check": "7a7a8c8c34e84663",
  "routines--missing-job-runs": "569d6c268837985a",
  "routines--monthly-customer-churn": "2a2626ad73308f23",
- "routines--shipping-labels-without-scans": "13ecb74270f65745"
+ "routines--shipping-labels-without-scans": "13ecb74270f65745",
+ "vs--rakazo-vs-mausbot": "9a12fca906453971"
 }

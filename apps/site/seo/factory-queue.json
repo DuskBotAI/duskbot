@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 436,
+ "ready": 437,
  "pages": [
   {
    "order": 1,
@@ -10407,7 +10407,27 @@
    "facts": [],
    "written": true,
    "reviewed": "2026-12-30"
+  },
+  {
+   "order": 438,
+   "page": "/vs/rakazo-vs-mausbot",
+   "type": "comparison",
+   "record": "seo/pages/comparison/rakazo-vs-mausbot.json",
+   "cluster": "comparisons",
+   "search": "rakazo vs mausbot",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "mausbot vs rakazo",
+    "rakazo vs openmausbot",
+    "mausbot cloud vs rakazo standard"
+   ],
+   "must_have": "Compare Rakazo Standard and MausBot Cloud Starter. See which copies chats, which imports triggers and how to budget for computer time.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
   }
  ],
- "written": 436
+ "written": 437
 }

@@ -4530,6 +4530,7 @@
   "/routines/shipping-labels-without-scans",
   "/routines/monthly-customer-churn",
   "/routines/google-calendar-rsvp-check",
-  "/routines/missing-job-runs"
+  "/routines/missing-job-runs",
+  "/vs/rakazo-vs-mausbot"
  ]
 }

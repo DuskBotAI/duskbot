@@ -1,0 +1,161 @@
+{
+  "path": "/vs/rakazo-vs-mausbot",
+  "type": "comparison",
+  "title": "Rakazo vs MausBot for cloud costs and Grok Bot imports",
+  "nav": "rakazo vs mausbot",
+  "h1": "should i move my grok bot to rakazo or mausbot?",
+  "description": "Compare Rakazo Standard and MausBot Cloud Starter. See which copies chats, which imports triggers and how to budget for computer time.",
+  "keyword": "rakazo vs mausbot",
+  "keywords": [
+    "mausbot vs rakazo",
+    "rakazo vs openmausbot",
+    "mausbot cloud vs rakazo standard"
+  ],
+  "tags": [
+    "rakazo",
+    "mausbot",
+    "grok bot",
+    "migration",
+    "hosting"
+  ],
+  "related": [
+    "/alternatives/grok-bot",
+    "/vs/rakazo",
+    "/vs/openmausbot",
+    "/guides/move-from-grok-bot"
+  ],
+  "competitor": {
+    "key": "rakazo",
+    "name": "Rakazo",
+    "url": "https://rakazo.com/"
+  },
+  "art": {
+    "label": "Rakazo / MausBot",
+    "props": ["p-bubbles", "s-clock"],
+    "bubble": "the chat or the job?"
+  },
+  "og_line": "keep the conversation or save the trigger.",
+  "answer": "use mausbot’s desktop connector to keep your individual grok bot chats, pages and files, or rakazo to carry over supported event triggers.[^1][^2] mausbot cloud starter costs $15 monthly with ai separate, while rakazo standard costs $20 monthly with $20 in credits for ai and computer use.[^3][^4] both offer a $0 option on your computer.",
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2,
+  "connectors": [],
+  "verdict": {
+    "them_title": "pick rakazo if",
+    "them": [
+      "your bot works when a webhook arrives and you can change where the sender points.[^2]",
+      "you want to try hosted ai without buying a separate model plan.[^4]"
+    ],
+    "dusk_title": "pick mausbot if",
+    "dusk": [
+      "you need the conversation that explains why the bot changed its instructions.[^1]",
+      "you already have a second ai provider and want it to take over at the first provider’s limit.[^5]"
+    ]
+  },
+  "compare": {
+    "h": "what do i get on each entry plan?",
+    "intro": "the cloud prices below are monthly in us dollars as of 30 december 2026. the import rows compare the apps. keeping chats requires the mausbot desktop route, even if you plan to pay for hosting.[^1]",
+    "cols": ["Rakazo", "MausBot"],
+    "rows": [
+      {
+        "label": "on your computer",
+        "cells": ["$0 for the software", "$0 for the software"],
+        "src": [4, 3]
+      },
+      {
+        "label": "cloud price",
+        "cells": ["standard $20", "starter $15"],
+        "src": [4, 3]
+      },
+      {
+        "label": "computer time each month",
+        "cells": ["150 hours on a standard computer. idle time doesn’t count", "100 computer-hours. a small computer counts at half rate"],
+        "src": [4, 3]
+      },
+      {
+        "label": "model costs",
+        "cells": ["ai and computer use draw on the same $20 of credits", "bring your ai. your provider bills you"],
+        "src": [4, 3]
+      },
+      {
+        "label": "chatgpt sign-in",
+        "cells": ["use an eligible account with codex usage left", "use your plan within its limits"],
+        "src": [6, 5]
+      },
+      {
+        "label": "old chats",
+        "cells": ["stay in grok bot", "desktop connector copies individual chats. file import skips chats"],
+        "src": [2, 1]
+      },
+      {
+        "label": "a weekly report",
+        "cells": ["a recognised schedule comes over paused", "the routine comes over paused"],
+        "src": [2, 1]
+      },
+      {
+        "label": "a webhook",
+        "cells": ["point the sender at the new address if the server accepts the event", "the job becomes a note in memory. rebuild it"],
+        "src": [2, 1]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i keep the reasoning behind an old report?",
+      "md": "**move the chat that explains the report before you copy its schedule.** say you asked your bot to leave returns out of a weekly sales total. you’ll want to know whether you meant all returns or only the ones still in transit.\n\nfor [mausbot](/vs/openmausbot), use the computer where you run grok bot. in **Settings**, open **Import & export**. start the grok bot move and choose **Get the link**. keep the link private. anyone with it can send tasks to mausbot.[^1]\n\nadd that link as a custom connector in grok bot. follow the prompt in mausbot to add its bot. request pages and files too. review what arrived before you import, then turn off **MausBot MCP**.[^1]\n\nlook for the return policy in **Chat from Grok Bot**. group chats stay behind. if the decision only lives in a group, save it separately before switching.[^1]"
+    },
+    {
+      "h": "what if an event starts the job?",
+      "md": "**rakazo can keep a webhook trigger, but the sender still needs its new address.** for example, an order system might send a notice every time a customer files a return.[^2]\n\n1. in [rakazo](/vs/rakazo), open **Settings**, **General**, then **Import an agent**. choose grok bot and copy the prompt. send it to a bot and bring the resulting zip back to rakazo.[^2]\n2. look for a paused routine with the trigger. if the server can’t receive the event, look in the new bot’s chat for the instructions instead.[^2]\n3. keep a copy of the old setup. turn off the old routine, update the sender and enable the replacement. try it with a test order before relying on real returns.[^2]\n\nmausbot saves an event routine as a note. ask the bot to rebuild the job from that note. reconnect the apps it needs.[^1]"
+    },
+    {
+      "h": "which plan costs less for daily browser work?",
+      "md": "**mausbot starter has the lower hosting fee. the ai bill can change the result.** if you already pay for a plan that covers the extra work, you might pay only for hosting. read your provider’s current terms and limits first.[^3][^5]\n\nsuppose a browser job uses a computer for six hours on each of 22 working days. assume nothing else uses the computer.\n\n```text\n22 days × 6 hours            = 132 hours\nrakazo standard              150 hours available\nmausbot starter at full rate 100 hours available\nmausbot on a small computer  132 × 0.5 = 66 computer-hours\n```\n\nthe job fits rakazo’s time allowance. it could still exhaust the credits first.[^4] it exceeds starter’s allowance at full rate. if a small computer can do the job in the same time, it fits starter too.[^3] try a representative job before you commit to either plan."
+    },
+    {
+      "h": "where will my files and messages go?",
+      "md": "**mausbot cloud stores files, conversations and credentials on its hosted machine.** prompts go to your chosen ai provider.[^7][^3]\n\nrakazo keeps hosted content while your account is active and as needed to run the service. processing can happen in the us and other countries. the mobile app asks before sharing with a provider. desktop and web use the connections you set up without that mobile prompt.[^8]\n\nneither privacy policy gives a blanket promise against model training by every provider. read the data terms for the account you connect before moving private conversations.[^7][^8]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "at": "what if an event starts the job?",
+      "h": "how to tell whether the new webhook works",
+      "items": [
+        { "pic": "parcel", "name": "test return", "text": "use a reference you can recognise in the report." },
+        { "pic": "looking", "name": "sender", "text": "confirm the notice went to the replacement address." },
+        { "pic": "chat", "name": "result", "text": "look for that reference once. twice suggests overlapping jobs." }
+      ]
+    }
+  ],
+  "method": "we compared the makers’ price lists, privacy policies and instructions for moving from grok bot. the returns example uses an illustrative schedule. we didn’t measure speed or assume the computers perform alike.",
+  "faq": [
+    {
+      "q": "can i use my existing chatgpt plan with both?",
+      "a": "yes, subject to your plan’s limits. in rakazo, choose **OpenAI Codex** under **Settings**, **Models** and sign in with chatgpt.[^6] in mausbot, connect chatgpt in settings. if you choose a backup ai, pick a different provider so both models don’t hit the same limit.[^5]"
+    },
+    {
+      "q": "does paying for mausbot cloud let me import chats in the browser?",
+      "a": "no. the browser and cloud setup import skips chats, pages and files. use the desktop connector on the same computer as grok bot.[^1]"
+    },
+    {
+      "q": "what if i only need the bot’s skills and memory?",
+      "a": "both can bring them across.[^1][^2] we make dusk bot, a desktop app for running ai bots. its [grok bot import](/guides/move-from-grok-bot) brings in skills, memories and paused routines one bot at a time."
+    }
+  ],
+  "sources": [
+    { "label": "mausbot’s desktop connector and file import", "url": "https://docs.openmausbot.com/docs/getting-started/move-from-grok-bot", "checked": "2026-12-30" },
+    { "label": "rakazo on importing schedules, event triggers and skills", "url": "https://rakazo.com/docs/import-an-agent", "checked": "2026-12-30" },
+    { "label": "mausbot cloud pricing and computer hours", "url": "https://mausbot.com/pricing", "checked": "2026-12-30" },
+    { "label": "rakazo plans, credits and computer hours", "url": "https://rakazo.com/pricing", "checked": "2026-12-30" },
+    { "label": "mausbot model sign-ins and backup providers", "url": "https://docs.openmausbot.com/docs/providers", "checked": "2026-12-30" },
+    { "label": "rakazo model subscriptions", "url": "https://rakazo.com/docs/model-subscriptions", "checked": "2026-12-30" },
+    { "label": "mausbot privacy policy", "url": "https://mausbot.com/privacy", "checked": "2026-12-30" },
+    { "label": "rakazo privacy policy", "url": "https://rakazo.com/privacy", "checked": "2026-12-30" }
+  ]
+}

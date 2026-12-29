@@ -4539,7 +4539,7 @@
   "id": "vs--grok-bot-vs-muse",
   "seo": "/vs/grok-bot-vs-muse",
   "alt": "grok bot vs muse vs dots: a blue pixel bot beside tiles saying Grok Bot, Muse and dots, on a hill under a blue pixel sky",
-  "hash": "fd366419ad70fdee"
+  "hash": "9bc1a3883b490aae"
  },
  {
   "id": "vs--grok-build-vs-claude-code",
@@ -4798,6 +4798,12 @@
   "seo": "/vs/rakazo",
   "alt": "rakazo vs dusk bot: a coral pixel bot facing a tile saying Rakazo, with a vs badge between them, on a hill under a blue pixel sky",
   "hash": "070c70b5f13194cb"
+ },
+ {
+  "id": "vs--rakazo-vs-mausbot",
+  "seo": "/vs/rakazo-vs-mausbot",
+  "alt": "rakazo vs mausbot: a purple cat bot stands between two routes across the water, a ringing trigger bell above Rakazo and a pair of chat bubbles above MausBot. a bubble says \"the chat or the job?\"",
+  "hash": "9a12fca906453971"
  },
  {
   "id": "vs--replit-vs-claude-code",

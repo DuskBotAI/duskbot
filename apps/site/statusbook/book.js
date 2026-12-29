@@ -7,9 +7,9 @@ import { KINDS } from './formats.js';
 
 export const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
 export const BUDGET = {
-  every: [6 * MIN, 30 * MIN, 6 * HOUR],            // by how much a service is looked for (t in services.json: 1, 2, none)
+  every: [6 * MIN, 40 * MIN, 8 * HOUR],            // by how much a service is looked for (t in services.json: 1, 2, none)
   openEvery: 5 * MIN, openTop: 500,                // while it has an open notice or is down: the 500 most looked for this often
-  openEveryElse: 20 * MIN,                         // and the others this often
+  openEveryElse: 30 * MIN,                         // and the others this often
   wantAfter: 5 * MIN, wantsAMinute: 20,            // somebody opened a page with an older answer: ask now, within this limit
   // most of these pages sit with one provider, which also answers the live /is-claude-down pages from this server's address. so:
   gap: 1000,                                       // between the starts of any two requests, whoever they go to: one a second

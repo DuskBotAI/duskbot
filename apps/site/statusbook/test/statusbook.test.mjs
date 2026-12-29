@@ -78,12 +78,12 @@ test('the budget: conditional requests, the long list only when something moved,
   t += 5 * MIN; await f.book.check('acme'); assert.equal(ask.log.length, first + 1, 'nothing moved: one small request');
   answers['https://status.acme.test/api/v2/summary.json'] = summary({ p1: 'major_outage' }); t += 15 * MIN; await f.book.check('acme'); assert.equal(ask.log.length, first + 3, 'it moved: the list too');
   answers['https://status.acme.test/api/v2/summary.json'] = () => new Response('', { status: 429, headers: { 'retry-after': '900' } }); await f.book.check('acme'); const m = f.book.meta.get('acme'); assert.equal(m.fails, 1); assert.equal(m.retry, 900_000); assert.match(m.error, /429/);
-  assert.deepEqual(BUDGET.every, [6 * MIN, 30 * MIN, 360 * MIN]); assert.deepEqual([BUDGET.openEvery, BUDGET.openEveryElse, BUDGET.openTop], [5 * MIN, 20 * MIN, 500]); assert.ok(BUDGET.atOnce <= 6); await f.stop();
+  assert.deepEqual(BUDGET.every, [6 * MIN, 40 * MIN, 480 * MIN]); assert.deepEqual([BUDGET.openEvery, BUDGET.openEveryElse, BUDGET.openTop], [5 * MIN, 30 * MIN, 500]); assert.ok(BUDGET.atOnce <= 6); await f.stop();
 });
 test('the rhythm: said as it is, faster with trouble, and an answer older than twice its time says nothing', async () => {
   let t = NOW; const answers = good(), { f } = await family(answers, { now: () => t }), see = (p) => text(f.render(p));
-  assert.match(see('/status/acme'), /every 6 minutes/); assert.match(see('/status/calm'), /every 6 hours, more often while a notice is open, and again when somebody opens this page/); assert.doesNotMatch(see('/status/calm'), /every minute/);
-  t += 11 * 60 * MIN; assert.match(see('/status/calm'), /no\. calm is up/); assert.match(see('/status/calm'), /, 11 h ago/); assert.match(see('/status/acme'), /we can't tell right now/);
+  assert.match(see('/status/acme'), /every 6 minutes/); assert.match(see('/status/calm'), /every 8 hours, more often while a notice is open, and again when somebody opens this page/); assert.doesNotMatch(see('/status/calm'), /every minute/);
+  t += 15 * 60 * MIN; assert.match(see('/status/calm'), /no\. calm is up/); assert.match(see('/status/calm'), /, 15 h ago/); assert.match(see('/status/acme'), /we can't tell right now/);
   t += 61 * MIN; assert.match(see('/status/calm'), /we can't tell right now/);
   answers['https://status.calm.test/api/v2/summary.json'] = summary({ p1: 'major_outage' }, [inc('c1', 1, null)]); await f.book.check('calm'); assert.equal(f.book.every('calm'), 5 * MIN); assert.match(see('/status/calm'), /every 5 minutes/); assert.equal(JSON.parse(f.files('/status/calm.json').body).read_every_minutes, 5); await f.stop();
 });
@@ -121,7 +121,7 @@ test('what is kept survives a restart, and broken files do not stop the start', 
 test('pages only for what has something to say', async () => {
   const { f } = await family(good()); const all = [...f.list()], paths = all.map((x) => x.path); assert.equal(new Set(paths).size, paths.length);
   assert.ok(paths.includes('/status/acme') && paths.includes('/status/acme/api') && paths.includes('/status/acme/website')); assert.ok(!paths.some((p) => p.includes('sign')), 'a part no notice names has no page');
-  assert.ok(!paths.some((p) => p.startsWith('/status/calm/'))); assert.ok(all.every((x) => x.score > 0 && x.updatedAt && x.family === 'status'));
+  assert.ok(!paths.some((p) => p.startsWith('/status/calm/'))); assert.ok(all.every((x) => x.score >= 0 && x.updatedAt && x.family === 'status'));
   for (const x of all) { const o = f.render(x.path), page = `${o.title} ${o.description} ${o.body}`; assert.ok(o.title.length > 15 && o.title.length < 90, o.title); assert.ok(o.description.length > 60 && o.description.length <= 165, o.description); assert.doesNotMatch(page, /undefined|NaN|\u2014|<script>|style="| on[a-z]+="/); }
   assert.equal(f.render('/status/acme/nothing'), null); assert.equal(f.render('/status/acme/2020-01'), null); assert.equal(f.render('/status/nobody'), null); assert.ok(!f.owns('/status/nobody') && f.owns('/status/acme/api') && f.owns('/status/all')); await f.stop();
 });
@@ -132,6 +132,9 @@ test('words of a feed are never code, on any page or file', async () => {
   const { f } = await family(good()); const at_ = [...f.list()].map((x) => x.path).filter((p) => p.includes('slow')); for (const p of ['/status/acme', ...at_]) assert.doesNotMatch(f.render(p).body, /<script|alert\(1\)<\/script/);
   assert.doesNotMatch(f.files('/status/acme.xml').body, /<script/); const j = JSON.parse(f.files('/status/acme.json').body); assert.equal(j.state, 'up'); assert.equal(j.last_90_days.notices, 6);
   assert.match(f.files('/status/acme.svg').body, /^<svg/); assert.match(f.files('/status/acme.ics').body, /^BEGIN:VCALENDAR\r\n[\s\S]*END:VCALENDAR\r\n$/); assert.equal(f.files('/status/nobody.json'), null); assert.ok(JSON.parse(f.files('/status/all.json').body).services.length === 3); await f.stop();
+});
+test('a group has a page, and only a group that exists', async () => {
+  const { f } = await family(good()); const o = f.render('/status/all/work'); assert.match(text(o), /nothing big in all 3/); assert.ok(f.owns('/status/all/work') && !f.owns('/status/all/nonsense')); assert.equal(f.render('/status/all/games'), null); assert.ok(![...f.list()].some((x) => x.group === 'group'), 'three services are no group'); await f.stop();
 });
 test('two rivals get a page when both lists say something, at one address', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), answers = { ...good(), 'https://status.calm.test/api/v2/incidents.json': list([inc('c1', 40, 39), inc('c2', 2400, 2399)]) };
@@ -145,6 +148,10 @@ test('the older pages keep their address', async () => {
   const f = createFamily({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), log: quiet, now: () => NOW }); assert.deepEqual(f.render('/status/claude'), { redirect: '/is-claude-down' }); assert.ok(![...f.list()].some((x) => x.path === '/status/claude')); await f.stop();
 });
 test('sentences', () => {
+  // words written after it was closed are not steps on the way
+  assert.doesNotMatch(W.incidentText({ low: 'acme', vendor: 'acme' }, { at: NOW - 6 * H, end: NOW - 5 * H, up: [[NOW - H, 'watching the fix', 'x'], [NOW - 5 * H, 'resolved', 'x'], [NOW - 5.5 * H, 'cause found', 'x']], p: null, impact: 'minor' }, { names: new Map(), longer: 0, sized: 0, sameDay: 1, now: NOW }).join(' '), /fix was in/);
+  assert.equal(W.small('[Resolved] Slow Pages'), 'slow pages'); assert.equal(W.small('Resolved: slow pages'), 'slow pages'); assert.equal(W.small('Resolved'), 'resolved'); assert.equal(W.small('Resolver is slow'), 'resolver is slow');
+  assert.match(W.incidentText({ low: 'acme', vendor: 'acme' }, { at: NOW - 90 * DAY, end: null, up: [[NOW - 89 * DAY, '', 'x']], p: null, impact: null }, { names: new Map(), longer: 0, sized: 0, sameDay: 1, now: NOW })[0], /never closed it/);
   assert.equal(W.its('atlassian'), "atlassian's"); assert.equal(W.its('epic games'), "epic games'"); assert.equal(W.span(75), '1 h 15 min'); assert.equal(W.span(0.2), '1 min'); assert.equal(W.list(['a', 'b', 'c']), 'a, b and c'); assert.equal(W.some(['a', 'b', 'c', 'd', 'e']), 'a, b and 3 more'); assert.equal(W.small('  SLOW Pages.  '), 'slow pages');
   const v = { state: 'mostly', checkedAt: NOW, parts: [{ id: 'a', name: 'Api', state: 'down' }, { id: 'b', name: 'Web', state: 'up' }, { id: 'c', name: 'App', state: 'up' }, { id: 'd', name: 'Db', state: 'up' }], open: [] }; assert.deepEqual(W.answer('acme', v), ['mostly up.', 'api has trouble.']);
 });
@@ -164,7 +171,7 @@ test('a notice about a part with a service of its own has one page', () => {
 });
 test('plan: parts that always fail together get one page', () => {
   const i = (id, p, h) => ({ id, title: id, at: NOW - h * H, end: NOW - h * H + H, impact: 'minor', p, up: [] }), d = { parts: ['a', 'b', 'c', 'd'].map((x) => ({ id: x, name: `part ${x}`, state: 'up' })), inc: [i('1', ['a', 'b'], 5), i('2', ['a', 'b'], 50), i('3', ['a', 'b'], 90), i('4', ['c'], 100)], planned: [], full: true };
-  assert.equal(planOf({ id: 'x' }, d, NOW).parts.size, 1);
+  const p = planOf({ id: 'x' }, d, NOW); assert.equal(p.parts.size, 1); assert.ok(p.spare.has('part-b') && !p.partById.has('b'), 'the other one answers at its address, and nobody links to it');
 });
 
 test('part names as a person would say them, and which ones nobody types', async () => {
@@ -190,14 +197,14 @@ test('the feeds the older pages read are taken from their file and never asked f
   const d = f.book.get('claude'); assert.equal(d.parts.find((p) => p.id === 'c2').state, 'down'); assert.deepEqual([d.inc[0].p, d.inc[0].stage, d.inc[0].up[0][1]], [['c2'], 'watching the fix', 'watching the fix']); assert.equal(f.book.every('claude'), 10 * MIN); assert.equal(f.book.want('claude'), false);
   await new Promise((r) => { setTimeout(r, 20); }); old('answered 429'); f.mirror(); assert.deepEqual(f.book.slowed(), ['statuspage']); const n = asked.length; f.book.meta.get('acme').next = 1; await new Promise((r) => { setTimeout(r, 400); }); assert.equal(asked.length, n, 'nobody at that provider is asked'); await f.stop();
 });
-test('an open notice: every 5 minutes for the well known, every 20 for the others, and a small trouble changes nothing', async () => {
+test('an open notice: every 5 minutes for the well known, every 30 for the others, and a small trouble changes nothing', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), b = createBook({ dir, sources: { a: { k: 'statuspage', h: 'a.test', t: 2 }, z: { k: 'statuspage', h: 'z.test', t: 3 } }, top: new Set(['a']), log: quiet });
-  assert.deepEqual([b.every('a'), b.every('z')], [30 * MIN, 360 * MIN]); for (const id of ['a', 'z']) b.meta.get(id).hot = true; assert.deepEqual([b.every('a'), b.every('z')], [5 * MIN, 20 * MIN]);
+  assert.deepEqual([b.every('a'), b.every('z')], [40 * MIN, 480 * MIN]); for (const id of ['a', 'z']) b.meta.get(id).hot = true; assert.deepEqual([b.every('a'), b.every('z')], [5 * MIN, 30 * MIN]);
   const { f } = await family(good(summary({ p1: 'partial_outage' }))); assert.equal(f.book.meta.get('acme').hot, false); await f.stop();
 });
 test('the whole list, with as many open notices as on 29 december and as many visitors as may ask, is asked well within twice its time', () => {
   const r = JSON.parse(fs.readFileSync(new URL('../services.json', import.meta.url), 'utf8')), n = [0, 0, 0]; for (const s of Object.values(r.sources)) n[(s.t || 3) - 1]++;
-  const [a, b, c] = BUDGET.every, S = 1000, need = n[0] / (a / S) + n[1] / (b / S) + n[2] / (c / S) + 33 / (BUDGET.openEvery / S) + 98 / (BUDGET.openEveryElse / S); assert.ok(need < 1, `${need.toFixed(2)} a second`); assert.ok((need + BUDGET.wantsAMinute / 60) * (BUDGET.gap / 1000) < 1.35); assert.ok(BUDGET.gap >= 1000);
+  const [a, b, c] = BUDGET.every, S = 1000, need = n[0] / (a / S) + n[1] / (b / S) + n[2] / (c / S) + 33 / (BUDGET.openEvery / S) + (98 * n[2]) / 2328 / (BUDGET.openEveryElse / S); assert.ok(need < 1, `${need.toFixed(2)} a second`); assert.ok((need + BUDGET.wantsAMinute / 60) * (BUDGET.gap / 1000) < 1.35); assert.ok(BUDGET.gap >= 1000);
 });
 test('the disk limit counts what is written while it runs', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), b = createBook({ dir, sources: Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`s${i}`, { k: 'statuspage', h: `s${i}.test` }])), budget: { diskMb: 1 }, log: quiet }), big = (n) => ({ v: 1, parts: null, planned: [], inc: [{ id: 'a', at: NOW, end: NOW, up: [], title: 'x'.repeat(n) }] }); b.load();

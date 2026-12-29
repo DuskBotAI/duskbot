@@ -211,6 +211,15 @@ const rss = {
     return { parts: null, open: r.incidents.filter((i) => i.end === null), more: r.incidents.filter((i) => i.end !== null), planned: [], full: r.count < 10 };
   },
 };
+// riot's games: one region each, open notices only
+const riot = {
+  urls: (s) => ({ now: `https://${s.h}/channels/public/x/status/${s.x}.json` }),
+  now(text) {
+    const d = obj(text), en = (l) => (l || []).find((t) => t.locale === 'en_US')?.content || '', IMP = { info: 'info', warning: 'minor', critical: 'critical' }; if (!Array.isArray(d.incidents)) throw new FeedError('not a status answer');
+    const one = (i) => ({ id: key(i.id), title: cut(en(i.titles), MAX.title), url: 'https://status.riotgames.com', at: time(i.created_at), end: null, impact: IMP[i.incident_severity] || 'minor', stage: '', p: null, up: (i.updates || []).filter((u) => u.publish !== false).map((u) => [time(u.created_at), '', cut(en(u.translations), MAX.text)]) });
+    return { parts: null, open: tidy(d.incidents.map(one)), planned: tidy((d.maintenances || []).map((i) => ({ ...one(i), m: 1 }))) };
+  },
+};
 // meta lists its business products only: ads manager, business suite, the whatsapp business platform. not the apps people chat in
 const meta = {
   urls: () => ({ now: 'https://metastatus.com/data/orgs.json' }),
@@ -300,7 +309,7 @@ const xbox = {
   },
 };
 
-export const KINDS = { statuspage, instatus, sorry, betterstack, statusio, rss, slack, google, apple, aws, heroku, playstation, microsoft, xbox, meta };
+export const KINDS = { statuspage, instatus, sorry, betterstack, statusio, rss, slack, google, apple, aws, heroku, playstation, microsoft, xbox, meta, riot };
 export { slug, FeedError };
 // what the reading thread calls: kind, which address, the text, the source and the parts known so far
 export const read = (kind, name, text, source, parts) => KINDS[kind][name](text, source, parts);

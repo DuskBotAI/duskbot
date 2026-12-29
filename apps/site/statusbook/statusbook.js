@@ -88,7 +88,10 @@ if (root) {
   }
 
   // ---- finding one, and showing one group ----
-  const find = $('[data-find]'), links = $$('[data-dir] li > a').map((a) => { const name = a.textContent.trim(); return { a, k: ` ${name} ${a.dataset.k || ''}`, name }; });
+  const find = $('[data-find]'), BACK = { mostly_up: 'mostly', no_open_notice: 'quiet', fix_being_watched: 'watching' };
+  // the whole list is fetched when somebody is about to search, and the names on the page do until it is there
+  let links = $$('[data-dir] li > a').map((a) => { const name = a.textContent.trim(); return { href: a.href, k: ` ${name} ${a.dataset.k || ''}`, name, state: /s-(\w+)/.exec(a.querySelector('svg').getAttribute('class'))[1] }; }), whole_ = null;
+  const all_ = () => (whole_ ||= fetch('/status/all.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((j) => { links = j.services.map((s) => { const name = s.name.toLowerCase(); return { href: s.page.replace(/^https:\/\/[^/]+/, ''), k: ` ${name} ${String(s.also || '').replace(/www\./g, '')}`, name, state: BACK[s.state] || s.state }; }); }).catch(() => { whole_ = null; }));
   let whole = false;
   const filter = () => {
     const list = slot('broken'), less = slot('minor'), more = $('[data-more]'); if (!list) return; let n = 0;
@@ -105,10 +108,11 @@ if (root) {
       if (!q) { out.replaceChildren(); hits.textContent = ''; got = []; return; }
       got = links.map((l) => { const i = l.k.indexOf(` ${q}`), j = i < 0 ? l.k.indexOf(q) : i; return { l, s: j < 0 ? -1 : l.name === q ? 4 : l.name.startsWith(q) ? 3 : i >= 0 ? 2 : 1 }; }).filter((x, _, l) => x.s > (l.some((y) => y.s > 1) ? 1 : 0)).sort((a, b) => b.s - a.s || a.l.name.length - b.l.name.length); at = 0;
       hits.textContent = got.length ? `${got.length === 1 ? 'one' : got.length} found${got.length > 6 ? ', the closest six' : ''}` : `"${input.value.trim().slice(0, 40)}" is not on the list. not every company has a status page a program can read.`;
-      out.replaceChildren(...got.slice(0, 6).map(({ l }) => { const li = document.createElement('li'), a = document.createElement('a'), m = l.a.querySelector('svg').cloneNode(true), b = document.createElement('span'); a.href = l.a.href; m.setAttribute('width', 20); m.setAttribute('height', 20); b.textContent = l.name; const em = document.createElement('em'); em.textContent = { up: 'up', mostly: 'mostly up', quiet: 'no open notice', watching: 'fix being watched', degraded: 'having trouble', down: 'down', maintenance: 'being worked on', unknown: 'no word' }[/s-(\w+)/.exec(m.getAttribute('class'))?.[1]] || ''; a.append(m, b, em); li.append(a); return li; }));
+      out.replaceChildren(...got.slice(0, 6).map(({ l }) => { const li = document.createElement('li'), a = document.createElement('a'), S = 'http://www.w3.org/2000/svg', m = document.createElementNS(S, 'svg'), b = document.createElement('span'); a.href = l.href; m.setAttribute('class', `sb-mark s-${l.state}`); m.setAttribute('width', 20); m.setAttribute('height', 20); m.append(Object.assign(document.createElementNS(S, 'use'))); m.firstChild.setAttribute('href', `#m-${l.state}`); b.textContent = l.name; const em = document.createElement('em'); em.textContent = { up: 'up', mostly: 'mostly up', quiet: 'no open notice', watching: 'fix being watched', degraded: 'having trouble', down: 'down', maintenance: 'being worked on', unknown: 'no word' }[l.state] || ''; a.append(m, b, em); li.append(a); return li; }));
       mark();
     };
-    input.addEventListener('input', look);
+    const ready = () => all_().then(look);
+    input.addEventListener('focus', ready, { once: true }); input.addEventListener('input', () => { look(); if (!whole_) ready(); });
     input.addEventListener('keydown', (e) => { const n = out.children.length; if (e.key === 'ArrowDown' && n) { e.preventDefault(); at = (at + 1) % n; mark(); } else if (e.key === 'ArrowUp' && n) { e.preventDefault(); at = (at + n - 1) % n; mark(); } else if (e.key === 'Escape') { input.value = ''; look(); } });
     find.addEventListener('submit', (e) => { e.preventDefault(); const a = out.children[at]?.firstChild; if (a) location.href = a.href; });
     document.addEventListener('keydown', (e) => { if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement?.tagName) && !e.metaKey && !e.ctrlKey) { e.preventDefault(); input.focus(); } });

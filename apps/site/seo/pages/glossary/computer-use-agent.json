@@ -1,21 +1,21 @@
 {
   "path": "/glossary/computer-use-agent",
   "type": "glossary",
-  "title": "What is a computer-use agent, and when should you use one?",
+  "title": "What is a computer-use agent? How it sees and clicks",
   "nav": "computer-use agent",
   "h1": "what is a computer-use agent?",
-  "description": "See how a computer-use agent works through a screen, how to tell if it clicked the right item, and when doing the job yourself makes more sense.",
+  "description": "Follow an AI agent through a print preview. Learn why clicks miss, how to tell which desktop the agent controls and when to take the mouse back.",
   "keyword": "what is a computer use agent",
   "keywords": [
     "computer use agent meaning",
     "ai that uses a computer"
   ],
-  "answer": "**a computer-use agent operates software by looking at a screen, clicking and typing.** you give it a result to aim for. after each action, it looks again to decide what comes next. that helps with fiddly desktop work where you know what you need but the steps vary.",
-  "updated": "2026-11-20",
+  "answer": "**a computer-use agent is ai that operates software by reading the screen, clicking and typing.** it looks at what changed after a step or a short sequence of steps to decide what to do next.[^2][^3] the screen can belong to a separate computer, so you can keep using yours.[^1]",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after four independent reviewers read every page against seo/facts (2026-11-20); every finding applied",
-    "at": "2026-11-20"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "computer-use",
@@ -37,37 +37,87 @@
     "bubble": "which print layout?"
   },
   "og_line": "see what happened after the click.",
-  "definition": "a computer-use agent is an ai that uses the visible controls on a computer to carry out a task.",
-  "example": "**corinne needs to see whether the ticket price will get cut off in print.** in this example, she asks an agent to open the matinee flyer, choose half-sheet paper and inspect the print preview. it should tell her which words fall outside the margin, then close the preview without printing.",
+  "definition": "give a computer-use agent a goal and it can use the controls you would use yourself.[^2]",
+  "example": "**will the whole ticket price fit on the printed flyer?** in this example, corinne has a matinee flyer and an evening flyer. both look fine on her monitor. the box office wants the matinee version on half a sheet.\n\ntry this request with a copy of a file and a desktop app that has print preview.\n\n```text\nopen matinee.pdf and show the print preview.\nchoose half-sheet paper and leave the scale at actual size.\nread the price at the bottom right. can you see every digit\ninside the printable area? tell me the paper size and scale\nyou used. close the preview without saving or printing.\n\nif a setting is missing, the app asks to replace a font or\nyou can’t see the printable edge, stop and tell me why.\n```",
   "sections": [
     {
-      "h": "what counts as a finished job?",
-      "md": "**ask for something the agent can see after its last click.** opening print preview says little about the flyer. the useful detail is whether the whole price fits on the selected paper.\n\nif it inspects the evening flyer instead, even a perfect description answers the wrong question. include the filename and the paper size in the request."
+      "h": "how does an ai know where to click?",
+      "md": "**the app can give the model a screenshot to work from.** with anthropic’s computer use tool, the model can point to a spot in the image. the software running the agent turns that position into a click.[^2]\n\na mismatch between image size and screen size can put every click a little to one side. a tiny target can also disappear in a shrunken image. anthropic recommends matching the coordinates to the display and letting the agent zoom in on small controls.[^2]\n\nlook at the paper size field after the menu closes. if it still says full sheet, the agent hasn’t answered corinne’s question yet."
     },
     {
-      "h": "when a window interrupts",
-      "md": "**tell it where to stop guessing.** a missing font notice can change the layout. ask the agent to report the notice and pause. dismissing it and carrying on could leave you with a convincing answer about the wrong typeface."
+      "h": "what would prove the price fits?",
+      "md": "**ask for the visible result and the settings together.** even a perfectly legible price can give the wrong answer if the app quietly shrank the page.\n\n| what the preview shows | what corinne knows |\n| --- | --- |\n| evening flyer, every digit visible | wrong file. reopen the matinee copy. |\n| matinee, half sheet, fit to page | the price fits at a smaller scale. try actual size. |\n| matinee, half sheet, actual size, last digit past the edge | move the price inward before printing. |\n| the page ends before the preview shows the margin | the result is uncertain. inspect the edge yourself. |\n\na preview can show where the app puts the price. print a single proof if the exact cut matters before you order a stack."
     },
     {
-      "h": "who has the mouse in dusk bot?",
-      "md": "**you can watch the bot's desktop live in screen.** choose take control to click or type yourself. hand control back when the right window is open. a dusk bot can have a desktop separate from your own.[^1]\n\nif the preview is already on your screen and you can read the price, look at it yourself. setting up dusk bot for that single glance costs more attention than it saves."
+      "h": "does the agent need my personal desktop?",
+      "md": "**no. a bot can have its own desktop.** we make dusk bot, a desktop app for running ai bots. each bot can use a separate desktop on [our hosted computer](/docs/dusk-cloud) or your own server.[^1]\n\nbefore you start, look at [which computer the bot controls](/ai-agent-that-controls-your-computer). a new bot starts on **Full access**. on windows, **Auto** can let it use your own screen without another system permission prompt. macos asks you to allow **Accessibility** and **Screen Recording** first.[^1]\n\nif the print app and its fonts live only on your computer, a separate desktop may show a different layout. preview the flyer where you plan to print it."
+    },
+    {
+      "h": "how do i take the mouse back?",
+      "md": "**open Screen and choose Take control.** you can dismiss an unexpected window yourself or select the right printer. choose **Hand control back** to let the bot continue.[^1]\n\nto stop the bot, press **Cmd + .** on mac or **Ctrl + .** on windows.[^4] if the job involves sending anything, remember that [approval rules](/guides/is-it-safe-to-let-ai-control-your-computer) for connected apps won’t catch a click on a website’s send button.[^1]"
     }
   ],
   "faq": [
     {
-      "q": "does a computer-use agent need my personal screen?",
-      "a": "no. dusk cloud gives the bot its own desktop. on a mac or windows computer, you can deliberately point it at your screen instead.[^1]"
+      "q": "is a browser agent a computer-use agent?",
+      "a": "it can be. a [browser agent](/glossary/browser-agent) works on websites. some use screenshots and clicks. others read page text and select controls directly. a computer-use agent with desktop access can also work in a print dialog outside the browser.[^3]"
     },
     {
-      "q": "can i give it a screenshot?",
-      "a": "a screenshot can answer a question about a visible detail. to open a menu or compare two print settings, the agent needs control of a running app."
+      "q": "can i give the agent a screenshot instead?",
+      "a": "yes, if the image already shows what you need. you can [attach a screenshot](/docs/files-and-apps) in chat.[^5] to change the paper size or open another file, the agent needs access to the running app."
+    },
+    {
+      "q": "when should i do this myself?",
+      "a": "if the preview already shows the price and margin, a glance is faster. [compare computer-use agents](/guides/best-computer-use-agent) when you need to repeat the inspection across different files and settings."
     }
   ],
   "sources": [
     {
       "label": "dusk bot docs: a bot's computer",
       "url": "/docs/computer"
+    },
+    {
+      "label": "Anthropic, how computer use works and why clicks miss",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "OpenAI, computer use with screenshots and browser controls",
+      "url": "https://developers.openai.com/api/docs/guides/tools-computer-use",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot docs, steering and stopping a bot",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "dusk bot docs, attaching files and pictures",
+      "url": "/docs/files-and-apps"
     }
   ],
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "route",
+      "at": "how does an ai know where to click?",
+      "h": "what changes between the first look and the next?",
+      "items": [
+        {
+          "pic": "computer",
+          "name": "read the screen",
+          "text": "full sheet is selected. the price looks fine."
+        },
+        {
+          "pic": "notes",
+          "name": "change the paper",
+          "text": "choose half sheet. keep the scale at actual size."
+        },
+        {
+          "pic": "looking",
+          "name": "inspect the corner",
+          "text": "find the last digit again after the preview redraws."
+        }
+      ]
+    }
+  ]
 }

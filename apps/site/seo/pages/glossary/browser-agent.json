@@ -4,18 +4,18 @@
   "title": "What is a browser agent? Follow one through a booking site",
   "nav": "browser agent",
   "h1": "what is a browser agent?",
-  "description": "Follow a browser agent through a date picker and learn how to spot a result from the wrong day before you rely on an apparent opening.",
+  "description": "See how a browser agent finds tennis lessons, catches a date that changed and handles a sign-in. Learn what to ask for before you trust an opening.",
   "keyword": "browser agent",
   "keywords": [
     "what is a browser agent",
     "ai browser automation"
   ],
-  "answer": "**a browser agent uses a web browser to carry out a task for you.** it can follow links, choose a filter and read the results that appear. this matters when the answer depends on choices a search result can't show, like which beginner tennis lessons still have space on a particular saturday.",
-  "updated": "2026-11-20",
+  "answer": "**a browser agent is ai that uses websites to complete a task.** it can follow links, choose dates and read the results to decide what to do next.[^2][^3] for example, a search can find a tennis club. a browser agent can look for beginner lessons on a saturday when you’re free.",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after four independent reviewers read every page against seo/facts (2026-11-20); every finding applied",
-    "at": "2026-11-20"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "browser",
@@ -24,8 +24,10 @@
   ],
   "connectors": [],
   "related": [
-    "/ai-agent-that-controls-your-computer",
-    "/guides/is-it-safe-to-let-ai-control-your-computer"
+    "/glossary/computer-use-agent",
+    "/glossary/prompt-injection",
+    "/guides/is-it-safe-to-let-ai-control-your-computer",
+    "/glossary/human-in-the-loop"
   ],
   "art": {
     "props": [
@@ -35,37 +37,93 @@
     "bubble": "which date is showing?"
   },
   "og_line": "look at the filters behind the answer.",
-  "definition": "a browser agent is an ai that interacts with websites and uses what it finds to choose its next step.",
-  "example": "**cecil wants a saturday tennis lesson that includes a loan racket.** in this example, the booking site resets the date when someone switches venues. a result worth keeping names the venue, the saturday date and the class type shown together. a list copied from the default weekday view is useless.",
+  "definition": "a browser agent works through the choices on a website for you, including the ones that change what appears next.[^2]",
+  "example": "**cecil needs a saturday lesson and a loan racket.** in this example, a tennis club runs classes at two courts. each time cecil changes courts, the calendar jumps back to today.\n\n| what the agent finds | does it meet the request? |\n| --- | --- |\n| park court, saturday, beginners, waitlist | no. there’s no confirmed opening. |\n| hill court, monday, beginners, rackets included | wrong day. set saturday again. |\n| hill court, saturday, beginners, places available | possible. the listing says nothing about rackets. |\n\n**don’t carry the racket offer over from monday.** ask the coach if the same offer applies on saturday. a useful shortlist can have a blank in it.",
   "sections": [
     {
-      "h": "what should come back from a search?",
-      "md": "**ask for the evidence you would use to choose a session.** a class title alone tells cecil little. ask whether the listing includes racket hire or asks players to bring their own. if the listing leaves that open, keep it as a question for the coach.\n\ngive the agent a stopping point. for this search, the class listing is far enough. reserving a place or filling in attendee details goes beyond finding options."
+      "h": "what should i ask a browser agent to bring back?",
+      "md": "**ask for a link and the choices behind each result.** a link that reopens the club’s default calendar won’t get you back to the right lesson on its own.\n\n```text\nuse the club’s public timetable. ask me which saturday first.\nlook for beginner tennis lessons with a place available\nand a racket i can borrow.\n\nafter changing courts, read the date above the results.\nif it changed, choose my saturday again.\n\nfor each match, give me the link, court, date and start time.\nquote the words about equipment. separate lessons where\nracket hire is unclear. leave waitlists off the list.\n\nstop at the listing. don’t sign in, fill out a form,\nreserve a place or contact the club.\n```\n\nopen the best match yourself before heading out. another player could have taken the last place since the agent looked."
     },
     {
-      "h": "when the site asks you to sign in",
-      "md": "**in dusk bot, you can take over the browser for a sign-in.** watch through screen, choose take control, then hand control back. you enter the password yourself. the bot stays signed in and never sees the password.[^1]\n\nuse a public listing without signing in when it already shows the answer."
+      "h": "how does a browser agent read a website?",
+      "md": "**some agents look at pictures of the tab. others read the page text and use the controls directly.** openai describes both approaches for developers building browser tools.[^2]\n\nclaude in chrome takes screenshots of the tabs it works in. keep private information out of view. on a public timetable, you can often choose a lesson before opening your account at all.[^3]\n\na website can also contain instructions meant to mislead an agent. that’s called [prompt injection](/glossary/prompt-injection). if an agent looking up tennis times suddenly asks for access to your email, stop the task.[^3]"
     },
     {
-      "h": "when a bookmark will do",
-      "md": "**skip dusk bot for a timetable you can read at a glance.** a browser agent makes more sense when answering the question means opening several views. even then, look at the current listing before heading out. someone else may have taken the last place."
+      "h": "can a browser agent use a site without my other tabs?",
+      "md": "**yes. a bot can use a separate browser and desktop.** we make dusk bot, a desktop app for running ai bots. look at which computer the bot is using before you give it the club’s address.[^1]\n\nif you need a members-only listing, open **Screen** and choose **Take control**. enter the password and any sign-in code yourself, then choose **Hand control back**. the bot stays signed in without seeing the password.[^1]\n\nthat means the bot can work inside your account. keep the task public if the timetable already has the information you need."
+    },
+    {
+      "h": "will an agent always ask before it clicks?",
+      "md": "**no. the tool and its permission settings matter.** in claude in chrome, **Manually approve** asks before each action. **Automatically approve** lets claude decide which actions need your attention.[^4]\n\nin our app, the sending rule for connected apps doesn’t stop a bot clicking **Send** on a website. the final step of a purchase does stop for you.[^1] a free reservation may have no payment step. keep the booking form out of the task and [take over](/glossary/human-in-the-loop) if it opens."
     }
   ],
   "faq": [
     {
-      "q": "how is a browser agent different from web search?",
-      "a": "search can find the club's site. a browser agent can work through its date and location controls to reach the particular listing you need."
+      "q": "when is web search enough?",
+      "a": "use search for the club address or a public timetable you can read at a glance. an agent earns its keep when you have to switch courts, choose dates and open separate class descriptions."
     },
     {
-      "q": "does the agent need access to my other tabs?",
-      "a": "no. a dusk bot can use its own browser and desktop, separate from yours. hand it the club's web address to start.[^1]"
+      "q": "how is a browser agent different from a desktop agent?",
+      "a": "a browser agent works inside websites. if the club gives you a file that opens in a separate desktop program, a [computer-use agent](/glossary/computer-use-agent) with access to that program can go further.[^2]"
+    },
+    {
+      "q": "what if the website asks for a captcha?",
+      "a": "take over and complete the challenge yourself. in our app, use **Take control** in **Screen**. hand control back only when the expected listing or sign-in screen appears.[^1]"
     }
   ],
   "sources": [
     {
       "label": "dusk bot docs: the bot's browser and desktop",
       "url": "/docs/computer"
+    },
+    {
+      "label": "OpenAI, browser controls and screenshot-based computer use",
+      "url": "https://developers.openai.com/api/docs/guides/tools-computer-use",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "Anthropic, what Claude in Chrome can see and prompt injection risks",
+      "url": "https://support.claude.com/en/articles/12902428-use-claude-in-chrome-safely",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "Anthropic, manual and automatic approvals in Claude in Chrome",
+      "url": "https://support.claude.com/en/articles/12902446-claude-in-chrome-permissions-guide",
+      "checked": "2026-12-30"
     }
   ],
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "lanes",
+      "at": "what should i ask a browser agent to bring back?",
+      "h": "what if the link forgets the chosen date?",
+      "lanes": [
+        {
+          "mood": "go",
+          "h": "right listing",
+          "items": [
+            "the court, date and time match the report",
+            "read the equipment terms"
+          ]
+        },
+        {
+          "mood": "ask",
+          "h": "calendar reset",
+          "items": [
+            "select the court first",
+            "choose the date again and compare the time"
+          ]
+        },
+        {
+          "mood": "stop",
+          "h": "different class",
+          "items": [
+            "only an advanced lesson remains",
+            "leave it off the beginner list"
+          ]
+        }
+      ]
+    }
+  ]
 }

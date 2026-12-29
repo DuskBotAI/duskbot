@@ -31,7 +31,8 @@
     "/guides/claude-cowork-windows",
     "/guides/claude-scheduled-tasks",
     "/vs/claude-cowork",
-    "/guides/claude-subscription-vs-api"
+    "/guides/claude-subscription-vs-api",
+    "/guides/claude-discount"
   ],
   "art": {
     "label": "Claude",
@@ -157,7 +158,7 @@
     },
     {
       "h": "should i upgrade from pro to max or ultra?",
-      "md": "**start with pro for quick jobs like sorting a folder or writing a short report.**[^3] if a report misses receipts, make sure claude can see the whole folder before paying for more usage.\n\nif you keep hitting limits, compare what you spend on extra credits each month with the cost of upgrading.[^1][^8]\n\n```text\n$100 for max - $20 for pro = $80\n```\n\nif you spend less than $80 a month on credits, monthly pro still costs less. above that, consider max. you get five times pro's allowance, though you can still run out.[^1]\n\nif the five-hour limit keeps interrupting long jobs, ultra removes it once you verify your account. the weekly limit still applies.[^1]"
+      "md": "**start with pro for quick jobs like sorting a folder or writing a short report.**[^3] if a report misses receipts, make sure claude can see the whole folder before paying for more usage.\n\nif you keep hitting limits, compare what you spend on extra credits each month with the cost of upgrading.[^1][^8]\n\n```text\n$100 for max - $20 for pro = $80\n```\n\nif you spend less than $80 a month on credits, monthly pro still costs less. above that, consider max. you get five times pro's allowance, though you can still run out.[^1]\n\nif the five-hour limit keeps interrupting long jobs, ultra has none once anthropic verifies your account. that happens automatically, so there's nothing for you to do. until then, a temporary limit applies.[^11] the weekly limit still applies.[^1]"
     },
     {
       "h": "does it cost extra to schedule a cowork task?",
@@ -235,6 +236,11 @@
       "label": "anthropic's rules for signing in to claude code",
       "url": "https://code.claude.com/docs/en/legal-and-compliance",
       "checked": "2026-12-28"
+    },
+    {
+      "label": "claude help: what a verified ultra account is",
+      "url": "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan",
+      "checked": "2026-12-29"
     }
   ],
   "voice": 2

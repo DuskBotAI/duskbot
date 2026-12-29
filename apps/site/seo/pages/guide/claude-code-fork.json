@@ -1,0 +1,229 @@
+{
+  "path": "/guides/claude-code-fork",
+  "type": "guide",
+  "title": "Claude Code /fork vs /branch, /subtask and --fork-session",
+  "nav": "claude code /fork",
+  "h1": "how do i fork a claude code session?",
+  "description": "Copy a Claude Code session without losing the original. See where the reply goes, how to switch back and when two chats can edit the same file.",
+  "keyword": "claude code fork",
+  "keywords": [
+    "claude code /fork",
+    "claude code fork session",
+    "claude code branch conversation",
+    "--fork-session"
+  ],
+  "tags": [
+    "claude code",
+    "sessions",
+    "subagents",
+    "worktrees"
+  ],
+  "related": [
+    "/guides/restart-claude-code",
+    "/guides/claude-code-subagents",
+    "/guides/claude-code-agent-view",
+    "/guides/claude-code-btw"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-signpost",
+      "p-bubbles"
+    ],
+    "bubble": "keep both ideas"
+  },
+  "og_line": "copy the chat and keep both options open.",
+  "answer": "since v2.1.212, claude code’s `/fork` copies your chat into a background session when agent view is on.[^commands.claude-code-fork.fork_change][^1] you stay in the original, and the copy waits unless you include a prompt.[^2] use `/branch` to switch into a copy or `/subtask` to get the result here.[^1] from your shell, pair `--fork-session` with `--resume` or `--continue`.[^commands.claude-code-fork.fork_session]",
+  "table": {
+    "h": "which claude code command should i use to fork a session?",
+    "intro": "choose by where you want the next reply. a new session id keeps the conversations separate. a git worktree gives you a separate folder of files to edit.[^3][^5]\n\nthe table covers terminal sessions from v2.1.221 onward. assume agent view is on unless the row says otherwise.[^1]",
+    "cols": [
+      "command",
+      "what it copies",
+      "where you work",
+      "shared files?",
+      "how to get back"
+    ],
+    "rows": [
+      {
+        "label": "`/fork [prompt]`",
+        "cells": [
+          "chat so far",
+          "original, while the copy runs or waits",
+          "usually separate before edits. look for `edits this checkout`",
+          "you’re still here. find the copy in `claude agents`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "`/branch [name]`",
+        "cells": [
+          "chat so far, under a new id",
+          "the copy",
+          "yes, same working folder",
+          "pick the original in `/resume`"
+        ],
+        "src": [
+          3,
+          5
+        ]
+      },
+      {
+        "label": "`/subtask <task>`",
+        "cells": [
+          "chat, system prompt, tools and model",
+          "original, with a subagent below the prompt",
+          "treat the files as shared",
+          "the final answer comes back here"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "`claude --resume <name> --fork-session`",
+        "cells": [
+          "the named conversation, under a new id",
+          "the copy in this terminal",
+          "yes if you launch from the same folder",
+          "use `/resume` with the original name"
+        ],
+        "src": [
+          3,
+          5
+        ]
+      },
+      {
+        "label": "`claude --continue --fork-session`",
+        "cells": [
+          "the latest eligible chat in this directory",
+          "the copy in this terminal",
+          "uses the folder you launch from",
+          "pick the original in `/resume`"
+        ],
+        "src": [
+          3,
+          5
+        ]
+      },
+      {
+        "label": "`claude --worktree`",
+        "cells": [
+          "a fresh git checkout, no chat history",
+          "a new session in its own folder",
+          "separate files and branch",
+          "switch back to your original terminal"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "`/fork` with agent view off",
+        "cells": [
+          "the parent chat and tools",
+          "original, with a forked subagent",
+          "treat the files as shared",
+          "the result comes back here"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i start a fork and find it again?",
+      "md": "**type `/fork` at the claude code prompt. leave out the task if you want to read the confirmation before the copy starts work.**[^commands.claude-code-fork.fork_prompt]\n\nthe copy keeps your model, effort level, permission mode and any `don't ask again` grants you added during the session.[^2]\n\n```text\n/fork\n```\n\nthe confirmation gives you the copy’s name and short id. to find it without leaving your original chat, open another terminal and run this in your shell.[^2]\n\n```sh\nclaude agents\n```\n\nin [agent view](/guides/claude-code-agent-view), select the copy’s row. press [[Space]] to send its first prompt or [[Enter]] to open the conversation.[^2]\n\nif you already know the job, include it in the original command instead. for example, type this at the claude code prompt.[^1]\n\n```text\n/fork trace how a payment retry could send two receipts. list the callers of sendReceipt without editing files.\n```\n\nthe copy starts immediately. its findings stay in its own conversation unless one session messages the other where that feature is available.[^2]"
+    },
+    {
+      "h": "how do i try another approach and return to the original?",
+      "md": "**use `/branch` when you want to work in the copy yourself.** claude code preserves the original conversation at the point where you branch.[^commands.claude-code-fork.branch]\n\nsuppose you’re deciding how to prevent duplicate receipts. keep the discussion about changing the mailer under a name you’ll recognize. type this at the claude code prompt.[^3]\n\n```text\n/rename receipt-mailer\n```\n\nnow branch from that discussion to explore a change in the payment handler.[^3]\n\n```text\n/branch receipt-handler\n```\n\nthe confirmation lists both session ids. you’re now in `receipt-handler`. to return to the mailer discussion, type the original name at the claude code prompt.[^3]\n\n```text\n/resume receipt-mailer\n```\n\nforgot the name? type `/resume` alone. highlight a conversation, press [[Space]] to preview it and [[Enter]] to open it. use [[Ctrl+W]] to include other worktrees of the same repository.[^3]\n\none detail matters if you branch mid-task. background shell commands and subagents keep running. their output follows you into the new branch.[^3]"
+    },
+    {
+      "h": "how do i get a side task’s answer back in this chat?",
+      "md": "**use `/subtask` to send a job to a subagent that knows the conversation and reports back here.**[^commands.claude-code-fork.subtask]\n\nthe [subagent](/guides/claude-code-subagents) makes its own requests. those count toward the same usage limits as your main conversation.[^4] at the claude code prompt, give it a specific question.\n\n```text\n/subtask find the tests that cover repeated payment events. list their names and any missing cases. leave the files alone.\n```\n\nthe subagent gets your conversation history, model, system prompt and tools. its tool calls stay out of the main chat. you get its final answer.[^4]\n\nto follow up before it finishes, select its row below the prompt with [[↑]] or [[↓]]. press [[Enter]] to open its transcript and [[Esc]] to return.[^4]\n\nif the answer is already in the conversation, try [a side question with /btw](/guides/claude-code-btw). it has no tools and leaves the answer out of your chat history.[^4]"
+    },
+    {
+      "h": "how do i fork a saved session from the shell?",
+      "md": "**add `--fork-session` to give the copy its own session id.**[^7] if two terminals resume the same conversation at once, both can write to one transcript. messages can go missing when you reopen it. add the flag to both commands to keep both conversations.[^3]\n\nto start from the mailer discussion, run this in your shell. replace `receipt-mailer` with your session name or id.[^3][^7]\n\n```sh\nclaude --resume receipt-mailer --fork-session\n```\n\nto copy the latest eligible conversation in your current directory, run this instead.[^3]\n\n```sh\nclaude --continue --fork-session\n```\n\nif the latest chat is still running in the background, `--continue` can stop with `Your most recent conversation is running in the background`. use the first command with the chat’s name or full session id to make a copy.[^3]\n\nif you want to [continue the original after a restart](/guides/restart-claude-code), leave off `--fork-session`.[^7]"
+    },
+    {
+      "h": "does forking a conversation copy my files too?",
+      "md": "**a conversation copy doesn’t save a snapshot of your files.** if you edit `mailer.ts` after `/branch`, switching back to the original chat leaves that edit on disk.[^3][^5]\n\nfrom v2.1.221, claude code normally tells a `/fork` background session to create its own worktree before editing.[^commands.claude-code-fork.worktree_instruction] read the end of the confirmation before assigning two edits to the same file.\n\n- **`edits this checkout`** means the copy can change the files you have open. keep one task read-only or give it a separate worktree.[^2]\n- **`runs in the origin tree`** means the copy starts outside your linked worktree. it normally creates its own worktree there before editing.[^2]\n\nwith `--fork-session`, the copy starts in the directory where you launch claude.[^commands.claude-code-fork.launch_directory] to keep both the conversation and a separate set of files, create a worktree first. choose an unused folder and branch name. run these lines in your shell from the repository root.[^5][^3]\n\n```sh\ngit worktree add ../receipt-retry -b receipt-retry &&\ncd ../receipt-retry &&\nclaude --resume receipt-mailer --fork-session\n```\n\nthe new worktree has its own files. set up the project’s dependencies there. don’t count on uncommitted edits or ignored files from the original folder appearing in it.[^5]"
+    },
+    {
+      "h": "why does /fork start a subagent or refuse to run?",
+      "md": "**the meaning of `/fork` changed in v2.1.212. turning off agent view still gives you the earlier subagent behavior.**[^6][^commands.claude-code-fork.agent_view_off]\n\n- **v2.1.77.** claude code renamed the conversation branching command to `/branch` and kept `/fork` as an alias.[^commands.claude-code-fork.branch_alias]\n- **v2.1.212.** `/fork` began creating a separate background session. `/subtask` took over the job of sending a side task back to the current chat.[^6]\n- **agent view off.** `/fork` starts a forked subagent and `/subtask` disappears. look for the subagent below your prompt.[^4]\n\nif you’re following older instructions, compare the version before you [update claude code](/guides/update-claude-code).\n\nif claude code refuses to copy the session, look at how you launched it. a replacement system prompt or a `--tools` allowlist can prevent a fork. keep those restrictions and use `/branch` if you can explore the alternative in the same process.[^2][^3]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does a fork ask for permission again?",
+      "a": "`--fork-session` starts a separate process without your earlier `Allow for this session` grants. approve those actions again in the copy. `/branch` keeps the running process and its grants.[^3] a background copy made with `/fork` also carries over permission grants you added during the session.[^2]"
+    },
+    {
+      "q": "can i fork a conversation in vs code?",
+      "a": "yes. claude code added `/fork` to vs code in v2.1.330. it forks the conversation after its last reply.[^6] the extension and the command line share conversation history, so you can also open a saved conversation from your terminal.[^3]"
+    },
+    {
+      "q": "does --fork-session copy my active goal?",
+      "a": "from v2.1.349, if the original session is still open, its active goal stays there. you can give the copy [a separate goal](/guides/claude-code-goal). earlier versions could have both sessions working on the original goal.[^6]"
+    },
+    {
+      "q": "can i recover the fork’s edits after deleting it from agent view?",
+      "a": "you can lose uncommitted edits when agent view removes a worktree that claude created. commit changes you need and copy out any important ignored files before deleting the row.[^2][^5] the conversation transcript stays on disk. reopening it won’t bring back a deleted worktree.[^2][^5]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code commands for branching and background work",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "copying and opening sessions in agent view",
+      "url": "https://code.claude.com/docs/en/agent-view",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "naming, branching and resuming claude code sessions",
+      "url": "https://code.claude.com/docs/en/sessions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how forked subagents work and return results",
+      "url": "https://code.claude.com/docs/en/sub-agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "keeping file edits separate with git worktrees",
+      "url": "https://code.claude.com/docs/en/worktrees",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code command changes by version",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code command line flags for forking a session",
+      "url": "https://code.claude.com/docs/en/cli-reference",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

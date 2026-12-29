@@ -107,7 +107,7 @@ using a separate admin login? replace `SERVICE_USER` with the gateway account in
 
 to update the user service, run `hermes update` then `hermes gateway restart` once so the gateway picks up the new systemd unit. [28] [29]
 
-**system service.** use this alternative for boot without linger. every restart needs root, even after an update. [29] [29]
+**system service.** use this alternative for boot without linger. every restart needs root, even after an update. [29]
 
 give `sudo` the full path to the wrapper the linux installer created. [24] [1]
 

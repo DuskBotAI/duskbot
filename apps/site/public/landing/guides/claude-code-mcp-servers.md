@@ -33,6 +33,8 @@ see also: [openclaw mcp](https://dusk.bot/guides/openclaw-mcp)
 
 match the url or package name to the publisher's instructions. the server name is yours to choose, so anyone can call a server `notion`. [1] anthropic reviews directory listings but doesn't audit servers for security. [3]
 
+for the maker's own address of linear, github, figma and others, see mcp servers, one at a time.
+
 when claude calls a tool over the [model context protocol (mcp)](https://dusk.bot/guides/what-is-mcp), the server gets the inputs. those can include a private search query or a piece of code. [4] even a trusted server can return a malicious instruction buried in an issue. that's prompt injection. [2]
 
 claude code defaults to auto mode in interactive terminals where it's available. tools can run without asking you. [5] give the server read-only access where possible. set an `ask` rule for tools that publish or delete data. [5] [6]

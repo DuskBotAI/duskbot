@@ -22,7 +22,7 @@ import { findOpenings } from './openings.mjs';
 import { buildPlan, gateSnapshot, isOurs } from './plan.mjs';
 import { pagesWith, refreshPrices, runJson } from './prices.mjs';
 import { weeklyReport } from './report.mjs';
-import { buildAndCheck, checkRecord, draw, gitIn, fileOf, isLive, mergeMain, olderThanLive, readBuild, readLive, release, sh, Undo, waitLive } from './ship.mjs';
+import { buildAndCheck, checkRecord, draw, gitIn, fileOf, isLive, mergeMain, olderThanLive, readBuild, readLive, release, sample, sh, Undo, waitLive } from './ship.mjs';
 import { BudgetSpent, State } from './state.mjs';
 import { reloadFacts } from '../facts.mjs';
 import { apply, asShown, checkFacts, clearRight, lastDay, lostValues, oldValues, loadFacts, namedValues, readSource, saveFacts, saysOld, sourceMemory, usedFacts } from './truth.mjs';
@@ -262,7 +262,7 @@ async function day(ctx) {
     let live = null, older = [];
     try { live = await readLive(settings.liveUrl); older = olderThanLive(readBuild(), live); } catch (err) { older = [`the live site could not be read (${err.message})`]; }
     if (older.length) { ctx.sources.settle(); ctx.person.push(`nothing deployed, the live site may have work that ${settings.base} does not: ${older.join('; ')}`); return { snapshot, plan, ledger, results }; }
-    const touched = ledger.filter((e) => shipped.includes(e) || missing.includes(e.path) || e.reverted_at === today).map(spotOf).concat(repricedPages.filter((p) => readBuild().pages.has(p)).map((p) => ({ path: p }))), others = [...live.pages.keys()].sort().filter((_, i, all) => i % Math.ceil(all.length / 8) === 0).map((p) => ({ path: p }));
+    const touched = ledger.filter((e) => shipped.includes(e) || missing.includes(e.path) || e.reverted_at === today).map(spotOf).concat(repricedPages.filter((p) => readBuild().pages.has(p)).map((p) => ({ path: p }))), others = sample(live).map((p) => ({ path: p }));
     const checks = [...new Map([{ path: '/' }, ...others, ...touched].map((c) => [c.path, c])).values()];
     const out = await release({ log, live,
       deploy: () => sh('bash', ['-c', settings.deploy], { cwd: repoDir, minutes: 20, env: { ...process.env, DUSK_REPO: repoDir, DUSK_INDEXNOW: '0' } }),

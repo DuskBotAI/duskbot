@@ -12,7 +12,7 @@
     "perplexity mcp claude code",
     "add mcp to perplexity"
   ],
-  "answer": "for perplexity search in claude code, codex or cursor, add `https://api.perplexity.ai/mcp` as a remote server.[^1] sign in through your browser or use an api key.[^1] perplexity charges api rates either way.[^1] to use another app's tools inside perplexity, open **plugins** and add that app's mcp server.[^4]",
+  "answer": "for perplexity search in claude code, codex or cursor (now grok build),[^agents.cursor.what_it_is] add `https://api.perplexity.ai/mcp` as a remote server.[^1] sign in through your browser or use an api key.[^1] perplexity charges api rates either way.[^1] to use another app's tools inside perplexity, open **plugins** and add that app's mcp server.[^4]",
   "updated": "2026-12-29",
   "review": {
     "status": "approved",

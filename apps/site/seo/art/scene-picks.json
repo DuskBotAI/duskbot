@@ -1,242 +1,2690 @@
 {
- "/ai-plans/chatgpt-go-vs-plus": {"group":"duo","v":2,"look":9,"frame":2,"cast":1},
- "/ai-plans/is-chatgpt-pro-worth-it": {"group":"review","v":1,"look":2,"frame":0,"cast":6},
- "/alternatives/claude": {"group":"pick","v":0,"look":6,"frame":0,"cast":0},
- "/alternatives/claude-code": {"group":"thing","v":0,"look":1,"frame":3,"cast":3},
- "/alternatives/cursor": {"group":"thing","v":0,"look":10,"frame":2,"cast":15},
- "/alternatives/grok": {"group":"pick","v":2,"look":7,"frame":1,"cast":13},
- "/alternatives/notebooklm": {"group":"thing","v":0,"look":3,"frame":0,"cast":1},
- "/guides/ai-agent-you-can-text": {"group":"chat","v":2,"look":4,"frame":1,"cast":5},
- "/guides/ai-agents-for-ecommerce": {"group":"thing","v":0,"look":3,"frame":4,"cast":12},
- "/guides/ai-agents-for-small-business": {"group":"work","v":1,"look":9,"frame":3,"cast":2},
- "/guides/ai-assistant-for-linux": {"group":"install","v":2,"look":5,"frame":4,"cast":15},
- "/guides/ai-assistant-for-mac": {"group":"install","v":1,"look":0,"frame":2,"cast":3},
- "/guides/ai-assistant-for-windows": {"group":"install","v":0,"look":7,"frame":3,"cast":13},
- "/guides/ai-for-real-estate-agents": {"group":"thing","v":0,"look":2,"frame":2,"cast":0},
- "/guides/ai-project-manager": {"group":"thing","v":0,"look":3,"frame":3,"cast":1},
- "/guides/ai-sales-agent": {"group":"work","v":0,"look":6,"frame":2,"cast":10},
- "/guides/apps-that-use-your-ai-subscription": {"group":"thing","v":0,"look":4,"frame":4,"cast":11},
- "/guides/best-ai-app-for-android": {"group":"pick","v":0,"look":5,"frame":2,"cast":13},
- "/guides/best-ai-app-for-iphone": {"group":"pick","v":3,"look":1,"frame":4,"cast":4},
- "/guides/best-ai-assistant": {"group":"pick","v":1,"look":8,"frame":0,"cast":9},
- "/guides/best-ai-for-data-analysis": {"group":"pick","v":3,"look":9,"frame":1,"cast":2},
- "/guides/best-chatgpt-apps": {"group":"pick","v":2,"look":0,"frame":2,"cast":8},
- "/guides/best-computer-use-agent": {"group":"pick","v":2,"look":10,"frame":1,"cast":6},
- "/guides/best-free-ai-agent": {"group":"pick","v":0,"look":11,"frame":2,"cast":14},
- "/guides/best-model-for-hermes-agent": {"group":"thing","v":0,"look":13,"frame":0,"cast":1},
- "/guides/best-private-ai": {"group":"guard","v":1,"look":4,"frame":0,"cast":7},
- "/guides/best-terminal-for-claude-code": {"group":"pick","v":1,"look":5,"frame":0,"cast":11},
- "/guides/can-chatgpt-analyze-videos": {"group":"thing","v":0,"look":6,"frame":1,"cast":1},
- "/guides/can-chatgpt-edit-photos": {"group":"thing","v":0,"look":8,"frame":2,"cast":5},
- "/guides/can-chatgpt-make-videos": {"group":"thing","v":0,"look":12,"frame":2,"cast":13},
- "/guides/can-perplexity-generate-images": {"group":"thing","v":0,"look":0,"frame":1,"cast":15},
- "/guides/cancel-chatgpt-subscription": {"group":"thing","v":0,"look":7,"frame":3,"cast":8},
- "/guides/cancel-copilot-subscription": {"group":"thing","v":0,"look":6,"frame":0,"cast":5},
- "/guides/cancel-gemini-subscription": {"group":"thing","v":0,"look":1,"frame":3,"cast":1},
- "/guides/cancel-grok-subscription": {"group":"thing","v":0,"look":4,"frame":3,"cast":9},
- "/guides/cancel-perplexity-subscription": {"group":"thing","v":0,"look":5,"frame":2,"cast":6},
- "/guides/chatgpt-archived-chats": {"group":"thing","v":0,"look":9,"frame":4,"cast":11},
- "/guides/chatgpt-canvas": {"group":"thing","v":0,"look":10,"frame":0,"cast":7},
- "/guides/chatgpt-cover-letter": {"group":"thing","v":0,"look":0,"frame":1,"cast":4},
- "/guides/chatgpt-email": {"group":"thing","v":0,"look":4,"frame":1,"cast":9},
- "/guides/chatgpt-family-plan": {"group":"thing","v":0,"look":3,"frame":2,"cast":6},
- "/guides/chatgpt-flyer": {"group":"thing","v":0,"look":7,"frame":3,"cast":10},
- "/guides/chatgpt-for-brainstorming": {"group":"thing","v":0,"look":5,"frame":0,"cast":14},
- "/guides/chatgpt-for-content-creation": {"group":"thing","v":0,"look":1,"frame":3,"cast":12},
- "/guides/chatgpt-for-small-business": {"group":"work","v":1,"look":4,"frame":2,"cast":8},
- "/guides/chatgpt-free-trial": {"group":"free","v":0,"look":2,"frame":4,"cast":5},
- "/guides/chatgpt-gift-card": {"group":"thing","v":0,"look":6,"frame":1,"cast":15},
- "/guides/chatgpt-grammar-check": {"group":"thing","v":0,"look":9,"frame":4,"cast":2},
- "/guides/chatgpt-image-limit": {"group":"thing","v":0,"look":1,"frame":1,"cast":7},
- "/guides/chatgpt-not-working": {"group":"broken","v":2,"look":5,"frame":0,"cast":3},
- "/guides/chatgpt-prompts": {"group":"sheet","v":0,"look":13,"frame":0,"cast":6},
- "/guides/chatgpt-resume-prompts": {"group":"sheet","v":1,"look":11,"frame":4,"cast":0},
- "/guides/chatgpt-student-discount": {"group":"thing","v":0,"look":3,"frame":3,"cast":11},
- "/guides/chatgpt-translate": {"group":"thing","v":0,"look":0,"frame":1,"cast":9},
- "/guides/chatgpt-unusual-activity": {"group":"thing","v":0,"look":10,"frame":3,"cast":4},
- "/guides/chatgpt-watermark": {"group":"thing","v":0,"look":8,"frame":3,"cast":13},
- "/guides/chatgpt-without-login": {"group":"thing","v":0,"look":9,"frame":1,"cast":2},
- "/guides/chatgpt-wrapped": {"group":"thing","v":0,"look":4,"frame":2,"cast":3},
- "/guides/claude-code-channels": {"group":"chat","v":1,"look":2,"frame":1,"cast":15},
- "/guides/claude-code-cheat-sheet": {"group":"sheet","v":1,"look":7,"frame":2,"cast":8},
- "/guides/claude-code-compact": {"group":"press","v":0,"look":6,"frame":4,"cast":10},
- "/guides/claude-code-exited-with-code-1": {"group":"broken","v":1,"look":1,"frame":3,"cast":5},
- "/guides/claude-code-for-email": {"group":"thing","v":0,"look":3,"frame":3,"cast":4},
- "/guides/claude-code-for-marketing": {"group":"thing","v":0,"look":11,"frame":0,"cast":6},
- "/guides/claude-code-for-non-developers": {"group":"thing","v":0,"look":5,"frame":1,"cast":3},
- "/guides/claude-code-goal": {"group":"plan","v":1,"look":4,"frame":3,"cast":9},
- "/guides/claude-code-harness": {"group":"dials","v":1,"look":6,"frame":0,"cast":14},
- "/guides/claude-code-mcp-servers": {"group":"plugs","v":1,"look":3,"frame":0,"cast":15},
- "/guides/claude-code-memory": {"group":"memory","v":1,"look":1,"frame":1,"cast":8},
- "/guides/claude-code-ollama": {"group":"local","v":0,"look":7,"frame":4,"cast":12},
- "/guides/claude-code-openrouter": {"group":"route","v":0,"look":10,"frame":0,"cast":0},
- "/guides/claude-code-plugins": {"group":"plugs","v":0,"look":8,"frame":4,"cast":11},
- "/guides/claude-code-routines": {"group":"thing","v":0,"look":6,"frame":2,"cast":2},
- "/guides/claude-code-rules": {"group":"rules","v":0,"look":11,"frame":1,"cast":14},
- "/guides/claude-code-sandbox": {"group":"fence","v":0,"look":9,"frame":2,"cast":9},
- "/guides/claude-code-settings": {"group":"dials","v":0,"look":1,"frame":2,"cast":1},
- "/guides/claude-code-subagents": {"group":"crew","v":1,"look":12,"frame":0,"cast":13},
- "/guides/claude-code-telegram-discord-slack": {"group":"chat","v":3,"look":7,"frame":3,"cast":0},
- "/guides/claude-code-themes": {"group":"theme","v":0,"look":10,"frame":3,"cast":4},
- "/guides/claude-code-tmux": {"group":"terminal","v":0,"look":0,"frame":1,"cast":2},
- "/guides/claude-code-ultracode": {"group":"dials","v":2,"look":9,"frame":3,"cast":10},
- "/guides/claude-code-ultraplan": {"group":"plan","v":0,"look":11,"frame":4,"cast":1},
- "/guides/claude-connectors": {"group":"plugs","v":1,"look":2,"frame":0,"cast":5},
- "/guides/claude-cowork-windows": {"group":"thing","v":0,"look":8,"frame":4,"cast":15},
- "/guides/claude-md-vs-agents-md": {"group":"duo","v":8,"look":0,"frame":3,"cast":14},
- "/guides/claude-scheduled-tasks": {"group":"thing","v":0,"look":10,"frame":1,"cast":12},
- "/guides/claude-skills": {"group":"plugs","v":2,"look":12,"frame":2,"cast":7},
- "/guides/claude-subscription-vs-api": {"group":"duo","v":6,"look":13,"frame":0,"cast":13},
- "/guides/codex-mobile": {"group":"phone","v":0,"look":7,"frame":0,"cast":4},
- "/guides/codex-usage-reset": {"group":"gauge","v":2,"look":2,"frame":4,"cast":6},
- "/guides/copilot-for-powerpoint": {"group":"thing","v":0,"look":11,"frame":2,"cast":8},
- "/guides/delete-chatgpt-account": {"group":"thing","v":0,"look":8,"frame":4,"cast":2},
- "/guides/delete-chatgpt-history": {"group":"thing","v":0,"look":1,"frame":0,"cast":14},
- "/guides/delete-grok-account": {"group":"thing","v":0,"look":4,"frame":4,"cast":14},
- "/guides/discord-ai-bot": {"group":"chat","v":4,"look":3,"frame":3,"cast":11},
- "/guides/does-copilot-use-chatgpt": {"group":"thing","v":0,"look":5,"frame":2,"cast":9},
- "/guides/export-chatgpt": {"group":"thing","v":0,"look":7,"frame":4,"cast":5},
- "/guides/gemini-gems": {"group":"thing","v":0,"look":0,"frame":4,"cast":10},
- "/guides/gemini-in-google-messages": {"group":"thing","v":0,"look":2,"frame":0,"cast":0},
- "/guides/grok-5-release-date": {"group":"thing","v":0,"look":6,"frame":1,"cast":12},
- "/guides/grok-bot-connectors": {"group":"plugs","v":4,"look":5,"frame":2,"cast":3},
- "/guides/grok-bot-for-teams": {"group":"crew","v":1,"look":0,"frame":0,"cast":8},
- "/guides/grok-bot-for-windows": {"group":"install","v":1,"look":8,"frame":1,"cast":12},
- "/guides/grok-bot-marketplace": {"group":"market","v":0,"look":4,"frame":3,"cast":7},
- "/guides/grok-bot-not-working": {"group":"broken","v":4,"look":10,"frame":4,"cast":5},
- "/guides/grok-bot-prompts": {"group":"sheet","v":0,"look":3,"frame":1,"cast":10},
- "/guides/grok-bot-review": {"group":"review","v":0,"look":13,"frame":4,"cast":9},
- "/guides/grok-cli": {"group":"thing","v":0,"look":3,"frame":4,"cast":11},
- "/guides/grok-free-trial": {"group":"free","v":0,"look":7,"frame":0,"cast":3},
- "/guides/grok-heavy": {"group":"thing","v":0,"look":8,"frame":1,"cast":13},
- "/guides/grok-high-demand": {"group":"thing","v":0,"look":9,"frame":2,"cast":8},
- "/guides/grok-login": {"group":"thing","v":0,"look":10,"frame":3,"cast":15},
- "/guides/grok-not-working": {"group":"broken","v":2,"look":11,"frame":0,"cast":7},
- "/guides/grok-video-generator": {"group":"thing","v":0,"look":3,"frame":2,"cast":2},
- "/guides/grok-video-limit": {"group":"thing","v":0,"look":0,"frame":3,"cast":4},
- "/guides/hermes-agent-dashboard": {"group":"boardwork","v":1,"look":11,"frame":2,"cast":15},
- "/guides/hermes-agent-discord": {"group":"chat","v":2,"look":6,"frame":3,"cast":11},
- "/guides/hermes-agent-kanban": {"group":"boardwork","v":0,"look":7,"frame":2,"cast":3},
- "/guides/hermes-agent-mobile": {"group":"phone","v":1,"look":2,"frame":4,"cast":14},
- "/guides/hermes-agent-plugins": {"group":"plugs","v":2,"look":8,"frame":4,"cast":4},
- "/guides/hermes-agent-review": {"group":"review","v":1,"look":0,"frame":3,"cast":12},
- "/guides/hermes-agent-use-cases": {"group":"work","v":1,"look":10,"frame":4,"cast":13},
- "/guides/hermes-agent-vps": {"group":"machine","v":1,"look":1,"frame":3,"cast":6},
- "/guides/how-accurate-is-chatgpt": {"group":"thing","v":0,"look":2,"frame":4,"cast":1},
- "/guides/how-much-does-an-ai-agent-cost": {"group":"sum","v":0,"look":9,"frame":1,"cast":8},
- "/guides/how-much-water-does-chatgpt-use": {"group":"thing","v":0,"look":10,"frame":3,"cast":15},
- "/guides/how-to-use-grok": {"group":"thing","v":0,"look":10,"frame":4,"cast":5},
- "/guides/install-claude-code-ubuntu": {"group":"install","v":2,"look":8,"frame":1,"cast":0},
- "/guides/install-claude-code-windows": {"group":"install","v":0,"look":7,"frame":1,"cast":3},
- "/guides/is-chatgpt-safe": {"group":"guard","v":2,"look":11,"frame":1,"cast":7},
- "/guides/is-grok-bot-safe": {"group":"guard","v":2,"look":3,"frame":3,"cast":15},
- "/guides/is-grok-free": {"group":"free","v":1,"look":2,"frame":0,"cast":6},
- "/guides/is-it-safe-to-let-ai-control-your-computer": {"group":"guard","v":0,"look":0,"frame":2,"cast":9},
- "/guides/is-perplexity-free": {"group":"free","v":0,"look":1,"frame":1,"cast":1},
- "/guides/microsoft-365-copilot-add-on-licenses": {"group":"thing","v":0,"look":9,"frame":3,"cast":15},
- "/guides/notebooklm-api": {"group":"thing","v":0,"look":4,"frame":1,"cast":8},
- "/guides/notebooklm-for-studying": {"group":"thing","v":0,"look":5,"frame":2,"cast":3},
- "/guides/notebooklm-mcp": {"group":"plugs","v":4,"look":6,"frame":1,"cast":10},
- "/guides/notebooklm-pricing": {"group":"sum","v":0,"look":7,"frame":4,"cast":0},
- "/guides/oh-my-claude-code": {"group":"crew","v":0,"look":2,"frame":4,"cast":6},
- "/guides/open-source-ai-assistant": {"group":"pick","v":1,"look":0,"frame":4,"cast":8},
- "/guides/openclaw-architecture": {"group":"plan","v":0,"look":9,"frame":2,"cast":4},
- "/guides/openclaw-browser-relay": {"group":"web","v":0,"look":10,"frame":2,"cast":7},
- "/guides/openclaw-change-model": {"group":"route","v":1,"look":6,"frame":4,"cast":9},
- "/guides/openclaw-clawdbot-moltbot-explained": {"group":"thing","v":0,"look":1,"frame":3,"cast":10},
- "/guides/openclaw-codex": {"group":"thing","v":0,"look":0,"frame":2,"cast":5},
- "/guides/openclaw-command-not-found": {"group":"broken","v":0,"look":7,"frame":0,"cast":15},
- "/guides/openclaw-commands": {"group":"sheet","v":0,"look":4,"frame":1,"cast":4},
- "/guides/openclaw-discord": {"group":"chat","v":0,"look":3,"frame":1,"cast":14},
- "/guides/openclaw-docker": {"group":"containers","v":0,"look":9,"frame":1,"cast":0},
- "/guides/openclaw-gateway-token": {"group":"key","v":1,"look":13,"frame":1,"cast":11},
- "/guides/openclaw-gemini": {"group":"thing","v":0,"look":1,"frame":4,"cast":1},
- "/guides/openclaw-gmail": {"group":"mail","v":0,"look":2,"frame":3,"cast":6},
- "/guides/openclaw-gui-501-gateway-error": {"group":"broken","v":2,"look":6,"frame":0,"cast":7},
- "/guides/openclaw-heartbeat": {"group":"pulse","v":0,"look":5,"frame":0,"cast":10},
- "/guides/openclaw-home-assistant": {"group":"home","v":0,"look":3,"frame":0,"cast":2},
- "/guides/openclaw-hooks": {"group":"plugs","v":4,"look":9,"frame":3,"cast":9},
- "/guides/openclaw-imessage": {"group":"chat","v":3,"look":1,"frame":2,"cast":1},
- "/guides/openclaw-ios": {"group":"thing","v":0,"look":11,"frame":2,"cast":8},
- "/guides/openclaw-mac-mini": {"group":"machine","v":3,"look":4,"frame":1,"cast":0},
- "/guides/openclaw-macos-app": {"group":"thing","v":0,"look":10,"frame":3,"cast":13},
- "/guides/openclaw-mcp": {"group":"plugs","v":0,"look":5,"frame":3,"cast":12},
- "/guides/openclaw-memory": {"group":"memory","v":1,"look":7,"frame":1,"cast":3},
- "/guides/openclaw-mission-control": {"group":"boardwork","v":0,"look":11,"frame":1,"cast":7},
- "/guides/openclaw-obsidian": {"group":"memory","v":0,"look":8,"frame":0,"cast":2},
- "/guides/openclaw-ollama": {"group":"local","v":0,"look":2,"frame":3,"cast":6},
- "/guides/openclaw-openrouter": {"group":"route","v":0,"look":12,"frame":0,"cast":14},
- "/guides/openclaw-pairing-required": {"group":"broken","v":3,"look":4,"frame":3,"cast":8},
- "/guides/openclaw-plugins": {"group":"plugs","v":3,"look":10,"frame":4,"cast":13},
- "/guides/openclaw-qmd": {"group":"memory","v":2,"look":3,"frame":2,"cast":3},
- "/guides/openclaw-raspberry-pi": {"group":"machine","v":0,"look":9,"frame":4,"cast":5},
- "/guides/openclaw-review": {"group":"review","v":1,"look":7,"frame":2,"cast":6},
- "/guides/openclaw-sandbox": {"group":"fence","v":1,"look":8,"frame":1,"cast":0},
- "/guides/openclaw-slack": {"group":"chat","v":4,"look":0,"frame":2,"cast":1},
- "/guides/openclaw-system-requirements": {"group":"size","v":0,"look":2,"frame":1,"cast":7},
- "/guides/openclaw-telegram": {"group":"chat","v":2,"look":12,"frame":0,"cast":15},
- "/guides/openclaw-tutorial": {"group":"study","v":0,"look":4,"frame":4,"cast":11},
- "/guides/openclaw-web-search": {"group":"web","v":1,"look":8,"frame":3,"cast":5},
- "/guides/openclaw-whatsapp": {"group":"chat","v":0,"look":9,"frame":2,"cast":2},
- "/guides/perplexity-finance": {"group":"thing","v":0,"look":13,"frame":2,"cast":13},
- "/guides/perplexity-mcp": {"group":"plugs","v":2,"look":1,"frame":3,"cast":14},
- "/guides/perplexity-review": {"group":"review","v":1,"look":3,"frame":4,"cast":9},
- "/guides/restart-claude-code": {"group":"restart","v":1,"look":6,"frame":3,"cast":8},
- "/guides/restart-openclaw": {"group":"restart","v":0,"look":5,"frame":1,"cast":10},
- "/guides/telegram-ai-agent": {"group":"chat","v":1,"look":2,"frame":1,"cast":12},
- "/guides/things-to-never-tell-chatgpt": {"group":"thing","v":0,"look":11,"frame":3,"cast":13},
- "/guides/turn-off-gemini": {"group":"thing","v":0,"look":8,"frame":0,"cast":5},
- "/guides/turn-off-gemini-in-google-docs": {"group":"thing","v":0,"look":9,"frame":1,"cast":2},
- "/guides/uninstall-claude-code": {"group":"remove","v":1,"look":1,"frame":0,"cast":4},
- "/guides/uninstall-hermes-agent": {"group":"remove","v":0,"look":10,"frame":1,"cast":2},
- "/guides/what-is-an-ai-agent": {"group":"thing","v":0,"look":2,"frame":4,"cast":14},
- "/guides/what-is-mcp": {"group":"plugs","v":3,"look":3,"frame":2,"cast":1},
- "/guides/why-is-chatgpt-so-slow": {"group":"thing","v":0,"look":6,"frame":0,"cast":10},
- "/guides/youtube-to-notebooklm": {"group":"thing","v":0,"look":4,"frame":3,"cast":11},
- "/vs/antigravity-vs-claude-code": {"group":"duo","v":7,"look":11,"frame":1,"cast":4},
- "/vs/chatgpt-work-vs-codex": {"group":"duo","v":9,"look":5,"frame":2,"cast":5},
- "/vs/claude-chatgpt-gemini-grok": {"group":"trio","v":1,"look":6,"frame":3,"cast":10},
- "/vs/claude-opus-5-vs-opus-4-8": {"group":"duo","v":5,"look":7,"frame":1,"cast":12},
- "/vs/cline-vs-claude-code": {"group":"duo","v":10,"look":8,"frame":0,"cast":7},
- "/vs/codex-vs-copilot": {"group":"duo","v":3,"look":9,"frame":4,"cast":8},
- "/vs/cursor-vs-claude-code-vs-codex": {"group":"trio","v":0,"look":13,"frame":1,"cast":1},
- "/vs/deepseek-vs-chatgpt": {"group":"duo","v":6,"look":11,"frame":2,"cast":5},
- "/vs/deepseek-vs-claude": {"group":"duo","v":1,"look":10,"frame":1,"cast":13},
- "/vs/devin-vs-claude-code": {"group":"duo","v":11,"look":4,"frame":0,"cast":9},
- "/vs/github-copilot-vs-microsoft-copilot": {"group":"duo","v":4,"look":1,"frame":2,"cast":2},
- "/vs/google-ai-mode-vs-gemini": {"group":"duo","v":5,"look":9,"frame":0,"cast":10},
- "/vs/google-ai-vs-chatgpt": {"group":"duo","v":2,"look":0,"frame":4,"cast":14},
- "/vs/google-assistant-vs-gemini": {"group":"duo","v":0,"look":8,"frame":4,"cast":7},
- "/vs/gpt-5-6-sol-vs-fable-5": {"group":"duo","v":10,"look":5,"frame":3,"cast":8},
- "/vs/grok-bot-vs-chatgpt": {"group":"duo","v":5,"look":8,"frame":3,"cast":5},
- "/vs/grok-bot-vs-grok": {"group":"duo","v":4,"look":12,"frame":3,"cast":10},
- "/vs/grok-bot-vs-hermes-agent": {"group":"duo","v":1,"look":2,"frame":3,"cast":13},
- "/vs/grok-vs-gemini": {"group":"duo","v":4,"look":10,"frame":3,"cast":11},
- "/vs/groq-vs-grok": {"group":"duo","v":7,"look":11,"frame":3,"cast":9},
- "/vs/hermes-agent-vs-claude-code": {"group":"duo","v":8,"look":9,"frame":0,"cast":11},
- "/vs/hermes-agent-vs-opencode": {"group":"duo","v":2,"look":11,"frame":0,"cast":9},
- "/vs/kimi-vs-claude": {"group":"duo","v":6,"look":6,"frame":2,"cast":0},
- "/vs/kiro-vs-claude-code": {"group":"duo","v":3,"look":1,"frame":0,"cast":6},
- "/vs/lovable-vs-claude-code": {"group":"duo","v":1,"look":7,"frame":4,"cast":1},
- "/vs/manus-vs-claude": {"group":"duo","v":5,"look":8,"frame":2,"cast":3},
- "/vs/meta-ai-vs-chatgpt": {"group":"duo","v":9,"look":2,"frame":2,"cast":11},
- "/vs/muse-vs-chatgpt": {"group":"duo","v":8,"look":4,"frame":4,"cast":2},
- "/vs/muse-vs-claude": {"group":"duo","v":0,"look":0,"frame":3,"cast":15},
- "/vs/notebooklm-vs-chatgpt": {"group":"duo","v":11,"look":10,"frame":1,"cast":13},
- "/vs/notebooklm-vs-gemini": {"group":"duo","v":2,"look":12,"frame":1,"cast":14},
- "/vs/openclaw-vs-gemini-spark": {"group":"duo","v":4,"look":5,"frame":0,"cast":12},
- "/vs/openclaw-vs-manus": {"group":"duo","v":1,"look":6,"frame":0,"cast":0},
- "/vs/openclaw-vs-n8n": {"group":"duo","v":9,"look":3,"frame":4,"cast":4},
- "/vs/openclaw-vs-nanoclaw": {"group":"duo","v":0,"look":11,"frame":4,"cast":5},
- "/vs/openclaw-vs-nemoclaw": {"group":"duo","v":10,"look":7,"frame":4,"cast":3},
- "/vs/openclaw-vs-opencode": {"group":"duo","v":7,"look":8,"frame":2,"cast":14},
- "/vs/openclaw-vs-perplexity-computer": {"group":"duo","v":3,"look":4,"frame":4,"cast":6},
- "/vs/opencode-vs-cursor": {"group":"duo","v":8,"look":9,"frame":0,"cast":2},
- "/vs/opencode-vs-pi": {"group":"duo","v":4,"look":1,"frame":0,"cast":11},
- "/vs/perplexity-computer-vs-claude-cowork": {"group":"duo","v":2,"look":5,"frame":1,"cast":9},
- "/vs/perplexity-vs-chatgpt-vs-claude": {"group":"trio","v":0,"look":13,"frame":4,"cast":3},
- "/vs/perplexity-vs-gemini": {"group":"duo","v":1,"look":2,"frame":2,"cast":6},
- "/vs/pi-vs-claude-code": {"group":"duo","v":11,"look":0,"frame":4,"cast":10},
- "/vs/qwen-vs-deepseek": {"group":"duo","v":0,"look":11,"frame":0,"cast":7},
- "/vs/replit-vs-claude-code": {"group":"duo","v":7,"look":3,"frame":3,"cast":12}
+ "/alternatives/claude": {
+  "group": "pick",
+  "v": 0,
+  "look": 6,
+  "frame": 0,
+  "cast": 0
+ },
+ "/alternatives/claude-code": {
+  "group": "thing",
+  "v": 0,
+  "look": 1,
+  "frame": 3,
+  "cast": 3
+ },
+ "/alternatives/cursor": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 2,
+  "cast": 15
+ },
+ "/guides/ai-agent-you-can-text": {
+  "group": "chat",
+  "v": 2,
+  "look": 4,
+  "frame": 1,
+  "cast": 5
+ },
+ "/guides/ai-agents-for-ecommerce": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 4,
+  "cast": 12
+ },
+ "/guides/ai-agents-for-small-business": {
+  "group": "work",
+  "v": 1,
+  "look": 9,
+  "frame": 3,
+  "cast": 2
+ },
+ "/guides/ai-assistant-for-linux": {
+  "group": "install",
+  "v": 2,
+  "look": 5,
+  "frame": 4,
+  "cast": 15
+ },
+ "/guides/ai-assistant-for-mac": {
+  "group": "install",
+  "v": 1,
+  "look": 0,
+  "frame": 2,
+  "cast": 3
+ },
+ "/guides/ai-assistant-for-windows": {
+  "group": "install",
+  "v": 0,
+  "look": 7,
+  "frame": 3,
+  "cast": 13
+ },
+ "/guides/ai-for-real-estate-agents": {
+  "group": "thing",
+  "v": 0,
+  "look": 2,
+  "frame": 2,
+  "cast": 0
+ },
+ "/guides/ai-project-manager": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 3,
+  "cast": 1
+ },
+ "/guides/ai-sales-agent": {
+  "group": "work",
+  "v": 0,
+  "look": 6,
+  "frame": 2,
+  "cast": 10
+ },
+ "/guides/apps-that-use-your-ai-subscription": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 4,
+  "cast": 11
+ },
+ "/guides/best-ai-app-for-android": {
+  "group": "pick",
+  "v": 0,
+  "look": 5,
+  "frame": 2,
+  "cast": 13
+ },
+ "/guides/best-ai-app-for-iphone": {
+  "group": "pick",
+  "v": 3,
+  "look": 1,
+  "frame": 4,
+  "cast": 4
+ },
+ "/guides/best-ai-assistant": {
+  "group": "pick",
+  "v": 1,
+  "look": 8,
+  "frame": 0,
+  "cast": 9
+ },
+ "/guides/best-ai-for-data-analysis": {
+  "group": "pick",
+  "v": 3,
+  "look": 9,
+  "frame": 1,
+  "cast": 2
+ },
+ "/guides/best-computer-use-agent": {
+  "group": "pick",
+  "v": 2,
+  "look": 10,
+  "frame": 1,
+  "cast": 6
+ },
+ "/guides/best-free-ai-agent": {
+  "group": "pick",
+  "v": 0,
+  "look": 11,
+  "frame": 2,
+  "cast": 14
+ },
+ "/guides/best-mcp-servers-for-claude-code": {
+  "group": "pick",
+  "v": 2,
+  "look": 0,
+  "frame": 1,
+  "cast": 10
+ },
+ "/guides/best-private-ai": {
+  "group": "guard",
+  "v": 1,
+  "look": 4,
+  "frame": 0,
+  "cast": 7
+ },
+ "/guides/best-terminal-for-claude-code": {
+  "group": "pick",
+  "v": 1,
+  "look": 5,
+  "frame": 0,
+  "cast": 11
+ },
+ "/guides/claude-code-advisor": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 3,
+  "cast": 8
+ },
+ "/guides/claude-code-agent-view": {
+  "group": "thing",
+  "v": 0,
+  "look": 1,
+  "frame": 4,
+  "cast": 15
+ },
+ "/guides/claude-code-architecture": {
+  "group": "plan",
+  "v": 0,
+  "look": 3,
+  "frame": 0,
+  "cast": 10
+ },
+ "/guides/claude-code-artifacts": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 0,
+  "cast": 12
+ },
+ "/guides/claude-code-best-practices": {
+  "group": "thing",
+  "v": 0,
+  "look": 6,
+  "frame": 0,
+  "cast": 1
+ },
+ "/guides/claude-code-btw": {
+  "group": "thing",
+  "v": 0,
+  "look": 13,
+  "frame": 3,
+  "cast": 2
+ },
+ "/guides/claude-code-buddy": {
+  "group": "thing",
+  "v": 0,
+  "look": 8,
+  "frame": 1,
+  "cast": 9
+ },
+ "/guides/claude-code-change-model": {
+  "group": "route",
+  "v": 1,
+  "look": 9,
+  "frame": 3,
+  "cast": 13
+ },
+ "/guides/claude-code-channels": {
+  "group": "chat",
+  "v": 1,
+  "look": 2,
+  "frame": 1,
+  "cast": 15
+ },
+ "/guides/claude-code-cheat-sheet": {
+  "group": "sheet",
+  "v": 1,
+  "look": 7,
+  "frame": 2,
+  "cast": 8
+ },
+ "/guides/claude-code-compact": {
+  "group": "press",
+  "v": 0,
+  "look": 6,
+  "frame": 4,
+  "cast": 10
+ },
+ "/guides/claude-code-conductor": {
+  "group": "thing",
+  "v": 0,
+  "look": 8,
+  "frame": 1,
+  "cast": 6
+ },
+ "/guides/claude-code-environment-variables": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 2,
+  "cast": 7
+ },
+ "/guides/claude-code-exited-with-code-1": {
+  "group": "broken",
+  "v": 1,
+  "look": 1,
+  "frame": 3,
+  "cast": 5
+ },
+ "/guides/claude-code-fast-mode": {
+  "group": "thing",
+  "v": 0,
+  "look": 2,
+  "frame": 3,
+  "cast": 14
+ },
+ "/guides/claude-code-for-email": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 3,
+  "cast": 4
+ },
+ "/guides/claude-code-for-marketing": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 0,
+  "cast": 6
+ },
+ "/guides/claude-code-for-non-developers": {
+  "group": "thing",
+  "v": 0,
+  "look": 5,
+  "frame": 1,
+  "cast": 3
+ },
+ "/guides/claude-code-for-product-managers": {
+  "group": "work",
+  "v": 1,
+  "look": 6,
+  "frame": 2,
+  "cast": 9
+ },
+ "/guides/claude-code-for-video-editing": {
+  "group": "thing",
+  "v": 0,
+  "look": 7,
+  "frame": 1,
+  "cast": 5
+ },
+ "/guides/claude-code-fork": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 4,
+  "cast": 0
+ },
+ "/guides/claude-code-frontend-design-skill": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 4,
+  "cast": 1
+ },
+ "/guides/claude-code-game-studios": {
+  "group": "thing",
+  "v": 0,
+  "look": 2,
+  "frame": 1,
+  "cast": 2
+ },
+ "/guides/claude-code-goal": {
+  "group": "plan",
+  "v": 1,
+  "look": 4,
+  "frame": 3,
+  "cast": 9
+ },
+ "/guides/claude-code-gui": {
+  "group": "thing",
+  "v": 0,
+  "look": 8,
+  "frame": 2,
+  "cast": 11
+ },
+ "/guides/claude-code-harness": {
+  "group": "dials",
+  "v": 1,
+  "look": 6,
+  "frame": 0,
+  "cast": 14
+ },
+ "/guides/claude-code-in-cursor": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 3,
+  "cast": 3
+ },
+ "/guides/claude-code-insights": {
+  "group": "thing",
+  "v": 0,
+  "look": 0,
+  "frame": 4,
+  "cast": 4
+ },
+ "/guides/claude-code-ios-app": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 3,
+  "cast": 5
+ },
+ "/guides/claude-code-lsp": {
+  "group": "thing",
+  "v": 0,
+  "look": 5,
+  "frame": 2,
+  "cast": 12
+ },
+ "/guides/claude-code-mcp-servers": {
+  "group": "plugs",
+  "v": 1,
+  "look": 3,
+  "frame": 0,
+  "cast": 15
+ },
+ "/guides/claude-code-memory": {
+  "group": "memory",
+  "v": 1,
+  "look": 1,
+  "frame": 1,
+  "cast": 8
+ },
+ "/guides/claude-code-new-line": {
+  "group": "thing",
+  "v": 0,
+  "look": 6,
+  "frame": 1,
+  "cast": 14
+ },
+ "/guides/claude-code-notifications": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 1,
+  "cast": 1
+ },
+ "/guides/claude-code-ollama": {
+  "group": "local",
+  "v": 0,
+  "look": 7,
+  "frame": 4,
+  "cast": 12
+ },
+ "/guides/claude-code-openrouter": {
+  "group": "route",
+  "v": 0,
+  "look": 10,
+  "frame": 0,
+  "cast": 0
+ },
+ "/guides/claude-code-output-styles": {
+  "group": "thing",
+  "v": 0,
+  "look": 12,
+  "frame": 3,
+  "cast": 5
+ },
+ "/guides/claude-code-permissions": {
+  "group": "boardwork",
+  "v": 1,
+  "look": 3,
+  "frame": 0,
+  "cast": 13
+ },
+ "/guides/claude-code-plan-mode": {
+  "group": "plan",
+  "v": 1,
+  "look": 0,
+  "frame": 4,
+  "cast": 3
+ },
+ "/guides/claude-code-plugins": {
+  "group": "plugs",
+  "v": 0,
+  "look": 8,
+  "frame": 4,
+  "cast": 11
+ },
+ "/guides/claude-code-prompt-is-too-long": {
+  "group": "thing",
+  "v": 0,
+  "look": 7,
+  "frame": 4,
+  "cast": 8
+ },
+ "/guides/claude-code-routines": {
+  "group": "thing",
+  "v": 0,
+  "look": 6,
+  "frame": 2,
+  "cast": 2
+ },
+ "/guides/claude-code-rules": {
+  "group": "rules",
+  "v": 0,
+  "look": 11,
+  "frame": 1,
+  "cast": 14
+ },
+ "/guides/claude-code-sandbox": {
+  "group": "fence",
+  "v": 0,
+  "look": 9,
+  "frame": 2,
+  "cast": 9
+ },
+ "/guides/claude-code-settings": {
+  "group": "dials",
+  "v": 0,
+  "look": 1,
+  "frame": 2,
+  "cast": 1
+ },
+ "/guides/claude-code-simplify": {
+  "group": "thing",
+  "v": 0,
+  "look": 7,
+  "frame": 3,
+  "cast": 8
+ },
+ "/guides/claude-code-slow": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 4,
+  "cast": 10
+ },
+ "/guides/claude-code-ssh": {
+  "group": "thing",
+  "v": 0,
+  "look": 0,
+  "frame": 4,
+  "cast": 7
+ },
+ "/guides/claude-code-student-discount": {
+  "group": "thing",
+  "v": 0,
+  "look": 9,
+  "frame": 0,
+  "cast": 15
+ },
+ "/guides/claude-code-subagents": {
+  "group": "crew",
+  "v": 1,
+  "look": 12,
+  "frame": 0,
+  "cast": 13
+ },
+ "/guides/claude-code-superpowers": {
+  "group": "thing",
+  "v": 0,
+  "look": 2,
+  "frame": 2,
+  "cast": 11
+ },
+ "/guides/claude-code-tasks": {
+  "group": "thing",
+  "v": 0,
+  "look": 1,
+  "frame": 0,
+  "cast": 6
+ },
+ "/guides/claude-code-telegram-discord-slack": {
+  "group": "chat",
+  "v": 3,
+  "look": 7,
+  "frame": 3,
+  "cast": 0
+ },
+ "/guides/claude-code-teleport": {
+  "group": "thing",
+  "v": 0,
+  "look": 5,
+  "frame": 0,
+  "cast": 3
+ },
+ "/guides/claude-code-templates": {
+  "group": "thing",
+  "v": 0,
+  "look": 6,
+  "frame": 2,
+  "cast": 9
+ },
+ "/guides/claude-code-themes": {
+  "group": "theme",
+  "v": 0,
+  "look": 10,
+  "frame": 3,
+  "cast": 4
+ },
+ "/guides/claude-code-tmux": {
+  "group": "terminal",
+  "v": 0,
+  "look": 0,
+  "frame": 1,
+  "cast": 2
+ },
+ "/guides/claude-code-to-figma": {
+  "group": "thing",
+  "v": 0,
+  "look": 12,
+  "frame": 0,
+  "cast": 11
+ },
+ "/guides/claude-code-tui": {
+  "group": "thing",
+  "v": 0,
+  "look": 7,
+  "frame": 1,
+  "cast": 0
+ },
+ "/guides/claude-code-ultracode": {
+  "group": "dials",
+  "v": 2,
+  "look": 9,
+  "frame": 3,
+  "cast": 10
+ },
+ "/guides/claude-code-ultraplan": {
+  "group": "plan",
+  "v": 0,
+  "look": 11,
+  "frame": 4,
+  "cast": 1
+ },
+ "/guides/claude-code-ultrareview": {
+  "group": "review",
+  "v": 1,
+  "look": 8,
+  "frame": 3,
+  "cast": 2
+ },
+ "/guides/claude-code-ultrathink": {
+  "group": "thing",
+  "v": 0,
+  "look": 13,
+  "frame": 3,
+  "cast": 4
+ },
+ "/guides/claude-code-vs-code": {
+  "group": "duo",
+  "v": 2,
+  "look": 1,
+  "frame": 0,
+  "cast": 13
+ },
+ "/guides/claude-code-websites": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 2,
+  "cast": 6
+ },
+ "/guides/claude-code-zed": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 2,
+  "cast": 3
+ },
+ "/guides/claude-connectors": {
+  "group": "plugs",
+  "v": 1,
+  "look": 2,
+  "frame": 0,
+  "cast": 5
+ },
+ "/guides/claude-cowork-windows": {
+  "group": "thing",
+  "v": 0,
+  "look": 8,
+  "frame": 4,
+  "cast": 15
+ },
+ "/guides/claude-md-vs-agents-md": {
+  "group": "duo",
+  "v": 8,
+  "look": 0,
+  "frame": 3,
+  "cast": 14
+ },
+ "/guides/claude-scheduled-tasks": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 1,
+  "cast": 12
+ },
+ "/guides/claude-skills": {
+  "group": "plugs",
+  "v": 2,
+  "look": 12,
+  "frame": 2,
+  "cast": 7
+ },
+ "/guides/claude-subscription-vs-api": {
+  "group": "duo",
+  "v": 6,
+  "look": 13,
+  "frame": 0,
+  "cast": 13
+ },
+ "/guides/codex-mobile": {
+  "group": "phone",
+  "v": 0,
+  "look": 7,
+  "frame": 0,
+  "cast": 4
+ },
+ "/guides/codex-usage-reset": {
+  "group": "gauge",
+  "v": 2,
+  "look": 2,
+  "frame": 4,
+  "cast": 6
+ },
+ "/guides/discord-ai-bot": {
+  "group": "chat",
+  "v": 4,
+  "look": 3,
+  "frame": 3,
+  "cast": 11
+ },
+ "/guides/grok-bot-marketplace": {
+  "group": "market",
+  "v": 0,
+  "look": 4,
+  "frame": 3,
+  "cast": 7
+ },
+ "/guides/how-much-does-an-ai-agent-cost": {
+  "group": "sum",
+  "v": 0,
+  "look": 9,
+  "frame": 1,
+  "cast": 8
+ },
+ "/guides/install-claude-code-ubuntu": {
+  "group": "install",
+  "v": 2,
+  "look": 8,
+  "frame": 1,
+  "cast": 0
+ },
+ "/guides/install-claude-code-windows": {
+  "group": "install",
+  "v": 0,
+  "look": 7,
+  "frame": 1,
+  "cast": 3
+ },
+ "/guides/is-it-safe-to-let-ai-control-your-computer": {
+  "group": "guard",
+  "v": 0,
+  "look": 0,
+  "frame": 2,
+  "cast": 9
+ },
+ "/guides/oh-my-claude-code": {
+  "group": "crew",
+  "v": 0,
+  "look": 2,
+  "frame": 4,
+  "cast": 6
+ },
+ "/guides/open-source-ai-assistant": {
+  "group": "pick",
+  "v": 1,
+  "look": 0,
+  "frame": 4,
+  "cast": 8
+ },
+ "/guides/openclaw-architecture": {
+  "group": "plan",
+  "v": 0,
+  "look": 9,
+  "frame": 2,
+  "cast": 4
+ },
+ "/guides/openclaw-browser-relay": {
+  "group": "web",
+  "v": 0,
+  "look": 10,
+  "frame": 2,
+  "cast": 7
+ },
+ "/guides/openclaw-clawdbot-moltbot-explained": {
+  "group": "thing",
+  "v": 0,
+  "look": 1,
+  "frame": 3,
+  "cast": 10
+ },
+ "/guides/openclaw-gateway-token": {
+  "group": "key",
+  "v": 1,
+  "look": 13,
+  "frame": 1,
+  "cast": 11
+ },
+ "/guides/openclaw-gmail": {
+  "group": "mail",
+  "v": 0,
+  "look": 2,
+  "frame": 3,
+  "cast": 6
+ },
+ "/guides/openclaw-hooks": {
+  "group": "plugs",
+  "v": 4,
+  "look": 9,
+  "frame": 3,
+  "cast": 9
+ },
+ "/guides/openclaw-mac-mini": {
+  "group": "machine",
+  "v": 3,
+  "look": 4,
+  "frame": 1,
+  "cast": 0
+ },
+ "/guides/openclaw-mcp": {
+  "group": "plugs",
+  "v": 0,
+  "look": 5,
+  "frame": 3,
+  "cast": 12
+ },
+ "/guides/openclaw-mission-control": {
+  "group": "boardwork",
+  "v": 0,
+  "look": 11,
+  "frame": 1,
+  "cast": 7
+ },
+ "/guides/openclaw-obsidian": {
+  "group": "memory",
+  "v": 0,
+  "look": 8,
+  "frame": 0,
+  "cast": 2
+ },
+ "/guides/openclaw-plugins": {
+  "group": "plugs",
+  "v": 3,
+  "look": 10,
+  "frame": 4,
+  "cast": 13
+ },
+ "/guides/openclaw-qmd": {
+  "group": "memory",
+  "v": 2,
+  "look": 3,
+  "frame": 2,
+  "cast": 3
+ },
+ "/guides/openclaw-slack": {
+  "group": "chat",
+  "v": 4,
+  "look": 0,
+  "frame": 2,
+  "cast": 1
+ },
+ "/guides/openclaw-telegram": {
+  "group": "chat",
+  "v": 2,
+  "look": 12,
+  "frame": 0,
+  "cast": 15
+ },
+ "/guides/openclaw-web-search": {
+  "group": "web",
+  "v": 1,
+  "look": 8,
+  "frame": 3,
+  "cast": 5
+ },
+ "/guides/restart-claude-code": {
+  "group": "restart",
+  "v": 1,
+  "look": 6,
+  "frame": 3,
+  "cast": 8
+ },
+ "/guides/restart-openclaw": {
+  "group": "restart",
+  "v": 0,
+  "look": 5,
+  "frame": 1,
+  "cast": 10
+ },
+ "/guides/telegram-ai-agent": {
+  "group": "chat",
+  "v": 1,
+  "look": 2,
+  "frame": 1,
+  "cast": 12
+ },
+ "/guides/uninstall-claude-code": {
+  "group": "remove",
+  "v": 1,
+  "look": 1,
+  "frame": 0,
+  "cast": 4
+ },
+ "/guides/what-is-an-ai-agent": {
+  "group": "thing",
+  "v": 0,
+  "look": 2,
+  "frame": 4,
+  "cast": 14
+ },
+ "/guides/what-is-mcp": {
+  "group": "plugs",
+  "v": 3,
+  "look": 3,
+  "frame": 2,
+  "cast": 1
+ },
+ "/vs/antigravity-vs-claude-code": {
+  "group": "duo",
+  "v": 7,
+  "look": 11,
+  "frame": 1,
+  "cast": 4
+ },
+ "/vs/chatgpt-work-vs-codex": {
+  "group": "duo",
+  "v": 9,
+  "look": 5,
+  "frame": 2,
+  "cast": 5
+ },
+ "/vs/claude-chatgpt-gemini-grok": {
+  "group": "trio",
+  "v": 1,
+  "look": 6,
+  "frame": 3,
+  "cast": 10
+ },
+ "/vs/claude-opus-5-vs-opus-4-8": {
+  "group": "duo",
+  "v": 5,
+  "look": 7,
+  "frame": 1,
+  "cast": 12
+ },
+ "/vs/cline-vs-claude-code": {
+  "group": "duo",
+  "v": 10,
+  "look": 8,
+  "frame": 0,
+  "cast": 7
+ },
+ "/vs/codex-vs-copilot": {
+  "group": "duo",
+  "v": 3,
+  "look": 9,
+  "frame": 4,
+  "cast": 8
+ },
+ "/vs/copilot-cli-vs-claude-code": {
+  "group": "duo",
+  "v": 4,
+  "look": 5,
+  "frame": 2,
+  "cast": 14
+ },
+ "/vs/cursor-vs-claude-code-vs-codex": {
+  "group": "trio",
+  "v": 0,
+  "look": 13,
+  "frame": 1,
+  "cast": 1
+ },
+ "/vs/deepseek-vs-chatgpt": {
+  "group": "duo",
+  "v": 6,
+  "look": 11,
+  "frame": 2,
+  "cast": 5
+ },
+ "/vs/deepseek-vs-claude": {
+  "group": "duo",
+  "v": 1,
+  "look": 10,
+  "frame": 1,
+  "cast": 13
+ },
+ "/vs/devin-vs-claude-code": {
+  "group": "duo",
+  "v": 11,
+  "look": 4,
+  "frame": 0,
+  "cast": 9
+ },
+ "/vs/google-ai-vs-chatgpt": {
+  "group": "duo",
+  "v": 2,
+  "look": 0,
+  "frame": 4,
+  "cast": 14
+ },
+ "/vs/gpt-5-6-sol-vs-fable-5": {
+  "group": "duo",
+  "v": 10,
+  "look": 5,
+  "frame": 3,
+  "cast": 8
+ },
+ "/vs/grok-build-vs-claude-code": {
+  "group": "duo",
+  "v": 7,
+  "look": 11,
+  "frame": 1,
+  "cast": 7
+ },
+ "/vs/kimi-vs-claude": {
+  "group": "duo",
+  "v": 6,
+  "look": 6,
+  "frame": 2,
+  "cast": 0
+ },
+ "/vs/kiro-vs-claude-code": {
+  "group": "duo",
+  "v": 3,
+  "look": 1,
+  "frame": 0,
+  "cast": 6
+ },
+ "/vs/lovable-vs-claude-code": {
+  "group": "duo",
+  "v": 1,
+  "look": 7,
+  "frame": 4,
+  "cast": 1
+ },
+ "/vs/manus-vs-claude": {
+  "group": "duo",
+  "v": 5,
+  "look": 8,
+  "frame": 2,
+  "cast": 3
+ },
+ "/vs/meta-ai-vs-chatgpt": {
+  "group": "duo",
+  "v": 9,
+  "look": 2,
+  "frame": 2,
+  "cast": 11
+ },
+ "/vs/muse-vs-chatgpt": {
+  "group": "duo",
+  "v": 8,
+  "look": 4,
+  "frame": 4,
+  "cast": 2
+ },
+ "/vs/muse-vs-claude": {
+  "group": "duo",
+  "v": 0,
+  "look": 0,
+  "frame": 3,
+  "cast": 15
+ },
+ "/vs/notebooklm-vs-chatgpt": {
+  "group": "duo",
+  "v": 11,
+  "look": 10,
+  "frame": 1,
+  "cast": 13
+ },
+ "/vs/openclaw-vs-gemini-spark": {
+  "group": "duo",
+  "v": 4,
+  "look": 5,
+  "frame": 0,
+  "cast": 12
+ },
+ "/vs/openclaw-vs-manus": {
+  "group": "duo",
+  "v": 1,
+  "look": 6,
+  "frame": 0,
+  "cast": 0
+ },
+ "/vs/openclaw-vs-n8n": {
+  "group": "duo",
+  "v": 9,
+  "look": 3,
+  "frame": 4,
+  "cast": 4
+ },
+ "/vs/openclaw-vs-nanoclaw": {
+  "group": "duo",
+  "v": 0,
+  "look": 11,
+  "frame": 4,
+  "cast": 5
+ },
+ "/vs/openclaw-vs-nemoclaw": {
+  "group": "duo",
+  "v": 10,
+  "look": 7,
+  "frame": 4,
+  "cast": 3
+ },
+ "/vs/openclaw-vs-opencode": {
+  "group": "duo",
+  "v": 7,
+  "look": 8,
+  "frame": 2,
+  "cast": 14
+ },
+ "/vs/openclaw-vs-perplexity-computer": {
+  "group": "duo",
+  "v": 3,
+  "look": 4,
+  "frame": 4,
+  "cast": 6
+ },
+ "/vs/opencode-vs-cursor": {
+  "group": "duo",
+  "v": 8,
+  "look": 9,
+  "frame": 0,
+  "cast": 2
+ },
+ "/vs/opencode-vs-pi": {
+  "group": "duo",
+  "v": 4,
+  "look": 1,
+  "frame": 0,
+  "cast": 11
+ },
+ "/vs/perplexity-computer-vs-claude-cowork": {
+  "group": "duo",
+  "v": 2,
+  "look": 5,
+  "frame": 1,
+  "cast": 9
+ },
+ "/vs/pi-vs-claude-code": {
+  "group": "duo",
+  "v": 11,
+  "look": 0,
+  "frame": 4,
+  "cast": 10
+ },
+ "/vs/qwen-vs-deepseek": {
+  "group": "duo",
+  "v": 0,
+  "look": 11,
+  "frame": 0,
+  "cast": 7
+ },
+ "/vs/replit-vs-claude-code": {
+  "group": "duo",
+  "v": 7,
+  "look": 3,
+  "frame": 3,
+  "cast": 12
+ },
+ "/vs/windsurf-vs-claude-code": {
+  "group": "duo",
+  "v": 5,
+  "look": 9,
+  "frame": 4,
+  "cast": 15
+ },
+ "/ai-plans/chatgpt-go-vs-plus": {
+  "group": "duo",
+  "v": 2,
+  "look": 9,
+  "frame": 2,
+  "cast": 1
+ },
+ "/ai-plans/is-chatgpt-pro-worth-it": {
+  "group": "review",
+  "v": 1,
+  "look": 2,
+  "frame": 0,
+  "cast": 6
+ },
+ "/alternatives/grok": {
+  "group": "pick",
+  "v": 2,
+  "look": 7,
+  "frame": 1,
+  "cast": 13
+ },
+ "/alternatives/notebooklm": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 0,
+  "cast": 1
+ },
+ "/guides/best-chatgpt-apps": {
+  "group": "pick",
+  "v": 2,
+  "look": 0,
+  "frame": 2,
+  "cast": 8
+ },
+ "/guides/best-mcp-servers": {
+  "group": "plugs",
+  "v": 0,
+  "look": 3,
+  "frame": 2,
+  "cast": 12
+ },
+ "/guides/best-model-for-hermes-agent": {
+  "group": "thing",
+  "v": 0,
+  "look": 13,
+  "frame": 0,
+  "cast": 1
+ },
+ "/guides/can-chatgpt-analyze-videos": {
+  "group": "thing",
+  "v": 0,
+  "look": 6,
+  "frame": 1,
+  "cast": 1
+ },
+ "/guides/can-chatgpt-edit-photos": {
+  "group": "thing",
+  "v": 0,
+  "look": 8,
+  "frame": 2,
+  "cast": 5
+ },
+ "/guides/can-chatgpt-make-videos": {
+  "group": "thing",
+  "v": 0,
+  "look": 12,
+  "frame": 2,
+  "cast": 13
+ },
+ "/guides/can-perplexity-generate-images": {
+  "group": "thing",
+  "v": 0,
+  "look": 0,
+  "frame": 1,
+  "cast": 15
+ },
+ "/guides/cancel-chatgpt-subscription": {
+  "group": "thing",
+  "v": 0,
+  "look": 7,
+  "frame": 3,
+  "cast": 8
+ },
+ "/guides/cancel-copilot-subscription": {
+  "group": "thing",
+  "v": 0,
+  "look": 6,
+  "frame": 0,
+  "cast": 5
+ },
+ "/guides/cancel-gemini-subscription": {
+  "group": "thing",
+  "v": 0,
+  "look": 1,
+  "frame": 3,
+  "cast": 1
+ },
+ "/guides/cancel-grok-subscription": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 3,
+  "cast": 9
+ },
+ "/guides/cancel-perplexity-subscription": {
+  "group": "thing",
+  "v": 0,
+  "look": 5,
+  "frame": 2,
+  "cast": 6
+ },
+ "/guides/chatgpt-archived-chats": {
+  "group": "thing",
+  "v": 0,
+  "look": 9,
+  "frame": 4,
+  "cast": 11
+ },
+ "/guides/chatgpt-canvas": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 0,
+  "cast": 7
+ },
+ "/guides/chatgpt-cover-letter": {
+  "group": "thing",
+  "v": 0,
+  "look": 0,
+  "frame": 1,
+  "cast": 4
+ },
+ "/guides/chatgpt-email": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 1,
+  "cast": 9
+ },
+ "/guides/chatgpt-family-plan": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 2,
+  "cast": 6
+ },
+ "/guides/chatgpt-flyer": {
+  "group": "thing",
+  "v": 0,
+  "look": 7,
+  "frame": 3,
+  "cast": 10
+ },
+ "/guides/chatgpt-for-brainstorming": {
+  "group": "thing",
+  "v": 0,
+  "look": 5,
+  "frame": 0,
+  "cast": 14
+ },
+ "/guides/chatgpt-for-content-creation": {
+  "group": "thing",
+  "v": 0,
+  "look": 1,
+  "frame": 3,
+  "cast": 12
+ },
+ "/guides/chatgpt-for-small-business": {
+  "group": "work",
+  "v": 1,
+  "look": 4,
+  "frame": 2,
+  "cast": 8
+ },
+ "/guides/chatgpt-free-trial": {
+  "group": "free",
+  "v": 0,
+  "look": 2,
+  "frame": 4,
+  "cast": 5
+ },
+ "/guides/chatgpt-gift-card": {
+  "group": "thing",
+  "v": 0,
+  "look": 6,
+  "frame": 1,
+  "cast": 15
+ },
+ "/guides/chatgpt-grammar-check": {
+  "group": "thing",
+  "v": 0,
+  "look": 9,
+  "frame": 4,
+  "cast": 2
+ },
+ "/guides/chatgpt-image-limit": {
+  "group": "thing",
+  "v": 0,
+  "look": 1,
+  "frame": 1,
+  "cast": 7
+ },
+ "/guides/chatgpt-not-working": {
+  "group": "broken",
+  "v": 2,
+  "look": 5,
+  "frame": 0,
+  "cast": 3
+ },
+ "/guides/chatgpt-prompts": {
+  "group": "sheet",
+  "v": 0,
+  "look": 13,
+  "frame": 0,
+  "cast": 6
+ },
+ "/guides/chatgpt-resume-prompts": {
+  "group": "sheet",
+  "v": 1,
+  "look": 11,
+  "frame": 4,
+  "cast": 0
+ },
+ "/guides/chatgpt-student-discount": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 3,
+  "cast": 11
+ },
+ "/guides/chatgpt-translate": {
+  "group": "thing",
+  "v": 0,
+  "look": 0,
+  "frame": 1,
+  "cast": 9
+ },
+ "/guides/chatgpt-unusual-activity": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 3,
+  "cast": 4
+ },
+ "/guides/chatgpt-watermark": {
+  "group": "thing",
+  "v": 0,
+  "look": 8,
+  "frame": 3,
+  "cast": 13
+ },
+ "/guides/chatgpt-without-login": {
+  "group": "thing",
+  "v": 0,
+  "look": 9,
+  "frame": 1,
+  "cast": 2
+ },
+ "/guides/chatgpt-wrapped": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 2,
+  "cast": 3
+ },
+ "/guides/claude-desktop-mcp-servers": {
+  "group": "plugs",
+  "v": 4,
+  "look": 1,
+  "frame": 4,
+  "cast": 2
+ },
+ "/guides/copilot-for-powerpoint": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 2,
+  "cast": 8
+ },
+ "/guides/delete-chatgpt-account": {
+  "group": "thing",
+  "v": 0,
+  "look": 8,
+  "frame": 4,
+  "cast": 2
+ },
+ "/guides/delete-chatgpt-history": {
+  "group": "thing",
+  "v": 0,
+  "look": 1,
+  "frame": 0,
+  "cast": 14
+ },
+ "/guides/delete-grok-account": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 4,
+  "cast": 14
+ },
+ "/guides/does-copilot-use-chatgpt": {
+  "group": "thing",
+  "v": 0,
+  "look": 5,
+  "frame": 2,
+  "cast": 9
+ },
+ "/guides/export-chatgpt": {
+  "group": "thing",
+  "v": 0,
+  "look": 7,
+  "frame": 4,
+  "cast": 5
+ },
+ "/guides/gemini-gems": {
+  "group": "thing",
+  "v": 0,
+  "look": 0,
+  "frame": 4,
+  "cast": 10
+ },
+ "/guides/gemini-in-google-messages": {
+  "group": "thing",
+  "v": 0,
+  "look": 2,
+  "frame": 0,
+  "cast": 0
+ },
+ "/guides/grok-5-release-date": {
+  "group": "thing",
+  "v": 0,
+  "look": 6,
+  "frame": 1,
+  "cast": 12
+ },
+ "/guides/grok-bot-connectors": {
+  "group": "plugs",
+  "v": 4,
+  "look": 5,
+  "frame": 2,
+  "cast": 3
+ },
+ "/guides/grok-bot-for-teams": {
+  "group": "crew",
+  "v": 1,
+  "look": 0,
+  "frame": 0,
+  "cast": 8
+ },
+ "/guides/grok-bot-for-windows": {
+  "group": "install",
+  "v": 1,
+  "look": 8,
+  "frame": 1,
+  "cast": 12
+ },
+ "/guides/grok-bot-not-working": {
+  "group": "broken",
+  "v": 4,
+  "look": 10,
+  "frame": 4,
+  "cast": 5
+ },
+ "/guides/grok-bot-prompts": {
+  "group": "sheet",
+  "v": 0,
+  "look": 3,
+  "frame": 1,
+  "cast": 10
+ },
+ "/guides/grok-bot-review": {
+  "group": "review",
+  "v": 0,
+  "look": 13,
+  "frame": 4,
+  "cast": 9
+ },
+ "/guides/grok-cli": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 4,
+  "cast": 11
+ },
+ "/guides/grok-free-trial": {
+  "group": "free",
+  "v": 0,
+  "look": 7,
+  "frame": 0,
+  "cast": 3
+ },
+ "/guides/grok-heavy": {
+  "group": "thing",
+  "v": 0,
+  "look": 8,
+  "frame": 1,
+  "cast": 13
+ },
+ "/guides/grok-high-demand": {
+  "group": "thing",
+  "v": 0,
+  "look": 9,
+  "frame": 2,
+  "cast": 8
+ },
+ "/guides/grok-login": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 3,
+  "cast": 15
+ },
+ "/guides/grok-not-working": {
+  "group": "broken",
+  "v": 2,
+  "look": 11,
+  "frame": 0,
+  "cast": 7
+ },
+ "/guides/grok-video-generator": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 2,
+  "cast": 2
+ },
+ "/guides/grok-video-limit": {
+  "group": "thing",
+  "v": 0,
+  "look": 0,
+  "frame": 3,
+  "cast": 4
+ },
+ "/guides/hermes-agent-dashboard": {
+  "group": "boardwork",
+  "v": 1,
+  "look": 11,
+  "frame": 2,
+  "cast": 15
+ },
+ "/guides/hermes-agent-discord": {
+  "group": "chat",
+  "v": 2,
+  "look": 6,
+  "frame": 3,
+  "cast": 11
+ },
+ "/guides/hermes-agent-kanban": {
+  "group": "boardwork",
+  "v": 0,
+  "look": 7,
+  "frame": 2,
+  "cast": 3
+ },
+ "/guides/hermes-agent-mobile": {
+  "group": "phone",
+  "v": 1,
+  "look": 2,
+  "frame": 4,
+  "cast": 14
+ },
+ "/guides/hermes-agent-plugins": {
+  "group": "plugs",
+  "v": 2,
+  "look": 8,
+  "frame": 4,
+  "cast": 4
+ },
+ "/guides/hermes-agent-review": {
+  "group": "review",
+  "v": 1,
+  "look": 0,
+  "frame": 3,
+  "cast": 12
+ },
+ "/guides/hermes-agent-use-cases": {
+  "group": "work",
+  "v": 1,
+  "look": 10,
+  "frame": 4,
+  "cast": 13
+ },
+ "/guides/hermes-agent-vps": {
+  "group": "machine",
+  "v": 1,
+  "look": 1,
+  "frame": 3,
+  "cast": 6
+ },
+ "/guides/how-accurate-is-chatgpt": {
+  "group": "thing",
+  "v": 0,
+  "look": 2,
+  "frame": 4,
+  "cast": 1
+ },
+ "/guides/how-much-water-does-chatgpt-use": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 3,
+  "cast": 15
+ },
+ "/guides/how-to-build-an-mcp-server": {
+  "group": "plugs",
+  "v": 2,
+  "look": 12,
+  "frame": 3,
+  "cast": 13
+ },
+ "/guides/how-to-use-grok": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 4,
+  "cast": 5
+ },
+ "/guides/is-chatgpt-safe": {
+  "group": "guard",
+  "v": 2,
+  "look": 11,
+  "frame": 1,
+  "cast": 7
+ },
+ "/guides/is-grok-bot-safe": {
+  "group": "guard",
+  "v": 2,
+  "look": 3,
+  "frame": 3,
+  "cast": 15
+ },
+ "/guides/is-grok-free": {
+  "group": "free",
+  "v": 1,
+  "look": 2,
+  "frame": 0,
+  "cast": 6
+ },
+ "/guides/is-perplexity-free": {
+  "group": "free",
+  "v": 0,
+  "look": 1,
+  "frame": 1,
+  "cast": 1
+ },
+ "/guides/microsoft-365-copilot-add-on-licenses": {
+  "group": "thing",
+  "v": 0,
+  "look": 9,
+  "frame": 3,
+  "cast": 15
+ },
+ "/guides/notebooklm-api": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 1,
+  "cast": 8
+ },
+ "/guides/notebooklm-for-studying": {
+  "group": "thing",
+  "v": 0,
+  "look": 5,
+  "frame": 2,
+  "cast": 3
+ },
+ "/guides/notebooklm-mcp": {
+  "group": "plugs",
+  "v": 4,
+  "look": 6,
+  "frame": 1,
+  "cast": 10
+ },
+ "/guides/notebooklm-pricing": {
+  "group": "sum",
+  "v": 0,
+  "look": 7,
+  "frame": 4,
+  "cast": 0
+ },
+ "/guides/openclaw-change-model": {
+  "group": "route",
+  "v": 1,
+  "look": 6,
+  "frame": 4,
+  "cast": 9
+ },
+ "/guides/openclaw-codex": {
+  "group": "thing",
+  "v": 0,
+  "look": 0,
+  "frame": 2,
+  "cast": 5
+ },
+ "/guides/openclaw-command-not-found": {
+  "group": "broken",
+  "v": 0,
+  "look": 7,
+  "frame": 0,
+  "cast": 15
+ },
+ "/guides/openclaw-commands": {
+  "group": "sheet",
+  "v": 0,
+  "look": 4,
+  "frame": 1,
+  "cast": 4
+ },
+ "/guides/openclaw-discord": {
+  "group": "chat",
+  "v": 0,
+  "look": 3,
+  "frame": 1,
+  "cast": 14
+ },
+ "/guides/openclaw-docker": {
+  "group": "containers",
+  "v": 0,
+  "look": 9,
+  "frame": 1,
+  "cast": 0
+ },
+ "/guides/openclaw-gemini": {
+  "group": "thing",
+  "v": 0,
+  "look": 1,
+  "frame": 4,
+  "cast": 1
+ },
+ "/guides/openclaw-gui-501-gateway-error": {
+  "group": "broken",
+  "v": 2,
+  "look": 6,
+  "frame": 0,
+  "cast": 7
+ },
+ "/guides/openclaw-heartbeat": {
+  "group": "pulse",
+  "v": 0,
+  "look": 5,
+  "frame": 0,
+  "cast": 10
+ },
+ "/guides/openclaw-home-assistant": {
+  "group": "home",
+  "v": 0,
+  "look": 3,
+  "frame": 0,
+  "cast": 2
+ },
+ "/guides/openclaw-imessage": {
+  "group": "chat",
+  "v": 3,
+  "look": 1,
+  "frame": 2,
+  "cast": 1
+ },
+ "/guides/openclaw-ios": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 2,
+  "cast": 8
+ },
+ "/guides/openclaw-macos-app": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 3,
+  "cast": 13
+ },
+ "/guides/openclaw-memory": {
+  "group": "memory",
+  "v": 1,
+  "look": 7,
+  "frame": 1,
+  "cast": 3
+ },
+ "/guides/openclaw-ollama": {
+  "group": "local",
+  "v": 0,
+  "look": 2,
+  "frame": 3,
+  "cast": 6
+ },
+ "/guides/openclaw-openrouter": {
+  "group": "route",
+  "v": 0,
+  "look": 12,
+  "frame": 0,
+  "cast": 14
+ },
+ "/guides/openclaw-pairing-required": {
+  "group": "broken",
+  "v": 3,
+  "look": 4,
+  "frame": 3,
+  "cast": 8
+ },
+ "/guides/openclaw-raspberry-pi": {
+  "group": "machine",
+  "v": 0,
+  "look": 9,
+  "frame": 4,
+  "cast": 5
+ },
+ "/guides/openclaw-review": {
+  "group": "review",
+  "v": 1,
+  "look": 7,
+  "frame": 2,
+  "cast": 6
+ },
+ "/guides/openclaw-sandbox": {
+  "group": "fence",
+  "v": 1,
+  "look": 8,
+  "frame": 1,
+  "cast": 0
+ },
+ "/guides/openclaw-system-requirements": {
+  "group": "size",
+  "v": 0,
+  "look": 2,
+  "frame": 1,
+  "cast": 7
+ },
+ "/guides/openclaw-tutorial": {
+  "group": "study",
+  "v": 0,
+  "look": 4,
+  "frame": 4,
+  "cast": 11
+ },
+ "/guides/openclaw-whatsapp": {
+  "group": "chat",
+  "v": 0,
+  "look": 9,
+  "frame": 2,
+  "cast": 2
+ },
+ "/guides/perplexity-finance": {
+  "group": "thing",
+  "v": 0,
+  "look": 13,
+  "frame": 2,
+  "cast": 13
+ },
+ "/guides/perplexity-mcp": {
+  "group": "plugs",
+  "v": 2,
+  "look": 1,
+  "frame": 3,
+  "cast": 14
+ },
+ "/guides/perplexity-review": {
+  "group": "review",
+  "v": 1,
+  "look": 3,
+  "frame": 4,
+  "cast": 9
+ },
+ "/guides/things-to-never-tell-chatgpt": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 3,
+  "cast": 13
+ },
+ "/guides/turn-off-gemini": {
+  "group": "thing",
+  "v": 0,
+  "look": 8,
+  "frame": 0,
+  "cast": 5
+ },
+ "/guides/turn-off-gemini-in-google-docs": {
+  "group": "thing",
+  "v": 0,
+  "look": 9,
+  "frame": 1,
+  "cast": 2
+ },
+ "/guides/uninstall-hermes-agent": {
+  "group": "remove",
+  "v": 0,
+  "look": 10,
+  "frame": 1,
+  "cast": 2
+ },
+ "/guides/why-is-chatgpt-so-slow": {
+  "group": "thing",
+  "v": 0,
+  "look": 6,
+  "frame": 0,
+  "cast": 10
+ },
+ "/guides/youtube-to-notebooklm": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 3,
+  "cast": 11
+ },
+ "/vs/github-copilot-vs-microsoft-copilot": {
+  "group": "duo",
+  "v": 4,
+  "look": 1,
+  "frame": 2,
+  "cast": 2
+ },
+ "/vs/google-ai-mode-vs-gemini": {
+  "group": "duo",
+  "v": 5,
+  "look": 9,
+  "frame": 0,
+  "cast": 10
+ },
+ "/vs/google-assistant-vs-gemini": {
+  "group": "duo",
+  "v": 0,
+  "look": 8,
+  "frame": 4,
+  "cast": 7
+ },
+ "/vs/grok-bot-vs-chatgpt": {
+  "group": "duo",
+  "v": 5,
+  "look": 8,
+  "frame": 3,
+  "cast": 5
+ },
+ "/vs/grok-bot-vs-grok": {
+  "group": "duo",
+  "v": 4,
+  "look": 12,
+  "frame": 3,
+  "cast": 10
+ },
+ "/vs/grok-bot-vs-hermes-agent": {
+  "group": "duo",
+  "v": 1,
+  "look": 2,
+  "frame": 3,
+  "cast": 13
+ },
+ "/vs/grok-vs-gemini": {
+  "group": "duo",
+  "v": 4,
+  "look": 10,
+  "frame": 3,
+  "cast": 11
+ },
+ "/vs/groq-vs-grok": {
+  "group": "duo",
+  "v": 7,
+  "look": 11,
+  "frame": 3,
+  "cast": 9
+ },
+ "/vs/hermes-agent-vs-claude-code": {
+  "group": "duo",
+  "v": 8,
+  "look": 9,
+  "frame": 0,
+  "cast": 11
+ },
+ "/vs/hermes-agent-vs-opencode": {
+  "group": "duo",
+  "v": 2,
+  "look": 11,
+  "frame": 0,
+  "cast": 9
+ },
+ "/vs/notebooklm-vs-gemini": {
+  "group": "duo",
+  "v": 2,
+  "look": 12,
+  "frame": 1,
+  "cast": 14
+ },
+ "/vs/perplexity-vs-chatgpt-vs-claude": {
+  "group": "trio",
+  "v": 0,
+  "look": 13,
+  "frame": 4,
+  "cast": 3
+ },
+ "/vs/perplexity-vs-gemini": {
+  "group": "duo",
+  "v": 1,
+  "look": 2,
+  "frame": 2,
+  "cast": 6
+ },
+ "/guides/ai-agent-architecture": {
+  "group": "plan",
+  "v": 1,
+  "look": 5,
+  "frame": 2,
+  "cast": 12
+ },
+ "/guides/ai-agent-examples": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 0,
+  "cast": 4
+ },
+ "/guides/ai-agent-integration": {
+  "group": "thing",
+  "v": 0,
+  "look": 6,
+  "frame": 2,
+  "cast": 7
+ },
+ "/guides/ai-agent-orchestration": {
+  "group": "thing",
+  "v": 0,
+  "look": 0,
+  "frame": 0,
+  "cast": 0
+ },
+ "/guides/ai-agent-platforms": {
+  "group": "thing",
+  "v": 0,
+  "look": 1,
+  "frame": 0,
+  "cast": 14
+ },
+ "/guides/ai-agent-swarms": {
+  "group": "thing",
+  "v": 0,
+  "look": 5,
+  "frame": 2,
+  "cast": 3
+ },
+ "/guides/ai-agents-talking-to-each-other": {
+  "group": "thing",
+  "v": 0,
+  "look": 2,
+  "frame": 4,
+  "cast": 4
+ },
+ "/guides/ai-booking-agent": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 1,
+  "cast": 12
+ },
+ "/guides/ai-customer-service-agent": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 4,
+  "cast": 4
+ },
+ "/guides/ai-design-agent": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 4,
+  "cast": 7
+ },
+ "/guides/ai-marketing-agent": {
+  "group": "thing",
+  "v": 0,
+  "look": 7,
+  "frame": 3,
+  "cast": 15
+ },
+ "/guides/ai-voice-agent-for-business": {
+  "group": "work",
+  "v": 1,
+  "look": 8,
+  "frame": 0,
+  "cast": 12
+ },
+ "/guides/autonomous-ai-agent": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 2,
+  "cast": 0
+ },
+ "/guides/best-ai-for-excel": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 2,
+  "cast": 10
+ },
+ "/guides/best-ai-for-powerpoint": {
+  "group": "pick",
+  "v": 0,
+  "look": 5,
+  "frame": 4,
+  "cast": 12
+ },
+ "/guides/best-ai-for-programming": {
+  "group": "pick",
+  "v": 3,
+  "look": 6,
+  "frame": 1,
+  "cast": 11
+ },
+ "/guides/best-ai-for-students": {
+  "group": "pick",
+  "v": 1,
+  "look": 8,
+  "frame": 3,
+  "cast": 7
+ },
+ "/guides/best-ai-for-vibe-coding": {
+  "group": "pick",
+  "v": 2,
+  "look": 1,
+  "frame": 0,
+  "cast": 13
+ },
+ "/guides/best-ai-for-web-design": {
+  "group": "pick",
+  "v": 3,
+  "look": 2,
+  "frame": 3,
+  "cast": 9
+ },
+ "/guides/best-computer-for-local-ai": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 1,
+  "cast": 4
+ },
+ "/guides/best-free-ai-for-coding": {
+  "group": "pick",
+  "v": 3,
+  "look": 7,
+  "frame": 2,
+  "cast": 10
+ },
+ "/guides/enterprise-ai-agent": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 4,
+  "cast": 1
+ },
+ "/guides/how-to-build-an-ai-agent": {
+  "group": "thing",
+  "v": 0,
+  "look": 0,
+  "frame": 0,
+  "cast": 11
+ },
+ "/guides/is-chatgpt-an-ai-agent": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 1,
+  "cast": 2
+ },
+ "/guides/no-code-ai-agent-builder": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 3,
+  "cast": 12
+ },
+ "/guides/open-source-ai-coding-agent": {
+  "group": "pick",
+  "v": 2,
+  "look": 5,
+  "frame": 1,
+  "cast": 14
+ },
+ "/guides/retell-ai-voice-agent": {
+  "group": "thing",
+  "v": 0,
+  "look": 9,
+  "frame": 4,
+  "cast": 15
+ },
+ "/guides/self-improving-ai-agent": {
+  "group": "thing",
+  "v": 0,
+  "look": 12,
+  "frame": 2,
+  "cast": 0
+ },
+ "/vs/ai-agent-vs-agentic-ai": {
+  "group": "duo",
+  "v": 3,
+  "look": 0,
+  "frame": 4,
+  "cast": 0
+ },
+ "/guides/cancel-cursor-subscription": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 0,
+  "cast": 12
+ },
+ "/guides/codex-agents-md": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 1,
+  "cast": 8
+ },
+ "/guides/codex-app-mac-linux": {
+  "group": "install",
+  "v": 1,
+  "look": 0,
+  "frame": 2,
+  "cast": 5
+ },
+ "/guides/codex-app-server": {
+  "group": "thing",
+  "v": 0,
+  "look": 1,
+  "frame": 3,
+  "cast": 1
+ },
+ "/guides/codex-auto-review": {
+  "group": "review",
+  "v": 1,
+  "look": 2,
+  "frame": 4,
+  "cast": 3
+ },
+ "/guides/codex-chrome-extension": {
+  "group": "thing",
+  "v": 0,
+  "look": 9,
+  "frame": 1,
+  "cast": 6
+ },
+ "/guides/codex-cloud": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 0,
+  "cast": 10
+ },
+ "/guides/codex-config-toml": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 2,
+  "cast": 7
+ },
+ "/guides/codex-dangerously-skip-permissions": {
+  "group": "guard",
+  "v": 2,
+  "look": 10,
+  "frame": 4,
+  "cast": 9
+ },
+ "/guides/codex-hooks": {
+  "group": "plugs",
+  "v": 2,
+  "look": 8,
+  "frame": 3,
+  "cast": 11
+ },
+ "/guides/codex-linux": {
+  "group": "thing",
+  "v": 0,
+  "look": 6,
+  "frame": 1,
+  "cast": 13
+ },
+ "/guides/codex-mcp": {
+  "group": "plugs",
+  "v": 4,
+  "look": 13,
+  "frame": 2,
+  "cast": 15
+ },
+ "/guides/codex-plan-mode": {
+  "group": "plan",
+  "v": 1,
+  "look": 2,
+  "frame": 3,
+  "cast": 14
+ },
+ "/guides/codex-plugin-for-claude-code": {
+  "group": "plugs",
+  "v": 2,
+  "look": 8,
+  "frame": 4,
+  "cast": 0
+ },
+ "/guides/codex-remote-control": {
+  "group": "thing",
+  "v": 0,
+  "look": 6,
+  "frame": 0,
+  "cast": 7
+ },
+ "/guides/codex-resume": {
+  "group": "thing",
+  "v": 0,
+  "look": 0,
+  "frame": 2,
+  "cast": 9
+ },
+ "/guides/codex-skills": {
+  "group": "plugs",
+  "v": 3,
+  "look": 7,
+  "frame": 0,
+  "cast": 1
+ },
+ "/guides/codex-subagents": {
+  "group": "crew",
+  "v": 0,
+  "look": 10,
+  "frame": 1,
+  "cast": 10
+ },
+ "/guides/codex-usage": {
+  "group": "thing",
+  "v": 0,
+  "look": 5,
+  "frame": 0,
+  "cast": 12
+ },
+ "/guides/codex-vs-code": {
+  "group": "duo",
+  "v": 4,
+  "look": 11,
+  "frame": 4,
+  "cast": 13
+ },
+ "/guides/codex-windows": {
+  "group": "thing",
+  "v": 0,
+  "look": 1,
+  "frame": 3,
+  "cast": 14
+ },
+ "/guides/cursor-cloud-agents": {
+  "group": "thing",
+  "v": 0,
+  "look": 5,
+  "frame": 4,
+  "cast": 4
+ },
+ "/guides/cursor-mcp": {
+  "group": "plugs",
+  "v": 0,
+  "look": 4,
+  "frame": 2,
+  "cast": 0
+ },
+ "/guides/cursor-rules": {
+  "group": "rules",
+  "v": 0,
+  "look": 7,
+  "frame": 2,
+  "cast": 12
+ },
+ "/guides/cursor-student-discount": {
+  "group": "thing",
+  "v": 0,
+  "look": 2,
+  "frame": 2,
+  "cast": 11
+ },
+ "/guides/cursor-usage-limits": {
+  "group": "gauge",
+  "v": 1,
+  "look": 6,
+  "frame": 0,
+  "cast": 7
+ },
+ "/guides/is-codex-free": {
+  "group": "free",
+  "v": 1,
+  "look": 3,
+  "frame": 1,
+  "cast": 2
+ },
+ "/guides/is-cursor-free": {
+  "group": "free",
+  "v": 1,
+  "look": 5,
+  "frame": 0,
+  "cast": 4
+ },
+ "/vs/antigravity-vs-codex": {
+  "group": "duo",
+  "v": 3,
+  "look": 0,
+  "frame": 2,
+  "cast": 0
+ },
+ "/vs/codex-vs-chatgpt": {
+  "group": "duo",
+  "v": 2,
+  "look": 12,
+  "frame": 0,
+  "cast": 2
+ },
+ "/vs/cursor-vs-grok-build": {
+  "group": "duo",
+  "v": 9,
+  "look": 5,
+  "frame": 4,
+  "cast": 4
+ },
+ "/vs/cursor-vs-windsurf": {
+  "group": "duo",
+  "v": 10,
+  "look": 6,
+  "frame": 4,
+  "cast": 12
+ },
+ "/guides/best-claude-model": {
+  "group": "thing",
+  "v": 0,
+  "look": 5,
+  "frame": 4,
+  "cast": 12
+ },
+ "/guides/best-claude-skills": {
+  "group": "pick",
+  "v": 3,
+  "look": 6,
+  "frame": 2,
+  "cast": 4
+ },
+ "/guides/can-claude-generate-images": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 4,
+  "cast": 0
+ },
+ "/guides/cancel-claude-subscription": {
+  "group": "thing",
+  "v": 0,
+  "look": 8,
+  "frame": 0,
+  "cast": 12
+ },
+ "/guides/claude-api-key": {
+  "group": "thing",
+  "v": 0,
+  "look": 5,
+  "frame": 0,
+  "cast": 0
+ },
+ "/guides/claude-artifacts": {
+  "group": "thing",
+  "v": 0,
+  "look": 0,
+  "frame": 4,
+  "cast": 4
+ },
+ "/guides/claude-certification": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 0,
+  "cast": 12
+ },
+ "/guides/claude-chrome-extension": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 2,
+  "cast": 7
+ },
+ "/guides/claude-design-skill": {
+  "group": "thing",
+  "v": 0,
+  "look": 0,
+  "frame": 1,
+  "cast": 7
+ },
+ "/guides/claude-desktop-download": {
+  "group": "thing",
+  "v": 0,
+  "look": 1,
+  "frame": 2,
+  "cast": 12
+ },
+ "/guides/claude-discount": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 3,
+  "cast": 4
+ },
+ "/guides/claude-dispatch": {
+  "group": "thing",
+  "v": 0,
+  "look": 2,
+  "frame": 1,
+  "cast": 14
+ },
+ "/guides/claude-family-plan": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 4,
+  "cast": 10
+ },
+ "/guides/claude-for-excel": {
+  "group": "thing",
+  "v": 0,
+  "look": 6,
+  "frame": 0,
+  "cast": 15
+ },
+ "/guides/claude-for-legal-work": {
+  "group": "thing",
+  "v": 0,
+  "look": 5,
+  "frame": 2,
+  "cast": 3
+ },
+ "/guides/claude-for-nonprofits": {
+  "group": "thing",
+  "v": 0,
+  "look": 7,
+  "frame": 4,
+  "cast": 11
+ },
+ "/guides/claude-for-outlook": {
+  "group": "thing",
+  "v": 0,
+  "look": 8,
+  "frame": 1,
+  "cast": 0
+ },
+ "/guides/claude-for-small-business": {
+  "group": "work",
+  "v": 0,
+  "look": 3,
+  "frame": 2,
+  "cast": 10
+ },
+ "/guides/claude-for-teachers": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 0,
+  "cast": 12
+ },
+ "/guides/claude-for-word": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 1,
+  "cast": 13
+ },
+ "/guides/claude-free-plan": {
+  "group": "free",
+  "v": 1,
+  "look": 2,
+  "frame": 4,
+  "cast": 15
+ },
+ "/guides/claude-free-trial": {
+  "group": "free",
+  "v": 0,
+  "look": 4,
+  "frame": 2,
+  "cast": 0
+ },
+ "/guides/claude-mcp": {
+  "group": "plugs",
+  "v": 1,
+  "look": 7,
+  "frame": 0,
+  "cast": 8
+ },
+ "/guides/claude-memory": {
+  "group": "memory",
+  "v": 2,
+  "look": 1,
+  "frame": 4,
+  "cast": 9
+ },
+ "/guides/claude-motion": {
+  "group": "thing",
+  "v": 0,
+  "look": 5,
+  "frame": 3,
+  "cast": 11
+ },
+ "/guides/claude-prompts": {
+  "group": "sheet",
+  "v": 1,
+  "look": 6,
+  "frame": 3,
+  "cast": 1
+ },
+ "/guides/claude-roblox-studio": {
+  "group": "thing",
+  "v": 0,
+  "look": 8,
+  "frame": 3,
+  "cast": 2
+ },
+ "/guides/claude-slides": {
+  "group": "thing",
+  "v": 0,
+  "look": 0,
+  "frame": 1,
+  "cast": 14
+ },
+ "/guides/claude-startup-program": {
+  "group": "thing",
+  "v": 0,
+  "look": 1,
+  "frame": 2,
+  "cast": 6
+ },
+ "/guides/claude-student-discount": {
+  "group": "thing",
+  "v": 0,
+  "look": 9,
+  "frame": 4,
+  "cast": 3
+ },
+ "/guides/claude-tool-use-limit": {
+  "group": "thing",
+  "v": 0,
+  "look": 12,
+  "frame": 0,
+  "cast": 7
+ },
+ "/guides/claude-usage-credits": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 1,
+  "cast": 0
+ },
+ "/guides/how-many-tokens-claude-pro": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 0,
+  "cast": 4
+ },
+ "/guides/how-to-pronounce-claude": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 2,
+  "cast": 6
+ }
 }

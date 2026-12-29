@@ -146,13 +146,13 @@ openclaw disables the credential for 10 minutes after a billing failure. that ti
 
 before a big job, run `openclaw status --usage` to see the key budget and recent usage. [30] [10] add `--agent <id>` if you have several agents and no default. [15]
 
-in `GET /api/v1/key`, `limit_remaining` covers the key alone. `effective_budget.remaining_usd` shows what's left under the budget that will block you first. [2] [2]
+in `GET /api/v1/key`, `limit_remaining` covers the key alone. `effective_budget.remaining_usd` shows what's left under the budget that will block you first. [2]
 
 ## questions
 
 ### why does openclaw say the model is not allowed?
 
-pick an allowed model from `/model list` or add its exact id to `agents.defaults.modelPolicy.allow`. leaving that list empty or unset allows every model. [27] [27] if the list hides every openrouter model, signing in can add `openrouter/*` and allow the whole provider. [1] [6]
+pick an allowed model from `/model list` or add its exact id to `agents.defaults.modelPolicy.allow`. leaving that list empty or unset allows every model. [27] if the list hides every openrouter model, signing in can add `openrouter/*` and allow the whole provider. [1] [6]
 
 ### what if openrouter returns 402 instead?
 

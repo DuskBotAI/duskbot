@@ -28,7 +28,9 @@
   "related": [
     "/guides/claude-connectors",
     "/guides/claude-skills",
-    "/guides/is-it-safe-to-let-ai-control-your-computer"
+    "/guides/is-it-safe-to-let-ai-control-your-computer",
+    "/guides/claude-mcp",
+    "/guides/claude-roblox-studio"
   ],
   "art": {
     "props": [
@@ -45,7 +47,7 @@
     },
     {
       "h": "name the task before choosing the connection",
-      "md": "**start with the file or service you keep going back to.** name the task, then see whether your app already reaches that material. an existing connection may be enough.\n\nif you need a server, read its available tools. does it read the folder you need? does it offer the action your task calls for? choose by the job instead of adding every connection on the list.\n\nreading a folder and changing a workspace are different jobs. keep that distinction in your request."
+      "md": "**start with the file or service you keep going back to.** name the task, then see whether your app already reaches that material. an existing connection may be enough.\n\nif you need a server, read its available tools. does it read the folder you need? does it offer the action your task calls for? choose by the job instead of adding every connection on the list.\n\nreading a folder and changing a workspace are different jobs. keep that distinction in your request.\n\nknow which app you want to reach? the [mcp servers](/mcp) list has the address, the sign-in and a safe first question for each one."
     },
     {
       "h": "the two routes in dusk bot",

@@ -19,7 +19,8 @@
   "related": [
     "/guides/claude-code-cheat-sheet",
     "/guides/claude-md-vs-agents-md",
-    "/guides/claude-skills"
+    "/guides/claude-skills",
+    "/guides/claude-memory"
   ],
   "connectors": [],
   "art": {

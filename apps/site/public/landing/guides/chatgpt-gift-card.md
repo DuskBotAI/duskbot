@@ -42,7 +42,7 @@ missing the button? best buy is one us retailer openai names. its list isn’t c
 
 ## how many months of chatgpt plus or go will a $50 gift card cover?
 
-**our $50 example covers two full months of plus or six months of go before tax.** [13] [13]
+**our $50 example covers two full months of plus or six months of go before tax.** [13]
 
 here’s the math using the us monthly prices for [go and plus](https://dusk.bot/ai-plans/chatgpt-go-vs-plus). assume the recipient spends the whole balance on their subscription.
 

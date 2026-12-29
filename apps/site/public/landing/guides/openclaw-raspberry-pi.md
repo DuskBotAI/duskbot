@@ -6,7 +6,7 @@ url: https://dusk.bot/guides/openclaw-raspberry-pi
 
 # how do i run openclaw on a raspberry pi?
 
-for openclaw, keep your 4 gb raspberry pi 4 or buy a 4 gb pi 5. [1] install 64-bit raspberry pi os lite on a usb ssd to avoid sd card wear. [23] [23]
+for openclaw, keep your 4 gb raspberry pi 4 or buy a 4 gb pi 5. [1] install 64-bit raspberry pi os lite on a usb ssd to avoid sd card wear. [23]
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/openclaw-raspberry-pi#how-made)
 

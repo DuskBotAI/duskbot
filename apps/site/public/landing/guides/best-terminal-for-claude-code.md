@@ -41,7 +41,7 @@ kitty already gives you shift+enter and desktop alerts. [1] ghostty distributes 
 
 press CtrlJ or type a backslash followed by Enter. both add a line in gnome terminal and jetbrains editors, where shift+enter can't do that. [1]
 
-in vs code, cursor and devin desktop, claude code's setup command adds shift+enter. it also turns off graphics acceleration in the terminal and changes mouse wheel sensitivity. [1] stick with CtrlJ to leave your editor settings alone.
+in vs code, cursor (now grok build) [21] and devin desktop, claude code's setup command adds shift+enter. it also turns off graphics acceleration in the terminal and changes mouse wheel sensitivity. [1] stick with CtrlJ to leave your editor settings alone.
 
 skip this command in iterm2. shift+enter already works there, and the command grants programs clipboard access after a restart. [1]
 
@@ -113,7 +113,7 @@ ghostty already treats option as alt on u.s. layouts. on other layouts, set `mac
 
 ### does a new terminal make claude code ask before every edit?
 
-no. from version 2.1.283, claude code starts interactive terminal sessions in auto mode by default when available. [21] background checks can let edits and commands run without asking. at an empty prompt, press ShiftTab until you see manual mode to approve most edits yourself. [21]
+no. from version 2.1.283, claude code starts interactive terminal sessions in auto mode by default when available. [22] background checks can let edits and commands run without asking. at an empty prompt, press ShiftTab until you see manual mode to approve most edits yourself. [22]
 
 ### does switching terminals turn off claude code diagnostics?
 
@@ -141,7 +141,8 @@ no. on a direct connection, claude code sends usage metrics to anthropic and thi
 18. [claude code keybindings for image paste on wsl](https://code.claude.com/docs/en/keybindings), checked 28 december 2026
 19. [anthropic on claude code usage metrics and error reports](https://code.claude.com/docs/en/data-usage), checked 28 december 2026
 20. [anthropic on dragging images into claude code and opening them in a viewer](https://code.claude.com/docs/en/common-workflows), checked 28 december 2026
-21. [claude code help: permission modes](https://code.claude.com/docs/en/permission-modes), checked 28 december 2026
+21. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
+22. [claude code help: permission modes](https://code.claude.com/docs/en/permission-modes), checked 28 december 2026
 
 ## read next
 

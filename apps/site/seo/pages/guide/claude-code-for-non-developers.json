@@ -28,7 +28,8 @@
   "related": [
     "/guides/what-is-an-ai-agent",
     "/guides/claude-skills",
-    "/guides/claude-cowork-pricing"
+    "/guides/claude-cowork-pricing",
+    "/guides/claude-prompts"
   ],
   "art": {
     "label": "Claude Code",

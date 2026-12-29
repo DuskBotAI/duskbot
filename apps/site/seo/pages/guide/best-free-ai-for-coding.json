@@ -1,0 +1,500 @@
+{
+  "path": "/guides/best-free-ai-for-coding",
+  "type": "guide",
+  "title": "Best free AI for coding by task and usage limit",
+  "nav": "free ai for coding",
+  "h1": "what's the best free ai for coding?",
+  "description": "Compare free coding tools by model, reset time, card requirements and training policy. See how to activate Copilot Student and avoid extra charges.",
+  "keyword": "best free ai for coding",
+  "keywords": [
+    "free ai for coding",
+    "free ai coding tools",
+    "best free ai coding assistant",
+    "free coding ai",
+    "best free ai for programming"
+  ],
+  "tags": [
+    "coding assistants",
+    "github copilot",
+    "free ai plans",
+    "local models",
+    "students"
+  ],
+  "related": [
+    "/ai-plans/github-copilot",
+    "/ai-plans/antigravity",
+    "/guides/open-source-ai-coding-agent",
+    "/guides/use-claude-code-free",
+    "/guides/best-computer-for-local-ai"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "p-laptop",
+      "p-cap"
+    ],
+    "bubble": "when does it reset?"
+  },
+  "og_line": "what still works when chat runs out.",
+  "answer": "in vs code, pick github copilot free for built-in suggestions, capped at {{plans.copilot.free.completions}} a month.[^43][^plans.copilot.free.completions] for {{products.antigravity.free_tab}}, choose devin free or google antigravity free in its standalone ide.[^products.devin.free_usage][^products.antigravity.free_tab] copilot needs no card.[^2] github limits chat and agent use separately without publishing a request count.[^1][^2] for terminal work, choose junie lite with a jetbrains account.[^14]",
+  "table": {
+    "h": "how much coding can i do on each free plan?",
+    "intro": "copilot caps code completions by the month.[^1] antigravity's weekly quota depends on how much work its agent does.[^5]\n\nas of 29 december 2026, we compared the makers' prices, limits and coding features. we used licence terms where they affect training, as in jetbrains air.[^15] nobody here ran the tools side by side.\n\nwe start with suggestions as you type. copilot comes built into vs code.[^43] for a switch to another editor, we chose antigravity and devin for {{products.antigravity.free_tab}}.[^products.antigravity.free_tab][^products.devin.free_usage]\n\nalready using grok build (formerly cursor)? its free plan includes {{products.grok-build.free_usage}}.[^44][^products.grok-build.free_usage] keep it for occasional suggestions. consider switching if you run out of tab completions.\n\nfor agent work, we included recurring plans even when the maker gives no request count. kiro comes before junie lite because kiro publishes a monthly credit count.[^products.kiro.free_credits][^14] promotions and setups that need your own key or hardware come last.\n\nan unspecified card requirement means the maker's plan page doesn't say. no published count doesn't guarantee uninterrupted use.",
+    "cols": [
+      "coding tool",
+      "what's included and when it resets",
+      "model",
+      "card needed?",
+      "can your code train models?"
+    ],
+    "rows": [
+      {
+        "label": "github copilot free",
+        "cells": [
+          "{{plans.copilot.free.usage}}[^plans.copilot.free.usage]. chat and agent credits reset at {{products.github-copilot.credit_reset}}[^products.github-copilot.credit_reset]",
+          "automatic selection",
+          "no",
+          "yes, opt out in copilot settings"
+        ],
+        "src": [
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "label": "google antigravity free",
+        "cells": [
+          "{{products.antigravity.free_tab}} in the standalone antigravity ide only.[^products.antigravity.free_tab] {{products.antigravity.free_quota}}[^products.antigravity.free_quota]",
+          "{{products.antigravity.free_models}}[^products.antigravity.free_models]",
+          "unspecified",
+          "google uses interactions for improvement. opt out"
+        ],
+        "src": [
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "label": "devin free",
+        "cells": [
+          "{{products.devin.free_usage}}[^products.devin.free_usage]. {{products.devin.free_reset}}[^products.devin.free_reset]",
+          "{{products.devin.free_swe}}[^products.devin.free_swe]",
+          "unspecified",
+          "yes, training opt-out on paid plans"
+        ],
+        "src": [
+          12,
+          13
+        ]
+      },
+      {
+        "label": "chatgpt free",
+        "cells": [
+          "{{plans.chatgpt.free.tool}}[^plans.chatgpt.free.tool]. see reset times in settings > usage",
+          "{{products.codex.free_model}}[^products.codex.free_model]",
+          "unspecified",
+          "yes, opt out in chatgpt"
+        ],
+        "src": [
+          8,
+          9
+        ]
+      },
+      {
+        "label": "kiro free",
+        "cells": [
+          "{{products.kiro.free_credits}}[^products.kiro.free_credits]",
+          "{{products.kiro.free_models}}[^products.kiro.free_models]",
+          "unspecified",
+          "yes, opt out in settings"
+        ],
+        "src": [
+          10,
+          11
+        ]
+      },
+      {
+        "label": "junie lite",
+        "cells": [
+          "{{products.junie.lite_quota}}[^products.junie.lite_quota] or fixed reset time",
+          "{{products.junie.lite_model}}[^products.junie.lite_model]",
+          "no",
+          "air requires consent for generative model training"
+        ],
+        "src": [
+          14,
+          15
+        ]
+      },
+      {
+        "label": "opencode and kilo",
+        "cells": [
+          "rotating hosted models. kilo's {{products.kilo.free_limits}}[^products.kilo.free_limits]",
+          "opencode has {{products.opencode.free_example}}[^products.opencode.free_example]. kilo has auto free",
+          "no for either",
+          "depends on the model. both have exceptions"
+        ],
+        "src": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      },
+      {
+        "label": "zed with your own key",
+        "cells": [
+          "editor included. your provider sets usage and resets",
+          "your provider's models",
+          "depends on provider",
+          "your provider's policy applies"
+        ],
+        "src": [
+          21,
+          22,
+          40
+        ]
+      },
+      {
+        "label": "ollama on your computer",
+        "cells": [
+          "local inference. no cloud quota to reset",
+          "a download such as codegemma",
+          "no for local use",
+          "no. local prompts stay on your computer"
+        ],
+        "src": [
+          23,
+          24,
+          31,
+          42
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which free coding assistant should i use to learn python?",
+      "md": "**start with copilot in vs code and write your first attempt with suggestions paused.**[^3][^25]\n\nto get started, open **accounts** in vs code and sign in to github. eligible accounts without a plan get copilot free.[^3] open copilot in the status bar and choose **snooze**. each press adds {{products.github-copilot.snooze_step}} to the pause.[^products.github-copilot.snooze_step]\n\nsay you're writing a function that finds the first repeated word. it catches `red red` but misses `red blue red`. select your function, right-click and choose **explain**.[^26]\n\nfor a hint that leaves you something to work out, ask this instead.\n\n```text\nmy function misses a repeated word when another word comes between the two.\nwalk through red blue red using my code.\nwhat does my loop remember after it reads blue?\nlet me write the fix.\n```\n\nthen run your code with an empty list and a list where every word differs. decide what each should return before you run it."
+    },
+    {
+      "h": "how do i get github copilot with my school email?",
+      "md": "**apply for github education, then activate copilot student separately.**[^28]\n\ngithub asks for a personal account, current enrollment and proof you're studying toward a degree or diploma. high school counts.[^27] you must be {{products.github-copilot.minimum_age}}.[^products.github-copilot.minimum_age] some countries set a higher minimum.[^39]\n\n1. open **education benefits** in github settings and choose **start an application**.[^27]\n2. verify your academic email if github asks. a school id with your current enrollment date can help prove your status.[^27]\n3. after approval, return to **education benefits**. choose **learn more** under the free developer resources and activate copilot student.[^28]\n\nif you see a paid checkout, leave it there. github says the benefit can take several days to appear. contact github support if it still hasn't arrived.[^28]\n\ncopilot student gives you {{products.github-copilot.student_completions}}.[^products.github-copilot.student_completions] chat still draws on an allowance, and github picks the model automatically.[^1]"
+    },
+    {
+      "h": "what's a good free coding tool for the terminal?",
+      "md": "**pick junie lite for routine edits if you want to save your copilot credits for chat.**[^14][^1]\n\ncopilot free includes copilot cli and agent mode.[^2] copilot cli draws on the same ai credits as copilot chat.[^1] junie lite uses your jetbrains account and leaves those credits untouched.[^14]\n\nin junie cli, sign in with your jetbrains account. run `/model` and choose **junie lite**. an api key won't give you lite access.[^14] jetbrains describes normal use as \"{{products.junie.lite_normal_use}}\", but requests stop when the model reaches capacity.[^products.junie.lite_normal_use]\n\nfor antigravity, use a personal google account from a supported country. google requires you to be {{products.antigravity.minimum_age}}.[^products.antigravity.minimum_age]\n\nrun `/usage` in your antigravity session before starting a long job. the [antigravity plan guide](/ai-plans/antigravity) explains the reset timers. complex tasks with several steps use more of your allowance than a short question.[^5]"
+    },
+    {
+      "h": "which files can a terminal agent change without asking?",
+      "md": "**keep a backup somewhere the agent can't reach.** here's what the default permissions allow.\n\n- **junie cli** can edit ordinary project files. it asks before changing protected files, writing outside the project or running most terminal commands.[^45][^46] reverting an edit also rolls back later changes. preview the changes first.[^49]\n- **opencode** in build mode can edit files outside your project without asking. its shell runs with your account's file, process and network permissions. that includes deleting files your account can delete.[^47] undo needs a git repository and won't restore files outside the active directory.[^50]\n- **kilo cli** can edit, copy and move project files without asking. it asks before accessing outside paths or running shell commands beyond its allowlist.[^48] without a saved checkpoint, rewinding the chat leaves file changes in place.[^51]"
+    },
+    {
+      "h": "how do i make my free coding allowance last longer?",
+      "md": "**give the assistant the failing example before asking it to search your whole project.** longer conversations and extra files can consume more of your allowance.[^1][^12]\n\ninstead of asking it to fix your entire import script, paste the failing row and the function that reads it. include the exact error and what you expected. ask for the smallest change that handles that row.\n\n- **copilot.** open the status dashboard in vs code to see how much you've used.[^3] save chat for explanations. ordinary completions don't spend ai credits.[^1]\n- **kiro.** a credit measures work. a simple prompt can use less than one credit. a complex prompt usually costs more than one.[^10]\n- **devin desktop.** look at the usage meter before starting another task. a daily reset won't help if you've spent the weekly allowance.[^12]\n- **codex.** open the usage dashboard for your account's reset time. openai's published message estimates for plus don't describe the free plan.[^8]"
+    },
+    {
+      "h": "can i use a coding ai offline with private code?",
+      "md": "**run codegemma locally through ollama if the code needs to stay on your computer.** ollama says it doesn't receive local prompts or answers.[^24]\n\nollama's terms require you to be {{products.ollama.minimum_age}}.[^products.ollama.minimum_age] install ollama, choose a local model during setup and download it while you're online.[^23]\n\nollama lists codegemma's last update as {{products.ollama.codegemma_updated}}.[^products.ollama.codegemma_updated] its {{products.ollama.codegemma_context}} makes it a better fit for short functions than a whole project.[^products.ollama.codegemma_context]\n\nwe chose codegemma because its {{products.ollama.codegemma_download}} download is smaller than `gemma4:e2b` in ollama's quickstart.[^products.ollama.codegemma_download][^23] codegemma's `code` variant specializes in filling gaps using the lines you've written on either side.[^31]\n\nfor explanations, run the `instruct` variant. the first run needs an internet connection if you haven't downloaded it yet.[^52][^23]\n\n```sh\nollama run codegemma:instruct\n```\n\nonce the model loads, disconnect from the internet and ask it to explain a short function. for a local-only setup, set `OLLAMA_NO_CLOUD=1` in ollama's environment and restart ollama. that also switches off its web search.[^24]\n\nprefer an editor? with ollama running, select the downloaded model in zed's model menu.[^32] keep other cloud features off if the project must stay offline.\n\nzed asks ollama for {{products.zed.ollama_default_context}} by default.[^products.zed.ollama_default_context] a larger window needs more memory.[^23] to use codegemma's full window, set `context_window` under `language_models.ollama` to {{products.zed.ollama_context_setting}}.[^products.zed.ollama_context_setting] the [local hardware guide](/guides/best-computer-for-local-ai) covers memory requirements."
+    },
+    {
+      "h": "which free tools can use my code for training?",
+      "md": "**copilot free and personal chatgpt let you opt out of model training.**[^4][^9]\n\nkiro free also lets you opt out under **telemetry and content**.[^11]\n\n- in github's copilot settings, set **allow github to use my data for ai model training** to **disabled**.[^4] in chatgpt, turn off **improve the model for everyone** under **data controls**. this also covers new codex conversations.[^9]\n- in the kiro editor, open **settings**, **user**, **application**, then **telemetry and content**. turn off **content collection for service improvement**. usage analytics has a separate switch. aws stores free account prompts and responses in northern virginia.[^11]\n- google can use antigravity interactions to improve its machine learning systems. reviewers can see them. change your preference in settings.[^7] cognition reserves devin's training opt-out for paying customers.[^13]\n\nopencode hosts its listed models in the us and eu. big pickle may use collected data for improvement.[^17] kilo's auto free can send prompts to providers that log them. keep confidential code out.[^19][^20]\n\njetbrains air requires express agreement to train generative language models on your inputs.[^15] separate editor analytics depend on your licence. a noncommercial licence can allow detailed code collection by default.[^41]\n\nopting out still leaves a hosted service processing your request. github and openai can store personal data in the us and elsewhere.[^34][^35] google and cognition also process data across countries.[^36][^37] kilo keeps personal information in germany and the us, with some data on global networks.[^38]"
+    },
+    {
+      "h": "how do i avoid a surprise bill?",
+      "md": "**start without a card or a paid api key. leave extra spending off.** copilot free and junie lite both offer a cardless start.[^2][^14]\n\n**github.** if you previously enabled extra usage, open **billing**, then **budgets and alerts**. edit the ai credits budget and set additional spending to {{products.github-copilot.zero_budget}}.[^30][^products.github-copilot.zero_budget] select **stop usage when budget limit is reached** where available. an email alert alone won't stop spending.[^30]\n\n**kilo.** choosing **auto free** for chat leaves a separate model doing background work. even naming a session can use credits. in the vs code extension, open **settings**, then **models**, and choose a free model for the small model too.[^19]\n\n**zed.** the editor accepts your own key. the provider can bill that key directly.[^21][^40] use a local model if you have no budget for those calls.[^32]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does claude's free plan include claude code?",
+      "a": "no. anthropic excludes claude code from its free chat plan.[^33] installing the command-line tool doesn't give you model access. see [how to try claude code without paying](/guides/use-claude-code-free) for the other routes."
+    },
+    {
+      "q": "can students get more free coding credits outside github?",
+      "a": "yes. kiro students offers {{products.kiro.student_credits}} without a card.[^products.kiro.student_credits] you must be {{products.kiro.student_age}} and attend a participating university.[^products.kiro.student_age] open **students** in kiro settings and select your university to verify through sheerid. upgrading to a paid plan ends the student benefit permanently.[^29]"
+    },
+    {
+      "q": "can i use a free ai coding assistant without signing up?",
+      "a": "opencode includes hosted models that work without an account.[^16] its free chat models require opencode, and individual offers can end.[^17] the [open source coding agent guide](/guides/open-source-ai-coding-agent) explains what you can keep running when a hosted offer disappears."
+    },
+    {
+      "q": "which coding tools can i use if i'm still in high school?",
+      "a": "start with github education if you meet its eligibility requirements.[^27][^39] chatgpt requires you to be {{products.chatgpt.minimum_age_by_country}}.[^products.chatgpt.minimum_age_by_country] anyone {{products.chatgpt.parent_permission}} needs a parent or guardian's permission.[^products.chatgpt.parent_permission]\n\nantigravity and ollama require you to be {{products.antigravity.minimum_age}}.[^products.antigravity.minimum_age][^products.ollama.minimum_age] kiro students has the same minimum age.[^products.kiro.student_age]\n\ncognition gives conflicting minimum ages for devin. its platform terms say {{products.devin.terms_minimum_age}}, while its privacy policy says {{products.devin.minimum_age}}.[^products.devin.terms_minimum_age][^products.devin.minimum_age] ask cognition which applies before signing up. kilo's minimum is {{products.kilo.minimum_age}}.[^products.kilo.minimum_age]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "github on completion allowances, chat credits and monthly resets",
+      "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github copilot plans and card requirements",
+      "url": "https://github.com/features/copilot/plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on signing in to copilot and viewing usage in vs code",
+      "url": "https://code.visualstudio.com/docs/setup/copilot",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github on disabling model training for individual copilot accounts",
+      "url": "https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on antigravity quotas, models and the usage command",
+      "url": "https://antigravity.google/docs/plans/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on antigravity account, age and country requirements",
+      "url": "https://antigravity.google/docs/faq/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google antigravity terms on interaction data and human review",
+      "url": "https://antigravity.google/terms/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on codex access by plan and where to find reset times",
+      "url": "https://learn.chatgpt.com/docs/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on training preferences for personal chatgpt and codex accounts",
+      "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kiro on how prompts consume credits and what happens at the free limit",
+      "url": "https://kiro.dev/docs/billing/related-questions/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "aws on kiro training data, storage regions and opt-out settings",
+      "url": "https://kiro.dev/docs/privacy-and-security/data-protection/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "devin desktop on daily and weekly allowances and the usage meter",
+      "url": "https://docs.devin.ai/desktop/accounts/quota",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cognition platform terms on minimum age, customer data and paid training opt-outs",
+      "url": "https://cognition.com/legal/platform-terms-of-service",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "jetbrains on selecting junie lite and what happens at capacity",
+      "url": "https://junie.jetbrains.com/docs/junie-lite.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "jetbrains air terms on generative model training and consent",
+      "url": "https://www.jetbrains.com/legal/docs/terms/jetbrains-ai-platform/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode on starting with hosted models without an account",
+      "url": "https://opencode.ai/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode on temporary model offers, hosting and training exceptions",
+      "url": "https://opencode.ai/docs/console/models/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kilo on its free model catalogue and cardless signup",
+      "url": "https://kilo.ai/landing/free-models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kilo on auto free, provider limits and background model charges",
+      "url": "https://kilo.ai/docs/getting-started/using-kilo-for-free",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kilo on free model selection and possible training use",
+      "url": "https://kilo.ai/docs/desktop/quickstart",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zed on the free personal editor and access through your own api keys",
+      "url": "https://zed.dev/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zed on which provider receives requests and applies its data policy",
+      "url": "https://zed.dev/docs/ai/privacy-and-security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ollama on choosing a local model during setup and memory requirements",
+      "url": "https://docs.ollama.com/quickstart",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ollama on local prompts and disabling cloud features",
+      "url": "https://docs.ollama.com/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on pausing inline suggestions in vs code",
+      "url": "https://code.visualstudio.com/docs/editing/ai-powered-suggestions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on explaining a selection of code in vs code",
+      "url": "https://code.visualstudio.com/docs/editing/copilot-smart-actions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github education on student eligibility, academic email and proof of enrollment",
+      "url": "https://docs.github.com/en/education/about-github-education/github-education-for-students/apply-to-github-education-as-a-student",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github on activating copilot student after verification and avoiding paid checkout",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kiro on eligible universities, verification and the end of student benefits",
+      "url": "https://kiro.dev/students/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github on setting a spending limit that stops usage",
+      "url": "https://docs.github.com/en/billing/how-tos/set-up-budgets",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ollama on downloading and running codegemma",
+      "url": "https://ollama.com/library/codegemma",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zed on discovering local ollama models and setting their context length",
+      "url": "https://zed.dev/docs/ai/use-a-local-model",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on the accounts that include claude code",
+      "url": "https://code.claude.com/docs/en/setup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github on where it stores and processes personal data",
+      "url": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on international processing and storage of personal data",
+      "url": "https://openai.com/policies/privacy-policy/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on international data processing",
+      "url": "https://policies.google.com/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cognition privacy policy on minimum age and international data processing",
+      "url": "https://cognition.com/legal/privacy-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kilo on personal information storage in germany and the us",
+      "url": "https://kilo.ai/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github on account age requirements outside the us",
+      "url": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zed on using a separately billed model provider",
+      "url": "https://zed.dev/docs/ai/use-api-access",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "jetbrains on detailed code collection by editor licence",
+      "url": "https://www.jetbrains.com/legal/docs/terms/product_data_collection/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ollama on local access without authentication and when sign-in is required",
+      "url": "https://docs.ollama.com/api/authentication",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on copilot chat and inline suggestions built into vs code",
+      "url": "https://code.visualstudio.com/updates/v1_116",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi on cursor becoming grok build",
+      "url": "https://grok.com/news/cursor-is-now-grok-build",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "jetbrains on junie cli command approvals and edits outside the project",
+      "url": "https://junie.jetbrains.com/docs/junie-cli.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "jetbrains on protected project files and permissions for outside edits",
+      "url": "https://junie.jetbrains.com/docs/action-allowlist-junie-cli.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode on default build permissions, external files and shell access",
+      "url": "https://opencode.ai/docs/permissions/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kilo on default file permissions and which shell commands run without approval",
+      "url": "https://kilo.ai/docs/getting-started/settings/auto-approving-actions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "jetbrains on previewing a revert and which later changes it includes",
+      "url": "https://junie.jetbrains.com/docs/slash-commands.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode on which files snapshots can restore and when git is required",
+      "url": "https://opencode.ai/docs/snapshots/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kilo on checkpoints and file recovery when rewinding a conversation",
+      "url": "https://kilo.ai/docs/code-with-ai/features/checkpoints",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ollama on the codegemma instruct variant and its chat command",
+      "url": "https://ollama.com/library/codegemma:instruct",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  }
+}

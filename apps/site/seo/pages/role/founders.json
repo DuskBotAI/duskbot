@@ -38,7 +38,8 @@
     "/use-cases/email-triage",
     "/use-cases/daily-briefing",
     "/ai-executive-assistant",
-    "/ai-employees"
+    "/ai-employees",
+    "/guides/claude-startup-program"
   ],
   "art": {
     "props": [

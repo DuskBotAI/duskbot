@@ -22,7 +22,8 @@
     "/ai-plans/claude",
     "/ai-plans/claude-pro-vs-max",
     "/ai-plans/claude-pro-vs-chatgpt-plus",
-    "/ai-plans/claude-code"
+    "/ai-plans/claude-code",
+    "/guides/claude-free-trial"
   ],
   "art": {
     "label": "Claude",

@@ -95,7 +95,7 @@ for claude code, run `claude auth status` in your terminal. [10] if you expected
 
 **both can. [schedule claude code](https://dusk.bot/guides/claude-code-routines) in anthropic's cloud or keep the hermes gateway on a machine that stays awake.** [25] [1]
 
-for a morning brief, run the gateway on a server or use hermes web. [1] [8] nous portal plus includes cloud hosting for $20 a month. [8] [8]
+for a morning brief, run the gateway on a server or use hermes web. [1] [8] nous portal plus includes cloud hosting for $20 a month. [8]
 
 on your own hermes desktop setup, open **Messaging → Telegram** and select **Create with QR**. scan the code in telegram. hermes links your account and restarts the gateway. [9]
 

@@ -6,11 +6,11 @@ url: https://dusk.bot/guides/perplexity-mcp
 
 # how do i set up perplexity mcp?
 
-for perplexity search in claude code, codex or cursor, add `https://api.perplexity.ai/mcp` as a remote server. [1] sign in through your browser or use an api key. [1]
+for perplexity search in claude code, codex or cursor (now grok build), [10] add `https://api.perplexity.ai/mcp` as a remote server. [1]
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/guides/perplexity-mcp#how-made)
 
-perplexity charges api rates either way. [1] to use another app's tools inside perplexity, open **plugins** and add that app's mcp server. [4]
+sign in through your browser or use an api key. [1] perplexity charges api rates either way. [1] to use another app's tools inside perplexity, open **plugins** and add that app's mcp server. [4]
 
 ## which perplexity mcp connection do i need?
 
@@ -133,7 +133,7 @@ return the official source for each.
 
 **does pro include api credits?** no. perplexity bills api usage separately, even on pro. [8] buy api credits first. some new api accounts get a one-time $10 credit that lasts 60 days. [9] **automatic top up** refills your balance when it drops below $2. leave it off if you want spending to stop. [9]
 
-the 4,000 bonus credits on [perplexity pro](https://dusk.bot/ai-plans/perplexity) cover computer tasks. [10] [11] open **billing** in the api console for actual charges. [3]
+the 4,000 bonus credits on [perplexity pro](https://dusk.bot/ai-plans/perplexity) cover computer tasks. [11] [12] open **billing** in the api console for actual charges. [3]
 
 ## how do i add an mcp server to perplexity?
 
@@ -189,8 +189,9 @@ no. computer can keep working after the mcp call stops waiting. call `read_threa
 7. [perplexity computer mcp authentication, credits and task status](https://docs.perplexity.ai/docs/getting-started/integrations/computer-mcp-server), checked 29 december 2026
 8. [perplexity subscription comparison and api credits](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you), checked 29 december 2026
 9. [perplexity help on api credits and automatic top-ups](https://www.perplexity.ai/help-center/en/articles/10354847-api-payment-and-billing), checked 29 december 2026
-10. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 29 december 2026
-11. [perplexity help on computer task credit usage](https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer), checked 29 december 2026
+10. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
+11. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 29 december 2026
+12. [perplexity help on computer task credit usage](https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer), checked 29 december 2026
 
 ## read next
 

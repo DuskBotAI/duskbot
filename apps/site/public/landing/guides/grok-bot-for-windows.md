@@ -60,7 +60,7 @@ see also: [grok bot review](https://dusk.bot/guides/grok-bot-review)
 
 ## what does the windows app add over my phone?
 
-**you need the desktop app to test a routine or recover the cloud computer.** [18] [18]
+**you need the desktop app to test a routine or recover the cloud computer.** [18]
 
 your phone can already show the same chats, take over the cloud computer and approve actions. use **Active** on a routine to pause or resume it. the same subscription covers both devices. [4]
 

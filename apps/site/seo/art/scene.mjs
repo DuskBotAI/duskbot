@@ -34,6 +34,7 @@ export const PROPS = {
 };
 // the objects each kind of page draws from, when its record names none
 const POOLS = {
+  mcp: ['s-plug', 's-server', 's-key', 'p-folder', 'p-magnifier', 's-parcel', 'p-chart', 's-notebook'],
   integration: ['s-plug', 'p-folder', 'p-bubbles', 's-parcel', 'p-chart', 's-key'],
   compare: ['s-signpost', 'p-magnifier', 'p-binoculars', 's-map'],
   guide: ['s-books', 's-map', 'p-magnifier', 's-notebook', 's-computer', 's-clock', 'p-shield', 's-signpost'],

@@ -1,0 +1,20 @@
+{
+ "/is-chatgpt-down": "2026-12-28",
+ "/is-claude-code-down": "2026-12-28",
+ "/is-claude-down": "2026-12-28",
+ "/is-codex-down": "2026-12-28",
+ "/is-copilot-down": "2026-12-28",
+ "/is-cursor-down": "2026-12-28",
+ "/is-deepseek-down": "2026-12-28",
+ "/is-gemini-down": "2026-12-28",
+ "/is-grok-bot-down": "2026-12-28",
+ "/is-grok-down": "2026-12-28",
+ "/is-mistral-down": "2026-12-28",
+ "/is-openai-down": "2026-12-28",
+ "/is-openrouter-down": "2026-12-28",
+ "/is-perplexity-down": "2026-12-28",
+ "/is-replit-down": "2026-12-28",
+ "/status": "2026-12-29",
+ "/tools/token-counter": "2026-12-28",
+ "/tools/usage-reset": "2026-12-28"
+}

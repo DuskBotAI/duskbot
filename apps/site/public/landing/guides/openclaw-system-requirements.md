@@ -112,13 +112,13 @@ look for `aarch64` from the first command. if you installed a 32-bit system, swi
 
 **yes, the default npm install skips the build.** [5]
 
-a git install needs more than 4 gb of memory and `pnpm` to build from source. [36] [36]
+a git install needs more than 4 gb of memory and `pnpm` to build from source. [36]
 
 building a docker image from source needs at least 6 gb of ram. if the build runs out of memory with exit code `137`, use the official prebuilt image. [41] [18]
 
 for a fresh [docker setup](https://dusk.bot/guides/openclaw-docker), you need git, docker desktop or docker engine, and docker compose v2. on a vps or public host, review docker's `DOCKER-USER` firewall chain first. [6]
 
-get the setup files and run these commands in the same shell. [42] [42]
+get the setup files and run these commands in the same shell. [42]
 
 ```
 git clone --depth 1 --branch main https://github.com/openclaw/openclaw.git

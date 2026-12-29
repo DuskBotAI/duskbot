@@ -10,7 +10,7 @@ to run openclaw with docker compose, clone `openclaw/openclaw` and enter its fol
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/openclaw-docker#how-made)
 
-run `export OPENCLAW_IMAGE="ghcr.io/openclaw/openclaw:latest"` before `./scripts/docker/setup.sh` to use the official image. [25] [25] finish setup, then use the gateway token from `.env` to sign in at `http://127.0.0.1:18789/` on that computer. [1] agent sandboxing stays off by default. [25]
+run `export OPENCLAW_IMAGE="ghcr.io/openclaw/openclaw:latest"` before `./scripts/docker/setup.sh` to use the official image. [25] finish setup, then use the gateway token from `.env` to sign in at `http://127.0.0.1:18789/` on that computer. [1] agent sandboxing stays off by default. [25]
 
 ## do i need docker to run openclaw?
 

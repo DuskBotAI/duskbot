@@ -29,8 +29,8 @@ see also: [openclaw heartbeat](https://dusk.bot/guides/openclaw-heartbeat)
 **use the main address ending in `/api/mcp` for read-only access.** home assistant added mcp in 2025.2. these steps follow its 2026.12.3 menus. [1]
 
 1. go to **Settings** > **System** > **AI**. on the **Model Context Protocol** card, select **Enable** if offered. **Model Context Protocol Client** works in the opposite direction. [1]
-2. beside **Main URL**, choose **Configure**. new setups expose every tool set and require an administrator account. on older setups those options may be off. [1] [1]
-3. turn off **Expose all AI tools**. under **AI tools**, choose only **Device control**. turn on **Read-only**, which is off by default. [1] [1]
+2. beside **Main URL**, choose **Configure**. new setups expose every tool set and require an administrator account. on older setups those options may be off. [1]
+3. turn off **Expose all AI tools**. under **AI tools**, choose only **Device control**. turn on **Read-only**, which is off by default. [1]
 4. choose **Copy URL** beside **Main URL**. skip `/api/mcp/assist` under **Individual URLs**. it offers only **Device control** but can still operate devices. [1]
 
 **Read-only** keeps only tools marked as making no changes. the broader **Home Assistant** tool set can still read every entity, even those you never exposed to voice assistants. [1] [2]
@@ -41,9 +41,9 @@ see also: [google assistant vs gemini](https://dusk.bot/vs/google-assistant-vs-g
 
 **keep locks, alarm panels, garage door openers and gates out of reach even after the first week.** share the garage door's binary sensor if you have one. it reports whether the door is open. the cover is the part that can move it. [2]
 
-by default, assist skips locks, alarm control panels and scripts. it automatically adds covers, including garage doors and gates. review scenes too, especially any that operate the door. [2] [2]
+by default, assist skips locks, alarm control panels and scripts. it automatically adds covers, including garage doors and gates. review scenes too, especially any that operate the door. [2]
 
-- as an administrator, go to **Settings** > **Voice assistants**. on the **Assist** card, turn off **Expose new entities**. it's on by default. turning it off leaves existing entries alone. [2] [2]
+- as an administrator, go to **Settings** > **Voice assistants**. on the **Assist** card, turn off **Expose new entities**. it's on by default. turning it off leaves existing entries alone. [2]
 - select the exposed entity count to see the **Expose** tab. choose **Enter selection mode**, select everything you want to hide and choose **Unexpose** twice. this also removes voice access through assist. [2]
 - missing the sensor? choose **Expose entities**, select the sensor and choose **Expose** followed by the count. [2]
 
@@ -103,7 +103,7 @@ see also: [openclaw on imessage](https://dusk.bot/guides/openclaw-imessage)
 
 **use a webhook if you have a service that can send the event.** openclaw's http webhooks are off by default. [7]
 
-[internal hooks](https://dusk.bot/guides/openclaw-hooks) run without a sandbox and get the gateway's file, network and environment access. review their code before enabling them. you don't need one here. [22] [22]
+[internal hooks](https://dusk.bot/guides/openclaw-hooks) run without a sandbox and get the gateway's file, network and environment access. review their code before enabling them. you don't need one here. [22]
 
 anyone with the hook token can start runs. keep the endpoint private and use https for remote calls. [7] [8] limit `hooks.allowedAgentIds` to an agent with restricted tools. omitting the list allows all agents. `[]` allows none. [23]
 

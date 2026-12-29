@@ -1,0 +1,275 @@
+{
+  "path": "/guides/claude-family-plan",
+  "type": "guide",
+  "title": "Claude family plan alternatives for two or four people",
+  "nav": "claude family plan",
+  "h1": "does claude have a family plan?",
+  "description": "Compare Claude costs for two or four adults, see who can share a bill and find out what a Team primary owner can export. Includes age and gift rules.",
+  "keyword": "claude family plan",
+  "keywords": [
+    "claude family plan",
+    "can i share claude with family",
+    "share claude account",
+    "claude plan for two people"
+  ],
+  "tags": [
+    "claude",
+    "pricing",
+    "subscriptions",
+    "privacy"
+  ],
+  "related": [
+    "/ai-plans/claude",
+    "/ai-plans/claude-team-and-enterprise",
+    "/guides/claude-free-plan",
+    "/guides/claude-discount",
+    "/guides/how-to-pronounce-claude"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "p-house",
+      "p-receipt"
+    ],
+    "bubble": "one bill for everyone?"
+  },
+  "og_line": "pay for the people who need pro.",
+  "answer": "**claude has no family plan as of 29 december 2026.**[^commands.claude-family.family_plan_availability] anthropic’s terms forbid sharing your account, even with family.[^commands.claude-family.account_sharing_rule] give each adult their own account. if only one person needs pro, keep everyone else on free.[^commands.claude-family.free_household_option] separate pro subscriptions mean separate bills.[^commands.claude-family.individual_billing] of these options, only team puts everyone on one bill.[^commands.claude-family.team_central_billing] it’s for businesses under anthropic’s commercial terms.[^4][^5]",
+  "table": {
+    "h": "how much does claude cost for two or four people?",
+    "intro": "separate pro subscriptions cost less than standard team seats at either billing interval.[^1][^2] team starts at {{plans.claude.team.min_seats}} seats.[^plans.claude.team.min_seats] its commercial terms exclude consumer use.[^4][^5] these are us prices before tax, as of 29 december 2026.[^1][^commands.claude-family.team_regional_pricing] annual plans charge the full year up front.[^commands.claude-family.billing_cycles]",
+    "cols": [
+      "setup",
+      "two adults",
+      "four adults"
+    ],
+    "rows": [
+      {
+        "label": "one pro, the rest on free",
+        "cells": [
+          "{{plans.claude.pro.month}} a month or {{plans.claude.pro.year}} a year[^plans.claude.pro.month]",
+          "{{plans.claude.pro.month}} a month or {{plans.claude.pro.year}} a year[^plans.claude.pro.month]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "separate pro plans, monthly",
+        "cells": [
+          "2 plans at {{plans.claude.pro.month}} each[^plans.claude.pro.month]",
+          "4 plans at {{plans.claude.pro.month}} each[^plans.claude.pro.month]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "separate pro plans, yearly",
+        "cells": [
+          "2 plans at {{plans.claude.pro.year}} each[^plans.claude.pro.year]",
+          "4 plans at {{plans.claude.pro.year}} each[^plans.claude.pro.year]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "team standard, monthly",
+        "cells": [
+          "2 seats at {{plans.claude.team.month}} each[^plans.claude.team.month]",
+          "4 seats at {{plans.claude.team.month}} each[^plans.claude.team.month]"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "team standard, yearly",
+        "cells": [
+          "$480 up front at {{plans.claude.team.year_month}} per seat per month[^plans.claude.team.year_month]",
+          "$960 up front at {{plans.claude.team.year_month}} per seat per month[^plans.claude.team.year_month]"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "gift subscriptions",
+        "cells": [
+          "unavailable to buy[^commands.claude-family.gift_purchase_availability]",
+          "unavailable to buy[^commands.claude-family.gift_purchase_availability]"
+        ],
+        "src": [
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "can i share my claude account with my family?",
+      "md": "**no, even if you take turns on the same computer.** section 2 of anthropic’s consumer terms says you may not “make your Account available to anyone else”.[^commands.claude-family.account_sharing_rule]\n\non a shared laptop, sign out before handing it over. separate browser profiles also help keep each person’s chats and connected apps apart. check the current consumer terms before changing how you share access.[^6]\n\nif your partner wants the holiday itinerary, you can share that conversation from your personal account. read back through it first. the recipient can see earlier messages, including anything personal you put in the chat.[^7]\n\nsharing a chat with specific people isn’t available in the mobile app yet.[^7] on the web, open the chat and choose **share**. under **people with access**, enter their email address and click **send**. they can read the snapshot with their own free account. later messages stay out until you update it.[^7]"
+    },
+    {
+      "h": "can my child use claude if i pay for it?",
+      "md": "**the minimum age is 18, or the local age for consenting to use the service if that’s higher.**[^commands.claude-family.minimum_age] a parent’s subscription doesn’t give a younger child permission to use the account.[^commands.claude-family.account_sharing_rule]\n\ncount eligible adults when you price the household. two parents and two children under 18 belong in the two-adult column.[^commands.claude-family.minimum_age]\n\nanthropic can disable your account if it sees signs that someone under 18 is using it.[^21] to get back in, follow the link in anthropic’s email and pass an age check with yoti or persona.[^21]\n\nsome us states require app stores to verify your age and share it with app developers.[^8] if an adult gets an age restriction on mobile, review the birth date on their apple or google account.\n\nif the account belongs to a family group through apple family sharing or google family link, a parent may have set the birth date when the account was created. apple or google support handles corrections.[^8]"
+    },
+    {
+      "h": "which claude plan should we get at home?",
+      "md": "**start with a separate free account for each eligible adult.** pay for the people who keep running out of usage or need a feature such as claude code.[^1]\n\n- **everyone asks occasional questions.** stay on the [claude free plan](/guides/claude-free-plan) while the five-hour and weekly limits suit you.[^commands.claude-family.free_household_option]\n- **one person uses claude for work every day.** put that person on pro. the others keep their own allowances and only the paying account gets pro features.[^commands.claude-family.free_household_option]\n- **several people need pro.** choose monthly or annual billing separately. someone using it for a short course can pay monthly while another person subscribes for the year.[^commands.claude-family.billing_cycles]\n\nhere are the totals before tax for separate pro plans and standard team seats.[^1][^2]\n\n```text\npro, monthly\n2 × {{plans.claude.pro.month}} = $40\n4 × {{plans.claude.pro.month}} = $80\n\npro, yearly\n2 × {{plans.claude.pro.year}} = $400\n4 × {{plans.claude.pro.year}} = $800\n\nteam standard, monthly\n2 × {{plans.claude.team.month}} = $50\n4 × {{plans.claude.team.month}} = $100\n\nteam standard, yearly\n2 × 12 × {{plans.claude.team.year_month}} = $480\n4 × 12 × {{plans.claude.team.year_month}} = $960\n```\n\nannual pro breaks even after ten monthly payments. here’s what a full year of annual billing saves before tax.[^plans.claude.pro.year]\n\n```text\n2 adults    2 × (12 × {{plans.claude.pro.month}} - {{plans.claude.pro.year}}) = $80\n4 adults    4 × (12 × {{plans.claude.pro.month}} - {{plans.claude.pro.year}}) = $160\n```\n\nlook at **settings** → **usage** on each account before you [choose a paid plan](/ai-plans/claude).[^1] each person needs to be in a supported location. anthropic also requires a phone number from a supported location to create an account.[^9]\n\npro renews automatically. to upgrade on the web, open **settings** → **billing** → **upgrade plan** → **get pro plan** and choose your billing interval.[^9]"
+    },
+    {
+      "h": "can two people get one claude team bill with different email addresses?",
+      "md": "**yes, if you’re running a business together.** team puts billing and access under one organization.[^commands.claude-family.team_central_billing] anthropic places team under its commercial terms, which exclude consumer use.[^4][^5]\n\nthe person creating the team needs a business email address. everyone you invite needs an address on an allowed domain. the owner can add other domains, including gmail, yahoo and hotmail.[^10][^11]\n\nif an invitation fails because of the domain, an owner can fix that under **organization settings** → **organization and access** → **add or edit domains**. enter the domain, click **+**, then **save**.[^11]\n\neach seat belongs to one person.[^commands.claude-family.team_named_seats] a standard seat gets 1.25 times pro’s allowance per session, plus a weekly limit.[^commands.claude-family.team_standard_usage] you can’t give your partner the usage you have left.[^commands.claude-family.team_usage_transfer]\n\ncompare [team and enterprise](/ai-plans/claude-team-and-enterprise) if you need more control over a business workspace. team supports domain verification and single sign-on, but leaves out domain capture.[^commands.claude-family.team_domain_verification][^commands.claude-family.team_domain_capture]"
+    },
+    {
+      "h": "are my chats private on claude team?",
+      "md": "**other members can’t see your chats by default. the primary owner can export conversations.**[^12][^14]\n\nyou can share a classic project so others can use its files and instructions. your chats inside it stay private from other members unless you share them separately.[^commands.claude-family.team_project_sharing][^13]\n\non team, chat invitations stay inside your organization by default.[^12] if your partner isn’t a member, an owner or primary owner must turn on **share chats externally** before you can invite them by email.[^7]\n\nwhoever pays the bill may have more access than you expect.\n\n- **admins** can see each member’s seat type in the **tier** column in **organization settings** → **members**.[^commands.claude-family.team_admin_seat_visibility]\n- **owners and the primary owner** can see usage analytics, including who has the most chats.[^commands.claude-family.team_usage_visibility][^15] they also control purchases under **organization settings** → **billing**.[^commands.claude-family.team_billing_permissions]\n- **the primary owner alone** can request the whole team’s data export.[^commands.claude-family.team_data_exports] it includes conversation data.[^14] anthropic’s incognito guide says organization exports include even incognito chats.[^20] assume your private team chats are in the export too.\n\nbefore upgrading, know that you can’t move content back out of the organization into a personal account. if you bought your personal subscription directly from anthropic, upgrading in place cancels it automatically and you get a prorated refund.[^10]\n\nchoose **keep your personal account separate** to leave your existing chats there. your personal subscription will also keep running. this checkbox only appears when you can upgrade in place.[^10]"
+    },
+    {
+      "h": "does claude use our chats for training?",
+      "md": "**on free and pro, model training is opt-out.**[^6] on team, anthropic doesn’t train on your content by default.[^commands.claude-family.team_training_default]\n\non each personal account, open **settings** → **privacy** and turn off **help improve our ai models** to opt out.[^17] feedback and conversations flagged for safety review can still be used for training.[^6]\n\nanthropic can transfer personal account data to servers in the us or other countries.[^16] it stores commercial customer data in the us and may process it in the us, europe, asia or australia.[^18]"
+    },
+    {
+      "h": "can i gift claude, and how do i redeem a gift?",
+      "md": "**you can’t buy a new claude gift subscription as of 29 december 2026.** anthropic has stopped selling gifts for now. this applies to every account, and there’s no announced return date.[^commands.claude-family.gift_purchase_availability]\n\nif you already bought a gift, it expires 365 days after purchase. recipients can’t stack gifts.[^commands.claude-family.gift_expiration] anyone paying through apple or google play must wait for that subscription to end. the gift can expire in the meantime.[^commands.claude-family.gift_mobile_restriction]\n\n1. open the gift email or link in a browser and select **redeem your gift**.[^commands.claude-family.gift_redemption]\n2. sign in to the account that should receive the gift, or create one. confirm the redemption. you don’t need a credit card.[^commands.claude-family.gift_redemption][^3]\n3. if you have a code instead, enter it on the web at `claude.ai/gift/redeem`.[^commands.claude-family.gift_redemption]\n\nalready paying for pro on the web? a pro gift normally becomes credit toward your next invoices. your renewal date stays the same, so an annual subscriber may wait until the next yearly bill to see the saving.[^19]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "if my partner hits a claude team limit, do i have to stop too?",
+      "a": "you can keep going when your partner reaches their personal limit. some team plans also have shared daily and weekly limits.[^commands.claude-family.team_shared_limits] if you hit a shared limit, claude automatically draws on usage credits when enabled. otherwise everyone waits for the reset, even with personal usage left.[^commands.claude-family.team_shared_limit_behavior]"
+    },
+    {
+      "q": "does an incognito chat stay out of a team data export?",
+      "a": "no. incognito chats stay out of your visible history and claude’s memory, but team exports include them. anthropic retains them for 30 days by default.[^20]"
+    },
+    {
+      "q": "can i redeem a claude gift with a different email address?",
+      "a": "yes. the account you redeem the gift on can have a different address from the one that received the email. make sure you’re signed in to the intended account before confirming.[^19]"
+    },
+    {
+      "q": "what happens if i redeem a max gift while paying for pro?",
+      "a": "on a web subscription, max starts immediately and unused pro time becomes account credit. pro usually restarts when the gift ends. if your pro plan is yearly, it restarts with a charge for a full year, less any remaining account credit.[^19]\n\nto avoid the next charge, [cancel pro](/guides/cancel-claude-subscription) under **settings** → **billing** on claude.ai in a web browser at least 24 hours before the gift ends. you keep the remaining gift time.[^19]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic’s claude plans, prices and feature comparison",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on team pricing, seat minimums and usage limits",
+      "url": "https://support.claude.com/en/articles/9266767-what-is-the-team-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on buying a claude gift subscription",
+      "url": "https://support.claude.com/en/articles/12938627-how-to-gift-a-claude-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s legal center on which terms cover team plans",
+      "url": "https://www.anthropic.com/legal",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s commercial terms of service",
+      "url": "https://www.anthropic.com/legal/commercial-terms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s consumer terms, sections 2 and 4 on account access and training",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on sharing a chat with specific people",
+      "url": "https://support.claude.com/en/articles/16762496-share-a-chat-with-specific-people",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on minimum age and mobile account restrictions",
+      "url": "https://support.claude.com/en/articles/13117299-minimum-age-requirement-access-restriction",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on pro signup, renewal and supported locations",
+      "url": "https://support.claude.com/en/articles/8325609-how-do-i-sign-up-for-the-pro-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on team signup requirements and keeping a personal account separate",
+      "url": "https://support.claude.com/en/articles/9267247-get-started-with-the-team-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on adding allowed email domains to a team",
+      "url": "https://support.claude.com/en/articles/13325567-account-management-faqs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on default chat privacy and sharing controls",
+      "url": "https://support.claude.com/en/articles/10593882-share-and-unshare-chats",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on project visibility and private conversations",
+      "url": "https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on what an organization’s data export contains",
+      "url": "https://support.claude.com/en/articles/13346720-export-your-organization-s-data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on team usage analytics and member activity",
+      "url": "https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s privacy policy on international data transfers",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on changing personal model training settings",
+      "url": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on commercial data storage and processing locations",
+      "url": "https://privacy.claude.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on redeeming gifts and existing subscription credits",
+      "url": "https://support.claude.com/en/articles/12938695-how-to-redeem-a-claude-gift-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on incognito chats and organization exports",
+      "url": "https://support.claude.com/en/articles/12260368-use-incognito-chats",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on age checks, account restrictions and restoring access",
+      "url": "https://support.claude.com/en/articles/15171100-age-assurance-on-claude",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (4 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

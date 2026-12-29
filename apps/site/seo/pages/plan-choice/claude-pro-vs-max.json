@@ -23,7 +23,8 @@
     "/ai-plans/claude",
     "/ai-plans/is-claude-max-worth-it",
     "/ai-plans/is-claude-pro-worth-it",
-    "/ai-plans/claude-limits"
+    "/ai-plans/claude-limits",
+    "/guides/claude-usage-credits"
   ],
   "art": {
     "label": "Claude",

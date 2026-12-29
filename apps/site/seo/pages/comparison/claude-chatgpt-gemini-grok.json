@@ -21,7 +21,8 @@
     "/ai-plans/gemini-limits",
     "/guides/chatgpt-scheduled-tasks",
     "/vs/antigravity-vs-claude-code",
-    "/ai-plans/grok-limits"
+    "/ai-plans/grok-limits",
+    "/guides/claude-artifacts"
   ],
   "connectors": [],
   "competitor": {

@@ -54,17 +54,17 @@ Vale prestar atenção ao aviso na tela. Se a conversa atingiu o limite de compr
 
 Para entender uma mensagem de erro ou revisar uma função, comece pelo chat. Cole o trecho de código, diga o que esperava que acontecesse e explique o que deu errado.
 
-Se quiser trabalhar direto no terminal ou em editores como VS Code e Cursor, o Claude Code está incluído nas assinaturas individuais Pro, Max e Ultra. O chat e o Claude Code consomem a mesma cota do plano. [4]
+Se quiser trabalhar direto no terminal ou em editores como VS Code e Cursor (agora Grok Build), [4] o Claude Code está incluído nas assinaturas individuais Pro, Max e Ultra. O chat e o Claude Code consomem a mesma cota do plano. [5]
 
-Ao [instalar o Claude Code](https://dusk.bot/pt-br/instalar-claude-code), entre com a conta da assinatura. Se a variável `ANTHROPIC_API_KEY` estiver configurada no computador, a ferramenta usará a chave e o consumo será cobrado pela API. [4] Antes de usar uma chave de API, veja [como funciona a cobrança do Claude Code](https://dusk.bot/pt-br/claude-code-preco).
+Ao [instalar o Claude Code](https://dusk.bot/pt-br/instalar-claude-code), entre com a conta da assinatura. Se a variável `ANTHROPIC_API_KEY` estiver configurada no computador, a ferramenta usará a chave e o consumo será cobrado pela API. [5] Antes de usar uma chave de API, veja [como funciona a cobrança do Claude Code](https://dusk.bot/pt-br/claude-code-preco).
 
 ## Como controlar o uso das conversas no treinamento
 
 **Você pode desativar o uso das conversas para melhorar o Claude mesmo no plano gratuito.** [2]
 
-Nas configurações de privacidade, desative a opção de melhoria do modelo. A central de ajuda em inglês chama essa opção de “Model Improvement”. As conversas anônimas ficam fora desse treinamento mesmo com a opção ativada. [5]
+Nas configurações de privacidade, desative a opção de melhoria do modelo. A central de ajuda em inglês chama essa opção de “Model Improvement”. As conversas anônimas ficam fora desse treinamento mesmo com a opção ativada. [6]
 
-Há duas ressalvas. A Anthropic pode analisar conversas sinalizadas para revisão de segurança e usá-las para treinar modelos de proteção. Além disso, se você avaliar uma resposta pelos botões de aprovação ou reprovação, a empresa poderá guardar a conversa inteira por até 5 anos e usá-la em treinamento. [5]
+Há duas ressalvas. A Anthropic pode analisar conversas sinalizadas para revisão de segurança e usá-las para treinar modelos de proteção. Além disso, se você avaliar uma resposta pelos botões de aprovação ou reprovação, a empresa poderá guardar a conversa inteira por até 5 anos e usá-la em treinamento. [6]
 
 ## Quando vale a pena pagar pelo Claude Pro
 
@@ -75,11 +75,11 @@ O Pro faz sentido quando as interrupções atrapalham o trabalho com frequência
 | Plano | Brasil | EUA |
 | --- | --- | --- |
 | Free | Grátis | US$ 0 [2] |
-| Pro | R$ 110 [6] | US$ 20 [2] |
+| Pro | R$ 110 [7] | US$ 20 [2] |
 
-Os valores em reais vêm do Custos de IA, um site independente, e foram consultados em dezembro de 2026. Confira o preço na tela de assinatura antes de pagar. [6] A Anthropic publica os valores em dólares sem os impostos aplicáveis. [2]
+Os valores em reais vêm do Custos de IA, um site independente, e foram consultados em dezembro de 2026. Confira o preço na tela de assinatura antes de pagar. [7] A Anthropic publica os valores em dólares sem os impostos aplicáveis. [2]
 
-Pela referência brasileira, 12 mensalidades do Pro somam R$ 1.320. A assinatura anual sai por R$ 1.100, uma economia de R$ 220. [6]
+Pela referência brasileira, 12 mensalidades do Pro somam R$ 1.320. A assinatura anual sai por R$ 1.100, uma economia de R$ 220. [7]
 
 Se ainda não sabe com que frequência vai atingir o limite, experimente o Free antes de assumir o compromisso anual. Para comparar as outras assinaturas, consulte os [preços do Claude no Brasil](https://dusk.bot/pt-br/claude-preco).
 
@@ -106,8 +106,9 @@ A Anthropic exige que você tenha pelo menos 18 anos para usar o Claude, inclusi
 1. [Anthropic, primeiros passos e limites do Claude gratuito (em inglês)](https://support.claude.com/en/articles/8114491-get-started-with-claude), acesso em 29 de dezembro de 2026
 2. [Anthropic, preços e recursos dos planos do Claude (em inglês)](https://claude.com/pricing), acesso em 29 de dezembro de 2026
 3. [Anthropic, como funcionam os limites de uso e comprimento](https://support.claude.com/pt/articles/11647753), acesso em 29 de dezembro de 2026
-4. [Anthropic, uso do Claude Code nos planos Pro, Max e Ultra (em inglês)](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), acesso em 29 de dezembro de 2026
-5. [Anthropic, uso de dados no treinamento de modelos (em inglês)](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training), acesso em 29 de dezembro de 2026
-6. [Custos de IA, levantamento independente dos preços do Claude no Brasil](https://custosdeia.com.br/quanto-custa-claude/), acesso em 29 de dezembro de 2026
+4. [SpaceXSI, mudança de nome do Cursor para Grok Build (em inglês)](https://grok.com/news/cursor-is-now-grok-build), acesso em 29 de dezembro de 2026
+5. [Anthropic, uso do Claude Code nos planos Pro, Max e Ultra (em inglês)](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), acesso em 29 de dezembro de 2026
+6. [Anthropic, uso de dados no treinamento de modelos (em inglês)](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training), acesso em 29 de dezembro de 2026
+7. [Custos de IA, levantamento independente dos preços do Claude no Brasil](https://custosdeia.com.br/quanto-custa-claude/), acesso em 29 de dezembro de 2026
 
 Os preços são lidos automaticamente todos os dias nas páginas citadas em Fontes. Se um deles muda lá, muda aqui também. Os preços do Claude em reais vêm de um site independente, não da Anthropic, e podem demorar mais para mudar. O texto foi escrito por uma IA, e outras duas revisaram o português e os fatos. Encontrou um erro? Escreva para hello@dusk.bot

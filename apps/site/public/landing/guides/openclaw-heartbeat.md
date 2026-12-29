@@ -6,7 +6,7 @@ url: https://dusk.bot/guides/openclaw-heartbeat
 
 # what happened to openclaw heartbeat?
 
-openclaw replaced heartbeat with automation jobs. it no longer reads `HEARTBEAT.md` at runtime. [23] [23]
+openclaw replaced heartbeat with automation jobs. it no longer reads `HEARTBEAT.md` at runtime. [23]
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/openclaw-heartbeat#how-made)
 

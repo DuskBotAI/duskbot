@@ -25,7 +25,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 **devin pro adds cloud agents and access to every model.** it also raises your agent quota. if you mainly use tab completions and inline edits, stay on free. devin puts no limit on either feature. [1]
 
-see also: [cursor pricing](https://dusk.bot/ai-plans/cursor)
+see also: [cursor (grok build) pricing](https://dusk.bot/ai-plans/cursor)
 
 ## how much does devin teams cost for five developers?
 

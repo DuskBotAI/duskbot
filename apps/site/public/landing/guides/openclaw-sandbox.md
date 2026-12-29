@@ -54,7 +54,7 @@ node_modules/openclaw/scripts/sandbox-image-build.sh
 scripts/sandbox-setup.sh
 ```
 
-**skills that need node fail in the default image.** it doesn't include node. [27] from a source checkout, run `scripts/sandbox-common-setup.sh` and set `agents.defaults.sandbox.docker.image` to `"openclaw-sandbox-common:trixie-slim"`. [27] [27] or install node with `docker.setupCommand` if your sandbox allows package installs. [7] [21]
+**skills that need node fail in the default image.** it doesn't include node. [27] from a source checkout, run `scripts/sandbox-common-setup.sh` and set `agents.defaults.sandbox.docker.image` to `"openclaw-sandbox-common:trixie-slim"`. [27] or install node with `docker.setupCommand` if your sandbox allows package installs. [7] [21]
 
 see also: [openclaw safety](https://dusk.bot/guides/is-openclaw-safe)
 

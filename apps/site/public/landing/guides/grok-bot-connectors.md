@@ -63,7 +63,7 @@ if google says **Your admin needs to review Grok**, request access from your goo
 
 1. the admin goes to `https://cursor.com/v2/grok-bot?focus=grok-bot-slack` and chooses **Enable** on **Enable Slack for main Bots**. [3]
 2. slack offers **Allow** or **Request to install**. if the row says **Waiting for a Slack admin**, choose **Finish install** after approval. [3]
-3. message `@Bot` privately or tag it in a thread. your first message prompts you to link slack to your grok bot account. [20] [20]
+3. message `@Bot` privately or tag it in a thread. your first message prompts you to link slack to your grok bot account. [20]
 
 when you ask grok bot to post through the slack connector, it posts as you. [17] outgoing messages start as drafts by default. on desktop, review the **Needs approval** card and choose **Send message** or **Discard**. [21] [8]
 
@@ -75,7 +75,7 @@ when you ask grok bot to post through the slack connector, it posts as you. [17]
 
 grok build's enterprise logging reference mentions discord channels, threads and direct messages reached through a connector. it doesn't say who can install one or where to get it. [5]
 
-if you need a shared chat today, [team bots](https://dusk.bot/guides/grok-bot-for-teams) work in slack and microsoft teams. you need a team or enterprise plan and at least one teammate. [22] [22]
+if you need a shared chat today, [team bots](https://dusk.bot/guides/grok-bot-for-teams) work in slack and microsoft teams. you need a team or enterprise plan and at least one teammate. [22]
 
 see also: [grok bot marketplace](https://dusk.bot/guides/grok-bot-marketplace)
 
@@ -115,7 +115,7 @@ blocking a connector leaves the service's website reachable. the cloud computer 
 
 **grok build holds your oauth token on its connector backend. the bot can use the app without seeing the token.** [1] [25]
 
-every bot on your account can use a connected app. [17] your primary bot can read it during check-ins without asking. muting notifications leaves those reads on. disconnecting the app removes access for every bot. [26] [26]
+every bot on your account can use a connected app. [17] your primary bot can read it during check-ins without asking. muting notifications leaves those reads on. disconnecting the app removes access for every bot. [26]
 
 when a bot removes an app, everything the app added goes with it and you’re signed out. you can't remove apps your team requires. [17]
 

@@ -78,7 +78,7 @@ see also: [openclaw vs n8n](https://dusk.bot/vs/openclaw-vs-n8n)
 
 **the self-hosted app costs $0 a month.** the foundation sells no hosted plan. [1] add any [server rental](https://dusk.bot/alternatives/openclaw-hosting) and the cost of the model you choose. [19] [5]
 
-a rented server needs at least 1 vcpu, 1 gb of ram and about 500 mb of disk space. openclaw recommends 2 gb of ram or more. [34] [34]
+a rented server needs at least 1 vcpu, 1 gb of ram and about 500 mb of disk space. openclaw recommends 2 gb of ram or more. [34]
 
 - **model use.** you can run a local model, sign in with a supported subscription or pay for api use. [1] [3] replies and tool calls drive the [model bill](https://dusk.bot/ai-plans/openclaw). some web search providers charge separately. [5]
 - **background work.** the built-in **Proactive check** starts off. [35] on a personal install, private chat recall is on by default unless you isolate direct messages. openai, the default embedding provider, can charge for indexing eligible chats before your first search. [36] [37]

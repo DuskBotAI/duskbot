@@ -21,7 +21,8 @@
     "/ai-plans/claude-pro-vs-chatgpt-plus",
     "/ai-plans/claude",
     "/ai-plans/chatgpt",
-    "/ai-plans/claude-code-vs-codex"
+    "/ai-plans/claude-code-vs-codex",
+    "/guides/can-claude-generate-images"
   ],
   "connectors": [],
   "competitor": {

@@ -24,7 +24,8 @@
     "/ai-plans/claude",
     "/ai-plans/claude-code",
     "/ai-plans/claude-limits",
-    "/ai-plans/chatgpt"
+    "/ai-plans/chatgpt",
+    "/guides/claude-family-plan"
   ],
   "art": {
     "label": "Claude",

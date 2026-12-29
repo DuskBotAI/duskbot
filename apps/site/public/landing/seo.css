@@ -161,6 +161,22 @@
 .seo-ba .code { margin: 0; } .seo-ba pre code { white-space: pre-wrap; }
 
 /* checklist, mistakes, tip */
+/* an mcp server's setup, one row per app: the first is open, the rest open on a tap */
+/* the hub's table of every server */
+.seo-servers .table { margin-top: 18px; border-radius: var(--r-l); }
+.seo-app { margin: 0 0 8px; border-radius: var(--r-l); background: var(--wash); interpolate-size: allow-keywords; }
+.seo-app summary { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 18px; font-size: 16.5px; line-height: 1.3; font-weight: 550; color: var(--ink); cursor: pointer; list-style: none; border-radius: var(--r-l); }
+.seo-app summary::-webkit-details-marker { display: none; }
+.seo-app summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.seo-app summary .i { flex: none; margin-left: auto; transition: rotate 0.25s var(--pop); }
+.seo-app[open] summary .i { rotate: 180deg; }
+.seo-app > :not(summary) { margin: 0 18px 14px; }
+.seo-app > p { font-size: 15.5px; color: var(--ink-2); font-weight: 500; }
+.seo-app[open] { padding-bottom: 6px; }
+.seo-app .code, .seo-app > p code { background: var(--bg); }
+/* a command stays on its line and scrolls: broken after its dashes it reads as another one */
+.seo-app pre code { white-space: pre; }
+.seo-app:last-of-type { margin-bottom: 24px; }
 .seo-check { list-style: none; display: grid; gap: 8px; }
 .seo-check li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; padding: 10px 14px; border-radius: var(--r-m); background: var(--wash); }
 .seo-check .i { width: 18px; height: 18px; margin-top: 3px; color: var(--green); }

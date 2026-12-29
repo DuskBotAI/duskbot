@@ -109,7 +109,7 @@ to see your ai usage in the app, open **settings → usage** at the top right. [
 find the submission deadline in this file. return the date, time and time zone. quote the sentence that gives the deadline. flag any missing detail.
 ```
 
-if you want to build a reading list from your editor, connect [google's notebooklm mcp server](https://dusk.bot/guides/notebooklm-mcp) to claude code or cursor. [5] use the same personal account and cloud project as above. [5]
+if you want to build a reading list from your editor, connect [google's notebooklm mcp server](https://dusk.bot/guides/notebooklm-mcp) to claude code or cursor (now grok build). [5] [15] use the same personal account and cloud project as above. [5]
 
 point the client at `https://notebook.googleapis.com/mcp` and use the notebook oauth scope. [5] send both `Authorization: Bearer $ACCESS_TOKEN` and `x-goog-user-project: $PROJECT_ID`. [5]
 
@@ -163,6 +163,7 @@ the recipient needs the cloud notebooklm user role in your google cloud project.
 12. [google's notebook plans and name change](https://notebook.google/plans), checked 29 december 2026
 13. [google cloud on gemini notebook for enterprise](https://cloud.google.com/resources/notebooklm-enterprise), checked 29 december 2026
 14. [google help on finding notebook usage and weekly limits](https://support.google.com/gemininotebook/answer/17670842?hl=en&co=GENIE.Platform%3DDesktop), checked 29 december 2026
+15. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
 
 ## read next
 

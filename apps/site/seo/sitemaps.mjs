@@ -38,6 +38,9 @@ export function writeSitemaps({ site, SITE_URL, built, cohorts, today = localDay
     files.push([name, list.reduce((m, p) => (next[p.address].lastmod > m ? next[p.address].lastmod : m), '')]);
   }
   fs.writeFileSync(path.join(site, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${files.map(([name, lastmod]) => `  <sitemap><loc>${SITE_URL}/sitemaps/${name}.xml</loc><lastmod>${lastmod}</lastmod></sitemap>`).join('\n')}\n</sitemapindex>\n`);
+  // the status pages' own dates. the server moves the ones in status.xml to the day of the newest incident, and the loop has to
+  // tell that from a newer deploy (seo/loop/ship.mjs)
+  if (groups.has('status')) fs.writeFileSync(path.join(dir, 'built.json'), `${JSON.stringify(Object.fromEntries(groups.get('status').map((p) => [p.address, next[p.address].lastmod])), null, 1)}\n`);
   return files.map(([name]) => name);
 }
 
@@ -54,7 +57,7 @@ export function robotsTxt(SITE_URL) {
 // grouped by what it is for. facts only: nothing in it is addressed to an assistant. pages are { address, title,
 // description, group }; an seo page that sits at the root is a guide
 const LLMS_FIRST = ['/facts', '/pricing', '/download', '/agents-when-laptop-closed', '/use-your-ai-subscription', '/alternatives/grok-bot'];
-const LLMS_FOLDERS = [['alternatives', 'alternatives and comparisons'], ['vs', 'alternatives and comparisons'], ['integrations', 'integrations'], ['use-cases', 'use cases'], ['for', 'use cases'], ['routines', 'routines to copy'], ['glossary', 'glossary'], ['tools', 'free tools']];
+const LLMS_FOLDERS = [['alternatives', 'alternatives and comparisons'], ['vs', 'alternatives and comparisons'], ['integrations', 'integrations'], ['mcp', 'mcp servers, one at a time'], ['use-cases', 'use cases'], ['for', 'use cases'], ['routines', 'routines to copy'], ['glossary', 'glossary'], ['tools', 'free tools']];
 const LEGAL = ['/terms', '/privacy', '/cookies', '/refunds', '/acceptable-use', '/subprocessors', '/license', '/security', '/delete-account'];
 export function llmsTxt(SITE_URL, pages) {
   const line = (p) => `- [${p.title}](${SITE_URL}${p.address})${p.description ? `: ${p.description}` : ''}`;

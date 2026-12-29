@@ -16,7 +16,7 @@ run the installer for your system, then type `grok` in your project folder. [1] 
 
 both tools respond to `grok --version`. [3] [2] match the installation source to the project before you enter credentials.
 
-on free, sign in with your account. the plan includes limited grok build requests and excludes grok api access. [14] [14] superagent's tool needs a key and sends requests to the grok api. [2]
+on free, sign in with your account. the plan includes limited grok build requests and excludes grok api access. [14] superagent's tool needs a key and sends requests to the grok api. [2]
 
 | what to compare | official grok build | community grok-cli |
 | --- | --- | --- |
@@ -102,7 +102,7 @@ automatic approval lets grok run shell commands and change files without asking.
 
 once you use it up, further requests draw from additional usage credits. [8] check your balance and auto top-up settings before continuing. [19]
 
-the x subscription's plus plan includes grok build. [14] it costs $8 monthly or $80 annually. [20] [20] [compare the grok plans](https://dusk.bot/ai-plans/grok) if you need more usage.
+the x subscription's plus plan includes grok build. [14] it costs $8 monthly or $80 annually. [20] [compare the grok plans](https://dusk.bot/ai-plans/grok) if you need more usage.
 
 watch which model you pick in `/model`. [3] third-party models are available on premium, super and ultra. [21] they draw from prepaid credits at api list prices from the first request. [22] [8]
 

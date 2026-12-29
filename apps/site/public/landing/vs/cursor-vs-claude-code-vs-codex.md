@@ -150,7 +150,7 @@ yes. openai plans to leave existing installations working. support for the chatg
 34. [grok build docs: sandbox](https://docs.grok.com/build/features/sandbox), checked 28 december 2026
 35. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 28 december 2026
 36. [codex repository: readme](https://raw.githubusercontent.com/openai/codex/main/README.md), checked 28 december 2026
-37. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 28 december 2026
+37. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
 38. [codex docs: authentication](https://learn.chatgpt.com/docs/auth), checked 28 december 2026
 39. [grok build docs: cloud agents](https://docs.grok.com/build/agents-window/help/ai-features/cloud-agents), checked 28 december 2026
 40. [codex docs: workspace model availability](https://learn.chatgpt.com/docs/enterprise/workspace-model-availability), checked 28 december 2026

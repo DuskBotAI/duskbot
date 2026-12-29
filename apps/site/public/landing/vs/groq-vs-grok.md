@@ -45,7 +45,7 @@ open [grok.com](https://grok.com) and sign in with the account you use on your p
 
 already on x? select the **grok icon in the navigation bar**. [13] if you're looking for an alternative to another chat app, compare [grok with chatgpt](https://dusk.bot/vs/grok-vs-chatgpt).
 
-went the other way? if a tutorial asks for `GROQ_API_KEY`, open **API Keys** in the groq console. [3] for the available models, follow **Docs → Getting Started → Models**. [3] [3]
+went the other way? if a tutorial asks for `GROQ_API_KEY`, open **API Keys** in the groq console. [3] for the available models, follow **Docs → Getting Started → Models**. [3]
 
 ## can you run grok on groq?
 

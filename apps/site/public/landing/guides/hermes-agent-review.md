@@ -48,7 +48,7 @@ hermes can save preferences and update skills in the background without asking. 
 
 ## how do i make hermes ask before risky commands and messages?
 
-**use `manual` for flagged commands and a separate rule for the `send_message` tool.** [18] [18]
+**use `manual` for flagged commands and a separate rule for the `send_message` tool.** [18]
 
 on a standard mac or linux install, edit `~/.hermes/config.yaml` as shown below. if you already have an `approvals` section, merge the settings into it. [1]
 
@@ -94,7 +94,7 @@ the same model can propose a command and judge it in a separate call. side jobs 
 - **change the reviewer.** run `hermes model` and choose **Configure auxiliary models**. find `approval` showing `auto / main model`. pick a provider and model, then start a new chat. [2] [3]
 - **[run a local model](https://dusk.bot/guides/best-model-for-hermes-agent).** in hermes desktop, choose **Settings → Providers → Local Models**. click **Install runtime**. look for **Fits your GPU**. if you see **Too big for this machine**, choose a smaller model. click **Download**, then **Use** and start a new chat. [8]
 
-the mac desktop bundle needs apple silicon and macos 13 or later. the windows bundle needs windows 11 22h2 or later. [25] [25]
+the mac desktop bundle needs apple silicon and macos 13 or later. the windows bundle needs windows 11 22h2 or later. [25]
 
 ## will hermes keep working after i log out?
 
@@ -122,7 +122,7 @@ if you only need drafts while you work, start on your computer. hermes has no so
 
 in nous portal, choose **Deploy Hermes** and pick a name, region and model. cloud memory stays with the hosted agent. [10] deployment needs an active subscription or at least $2 in credits. [10]
 
-as of 29 december 2026, [nous portal plus](https://dusk.bot/ai-plans/hermes-agent) includes hosting and model usage for $20 a month. [4] [4] usage limits reset daily, weekly and monthly. [4]
+as of 29 december 2026, [nous portal plus](https://dusk.bot/ai-plans/hermes-agent) includes hosting and model usage for $20 a month. [4] usage limits reset daily, weekly and monthly. [4]
 
 each paid plan includes one cloud machine, up to these limits. [4]
 

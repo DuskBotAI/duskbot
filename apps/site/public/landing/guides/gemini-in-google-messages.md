@@ -43,8 +43,8 @@ for the assistant on the rest of your phone, see [how to turn off gemini](https:
 if you can't find gemini in either place, go through these requirements.
 
 - **phone.** use an android phone, update google messages through google play and turn on rcs chats. [1]
-- **account.** you need to be at least 18 and manage your personal google account yourself. [1] [1] google excludes workspace accounts and accounts that family link manages. [1]
-- **country and language.** google lists over 165 countries, including the us, uk, canada and india. [1] [1] your phone also needs a supported language, such as english, spanish or hindi. [1]
+- **account.** you need to be at least 18 and manage your personal google account yourself. [1] google excludes workspace accounts and accounts that family link manages. [1]
+- **country and language.** google lists over 165 countries, including the us, uk, canada and india. [1] your phone also needs a supported language, such as english, spanish or hindi. [1]
 
 google is still rolling out the feature gradually. [1] meeting those requirements doesn't guarantee the button will appear today.
 

@@ -21,7 +21,7 @@ import { addLesson, dueLook, judge, reverts, untouched, windows } from '../judge
 import { acceptRecord } from '../record.mjs';
 import { refreshFacts, verdictOf, withFacts, writeAndReview } from '../write.mjs';
 import { CodexDown, codexArgs, packet, readAnswer, writerFor } from '../writer.mjs';
-import { isLive, merge3, mergeFacts, mergeMain, olderThanLive, readLive, release, sample, Undo } from '../ship.mjs';
+import { canDeploy, isLive, merge3, mergeFacts, mergeMain, olderThanLive, readLive, release, sample, Undo } from '../ship.mjs';
 
 const today = '2027-02-01', siteUrl = 'https://dusk.bot';
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'seo-loop-test-'));
@@ -453,6 +453,18 @@ test('a live page must be this build\'s page, word for word', async () => {
   fs.mkdirSync(path.join(root, 'a')); fs.writeFileSync(path.join(root, 'a', 'index.html'), html('new'));
   assert.equal(await isLive('/a', siteUrl, { root, fetchImpl: answer(html('new')) }), true); assert.equal(await isLive('/a', siteUrl, { root, fetchImpl: answer(html('old')) }), false);
   assert.equal(await isLive('/a', siteUrl, { root, fetchImpl: answer(html('new'), 200, { 'x-robots-tag': 'noindex' }) }), false); assert.equal(await isLive('/b', siteUrl, { to: '/a', fetchImpl: answer('', 301, { location: '/a' }) }), true);
+});
+test('a deploy whose first step lacks a package gets the one the repo names, and nothing else', async () => {
+  const lacks = (name) => Object.assign(new Error('failed'), { stderr: `Error [ERR_MODULE_NOT_FOUND]: Cannot find package '${name}' imported from /x.ts\n  at a\n` });
+  const go = async (missing, dependencies = { zod: '4.6.7', loose: '^1.0.0' }) => {
+    const repo = temp(), did = [], left = [...missing]; fs.writeFileSync(path.join(repo, 'package.json'), JSON.stringify({ dependencies }));
+    const run = async (cmd, args) => { if (cmd === 'npm') { did.push(args.at(-1)); assert.ok(args.includes('--ignore-scripts')); left.shift(); return ''; } if (left.length) throw lacks(left[0]); return 'ok'; };
+    try { await canDeploy({ repo, run }); return { did, ok: true, linked: fs.lstatSync(path.join(repo, 'node_modules'), { throwIfNoEntry: false })?.isSymbolicLink() || false }; } catch (err) { return { did, ok: false, why: err.stderr }; }
+  };
+  assert.deepEqual(await go([]), { did: [], ok: true, linked: false });
+  assert.deepEqual(await go(['zod']), { did: ['zod@4.6.7'], ok: true, linked: true });
+  for (const name of ['unknown', 'loose']) { const out = await go([name]); assert.equal(out.ok, false); assert.deepEqual(out.did, []); assert.match(out.why, /Cannot find package/); }
+  const again = await go(['zod', 'zod']); assert.equal(again.ok, false); assert.deepEqual(again.did, ['zod@4.6.7'], 'asked for once');
 });
 test('a bad deploy is put back, and only a failed way back calls a person', async () => {
   const run = async (over) => { const did = []; const out = await release({ log: quiet, live: build(), build: () => build(), deploy: async () => { did.push('deploy'); }, undo: async () => { did.push('undo'); }, checks: async () => ['/a'], baseline: async () => [], ...over }); return { out, did }; };

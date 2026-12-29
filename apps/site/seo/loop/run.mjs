@@ -22,7 +22,7 @@ import { findOpenings } from './openings.mjs';
 import { buildPlan, gateSnapshot, isOurs } from './plan.mjs';
 import { pagesWith, refreshPrices, runJson } from './prices.mjs';
 import { weeklyReport } from './report.mjs';
-import { buildAndCheck, checkRecord, draw, gitIn, fileOf, isLive, mergeMain, olderThanLive, readBuild, readLive, release, sample, sh, Undo, waitLive } from './ship.mjs';
+import { buildAndCheck, canDeploy, checkRecord, draw, gitIn, fileOf, isLive, mergeMain, olderThanLive, readBuild, readLive, release, sample, sh, Undo, waitLive } from './ship.mjs';
 import { BudgetSpent, State } from './state.mjs';
 import { reloadFacts } from '../facts.mjs';
 import { apply, asShown, checkFacts, clearRight, lastDay, lostValues, oldValues, loadFacts, namedValues, readSource, saveFacts, saysOld, sourceMemory, usedFacts } from './truth.mjs';
@@ -260,6 +260,7 @@ async function day(ctx) {
   if (deploys) {
     const why = state.stopped(); if (why) throw new Stopped(why);
     let live = null, older = [];
+    try { await canDeploy(); } catch (err) { ctx.sources.settle(); ctx.person.push(`nothing deployed, the deploy cannot start; the pages wait for the next run: ${`${err.stderr || err.message}`.match(/^.*Error.*$/m)?.[0] || err.message}`.slice(0, 400)); return { snapshot, plan, ledger, results }; }
     try { live = await readLive(settings.liveUrl); older = olderThanLive(readBuild(), live); } catch (err) { older = [`the live site could not be read (${err.message})`]; }
     if (older.length) { ctx.sources.settle(); ctx.person.push(`nothing deployed, the live site may have work that ${settings.base} does not: ${older.join('; ')}`); return { snapshot, plan, ledger, results }; }
     const touched = ledger.filter((e) => shipped.includes(e) || missing.includes(e.path) || e.reverted_at === today).map(spotOf).concat(repricedPages.filter((p) => readBuild().pages.has(p)).map((p) => ({ path: p }))), others = sample(live).map((p) => ({ path: p }));

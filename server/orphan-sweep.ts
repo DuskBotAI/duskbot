@@ -48,8 +48,11 @@ function kept(process: HomeProcess, host: SweepHost, sshDir: string): boolean {
 /** The processes nothing owns: of the server's user, their parent gone, and not kept or in a session still in use. */
 export function orphans(all: readonly HomeProcess[], options: Pick<SweepOptions, "sessions" | "sshDir"> & { host: SweepHost }): HomeProcess[] {
   const { host } = options, { self } = host, sessions = new Set(options.sessions());
+  // what ran before the server's supervisor did is not the home's: a shell, or the agent that started all this
+  const first = all.find((one) => one.pid === self.ppid && one.pid !== 1) ?? all.find((one) => one.pid === self.pid);
+  const older = (one: HomeProcess) => first !== undefined && Number(one.start) < Number(first.start);
   return all.filter((one) => one.ppid === 1 && one.uid === self.uid && one.pid !== self.pid && one.pid !== self.ppid
-    && !sessions.has(one.session) && !kept(one, host, options.sshDir));
+    && !older(one) && !sessions.has(one.session) && !kept(one, host, options.sshDir));
 }
 
 const identity = (one: HomeProcess) => `${one.pid}:${one.start}`;

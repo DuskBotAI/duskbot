@@ -66,6 +66,18 @@ describe("the program sweep of a Cloud home", () => {
     expect(all.size).toBe(before);
   });
 
+  it("leaves alone what ran before the home did, as a test machine's own agent", () => {
+    const { host, all } = machine([
+      { pid: 40, name: "Runner.Listener", start: "900" }, { pid: 41, ppid: 40, name: "Runner.Worker", start: "950" },
+      { pid: SUPERVISOR, uid: 0, name: "node", start: "1000" }, { pid: SERVER, ppid: SUPERVISOR, name: "node", start: "1010" },
+      { pid: 200, name: "loop", start: "2000" },
+    ]);
+    const { sweep } = sweepOf(host);
+    sweep();
+    expect(sweep()).toEqual(["loop"]);
+    expect([...all.keys()]).toEqual([40, 41, SUPERVISOR, SERVER]);
+  });
+
   it("knows a kept program by its file, not by the name it gives itself", () => {
     const { host } = machine([...base, { pid: 200, name: "caddy", file: "/data/bots/caddy" }, { pid: 201, name: "chrome", file: "/usr/bin/python3" }, { pid: 202, name: "ssh", file: "/usr/bin/ssh", args: "ssh -N somewhere" }]);
     const { sweep } = sweepOf(host);

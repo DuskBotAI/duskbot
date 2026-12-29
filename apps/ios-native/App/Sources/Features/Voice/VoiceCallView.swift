@@ -84,7 +84,7 @@ struct ChatCallBar: View {
         Text(call.status)
           .font(DuskFont.geist(15, .medium, relativeTo: .subheadline))
           .foregroundStyle(DuskColor.ink)
-          .lineLimit(1)
+          .lineLimit(call.heard.isEmpty || call.phase == .thinking || call.phase == .speaking ? 2 : 1)
           .id(call.status)
           .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace))
         if !call.heard.isEmpty, call.phase == .hearing || call.phase == .listening {

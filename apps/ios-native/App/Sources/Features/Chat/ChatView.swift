@@ -160,12 +160,15 @@ struct ChatView: View {
     .defaultScrollAnchor(.top, for: .alignment)
     .defaultScrollAnchor(endAnchor, for: .sizeChanges)
     .onScrollTargetVisibilityChange(idType: String.self, threshold: 0.5) { ids in scroll.visibleIds = ids }
+    .onScrollTargetVisibilityChange(idType: String.self, threshold: 0.01) { ids in scroll.touchedIds = ids }
     .scrollDismissesKeyboard(.interactively)
     .scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
     .onScrollPhaseChange { _, phase in
       userScrolling = phase == .tracking || phase == .interacting || phase == .decelerating
       scroll.atRest = phase == .idle
       if userScrolling { readerScrolled = true }
+      // the iPhone Duo folding or opening builds this screen anew before the old one goes: its place is kept by then
+      if phase == .idle, opened { saveReadMark(thread: session.chat.threadId) }
     }
     .onScrollGeometryChange(for: ChatScrollGeometry.self) { ChatScrollGeometry($0) } action: { old, now in
       scroll.geometry = now
@@ -195,7 +198,8 @@ struct ChatView: View {
         }
         return
       }
-      if now.fromBottom <= 4 {
+      // the iPhone Duo folding builds this screen a few times over, some never laid out: those know nothing of its end
+      if now.fromBottom <= 4, measured {
         if !following {
           following = true
           if let thread = session.chat.threadId { ChatReadMarks.set(nil, thread: thread) }
@@ -321,10 +325,12 @@ struct ChatView: View {
       }
     }
     .onAppear {
+      scroll.left = false
       presented.startConversation = startConversation
       showHeldRows()
     }
     .onDisappear {
+      scroll.left = true
       saveReadMark(thread: session.chat.threadId)
       session.chat.remember()
       actions.stopSpeaking()
@@ -678,13 +684,14 @@ struct ChatView: View {
 
   /// Remembers the newest row on screen for a thread left while scrolled up; leaving at the end forgets it.
   private func saveReadMark(thread: String?) {
-    guard let thread, !transcript.rows.isEmpty else { return }
+    guard let thread, measured, !transcript.rows.isEmpty else { return }
     if following || scroll.geometry.fromBottom <= 4 {
       ChatReadMarks.set(nil, thread: thread)
       return
     }
-    let visible = transcript.rows.filter { scroll.visibleIds.contains($0.id) }
-    guard let last = visible.last else { return }
+    // inside a reply taller than the screen no row is half on it
+    let ids = Set(scroll.visibleIds.isEmpty ? scroll.touchedIds : scroll.visibleIds)
+    guard let last = transcript.rows.last(where: { ids.contains($0.id) }) else { return }
     // a reply that streamed in carries its live id only for this screen; the next open knows it by its message id
     ChatReadMarks.set(last.id.hasPrefix("live-") ? last.message?.id : last.id, thread: thread)
   }
@@ -744,7 +751,7 @@ struct ChatView: View {
   private func showOlder() {
     // the first page lands with the top in view for a moment; only a reader who scrolled up, or a column that does
     // not fill the screen, asks for more
-    guard readerScrolled || (opened && !scroll.geometry.overflows), !scroll.joiningOlder, let thread = session.chat.threadId else { return }
+    guard measured, !scroll.left, readerScrolled || (opened && !scroll.geometry.overflows), !scroll.joiningOlder, let thread = session.chat.threadId else { return }
     let start = shownStart
     guard transcript.rows.indices.contains(start), start > 0 || session.chat.hasMore, Date() >= scroll.olderRetryAt else { return }
     let anchor = transcript.rows[start].id
@@ -761,10 +768,10 @@ struct ChatView: View {
       }
       // the rows join in one layout pass that holds the main thread: never while the reader drags or flings the
       // column, nor while the keyboard moves
-      while userScrolling || !scroll.still || keyboardMoving {
+      while !scroll.left, userScrolling || !scroll.still || keyboardMoving {
         try? await Task.sleep(for: .milliseconds(50))
       }
-      guard thread == session.chat.threadId, firstShownId == anchor, let index = transcript.rows.firstIndex(where: { $0.id == anchor }) else { return }
+      guard !scroll.left, thread == session.chat.threadId, firstShownId == anchor, let index = transcript.rows.firstIndex(where: { $0.id == anchor }) else { return }
       joined = true
       if index == 0 { scroll.olderRetryAt = Date().addingTimeInterval(2) }
       var quiet = Transaction()
@@ -833,10 +840,14 @@ final class ChatScrollBox {
   var geometry = ChatScrollGeometry()
   /// Row ids at least half on screen.
   var visibleIds: [String] = []
+  /// Row ids with any part on screen.
+  var touchedIds: [String] = []
   /// When the keyboard's current move ends.
   var keyboardUntil: CFTimeInterval = 0
   /// Where the keyboard's last move ended.
   var keyboardFrame: CGRect?
+  /// The screen is gone.
+  var left = false
   /// Older rows are being read or are about to join the column.
   var joiningOlder = false
   /// Older rows are joining the column above the reader.

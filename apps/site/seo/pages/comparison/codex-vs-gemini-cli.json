@@ -1,0 +1,287 @@
+{
+  "path": "/vs/codex-vs-gemini-cli",
+  "title": "Codex vs Gemini CLI for teams sharing one codebase",
+  "nav": "codex vs gemini cli",
+  "h1": "should our team use codex or gemini cli?",
+  "description": "Compare ChatGPT Plus with Gemini Code Assist, see why 1,500 requests can mean fewer prompts and share one AGENTS.md between both terminal tools.",
+  "keyword": "codex vs gemini cli",
+  "keywords": [
+    "gemini cli vs codex",
+    "codex cli vs gemini cli",
+    "gemini cli agents.md",
+    "gemini cli vs codex limits"
+  ],
+  "tags": [
+    "codex",
+    "gemini cli",
+    "code assist",
+    "coding agents"
+  ],
+  "related": [
+    "/guides/codex-agents-md",
+    "/guides/install-codex-cli",
+    "/ai-plans/codex",
+    "/vs/antigravity-vs-codex",
+    "/guides/codex-usage-reset"
+  ],
+  "competitor": {
+    "key": "codex",
+    "name": "Codex",
+    "url": "https://learn.chatgpt.com/docs/codex/cli"
+  },
+  "art": {
+    "label": "Codex / Gemini CLI",
+    "props": [
+      "s-notebook",
+      "p-folder"
+    ],
+    "bubble": "which rules loaded?"
+  },
+  "og_line": "one set of project rules for both terminals.",
+  "answer": "use codex cli if you already have chatgpt plus ({{plans.chatgpt.plus.month}} a month).[^1] keep gemini cli if your team provides gemini code assist standard or enterprise.[^2] a personal google ai pro or ultra plan now uses antigravity cli instead.[^3] if teammates use different tools, both can read the same `AGENTS.md` file.[^4][^5]",
+  "verdict": {
+    "them_title": "pick codex if",
+    "them": [
+      "your team already has an eligible chatgpt workspace and permits codex cli.[^6]",
+      "you need to see the exact instructions codex assembles before you start a task.[^7]"
+    ],
+    "dusk_title": "stay with gemini cli if",
+    "dusk": [
+      "you have a code assist license and room in its daily quota.[^8]",
+      "your project keeps instructions in nested folders and you want the agent to find them as it opens files.[^5]"
+    ]
+  },
+  "compare": {
+    "h": "which account, limits and project files apply?",
+    "intro": "as of 30 december 2026. compare the subscription routes first. a paid api key changes which account pays.[^6][^3]",
+    "cols": [
+      "Codex CLI",
+      "Gemini CLI"
+    ],
+    "rows": [
+      {
+        "label": "an individual subscription",
+        "cells": [
+          "chatgpt plus includes terminal access for {{plans.chatgpt.plus.month}} a month",
+          "google ai pro and ultra moved to antigravity cli on 18 june 2026"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "work sign-in",
+        "cells": [
+          "choose a chatgpt workspace that allows codex",
+          "use your code assist account and set `GOOGLE_CLOUD_PROJECT`"
+        ],
+        "src": [
+          6,
+          2
+        ]
+      },
+      {
+        "label": "what runs out",
+        "cells": [
+          "on plus, the work each message takes affects how long your allowance lasts",
+          "standard allows 1,500 model requests per user per day. enterprise allows 2,000"
+        ],
+        "src": [
+          1,
+          8
+        ]
+      },
+      {
+        "label": "what else draws from it",
+        "cells": [
+          "on plus accounts with shared usage, higher reasoning in chatgpt",
+          "agent mode in gemini code assist uses the same daily quota"
+        ],
+        "src": [
+          1,
+          8
+        ]
+      },
+      {
+        "label": "default project file",
+        "cells": [
+          "`AGENTS.md` or its override, down to the starting directory",
+          "`GEMINI.md`, with more instructions as you open files"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "inspect the rules",
+        "cells": [
+          "`codex debug prompt-input` in the terminal, an experimental command",
+          "`/memory show` inside gemini cli"
+        ],
+        "src": [
+          7,
+          5
+        ]
+      },
+      {
+        "label": "before changing code",
+        "cells": [
+          "`codex --sandbox read-only` limits local shell commands",
+          "`gemini --approval-mode=plan` lets you review a plan before implementation"
+        ],
+        "src": [
+          7,
+          9
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "can codex and gemini cli share one instructions file?",
+      "md": "**yes. keep the shared rules in `AGENTS.md` at the root of the project.** codex reads it by default. in gemini cli, add this setting to `settings.json` to read both filenames.[^4][^5]\n\n```json\n{\n  \"context\": {\n    \"fileName\": [\"AGENTS.md\", \"GEMINI.md\"]\n  }\n}\n```\n\nmerge the setting into any existing `context` section. if each file already names a different test command, settle that first. keep the agreed command in one place.\n\nstart both tools in the same folder. in gemini cli, use `/memory reload` and then `/memory show`.[^5] for codex, run `codex debug prompt-input` from your shell.[^7] look for the same test command in both. keep the output private. it can include internal project notes."
+    },
+    {
+      "h": "why did one agent miss the rules in a subfolder?",
+      "md": "**codex starts with the path to your working directory. gemini cli also looks for rules as it reaches new files.**[^4][^5] say a store keeps a separate test procedure for returns.\n\n```text\nshop/\n  AGENTS.md\n  returns/\n    AGENTS.md\n    refund.test.ts\n```\n\nif you launch codex from `shop`, the initial walk stops there. start in `returns` to include its rules. a nonempty `AGENTS.override.md` takes priority over `AGENTS.md` in that same folder.[^4]\n\nwith the setting above, open the test in gemini cli and inspect `/memory show` again. look for the instructions about refunds before letting either tool edit the test.[^5] see [how codex finds project rules](/guides/codex-agents-md) for the size limit and fallbacks."
+    },
+    {
+      "h": "does 1,500 requests mean 1,500 prompts?",
+      "md": "**no. gemini cli can make several model requests to answer one prompt.** switching between gemini models doesn’t restart the daily count. so if the team’s editor and terminal both stop, look at the combined quota first.[^8]\n\nopenai’s [codex usage estimates](/ai-plans/codex) describe a different unit. the plus table estimates local messages over five hours. it doesn’t promise that many messages. to see your allowance and [reset time](/guides/codex-usage-reset), open **Settings** and then **Usage** in chatgpt.[^1]"
+    },
+    {
+      "h": "does my code stay on my laptop?",
+      "md": "**no. using a terminal doesn’t keep a cloud model on your computer.** gemini cli keeps a local chat record under `~/.gemini/tmp/`.[^10] google doesn’t guarantee a processing region for code assist standard or enterprise. it says it won’t train on your data without permission.[^11]\n\nopenai can process and store data in the us and other countries.[^12] personal chatgpt plus accounts share data for training by default. for codex, open **Data controls** in chatgpt on the web to change **Improve the model for everyone**.[^13]\n\nuse an account your employer allows for that repository. switching codex to an api key also switches to the api organization’s retention and sharing settings.[^6]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "at": "why did one agent miss the rules in a subfolder?",
+      "h": "where to look for a missing refund test rule",
+      "items": [
+        {
+          "pic": "file",
+          "name": "shop",
+          "text": "keep the test runner and package manager here"
+        },
+        {
+          "pic": "notes",
+          "name": "returns",
+          "text": "add the refund rule in this folder"
+        },
+        {
+          "pic": "looking",
+          "name": "before the edit",
+          "text": "look for both rules in the instructions the agent loaded"
+        }
+      ]
+    }
+  ],
+  "method": "we compared openai’s terminal client on plus and google’s terminal client with a work license. the folder layout is an example. we didn’t score the models. google says gemini cli isn’t tuned for gemini 4 and later.[^2]",
+  "faq": [
+    {
+      "q": "do i have to buy a chatgpt plan to keep using gemini cli?",
+      "a": "no. google still supports gemini cli through code assist standard or enterprise and paid gemini api access.[^3] if you pay for google ai pro or ultra, compare [antigravity and codex](/vs/antigravity-vs-codex) instead."
+    },
+    {
+      "q": "does a chatgpt plus subscription cover codex api calls?",
+      "a": "no. choose **Sign in with ChatGPT** when you [start codex](/guides/install-codex-cli) to use the plan. openai bills an api key separately at api rates.[^6][^14]"
+    },
+    {
+      "q": "can i keep chatgpt and gemini on different jobs?",
+      "a": "yes. we make dusk bot, a desktop app for running ai bots. you can give each bot a job and pick its ai. your provider’s usage limits still apply.[^15][^16]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on codex plans, shared usage and estimates",
+      "url": "https://learn.chatgpt.com/docs/pricing",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google’s gemini cli readme and work sign-in",
+      "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google on the move to antigravity cli",
+      "url": "https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on project instructions and overrides",
+      "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "gemini cli context files and memory commands",
+      "url": "https://geminicli.com/docs/cli/gemini-md/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on chatgpt and api key billing",
+      "url": "https://learn.chatgpt.com/docs/auth",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "codex cli command reference",
+      "url": "https://learn.chatgpt.com/docs/cli/reference",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google cloud on shared daily request limits",
+      "url": "https://docs.cloud.google.com/gemini/docs/quotas",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "gemini cli plan mode and approvals",
+      "url": "https://geminicli.com/docs/cli/plan-mode/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "gemini cli local session storage",
+      "url": "https://geminicli.com/docs/cli/session-management/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google code assist data processing and training",
+      "url": "https://docs.cloud.google.com/gemini/docs/codeassist/security-privacy-compliance",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai privacy policy",
+      "url": "https://openai.com/policies/privacy-policy/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on data controls for codex",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "starting codex cli",
+      "url": "https://learn.chatgpt.com/docs/codex/cli",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot sign-in",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot model choice",
+      "url": "/docs/bots"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "connectors": [],
+  "type": "comparison"
+}

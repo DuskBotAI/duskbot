@@ -1,0 +1,100 @@
+{
+  "path": "/guides/gemini-gmail",
+  "type": "guide",
+  "title": "How to connect Gemini to Gmail and find the right email",
+  "nav": "gemini and gmail",
+  "h1": "how do i connect gemini to gmail?",
+  "description": "Connect your inbox to the Gemini app, fix a missing Gmail connection and tell when you need the Ask Gemini button inside Gmail instead.",
+  "keyword": "how to connect gemini to gmail",
+  "keywords": [
+    "can gemini read my emails",
+    "gemini gmail integration",
+    "gemini can't access gmail",
+    "how to use gemini in gmail"
+  ],
+  "answer": "to connect gmail to the gemini app, sign in with the same google account, turn on gemini history and ask `@Gmail` to find an email.[^1] accept the connection prompt if it appears. if you’re already in gmail on a computer, click **Ask Gemini** at the top right instead. that panel needs an eligible plan.[^1][^2]",
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "tags": ["gmail", "gemini", "google workspace", "inbox", "email"],
+  "connectors": ["gmail"],
+  "related": [
+    "/guides/gemini-scheduled-actions",
+    "/guides/turn-off-gemini",
+    "/integrations/gmail",
+    "/guides/chatgpt-email"
+  ],
+  "art": {
+    "label": "Gemini",
+    "props": ["s-mailbox", "p-magnifier"],
+    "bubble": "the newer email?"
+  },
+  "og_line": "a flight change beats the first confirmation.",
+  "sections": [
+    {
+      "h": "where should i ask gemini about an email?",
+      "md": "**open gmail for a thread you already have. use the gemini app when you need to find the thread.** either can look up details in your inbox.[^1][^2]\n\n| what you want | where to start | what to look for |\n| --- | --- | --- |\n| find a delivery date across several emails | [gemini app](https://gemini.google.com/) | type `@`, pick gmail and include the order number[^1] |\n| summarise an open conversation | [gmail](https://mail.google.com/) | click **Ask Gemini** and ask what still needs a reply[^2] |\n| file a set of receipts | gmail | have gemini add an existing label. review the matches first[^2] |\n| compare a booking with a document in drive | gemini app | name gmail and drive in the same request[^1] |\n\nas of 30 december 2026, google lists email summaries and drafting on google ai plus, pro and ultra. it lists search overviews on pro and ultra. personal accounts can use **Help me write** at no charge. in the us that also covers conversation summaries and suggested replies.[^3]"
+    },
+    {
+      "h": "how do i let gemini read my inbox?",
+      "md": "**ask for an email you can recognise before relying on the answer.** on a personal account, start at [gemini.google.com](https://gemini.google.com/).[^1]\n\n1. confirm the account matches the address that gets the mail. gemini needs **History** on for the google workspace connection.[^1]\n2. open **Customize** in the sidebar, under **More** if necessary. click **Connectors**. open the app to see which actions you can use. choose **Add** to connect it.[^4]\n3. in a new conversation, type `@` and select gmail. use words from the subject or body. google advises against pasting the link to the message.[^1]\n4. open the email in the sources below the answer. compare the date and sender with the message you expected.[^1]\n\nif the sender uses the same subject for every order, give gemini the order number too. you’re looking for the right message, not a plausible delivery date."
+    },
+    {
+      "h": "why does gemini give me an old flight time?",
+      "md": "**gemini can pick the booking confirmation and miss a later change.** google warns that it can answer from older mail.[^1] ask for the changes in order before you ask for the departure time.\n\n```text\nfind my gmail messages about the flight to lisbon next friday. include the original booking, changes and cancellations. list the sent date and departure time from each message, newest first. link each email. flag any conflicting times.\n```\n\nread the latest airline notice yourself. compare the flight number and travel date, especially if your return flight sits in the same thread. if the time appears only in an image, open it in gmail. the workspace connection in gemini can’t read images in mail.[^1]"
+    },
+    {
+      "h": "why can’t gemini access gmail?",
+      "md": "**if history is on and the address matches, look at gmail’s smart features.** the setting for the gemini app also lets google use workspace activity to personalise other products. you can leave it off if that’s more access than you want.[^1][^5]\n\n1. in gmail, open **Settings**, then **See all settings**.\n2. under **General**, find **Google Workspace smart features**. click **Manage Workspace smart feature settings**.\n3. for the gemini app, choose **Smart features in other Google products** and click **Save**. reload gemini and try again.[^5][^1]\n\nfor work or school, ask your administrator about your workspace edition, **Keep Activity** and access to connected apps. an administrator controls those settings. the work or school connector can find emails, but can’t create a gmail draft or delete mail.[^6]"
+    },
+    {
+      "h": "can gemini delete my emails without asking?",
+      "md": "**the Ask Gemini panel in gmail waits for confirmation before deleting, archiving, labelling or marking mail as read or unread.** read the matches before clicking confirm. an affirmative reply can also confirm a change.[^2]\n\nmade a mistake? choose **Undo** within 60 seconds and before sending another prompt. asking gemini what it just did ends the undo window. after that, recover deleted mail from **Trash** before gmail permanently deletes it after 30 days.[^2]"
+    },
+    {
+      "h": "how do i disconnect gmail and clear the history?",
+      "md": "**disconnect first, then deal with the conversations separately.** on a personal account, return to **Customize**, then **Connectors**. open **More options** for the connection and choose **Disconnect**.[^4]\n\ndisconnecting leaves earlier data in **Gemini History**. delete it there if you want it gone from that history. conversations in gmail’s gemini panel have their own history. open **More options** in the panel, then **History** and **View all** to find them.[^7][^2]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "places",
+      "at": "why can’t gemini access gmail?",
+      "h": "the two gmail switches that sound almost the same",
+      "items": [
+        { "pic": "mail", "name": "in google workspace", "text": "personalises workspace tools, including gemini inside gmail." },
+        { "pic": "chat", "name": "in other google products", "text": "the gemini app needs this to connect to workspace." }
+      ],
+      "note": "read both labels before you save. the second affects products beyond gemini."
+    }
+  ],
+  "faq": [
+    {
+      "q": "can gemini count all the unread emails in my inbox?",
+      "a": "don’t use the google workspace connection in gemini for an exact count. google says it can’t count gmail items or report your remaining storage. ask it to find particular messages instead.[^1]"
+    },
+    {
+      "q": "can gemini in google messages look up a gmail booking?",
+      "a": "no. google doesn’t offer connected apps inside the gemini chat in [google messages](/guides/gemini-in-google-messages). open the gemini app and ask for the booking there.[^4]"
+    },
+    {
+      "q": "can i keep work and personal gmail separate?",
+      "a": "in gemini, use the account that owns the inbox you want to search.[^1] if you want to choose between labelled accounts in one app, we make dusk bot, a desktop app for running ai bots. you can connect up to five accounts per app. work use needs a [work license](/pricing).[^8][^9]"
+    }
+  ],
+  "sources": [
+    { "label": "google on the workspace connection and older email results", "url": "https://support.google.com/gemini/answer/15229592?hl=en", "checked": "2026-12-30" },
+    { "label": "gmail help on the gemini panel, confirmations, undo and history", "url": "https://support.google.com/mail/answer/14355636?hl=en", "checked": "2026-12-30" },
+    { "label": "google’s workspace and personal plan comparison for gmail", "url": "https://support.google.com/drive/answer/13952129?hl=en", "checked": "2026-12-30" },
+    { "label": "google on connecting and disconnecting personal apps", "url": "https://support.google.com/gemini/answer/13695044?hl=en", "checked": "2026-12-30" },
+    { "label": "gmail help on the separate smart feature controls", "url": "https://support.google.com/mail/answer/15604322?hl=en", "checked": "2026-12-30" },
+    { "label": "google on work and school account restrictions", "url": "https://support.google.com/gemini/answer/14959807", "checked": "2026-12-30" },
+    { "label": "gemini privacy hub on disconnecting and deleting data", "url": "https://support.google.com/gemini/answer/13594961?hl=en", "checked": "2026-12-30" },
+    { "label": "the desktop app’s account connections", "url": "/docs/files-and-apps" },
+    { "label": "personal and work licensing", "url": "/license" }
+  ],
+  "voice": 2
+}

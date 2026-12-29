@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 418,
+ "ready": 420,
  "pages": [
   {
    "order": 1,
@@ -10053,7 +10053,49 @@
    "facts": [],
    "written": true,
    "reviewed": "2026-12-30"
+  },
+  {
+   "order": 421,
+   "page": "/vs/codex-vs-gemini-cli",
+   "type": "comparison",
+   "record": "seo/pages/comparison/codex-vs-gemini-cli.json",
+   "cluster": "comparisons",
+   "search": "codex vs gemini cli",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "gemini cli vs codex",
+    "codex cli vs gemini cli",
+    "gemini cli agents.md",
+    "gemini cli vs codex limits"
+   ],
+   "must_have": "Compare ChatGPT Plus with Gemini Code Assist, see why 1,500 requests can mean fewer prompts and share one AGENTS.md between both terminal tools.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
+  },
+  {
+   "order": 422,
+   "page": "/guides/gemini-gmail",
+   "type": "guide",
+   "record": "seo/pages/guide/gemini-gmail.json",
+   "cluster": "product help",
+   "search": "how to connect gemini to gmail",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "can gemini read my emails",
+    "gemini gmail integration",
+    "gemini can't access gmail",
+    "how to use gemini in gmail"
+   ],
+   "must_have": "Connect your inbox to the Gemini app, fix a missing Gmail connection and tell when you need the Ask Gemini button inside Gmail instead.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
   }
  ],
- "written": 419
+ "written": 421
 }

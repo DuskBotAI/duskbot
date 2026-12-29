@@ -2052,6 +2052,12 @@
   "hash": "d192635d15d6fef9"
  },
  {
+  "id": "guides--gemini-gmail",
+  "seo": "/guides/gemini-gmail",
+  "alt": "gemini and gmail: three pixel bots in a line, heading for a mailbox, on a hill under a blue pixel sky",
+  "hash": "0a49c9362fa8e49a"
+ },
+ {
   "id": "guides--gemini-in-google-messages",
   "seo": "/guides/gemini-in-google-messages",
   "alt": "gemini in google messages: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
@@ -4318,6 +4324,12 @@
   "seo": "/vs/codex-vs-copilot",
   "alt": "codex vs copilot: a mint pixel bot beside tiles saying Codex and Copilot, on a hill under a blue pixel sky",
   "hash": "a9b72745b3130db8"
+ },
+ {
+  "id": "vs--codex-vs-gemini-cli",
+  "seo": "/vs/codex-vs-gemini-cli",
+  "alt": "codex vs gemini cli: a coral pixel bot beside tiles saying Codex and Gemini CLI, on a hill under a blue pixel sky",
+  "hash": "03a4c8ab27ed90ae"
  },
  {
   "id": "vs--copilot-cli-vs-claude-code",

@@ -4513,6 +4513,8 @@
   "/vs/openclaw-vs-zapier",
   "/guides/gemini-cli-migration",
   "/guides/gemini-mac-app",
-  "/guides/gemini-api-key"
+  "/guides/gemini-api-key",
+  "/vs/codex-vs-gemini-cli",
+  "/guides/gemini-gmail"
  ]
 }

@@ -820,5 +820,7 @@
  "vs--openclaw-vs-zapier": "bf0d0742925c8641",
  "guides--gemini-api-key": "3f9816269ac0ef60",
  "guides--gemini-cli-migration": "fca2fa1eed27168c",
- "guides--gemini-mac-app": "bfc6d0cb1a6f1b5f"
+ "guides--gemini-mac-app": "bfc6d0cb1a6f1b5f",
+ "guides--gemini-gmail": "0a49c9362fa8e49a",
+ "vs--codex-vs-gemini-cli": "03a4c8ab27ed90ae"
 }

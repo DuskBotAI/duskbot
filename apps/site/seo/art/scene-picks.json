@@ -2728,5 +2728,19 @@
   "look": 7,
   "frame": 3,
   "cast": 5
+ },
+ "/guides/gemini-gmail": {
+  "group": "mail",
+  "v": 0,
+  "look": 1,
+  "frame": 3,
+  "cast": 6
+ },
+ "/vs/codex-vs-gemini-cli": {
+  "group": "duo",
+  "v": 0,
+  "look": 2,
+  "frame": 1,
+  "cast": 5
  }
 }

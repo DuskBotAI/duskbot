@@ -304,6 +304,7 @@ html[data-mobile-app="android"][data-skin="grok"] .dusk-mobile [data-home-page] 
   --home-row: var(--color-composer);
   --color-app: var(--color-card);
 }
+html[data-mobile-app="android"][data-skin="grok"] .dusk-mobile .mobile-nav { background-color: var(--color-card); }
 html[data-mobile-app="android"] .dusk-mobile [data-home-bar] :is(.mobile-float, [data-home-search]) {
   background-color: var(--home-row);
   box-shadow: none;

@@ -8,7 +8,7 @@ url: https://dusk.bot/de/chatgpt-go-oder-plus
 
 ChatGPT Go kostet in Deutschland (Stand: Dezember 2026) 8 € und lohnt sich, wenn du bei Free häufig ans Limit für Bilder oder Datei-Uploads stößt. [1] Nimm Plus für 23 €, wenn du das Modell selbst wählen oder Codex im Browser nutzen willst. [2] [1] Für alltägliche Textchats reicht Free. [3]
 
-von [dusk bot](https://dusk.bot/about) · bearbeitet am 29. Dezember 2026 · Quellen geprüft am 28. Dezember 2026
+von [dusk bot](https://dusk.bot/about) · bearbeitet am 29. Dezember 2026 · Quellen geprüft am 29. Dezember 2026
 
 ## ChatGPT Go und Plus im direkten Vergleich
 
@@ -110,7 +110,7 @@ Bei einem Kauf über den App Store oder Google Play kann es einige Minuten dauer
 
 ## Quellen
 
-1. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 28. Dezember 2026
+1. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 29. Dezember 2026
 2. [OpenAI-Hilfe zur Modellwahl und zu den Denkstufen in ChatGPT (Englisch)](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), abgerufen am 29. Dezember 2026
 3. [OpenAI-Hilfe zu ChatGPT Go, Nutzungslimits und Tarifwechsel (Englisch)](https://help.openai.com/en/articles/11989085-what-is-chatgpt-go), abgerufen am 29. Dezember 2026
 4. [OpenAI-Hilfe zu Werbung und Datenschutzeinstellungen in ChatGPT (Englisch)](https://help.openai.com/en/articles/20001047), abgerufen am 29. Dezember 2026

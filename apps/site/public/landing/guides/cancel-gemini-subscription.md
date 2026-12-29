@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/cancel-gemini-subscription
 
 if google bills you, cancel your gemini subscription at [google one](https://one.google.com/). choose **Settings → Cancel membership → Cancel** and confirm. [2] [4]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/cancel-gemini-subscription#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/guides/cancel-gemini-subscription#how-made)
 
 if apple or a phone company bills you, cancel there. [1] [6] then open **Storage** and compare your usage with the space you'll keep. [6] over that limit, gmail stops sending and receiving mail. [3]
 
@@ -153,8 +153,8 @@ not straight away. your existing files stay in place when you run out of space. 
 9. [google play help on cancelling a subscription](https://support.google.com/googleplay/answer/7018481?hl=en&co=GENIE.Platform%3DAndroid), checked 29 december 2026
 10. [apple on cancelling a subscription apple bills](https://support.apple.com/en-us/118428), checked 29 december 2026
 11. [apple on requesting a refund](https://support.apple.com/en-us/118223), checked 29 december 2026
-12. [google ai plans](https://gemini.google/subscriptions/), checked 28 december 2026
-13. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 28 december 2026
+12. [google ai plans](https://gemini.google/subscriptions/), checked 29 december 2026
+13. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 29 december 2026
 
 ## read next
 

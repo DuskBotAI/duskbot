@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/openclaw-codex
 
 openclaw can use your chatgpt plan’s codex allowance. [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/openclaw-codex#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/guides/openclaw-codex#how-made)
 
 enable the official `@openclaw/codex` plugin and run `openclaw models auth login --provider openai` on the computer running openclaw. [25] [1] pick an `openai/gpt-*` model, then send `/status` in chat. look for `Runtime: OpenAI Codex` and the sign-in you expected. [26] [2]
 
@@ -200,7 +200,7 @@ the `/codex diagnostics` command asks before uploading thread logs to openai. [1
 26. [openclaw: verify the codex runtime](https://docs.openclaw.ai/plugins/codex-harness.md), checked 29 december 2026
 27. [openclaw: codex subscription limits and account fallback](https://docs.openclaw.ai/plugins/codex-harness/auth.md), checked 29 december 2026
 28. [openclaw: enabling codex](https://docs.openclaw.ai/nodes/session-hosting.md), checked 29 december 2026
-29. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
+29. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 29 december 2026
 30. [openclaw: openai api key login](https://docs.openclaw.ai/providers/openai/authentication.md), checked 29 december 2026
 31. [openclaw: local codex approval defaults](https://docs.openclaw.ai/plugins/codex-harness/approval-and-sandbox.md), checked 29 december 2026
 32. [openclaw: full access and plugin installation](https://docs.openclaw.ai/gateway/permission-modes.md), checked 29 december 2026

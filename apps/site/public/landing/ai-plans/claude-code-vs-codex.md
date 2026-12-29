@@ -52,7 +52,7 @@ see also: [claude code alternatives](https://dusk.bot/alternatives/claude-code),
 | usage | the base amount (1x), per 5 hours and per week | a 5-hour limit and a weekly limit, shared with codex | 5x pro, per 5 hours and per week | weekly allowance only, "lowest of the three tiers" |
 | coding tool | claude code | codex: web, cli, ide and ios | claude code | codex |
 | api credit a month | none | none | $100 | $100 |
-| last read | 28 dec 2026 | 28 dec 2026 | 28 dec 2026 | 28 dec 2026 |
+| last read | 29 dec 2026 | 29 dec 2026 | 29 dec 2026 | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -106,11 +106,11 @@ plus alone for 12 months      $240
 | model | input | cached input | output | last read |
 | --- | --- | --- | --- | --- |
 | claude opus 5.6 [8] | $4 | $0.20 | $20 | 28 dec 2026 |
-| gpt-6.3 astra [9] | $8 | $0.40 | $40 | 28 dec 2026 |
+| gpt-6.3 astra [9] | $8 | $0.40 | $40 | 29 dec 2026 |
 | claude sonnet 5.6 [8] | $2 | $0.10 | $10 | 28 dec 2026 |
-| gpt-6.2 sol [9] | $2 | $0.10 | $10 | 28 dec 2026 |
-| claude haiku 5.5 [8] | $0.10 | $0.01 | $0.50 | 28 dec 2026 |
-| gpt-6 luna [9] | $0.10 | $0.01 | $0.50 | 28 dec 2026 |
+| gpt-6.2 sol [9] | $2 | $0.10 | $10 | 29 dec 2026 |
+| claude haiku 5.5 [8] | $0.10 | $0.01 | $0.50 | 29 dec 2026 |
+| gpt-6 luna [9] | $0.10 | $0.01 | $0.50 | 29 dec 2026 |
 
 **our example hour costs $1.16 on either sonnet 5.6 or gpt-6.2 sol.** the table shows standard prices per million tokens. sonnet and sol match in all three columns. gpt-6.3 astra charges twice the opus 5.6 rate in each. [8] [9]
 
@@ -144,20 +144,20 @@ yes. commit the fix from claude code, then ask `@Codex` to review the pull reque
 
 ## sources
 
-1. [claude pricing](https://claude.com/pricing), checked 28 december 2026
+1. [claude pricing](https://claude.com/pricing), checked 29 december 2026
 2. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
-3. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
-4. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 28 december 2026
-5. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 28 december 2026
-6. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 28 december 2026
-7. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 28 december 2026
+3. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
+4. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
+5. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 29 december 2026
+6. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 29 december 2026
+7. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
 8. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 28 december 2026
-9. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 28 december 2026
+9. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 29 december 2026
 10. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 11. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-12. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
-13. [codex pricing](https://chatgpt.com/codex/pricing/), checked 28 december 2026
-14. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 28 december 2026
+12. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
+13. [codex pricing](https://chatgpt.com/codex/pricing/), checked 29 december 2026
+14. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 29 december 2026
 
 ## read next
 

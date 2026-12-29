@@ -83,16 +83,16 @@ Comece pelo Pro mensal. Se você costuma esgotar o limite semanal do Pro, consid
 
 ## Fontes
 
-1. [custosdeia.com.br: preços do Claude vistos do Brasil (site não é da Anthropic)](https://custosdeia.com.br/quanto-custa-claude/), acesso em 28 de dezembro de 2026
-2. [Página de preços do Claude (em inglês)](https://claude.com/pricing), acesso em 28 de dezembro de 2026
-3. [Ajuda do Claude: Claude Code com a assinatura (em inglês)](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), acesso em 28 de dezembro de 2026
-4. [Documentação do Claude Code: custos (em inglês)](https://code.claude.com/docs/en/costs), acesso em 28 de dezembro de 2026
+1. [custosdeia.com.br: preços do Claude vistos do Brasil (site não é da Anthropic)](https://custosdeia.com.br/quanto-custa-claude/), acesso em 29 de dezembro de 2026
+2. [Página de preços do Claude (em inglês)](https://claude.com/pricing), acesso em 29 de dezembro de 2026
+3. [Ajuda do Claude: Claude Code com a assinatura (em inglês)](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), acesso em 29 de dezembro de 2026
+4. [Documentação do Claude Code: custos (em inglês)](https://code.claude.com/docs/en/costs), acesso em 29 de dezembro de 2026
 5. [Preços da API do Claude (em inglês)](https://platform.claude.com/docs/en/about-claude/pricing.md), acesso em 28 de dezembro de 2026
-6. [Ajuda do Claude: créditos de uso (em inglês)](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), acesso em 28 de dezembro de 2026
-7. [Ajuda do Claude: como funcionam os limites (em inglês)](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), acesso em 28 de dezembro de 2026
-8. [Página do Claude Code (em inglês)](https://claude.com/product/claude-code), acesso em 28 de dezembro de 2026
-9. [Ajuda do Claude: cobrança do Enterprise (em inglês)](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan), acesso em 28 de dezembro de 2026
-10. [Documentação do Claude Code (em inglês)](https://code.claude.com/docs/en/overview), acesso em 28 de dezembro de 2026
+6. [Ajuda do Claude: créditos de uso (em inglês)](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), acesso em 29 de dezembro de 2026
+7. [Ajuda do Claude: como funcionam os limites (em inglês)](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), acesso em 29 de dezembro de 2026
+8. [Página do Claude Code (em inglês)](https://claude.com/product/claude-code), acesso em 29 de dezembro de 2026
+9. [Ajuda do Claude: cobrança do Enterprise (em inglês)](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan), acesso em 29 de dezembro de 2026
+10. [Documentação do Claude Code (em inglês)](https://code.claude.com/docs/en/overview), acesso em 29 de dezembro de 2026
 11. [Ajuda do Claude: contas Ultra verificadas (em inglês)](https://support.claude.com/en/articles/17728952), acesso em 29 de dezembro de 2026
 
 Os preços são lidos automaticamente todos os dias nas páginas citadas em Fontes. Se um deles muda lá, muda aqui também. Os preços do Claude em reais vêm de um site independente, não da Anthropic, e podem demorar mais para mudar. O texto foi escrito por uma IA, e outras duas revisaram o português e os fatos. Encontrou um erro? Escreva para hello@dusk.bot

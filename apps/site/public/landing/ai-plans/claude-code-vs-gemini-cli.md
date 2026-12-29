@@ -19,7 +19,7 @@ for terminal work, use claude code on pro or antigravity on google ai pro ($19.9
 | a month | $20 | free | $19.99 |
 | coding tool | claude code | antigravity, weekly quota | antigravity, refreshed every 5 hours |
 | usage | the base amount (1x), per 5 hours and per week | standard limits | 4x the standard limits |
-| last read | 28 dec 2026 | 28 dec 2026 | 28 dec 2026 |
+| last read | 29 dec 2026 | 29 dec 2026 | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -33,9 +33,9 @@ see also: [claude code vs codex](https://dusk.bot/ai-plans/claude-code-vs-codex)
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| who had to move [2] | "Google AI Pro / Ultra (Google One) moved to Antigravity CLI on June 18, 2026" | 28 dec 2026 |
-| newer models [2] | "Not optimized for Gemini 4+" | 28 dec 2026 |
-| what still works [6] | "Pay per token with $0 seat fees using a Google AI Studio Gemini API key or a Google Cloud project." | 28 dec 2026 |
+| who had to move [2] | "Google AI Pro / Ultra (Google One) moved to Antigravity CLI on June 18, 2026" | 29 dec 2026 |
+| newer models [2] | "Not optimized for Gemini 4+" | 29 dec 2026 |
+| what still works [6] | "Pay per token with $0 seat fees using a Google AI Studio Gemini API key or a Google Cloud project." | 29 dec 2026 |
 
 **gemini cli still works with a paid gemini api key or a gemini code assist standard or enterprise license.** for a work license, set `GOOGLE_CLOUD_PROJECT` to your organization’s project id before running `gemini` in your terminal. [2]
 
@@ -110,20 +110,20 @@ for a personal account, compare claude code and antigravity on separate copies o
 
 ## sources
 
-1. [claude pricing](https://claude.com/pricing), checked 28 december 2026
-2. [gemini cli readme](https://github.com/google-gemini/gemini-cli), checked 28 december 2026
-3. [antigravity pricing](https://antigravity.google/pricing), checked 28 december 2026
-4. [google ai plans](https://gemini.google/subscriptions/), checked 28 december 2026
-5. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 28 december 2026
-6. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 28 december 2026
-7. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 28 december 2026
-8. [claude code docs: legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), checked 28 december 2026
+1. [claude pricing](https://claude.com/pricing), checked 29 december 2026
+2. [gemini cli readme](https://github.com/google-gemini/gemini-cli), checked 29 december 2026
+3. [antigravity pricing](https://antigravity.google/pricing), checked 29 december 2026
+4. [google ai plans](https://gemini.google/subscriptions/), checked 29 december 2026
+5. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
+6. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 29 december 2026
+7. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 29 december 2026
+8. [claude code docs: legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), checked 29 december 2026
 9. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 10. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-11. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 28 december 2026
-12. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 28 december 2026
-13. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 28 december 2026
-14. [gemini api pricing](https://aistudio.google.com/docs/pricing.md), checked 28 december 2026
+11. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 29 december 2026
+12. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 29 december 2026
+13. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 29 december 2026
+14. [gemini api pricing](https://aistudio.google.com/docs/pricing.md), checked 29 december 2026
 15. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 28 december 2026
 
 ## read next

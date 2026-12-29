@@ -161,7 +161,7 @@ no. cancelling through apple or google leaves your cloud agent running. after th
 1. [hermes command approvals, tool rules and unattended work](https://hermesagent.com/docs/user-guide/security), checked 29 december 2026
 2. [hermes model defaults and the approval reviewer](https://hermesagent.com/docs/user-guide/configuration), checked 29 december 2026
 3. [hermes model selection, session changes and costs](https://hermesagent.com/docs/user-guide/configuring-models), checked 29 december 2026
-4. [nous research on hermes agent, hosting and plan inclusions](https://hermesagent.com/), checked 28 december 2026
+4. [nous research on hermes agent, hosting and plan inclusions](https://hermesagent.com/), checked 29 december 2026
 5. [how hermes learns a procedure and stages skill changes](https://hermesagent.com/docs/user-guide/features/skills), checked 29 december 2026
 6. [hermes scheduled jobs, delivery targets and failure messages](https://hermesagent.com/docs/user-guide/features/cron), checked 29 december 2026
 7. [hermes memory files, background reviews and approvals](https://hermesagent.com/docs/user-guide/features/memory), checked 29 december 2026

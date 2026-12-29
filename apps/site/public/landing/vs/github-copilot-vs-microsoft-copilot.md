@@ -141,7 +141,7 @@ no. only the subscription owner gets the plan's copilot features in word, excel,
 6. [microsoft support, copilot code personal preview and github connections](https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-copilot-code), checked 29 december 2026
 7. [microsoft learn, copilot license options and app requirements](https://learn.microsoft.com/en-us/copilot/plan/copilot-license-options), checked 29 december 2026
 8. [github docs, copilot settings and the model training switch](https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies), checked 29 december 2026
-9. [github, copilot plans and what spends ai credits](https://github.com/features/copilot/plans), checked 28 december 2026
+9. [github, copilot plans and what spends ai credits](https://github.com/features/copilot/plans), checked 29 december 2026
 10. [microsoft 365 copilot enterprise monthly price per user with yearly payment](https://www.microsoft.com/en-us/copilot/pricing/enterprise), checked 29 december 2026
 11. [microsoft 365 admin center menu for copilot usage charges](https://www.microsoft.com/en-us/copilot/pricing/business), checked 29 december 2026
 12. [microsoft: data protection in copilot chat](https://support.microsoft.com/en-us/privacy/data-protection-when-using-microsoft-365-copilot-chat-for-work-or-school), checked 28 december 2026

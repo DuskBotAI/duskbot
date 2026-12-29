@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/zapier
 
 zapier free includes 100 tasks a month. professional starts at $29.99 a month for 750 tasks, and team at $103.50 for 2,000 tasks. [1] [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/zapier#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/zapier#how-made)
 
 if you pay yearly, the monthly rates start at $19.99 for professional and $69 for team. [1] zapier counts successful app actions. a zap that logs a lead in google sheets and alerts you in slack uses two tasks. [1]
 
@@ -16,9 +16,9 @@ if you pay yearly, the monthly rates start at $19.99 for professional and $69 fo
 
 | plan | paid yearly | usage | seats | last read |
 | --- | --- | --- | --- | --- |
-| free [1] | - | 100 tasks a month, two-step zaps | one person | 28 dec 2026 |
-| professional [1] [2] | $239.88 a year ($19.99 a month) | 750 tasks a month, more at higher prices | one person | 28 dec 2026 |
-| team [1] [2] | $828 a year ($69 a month) | 2,000 tasks a month for up to 25 users | up to 25 | 28 dec 2026 |
+| free [1] | - | 100 tasks a month, two-step zaps | one person | 29 dec 2026 |
+| professional [1] [2] | $239.88 a year ($19.99 a month) | 750 tasks a month, more at higher prices | one person | 29 dec 2026 |
+| team [1] [2] | $828 a year ($69 a month) | 2,000 tasks a month for up to 25 users | up to 25 | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -67,9 +67,9 @@ team costs more per task at those rates. if you work alone and need more tasks, 
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| what counts [1] | "Each successful action in a Zap counts as a separate task. Triggers don't count toward your task limit." | 28 dec 2026 |
-| at the limit [1] | "If pay-per-task billing is turned off, your workflows will pause when you reach your plan's included task limit" | 28 dec 2026 |
-| zapier for ai agents [1] | "MCP tool calls are free through noon Eastern time on Jan. 5, 2027." | 28 dec 2026 |
+| what counts [1] | "Each successful action in a Zap counts as a separate task. Triggers don't count toward your task limit." | 29 dec 2026 |
+| at the limit [1] | "If pay-per-task billing is turned off, your workflows will pause when you reach your plan's included task limit" | 29 dec 2026 |
+| zapier for ai agents [1] | "MCP tool calls are free through noon Eastern time on Jan. 5, 2027." | 29 dec 2026 |
 
 **with pay-per-task billing on, your zaps keep running at a higher rate.** zapier emails you as you approach the limit and again when you reach it. [1]
 
@@ -113,9 +113,9 @@ MCP tool calls are free through noon Eastern time on Jan. 5, 2027. after that, e
 
 ## sources
 
-1. [zapier pricing](https://zapier.com/pricing), checked 28 december 2026
-2. [zapier pricing, pay monthly](https://zapier.com/pricing), checked 28 december 2026
-3. [n8n pricing](https://n8n.io/pricing/), checked 28 december 2026
+1. [zapier pricing](https://zapier.com/pricing), checked 29 december 2026
+2. [zapier pricing, pay monthly](https://zapier.com/pricing), checked 29 december 2026
+3. [n8n pricing](https://n8n.io/pricing/), checked 29 december 2026
 4. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 5. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 

@@ -164,7 +164,7 @@ no. the gateway sends daily update checks, installation counts and update result
 14. [openclaw camera settings and capture limits](https://docs.openclaw.ai/nodes/camera), checked 29 december 2026
 15. [openclaw location settings and errors](https://docs.openclaw.ai/nodes/location-command), checked 29 december 2026
 16. [apple health summaries and who receives them](https://docs.openclaw.ai/platforms/ios-healthkit), checked 29 december 2026
-17. [openclaw on a laptop or server](https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting), checked 28 december 2026
+17. [openclaw on a laptop or server](https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting), checked 29 december 2026
 18. [how openclaw schedules jobs after a restart](https://docs.openclaw.ai/automation/cron-jobs/how-it-works), checked 29 december 2026
 19. [google play listing for openclaw](https://play.google.com/store/apps/details?id=ai.openclaw.app), checked 29 december 2026
 20. [openclaw android installation and pairing](https://docs.openclaw.ai/platforms/android), checked 29 december 2026

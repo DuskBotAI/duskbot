@@ -24,7 +24,7 @@ const sig = (version, sha = shaOf(version)) => signRelease({ kind: "vps-package"
  * `unit` for duskbot.service and the server answering its busy reads in turn from `busy` (the last repeats; "down" is a
  * refused connection); `before(home)` plants things in the server account's home. runs root's `--update-server` once
  */
-async function updateRound({ installed = "1.0.0", staged = "1.1.0", ready = {}, tgz = bytesOf(staged), unit = "active", busy = ["idle"], selfTest = { version: staged, ok: true, at: 1, checks: {} }, state = {}, before = async () => {} } = {}) {
+async function updateRound({ installed = "1.0.0", staged = "1.1.0", ready = {}, tgz = bytesOf(staged), unit = "active", busy = ["idle"], selfTest = { version: staged, ok: true, at: 1, checks: {} }, state = {}, bwrapConflict = false, boxWorks = true, before = async () => {} } = {}) {
   const dir = await mkdtemp(join(tmpdir(), "omb-server-update-")); dirs.push(dir);
   const home = join(dir, "home"), stateDir = join(dir, "state"), data = join(home, ".duskbot"), release = join(dir, "release"), cache = join(home, ".cache/duskbot-link");
   for (const path of [join(home, ".local/lib/node_modules/duskbot"), join(home, ".local/bin"), stateDir, data, release, cache]) await mkdir(path, { recursive: true });
@@ -43,6 +43,14 @@ async function updateRound({ installed = "1.0.0", staged = "1.1.0", ready = {}, 
   await writeFile(file, `${script}
 SVC_HOME=${home} CLI=${join(dir, "cli")} STATE=${stateDir} DATA=${data} SERVER_RELEASE=${release} INSTALL_LOCK=${join(dir, "lock")} NODE_BIN=${process.execPath} SELFTEST_WAIT=2 UPDATER=${join(dir, "updater.sh")} PKGS=${join(dir, "root-pkgs")} UPDATE_RESTART_WAIT=30
 log=${join(dir, "log")} answers=${join(dir, "answers")}
+UNITS=${join(dir, "units")} BWRAP_PACKAGED=${join(dir, "bwrap-userns-restrict")} BWRAP_MANAGED=${join(dir, "duskbot-bwrap")}
+${bwrapConflict ? 'touch "$BWRAP_PACKAGED" "$BWRAP_MANAGED"' : ""}
+box_works() { ${boxWorks ? "return 0" : "return 1"}; }
+bwrap_userns() {
+  printf 'migrate Bubblewrap profile\\n' >> "$log"
+  state_set bwrap-restart yes
+  rm "$BWRAP_MANAGED"
+}
 printf '%s\\n' ${busy.join(" ")} > "$answers"
 id() { echo 0; }
 get_package() { :; }
@@ -96,6 +104,34 @@ describe.skipIf(process.platform === "win32")("root's server update (install.sh 
     expect(r.npm).toHaveLength(0);
     expect(r.log).not.toContain("x systemctl restart duskbot.service");
     expect(await r.read("package")).toBe(`sha256:${shaOf("1.0.0")}`);
+  });
+
+  it("repairs conflicting Bubblewrap profiles on an idle server without a new build", async () => {
+    const idle = await updateRound({ staged: "1.0.0", bwrapConflict: true });
+    expect(idle.log).toEqual(expect.arrayContaining(["migrate Bubblewrap profile", "x systemctl restart duskbot.service"]));
+    expect(idle.npm).toHaveLength(0);
+    expect(await idle.read("bwrap-restart")).toBe("");
+
+    const busy = await updateRound({ staged: "1.0.0", bwrapConflict: true, busy: ["busy"] });
+    expect(busy.log).not.toContain("migrate Bubblewrap profile");
+    expect(busy.log).not.toContain("x systemctl restart duskbot.service");
+
+    const deferred = await updateRound({ staged: "1.0.0", bwrapConflict: true, busy: ["idle", "busy"] });
+    expect(deferred.log).toContain("migrate Bubblewrap profile");
+    expect(deferred.log).not.toContain("x systemctl restart duskbot.service");
+    expect(await deferred.read("bwrap-restart")).toBe("yes");
+
+    const refused = await updateRound({ staged: "1.0.0", bwrapConflict: true, boxWorks: false });
+    expect(refused.log).toContain("migrate Bubblewrap profile");
+    expect(refused.log).not.toContain("x systemctl restart duskbot.service");
+    expect(await refused.read("bwrap-restart")).toBe("yes");
+  });
+
+  it("restarts on the next idle round if the profile changed but the updater was interrupted", async () => {
+    const r = await updateRound({ staged: "1.0.0", state: { "bwrap-restart": "yes" } });
+    expect(r.log).toContain("x systemctl restart duskbot.service");
+    expect(r.log).not.toContain("migrate Bubblewrap profile");
+    expect(await r.read("bwrap-restart")).toBe("");
   });
 
   it("re-checks right before the restart: waits in short steps, and leaves the restart to the next round when still busy", async () => {

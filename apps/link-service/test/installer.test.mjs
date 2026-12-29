@@ -176,7 +176,13 @@ printf 'done\\n' >> "$calls"
 });
 
 describe.skipIf(process.platform === "win32")("Bubblewrap AppArmor setup", () => {
-  it.each([["replaces the default profile", false], ["keeps local overrides", true]])("%s", async (_name, customized) => {
+  it.each([
+    ["uses the packaged profile on a fresh install", "fresh", ["-r bwrap-userns-restrict"]],
+    ["replaces the default profile", "upgrade", ["-r bwrap-userns-restrict", "-R duskbot-bwrap"]],
+    ["keeps local overrides", "custom", []],
+    ["respects a disabled packaged profile", "disabled", []],
+    ["keeps a customized fallback without a packaged profile", "fallback-custom", ["-r duskbot-bwrap"]],
+  ])("%s", async (_name, scenario, expectedCalls) => {
     const dir = await mkdtemp(join(tmpdir(), "dusk-bwrap-"));
     try {
       const file = join(dir, "fixture.sh");
@@ -187,31 +193,41 @@ describe.skipIf(process.platform === "win32")("Bubblewrap AppArmor setup", () =>
         .replaceAll('/etc/apparmor.d', `${dir}/profiles`);
       await writeFile(file, `${fixture}
 TMP=$1
-mkdir -p "$TMP/kernel" "$TMP/profiles"
+STATE=$TMP/state
+mkdir -p "$TMP/kernel" "$TMP/profiles" "$STATE"
 printf '1\\n' > "$TMP/userns"
 printf 'duskbot-bwrap (unconfined)\\n' > "$TMP/kernel/profiles"
 new_file() { :; }
 apparmor_parser() { printf '%s %s\\n' "$1" "\${2##*/}"; }
-bwrap_userns >/dev/null
-test -f "$TMP/profiles/duskbot-bwrap"
-touch "$TMP/profiles/bwrap-userns-restrict"
-if [ "$2" = true ]; then
+if [ "$2" != fresh ]; then
+  bwrap_userns >/dev/null
+  test -f "$TMP/profiles/duskbot-bwrap"
+fi
+if [ "$2" = fallback-custom ]; then
+  printf '\\n# custom fallback\\n' >> "$TMP/profiles/duskbot-bwrap"
+else
+  touch "$TMP/profiles/bwrap-userns-restrict"
+fi
+if [ "$2" = custom ]; then
   mkdir "$TMP/profiles/local"
   touch "$TMP/profiles/local/duskbot-bwrap"
 fi
-bwrap_userns
-if [ "$2" = true ]; then
-  test -f "$TMP/profiles/duskbot-bwrap"
-  test ! -e "$TMP/bwrap-profile-changed"
-else
-  test ! -e "$TMP/profiles/duskbot-bwrap"
-  test -f "$TMP/bwrap-profile-changed"
+if [ "$2" = disabled ]; then
+  mkdir "$TMP/profiles/disable"
+  ln -s ../bwrap-userns-restrict "$TMP/profiles/disable/bwrap-userns-restrict"
 fi
+bwrap_userns
+case "$2" in
+  fresh) test ! -e "$TMP/profiles/duskbot-bwrap" && test ! -e "$STATE/bwrap-restart" ;;
+  upgrade) test ! -e "$TMP/profiles/duskbot-bwrap" && test -f "$STATE/bwrap-restart" ;;
+  fallback-custom) grep -qx '# custom fallback' "$TMP/profiles/duskbot-bwrap" ;;
+  *) test -f "$TMP/profiles/duskbot-bwrap" && test ! -e "$STATE/bwrap-restart" ;;
+esac
 `);
-      const { stdout } = await run("sh", [file, dir, String(customized)]);
+      const { stdout } = await run("sh", [file, dir, scenario]);
       const parserCalls = stdout.split("\n").filter((line) => line.startsWith("-"));
-      expect(parserCalls).toEqual(customized ? ["-r bwrap-userns-restrict"] : ["-r bwrap-userns-restrict", "-R duskbot-bwrap"]);
-      if (customized) expect(stdout).toContain("review the customized");
+      expect(parserCalls).toEqual(expectedCalls);
+      if (scenario === "custom") expect(stdout).toContain("review the customized");
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

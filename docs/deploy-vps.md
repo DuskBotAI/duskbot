@@ -434,9 +434,12 @@ If the bot box reports `userns-refused`, check the server's AppArmor policy for
 If Ubuntu ships `/etc/apparmor.d/bwrap-userns-restrict`, use that profile. A
 second profile attached to `/usr/bin/bwrap` can prevent Bubblewrap from getting
 the permissions it needs inside its namespace. The installer uses Ubuntu's
-profile when enabled and removes its own unmodified profile on reinstall or
-repair. If you added local overrides for Dusk's profile, review them before
-retiring that profile.
+profile when enabled. The installer removes its own unmodified duplicate on
+reinstall or repair. Once the server has an updater with this fix, the update
+timer can also remove the duplicate and restart the service when it is idle.
+If you added local overrides for Dusk's profile, review them before retiring
+that profile. For a manual setup with Ubuntu's profile, keep that profile as
+the only attachment for `/usr/bin/bwrap`.
 
 On Ubuntu hosts without the packaged profile, the installer supplies the
 fallback below. For a manual install on such a host, save it as the root-owned

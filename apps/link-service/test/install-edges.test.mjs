@@ -268,7 +268,7 @@ gate_up() { :; }; box_works() { :; }; wait_health() { return 0; }; systemctl() {
 state_set package sha256:new; state_set running-package sha256:old
 do_service; echo "running=$(state_get running-package)"
 do_service
-touch "$TMP/bwrap-profile-changed"
+state_set bwrap-restart yes
 do_service`);
     const starts = s.log.split("\n").filter((line) => line.endsWith(" duskbot.service"));
     expect(starts).toEqual(["x systemctl restart duskbot.service", "x systemctl start duskbot.service", "x systemctl restart duskbot.service"]);

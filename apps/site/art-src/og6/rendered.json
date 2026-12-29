@@ -106,7 +106,7 @@
  "for--founders": "e69ec6d0b4ce1322",
  "for--product-managers": "1cc3c3a10f0389e8",
  "for--real-estate-agents": "e5d617826335768f",
- "for--recruiters": "97b40829656ec363",
+ "for--recruiters": "da1427025b8829f1",
  "for--small-business-owners": "15313ef3cce01702",
  "for--students": "05b52660fd162b51",
  "glossary": "dd05796b76b4065f",
@@ -822,5 +822,7 @@
  "guides--gemini-cli-migration": "fca2fa1eed27168c",
  "guides--gemini-mac-app": "bfc6d0cb1a6f1b5f",
  "guides--gemini-gmail": "0a49c9362fa8e49a",
- "vs--codex-vs-gemini-cli": "03a4c8ab27ed90ae"
+ "vs--codex-vs-gemini-cli": "03a4c8ab27ed90ae",
+ "for--customer-success-managers": "c8f58d930b375102",
+ "for--operations-managers": "0e582a4044d8158d"
 }

@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 420,
+ "ready": 422,
  "pages": [
   {
    "order": 1,
@@ -10095,7 +10095,47 @@
    "facts": [],
    "written": true,
    "reviewed": "2026-12-30"
+  },
+  {
+   "order": 423,
+   "page": "/for/customer-success-managers",
+   "type": "role",
+   "record": "seo/pages/role/customer-success-managers.json",
+   "cluster": "agents by job",
+   "search": "ai for customer success managers",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "ai qbr preparation",
+    "customer success quarterly business review template",
+    "customer success handoff checklist"
+   ],
+   "must_have": "Turn a customer goal, usage report and call notes into a QBR agenda. See what to ask when logins look healthy but the customer still works around your product.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
+  },
+  {
+   "order": 424,
+   "page": "/for/operations-managers",
+   "type": "role",
+   "record": "seo/pages/role/operations-managers.json",
+   "cluster": "agents by job",
+   "search": "ai for operations managers",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "ai for purchase order tracking",
+    "short shipment report template",
+    "ai assistant for operations"
+   ],
+   "must_have": "Compare purchase orders with receiving logs. Copy prompts to catch split deliveries, substitutions and shortages without counting the same carton twice.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
   }
  ],
- "written": 421
+ "written": 423
 }

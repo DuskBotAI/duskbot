@@ -1,0 +1,133 @@
+{
+  "path": "/for/customer-success-managers",
+  "type": "role",
+  "title": "AI for customer success managers preparing a QBR",
+  "nav": "customer success managers",
+  "h1": "how can ai help me prepare a quarterly business review?",
+  "description": "Turn a customer goal, usage report and call notes into a QBR agenda. See what to ask when logins look healthy but the customer still works around your product.",
+  "keyword": "ai for customer success managers",
+  "keywords": [
+    "ai qbr preparation",
+    "customer success quarterly business review template",
+    "customer success handoff checklist"
+  ],
+  "answer": "give your ai assistant the goal your customer agreed to, a usage report and the last call notes. ask for a quarterly business review (qbr) that separates what the customer achieved from what they tried, with a question for each gap. dusk bot, a desktop app for running ai bots, can prepare the agenda from files you choose.[^1]",
+  "updated": "2026-12-30",
+  "voice": 2,
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "tags": ["customer success", "account review", "renewal", "qbr"],
+  "connectors": [],
+  "related": [
+    "/use-cases/client-onboarding",
+    "/routines/meeting-prep-brief",
+    "/use-cases/meeting-notes",
+    "/integrations/hubspot"
+  ],
+  "art": {
+    "props": ["p-chart", "p-bubbles"],
+    "bubble": "did it help?"
+  },
+  "og_line": "a login won’t tell you what got done.",
+  "day_h": "what belongs on a customer success meeting agenda?",
+  "day": [
+    {
+      "when": "opening question",
+      "what": "**is this still the goal?** bring the customer’s wording from [kickoff](/use-cases/client-onboarding). a new account owner may care about a different result."
+    },
+    {
+      "when": "progress",
+      "what": "**what can we show?** pair each goal with a dated result. for faster month-end reporting, look for when the customer finished the report."
+    },
+    {
+      "when": "friction",
+      "what": "**what still happens outside the product?** ask which part of the report needs a spreadsheet and who fixes it before delivery."
+    },
+    {
+      "when": "next decision",
+      "what": "**who can remove that step?** agree on the person who will try the change and the evidence you’ll review together next time."
+    }
+  ],
+  "pack": [
+    {
+      "name": "which results can i show this customer?",
+      "message": "every monday at 9 am, read the account plan and review calendar in this customer’s folder. if no quarterly review falls in the next seven days, stay quiet. for an upcoming review, read the usage export and dated call notes for the period in the plan. stop if the account references disagree.\n\nfor each goal, show the customer’s wording, the starting point, the latest result and where you found it. keep usage evidence separate from results. flag changes in the population or reporting window. don’t calculate a gain without comparable numbers.\n\ndraft a short agenda here. lead with an unresolved customer question. leave internal renewal notes out. don’t contact the customer or change any files.",
+      "note": "for a single meeting, use **Attach files** and replace the schedule and calendar instructions with the account name and review dates.[^1]"
+    },
+    {
+      "name": "where is the customer still doing the work twice?",
+      "message": "every thursday at 2 pm, read new call notes and closed support cases in this account’s folder. find places where the customer exports, retypes, double-checks or repeats a step by hand. quote the note and date.\n\nfor each workaround, look for a later confirmation from the customer that they stopped using it. a closed ticket alone isn’t confirmation. draft one question for the next call about the last remaining step. report here only. if no new notes or cases arrived, stay quiet.",
+      "note": "save only the relevant excerpts. remove personal details before sharing files. your messages go to the ai provider you use.[^2]"
+    },
+    {
+      "name": "what will the next account owner inherit?",
+      "message": "every friday at noon, read the accounts marked for transfer in my assignment list. ask me if more than one is ready. for the account i choose, use only its folder. read the latest review notes and action log.\n\nlist open customer commitments, internal proposals and questions for the incoming owner under separate headings. include who agreed, the due date and a source for each commitment. highlight anything due before the next meeting. if nobody agreed to a date, leave it open. keep the handoff in chat. don’t publish or update records. stay quiet if no account needs transfer.",
+      "note": "update the assignment list when the handover ends. for contact details and open tickets in the crm, see the [hubspot handover](/integrations/hubspot)."
+    }
+  ],
+  "sections": [
+    {
+      "h": "what evidence should i bring to a qbr?",
+      "md": "**use the measure the customer chose.** if the finance team bought your product to finish month-end reports sooner, a chart of active users leaves the question open.\n\n| customer goal | tempting evidence | better evidence |\n| --- | --- | --- |\n| close the books sooner | daily logins | when finance completed each close, using the same cutoff |\n| train new hires faster | lessons opened | time until a new hire can finish the task unaided |\n| stop retyping orders | imports started | orders accepted without a manual correction |\n\nbring the dates and the scope behind each number. a pilot at one warehouse tells you little about the rest of the network."
+    },
+    {
+      "h": "how do i write a qbr when the numbers don’t match?",
+      "md": "**show the mismatch and ask the customer what changed.** keep two figures apart if one covers every store and the other covers only pilot stores. ask for a comparable export before describing a trend.\n\nuse this outline for a meeting note.\n\n```text\ncustomer goal in their words\nperiod and group covered\nresult we can verify, with source\ndifferences in how the team took each measurement\nquestion for the customer\nnext action, owner and review date\n```\n\nif a report is missing, give the date of the last one. a blank result gives you a question for the meeting."
+    },
+    {
+      "h": "can ai predict whether this customer will renew?",
+      "md": "**a usage export can’t tell you who has budget approval.** ask the account owner what the customer has said about renewal and who makes the decision. keep internal judgments out of the customer agenda.\n\nfor a company-wide forecast, use your team’s renewal process. these routines help you prepare the conversation. they don’t assign odds or change deal stages."
+    },
+    {
+      "h": "how do i schedule a review without connecting the crm?",
+      "md": "**start with a folder for one account.** choose **New bot** and give it a job in plain words. put approved copies of the plan, notes and report in its project folder.[^1][^3]\n\npaste the first routine in chat. read the schedule card and choose **Run now** in the bot’s side panel.[^4] try an account where the goal changed. if the old goal comes back as current, fix the dates and mark the old decision as superseded.\n\nas of 30 december 2026 a work license costs $12 monthly on your computer. your ai provider bills paid usage separately.[^5] leave the computer awake with dusk bot open for local runs.[^4]"
+    }
+  ],
+  "worked": {
+    "h": "did the warehouse stop retyping orders?",
+    "intro": "**the team started an import.** the notes still put someone at a keyboard for every return.",
+    "before_label": "account review folder",
+    "before": "goal · enter each order once\nusage report · daily imports at the pilot warehouse\ncall note · miren still copies every return into the stock sheet\nsupport · import setup ticket closed",
+    "after_label": "agenda for miren",
+    "after": "the pilot warehouse runs imports daily. what still needs to happen by hand when an item comes back?\n\ncould we walk through the last return together and pick a way to count the manual steps next month?"
+  },
+  "figures": [
+    {
+      "kind": "places",
+      "at": "can ai predict whether this customer will renew?",
+      "h": "which account notes can i show the customer?",
+      "items": [
+        { "pic": "chat", "name": "meeting agenda", "text": "the goal, dated result and a question the customer can answer." },
+        { "pic": "notes", "name": "internal handoff", "text": "the renewal owner and any approvals your team still needs." }
+      ],
+      "note": "review the agenda before sharing. keep the internal handoff in your team’s records."
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i use the same template for a new customer?",
+      "a": "yes. if there’s no earlier result, use the first meeting to choose the starting measure. agree on what counts as success and when you’ll look again."
+    },
+    {
+      "q": "does a project folder keep customer accounts separate?",
+      "a": "treat the folder as a way to organise files. bots can read other bots’ chats by default. turn that off under **Permissions** before sharing account notes.[^6] leave out material you lack permission to share."
+    },
+    {
+      "q": "can i get the agenda before i turn on my computer?",
+      "a": "yes. dusk cloud pro costs $50 monthly and includes a work license for one person.[^5] a cloud routine can run with your laptop closed. confirm the report reached the cloud first. its copy of your folder updates only while your computer is on.[^7]"
+    }
+  ],
+  "sources": [
+    { "label": "project folders and attachments", "url": "/docs/files-and-apps" },
+    { "label": "where your prompts go", "url": "/docs/privacy-and-data" },
+    { "label": "choosing a bot’s job", "url": "/docs/bots" },
+    { "label": "routine schedules and results", "url": "/docs/routines" },
+    { "label": "business licensing and ai usage", "url": "/docs/account-and-billing" },
+    { "label": "dusk bot 0.2.30, permissions for reading other chats", "url": "/changelog" },
+    { "label": "cloud folders", "url": "/docs/dusk-cloud" }
+  ],
+  "cta_line": "dusk bot is source-available. customer work requires a work license."
+}

@@ -576,6 +576,12 @@
   "hash": "7b83ad380134d2c0"
  },
  {
+  "id": "for--customer-success-managers",
+  "seo": "/for/customer-success-managers",
+  "alt": "an ai team for customer success managers: two pixel bots either side of a chart, on a hill under a blue pixel sky",
+  "hash": "c8f58d930b375102"
+ },
+ {
   "id": "for--ecommerce",
   "seo": "/for/ecommerce",
   "alt": "an ai team for ecommerce: two pixel bots either side of a parcel, on a hill under a blue pixel sky",
@@ -586,6 +592,12 @@
   "seo": "/for/founders",
   "alt": "an ai team for founders: two pixel bots either side of a briefcase, on a hill under a blue pixel sky",
   "hash": "e69ec6d0b4ce1322"
+ },
+ {
+  "id": "for--operations-managers",
+  "seo": "/for/operations-managers",
+  "alt": "an ai team for operations managers: two pixel bots either side of a parcel, on a hill under a blue pixel sky",
+  "hash": "0e582a4044d8158d"
  },
  {
   "id": "for--product-managers",
@@ -609,7 +621,7 @@
   "id": "for--recruiters",
   "seo": "/for/recruiters",
   "alt": "an ai team for recruiters: two pixel bots either side of a magnifying glass, on a hill under a blue pixel sky",
-  "hash": "97b40829656ec363"
+  "hash": "da1427025b8829f1"
  },
  {
   "id": "for--sales",

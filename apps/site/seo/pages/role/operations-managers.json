@@ -1,0 +1,127 @@
+{
+  "path": "/for/operations-managers",
+  "type": "role",
+  "title": "AI for operations managers tracking short shipments",
+  "nav": "operations managers",
+  "h1": "how can ai spot a short shipment before the next shift?",
+  "description": "Compare purchase orders with receiving logs. Copy prompts to catch split deliveries, substitutions and shortages without counting the same carton twice.",
+  "keyword": "ai for operations managers",
+  "keywords": [
+    "ai for purchase order tracking",
+    "short shipment report template",
+    "ai assistant for operations"
+  ],
+  "answer": "give the ai your purchase order and the receiving log for each delivery. match each order line to the quantity your team accepted, keeping damaged goods and unapproved substitutes separate. dusk bot, a desktop app for running ai bots, can repeat the comparison before each shift. a work license costs $12 monthly on your computer, plus any ai charges.[^1]",
+  "updated": "2026-12-30",
+  "voice": 2,
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "tags": ["operations", "suppliers", "receiving", "purchase orders"],
+  "connectors": [],
+  "related": [
+    "/use-cases/price-monitoring",
+    "/routines/shopify-low-stock-alert",
+    "/use-cases/invoice-follow-up"
+  ],
+  "art": {
+    "props": ["s-parcel", "p-magnifier"],
+    "bubble": "one carton short"
+  },
+  "og_line": "delivered and accepted can differ.",
+  "day_h": "which delivery problems should i ask about first?",
+  "day": [
+    {
+      "when": "before unloading",
+      "what": "**find any changes to the order.** a revised supplier confirmation might promise cases where the original order requested individual pieces."
+    },
+    {
+      "when": "at receiving",
+      "what": "**record what the team accepts.** a crushed carton can appear on the delivery slip and still belong on hold."
+    },
+    {
+      "when": "before the next shift",
+      "what": "**split the shortfall by cause.** separate a carton the driver never brought from one waiting for inspection. the calls go to different people."
+    },
+    {
+      "when": "before reordering",
+      "what": "**find any replacement already in transit.** ask the buyer before committing to a second shipment."
+    }
+  ],
+  "pack": [
+    {
+      "name": "what are we still waiting for?",
+      "message": "every weekday at 2 pm, read the current purchase orders and receiving log in my deliveries folder. for each open line, match the order number, line number, item code and delivery site. include earlier partial receipts for that line. use the approved order quantity after any amendments.\n\nsum accepted units from distinct receipt lines. show units on hold and units still due separately. count each carton on hold as physically received but unavailable. flag repeated receipt references, mixed units, overdelivery or missing records before doing arithmetic. leave the affected totals blank.\n\nput lines due today first. show the source rows and last receiving time here. change nothing and contact nobody.",
+      "note": "use a separate receipt reference for each delivery and include a line number on each receipt. a second copy of a packing slip can otherwise look like more stock."
+    },
+    {
+      "name": "which substitutes need a buyer’s decision?",
+      "message": "before each weekday shift at 7 am, read the substitution requests, original item list and approval log in my deliveries folder. match each request by order and line. compare the proposed item code, size, pack quantity and delivery date with the approved item.\n\nshow the exact difference and the named buyer. require approval for this order line before calling a swap agreed. keep prior approvals for other orders out. flag any unclear reference or missing file. leave a list here and make no changes.",
+      "note": "ask for the buyer’s decision even if the vendor offers the alternative at the same price. a taller bottle still has to fit the shelf."
+    },
+    {
+      "name": "what do we need to ask the supplier?",
+      "message": "each afternoon at 4, read the shortage list and supplier correspondence in the deliveries folder. for each unresolved line, look for a dispatch date, replacement reference or credit already agreed. quote the relevant line with its date.\n\ndraft one question per supplier about the outstanding items. keep an internal list of anything waiting for our own inspection team. flag an old shortage list or a conflict with later correspondence. don’t send, order, approve a credit or update any file.",
+      "note": "use a dated shortage list your shift lead has reviewed. put newer delivery notes in the folder before the review."
+    }
+  ],
+  "sections": [
+    {
+      "h": "which columns do i need for a short shipment report?",
+      "md": "**give each purchase order line its own reference.** an item code alone can appear on different orders for different sites.\n\n| record | fields to keep | mistake this catches |\n| --- | --- | --- |\n| approved order | order, line, site, item, unit, quantity, status, due date | comparing a new delivery with a cancelled line |\n| receiving log | same references, receipt and receipt line, date, accepted, on hold | counting a delivery slip twice |\n| inspection log | receipt line, decision date, final disposition | chasing a carton the team has since accepted |\n| supplier reply | order line, promised action, reference, date | ordering another replacement that’s already on its way |\n\nupdate the receiving log after inspection. move the quantity out of hold when you accept it. for a fixed file format, use a spreadsheet formula to calculate balances. save the bot for explaining odd entries across files."
+    },
+    {
+      "h": "how do i tell a shortage from goods on hold?",
+      "md": "**ask what physically arrived before you contact the vendor.** if all the cartons reached the dock and one needs inspection, your team has a decision to make. if a carton never arrived, ask the supplier about the rest of the shipment.\n\nfor a split delivery, combine the receipts before drawing either conclusion. keep the quantity you can use separate from the quantity you expect. leave disputed units off the pick list until the person responsible clears them."
+    },
+    {
+      "h": "how do i set up a shift report without changing inventory?",
+      "md": "**work from copies and leave the inventory system disconnected.** keep the actual count in the system the receiving team updates.\n\n1. choose **New bot**.[^2] give it a folder containing approved exports.[^5] use **Ask for approval** to review commands and file changes.[^3]\n2. paste the first routine and adjust the time for your shift. inspect the next runs on the card and choose **Run now** from the side panel.[^4]\n3. try a completed order that arrived in parts. compare the result with both receipts before relying on the handover.\n\nfor low stock across a store, use a [stock alert](/routines/shopify-low-stock-alert). a short delivery alone tells you little about how much stock remains."
+    }
+  ],
+  "worked": {
+    "h": "should i ask the supplier to send two cartons?",
+    "intro": "**ask about one missing carton.** the other carton is already at the dock. it needs an inspection.",
+    "before_label": "farid’s receiving log",
+    "before": "order 74 · line 6 · 10 cartons of lids\n\nreceipt A · 6 accepted\nreceipt B · 2 accepted, 1 on hold\n\nreceipt B appears twice in the folder with the same line and quantities. farid confirms the second file is a copy.",
+    "after_label": "shift handover after confirming the copy",
+    "after": "accepted · 6 + 2 = 8 cartons\nat the dock · 8 + 1 = 9 cartons\nmissing · 10 − 9 = 1 carton\n\nreceiving lead · inspect the damaged carton.\nbuyer · ask the supplier when the last carton will arrive."
+  },
+  "figures": [
+    {
+      "kind": "lanes",
+      "at": "how do i tell a shortage from goods on hold?",
+      "h": "who needs the exception report?",
+      "lanes": [
+        { "mood": "go", "h": "shift lead", "items": ["accepted quantities", "location of usable goods"] },
+        { "mood": "ask", "h": "buyer", "items": ["missing delivery", "unapproved alternative"] },
+        { "mood": "stop", "h": "receiving lead", "items": ["damage still under review", "possible duplicate receipt"] }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i use photos of the delivery slips?",
+      "a": "yes. attach the pictures in chat.[^5] compare the item codes and quantities with the originals. ask the receiver to confirm anything hard to read. keep the signed slips in your normal records."
+    },
+    {
+      "q": "what if the supplier sends cases and the order lists pieces?",
+      "a": "get the pack size for that exact item and revision before converting. if the supplier changed the case size, use the size on each delivery. keep the case count beside the converted total."
+    },
+    {
+      "q": "can the shift report run before i open the office?",
+      "a": "yes, if the computer stays awake with dusk bot running, or the bot runs on dusk cloud.[^4] as of 30 december 2026, the local work license costs $12 monthly. dusk cloud pro costs $50 monthly and includes a work license for one person.[^1]\n\na cloud copy of a folder updates only while your computer is on.[^6] make sure the night shift’s receipts reached it."
+    }
+  ],
+  "sources": [
+    { "label": "work licenses and ai charges", "url": "/docs/account-and-billing" },
+    { "label": "creating a bot", "url": "/docs/bots" },
+    { "label": "approval settings", "url": "/docs/computer" },
+    { "label": "running a scheduled review", "url": "/docs/routines" },
+    { "label": "photos and project files", "url": "/docs/files-and-apps" },
+    { "label": "how dusk cloud updates a folder", "url": "/docs/dusk-cloud" }
+  ],
+  "cta_line": "dusk bot is source-available. business use needs a work license."
+}

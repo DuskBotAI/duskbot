@@ -1,0 +1,426 @@
+{
+  "path": "/vs/grok-build-vs-claude-code",
+  "type": "comparison",
+  "title": "Grok Build vs Claude Code in the terminal",
+  "nav": "grok build vs claude code",
+  "h1": "grok build cli vs claude code",
+  "description": "Compare Grok Build and Claude Code on plans, permissions and undo. See which project files carry over and when choosing Claude costs extra.",
+  "keyword": "grok build vs claude code",
+  "keywords": [
+    "grok build cli vs claude code",
+    "claude code vs grok build",
+    "grok cli vs claude code"
+  ],
+  "tags": [
+    "grok build",
+    "claude code",
+    "cursor",
+    "coding agents",
+    "comparison"
+  ],
+  "related": [
+    "/vs/grok-vs-claude",
+    "/ai-plans/grok-limits",
+    "/ai-plans/claude-code",
+    "/guides/claude-md-vs-agents-md"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Grok Build / Claude Code",
+    "props": [
+      "p-laptop",
+      "p-folder"
+    ],
+    "bubble": "can i undo that?"
+  },
+  "og_line": "which edits you can undo and who pays.",
+  "answer": "pick grok build if you want grok in your terminal or limited agent use without a paid plan.[^1] pick claude code if you already pay for claude pro or want to undo tracked edits without losing the conversation.[^2][^commands.grok-build-vs-claude-code.claude_restore] choosing claude in grok build costs extra from the first request.[^commands.grok-build-vs-claude-code.grok_third_party]",
+  "verdict": {
+    "them_title": "grok build",
+    "them": [
+      "you want to use grok 4.7 and composer 2.5 on the same subscription.[^1]",
+      "you have unfinished cursor cli conversations you want to resume in your terminal.[^5]",
+      "you want a linux code review session that can read files but can't write to your project.[^9]"
+    ],
+    "dusk_title": "claude code",
+    "dusk": [
+      "you want your claude subscription to cover both chat and terminal work.[^2][^4]",
+      "you want to restore an earlier version of a file and keep discussing the failed edit.[^commands.grok-build-vs-claude-code.claude_restore]",
+      "your development environment runs alpine linux 3.19 or later.[^3][^4]"
+    ]
+  },
+  "compare": {
+    "h": "what changes when you switch terminal agents?",
+    "cols": [
+      "Grok Build",
+      "Claude Code"
+    ],
+    "rows": [
+      {
+        "label": "personal plans",
+        "cells": [
+          "limited agent requests without a paid plan. plus, premium, super and ultra share usage with grok",
+          "only pro, max and ultra include claude code. pro and max have five-hour and weekly limits. verified ultra accounts have only a weekly limit"
+        ],
+        "src": [
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "label": "how you sign in",
+        "cells": [
+          "a spacexsi account in your browser, a device code or an api key",
+          "a paid claude account, console account or supported cloud provider"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "models on personal subscriptions",
+        "cells": [
+          "grok 4.7, 4.6, 4.5 and composer 2.5. premium and above add third-party models at extra cost",
+          "claude models. opus 5.6 is the usual default on pro, max and ultra from v2.1.354"
+        ],
+        "src": [
+          1,
+          6,
+          30
+        ]
+      },
+      {
+        "label": "where the terminal runs",
+        "cells": [
+          "macos, linux with glibc 2.28 or later, windows powershell or wsl",
+          "macos 13 or later, linux, windows 10 1809 or later, or wsl"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "who approves a new interactive session's actions",
+        "cells": [
+          "auto reviews tool calls. ask takes over when auto is unavailable",
+          "auto reviews actions on eligible sessions. manual takes over when auto is unavailable"
+        ],
+        "src": [
+          7,
+          8
+        ]
+      },
+      {
+        "label": "sandbox at first launch",
+        "cells": [
+          "off. profiles can limit the agent and programs it starts on linux and macos",
+          "off. the shell sandbox runs on macos, linux and wsl2"
+        ],
+        "src": [
+          9,
+          10
+        ]
+      },
+      {
+        "label": "project instructions",
+        "cells": [
+          "reads both `AGENTS.md` and `CLAUDE.md` unless git ignores them",
+          "prefers project `CLAUDE.md` files by default. can read `AGENTS.md` instead"
+        ],
+        "src": [
+          11,
+          12
+        ]
+      },
+      {
+        "label": "skills and plugins",
+        "cells": [
+          "also discovers claude code skills, plugins, agents and hooks",
+          "uses claude code skills, plugins and hooks. a skill can pre-approve tools"
+        ],
+        "src": [
+          13,
+          14,
+          22
+        ]
+      },
+      {
+        "label": "mcp connections",
+        "cells": [
+          "reads claude code mcp connections alongside grok's own settings",
+          "connects external tools and data sources through mcp"
+        ],
+        "src": [
+          13,
+          14
+        ]
+      },
+      {
+        "label": "parallel work",
+        "cells": [
+          "subagents run separate sessions and can message each other",
+          "subagents get separate context windows and draw from your session's usage limits"
+        ],
+        "src": [
+          5,
+          13,
+          31
+        ]
+      },
+      {
+        "label": "one prompt in a script",
+        "cells": [
+          "`-p` or `--single` with `--output-format json` for a single result",
+          "`-p` or `--print` with `--output-format json` for the result and session details"
+        ],
+        "src": [
+          15,
+          16
+        ]
+      },
+      {
+        "label": "what rewind restores",
+        "cells": [
+          "the conversation. files keep their latest changes",
+          "the conversation, tracked file edits or both"
+        ],
+        "src": [
+          24,
+          25
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which plan pays for the code you write?",
+      "md": "**use your claude plan for claude. use grok build's included allowance for grok and composer.**[^1][^2]\n\ngrok build now covers the former cursor desktop app and its companion terminal agent. grok build 2.0.5 brought cursor's agent software and third-party model choices into the grok terminal.[^21][^5] for the chat apps, see [grok vs claude](/vs/grok-vs-claude).\n\nthe x subscription's plus plan includes grok 4.7 at medium effort with fast mode off. premium, super and ultra let you choose claude or gemini. those requests spend prepaid credit at api rates, even if you have [grok usage left for the week](/ai-plans/grok-limits).[^1]\n\nto cap that spending, open `grok.com/dashboard/billing` → `Additional usage credits` → `Monthly additional usage limit` → `Edit`. enter an amount and save. leaving it blank sets no cap.[^20]\n\n[claude code](/ai-plans/claude-code) comes with pro at {{plans.claude.pro.month}} a month.[^plans.claude.pro.month] pro and max have five-hour and weekly usage limits.[^2] verified ultra accounts have a weekly limit but no five-hour limit.[^commands.grok-build-vs-claude-code.claude_plan_limits] on `claude.ai`, open `Settings` → `Usage` → `Usage credits` to turn credits on or off.[^35]"
+    },
+    {
+      "h": "how do i install grok build or claude code?",
+      "md": "**install the terminal agent you want, then start it in your project folder.**[^3][^14]\n\nboth commands below download and immediately run an installer. use the maker's address and read the script first if you need to review what it changes.\n\nfor grok build, run this in a macos, linux or wsl terminal. grok doesn't support alpine or other musl-based distributions.[^3]\n\n```sh\ncurl -fsSL https://x.ai/cli/unified/install.sh | bash\n```\n\nfor claude code, run this in the same kind of terminal.[^14] on alpine and other musl-based distributions, install `bash` and `curl` first. alpine includes neither by default, so the command fails with `not found` if you skip this step.[^4]\n\n```sh\ncurl -fsSL https://claude.ai/install.sh | bash\n```\n\nopen a new terminal in your project. run `grok` or `claude` and follow the browser sign-in. if your shell can't find claude, add its install directory to `PATH`. on native windows, use the makers' powershell installers instead.[^3][^14]\n\nworking over ssh without a browser? run this in the remote shell. grok gives you an address and a code to enter on another device.[^17]\n\n```sh\ngrok login --device-auth\n```"
+    },
+    {
+      "h": "will grok build use my claude code setup?",
+      "md": "**yes, including your skills and hooks. some of the rules change meaning.**[^13]\n\nbefore you send a prompt, run this in your project's shell. look for the rules, plugins and mcp servers you expect.[^commands.grok-build-vs-claude-code.grok_inspect]\n\n```sh\ngrok inspect\n```\n\nfrom grok build 2.0.13, type this inside grok to see which project rules the session loaded.[^commands.grok-build-vs-claude-code.grok_loaded_rules]\n\n```text\n/context\n```\n\nsay `AGENTS.md` tells the agent to use `pnpm` and `CLAUDE.md` says `npm`. grok reads both. claude code gained direct `AGENTS.md` support in v2.1.277, but a project `CLAUDE.md` or `CLAUDE.local.md` takes priority by default.[^11][^commands.grok-build-vs-claude-code.claude_agents_md]\n\nkeep the shared instruction in one file. to have claude read [both instruction files](/guides/claude-md-vs-agents-md), type the following inside claude code. select `Project instructions` → `claude-md-and-agents-md`.[^12]\n\n```text\n/config\n```\n\none more difference matters for scripts. a claude skill's `allowed-tools` can let a command run without a prompt. grok ignores that field for permissions. set grok's permission rules separately.[^22][^13]"
+    },
+    {
+      "h": "which one asks before editing my files?",
+      "md": "**both can change files without asking you in a fresh interactive session.** both also start with their sandbox off.[^7][^8]\n\nin grok, set `permission_mode` to `\"ask\"` under `[ui]` in `~/.grok/config.toml`. the `Ask` option you reach with [[Shift+Tab]] controls a different setting.[^7] even in `Plan`, grok can edit markdown and a shell command can still write files.[^23]\n\nclaude code already started most pro, max and ultra sessions in auto. v2.1.283 extended that to other plans. to approve most edits and shell commands yourself, start claude from your project's shell like this.[^8]\n\n```sh\nclaude --permission-mode default\n```\n\nfor a code review, grok's `read-only` sandbox still lets it read outside your project. it blocks network access for programs it starts on linux. macos doesn't enforce that restriction. grok's model connection and web tools still work.[^commands.grok-build-vs-claude-code.grok_network][^9]\n\ninside claude code, type the following to choose a [shell sandbox](/guides/claude-code-sandbox). its limits don't cover the built-in file editor or local mcp servers. auto mode can approve another attempt outside the sandbox.[^10]\n\n```text\n/sandbox\n```"
+    },
+    {
+      "h": "can i undo a bad edit without losing the chat?",
+      "md": "**claude code can restore tracked files and keep the conversation. grok's rewind leaves your files alone.**[^commands.grok-build-vs-claude-code.claude_restore][^commands.grok-build-vs-claude-code.grok_rewind]\n\ncopy any work you want to keep first. claude can overwrite your later changes to a file it tracked. grok drops the later conversation turns when you rewind.[^25][^24]\n\nwhen the agent finishes, type this inside either terminal session.\n\n```text\n/rewind\n```\n\nin claude code, select the prompt before the bad edit, then `Restore code`. if a shell command alone changed a file, claude has no snapshot for it. use git or your backup for that file.[^25]\n\nin grok, use git or your backup for the edits themselves. rewinding the conversation won't recover a deleted file.[^24]"
+    },
+    {
+      "h": "where does my code go and who can train on it?",
+      "md": "**both agents run tools locally and send information over the network to get a model response.**[^17][^18]\n\ngrok sends prompts and file content through its inference proxy. it keeps local history in `~/.grok/`.[^17] its consumer terms allow processing in the us. grok offers a training opt-out at `Settings` → `Data` → `Improve the Model` on its website.[^19][^26]\n\ngrok's terminal guide doesn't state a separate personal training default. it lists team-level zero data retention for the terminal and `Privacy Mode` for the desktop app. confirm which protection your team has before opening a private repository.[^17][^27]\n\nanthropic stores data in the us and can process it elsewhere.[^28] it lists training as opt-out on personal plans. in claude, turn off `Settings` → `Privacy` → `Help Improve our AI models` to exclude new coding sessions from future training.[^2][^29]\n\nanthropic keeps consumer data for 30 days with model improvement off and five years with it on. commercial accounts exclude code and prompts from training by default.[^18]"
+    }
+  ],
+  "method": "we compared the makers' terminal guides, plan tables and release notes on 29 december 2026. the comparison assumes personal accounts, new local sessions and unchanged settings. older cursor subscriptions have different allowances. the guides tell you what a request can cost and what the agent can change. they don't tell you which model will fix your bug faster.",
+  "faq": [
+    {
+      "q": "can i use grok inside claude code?",
+      "a": "anthropic doesn't support routing claude code to non-claude models through a gateway.[^30] the other direction works on eligible grok build plans. grok build 2.0.5 added third-party choices to its model picker.[^5] if claude is missing, look at your plan and region. grok hides models whose providers restrict access where you live.[^1][^32]"
+    },
+    {
+      "q": "why did my claude code script use api credit when i have pro?",
+      "a": "a non-interactive run uses `ANTHROPIC_API_KEY` when present, even if you declined the key in an interactive session.[^commands.grok-build-vs-claude-code.claude_script_key] remove that variable from the script's environment before the next run. in an interactive claude code session, open `/status` to see which credential it uses.[^33]"
+    },
+    {
+      "q": "do i have to move my old cursor subscription to grok?",
+      "a": "no. you can keep your existing plan until you change or cancel it. combining accounts under the x subscription is permanent. support can't reverse it.[^34] legacy grok build plans use monthly allowances, while the new paid plans share a weekly allowance with grok.[^1]"
+    },
+    {
+      "q": "how can i compare both agents on my own project?",
+      "a": "give each the same bug report and the same starting files. say a search box loses its filters when you go back a page. ask each agent to name the file responsible and propose a test before editing. compare the proposed tests, then let one agent make the change. keep a copy of your starting files for the second attempt."
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok build models, personal plans and prepaid credit",
+      "url": "https://docs.grok.com/build/agents-window/models-and-pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude plans, usage limits and training preferences",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build terminal installation and system requirements",
+      "url": "https://docs.x.ai/build/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code systems and account requirements",
+      "url": "https://code.claude.com/docs/en/setup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build terminal release notes",
+      "url": "https://grok.com/product/build/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code model defaults and version history",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok terminal permission modes and rules",
+      "url": "https://docs.grok.com/build/features/permissions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code starting modes and manual approval",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok terminal sandbox profiles and network limits",
+      "url": "https://docs.grok.com/build/features/sandbox",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code shell sandbox and exceptions",
+      "url": "https://code.claude.com/docs/en/sandboxing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok project instructions and rule discovery",
+      "url": "https://docs.grok.com/build/features/project-rules",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code project instruction precedence",
+      "url": "https://code.claude.com/docs/en/memory",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok skills, plugins and claude code compatibility",
+      "url": "https://docs.x.ai/build/features/skills-plugins-marketplaces",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code installation, tools and extensions",
+      "url": "https://code.claude.com/docs/en/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok headless commands and output formats",
+      "url": "https://docs.grok.com/build/cli/headless-scripting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code non-interactive commands",
+      "url": "https://code.claude.com/docs/en/headless",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok terminal authentication and data handling",
+      "url": "https://docs.x.ai/build/enterprise",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code training, retention and local data flow",
+      "url": "https://code.claude.com/docs/en/data-usage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi consumer terms and us processing",
+      "url": "https://spacexsi.com/legal/terms-of-service",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok monthly additional usage limits",
+      "url": "https://grok.com/help/account-and-billing/spend-limits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the move from cursor to grok build",
+      "url": "https://grok.com/news/cursor-is-now-grok-build",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code skill permissions",
+      "url": "https://code.claude.com/docs/en/skills",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok terminal plan mode and shell writes",
+      "url": "https://docs.grok.com/build/features/plan-mode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok terminal sessions and rewind",
+      "url": "https://docs.grok.com/build/features/sessions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code checkpoints and restore limits",
+      "url": "https://code.claude.com/docs/en/checkpointing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok consumer training controls",
+      "url": "https://spacexsi.com/legal/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build privacy controls by app",
+      "url": "https://docs.grok.com/build/agents-window/enterprise/controls-by-surface",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic storage and processing locations",
+      "url": "https://privacy.claude.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude model improvement settings",
+      "url": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic's supported models through gateways",
+      "url": "https://code.claude.com/docs/en/llm-gateway",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code subagents and usage limits",
+      "url": "https://code.claude.com/docs/en/sub-agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build regional model availability",
+      "url": "https://grok.com/help/security-and-privacy/regions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code credentials and sign-in priority",
+      "url": "https://code.claude.com/docs/en/authentication",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the x subscription and permanent account changes",
+      "url": "https://docs.grok.com/x-subscription/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code usage settings and credit controls",
+      "url": "https://code.claude.com/docs/en/costs",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

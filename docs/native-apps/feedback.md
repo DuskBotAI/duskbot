@@ -41,6 +41,7 @@ Status keys: **open** = still open on GitHub. **fixed (web)** = fixed in the Cap
 | B19 | **The connected apps list goes stale** on the phone until you reconnect. Connectors broke on My Cloud after reconnecting on desktop. | both | [#520](https://github.com/DuskBotAI/duskbot/issues/520), [#475](https://github.com/DuskBotAI/duskbot/issues/475), 2026-12-01 to 12-04 | fixed (web), partly unverified |
 | B20 | **Connection problems from China.** "Tried it and deleted it; the connection often fails in China" (translated). | unknown | [@PennWokHei](https://x.com/PennWokHei/status/2126457355475018057), 2026-11-27 | open, no repro |
 | B21 | **Cloud computer problem on mobile and desktop**, reported to the owner by email. | both | [@RobSpera](https://x.com/RobSpera/status/2126337886131749082), 2026-11-27 | unknown, no details |
+| B22 | **A long chat full of tool steps jumps or goes almost empty when scrolled up**, and a repeated-call notice runs off the right edge in red. The page counted folded steps as messages. | iOS (video sent by a user) | to the owner, 2026-12 | open (web). Native Android: the notice is never drawn; scrolling back used to stop after about five turns, because a page of steps held nothing to show, and now goes on until there is something to read (`OlderHistoryTest`) |
 
 ### 1b. Missing features and requests
 

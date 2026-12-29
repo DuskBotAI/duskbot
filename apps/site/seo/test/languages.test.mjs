@@ -69,3 +69,23 @@ test('the loop leaves these pages alone', () => {
   const plan = (at) => buildPlan({ snapshot: { index: {}, everClicks: {}, pages: { [at]: { impressions: 900, clicks: 1, position: 5, queries: [{ q: 'claude kosten pro monat', impressions: 900, clicks: 1, position: 5 }] } } }, records: [], ledger: [], growth: { prune: { refresh_day: 60, decide_day: 120 } }, today: '2027-01-20', writing: { room: 5, why: '' } }).found.length;
   assert.equal(plan('/de/claude-kosten'), 0); assert.ok(plan('/ai-plans/claude') > 0);
 });
+
+test('each translated article has its own local illustration, phone image and share card', () => {
+  const images = new Set();
+  for (const p of loadPages().filter(isLive)) {
+    const page = html(p.path), base = '/art/languages/' + p.path.slice(1).replaceAll('/', '--');
+    const wide = `https://dusk.bot${base}.jpg`;
+    for (const file of [base + '.webp', base + '-660.webp', base + '.jpg']) {
+      assert.ok(fs.existsSync(path.join(site, file)), file);
+      assert.ok(!images.has(file), file);
+      images.add(file);
+    }
+    const hero = page.match(/<figure class="seo-hero"><img src="([^"]+)"/);
+    assert.equal(new URL(hero[1], 'https://dusk.bot').pathname, base + '.webp', p.path);
+    assert.ok(page.includes(`srcset="${base}-660.webp 660w, ${base}.webp 1320w"`), p.path);
+    assert.match(page, /<figure class="seo-hero"><img [^>]*alt="[^"]+"/, p.path);
+    assert.ok(page.includes(`<meta property="og:image" content="${wide}">`), p.path);
+    assert.ok(page.includes(`<meta name="twitter:image" content="${wide}">`), p.path);
+    assert.ok(page.includes(`"image":"${wide}"`), p.path);
+  }
+});

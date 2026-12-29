@@ -12,6 +12,7 @@ import { PLANS, entry, plan, sourceRead, yearly, DUSK_SOURCES } from '../plans/d
 import { loadRelease } from '../records.mjs';
 import { stacked } from '../templates.mjs';
 import { LANGS } from './words.mjs';
+import { illustration } from './art.mjs';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 export { LANGS };
@@ -103,7 +104,7 @@ const slug = (s) => s.toLowerCase().normalize('NFD').replace(/ß/g, 'ss').replac
 
 // pages: every record, as loadPages gives them. approved ones are written and go in the sitemap. SEO_PREVIEW=1 writes the
 // others too, with noindex
-export function buildLanguages({ pages, site, layout, write, SITE_URL, markdown, esc, text, bot, card, builtPaths, sameAs, preview = process.env.SEO_PREVIEW === '1' }) {
+export function buildLanguages({ pages, site, layout, write, SITE_URL, markdown, esc, text, bot, card: fallback, builtPaths, sameAs, preview = process.env.SEO_PREVIEW === '1' }) {
   const shown = pages.filter((p) => isLive(p) || preview), known = new Set([...builtPaths, ...shown.map((p) => p.path)]);
   const org = { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'dusk bot', url: `${SITE_URL}/`, logo: `${SITE_URL}/art/icon-512.png`, ...(sameAs ? { sameAs } : {}) };
   // a folder whose record is gone or no longer approved goes too
@@ -111,6 +112,9 @@ export function buildLanguages({ pages, site, layout, write, SITE_URL, markdown,
   const ready = shown.map((raw) => ({ raw, p: resolve(raw) }));
   for (const { raw, p } of ready) {
     const L = LANGS[p.lang];
+    const picture = illustration(p.path);
+    const card = picture ? { wide: picture.wide, alt: `${p.nav} · ${picture.alt}` } : fallback;
+    const hero = picture ? `<figure class="seo-hero"><img src="${picture.hero}" srcset="${picture.small} 660w, ${picture.hero} 1320w" sizes="(max-width: 760px) 100vw, 660px" width="1320" height="528" decoding="async" alt="${esc(picture.alt)}"></figure>` : '';
     for (const f of problems(raw, p, { builtPaths: known })) console.warn(`language warning: ${f}`);
     const md = (s) => stacked(markdown(s)).replace(/aria-label="table"/g, `aria-label="${L.table}"`).replace(/\[\^(\d+)\]/g, (_, n) => `${p.lang === 'ja' ? '\u2060' : ''}<sup><a href="#src-${n}" aria-label="${L.source} ${n}">${n}</a></sup>`);
     const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, '$1');
@@ -127,6 +131,7 @@ export function buildLanguages({ pages, site, layout, write, SITE_URL, markdown,
 <header class="seo-top"><h1>${esc(p.h1)}</h1>
 <p class="lede seo-answer">${inline(p.answer)}</p>
 <p class="seo-meta seo-boiler">${L.by} <a href="/about">dusk bot</a> · ${L.edited} ${time(p.updated)}${read ? ` · ${L.sourcesRead} ${time(read)}` : ''}</p></header>
+${hero}
 ${secs}
 ${p.faq?.length ? `<section class="seo-sec seo-faq" aria-labelledby="questions"><h2 id="questions">${L.questionsH}</h2>${p.faq.map((q, i) => `<h3 id="${anchor(p.lang, 'question', i, q.q)}">${esc(q.q)}</h3>\n${md(q.a)}`).join('\n')}</section>` : ''}
 <aside class="seo-cta seo-boiler" aria-label="dusk bot">${bot('kit', 'violet')}<div><p>${esc(L.cta)}</p><a class="btn dark" href="/download">${esc(L.button)}</a></div></aside>

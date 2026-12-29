@@ -3,6 +3,7 @@ package bot.dusk.mobile.system
 import android.content.Context
 import bot.dusk.core.chat.HomeEntry
 import bot.dusk.core.chat.HomeState
+import bot.dusk.mobile.ui.chat.MascotBodies
 import bot.dusk.mobile.ui.home.color
 import bot.dusk.mobile.ui.home.initial
 import bot.dusk.mobile.ui.home.lastAt
@@ -21,6 +22,8 @@ data class RecentBot(
     val preview: String,
     val at: Long,
     val unread: Boolean,
+    /** Its mascot; null draws the initial. */
+    val body: String? = null,
 )
 
 /**
@@ -35,7 +38,7 @@ object RecentBots {
     fun from(home: HomeState): List<RecentBot> = (home.loose + home.folders.flatMap { it.entries })
         .filterIsInstance<HomeEntry.Bot>()
         .filter { it.bot.hidden != true }
-        .map { e -> RecentBot(e.id, e.name, e.initial, e.color, e.threadId, e.previewLine(), e.lastAt(), e.unread) }
+        .map { e -> RecentBot(e.id, e.name, e.initial, e.color, e.threadId, e.previewLine(), e.lastAt(), e.unread, MascotBodies.resolve(e.bot.mascotBody)) }
         .sortedByDescending { it.at }
 
     fun read(context: Context): List<RecentBot> =

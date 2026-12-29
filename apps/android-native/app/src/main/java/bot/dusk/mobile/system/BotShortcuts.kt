@@ -13,6 +13,8 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.compose.ui.graphics.toArgb
 import bot.dusk.mobile.R
+import bot.dusk.mobile.push.BotFace
+import bot.dusk.mobile.push.BotFaces
 import bot.dusk.mobile.ui.theme.DarkDuskColors
 import bot.dusk.mobile.ui.theme.LightDuskColors
 import bot.dusk.mobile.ui.theme.identity
@@ -59,13 +61,14 @@ object BotShortcuts {
         val id = idOf(bot.id)
         return ShortcutInfoCompat.Builder(context, id)
             .setShortLabel(bot.name)
-            .setLongLabel("Message ${bot.name}")
-            .setIcon(IconCompat.createWithAdaptiveBitmap(swatch(context, bot, ICON_PX)))
+            // no long label: the phone titles this chat's notifications with it
+            // the notification of its chat shows this same icon
+            .setIcon(IconCompat.createWithAdaptiveBitmap(BotFaces.disc(context, BotFace(bot.id, bot.name, bot.color, bot.body), ICON_PX, adaptive = true)))
             .setIntent(Launches.view(context, Launches.openLink(bot.id, bot.threadId)))
             .setCategories(setOf(SHARE_CATEGORY))
             .setLongLived(true)
             .setLocusId(LocusIdCompat(id))
-            .setPerson(Person.Builder().setName(bot.name).setKey(id).setBot(true).build())
+            .setPerson(Person.Builder().setName(bot.name).setKey(id).build())
             .setRank(rank)
             .build()
     }

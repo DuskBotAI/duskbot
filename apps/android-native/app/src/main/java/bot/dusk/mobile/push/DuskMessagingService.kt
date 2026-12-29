@@ -42,7 +42,7 @@ class DuskMessagingService : FirebaseMessagingService() {
         fun receive(context: Context, data: Map<String, String>) {
             val push = PushPayload.parse(data)
                 ?: return Log.w(DuskApplication.TAG, "push without a dusk thread: keys ${data.keys.sorted()}").let {}
-            if (push.isRead) return ChatNotifications.cancel(context, push.threadId)
+            if (push.isRead) return ChatNotifications.read(context, push.threadId, push.id)
             val body = PushPreviewKey(File(context.noBackupFilesDir, PushPreviewKey.FILE_NAME)).open(push.sealed)
             val app = context.applicationContext as? DuskApplication
             // a cold start is still loading the home list; give it a moment so the bot keeps its own colour

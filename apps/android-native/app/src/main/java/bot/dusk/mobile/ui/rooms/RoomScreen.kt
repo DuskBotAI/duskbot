@@ -115,6 +115,7 @@ import bot.dusk.core.net.DuskException
 import bot.dusk.mobile.DuskApplication
 import bot.dusk.mobile.R
 import bot.dusk.mobile.push.ChatNotifications
+import bot.dusk.mobile.push.rememberNotificationAsk
 import bot.dusk.core.chat.AskDesk
 import bot.dusk.mobile.ui.chat.AskHooks
 import bot.dusk.mobile.ui.chat.CardRow
@@ -336,6 +337,7 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
         )
     }
     fun transcript(): String = rows.mapIndexedNotNull { i, r -> if (r.text.isEmpty()) null else (if (r.mine) "**You:** " else "**${speakers[i]?.name ?: name}:** ") + r.text }.joinToString("\n\n")
+    val askNotifications = rememberNotificationAsk()
     fun send() {
         if (!chat.connected()) {
             if (draft.text.isNotBlank() || attachments.isNotEmpty()) failNote("Not connected. Your message is still here")
@@ -353,6 +355,7 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
             picked.clear()
             replyTo = null
             list.requestScrollToItem(0)
+            askNotifications()
         }
     }
 

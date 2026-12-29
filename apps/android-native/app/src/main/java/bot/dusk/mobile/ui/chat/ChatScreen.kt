@@ -128,6 +128,7 @@ import bot.dusk.core.chat.SendStatus
 import bot.dusk.core.net.StreamState
 import bot.dusk.mobile.R
 import bot.dusk.mobile.push.ChatNotifications
+import bot.dusk.mobile.push.rememberNotificationAsk
 import bot.dusk.mobile.ui.viewers.AttachmentViewer
 import bot.dusk.mobile.ui.viewers.SharedFile
 import bot.dusk.mobile.ui.theme.DarkDuskColors
@@ -331,6 +332,7 @@ fun ChatScreen(
             failNote("No app on this phone opens this link")
         }
     }
+    val askNotifications = rememberNotificationAsk()
     fun send() {
         // not connected: keep the draft and say so, rather than clearing a message that went nowhere
         if (!vm.connected()) {
@@ -351,6 +353,7 @@ fun ChatScreen(
             draft.clearText()
             replyTo = null
             list.requestScrollToItem(0)
+            askNotifications()
         } else if (moving) motion.cancel()
     }
     // nothing goes out before this phone allows sharing with the AI

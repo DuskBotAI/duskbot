@@ -121,6 +121,16 @@
         <receiver
             android:name=".push.ReplyReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".push.DecideReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".push.DecideActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

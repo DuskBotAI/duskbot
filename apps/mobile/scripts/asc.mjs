@@ -322,6 +322,13 @@ async function publicTestflight(limit) {
   if (!builds.length) throw new Error("no valid build to share");
   const build = builds[0];
   await call("POST", `/v1/betaGroups/${group.id}/relationships/builds`, { data: [{ type: "builds", id: build.id }] });
+  if (want.testNotes) {
+    const { data: notes } = await call("GET", `/v1/builds/${build.id}/betaBuildLocalizations?limit=50`);
+    const own = notes.find((l) => l.attributes.locale === "en-US");
+    if (own) await call("PATCH", `/v1/betaBuildLocalizations/${own.id}`, { data: { type: "betaBuildLocalizations", id: own.id, attributes: { whatsNew: want.testNotes } } });
+    else await call("POST", "/v1/betaBuildLocalizations", { data: { type: "betaBuildLocalizations", attributes: { locale: "en-US", whatsNew: want.testNotes }, relationships: { build: { data: { type: "builds", id: build.id } } } } });
+    console.log("what to test: set");
+  }
   const sub = await call("POST", "/v1/betaAppReviewSubmissions", { data: { type: "betaAppReviewSubmissions", relationships: { build: { data: { type: "builds", id: build.id } } } } })
     .then(() => "sent to Beta App Review").catch((error) => /already|ANOTHER_BUILD_IN_REVIEW|STATE_ERROR/i.test(error.message) ? `review: ${error.message}` : Promise.reject(error));
   console.log(`build ${build.attributes.version}: in the public group, ${sub}`);

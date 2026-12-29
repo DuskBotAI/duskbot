@@ -64,4 +64,59 @@ export const WORK = {
     },
     alt: 'two weekly spreadsheets with the same rows side by side, a green bot looking at the one red bar that grew',
   },
+  '/use-cases/vendor-quote-comparison': {
+    set: { sky: 'layers', G: 450, ground: 'sand' },
+    draw(s, b) {
+      s.r(162, 114, 618, 210, C.wood);
+      for (const x of [138, 780]) s.r(x, 114, 24, 288, C.bark);
+      for (const x of [204, 732]) {
+        s.box(x, 108, 108, C.ink, { foot: 456 }).box(x, 60, 60, C.grey, { foot: 432 });
+        s.r(x - 12, 390, 24, 24, C.ink);
+      }
+      s.box(468, 708, 108, C.wood, { foot: 408, lip: C.cream });
+      for (let i = 0; i < 12; i++) {
+        const x = 102 + i * 66, stripe = i % 2 ? C.cream : C.red;
+        s.r(x, 90, 66, 48, stripe).box(x + 30, 66, 30, stripe, { foot: 156 });
+      }
+      s.box(468, 282, 72, C.night, { foot: 108, label: 'coffee', size: 46, ink: C.paper });
+      s.r(144, 210, 114, 90, C.night).r(138, 198, 126, 24, C.grey).r(156, 186, 90, 12, C.ink);
+      s.grid(['...###..', '..####.#', '.####.##', '####.###', '###.####', '##.####.', '#.####..', '..###...'], 6, 178, 236, { '#': C.wood });
+      for (let i = 0; i < 3; i++) {
+        const x = 360 + i * 156;
+        s.paper(x, 174, 132, 144, { rows: 4, hi: i });
+        s.r(x - 30, 168, 60, 18, C.gold);
+      }
+      s.box(468, 330, 66, C.cream, { foot: 390, label: 'quotes', size: 42 });
+      s.bot('hop', 'blue', 'focus', 222, 1104, { flip: true }).say(b, 1248, 168, { right: true, size: 38 });
+    },
+    alt: 'a blue rabbit bot compares three clipped quotes with different lines highlighted on a coffee cart under a red striped awning',
+  },
+  '/use-cases/agency-client-report': {
+    set: { sky: 'islands', G: 444, ground: 'lemon' },
+    draw(s, b) {
+      for (const [x, y, color] of [[192, 54, C.red], [330, 30, C.deep], [468, 60, C.pink], [330, 348, C.green]]) {
+        s.box(x, 120, 90, C.paper, { foot: y + 90 });
+        s.box(x, 36, 36, color, { foot: y + 48 }).box(x, 72, 24, color, { foot: y + 78 });
+      }
+      for (let i = 0; i < 7; i++) {
+        s.r(96 + i * 30, 150 + i * 18, 468 - i * 60, 18, C.deep);
+        s.r(138 + i * 30, 150 + i * 18, 36, 18, C.sky);
+      }
+      s.r(276, 270, 108, 42, C.deep).r(288, 270, 30, 42, C.sky);
+      s.box(330, 522, 42, C.night, { foot: 174 });
+      s.box(330, 198, 66, C.lemon, { foot: 204, label: 'leads', size: 42 });
+      s.trail([[420, 390], [606, 390]], C.green, 24);
+      s.bot('kit', 'violet', 'look', 204, 1140, { flip: true });
+      s.box(786, 396, 264, C.paper, { foot: 450, lip: C.gold });
+      const up = ['...#...', '..###..', '.#####.', '#######', '..###..', '..###..', '..###..', '..###..'];
+      for (const [i, label] of ['spend', 'enquiries', 'qualified'].entries()) {
+        const y = 216 + i * 78;
+        s.words(label, 732, y, 40);
+        if (i) s.grid(i === 1 ? up : [...up].reverse(), 7, 888, y - 6, { '#': i === 1 ? C.deep : C.red });
+        else s.r(888, y + 6, 48, 12, C.ink).r(888, y + 30, 48, 12, C.ink);
+      }
+      s.say(b, 1224, 144, { right: true, size: 38 });
+    },
+    alt: 'a purple cat bot watches lead cards enter a funnel beside a report showing steady spend, more enquiries and fewer qualified leads so far',
+  },
 };

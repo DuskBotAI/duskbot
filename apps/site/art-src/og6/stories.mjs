@@ -2,6 +2,8 @@ import { STORIES, ownAlt, ownHtml } from '../../seo/art/own-scenes.mjs';
 import { C } from '../../seo/art/stage.mjs';
 
 const covers = {
+  '/use-cases/vendor-quote-comparison': ['compare vendor quotes', C.night],
+  '/use-cases/agency-client-report': ['agency client reports', C.ink, true],
   '/guides/claude-code-to-codex': ['claude code to codex', C.ink, true],
   '/guides/codex-computer-use': ['codex computer use', C.paper],
   '/routines/shipping-labels-without-scans': ['where’s the first scan?', C.night],

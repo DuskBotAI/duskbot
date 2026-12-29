@@ -301,10 +301,8 @@ export function defaultRunner(args: string[], options: VpsCommandOptions = {}): 
     // Docker's SSH transport runs the first `ssh` on PATH: the app's shim, which shares one connection.
     const ssh = prepareVpsSsh(DATA_DIR, augmentedPath());
     const child = spawnCli("docker", args, {
-      shell: false,
+      shell: false, host: true, stdio: ["pipe", "pipe", "pipe"],
       env: { ...process.env, PATH: ssh.path, ...(process.env.DOCKER_HOST ? { DOCKER_HOST: gateDockerHost(process.env.DOCKER_HOST) } : {}) },
-      stdio: ["pipe", "pipe", "pipe"],
-      host: true,
     });
     const stdout = tailCollector();
     const stderr = tailCollector();

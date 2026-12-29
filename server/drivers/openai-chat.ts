@@ -29,7 +29,7 @@ import { classifyError, interruptibleDelay, RETRY_MAX_ATTEMPTS } from "./retry.t
 import { carriedSteps, carriedWorkFile, chatLimitFacts, sharedCarriedWork } from "./openai-chat-carry.ts";
 import { CORRECTIVE_ROUND, CORRECTIVE_ROUNDS, announcesAction, ownsFailure, withoutRepeats, claimsUnmadeChange, effectfulCall, leakedReasoning, leakedToolSyntax, LeakHoldback, NUDGE_ANNOUNCED_ACTION, REASONING_AGAIN, NUDGE_CLAIMED_CHANGE, retryAttempts, retryDelay, withRetryAfter } from "./openai-chat-habits.ts";
 import { plainFailureMessage } from "./engine-errors.ts"; import { toolFailureMessage } from "./tool-failure.ts"; import { chosenEffort, withModelEfforts } from "./api-effort.ts";
-import { refusesRequestSize, RequestTooLargeError, sizeChange, smallerResend } from "./chat-size-limit.ts";
+import { refusesContextLength, refusesRequestSize, RequestTooLargeError, sizeChange, smallerResend } from "./chat-size-limit.ts";
 import { requestTooLargeMessage } from "../../shared/request-too-large.ts"; import { thrownCode, toolErrorClass } from "../../shared/usage-signals.ts"; import { continuesCut, CUT_OFF_NOTE, failureCodeOf, inPlainWords, noReplyError, nudgeOnce, STEP_LIMIT_NOTE, stepLimitSummary, unfinishedReply } from "./openai-chat-final.ts";
 import { toolSchemaProfileFor } from "../tool-schema-profile.ts";
 import { adaptToolWire, answeredWithoutTools, messagesOnWire, refusedToolName, refusesToolSchema, refusesToolsInWords, STRICT_RESEND, ToolSchemaRefusedError, TOOLS_REFUSED, toolsOnWire, toolWiresFor, wantsStrictToolSchemas } from "./chat-tool-wire.ts";
@@ -198,7 +198,8 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
         const refused = sent.length ? routeRefusal(route, status, body) : null;
         if (refused) return new ModelRouteRefused(refused, message);
         if (rejectsKey(status, body)) noteKeyRejected(options.apiUrl, options.apiKey);
-        if (refusesRequestSize(status, body)) return new RequestTooLargeError(message, Buffer.byteLength(payload));
+        const overContext = refusesContextLength(status, body);
+        if (overContext || refusesRequestSize(status, body)) return new RequestTooLargeError(message, Buffer.byteLength(payload), overContext);
         if (rejectsToolsParameter(status, body) || (sent.length && refusesToolsInWords(status, body))) return new UnsupportedChatToolsError(message);
         if (sent.length && refusesToolSchema(status, body)) return new ToolSchemaRefusedError(message, refusedToolName(body, sent));
         const refusal = refusedToolCall(status, body);
@@ -612,13 +613,19 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               }
               // A provider refuses an oversized request before running anything, so one smaller copy may go again.
               if (error instanceof RequestTooLargeError && !abort.signal.aborted) {
-                const resend = resized ? null : smallerResend(messages, request, error.bytes);
+                const resend = resized || streamed ? null : smallerResend(messages, request, error.bytes);
                 native("out", { refused: "request_too_large", bytes: error.bytes, ...(resend ? { before: resend.before, after: resend.after } : {}) });
                 console.warn(`${options.driverKind}: ${model} refused a ${error.bytes}-byte request as too large; ${resend ? `resending smaller (${sizeChange(resend.before, resend.after)})` : "not resending"}`);
-                if (!resend) throw new ChatProtocolError(requestTooLargeMessage(options.models().options.find((option) => option.id === model)?.label ?? model), "request_too_large");
-                messages.splice(0, messages.length, ...resend.messages);
-                resized = true;
-                emit({ ...base(turn.threadId, turnId), type: "turn.retrying", attempt: 1, delayMs: 0, reason: "request_too_large" });
+                if (resend) {
+                  messages.splice(0, messages.length, ...resend.messages);
+                  resized = true;
+                  emit({ ...base(turn.threadId, turnId), type: "turn.retrying", attempt: 1, delayMs: 0, reason: "request_too_large" });
+                  continue;
+                }
+                const backup = error.overContext && !answerStreamed ? backups.next(error) : undefined;
+                if (!backup) throw new ChatProtocolError(requestTooLargeMessage(options.models().options.find((option) => option.id === model)?.label ?? model), "request_too_large");
+                emit({ ...base(turn.threadId, turnId), type: "runtime.notice", message: backupNotice(carrier?.name ?? input.displayName ?? options.driverKind, backup.name) });
+                carrier = backup; attempt = 0;
                 continue;
               }
               // A refused tool call ran nothing, so the request goes again, but not once answer text streamed.

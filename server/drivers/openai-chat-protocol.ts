@@ -43,6 +43,7 @@ export class ChatReasoningDetails {
 /** One accumulator per completion: indexes identify deltas; IDs correlate results. */
 export class ChatToolCalls {
   private calls = new Map<number, ChatToolCall>();
+  private objectArguments = new Set<ChatToolCall>();
   private argumentChars = 0;
 
   add(value: unknown, streaming: boolean): void {
@@ -68,9 +69,17 @@ export class ChatToolCalls {
         if (!fn) throw new ChatProtocolError("provider returned an invalid tool-call function");
         for (const field of ["name", "arguments"] as const) {
           if (omitted(fn[field])) continue;
-          if (typeof fn[field] !== "string") throw new ChatProtocolError("provider returned invalid tool-call arguments or name");
-          call.function[field] += fn[field];
-          if (field === "arguments") this.argumentChars += fn[field].length;
+          const whole = field === "arguments" ? object(fn[field]) : undefined;
+          const text = whole ? JSON.stringify(whole) : fn[field];
+          if (typeof text !== "string") throw new ChatProtocolError("provider returned invalid tool-call arguments or name");
+          if (field === "arguments") {
+            if (whole ? call.function.arguments : text && this.objectArguments.has(call)) {
+              throw new ChatProtocolError("provider sent mixed or repeated tool-call arguments");
+            }
+            if (whole) this.objectArguments.add(call);
+            this.argumentChars += text.length;
+          }
+          call.function[field] += text;
         }
       }
       const extra = object(delta.extra_content);

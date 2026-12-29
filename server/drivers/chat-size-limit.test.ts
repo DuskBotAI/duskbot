@@ -10,7 +10,7 @@ import { recordEvents } from "../testing/events.ts";
 import { removeTempDir } from "../testing/cleanup.ts";
 import { requestTooLargeMessage } from "../../shared/request-too-large.ts";
 import { retryLine } from "../retry-line.ts";
-import { IMAGE_OMITTED, refusesRequestSize, smallerResend, TOOL_OUTPUT_SHORTENED } from "./chat-size-limit.ts";
+import { IMAGE_OMITTED, refusesContextLength, refusesRequestSize, smallerResend, TOOL_OUTPUT_SHORTENED } from "./chat-size-limit.ts";
 import type { OpenAIChatMessage } from "./openai-chat.ts";
 import { OpenAICompatDriver } from "./openai-compat.ts";
 
@@ -38,6 +38,42 @@ describe("refusesRequestSize", () => {
     [502, NGINX_413.replaceAll("413 Request Entity Too Large", "502 Bad Gateway")],
   ])("leaves HTTP %i %j alone", (status, body) => {
     expect(refusesRequestSize(status, body)).toBe(false);
+  });
+});
+
+const refusal = (error: unknown) => JSON.stringify({ error });
+
+describe("refusesContextLength", () => {
+  it.each([
+    ["OpenAI's code", refusal({ message: "Too long.", type: "invalid_request_error", param: "messages", code: "context_length_exceeded" })],
+    ["OpenAI's chat words without the code", refusal({ message: "This model's maximum context length is 128000 tokens. However, your messages resulted in 140213 tokens. Please reduce the length of the messages.", code: null })],
+    ["OpenAI's requested-tokens words", refusal({ message: "This model's maximum context length is 8192 tokens. However, you requested 9001 tokens (7977 in the messages, 1024 in the completion). Please reduce the length of the messages or completion." })],
+    ["OpenAI's Responses words", refusal({ message: "Your input exceeds the context window of this model. Please adjust your input and try again.", param: "input" })],
+    ["llama.cpp's type", refusal({ code: 400, message: "input (4390 tokens) is larger than the max context size (4096 tokens). skipping", type: "exceed_context_size_error", n_prompt_tokens: 4390, n_ctx: 4096 })],
+    ["llama.cpp's words", refusal({ code: 400, message: "request (4390 tokens) exceeds the available context size (4096 tokens), try increasing it", type: "invalid_request_error" })],
+    ["llama.cpp's older words", refusal({ code: 400, message: "the request exceeds the available context size. try increasing the context size or enable context shift", type: "invalid_request_error" })],
+    ["LM Studio's n_keep words", refusal("The number of tokens to keep from the initial prompt is greater than the context length (n_keep: 13055>= n_ctx: 4096). Try to load the model with a larger context length, or provide a shorter input.")],
+    ["LM Studio's older words", refusal(" Trying to keep the first 15857 tokens when context the overflows. However, the model is loaded with context length of only 4096 tokens, which is not enough. Try to load the model with a larger context length, or provide a shorter input. Error Data: n/a, Additional Data: n/a")],
+  ])("reads %s on HTTP 400 and 422 only", (_name, body) => {
+    expect(refusesContextLength(400, body)).toBe(true);
+    expect(refusesContextLength(422, body)).toBe(true);
+    for (const status of [401, 403, 404, 429, 500]) expect(refusesContextLength(status, body)).toBe(false);
+  });
+
+  it.each([
+    ["a per-minute token limit", refusal({ message: "Request too large for gpt-4o on tokens per min (TPM): Limit 30000, Requested 45000.", type: "tokens", code: "rate_limit_exceeded" })],
+    ["an output limit", refusal({ message: "max_tokens is too large: 200000. This model supports at most 16384 completion tokens.", param: "max_tokens", code: "invalid_value" })],
+    ["a bad context setting", refusal({ message: "Invalid value for 'context_length': must be a positive integer.", code: "invalid_value" })],
+    ["a tool schema naming the code", refusal({ message: "Invalid schema for function 'context_length_exceeded'.", param: "tools[0].function.parameters", code: "invalid_function_parameters" })],
+    ["a key failure", refusal({ message: "Incorrect API key provided.", code: "invalid_api_key" })],
+    ["a template failure on a loaded model", refusal("Error rendering prompt with jinja template. The model is loaded with context length of only 4096 tokens.")],
+    ["the prompt quoted back", refusal({ message: "Invalid message content: \"Your input exceeds the context window of this model.\"" })],
+    ["a long string", refusal({ message: "Invalid 'messages[0].content': string too long.", code: "string_above_max_length" })],
+    ["the code outside the error", JSON.stringify({ request: { code: "context_length_exceeded" }, error: { message: "Bad request" } })],
+    ["plain text", "context_length_exceeded"],
+    ["an empty body", ""],
+  ])("leaves %s alone", (_name, body) => {
+    expect(refusesContextLength(400, body)).toBe(false);
   });
 });
 

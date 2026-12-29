@@ -11,11 +11,37 @@ export function refusesRequestSize(status: number, body: string): boolean {
   return status === 413 || TOO_LARGE.test(body);
 }
 
+/** The error `code` of OpenAI and the error `type` of llama.cpp's server for a prompt over the model's context. */
+const CONTEXT_CODES: ReadonlySet<unknown> = new Set(["context_length_exceeded", "exceed_context_size_error"]);
+const CONTEXT_WORDS = [
+  // OpenAI, on Chat Completions and on Responses
+  /^This model's maximum context length is [\d,]+ tokens\. However, (?:your messages resulted in|you requested) [\d,]+ tokens\b/i,
+  /^Your input exceeds the context window of this model\b/i,
+  // llama.cpp's server, with and without token counts
+  /^(?:the )?request (?:\(\d+ tokens\) )?exceeds the available context size\b/i,
+  // LM Studio 0.4, then 0.3 ("when context the overflows" is its own wording)
+  /^The number of tokens to keep from the initial prompt is greater than the context length\b/i,
+  /^Trying to keep the first \d+ tokens when context the overflows\. However, the model is loaded with context length of only \d+ tokens, which is not enough\b/i,
+];
+
+export function refusesContextLength(status: number, body: string): boolean {
+  if (status !== 400 && status !== 422) return false;
+  let envelope: Record<string, unknown> | undefined;
+  try { envelope = object(JSON.parse(body)); } catch { return false; }
+  const error = object(envelope?.error);
+  if (CONTEXT_CODES.has(error?.code) || CONTEXT_CODES.has(error?.type)) return true;
+  const message = error?.message ?? envelope?.error;
+  return typeof message === "string" && CONTEXT_WORDS.some((words) => words.test(message.trim()));
+}
+
 export class RequestTooLargeError extends Error {
   readonly bytes: number;
-  constructor(message: string, bytes: number) {
+  /** Over this model's context, so a model with a larger one may still take the request. */
+  readonly overContext: boolean;
+  constructor(message: string, bytes: number, overContext = false) {
     super(message);
     this.bytes = bytes;
+    this.overContext = overContext;
   }
 }
 
@@ -57,7 +83,9 @@ function shortenedToolOutput(message: OpenAIChatMessage): OpenAIChatMessage {
   return { ...message, content: typeof envelope?.result === "string" ? JSON.stringify({ ...envelope, result: shorten(envelope.result) }) : shorten(content) };
 }
 
-/** Aims at half of `refusedBytes`; null when nothing but the system prompt and `request` could shrink. */
+const inToolStep = (message: OpenAIChatMessage) => message.role === "tool" || Boolean(message.tool_calls?.length);
+
+/** Aims at half of `refusedBytes`; null when no smaller copy exists. The system prompt, `request` and every tool call with its results stay. */
 export function smallerResend(
   messages: readonly OpenAIChatMessage[],
   request: OpenAIChatMessage,
@@ -73,6 +101,7 @@ export function smallerResend(
   let total = sizes.reduce((sum, size) => sum + size, 0);
   const replace = (index: number, next: OpenAIChatMessage | null) => {
     const size = next ? bytesOf(next) : 0;
+    if (size >= sizes[index]!) return;
     total += size - sizes[index]!;
     sizes[index] = size;
     out[index] = next;
@@ -80,19 +109,23 @@ export function smallerResend(
   const shrinkable = messages.flatMap((message, index) => index === requestAt || message.role === "system" ? [] : [index]);
   const steps = [
     ...shrinkable.filter((index) => imagesIn(messages[index]!)).map((index) => () => replace(index, withoutImages(out[index]!))),
-    ...shrinkable.filter((index) => index > requestAt && messages[index]!.role === "tool" && sizes[index]! > LONG_TOOL_OUTPUT_BYTES)
+    ...shrinkable.filter((index) => messages[index]!.role === "tool" && sizes[index]! > LONG_TOOL_OUTPUT_BYTES)
       .map((index) => () => replace(index, shortenedToolOutput(out[index]!))),
-    ...shrinkable.filter((index) => index < requestAt).map((index) => () => replace(index, null)),
+    ...shrinkable.filter((index) => index < requestAt && !inToolStep(messages[index]!)).map((index) => () => replace(index, null)),
+    ...shrinkable.filter((index) => index < requestAt && messages[index]!.role === "tool")
+      .map((index) => () => replace(index, shortenedToolOutput(out[index]!))),
   ];
-  let taken = 0;
-  for (; taken < steps.length && total > target; taken++) steps[taken]!();
-  if (!taken) return null;
+  for (const step of steps) {
+    if (total <= target) break;
+    step();
+  }
   const dropped = out.slice(0, requestAt).filter((message) => message === null).length;
   const firstDropped = out.indexOf(null);
   const kept = out.flatMap((message, index) => [
     ...(dropped && index === firstDropped ? [{ role: "assistant" as const, content: omittedHistory(dropped) }] : []),
     ...(message ? [message] : []),
   ]);
+  if (bytesOf(kept) >= before.bytes) return null;
   return { messages: kept, before: { ...before, bytes: refusedBytes }, after: requestSize(kept, overhead) };
 }
 

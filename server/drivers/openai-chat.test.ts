@@ -1,6 +1,8 @@
 // MiniMax's api.minimax.io/v1 closes the connection after the finish_reason chunk without `data: [DONE]`,
 // and reports account failures as HTTP 200 with a JSON `base_resp` body.
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -1013,4 +1015,79 @@ describe("an image model's reply", () => {
     expect(events.filter((event) => event.type === "item.completed" && event.itemType === "assistant_image")).toHaveLength(1);
     expect(events.find((event) => event.type === "turn.completed")).toMatchObject({ ok: true });
   });
+});
+
+describe("tool arguments sent as a JSON object", () => {
+  const call = (id: string, args: unknown) => ({ id, type: "function", function: { name: "fx_save", arguments: args } });
+
+  /** One turn against a loopback provider whose first reply carries `calls`; its second is plain text. */
+  async function turnWith(calls: unknown[], streaming: boolean, finish: string | null = "tool_calls") {
+    const executed: unknown[] = [], requests: any[] = [];
+    const remote = await startFakeHttpMcp({
+      tools: [{ name: "save", description: "Fixture save", inputSchema: { type: "object", properties: { text: { type: "string" } }, required: ["text"], additionalProperties: false } }],
+      callResult: (params) => { executed.push((params as { arguments: unknown }).arguments); return { content: [{ type: "text", text: "saved" }] }; },
+    });
+    const provider = createServer(async (request, response) => {
+      if (!request.url?.endsWith("/chat/completions")) { response.setHeader("content-type", "application/json"); response.end('{"data":[]}'); return; }
+      let body = "";
+      for await (const chunk of request) body += chunk;
+      requests.push(JSON.parse(body));
+      const first = requests.length === 1;
+      const message = first ? { role: "assistant", content: null, tool_calls: streaming ? calls.map((row, index) => ({ index, ...row as object })) : calls } : { role: "assistant", content: "Saved it." };
+      const finish_reason = first ? finish : "stop";
+      response.setHeader("content-type", streaming ? "text/event-stream" : "application/json");
+      response.end(streaming
+        ? `data: ${JSON.stringify({ choices: [{ index: 0, delta: message }] })}\n\n${finish_reason ? `data: ${JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason }] })}\n\n` : ""}`
+        : JSON.stringify({ choices: [{ index: 0, message, finish_reason }] }));
+    });
+    await new Promise<void>((resolve) => provider.listen(0, "127.0.0.1", resolve));
+    const instance = await OpenAICompatDriver.create({
+      instanceId: "object-arguments", displayName: "Synthetic", enabled: true,
+      config: OpenAICompatDriver.decodeConfig({ url: `http://127.0.0.1:${(provider.address() as AddressInfo).port}/v1`, apiKeyEnv: "K", model: "fixture" }),
+      environment: { K: "synthetic" },
+    });
+    const events: RuntimeEvent[] = [];
+    instance.adapter.onEvent((event) => events.push(event));
+    try {
+      await instance.adapter.sendTurn({ threadId: "object-arguments", text: "Save it.", approvalMode: "full", integrations: { custom: { fx: { type: "http", url: remote.url, headers: {} } } } });
+      await vi.waitFor(() => expect(events.some((event) => event.type === "turn.completed")).toBe(true), { timeout: 10_000 });
+      return { executed, requests, completed: events.find((event) => event.type === "turn.completed") };
+    } finally {
+      await instance.dispose();
+      await remote.close();
+      provider.closeAllConnections();
+      await new Promise((resolve) => provider.close(resolve));
+    }
+  }
+
+  it.each([true, false])("runs each call once and replays its arguments as text (streaming: %s)", async (streaming) => {
+    const { executed, requests, completed } = await turnWith([call("c1", { text: "one" }), call("c2", '{"text":"two"}')], streaming);
+    expect(executed).toEqual([{ text: "one" }, { text: "two" }]);
+    expect(requests).toHaveLength(2);
+    expect(requests[1].messages.find((message: any) => message.tool_calls).tool_calls)
+      .toEqual([call("c1", '{"text":"one"}'), call("c2", '{"text":"two"}')]);
+    expect(requests[1].messages.filter((message: any) => message.role === "tool").map((message: any) => message.tool_call_id)).toEqual(["c1", "c2"]);
+    expect(completed).toMatchObject({ ok: true });
+  }, 20_000);
+
+  it.each([true, false])("runs nothing when a later call in the reply is malformed (streaming: %s)", async (streaming) => {
+    const repeated = { index: 0, function: { arguments: { text: "two" } } };
+    for (const bad of [call("c2", [{ text: "two" }]), call("c1", { text: "two" }), call("", { text: "two" }), repeated]) {
+      const { executed, requests } = await turnWith([call("c1", { text: "one" }), bad], streaming);
+      expect(executed).toEqual([]);
+      expect(requests.flatMap((request) => request.messages).filter((message: any) => message.tool_calls)).toEqual([]);
+    }
+  }, 30_000);
+
+  it("runs nothing when the stream closes with no finish reason", async () => {
+    const { executed, requests } = await turnWith([call("c1", { text: "one" })], true, null);
+    expect(executed).toEqual([]);
+    expect(requests.flatMap((request) => request.messages).filter((message: any) => message.tool_calls)).toEqual([]);
+  }, 20_000);
+
+  it("still checks the object against the tool's schema", async () => {
+    const { executed, requests } = await turnWith([call("c1", { text: 1 })], true);
+    expect(executed).toEqual([]);
+    expect(JSON.parse(requests[1].messages.find((message: any) => message.role === "tool").content)).toMatchObject({ ok: false });
+  }, 20_000);
 });

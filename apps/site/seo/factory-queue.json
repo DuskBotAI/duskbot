@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 412,
+ "ready": 413,
  "pages": [
   {
    "order": 1,
@@ -2564,7 +2564,7 @@
     "commands.grok-bot-templates-and-marketplace"
    ],
    "written": true,
-   "reviewed": "2026-12-28"
+   "reviewed": "2026-12-30"
   },
   {
    "order": 109,
@@ -2952,7 +2952,7 @@
     "plans.grok"
    ],
    "written": true,
-   "reviewed": "2026-12-29"
+   "reviewed": "2026-12-30"
   },
   {
    "order": 117,
@@ -9930,7 +9930,27 @@
    "facts": [],
    "written": true,
    "reviewed": "2026-12-30"
+  },
+  {
+   "order": 415,
+   "page": "/vs/grok-bot-vs-cursor",
+   "type": "comparison",
+   "record": "seo/pages/comparison/grok-bot-vs-cursor.json",
+   "cluster": "comparisons",
+   "search": "grok bot vs cursor",
+   "volume": 110,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "cursor vs grok bot",
+    "grok bot vs grok build",
+    "does cursor include grok bot"
+   ],
+   "must_have": "Use Grok Bot to collect reports and Cursor, now Grok Build, to fix the code. Compare cloud computers, access to your files and what costs extra.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
   }
  ],
- "written": 413
+ "written": 414
 }

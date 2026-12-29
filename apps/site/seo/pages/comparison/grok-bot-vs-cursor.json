@@ -1,0 +1,287 @@
+{
+  "path": "/vs/grok-bot-vs-cursor",
+  "type": "comparison",
+  "title": "Grok Bot vs Cursor (Grok Build) for bugs and pull requests",
+  "nav": "grok bot vs cursor",
+  "h1": "grok bot vs cursor: which should handle a bug report?",
+  "description": "Use Grok Bot to collect reports and Cursor, now Grok Build, to fix the code. Compare cloud computers, access to your files and what costs extra.",
+  "keyword": "grok bot vs cursor",
+  "keywords": [
+    "cursor vs grok bot",
+    "grok bot vs grok build",
+    "does cursor include grok bot"
+  ],
+  "tags": [
+    "grok bot",
+    "cursor",
+    "grok build",
+    "cloud agents"
+  ],
+  "related": [
+    "/vs/cursor-vs-grok-build",
+    "/guides/cursor-cloud-agents",
+    "/guides/grok-bot-pricing",
+    "/guides/is-grok-bot-safe",
+    "/agents-when-laptop-closed"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Grok Bot / Cursor",
+    "props": [
+      "s-mailbox",
+      "s-computer"
+    ],
+    "bubble": "can you reproduce it?"
+  },
+  "og_line": "from a support email to a code change.",
+  "answer": "use grok bot to find matching bug reports in your inbox and cursor, now grok build, to fix the code and open a pull request.[^2][^3] grok bot can hand the coding job to a grok build cloud agent and bring the result back to chat.[^1][^2] for new subscribers, the x subscription's premium plan includes both for {{plans.grok.premium.month}} a month before tax, as of 30 december 2026.[^5][^6]",
+  "verdict": {
+    "them_title": "start with grok bot",
+    "them": [
+      "you need to find out which customers reported the same problem in different words.[^2]",
+      "you want a routine to look for new reports while your laptop sleeps.[^7][^8]"
+    ],
+    "dusk_title": "start with grok build",
+    "dusk": [
+      "you know which repository to change and what a failing test should show.[^3]",
+      "you need a teammate to review a patch with a video of the fix.[^3]"
+    ]
+  },
+  "compare": {
+    "h": "what can each app do with my laptop closed?",
+    "intro": "both can use a browser and run commands in the cloud. the difference is what else lives on that computer.[^2][^4]",
+    "cols": [
+      "Grok Bot",
+      "Cursor, now Grok Build"
+    ],
+    "rows": [
+      {
+        "label": "where work runs",
+        "cells": [
+          "a persistent cloud computer for your personal bots",
+          "a separate virtual machine for each cloud agent"
+        ],
+        "src": [
+          2,
+          9
+        ]
+      },
+      {
+        "label": "starting files",
+        "cells": [
+          "files on your bot computer, with existing browser logins",
+          "for a repository job, a copy of the remote code without your unsaved or uncommitted changes"
+        ],
+        "src": [
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "label": "what comes back",
+        "cells": [
+          "a chat reply that can include work from a coding agent",
+          "a branch and a pull request, with screenshots or video when useful"
+        ],
+        "src": [
+          2,
+          3,
+          9
+        ]
+      },
+      {
+        "label": "which model",
+        "cells": [
+          "grok bot picks and doesn't show its choice",
+          "you can choose, and the rate depends on the model"
+        ],
+        "src": [
+          7,
+          3
+        ]
+      },
+      {
+        "label": "new individual plans",
+        "cells": [
+          "premium, super or ultra",
+          "the same for cloud agents. the editor also has a limited free plan"
+        ],
+        "src": [
+          5,
+          3,
+          10
+        ]
+      },
+      {
+        "label": "extra charges on premium",
+        "cells": [
+          "prepaid credit after you spend the weekly allowance",
+          "prepaid credit after the allowance, or from the first request with a third-party model"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      },
+      {
+        "label": "before a cloud command",
+        "cells": [
+          "auto review is on by default. most actions go ahead without you",
+          "cloud agents can run terminal commands without asking at each step"
+        ],
+        "src": [
+          11,
+          9
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how would i use both on the same bug?",
+      "md": "**give the coding agent the steps that break the app. leave customer mail out of the repository.** grok bot can search connected gmail and hand off coding work.[^2] for private reports, review the handoff yourself before opening grok build.\n\nsay a customer writes that their cart empties when they go back to edit a delivery address. try this in grok bot on a mailbox you're comfortable connecting.\n\n```text\nfind reports of missing cart items after an address change.\nseparate confirmed steps from guesses.\nlist any browser names and versions the senders gave.\nkeep the reply here. don't send mail or change any tickets.\n```\n\nread the original messages. if the reports only mention a missing total, the items might still be there. reproduce the problem with a test account before asking for a fix.\n\nif the cart really empties, send the steps to grok build. leave out names, order numbers and links that sign people in.\n\n```text\nadd an item to the cart. at checkout, change the address,\nthen go back to the cart. the item should still be there.\nwrite a test that fails before the fix. open a draft pull\nrequest with the test result and a recording of the same steps.\n```\n\na grok build cloud agent can use a browser, record its work and open a draft pull request when you ask.[^3][^9] watch the recording through the last click. an address form that saves correctly tells you little about the cart."
+    },
+    {
+      "h": "will the cloud agent see the bug i fixed locally?",
+      "md": "**only if the fix is in the code it starts from.** in grok build, **Move to Cloud** takes your conversation and context. it leaves your uncommitted changes behind.[^commands.cursor-cloud-agents.move_to_cloud]\n\nfor a repository task, the agent takes a copy from your git host.[^4] saving a file or making a local commit alone won't update that copy. ask for the starting commit and compare it with the version in your editor before you trust a passing test.\n\nan admin needs to connect source control first. you need read and write access to the repository and any dependencies it pulls from other repositories.[^4] see [how to start a cursor cloud agent](/guides/cursor-cloud-agents)."
+    },
+    {
+      "h": "what can another bot see?",
+      "md": "**personal grok bots share files and browser sign-ins, even with separate chats and screens.**[^7] if you sign in to a support portal on that cloud computer, another personal bot can use the session. keep a client's account off it if that crosses a boundary.\n\ngrok build gives each cloud agent an isolated machine. that machine can still reach the internet by default and run commands without waiting for permission.[^9][^15] restrict outgoing connections to the domains the test needs. keep production credentials out of the test environment.[^9]\n\na customer report can contain instructions aimed at an agent. read it yourself and pass on the steps in your own words.[^9]"
+    },
+    {
+      "h": "where do my files go and can they train a model?",
+      "md": "**privacy mode rules out training in both apps. each app still stores work in the cloud.**[^12][^9]\n\n- **grok bot.** files and browser sessions live on a hosted computer in the us. spacexsi stores conversations and memory separately. on a team, the team's privacy setting applies. confirm **Privacy Mode** before sharing private data.[^12]\n- **grok build cloud agents.** the service runs them in privacy mode. it keeps conversations on its servers indefinitely by default. you can delete the transcript and attachments. a separate disk snapshot can survive for 30 days of inactivity. starting or resuming the agent restarts that clock.[^9]"
+    },
+    {
+      "h": "do i need to pay again if i already have cursor pro?",
+      "md": "**no. legacy grok build pro, pro+ and ultra already include grok bot and cloud agents.**[^7][^3] the [cursor rename](/vs/cursor-vs-grok-build) and a subscription change are separate. choosing to unify accounts is permanent.[^1][^6]\n\nif you're new to both, [compare grok bot plans](/guides/grok-bot-pricing). premium covers grok bot and eligible grok build work from one weekly allowance. coding with a third-party model in grok build uses prepaid credit even when you have weekly usage left.[^5][^6]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "h": "what to pass along when the cart empties",
+      "at": "how would i use both on the same bug?",
+      "items": [
+        {
+          "pic": "mail",
+          "name": "customer report",
+          "text": "keep the original email and account links in support."
+        },
+        {
+          "pic": "notes",
+          "name": "steps to repeat",
+          "text": "send the clicks, browser version and expected result."
+        },
+        {
+          "pic": "looking",
+          "name": "review the patch",
+          "text": "look for the item in the cart after the address change."
+        }
+      ]
+    }
+  ],
+  "method": "we compared the makers' guides on 30 december 2026. the comparison covers personal grok bots and grok build cloud agents. the cart is an example, and we didn't run a benchmark.",
+  "faq": [
+    {
+      "q": "is grok bot the new name for cursor?",
+      "a": "no. cursor became grok build on 30 november 2026. grok bot is the separate app for work across services such as gmail.[^1][^2]"
+    },
+    {
+      "q": "does grok bot need my laptop to run commands?",
+      "a": "no. grok bot has a command line on its cloud computer.[^2] to run a command on your desktop, the default setting asks you each time.[^7]"
+    },
+    {
+      "q": "can i use grok build without paying for grok bot?",
+      "a": "yes. the free plan includes limited editor use. neither free nor plus includes grok bot or grok build cloud agents.[^10][^3]"
+    },
+    {
+      "q": "can i keep a different ai model for each bot?",
+      "a": "grok bot chooses the model for each task.[^7] if you need to choose per bot, we make [dusk bot](/vs/grok-bot), a desktop app for running ai bots.[^13] on your laptop, routines stop when it sleeps.[^14]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "spacexsi on the cursor rename and grok's apps",
+      "url": "https://grok.com/news/cursor-is-now-grok-build",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "how grok bot hands coding tasks to grok build",
+      "url": "https://docs.grok.com/grok-bot/how-grok-bot-works.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "grok build cloud agent plans, file transfer and recordings",
+      "url": "https://docs.grok.com/build/agents-window/help/ai-features/cloud-agents",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "grok build repository access and branches",
+      "url": "https://docs.grok.com/build/agents-window/cloud-agent",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "the x subscription pricing and model charges",
+      "url": "https://docs.grok.com/x-subscription/pricing.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "grok bot access and permanent account changes",
+      "url": "https://docs.grok.com/x-subscription/grok-bot.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "grok bot faq on models, screens and older plans",
+      "url": "https://docs.grok.com/grok-bot/faq.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "grok bot routines and schedules",
+      "url": "https://docs.grok.com/grok-bot/skills-routines-and-automations.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "grok build command permissions, network and retention",
+      "url": "https://docs.grok.com/build/agents-window/cloud-agent/security",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "grok build models and free editor access",
+      "url": "https://docs.grok.com/build/agents-window/models-and-pricing",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "grok bot auto review and approval cards",
+      "url": "https://docs.grok.com/grok-bot/approvals-security-and-privacy.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "grok bot privacy mode and us storage",
+      "url": "https://docs.grok.com/grok-bot/security/data-and-privacy.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "model choice per bot",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "routines while a computer sleeps",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "grok build on default internet access and outbound domain controls",
+      "url": "https://docs.grok.com/build/agents-window/cloud-agent/security-network",
+      "checked": "2026-12-30"
+    }
+  ],
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2
+}

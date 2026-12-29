@@ -354,7 +354,7 @@
  "guides--grok-bot-for-windows": "9c551c0454f40252",
  "guides--grok-bot-marketplace": "9152082b0e03ac97",
  "guides--grok-bot-not-working": "a0f425bde819eb15",
- "guides--grok-bot-pricing": "4a634da5906eb996",
+ "guides--grok-bot-pricing": "4a70c4937a6d71f8",
  "guides--grok-bot-prompts": "952cc80cf187ed7f",
  "guides--grok-bot-review": "0e92d8395243468f",
  "guides--grok-cli": "e26d1a30d1ead191",
@@ -814,5 +814,6 @@
  "guides--claude-code-modes": "a9f6a02824044418",
  "for--project-managers": "95137dccbe0477ac",
  "for--sales": "83b0ef0145a3053b",
- "use-cases--data-analysis": "adb6176e49c2b751"
+ "use-cases--data-analysis": "adb6176e49c2b751",
+ "vs--grok-bot-vs-cursor": "7ebba5e29903011b"
 }

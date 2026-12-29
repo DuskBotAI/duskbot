@@ -2686,5 +2686,12 @@
   "look": 4,
   "frame": 2,
   "cast": 6
+ },
+ "/vs/grok-bot-vs-cursor": {
+  "group": "duo",
+  "v": 6,
+  "look": 9,
+  "frame": 0,
+  "cast": 6
  }
 }

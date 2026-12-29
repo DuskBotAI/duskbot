@@ -32,10 +32,10 @@
     "bubble": "can it wait till morning?"
   },
   "og_line": "a draft can wait. an approval can expire.",
-  "answer": "grok bot is worth considering if you spend your mornings sorting mail and drafting replies.[^1] skip it if customers need answers while you sleep. when a routine asks for approval, you have about 30 minutes to respond.[^commands.grok-bot-not-working.approval_expiry] we based this verdict on the maker's guides. we didn't test the app.",
+  "answer": "grok bot is worth the x subscription's {{plans.grok.premium.month}} monthly premium price if you need overnight inbox sorting and can review the drafts yourself.[^1][^plans.grok.premium.month] skip it for urgent replies while you sleep because a routine's approval card expires after {{products.grok-bot.background_approval_wait}}.[^5] we reviewed the maker's guides on 30 december 2026. we didn't test the app.",
   "table": {
     "h": "what four questions should i ask before paying for grok bot?",
-    "intro": "pick a job you want done by morning and use it for all four questions.\n\nas of 29 december 2026, the x subscription's premium plan includes grok bot at {{plans.grok.premium.month}} a month.[^plans.grok.premium.month][^2] super and ultra include it too. plus doesn't.[^2] see [grok bot pricing](/guides/grok-bot-pricing) for older plans and extra charges.",
+    "intro": "**pick a job you want done by morning.** as of 30 december 2026, the x subscription includes grok bot on premium, super and ultra. plus leaves it out.[^2] see [grok bot pricing](/guides/grok-bot-pricing) for older plans and extra charges.",
     "cols": [
       "ask yourself",
       "what you get",
@@ -95,11 +95,11 @@
   "sections": [
     {
       "h": "who is grok bot good for?",
-      "md": "**grok bot makes sense if finding the messages that need you takes longer than answering them.** the maker describes a gmail routine that sorts overnight mail and leaves replies in drafts for you to send.[^1]\n\ngrok bot can send mail, and most actions run without asking.[^4][^5] before connecting gmail, follow the steps below to set an **Ask first** rule for sending mail.[^5] a model decides what matches, so leave gmail disconnected if you can't risk an accidental send.[^6]\n\nif you already have access, pick a past workday you remember well. use a mailbox you're willing to share with all your bots.[^4] ask for that day's urgent threads, each with a link and a proposed reply in chat. tell the bot to leave the mailbox unchanged.[^4][^5]\n\ncompare its picks with the messages you had to answer that day. a clumsy draft costs you an edit. a missed cancellation could mean you still have to read the whole inbox. if so, keep your money."
+      "md": "**grok bot makes sense if finding the messages that need you takes longer than answering them.** the maker describes a gmail routine that sorts overnight mail and leaves replies in drafts for you to send.[^1]\n\ngrok bot can send mail, and most actions run without asking.[^4][^5] before connecting gmail, follow the steps below to set an **Ask first** rule for sending mail.[^5] a model decides what matches, so leave gmail disconnected if you can't risk an accidental send.[^6]\n\nif you already have access, pick a past workday you remember well. use a mailbox you're willing to share with all your bots.[^4] adapt this example to that date.[^4][^5]\n\n```text\nread monday's incoming mail. which threads needed an answer\nbefore lunch that day? link to each one. show me the words\nthat made it urgent and draft a reply here in chat.\ndon't use later replies as clues. leave the mailbox alone.\n```\n\nmake your own list first. look for a quiet subject line like a reply to an old booking that moved the appointment up. a newsletter with a sale deadline can wait.\n\ncompare its picks with the messages you had to answer that day. a clumsy draft costs you an edit. a missed cancellation could mean you still have to read the whole inbox. if so, keep your money."
     },
     {
       "h": "what keeps running when i close my laptop?",
-      "md": "**work already in progress can continue in the cloud, and scheduled routines can start while your laptop is closed.**[^commands.grok-bot-what-it-is.works_offline] a scheduled run can start late when grok bot is busy.[^17]\n\n- **an approval comes up.** a card for a task you started in chat has no timer. for a routine, the card can say **Expired** by morning. the proposed action didn't run. ask the bot to try that step again.[^5]\n- **a site asks you to sign in again.** if the site needs you for single sign-on, choose **Take over** on the request. finish signing in, choose **I'm done**, then tell the bot to continue. keep passwords and codes out of chat.[^5]"
+      "md": "**work already in progress can continue in the cloud, and scheduled routines can start while your laptop is closed.**[^commands.grok-bot-what-it-is.works_offline] a scheduled run can start late when grok bot is busy.[^17]\n\n- **an approval comes up.** a card for a task you started in chat has no timer. for a routine, the card can say **Expired** by morning. a routine's approval expires after {{products.grok-bot.background_approval_wait}}. the proposed action didn't run.[^commands.grok-bot-not-working.approval_expiry] ask the bot to try that step again.[^5]\n- **a site asks you to sign in again.** if the site needs you for single sign-on, choose **Take over** on the request. finish signing in, choose **I'm done**, then tell the bot to continue. keep passwords and codes out of chat.[^5]\n\n**answer the card before sending another message in that chat.** a new message closes any open card, even one with no timer. changing auto review settings also closes open cards.[^5]"
     },
     {
       "h": "who gets access when i connect gmail?",
@@ -107,7 +107,7 @@
     },
     {
       "h": "will grok bot ask before sending mail or running a command?",
-      "md": "**you get a prompt for each desktop command by default. most cloud actions go ahead without one.**[^5][^commands.grok-bot-security.own_desktop]\n\nset a rule before connecting gmail if you want to approve outgoing mail.\n\n1. on desktop, open **Settings → General**. under **Bot**, leave **Auto-review** on. it's on by default. switching it off disables your rules.[^commands.grok-bot-safety-approvals.default][^5]\n2. open **Custom rules**. describe the action as sending an email from gmail. choose **Ask first**, then **Add Rule**.[^5]\n3. when the reviewer finds a match, expect **Allow** and **Not now** in chat. a model decides what matches. leave the mailbox disconnected if you can't risk an accidental send.[^5][^commands.grok-bot-safety-approvals.model_judgment]\n\non mac or windows, open **Settings → Computer → Your computer**. if the job needs no local access, set **Execution on this computer** to **Never allow** instead of the default **Ask every time**. until a desktop appears, the label is **Execution on local computer**. the bot can still work in the cloud.[^5]"
+      "md": "**you get a prompt for each desktop command by default. most cloud actions go ahead without one.**[^5][^commands.grok-bot-security.own_desktop]\n\nfor a message from the bot's own email address, the starting point matters. ask in chat and auto review can let it send. a routine leaves that email as a draft until you press **Send**.[^5]\n\nconnected gmail is different. set a rule before connecting gmail if you want to approve outgoing mail.\n\n1. on desktop, open **Settings → General**. under **Bot**, leave **Auto-review** on. it's on by default. switching it off disables your rules.[^commands.grok-bot-safety-approvals.default][^5]\n2. open **Custom rules**. describe the action as sending an email from gmail. choose **Ask first**, then **Add Rule**.[^5]\n3. when the reviewer finds a match, expect **Allow** and **Not now** in chat. a model decides what matches. leave the mailbox disconnected if you can't risk an accidental send.[^5][^commands.grok-bot-safety-approvals.model_judgment]\n\non mac or windows, open **Settings → Computer → Your computer**. if the job needs no local access, set **Execution on this computer** to **Never allow** instead of the default **Ask every time**. until a desktop appears, the label is **Execution on local computer**. the bot can still work in the cloud.[^5]"
     },
     {
       "h": "can i choose which model reads my client's email?",
@@ -121,7 +121,7 @@
   "faq": [
     {
       "q": "does a grok bot trial turn into a paid subscription?",
-      "a": "the **Start trial** credit lasts up to 7 days and never converts. it appears on some accounts only.[^commands.grok-bot-usage-limits.trial_window] cancel an ios app store trial under **Apple ID → Subscriptions** before it renews.[^14] the separate 2-week premium referral trial requires a new us user, eligible email and us-issued card. cancel before the first charge.[^16]"
+      "a": "the **Start trial** credit lasts up to 7 days on eligible accounts and never converts.[^commands.grok-bot-usage-limits.trial_window] cancel an iphone trial under **Apple ID → Subscriptions** before renewal.[^14]\n\nthe [premium referral trial](/guides/grok-free-trial) lasts 2 weeks for eligible new us users with a us-issued card. cancel before the first charge. access ends immediately.[^16][^18]"
     },
     {
       "q": "can i use grok bot from my phone alone?",
@@ -140,94 +140,124 @@
     {
       "label": "grok bot examples for gmail and calendar",
       "url": "https://docs.grok.com/grok-bot/overview",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot plans and the weekly allowance",
       "url": "https://docs.grok.com/x-subscription/grok-bot",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot faq on cloud work, model choice and trials",
       "url": "https://docs.grok.com/grok-bot/faq",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot on shared sessions, gmail and public x searches",
       "url": "https://docs.grok.com/grok-bot/computer-and-apps",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot approval cards, custom rules and desktop commands",
       "url": "https://docs.grok.com/grok-bot/approvals-security-and-privacy",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot security guide to auto-review and its limits",
       "url": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot on background activity and changes to routines",
       "url": "https://docs.grok.com/grok-bot/initiative",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot routine controls and usage",
       "url": "https://docs.grok.com/grok-bot/skills-routines-and-automations",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot settings and usage charts",
       "url": "https://docs.grok.com/grok-bot/settings-and-notifications",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot security and us storage",
       "url": "https://docs.grok.com/grok-bot/security",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot data retention, model providers and training",
       "url": "https://docs.grok.com/grok-bot/security/data-and-privacy",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "the x subscription on prepaid credit and automatic top-ups",
       "url": "https://docs.grok.com/x-subscription/prepaid-balance",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot on hiding and restoring bots",
       "url": "https://docs.grok.com/grok-bot/bots",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot mobile requirements, trials and routine history",
       "url": "https://docs.grok.com/grok-bot/mobile",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot help with support requests and x api credits",
       "url": "https://docs.grok.com/grok-bot/troubleshooting",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot referral trial eligibility and billing",
       "url": "https://docs.grok.com/x-subscription/referral-program",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot routine triggers and scheduling limits",
       "url": "https://docs.grok.com/grok-bot/routine-triggers",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "spacexsi terms for referral trial eligibility and cancellation",
+      "url": "https://spacexsi.com/legal/referral-program-terms",
+      "checked": "2026-12-30"
     }
   ],
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
-    "at": "2026-12-29"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "places",
+      "at": "what keeps running when i close my laptop?",
+      "h": "which approval will still be there at breakfast?",
+      "items": [
+        {
+          "pic": "chat",
+          "name": "you start it in chat",
+          "text": "an unanswered card has no timer."
+        },
+        {
+          "pic": "clock",
+          "name": "a routine starts it",
+          "text": "the approval card expires after {{products.grok-bot.background_approval_wait}}."
+        },
+        {
+          "pic": "mail",
+          "name": "a message triggers it",
+          "text": "a background approval has the same deadline as a routine."
+        }
+      ],
+      "note": "a new message from you in that chat can close any of these cards sooner.[^5]"
+    }
+  ]
 }

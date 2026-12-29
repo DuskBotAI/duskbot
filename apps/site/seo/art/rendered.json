@@ -198,7 +198,7 @@
  "guides--discord-ai-bot": "19baedb60c4326e5",
  "guides--gemini-scheduled-actions": "dd82eff3ed893368",
  "guides--grok-bot-marketplace": "907c75a6a6c57a4b",
- "guides--grok-bot-pricing": "a08a436ac89ec3fe",
+ "guides--grok-bot-pricing": "e5bb33bd8c62af84",
  "guides--grok-tasks": "cac24436db477863",
  "guides--how-much-does-an-ai-agent-cost": "dbf8bcc38b80a2cb",
  "guides--install-claude-code": "957097999ecef29a",
@@ -771,5 +771,6 @@
  "guides--claude-code-modes": "6195997b369aebb6",
  "for--project-managers": "e1a09e313fb3134c",
  "for--sales": "3a66f01665bad487",
- "use-cases--data-analysis": "1f3c7b7844707cb4"
+ "use-cases--data-analysis": "1f3c7b7844707cb4",
+ "vs--grok-bot-vs-cursor": "76d160f29f67d487"
 }

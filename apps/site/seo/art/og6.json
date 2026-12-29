@@ -2091,7 +2091,7 @@
   "id": "guides--grok-bot-pricing",
   "seo": "/guides/grok-bot-pricing",
   "alt": "how much does grok bot cost?: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
-  "hash": "4a634da5906eb996"
+  "hash": "4a70c4937a6d71f8"
  },
  {
   "id": "guides--grok-bot-prompts",
@@ -4396,6 +4396,12 @@
   "seo": "/vs/grok-bot-vs-claude",
   "alt": "grok bot vs claude: a pink pixel bot beside tiles saying Grok Bot and Claude, on a hill under a blue pixel sky",
   "hash": "e2de4eb0879e1daa"
+ },
+ {
+  "id": "vs--grok-bot-vs-cursor",
+  "seo": "/vs/grok-bot-vs-cursor",
+  "alt": "grok bot vs cursor: a blue pixel bot beside tiles saying Grok Bot and Cursor, on a hill under a blue pixel sky",
+  "hash": "7ebba5e29903011b"
  },
  {
   "id": "vs--grok-bot-vs-grok",

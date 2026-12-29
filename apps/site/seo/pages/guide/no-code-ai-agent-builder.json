@@ -425,7 +425,7 @@
       "checked": "2026-12-29"
     },
     {
-      "label": "make on array aggregators and continuing when a search returns no results",
+      "label": "make on array aggregators and continuing when a search finds nothing",
       "url": "https://help.make.com/aggregator",
       "checked": "2026-12-29"
     },

@@ -2499,7 +2499,7 @@
     "commands.hermes-commands"
    ],
    "written": true,
-   "reviewed": "2026-12-29"
+   "reviewed": "2026-12-30"
   },
   {
    "order": 106,
@@ -3359,7 +3359,7 @@
     "commands.hermes-install"
    ],
    "written": true,
-   "reviewed": "2026-12-29"
+   "reviewed": "2026-12-30"
   },
   {
    "order": 132,
@@ -3423,7 +3423,7 @@
     "commands.hermes-kanban"
    ],
    "written": true,
-   "reviewed": "2026-12-29"
+   "reviewed": "2026-12-30"
   },
   {
    "order": 135,

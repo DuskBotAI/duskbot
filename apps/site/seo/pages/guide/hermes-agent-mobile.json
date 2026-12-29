@@ -4,7 +4,7 @@
   "title": "Hermes Agent mobile app setup for iPhone and Android",
   "nav": "hermes on mobile",
   "h1": "how do i use the hermes agent mobile app on iphone or android?",
-  "description": "Find the official Hermes app, connect your home gateway over HTTPS and fix missing alerts. See when Telegram is enough and why to skip Termux for now.",
+  "description": "Get the official Hermes Agent app for iPhone and Android. Connect over HTTPS, fix missing notifications and see what works when your laptop sleeps.",
   "keyword": "hermes agent mobile app",
   "keywords": [
     "hermes agent ios",
@@ -33,10 +33,10 @@
     "bubble": "can i close the lid?"
   },
   "og_line": "quitting desktop leaves the gateway running.",
-  "answer": "get the official hermes agent mobile app for iphone, ipad or android through `hermesagent.com/mobile` and check that nous research published it.[^1] use hermes cloud or keep your computer awake with the gateway running.[^1] for your own gateway, tap **Connect to a Self-Hosted Server** and enter its https address without a port.[^commands.hermes-mobile.direct_url]",
+  "answer": "install **Hermes Agent by Nous Research** for iphone, ipad or android from [the official download page](https://hermesagent.com/mobile).[^1] connect to an awake computer, a server or hermes cloud.[^1] to use your own gateway, tap **Connect to a Self-Hosted Server** and enter the https address without a port.[^commands.hermes-mobile.direct_url]",
   "table": {
     "h": "do i need hermes mobile or will a chat app do?",
-    "intro": "telegram handles messages, voice notes and files.[^4] pick hermes mobile to continue a desktop chat on your phone with the same memory, skills and routines.[^commands.hermes-mobile.app]",
+    "intro": "**choose hermes mobile to pick up a desktop chat with the same memory, skills and routines.**[^commands.hermes-mobile.app] telegram handles messages, voice notes and files without setting up web access on your phone.[^4]",
     "cols": [
       "what you use",
       "where hermes runs",
@@ -58,7 +58,7 @@
         "label": "hermes mobile with hermes cloud",
         "cells": [
           "nous hosts it. your computer can stay off",
-          "choose **Deploy Your Cloud** at `hermesagent.com/cloud`. pick a name and model, then sign in on your phone"
+          "choose **Deploy Your Cloud** at `hermesagent.com/cloud`. pick a name, region and model, then sign in on your phone"
         ],
         "src": [
           1,
@@ -68,7 +68,7 @@
       {
         "label": "telegram",
         "cells": [
-          "your computer runs the gateway",
+          "your own gateway must stay online for immediate replies",
           "scan a code in telegram. the gateway fetches messages by default"
         ],
         "src": [
@@ -91,15 +91,19 @@
   "sections": [
     {
       "h": "how can i tell which hermes app is official?",
-      "md": "**verify the store id and publisher before you pair.**[^commands.hermes-mobile.store_ids]\n\nlook for **Hermes Agent by Nous Research**. a fake site can copy the branding and collect your sign-in details.[^7][^1] if you entered keys in an unofficial app, revoke them at `portal.nousresearch.com` and change reused passwords.[^1]\n\n- **iphone and ipad.** the app store link contains `id6807440627` for both. iphone requires ios 26.0 or later.[^1][^commands.hermes-mobile.minimum_os]\n- **android.** look for `id=ai.nousresearch.hermes.mobile` in the google play link. you need android 9 or later.[^1][^commands.hermes-mobile.minimum_os]\n\non older phones, use `portal.nousresearch.com` in a browser. store availability excludes restricted jurisdictions and, on ios, mainland china.[^1]\n\nthe minimum age is 13 or the local age of digital consent, whichever is higher. ages 13 to 17 need a parent or guardian's permission, supervision and payment details.[^1]"
+      "md": "**verify the store id and publisher before you pair.**[^commands.hermes-mobile.store_ids]\n\nas of 30 december 2026, look for **Hermes Agent by Nous Research**. a fake site can copy the branding and collect your sign-in details.[^7][^1] if you entered keys in an unofficial app, revoke them at `portal.nousresearch.com` and change reused passwords.[^1]\n\n- **iphone and ipad.** the app store link contains `id6807440627` for both. iphone requires ios 26.0 or later.[^1][^commands.hermes-mobile.minimum_os]\n- **android.** look for `id=ai.nousresearch.hermes.mobile` in the google play link. you need android 9 or later.[^1][^commands.hermes-mobile.minimum_os]\n\non older phones, use `portal.nousresearch.com` in a browser. store availability excludes restricted jurisdictions and, on ios, mainland china.[^1]\n\nthe minimum age is 13 or the local age of digital consent, whichever is higher. ages 13 to 17 need a parent or guardian's permission, supervision and payment details.[^1]"
+    },
+    {
+      "h": "does hermes mobile work with my laptop closed?",
+      "md": "**yes, if the gateway runs somewhere else.** on the laptop itself, even **Always** under **Settings → Advanced → Keep computer awake** won't override lid sleep. the default **While working** lets the computer sleep between tasks.[^8]\n\nfor a laptop you take on the road, use a [server you maintain](/guides/hermes-agent-vps) or [hermes cloud](/ai-plans/hermes-agent). as of 30 december 2026, {{commands.hermes-vps.cloud_requirement}}.[^3] that's the minimum to start. nous bills compute and storage separately from model and tool use. stopping the instance still costs storage.[^3]\n\nkeep hermes if you need your old conversations. dusk bot, a desktop app we make for running ai bots, can import local hermes skills and memory. transcripts stay behind. the [phone app](/docs/phone) has the same catch when paired to a sleeping laptop. pairing it to [our cloud](/docs/dusk-cloud) works with the laptop off.[^12]"
     },
     {
       "h": "can i run hermes directly on android with termux?",
-      "md": "**skip termux for now. as of 29 december 2026, nous research says the package is broken.**[^commands.hermes-install.termux_status]\n\nthe `stable` address returns `404` because only the `canary` prerelease exists. even if it starts, android can stop the gateway with the screen off. don't use the desktop installer on android.[^6]"
+      "md": "**skip termux for now. as of 30 december 2026, nous research says the package is broken.**[^commands.hermes-install.termux_status]\n\nthe `stable` address returns `404` because only the `canary` prerelease exists. even if it starts, android can stop the gateway with the screen off. don't use the desktop installer on android.[^6]"
     },
     {
       "h": "how do i text hermes on telegram?",
-      "md": "**scan a code from hermes desktop to skip the tunnel.**[^4]\n\nchoose **Messaging → Telegram → Create with QR**. scan it in telegram with the account you want to use. hermes creates the bot, saves its token and your user id, then restarts the gateway.[^commands.hermes-mobile.telegram_qr][^4]\n\n**terminal setup.** send `/newbot` to `@BotFather` in telegram. choose a name and a username ending in `bot`. keep the token private. message `@userinfobot` for your numeric id.[^4]\n\nrun `hermes gateway setup` and choose **Telegram**. enter the token and your id for `TELEGRAM_ALLOWED_USERS`. if the gateway isn't running, start it with `hermes gateway`.[^commands.hermes-mobile.telegram_setup][^4]\n\nmessage the bot privately. if **Restart now** stays on screen, click it and try again.[^8] for `unauthorized`, confirm `TELEGRAM_ALLOWED_USERS` includes your id. by default, empty access lists admit nobody except senders you've already paired.[^4][^5]\n\nif your computer goes to sleep, avoid sending the same task again. telegram queues messages for up to 24 hours and hermes answers the backlog by default.[^commands.hermes-vps.telegram_backlog]"
+      "md": "**for a self-hosted gateway, scan a code from hermes desktop to skip the tunnel.**[^4]\n\n**see Via Team Gateway instead?** hermes cloud uses a shared telegram bot in that mode. if the portal manages access, choose **Link accounts in Nous Portal**, then **Message platforms** on the agent for your code. otherwise, choose **Link Telegram**. skip the botfather steps below.[^4]\n\nchoose **Messaging → Telegram → Create with QR**. scan it in telegram with the account you want to use. hermes creates the bot, saves its token and your user id, then restarts the gateway.[^commands.hermes-mobile.telegram_qr][^4]\n\n**terminal setup.** send `/newbot` to `@BotFather` in telegram. choose a name and a username ending in `bot`. keep the token private. message `@userinfobot` for your numeric id.[^4]\n\nrun `hermes gateway setup` and choose **Telegram**. enter the token and your id for `TELEGRAM_ALLOWED_USERS`. if the gateway isn't running, start it with `hermes gateway`.[^commands.hermes-mobile.telegram_setup][^4]\n\nmessage the bot privately. if **Restart now** stays on screen, click it and try again.[^8] for `unauthorized`, confirm `TELEGRAM_ALLOWED_USERS` includes your id. by default, empty access lists admit nobody except senders you've already paired.[^4][^5]\n\n**avoid repeating a request when the gateway goes offline.** as of 30 december 2026, telegram can queue a message for up to 24 hours. hermes answers the backlog by default.[^commands.hermes-vps.telegram_backlog] sending the same words twice creates separate messages. if you asked for an invitation, you could send two.[^4]"
     },
     {
       "h": "what needs to stay running at home?",
@@ -111,7 +115,7 @@
     },
     {
       "h": "how do i connect the app to my own gateway?",
-      "md": "**register the tunnel's https address on your computer, then enter it on your phone without a port number.**[^1]\n\nanyone who signs in can use your terminal.[^2] by default, file tools can write without asking.[^commands.hermes-permissions.per_tool] in the default `smart` mode, a model approves low-risk shell commands on its own.[^commands.hermes-permissions.default_mode]\n\n**desktop setup.** choose **Settings → Providers → Accounts**. sign in to **Nous Portal** and look for **Connected**. choose **Settings → Machines → Web access → My own URL**, paste the https address and click **Start**. look for **Running**.[^1]\n\n**terminal option.** run these on the host instead. replace `https://<your-hostname>` with your full https address. let active chats finish before restarting.[^2][^8]\n\n```sh\nhermes auth add nous\nhermes webapp register --public-url https://<your-hostname>\nhermes webapp --host 127.0.0.1 --port 9120 --no-open\nhermes gateway restart --detach\nhermes webapp --status\n```\n\nlook for `Serving at http://127.0.0.1:9120` on the computer.[^1]\n\n**on your phone.** tap **Connect to a Self-Hosted Server**. paste the https address under **Direct**. on tailscale, **Method** should switch to **Browser**. tap **Connect**, use the nous account that registered the address and select your agent.[^1][^2]\n\n| what you see | what to do |\n| --- | --- |\n| **Restart needed** in desktop | let the chat finish, then click **Restart Hermes**.[^8] |\n| gateway running but web access `Unavailable` | read the reason in `hermes webapp --status` on the host. fix it, then run `hermes gateway restart` there.[^2] |\n| phone rejects the address | remove `:9120` from the https address. in tailscale, confirm **Connected** and look for your computer online.[^1] |\n| plan or credits missing after sign-in | **Hide My Email** or a different login provider can put you in a second nous account. find your email at the bottom left of `portal.nousresearch.com`. sign out of hermes mobile, tap **Switch account** and use that exact email.[^commands.hermes-mobile.switch_account] |"
+      "md": "**register the tunnel's https address on your computer, then enter it on your phone without a port number.**[^1]\n\nnous portal admits the account that registered this address. keep it private. anyone who signs in can use your terminal and read your chats.[^2] by default, file tools can write without asking.[^commands.hermes-permissions.per_tool] in the default `smart` mode, a model approves low-risk shell commands on its own.[^commands.hermes-permissions.default_mode]\n\n**desktop setup.** choose **Settings → Providers → Accounts**. sign in to **Nous Portal** and look for **Connected**. choose **Settings → Machines → Web access → My own URL**, paste the https address and click **Start**. look for **Running**.[^1]\n\n**terminal option.** run these on the host instead. replace `https://hermes.example.com` with your full https address. let active chats finish before restarting.[^2][^8]\n\n```sh\nhermes auth add nous\nhermes webapp register --public-url https://hermes.example.com\nhermes webapp --host 127.0.0.1 --port 9120 --no-open\nhermes gateway restart --detach\nhermes webapp --status\n```\n\nlook for `Serving at http://127.0.0.1:9120` on the computer.[^1]\n\n**on your phone.** tap **Connect to a Self-Hosted Server**. paste the https address under **Direct**. on tailscale, **Method** should switch to **Browser**. tap **Connect**, use the nous account that registered the address and select your agent.[^1][^2]\n\n| what you see | what to do |\n| --- | --- |\n| **Restart needed** in desktop | let the chat finish, then click **Restart Hermes**.[^8] |\n| gateway running but web access `Unavailable` | read the reason in `hermes webapp --status` on the host. fix it, then run `hermes gateway restart` there.[^2] |\n| phone rejects the address | remove `:9120` from the https address. in tailscale, confirm **Connected** and look for your computer online.[^1] |\n| plan or credits missing after sign-in | **Hide My Email** or a different login provider can put you in a second nous account. find your email at the bottom left of `portal.nousresearch.com`. sign out of hermes mobile, tap **Switch account** and use that exact email.[^commands.hermes-mobile.switch_account] |\n\n**before leaving home**, switch your phone to mobile data and keep tailscale connected if you use it. send a harmless question in an existing chat. a reply proves the route works while your computer is awake. test notifications separately.[^1]"
     },
     {
       "h": "why do chats work but notifications don't?",
@@ -140,22 +144,22 @@
     {
       "label": "hermes mobile downloads, phone requirements, sign-in and notifications",
       "url": "https://hermesagent.com/docs/user-guide/mobile",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "hermes web access, private tunnels and who can sign in",
       "url": "https://hermesagent.com/docs/user-guide/features/webapp-auth",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "hermes cloud deployment and credit requirements",
       "url": "https://portal.nousresearch.com/cloud",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "hermes telegram setup, message delivery and troubleshooting",
       "url": "https://hermesagent.com/docs/user-guide/messaging/telegram",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "hermes messaging gateway and sender access",
@@ -165,7 +169,7 @@
     {
       "label": "hermes on android with termux, release status and limits",
       "url": "https://hermesagent.com/docs/getting-started/termux",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "nous research on official hermes addresses and impersonation",
@@ -175,7 +179,7 @@
     {
       "label": "hermes desktop, telegram setup and web access status",
       "url": "https://hermesagent.com/docs/user-guide/desktop",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "hermes shared metrics and consent during setup",
@@ -191,13 +195,94 @@
       "label": "hermes mobile connector, phone permissions and data sharing",
       "url": "https://hermesagent.com/docs/user-guide/features/tools",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk bot phone pairing and remote access",
+      "url": "/docs/phone"
     }
   ],
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
-    "at": "2026-12-29"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "night",
+      "at": "does hermes mobile work with my laptop closed?",
+      "h": "a telegram request sent while you sleep",
+      "times": [
+        "evening",
+        "midnight",
+        "morning"
+      ],
+      "light": [
+        "day",
+        "night",
+        "dawn"
+      ],
+      "rows": [
+        {
+          "pic": "laptop",
+          "name": "gateway on your laptop",
+          "steps": [
+            {
+              "text": "laptop goes to sleep"
+            },
+            {
+              "text": "telegram queues the request"
+            },
+            {
+              "text": "gateway reconnects and picks it up",
+              "on": true
+            }
+          ]
+        },
+        {
+          "pic": "cloud",
+          "name": "gateway on hermes cloud",
+          "steps": [
+            {
+              "text": "laptop goes to sleep",
+              "on": true
+            },
+            {
+              "text": "gateway can take the request",
+              "on": true
+            },
+            {
+              "text": "no need to wake your laptop",
+              "on": true
+            }
+          ]
+        }
+      ],
+      "note": "example with telegram connected, default queue settings and an overnight gap under 24 hours.[^3][^4]"
+    },
+    {
+      "kind": "route",
+      "at": "how do i connect the app to my own gateway?",
+      "h": "where does the port number go?",
+      "items": [
+        {
+          "pic": "phone",
+          "name": "phone",
+          "text": "use the https name alone under **Direct**"
+        },
+        {
+          "pic": "shield",
+          "name": "tailscale serve",
+          "text": "forwards https from port 443 on your private network"
+        },
+        {
+          "pic": "computer",
+          "name": "hermes host",
+          "text": "runs the web app at `127.0.0.1:9120`"
+        }
+      ],
+      "note": "example with the default local port. keep it off the public internet.[^1]"
+    }
+  ]
 }

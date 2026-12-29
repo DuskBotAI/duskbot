@@ -406,16 +406,18 @@ async function installOnce(pkg: string, options: InstallOptions): Promise<void> 
     throw new Error(`${pkg} installed, but it did not provide a \`${options.cli}\` command. Check the package name in this engine's install descriptor.`);
   }
   // npm exits 0 even after dropping an optional dependency it failed to download, so prove the CLI starts; a second run fetches it.
-  let failure = await probeCli(installed, env);
-  if (failure === null) return;
-  await runInstall(pkg, args, env, prefix, timeoutMs, options.npm);
-  failure = await probeCli(installed, env);
-  if (failure === null) return;
+  let proof = await proveCli(installed, env);
+  if ("failure" in proof) {
+    if (!proof.unsure) await runInstall(pkg, args, env, prefix, timeoutMs, options.npm);
+    proof = await proveCli(installed, env);
+  }
+  // one that is only slow is installed: its status says the rest
+  if (!("failure" in proof) || proof.unsure) return;
   // the app's folder is first on PATH: left there, it would hide a copy that starts
   rmSync(join(npmModulesDir(prefix), pkg), { recursive: true, force: true });
   for (const name of [options.cli, `${options.cli}.cmd`, `${options.cli}.ps1`]) rmSync(join(binDir, name), { force: true });
   resetPathCache();
-  throw new Error(doesNotStart(pkg, options.cli, failure));
+  throw new Error(doesNotStart(pkg, options.cli, proof.failure));
 }
 
 export function npmModulesDir(prefix: string, platform: NodeJS.Platform = process.platform): string {
@@ -460,11 +462,6 @@ async function runInstall(pkg: string, args: string[], env: NodeJS.ProcessEnv, p
 }
 
 /** A throwing Node launcher prints its source line first, so its `Error:` line is the one worth showing. */
-const probeCli = async (cli: string, env: NodeJS.ProcessEnv): Promise<string | null> => {
-  const proof = await proveCli(cli, env);
-  return "failure" in proof ? proof.failure : null;
-};
-
 /** `unsure`: this computer could not run or finish it just now, which says nothing about the copy. EINVAL is no such code:
  * Windows gives it for a `.cmd` that is missing or whose program is. */
 function proveCli(cli: string, env: NodeJS.ProcessEnv): Promise<{ version: string } | { failure: string; unsure?: boolean }> {

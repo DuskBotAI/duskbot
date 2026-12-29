@@ -410,7 +410,7 @@ export class ConnectFlow {
           }
         }));
         // its first start can take a while, and until then its status says nothing
-        found = await this.within("preparing", signal, settled).catch((cause) => { throw signal.aborted ? cause : new StageEnded("unavailable"); });
+        found = await this.within("installing", signal, settled);
         if (found.reused) return this.set({ stage: "connected", reused: false }, run);
         const now = found.usable ?? found.first;
         if (!now || now.snapshot.state !== "available") {

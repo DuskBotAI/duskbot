@@ -88,12 +88,15 @@ describe("connect flow stages", () => {
     expect(slow.flow.state).toMatchObject({ stage: "installing" });
     await vi.advanceTimersByTimeAsync(1_000);
     expect(slow.flow.state).toEqual({ stage: "connected", reused: false });
-    for (const after of [checking, [codex({ state: "unavailable", reason: "codex exited 1" })]]) {
-      const dead = harness([missing, after], install);
-      dead.flow.start({ tile: "chatgpt", candidates: ["codex"] });
-      await vi.advanceTimersByTimeAsync(CONNECT_TIMEOUTS.preparing * 2);
-      expect(dead.flow.state).toMatchObject({ stage: "failed", at: "installing", installReason: "start" });
-    }
+    const dead = harness([missing, [codex({ state: "unavailable", reason: "codex exited 1" })]], install);
+    dead.flow.start({ tile: "chatgpt", candidates: ["codex"] });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(dead.flow.state).toMatchObject({ stage: "failed", at: "installing", installReason: "start" });
+    // a status that could not be read says nothing about the AI
+    const lost = harness([missing, () => { throw Object.assign(new Error("signed out"), { status: 401, body: {} }); }], install);
+    lost.flow.start({ tile: "chatgpt", candidates: ["codex"] });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(lost.flow.state).toMatchObject({ stage: "failed", at: "installing", installReason: null });
   });
 
   it("reads the install's measured progress while it runs and stops asking once it ends", async () => {

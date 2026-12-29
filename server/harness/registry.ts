@@ -1,6 +1,7 @@
 // Provider instance registry, port of upstream's ProviderInstanceRegistryLive behavior, minus Effect.
 import { claudeInstall, claudeUpdateCommand } from "../claude-install.ts";
 import { findCliCandidates } from "../env-path.ts";
+import { botBox } from "../bot-box/box.ts";
 import { installNpmEngine, npmAvailable, serverInstallFor, standaloneLookupPath } from "../engine-install.ts";
 import { installStandaloneEngine, isAppStandaloneCopy, type StandaloneInstalled } from "../engine-standalone.ts";
 import { installFailureLog, installFailureReason } from "../install-failure.ts";
@@ -462,9 +463,10 @@ export class ProviderRegistry {
           await installNpmEngine(server.package, { baseDir: this.enginesBaseDir, cli: cliDefaultOf(driver), onProgress });
           return true;
         } catch (error) {
-          // the vendor's own installer needs no npm, but a full disk or no network stops it too
-          const reason = installFailureReason(error);
-          if (!script || reason === "disk" || reason === "network") throw error;
+          // the vendor's own installer needs no npm. a full disk or no network stops it too, a copy that is there stays the one
+          // that runs, and bots in the box do not see what it installs
+          const reason = installFailureReason(error), cli = cliDefaultOf(driver);
+          if (!script || !cli || reason === "disk" || reason === "network" || botBox.enabled() || findCliCandidates(cli).length > 0) throw error;
           console.warn(installFailureLog(`${instanceId} with npm, trying the vendor's installer`, reason, error));
         }
       }

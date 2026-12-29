@@ -1,7 +1,8 @@
 import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { botBox } from "./bot-box/box.ts";
 import { installScriptEngine, scriptInstallerOf } from "./engine-script-install.ts";
 import { CodexDriver } from "./drivers/codex.ts";
 import { serverInstallFor } from "./engine-install.ts";
@@ -37,6 +38,10 @@ describe("scriptInstallerOf", () => {
       expect(serverInstallFor(CodexDriver.install, false, platform), platform).toEqual({ script: true });
       expect(scriptInstallerOf(CodexDriver.install, platform)?.url).toMatch(/^https:\/\/github\.com\/openai\/codex\/releases\/latest\/download\/install\.(?:sh|ps1)$/);
     }
+    // bots in the box would not see that copy
+    const boxed = vi.spyOn(botBox, "enabled").mockReturnValue(true);
+    expect(serverInstallFor(CodexDriver.install, false, "linux")).toBeNull();
+    boxed.mockRestore();
   });
 });
 

@@ -46,7 +46,8 @@ private fun AnimatedVisibilityScope.scrubbing(): Boolean {
     // the state is a new InProgress on every frame of the swipe: only whether one runs may reach composition, or every
     // home row recomposes each frame the finger moves
     val inProgress = remember(dispatcher) { dispatcher.transitionState.map { it is NavigationEventTransitionState.InProgress }.distinctUntilChanged() }
-    val gesture = inProgress.collectAsState(dispatcher.transitionState.value is NavigationEventTransitionState.InProgress).value
+    val atFirst = remember(dispatcher) { dispatcher.transitionState.value is NavigationEventTransitionState.InProgress }
+    val gesture = inProgress.collectAsState(atFirst).value
     val latch = remember { Latch() }
     if (gesture) latch.on = true else if (!transition.isRunning) latch.on = false
     return latch.on

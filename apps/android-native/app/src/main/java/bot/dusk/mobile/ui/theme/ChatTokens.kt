@@ -160,5 +160,8 @@ object ChatMotion {
     fun <T> settle() = kc<T>(380f, 34f)
 }
 
-/** Every chat text style starts here, so the transcript and composer set in Geist like the rest of the app. */
-val ChatBase = androidx.compose.ui.text.TextStyle(fontFamily = Geist, lineHeightStyle = Trim, platformStyle = NoFontPadding)
+/**
+ * Every chat text style starts here, so the transcript and composer set in Geist like the rest of the app. Words read in
+ * their own language's direction, whichever way the phone's runs.
+ */
+val ChatBase = androidx.compose.ui.text.TextStyle(fontFamily = Geist, textDirection = androidx.compose.ui.text.style.TextDirection.Content, lineHeightStyle = Trim, platformStyle = NoFontPadding)

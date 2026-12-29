@@ -1,5 +1,13 @@
 package bot.dusk.mobile.ui.composer
 
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import android.provider.Settings
+import android.content.Intent
 import android.Manifest
 import android.content.ContentValues
 import android.net.Uri
@@ -176,7 +184,9 @@ fun Composer(
         dictationBase = state.text.toString()
         dictation.start { final -> state.setTextAndPlaceCursorAtEnd(join(dictationBase, final)) }
     }
-    val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) startDictation() }
+    // Android stops asking after two refusals, so a refused microphone says so and where to turn it on
+    var micOff by remember { mutableStateOf(false) }
+    val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> micOff = !ok; if (ok) startDictation() }
 
     // live words fill the field while listening
     LaunchedEffect(dictation) {
@@ -306,6 +316,17 @@ fun Composer(
                     SendButton(canSend, fill, onSend)
                 }
             }
+        }
+        if (micOff) {
+            LaunchedEffect(Unit) { delay(6000); micOff = false }
+            Text(
+                buildAnnotatedString { append("The microphone is off. "); withStyle(SpanStyle(color = c.ink, fontWeight = FontWeight.Medium)) { append("Open settings") } },
+                style = ChatBase.copy(fontSize = 13.sp, lineHeight = 18.sp, color = c.inkSecondary),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.clickable(role = Role.Button) {
+                    micOff = false
+                    context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }.heightIn(min = ChatDims.touch).padding(start = 44.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
+            )
         }
         if (dictation.phase == Dictation.Phase.Failed) {
             LaunchedEffect(Unit) { delay(4000); dictation.reset() }

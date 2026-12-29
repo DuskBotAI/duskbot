@@ -445,6 +445,7 @@ fun ChatScreen(
             onCopyChat = { copy(transcript(), "Chat copied") },
             onShareChat = { share(transcript()) },
             onComputer = bot?.takeIf { it.hasComputer() }?.let { { haptics.play(Haptic.Light); focus.clearFocus(); computerOpen = true } },
+            onStop = { haptics.play(Haptic.Light); scope.launch { if (!vm.stop()) failNote("Couldn't stop it. Try again") } },
         )
         pinnedId?.let { id ->
             val pinned = thread.branch.firstOrNull { it.id == id }
@@ -703,6 +704,7 @@ private fun TopBar(
     onCopyChat: () -> Unit,
     onShareChat: () -> Unit,
     onComputer: (() -> Unit)?,
+    onStop: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val c = chatColors
@@ -712,7 +714,7 @@ private fun TopBar(
         Box { if (!LocalTwoPane.current) GlassDisc(R.drawable.chat_back, "Back", iconSize = 22.dp, onClick = onBack) }
         Box {
             Row(
-                Modifier.height(ChatDims.touch).glassLift(CircleShape, c.dark).duskGlass(DuskGlassStyle.Pill, CircleShape)
+                Modifier.heightIn(min = ChatDims.touch).glassLift(CircleShape, c.dark).duskGlass(DuskGlassStyle.Pill, CircleShape)
                     .clip(CircleShape)
                     .then(if (crumb != null) Modifier.crumbTap(onConversations) else Modifier)
                     .clickable(role = Role.Button, onClickLabel = "Open $name's profile", onClick = onProfile)
@@ -759,7 +761,21 @@ private fun TopBar(
                 GlassDisc(R.drawable.chat_more, "More", iconSize = 20.dp) { more = true }
                 DropdownMenuPopup(expanded = more, onDismissRequest = { more = false }) {
                     val colors = menuItemColors()
-                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 3), containerColor = c.menu) {
+                    // the composer never shows Stop (owner rule); a working bot is stopped from here, as a room's is
+                    val groups = if (working) 4 else 3
+                    if (working) {
+                        DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, groups), containerColor = c.menu) {
+                            DropdownMenuItem(
+                                text = { Text("Stop", style = MenuText) },
+                                shape = MenuDefaults.standaloneItemShape,
+                                leadingIcon = { Icon(painterResource(R.drawable.composer_close), null, modifier = Modifier.size(20.dp)) },
+                                colors = colors,
+                                onClick = { more = false; onStop() },
+                            )
+                        }
+                        Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+                    }
+                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(groups - 3, groups), containerColor = c.menu) {
                         DropdownMenuItem(
                             text = { Text("Model", style = MenuText.copy(color = c.ink)) },
                             supportingText = modelLabel?.let { label -> { Text(label, style = ChatBase.copy(fontSize = 13.sp, lineHeight = 16.sp, color = c.inkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis) } },
@@ -771,7 +787,7 @@ private fun TopBar(
                     }
                     Spacer(Modifier.height(MenuDefaults.GroupSpacing))
                     val middle = if (onNewConversation != null) 2 else 1
-                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(1, 3), containerColor = c.menu) {
+                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(groups - 2, groups), containerColor = c.menu) {
                         DropdownMenuItem(
                             text = { Text("Find in chat", style = MenuText) },
                             shape = if (middle == 1) MenuDefaults.standaloneItemShape else MenuDefaults.leadingItemShape,
@@ -788,7 +804,7 @@ private fun TopBar(
                         )
                     }
                     Spacer(Modifier.height(MenuDefaults.GroupSpacing))
-                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(2, 3), containerColor = c.menu) {
+                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(groups - 1, groups), containerColor = c.menu) {
                         DropdownMenuItem(
                             text = { Text("Copy chat", style = MenuText) },
                             shape = MenuDefaults.leadingItemShape,
@@ -855,7 +871,7 @@ private fun GlassDisc(icon: Int, label: String, iconSize: Dp, onClick: () -> Uni
  * drawing.
  */
 @Composable
-private fun BoxScope.EdgeFades(list: LazyListState) {
+internal fun BoxScope.EdgeFades(list: LazyListState) {
     val c = chatColors
     val under by remember { derivedStateOf { list.canScrollForward } }
     val top = animateFloatAsState(if (under) 1f else 0f, tween(200, easing = ChatMotion.easeOut), label = "topFade")

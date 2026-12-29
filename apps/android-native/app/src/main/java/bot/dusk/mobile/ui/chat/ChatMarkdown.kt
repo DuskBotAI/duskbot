@@ -173,7 +173,7 @@ private class ReplyLook(
 private fun rememberReplyLook(onCopy: (String) -> Unit): ReplyLook {
     val c = chatColors
     val body = ChatBase.copy(fontSize = ChatDims.body, lineHeight = ChatDims.bodyLine, color = c.ink)
-    val code = ChatBase.copy(fontFamily = GeistMono, fontSize = 12.sp, lineHeight = 18.sp, color = c.ink)
+    val code = ChatBase.copy(fontFamily = GeistMono, fontSize = 12.sp, lineHeight = 18.sp, color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
     val link = TextLinkStyles(SpanStyle(color = c.accentText, textDecoration = TextDecoration.Underline))
     val colors = markdownColor(
         text = c.ink, codeBackground = Color.Transparent, inlineCodeBackground = c.ink.copy(alpha = 0.06f), dividerColor = c.ink.copy(alpha = 0.12f),

@@ -189,8 +189,8 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
         queueActions.remove(queueId)
     }
 
-    /** Kept for the composer's disabled Stop (owner rule: the composer never shows Stop). */
-    fun stop() = viewModelScope.launch { catching { dusk.session?.chats?.stop(botId, threadId) } }
+    /** Stops the running turn; false when the place refused. */
+    suspend fun stop(): Boolean = try { dusk.session?.chats?.stop(botId, threadId)?.ok == true } catch (_: DuskException) { false }
 
     /** "Delete from here down": false when the place refused (the bot is working, or someone else wrote after it). */
     suspend fun deleteFrom(messageId: String): Boolean = try {

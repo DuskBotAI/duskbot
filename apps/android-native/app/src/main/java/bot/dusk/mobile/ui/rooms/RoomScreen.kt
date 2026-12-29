@@ -123,6 +123,7 @@ import bot.dusk.mobile.ui.chat.OlderRows
 import bot.dusk.mobile.ui.chat.ReplyReport
 import bot.dusk.mobile.ui.chat.ChatRowModel
 import bot.dusk.mobile.ui.chat.ChatViewModel
+import bot.dusk.mobile.ui.chat.EdgeFades
 import bot.dusk.mobile.ui.chat.HeldMessage
 import bot.dusk.mobile.ui.chat.HoldAction
 import bot.dusk.mobile.ui.chat.HoldOverlay
@@ -409,6 +410,7 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
             }
         }
 
+        EdgeFades(list)
         RoomBar(
             name = name, members = members, status = when { busy != null && working -> "${busy.name} is working"; working -> "Working"; else -> memberLine(members) },
             working = working, canCopy = rows.isNotEmpty(),
@@ -656,7 +658,7 @@ private fun RoomBar(
     CenteredBar(modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 12.dp, vertical = 6.dp)) {
         Box { if (!LocalTwoPane.current) GlassDisc(R.drawable.chat_back, "Back", iconSize = 22.dp, onClick = onBack) }
         Row(
-            Modifier.height(ChatDims.touch).glassLift(CircleShape, c.dark).duskGlass(DuskGlassStyle.Pill, CircleShape).clip(CircleShape)
+            Modifier.heightIn(min = ChatDims.touch).glassLift(CircleShape, c.dark).duskGlass(DuskGlassStyle.Pill, CircleShape).clip(CircleShape)
                 .clickable(role = Role.Button, onClickLabel = "Open $name's members", onClick = onMembers)
                 .padding(start = 8.dp, end = 14.dp),
             verticalAlignment = Alignment.CenterVertically,

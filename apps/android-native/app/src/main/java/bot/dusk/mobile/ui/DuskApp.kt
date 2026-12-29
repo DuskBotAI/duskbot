@@ -16,6 +16,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
@@ -183,7 +184,8 @@ fun DuskApp(dusk: Dusk) {
 
     val directive = rememberPaneDirective()
     val twoPane = directive.maxHorizontalPartitions > 1
-    val listDetail = rememberListDetailSceneStrategy<NavKey>(directive = directive)
+    // Back closes the open chat beside the list too, rather than leaving the app from it
+    val listDetail = rememberListDetailSceneStrategy<NavKey>(backNavigationBehavior = BackNavigationBehavior.PopLatest, directive = directive)
     val selected = (backStack.lastOrNull() as? Chat)?.botId
 
     ProvideDuskGlass {

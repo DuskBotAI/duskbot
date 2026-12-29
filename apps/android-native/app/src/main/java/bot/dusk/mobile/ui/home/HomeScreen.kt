@@ -191,6 +191,8 @@ fun HomeScreen(dusk: Dusk, selectedBotId: String?, onOpenChat: (botId: String, t
         if (asleep != null) PlaceWake.wake(context.applicationContext as DuskApplication, dusk, asleep.record.id) else { trying = true; vm.retryStream() }
     }
     LaunchedEffect(trying) { if (trying) { delay(1_500); trying = false } }
+    // the card arrives above a list that holds its place, so a reader at the top is brought up to it
+    LaunchedEffect(quiet != null) { if (quiet != null && list.firstVisibleItemIndex <= 1 && !list.isScrollInProgress) list.animateScrollToItem(0) }
     val insets = WindowInsets.statusBars.asPaddingValues()
     // home only makes room for the keyboard it raised itself (search); beside an open chat the keyboard is the chat's
     val bottomBarInsets = if (searching) WindowInsets.navigationBars.union(WindowInsets.ime) else WindowInsets.navigationBars

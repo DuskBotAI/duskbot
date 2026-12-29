@@ -405,6 +405,8 @@ export function describeSpawnFailure(err: NodeJS.ErrnoException, cli: string, cw
       return { message: `This bot's folder ${basename(cwd) || cwd} was moved or deleted. Pick a folder in the bot's settings.`, setup: false };
     return { message: `\`${cli}\` isn't installed, or isn't on this app's PATH`, setup: true };
   }
+  // Windows, for a .cmd that is missing or whose program is: there is nothing to start
+  if (err.code === "EINVAL" && err.syscall === "spawn") return { message: `\`${cli}\` isn't installed, or isn't on this app's PATH`, setup: true };
   if (err.code === "EACCES" || err.code === "EPERM")
     return { message: `\`${cli}\` isn't executable: check its file permissions`, setup: true };
   if (err.code === "ENAMETOOLONG")

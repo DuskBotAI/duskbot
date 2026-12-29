@@ -469,7 +469,8 @@ const probeCli = async (cli: string, env: NodeJS.ProcessEnv): Promise<string | n
   return "failure" in proof ? proof.failure : null;
 };
 
-/** `unsure`: this computer could not run or finish it just now, which says nothing about the copy. */
+/** `unsure`: this computer could not run or finish it just now, which says nothing about the copy. EINVAL is no such code:
+ * Windows gives it for a `.cmd` that is missing or whose program is. */
 function proveCli(cli: string, env: NodeJS.ProcessEnv): Promise<{ version: string } | { failure: string; unsure?: boolean }> {
   return new Promise((resolveProbe) => {
     execCli(cli, ["--version"], { env: { ...env, PATH: augmentedPath() }, timeout: PROBE_TIMEOUT_MS, killSignal: "SIGKILL", maxBuffer: MAX_OUTPUT }, (error, stdout, stderr) => {
@@ -477,7 +478,7 @@ function proveCli(cli: string, env: NodeJS.ProcessEnv): Promise<{ version: strin
       const lines = stripVTControlCharacters(`${stderr ?? ""}\n${stdout}`).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
       const said = lines.find((line) => /^\w*Error: /.test(line)) ?? lines[0] ?? error.message;
       const { code, killed, signal } = error as { code?: unknown; killed?: boolean; signal?: string };
-      const unsure = killed === true || signal === "SIGKILL" || (typeof code === "string" && !["ENOENT", "EACCES", "ENOEXEC"].includes(code));
+      const unsure = killed === true || signal === "SIGKILL" || (typeof code === "string" && !["ENOENT", "EACCES", "ENOEXEC", "EINVAL"].includes(code));
       resolveProbe({ failure: said.slice(0, 400), ...(unsure ? { unsure } : {}) });
     });
   });

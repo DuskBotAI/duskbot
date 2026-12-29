@@ -384,6 +384,8 @@ data class RespondBody(
     /** Exactly this command stops asking for this bot in this folder. */
     val rememberCommand: Boolean? = null,
     val reviewedSha256: String? = null,
+    /** What the person changed in a mail (`to`, `subject`, `body`) or message (`text`) before allowing it. */
+    val edits: JsonObject? = null,
 )
 
 /** `POST /api/threads/:t/messages/:m/file`: the bytes of a file that message shares. */

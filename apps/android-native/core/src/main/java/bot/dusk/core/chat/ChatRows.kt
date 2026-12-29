@@ -72,23 +72,19 @@ object ChatRows {
         return last.takeIf { it.kind == "activity" && !isCancelledTranscriptRow(it) }
     }
 
-    /** What a row this app can't answer asks for, while it waits: a secret, a sign-in, an app to connect. Null otherwise. */
+    /** A step whose card this app doesn't know (a credential newer than it), while it waits: what it asks for. */
     fun waitingElsewhere(m: WireMessage): String? {
-        fun JsonElement?.word(key: String) = ((this as? JsonObject)?.get(key) as? JsonPrimitive)?.contentOrNull?.trim()?.ifEmpty { null }
-        fun JsonElement?.any(vararg keys: String) = keys.any { k -> (this as? JsonObject)?.get(k).let { it != null && it !is JsonNull && (it as? JsonPrimitive)?.booleanOrNull != false } }
-        return when (m.kind) {
-            "secret" -> m.secret.takeUnless { it.any("provided", "dismissed", "superseded", "stopped") }?.let { it.word("label") ?: "Your bot needs you" }
-            "signin" -> m.signIn.takeUnless { it.any("done", "cancelled", "superseded", "stopped", "answeredInChat") }?.let { s -> s.word("site")?.let { "Sign in to $it" } ?: "Your bot needs you" }
-            "connector" -> m.connector.takeUnless { it.any("dismissed", "superseded", "stopped") || it.word("status") == "connected" }
-                ?.let { s -> (s.word("label") ?: s.word("slug"))?.let { "Connect $it" } ?: "Your bot needs you" }
-            else -> null
-        }
+        val card = when (m.kind) { "secret" -> m.secret; "signin" -> m.signIn; "connector" -> m.connector; else -> null } ?: return null
+        if (WaitCard.of(m, "") != null || STEP_OVER.any { card[it].truthy }) return null
+        return card["label"].words() ?: "Your bot needs you"
     }
+
+    private val STEP_OVER = listOf("provided", "dismissed", "superseded", "stopped", "done", "cancelled", "answeredInChat")
 
     /** Whether the phone's chat has anything to draw for [m]; most rows of a working bot are steps it never shows. */
     fun draws(m: WireMessage, botId: String?): Boolean {
         if (botId != null && hidden(m, botId)) return false
-        return !m.attachments.isNullOrEmpty() || m.card != null || waitingElsewhere(m) != null ||
+        return !m.attachments.isNullOrEmpty() || m.card != null || WaitCard.of(m, "") != null || waitingElsewhere(m) != null ||
             (if (m.role == "user") m.text else botTextForDisplay(m.text)).orEmpty().isNotBlank()
     }
 

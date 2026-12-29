@@ -13,6 +13,8 @@ import androidx.lifecycle.viewModelScope
 import bot.dusk.core.Dusk
 import bot.dusk.core.chat.AskCard
 import bot.dusk.core.chat.AskDesk
+import bot.dusk.core.chat.WaitCard
+import bot.dusk.core.chat.WaitDesk
 import bot.dusk.core.chat.LiveReply
 import bot.dusk.core.chat.QueuedSend
 import bot.dusk.core.chat.SteerResult
@@ -51,6 +53,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
@@ -99,6 +102,14 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
         asks.decide(card, decision, threadId, asker, inRoom, dusk.homeNow().bots.firstOrNull { it.id == asker }?.alwaysAllow.orEmpty())
     }
     fun answer(card: AskCard) = appScope.launch { asks.answer(card, threadId) }
+
+    /** The steps this chat's bots wait on the person for. */
+    val waits = WaitDesk { dusk.session?.api }
+    fun take(move: WaitDesk.Move, card: WaitCard) = appScope.launch { waits.take(move, card, card.askerId ?: botId, threadId) }
+    /** Security: [typed] is sealed and sent, and kept by nothing on the way. */
+    fun submit(card: WaitCard, typed: WaitDesk.Typed) = appScope.async { waits.submit(card, typed, card.askerId ?: botId, threadId) }
+    suspend fun connect(card: WaitCard, alias: String?): String? = waits.connect(card, alias, card.askerId ?: botId, threadId)
+    suspend fun connected(card: WaitCard): Boolean = waits.connected(card, card.askerId ?: botId, threadId)
 
     init {
         refresh()

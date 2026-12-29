@@ -157,4 +157,43 @@ class AskCardTest {
         val row = card("""{"requestId":"q","title":"A?","answered":"answer","answeredText":${DuskJson.encodeToString(kotlinx.serialization.serializer<String>(), said)}}""")!!
         assertEquals(AskCard.Ending.Answered("A?", "one\nQ: two"), row.ending)
     }
+
+    @Test fun anEditedMailGoesOutAsEditedAndABadAddressHoldsIt() = runBlocking {
+        val mail = card("""{"requestId":"r1","tool":"send_email","email":{"to":["a@b.co"],"subject":"Hi","body":"Text"}}""")!!
+        val review = (mail.ask as AskCard.Permission).review!!
+        desk.draft("r1") { it.copy(edit = AskDesk.editOf(review).copy(to = "nobody", body = "Hello there")) }
+        desk.decide(mail, AskDesk.Decision.Allow, "t1", "b1")
+        assertEquals("nothing goes out to a bad address", 0, server.requestCount)
+        desk.draft("r1") { it.copy(edit = it.edit!!.copy(to = "a@b.co, c@d.org")) }
+        ok()
+        desk.decide(mail, AskDesk.Decision.Allow, "t1", "b1")
+        assertEquals("""{"to":["a@b.co","c@d.org"],"subject":"Hi","body":"Hello there"}""", sent().second["edits"].toString())
+        assertNull(desk.drafts.value["r1"])
+    }
+
+    @Test fun denyingAnEditedMailSendsNoEdits() = runBlocking {
+        val mail = card("""{"requestId":"r1","tool":"send_email","email":{"to":["a@b.co"],"subject":"Hi","body":"Text","reply":true}}""")!!
+        desk.draft("r1") { it.copy(edit = AskDesk.Edit(body = "changed")) }
+        ok("""{"ok":true,"outcome":"denied"}""")
+        desk.decide(mail, AskDesk.Decision.Deny, "t1", "b1")
+        assertNull(sent().second["edits"])
+    }
+
+    @Test fun wordsChangedInAMessageNeedTheAiAllowed() = runBlocking {
+        val say = card("""{"requestId":"r1","tool":"send_message","messageReview":{"app":"Slack","to":"#team","text":"Hi"}}""")!!
+        desk.draft("r1") { it.copy(edit = AskDesk.Edit(body = "Hi all")) }
+        allowed = false
+        desk.decide(say, AskDesk.Decision.Allow, "t1", "b1")
+        assertEquals(0, server.requestCount)
+        allowed = true
+        ok()
+        desk.decide(say, AskDesk.Decision.Allow, "t1", "b1")
+        assertEquals("""{"text":"Hi all"}""", sent().second["edits"].toString())
+    }
+
+    @Test fun aDraftOrAFixedMessageCannotBeEdited() {
+        assertFalse(permission("""{"requestId":"r","tool":"x","email":{"to":["a@b.co"],"body":"T","draft":true}}""").review!!.editable)
+        assertFalse(permission("""{"requestId":"r","tool":"x","messageReview":{"app":"X","text":"T","fixed":true}}""").review!!.editable)
+        assertTrue(permission("""{"requestId":"r","tool":"x","messageReview":{"app":"X","text":"T"}}""").review!!.editable)
+    }
 }

@@ -59,6 +59,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -73,14 +74,16 @@ import bot.dusk.mobile.ui.onboarding.parts.pressScale
 import bot.dusk.mobile.ui.theme.ChatBase
 import bot.dusk.mobile.ui.theme.ChatDims
 import bot.dusk.mobile.ui.theme.ChatMotion
+import bot.dusk.mobile.ui.theme.DuskTheme
 import bot.dusk.mobile.ui.theme.DuskType
+import bot.dusk.mobile.ui.theme.Haptic
 import bot.dusk.mobile.ui.theme.chatColors
 import kotlinx.coroutines.delay
 
-private val Title = ChatBase.copy(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
-private val Body = ChatBase.copy(fontSize = 15.sp, lineHeight = 21.sp)
-private val Small = ChatBase.copy(fontSize = 14.sp, lineHeight = 19.sp)
-private val Caption = ChatBase.copy(fontSize = 13.sp, lineHeight = 18.sp)
+internal val Title = ChatBase.copy(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
+internal val Body = ChatBase.copy(fontSize = 15.sp, lineHeight = 21.sp)
+internal val Small = ChatBase.copy(fontSize = 14.sp, lineHeight = 19.sp)
+internal val Caption = ChatBase.copy(fontSize = 13.sp, lineHeight = 18.sp)
 private val BlockShape = RoundedCornerShape(12.dp)
 
 /** What a card in the chat needs from its screen. */
@@ -94,6 +97,8 @@ class AskHooks(
     val onSettled: () -> Unit,
     /** A field of a card is being typed into, so the chat keeps it in view instead of its newest row. */
     val onTyping: (Boolean) -> Unit,
+    /** Steps the bot waits on the person for. */
+    val steps: StepHooks,
 )
 
 /**
@@ -105,7 +110,7 @@ fun AskCardView(card: AskCard, name: String, hooks: AskHooks, modifier: Modifier
     val c = chatColors
     when (val end = card.ending) {
         is AskCard.Ending.Line -> Text(end.text, style = Caption.copy(color = c.inkSecondary), textAlign = TextAlign.Center, modifier = modifier.fillMaxWidth().padding(vertical = 2.dp))
-        is AskCard.Ending.Answered -> Surface(modifier.semantics(mergeDescendants = true) { contentDescription = "${end.question} You answered: ${end.answer}" }) {
+        is AskCard.Ending.Answered -> CardSurface(modifier.semantics(mergeDescendants = true) { contentDescription = "${end.question} You answered: ${end.answer}" }) {
             Text(end.question, style = Body.copy(fontWeight = FontWeight.SemiBold, color = c.inkSecondary))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(painterResource(R.drawable.chat_check), null, tint = c.inkSecondary, modifier = Modifier.padding(top = 2.dp).size(16.dp))
@@ -119,26 +124,21 @@ fun AskCardView(card: AskCard, name: String, hooks: AskHooks, modifier: Modifier
             // the row settles by the live stream; one that missed it is read again
             val settled by rememberUpdatedState(hooks.onSettled)
             LaunchedEffect(state) { if (state != null && state != AskDesk.State.Sending) { settled(); delay(3_000); settled() } }
-            Surface(modifier.semantics { contentDescription = if (card.ask is AskCard.Questions) "Question from $name" else "$name is waiting for your permission" }) {
+            CardSurface(modifier.semantics { contentDescription = if (card.ask is AskCard.Questions) "Question from $name" else "$name is waiting for your permission" }) {
                 when (val ask = card.ask) {
-                    is AskCard.Permission -> PermissionBody(ask, busy, hooks.admin) { hooks.onDecide(card, it) }
+                    is AskCard.Permission -> PermissionBody(card, ask, busy, hooks) { hooks.onDecide(card, it) }
                     is AskCard.Questions -> QuestionBody(card, ask.list, busy, hooks)
                 }
                 val words = (state as? AskDesk.State.Failed)?.words ?: (state as? AskDesk.State.Closed)?.words
-                if (words != null) {
-                    Row(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(painterResource(R.drawable.chat_alert), null, tint = c.danger, modifier = Modifier.padding(top = 2.dp).size(15.dp))
-                        Text(words, style = Small.copy(color = c.danger))
-                    }
-                }
+                if (words != null) CardProblem(words)
             }
         }
     }
 }
 
-/** A step this app can't take in the chat yet: what the bot needs, and where to do it. */
+/** A step newer than this app: what the bot needs, and where to do it. */
 @Composable
-fun WaitingElsewhere(title: String, modifier: Modifier = Modifier) = Surface(modifier.semantics(mergeDescendants = true) {}) {
+fun WaitingElsewhere(title: String, modifier: Modifier = Modifier) = CardSurface(modifier.semantics(mergeDescendants = true) {}) {
     val c = chatColors
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(title, style = Title.copy(color = c.ink))
@@ -148,7 +148,7 @@ fun WaitingElsewhere(title: String, modifier: Modifier = Modifier) = Surface(mod
 
 /** The newest turn ended with no reply: what happened, and the way to ask again. */
 @Composable
-fun FailedReply(name: String, resetsAt: Long?, onRetry: (() -> Unit)?, modifier: Modifier = Modifier) = Surface(modifier) {
+fun FailedReply(name: String, resetsAt: Long?, onRetry: (() -> Unit)?, modifier: Modifier = Modifier) = CardSurface(modifier) {
     val c = chatColors
     val context = androidx.compose.ui.platform.LocalContext.current
     val reset = resetsAt?.takeIf { it > System.currentTimeMillis() }
@@ -165,7 +165,7 @@ fun FailedReply(name: String, resetsAt: Long?, onRetry: (() -> Unit)?, modifier:
 
 /** The ground every card in the chat sits on: the bot's own bubble tone. */
 @Composable
-private fun Surface(modifier: Modifier, content: @Composable () -> Unit) {
+internal fun CardSurface(modifier: Modifier, content: @Composable () -> Unit) {
     Column(
         modifier.fillMaxWidth().clip(RoundedCornerShape(ChatDims.bubbleRadius)).background(chatColors.botBubble).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -175,13 +175,17 @@ private fun Surface(modifier: Modifier, content: @Composable () -> Unit) {
 // permission
 
 @Composable
-private fun PermissionBody(p: AskCard.Permission, busy: Boolean, admin: Boolean, decide: (AskDesk.Decision) -> Unit) {
+private fun PermissionBody(card: AskCard, p: AskCard.Permission, busy: Boolean, hooks: AskHooks, decide: (AskDesk.Decision) -> Unit) {
     val c = chatColors
+    val haptics = DuskTheme.haptics
+    val drafts by hooks.desk.drafts.collectAsStateWithLifecycle()
+    val edit = drafts[card.requestId]?.edit
+    fun edit(next: AskDesk.Edit?) = hooks.desk.draft(card.requestId) { it.copy(edit = next) }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(p.line, style = Title.copy(color = c.ink), modifier = Modifier.semantics { heading() })
         p.summary?.let { Text(it, style = Body.copy(color = c.inkSecondary)) }
     }
-    p.review?.let { ReviewBlock(it) }
+    p.review?.let { ReviewBlock(it, edit, !busy, hooks.onTyping, onEdit = ::edit) }
     p.inline?.let { AskBlock(it, code = p.inlineIsCode) }
     p.held?.let { Text(it, style = Small.copy(color = c.inkSecondary)) }
     p.detail?.let { detail ->
@@ -203,14 +207,20 @@ private fun PermissionBody(p: AskCard.Permission, busy: Boolean, admin: Boolean,
     }
     Answers {
         AnswerButton(p.denyLabel, AnswerKind.Quiet, !busy) { decide(AskDesk.Decision.Deny) }
-        p.always?.takeIf { admin || it != AskCard.Always.Command }?.let { AnswerButton(it.label, AnswerKind.Tonal, !busy) { decide(AskDesk.Decision.Always) } }
-        AnswerButton(p.allowLabel, AnswerKind.Filled, !busy && p.canAllow) { decide(AskDesk.Decision.Allow) }
+        p.review?.takeIf { it.editable }?.let { review ->
+            AnswerButton(if (edit == null) "Edit" else "Undo edits", AnswerKind.Tonal, !busy) {
+                haptics.play(Haptic.Selection)
+                edit(if (edit == null) AskDesk.editOf(review) else null)
+            }
+        }
+        p.always?.takeIf { hooks.admin || it != AskCard.Always.Command }?.let { AnswerButton(it.label, AnswerKind.Tonal, !busy) { decide(AskDesk.Decision.Always) } }
+        AnswerButton(p.allowLabel, AnswerKind.Filled, !busy && p.canAllow && (edit == null || p.review?.let { AskDesk.edits(edit, it) } != null)) { decide(AskDesk.Decision.Allow) }
     }
 }
 
-/** A mail, message or purchase as it stands. */
+/** A mail, message or purchase as it stands; a mail or message opens for edits in place. */
 @Composable
-private fun ReviewBlock(review: AskCard.Review) {
+private fun ReviewBlock(review: AskCard.Review, edit: AskDesk.Edit?, enabled: Boolean, onTyping: (Boolean) -> Unit, onEdit: (AskDesk.Edit) -> Unit) {
     val c = chatColors
     @Composable fun fact(label: String, value: String) = Column(Modifier.semantics(mergeDescendants = true) {}) {
         Text(label, style = Caption.copy(color = c.inkSecondary))
@@ -218,7 +228,13 @@ private fun ReviewBlock(review: AskCard.Review) {
     }
     Column(Modifier.fillMaxWidth().clip(BlockShape).background(c.ink.copy(alpha = 0.05f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when (review) {
-            is AskCard.Review.Email -> {
+            is AskCard.Review.Email -> if (edit != null) {
+                if (!review.reply) {
+                    CardField(edit.to, { onEdit(edit.copy(to = it)) }, "To", enabled, onTyping, type = KeyboardType.Email)
+                    CardField(edit.subject, { onEdit(edit.copy(subject = it)) }, "Subject", enabled, onTyping)
+                }
+                CardField(edit.body, { onEdit(edit.copy(body = it)) }, "Email text", enabled, onTyping, tall = true)
+            } else {
                 if (review.to.isNotEmpty()) fact("To", review.to.joinToString(", "))
                 if (review.cc.isNotEmpty()) fact("Cc", review.cc.joinToString(", "))
                 if (review.subject.isNotEmpty()) fact("Subject", review.subject)
@@ -227,7 +243,8 @@ private fun ReviewBlock(review: AskCard.Review) {
             is AskCard.Review.Message -> {
                 if (review.to.isEmpty()) fact("On", review.app) else fact("To", review.to)
                 if (review.reply) Text("Reply in thread", style = Caption.copy(color = c.inkSecondary))
-                Text(review.text, style = Body.copy(color = c.ink))
+                if (edit != null) CardField(edit.body, { onEdit(edit.copy(body = it)) }, "Message text", enabled, onTyping, tall = true)
+                else Text(review.text, style = Body.copy(color = c.ink))
                 if (review.attachments > 0) Text(if (review.attachments == 1) "1 attachment" else "${review.attachments} attachments", style = Caption.copy(color = c.inkSecondary))
             }
             is AskCard.Review.Purchase -> {
@@ -378,11 +395,11 @@ private fun OwnWords(words: String, enabled: Boolean, prompt: String, label: Str
 
 // answers
 
-private enum class AnswerKind { Filled, Tonal, Quiet }
+internal enum class AnswerKind { Filled, Tonal, Quiet }
 
 /** A card's answer: a 44 capsule, the one that goes ahead in ink, the lasting one tonal, No as plain words. */
 @Composable
-private fun AnswerButton(text: String, kind: AnswerKind, enabled: Boolean, onClick: () -> Unit) = AnswerButton(text, kind, enabled, Modifier, onClick)
+internal fun AnswerButton(text: String, kind: AnswerKind, enabled: Boolean, onClick: () -> Unit) = AnswerButton(text, kind, enabled, Modifier, onClick)
 
 @Composable
 private fun AnswerButton(text: String, kind: AnswerKind, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
@@ -402,7 +419,7 @@ private val AnswerText: TextStyle = ChatBase.copy(fontSize = 15.sp, lineHeight =
 
 /** The answers side by side with the last one taking the room left, or one under another when they don't fit. */
 @Composable
-private fun Answers(gap: Dp = 8.dp, content: @Composable () -> Unit) {
+internal fun Answers(gap: Dp = 8.dp, content: @Composable () -> Unit) {
     Layout(content, Modifier.fillMaxWidth()) { measurables, k ->
         val space = gap.roundToPx()
         val wide = measurables.map { it.maxIntrinsicWidth(k.maxHeight) }

@@ -69,6 +69,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -119,6 +120,8 @@ import bot.dusk.mobile.push.rememberNotificationAsk
 import bot.dusk.core.chat.AskDesk
 import bot.dusk.mobile.ui.chat.AskHooks
 import bot.dusk.mobile.ui.chat.CardRow
+import bot.dusk.mobile.ui.chat.StepHooks
+import bot.dusk.mobile.ui.computer.ComputerViewer
 import bot.dusk.mobile.ui.chat.ChatRow
 import bot.dusk.mobile.ui.chat.OlderRows
 import bot.dusk.mobile.ui.chat.ReplyReport
@@ -327,13 +330,19 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
     }
     fun withConsent(action: () -> Unit) { if (consent == AiConsent.Allowed) action() else { focus.clearFocus(); afterConsent = action } }
     var cardTyping by remember { mutableStateOf(false) }
+    var browserOf by rememberSaveable { mutableStateOf<String?>(null) }
     val askHooks = remember(chat, consent) {
         AskHooks(
             chat.asks, chat.admin,
-            onDecide = { card, decision -> haptics.play(if (decision == AskDesk.Decision.Deny) Haptic.Light else Haptic.Success); chat.decide(card, decision, inRoom = true) },
+            onDecide = { card, decision ->
+                val edited = decision != AskDesk.Decision.Deny && chat.asks.drafts.value[card.requestId]?.edit != null
+                val decide = { focus.clearFocus(); haptics.play(if (decision == AskDesk.Decision.Deny) Haptic.Light else Haptic.Success); chat.decide(card, decision, inRoom = true); Unit }
+                if (edited) withConsent(decide) else decide()
+            },
             onAnswer = { card -> withConsent { focus.clearFocus(); haptics.play(Haptic.Success); chat.answer(card) } },
             onSettled = { chat.refresh() },
             onTyping = { cardTyping = it },
+            steps = StepHooks(chat, onOpenBrowser = { focus.clearFocus(); browserOf = it.askerId }, onSettled = { chat.refresh() }, onTyping = { cardTyping = it }),
         )
     }
     fun transcript(): String = rows.mapIndexedNotNull { i, r -> if (r.text.isEmpty()) null else (if (r.mine) "**You:** " else "**${speakers[i]?.name ?: name}:** ") + r.text }.joinToString("\n\n")
@@ -526,6 +535,7 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
     }
     BackHandler(membersOpen) { membersOpen = false }
 
+    browserOf?.let { id -> dusk.homeNow().bots.firstOrNull { it.id == id } }?.let { b -> ComputerViewer(dusk, b) { browserOf = null } }
     afterConsent?.let { action ->
         AiConsentSheet(dusk.places.active?.label, providers = null) { allowed -> afterConsent = null; if (allowed) action() }
     }

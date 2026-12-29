@@ -60,8 +60,11 @@ data class AskCard(
 
     /** What goes out as it stands, shown whole. */
     sealed interface Review {
-        data class Email(val to: List<String>, val cc: List<String>, val subject: String, val body: String, val reply: Boolean) : Review
-        data class Message(val app: String, val to: String, val text: String, val post: Boolean, val reply: Boolean, val attachments: Int) : Review
+        /** Its words may be changed before it goes out: not a draft the app keeps itself, nor a message that must go as it is. */
+        val editable: Boolean get() = false
+
+        data class Email(val to: List<String>, val cc: List<String>, val subject: String, val body: String, val reply: Boolean, override val editable: Boolean = true) : Review
+        data class Message(val app: String, val to: String, val text: String, val post: Boolean, val reply: Boolean, val attachments: Int, override val editable: Boolean = true) : Review
         data class Purchase(
             val merchant: String, val items: List<Item>, val shipping: String?, val total: String,
             val payment: String?, val address: String?, val delivery: String?,
@@ -268,13 +271,13 @@ data class AskCard(
             }
             card.email["body"].string()?.let { body ->
                 fun list(key: String) = card.email[key].list().mapNotNull { it.words() }
-                return Review.Email(list("to"), list("cc"), card.email["subject"].string().orEmpty(), body, card.email["reply"].truthy)
+                return Review.Email(list("to"), list("cc"), card.email["subject"].string().orEmpty(), body, card.email["reply"].truthy, editable = !card.email["draft"].truthy)
             }
             card.messageReview["text"].string()?.let { text ->
                 val said = card.messageReview
                 return Review.Message(
                     said["app"].string().orEmpty(), said["to"].string().orEmpty(), text, said["post"].truthy, said["reply"].truthy,
-                    (said["attachments"] as? JsonPrimitive)?.intOrNull ?: 0,
+                    (said["attachments"] as? JsonPrimitive)?.intOrNull ?: 0, editable = !said["fixed"].truthy,
                 )
             }
             return null
@@ -415,20 +418,3 @@ internal object AskWords {
     fun lowerFirst(text: String): String = if (Regex("^[A-Z][a-z]").containsMatchIn(text)) text.replaceFirstChar(Char::lowercase) else text
     fun upperFirst(text: String): String = if (Regex("^[a-z][a-z\\s]").containsMatchIn(text)) text.replaceFirstChar(Char::uppercase) else text
 }
-
-// JSON as the web app reads it: a missing member is null all the way down, and "truthy" is JavaScript's
-
-private operator fun JsonElement?.get(key: String): JsonElement? = (this as? JsonObject)?.get(key)
-private fun JsonElement?.list(): List<JsonElement> = (this as? JsonArray).orEmpty()
-private fun JsonElement?.string(): String? = (this as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
-private fun JsonElement?.words(): String? = string().words()
-
-/** Trimmed of plain spaces only, since a command's reader must see zero-width ones; null when nothing is left. */
-private fun String?.words(): String? = this?.trim(' ', '\n', '\r', '\t')?.ifEmpty { null }
-
-private val JsonElement?.truthy: Boolean
-    get() = when (this) {
-        null, JsonNull -> false
-        is JsonPrimitive -> if (isString) content.isNotEmpty() else booleanOrNull ?: ((doubleOrNull ?: 0.0) != 0.0)
-        else -> true
-    }

@@ -362,10 +362,16 @@ fun ChatScreen(
     val askHooks = remember(vm, consent) {
         AskHooks(
             vm.asks, vm.admin,
-            onDecide = { card, decision -> haptics.play(if (decision == AskDesk.Decision.Deny) Haptic.Light else Haptic.Success); vm.decide(card, decision) },
+            onDecide = { card, decision ->
+                // an edited mail carries the person's own words
+                val edited = decision != AskDesk.Decision.Deny && vm.asks.drafts.value[card.requestId]?.edit != null
+                val decide = { focus.clearFocus(); haptics.play(if (decision == AskDesk.Decision.Deny) Haptic.Light else Haptic.Success); vm.decide(card, decision); Unit }
+                if (edited) withConsent(decide) else decide()
+            },
             onAnswer = { card -> withConsent { focus.clearFocus(); haptics.play(Haptic.Success); vm.answer(card) } },
             onSettled = { vm.refresh() },
             onTyping = { cardTyping = it },
+            steps = StepHooks(vm, onOpenBrowser = { focus.clearFocus(); computerOpen = true }, onSettled = { vm.refresh() }, onTyping = { cardTyping = it }),
         )
     }
     val regenerate: () -> Unit = {
@@ -1261,6 +1267,7 @@ private fun Transcript(
 @Composable
 internal fun CardRow(row: ChatRow, name: String, hooks: AskHooks, onAskAgain: (() -> Unit)?, modifier: Modifier = Modifier) {
     row.ask?.let { AskCardView(it, name, hooks, modifier) }
+    row.wait?.let { WaitCardView(it, name, hooks.steps, modifier) }
     row.waiting?.let { WaitingElsewhere(it, modifier) }
     row.failed?.let { FailedReply(name, it.resetsAt, onAskAgain, modifier) }
 }

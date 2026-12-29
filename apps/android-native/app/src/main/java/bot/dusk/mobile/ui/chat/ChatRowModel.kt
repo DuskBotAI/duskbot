@@ -5,6 +5,7 @@ import bot.dusk.core.chat.AskCard
 import bot.dusk.core.chat.ChatRows
 import bot.dusk.core.links.LocalPaths
 import bot.dusk.core.chat.SendStatus
+import bot.dusk.core.chat.WaitCard
 import bot.dusk.core.model.WireMessage
 
 /** A file or picture a message carries, from its `attachments` or the tags its text holds (protocol 2.6). */
@@ -32,13 +33,15 @@ data class ChatRow(
     val myReaction: String? = null,
     /** A permission or question, waiting or answered: drawn as a card in place of a bubble. */
     val ask: AskCard? = null,
-    /** A step the bot waits on the person for that this app can't take: what it is. */
+    /** A step only the person can take (a secret, a sign-in, an app to connect), waiting or done. */
+    val wait: WaitCard? = null,
+    /** A step this app doesn't know: what it is. */
     val waiting: String? = null,
     /** The newest turn ended with no reply. */
     val failed: FailedTurn? = null,
 ) {
     /** A card or a notice: nothing to hold, swipe or quote. */
-    val bubble: Boolean get() = ask == null && waiting == null && failed == null
+    val bubble: Boolean get() = ask == null && wait == null && waiting == null && failed == null
 }
 
 /** A turn that ended with no reply; [resetsAt] is when the AI's usage limit ends, when that was the reason. */
@@ -62,7 +65,9 @@ object ChatRowModel {
             // only a send this phone is still holding may point at a file on the phone; a path a message names never does
             val ownPending = mine && m.id.startsWith("local:") && m.sendId != null && m.sendId in sends
             val ask = if (mine) null else AskCard.of(m, botName)
-            val (stripped, found) = if (ask != null) "" to emptyList() else body(m, mine, ownPending)
+            // a step's row says itself in its card, never as words
+            val step = !mine && m.kind in STEPS
+            val (stripped, found) = if (ask != null || step) "" to emptyList() else body(m, mine, ownPending)
             val row = ChatRow(
                 key = if (mine && m.sendId != null) "s:${m.sendId}" else m.id,
                 id = m.id,
@@ -76,6 +81,7 @@ object ChatRowModel {
                 reactions = chips(m, reactor),
                 myReaction = m.reactions?.firstOrNull { it.by == reactor }?.emoji,
                 ask = ask,
+                wait = if (step) WaitCard.of(m, botName) else null,
                 waiting = if (mine) null else ChatRows.waitingElsewhere(m),
                 failed = m.tool?.takeIf { m.kind == "activity" && ChatRows.failedTurnCause(it.name) != null }?.let { FailedTurn(it.limitResetsAt) },
             )
@@ -127,6 +133,7 @@ object ChatRowModel {
         }
     }
 
+    private val STEPS = setOf("secret", "signin", "connector")
     private const val SESSION_GAP_MS = 60 * 60 * 1000L
 
     private fun unescape(v: String) = v.replace("&#10;", "\n").replace("&#13;", "\r").replace("&#9;", "\t")

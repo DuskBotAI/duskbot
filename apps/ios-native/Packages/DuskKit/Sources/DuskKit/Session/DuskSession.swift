@@ -189,6 +189,8 @@ public final class DuskSession {
     place = target
     cachedPlaceId = nil
     useCache(scope: target.id)
+    // set before the place answers: what waits to be sent shows, and what is written now is kept, with no connection
+    chat.outbox = Outbox(store: store, placeId: target.id)
     phase = .connecting
     checkingPaused = false
     do throws(DuskError) {

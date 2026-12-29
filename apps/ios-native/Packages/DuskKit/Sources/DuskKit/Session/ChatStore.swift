@@ -68,7 +68,10 @@ public final class ChatStore {
 
   @ObservationIgnored var client: APIClient?
   /// The active place's persisted unsent messages.
-  @ObservationIgnored var outbox: Outbox?
+  @ObservationIgnored var outbox: Outbox? {
+    // a chat can be on screen from what the phone kept before its place is known
+    didSet { if !messages.isEmpty { showHeld() } }
+  }
   @ObservationIgnored private var flushing = false
   @ObservationIgnored let live: LiveTurnsStore
   @ObservationIgnored private var recent: [String: MessagesPage] = [:]
@@ -225,7 +228,7 @@ public final class ChatStore {
       guard token == openToken else { return }
       heldRead = nil
       home?.replace(bot)
-      let local = messages.filter { $0.id.hasPrefix(Self.localPrefix) }
+      let local = localRows
       load(page: page.joined(onto: messages.filter { !$0.id.hasPrefix(Self.localPrefix) }, hasMore: hasMore))
       for stored in page.messages where stored.isUser { if let sendId = stored.sendId { settle(sendId) } }
       for message in local where !messages.contains(where: { $0.sendId == message.sendId }) { messages.append(message) }
@@ -376,13 +379,20 @@ public final class ChatStore {
       guard token == openToken else { return }
       page = await OlderRows.filling(page, upTo: messages, client: client, threadId: threadId)
       guard token == openToken else { return }
-      let local = messages.filter { $0.id.hasPrefix(Self.localPrefix) }
+      let local = localRows
       load(page: page.joined(onto: messages.filter { !$0.id.hasPrefix(Self.localPrefix) }, hasMore: hasMore))
       for stored in page.messages where stored.isUser { if let sendId = stored.sendId { settle(sendId) } }
       for message in local where !messages.contains(where: { $0.sendId == message.sendId }) { messages.append(message) }
+      showHeld()
     } catch {
       self.error = error
     }
+  }
+
+  /// This launch's sends the place has not confirmed. One kept from an earlier launch is left out: it is placed again,
+  /// after the newest row, once a page is in.
+  private var localRows: [WireMessage] {
+    messages.filter { $0.id.hasPrefix(Self.localPrefix) && $0.sendId.flatMap { outgoing[$0] } != nil }
   }
 
   /// A room's newest messages as this phone last had them, so it opens on them while the place answers.

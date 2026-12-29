@@ -743,6 +743,9 @@ struct ChatView: View {
         firstPageFill.stillTicks = still ? firstPageFill.stillTicks + 1 : 0
       }
       scroll.settled = true
+      // a shared photo that lands in the field while the chat slides in makes the field taller, and the scroll asked for
+      // then is dropped
+      if scroll.geometry.fromBottom > 4 { pinToEnd() }
       DuskPerf.mark("chat.settled rows=\(transcript.rows.count - shownStart)")
       if wantsOlder { showOlder() }
     }

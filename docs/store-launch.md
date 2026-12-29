@@ -77,8 +77,9 @@ simulators (iOS and watchOS 27.2) against the test server; "phone" means a simul
       chat's bar say the bot waits on you
 - [ ] Customer Support is added to the App Privacy label (App Store Connect)
 - [ ] Phone: updating from 1.6 keeps the pairing, the sign-in and unsent messages. On a simulator it does: data written
-      by 1.6's own code, in its Keychain and preference shapes, then 2.0 installed over it. "Before you chat" is asked
-      again once, and an unsent message waits for it with Try again
+      by 1.6's own code, in its Keychain and preference shapes, then 2.0 installed over it. A yes to "Before you
+      chat" moves over too, for the AIs it named, and the unsent message goes out by itself. When the bots use an AI that
+      yes did not name, 2.0 asks again and the message waits with Try again
 - [ ] Phone: a real push arrives with its preview. Reply, Approve and Deny from a notification work with a simulated push
 - [ ] Phone: the watch app connects by itself on a real watch
 - [ ] The demo account signs in and Sunny answers (`node apps/dashboard/scripts/review-account.mjs production`)

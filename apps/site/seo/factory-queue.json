@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 415,
+ "ready": 418,
  "pages": [
   {
    "order": 1,
@@ -9990,7 +9990,70 @@
    "facts": [],
    "written": true,
    "reviewed": "2026-12-30"
+  },
+  {
+   "order": 418,
+   "page": "/guides/gemini-cli-migration",
+   "type": "guide",
+   "record": "seo/pages/guide/gemini-cli-migration.json",
+   "cluster": "product help",
+   "search": "gemini cli migration",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "gemini cli to antigravity cli",
+    "gemini cli not working",
+    "gemini cli replacement",
+    "agy plugin import gemini"
+   ],
+   "must_have": "Find out who still has Gemini CLI access, import extensions with agy and fix missing skills, broken MCP connections and hooks that stopped running.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
+  },
+  {
+   "order": 419,
+   "page": "/guides/gemini-mac-app",
+   "type": "guide",
+   "record": "seo/pages/guide/gemini-mac-app.json",
+   "cluster": "product help",
+   "search": "gemini app for mac",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "download gemini for mac",
+    "gemini mac keyboard shortcut",
+    "gemini mac intel",
+    "gemini speak to window"
+   ],
+   "must_have": "Check your Mac’s chip before downloading Gemini. Set up Option + Space and learn which window gets the text when you use Speak to Window.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
+  },
+  {
+   "order": 420,
+   "page": "/guides/gemini-api-key",
+   "type": "guide",
+   "record": "seo/pages/guide/gemini-api-key.json",
+   "cluster": "product help",
+   "search": "gemini api key",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "how to get gemini api key",
+    "google ai studio api key",
+    "does google ai pro include gemini api",
+    "gemini api key not working"
+   ],
+   "must_have": "Create a Gemini API key, find the project that pays for it and fix a rejected key. See why Google AI Pro doesn’t raise your app’s API limits.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
   }
  ],
- "written": 416
+ "written": 419
 }

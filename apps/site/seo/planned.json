@@ -4510,6 +4510,9 @@
   "/guides/cancel-claude-subscription",
   "/vs/grok-bot-vs-cursor",
   "/vs/openclaw-vs-chatgpt-agent",
-  "/vs/openclaw-vs-zapier"
+  "/vs/openclaw-vs-zapier",
+  "/guides/gemini-cli-migration",
+  "/guides/gemini-mac-app",
+  "/guides/gemini-api-key"
  ]
 }

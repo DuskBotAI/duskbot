@@ -2034,6 +2034,18 @@
   "hash": "88965b574015c05b"
  },
  {
+  "id": "guides--gemini-api-key",
+  "seo": "/guides/gemini-api-key",
+  "alt": "gemini api key: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "3f9816269ac0ef60"
+ },
+ {
+  "id": "guides--gemini-cli-migration",
+  "seo": "/guides/gemini-cli-migration",
+  "alt": "move from gemini cli: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "fca2fa1eed27168c"
+ },
+ {
   "id": "guides--gemini-gems",
   "seo": "/guides/gemini-gems",
   "alt": "gemini gems: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
@@ -2044,6 +2056,12 @@
   "seo": "/guides/gemini-in-google-messages",
   "alt": "gemini in google messages: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
   "hash": "984cf5c26567baf2"
+ },
+ {
+  "id": "guides--gemini-mac-app",
+  "seo": "/guides/gemini-mac-app",
+  "alt": "gemini for mac: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "bfc6d0cb1a6f1b5f"
  },
  {
   "id": "guides--gemini-scheduled-actions",

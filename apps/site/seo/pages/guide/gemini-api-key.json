@@ -1,0 +1,142 @@
+{
+  "path": "/guides/gemini-api-key",
+  "type": "guide",
+  "title": "Get a Gemini API key in Google AI Studio and check billing",
+  "nav": "gemini api key",
+  "h1": "how do i get a gemini api key?",
+  "description": "Create a Gemini API key, find the project that pays for it and fix a rejected key. See why Google AI Pro doesn’t raise your app’s API limits.",
+  "keyword": "gemini api key",
+  "keywords": [
+    "how to get gemini api key",
+    "google ai studio api key",
+    "does google ai pro include gemini api",
+    "gemini api key not working"
+  ],
+  "answer": "open [google ai studio](https://aistudio.google.com/apikey), choose **Create API key** and select the google cloud project your app should use.[^1] that project sets your api billing and limits, even with google ai pro or ultra. those plans give personal accounts a daily allowance on the ai studio website.[^2][^3]",
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "tags": [
+    "gemini",
+    "google ai studio",
+    "api key",
+    "billing",
+    "privacy"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/gemini",
+    "/ai-plans/antigravity",
+    "/guides/openclaw-gemini",
+    "/guides/apps-that-use-your-ai-subscription"
+  ],
+  "art": {
+    "label": "AI Studio",
+    "props": [
+      "s-key",
+      "p-receipt"
+    ],
+    "bubble": "which project pays?"
+  },
+  "og_line": "every key points to a project.",
+  "sections": [
+    {
+      "h": "do i need a key if i already pay for gemini?",
+      "md": "**you need one for an app that asks for a gemini api key.** buying [google ai pro](/ai-plans/gemini) won’t fill that box. you can have plenty of allowance in ai studio’s web interface and still hit an api limit in your app.[^3]\n\nfor personal use, look for a google sign-in first. we make dusk bot, a desktop app for running ai bots. you can sign in to gemini there. your ai provider’s limits and terms still apply.[^4][^5]\n\nas of 30 december 2026, google reserves ai studio and the api for developers building for professional or business use. you must be 18 or older and in a [supported region](https://ai.google.dev/gemini-api/docs/available-regions). google rules out apps aimed at under-18s or likely to attract them.[^6][^7]\n\nif you offer your app to users in the european economic area, switzerland or the uk, google requires paid services. read [google’s current terms](https://ai.google.dev/gemini-api/terms) before you ship.[^6]"
+    },
+    {
+      "h": "why can’t i see my project in google ai studio?",
+      "md": "**ai studio doesn’t list every cloud project automatically.** new users can get a default project and key after accepting the terms. if you already have a cloud account, import the project you want to use.[^1]\n\n1. open **Dashboard**, then **Projects** and choose **Import projects**.\n2. search for the project, select it and click **Import**.[^1]\n3. read **Billing Tier** and **Status** on the projects screen. confirm that you recognise the project before you create a key.[^2]\n4. open **API Keys**, then **Create API key**. choose the project and copy the key into your app’s secret store.[^1]\n\nif the button is grey, ask your project administrator about key creation permissions. new ai studio keys use a service account. creating and linking that account also takes permission.[^1]"
+    },
+    {
+      "h": "where do i put the key?",
+      "md": "**keep it on the server.** anyone who can read a key in browser code can use it. don’t put it in a public repository, a support message or a screenshot.[^1][^8]\n\nfor google’s client libraries, set `GEMINI_API_KEY` in the app’s environment. if you also set `GOOGLE_API_KEY`, the libraries use that one first. google’s `gemini-api` command reads only `GEMINI_API_KEY` of the two.[^1]\n\nsay the command works but your script charges the wrong project. inspect which variable names the script receives. leave their values hidden. remove the competing setting from that app’s environment before you replace a working key."
+    },
+    {
+      "h": "what does the error next to my key mean?",
+      "md": "**read the message after the number.** a 403 for a leaked key needs a different fix from a 403 for a project awaiting verification.[^8]\n\n| what you see | first step |\n| --- | --- |\n| 401 immediately after creating an auth key | allow up to a minute for activation, then retry once[^1] |\n| 403 with `FREE_TIER_VERIFICATION_REQUIRED` | follow ai studio’s mobile verification steps[^8] |\n| 403 saying the key leaked | replace the key and inspect usage[^8] |\n| free tier unavailable | look at project eligibility. a new key in the same project won’t help[^8] |\n| unrestricted standard key | for a gemini-only key, choose **Add restrictions**, **Restrict to Gemini API only**, then **Restrict key**[^1] |\n\nif you exposed a key, update the app with a replacement. as soon as it works, disable the old one in the cloud console. look for unexpected activity in [usage](https://aistudio.google.com/usage) and your billing reports.[^1]"
+    },
+    {
+      "h": "can i cap spending on one key?",
+      "md": "**the monthly cap covers the project.** if a nightly report and a staging app have different keys in the same project, both spend against the same cap. for separate caps, give each job its own project.[^2]\n\nin ai studio, open [spend](https://aistudio.google.com/spend), choose the project and find **Monthly spend cap**, then **Edit spend cap**. you need permission to edit it.[^2]\n\ndon’t rely on an exact cutoff. google says charges can take around 10 minutes to appear. long agent sessions and batch jobs can take you over the cap.[^2]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "at": "can i cap spending on one key?",
+      "h": "how a staging run can eat into tonight’s budget",
+      "items": [
+        {
+          "pic": "computer",
+          "name": "staging app",
+          "text": "a developer reruns a large import."
+        },
+        {
+          "pic": "bill",
+          "name": "same project",
+          "text": "the import counts against the project’s monthly cap."
+        },
+        {
+          "pic": "clock",
+          "name": "nightly report",
+          "text": "its separate key has less budget left."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "does google train on gemini api requests?",
+      "a": "google uses unpaid prompts and replies to improve its products and machine learning. human reviewers may read both. paid terms exclude this use but allow temporary logs for safety and legal reasons. in the eea, switzerland and the uk, paid data rules extend to unpaid quota.[^6]"
+    },
+    {
+      "q": "why does ai studio show unknown keys?",
+      "a": "google groups traffic there when it can’t match a request to a named key. examples include unnamed keys, keys you deleted more than 30 days ago and requests using oauth. the label alone doesn’t prove someone stole a key.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "google on creating, restricting and replacing api keys",
+      "url": "https://ai.google.dev/gemini-api/docs/api-key",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google’s project billing rules and monthly spending caps",
+      "url": "https://ai.google.dev/gemini-api/docs/billing",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google on the difference between subscription and api quotas",
+      "url": "https://aistudio.google.com/docs/troubleshoot-ai-studio",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "signing in to your ai in the desktop app",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "what happens when your ai plan runs out",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "google’s gemini api terms, age restrictions and data rules",
+      "url": "https://ai.google.dev/gemini-api/terms",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google’s list of supported regions",
+      "url": "https://ai.google.dev/gemini-api/docs/available-regions",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google’s gemini api error reference",
+      "url": "https://ai.google.dev/gemini-api/docs/troubleshooting",
+      "checked": "2026-12-30"
+    }
+  ],
+  "voice": 2
+}

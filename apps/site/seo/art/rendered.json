@@ -774,5 +774,8 @@
  "use-cases--data-analysis": "1f3c7b7844707cb4",
  "vs--grok-bot-vs-cursor": "76d160f29f67d487",
  "vs--openclaw-vs-chatgpt-agent": "d4ebecc954a79b33",
- "vs--openclaw-vs-zapier": "8a743206d613fd8c"
+ "vs--openclaw-vs-zapier": "8a743206d613fd8c",
+ "guides--gemini-api-key": "9c5a645b017d1c47",
+ "guides--gemini-cli-migration": "45d33cc12a94b6a7",
+ "guides--gemini-mac-app": "a15558f0ae06687b"
 }

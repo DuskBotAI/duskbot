@@ -1,0 +1,160 @@
+{
+  "path": "/guides/gemini-cli-migration",
+  "type": "guide",
+  "title": "Move from Gemini CLI to Antigravity CLI and keep your setup",
+  "nav": "move from gemini cli",
+  "h1": "how do i move from gemini cli to antigravity cli?",
+  "description": "Find out who still has Gemini CLI access, import extensions with agy and fix missing skills, broken MCP connections and hooks that stopped running.",
+  "keyword": "gemini cli migration",
+  "keywords": [
+    "gemini cli to antigravity cli",
+    "gemini cli not working",
+    "gemini cli replacement",
+    "agy plugin import gemini"
+  ],
+  "answer": "google moved individual gemini cli users, including google ai pro and ultra subscribers, to antigravity cli on 18 june 2026.[^1] install antigravity cli, run `agy` and choose the settings and extensions to bring over.[^2][^3] keep `GEMINI.md` in place. if a project skill disappears, move it from `.gemini/skills/` to `.agents/skills/`.[^3]",
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "tags": [
+    "gemini",
+    "antigravity",
+    "coding",
+    "terminal",
+    "mcp"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/antigravity",
+    "/ai-plans/claude-code-vs-gemini-cli",
+    "/vs/antigravity-vs-claude-code",
+    "/guides/claude-md-vs-agents-md"
+  ],
+  "art": {
+    "label": "Gemini CLI",
+    "props": [
+      "p-folder",
+      "s-parcel"
+    ],
+    "bubble": "which files move?"
+  },
+  "og_line": "keep the rules. move the project skills.",
+  "sections": [
+    {
+      "h": "why did gemini cli stop working on my google account?",
+      "md": "**the old command can still open even if google no longer serves your account there.** reinstalling won’t restore personal access. as of 30 december 2026, the way you signed in decides which terminal app to use.[^1][^4]\n\n| how you used gemini cli | what to do now |\n| --- | --- |\n| gemini code assist for individuals | use antigravity cli |\n| google ai pro or ultra through google one | use that google account with antigravity cli |\n| a company’s code assist standard or enterprise license | you can stay on gemini cli |\n| a paid gemini api key | that still works in gemini cli |\n\na work email address alone doesn’t tell you which license you have. ask the person who manages your company’s google account before you switch tools or put work on a personal key.[^1]"
+    },
+    {
+      "h": "how do i install agy and sign in?",
+      "md": "**choose the cli installer in [google’s quickstart](https://antigravity.google/docs/getting-started/).** the desktop app has a separate download. the cli installer runs a script on your machine, so read it first.[^2]\n\n1. follow the instructions for your terminal. windows has separate commands for powershell and command prompt.[^2]\n2. open a new terminal. run `agy --version`. look for the version number before changing any project files.[^2]\n3. in a project you trust, run `agy`. if it finds your gemini cli setup, pick the settings and extensions you still use. antigravity moves active sign-in details into your operating system’s keyring.[^3]\n4. if the account is wrong, use `/logout` before you sign in again. to open the browser from the shell, run `agy login`.[^5]\n\nno browser window? antigravity can sign you in from the keyring. `agy login --status` tells you whether you have a session. it won’t tell you whether your old extensions came over.[^5]"
+    },
+    {
+      "h": "which files should i move?",
+      "md": "**keep your instructions. move project skills and separate the tool settings.** start with a private backup. don’t commit a settings file that contains credentials.[^3]\n\n| what you had | where antigravity looks |\n| --- | --- |\n| project `GEMINI.md` or `AGENTS.md` | same place |\n| personal rules in `~/.gemini/GEMINI.md` | same place |\n| project skills in `.gemini/skills/` | `.agents/skills/` inside that project |\n| a personal skill you want in the cli, app and editor | `~/.gemini/config/skills/` |\n| global mcp servers in `~/.gemini/settings.json` | `~/.gemini/config/mcp_config.json` |\n| mcp servers for this project alone | `.agents/mcp_config.json` |\n\nthe leading `~/` means your home folder. leave it off for the project paths above. if you already keep skills in the project’s `.agents/skills/`, leave them there.[^3]"
+    },
+    {
+      "h": "how do i bring back a missing extension or hook?",
+      "md": "**run `agy plugin import gemini` from your shell if you skipped the extensions on first launch.** read the report for each extension. an old command can turn into a skill. a skipped category can mean the extension had nothing of that kind.[^3]\n\nif a formatter used to run after each edit, look for `AfterTool` in the old settings. move its definition to `hooks.json` and use `PostToolUse`. for a step that runs before the tool, change `BeforeTool` to `PreToolUse`. follow [google’s hook format](https://antigravity.google/docs/cli/gcli-migration/) for the event names.[^3]\n\ntry an edit on a disposable file with deliberately uneven spacing. inspect the file itself. a reply saying the edit succeeded tells you little about the formatter."
+    },
+    {
+      "h": "why does my mcp server fail after the move?",
+      "md": "**a new field name won’t fix an old connection method.** for a remote [mcp server](/guides/what-is-mcp), look up the provider’s streamable http address. put that address under `serverUrl` or `url` in the new file.[^3]\n\nif all you have is a legacy `/sse` address, stop there. antigravity doesn’t support that transport directly. ask the provider for a compatible connection before changing any keys.[^3]"
+    },
+    {
+      "h": "what can antigravity cli do without asking?",
+      "md": "**on personal accounts with a terminal sandbox, the cli starts in auto mode.** it can run commands in the sandbox and approve some commands outside it. on a machine without a sandbox it starts in request review. google also lists request review as the default for managed workspace and gemini enterprise accounts.[^6]\n\nopen `/config` before your first real task. even request review can run commands inside the sandbox without asking. the sandbox blocks network access by default.[^6][^7]\n\non personal accounts, turn off **enable telemetry** under **ai credits and feedback** to stop sharing cli usage data with google. business accounts keep telemetry off and don’t show **use ai credits**.[^7]\n\n**use ai credits** starts off, but the cli inherits overages you enabled in the desktop app. leave it off if you’d rather wait for your [quota to reset](/ai-plans/antigravity).[^7][^10]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "at": "how do i bring back a missing extension or hook?",
+      "h": "did the formatter survive the move?",
+      "items": [
+        {
+          "pic": "file",
+          "name": "before",
+          "text": "put an extra space in a throwaway file."
+        },
+        {
+          "pic": "work",
+          "name": "edit",
+          "text": "ask for a change on a different line."
+        },
+        {
+          "pic": "looking",
+          "name": "inspect",
+          "text": "did the extra space disappear as the formatter requires?"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need an api key to use antigravity cli?",
+      "a": "no. sign in with your personal google account. if you choose the gemini api instead, setting `GEMINI_API_KEY` alone won’t switch the cli over. google also requires `modelProvider` to be `gemini` in `~/.gemini/antigravity-cli/settings.json`.[^5]"
+    },
+    {
+      "q": "what replaces /compress in antigravity cli?",
+      "a": "use `/compact` to summarise the conversation and make room for more context. to try another approach while keeping the original conversation, use `/fork`.[^3]"
+    },
+    {
+      "q": "do i have to move my project to a desktop app?",
+      "a": "no. stay in the terminal for work on a repository. we make dusk bot, a desktop app for running ai bots. it uses google’s antigravity cli for gemini. that’s useful for a recurring job you want to [text from your phone](/docs/phone). a bot on your laptop stops when the laptop sleeps.[^8][^9]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "google’s account transition notice and exceptions",
+      "url": "https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google’s antigravity quickstart and cli installers",
+      "url": "https://antigravity.google/docs/getting-started/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google’s migration map for skills, hooks, extensions and mcp",
+      "url": "https://antigravity.google/docs/cli/gcli-migration/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google’s current gemini cli access guide",
+      "url": "https://github.com/google-gemini/gemini-cli",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google on cli sign-in, account switching and api keys",
+      "url": "https://antigravity.google/docs/install/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "antigravity permission defaults by account and device",
+      "url": "https://antigravity.google/docs/permissions/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "antigravity cli settings for usage data and credits",
+      "url": "https://antigravity.google/docs/settings/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "using your ai in the desktop app",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "where scheduled jobs run",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "google on ai credit overages and desktop settings",
+      "url": "https://antigravity.google/docs/plans/",
+      "checked": "2026-12-30"
+    }
+  ],
+  "voice": 2
+}

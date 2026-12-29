@@ -2707,5 +2707,26 @@
   "look": 10,
   "frame": 3,
   "cast": 8
+ },
+ "/guides/gemini-api-key": {
+  "group": "thing",
+  "v": 0,
+  "look": 9,
+  "frame": 1,
+  "cast": 15
+ },
+ "/guides/gemini-cli-migration": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 3,
+  "cast": 3
+ },
+ "/guides/gemini-mac-app": {
+  "group": "thing",
+  "v": 0,
+  "look": 7,
+  "frame": 3,
+  "cast": 5
  }
 }

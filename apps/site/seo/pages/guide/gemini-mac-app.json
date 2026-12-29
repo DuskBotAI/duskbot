@@ -1,0 +1,96 @@
+{
+  "path": "/guides/gemini-mac-app",
+  "type": "guide",
+  "title": "Gemini for Mac download, requirements and keyboard shortcuts",
+  "nav": "gemini for mac",
+  "h1": "how do i get the gemini app on my mac?",
+  "description": "Check your Mac’s chip before downloading Gemini. Set up Option + Space and learn which window gets the text when you use Speak to Window.",
+  "keyword": "gemini app for mac",
+  "keywords": [
+    "download gemini for mac",
+    "gemini mac keyboard shortcut",
+    "gemini mac intel",
+    "gemini speak to window"
+  ],
+  "answer": "download the [gemini app for mac from google](https://gemini.google/desktop/?hl=en) if you have apple silicon, macos 15 or later, 8 gb of memory and 200 mb of free space.[^1] on an intel mac, use [gemini on the web](https://gemini.google.com/) in safari or chrome instead.[^2] once the mac app is running, press [[Option Space]] to open chat.[^1]",
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "tags": ["gemini", "mac", "desktop", "keyboard shortcuts", "dictation"],
+  "connectors": [],
+  "related": [
+    "/guides/ai-assistant-for-mac",
+    "/guides/gemini-gems",
+    "/guides/gemini-scheduled-actions",
+    "/guides/is-it-safe-to-let-ai-control-your-computer"
+  ],
+  "art": {
+    "label": "Gemini",
+    "props": ["p-laptop", "p-bubbles"],
+    "bubble": "which window?"
+  },
+  "og_line": "the chip matters as much as the macos version.",
+  "sections": [
+    {
+      "h": "can my mac run gemini?",
+      "md": "**open the apple menu and choose About This Mac.** look for **Chip** or **Processor**, then read the macos version in the same window.[^3][^4]\n\ngoogle lists these requirements as of 30 december 2026. you also need a stable internet connection.[^1]\n\n| what you see | what to do |\n| --- | --- |\n| processor with intel in the name | use the web app, even on macos 15 or later |\n| an apple chip with macos 14 or earlier | use the web app or update macos first |\n| an apple chip with macos 15 sequoia or later | look for at least 8 gb of memory and 200 mb free for the installer |\n\na 2020 macbook is a good reason to read the chip line. apple began changing over from intel late that year. the year alone won’t settle it.[^3]"
+    },
+    {
+      "h": "where do i download the mac app?",
+      "md": "**use google’s [desktop download](https://gemini.google/desktop/?hl=en) and choose Download for macOS.** google offers the app in the countries and languages where it supports gemini. individual features can vary.[^5]\n\n1. open the `.dmg` file in **Downloads**.\n2. drag the gemini icon to **Applications**.\n3. open gemini from **Applications**. sign in with a personal google account you manage yourself. for a work or school account, your administrator must enable gemini.[^1]\n\nif you already use gemini on your phone, look at the account in both places. google syncs chat history and memory across devices on the same account.[^5]"
+    },
+    {
+      "h": "why doesn’t option + space open gemini?",
+      "md": "**start gemini first.** the shortcut works while the app runs. click the gemini icon in the menu bar or dock to open it directly.[^1][^5]\n\nif that works, go to the app’s settings and look at the assigned shortcut. google lists [[Option Space]] for mini chat and [[Option Shift Space]] for full chat. you can change both.[^5]\n\nif a feature is missing, choose **Gemini** in the menu bar, then **Check for Updates**. if you see **Install update**, choose it. an update won’t guarantee early access to features google is still rolling out.[^1]"
+    },
+    {
+      "h": "how do i dictate without pasting text into another app?",
+      "md": "**click the mic in gemini chat. you choose when to press Send.** the separate **Speak to Window** feature can put the result straight into another app. google is still rolling it out.[^1]\n\nfor example, say you want to shorten a paragraph for a newsletter. try it on a copy in a blank note first.\n\n1. highlight the paragraph in the note. hold **fn** and ask gemini to keep the deadline and cut the introduction.\n2. release **fn** to submit. stay in the note until the answer lands. press **Esc** to stop a session.[^1]\n3. compare the deadline with the original before copying the result into the newsletter.\n\nif you switch to a message while gemini thinks, the reply can land there instead. gemini uses the window that’s active when the response is ready.[^1]"
+    },
+    {
+      "h": "what does gemini see when i share a window?",
+      "md": "**assume google can read anything visible in the window you choose.** choose **Add files and tools**, then **Share window**. for help with a chart, open a copy with only the chart and its labels.[^1][^6]\n\n**Speak to Window** can share what you highlight and the surrounding window context with gemini. to keep the original selection, deselect it after you start speaking.[^1]\n\non a personal account, open **Gemini History** to control how google uses your data for model training. even if you turn training off, human reviewers may still help google keep the service safe. leave private customer details out.[^6]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "at": "how do i dictate without pasting text into another app?",
+      "h": "where a rewrite can land if you switch windows",
+      "items": [
+        { "pic": "notes", "name": "start in a note", "text": "highlight the newsletter copy and hold fn." },
+        { "pic": "clock", "name": "while you wait", "text": "release fn, then switch to a message draft." },
+        { "pic": "chat", "name": "reply arrives", "text": "the draft is active. it can get the rewrite." }
+      ],
+      "note": "keep the destination window in front until the reply appears."
+    }
+  ],
+  "faq": [
+    {
+      "q": "does gemini for mac work offline?",
+      "a": "no. google requires a stable internet connection for the mac app. downloading it puts the chat window on your desktop. you still need to connect to use gemini.[^1]"
+    },
+    {
+      "q": "can i stop gemini from turning dictation into instructions?",
+      "a": "in **Gemini**, open **Settings**, then **Speak to Window**. turn off **Use reasoning**. gemini will still clean up pauses and filler sounds. you can also change the hold and tap shortcuts separately.[^1]"
+    },
+    {
+      "q": "do i need another app to rewrite text on my mac?",
+      "a": "no. for a quick rewrite, use gemini chat. we make dusk bot, a desktop app for running ai bots. consider it for a [recurring job](/docs/routines) like turning a folder of notes into a friday brief. a local routine needs the app open and your mac awake.[^7][^8]"
+    }
+  ],
+  "sources": [
+    { "label": "google’s mac requirements, installation steps and voice controls", "url": "https://support.google.com/gemini/answer/17011627?hl=en", "checked": "2026-12-30" },
+    { "label": "google’s supported browsers for gemini", "url": "https://support.google.com/gemini/answer/13278668?hl=en", "checked": "2026-12-30" },
+    { "label": "apple on identifying an intel or apple silicon mac", "url": "https://support.apple.com/en-us/116943", "checked": "2026-12-30" },
+    { "label": "apple on finding your macos version", "url": "https://support.apple.com/en-us/109033", "checked": "2026-12-30" },
+    { "label": "google’s desktop download, shortcuts and availability", "url": "https://gemini.google/desktop/?hl=en", "checked": "2026-12-30" },
+    { "label": "google’s privacy notice for gemini apps", "url": "https://support.google.com/gemini/answer/13594961?hl=en", "checked": "2026-12-30" },
+    { "label": "the desktop app and its ai choices", "url": "/docs/getting-started" },
+    { "label": "when a local routine runs", "url": "/docs/routines" }
+  ],
+  "voice": 2
+}

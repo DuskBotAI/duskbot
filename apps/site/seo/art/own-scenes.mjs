@@ -5,6 +5,7 @@
 import { stage, C } from './stage.mjs';
 import { house, pane, jar } from './pieces.mjs';
 import { PLANS } from './own-plans.mjs';
+import { WORK } from './work-scenes.mjs';
 import { SEARCHED } from './own-search.mjs';
 
 const hill = (c, half, rise) => [c, half, rise];
@@ -308,7 +309,7 @@ export const OWN = {
   },
 };
 
-Object.assign(OWN, PLANS, SEARCHED);
+Object.assign(OWN, PLANS, SEARCHED, WORK);
 
 // a price or a limit changes sooner than a picture is redrawn, so a bubble that carries one gives way to the scene's own words
 const words = (path, bubble) => (/[\d$€£¥%]/.test(bubble || '') ? OWN[path].say || '' : bubble || OWN[path].say || '');

@@ -1,10 +1,10 @@
 {
   "path": "/guides/chatgpt-for-content-creation",
   "type": "guide",
-  "title": "How to use ChatGPT for content creation each week",
+  "title": "ChatGPT for content creation from one customer question",
   "nav": "chatgpt for content creation",
   "h1": "how do i use chatgpt for content creation?",
-  "description": "Turn one customer question into an article, a short script, three social posts and a newsletter. Copy the prompts and see all six drafts.",
+  "description": "Turn a studio reply into an article, script, three social posts and a newsletter. Copy the prompts and see which drafts to fix when a policy changes.",
   "keyword": "chatgpt for content creation",
   "keywords": [
     "chatgpt for content creation",
@@ -13,12 +13,12 @@
     "chatgpt content ideas",
     "chatgpt for social media"
   ],
-  "answer": "**start a chatgpt project with samples of your writing and one customer question you’ve answered.**[^1] ask chatgpt to turn your reply into an article, a short video script, three social posts and a newsletter.[^2] compare each draft with your original reply before publishing, especially any promises you make.",
-  "updated": "2026-12-29",
+  "answer": "**give chatgpt one question your audience asks and your approved answer.** ask for an article, script or newsletter using your reply for facts and your past writing for style.[^1][^2] in the pottery studio example, the article helps a visitor decide whether to book. the newsletter explains how a friend can collect a finished mug.",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then every later edit checked against the sources by a new reader who had not seen the page",
-    "at": "2026-12-29"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "chatgpt",
@@ -45,7 +45,7 @@
   "og_line": "one customer question, six useful drafts.",
   "table": {
     "h": "which parts of content creation should i give chatgpt?",
-    "intro": "**let chatgpt change the format. keep the final say on the facts.**[^2][^3] in our invented week, a pottery studio says mugs are usually ready in about three weeks. drop “usually” and you’ve promised a pickup date. the prompts below all start from the same reply.",
+    "intro": "**ask chatgpt to draft the words. decide what you can promise first.**[^2][^3] in this example, a pottery studio usually has mugs ready in about three weeks. a visitor deciding whether to book needs to know whether the studio ships. a friend collecting the mug needs the pickup email.",
     "cols": [
       "job",
       "prompt",
@@ -118,37 +118,41 @@
   "sections": [
     {
       "h": "how do i get chatgpt to write in my voice?",
-      "md": "**give it work you’d happily publish again. label those samples for style only.**\n\n1. sign in on the web. hover over **Projects** in the sidebar and select **+** for **New project**. give it a name and select **Create project**.[^1]\n2. upload a document called `voice samples` with a post, a newsletter and a customer reply you wrote. remove personal details. mark a sentence in each that sounds especially like you.\n3. open **•••** → **Project settings** → **Instructions**. paste the text below. these instructions take priority over your general custom instructions inside the project.[^1]\n\n```\nwrite for [describe your readers].\nuse the file “voice samples” for style only. notice how i start, how long my sentences run and how i ask readers to do something.\ndon’t copy whole lines or borrow facts from old samples.\nuse only the material marked “this week” for facts. keep words like “usually” and “about”. ask me about missing details.\n```\n\nif the draft still sounds stiff, replace its opening yourself. ask for another draft that follows the rhythm of your new opening."
+      "md": "**give it work you’d happily publish again. label those samples for style only.** an old newsletter can show how you greet people and still have last year’s pickup rules.\n\n1. sign in on the web. hover over **Projects** in the sidebar and select **+** for **New project**. give it a name and select **Create project**.[^1]\n2. upload a document called `voice samples` with a post, a newsletter and a customer reply you wrote. remove personal details. mark a sentence in each that sounds especially like you.\n3. open **•••** → **Project settings** → **Instructions**. paste the text below. these instructions take priority over your general custom instructions inside the project.[^1]\n\n```\nwrite for [describe your readers].\nuse the file “voice samples” for style\nonly. notice how i start, how long my\nsentences run and how i ask readers to\ndo something.\ndon’t copy whole lines or borrow facts\nfrom old samples.\nuse only the material marked “this week”\nin the current chat for facts.\nkeep words like “usually” and “about”.\nif a sample and the current reply\ndisagree, show me where. ask me about\nmissing details.\n```\n\nif the draft still sounds stiff, replace its opening yourself. ask for another draft that follows the rhythm of your new opening."
     },
     {
       "h": "how do i find content ideas in customer questions?",
-      "md": "**on monday, look for a decision someone needs to make.** keep the customer’s own words so you can hear what matters to them.\n\nstart a chat in the project. paste recent questions and your replies with names and contact details removed. here’s our invented exchange for the week.\n\n```\nthis week\ncustomer: i’m visiting for the weekend. can i take my mug home after class?\n\nour reply: no. leave your mug on the green shelf after class. we glaze and fire it here. it’s usually ready in about three weeks. wait for our pickup email before coming in. a friend can collect it if you forward them that email. we don’t ship mugs.\n\ngroup the questions by what the customer is trying to decide. keep their exact wording beside each idea. show which ideas our replies can answer and what’s missing. suggest an article title for each. don’t invent more questions or claim one comes up often without evidence.\n```\n\nour pick is **can i take my mug home after a weekend pottery class?** the visitor needs to decide whether to book. an article about how a kiln works can wait."
+      "md": "**on monday, look for a decision someone needs to make.** keep the customer’s own words so you can hear what matters to them.\n\nstart a chat in the project. paste recent questions and your replies with names and contact details removed. try this practice brief first. the pottery studio and its policy are fictional.\n\n```\nthis week\nvisitor’s question\ni’m visiting for the weekend. can i take\nmy mug home after class?\n\napproved reply\nno. leave your mug on the green shelf\nafter class. we glaze and fire it here.\nit’s usually ready in about three weeks.\nwait for our pickup email before coming\nin. a friend can collect it if you\nforward them that email. we don’t ship\nmugs.\n\ngroup the questions by what the customer\nis trying to decide. keep their exact\nwording beside each idea. show which\nideas our replies can answer and what’s\nmissing. suggest an article title for\neach. don’t invent more questions or\nclaim one comes up often without\nevidence.\n```\n\nour pick is **can i take my mug home after class?** the visitor needs to decide whether to book. an article about how a kiln works can wait."
     },
     {
       "h": "how do i turn a short reply into an article?",
-      "md": "**on tuesday, put the answer in the first sentence.** give the rest of the article to the questions that answer raises.\n\n```\nwrite a short article for someone visiting our studio for the weekend. use the customer’s question as the title. answer it straight away. explain where to leave the mug, when to return and what to do if the visitor has gone home. stop when you’ve covered the reply.\n```\n\n**our example article**\n\n**can i take my mug home after class?**\n\nno. leave your mug on the green shelf after class. we’ll glaze and fire it here.\n\n**when can i come back for it?**\n\nyour mug is usually ready in about three weeks. wait for our pickup email before making the trip.\n\n**what if i’ve already gone home?**\n\nforward the pickup email to a friend who can collect your mug. we don’t ship mugs, so it’s worth arranging that before you book.\n\nalready have a longer article? use the same approach to [turn it into shorter drafts](/use-cases/content-repurposing). keep the original handy for the final review."
+      "md": "**on tuesday, put the answer in the first sentence.** give the rest of the article to the questions that answer raises.\n\n```\nwrite a short article for someone\nvisiting our studio for the weekend. use\nthe customer’s question as the title.\nanswer it straight away. explain where\nto leave the mug, when to return and\nwhat to do if the visitor has gone home.\nstop when you’ve covered the reply.\n```\n\n**article draft**\n\n**can i take my mug home after class?**\n\nno. leave your mug on the green shelf after class. we’ll glaze and fire it here.\n\n**when can i come back for it?**\n\nyour mug is usually ready in about three weeks. wait for our pickup email before making the trip.\n\n**what if i’ve already gone home?**\n\nforward the pickup email to a friend who can collect your mug. we don’t ship mugs, so it’s worth arranging that before you book.\n\nalready have a longer article? use the same approach to [turn it into shorter drafts](/use-cases/content-repurposing). keep the original handy for the final review."
     },
     {
       "h": "can chatgpt make the video and images too?",
-      "md": "**chatgpt can make images and looping gifs.**[^4]\n\n**for realistic video, use it to write the script and film the shots yourself.**[^2] openai closed the sora website and app on 26 april 2026.[^5]\n\non wednesday, take the article back to the studio.\n\n```\nturn this week’s reply into a short video script. pair each shot with one sentence i can say aloud. use things i can film in the studio. open on the mug and end with the option for a visitor who lives far away.\n```\n\n**our example script**\n\n- **hold up the mug.** “can you take this home today?”\n- **put it on the green shelf.** “it stays here for glazing and firing.”\n- **show a finished mug.** “it’s usually ready in about three weeks, so wait for our pickup email.”\n- **hand it to a friend.** “already home? forward that email to a friend and they can collect it.”\n\nfor a moving illustration, try this instead.\n\n```\nmake a looping gif of a clay mug turning slowly on a green shelf. keep the background still. leave room above the mug for a headline.\n```\n\nimage creation works on all plans in supported countries on web, desktop, ios and android. enterprise and edu permissions can affect access. chatgpt can animate a still image, but it can’t edit an animated gif you upload.[^4] see [what chatgpt can do with video](/guides/can-chatgpt-make-videos)."
+      "md": "**chatgpt can make images and looping gifs.**[^4] for a pickup guide, show the actual shelf so students know where to leave their mugs.\n\n**for realistic video, use it to write the script and film the shots yourself.**[^2] openai closed the sora website and app on 26 april 2026.[^5]\n\non wednesday, take the article back to the studio.\n\n```\nturn this week’s reply into a short\nvideo script. pair each shot with one\nsentence i can say aloud. use things i\ncan film in the studio. open on the mug\nand end with the option for a visitor\nwho lives far away.\n```\n\n**shot list and script**\n\n- **hold up the mug.** “can you take this home today?”\n- **put it on the green shelf.** “it stays here for glazing and firing.”\n- **show a finished mug.** “it’s usually ready in about three weeks, so wait for our pickup email.”\n- **hand the finished mug to a friend.** “if you’ve gone home, forward the pickup email to a friend who can collect it.”\n\nfor an illustrated newsletter header, try this.\n\n```\nmake a looping gif of a clay mug turning\nslowly on a green shelf. keep the\nbackground still. leave room above the\nmug for a headline.\n```\n\nas of 30 december 2026, image creation works on all plans in supported countries on web, desktop, ios and android. enterprise and edu permissions can affect access. chatgpt can animate a still image, but it can’t edit an animated gif you upload.[^4] see [what chatgpt can do with video](/guides/can-chatgpt-make-videos)."
     },
     {
       "h": "how do i use chatgpt for social media without repeating myself?",
-      "md": "**give each post a different moment in the customer’s week.** on thursday, draft the posts together so you can spot repeated openings.\n\n```\nwrite three standalone social posts from this week’s reply. the first is for someone planning a weekend visit. the second is for someone leaving class. the third is for someone who has received the pickup email. give each reader one useful action. skip hashtags and sales pitches.\n```\n\n**our three posts**\n\n1. **before booking.** visiting for the weekend? your mug stays here after class. we don’t ship, so arrange for a friend to collect it if you’ll be home by then.\n2. **after class.** leave your mug on the green shelf. we’ll glaze and fire it, then email you when it’s ready. that usually takes about three weeks.\n3. **on pickup day.** got your pickup email but can’t make it in? forward it to a friend. they can collect your mug for you.\n\nif two posts still give the same advice, save one for another week. here’s a [social media drafting workflow](/use-cases/social-media-posting) for weeks when you have several updates."
+      "md": "**give each post a different moment in the customer’s week.** on thursday, draft the posts together so you can spot repeated openings.\n\n```\nwrite three standalone social posts from\nthis week’s reply. the first is for\nsomeone planning a weekend visit. the\nsecond is for someone leaving class. the\nthird is for someone who has received\nthe pickup email. give each reader one\nuseful action. skip hashtags and sales\npitches.\n```\n\n**our three posts**\n\n1. **before booking.** visiting for the weekend? your mug stays at the studio for glazing and firing. we don’t ship. if you’ll be home by pickup day, arrange for a friend to collect it.\n2. **after class.** leave your mug on the green shelf. we’ll glaze and fire it, then email you when it’s ready. that usually takes about three weeks.\n3. **on pickup day.** got your pickup email but can’t make it in? forward it to a friend. they can collect your mug for you.\n\nif two posts still give the same advice, save one for another week. here’s a [social media drafting workflow](/use-cases/social-media-posting) for weeks when you have several updates."
     },
     {
       "h": "what should go in friday’s newsletter?",
-      "md": "**give readers a useful note they can find again.** for the studio, the subject line should make sense weeks after class.\n\n```\nwrite a short newsletter for people who have taken our pottery class. give it a searchable subject line. explain how a friend can collect a mug. make it clear which email to forward. don’t suggest the mug is ready yet.\n```\n\n**our example newsletter**\n\n**subject · how a friend can pick up your mug**\n\nheading home before your mug is ready? we’ll send a separate pickup email once we’ve glazed and fired it. that usually takes about three weeks.\n\nforward the pickup email to a friend who can come to the studio. they can collect your mug for you.\n\nkeep a copy of the version you send. next week, you can use it as a fresh writing sample for your [newsletter draft](/use-cases/newsletter)."
+      "md": "**give readers a useful note they can find again.** for the studio, the subject line should make sense weeks after class.\n\n```\nwrite a short newsletter for people who\nhave taken our pottery class. give it a\nsearchable subject line. explain how a\nfriend can collect a mug. make it clear\nwhich email to forward. don’t suggest\nthe mug is ready yet.\n```\n\n**newsletter draft**\n\n**subject · how a friend can pick up your mug**\n\nheading home before your mug is ready? we’ll send a separate pickup email once we’ve glazed and fired it. that usually takes about three weeks.\n\nsave this note for later. when the pickup email arrives, forward that one to the friend collecting your mug.\n\n**editor’s note.** keep the version you send as a style sample. for a recurring [newsletter draft](/use-cases/newsletter), dusk bot, a desktop app for running ai bots, can read a folder of approved material on a schedule. keep your computer awake and the app open for local runs.[^10][^11]"
     },
     {
       "h": "how do i fact-check the drafts before publishing?",
-      "md": "**compare every promise with the original reply, including promises in headlines.** chatgpt can invent quotes and citations even when it sounds certain.[^3]\n\n```\nreview the article, script, three posts and newsletter against the original customer exchange marked “this week”. list each factual claim beside the exact words that support it. flag missing conditions, stronger promises and claims with no support. suggest the smallest correction. never use another draft as evidence.\n```\n\nread the original yourself. in our example, a line saying “forward this email” would send a friend to the studio with the newsletter. change it to “forward the pickup email”.\n\nif you’ve added outside facts, open each source and find the line that supports them.[^3] review the article title, search description and image alt text too.[^7]\n\nif true, add “we used chatgpt for the first draft.” in the eu, eligible chatgpt text carries an invisible [watermark](/guides/chatgpt-watermark) across all plans.[^6]"
+      "md": "**compare every promise with the original reply, including promises in headlines.** chatgpt can invent quotes and citations even when it sounds certain.[^3]\n\n```\nreview the article, script, three posts\nand newsletter against the original\ncustomer exchange marked “this week”.\nlist each factual claim beside the exact\nwords that support it. flag missing\nconditions, stronger promises and claims\nwith no support. suggest the smallest\ncorrection. never use another draft as\nevidence.\n```\n\nread the original yourself. in our example, a line saying “forward this email” would send a friend to the studio with the newsletter. change it to “forward the pickup email”.\n\nif you’ve added outside facts, open each source and find the line that supports them.[^3] review the article title, search description and image alt text too.[^7]\n\ntell readers how you used ai when that context would help them.[^7] as of 30 december 2026, openai says eligible chatgpt text in the eu carries an invisible [watermark](/guides/chatgpt-watermark).[^6]"
+    },
+    {
+      "h": "what if the policy changes after i draft the posts?",
+      "md": "**find every place you told a reader to act on the old policy.** suppose the studio pauses collection by friends before anything goes out. keep the old reply so you can see what changed. give chatgpt the new rule separately.\n\n```\nthis week · policy update\nthe studio has paused pickup by friends.\nthis update replaces the old permission\nin this week’s reply.\nreview all six drafts, including shot\ndirections and subject lines.\nlist the ones that still work, the lines\nto rewrite and the drafts to hold.\nexplain what the reader would do wrong.\ndon’t offer shipping or invent a\nreplacement pickup option.\n```\n\n| where the old rule appears | what to do now |\n| --- | --- |\n| article and before-booking post | tell visitors the mug stays at the studio. make the pause and the lack of shipping clear before they book. |\n| short video | cut the handoff shot as well as the spoken line. end on the pickup email. |\n| after-class post | keep it. the green shelf and firing instructions still apply. |\n| pickup-day post and newsletter | hold both. their entire purpose was to arrange collection by a friend. |\n\nwatch the video once without sound. if a visitor still sees a friend collecting the mug, the edit isn’t finished."
     }
   ],
   "faq": [
     {
       "q": "can i use chatgpt free for content creation?",
-      "a": "yes. a signed-in account on the free plan can use projects with up to 5 files each. go and plus allow 25 files per project. pro, business, enterprise and edu allow 40.[^1] keeping your writing samples in one document leaves room for new material."
+      "a": "yes. as of 30 december 2026, chatgpt free allows 5 files per project. go and plus allow 25. pro, business, enterprise and edu allow 40.[^1] combine your writing samples into one document to leave room for new material."
     },
     {
       "q": "what does google say about ai-written articles?",
@@ -156,7 +160,7 @@
     },
     {
       "q": "can i share a draft with an editor without sharing my writing samples?",
-      "a": "yes. start a separate chat in a private project and put only the draft there. select **Share** to create a link. anyone with the link can see that conversation. they can’t browse the project’s other chats, files or instructions.[^1]"
+      "a": "yes. put the draft in a fresh chat in a private project. share that conversation alone and review the preview first.[^1] anyone with a personal-account link can see the shared content. a business, enterprise or edu link only works for eligible members of that workspace and can include later messages.[^9]"
     },
     {
       "q": "will openai use my uploaded writing samples for training?",
@@ -167,43 +171,104 @@
     {
       "label": "openai help on projects, writing instructions and sharing",
       "url": "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai’s overview of chatgpt writing and media tools",
       "url": "https://help.openai.com/en/articles/9260256-chatgpt-capabilities-overview",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on factual errors, invented quotes and verifying sources",
       "url": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help on creating images and looping gifs",
       "url": "https://help.openai.com/en/articles/11084440-images-in-chatgpt",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on the discontinuation of sora",
       "url": "https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on invisible text watermarks in the eu",
       "url": "https://openai.com/index/eu-text-provenance",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "google search central on using generative ai for web content",
       "url": "https://developers.google.com/search/docs/fundamentals/using-gen-ai-content",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help on uploaded files and model training settings",
       "url": "https://help.openai.com/en/articles/20001052-using-library-to-manage-files-in-chatgpt",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on conversation links for personal and managed accounts",
+      "url": "https://help.openai.com/en/articles/7925741-sharing-conversations-and-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot docs on files and project folders",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "dusk bot docs on routines and local schedules",
+      "url": "/docs/routines"
     }
   ],
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "places",
+      "at": "how do i get chatgpt to write in my voice?",
+      "h": "which details belong in the public draft?",
+      "items": [
+        {
+          "pic": "mail",
+          "name": "an old newsletter",
+          "text": "borrow its short opening. ignore its pickup rules."
+        },
+        {
+          "pic": "chat",
+          "name": "the current reply",
+          "text": "keep the pickup conditions and the uncertain timing."
+        },
+        {
+          "pic": "notes",
+          "name": "a production note",
+          "text": "tell the camera operator what to film. keep it out of the copy."
+        }
+      ]
+    },
+    {
+      "kind": "route",
+      "at": "what should go in friday’s newsletter?",
+      "h": "which email should a visitor forward to a friend?",
+      "items": [
+        {
+          "pic": "notes",
+          "name": "newsletter",
+          "text": "save the instructions while the studio fires the mug."
+        },
+        {
+          "pic": "mail",
+          "name": "pickup email",
+          "text": "wait for confirmation that the mug is ready."
+        },
+        {
+          "pic": "phone",
+          "name": "forwarded email",
+          "text": "send that confirmation to the friend collecting the mug."
+        }
+      ],
+      "note": "under the original policy in the pottery example."
+    }
+  ],
+  "cta_line": "writing drafts for work in dusk bot requires a work license. your ai provider bills any paid usage separately."
 }

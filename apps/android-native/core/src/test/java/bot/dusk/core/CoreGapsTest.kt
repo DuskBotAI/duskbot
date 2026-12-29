@@ -148,7 +148,7 @@ class CoreGapsTest {
         val deadUrl = dead.url("/").toString().trimEnd('/')
         dead.close()
         val live = server.url("/").toString().trimEnd('/')
-        val dusk = Dusk(store, store, "1.0", "Pixel")
+        val dusk = Dusk(store, store, "1.0", "Pixel", aiAllowed = { true })
         val place = record("p1", deadUrl, via = listOf(Transport.Local(live)), relay = RelayInfo(live, "abcdefghij", "pub"))
         dusk.places.save(place, "dusk_sess_p1")
         val relaySecrets = dusk.places.relaySecretsOrCreate("p1")
@@ -171,7 +171,7 @@ class CoreGapsTest {
     }
 
     @Test fun removePlaceLooksUpTheDeviceWhenTheRecordHasNone() = runBlocking {
-        val dusk = Dusk(store, store, "1.0", "Pixel")
+        val dusk = Dusk(store, store, "1.0", "Pixel", aiAllowed = { true })
         dusk.places.save(record("p1", server.url("/").toString().trimEnd('/'), deviceId = null), "tok")
         server.enqueue(json(200, """{"device":{"id":"dev-9"},"delivering":true}"""))
         server.enqueue(json(404, """{"error":"no such phone"}"""))
@@ -186,7 +186,7 @@ class CoreGapsTest {
         val dead = MockWebServer().apply { start() }
         val deadUrl = dead.url("/").toString().trimEnd('/')
         dead.close()
-        val dusk = Dusk(store, store, "1.0", "Pixel")
+        val dusk = Dusk(store, store, "1.0", "Pixel", aiAllowed = { true })
         dusk.places.save(record("p1", deadUrl, relay = RelayInfo(deadUrl, "abcdefghij", "pub")), "tok")
         dusk.places.relaySecretsOrCreate("p1")
         seedPrefs("p1")
@@ -197,7 +197,7 @@ class CoreGapsTest {
     }
 
     @Test fun removingTheShownPlaceMovesToTheMostRecentOneLeft() = runBlocking {
-        val dusk = Dusk(store, store, "1.0", "Pixel")
+        val dusk = Dusk(store, store, "1.0", "Pixel", aiAllowed = { true })
         val here = server.url("/").toString().trimEnd('/')
         dusk.places.save(record("old", here, deviceId = null, lastUsedAt = 1), "t-old")
         dusk.places.save(record("recent", here, deviceId = null, lastUsedAt = 50), "t-recent")

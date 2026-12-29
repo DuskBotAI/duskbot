@@ -115,7 +115,12 @@ import bot.dusk.core.net.DuskException
 import bot.dusk.mobile.DuskApplication
 import bot.dusk.mobile.R
 import bot.dusk.mobile.push.ChatNotifications
+import bot.dusk.core.chat.AskDesk
+import bot.dusk.mobile.ui.chat.AskHooks
+import bot.dusk.mobile.ui.chat.CardRow
 import bot.dusk.mobile.ui.chat.ChatRow
+import bot.dusk.mobile.ui.chat.OlderRows
+import bot.dusk.mobile.ui.chat.ReplyReport
 import bot.dusk.mobile.ui.chat.ChatRowModel
 import bot.dusk.mobile.ui.chat.ChatViewModel
 import bot.dusk.mobile.ui.chat.HeldMessage
@@ -288,7 +293,8 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
     var replyTo by remember { mutableStateOf<ReplyTarget?>(null) }
     var held by remember { mutableStateOf<HeldMessage?>(null) }
     var membersOpen by remember { mutableStateOf(false) }
-    var askingConsent by remember { mutableStateOf(false) }
+    // what waits for "Before you chat": it runs once sharing with the AI is allowed, and is dropped on Not now
+    var afterConsent by remember { mutableStateOf<(() -> Unit)?>(null) }
     var note by remember { mutableStateOf<String?>(null) }
     var noteIsError by remember { mutableStateOf(false) }
     fun failNote(text: String) { haptics.play(Haptic.Error); noteIsError = true; note = text }
@@ -302,7 +308,7 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
         thread.rows + pending.filter { it.sendId !in landed }.map { it.row() }
     }
     val sends = remember(pending) { pending.associate { it.sendId to it.status } }
-    val rows = remember(messages, sends, reactor) { ChatRowModel.rows(messages, sends, reactor) }
+    val rows = remember(messages, sends, reactor, name) { ChatRowModel.rows(messages, sends, reactor, name) }
     val fromById = remember(messages) { messages.associate { it.id to it.from } }
     val speakers = remember(rows, fromById, bots) { rows.map { r -> if (r.mine) null else speakerOf(fromById[r.id], bots) } }
     val starts = remember(rows, speakers) { speakerStarts(rows.mapIndexed { i, r -> if (r.mine) "you" else speakers[i]?.let { it.bot?.id ?: it.name } ?: "bot" }) }
@@ -317,7 +323,18 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
         context.startActivity(Intent.createChooser(send, null))
     }
-    fun transcript(): String = rows.mapIndexed { i, r -> (if (r.mine) "**You:** " else "**${speakers[i]?.name ?: name}:** ") + r.text }.joinToString("\n\n")
+    fun withConsent(action: () -> Unit) { if (consent == AiConsent.Allowed) action() else { focus.clearFocus(); afterConsent = action } }
+    var cardTyping by remember { mutableStateOf(false) }
+    val askHooks = remember(chat, consent) {
+        AskHooks(
+            chat.asks, chat.admin,
+            onDecide = { card, decision -> haptics.play(if (decision == AskDesk.Decision.Deny) Haptic.Light else Haptic.Success); chat.decide(card, decision, inRoom = true) },
+            onAnswer = { card -> withConsent { focus.clearFocus(); haptics.play(Haptic.Success); chat.answer(card) } },
+            onSettled = { chat.refresh() },
+            onTyping = { cardTyping = it },
+        )
+    }
+    fun transcript(): String = rows.mapIndexedNotNull { i, r -> if (r.text.isEmpty()) null else (if (r.mine) "**You:** " else "**${speakers[i]?.name ?: name}:** ") + r.text }.joinToString("\n\n")
     fun send() {
         if (!chat.connected()) {
             if (draft.text.isNotBlank() || attachments.isNotEmpty()) failNote("Not connected. Your message is still here")
@@ -346,7 +363,7 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
 
     // the oldest row in view asks for the page before it
     val nearTop by remember { derivedStateOf { list.layoutInfo.visibleItemsInfo.lastOrNull()?.index?.let { it >= list.layoutInfo.totalItemsCount - 3 } == true } }
-    LaunchedEffect(nearTop, thread.hasMore) { if (nearTop && thread.hasMore && !thread.loadingOlder) chat.loadOlder() }
+    LaunchedEffect(nearTop, thread.hasMore, thread.loadingOlder, thread.olderFailed) { if (nearTop && thread.hasMore && !thread.loadingOlder && !thread.olderFailed) chat.loadOlder() }
     // a new line at the end follows it while the reader is there
     LaunchedEffect(rows.lastOrNull()?.key, working) {
         if (list.firstVisibleItemIndex <= 1) list.requestScrollToItem(0)
@@ -371,7 +388,8 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
                     RoomLine(
                         row = row, speaker = speakers[i], start = starts[i], fill = fill, hidden = held?.row?.key == row.key, holdable = held == null,
                         onHold = { bounds -> haptics.play(Haptic.Medium); focus.clearFocus(); held = HeldMessage(row, bounds) },
-                        onRetry = { row.sendId?.let(room::retry) },
+                        onRetry = { row.sendId?.let { id -> withConsent { room.retry(id) } } },
+                        askHooks = askHooks,
                         onCopyCode = { copy(it) },
                     )
                 }
@@ -385,7 +403,7 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
                 }
                 if (thread.hasMore) {
                     item(key = "older", contentType = "older") {
-                        Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) { if (thread.loadingOlder) WorkingDots(c.inkTertiary) }
+                        OlderRows(thread.loadingOlder, thread.olderFailed) { chat.loadOlder() }
                     }
                 }
             }
@@ -445,10 +463,10 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
             }
             Composer(
                 state = draft, focusRequester = fieldFocus, botName = name, fill = fill, attachments = attachments, replyTo = replyTo, haptics = haptics,
-                onSend = { if (consent != AiConsent.Allowed) askingConsent = true else send() },
-                onAdd = { uris, temporary -> chat.add(uris, temporary) },
+                onSend = { withConsent(::send) },
+                onAdd = { uris, temporary -> withConsent { chat.add(uris, temporary) } },
                 onRemove = chat::remove,
-                onRetry = chat::retryUpload,
+                onRetry = { id -> withConsent { chat.retryUpload(id) } },
                 onCancelReply = { replyTo = null },
                 onVoice = null,
                 modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp),
@@ -475,6 +493,7 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
                     if (row.text.isNotEmpty()) {
                         add(HoldAction("Copy", R.drawable.chat_copy, group = 1) { copy(row.text) })
                         add(HoldAction("Share", R.drawable.chat_share, group = 1) { share(row.text) })
+                        if (!row.mine && landed) add(HoldAction("Report this reply", R.drawable.settings_ic_feedback, group = 2) { if (!ReplyReport.send(context, row.id, row.text)) failNote(ReplyReport.COPIED) })
                     }
                 },
                 onDismiss = { held = null },
@@ -502,8 +521,8 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
     }
     BackHandler(membersOpen) { membersOpen = false }
 
-    if (askingConsent) {
-        AiConsentSheet(dusk.places.active?.label, providers = null) { allowed -> askingConsent = false; if (allowed) send() }
+    afterConsent?.let { action ->
+        AiConsentSheet(dusk.places.active?.label, providers = null) { allowed -> afterConsent = null; if (allowed) action() }
     }
 
     // on screen: the room's unread mark clears, and its notifications stand down
@@ -515,7 +534,7 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
         onDispose { Presence.left(threadId); ChatNotifications.left(threadId) }
     }
     val imeVisible = WindowInsets.isImeVisible
-    LaunchedEffect(imeVisible) { if (imeVisible) list.requestScrollToItem(0) }
+    LaunchedEffect(imeVisible) { if (imeVisible && !cardTyping) list.requestScrollToItem(0) }
 }
 
 private fun speakerOf(from: MessageFrom?, bots: List<WireBot>): Speaker? {
@@ -544,6 +563,7 @@ private fun RoomLine(
     holdable: Boolean,
     onHold: (Rect) -> Unit,
     onRetry: () -> Unit,
+    askHooks: AskHooks,
     onCopyCode: (String) -> Unit,
 ) {
     val c = chatColors
@@ -562,7 +582,8 @@ private fun RoomLine(
                 Text(speaker.name, style = ChatBase.copy(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, color = c.inkSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        MessageBubble(
+        if (!row.bubble) CardRow(row, speaker?.name ?: "Your bot", askHooks, onAskAgain = null)
+        else MessageBubble(
             row, fill, onOpenImage = {}, onCopyCode = onCopyCode,
             modifier = Modifier.bubbleWidth(if (row.mine) ChatDims.userMaxInset else ChatDims.bubbleMaxInset)
                 .sendingDim(row.status)

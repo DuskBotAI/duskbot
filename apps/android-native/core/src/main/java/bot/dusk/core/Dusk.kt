@@ -58,6 +58,7 @@ import bot.dusk.core.net.StreamState
 import bot.dusk.core.net.fetch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -97,6 +98,8 @@ class Dusk(
     private val pushAllowed: () -> Boolean = { false },
     /** The phone's preview key (base64url X25519) so pushes carry a sealed line; null for none. */
     private val previewKey: () -> String? = { null },
+    /** The person allowed their words and files to go to the AI their bots use. */
+    private val aiAllowed: () -> Boolean,
     /** The app's cache dir: each place keeps its last home list and recent transcripts here, and a removed place's
      * opened attachments (`attachments/<place>/`) go with it. Null keeps nothing on disk. */
     private val cacheDir: File? = null,
@@ -268,6 +271,7 @@ class Dusk(
             is Connection.Unreachable -> PlaceState.Unreachable(record, c.errors)
         }
         if (foreground) (_state.value as? PlaceState.Ready)?.session?.resume()
+        (_state.value as? PlaceState.Asleep)?.let { asleep -> sessionScope?.launch { watchAsleep(asleep) } }
         places.touch(record.id)
     }
 
@@ -280,6 +284,22 @@ class Dusk(
         session.streamState.collect { s ->
             if (s is StreamState.Live) rewalks = 0
             if (s == StreamState.Refused) scope.launch { streamRefused(session) }
+        }
+    }
+
+    /** A sleeping cloud can be woken from anywhere (another phone, the desktop, a routine): look now and then, and go live once it answers. */
+    private suspend fun watchAsleep(asleep: PlaceState.Asleep) {
+        while (true) {
+            delay(ASLEEP_CHECK_MS)
+            if (!foreground) continue
+            val awake = try {
+                asleep.session.api.send("GET", "/api/auth/session", background = true, timeoutMs = REVOKE_MS)
+                true
+            } catch (_: DuskException) { false }
+            if (!awake) continue
+            // the walk closes this session's scope, so it runs outside it
+            scope.launch { if (_state.value === asleep) connect(asleep.record.id) }
+            return
         }
     }
 
@@ -315,7 +335,7 @@ class Dusk(
         } ?: return null
         val failed = CoroutineExceptionHandler { _, e -> Log.e(TAG, "side session task failed", e) }
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1) + failed)
-        val session = PlaceSession(record, api, scope, prefs, DeviceAdopt(deviceName.take(100), "android", appVersion, places.installId()))
+        val session = PlaceSession(record, api, scope, prefs, DeviceAdopt(deviceName.take(100), "android", appVersion, places.installId()), aiAllowed)
         return try {
             block(session)
         } finally {
@@ -488,7 +508,7 @@ class Dusk(
         sessionScope = scope
         val device = DeviceAdopt(deviceName.take(100), "android", appVersion, places.installId())
         val home = cachedHome.value?.takeIf { it.placeId == record.id }?.home
-        return PlaceSession(record, api, scope, prefs, device, cache(record.id), home)
+        return PlaceSession(record, api, scope, prefs, device, aiAllowed, cache(record.id), home)
     }
 
     private fun closeSession() {
@@ -504,6 +524,7 @@ class Dusk(
     companion object {
         private const val TAG = "Dusk"
         private const val REVOKE_MS = 5_000L
+        private const val ASLEEP_CHECK_MS = 10_000L
         private const val PRELOAD_THREADS = 8
         private const val REMOTE_FORGET_MS = 15_000L
         private const val MAX_REWALKS = 1
@@ -525,7 +546,7 @@ class Dusk(
                 is PlaceState.Gone -> record.id
             }
 
-        fun create(context: Context, appVersion: String): Dusk {
+        fun create(context: Context, appVersion: String, aiAllowed: () -> Boolean): Dusk {
             val app = context.applicationContext
             val prefs = DataStoreKeyValueStore(app)
             val secrets = KeystoreSecretStore(app)
@@ -536,6 +557,7 @@ class Dusk(
                 pushTokens = FcmTokenSource(app),
                 pushAllowed = { app.getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() == true },
                 previewKey = previews::publicKey,
+                aiAllowed = aiAllowed,
                 cacheDir = app.cacheDir,
             )
         }

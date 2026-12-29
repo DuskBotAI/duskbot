@@ -45,6 +45,8 @@ data class ThreadState(
     val loaded: Boolean = false,
     val loading: Boolean = false,
     val loadingOlder: Boolean = false,
+    /** The last page of older rows didn't come; the chat offers it again instead of asking on its own without end. */
+    val olderFailed: Boolean = false,
     val hasMore: Boolean = false,
     val activeLeafId: String? = null,
     /** The active branch, oldest first, every row (hidden ones too). */
@@ -239,38 +241,59 @@ class ChatRepository(
         val d = dataOf(threadId)
         if (botId != null) d.botId = botId
         val known = d.byId.toMap()
+        val older = olderThan(page, known)
+        val moreBefore = d.hasMore
         d.byId.clear()
+        older.forEach { d.byId[it.id] = it }
         page.messages.forEach { d.byId[it.id] = it }
         // keep newer rows that arrived over the stream while the page was in flight
         known.values.filter { it.id !in d.byId && (it.at >= (page.messages.lastOrNull()?.at ?: 0)) }.forEach { d.byId[it.id] = it }
         d.leaf = page.activeLeafId ?: d.leaf
-        d.hasMore = page.hasMore == true
+        d.hasMore = if (older.isEmpty()) page.hasMore == true else moreBefore
         page.messages.forEach { m -> m.sendId?.let { settle(d, it) } }
         d.fetched = true
         publish(d, loaded = true)
     }
 
-    suspend fun loadOlder(threadId: String, limit: Int = 50) {
+    /**
+     * Brings the page before the oldest loaded row. The place counts rows, and most rows of a working bot are steps the
+     * chat never draws, so a page can hold nothing to show: it goes on, in bigger pages, until [atLeast] more rows are
+     * drawn or the thread ends. Rows show as each page lands.
+     */
+    suspend fun loadOlder(threadId: String, limit: Int = 50, atLeast: Int = OLDER_ROWS) {
         val d = dataOf(threadId)
-        val state = flow(threadId).value
-        if (!d.hasMore || state.loadingOlder) return
-        val oldest = branchOf(d).firstOrNull()?.id ?: return
-        flow(threadId).update { it.copy(loadingOlder = true) }
+        lock.withLock {
+            if (!d.hasMore || flow(threadId).value.loadingOlder) return
+            flow(threadId).update { it.copy(loadingOlder = true, olderFailed = false) }
+        }
+        var size = limit.coerceIn(1, MAX_PAGE)
+        var going = true
         try {
-            val page = api.get<HistoryPage>("/api/threads/$threadId/messages", mapOf("limit" to limit.coerceIn(1, 200).toString(), "before" to oldest))
-            lock.withLock {
-                val merged = LinkedHashMap<String, WireMessage>()
-                page.messages.forEach { merged[it.id] = it }
-                merged.putAll(d.byId)
-                d.byId.clear(); d.byId.putAll(merged)
-                d.hasMore = page.hasMore == true
-                publish(d)
+            val had = lock.withLock { drawn(d) }
+            while (going) {
+                val oldest = lock.withLock { branchOf(d).firstOrNull()?.id } ?: break
+                val page = api.get<HistoryPage>("/api/threads/$threadId/messages", mapOf("limit" to size.toString(), "before" to oldest))
+                lock.withLock {
+                    val merged = LinkedHashMap<String, WireMessage>()
+                    page.messages.forEach { merged[it.id] = it }
+                    merged.putAll(d.byId)
+                    d.byId.clear(); d.byId.putAll(merged)
+                    // a page that moves the start nowhere would be asked for again without end
+                    d.hasMore = page.hasMore == true && branchOf(d).firstOrNull()?.id != oldest
+                    going = d.hasMore && drawn(d) - had < atLeast
+                    publish(d, older = going)
+                }
+                size = MAX_PAGE
             }
         } catch (e: DuskException) {
-            flow(threadId).update { it.copy(loadingOlder = false, error = e) }
+            flow(threadId).update { it.copy(olderFailed = true) }
             throw e
+        } finally {
+            flow(threadId).update { if (it.loadingOlder) it.copy(loadingOlder = false) else it }
         }
     }
+
+    private fun drawn(d: Data): Int = branchOf(d).count { ChatRows.draws(it, d.botId) }
 
     /**
      * Sends at once with a client `sendId`: the row shows immediately, the place dedupes a repeat of the same id, and a
@@ -560,8 +583,10 @@ class ChatRepository(
     }
 
     /** Answers a card from outside the chat (a notification's reply): `behavior` is allow, deny or answer. */
-    suspend fun respond(threadId: String, requestId: String, behavior: String, message: String? = null): OkAnswer =
-        api.json<RespondBody, OkAnswer>("POST", "/api/threads/$threadId/respond", RespondBody(requestId, behavior, message))
+    suspend fun respond(threadId: String, requestId: String, behavior: String, message: String? = null): OkAnswer {
+        if (!message.isNullOrEmpty()) api.requireAiAllowed()
+        return api.json<RespondBody, OkAnswer>("POST", "/api/threads/$threadId/respond", RespondBody(requestId, behavior, message))
+    }
 
     /** Live frames that touch transcripts or turns. */
     suspend fun apply(frame: ServerFrame) {
@@ -622,8 +647,8 @@ class ChatRepository(
     }
 
 
-    private fun publish(d: Data, loaded: Boolean? = null, error: DuskException? = null) {
-        flow(d.threadId).update { stateOf(d, it, loaded, error) }
+    private fun publish(d: Data, loaded: Boolean? = null, error: DuskException? = null, older: Boolean? = null) {
+        flow(d.threadId).update { was -> stateOf(d, was, loaded, error).let { if (older == null) it else it.copy(loadingOlder = older) } }
         if (d.fetched) cache?.saveThread(d.threadId, branchOf(d).filterNot { it.id.startsWith("local:") }, d.hasMore, d.leaf?.takeUnless { it.startsWith("local:") })
     }
 
@@ -644,6 +669,10 @@ class ChatRepository(
     }
 
     companion object {
+        /** The most rows the place answers in one page (MESSAGE_PAGE_MAX). */
+        private const val MAX_PAGE = 200
+        /** Drawn rows one ask for older history brings, about a screen and a half. */
+        const val OLDER_ROWS = 12
         const val OUTBOX_MAX_AGE_MS = 24 * 60 * 60_000L
         const val OUTBOX_MAX_TRIES = 6
         /** A failed send stays offered for Retry this long, then leaves the outbox. */
@@ -667,6 +696,25 @@ class ChatRepository(
             return stateOf(d, ThreadState(threadId), loaded = true).copy(cached = true)
         }
 
+        /**
+         * The rows already here that come right before [page], oldest first: what the person scrolled back to stays when
+         * the newest page is read again. Empty when the page doesn't reach them, since rows between would be missing.
+         */
+        private fun olderThan(page: HistoryPage, known: Map<String, WireMessage>): List<WireMessage> {
+            val first = page.messages.firstOrNull() ?: return emptyList()
+            if (page.hasMore != true) return emptyList()
+            if (first.parentId == null) return if (first.id in known) known.values.filter { it.at < first.at }.sortedBy { it.at } else emptyList()
+            val inPage = page.messages.mapTo(HashSet()) { it.id }
+            val chain = ArrayList<WireMessage>()
+            var cursor = known[first.parentId]
+            while (cursor != null && inPage.add(cursor.id)) {
+                chain += cursor
+                cursor = cursor.parentId?.let { known[it] }
+            }
+            chain.reverse()
+            return chain
+        }
+
         private fun branchOf(d: Data): List<WireMessage> {
             val leaf = d.leaf?.let { d.byId[it] }
             val linked = d.byId.values.any { it.parentId != null }
@@ -685,14 +733,14 @@ class ChatRepository(
         private fun stateOf(d: Data, it: ThreadState, loaded: Boolean? = null, error: DuskException? = null): ThreadState {
             val branch = branchOf(d)
             val botId = d.botId
-            val visible = if (botId == null) branch else branch.filterNot { ChatRows.hidden(it, botId) }
+            val unanswered = ChatRows.unanswered(branch)?.id
+            val visible = if (botId == null) branch else branch.filterNot { it.id != unanswered && ChatRows.hidden(it, botId) }
             val landed = branch.mapNotNullTo(HashSet()) { it.sendId }
             val pending = d.pending.values.filter { it.sendId !in landed }
             return it.copy(
                 botId = botId ?: it.botId,
                 loaded = loaded ?: it.loaded,
                 loading = if (loaded == true) false else it.loading,
-                loadingOlder = false,
                 hasMore = d.hasMore,
                 activeLeafId = d.leaf,
                 branch = branch,

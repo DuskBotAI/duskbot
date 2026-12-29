@@ -49,11 +49,20 @@ class DiskCacheTest {
         assertNull(fresh.peekThread("th/1"))
         val read = fresh.loadThread("th/1")
         assertNotNull(read)
-        assertEquals(DiskCache.ROWS, read!!.messages.size)
+        assertEquals(DiskCache.SHOWN, read!!.messages.size)
         assertEquals("m21", read.messages.first().id)
         assertTrue(read.hasMore)
         assertEquals("m60", read.activeLeafId)
         assertNotNull(fresh.peekThread("th/1"))
+    }
+
+    @Test fun aThreadFullOfStepsKeepsEnoughToRead() = runBlocking {
+        val cache = DiskCache(dir, io)
+        val rows = (1..600).map { i -> if (i % 15 == 0) msg("m$i", at = i.toLong()) else WireMessage(id = "s$i", role = "bot", kind = "activity", at = i.toLong(), tool = bot.dusk.core.model.ToolInfo("Read")) }
+        cache.saveThread("steps", rows, hasMore = false, activeLeafId = "m600")
+        val kept = cache.peekThread("steps")!!.messages
+        assertTrue(kept.size <= DiskCache.ROWS)
+        assertTrue(kept.count { it.kind == "text" } > 20)
     }
 
     @Test fun homeRoundTripsWithPreviews() = runBlocking {

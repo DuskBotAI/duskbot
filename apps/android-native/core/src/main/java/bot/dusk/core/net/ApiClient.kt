@@ -39,6 +39,11 @@ class ApiClient(
     val streamHttp: OkHttpClient = HttpClients.stream,
     private val onClose: (() -> Unit)? = null,
 ) {
+    /** Asked before anything of the person's goes to an AI ([AiGate]); a place's session sets it. */
+    @Volatile var aiAllowed: () -> Boolean = { true }
+
+    fun requireAiAllowed() { if (!aiAllowed()) throw DuskException.ConsentNeeded() }
+
     /** Lets go of what the route holds (a relay channel); a plain https route holds nothing. */
     fun close() { onClose?.invoke() }
 
@@ -65,6 +70,7 @@ class ApiClient(
         background: Boolean = false,
         timeoutMs: Long? = null,
     ): RawAnswer {
+        if (AiGate.guards(method, path)) requireAiAllowed()
         val url = url(path, query)
         Cleartext.check(url)
         val request = request(url, background).method(method, body ?: if (method == "GET" || method == "HEAD") null else EMPTY_JSON).build()

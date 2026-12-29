@@ -1,5 +1,6 @@
 package bot.dusk.core.storage
 
+import bot.dusk.core.chat.ChatRows
 import bot.dusk.core.model.HistoryPage
 import bot.dusk.core.model.WireBot
 import bot.dusk.core.model.WireGroup
@@ -50,10 +51,13 @@ class DiskCache(private val root: File, private val io: CoroutineScope) {
     fun loadThread(threadId: String): Thread? =
         threads[threadId] ?: read(threadFile(threadId), Thread.serializer())?.also { threads.putIfAbsent(threadId, it) }
 
-    /** Keeps the newest [ROWS] rows of a thread's branch, oldest first. */
+    /** Keeps the end of a thread's branch, oldest first: enough for [SHOWN] drawn rows, at most [ROWS] in all. */
     fun saveThread(threadId: String, branch: List<WireMessage>, hasMore: Boolean, activeLeafId: String?) {
         val kept = branch.filter { it.secret == null && it.signIn == null }
-        val rows = kept.takeLast(ROWS)
+        var shown = 0
+        var from = kept.size
+        while (from > 0 && kept.size - from < ROWS && shown < SHOWN) { from--; if (ChatRows.draws(kept[from], null)) shown++ }
+        val rows = kept.subList(from, kept.size).toList()
         if (rows.isEmpty()) return
         val thread = Thread(rows, hasMore || rows.size < kept.size, activeLeafId)
         if (threads[threadId] == thread) return
@@ -98,8 +102,10 @@ class DiskCache(private val root: File, private val io: CoroutineScope) {
     }
 
     companion object {
-        /** Rows kept per thread: a screenful and some scroll-back. */
-        const val ROWS = 40
+        /** Drawn rows kept per thread: a screenful and some scroll-back. */
+        const val SHOWN = 40
+        /** Rows kept per thread with the steps between them, which a working bot leaves by the dozen. */
+        const val ROWS = 400
         const val MAX_THREADS = 24
         private const val HOME = "home.json"
         private const val HOME_WAIT_MS = 800L

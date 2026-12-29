@@ -2,6 +2,12 @@ package bot.dusk.core.chat
 
 import bot.dusk.core.model.OptionCard
 import bot.dusk.core.model.WireMessage
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
 
 /**
  * Which transcript rows the chat draws: a port of `hiddenChatRow` (src/components/ChatView.tsx) and the helpers it calls.
@@ -55,6 +61,35 @@ object ChatRows {
                 else -> m.attachments.isNullOrEmpty() && isPureLeakedBotText(m.text)
             }
         }
+    }
+
+    /**
+     * The failed turn nothing came after: its reply never came, and no other row says so. The desktop says it in a card
+     * over the composer; the phone keeps the row. Null once anyone wrote after it.
+     */
+    fun unanswered(branch: List<WireMessage>): WireMessage? {
+        val last = branch.lastOrNull { m -> m.role == "user" || (m.kind != "digest" && m.kind != "activity") || m.tool?.name?.let(::failedTurnCause) != null } ?: return null
+        return last.takeIf { it.kind == "activity" && !isCancelledTranscriptRow(it) }
+    }
+
+    /** What a row this app can't answer asks for, while it waits: a secret, a sign-in, an app to connect. Null otherwise. */
+    fun waitingElsewhere(m: WireMessage): String? {
+        fun JsonElement?.word(key: String) = ((this as? JsonObject)?.get(key) as? JsonPrimitive)?.contentOrNull?.trim()?.ifEmpty { null }
+        fun JsonElement?.any(vararg keys: String) = keys.any { k -> (this as? JsonObject)?.get(k).let { it != null && it !is JsonNull && (it as? JsonPrimitive)?.booleanOrNull != false } }
+        return when (m.kind) {
+            "secret" -> m.secret.takeUnless { it.any("provided", "dismissed", "superseded", "stopped") }?.let { it.word("label") ?: "Your bot needs you" }
+            "signin" -> m.signIn.takeUnless { it.any("done", "cancelled", "superseded", "stopped", "answeredInChat") }?.let { s -> s.word("site")?.let { "Sign in to $it" } ?: "Your bot needs you" }
+            "connector" -> m.connector.takeUnless { it.any("dismissed", "superseded", "stopped") || it.word("status") == "connected" }
+                ?.let { s -> (s.word("label") ?: s.word("slug"))?.let { "Connect $it" } ?: "Your bot needs you" }
+            else -> null
+        }
+    }
+
+    /** Whether the phone's chat has anything to draw for [m]; most rows of a working bot are steps it never shows. */
+    fun draws(m: WireMessage, botId: String?): Boolean {
+        if (botId != null && hidden(m, botId)) return false
+        return !m.attachments.isNullOrEmpty() || m.card != null || waitingElsewhere(m) != null ||
+            (if (m.role == "user") m.text else botTextForDisplay(m.text)).orEmpty().isNotBlank()
     }
 
     fun richRowKind(m: WireMessage): String = when {

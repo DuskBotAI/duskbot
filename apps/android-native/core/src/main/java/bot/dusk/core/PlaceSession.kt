@@ -34,10 +34,14 @@ class PlaceSession(
     private val scope: CoroutineScope,
     prefs: KeyValueStore,
     device: DeviceAdopt,
+    /** Whether the person allowed their words and files to go to the AI of this place. */
+    private val aiAllowed: () -> Boolean,
     /** This place's disk cache, and the home list read from it, so the session starts with the list on screen. */
     cache: DiskCache? = null,
     cachedHome: DiskCache.Home? = null,
 ) {
+    init { api.aiAllowed = aiAllowed }
+
     val home = HomeRepository(api, cache, cachedHome)
     val chats = ChatRepository(api, scope, prefs, record.id, cache = cache)
     val models = ModelsRepository(api)
@@ -95,7 +99,8 @@ class PlaceSession(
                     chats.forgetLive()
                     scope.launch { refreshAfterGap() }
                 }
-                scope.launch { chats.flushOutbox() }
+                // what waits stays waiting, not failed, while sharing with the AI is off
+                if (aiAllowed()) scope.launch { chats.flushOutbox() }
             }
             is ServerFrame.Notify -> _notifications.tryEmit(frame)
             is ServerFrame.NotificationsRead -> inbox.readElsewhere(frame.ids)

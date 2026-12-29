@@ -123,6 +123,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import bot.dusk.core.Dusk
+import bot.dusk.core.chat.AskDesk
 import bot.dusk.core.chat.SendStatus
 import bot.dusk.core.net.StreamState
 import bot.dusk.mobile.R
@@ -240,7 +241,8 @@ fun ChatScreen(
     var choosingModel by remember { mutableStateOf(false) }
     var computerOpen by rememberSaveable(botId) { mutableStateOf(false) }
     var profileOpen by rememberSaveable(botId) { mutableStateOf(false) }
-    var askingConsent by remember { mutableStateOf(false) }
+    // what waits for "Before you chat": it runs once sharing with the AI is allowed, and is dropped on Not now
+    var afterConsent by remember { mutableStateOf<(() -> Unit)?>(null) }
     val prefs = remember { PhonePrefs.get(context) }
     val consent by prefs.aiConsent.collectAsStateWithLifecycle()
     val models by vm.models.collectAsStateWithLifecycle()
@@ -268,7 +270,7 @@ fun ChatScreen(
     var sendingNow by remember { mutableStateOf(false) }
 
     val reactor = vm.reactor()
-    val allRows = remember(thread.rows, thread.sends, reactor) { ChatRowModel.rows(thread.rows, thread.sends, reactor) }
+    val allRows = remember(thread.rows, thread.sends, reactor, name) { ChatRowModel.rows(thread.rows, thread.sends, reactor, name) }
     // a reply landing while a send moves waits for it, so nothing relayouts under the words
     val rows = remember(allRows, motion.busy) { motion.admit(allRows) }
     // the picture or file open when the phone turned opens again once its row is back
@@ -351,7 +353,22 @@ fun ChatScreen(
             list.requestScrollToItem(0)
         } else if (moving) motion.cancel()
     }
-    fun transcript(): String = rows.joinToString("\n\n") { r -> (if (r.mine) "**You:** " else "**$name:** ") + r.text }
+    // nothing goes out before this phone allows sharing with the AI
+    fun withConsent(action: () -> Unit) { if (consent == AiConsent.Allowed) action() else { focus.clearFocus(); afterConsent = action } }
+    var cardTyping by remember { mutableStateOf(false) }
+    val askHooks = remember(vm, consent) {
+        AskHooks(
+            vm.asks, vm.admin,
+            onDecide = { card, decision -> haptics.play(if (decision == AskDesk.Decision.Deny) Haptic.Light else Haptic.Success); vm.decide(card, decision) },
+            onAnswer = { card -> withConsent { focus.clearFocus(); haptics.play(Haptic.Success); vm.answer(card) } },
+            onSettled = { vm.refresh() },
+            onTyping = { cardTyping = it },
+        )
+    }
+    val regenerate: () -> Unit = {
+        withConsent { scope.launch { if (!vm.regenerate()) failNote("Couldn't regenerate. Try again when the bot is done") } }
+    }
+    fun transcript(): String = rows.filter { it.text.isNotEmpty() }.joinToString("\n\n") { r -> (if (r.mine) "**You:** " else "**$name:** ") + r.text }
     // the hold menu's Reply and a swipe to the right both start a reply the same way
     fun startReply(row: ChatRow) {
         val plain = previewText(row.text)
@@ -361,13 +378,13 @@ fun ChatScreen(
     // a new chat of this bot, opened with the message quoted in its composer
     val continueIn: ((ChatRow) -> Unit)? = onOpenChat?.let { open ->
         { row ->
-            scope.launch {
+            withConsent { scope.launch {
                 val fresh = vm.newThread()
                 if (fresh == null) failNote("Couldn't start a new chat") else {
                     ChatDrafts.put(fresh, quoted(row.text))
                     open(botId, fresh)
                 }
-            }
+            } }
         }
     }
     LaunchedEffect(threadId) { ChatDrafts.take(threadId)?.let { draft.setTextAndPlaceCursorAtEnd(it) } }
@@ -400,7 +417,10 @@ fun ChatScreen(
             onHold = { row, bounds -> haptics.play(Haptic.Medium); focus.clearFocus(); heldLink = linkPress.take(); held = HeldMessage(row, bounds) },
             onSwipeReply = { row -> startReply(row) },
             onReplyArmed = { haptics.play(Haptic.Selection) },
-            onRetry = { vm.retry(it) },
+            onRetry = { id -> withConsent { vm.retry(id) } },
+            askHooks = askHooks,
+            onAskAgain = regenerate,
+            olderFailed = thread.olderFailed,
             onCopyCode = { copy(it) },
             onOpenImage = { haptics.play(Haptic.Light); focus.clearFocus(); viewing = it },
             onTapEmpty = { focus.clearFocus() },
@@ -487,12 +507,11 @@ fun ChatScreen(
             Composer(
                 state = draft, focusRequester = fieldFocus, botName = name, fill = fill, attachments = attachments, replyTo = replyTo, haptics = haptics,
                 onSend = {
-                    // nothing goes out before this phone allows sharing with the AI; Allow sends what was held
-                    if (consent != AiConsent.Allowed) askingConsent = true else send()
+                    withConsent(::send)
                 },
-                onAdd = { uris, temporary -> vm.add(uris, temporary) },
+                onAdd = { uris, temporary -> withConsent { vm.add(uris, temporary) } },
                 onRemove = vm::remove,
-                onRetry = vm::retryUpload,
+                onRetry = { id -> withConsent { vm.retryUpload(id) } },
                 onCancelReply = { replyTo = null },
                 onVoice = { haptics.play(Haptic.Light); onVoice() },
                 modifier = Modifier.fillMaxWidth().onSizeChanged { chrome.bottom = it.height }
@@ -525,12 +544,10 @@ fun ChatScreen(
                 ) else buildList {
                     if (landed) add(HoldAction("Reply", R.drawable.chat_reply) { startReply(row) })
                     if (row.mine && landed && !working && row.text.isNotEmpty() && row.attachments.isEmpty()) {
-                        add(HoldAction("Edit", R.drawable.onb_ic_edit) { editing = row })
+                        add(HoldAction("Edit", R.drawable.onb_ic_edit) { withConsent { editing = row } })
                     }
                     if (!row.mine && row.id == lastBotTextId && !working && canRegenerate) {
-                        add(HoldAction("Regenerate", R.drawable.chat_refresh) {
-                            scope.launch { if (!vm.regenerate()) failNote("Couldn't regenerate. Try again when the bot is done") }
-                        })
+                        add(HoldAction("Regenerate", R.drawable.chat_refresh, run = regenerate))
                     }
                     if (row.text.isNotEmpty()) {
                         add(HoldAction("Copy", R.drawable.chat_copy, group = 1) { copy(row.text) })
@@ -547,6 +564,9 @@ fun ChatScreen(
                         add(HoldAction(if (isPinned) "Unpin" else "Pin", if (isPinned) R.drawable.home_keep_off else R.drawable.home_keep, group = 2) {
                             scope.launch { if (!vm.pin(if (isPinned) null else row.id)) failNote(if (isPinned) "Couldn't unpin it. Try again" else "Couldn't pin it. Try again") }
                         })
+                    }
+                    if (!row.mine && landed && row.text.isNotEmpty()) {
+                        add(HoldAction("Report this reply", R.drawable.settings_ic_feedback, group = 3) { if (!ReplyReport.send(context, row.id, row.text)) failNote(ReplyReport.COPIED) })
                     }
                     if (!working && canDeleteFrom(row, thread.branch)) add(HoldAction("Delete from here down", R.drawable.onb_ic_delete, group = 3) { deleting = row })
                 },
@@ -626,8 +646,8 @@ fun ChatScreen(
     if (choosingModel) {
         ModelSheet(models, model, onRetry = { vm.loadModels() }, onPick = { vm.selectModel(it, busy = working) }, onDismiss = { choosingModel = false })
     }
-    if (askingConsent) {
-        AiConsentSheet(dusk.places.active?.label, providers = null) { allowed -> askingConsent = false; if (allowed) send() }
+    afterConsent?.let { action ->
+        AiConsentSheet(dusk.places.active?.label, providers = null) { allowed -> afterConsent = null; if (allowed) action() }
     }
 
     // opened, or a reply landed while it shows: the home row reads as read at once (collection pauses in the background)
@@ -648,7 +668,7 @@ fun ChatScreen(
 
     // opening the keyboard jumps to the newest row
     val imeVisible = WindowInsets.isImeVisible
-    LaunchedEffect(imeVisible) { if (imeVisible) list.requestScrollToItem(0) }
+    LaunchedEffect(imeVisible) { if (imeVisible && !cardTyping) list.requestScrollToItem(0) }
 }
 
 /** A message carried into a new chat: quoted, with a line left for what to ask next. */
@@ -1018,6 +1038,9 @@ private fun Transcript(
     onSwipeReply: (ChatRow) -> Unit,
     onReplyArmed: () -> Unit,
     onRetry: (String) -> Unit,
+    askHooks: AskHooks,
+    onAskAgain: () -> Unit,
+    olderFailed: Boolean,
     onCopyCode: (String) -> Unit,
     onOpenImage: (RowAttachment) -> Unit,
     onTapEmpty: () -> Unit,
@@ -1084,7 +1107,8 @@ private fun Transcript(
     LaunchedEffect(dragged) { if (dragged) onTapEmpty() }
     // the oldest row in view asks for the page before it
     val nearTop by remember { derivedStateOf { list.layoutInfo.visibleItemsInfo.lastOrNull()?.index?.let { it >= list.layoutInfo.totalItemsCount - 3 } == true } }
-    LaunchedEffect(nearTop, hasMore) { if (nearTop && hasMore && !loadingOlder) vm.loadOlder() }
+    // asked again when a page lands and its start is still in view; one that failed waits for the person's tap
+    LaunchedEffect(nearTop, hasMore, loadingOlder, olderFailed) { if (nearTop && hasMore && !loadingOlder && !olderFailed) vm.loadOlder() }
 
     follow.scope = rememberCoroutineScope()
     follow.reduceMotion = reduceMotion
@@ -1138,7 +1162,7 @@ private fun Transcript(
         Column(
             Modifier
                 .fillMaxWidth()
-                .swipeToReply(pull, enabled = heldKey == null && row.landed, mine = row.mine, reduceMotion = reduceMotion, onArm = { armed() }, onReply = { swipeReply(current) })
+                .swipeToReply(pull, enabled = heldKey == null && row.landed && row.bubble, mine = row.mine, reduceMotion = reduceMotion, onArm = { armed() }, onReply = { swipeReply(current) })
                 .rowTime(times, sentAt, timeMeasurer, timeStyle)
                 .then(if (fresh && row.mine) Modifier.markFirstDraw("bubble") else Modifier)
                 .then(if (row.key == trackKey) Modifier.followTrack(follow, row.key) else Modifier)
@@ -1152,7 +1176,8 @@ private fun Transcript(
             horizontalAlignment = if (row.mine) Alignment.End else Alignment.Start,
         ) {
             if (row.sessionStart) SessionTime(row.at, Modifier.align(Alignment.CenterHorizontally))
-            MessageBubble(
+            if (!row.bubble) CardRow(row, name, askHooks, if (row.key == newestKey && !working) onAskAgain else null, Modifier.entrance(entrance))
+            else MessageBubble(
                 row, fill, onOpenImage = onOpenImage, onCopyCode = onCopyCode,
                 modifier = (if (row.mine) userWidth else botWidth)
                     .replyPull(pull, row.mine)
@@ -1206,12 +1231,31 @@ private fun Transcript(
             }
             if (hasMore) {
                 item(key = "older", contentType = "older") {
-                    Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
-                        if (loadingOlder) bot.dusk.mobile.ui.composer.WorkingDots(c.inkTertiary)
-                    }
+                    OlderRows(loadingOlder, olderFailed) { vm.loadOlder() }
                 }
             }
         }
+    }
+}
+
+/** A row that is a card or a notice, in a chat or a room. [onAskAgain] is offered on a reply that never came. */
+@Composable
+internal fun CardRow(row: ChatRow, name: String, hooks: AskHooks, onAskAgain: (() -> Unit)?, modifier: Modifier = Modifier) {
+    row.ask?.let { AskCardView(it, name, hooks, modifier) }
+    row.waiting?.let { WaitingElsewhere(it, modifier) }
+    row.failed?.let { FailedReply(name, it.resetsAt, onAskAgain, modifier) }
+}
+
+/** The top of the loaded history: dots while the page before it loads, or the way to ask for it again. */
+@Composable
+internal fun OlderRows(loading: Boolean, failed: Boolean, onRetry: () -> Unit) {
+    val c = chatColors
+    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
+        if (loading) bot.dusk.mobile.ui.composer.WorkingDots(c.inkTertiary)
+        else if (failed) Text(
+            "Earlier messages didn't load. Try again", style = ChatBase.copy(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, color = c.inkSecondary),
+            modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button, onClick = onRetry).heightIn(min = ChatDims.touch).padding(horizontal = 12.dp, vertical = 13.dp),
+        )
     }
 }
 

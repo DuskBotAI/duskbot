@@ -11,6 +11,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import bot.dusk.core.Dusk
+import bot.dusk.core.chat.AskCard
+import bot.dusk.core.chat.AskDesk
 import bot.dusk.core.chat.LiveReply
 import bot.dusk.core.chat.QueuedSend
 import bot.dusk.core.chat.SteerResult
@@ -25,6 +27,7 @@ import bot.dusk.core.model.ServerFrame
 import bot.dusk.core.model.WireBot
 import bot.dusk.core.net.DuskException
 import bot.dusk.core.net.StreamState
+import bot.dusk.mobile.DuskApplication
 import bot.dusk.mobile.ui.composer.ComposerAttachment
 import bot.dusk.mobile.ui.fromSession
 import bot.dusk.mobile.ui.profile.conversationsOf
@@ -82,6 +85,20 @@ class ChatViewModel(private val dusk: Dusk, val botId: String, val threadId: Str
 
     private val uploadBytes = HashMap<String, ByteArray>()
     private val uploadJobs = HashMap<String, Job>()
+
+    /** The person's answers to this chat's cards. */
+    val asks = AskDesk { dusk.session?.api }
+    private val appScope = (app as DuskApplication).appScope
+
+    /** This phone holds the owner's rights on the place, so it may keep a command for good. */
+    val admin: Boolean get() = dusk.places.active?.capabilities?.settingsWrite == true
+
+    // both run on the app's scope: leaving the chat never cuts an answer off halfway
+    fun decide(card: AskCard, decision: AskDesk.Decision, inRoom: Boolean = false) = appScope.launch {
+        val asker = if (inRoom) card.askerId else botId
+        asks.decide(card, decision, threadId, asker, inRoom, dusk.homeNow().bots.firstOrNull { it.id == asker }?.alwaysAllow.orEmpty())
+    }
+    fun answer(card: AskCard) = appScope.launch { asks.answer(card, threadId) }
 
     init {
         refresh()

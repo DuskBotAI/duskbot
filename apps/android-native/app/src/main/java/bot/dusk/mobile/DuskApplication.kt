@@ -9,6 +9,8 @@ import bot.dusk.core.Dusk
 import bot.dusk.mobile.system.SystemSurfaces
 import bot.dusk.mobile.ui.shell.Presence
 import bot.dusk.mobile.ui.shell.duskImageLoader
+import bot.dusk.mobile.ui.settings.AiConsent
+import bot.dusk.mobile.ui.settings.PhonePrefs
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -24,7 +26,7 @@ class DuskApplication : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
-        dusk = Dusk.create(this, BuildConfig.VERSION_NAME)
+        dusk = Dusk.create(this, BuildConfig.VERSION_NAME, aiAllowed = { PhonePrefs.get(this).aiConsent.value == AiConsent.Allowed })
         bot.dusk.mobile.ui.settings.applySavedLanguage(this)
         appScope.launch { runCatching { dusk.start() }.onFailure { Log.w(TAG, "start failed", it) } }
         Presence.start(dusk, appScope)

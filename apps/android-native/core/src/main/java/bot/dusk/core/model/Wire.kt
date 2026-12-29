@@ -72,6 +72,8 @@ data class WireBot(
     // an object on the wire (the default-bot marker and its settings), not a flag
     val defaultBot: JsonElement? = null,
     val approvalMode: String? = null,
+    /** What the bot no longer asks about ("Always allow"). */
+    val alwaysAllow: List<String>? = null,
     // present only on snapshot / switch answers
     val messages: List<WireMessage>? = null,
     val hasMore: Boolean? = null,
@@ -201,6 +203,22 @@ data class OptionCard(
     val modelRequest: JsonElement? = null,
     val teamSetupRequest: JsonObject? = null,
     val teamMemoryRequest: JsonElement? = null,
+    val mcpRequest: JsonElement? = null,
+    val accessRequest: JsonElement? = null,
+    val outboundRequest: JsonElement? = null,
+    val purchase: JsonElement? = null,
+    val email: JsonElement? = null,
+    val messageReview: JsonElement? = null,
+    val yourComputer: JsonElement? = null,
+    val appAction: JsonElement? = null,
+    val commandAllowlist: JsonElement? = null,
+    val allowKey: String? = null,
+    val allowTask: JsonElement? = null,
+    val allowSession: JsonElement? = null,
+    val fixedOptions: JsonElement? = null,
+    val heldCode: String? = null,
+    val undone: JsonElement? = null,
+    val answeredBy: JsonElement? = null,
 )
 
 @Serializable
@@ -357,7 +375,16 @@ data class TruncateAnswer(val ok: Boolean = false, val activeLeafId: String? = n
 
 /** `POST /api/threads/:threadId/respond`: an approval or a question answered. */
 @Serializable
-data class RespondBody(val requestId: String, val behavior: String, val message: String? = null)
+data class RespondBody(
+    val requestId: String,
+    val behavior: String,
+    val message: String? = null,
+    /** The provider stops asking about this for the session or the task. */
+    val always: Boolean? = null,
+    /** Exactly this command stops asking for this bot in this folder. */
+    val rememberCommand: Boolean? = null,
+    val reviewedSha256: String? = null,
+)
 
 /** `POST /api/threads/:t/messages/:m/file`: the bytes of a file that message shares. */
 @Serializable

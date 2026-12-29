@@ -107,7 +107,7 @@ class CoreReviewFixesTest {
 
     @Test fun backgroundWakeLoadsTheSnapshotButNeverOpensTheStream() = runBlocking {
         place()
-        val dusk = Dusk(store, store, "1.0", "Pixel")
+        val dusk = Dusk(store, store, "1.0", "Pixel", aiAllowed = { true })
         dusk.places.save(record("p1"), "tok")
         dusk.connect("p1")
         val session = (dusk.state.value as PlaceState.Ready).session
@@ -126,7 +126,7 @@ class CoreReviewFixesTest {
 
     @Test fun connectingInFrontGoesLiveAtOnce() = runBlocking {
         place()
-        val dusk = Dusk(store, store, "1.0", "Pixel")
+        val dusk = Dusk(store, store, "1.0", "Pixel", aiAllowed = { true })
         dusk.setForeground(true)
         dusk.places.save(record("p1"), "tok")
         dusk.connect("p1")
@@ -147,7 +147,7 @@ class CoreReviewFixesTest {
 
     @Test fun streamRefusedMidSessionRewalksAndSettlesOnRefused() = runBlocking {
         place(session = { n -> if (n == 1) json(200, """{"kind":"session"}""") else json(401, """{"error":"unauthorized"}""") }, events = { json(401, """{"error":"unauthorized"}""") })
-        val dusk = Dusk(store, store, "1.0", "Pixel")
+        val dusk = Dusk(store, store, "1.0", "Pixel", aiAllowed = { true })
         dusk.setForeground(true)
         dusk.places.save(record("p1"), "tok")
         dusk.connect("p1")
@@ -158,7 +158,7 @@ class CoreReviewFixesTest {
 
     @Test fun aPlaceThatPassesTheSessionCheckButRefusesTheStreamDoesNotLoop() = runBlocking {
         place(events = { json(401, """{"error":"unauthorized"}""") })
-        val dusk = Dusk(store, store, "1.0", "Pixel")
+        val dusk = Dusk(store, store, "1.0", "Pixel", aiAllowed = { true })
         dusk.setForeground(true)
         dusk.places.save(record("p1"), "tok")
         dusk.connect("p1")
@@ -196,7 +196,7 @@ class CoreReviewFixesTest {
 
     @Test fun anUnreadableTokenIsUnreachableNotRefused() = runBlocking {
         val secrets = HiccupSecrets()
-        val dusk = Dusk(store, secrets, "1.0", "Pixel")
+        val dusk = Dusk(store, secrets, "1.0", "Pixel", aiAllowed = { true })
         dusk.places.save(record("p1"), "tok")
         secrets.down = true
         dusk.connect("p1")
@@ -213,7 +213,7 @@ class CoreReviewFixesTest {
 
     @Test fun removingAPlaceStillForgetsItWhenTheKeystoreHiccups() = runBlocking {
         val secrets = HiccupSecrets()
-        val dusk = Dusk(store, secrets, "1.0", "Pixel")
+        val dusk = Dusk(store, secrets, "1.0", "Pixel", aiAllowed = { true })
         dusk.places.save(record("p1"), "tok")
         secrets.down = true
         dusk.removePlace("p1")
@@ -346,7 +346,7 @@ class CoreReviewFixesTest {
     @Test fun removingAPlaceDeletesItsOpenedAttachmentsOnly() = runBlocking {
         val cache = Files.createTempDirectory("dusk-cache").toFile()
         try {
-            val dusk = Dusk(store, store, "1.0", "Pixel", cacheDir = cache)
+            val dusk = Dusk(store, store, "1.0", "Pixel", aiAllowed = { true }, cacheDir = cache)
             dusk.places.save(record("p1", url = "http://127.0.0.1:9"), "tok")
             val mine = Dusk.attachmentsDir(cache, "p1").resolve("m1/report.pdf").apply { parentFile!!.mkdirs(); writeText("x") }
             val other = Dusk.attachmentsDir(cache, "p2").resolve("m2/photo.png").apply { parentFile!!.mkdirs(); writeText("y") }

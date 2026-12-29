@@ -25,6 +25,9 @@ sealed class DuskException(val detail: String, cause: Throwable? = null) : Excep
     /** A 3xx: never followed, so the bearer never reaches another origin. */
     class Redirect(val status: Int) : DuskException("redirect $status refused")
 
+    /** The person has not allowed sharing with the AI; nothing was sent. */
+    class ConsentNeeded : DuskException("ai sharing not allowed")
+
     /** Worth trying again later on its own (network blip, 5xx, rate limit, sleeping cloud). */
     val retryable: Boolean
         get() = this is Network || this is Asleep || this is RateLimited || (this is Http && (status >= 500 || status == 408 || status == 425))

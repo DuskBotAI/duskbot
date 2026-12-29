@@ -16,7 +16,7 @@ class DuskStartedTest {
     private val store = MemoryKeyValueStore()
 
     @Test fun nothingSavedStartsAsNoPlace() = runBlocking {
-        val dusk = Dusk(store, store, "1.0", "Pixel")
+        val dusk = Dusk(store, store, "1.0", "Pixel", aiAllowed = { true })
         assertFalse(dusk.started.value)
         dusk.start()
         assertTrue(dusk.started.value)
@@ -24,10 +24,10 @@ class DuskStartedTest {
     }
 
     @Test fun aSavedPlaceIsNeverNoPlaceOnceStarted() = runBlocking {
-        val seed = Dusk(store, store, "1.0", "Pixel")
+        val seed = Dusk(store, store, "1.0", "Pixel", aiAllowed = { true })
         // nothing answers here: the connect walk fails, but the state never reads as nothing linked
         seed.places.save(PlaceRecord(id = "p1", environmentId = "env-p1", label = "p1", transport = "companion", origin = "http://127.0.0.1:9", via = listOf(Transport.Local("http://127.0.0.1:9")), sessionRef = PlaceStore.tokenKey("p1"), addedAt = 1, lastUsedAt = 1), "tok")
-        val dusk = Dusk(store, store, "1.0", "Pixel")
+        val dusk = Dusk(store, store, "1.0", "Pixel", aiAllowed = { true })
         var sawNoPlaceAfterStart = false
         val watch = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launchWatch(dusk) { sawNoPlaceAfterStart = true }
         dusk.start()

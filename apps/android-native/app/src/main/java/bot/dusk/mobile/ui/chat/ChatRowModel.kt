@@ -1,6 +1,7 @@
 package bot.dusk.mobile.ui.chat
 
 import androidx.compose.runtime.Immutable
+import bot.dusk.core.chat.AskCard
 import bot.dusk.core.chat.ChatRows
 import bot.dusk.core.links.LocalPaths
 import bot.dusk.core.chat.SendStatus
@@ -29,7 +30,20 @@ data class ChatRow(
     val reactions: List<ReactionChip> = emptyList(),
     /** The emoji the person put on it, if any. */
     val myReaction: String? = null,
-)
+    /** A permission or question, waiting or answered: drawn as a card in place of a bubble. */
+    val ask: AskCard? = null,
+    /** A step the bot waits on the person for that this app can't take: what it is. */
+    val waiting: String? = null,
+    /** The newest turn ended with no reply. */
+    val failed: FailedTurn? = null,
+) {
+    /** A card or a notice: nothing to hold, swipe or quote. */
+    val bubble: Boolean get() = ask == null && waiting == null && failed == null
+}
+
+/** A turn that ended with no reply; [resetsAt] is when the AI's usage limit ends, when that was the reason. */
+@Immutable
+data class FailedTurn(val resetsAt: Long?)
 
 @Immutable
 data class ReactionChip(val emoji: String, val count: Int, val mine: Boolean)
@@ -41,13 +55,14 @@ object ChatRowModel {
     private val tag = Regex("<attached-(image|file) path=\"([^\"]*)\" name=\"([^\"]*)\"\\s*/>")
     private val pasted = Regex("<pasted-text index=\"\\d+\">[\\s\\S]*?</pasted-text>")
 
-    fun rows(messages: List<WireMessage>, sends: Map<String, SendStatus>, reactor: String = "user"): List<ChatRow> {
+    fun rows(messages: List<WireMessage>, sends: Map<String, SendStatus>, reactor: String = "user", botName: String = ""): List<ChatRow> {
         var lastMine: Boolean? = null
         return messages.map { m ->
             val mine = m.role == "user"
             // only a send this phone is still holding may point at a file on the phone; a path a message names never does
             val ownPending = mine && m.id.startsWith("local:") && m.sendId != null && m.sendId in sends
-            val (stripped, found) = body(m, mine, ownPending)
+            val ask = if (mine) null else AskCard.of(m, botName)
+            val (stripped, found) = if (ask != null) "" to emptyList() else body(m, mine, ownPending)
             val row = ChatRow(
                 key = if (mine && m.sendId != null) "s:${m.sendId}" else m.id,
                 id = m.id,
@@ -60,10 +75,13 @@ object ChatRowModel {
                 at = m.at,
                 reactions = chips(m, reactor),
                 myReaction = m.reactions?.firstOrNull { it.by == reactor }?.emoji,
+                ask = ask,
+                waiting = if (mine) null else ChatRows.waitingElsewhere(m),
+                failed = m.tool?.takeIf { m.kind == "activity" && ChatRows.failedTurnCause(it.name) != null }?.let { FailedTurn(it.limitResetsAt) },
             )
             lastMine = mine
             row
-        }.filter { it.text.isNotEmpty() || it.attachments.isNotEmpty() }.let(::markSessions)
+        }.filter { it.text.isNotEmpty() || it.attachments.isNotEmpty() || !it.bubble }.let(::markSessions)
     }
 
     private data class BodyKey(val id: String, val text: String?, val attachments: Any?, val card: String?, val mine: Boolean, val ownPending: Boolean)

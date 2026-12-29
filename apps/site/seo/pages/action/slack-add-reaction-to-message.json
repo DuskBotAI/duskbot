@@ -11,7 +11,7 @@
     "claude add slack emoji reaction",
     "ai slack message acknowledgement"
   ],
-  "answer": "**connect slack in dusk bot and tell the bot which message to react to and which emoji to add.** give it permission to add reactions and set **Ask for approval** to review each change.[^1][^3] for a stock handoff, agree that `eyes` means you received the report for review. someone still needs to verify the count.",
+  "answer": "**connect slack in dusk bot, the desktop app we make.** tell the bot which message to react to and which emoji to add. give it permission to add reactions and set **Ask for approval** to review each change.[^1][^3] for a stock handoff, agree that `eyes` means you received the report for review. someone still needs to verify the count.",
   "tags": [
     "slack",
     "emoji",
@@ -30,7 +30,7 @@
   ],
   "routine": {
     "message": "every weekday at 4:45 pm in my time zone, read #stock-handoffs in slack from the previous weekday’s 4:45 pm cutoff through now. include the weekend on mondays. read every page of results. use only the slack connection.\n\nlook for completed stock reports with a location, count date and quantities. read their replies too. if any read fails, stop and tell me where. hold reports with missing details, corrections or conflicting counts for the same place and date.\n\nshow me the exact post and time for each candidate here. ask before adding eyes to each one. skip any post where my connected account already added eyes. never post a reply or approve the figures. stay quiet if there are no reports.",
-    "when": "weekdays at 4:45 pm in your time zone. keep your computer awake and dusk bot open for a local run.[^2]",
+    "when": "weekdays at 4:45 pm in your time zone. keep your computer awake and the app open for a local run.[^2]",
     "needs": "slack channel lookup, history, thread replies, reading reactions and adding a reaction through composio.[^5]",
     "output": "#stock-handoffs · friday\neast loft · 3:14 pm · count date 4 june · 8 crates\nadd eyes to this report?\n\nwest loft · 3:27 pm · hold\na reply disputes the crate count."
   },

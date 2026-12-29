@@ -8,8 +8,9 @@ import { wakeSystemControls } from "@/lib/system-control";
 import { AndroidPageBar } from "./AndroidPageBar";
 import { BAR_RANK, PushDepthContext, sheetStep, useChrome, useNativeBar, useSheetPushDepth } from "./chrome";
 import { canScroll, ownsDrag, useDrag } from "./gesture";
-import { dur, ease, prefersReducedMotion, projectRelease, settleTo, sheetNav, springPath } from "./motion";
+import { androidPage, dur, ease, prefersReducedMotion, projectRelease, settleTo, sheetNav, springPath } from "./motion";
 import { dropNativePage, popNativePage, pushNativePage, type PushedPage } from "./native-push";
+import { fadeLayers } from "./NavStack";
 import type { MobileChrome } from "./platform";
 import { BackGlyph, RoundButton } from "./RoundButton";
 import { closesOnBack, type SheetAction } from "./Sheet";
@@ -339,7 +340,8 @@ function WebSheetPush({
     if (dimRef.current) dimRef.current.style.opacity = String(Math.max(0, Math.min(1, 1 - clamped / width)));
   }, []);
 
-  const go = useCallback((target: number, velocity: number | null, onDone?: () => void) => {
+  /** `tapped`: no finger has moved the page, so Android fades it instead of sliding it the whole way. */
+  const go = useCallback((target: number, velocity: number | null, onDone?: () => void, tapped = false) => {
     const carried = runRef.current?.stop() ?? 0;
     const width = Math.max(1, window.innerWidth || widthRef.current);
     widthRef.current = width;
@@ -369,6 +371,18 @@ function WebSheetPush({
       finish();
       return;
     }
+    if (tapped && androidApp() && page && typeof page.animate === "function" && (from >= width || from <= androidPage.shift)) {
+      if (!baseRef.current) baseRef.current = underlyingSheet(page);
+      const chat = baseRef.current ? null : page.closest(".dusk-mobile")?.querySelector<HTMLElement>(":scope > .mobile-nav") ?? null;
+      const rest = () => {
+        syncBaseFor(x.get());
+        if (chat) chat.style.transform = "";
+      };
+      const fade = fadeLayers({ page, base: baseRef.current ?? chat, dim: dimRef.current }, x, pageOpacity, width, target, () => { rest(); finish(); });
+      runRef.current = { stop: () => { fade.stop(); rest(); return 0; } };
+      return;
+    }
+    pageOpacity.set(1);
     const toward = Math.sign(target - from);
     const speed = velocity ?? (carried !== 0 ? carried : toward * width * sheetNav.push);
     if (!page || typeof page.animate !== "function") {
@@ -390,7 +404,7 @@ function WebSheetPush({
       setSettled(false);
       if (poppingRef.current) {
         poppingRef.current = false;
-        go(0, null, () => setSettled(true));
+        go(0, null, () => setSettled(true), true);
         return;
       }
       baseRef.current = underlyingSheet(pageRef.current);
@@ -420,7 +434,7 @@ function WebSheetPush({
           }
           return;
         }
-        go(0, null, () => setSettled(true));
+        go(0, null, () => setSettled(true), true);
       });
       return () => { cancelAnimationFrame(frame); };
     }
@@ -448,7 +462,7 @@ function WebSheetPush({
       setLeaving(false);
       setMounted(false);
       wakeSystemControls();
-    });
+    }, true);
   }, [open, mounted, go, x, pageOpacity, clearBase, isReduced]);
 
   useEffect(() => () => {
@@ -481,6 +495,7 @@ function WebSheetPush({
     claim: (s) => s.dx > 0 && !ownsDrag(s.target) && !canScroll(s.target, pageRef.current!, "x", -1),
     onStart: () => {
       runRef.current?.stop();
+      pageOpacity.set(1);
       poppingRef.current = false;
       if (!baseRef.current) baseRef.current = underlyingSheet(pageRef.current);
       if (baseRef.current) baseRef.current.style.willChange = "transform";

@@ -107,7 +107,7 @@ function slideLayers(layers: Layers, x: MotionValue<number>, width: number, path
 
 /** A tapped page on Android: it moves a short way while it fades, and the list moves the same way with it. It starts from
  * where the page is drawn, so one turned around halfway carries on from there; `stop` leaves the page as it is drawn. */
-function fadeLayers(layers: Layers, x: MotionValue<number>, opacity: MotionValue<number>, width: number, target: number, onDone: () => void): Run {
+export function fadeLayers(layers: Layers, x: MotionValue<number>, opacity: MotionValue<number>, width: number, target: number, onDone: () => void): Run {
   const opening = target === 0;
   const { ms, fade } = opening ? androidPage.open : androidPage.close;
   const hidden = x.get() >= width;

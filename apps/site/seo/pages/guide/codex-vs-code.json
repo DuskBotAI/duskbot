@@ -1,0 +1,186 @@
+{
+  "path": "/guides/codex-vs-code",
+  "type": "guide",
+  "title": "How to install Codex in VS Code and find the sidebar",
+  "nav": "codex in vs code",
+  "h1": "how to use codex in vs code",
+  "description": "Find the official Codex extension, open a missing sidebar, sign in with the right account and review changes alongside your code.",
+  "keyword": "codex in vs code",
+  "keywords": [
+    "codex in vs code",
+    "codex vs code extension",
+    "codex vscode",
+    "codex ide extension"
+  ],
+  "tags": [
+    "codex",
+    "vs code",
+    "cursor",
+    "coding agents"
+  ],
+  "related": [
+    "/guides/install-codex-cli",
+    "/ai-plans/codex-vs-cursor",
+    "/guides/codex-config-toml"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "p-laptop",
+      "s-plug"
+    ],
+    "bubble": "where is the icon?"
+  },
+  "og_line": "open the sidebar, even without the icon.",
+  "answer": "to get codex in vs code, install **Codex – OpenAI’s coding agent** by **OpenAI** and sign in with chatgpt plus, pro, business, edu or enterprise.[^2] a separately billed api key also works.[^commands.codex-sign-in.methods][^plans.chatgpt.facts.key] some features may be unavailable with a key.[^7] codex cloud requires a chatgpt sign-in.[^commands.codex-sign-in.cloud_requirement] missing the icon? run `Codex: Open Codex Sidebar` from the command palette.[^commands.codex-vs-code.open_sidebar]",
+  "table": {
+    "h": "why isn't codex working in vs code?",
+    "cols": [
+      "problem",
+      "where to look",
+      "what to do"
+    ],
+    "rows": [
+      {
+        "label": "no codex icon",
+        "cells": [
+          "the command palette",
+          "run `Codex: Open Codex Sidebar`. if the command is missing too, confirm you've installed and enabled the openai extension"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "wrong account",
+        "cells": [
+          "the account with your chatgpt plan",
+          "sign in with the chatgpt account that has plus, pro, business, edu or enterprise"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "codex won't edit",
+        "cells": [
+          "plan mode and the permissions in **codex settings**",
+          "if you're in plan mode, use `/plan` to leave it. for a read-only session, review the permission settings. ask your administrator about any locked choices"
+        ],
+        "src": [
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "label": "chat is stuck",
+        "cells": [
+          "a pending approval or an unresponsive terminal",
+          "look for an approval request. run `git status` in the terminal, then start a new chat with a smaller task. if the terminal itself is stuck, close its panel. press `Ctrl` and the backtick key together to reopen it. run `pwd` or `git status` again"
+        ],
+        "src": [
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which codex extension should i install?",
+      "md": "**look for the publisher OpenAI and the extension id `openai.chatgpt`.**[^commands.codex-vs-code.listing][^commands.codex-vs-code.install_uri]\n\nskip look-alikes from other publishers. in the visual studio marketplace, find **Codex – OpenAI’s coding agent** and click **install**. the word `chatgpt` in the extension id is correct.[^2]\n\nfor the web listing, open this address in your browser.[^1]\n\n```text\nhttps://marketplace.visualstudio.com/items?itemName=openai.chatgpt\n```\n\non openai's setup page, click **visual studio code** to open the extension inside vs code. the link uses this address.[^commands.codex-vs-code.install_uri]\n\n```text\nvscode:extension/openai.chatgpt\n```\n\nopenai's setup guide gives an install link for each supported editor. it doesn't give a terminal command for installing the extension. the [codex cli installer](/guides/install-codex-cli) sets up the terminal version of codex.[^1][^commands.codex-install.unix_script]"
+    },
+    {
+      "h": "where is the codex sidebar?",
+      "md": "**if you can't see the codex icon, run `Codex: Open Codex Sidebar` from the command palette.**[^commands.codex-vs-code.open_sidebar]\n\nopen the command palette with `Cmd+Shift+P` on macos or `Ctrl+Shift+P` on windows or linux.[^3]\n\nyou can also give the sidebar a keyboard shortcut of its own.[^3]\n\n1. open the command palette and run **Preferences: Open Keyboard Shortcuts**.[^3]\n2. search for `chatgpt.openSidebar` in the shortcuts editor.[^3]\n3. select the pencil beside the command and enter the shortcut you want.[^3]\n\nif you'd like to keep the left side clear, move the codex panel to the right side of the editor. openai suggests that position without giving a menu path for the move.[^commands.codex-vs-code.panel_position]\n\nwant codex visible every time you start? open editor settings, search for `chatgpt.openOnStartup` and turn it on. it starts off disabled.[^commands.codex-vs-code.open_on_startup]"
+    },
+    {
+      "h": "which chatgpt plan pays for the extension?",
+      "md": "**chatgpt plus, pro, business, edu and enterprise include codex in vs code.**[^2]\n\nopenai bills api key use separately at standard api rates.[^commands.codex-sign-in.api_billing]\n\nif you want to use your subscription, choose **sign in with chatgpt** in codex.[^2]\n\nopenai lists chatgpt plus at {{plans.chatgpt.plus.month}} a month.[^plans.chatgpt.plus.month] confirm your local price before subscribing. plus includes codex in the editor and the terminal.[^plans.chatgpt.plus.tool]\n\non plus or pro, eligible requests can automatically spend your existing credits once your included allowance runs out.[^commands.codex-usage.automatic_credits] type `/status` in the sidebar to see your rate limits, or look up your [codex usage](/guides/codex-usage) before starting a longer job.[^3]"
+    },
+    {
+      "h": "how do i give codex a file or a few lines?",
+      "md": "**highlight the part you want explained before you write the prompt.** codex can use open files and selected code as context, the material it reads alongside your question.[^1]\n\nfor more control, open **Preferences: Open Keyboard Shortcuts** and look up these two commands. neither has a default shortcut.[^3]\n\n- `chatgpt.addToThread` adds the highlighted lines to the current chat.[^commands.codex-vs-code.add_selection]\n- `chatgpt.addFileToThread` adds the whole file.[^commands.codex-vs-code.add_file]\n\nsay a form accepts a blank name. select the function that validates the name and add it to the chat. try this prompt.\n\n```text\ntrace what happens when the name contains only spaces.\nshow me which condition lets it through. leave the file unchanged.\n```\n\nif you want to choose the files yourself, type `/ide-context` in the codex message box to turn automatic editor context off. use it again to turn it back on.[^commands.codex-vs-code.ide_context]"
+    },
+    {
+      "h": "how do i review what codex changed?",
+      "md": "**save a git checkpoint before you ask for edits.** the default auto preset lets codex edit files and run commands inside your project without asking first.[^agents.codex.permission_default] a checkpoint gives you a version to return to.[^1]\n\nfor the blank name example, ask codex to fix the condition and add a test for spaces. read the summary, then open the diff, the view that shows which lines changed.[^1]\n\nlook at both the validation code and the test. if codex changed unrelated form behaviour, ask it to leave that part alone in the same chat. keep the edits you want and save another git checkpoint.[^1]\n\nfor a separate code review, type `/review` in the sidebar. choose uncommitted changes to inspect work you haven't saved to git yet, or compare against a base branch to review the whole branch.[^commands.codex-vs-code.review]"
+    },
+    {
+      "h": "how do i send a task to codex cloud?",
+      "md": "**cloud work can continue while your laptop sleeps.**[^commands.codex-cloud.works_asleep] local messages and cloud chats draw from the same plan allowance.[^commands.codex-cloud.shared_usage]\n\nyou need a chatgpt sign-in.[^commands.codex-sign-in.cloud_requirement] cloud access covers eligible plus accounts, all pro tiers and supported workspaces. free and go don't include it.[^commands.codex-vs-chatgpt.cloud_access]\n\n1. in the codex sidebar, type `/` in the message box to see the available commands.[^3]\n2. enter `/cloud-environment` to choose where the task will run.[^3]\n3. if cloud execution is available, enter `/cloud` to run the chat there, then describe the work.[^commands.codex-vs-code.cloud]\n\nreturn to the chat to review the result. use `/local` when you want codex working in your local project again.[^1][^3] if the task needs particular tools or setup, see [how codex cloud environments work](/guides/codex-cloud)."
+    },
+    {
+      "h": "which settings does codex share with the cli?",
+      "md": "**the extension and the cli, the terminal version of codex, share the same agent settings.** that includes the model, reasoning effort, permissions and sandbox, which limits what codex can access.[^commands.codex-vs-code.shared_config]\n\nin the sidebar, select **gear > codex settings > open config.toml** to edit the active configuration layer.[^4] your personal defaults live in `~/.codex/config.toml` and a trusted project can override them in `.codex/config.toml` for that project.[^4]\n\nuse the [codex config.toml guide](/guides/codex-config-toml) for settings you want in both places. cloud tasks run in a managed environment and don't read your local configuration files.[^4]\n\nfor sidebar behaviour, open vs code settings and search for `@ext:openai.chatgpt` instead. the `chatgpt.*` settings belong to the editor. putting them in the shared file won't configure the extension.[^4]"
+    },
+    {
+      "h": "do i need wsl on windows?",
+      "md": "**you can run codex directly on windows.** use windows subsystem for linux version 2 (wsl2) if your project already lives in linux or needs linux tools.[^agents.codex.windows_support][^6] codex supported wsl1 through `0.114` and dropped support in `0.115`.[^6]\n\nwith wsl2 available, open editor settings and enable `chatgpt.runCodexInWindowsSubsystemForLinux` to run codex there. changing this setting reloads vs code.[^commands.codex-vs-code.windows_wsl]\n\nif you have the vs code wsl extension installed, you can also open the project from your wsl2 terminal. substitute your project's folder in the first line.[^6]\n\n```sh\ncd ~/code/your-project\ncode .\n```\n\nlook for `WSL: <distro>` in the status bar. if it's missing, press `Ctrl+Shift+P` and choose **WSL: Reopen Folder in WSL**. keep the project under your linux home directory for better file performance.[^6]\n\nif vs code can't find codex, run this inside your wsl2 terminal.[^6]\n\n```sh\nwhich codex || echo \"codex not found\"\n```\n\nif you see `codex not found`, [install the codex cli](/guides/install-codex-cli) inside wsl2.[^6]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need to install the codex cli before the vs code extension?",
+      "a": "usually, no. the extension bundles its own executable. leave `chatgpt.cliExecutable` unset unless you're developing the cli itself. openai warns that pointing it at another executable can break parts of the extension.[^4] if vs code can't find codex in wsl2, run `which codex` inside wsl2. if it returns no path, install the codex cli there.[^6]"
+    },
+    {
+      "q": "can i use codex in cursor or windsurf?",
+      "a": "yes. both use the codex extension. choose the codex icon or run `Codex: Open Codex Sidebar` from the command palette.[^1] if you're deciding which subscription to keep, [compare codex and cursor](/ai-plans/codex-vs-cursor)."
+    },
+    {
+      "q": "where do i find codex in jetbrains?",
+      "a": "open **ai chat** and select **codex** as the agent. jetbrains provides its own integration, so you can skip the vs code extension installation.[^1]"
+    },
+    {
+      "q": "does chatgpt free include codex in vs code?",
+      "a": "no. on chatgpt free, codex access is limited to the desktop app.[^plans.chatgpt.free.tool] openai's marketplace listing names plus, pro, business, edu and enterprise for the extension.[^2] see [where you can use codex on a free account](/guides/is-codex-free)."
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on installing and opening codex in your editor",
+      "url": "https://learn.chatgpt.com/docs/codex/ide",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex extension in the visual studio marketplace",
+      "url": "https://marketplace.visualstudio.com/items?itemName=OpenAI.chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on codex editor commands and keyboard shortcuts",
+      "url": "https://learn.chatgpt.com/docs/developer-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on codex extension and terminal settings",
+      "url": "https://learn.chatgpt.com/docs/developer-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on stuck chats and permission problems",
+      "url": "https://learn.chatgpt.com/docs/reference/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on running vs code and codex inside wsl",
+      "url": "https://learn.chatgpt.com/docs/windows/wsl",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on api key sign-in and feature availability",
+      "url": "https://learn.chatgpt.com/docs/quickstart",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

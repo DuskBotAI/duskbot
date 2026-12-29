@@ -1,0 +1,229 @@
+{
+  "path": "/guides/cancel-cursor-subscription",
+  "type": "guide",
+  "title": "How to cancel a Cursor subscription and check for a refund",
+  "nav": "cancel cursor subscription",
+  "h1": "how to cancel your cursor subscription",
+  "description": "Find who bills you for Cursor, stop the next renewal and tell a subscription charge from an unpaid usage invoice. See when refunds apply.",
+  "keyword": "cancel cursor subscription",
+  "keywords": [
+    "cancel cursor subscription",
+    "cancel cursor pro",
+    "how to cancel cursor",
+    "cancel cursor plan",
+    "cursor refund"
+  ],
+  "tags": [
+    "cursor",
+    "grok build",
+    "subscriptions",
+    "billing"
+  ],
+  "related": [
+    "/ai-plans/cursor",
+    "/guides/cursor-usage-limits",
+    "/guides/is-cursor-free"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Cursor",
+    "props": [
+      "p-receipt",
+      "s-button"
+    ],
+    "bubble": "who is billing you?"
+  },
+  "og_line": "stop the renewal and trace the last charge.",
+  "answer": "start with the name on your receipt. for cursor pro billed on the web, open `grok.com/dashboard/billing` and choose **manage in stripe > cancel subscription**.[^8][^commands.cursor-subscription.stripe_cancel] for the x subscription billed directly on the web, open **current plan > options**, choose **cancel** and confirm.[^commands.cursor-subscription.web_cancel] if apple, google play or x billed you, cancel there.[^1] don't count on an automatic refund.",
+  "table": {
+    "h": "who bills you for cursor?",
+    "cols": [
+      "who bills you",
+      "where to go",
+      "how to stop the renewal"
+    ],
+    "rows": [
+      {
+        "label": "web, legacy cursor plan",
+        "cells": [
+          "`grok.com/dashboard/billing`",
+          "**manage in stripe > cancel subscription**. use this route for any legacy plan billed on the web, including pro, pro+ and legacy ultra"
+        ],
+        "src": [
+          8,
+          11
+        ]
+      },
+      {
+        "label": "web, the x subscription",
+        "cells": [
+          "`grok.com/dashboard/billing`",
+          "**billing & invoices > current plan > options**. choose **cancel** and follow the prompts to confirm"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "apple, grok build",
+        "cells": [
+          "iphone or ipad **settings > your name > subscriptions > grok build**",
+          "choose the cancellation option. do this separately even if you cancelled the x subscription"
+        ],
+        "src": [
+          4,
+          1
+        ]
+      },
+      {
+        "label": "google play",
+        "cells": [
+          "open your subscriptions in the google play store",
+          "find the subscription that's set to renew and cancel it there"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "x",
+        "cells": [
+          "open x with the account you used to buy the x subscription",
+          "cancel the x subscription in x. grok publishes no further menu path for this purchase"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "team, the x subscription",
+        "cells": [
+          "billing admin, team workspace > **billing & invoices > current plan**",
+          "open the plan options to cancel the whole plan. for an unused seat, choose **edit seats > reduce seats**"
+        ],
+        "src": [
+          3,
+          7
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how to find the subscription behind the charge",
+      "md": "**find the receipt for the charge you want to stop.**\n\ncursor is now called grok build.[^agents.cursor.what_it_is] search your inbox for both names. match the date and amount on the receipt to the charge on your card.\n\napple and google play issue their own subscription receipts.[^commands.cursor-subscription.store_receipts] you can also find them in your purchase history with the store.[^2]\n\nmissing **manage in stripe**? if you pay for the x subscription on the web, open the options on the **current plan** card.[^3] if you bought through the app store or the grok bot android app, you won't see **manage in stripe**.[^9] in that case, look in your store subscriptions.\n\non the x subscription, each workspace has its own bill.[^7] if you belong to several, use the workspace switcher to find the right one. only admins who manage billing can see a team's billing page.[^3]"
+    },
+    {
+      "h": "how to cancel cursor pro without switching plans",
+      "md": "**you can cancel cursor pro without signing up for the x subscription.**[^8]\n\npro and pro+ are legacy plans, meaning grok build sold them before the x subscription launched.[^12] ultra appears in both sets of [cursor plans](/ai-plans/cursor).[^8]\n\nif you pay for ultra on the web, **adjust plan** and **manage in stripe** mean you're on legacy ultra.[^8] if you manage ultra through the options on the **current plan** card, you're on the x subscription.[^8]\n\non a legacy web plan, **adjust plan** lets you upgrade or downgrade.[^8] to stop paying for the subscription, open **manage in stripe** and choose **cancel subscription**.[^commands.cursor-subscription.stripe_cancel]\n\nswitching combines accounts permanently.[^1] {{commands.cursor-vs-grok-build.permanent_switch}}.[^commands.cursor-vs-grok-build.permanent_switch] if your goal is to stop the next charge, skip the switch."
+    },
+    {
+      "h": "do i get a refund when i cancel cursor?",
+      "md": "**don't budget for a refund from cancelling alone.**\n\ngrok publishes a refund rule for switching eligible monthly and annual plans to the x subscription.[^plans.grok.facts.switch] it gives no general refund guarantee for an ordinary cancellation.[^2]\n\nwhen you switch, the new subscription replaces eligible plans billed directly on the web.[^2] the refund is prorated, meaning it depends on how much time was left in your old billing period.[^2]\n\nany refund goes back to the original payment method.[^commands.cursor-subscription.refund_destination] your bank or payment provider determines how long it takes to appear.[^2]\n\n**apple can keep charging you for grok build after you switch.**[^4] cancel that subscription separately and request any refund from apple.[^4] before confirming a plan change, review the price, effective date and any refund or credit shown for your account.[^6]"
+    },
+    {
+      "h": "how long can i keep using cursor after cancelling?",
+      "md": "**get the last day of paid access from whoever billed you.**\n\ngrok publishes no single cutoff for individual cancellations.[^1] on the x subscription, you can find your current plan and renewal date under **billing & invoices > current plan**.[^3] write down that date before cancelling and compare it with any end date you receive.\n\na scheduled downgrade has a separate rule. on legacy pro, pro+ and ultra, you keep your current plan until the billing period ends.[^8] on iphone or ipad, a downgrade to a cheaper tier starts with the next billing cycle, when apple charges you for that tier.[^6]\n\nif you're planning to use [the free tier](/guides/is-cursor-free), it includes {{commands.cursor-free.free_features}}.[^commands.cursor-free.free_features]"
+    },
+    {
+      "h": "how to stop paying for a team seat",
+      "md": "**removing a teammate ends their access immediately and leaves their paid seat on your bill.**[^7]\n\non a team using the x subscription, an admin can remove someone through **members > ⋯ > remove from team > remove access**.[^7] make sure they're finished with the workspace first.\n\nfor the billing step, open **billing & invoices**, then the plan menu. choose **edit seats > reduce seats**.[^commands.cursor-subscription.reduce_seats]\n\na cancelled seat stays active through the end of the billing period. reassigning it before then keeps it active.[^commands.cursor-subscription.team_seat]\n\nif you're cancelling the whole team plan, you won't be able to add members while cancellation is pending.[^1] the billing admin can cancel through the options on **current plan**.[^3]"
+    },
+    {
+      "h": "why is there still an unpaid usage invoice?",
+      "md": "**look at what the invoice covers before treating it as another renewal.**\n\non legacy plans, on-demand usage lets you keep working after your included allowance runs out.[^12] grok build bills it monthly after you use it.[^12]\n\non individual pro, pro+ and ultra, you only get these charges if you turned on on-demand usage.[^12] on legacy teams, it's on by default.[^12] start and hobby don't offer it.[^12] compare the invoice with your [cursor usage limits](/guides/cursor-usage-limits).\n\nif you're switching to the x subscription, any unbilled on-demand usage goes on a final invoice. the switch waits until you pay it.[^commands.cursor-subscription.final_usage_invoice]\n\non a legacy mobile subscription, the card you added on the web covers extra usage separately.[^commands.cursor-subscription.mobile_usage_card] look under **invoices** on the billing dashboard for those charges.[^9]\n\non the x subscription, **billing & invoices > invoices** lists both subscription charges and purchases of prepaid credit.[^3] to stop automatic credit purchases, open **additional usage credits > set auto top-up** and turn it off.[^3]"
+    },
+    {
+      "h": "how to confirm cursor won't renew",
+      "md": "**reopen the subscription where you bought it and look for confirmation that renewal is off.**\n\non the web, return to the billing dashboard. for the x subscription, open **current plan**.[^3] for a legacy web plan, return to **manage in stripe**.[^8] save any cancellation confirmation and the date it gives you.\n\nif you switched with a google play purchase of grok, grok bot or x premium, look again in google play. cancel anything still set to renew.[^commands.cursor-subscription.google_play_renewal]\n\nif the status is unclear, contact grok build support from your account email. include the invoice ids, dates and a short description of the problem.[^commands.cursor-subscription.billing_help]\n\nhere's a message you can copy.\n\n```text\nplease confirm whether my subscription will renew and when my paid access ends.\n\ndoes the invoice below cover a renewal or extra usage? is this charge eligible for a refund?\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does deleting the cursor app cancel my subscription?",
+      "a": "don't count uninstalling the app as cancellation. if apple bills you for grok build, it keeps charging until you cancel in settings.[^4] deleting your account is a separate, permanent step that removes your chats and settings. cancel your active subscription first.[^11]"
+    },
+    {
+      "q": "can i get cursor pro back if i cancel the x subscription?",
+      "a": "no. cancelling the x subscription leaves combined accounts together and won't restore your old grok build, supergrok or x premium subscriptions.[^commands.cursor-subscription.combined_accounts] new customers can't buy legacy cursor pro.[^8]"
+    },
+    {
+      "q": "how do i cancel cursor on my iphone and ask for a refund?",
+      "a": "for apple-billed grok build, open **settings > your name > subscriptions > grok build** and choose the cancellation option.[^commands.cursor-subscription.apple_path] request the refund from apple. grok build can't issue it for an app store subscription.[^4]"
+    },
+    {
+      "q": "why am i still paying for cursor after joining a team?",
+      "a": "joining a team doesn't cancel a personal subscription you already pay for.[^7] find the receipt for your personal plan and cancel it through the seller if you no longer need it."
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok subscription cancellation",
+      "url": "https://docs.grok.com/x-subscription/cancel",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok invoices and refunds",
+      "url": "https://docs.grok.com/x-subscription/invoices-and-refunds",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "managing the x subscription",
+      "url": "https://docs.grok.com/x-subscription/manage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build app store subscriptions",
+      "url": "https://docs.grok.com/x-subscription/app-store",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok google play subscriptions",
+      "url": "https://docs.grok.com/x-subscription/google-play",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok subscription upgrades and downgrades",
+      "url": "https://docs.grok.com/x-subscription/upgrade-or-downgrade",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok team plans and seats",
+      "url": "https://docs.grok.com/x-subscription/team-plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build pricing and plans",
+      "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build billing and payments",
+      "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/billing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build extra usage on mobile subscriptions",
+      "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/on-demand-usage-for-mobile-subscriptions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build account deletion and cancellation",
+      "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/delete-account",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "legacy grok build plans",
+      "url": "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

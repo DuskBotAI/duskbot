@@ -774,18 +774,6 @@
   "hash": "3ce63865101fc518"
  },
  {
-  "id": "guides--best-claude-model",
-  "seo": "/guides/best-claude-model",
-  "alt": "which claude model should i use?: three pixel bots in a line, heading for a signpost, on a hill under a blue pixel sky",
-  "hash": "8a97af07a3879de8"
- },
- {
-  "id": "guides--best-claude-skills",
-  "seo": "/guides/best-claude-skills",
-  "alt": "best claude skills: three pixel bots in a line, heading for a stack of books, on a hill under a blue pixel sky",
-  "hash": "15625b0d02f276ae"
- },
- {
   "id": "guides--best-computer-use-agent",
   "seo": "/guides/best-computer-use-agent",
   "alt": "what's the best computer use agent?: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
@@ -840,12 +828,6 @@
   "hash": "265d33a5e9f54dbf"
  },
  {
-  "id": "guides--can-claude-generate-images",
-  "seo": "/guides/can-claude-generate-images",
-  "alt": "can claude generate images?: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
-  "hash": "bf5242b61d78ba6a"
- },
- {
   "id": "guides--can-perplexity-generate-images",
   "seo": "/guides/can-perplexity-generate-images",
   "alt": "can perplexity generate images?: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
@@ -858,16 +840,16 @@
   "hash": "57556b530d7ce620"
  },
  {
-  "id": "guides--cancel-claude-subscription",
-  "seo": "/guides/cancel-claude-subscription",
-  "alt": "cancel claude: three pixel bots in a line, heading for a big button, on a hill under a blue pixel sky",
-  "hash": "6b82258077b6dc44"
- },
- {
   "id": "guides--cancel-copilot-subscription",
   "seo": "/guides/cancel-copilot-subscription",
   "alt": "cancel copilot: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
   "hash": "9ab3b8da1472d742"
+ },
+ {
+  "id": "guides--cancel-cursor-subscription",
+  "seo": "/guides/cancel-cursor-subscription",
+  "alt": "how to cancel your cursor subscription: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "67f4e3d066628338"
  },
  {
   "id": "guides--cancel-gemini-subscription",
@@ -1026,34 +1008,10 @@
   "hash": "f858d986edb8d87c"
  },
  {
-  "id": "guides--claude-api-key",
-  "seo": "/guides/claude-api-key",
-  "alt": "claude api key: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
-  "hash": "102b6d5e1c373598"
- },
- {
   "id": "guides--claude-api-pricing",
   "seo": "/guides/claude-api-pricing",
   "alt": "claude api pricing by model: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
   "hash": "7731e1ba7abdbf2a"
- },
- {
-  "id": "guides--claude-artifacts",
-  "seo": "/guides/claude-artifacts",
-  "alt": "claude artifacts: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
-  "hash": "3ca6f89ced6473eb"
- },
- {
-  "id": "guides--claude-certification",
-  "seo": "/guides/claude-certification",
-  "alt": "claude certification: three pixel bots in a line, heading for a graduation cap, on a hill under a blue pixel sky",
-  "hash": "6d9eae8d065e175a"
- },
- {
-  "id": "guides--claude-chrome-extension",
-  "seo": "/guides/claude-chrome-extension",
-  "alt": "claude in chrome: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
-  "hash": "c376e15df437f4ce"
  },
  {
   "id": "guides--claude-code-agent-teams",
@@ -1236,124 +1194,10 @@
   "hash": "240691bbf8c1b439"
  },
  {
-  "id": "guides--claude-design-skill",
-  "seo": "/guides/claude-design-skill",
-  "alt": "claude design skills: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
-  "hash": "b6027fcf870e96ae"
- },
- {
-  "id": "guides--claude-desktop-download",
-  "seo": "/guides/claude-desktop-download",
-  "alt": "where do i download claude desktop?: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
-  "hash": "d5777bf3d216a8f2"
- },
- {
-  "id": "guides--claude-discount",
-  "seo": "/guides/claude-discount",
-  "alt": "claude discounts: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
-  "hash": "b899d1d61361cb83"
- },
- {
-  "id": "guides--claude-dispatch",
-  "seo": "/guides/claude-dispatch",
-  "alt": "what happened to claude dispatch?: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
-  "hash": "dc5318b73659e21b"
- },
- {
-  "id": "guides--claude-family-plan",
-  "seo": "/guides/claude-family-plan",
-  "alt": "does claude have a family plan?: three pixel bots in a line, heading for a little house, on a hill under a blue pixel sky",
-  "hash": "7a5c48ff6865a1b5"
- },
- {
-  "id": "guides--claude-for-excel",
-  "seo": "/guides/claude-for-excel",
-  "alt": "claude for excel: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
-  "hash": "20b35da26d1ef45f"
- },
- {
-  "id": "guides--claude-for-legal-work",
-  "seo": "/guides/claude-for-legal-work",
-  "alt": "claude for legal work: three pixel bots in a line, heading for a stack of books, on a hill under a blue pixel sky",
-  "hash": "3cbee0fa2eb57054"
- },
- {
-  "id": "guides--claude-for-nonprofits",
-  "seo": "/guides/claude-for-nonprofits",
-  "alt": "claude for nonprofits: three pixel bots in a line, heading for a megaphone, on a hill under a blue pixel sky",
-  "hash": "b43a0b956161a52a"
- },
- {
-  "id": "guides--claude-for-outlook",
-  "seo": "/guides/claude-for-outlook",
-  "alt": "claude for outlook: three pixel bots in a line, heading for a mailbox, on a hill under a blue pixel sky",
-  "hash": "ee63b1b2228c0e3d"
- },
- {
-  "id": "guides--claude-for-small-business",
-  "seo": "/guides/claude-for-small-business",
-  "alt": "claude for small business: three pixel bots in a line, heading for a briefcase, on a hill under a blue pixel sky",
-  "hash": "403a1c044f753edf"
- },
- {
-  "id": "guides--claude-for-teachers",
-  "seo": "/guides/claude-for-teachers",
-  "alt": "claude for teachers: three pixel bots in a line, heading for a graduation cap, on a hill under a blue pixel sky",
-  "hash": "2a66b4c7c994405c"
- },
- {
-  "id": "guides--claude-for-word",
-  "seo": "/guides/claude-for-word",
-  "alt": "claude for word: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
-  "hash": "243493b9f6d85f19"
- },
- {
-  "id": "guides--claude-free-plan",
-  "seo": "/guides/claude-free-plan",
-  "alt": "claude free plan: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
-  "hash": "e5412bb69d00b212"
- },
- {
-  "id": "guides--claude-free-trial",
-  "seo": "/guides/claude-free-trial",
-  "alt": "claude free trial: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
-  "hash": "5e453f3afdb6de76"
- },
- {
-  "id": "guides--claude-mcp",
-  "seo": "/guides/claude-mcp",
-  "alt": "claude mcp: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
-  "hash": "9e53a0160f25beae"
- },
- {
   "id": "guides--claude-md-vs-agents-md",
   "seo": "/guides/claude-md-vs-agents-md",
   "alt": "claude.md vs agents.md: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
   "hash": "5a58b84f2b077552"
- },
- {
-  "id": "guides--claude-memory",
-  "seo": "/guides/claude-memory",
-  "alt": "claude memory: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
-  "hash": "41d3cfac0f37ccf6"
- },
- {
-  "id": "guides--claude-motion",
-  "seo": "/guides/claude-motion",
-  "alt": "claude motion: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
-  "hash": "a45239852c5832f7"
- },
- {
-  "id": "guides--claude-prompts",
-  "seo": "/guides/claude-prompts",
-  "alt": "claude prompts: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
-  "hash": "da15005a81f96223"
- },
- {
-  "id": "guides--claude-roblox-studio",
-  "seo": "/guides/claude-roblox-studio",
-  "alt": "claude and roblox studio: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
-  "hash": "939cb7021147cd9d"
  },
  {
   "id": "guides--claude-scheduled-tasks",
@@ -1368,40 +1212,76 @@
   "hash": "7f698e8405e8492c"
  },
  {
-  "id": "guides--claude-slides",
-  "seo": "/guides/claude-slides",
-  "alt": "claude slides: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
-  "hash": "2cfac06d46f9f4b5"
- },
- {
-  "id": "guides--claude-startup-program",
-  "seo": "/guides/claude-startup-program",
-  "alt": "claude startups: three pixel bots in a line, heading for a briefcase, on a hill under a blue pixel sky",
-  "hash": "8c277ddffe6f6f25"
- },
- {
-  "id": "guides--claude-student-discount",
-  "seo": "/guides/claude-student-discount",
-  "alt": "claude student discount: three pixel bots in a line, heading for a graduation cap, on a hill under a blue pixel sky",
-  "hash": "cc5fdf0c860d1d08"
- },
- {
   "id": "guides--claude-subscription-vs-api",
   "seo": "/guides/claude-subscription-vs-api",
   "alt": "claude plan vs api: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
   "hash": "3d4497241c71f079"
  },
  {
-  "id": "guides--claude-tool-use-limit",
-  "seo": "/guides/claude-tool-use-limit",
-  "alt": "claude tool-use limit: three pixel bots in a line, heading for a big button, on a hill under a blue pixel sky",
-  "hash": "d6d6e0b5aca6861f"
+  "id": "guides--codex-agents-md",
+  "seo": "/guides/codex-agents-md",
+  "alt": "codex agents.md: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "8cc0312ec3dbaeb2"
  },
  {
-  "id": "guides--claude-usage-credits",
-  "seo": "/guides/claude-usage-credits",
-  "alt": "how do claude usage credits work?: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
-  "hash": "6f5dbbca731b2dbe"
+  "id": "guides--codex-app-mac-linux",
+  "seo": "/guides/codex-app-mac-linux",
+  "alt": "codex for mac and linux: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "1ad11a55039c3196"
+ },
+ {
+  "id": "guides--codex-app-server",
+  "seo": "/guides/codex-app-server",
+  "alt": "codex app server: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
+  "hash": "78931bbae57ea68d"
+ },
+ {
+  "id": "guides--codex-auto-review",
+  "seo": "/guides/codex-auto-review",
+  "alt": "codex auto review: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
+  "hash": "1d8d3f8eb4b22c02"
+ },
+ {
+  "id": "guides--codex-chrome-extension",
+  "seo": "/guides/codex-chrome-extension",
+  "alt": "codex chrome extension: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "47d39f2f42faf067"
+ },
+ {
+  "id": "guides--codex-cloud",
+  "seo": "/guides/codex-cloud",
+  "alt": "codex cloud: three pixel bots in a line, heading for a cloud, on a hill under a blue pixel sky",
+  "hash": "3fa9fa26c35e8438"
+ },
+ {
+  "id": "guides--codex-config-toml",
+  "seo": "/guides/codex-config-toml",
+  "alt": "codex config.toml: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "160e17bd6508f15e"
+ },
+ {
+  "id": "guides--codex-dangerously-skip-permissions",
+  "seo": "/guides/codex-dangerously-skip-permissions",
+  "alt": "codex permissions: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
+  "hash": "6947e613491174bc"
+ },
+ {
+  "id": "guides--codex-hooks",
+  "seo": "/guides/codex-hooks",
+  "alt": "how to set up codex hooks: three pixel bots in a line, heading for a big button, on a hill under a blue pixel sky",
+  "hash": "3805723cccce610f"
+ },
+ {
+  "id": "guides--codex-linux",
+  "seo": "/guides/codex-linux",
+  "alt": "how to install codex on linux: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "934a1c4a68cc68db"
+ },
+ {
+  "id": "guides--codex-mcp",
+  "seo": "/guides/codex-mcp",
+  "alt": "codex mcp: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "d15bde26c772a151"
  },
  {
   "id": "guides--codex-mobile",
@@ -1410,16 +1290,100 @@
   "hash": "bb3e2c797e7cfd35"
  },
  {
+  "id": "guides--codex-plan-mode",
+  "seo": "/guides/codex-plan-mode",
+  "alt": "codex plan mode: three pixel bots in a line, heading for a map, on a hill under a blue pixel sky",
+  "hash": "2f4b1155290a01d4"
+ },
+ {
+  "id": "guides--codex-plugin-for-claude-code",
+  "seo": "/guides/codex-plugin-for-claude-code",
+  "alt": "codex in claude code: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "73e20d84f9395fe3"
+ },
+ {
+  "id": "guides--codex-remote-control",
+  "seo": "/guides/codex-remote-control",
+  "alt": "codex remote control: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "0d3680d8aa48b9e1"
+ },
+ {
+  "id": "guides--codex-resume",
+  "seo": "/guides/codex-resume",
+  "alt": "codex resume: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "a9fbf932d5588f14"
+ },
+ {
+  "id": "guides--codex-skills",
+  "seo": "/guides/codex-skills",
+  "alt": "codex skills: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "428950067a533e79"
+ },
+ {
+  "id": "guides--codex-subagents",
+  "seo": "/guides/codex-subagents",
+  "alt": "how to use codex subagents: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "ba43fe154c9e8b85"
+ },
+ {
+  "id": "guides--codex-usage",
+  "seo": "/guides/codex-usage",
+  "alt": "codex usage: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
+  "hash": "828898a76ef2fa2f"
+ },
+ {
   "id": "guides--codex-usage-reset",
   "seo": "/guides/codex-usage-reset",
   "alt": "when does codex usage reset?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
   "hash": "56d13e173ef9897b"
  },
  {
+  "id": "guides--codex-vs-code",
+  "seo": "/guides/codex-vs-code",
+  "alt": "codex in vs code: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "9b805642d9e9d062"
+ },
+ {
+  "id": "guides--codex-windows",
+  "seo": "/guides/codex-windows",
+  "alt": "codex on windows: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "2c60743ff8aebf99"
+ },
+ {
   "id": "guides--copilot-for-powerpoint",
   "seo": "/guides/copilot-for-powerpoint",
   "alt": "copilot for powerpoint: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
   "hash": "cc94b099ce5c491b"
+ },
+ {
+  "id": "guides--cursor-cloud-agents",
+  "seo": "/guides/cursor-cloud-agents",
+  "alt": "where did cursor background agents go?: three pixel bots in a line, heading for a cloud, on a hill under a blue pixel sky",
+  "hash": "c50ee8d249f3f289"
+ },
+ {
+  "id": "guides--cursor-mcp",
+  "seo": "/guides/cursor-mcp",
+  "alt": "cursor mcp: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "9ba18e5e9a43339b"
+ },
+ {
+  "id": "guides--cursor-rules",
+  "seo": "/guides/cursor-rules",
+  "alt": "cursor rules: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "cfbd8ac20e45dffa"
+ },
+ {
+  "id": "guides--cursor-student-discount",
+  "seo": "/guides/cursor-student-discount",
+  "alt": "cursor student discount: three pixel bots in a line, heading for a graduation cap, on a hill under a blue pixel sky",
+  "hash": "61adbc5024ed4668"
+ },
+ {
+  "id": "guides--cursor-usage-limits",
+  "seo": "/guides/cursor-usage-limits",
+  "alt": "hit a cursor usage limit mid-task?: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
+  "hash": "889ab9f465959a2f"
  },
  {
   "id": "guides--delete-chatgpt-account",
@@ -1638,12 +1602,6 @@
   "hash": "7d2abe3461f4f0a7"
  },
  {
-  "id": "guides--how-many-tokens-claude-pro",
-  "seo": "/guides/how-many-tokens-claude-pro",
-  "alt": "claude pro tokens: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
-  "hash": "913f9e4a44b38763"
- },
- {
   "id": "guides--how-much-does-an-ai-agent-cost",
   "seo": "/guides/how-much-does-an-ai-agent-cost",
   "alt": "how much an ai agent costs: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
@@ -1654,12 +1612,6 @@
   "seo": "/guides/how-much-water-does-chatgpt-use",
   "alt": "how much water does chatgpt use?: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
   "hash": "5303fde3a081a5fa"
- },
- {
-  "id": "guides--how-to-pronounce-claude",
-  "seo": "/guides/how-to-pronounce-claude",
-  "alt": "how do you pronounce claude?: three pixel bots in a line, heading for a megaphone, on a hill under a blue pixel sky",
-  "hash": "644de6384a32abf0"
  },
  {
   "id": "guides--how-to-use-grok",
@@ -1696,6 +1648,18 @@
   "seo": "/guides/is-chatgpt-safe",
   "alt": "is chatgpt safe to use?: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
   "hash": "0ef1735c441283b6"
+ },
+ {
+  "id": "guides--is-codex-free",
+  "seo": "/guides/is-codex-free",
+  "alt": "codex free trial: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
+  "hash": "46a0d06389b4741a"
+ },
+ {
+  "id": "guides--is-cursor-free",
+  "seo": "/guides/is-cursor-free",
+  "alt": "is cursor free?: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
+  "hash": "2688615db0c2b37e"
  },
  {
   "id": "guides--is-grok-bot-safe",
@@ -3324,6 +3288,12 @@
   "hash": "25ae2162a0296059"
  },
  {
+  "id": "vs--antigravity-vs-codex",
+  "seo": "/vs/antigravity-vs-codex",
+  "alt": "antigravity vs codex: a purple pixel bot beside tiles saying Antigravity and Codex, on a hill under a blue pixel sky",
+  "hash": "0f5c6a6672481985"
+ },
+ {
   "id": "vs--chatgpt-agent",
   "seo": "/vs/chatgpt-agent",
   "alt": "chatgpt work vs dusk bot: an orange pixel bot facing a tile saying ChatGPT Work, with a vs badge between them, on a hill under a blue pixel sky",
@@ -3408,6 +3378,12 @@
   "hash": "71bc94667d9f6ed8"
  },
  {
+  "id": "vs--codex-vs-chatgpt",
+  "seo": "/vs/codex-vs-chatgpt",
+  "alt": "codex vs chatgpt: a purple pixel bot beside tiles saying Codex and ChatGPT, on a hill under a blue pixel sky",
+  "hash": "e3da9c6f6b83963d"
+ },
+ {
   "id": "vs--codex-vs-copilot",
   "seo": "/vs/codex-vs-copilot",
   "alt": "codex vs copilot: a mint pixel bot beside tiles saying Codex and Copilot, on a hill under a blue pixel sky",
@@ -3424,6 +3400,18 @@
   "seo": "/vs/cursor-vs-claude-code-vs-codex",
   "alt": "cursor vs claude code vs codex: a purple pixel bot beside tiles saying Cursor, Claude Code and Codex, on a hill under a blue pixel sky",
   "hash": "035601e554c5f8ea"
+ },
+ {
+  "id": "vs--cursor-vs-grok-build",
+  "seo": "/vs/cursor-vs-grok-build",
+  "alt": "cursor vs grok build: a yellow pixel bot beside tiles saying Cursor and Grok Build, on a hill under a blue pixel sky",
+  "hash": "bd9ec6c74f1d7d0a"
+ },
+ {
+  "id": "vs--cursor-vs-windsurf",
+  "seo": "/vs/cursor-vs-windsurf",
+  "alt": "cursor vs windsurf: an orange pixel bot beside tiles saying Cursor and Windsurf, on a hill under a blue pixel sky",
+  "hash": "480d4d12f5e45f55"
  },
  {
   "id": "vs--deepseek-vs-chatgpt",
@@ -4027,5 +4015,209 @@
   "status": "/tools/token-counter",
   "alt": "how many tokens is this? a purple owl bot reading a long paper receipt on a hill",
   "hash": "dae9b84b3b8cc10b"
+ },
+ {
+  "id": "guides--best-claude-model",
+  "seo": "/guides/best-claude-model",
+  "alt": "which claude model should i use?: three pixel bots in a line, heading for a signpost, on a hill under a blue pixel sky",
+  "hash": "8a97af07a3879de8"
+ },
+ {
+  "id": "guides--best-claude-skills",
+  "seo": "/guides/best-claude-skills",
+  "alt": "best claude skills: three pixel bots in a line, heading for a stack of books, on a hill under a blue pixel sky",
+  "hash": "15625b0d02f276ae"
+ },
+ {
+  "id": "guides--can-claude-generate-images",
+  "seo": "/guides/can-claude-generate-images",
+  "alt": "can claude generate images?: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
+  "hash": "bf5242b61d78ba6a"
+ },
+ {
+  "id": "guides--cancel-claude-subscription",
+  "seo": "/guides/cancel-claude-subscription",
+  "alt": "cancel claude: three pixel bots in a line, heading for a big button, on a hill under a blue pixel sky",
+  "hash": "6b82258077b6dc44"
+ },
+ {
+  "id": "guides--claude-api-key",
+  "seo": "/guides/claude-api-key",
+  "alt": "claude api key: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "102b6d5e1c373598"
+ },
+ {
+  "id": "guides--claude-artifacts",
+  "seo": "/guides/claude-artifacts",
+  "alt": "claude artifacts: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "3ca6f89ced6473eb"
+ },
+ {
+  "id": "guides--claude-certification",
+  "seo": "/guides/claude-certification",
+  "alt": "claude certification: three pixel bots in a line, heading for a graduation cap, on a hill under a blue pixel sky",
+  "hash": "6d9eae8d065e175a"
+ },
+ {
+  "id": "guides--claude-chrome-extension",
+  "seo": "/guides/claude-chrome-extension",
+  "alt": "claude in chrome: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
+  "hash": "c376e15df437f4ce"
+ },
+ {
+  "id": "guides--claude-design-skill",
+  "seo": "/guides/claude-design-skill",
+  "alt": "claude design skills: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
+  "hash": "b6027fcf870e96ae"
+ },
+ {
+  "id": "guides--claude-desktop-download",
+  "seo": "/guides/claude-desktop-download",
+  "alt": "where do i download claude desktop?: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "d5777bf3d216a8f2"
+ },
+ {
+  "id": "guides--claude-discount",
+  "seo": "/guides/claude-discount",
+  "alt": "claude discounts: three pixel bots in a line, heading for a receipt, on a hill under a blue pixel sky",
+  "hash": "b899d1d61361cb83"
+ },
+ {
+  "id": "guides--claude-dispatch",
+  "seo": "/guides/claude-dispatch",
+  "alt": "what happened to claude dispatch?: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "dc5318b73659e21b"
+ },
+ {
+  "id": "guides--claude-family-plan",
+  "seo": "/guides/claude-family-plan",
+  "alt": "does claude have a family plan?: three pixel bots in a line, heading for a little house, on a hill under a blue pixel sky",
+  "hash": "7a5c48ff6865a1b5"
+ },
+ {
+  "id": "guides--claude-for-excel",
+  "seo": "/guides/claude-for-excel",
+  "alt": "claude for excel: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
+  "hash": "20b35da26d1ef45f"
+ },
+ {
+  "id": "guides--claude-for-legal-work",
+  "seo": "/guides/claude-for-legal-work",
+  "alt": "claude for legal work: three pixel bots in a line, heading for a stack of books, on a hill under a blue pixel sky",
+  "hash": "3cbee0fa2eb57054"
+ },
+ {
+  "id": "guides--claude-for-nonprofits",
+  "seo": "/guides/claude-for-nonprofits",
+  "alt": "claude for nonprofits: three pixel bots in a line, heading for a megaphone, on a hill under a blue pixel sky",
+  "hash": "b43a0b956161a52a"
+ },
+ {
+  "id": "guides--claude-for-outlook",
+  "seo": "/guides/claude-for-outlook",
+  "alt": "claude for outlook: three pixel bots in a line, heading for a mailbox, on a hill under a blue pixel sky",
+  "hash": "ee63b1b2228c0e3d"
+ },
+ {
+  "id": "guides--claude-for-small-business",
+  "seo": "/guides/claude-for-small-business",
+  "alt": "claude for small business: three pixel bots in a line, heading for a briefcase, on a hill under a blue pixel sky",
+  "hash": "403a1c044f753edf"
+ },
+ {
+  "id": "guides--claude-for-teachers",
+  "seo": "/guides/claude-for-teachers",
+  "alt": "claude for teachers: three pixel bots in a line, heading for a graduation cap, on a hill under a blue pixel sky",
+  "hash": "2a66b4c7c994405c"
+ },
+ {
+  "id": "guides--claude-for-word",
+  "seo": "/guides/claude-for-word",
+  "alt": "claude for word: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "243493b9f6d85f19"
+ },
+ {
+  "id": "guides--claude-free-plan",
+  "seo": "/guides/claude-free-plan",
+  "alt": "claude free plan: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
+  "hash": "e5412bb69d00b212"
+ },
+ {
+  "id": "guides--claude-free-trial",
+  "seo": "/guides/claude-free-trial",
+  "alt": "claude free trial: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
+  "hash": "5e453f3afdb6de76"
+ },
+ {
+  "id": "guides--claude-mcp",
+  "seo": "/guides/claude-mcp",
+  "alt": "claude mcp: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "9e53a0160f25beae"
+ },
+ {
+  "id": "guides--claude-memory",
+  "seo": "/guides/claude-memory",
+  "alt": "claude memory: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "41d3cfac0f37ccf6"
+ },
+ {
+  "id": "guides--claude-motion",
+  "seo": "/guides/claude-motion",
+  "alt": "claude motion: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
+  "hash": "a45239852c5832f7"
+ },
+ {
+  "id": "guides--claude-prompts",
+  "seo": "/guides/claude-prompts",
+  "alt": "claude prompts: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "da15005a81f96223"
+ },
+ {
+  "id": "guides--claude-roblox-studio",
+  "seo": "/guides/claude-roblox-studio",
+  "alt": "claude and roblox studio: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "939cb7021147cd9d"
+ },
+ {
+  "id": "guides--claude-slides",
+  "seo": "/guides/claude-slides",
+  "alt": "claude slides: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
+  "hash": "2cfac06d46f9f4b5"
+ },
+ {
+  "id": "guides--claude-startup-program",
+  "seo": "/guides/claude-startup-program",
+  "alt": "claude startups: three pixel bots in a line, heading for a briefcase, on a hill under a blue pixel sky",
+  "hash": "8c277ddffe6f6f25"
+ },
+ {
+  "id": "guides--claude-student-discount",
+  "seo": "/guides/claude-student-discount",
+  "alt": "claude student discount: three pixel bots in a line, heading for a graduation cap, on a hill under a blue pixel sky",
+  "hash": "cc5fdf0c860d1d08"
+ },
+ {
+  "id": "guides--claude-tool-use-limit",
+  "seo": "/guides/claude-tool-use-limit",
+  "alt": "claude tool-use limit: three pixel bots in a line, heading for a big button, on a hill under a blue pixel sky",
+  "hash": "d6d6e0b5aca6861f"
+ },
+ {
+  "id": "guides--claude-usage-credits",
+  "seo": "/guides/claude-usage-credits",
+  "alt": "how do claude usage credits work?: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
+  "hash": "6f5dbbca731b2dbe"
+ },
+ {
+  "id": "guides--how-many-tokens-claude-pro",
+  "seo": "/guides/how-many-tokens-claude-pro",
+  "alt": "claude pro tokens: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
+  "hash": "913f9e4a44b38763"
+ },
+ {
+  "id": "guides--how-to-pronounce-claude",
+  "seo": "/guides/how-to-pronounce-claude",
+  "alt": "how do you pronounce claude?: three pixel bots in a line, heading for a megaphone, on a hill under a blue pixel sky",
+  "hash": "644de6384a32abf0"
  }
 ]

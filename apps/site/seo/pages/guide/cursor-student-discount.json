@@ -1,0 +1,201 @@
+{
+  "path": "/guides/cursor-student-discount",
+  "type": "guide",
+  "title": "Cursor student discount ended for new sign-ups",
+  "nav": "cursor student discount",
+  "h1": "can students still get a free year of cursor pro?",
+  "description": "Find out who keeps the Cursor student discount, where to request academic credits and how to claim GitHub Copilot Student or Codex credits.",
+  "keyword": "cursor student discount",
+  "keywords": [
+    "cursor student discount",
+    "cursor for students",
+    "cursor student plan",
+    "cursor free for students",
+    "cursor student 1 year free"
+  ],
+  "tags": [
+    "cursor",
+    "students",
+    "github copilot",
+    "codex"
+  ],
+  "related": [
+    "/guides/is-cursor-free",
+    "/ai-plans/github-copilot",
+    "/for/students"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Cursor",
+    "props": [
+      "p-cap",
+      "s-coins"
+    ],
+    "bubble": "the free year ended"
+  },
+  "og_line": "the free year closed to new applicants.",
+  "answer": "no. cursor announced in a 9 july 2026 forum post that it was closing the student discount to new sign-ups.[^1] if you already redeemed it, {{commands.cursor-student-discount.redeemed_rate}}.[^commands.cursor-student-discount.redeemed_rate] for new offers, open **questions & answers** on cursor's **students** page and follow the **campus newsletter** link.[^2]",
+  "table": {
+    "h": "which student offer can i get?",
+    "cols": [
+      "what you want",
+      "where to start",
+      "who qualifies"
+    ],
+    "rows": [
+      {
+        "label": "keep an existing cursor discount",
+        "cells": [
+          "your current subscription",
+          "students who already redeemed the offer, until their plan expires"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "a cursor event promotion",
+        "cells": [
+          "the campus newsletter",
+          "students looking for offers at online or on-campus events"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "cursor credits for academic work",
+        "cells": [
+          "the credit request form in the campus forum post",
+          "master's students, phd candidates, academic researchers and educators can apply"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "github copilot student",
+        "cells": [
+          "github education benefits",
+          "students verified through github education"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "codex student credits",
+        "cells": [
+          "**claim now** on codex for students",
+          "verified students at degree-granting universities in the us or canada who also live in either country when claiming"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "the cursor editor without student verification",
+        "cells": [
+          "grok build free",
+          "anyone can get started with the public free plan"
+        ],
+        "src": [
+          2,
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where did the cursor student verification form go?",
+      "md": "**don't buy a student account or pay someone to verify you.**\n\n{{commands.cursor-student-discount.signups_closed}}.[^commands.cursor-student-discount.signups_closed] cursor's campus lead said {{commands.cursor-student-discount.fraud}}.[^commands.cursor-student-discount.fraud] keep your university login and any verification codes out of a seller's hands.\n\nthe **get started for free today** message above **download now** on cursor's students page applies to everyone.[^2] you can stop looking for a school email field there.\n\nif the new name threw you off, cursor is now grok build.[^2] pro is a legacy plan, meaning new customers can no longer choose it.[^5]"
+    },
+    {
+      "h": "what happens if i already have cursor pro?",
+      "md": "**use your own plan's expiry date when budgeting for next term.**\n\ncursor promised students who redeemed the discount their existing rate through the end of that plan.[^1] there's no promise of another discounted year.[^1]\n\nswitching from a legacy plan to the x subscription is optional and permanent.[^6] to review your existing subscription, open `grok.com/dashboard/billing` and choose **manage in stripe**.[^5] look for the next payment amount and date before changing anything.\n\non an individual legacy pro plan, on-demand usage lets you run up a separate bill after your included usage runs out.[^6] it's off until you turn it on under **billing**.[^6]"
+    },
+    {
+      "h": "how do i find cursor offers through my campus?",
+      "md": "**you can look for an offer even if you study remotely.**[^2]\n\ncursor points students to {{commands.cursor-student-discount.event_promotions}}.[^commands.cursor-student-discount.event_promotions] under **questions & answers**, expand **how can i keep up with cursor's campus programs and events?** the newsletter gives subscribers early access to events and discounts.[^2]\n\nlook for workshops with major league hacking (mlh), a developer community that runs hackathons and competitions for students.[^1] cursor announced workshops and credits through that partnership.[^1] before signing up for a particular event, look for the credit offer in its description.\n\nif you want to organize events yourself, the campus leads program started by invitation only.[^1] the forum post asked for interest in a fall 2026 cohort of 40 ambassadors.[^1] it's unclear whether the form still accepts applications."
+    },
+    {
+      "h": "where is the credit request form for graduate students?",
+      "md": "**the academic credit form is in cursor's campus forum post.**[^1]\n\n{{commands.cursor-student-discount.academic_credits}}.[^commands.cursor-student-discount.academic_credits]\n\n1. open the 9 july announcement under **campus community launches**.[^1]\n2. use find on page for `academic researchers`.\n3. choose **fill out this form** in that paragraph.[^1]\n\nthe earlier link called **fill out this request form** handles event inquiries for cursor's san francisco and new york offices.[^1] it's easy to pick the wrong one.\n\ncursor gives no fixed credit amount or decision date for academic requests.[^1] if a lab deadline is close, line up another way to finish the work while you wait."
+    },
+    {
+      "h": "how do i activate github copilot student?",
+      "md": "**if github education approved you and checkout only offers paid plans, don't pay.**[^4]\n\n{{commands.cursor-student-discount.copilot_student}}.[^commands.cursor-student-discount.copilot_student] {{commands.cursor-student-discount.copilot_activation}}.[^commands.cursor-student-discount.copilot_activation]\n\n1. open `github.com/settings/education/benefits` on github.[^4]\n2. if you haven't verified your student status, choose **start an application** and complete verification.[^4]\n3. under **free github developer resources for students and teachers**, click **learn more** and follow the prompts to activate copilot student.[^4]\n\nstill seeing copilot free or a trial? try **copilot settings**. the benefit can take several days to appear after approval.[^4] wait a few days and try again, then contact github support if you're still stuck.[^4]\n\ngithub reviews your eligibility every month.[^4] compare the [github copilot plans](/ai-plans/github-copilot) if you're approaching graduation."
+    },
+    {
+      "h": "who can claim the codex student credits?",
+      "md": "**where you study and where you live both count.**[^3]\n\nopenai offers verified university students {{commands.cursor-student-discount.codex_grant}} to use in codex, once per student.[^commands.cursor-student-discount.codex_grant]\n\n- **your university** must be {{commands.cursor-student-discount.codex_university}}, and you must be currently enrolled.[^commands.cursor-student-discount.codex_university]\n- **your residence** matters on the day you apply. {{commands.cursor-student-discount.codex_residence}}.[^commands.cursor-student-discount.codex_residence]\n\nsay you're studying online at a canadian university while living in france. the university meets the location rule. your residence rules out the offer.\n\nif you qualify, choose **claim now** on **codex for students**. use your chatgpt free, go, plus or pro account and verify with your university email.[^3] a personal chatgpt account works, so there's no need to create another one for school.[^3]"
+    },
+    {
+      "h": "where do the codex credits show up?",
+      "md": "**look for {{commands.cursor-student-discount.codex_balance}} on your chatgpt usage page.**[^commands.cursor-student-discount.codex_balance]\n\nthat's how openai displays the student award after verification.[^3] the credits go into the chatgpt account you used to claim them and can extend codex usage beyond your plan allowance.[^3]\n\nthey expire {{commands.cursor-student-discount.codex_expiry}}.[^commands.cursor-student-discount.codex_expiry] set a reminder from the day the credits arrive, especially if you're saving them for a final project.\n\nthese credits can't pay for openai api calls, the requests an application makes directly to openai.[^3] if you're building an app for class, budget separately for those requests.[^plans.chatgpt.facts.api_apart]"
+    },
+    {
+      "h": "which free plan can i use for an assignment tonight?",
+      "md": "**if you're halfway through a lab in cursor, start there.**\n\n[the grok build free plan](/guides/is-cursor-free) includes {{commands.cursor-free.free_features}}.[^commands.cursor-free.free_features] if you run out, open **usage** in the grok dashboard to see your next reset date.[^commands.cursor-free.reset_date]\n\nfor suggestions as you type, copilot free includes {{plans.copilot.free.usage}}.[^plans.copilot.free.usage]\n\nif you already have chatgpt free, [codex access](/guides/is-codex-free) is limited to the desktop app and comes with limited usage.[^plans.chatgpt.free.tool] start there if you want help with a particular bug and don't qualify for the university credit offer.\n\nfor a semester-long project, compare [the other student options](/for/students) before committing your group to one tool."
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i still get cursor pro for a year with a .edu email?",
+      "a": "no. cursor closed the student discount to new applicants.[^1] a university email won't get you into the old program. cursor now directs students to promotions at campus and online events.[^2]"
+    },
+    {
+      "q": "can i renew my cursor student discount if i'm still enrolled?",
+      "a": "cursor promised your current rate until the plan you already redeemed expires.[^1] it hasn't announced a renewal offer for students who remain enrolled.[^1] review your next payment before the current term ends."
+    },
+    {
+      "q": "can undergraduates request cursor credits?",
+      "a": "cursor names master's students, phd candidates, academic researchers and educators on its academic credit request form invitation.[^1] if you're applying as an undergraduate, look for student promotions through the campus newsletter and events.[^2]"
+    },
+    {
+      "q": "why does my cursor account still say hobby?",
+      "a": "hobby is the older free plan.[^6] it works the same way as the current free plan for grok build, including limited access to agent, chat and tab completions.[^5] the hobby label doesn't mean you've redeemed a student discount."
+    }
+  ],
+  "sources": [
+    {
+      "label": "cursor campus lead on the end of the student discount",
+      "url": "https://forum.cursor.com/t/new-campus-community-launches/164026",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cursor students and campus promotions",
+      "url": "https://cursor.com/students",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex for students eligibility and credits",
+      "url": "https://developers.openai.com/community/students",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github copilot student activation and troubleshooting",
+      "url": "https://docs.github.com/copilot/how-tos/manage-your-account/free-access-with-copilot-student",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build pricing and subscription management",
+      "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "legacy grok build plans and extra usage charges",
+      "url": "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

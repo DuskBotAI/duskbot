@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 259,
+ "ready": 291,
  "pages": [
   {
    "order": 1,
@@ -2229,7 +2229,7 @@
    "search": "codex dangerously skip permissions",
    "volume": 880,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex yolo",
     "codex --yolo",
@@ -2238,9 +2238,14 @@
    ],
    "must_have": "codex has two locks, not one. the risk first, then the flag, and the pair of settings that gives silence and keeps the sandbox",
    "facts": [
-    "commands.codex-skip-permissions"
+    "commands.codex-agents-md",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-skip-permissions",
+    "commands.codex-slash-commands",
+    "commands.codex-status",
+    "commands.codex-vs-code"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to skip permissions in Codex without losing the sandbox",
     "nav": "codex permissions",
@@ -2288,7 +2293,8 @@
       "checked": "2026-12-28"
      }
     ]
-   }
+   },
+   "reviewed": "2026-12-29"
   },
   {
    "order": 99,
@@ -2324,7 +2330,7 @@
    "search": "codex mcp",
    "volume": 480,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex mcp server",
     "codex config.toml mcp",
@@ -2334,7 +2340,7 @@
    "facts": [
     "commands.codex-mcp"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "Codex MCP setup in the terminal and config.toml",
     "nav": "codex mcp",
@@ -2382,7 +2388,8 @@
       "checked": "2026-12-28"
      }
     ]
-   }
+   },
+   "reviewed": "2026-12-29"
   },
   {
    "order": 101,
@@ -2568,16 +2575,19 @@
    "search": "codex plan mode",
    "volume": 1300,
    "difficulty": 10,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex /plan",
     "plan mode codex"
    ],
    "must_have": "how to enter it, what a plan stops and what it does not, and a prompt that makes the plan worth reading",
    "facts": [
-    "commands.codex-plan-mode"
+    "commands.codex-plan-mode",
+    "commands.codex-skip-permissions",
+    "commands.codex-slash-commands",
+    "commands.codex-status"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to use Codex plan mode before editing code",
     "nav": "codex plan mode",
@@ -2618,7 +2628,8 @@
       "checked": "2026-12-28"
      }
     ]
-   }
+   },
+   "reviewed": "2026-12-29"
   },
   {
    "order": 110,
@@ -2629,16 +2640,23 @@
    "search": "codex plugin for claude code",
    "volume": 880,
    "difficulty": 8,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex in claude code",
     "claude code codex plugin"
    ],
    "must_have": "openai's own plugin: what each command does, whose limit it uses, and one honest use for a second model",
    "facts": [
-    "commands.codex-claude-code-plugin"
+    "commands.codex-claude-code-plugin",
+    "commands.codex-config-toml",
+    "commands.codex-install",
+    "commands.codex-plugin-for-claude-code",
+    "commands.codex-sign-in",
+    "commands.codex-update",
+    "commands.codex-usage",
+    "commands.codex-usage-reset"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to use OpenAI’s Codex plugin for Claude Code",
     "nav": "codex in claude code",
@@ -2682,7 +2700,8 @@
       "checked": "2026-12-28"
      }
     ]
-   }
+   },
+   "reviewed": "2026-12-29"
   },
   {
    "order": 111,
@@ -2738,16 +2757,20 @@
    "search": "codex subagents",
    "volume": 1300,
    "difficulty": 15,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex multi agent",
     "codex custom agents"
    ],
    "must_have": "what starts them, a custom agent file to paste, how to watch and cap them, and what they do to your limit",
    "facts": [
-    "commands.codex-subagents"
+    "commands.codex-agents-md",
+    "commands.codex-skip-permissions",
+    "commands.codex-subagents",
+    "commands.codex-usage",
+    "commands.codex-usage-reset"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to start, watch and limit Codex subagents",
     "nav": "codex subagents",
@@ -2790,7 +2813,8 @@
       "checked": "2026-12-28"
      }
     ]
-   }
+   },
+   "reviewed": "2026-12-29"
   },
   {
    "order": 114,
@@ -2822,7 +2846,7 @@
    "search": "codex mac app",
    "volume": 720,
    "difficulty": 12,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex app linux 590/12",
     "codex desktop app",
@@ -2830,11 +2854,17 @@
    ],
    "must_have": "codex now sits inside the chatgpt desktop app: which download to take, linux distributions, what the app does that the terminal does not",
    "facts": [
-    "commands.codex-mac-app",
+    "commands.codex-app-mac-linux",
+    "commands.codex-cloud",
+    "commands.codex-dangerously-skip-permissions",
     "commands.codex-linux-app",
-    "commands.codex-windows-app"
+    "commands.codex-mac-app",
+    "commands.codex-mobile",
+    "commands.codex-skip-permissions",
+    "commands.codex-slash-commands",
+    "commands.codex-vs-chatgpt"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "Where to download the Codex app for Mac and Linux",
     "nav": "codex desktop app",
@@ -2897,7 +2927,8 @@
       "checked": "2026-12-28"
      }
     ]
-   }
+   },
+   "reviewed": "2026-12-29"
   },
   {
    "order": 116,
@@ -6721,7 +6752,702 @@
    ],
    "written": true,
    "reviewed": "2026-12-29"
+  },
+  {
+   "order": 231,
+   "page": "/guides/codex-usage",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-usage.json",
+   "cluster": "codex help",
+   "search": "codex usage",
+   "volume": 12100,
+   "difficulty": 22,
+   "ready": true,
+   "also": [
+    "codex usage dashboard 3600/22",
+    "codex usage limits 1300/24",
+    "codex tokens 390/19",
+    "codex usage check",
+    "codex tokens used"
+   ],
+   "must_have": "a \"where to look\" table (terminal /status, /usage, statusline field, desktop Settings > Usage, the web usage page, API dashboard for keys): what each shows. what eats the allowance (model, reasoning, fast mode, cloud, subagents, image generation, chatgpt sharing). tokens vs credits vs percent explained in plain words with one small worked sum built from named prices or credit rates in the sources. what to do when it says 0% left. a short ordered list of ways to spend less with the exact command",
+   "facts": [
+    "commands.codex-sign-in",
+    "commands.codex-usage",
+    "commands.codex-usage-reset"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 232,
+   "page": "/guides/codex-skills",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-skills.json",
+   "cluster": "codex help",
+   "search": "codex skill",
+   "volume": 5400,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "codex skills",
+    "codex skills folder",
+    "codex skill creator",
+    "codex skills directory"
+   ],
+   "must_have": "a complete SKILL.md to paste (small and really useful), the exact folders for you / a project / admin and how discovery works, how to call it by name and how Codex picks it by itself, how to turn one off, how to install others, why a skill does not show up, and a decision table: skill vs AGENTS.md vs plugin vs MCP vs hook",
+   "facts": [
+    "commands.codex-skills"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 233,
+   "page": "/guides/codex-cloud",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-cloud.json",
+   "cluster": "codex help",
+   "search": "codex cloud",
+   "volume": 3600,
+   "difficulty": 23,
+   "ready": true,
+   "also": [
+    "codex cloud environments",
+    "codex cloud vs local",
+    "codex cloud agents",
+    "codex web"
+   ],
+   "must_have": "local vs cloud decision table (where files live, secrets, internet, uncommitted changes, can you close the lid, usage). first cloud task step by step. what an environment is, setup, secrets, internet access defaults. how to get the change back (PR, apply locally). starting from the CLI (`codex --cloud` in the current help output, since `codex cloud` is no longer a command in 0.177.3 on our machine). legacy vs current. what fails and why",
+   "facts": [
+    "commands.codex-cloud",
+    "commands.codex-mobile",
+    "commands.codex-sign-in",
+    "commands.codex-slash-commands"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 234,
+   "page": "/guides/codex-chrome-extension",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-chrome-extension.json",
+   "cluster": "codex help",
+   "search": "codex chrome extension",
+   "volume": 2400,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "codex chrome plugin",
+    "codex chrome plugin not working",
+    "codex browser extension"
+   ],
+   "must_have": "install path, which browsers, which app it needs, how to call it in a chat, what it can see and the site permissions with the risk stated plainly (a page can carry instructions, it acts as you), built-in browser vs extension vs computer use in one table, a not-working checklist in order, how to turn it off or remove it",
+   "facts": [
+    "commands.codex-chrome-extension",
+    "commands.codex-linux-app"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 235,
+   "page": "/vs/codex-vs-chatgpt",
+   "type": "comparison",
+   "record": "seo/pages/comparison/codex-vs-chatgpt.json",
+   "cluster": "codex help",
+   "search": "codex vs chatgpt",
+   "volume": 1300,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "chatgpt vs codex",
+    "is codex the same as chatgpt",
+    "difference between codex and chatgpt"
+   ],
+   "must_have": "the plain answer that it is one account and one plan with two ways of working; a table by job (explain an error, write a snippet, fix a bug across files, review a pull request, build a small app with no repo, write a document); what each can touch on your computer; whether they share a limit; history; three example requests and where to send each",
+   "facts": [
+    "commands.codex-agents-md",
+    "commands.codex-auto-review",
+    "commands.codex-cloud",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-resume",
+    "commands.codex-sign-in",
+    "commands.codex-skip-permissions",
+    "commands.codex-slash-commands",
+    "commands.codex-usage",
+    "commands.codex-vs-chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 236,
+   "page": "/guides/is-codex-free",
+   "type": "guide",
+   "record": "seo/pages/guide/is-codex-free.json",
+   "cluster": "codex help",
+   "search": "codex free trial",
+   "volume": 1300,
+   "difficulty": 24,
+   "ready": true,
+   "also": [
+    "free codex 1300/24",
+    "codex free trial 480/21",
+    "codex free tier",
+    "codex free for students",
+    "codex free credits"
+   ],
+   "must_have": "a table of every real free or credit route: chatgpt free and go in the desktop app (and what it leaves out, the CLI for one), the student credits (US and Canada), Codex for open source maintainers, local models through `--oss` with no plan, promotions with an end date only if the source is current. for each: who can get it, what you get, when it ends, what happens then. what a free account cannot do. how to make sure you are not charged. whether free use trains models if a source here says so",
+   "facts": [
+    "commands.codex-free",
+    "commands.codex-sign-in",
+    "commands.codex-usage",
+    "commands.codex-usage-reset",
+    "commands.codex-vs-chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 237,
+   "page": "/guides/codex-vs-code",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-vs-code.json",
+   "cluster": "codex help",
+   "search": "codex in vs code",
+   "volume": 1300,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "codex vs code extension",
+    "codex vscode",
+    "codex ide extension"
+   ],
+   "must_have": "the exact extension name and publisher with a warning about look-alikes, install by click and by command, sign in and which plan pays, where the panel is and how to move it, adding files and selections, reviewing edits, sending work to the cloud, what it shares with the CLI config, windows notes, a problems table (no icon, wrong account, will not edit, stuck)",
+   "facts": [
+    "commands.codex-cloud",
+    "commands.codex-install",
+    "commands.codex-sign-in",
+    "commands.codex-usage",
+    "commands.codex-vs-chatgpt",
+    "commands.codex-vs-code"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 238,
+   "page": "/guides/codex-agents-md",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-agents-md.json",
+   "cluster": "codex help",
+   "search": "codex agents.md",
+   "volume": 1000,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "codex agents.md example",
+    "codex agents.md location",
+    "codex agents.md best practices",
+    "codex agents.md template"
+   ],
+   "must_have": "a short AGENTS.md to paste, with a line by line reason; where the files go and which wins, drawn as a small folder tree; the size limit and what happens over it; how to check what Codex loaded; four lines that do nothing and what to write in their place; when to use a skill, a rule or a hook in place of it",
+   "facts": [
+    "commands.codex-agents-md"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 239,
+   "page": "/guides/codex-app-server",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-app-server.json",
+   "cluster": "codex help",
+   "search": "codex app server",
+   "volume": 1000,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "codex app server is not available",
+    "codex app-server",
+    "codex app server protocol",
+    "codex app server daemon"
+   ],
+   "must_have": "say what it is in one plain sentence. the error or stray process case first with what to try in order. then for builders: start it, the handshake as a tiny copyable JSON exchange taken from the docs, transports and their security, app server vs `codex exec` vs the SDK in a decision table, what is experimental, never expose the port",
+   "facts": [
+    "commands.codex-app-server",
+    "commands.codex-mcp",
+    "commands.codex-remote-control",
+    "commands.codex-sign-in",
+    "commands.codex-skip-permissions",
+    "commands.codex-status"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 240,
+   "page": "/guides/codex-config-toml",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-config-toml.json",
+   "cluster": "codex help",
+   "search": "codex config.toml",
+   "volume": 880,
+   "difficulty": 20,
+   "ready": true,
+   "also": [
+    "codex config.toml location",
+    "codex config.toml example",
+    "codex config.toml options",
+    "codex settings file"
+   ],
+   "must_have": "where the file is on mac, linux, windows and WSL; a tested-looking but short starter file to paste, each line explained (only keys that exist in the reference); which file wins (order table: flag, profile, project, user, system); profiles as separate files; how to check a typo (`--strict-config`); keys that were removed or replaced; what the project file may not set",
+   "facts": [
+    "commands.codex-agents-md",
+    "commands.codex-config-toml",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-mcp",
+    "commands.codex-skip-permissions",
+    "commands.codex-status"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 241,
+   "page": "/guides/codex-hooks",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-hooks.json",
+   "cluster": "codex help",
+   "search": "codex hooks",
+   "volume": 880,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "codex hooks examples",
+    "codex hooks.json",
+    "codex hooks need review",
+    "codex hooks not working"
+   ],
+   "must_have": "where the file goes, one complete working-by-the-docs example that blocks a command and one that runs a formatter, both copied to match the documented input and output shapes; event table (when it fires, can it stop Codex); the trust review message explained; why a hook did not run; hooks run with your account so a hook in a cloned repo is code; hook vs rule vs AGENTS.md",
+   "facts": [
+    "commands.codex-agents-md",
+    "commands.codex-hooks"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 242,
+   "page": "/guides/codex-resume",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-resume.json",
+   "cluster": "codex help",
+   "search": "codex resume",
+   "volume": 720,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "codex resume session",
+    "codex resume last session",
+    "codex resume command",
+    "codex resume all"
+   ],
+   "must_have": "the answer is one command, first. table: what you want / command (last here, pick, by name or id, from any folder, exec sessions, branch off a copy, inside the CLI). what comes back and what does not (files are as they are on disk now, approvals, model). why the list is empty (folder filter, other CODEX_HOME, app vs CLI, archived). rename, archive, delete with the warning that delete cannot be undone. where the files are kept",
+   "facts": [
+    "commands.codex-agents-md",
+    "commands.codex-config-toml",
+    "commands.codex-resume",
+    "commands.codex-skip-permissions",
+    "commands.codex-slash-commands",
+    "commands.codex-uninstall",
+    "commands.codex-vs-chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 243,
+   "page": "/guides/codex-linux",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-linux.json",
+   "cluster": "codex help",
+   "search": "codex on linux",
+   "volume": 720,
+   "difficulty": 20,
+   "ready": true,
+   "also": [
+    "codex linux install",
+    "codex linux cli",
+    "codex linux app 590/12",
+    "codex linux desktop"
+   ],
+   "must_have": "pick table: CLI, desktop preview, editor, headless server. install commands per route, sign in on a machine with no browser (device code, copying is a risk), what the Linux sandbox needs and the exact error or fix from the docs, app limits on Linux (computer use), updating and removing, running it in a container without turning the sandbox off by reflex",
+   "facts": [
+    "commands.codex-app-mac-linux",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-install",
+    "commands.codex-linux",
+    "commands.codex-linux-app",
+    "commands.codex-mobile",
+    "commands.codex-sign-in",
+    "commands.codex-update",
+    "commands.codex-vs-chatgpt",
+    "commands.codex-vs-code"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 244,
+   "page": "/guides/codex-windows",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-windows.json",
+   "cluster": "codex help",
+   "search": "codex on windows",
+   "volume": 590,
+   "difficulty": 21,
+   "ready": true,
+   "also": [
+    "codex windows install",
+    "codex windows app",
+    "codex windows sandbox",
+    "codex windows setup didn't finish"
+   ],
+   "must_have": "decision table: desktop app, native CLI in PowerShell, WSL2. commands per route. the two sandbox levels, what the setup asks for (admin), and what to do when setup did not finish. PowerShell script policy trouble if documented. where files should live with WSL. how to remove the sandbox accounts. what full access risks on Windows",
+   "facts": [
+    "commands.codex-agents-md",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-install",
+    "commands.codex-skip-permissions",
+    "commands.codex-uninstall",
+    "commands.codex-vs-chatgpt",
+    "commands.codex-windows",
+    "commands.codex-windows-app"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 245,
+   "page": "/guides/codex-remote-control",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-remote-control.json",
+   "cluster": "codex help",
+   "search": "codex remote control",
+   "volume": 480,
+   "difficulty": 24,
+   "ready": true,
+   "also": [
+    "codex remote control cli",
+    "codex remote control linux",
+    "codex remote ssh",
+    "codex remote connections"
+   ],
+   "must_have": "three ways in one table: phone to a Mac or Windows app, desktop app to a server over SSH, `codex remote-control` on a machine with no screen (experimental) with pair code. steps for the server route. what must stay awake. what travels where and the security warnings (never open the port, who can pair, how to revoke). not-working list",
+   "facts": [
+    "commands.codex-app-mac-linux",
+    "commands.codex-app-server",
+    "commands.codex-install",
+    "commands.codex-linux",
+    "commands.codex-mobile",
+    "commands.codex-remote-control",
+    "commands.codex-sign-in",
+    "commands.codex-status",
+    "commands.codex-vs-chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 246,
+   "page": "/guides/codex-auto-review",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-auto-review.json",
+   "cluster": "codex help",
+   "search": "codex auto review",
+   "volume": 390,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "codex auto review mode",
+    "codex approve for me",
+    "codex auto review github",
+    "codex auto review pr"
+   ],
+   "must_have": "split the two in the first lines and a table (what it checks, where to switch it on, what it costs, what it can miss). for each: the exact setting or steps. auto-review vs full access vs asking you. what it denies and what happens then. what it does not protect from. github: automatic vs `@codex review`, and AGENTS.md review rules",
+   "facts": [
+    "commands.codex-auto-review",
+    "commands.codex-config-toml",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-skip-permissions",
+    "commands.codex-usage"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 247,
+   "page": "/vs/antigravity-vs-codex",
+   "type": "comparison",
+   "record": "seo/pages/comparison/antigravity-vs-codex.json",
+   "cluster": "codex help",
+   "search": "antigravity vs codex",
+   "volume": 390,
+   "difficulty": 2,
+   "ready": true,
+   "also": [
+    "codex vs antigravity",
+    "google antigravity vs openai codex",
+    "antigravity cli vs codex"
+   ],
+   "must_have": "pick by what you already pay for; what each free tier really gives; models each can use (antigravity also has claude on some plans); browser testing; cloud runs; default permissions and sandbox; phone and country limits; when to keep both and how to share one AGENTS.md. use the shared agents facts as table rows",
+   "facts": [
+    "commands.antigravity-vs-codex",
+    "commands.codex-agents-md",
+    "commands.codex-app-mac-linux",
+    "commands.codex-auto-review",
+    "commands.codex-cloud",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-free",
+    "commands.codex-mobile",
+    "commands.codex-plan-mode",
+    "commands.codex-sign-in",
+    "commands.codex-slash-commands",
+    "commands.codex-usage",
+    "commands.codex-usage-reset",
+    "commands.codex-vs-chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 248,
+   "page": "/vs/cursor-vs-grok-build",
+   "type": "comparison",
+   "record": "seo/pages/comparison/cursor-vs-grok-build.json",
+   "cluster": "cursor help",
+   "search": "cursor vs grok build",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "is cursor grok build",
+    "cursor grok build rename",
+    "cursor becomes grok build",
+    "what happened to cursor"
+   ],
+   "must_have": "the one-line truth: same product, new name since 30 November 2026. a then/now table (desktop app, terminal, plans, commands and mentions @Cursor to @Build, folders like .cursor/rules, account, docs address). what an old subscriber must decide and must not click in a hurry. the old Grok Build terminal vs the new one. what did not change. still-named-cursor things that confuse people",
+   "facts": [
+    "commands.cursor-vs-grok-build"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 249,
+   "page": "/guides/cursor-rules",
+   "type": "guide",
+   "record": "seo/pages/guide/cursor-rules.json",
+   "cluster": "cursor help",
+   "search": "cursor rules",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "cursor rules files",
+    "cursor rules examples",
+    "cursor rules vs agents.md",
+    "cursor rules vs skills",
+    ".cursorrules"
+   ],
+   "must_have": "where rules go now and whether the old .cursorrules still works, one complete .mdc rule to paste, the kinds of rule and when each applies (table), order when they clash, AGENTS.md vs rules vs skills decision, does the terminal version read them, why a rule is ignored, rules for Tab or not",
+   "facts": [
+    "commands.cursor-rules"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 250,
+   "page": "/guides/cursor-mcp",
+   "type": "guide",
+   "record": "seo/pages/guide/cursor-mcp.json",
+   "cluster": "cursor help",
+   "search": "cursor mcp",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "cursor mcp servers",
+    "cursor mcp.json",
+    "cursor mcp settings",
+    "cursor mcp setup"
+   ],
+   "must_have": "one click vs file; mcp.json for a local and a remote server to paste, project vs global path and which wins; where to keep keys (variables, not in git); sign in; approvals for tool calls; terminal version; how to see logs; problems table; a warning on what a server can run. generic example only, no list of 40 servers",
+   "facts": [
+    "commands.cursor-mcp",
+    "commands.cursor-vs-grok-build"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 251,
+   "page": "/guides/cursor-cloud-agents",
+   "type": "guide",
+   "record": "seo/pages/guide/cursor-cloud-agents.json",
+   "cluster": "cursor help",
+   "search": "cursor background agents",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "cursor cloud agents",
+    "cursor agents",
+    "cursor background agent pricing",
+    "cursor agents window"
+   ],
+   "must_have": "background agents are now called cloud agents: say so first. which plan has them. start one from desktop, web, phone, Slack, GitHub. what the machine has, setup, secrets, internet. how it is billed. how you get the result. local worktree vs cloud table. can you close the laptop. safety: it runs commands without asking",
+   "facts": [
+    "commands.cursor-cloud-agents"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 252,
+   "page": "/guides/is-cursor-free",
+   "type": "guide",
+   "record": "seo/pages/guide/is-cursor-free.json",
+   "cluster": "cursor help",
+   "search": "is cursor free",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "cursor free plan",
+    "cursor free trial",
+    "cursor free usage limit",
+    "cursor free tier"
+   ],
+   "must_have": "yes with limits, and what the maker does not publish (the number). table: what works on free / what needs a paid plan (which models, tab, cloud agents). whether there is a trial. own API key on free: what it unlocks and what still will not work. privacy and training on the free plan. what the message looks like when it runs out and the honest options, including free extensions inside the editor such as Codex on a free ChatGPT account only if the sources support it",
+   "facts": [
+    "commands.cursor-free"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 253,
+   "page": "/guides/cursor-student-discount",
+   "type": "guide",
+   "record": "seo/pages/guide/cursor-student-discount.json",
+   "cluster": "cursor help",
+   "search": "cursor student discount",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "cursor for students",
+    "cursor student plan",
+    "cursor free for students",
+    "cursor student 1 year free"
+   ],
+   "must_have": "the honest no: new sign-ups ended (cite the forum post), what happens to people who already have it, what students can still get from Cursor (events, campus, the request form for graduate students and educators), and three other real student routes with who qualifies: GitHub Copilot Student, $100 of Codex credits in the US and Canada, the free plans. warn about sellers of student accounts",
+   "facts": [
+    "commands.cursor-free",
+    "commands.cursor-student-discount"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 254,
+   "page": "/guides/cancel-cursor-subscription",
+   "type": "guide",
+   "record": "seo/pages/guide/cancel-cursor-subscription.json",
+   "cluster": "cursor help",
+   "search": "cancel cursor subscription",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "cancel cursor pro",
+    "how to cancel cursor",
+    "cancel cursor plan",
+    "cursor refund"
+   ],
+   "must_have": "first find who bills you: web, Apple, Google Play, X, a team (table with the exact path for each). legacy plan vs X Subscription. what you keep and until when. refunds, only as written. switching is not cancelling, and cancelling does not bring back an old plan. deleting the app does nothing. unpaid usage invoices. how to confirm it is really cancelled",
+   "facts": [
+    "commands.cursor-free",
+    "commands.cursor-subscription",
+    "commands.cursor-vs-grok-build"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 255,
+   "page": "/guides/cursor-usage-limits",
+   "type": "guide",
+   "record": "seo/pages/guide/cursor-usage-limits.json",
+   "cluster": "cursor help",
+   "search": "cursor usage limits",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "cursor usage",
+    "cursor usage dashboard",
+    "cursor pro limits",
+    "cursor hit usage limit"
+   ],
+   "must_have": "where to see what is left and when it resets; two kinds of plan side by side (X Subscription weekly pool, legacy monthly allowance); what draws from the pool and what bills credit; what to do right now in order (switch model, wait, credit, cap); how to stop surprise charges; what makes usage run fast; the numbers the maker does not publish, said plainly",
+   "facts": [
+    "commands.cursor-cloud-agents",
+    "commands.cursor-usage-limits"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 256,
+   "page": "/vs/cursor-vs-windsurf",
+   "type": "comparison",
+   "record": "seo/pages/comparison/cursor-vs-windsurf.json",
+   "cluster": "cursor help",
+   "search": "cursor vs windsurf",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "windsurf vs cursor",
+    "cursor vs devin desktop",
+    "windsurf or cursor"
+   ],
+   "must_have": "both names changed: Cursor is Grok Build, Windsurf is Devin Desktop, with dates. then the real choice: plan prices by token, models included, tab completion, cloud agents, JetBrains, terminal tool, free plan, privacy and training. pick lines by situation. what old comparison articles get wrong now",
+   "facts": [
+    "commands.cursor-cloud-agents",
+    "commands.cursor-free",
+    "commands.cursor-vs-grok-build",
+    "commands.cursor-vs-windsurf"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 260
+ "written": 292
 }

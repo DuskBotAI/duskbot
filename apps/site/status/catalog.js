@@ -106,7 +106,7 @@ export const SERVICES = [
     trouble: ['try the other door. grok.com and the phone apps are listed apart and do not always fail together.', "if pictures or files fail but text works, ask in words and come back for the image. xai lists imagine on its own.", 'grok inside x is part of x. if x itself is slow, no fix on this page will help.'],
     fine: ['sign out of grok.com and back in. a stale session looks just like an outage.', 'update the app. an old version can stop working after a change on the server.', 'check whether you have used up your plan. a used-up allowance stops replies while everything else reads fine.'],
     about: [
-      { h: 'what xai tells people', md: "**xai lists every notice once for each part it touches.** one bad evening can show up four times in its feed: web, iphone, android and imagine. we count it once.\n\nthe same feed carries cursor and grok bot. they have pages of their own: [cursor](/is-cursor-down) and [grok bot](/is-grok-bot-down)." },
+      { h: 'what xai tells people', md: "**xai lists every notice once for each part it touches.** one bad evening can show up four times in its feed: web, iphone, android and imagine. we count it once.\n\nthe same feed carries cursor (now grok build) and grok bot. they have pages of their own: [cursor](/is-cursor-down) and [grok bot](/is-grok-bot-down)." },
       { h: 'what we can and cannot see', md: "**we read xai's public feed of notices, not its status page.** the feed says when something is wrong. it has no line that says all is well, so the best news here is that xai has no open notice." },
     ],
     faq: [
@@ -185,7 +185,7 @@ export const SERVICES = [
     id: 'cursor', name: 'cursor', vendor: 'cursor', path: '/is-cursor-down', source: ['xai'], official: 'https://status.x.ai', officialName: 'the status page cursor shares with xai', bot: ['drip', 'sky'], main: 'the cursor editor',
     title: 'Is Cursor down? Live Cursor status, editor and agents', description: 'Whether Cursor is down right now: the editor, the CLI, cloud agents and the outside models it uses. Read from the official feed, with 90 days of outages.',
     parts: [
-      { id: 'editor', name: 'the editor', what: 'cursor on your computer', core: true, feed: ['cursor-desktop', '?cursor'] },
+      { id: 'editor', name: 'the editor', what: 'cursor, now called grok build, on your computer', core: true, feed: ['cursor-desktop', '?cursor'] },
       { id: 'cli', name: 'the terminal version', what: 'cursor in the command line', feed: ['cursor-cli'] },
       { id: 'agents', name: 'cloud agents', what: 'jobs that run on their machines', feed: ['cloud-agents', 'agent-sdk', 'automations'] },
       { id: 'review', name: 'review agents', what: 'bugbot and pull request reviews', feed: ['review-agents', 'review-agents-bugbot'] },
@@ -195,7 +195,7 @@ export const SERVICES = [
     trouble: ['if the outside models row is in trouble, pick a model from another company in the chat.', 'your files are local. editing, search and git carry on without the ai.', 'if cloud agents are the problem, run the same job in the editor.'],
     fine: ['open cursor settings, network and run the diagnostics. it tests each connection it needs.', 'behind an office network or vpn, set **http compatibility mode** to http/1.1 in the network settings and restart. newer versions call the page grok build settings.', 'reload the window. an agent that hangs in one window can work in a fresh one.'],
     about: [
-      { h: 'where cursor reports trouble now', md: "**cursor's old status address leads to xai's status page.** the two now share one feed, where cursor's parts carry the name grok build. we translate them back: \"grok build: desktop\" is the editor you know." },
+      { h: 'where cursor reports trouble now', md: "**cursor has been called grok build since 30 november 2026, and its old status address leads to xai's status page.** the two now share one feed, where cursor's parts carry the name grok build. we translate them back: \"grok build: desktop\" is the editor you know." },
       { h: 'the editor and the agents', md: "**many notices are about agents that run in the cloud, not about the editor.** that is why the answer at the top follows the editor alone. the table above sets the two side by side." },
     ],
     faq: [
@@ -353,7 +353,7 @@ export const SERVICES = [
     fine: ['check your usage. grok bot and grok draw on one weekly pool on the x subscription, so a busy day in grok can stop your bots. that is not an outage.', 'open it on another device. if it works there, update or reinstall the app.', 'ask a second bot something small. if it answers, only the first one is stuck.'],
     about: [
       { h: 'grok and grok bot are not the same', md: "**grok is the chat. grok bot runs bots that work for you.** xai lists them apart, and either can fail alone. for the chat, see [the grok page](/is-grok-down)." },
-      { h: 'why some notices name two products', md: "**xai has posted notices that name grok bot and cloud agents together.** cloud agents is the service cursor uses too. that is why it has a row on this page." },
+      { h: 'why some notices name two products', md: "**xai has posted notices that name grok bot and cloud agents together.** cloud agents is the service cursor (now grok build) uses too. that is why it has a row on this page." },
     ],
     faq: [
       { q: 'will my bots catch up after an outage?', a: 'do not count on it. look at each routine that was due while the notice was open, and run what you still need.' },

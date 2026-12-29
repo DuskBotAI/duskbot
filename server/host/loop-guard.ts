@@ -3,6 +3,7 @@
 // because a wait that fails until ready (`curl -f …/health`) is the same failure repeated. A turn waiting on a person
 // or a computer is never acted on.
 import { failedTurnRow } from "../failed-turn-row.ts";
+import { repeatNotice } from "../../shared/repeat-notice.ts";
 import { nameIsCommand } from "../../shared/tool-name.ts";
 import type { RuntimeEvent, SteerOutcome } from "../contracts.ts";
 import { quoteInNote } from "../peer-provenance.ts";
@@ -43,7 +44,8 @@ type ActivityTool = { name: string; ok: false };
 export interface LoopGuardDeps {
   /** Read on every tool start and completion, so a change reaches a running turn. */
   settings(): LoopGuardSettings;
-  append(threadId: string, tool: ActivityTool): void;
+  /** `turnId`: the turn a repeat notice is about, so a chat can let it go once that turn has ended. */
+  append(threadId: string, tool: ActivityTool, turnId?: string): void;
   /** Necessary for any action: the guard must never speak into or stop a conversation that is not working. */
   live(threadId: string): boolean;
   waiting(threadId: string): boolean;
@@ -200,10 +202,7 @@ export function createLoopGuard(deps: LoopGuardDeps): LoopGuard {
     const counted = countedCall(event);
     if (counted) {
       const { threshold } = repeats.record(threadId, counted.key);
-      if (threshold) {
-        const { tool, args } = counted;
-        deps.append(threadId, { name: `Same call repeated ${threshold}× (${tool}: ${args.slice(0, 80)}${args.length > 80 ? "…" : ""}), it may be stuck`, ok: false });
-      }
+      if (threshold) deps.append(threadId, { name: repeatNotice(threshold, counted.tool, counted.args), ok: false }, event.turnId ?? turnOf.get(threadId));
     }
 
     if ((event.type !== "item.started" && event.type !== "item.completed") || event.itemType !== "tool") return;

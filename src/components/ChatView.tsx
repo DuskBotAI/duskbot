@@ -127,7 +127,8 @@ import { effectivePlace, toolPlace, type EffectivePlace } from "@/lib/place";
 import { cn } from "@/lib/cn";
 import { activeLocale, t } from "@/lib/i18n";
 import { COMPACT_BUBBLE } from "@/lib/compact-chip";
-import { groupTranscript, isStatusActivity, statusActivity, type TranscriptItem } from "@/lib/activity-runs";
+import { groupTranscript, isStatusActivity, statusActivity } from "@/lib/activity-runs";
+import { chatPieces, itemRows, pieceStarts, transparentItems } from "@/lib/transcript-pieces";
 import { StatusActivityRow } from "@/components/StatusActivityRow";
 import { ActivityRun } from "./ActivityRun";
 import { AdvancedTurn } from "./advanced/AdvancedTurn"; import { stepsSinceAsk, turnExtras } from "@/lib/advanced-turns"; import { ReplyDetails } from "./advanced/ReplyDetails"; import { modelName } from "@/lib/model-label"; import { AdvancedCompaction } from "./advanced/AdvancedCompaction";
@@ -723,14 +724,15 @@ const firstPaintRows = () => phoneApp() ? PHONE_FIRST_PAINT_ROWS : FIRST_PAINT_R
 /** A chat opened on a long window paints its newest rows first, then mounts the older ones above them a step at a time in
  * interruptible renders, so switching into it never blocks a frame. A search jump, a New line or a window off the latest
  * rows (`hold`) mounts whole, since it scrolls to a row that may sit above the tail. */
-export function useFirstPaintRows(key: string, rows: Message[], hold: boolean, scrollRef?: RefObject<HTMLElement | null>, pinned = false): Message[] {
+export function useFirstPaintRows(key: string, rows: Message[], hold: boolean, scrollRef?: RefObject<HTMLElement | null>, pinned = false, pieces?: ReadonlyMap<string, number>): Message[] {
   const first = firstPaintRows();
   const [shown, setShown] = useState({ key, count: first });
   if (shown.key !== key) setShown({ key, count: first });
   // a chat whose rows all showed once keeps showing all of them as it grows, without another render to say so
   const whole = useRef<string | null>(null);
   const count = hold || whole.current === key ? Infinity : shown.key === key ? shown.count : first;
-  const total = rows.length;
+  // counted in the pieces the list draws, so a turn never comes in with part of its steps
+  const starts = useMemo(() => pieceStarts(rows, pieces), [rows, pieces]), total = starts.length;
   // Sixteen messages can fold into a few rows (a turn's tool steps are one): a first paint shorter than the viewport sits at
   // the top, then the chat jumps down as the older rows land. Such a paint grows before the browser shows it.
   // once a paint fills the view, a bigger one does too: the check reads the transcript's height, which forces its whole
@@ -757,12 +759,8 @@ export function useFirstPaintRows(key: string, rows: Message[], hold: boolean, s
     if (staging.afterSlide) return staging.afterSlide(step);
     step();
   }, [key, count, total, hold, staging]);
-  return useMemo(() => (count >= rows.length ? rows : rows.slice(-count)), [count, rows]);
+  return useMemo(() => (count >= total ? rows : rows.slice(starts[total - count])), [count, total, rows, starts]);
 }
-
-const transcriptRows = (item: TranscriptItem): readonly Message[] => item.kind === "message" ? [item.message] : item.messages;
-const noneTransparent = () => false;
-const hiddenSteps = (item: TranscriptItem) => item.kind !== "message";
 
 function hiddenChatRow(message: Message, botId: string, showToolCalls: boolean, compactions: boolean): boolean {
   if (message.reaction || message.quietRun || isAutoSummaryRow(message) || isCancelledTranscriptRow(message) || message.tool?.newSession) return true;
@@ -841,7 +839,7 @@ const MessagesList = memo(function MessagesList({
 }) {
   const { botId, threadId, botName, botColor, bots, hasMore, focus, showToolCalls, locale, bubbleStyle, cancelTool, shows } = useChatRows(), busy = use(ChatBusyContext);
   // A finished turn keeps the bot's progress lines and folds only its tool steps under "Worked for", in both modes.
-  const items = useMemo(() => groupTranscript(messages, { advanced: showToolCalls }), [messages, locale, showToolCalls]);
+  const items = useMemo(() => groupTranscript(messages, { advanced: showToolCalls, whole: transcript }), [messages, transcript, locale, showToolCalls]);
   const { traces, details } = useMemo(() => turnExtras(messages), [messages]);
   const newestMessageId = messages.at(-1)?.id;
   let newestUserMessageId: string | undefined;
@@ -859,7 +857,7 @@ const MessagesList = memo(function MessagesList({
     const at = items.findIndex((item) => item.kind === "message" && item.message.id === seamId);
     return at < 0 ? layout.joins : layout.joins.map((join, index) => index === at ? { ...join, below: true } : join);
   }, [layout, items, seamId]);
-  const exchanges = useExchangeRows(messages, items, transcriptRows, showToolCalls ? noneTransparent : hiddenSteps, botId);
+  const exchanges = useExchangeRows(messages, items, itemRows, transparentItems(showToolCalls), botId);
   const rowJoins = useMemo(() => joins.map((join, index) => exchanges.closedBelow(index) || exchanges.closedAbove(index)
     ? { ...join, ...(exchanges.closedBelow(index) ? { below: false } : {}), ...(exchanges.closedAbove(index) ? { above: false } : {}) } : join), [joins, exchanges]);
   const dividerAbove = (rows: readonly Message[]) => {
@@ -879,7 +877,7 @@ const MessagesList = memo(function MessagesList({
         if (run && exchangeDrawsNothing(run.summary, !collapsed)) return null;
         const leads = run !== undefined && i === run.start;
         const newDay = needsStamp(prev, first);
-        const divider = dividerAbove(leads ? run.items.flatMap(transcriptRows) : transcriptRows(item));
+        const divider = dividerAbove(leads ? run.items.flatMap(itemRows) : itemRows(item));
         const lead = leads && (
           <>
             {divider}
@@ -1045,6 +1043,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   const shows = useChatShows(state.config, state.instances);
   const isVisibleRow = useCallback((message: Message) => !hiddenChatRow(message, bot.id, showToolCalls, shows.compactions), [bot.id, showToolCalls, shows.compactions]);
   const latestVisibleIndex = useMemo(() => messages.findLastIndex(isVisibleRow), [messages, isVisibleRow]);
+  const pieces = useMemo(() => chatPieces(messages, showToolCalls, isVisibleRow, bot.id), [messages, showToolCalls, isVisibleRow, bot.id]);
   const focus = state.focusMessage?.threadId === bot.threadId ? state.focusMessage : null;
 
   const {
@@ -1067,7 +1066,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
     messages,
     pinOn: [bot.busy, composerDock.pad],
     hasMore: bot.hasMore,
-    isVisible: isVisibleRow,
+    pieces,
   });
   useTimestampPeek(scrollRef);
 
@@ -1188,7 +1187,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   // the bubble the line hangs under keeps its pinched corner until the line has finished leaving, as grok's does
   const presenceLingers = useLingering(presenceVisible, STATUS_EXIT_MS);
   const expandedTail = following && latestVisibleIndex >= 0 && latestVisibleIndex < tailWindowStart(messages.length);
-  const paintedMessages = useFirstPaintRows(transcriptKey, windowedMessages, expandedTail || Boolean(focus && !focus.consumed) || laterCount > 0 || unreadDivider.messageId !== null, scrollRef, following && unreadDivider.messageId === null);
+  const paintedMessages = useFirstPaintRows(transcriptKey, windowedMessages, expandedTail || Boolean(focus && !focus.consumed) || laterCount > 0 || unreadDivider.messageId !== null, scrollRef, following && unreadDivider.messageId === null, pieces.index);
   const lastShownRow = windowedMessages.findLast((message) => !quietRow(message, showToolCalls));
   const lastRowIsBubble = Boolean(lastShownRow && isBotTextRow(lastShownRow, bot.id));
   const presenceUnderBubble = lastRowIsBubble;

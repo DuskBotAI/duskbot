@@ -678,6 +678,42 @@
   "hash": "ea9107e4ca43cdc5"
  },
  {
+  "id": "guides--ai-agent-architecture",
+  "seo": "/guides/ai-agent-architecture",
+  "alt": "ai agent architecture: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "205721c463f3ffb3"
+ },
+ {
+  "id": "guides--ai-agent-examples",
+  "seo": "/guides/ai-agent-examples",
+  "alt": "ai agent examples: three pixel bots in a line, heading for a mailbox, on a hill under a blue pixel sky",
+  "hash": "8e724f65fff70105"
+ },
+ {
+  "id": "guides--ai-agent-integration",
+  "seo": "/guides/ai-agent-integration",
+  "alt": "ai agent integration: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "b104b286a9920d8e"
+ },
+ {
+  "id": "guides--ai-agent-orchestration",
+  "seo": "/guides/ai-agent-orchestration",
+  "alt": "what is ai agent orchestration?: three pixel bots in a line, heading for a signpost, on a hill under a blue pixel sky",
+  "hash": "c39c23bd48ab169b"
+ },
+ {
+  "id": "guides--ai-agent-platforms",
+  "seo": "/guides/ai-agent-platforms",
+  "alt": "ai agent platforms: three pixel bots in a line, heading for a signpost, on a hill under a blue pixel sky",
+  "hash": "a3e82d8db3f5d703"
+ },
+ {
+  "id": "guides--ai-agent-swarms",
+  "seo": "/guides/ai-agent-swarms",
+  "alt": "ai agent swarms: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "ba552ea1d5c28583"
+ },
+ {
   "id": "guides--ai-agent-you-can-text",
   "seo": "/guides/ai-agent-you-can-text",
   "alt": "ai agent you can text: three pixel bots in a line, heading for a phone, on a hill under a blue pixel sky",
@@ -702,6 +738,12 @@
   "hash": "7921b335cabb797c"
  },
  {
+  "id": "guides--ai-agents-talking-to-each-other",
+  "seo": "/guides/ai-agents-talking-to-each-other",
+  "alt": "ai talking to ai: three pixel bots in a line, heading for a desk phone, on a hill under a blue pixel sky",
+  "hash": "6401756ef03ea008"
+ },
+ {
   "id": "guides--ai-assistant-for-linux",
   "seo": "/guides/ai-assistant-for-linux",
   "alt": "ai assistant for linux: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
@@ -720,10 +762,34 @@
   "hash": "f7e29e03a19dea4a"
  },
  {
+  "id": "guides--ai-booking-agent",
+  "seo": "/guides/ai-booking-agent",
+  "alt": "ai booking agents: three pixel bots in a line, heading for a desk phone, on a hill under a blue pixel sky",
+  "hash": "59ea58b633b418dd"
+ },
+ {
+  "id": "guides--ai-customer-service-agent",
+  "seo": "/guides/ai-customer-service-agent",
+  "alt": "ai customer service agents: three pixel bots in a line, heading for a mailbox, on a hill under a blue pixel sky",
+  "hash": "7b8086dd1ea5d9fb"
+ },
+ {
+  "id": "guides--ai-design-agent",
+  "seo": "/guides/ai-design-agent",
+  "alt": "ai design agents: three pixel bots in a line, heading for a paint palette, on a hill under a blue pixel sky",
+  "hash": "791ed8a5d2c2a503"
+ },
+ {
   "id": "guides--ai-for-real-estate-agents",
   "seo": "/guides/ai-for-real-estate-agents",
   "alt": "ai for real estate agents: three pixel bots in a line, heading for a little house, on a hill under a blue pixel sky",
   "hash": "138e40c899b99528"
+ },
+ {
+  "id": "guides--ai-marketing-agent",
+  "seo": "/guides/ai-marketing-agent",
+  "alt": "ai marketing agents: three pixel bots in a line, heading for a megaphone, on a hill under a blue pixel sky",
+  "hash": "efa4b914f21fb6df"
  },
  {
   "id": "guides--ai-project-manager",
@@ -738,10 +804,22 @@
   "hash": "3fb49f0a5f46d505"
  },
  {
+  "id": "guides--ai-voice-agent-for-business",
+  "seo": "/guides/ai-voice-agent-for-business",
+  "alt": "ai voice agents for business: three pixel bots in a line, heading for a desk phone, on a hill under a blue pixel sky",
+  "hash": "4536f1fc2e0a59db"
+ },
+ {
   "id": "guides--apps-that-use-your-ai-subscription",
   "seo": "/guides/apps-that-use-your-ai-subscription",
   "alt": "who can use your ai plan?: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
   "hash": "3202eb6d8e2da205"
+ },
+ {
+  "id": "guides--autonomous-ai-agent",
+  "seo": "/guides/autonomous-ai-agent",
+  "alt": "what is an autonomous ai agent?: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
+  "hash": "94bcfd89df6dfae6"
  },
  {
   "id": "guides--best-ai-app-for-android",
@@ -768,10 +846,52 @@
   "hash": "6d5715ad19032c04"
  },
  {
+  "id": "guides--best-ai-for-excel",
+  "seo": "/guides/best-ai-for-excel",
+  "alt": "what's the best ai for excel?: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
+  "hash": "42f1a72f7b913fef"
+ },
+ {
+  "id": "guides--best-ai-for-powerpoint",
+  "seo": "/guides/best-ai-for-powerpoint",
+  "alt": "ai for powerpoint: three pixel bots in a line, heading for a chart, on a hill under a blue pixel sky",
+  "hash": "86307b33d3c692ad"
+ },
+ {
+  "id": "guides--best-ai-for-programming",
+  "seo": "/guides/best-ai-for-programming",
+  "alt": "what's the best ai for programming?: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "4eb44eb6711746e0"
+ },
+ {
+  "id": "guides--best-ai-for-students",
+  "seo": "/guides/best-ai-for-students",
+  "alt": "ai for students: three pixel bots in a line, heading for a graduation cap, on a hill under a blue pixel sky",
+  "hash": "861218c9923eca98"
+ },
+ {
+  "id": "guides--best-ai-for-vibe-coding",
+  "seo": "/guides/best-ai-for-vibe-coding",
+  "alt": "vibe coding tools: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "3e6f0afdbb4f81fc"
+ },
+ {
+  "id": "guides--best-ai-for-web-design",
+  "seo": "/guides/best-ai-for-web-design",
+  "alt": "ai for web design: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "0b2ddf0c3fbc1b15"
+ },
+ {
   "id": "guides--best-chatgpt-apps",
   "seo": "/guides/best-chatgpt-apps",
   "alt": "best chatgpt apps: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
   "hash": "3ce63865101fc518"
+ },
+ {
+  "id": "guides--best-computer-for-local-ai",
+  "seo": "/guides/best-computer-for-local-ai",
+  "alt": "computers for local ai: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "3d843fe9e064547b"
  },
  {
   "id": "guides--best-computer-use-agent",
@@ -784,6 +904,12 @@
   "seo": "/guides/best-free-ai-agent",
   "alt": "what's the best free ai agent?: three pixel bots in a line, heading for a coin purse, on a hill under a blue pixel sky",
   "hash": "faade8058c6f6ae1"
+ },
+ {
+  "id": "guides--best-free-ai-for-coding",
+  "seo": "/guides/best-free-ai-for-coding",
+  "alt": "free ai for coding: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "b61db6d5d9c40211"
  },
  {
   "id": "guides--best-model-for-hermes-agent",
@@ -1260,6 +1386,12 @@
   "hash": "e9829daa232cff46"
  },
  {
+  "id": "guides--enterprise-ai-agent",
+  "seo": "/guides/enterprise-ai-agent",
+  "alt": "enterprise ai agents: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
+  "hash": "123059c52c587271"
+ },
+ {
   "id": "guides--export-chatgpt",
   "seo": "/guides/export-chatgpt",
   "alt": "export chatgpt: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
@@ -1458,6 +1590,12 @@
   "hash": "5303fde3a081a5fa"
  },
  {
+  "id": "guides--how-to-build-an-ai-agent",
+  "seo": "/guides/how-to-build-an-ai-agent",
+  "alt": "build an ai agent: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "0e6b58caab7d21e9"
+ },
+ {
   "id": "guides--how-to-use-grok",
   "seo": "/guides/how-to-use-grok",
   "alt": "how to use grok: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
@@ -1486,6 +1624,12 @@
   "seo": "/guides/install-codex-cli",
   "alt": "install codex cli: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
   "hash": "ae6316b52084f70d"
+ },
+ {
+  "id": "guides--is-chatgpt-an-ai-agent",
+  "seo": "/guides/is-chatgpt-an-ai-agent",
+  "alt": "is chatgpt an ai agent?: three pixel bots in a line, heading for chat bubbles, on a hill under a blue pixel sky",
+  "hash": "acec5dec5f2f1466"
  },
  {
   "id": "guides--is-chatgpt-safe",
@@ -1536,6 +1680,12 @@
   "hash": "2eb3495a66c04a91"
  },
  {
+  "id": "guides--no-code-ai-agent-builder",
+  "seo": "/guides/no-code-ai-agent-builder",
+  "alt": "no-code ai agent builders: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
+  "hash": "319cb0f258955e88"
+ },
+ {
   "id": "guides--notebooklm-api",
   "seo": "/guides/notebooklm-api",
   "alt": "does notebooklm have an api?: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
@@ -1570,6 +1720,12 @@
   "seo": "/guides/open-source-ai-assistant",
   "alt": "open source ai assistant: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
   "hash": "04cfa996a195f622"
+ },
+ {
+  "id": "guides--open-source-ai-coding-agent",
+  "seo": "/guides/open-source-ai-coding-agent",
+  "alt": "open source coding agents: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "2bd5f06a40a4665b"
  },
  {
   "id": "guides--openclaw-architecture",
@@ -1836,10 +1992,22 @@
   "hash": "a497589650682cc3"
  },
  {
+  "id": "guides--retell-ai-voice-agent",
+  "seo": "/guides/retell-ai-voice-agent",
+  "alt": "retell ai voice agent: three pixel bots in a line, heading for a desk phone, on a hill under a blue pixel sky",
+  "hash": "5ff48e40e2376167"
+ },
+ {
   "id": "guides--self-hosted-ai-agent",
   "seo": "/guides/self-hosted-ai-agent",
   "alt": "self-hosted ai agents: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
   "hash": "c51b77bb3c0b1211"
+ },
+ {
+  "id": "guides--self-improving-ai-agent",
+  "seo": "/guides/self-improving-ai-agent",
+  "alt": "what is a self-improving ai agent?: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "b7017b5ccb2ba834"
  },
  {
   "id": "guides--telegram-ai-agent",
@@ -3106,6 +3274,12 @@
   "seo": "/use-your-ai-subscription",
   "alt": "put your ai plan to work: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
   "hash": "06692142c118a9a1"
+ },
+ {
+  "id": "vs--ai-agent-vs-agentic-ai",
+  "seo": "/vs/ai-agent-vs-agentic-ai",
+  "alt": "agent vs agentic ai: a coral pixel bot beside tiles saying Agent and agentic AI, on a hill under a blue pixel sky",
+  "hash": "909f0ef32c002274"
  },
  {
   "id": "vs--ai-agent-vs-chatbot",

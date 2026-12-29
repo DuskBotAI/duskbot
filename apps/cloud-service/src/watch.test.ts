@@ -301,7 +301,7 @@ describe.skipIf(process.platform === "win32")("the watch on a machine", { timeou
     const dir = realpathSync(mkdtempSync(join(tmpdir(), "dusk-watch-"))); made.push(dir);
     const done = spawnSync("python3", ["-I", "-c", `import sys, os, time
 s = {"__name__": "w"}; exec(sys.stdin.read(), s); os.chdir(sys.argv[1]); w = s["Watch"](); n = 3000; reads = [0]; real = s["opened"]
-def opened(*a): reads[0] += 1; return real(*a)
+def opened(path, plain=False): reads[0] += plain; return real(path, plain)
 s["opened"] = opened
 for i in range(n): open("f%d" % i, "w").write("x")
 def turn(): w.until = time.perf_counter() + 60; w.cut = False; reads[0] = 0; [w.scan(None, "f%d" % i, None, s["PROGRAM"], 1 << 30) for i in range(n)]; print(reads[0], w.cut)

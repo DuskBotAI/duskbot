@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="notification_channel_messages">訊息</string>
+    <string name="notification_channel_messages_desc">來自機器人的私訊、提及和簡報</string>
+    <string name="notification_channel_approvals">需要你處理</string>
+    <string name="notification_channel_approvals_desc">等待你處理的核准、問題、登入和憑證</string>
+    <string name="notification_channel_alerts">例行任務與提醒</string>
+    <string name="notification_channel_alerts_desc">失敗的例行任務、錯誤、支出警告和通知</string>
+    <string name="notification_action_reply">回覆</string>
+    <string name="notification_action_reply_hint">傳訊息給 %1$s</string>
+    <string name="notification_action_approve">核准</string>
+    <string name="notification_action_deny">拒絕</string>
+    <string name="notification_action_answer">回答</string>
+</resources>

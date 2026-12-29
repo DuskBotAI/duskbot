@@ -61,7 +61,7 @@ beforeAll(async () => {
   child = spawn(process.execPath, ["--experimental-strip-types", "--import", offline, join(SERVER_DIR, "index.ts")], {
     cwd: join(SERVER_DIR, ".."),
     env: { PATH: dirname(process.execPath), HOME: root, USERPROFILE: root, TMPDIR: root, DUSK_DATA_DIR: dataDir, DUSK_PORT: String(port), DUSK_WEBHOOK_PORT: String(port + 1),
-      DUSK_TEST_SEALED_PATH: "1", DUSK_NO_TEST_BOTS: "1", FAKE_CLAUDE_MODE: "happy", FAKE_CLAUDE_DUMP: join(root, "dump.json"),
+      DUSK_TEST_SEALED_PATH: "1", DUSK_NO_TEST_BOTS: "1", FAKE_CLAUDE_MODE: "happy", FAKE_CLAUDE_DUMP: join(root, "dump.json"), FAKE_CLAUDE_TEXT_DUMP: join(root, "one-shot.json"),
       DUSK_BOT_BOX: "0", DUSK_CLOUD_ROLE: "home", DUSK_CLOUD_MACHINE_ID: "3f9c2a4e-8b1d-4c6e-9a7f-2d5e8c1b0a93", DUSK_CLOUD_ADMIN_URL: "https://cloud.example.test",
       DUSK_CLOUD_BOOTSTRAP_SECRET: secret, DUSK_PUBLIC_URL: `https://${HOST}` },
     stdio: ["ignore", "pipe", "pipe"],

@@ -44,7 +44,7 @@ export interface BugReportsOptions {
   bodyObject(body: Buffer): Record<string, unknown>;
   /** the address a limit counts against */
   ip(req: IncomingMessage): string;
-  /** throws unless the request is an admin's signed-in web session (with the CSRF check on changes); the admin's account id */
+  /** throws unless the request is a full admin's; the admin's account id */
   admin(req: IncomingMessage, mutation: boolean): string;
   audit?(actor: string, action: string, target: string, detail: Record<string, string | number | boolean | null>): void;
   /** a Cloud home asking about its reports signs with the bootstrap secret it shares with this service */

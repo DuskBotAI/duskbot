@@ -51,7 +51,7 @@ text it the thing you have been putting off:
 - "find three flights to lisbon in march under €150."
 - "read this pdf and give me the five points that matter."
 
-it shows what it is doing while it works, and asks before the scary stuff: sending, buying, deleting.
+it shows what it is doing while it works. a new bot asks before it pays or emails through a connected app; messages and posts can go out, up to 25 a day.
 
 ## next
 

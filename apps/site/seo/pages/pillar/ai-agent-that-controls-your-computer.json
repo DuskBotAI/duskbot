@@ -1,24 +1,25 @@
 {
   "path": "/ai-agent-that-controls-your-computer",
   "type": "pillar",
-  "title": "An AI agent that uses a computer: how to start",
+  "title": "How to use an AI agent that controls your computer",
   "nav": "a bot's computer",
-  "h1": "an ai agent that controls a computer for you",
-  "description": "Give a dusk bot its own desktop, watch it work and take the mouse when needed. A practical first task, platform limits and the approval settings explained.",
+  "h1": "can an ai agent control my computer?",
+  "description": "An AI agent can click and type on your Mac, Windows PC or Ubuntu desktop. Try a task without signing in and learn which clicks can skip approval.",
   "keyword": "ai that can control my computer",
   "keywords": [
+    "ai agent that controls your computer",
+    "ai that can control my computer",
     "ai agent to control my pc",
-    "desktop ai agent",
-    "ai desktop assistant",
     "computer use ai agent",
-    "ai agent for windows"
+    "browser agent",
+    "desktop ai agent"
   ],
-  "answer": "**hand over the clicking and keep the mouse within reach.** a dusk bot can work through its own browser and desktop on cloud or your server. open screen to watch, take control for a step that needs you, then hand it back. on a mac, you can choose your own screen too. try a public-page lookup first.",
-  "updated": "2026-11-12",
+  "answer": "yes, an ai agent can read your screen, move the mouse and type in your apps. our desktop app, dusk bot, costs $0 for personal use on your computer.[^1][^4] for web tasks, let the bot use its own browser so you keep your mouse. share your screen only if it needs an app installed there. a separate desktop on dusk cloud plus costs $20 a month and works while your laptop sleeps.[^2]",
+  "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent: read against seo/facts, automated gate, independent fact-check pass",
-    "at": "2026-11-12"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "tags": [
     "desktop",
@@ -29,7 +30,8 @@
   "connectors": [],
   "related": [
     "/guides/is-it-safe-to-let-ai-control-your-computer",
-    "/use-cases/file-organizer",
+    "/use-cases/form-filling",
+    "/use-cases/web-scraping",
     "/agents-when-laptop-closed"
   ],
   "art": {
@@ -39,156 +41,167 @@
     ],
     "bubble": "watch this part"
   },
-  "og_line": "a first task on a bot's own desktop.",
+  "og_line": "when to share your mouse and how to take it back.",
   "table": {
-    "h": "what the four approval levels mean",
-    "intro": "**start with ask for approval for commands and file changes.** the levels below cover those actions. app sends use a separate setting; other app changes do not automatically ask first.",
+    "h": "can i keep using my computer while the ai works?",
+    "intro": "**yes, if the agent has its own browser or desktop.** on your screen, you share the mouse.[^1]\n\na browser agent works only on web pages. it can download an invoice from a supplier’s site. a computer use agent can also open a desktop app to enter the total. it reads a screenshot to decide where to click or type.",
     "cols": [
-      "level",
-      "what it permits"
+      "where dusk bot works",
+      "when to choose it",
+      "what to watch for"
     ],
     "rows": [
       {
-        "label": "**Ask for approval**",
+        "label": "its own browser",
         "cells": [
-          "asks before risky steps"
+          "you need invoices from a supplier’s website",
+          "some sites block bots. you handle sign-ins and captchas"
         ],
         "src": [
           1
         ]
       },
       {
-        "label": "**Auto-accept edits**",
+        "label": "your screen",
         "cells": [
-          "changes files; asks for other steps"
+          "the accounting app runs only on your pc",
+          "close private files and tabs. on windows, **Auto** can put a bot with **Full access** on your screen without a prompt"
         ],
         "src": [
           1
         ]
       },
       {
-        "label": "**Approve for me**",
+        "label": "a separate desktop on dusk cloud",
         "cells": [
-          "the ai reviews routine actions; you decide the rest"
+          "you want to download invoices while your laptop sleeps, or keep a mistake away from your own files",
+          "plus costs $20 a month for personal use. pro costs $50 a month and includes a work license[^4]"
         ],
         "src": [
-          1
+          1,
+          2
         ]
       },
       {
-        "label": "**Full access**",
+        "label": "a private desktop on your server",
         "cells": [
-          "allows everything; questions and missing sign-ins still need you"
+          "you already have a server and want to run the job there",
+          "you maintain the server and bring your own ai"
         ],
         "src": [
-          1
+          1,
+          7
         ]
       }
     ]
   },
   "sections": [
     {
-      "h": "give it a task you can recognise",
-      "md": "**get the contact instructions without hunting through the site yourself.** use the desktop for looking, clicking and typing. try a public page or a document you chose. some sites will fight it. captchas and sign-ins are your job.\n\ntry: \"open this public page and find its contact instructions. write them here. do not submit forms or create accounts. say if you cannot find them.\"\n\ncompare the answer with the page. screen shows the route it took."
+      "h": "how do i try an ai agent without giving it a password?",
+      "md": "**choose a public contact page with a street address and phone number but no opening hours.** don’t tell the bot which detail is missing.\n\n1. [download dusk bot](/download). the desktop app includes free models, so you won’t need an ai account.[^3]\n2. choose **New bot**. give it the job “look up contact details on websites”.[^5]\n3. use the bot’s own browser. switch from **Full access** to **Ask for approval** for the first few days.[^1]\n4. paste the page address and the request below into chat. open **Screen** to watch live.[^1]\n\n```\nopen the contact page at the address i gave you.\ncopy the phone number, street address and opening hours into this chat.\nuse only that page. write “not listed” for anything missing.\ndon’t sign in, follow links or fill in a form.\n```\n\ncompare the phone number and address with the page. for opening hours, the right answer is “not listed”. if the bot found the hours elsewhere, it missed the instruction to stay on one page. point that out and try again."
     },
     {
-      "h": "choose the computer before the access",
-      "md": "**give it a separate desktop, or choose your mac screen on purpose.** dusk runs on macos 12 or later, windows 10 or 11 in 64-bit, and ubuntu 24.04 in beta. only mac offers own-screen control.[^1]\n\nfor a separate desktop:\n\n- dusk cloud: a desktop for each bot. plus keeps a good amount awake; pro is for heavy workloads\n- your own server: a private desktop there\n\nbots, files and memory live there too. work after the lid closes needs an awake host. compare the [places bots can live](/agents-when-laptop-closed)."
+      "h": "how do i stop the ai or take back the mouse?",
+      "md": "**to stop a dusk bot, press `Cmd .` on a mac or `Ctrl .` on windows and linux.**[^5]\n\nto sign in without stopping the job, open **Screen** and choose **Take control**. type the password yourself, then choose **Hand control back**. the bot stays signed in without seeing your password. handle two-step codes and captchas the same way.[^1]\n\nif the supplier allows it, use a separate account that can download invoices but can’t pay them."
     },
     {
-      "h": "watch the first run",
-      "md": "**watch the first answer come together.** choose new bot and give it one job. sign in to the ai you already use. dusk has no model of its own; your provider's terms and bill still apply.\n\nstart on ask for approval. send the public-page request and open screen. replies stream in; a line shows each tool in use.[^1][^3]\n\nwrong page? send a correction. cmd . or ctrl . stops the bot. read the answer beside the page before giving it more work."
+      "h": "can the ai click send without asking me?",
+      "md": "**yes. a dusk bot can click send or post on a web page without asking.** even **Ask every time** applies only to connected apps. if the bot runs on claude, a stricter approval level won’t stop that click either. when a bot uses the screen, only the last step of a purchase always waits for you.\n\nfor an inbox summary, [connect gmail](/integrations/gmail) and give the bot read-only access.[^6] leave gmail signed out of the bot’s browser. the read-only setting can’t stop a click in a signed-in tab.\n\na new bot starts on **Full access**. here’s what each [approval level](/guides/is-it-safe-to-let-ai-control-your-computer) does before you set a sending rule.[^1]\n\n| approval level | what happens in dusk bot |\n| --- | --- |\n| **Full access** | commands and file changes run straight away. purchases wait for you, and so do emails sent through a connected app. a send button the bot clicks on a web page doesn’t. |\n| **Ask for approval** | reading needs no approval. commands and file changes wait for you. so do changes, sends and deletions through connected apps. |\n| **Auto-accept edits** | the bot edits files on its own. it asks before running commands or sending through a connected app. |\n| **Approve for me** | the ai reviews routine steps. you decide the rest, including sends through connected apps. |\n\non **Full access**, messages, comments and posts through connected apps can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first. if you choose **Allow a daily amount**, even emails can go out without asking."
     },
     {
-      "h": "take control for sign-ins",
-      "md": "**take the mouse for sign-ins, then let the bot carry on.** choose take control for passwords, captchas and two-step codes. click and type yourself, then hand control back. the bot stays signed in and never sees the password.[^1]\n\neven full access needs you for missing sign-ins. try the first task on a public page. add an account when the job needs it, and return control on the intended site."
+      "h": "what jobs are worth handing over?",
+      "md": "**pick a task that’s quicker to check than to do.** try reading a dashboard with no export button or [comparing a price across six sites](/use-cases/web-scraping).\n\nif you ask for 20 invoices, match the invoice numbers against the supplier’s list. you can have 20 files and still be missing an invoice.\n\nto try [filling out a form](/use-cases/form-filling), use a test site you control. give the bot a document with made-up details to copy. ask it to stop before it submits.\n\nkeep the mouse for games, fine photo edits and anything where a wrong click costs money. a site that changes layout every week is a poor fit. skip automation if the site or your employer forbids it."
     },
     {
-      "h": "give each app only the access it needs",
-      "md": "**read-only app access is enough for a report.** connected apps give a bot another way to work. sign in under connected apps, choose the bots, then allow read only or an exact action list.\n\nlabels, meeting changes and page edits skip sending approval. for supervised edits, write \"ask me before you change anything\".\n\nread the [safety checks](/guides/is-it-safe-to-let-ai-control-your-computer) when the next job needs wider access."
-    },
-    {
-      "h": "graduate to a file you can replace",
-      "md": "**a proposed filing plan is a better next step than your whole home folder.** attach a copy or drop it in chat. bot output appears there too. locally it lives in the bot's folder or your chosen project folder. cloud copies come down to documents/dusk bot.[^4]\n\ntry [file organisation](/use-cases/file-organizer) as a proposal first. decide what should move after reading it.\n\nschedule a job only once its input and finish are clear. local routines stop during sleep or while dusk is closed. seeing the screen isn't understanding it. look at the answer before you use it."
+      "h": "when should i use a different tool?",
+      "md": "**for a single web task, try claude cowork if you already pay for claude pro.** as of 28 december 2026, cowork is part of the $20 monthly plan.[^8][^9] to use your browser or screen, keep claude desktop open and connected on your mac or windows pc.[^8]\n\nfor a job that follows the same steps every time, use a macro or build a visual workflow in n8n.[^10]\n\nif you need open source, [openclaw and hermes agent](/guides/self-hosted-ai-agent) both use the mit license.[^11][^12] dusk bot is source-available. a [work license](/pricing) on your computer costs $12 a month.[^13][^4]"
     }
   ],
   "faq": [
     {
-      "q": "can an ai agent control my windows pc?",
-      "a": "**use a separate bot desktop with the windows app.** dusk cloud or your server provides it. the app supports windows 10 and 11, 64-bit; own-screen control is mac-only."
+      "q": "can ai control my windows pc?",
+      "a": "yes. dusk bot can use your screen on 64-bit windows 10 and 11. you don’t need administrator rights to install it.[^1][^3] choose the bot’s computer before you give it a job. on **Full access**, **Auto** can use your screen without a windows prompt."
     },
     {
-      "q": "can i watch the bot and click something myself?",
-      "a": "**yes.** screen shows it live. take control gives you the mouse and keyboard; hand control back lets the bot continue."
+      "q": "can ai control my mac?",
+      "a": "yes. dusk bot can use your screen on macos 12 or later. first allow **Accessibility** and **Screen Recording** in system settings.[^1][^3]"
     },
     {
-      "q": "will it get through a captcha on its own?",
-      "a": "**plan to handle that yourself.** take control for captchas, sign-ins and two-step codes. a higher approval level cannot remove a required human step."
+      "q": "can an ai agent control a linux desktop?",
+      "a": "yes. dusk bot supports ubuntu 24.04 in beta. to use your own screen, you need an xorg session.[^1][^3]"
     },
     {
-      "q": "can it keep working when i close the laptop?",
-      "a": "**only if the bot lives elsewhere.** a sleeping laptop cannot keep its bot working. move the job to cloud or another awake host. watch and steer from your app."
+      "q": "can i control the agent from my phone?",
+      "a": "yes. you can text a dusk bot and answer approval requests from your phone. keep the paired computer awake with dusk bot open. if you pair your phone with dusk cloud, [your laptop can stay off](/agents-when-laptop-closed).[^2][^14]"
     }
   ],
   "sources": [
     {
-      "label": "dusk bot docs: desktop control and approval levels",
+      "label": "dusk bot docs: a bot's computer",
       "url": "/docs/computer"
     },
     {
-      "label": "dusk bot docs: supported operating systems and ai sign-in",
-      "url": "/docs/getting-started"
-    },
-    {
-      "label": "dusk bot docs: creating and steering a bot",
-      "url": "/docs/bots"
-    },
-    {
-      "label": "dusk bot docs: attached files and connected apps",
-      "url": "/docs/files-and-apps"
-    },
-    {
-      "label": "dusk bot docs: cloud computers",
+      "label": "dusk bot docs: dusk cloud",
       "url": "/docs/dusk-cloud"
     },
     {
-      "label": "dusk bot docs: scheduled jobs",
-      "url": "/docs/routines"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "make a bot for one public-page lookup",
-      "leave it on ask for approval and give it the page link",
-      "open screen and watch it find the contact instructions",
-      "compare the answer with the page yourself"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "starting with your whole computer",
-      "fix": "use one public page, then a copy of one file."
+      "label": "dusk bot docs: getting started",
+      "url": "/docs/getting-started"
     },
     {
-      "mistake": "treating full access as a fix for missing sign-ins",
-      "fix": "take control and finish the sign-in yourself."
+      "label": "dusk bot plans and prices",
+      "url": "/pricing"
     },
     {
-      "mistake": "assuming sending approval covers every app change",
-      "fix": "use read only for reviews, or put an ask-first instruction in the job."
+      "label": "dusk bot docs: creating and stopping a bot",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "dusk bot docs: files and connected apps",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "dusk bot docs: your own server",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "anthropic on claude cowork and computer use",
+      "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude plans and pricing",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n’s visual workflow editor",
+      "url": "https://github.com/n8n-io/n8n",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on github",
+      "url": "https://github.com/openclaw/openclaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent license",
+      "url": "https://hermesagent.com/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot license",
+      "url": "/license"
+    },
+    {
+      "label": "dusk bot docs: the phone app",
+      "url": "/docs/phone"
     }
   ],
-  "tip": {
-    "text": "the useful part is the answer. watch it work, then read what it found."
-  },
-  "checklist": {
-    "items": [
-      "the bot has the intended desktop",
-      "i can open screen and take control",
-      "the task has a clear stopping point",
-      "app access fits the task",
-      "connected apps allow only what this job needs"
-    ]
-  },
-  "voice": 2
+  "voice": 2,
+  "shot": {
+    "id": "computer",
+    "at": "can i keep using my computer while the ai works?",
+    "caption": "the tick beside “current” shows where dusk bot runs. here it’s on your computer, so the bot stops when the computer sleeps.[^2]"
+  }
 }

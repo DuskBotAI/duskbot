@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { parseToolScope } from "../shared/tool-scope.ts";
 
 import { bridgedCallName } from "./agents-bridge-names.ts";
-import { TOOL_BRIDGE_ENV } from "./drivers/agents-bridge.ts";
+import { TOOL_BRIDGE_ENV, TOOL_BRIDGE_WIDE_ENV } from "./drivers/agents-bridge.ts";
 import { decodeInjectId } from "./drivers/local-inject.ts";
 import { onThisNetwork } from "./drivers/openai-compat.ts";
 import { isLoopback } from "./provider-key-check.ts";
@@ -28,12 +28,13 @@ export const AGENTS_PROXY_ENV = { ...AGENTS_NODE_FLAG, [TOOL_BRIDGE_ENV]: "0" } 
 type BridgeConfig = { features?: { agentsToolBridge?: boolean; claudeUserMcp?: boolean } };
 
 /** The workspace switch: `{"features": {"agentsToolBridge": true}}` in ~/.duskbot/config.json, or
- * DUSK_AGENTS_TOOL_BRIDGE set to exactly "1" or "0", which wins over the saved setting. */
-export function agentsToolBridgeEnabled(cfg: BridgeConfig, env: NodeJS.ProcessEnv = process.env): boolean {
+ * DUSK_AGENTS_TOOL_BRIDGE set to exactly "1" or "0", which wins over the saved setting. Unset, an API model is bridged:
+ * its provider has no tool search, so every request would carry about 20,000 tokens of tools. Claude Code has its own. */
+export function agentsToolBridgeEnabled(cfg: BridgeConfig, env: NodeJS.ProcessEnv = process.env, driverKind?: string): boolean {
   const override = env[TOOL_BRIDGE_ENV];
   if (override === "1") return true;
   if (override === "0") return false;
-  return cfg.features?.agentsToolBridge === true;
+  return cfg.features?.agentsToolBridge ?? (driverKind !== undefined && CHAT_RUNTIME_DRIVERS.has(driverKind));
 }
 
 /** A model on this machine or network reads the whole list on every turn, out of a small window and at laptop speed:
@@ -290,7 +291,7 @@ export function agentsToolBridgeRefusal(
   host?: EngineHost,
 ): string | null {
   try {
-    if (!agentsToolBridgeEnabled(cfg, env) && (env[TOOL_BRIDGE_ENV] === "0" || !runsLocalModel(bot, engine))) return "the switch is off";
+    if (!agentsToolBridgeEnabled(cfg, env, engine?.driverKind) && (env[TOOL_BRIDGE_ENV] === "0" || !runsLocalModel(bot, engine))) return "the switch is off";
     // Security: selection gates match the name in the call, so any selection, even one that permits
     // everything or cannot be read, means no bridge.
     const selection = bot ? parseToolScope(bot.toolScope) : undefined;
@@ -315,15 +316,18 @@ function logWord(read: () => unknown, absent = false): string | null {
   }
 }
 
-/** The decision as the agents proxy's environment entry: "1" or "0", never left out. */
+/** The decision as the agents proxy's environment entry: "1" or "0", never left out. A hosted API model has the window
+ * for a wider list; one on this machine or network gets the shortest. */
 export function agentsToolBridgeEnv(
   cfg: BridgeConfig,
   bot: { toolScope?: unknown; modelSelection?: { model?: unknown } } | null | undefined,
   engine: BridgeEngine | null | undefined,
   env: NodeJS.ProcessEnv = process.env,
   host?: EngineHost,
-): { [TOOL_BRIDGE_ENV]: "1" | "0" } {
-  return { [TOOL_BRIDGE_ENV]: agentsToolBridgeRefusal(cfg, bot, engine, env, host) === null ? "1" : "0" };
+): { [TOOL_BRIDGE_ENV]: "1" | "0"; [TOOL_BRIDGE_WIDE_ENV]?: "1" } {
+  if (agentsToolBridgeRefusal(cfg, bot, engine, env, host) !== null) return { [TOOL_BRIDGE_ENV]: "0" };
+  const wide = engine && CHAT_RUNTIME_DRIVERS.has(engine.driverKind) && modelPlace(bot, engine) === "hosted";
+  return { [TOOL_BRIDGE_ENV]: "1", ...(wide ? { [TOOL_BRIDGE_WIDE_ENV]: "1" as const } : {}) };
 }
 
 /** Caps the bridged-thread marks so the set cannot grow with every thread ever bridged. */

@@ -1,0 +1,224 @@
+{
+  "path": "/guides/claude-code-channels",
+  "type": "guide",
+  "title": "How to set up Claude Code channels for Telegram and Discord",
+  "nav": "claude code channels",
+  "h1": "how do claude code channels work?",
+  "description": "Set up Claude Code channels for Telegram or Discord, limit who can send requests, and see what happens to messages when you close the terminal.",
+  "keyword": "claude code channels",
+  "keywords": [
+    "claude channels",
+    "claude code telegram channel",
+    "claude code discord channel"
+  ],
+  "tags": [
+    "claude code",
+    "channels",
+    "telegram",
+    "discord",
+    "remote control"
+  ],
+  "related": [
+    "/claude-code-from-your-phone",
+    "/run-claude-code-24-7",
+    "/guides/what-is-mcp",
+    "/guides/claude-subscription-vs-api",
+    "/guides/claude-code-plugins"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-mobile",
+      "p-laptop"
+    ],
+    "bubble": "still listening?"
+  },
+  "og_line": "your message can't start a session.",
+  "answer": "claude code channels are plugins that bring messages and alerts into a running claude code session.[^commands.claude-code-channels.what] once you quit claude code, texting the bot won't start another session.[^commands.claude-code-channels.open_session_only] use channels to get replies in telegram, discord or imessage.[^commands.claude-code-channels.supported] choose remote control to follow the whole conversation in the claude app or a browser.[^2]",
+  "table": {
+    "h": "should i use claude code channels or remote control?",
+    "intro": "if you need work to continue while your only computer is off, neither fits. both run commands on the computer running claude code.[^1][^2]",
+    "cols": [
+      "what matters",
+      "claude code channels",
+      "claude code remote control"
+    ],
+    "rows": [
+      {
+        "label": "what you see",
+        "cells": [
+          "the reply in telegram, discord or imessage",
+          "the live conversation in the claude app or browser"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "how to connect",
+        "cells": [
+          "install bun, configure the plugin and pass its name with `--channels` at startup",
+          "enable remote control in the session, then open its link or scan its qr code"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "who can reach the session?",
+        "cells": [
+          "only senders on your allowlist for telegram and discord direct messages",
+          "you, through your signed-in claude account"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "can a message start a session?",
+        "cells": [
+          "no. {{commands.claude-code-channels.open_session_only}}",
+          "yes, if you leave the remote control server running and select its folder on your phone"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "can i use an api key?",
+        "cells": [
+          "yes, an anthropic console key",
+          "no. sign in on pro, max, ultra, team or enterprise"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "can i approve tool use from my phone?",
+        "cells": [
+          "yes, if the channel relays permission prompts to your chat",
+          "yes, in the connected claude app"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "do claude code channels still work if i close the terminal?",
+      "md": "a regular claude code session ends when you close its terminal. a channel can keep working if the session stays open in the background.[^1][^4]\n\n**while claude is busy**, new messages wait. claude code can deliver several together on the next turn.[^3]\n\n**after you quit**, telegram can hold an undelivered message for up to 24 hours.[^5] that doesn't guarantee claude code will get it later. restart with the channel enabled and look for the request in the terminal before sending it again.[^1][^3]\n\nto [keep claude code running](/run-claude-code-24-7), use a persistent terminal on a computer that stays awake. even a background session pauses when the computer sleeps.[^1][^4]\n\nif you use claude code's agent view, pin the background session with [[Ctrl T]]. otherwise, claude code can stop an idle session after an hour with no terminal attached.[^4]"
+    },
+    {
+      "h": "what do i need before i connect a chat app?",
+      "md": "{{commands.claude-code-channels.requirement}} on the computer running claude code.[^commands.claude-code-channels.requirement] bun runs the [mcp server](/guides/what-is-mcp), the part of the plugin that passes messages to claude.[^1]\n\nclaude code channels are in {{commands.claude-code-channels.status}}. sign in through claude.ai on pro, max, ultra, team or enterprise.[^commands.claude-code-channels.status] an anthropic console api key also works. anthropic bills [api use separately](/guides/claude-subscription-vs-api) by the token.[^1][^11]\n\non team and enterprise, an owner must enable channels in the organization's claude code settings. console organizations with managed settings also need to enable channels. leave feature flag fetching on.[^commands.claude-code-channels.org_enable] channels are {{commands.claude-code-channels.providers}}.[^commands.claude-code-channels.providers]\n\nthe setup commands are from the docs, read 28 december 2026.[^1] in your project folder, confirm bun prints a version before starting claude code.\n\n```sh\nbun --version\nclaude\n```\n\nchoose user scope when installing either plugin. if the installer asks for a reload, enter this at the claude code prompt before configuring the token.[^1]\n\n```text\n/reload-plugins\n```"
+    },
+    {
+      "h": "how do i set up the claude code telegram channel?",
+      "md": "start by sending this command to `@BotFather` in telegram.[^1]\n\n```text\n/newbot\n```\n\npick a display name and a unique username ending in `bot`. keep the token private. at the claude code prompt, install the plugin.[^1]\n\n```text\n/plugin install telegram@claude-plugins-official\n```\n\nreplace `<token>` with the token from botfather.[^1]\n\n```text\n/telegram:configure <token>\n```\n\nexit claude code. in your terminal, start the session that should receive telegram messages.[^commands.claude-code-channels.start]\n\n```sh\nclaude --channels plugin:telegram@claude-plugins-official\n```\n\nsend a greeting to your new bot. the plugin discards that message and sends you a pairing code. with permission relay on, anyone you pair can approve tool use.[^commands.claude-code-channels.allowlist]\n\nin claude code, replace `<code>` with your own code. after pairing succeeds, enter the second line so strangers can't get pairing codes.[^6]\n\n```text\n/telegram:access pair <code>\n/telegram:access policy allowlist\n```\n\nnow ask the bot which folder claude code is working in. compare the reply with the project you meant to leave open before requesting edits."
+    },
+    {
+      "h": "how do i set up the claude code discord channel?",
+      "md": "add the bot to a discord server you belong to so you can message it privately.[^8] for direct messages alone, the bot needs no server permissions.[^8]\n\nin the discord developer portal, choose **new application**. under **bot**, enable **message content intent**. use **reset token** on the new bot and save the token privately.[^8]\n\nunder **oauth2**, open **url generator**. choose the `bot` scope and **guild install**. open the link discord generates and invite the bot to your server.[^8]\n\nin claude code, install the plugin.[^1]\n\n```text\n/plugin install discord@claude-plugins-official\n```\n\nenter the discord bot token in place of `<token>`.[^1]\n\n```text\n/discord:configure <token>\n```\n\nexit claude code and start it again from your terminal.[^1]\n\n```sh\nclaude --channels plugin:discord@claude-plugins-official\n```\n\nsend the bot a direct message to get a code. paired senders can approve commands if permission relay is on.[^1] in claude code, replace `<code>` with your own code. switch to the allowlist once pairing succeeds.[^7]\n\n```text\n/discord:access pair <code>\n/discord:access policy allowlist\n```\n\nsend the task in a new direct message. the discord plugin drops the message that triggered pairing.[^7]"
+    },
+    {
+      "h": "who can message claude code if the allowlist is empty?",
+      "md": "nobody can reach claude by direct message on telegram or discord with an empty sender list. the default pairing policy sends an unknown sender a code. under the allowlist policy the bot stays silent.[^6][^7]\n\ntelegram groups and discord server channels are off by default. in an enabled room with an empty sender list, any member can trigger the bot with a mention or reply. restrict the room to trusted sender ids or keep it off.[^6][^7]"
+    },
+    {
+      "h": "can someone else approve changes from chat?",
+      "md": "yes. when a channel relays permission prompts, an allowed sender can approve or deny tool use. claude code takes the first answer from chat or the terminal.[^commands.claude-code-channels.allowlist][^3] only the terminal asks you to trust a project or connect an mcp server.[^3]\n\nin auto mode, claude code can edit files and run commands without asking you. a classifier model reviews actions in your place.[^9] eligible interactive terminal sessions start in auto mode by default from version 2.1.283 onward.[^9] press [[Shift Tab]] until you see manual mode to review most edits first.[^9]\n\nkeep a backup. if a bash command deletes a file that claude's editing tools never touched, rewind can't restore it.[^10]"
+    },
+    {
+      "h": "why isn't my telegram or discord bot replying?",
+      "md": "look for your message in the claude code terminal first. if you see it there, the channel delivered it.[^1]\n\n- **no pairing code.** look for the plugin name and any warning at startup. even an installed [claude code plugin](/guides/claude-code-plugins) needs `--channels` each time you start a session.[^1]\n- **message in the terminal, no reply.** claude code may be waiting for you to approve the reply itself.[^1]\n- **the terminal confirms delivery.** read the reply in the chat app. the terminal shows the tool call and confirmation without the reply text.[^1]\n\nif messages stopped after you switched to the allowlist, compare your account with the list. in claude code, use the command for your app to see the sender ids and pending requests.[^6][^7]\n\n```text\n/telegram:access\n```\n\n```text\n/discord:access\n```"
+    },
+    {
+      "h": "how do i use remote control without setting up a bot?",
+      "md": "turn on remote control inside the session you want to continue. on team and enterprise, an owner must enable remote control separately from channels.[^2]\n\nuse a trusted device. anyone using that connection can work with your local files. enter this at the claude code prompt.[^2]\n\n```text\n/remote-control\n```\n\nconfirm if asked. enter the same command again to show the qr code. scan it to [continue on your phone](/claude-code-from-your-phone). leave claude code running on the computer.[^2]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i use claude code channels with imessage?",
+      "a": "yes, on macos. the plugin reads your messages database. the app that starts bun needs full disk access. choose telegram or discord if you don't want to grant that access. texts to yourself bypass the imessage allowlist. add other contacts by phone number or apple id email.[^1]"
+    },
+    {
+      "q": "why is the channels flag missing from claude code help?",
+      "a": "anthropic leaves `--channels` out of the help listing during the research preview. the startup notice tells you if claude code rejected the plugin. an organization's `allowedChannelPlugins` list replaces anthropic's list. an empty list blocks every plugin requested with `--channels`.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic's claude code channels setup and organization settings",
+      "url": "https://code.claude.com/docs/en/channels",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's remote control requirements and session options",
+      "url": "https://code.claude.com/docs/en/remote-control",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's channels reference on delivery and permission relay",
+      "url": "https://code.claude.com/docs/en/channels-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on background sessions, sleep and idle processes",
+      "url": "https://code.claude.com/docs/en/agent-view",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "telegram bot api on pending updates",
+      "url": "https://core.telegram.org/bots/api#getting-updates",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's telegram plugin access rules",
+      "url": "https://github.com/anthropics/claude-plugins-official/blob/main/external_plugins/telegram/ACCESS.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's discord plugin access rules",
+      "url": "https://github.com/anthropics/claude-plugins-official/blob/main/external_plugins/discord/ACCESS.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's discord bot setup for direct messages",
+      "url": "https://github.com/anthropics/claude-plugins-official/blob/main/external_plugins/discord/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on claude code permission modes",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on what checkpoints can restore",
+      "url": "https://code.claude.com/docs/en/checkpointing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on claude console billing",
+      "url": "https://code.claude.com/docs/en/costs",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

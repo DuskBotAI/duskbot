@@ -46,7 +46,9 @@ function piCatalogFromFrame(frame: unknown, fallbackDefault: string): ModelCatal
     const id = `${m.provider}/${m.id}`;
     options.push({ id, label: m.name ?? m.id, custom: true, provider: m.provider });
   }
-  return { default: fallbackDefault || (options[0]?.id ?? ""), options };
+  // Pi lists only models it can run now; its saved default may belong to a provider the person signed out of.
+  const usable = !options.length || options.some((option) => option.id === fallbackDefault);
+  return { default: (usable && fallbackDefault) || (options[0]?.id ?? ""), options };
 }
 
 export function parsePiCatalog(stdout: string, fallbackDefault = ""): ModelCatalog {

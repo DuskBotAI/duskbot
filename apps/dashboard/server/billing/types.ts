@@ -15,6 +15,8 @@ export interface CreateCheckoutInput {
   returnUrl: string;
   /** a free trial before the first charge (dodo subscription_data.trial_period_days) */
   trialDays?: number;
+  /** what the trial charges today, for the fake provider; dodo reads it from the product */
+  trialCents?: number;
   /** local quote for the fake provider; never sent to dodo */
   billing?: { interval: "month" | "year" | null; amountCents: number; currency: string };
 }
@@ -35,6 +37,8 @@ export interface ProviderDetails {
   cancelledAt?: number | null;
   /** the card a payment used, as far as the provider tells it; never the full number */
   card?: ProviderCard | null;
+  /** the name on the payment (dodo's customer.name), used once for the trial rules' keyed hash and never stored */
+  payerName?: string | null;
 }
 /** dodo's card_* fields of a payment; `exp` is the wallet token's expiry for Apple Pay and Google Pay */
 export interface ProviderCard { network: string | null; last4: string | null; type: "credit" | "debit" | "prepaid" | null; country: string | null; exp: string | null }
@@ -99,6 +103,12 @@ export interface BillingProvider {
   /** a url the owner's browser may open for this payment's invoice */
   invoiceUrl(paymentId: string): Promise<string | null>;
   invoicePdf(paymentId: string): Promise<{ contentType: string; body: Buffer } | null>;
+  /** closes an unpaid payment page, which stays payable for a day; `paid`: somebody already paid on it or is paying now */
+  expireCheckout?(sessionId: string): Promise<"closed" | "paid">;
+  /** one subscription's payments, however old, as the list has them */
+  paymentsOf?(subscriptionId: string): Promise<Array<Record<string, unknown>>>;
+  /** one payment as the provider has it, with the tax and settlement its list leaves out */
+  payment?(paymentId: string): Promise<Record<string, unknown>>;
   /** one page (SYNC_PAGE) of the provider's past records, newest first, for the owner's backfill; absent where the
    *  provider keeps no history to read */
   list?(resource: ProviderResource, page: number): Promise<Array<Record<string, unknown>>>;

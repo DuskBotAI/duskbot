@@ -96,7 +96,7 @@
       "output": "handoffs with their source and destination items"
     }
   ],
-  "asks": "**keep the board private while preparing the recap.** sharing a board sends an email invitation and asks first by default. choose the recipient and role before approving. moving a sticky or changing its text is a write. read-only access keeps those actions out of a workshop review.\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.",
+  "asks": "**keep the board private while preparing the recap.** sharing a board sends an email invitation, which counts as a send. choose the recipient and role before approving. moving a sticky or changing its text is a write. read-only access keeps those actions out of a workshop review.\n\na new bot starts on **Full access**, where board invitations can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.",
   "cannot": [
     "**find a sticky in a frame by appearance alone.** the frame lookup returns items nested under that frame id. a nearby note may belong elsewhere.",
     "**create a connector that ends in empty space.** the create action needs an existing item at both ends.",

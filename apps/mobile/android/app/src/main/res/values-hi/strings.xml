@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="notification_channel_messages">संदेश</string>
+    <string name="notification_channel_messages_desc">आपके बॉट के सीधे संदेश, उल्लेख और सारांश</string>
+    <string name="notification_channel_approvals">आपके जवाब की ज़रूरत है</string>
+    <string name="notification_channel_approvals_desc">मंज़ूरी, सवाल, साइन-इन और क्रेडेंशियल जो आपका इंतज़ार कर रहे हैं</string>
+    <string name="notification_channel_alerts">रूटीन और अलर्ट</string>
+    <string name="notification_channel_alerts_desc">विफल रूटीन, त्रुटियाँ, खर्च की चेतावनियाँ और सूचनाएँ</string>
+    <string name="notification_action_reply">जवाब दें</string>
+    <string name="notification_action_reply_hint">%1$s को संदेश</string>
+    <string name="notification_action_approve">मंज़ूर करें</string>
+    <string name="notification_action_deny">अस्वीकार करें</string>
+    <string name="notification_action_answer">सवाल का जवाब दें</string>
+</resources>

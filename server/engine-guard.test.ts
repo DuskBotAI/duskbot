@@ -34,6 +34,20 @@ it("lets the read-only probes through, and an engine that is not installed fail 
   expect(realEngine("claude", ["-p", "hi"], fixtures, "/nonexistent")).toBeNull();
 });
 
+it("refuses to fetch an engine through a real package manager, into a temporary folder too", () => {
+  const install = (manager: string, path: string) => realEngine(manager, ["install", "-g", "--prefix", fixtureHome, "@anthropic-ai/claude-code@latest"], fixtures, path);
+  writeFileSync(join(bin, "npm"), "", { mode: 0o755 });
+  writeFileSync(join(bin, "npm-cli.js"), "");
+  writeFileSync(join(fixtureHome, "bin", "npm"), "", { mode: 0o755 });
+  expect(install("npm", bin)).toBe("@anthropic-ai/claude-code");
+  expect(install(join(bin, "npm"), "")).toBe("@anthropic-ai/claude-code");
+  expect(realEngine(process.execPath, [join(bin, "npm-cli.js"), "update", "-g", "opencode-ai"], fixtures)).toBe("opencode-ai");
+  expect(realEngine("npm install -g @openai/codex", [], fixtures, bin)).toBe("@openai/codex");
+  expect(install("npm", join(fixtureHome, "bin"))).toBeNull();
+  expect(realEngine("npm", ["view", "@anthropic-ai/claude-code@latest", "version"], fixtures, bin)).toBeNull();
+  expect(realEngine("npm", ["install", "-g", "left-pad"], fixtures, bin)).toBeNull();
+});
+
 it("guards a server whose data folder is temporary, never an installed one, unless a live check allows real engines", () => {
   expect(fixtureServer({ DUSK_DATA_DIR: fixtureHome })).toBe(true);
   expect(fixtureServer({ DUSK_DATA_DIR: fixtureHome, DUSK_ALLOW_REAL_ENGINES: "1" })).toBe(false);

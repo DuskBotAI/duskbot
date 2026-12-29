@@ -2,6 +2,183 @@
   "v": 1,
   "releases": [
     {
+      "version": "0.2.50",
+      "date": "2026-12-26",
+      "title": "Windows starts reliably, messages never vanish, and fixes from your reports",
+      "items": [
+        {
+          "text": "Fixed dusk bot refusing to open on Windows with \"previous server process is still shutting down\".",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 771
+        },
+        {
+          "text": "A message that can't be sent after a reconnect comes back as Not sent, with its words, instead of disappearing.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "chat",
+          "issue": 732,
+          "pr": 735
+        },
+        {
+          "text": "A purchase you confirm goes through on the first try, and only for the bot and chat you confirmed it in.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 737
+        },
+        {
+          "text": "Connect apps asks for a new Composio key when the old one stopped working, instead of failing every time.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "key",
+          "pr": 772
+        },
+        {
+          "text": "Pi says when it isn't signed in and which command to run. Before, every message quietly went to the backup model.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "key",
+          "pr": 772
+        },
+        {
+          "text": "The bots' browser restarts by itself after a tab crashes, and opens right away while a bot is busy in it.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "bolt",
+          "issue": 698,
+          "pr": 735
+        },
+        {
+          "text": "Forms inside a page keep what was typed when a bot's browser checks for a human test.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 769
+        },
+        {
+          "text": "Replying to a bot's message in a group gets the answer from that bot.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "chat",
+          "pr": 735
+        },
+        {
+          "text": "Voice calls on Windows use the speech service you picked in Settings, so your words come out right.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "chat",
+          "issue": 701,
+          "pr": 735
+        },
+        {
+          "text": "Antigravity stays connected after it updates itself, and the same Google account can't be added twice.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "key",
+          "pr": 735
+        },
+        {
+          "text": "The Vault stops asking for a key you already gave.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "key",
+          "pr": 735
+        },
+        {
+          "text": "A bot corrects its notes properly when you tell it something is not true.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 769
+        },
+        {
+          "text": "Backups work while your phone is linked, and no longer stop on Codex's temporary files.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "file",
+          "issue": 738,
+          "pr": 769
+        },
+        {
+          "text": "Waits that have ended leave the Routines panel.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "issue": 741,
+          "pr": 769
+        },
+        {
+          "text": "A routine that fails three times in a row pauses and tells you once.",
+          "area": "all",
+          "kind": "better",
+          "icon": "bell",
+          "pr": 735
+        },
+        {
+          "text": "Settings can hide the Connect apps button in the sidebar.",
+          "area": "all",
+          "kind": "new",
+          "icon": "eye",
+          "issue": 745,
+          "pr": 770
+        },
+        {
+          "text": "Settings can hide This Mac, or This computer, from the server menu.",
+          "area": "desktop",
+          "kind": "new",
+          "icon": "eye",
+          "issue": 568,
+          "pr": 770
+        },
+        {
+          "text": "You can raise how many one-time routines a bot may have waiting.",
+          "area": "server",
+          "kind": "new",
+          "icon": "bell",
+          "issue": 535,
+          "pr": 770
+        },
+        {
+          "text": "Connect Mint, QuestionPunk, Roam and Taskade from Connect apps.",
+          "area": "all",
+          "kind": "new",
+          "icon": "spark",
+          "pr": 770
+        },
+        {
+          "text": "On the phone, the box for an AI key stays above the keyboard.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "phone",
+          "pr": 735
+        },
+        {
+          "text": "The model list scrolls on Android.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "phone",
+          "issue": 752,
+          "pr": 769
+        },
+        {
+          "text": "The phone says when a computer is on but can't be reached, instead of saying it isn't running.",
+          "area": "phone",
+          "kind": "better",
+          "icon": "phone",
+          "pr": 735
+        },
+        {
+          "text": "Transcript exports no longer include file paths from your computer.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "file",
+          "pr": 769
+        }
+      ]
+    },
+    {
       "version": "0.2.49",
       "date": "2026-12-22",
       "title": "Paused clouds that say so, steadier browser sign-ins, and fixes",

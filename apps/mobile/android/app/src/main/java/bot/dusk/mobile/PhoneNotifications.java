@@ -5,6 +5,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.graphics.Bitmap;
@@ -23,6 +24,8 @@ import android.util.Base64;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.Person;
+import androidx.core.app.RemoteInput;
+import androidx.core.content.LocusIdCompat;
 import androidx.core.content.pm.ShortcutInfoCompat;
 import androidx.core.graphics.drawable.IconCompat;
 import java.io.File;
@@ -33,6 +36,7 @@ import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.security.SecureRandom;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.ArrayList;
@@ -51,14 +55,25 @@ import org.json.JSONObject;
 
 /**
  * The conversation notifications the app draws itself from data-only dusk pushes: one MessagingStyle notification per
- * thread that stacks lines, a group summary once two or more are shown, the sealed preview opened with the phone's own
+ * thread that stacks lines, grouped by bot or room, the sealed preview opened with the phone's own
  * X25519 key, and the bot's cached avatar (or its letter).
  */
 public final class PhoneNotifications {
 
     public static final String TAP_ACTION = "bot.dusk.mobile.NOTIFICATION_TAP";
     public static final String TAP_EXTRA = "dusk.tap";
-    static final String GROUP = "dusk.messages";
+    public static final String ACTION_EXTRA = "dusk.actionId";
+    static final String ACTION_KEY_EXTRA = "dusk.actionKey";
+    public static final String REPLY_INPUT_KEY = "dusk.reply.text";
+    public static final String ACTION_APPROVE = "dusk.approve";
+    public static final String ACTION_DENY = "dusk.deny";
+    public static final String ACTION_REPLY = "dusk.reply";
+    public static final String ACTION_ANSWER = "dusk.answer";
+    static final String CATEGORY_APPROVAL = "dusk.approval";
+    static final String CATEGORY_QUESTION = "dusk.question";
+    static final String CATEGORY_MESSAGE = "dusk.message";
+    static final String GROUP_PREFIX = "dusk.";
+    static final String GROUP_APPROVALS = "dusk.approvals";
     static final int MESSAGE_ID = 7101;
     static final int SUMMARY_ID = 7100;
     static final String READ_KIND = "read";
@@ -90,10 +105,16 @@ public final class PhoneNotifications {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         if (manager == null || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return;
         String id = value(data, "id");
+        String kind = value(data, "kind");
         String botId = value(data, "botId");
+        String groupId = value(data, "groupId");
+        String requestId = value(data, "requestId");
         String botName = notEmpty(data.get("botName")) ? data.get("botName") : context.getString(R.string.app_name);
         String body = open(context, data.get("sealed"));
         if (body == null) body = context.getString(R.string.notification_new_message);
+        String channel = NotificationChannels.channelFor(kind);
+        String group = groupFor(kind, botId, groupId, threadId);
+        boolean isRoom = notEmpty(groupId);
 
         Notification current = active(manager, threadId);
         ArrayList<String> ids = new ArrayList<>();
@@ -111,8 +132,12 @@ public final class PhoneNotifications {
         while (ids.size() > 20) ids.remove(0);
         count++;
 
-        IconCompat avatar = IconCompat.createWithBitmap(avatar(context, botId, botName));
-        Person bot = new Person.Builder().setName(botName).setKey("bot:" + botId).setIcon(avatar).setImportant(true).build();
+        BotNotificationIcons.Meta meta = notEmpty(botId) ? BotNotificationIcons.loadMeta(context, botId) : null;
+        String bodyId = meta != null ? meta.body : null;
+        Integer accentColor = meta != null ? BotNotificationIcons.parseColor(meta.color) : null;
+        Bitmap avatarBitmap = avatar(context, botId, botName, accentColor);
+        IconCompat avatar = IconCompat.createWithBitmap(avatarBitmap);
+        Person bot = new Person.Builder().setName(botName).setKey("bot:" + botId).setIcon(avatar).setImportant(true).setBot(true).build();
         Person you = new Person.Builder().setName(context.getString(R.string.notification_you)).build();
         NotificationCompat.MessagingStyle style = new NotificationCompat.MessagingStyle(you);
         for (int at = Math.max(0, earlier.size() - (KEEP_LINES - 1)); at < earlier.size(); at++) {
@@ -128,23 +153,28 @@ public final class PhoneNotifications {
         extras.putInt(EXTRA_COUNT, count);
         extras.putString(EXTRA_BOT, botName);
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationChannels.MESSAGES)
-            .setSmallIcon(R.drawable.ic_stat_duskbot)
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, channel)
+            .setSmallIcon(BotNotificationIcons.smallIconFor(isRoom ? null : bodyId))
+            .setLargeIcon(avatarBitmap)
             .setContentTitle(botName)
             .setContentText(body)
             .setStyle(style)
             .setNumber(count)
-            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationChannels.ALERTS.equals(channel) ? NotificationCompat.CATEGORY_STATUS : NotificationCompat.CATEGORY_MESSAGE)
+            .setPriority(NotificationChannels.ALERTS.equals(channel) ? NotificationCompat.PRIORITY_DEFAULT : NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setWhen(now)
             .setShowWhen(true)
-            .setGroup(GROUP)
+            .setGroup(group)
             .setContentIntent(tapIntent(context, threadId, tap))
             .addExtras(extras);
-        if (Build.VERSION.SDK_INT < 28) builder.setLargeIcon(avatar(context, botId, botName));
-        String shortcut = conversationShortcut(context, threadId, botName, bot, avatar, tap);
-        if (shortcut != null) builder.setShortcutId(shortcut);
+        if (accentColor != null) builder.setColor(accentColor);
+        String shortcut = conversationShortcut(context, botId, groupId, threadId, botName, bot, avatar, tap);
+        if (shortcut != null) {
+            builder.setShortcutId(shortcut);
+            builder.setLocusId(new LocusIdCompat(shortcut));
+        }
+        addActions(context, builder, kind, requestId, groupId, threadId, botName, tap);
         manager.notify(threadId, MESSAGE_ID, builder.build());
         summarize(context, manager);
         if (shortcut != null) offLauncher(context, shortcut);
@@ -164,42 +194,91 @@ public final class PhoneNotifications {
         return notEmpty(id) && threadId.equals(tag) && id.equals(latest);
     }
 
-    /** the group summary across conversations: shown while two or more are, quiet itself (the conversations alert) */
-    static void summarize(Context context, NotificationManager manager) {
-        List<StatusBarNotification> shown = ours(manager);
-        if (shown.size() < 2) { manager.cancel(SUMMARY_ID); return; }
-        NotificationCompat.InboxStyle inbox = new NotificationCompat.InboxStyle();
-        int total = 0;
-        for (StatusBarNotification item : shown) {
-            Bundle extras = item.getNotification().extras;
-            total += Math.max(1, extras.getInt(EXTRA_COUNT, 1));
-            CharSequence text = extras.getCharSequence(Notification.EXTRA_TEXT);
-            inbox.addLine(extras.getString(EXTRA_BOT, "") + (text == null ? "" : ": " + text));
-        }
-        String summary = context.getResources().getQuantityString(R.plurals.notification_summary, total, total);
-        inbox.setSummaryText(summary);
-        manager.notify(SUMMARY_ID, new NotificationCompat.Builder(context, NotificationChannels.MESSAGES)
-            .setSmallIcon(R.drawable.ic_stat_duskbot)
-            .setContentTitle(context.getString(R.string.app_name))
-            .setContentText(summary)
-            .setStyle(inbox)
-            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
-            .setGroup(GROUP)
-            .setGroupSummary(true)
-            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
-            .setOnlyAlertOnce(true)
-            .setAutoCancel(true)
-            .setContentIntent(PendingIntent.getActivity(context, SUMMARY_ID, new Intent(context, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
-            .build());
+    static String groupFor(String kind, String botId, String groupId, String threadId) {
+        if (NotificationChannels.APPROVALS.equals(NotificationChannels.channelFor(kind))) return GROUP_APPROVALS;
+        if (notEmpty(groupId)) return "dusk.room." + groupId;
+        if (notEmpty(botId)) return "dusk.bot." + botId;
+        return "dusk.thread." + threadId;
     }
 
-    /** the conversation notifications on screen (not the summary, not system-drawn pushes) */
+    static String shortcutIdFor(String botId, String groupId, String threadId) {
+        if (notEmpty(groupId)) return "room:" + groupId;
+        if (notEmpty(botId)) return "bot:" + botId;
+        return "chat:" + threadId;
+    }
+
+    static String actionCategoryFor(String kind, String requestId, String groupId) {
+        if ("approval".equals(kind)) return notEmpty(requestId) ? CATEGORY_APPROVAL : null;
+        if ("question".equals(kind)) return CATEGORY_QUESTION;
+        if (!notEmpty(groupId) && ("done".equals(kind) || "mention".equals(kind) || "brief".equals(kind) || "wait".equals(kind) || "delegation-settled".equals(kind))) {
+            return CATEGORY_MESSAGE;
+        }
+        return null;
+    }
+
+    private static void addActions(
+        Context context,
+        NotificationCompat.Builder builder,
+        String kind,
+        String requestId,
+        String groupId,
+        String threadId,
+        String botName,
+        String tap
+    ) {
+        String category = actionCategoryFor(kind, requestId, groupId);
+        if (category == null) return;
+        if (CATEGORY_APPROVAL.equals(category)) {
+            builder.addAction(
+                new NotificationCompat.Action.Builder(
+                    0, context.getString(R.string.notification_action_approve), actionIntent(context, threadId, tap, ACTION_APPROVE, false)
+                ).setAuthenticationRequired(true).build()
+            );
+            builder.addAction(
+                new NotificationCompat.Action.Builder(
+                    0, context.getString(R.string.notification_action_deny), actionIntent(context, threadId, tap, ACTION_DENY, false)
+                ).setAuthenticationRequired(true).build()
+            );
+            return;
+        }
+        if (CATEGORY_QUESTION.equals(category)) {
+            builder.addAction(
+                new NotificationCompat.Action.Builder(
+                    0, context.getString(R.string.notification_action_answer), actionIntent(context, threadId, tap, ACTION_ANSWER, false)
+                ).build()
+            );
+            return;
+        }
+        if (CATEGORY_MESSAGE.equals(category)) {
+            RemoteInput input = new RemoteInput.Builder(REPLY_INPUT_KEY)
+                .setLabel(context.getString(R.string.notification_action_reply_hint, botName))
+                .build();
+            builder.addAction(
+                new NotificationCompat.Action.Builder(
+                    0, context.getString(R.string.notification_action_reply), actionIntent(context, threadId, tap, ACTION_REPLY, true)
+                )
+                    .addRemoteInput(input)
+                    .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_REPLY)
+                    .setAllowGeneratedReplies(true)
+                    .setAuthenticationRequired(true)
+                    .build()
+            );
+        }
+    }
+
+    /** Clears any legacy cross-bot group summary left behind by older builds so bots stay separated. */
+    static void summarize(Context context, NotificationManager manager) {
+        manager.cancel(SUMMARY_ID);
+    }
+
+    /** the conversation notifications on screen (not summaries, not system-drawn pushes) */
     static List<StatusBarNotification> ours(NotificationManager manager) {
         List<StatusBarNotification> found = new ArrayList<>();
         for (StatusBarNotification item : manager.getActiveNotifications()) {
             Notification notification = item.getNotification();
             if (item.getId() != MESSAGE_ID || item.getTag() == null || notification == null) continue;
-            if ((notification.flags & Notification.FLAG_GROUP_SUMMARY) != 0 || !GROUP.equals(notification.getGroup())) continue;
+            String group = notification.getGroup();
+            if ((notification.flags & Notification.FLAG_GROUP_SUMMARY) != 0 || group == null || !group.startsWith(GROUP_PREFIX)) continue;
             found.add(item);
         }
         return found;
@@ -234,16 +313,43 @@ public final class PhoneNotifications {
         return PendingIntent.getActivity(context, threadId.hashCode(), tapLaunch(context, tap), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
+    /** Security: MainActivity is exported, so any app can send it a button's intent. Only the notifications drawn here
+     * carry this install's key, and a press without it opens the chat and does nothing else. */
+    static synchronized String actionKey(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences("dusk_notification_actions", Context.MODE_PRIVATE);
+        String key = prefs.getString("key", null);
+        if (key != null) return key;
+        byte[] random = new byte[32];
+        new SecureRandom().nextBytes(random);
+        key = Base64.encodeToString(random, Base64.NO_WRAP);
+        prefs.edit().putString("key", key).commit();
+        return key;
+    }
+
+    static String trustedAction(String actionId, String presented, String expected) {
+        return notEmpty(actionId) && notEmpty(expected) && expected.equals(presented) ? actionId : "tap";
+    }
+
+    private static PendingIntent actionIntent(Context context, String threadId, String tap, String actionId, boolean mutable) {
+        Intent launch = tapLaunch(context, tap).putExtra(ACTION_EXTRA, actionId).putExtra(ACTION_KEY_EXTRA, actionKey(context));
+        // Android adds the typed reply only to a mutable intent, which before Android 12 is one with neither flag.
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (!mutable) flags |= PendingIntent.FLAG_IMMUTABLE;
+        else if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;
+        return PendingIntent.getActivity(context, (threadId + ":" + actionId).hashCode(), launch, flags);
+    }
+
     // a long-lived conversation shortcut puts the notification in the Conversations section with the bot's avatar.
     // Android 15 drops a dynamic shortcut excluded from the launcher, so it is pushed plainly and taken off the
     // launcher once the notification has cached it (a cached shortcut outlives its dynamic one).
-    private static String conversationShortcut(Context context, String threadId, String botName, Person bot, IconCompat avatar, String tap) {
+    private static String conversationShortcut(Context context, String botId, String groupId, String threadId, String botName, Person bot, IconCompat avatar, String tap) {
         if (Build.VERSION.SDK_INT < 30) return null;
-        String id = "chat:" + threadId;
+        String id = shortcutIdFor(botId, groupId, threadId);
         try {
             context.getSystemService(ShortcutManager.class).pushDynamicShortcut(new ShortcutInfoCompat.Builder(context, id)
                 .setShortLabel(botName)
                 .setLongLived(true)
+                .setLocusId(new LocusIdCompat(id))
                 .setPerson(bot)
                 .setIcon(avatar)
                 .setIntent(tapLaunch(context, tap))
@@ -298,7 +404,11 @@ public final class PhoneNotifications {
         if (files != null) for (File file : files) if (!keep.contains(file.getName())) file.delete();
     }
 
-    private static Bitmap avatar(Context context, String botId, String botName) {
+    static void cacheBotMeta(Context context, Map<String, BotNotificationIcons.Meta> meta) {
+        BotNotificationIcons.saveMeta(context, meta);
+    }
+
+    private static Bitmap avatar(Context context, String botId, String botName, Integer accentColor) {
         int size = Math.round(64 * context.getResources().getDisplayMetrics().density);
         Bitmap cached = botId.isEmpty() ? null : BitmapFactory.decodeFile(avatarFile(context, botId).getPath());
         Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
@@ -312,8 +422,7 @@ public final class PhoneNotifications {
             canvas.drawBitmap(cached, from, new Rect(0, 0, size, size), paint);
             return out;
         }
-        // neutral tonal circle with the bot's first letter
-        paint.setColor(0xFF6E6B68);
+        paint.setColor(accentColor != null ? accentColor : 0xFF6E6B68);
         canvas.drawOval(new RectF(0, 0, size, size), paint);
         String letter = botName.trim().isEmpty() ? "d" : new String(Character.toChars(botName.trim().codePointAt(0))).toUpperCase(Locale.getDefault());
         paint.setColor(0xFFF6F5F3);

@@ -269,6 +269,9 @@ describe("a person's own Composio project", () => {
     authConfigsDown = true;
     await expect(created()).resolves.toBeUndefined();
     expect(warn).toHaveBeenCalledWith(expect.stringMatching(/could not read the project's auth configs \(auth configs unavailable\)/));
+    now += 16_000;
+    await expect(created()).resolves.toBeUndefined();
+    expect(warn, "one line per outage, not one per retry").toHaveBeenCalledTimes(1);
     authConfigsDown = false;
     now += 16_000;
     await expect(created()).resolves.toEqual({ xero: "ac_xero_down" });

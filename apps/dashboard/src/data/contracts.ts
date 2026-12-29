@@ -128,6 +128,12 @@ export interface PlanCatalog {
   workFreeUntil: number | null;
   /** a first plan starts with this many free days; absent when there is no trial for this account */
   trialDays?: number;
+  /** the machines that trial covers, when not every shared one */
+  trialDesktops?: DesktopId[];
+  /** instead of trialDays: a first plan starts with this many days for `today` dollars, charged at checkout. never called free */
+  trialPaid?: { days: number; today: number };
+  /** why this account's trial covers less, or none */
+  trialNote?: string;
 }
 
 /** what the builder holds and checkout buys: one subscription with a line per part */
@@ -163,7 +169,7 @@ export interface Subscription {
 /** what switching to a plan does, before it is confirmed: `today` is charged now (tax included), the new price `next`
  * from `nextAt`. trial: nothing now, the trial keeps its end; now: the time left in the period; scheduled: nothing now,
  * the switch happens at `effectiveAt`; undo: a waiting switch is dropped */
-export interface ChangeOffer { timing: "trial" | "now" | "scheduled" | "undo"; todayUsd: number; taxUsd: number; effectiveAt: number; nextUsd: number; nextAt: number | null }
+export interface ChangeOffer { timing: "trial" | "now" | "scheduled" | "undo"; /** the trial was paid for */ trialPaid?: true; todayUsd: number; taxUsd: number; effectiveAt: number; nextUsd: number; nextAt: number | null }
 
 export interface PaymentMethod { brand: string; last4: string; expMonth: number; expYear: number }
 
@@ -226,7 +232,9 @@ export interface CloudDesktop extends MachineSpec {
 }
 
 export type CheckoutRequest =
-  { kind: "plan"; selection: Selection; bundle: BundleId | null; source: CheckoutSource };
+  { kind: "plan"; selection: Selection; bundle: BundleId | null; source: CheckoutSource;
+    /** true: the page said what a paid trial charges today and after; "asked": its button said the charge today */
+    trialPaid?: true | "asked" };
 
 /** the provider's hosted checkout; the dashboard opens it and waits for the webhook to land */
 export interface CheckoutAnswer { url: string; id: string }

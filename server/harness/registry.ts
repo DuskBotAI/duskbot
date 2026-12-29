@@ -1,7 +1,10 @@
 // Provider instance registry, port of upstream's ProviderInstanceRegistryLive behavior, minus Effect.
+import { claudeInstall, claudeUpdateCommand } from "../claude-install.ts";
 import { findCliCandidates } from "../env-path.ts";
+import { botBox } from "../bot-box/box.ts";
 import { installNpmEngine, npmAvailable, serverInstallFor, standaloneLookupPath } from "../engine-install.ts";
 import { installStandaloneEngine, isAppStandaloneCopy, type StandaloneInstalled } from "../engine-standalone.ts";
+import { installFailureLog, installFailureReason } from "../install-failure.ts";
 import type { ProgressSink } from "../install-progress.ts";
 import { installScriptEngine, scriptInstallerOf, type ScriptInstaller } from "../engine-script-install.ts";
 import { withEngineMemory } from "../engine-memory.ts";
@@ -454,11 +457,19 @@ export class ProviderRegistry {
         const installed = await this.installStandalone(driver.install.standalone, { baseDir: this.enginesBaseDir, onProgress });
         return (await this.appCopyAdvice(instanceId, driver, installed)) ?? true;
       }
+      const script = server?.package || server?.script ? scriptInstallerOf(driver?.install) : null;
       if (server?.package) {
-        await installNpmEngine(server.package, { baseDir: this.enginesBaseDir, cli: cliDefaultOf(driver), onProgress });
-        return true;
+        try {
+          await installNpmEngine(server.package, { baseDir: this.enginesBaseDir, cli: cliDefaultOf(driver), onProgress });
+          return true;
+        } catch (error) {
+          // the vendor's own installer needs no npm. a full disk or no network stops it too, a copy that is there stays the one
+          // that runs, and bots in the box do not see what it installs
+          const reason = installFailureReason(error), cli = cliDefaultOf(driver);
+          if (!script || !cli || reason === "disk" || reason === "network" || botBox.enabled() || findCliCandidates(cli).length > 0) throw error;
+          console.warn(installFailureLog(`${instanceId} with npm, trying the vendor's installer`, reason, error));
+        }
       }
-      const script = server?.script ? scriptInstallerOf(driver?.install) : null;
       if (!script) return false;
       await this.installScript(script, { cli: cliDefaultOf(driver) });
       return true;
@@ -567,6 +578,22 @@ export class ProviderRegistry {
     }));
   }
 
+  /** An engine older than a model it is offered says so, with a command that updates the copy it really runs. */
+  private withUpdateNotice(snapshot: ProviderSnapshot, instance: ProviderInstance): ProviderSnapshot {
+    if (snapshot.state !== "available" || instance.driverKind !== "claudeAgent") return snapshot;
+    const cli = this.cliTarget(instance.instanceId)?.cli ?? "claude";
+    const command = () => claudeUpdateCommand(cli, claudeInstall(cli));
+    if (snapshot.update) return { ...snapshot, update: { ...snapshot.update, command: command() } };
+    const ahead = instance.modelCatalogKey ? this.modelCatalog?.newerThan(instance.modelCatalogKey, snapshot.version, instance.models) : null;
+    if (!ahead) return snapshot;
+    const names = new Intl.ListFormat("en", { type: "conjunction" }).format(ahead.labels.map((label) => label.replace(/^Claude /, "")));
+    return { ...snapshot, update: {
+      title: "Update Claude Code",
+      message: `${names} ${ahead.labels.length > 1 ? "need" : "needs"} Claude Code ${ahead.needs} or newer.`,
+      command: command(),
+    } };
+  }
+
   private async describeWith(statusOf: (instance: ProviderInstance) => Promise<ProviderSnapshot>) {
     const candidatesByName = new Map<string, string[]>();
     const candidatesFor = (driver: AnyProviderDriver | undefined): string[] => {
@@ -600,7 +627,7 @@ export class ProviderRegistry {
         }
         const inst = entry.live;
         const cli = this.cliByInstance.get(inst.instanceId);
-        const snapshot = withWslNotice(await statusOf(inst), cli);
+        const snapshot = this.withUpdateNotice(withWslNotice(await statusOf(inst), cli), inst);
         return {
           instanceId: inst.instanceId,
           driverKind: inst.driverKind,

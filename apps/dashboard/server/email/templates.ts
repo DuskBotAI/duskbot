@@ -168,19 +168,23 @@ export interface ReceiptInput {
   cloud: boolean;
   /** the first payment of a plan that brought back a paused cloud with its data */
   revived?: boolean;
+  /** a paid trial's charge: the plan's own first charge comes after it */
+  trialCharge?: { days: number; thenCents: number; at: number };
 }
 /** a payment that went through: a new plan, a renewal or credits */
 export function receiptEmail(cfg: EmailConfig, input: ReceiptInput): Rendered {
   const amount = formatMoney(input.amountCents, input.currency);
   const rows: Array<[string, string]> = [["paid", amount], ["for", input.description], ["paid on", formatDate(input.paidAt)]];
   if (input.periodStart !== null && input.periodEnd !== null) rows.push(["period", `${formatDate(input.periodStart)} to ${formatDate(input.periodEnd)}`]);
-  if (input.periodEnd !== null) rows.push(["next charge", input.renews ? formatDate(input.periodEnd) : "none, the plan ends then"]);
+  if (input.trialCharge) rows.push(["next charge", input.renews ? `${formatMoney(input.trialCharge.thenCents, input.currency)} plus tax on ${formatDate(input.trialCharge.at)}, unless you cancel before` : "none, the trial ends then"]);
+  else if (input.periodEnd !== null) rows.push(["next charge", input.renews ? formatDate(input.periodEnd) : "none, the plan ends then"]);
   rows.push(["receipt", input.receiptId]);
   return render(cfg, {
     subject: `receipt for ${amount}: ${input.description}`, preheader: `thanks! ${amount} for ${input.description}.`, tag: "receipt", ...(input.revived ? SAY.revived : SAY.receipt), transactional: true,
     blocks: [
       { t: "h1", text: input.revived ? "welcome back" : input.first ? "thanks, you're all set" : "thanks, payment received" },
       { t: "p", text: input.revived ? `your plan is active again, and your cloud and bots are restored where they stopped. here's your receipt for **${input.description}**.`
+        : input.trialCharge ? `your ${input.trialCharge.days}-day trial started. here's your receipt for **${input.description}**.`
         : input.first ? `your plan is active. here's your receipt for **${input.description}**.` : `here's your receipt for **${input.description}**. nothing else to do.` },
       { t: "facts", rows },
       input.cloud ? { t: "button", label: "open dusk cloud", href: `${cfg.app}/cloud` } : { t: "button", label: "open the app", href: `${cfg.site}/download` },

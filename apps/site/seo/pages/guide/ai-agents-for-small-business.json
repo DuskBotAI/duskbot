@@ -1,0 +1,312 @@
+{
+  "path": "/guides/ai-agents-for-small-business",
+  "type": "guide",
+  "title": "Best AI agents for small business by job and monthly cost",
+  "nav": "ai agents for small business",
+  "h1": "what are the best ai agents for small business?",
+  "description": "Compare AI for sales, bookkeeping and office work. See what a three-person shop pays and how Fin and HubSpot bill for 150 support chats.",
+  "keyword": "ai agents for small business",
+  "keywords": [
+    "ai agents for small business",
+    "best ai agents for small business",
+    "best ai agent for small business",
+    "best ai for small business",
+    "ai agent for small business"
+  ],
+  "answer": "look at what you already pay for first. sidekick comes with every shopify plan, square includes squaremates in the us, and quickbooks has ai for the books. for customer questions, fin charges $0.99 per outcome, and hubspot's agent $0.50 per resolved chat on a paid plan. for quotes and letters, a chatgpt business seat costs $25 a month. n8n suits someone who likes to build. lindy is ready-made, from $49.99 a month.",
+  "updated": "2026-12-28",
+  "voice": 2,
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "tags": [
+    "small-business",
+    "buying-guide",
+    "pricing",
+    "customer-support",
+    "ecommerce"
+  ],
+  "connectors": [],
+  "related": [
+    "/for/small-business-owners",
+    "/guides/best-ai-assistant",
+    "/use-cases/customer-support-inbox",
+    "/routines/competitor-pricing-page-check"
+  ],
+  "art": {
+    "props": [
+      "p-receipt",
+      "p-mug"
+    ],
+    "bubble": "already on the bill?"
+  },
+  "og_line": "start with the software you already pay for.",
+  "shot": {
+    "id": "inbox",
+    "at": "when is a separate ai assistant worth paying for?",
+    "caption": "a dusk bot chat flags two orders that need a reply. demo data."
+  },
+  "table": {
+    "h": "what do you already pay for?",
+    "intro": "we compared jobs and prices on 28 december 2026 using the makers' own pages. these are picks on paper: we compared what the makers state and did not run them side by side. we make dusk bot.",
+    "cols": [
+      "on your bill",
+      "first choice",
+      "ask it to",
+      "cost or limit"
+    ],
+    "rows": [
+      {
+        "label": "shopify",
+        "cells": [
+          "sidekick",
+          "compare sales for the past two saturdays",
+          "included in every plan. sidekick shows you changes before applying them"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "square",
+        "cells": [
+          "squaremates",
+          "rank bestsellers at each location i can access",
+          "no extra cost in the us. asks before changes by default"
+        ],
+        "src": [
+          3,
+          19
+        ]
+      },
+      {
+        "label": "quickbooks",
+        "cells": [
+          "accounting ai",
+          "clean up my books",
+          "essentials promotion runs three months at $42.50/month, then $85. payroll costs extra"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "intercom helpdesk",
+        "cells": [
+          "fin",
+          "answer delivery questions in chat",
+          "$0.99 per written outcome plus $19/seat monthly for new customers paying yearly"
+        ],
+        "src": [
+          5,
+          20
+        ]
+      },
+      {
+        "label": "hubspot starter, professional or enterprise",
+        "cells": [
+          "customer agent",
+          "answer questions about returns",
+          "$0.50 in credits per chat resolution. some plans include monthly credits"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "microsoft 365",
+        "cells": [
+          "copilot chat",
+          "draft a supplier email",
+          "included on eligible plans. consider copilot business for word or excel"
+        ],
+        "src": [
+          7
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what should i try first this week?",
+      "md": "ask your shop's ai what sold best last saturday. sidekick and squaremates can read your sales figures.[^1][^3] if a [general assistant](/guides/best-ai-assistant) lacks access, give it the report first.\n\nat a bakery, ask for a count by pastry.\n\ncompare the counts with your till report. before ordering for next weekend, note what sold out early. croissants could come last because you ran out at nine."
+    },
+    {
+      "h": "how much does ai cost for a shop with 3 people?",
+      "md": "three standard chatgpt business seats add $75 a month on monthly billing. pay yearly for $20 per seat a month.[^8]\n\nif everyone drafts quotes in chatgpt, here's the monthly bill with shopify basic.[^2][^8]\n\n```text\nshopify basic                  $39\n3 standard seats     3 × $25 = $75\nmonthly total      $39 + $75 = $114\n```\n\nonly the owner writes quotes? buy one seat.[^8]\n\n```text\nshopify basic + 1 seat = $39 + $25 = $64 a month\n```\n\nif your microsoft 365 plan includes copilot chat, start there. want copilot in word or excel? copilot business starts at $21 per user a month, billed yearly. the apps cost extra.[^7]\n\nthe yearly plan renews automatically. microsoft bills cowork, code and autopilot by usage.[^7]"
+    },
+    {
+      "h": "which costs less for support chats, fin or hubspot?",
+      "md": "one chat can cover several questions. fin bills at most once per chat and refunds reopened ones.[^5]\n\nif the customer asks for a person, fin charges nothing. a workflow that routes a chat to staff can count when it finishes.[^5]\n\nhubspot counts a support chat as resolved after 72 hours without a handoff to a person. qualifying a lead can also count.[^6]\n\nhubspot generally stores customer data in your account's hosting region and may train its own models on it unless you opt out.[^24]\n\nassume 150 billable chats per service, one intercom seat on the annual offer for new customers and no included hubspot credits left.[^5][^20][^6]\n\n```text\nfin                 150 × $0.99 = $148.50\nwith one seat     $148.50 + $19 = $167.50\nhubspot credits     150 × $0.50 = $75\nbreak-even plan   $167.50 - $75 = $92.50\n```\n\nin this example, hubspot costs less if its plan is under **$92.50 a month**. already paying for hubspot? if your remaining credits cover all 150, you pay nothing extra.[^6]\n\nkeeping your existing helpdesk? fin skips the intercom seat fee. its $49 monthly minimum includes 50 outcomes.[^5]"
+    },
+    {
+      "h": "how many social posts can sintra write in a month?",
+      "md": "for drafts alone, squaremates may be enough.[^3] choose sintra to design and schedule posts too. its monthly plan was on sale for $48.50, down from $97.[^9]\n\nwhen credits run out, sintra's ai employees stop working until the reset or until you add more through a paid recurring add-on.[^28]\n\n250 monthly credits cover about 250 basic posts if you make nothing else. a 15-second video takes about 40 credits.[^9]\n\n```text\n6 videos × 40 credits = about 240 credits\n250 - 240 = about 10 credits left\n10 credits ÷ 1 per post = about 10 posts\n```"
+    },
+    {
+      "h": "when is a separate ai assistant worth paying for?",
+      "md": "pay for a recurring job your current tools leave unfinished.\n\nchoose **n8n** if you can build the workflow. cloud starter costs €20 a month, billed yearly. you get 2,500 runs each month, up to five at once. each run covers the whole workflow.[^10] self-host community edition for internal business use without a licence fee.[^10][^17]\n\n**lindy** includes scheduled routines. plans start at $49.99 a month per active user. each seat adds 5,000 monthly credits to the team pool. a heavy scheduled workflow can use 1,000 to 2,500.[^11]\n\nmonthly credits expire. when you run out, actions that need credits pause. admins can buy 1,000 more for $10.[^11]\n\nchoose **dusk bot** for [routines](/for/small-business-owners) with your existing ai account if your provider allows that use.[^18] connect your work inbox and ask for a summary every morning.[^12][^13]\n\ndusk bot's chats live where your bot runs. inbox text it sends to your ai provider falls under that provider's training policy.[^25]\n\na new dusk bot starts on full access and can change things in connected apps without asking. give an inbox bot read-only access.[^13]\n\nbusiness use needs a [licence](/pricing). your provider bills any ai charges separately.[^14]\n\n- $12 a month for one person.[^15]\n- $30 a month for two team seats.[^15]\n- $50 a month for pro with a hosted computer for one person.[^15]\n\non your computer, routines stop while it sleeps or the app is closed. dusk bot catches up once if you're back less than 12 hours late. it skips older runs.[^12]"
+    },
+    {
+      "h": "what should a small business never hand over to ai?",
+      "md": "keep refunds, payroll approval and tax filings with a person. before promising a refund, read the policy that applied on the order date.\n\nquickbooks payroll ai flags gaps in hours. it requires a previous paycheck on workforce premium or elite and won't work with autopayroll.[^4][^21] ask the employee about a missing shift before signing off.\n\nquickbooks accounting ai can match some payroll and bill payments already made through quickbooks, then post them to your books without asking. that records a payment. it doesn't approve a new one. look for the auto badge in the posted tab.[^26]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can shopify sidekick keep working after i close the chat?",
+      "a": "yes, longer tasks can continue in the background.[^1] for repeat jobs on basic, grow, advanced or plus, install the free shopify flow app. ask sidekick to build the workflow.[^22][^1]"
+    },
+    {
+      "q": "can ai follow up with sales leads in quickbooks?",
+      "a": "yes. on quickbooks plus or advanced, connect gmail or outlook. customer ai finds leads and drafts follow-ups you can edit before sending.[^4][^23]"
+    },
+    {
+      "q": "does squaremates need my approval every time?",
+      "a": "squaremates asks before changes by default. you can let it handle simple tasks on its own.[^3]"
+    },
+    {
+      "q": "should i start with zapier agents?",
+      "a": "start in the zap editor if ai by zapier supports your knowledge sources. zapier lists zendesk and hubspot as gaps. it's moving agents into the editor but hasn't set a shutdown date.[^16] a new ai by zapier step uses five of your monthly tasks per run, plus five for each metered tool it calls.[^27]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "shopify sidekick and flow",
+      "url": "https://help.shopify.com/en/manual/shopify-admin/productivity-tools/sidekick",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "shopify plans",
+      "url": "https://www.shopify.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "squaremates access and approvals",
+      "url": "https://squareup.com/us/en/ai",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "quickbooks ai and plan prices",
+      "url": "https://quickbooks.intuit.com/ai-accounting/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "fin outcomes and fees",
+      "url": "https://fin.ai/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hubspot customer agent pricing",
+      "url": "https://www.hubspot.com/products/artificial-intelligence/ai-customer-service-agent",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "copilot pricing and offer terms",
+      "url": "https://www.microsoft.com/en-us/microsoft-365-copilot/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chatgpt business seats",
+      "url": "https://help.openai.com/en/articles/8792828-what-is-chatgpt-business",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "sintra prices and credits",
+      "url": "https://sintra.ai/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n plans and runs",
+      "url": "https://n8n.io/pricing/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "lindy routines and credits",
+      "url": "https://www.lindy.ai/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot routines",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "dusk bot connected apps",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "dusk bot billing",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "dusk bot prices",
+      "url": "/pricing"
+    },
+    {
+      "label": "zapier agents migration",
+      "url": "https://help.zapier.com/hc/en-us/articles/47402591569805",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "n8n licence",
+      "url": "https://raw.githubusercontent.com/n8n-io/n8n/master/LICENSE.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot ai accounts",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "squaremates pricing for us sellers",
+      "url": "https://squareup.com/us/en/press/introducing-squaremates",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "intercom's annual offer for new customers",
+      "url": "https://www.intercom.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "intuit payroll ai requirements",
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/run-payroll/get-started-payroll-agent/L5iMIZr5B_US_en_US",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "shopify flow plans and installation",
+      "url": "https://help.shopify.com/en/manual/shopify-flow",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "intuit customer ai plans and email connections",
+      "url": "https://quickbooks.intuit.com/customers/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hubspot customer agent: data and privacy",
+      "url": "https://legal.hubspot.com/terms-of-service",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot: data and privacy",
+      "url": "/docs/privacy-and-data"
+    },
+    {
+      "label": "quickbooks accounting ai: what it can do without asking",
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/bank-transactions/accounting-agent-features/L6pl9rv94_US_en_US",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "ai by zapier: charges and limits",
+      "url": "https://help.zapier.com/hc/en-us/articles/46425475442829-AI-by-Zapier-model-tier-pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "sintra: charges and limits",
+      "url": "https://help.sintra.ai/en/articles/12606676-what-are-sintra-ai-credits-plans-and-how-do-they-work",
+      "checked": "2026-12-28"
+    }
+  ]
+}

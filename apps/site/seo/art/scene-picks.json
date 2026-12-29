@@ -2742,5 +2742,33 @@
   "look": 2,
   "frame": 1,
   "cast": 5
+ },
+ "/guides/codex-api-key": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 1,
+  "cast": 9
+ },
+ "/guides/codex-automations": {
+  "group": "thing",
+  "v": 0,
+  "look": 7,
+  "frame": 1,
+  "cast": 8
+ },
+ "/guides/codex-exec": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 3,
+  "cast": 1
+ },
+ "/guides/codex-worktrees": {
+  "group": "thing",
+  "v": 0,
+  "look": 8,
+  "frame": 1,
+  "cast": 5
  }
 }

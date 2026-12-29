@@ -1,0 +1,202 @@
+{
+  "path": "/guides/codex-automations",
+  "type": "guide",
+  "title": "How to schedule Codex automations for a local project",
+  "nav": "codex automations",
+  "h1": "how do i set up a codex automation?",
+  "description": "Schedule a local code review, choose a worktree or your current folder and find a missed run. See which tasks can work with your laptop closed.",
+  "keyword": "codex automations",
+  "keywords": [
+    "codex scheduled tasks",
+    "codex automation examples",
+    "codex automation not running",
+    "codex automation worktree",
+    "codex automations laptop closed"
+  ],
+  "tags": [
+    "codex",
+    "scheduled tasks",
+    "local projects",
+    "worktrees"
+  ],
+  "related": [
+    "/guides/chatgpt-scheduled-tasks",
+    "/agents-when-laptop-closed",
+    "/scheduled-ai-tasks",
+    "/guides/claude-code-routines"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "s-clock",
+      "p-folder"
+    ],
+    "bubble": "which folder at dawn?"
+  },
+  "og_line": "the timer still needs the project folder.",
+  "answer": "in a codex chat in the chatgpt desktop app, describe the job and when to repeat it. for a local project, keep your computer awake with the app running and the folder available.[^1] open **scheduled** in the sidebar to review runs. choose a worktree for edits you want to keep separate.[^1]",
+  "table": {
+    "h": "which kind of scheduled task do i need?",
+    "intro": "the first choice is where the files live. the second is whether each run should remember the conversation.[^1]",
+    "cols": [
+      "job",
+      "where to run it",
+      "what to expect"
+    ],
+    "rows": [
+      {
+        "label": "review unfinished edits",
+        "cells": [
+          "desktop, local project",
+          "codex works in the folder you use. it can change your work if permissions allow"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "prepare a separate patch",
+        "cells": [
+          "desktop, git worktree",
+          "the patch goes in another checkout on the project computer"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "follow a build already under discussion",
+        "cells": [
+          "schedule inside the current chat",
+          "the next run returns to that conversation with its context"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "review a project each morning",
+        "cells": [
+          "standalone task",
+          "each run opens a new chat. look for findings in **scheduled**"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "summarize activity without a local folder",
+        "cells": [
+          "chatgpt on the web, with a connected tool",
+          "the task can use that connection even when your folder is out of reach"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what should i put in a codex automation prompt?",
+      "md": "**give codex a question it can answer from the files on disk.** for example, a release checklist can spot a new command that the help text never mentions. it doesn't need to download packages or publish anything.\n\ntest the review in a regular project chat first. pick a command you know has a help entry. see whether codex finds the right line. then ask for a standalone schedule in that project.[^1]\n\n```prompt\nevery weekday at 9 am, start a new chat for this project.\ncompare the commands registered in the cli with the help text.\nfor each missing entry, show the command and both source paths.\nif a file is missing, tell me which comparison you couldn't make.\nread only. don't run the app, edit files or publish anything.\n```\n\nread the first few reports in **scheduled**. a useful finding points to a real command. if codex keeps reporting internal commands, narrow the request to commands the project marks public.[^1]"
+    },
+    {
+      "h": "should a codex automation use local or a worktree?",
+      "md": "**use local to inspect the exact files in your project folder.** choose a worktree when codex needs to edit another copy while you work. either way, the project computer needs to stay on.[^1]\n\nfor the help review, keep the task local if you want it to see a command you haven't committed. if you later ask for a patch in a worktree, inspect the starting files there. a setup file git ignores might be missing.[^2]\n\nfrequent runs can leave several copies on disk. keep work you care about on a branch before archiving a run. archiving can remove its managed worktree.[^1][^2]"
+    },
+    {
+      "h": "why does the prompt work in chat but fail on a schedule?",
+      "md": "**an unattended task can hit a permission limit you normally approve by hand.** as of 30 december 2026, scheduled tasks use your default sandbox. when your organization allows it, they use the approval policy `never`. if an admin disallows it, the chosen permission mode decides how approvals work.[^1]\n\nsay you asked for a comparison with the latest release online. if the task can't reach the network, a report about your local files won't answer that question. either put the release notes in the project first or have the task say which version it could read.\n\navoid full access for that fix. it can let scheduled commands change files and reach the network without asking.[^1]"
+    },
+    {
+      "h": "where do i find a missed run?",
+      "md": "**open scheduled in the desktop sidebar and look for recent runs.** a task can be active, paused or completed. an unread indicator calls out work that needs attention.[^1]\n\n- **no run listed?** make sure the computer was on, chatgpt was running and the project folder was available. a portable drive left at home can take the whole project with it.[^1]\n- **a run appears but the job failed?** look for a tool that needed write or network access. if you picked a model that has since retired, choose an available model.[^1]\n- **the follow-up lost the conversation?** ask for a schedule in the current chat. a standalone run starts fresh.[^1]"
+    },
+    {
+      "h": "can codex run an automation with my laptop closed?",
+      "md": "**a project task needs the machine that holds the files.** for a [laptop that goes to sleep](/agents-when-laptop-closed), move the job to a source a hosted task can read. a [chatgpt web task](/guides/chatgpt-scheduled-tasks) can use connected tools, but can't read your laptop folder directly.[^1]\n\nfor a recurring brief you want to read on your phone, we make dusk bot, a desktop app for running ai bots. a [hosted routine](/scheduled-ai-tasks) can run with the computer off. hosting costs extra. its read-only copy of a shared folder updates only while your computer is on.[^4][^5]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "lanes",
+      "at": "why does the prompt work in chat but fail on a schedule?",
+      "h": "which parts of a local review need more access?",
+      "lanes": [
+        {
+          "mood": "go",
+          "h": "read-only",
+          "items": [
+            "compare the source with help text already on disk"
+          ]
+        },
+        {
+          "mood": "ask",
+          "h": "workspace write",
+          "items": [
+            "save a draft in the project folder"
+          ]
+        },
+        {
+          "mood": "stop",
+          "h": "outside both defaults",
+          "items": [
+            "fetch new release notes over the network",
+            "write outside the workspace"
+          ]
+        }
+      ],
+      "note": "the examples assume an unattended desktop task with no extra permissions or command rules.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i manage scheduled tasks from codex cli?",
+      "a": "no. use the desktop app or chatgpt on the web. the cli and editor extension can help prepare the prompt or script, but neither has the scheduled task manager.[^1]"
+    },
+    {
+      "q": "can i start a desktop automation when someone opens a pull request?",
+      "a": "use a github event trigger in chatgpt on the web or a supported mobile app. the desktop app can't create or edit those triggers.[^1][^3] event tasks require work access and an eligible account. openai excludes free, go and fedramp workspaces.[^3]"
+    },
+    {
+      "q": "does the chatgpt task limit apply to local codex automations?",
+      "a": "openai's help article lists active task limits for chatgpt and describes codex automations separately.[^3] its codex scheduling instructions don't give a matching cap for local project tasks.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on scheduled codex work, projects and permissions",
+      "url": "https://learn.chatgpt.com/docs/automations",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on worktrees and cleanup",
+      "url": "https://learn.chatgpt.com/docs/environments/git-worktrees",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai help on chatgpt task limits and supported events",
+      "url": "https://help.openai.com/en/articles/10291617-tasks-in-chatgpt",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "where hosted bots run and how shared folders update",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "running and reviewing routines",
+      "url": "/docs/routines"
+    }
+  ],
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2
+}

@@ -4518,6 +4518,10 @@
   "/guides/gemini-gmail",
   "/for/customer-success-managers",
   "/for/operations-managers",
-  "/use-cases/contract-renewal-tracker"
+  "/use-cases/contract-renewal-tracker",
+  "/guides/codex-automations",
+  "/guides/codex-worktrees",
+  "/guides/codex-api-key",
+  "/guides/codex-exec"
  ]
 }

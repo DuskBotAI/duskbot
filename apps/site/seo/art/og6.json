@@ -1842,6 +1842,12 @@
   "hash": "8cc0312ec3dbaeb2"
  },
  {
+  "id": "guides--codex-api-key",
+  "seo": "/guides/codex-api-key",
+  "alt": "codex api key: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
+  "hash": "cc86058d52932b0b"
+ },
+ {
   "id": "guides--codex-app-mac-linux",
   "seo": "/guides/codex-app-mac-linux",
   "alt": "codex for mac and linux: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
@@ -1858,6 +1864,12 @@
   "seo": "/guides/codex-auto-review",
   "alt": "codex auto review: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
   "hash": "1d8d3f8eb4b22c02"
+ },
+ {
+  "id": "guides--codex-automations",
+  "seo": "/guides/codex-automations",
+  "alt": "codex automations: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "328638d6d5b4509d"
  },
  {
   "id": "guides--codex-chrome-extension",
@@ -1882,6 +1894,12 @@
   "seo": "/guides/codex-dangerously-skip-permissions",
   "alt": "codex permissions: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
   "hash": "6947e613491174bc"
+ },
+ {
+  "id": "guides--codex-exec",
+  "seo": "/guides/codex-exec",
+  "alt": "codex exec: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
+  "hash": "c8ca94b3465c7a4b"
  },
  {
   "id": "guides--codex-hooks",
@@ -1966,6 +1984,12 @@
   "seo": "/guides/codex-windows",
   "alt": "codex on windows: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
   "hash": "2c60743ff8aebf99"
+ },
+ {
+  "id": "guides--codex-worktrees",
+  "seo": "/guides/codex-worktrees",
+  "alt": "codex worktrees: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
+  "hash": "b06e7d465e6c9c51"
  },
  {
   "id": "guides--copilot-for-powerpoint",

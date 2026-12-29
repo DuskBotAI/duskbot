@@ -782,5 +782,9 @@
  "vs--codex-vs-gemini-cli": "0bf31463373b9be3",
  "for--customer-success-managers": "65f975f4f5660369",
  "for--operations-managers": "1cc166154109625b",
- "use-cases--contract-renewal-tracker": "bc207458c96fbde3"
+ "use-cases--contract-renewal-tracker": "bc207458c96fbde3",
+ "guides--codex-api-key": "131f56f24e76e3dd",
+ "guides--codex-automations": "bc39c2fca1d8ab7f",
+ "guides--codex-exec": "e3ad0cc4c3d6a85f",
+ "guides--codex-worktrees": "e811f594d6595e15"
 }

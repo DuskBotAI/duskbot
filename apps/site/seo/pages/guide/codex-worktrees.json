@@ -1,0 +1,184 @@
+{
+  "path": "/guides/codex-worktrees",
+  "type": "guide",
+  "title": "Codex worktrees vs Local and how to bring changes back",
+  "nav": "codex worktrees",
+  "h1": "when should i use a codex worktree instead of local?",
+  "description": "Choose where Codex edits your project, find a missing branch, bring a fix back to your editor and see what happens when you archive a chat.",
+  "keyword": "codex worktrees",
+  "keywords": [
+    "codex worktree vs local",
+    "codex worktree handoff",
+    "codex worktree location",
+    "codex worktree detached head",
+    "codex worktree cleanup"
+  ],
+  "tags": [
+    "codex",
+    "git",
+    "worktree",
+    "parallel work"
+  ],
+  "related": [
+    "/guides/install-codex-cli",
+    "/guides/codex-mobile",
+    "/glossary/ai-agent-sandbox"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "p-folder",
+      "s-signpost"
+    ],
+    "bubble": "where did my fix go?"
+  },
+  "og_line": "two checkouts can share one history.",
+  "answer": "choose **worktree** to let codex edit a separate copy of a git project while you keep working. choose **local** if you want those edits in the folder your editor already has open.[^1] to move a worktree chat and its code back, select **hand off** in the chat header and choose **local**.[^1]",
+  "table": {
+    "h": "where will i see the changes?",
+    "intro": "say you are midway through a redesign and need a typo fixed on the old site. pick the starting branch as carefully as the folder.[^1]",
+    "cols": [
+      "your choice",
+      "what codex starts with",
+      "where to look for the fix"
+    ],
+    "rows": [
+      {
+        "label": "local",
+        "cells": [
+          "your existing checkout, including your work in progress",
+          "open the same file in your editor"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "worktree from the release branch",
+        "cells": [
+          "a separate checkout at the commit on that branch",
+          "choose **open** in the worktree chat to inspect that folder"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "worktree from a branch with local changes",
+        "cells": [
+          "the branch plus the local changes you chose to include",
+          "look for your unfinished redesign in the copy too"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "hand off to local",
+        "cells": [
+          "the chat and code from the worktree",
+          "use your usual editor or development server to inspect the change"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i start a codex worktree without my unfinished edits?",
+      "md": "**choose a clean starting branch in the chatgpt desktop app.** codex can carry uncommitted changes into a worktree if you select the current branch with local changes.[^1]\n\n1. open a new codex chat in a git project. select **worktree** under the message box. if your project needs a setup script, pick a local environment.[^1]\n2. select the branch that has the version you want to fix. for the typo, choose the release branch. send the request.[^1]\n3. choose **open** in the chat header. make sure the copy still shows the old site before you review the wording.[^1]\n\na worktree separates working files. git still shares branch and commit information across the checkouts.[^1][^2] if you need limits on what a command can reach, look at the [sandbox](/glossary/ai-agent-sandbox) too.[^5]"
+    },
+    {
+      "h": "why is my worktree missing from the branch list?",
+      "md": "**codex starts a worktree at a commit without creating a branch by default.** git calls that a detached head.[^1]\n\nfrom any checkout of that repository, run this in your terminal. command from the git manual, read 30 december 2026.[^2]\n\n```sh\ngit worktree list\n```\n\nthe main folder comes first. find the path of the extra checkout and read the branch name or **detached head** beside the commit. if you want to keep working there, choose **create branch here** in the desktop chat header. commit the fix on that branch.[^1][^2]\n\nby default, codex puts managed copies under `$CODEX_HOME/worktrees`. to choose a different location, open **settings > worktrees** and change **worktree root**.[^1]"
+    },
+    {
+      "h": "how do i fix “already used by worktree”?",
+      "md": "**use hand off if you need that branch in your usual folder.** git normally prevents the same branch from being active in both checkouts.[^1][^2]\n\nif you only want to review the typo, stay in the worktree. open the editor there and leave your redesign alone. to test in your usual setup, save your other work first. choose **hand off** in the chat header and move the chat to **local**.[^1]\n\nyou can send the chat back afterwards. codex returns it to the same worktree.[^1]"
+    },
+    {
+      "h": "why is a setup file missing in the new folder?",
+      "md": "**a file that git ignores can stay behind when you move a chat.** for local worktrees the desktop app manages, put `.worktreeinclude` at the repository root. list only ignored files the new checkout needs.[^1]\n\nsay your project ignores a set of sample receipts. to bring over one harmless fixture when codex creates the next worktree, put this line in `.worktreeinclude`.[^1]\n\n```text\nfixtures/receipt-sample.json\n```\n\nkeep live credentials out of that list. codex skips source symlinks and won't overwrite a file already in the new checkout. an ignored `AGENTS.override.md` comes over automatically. these copy rules don't apply to remote worktrees or ones you make yourself with git.[^1]"
+    },
+    {
+      "h": "can i restore a worktree after archiving the chat?",
+      "md": "**reopen the chat and look for the restore option.** codex saves a snapshot before it removes a managed worktree. archiving the chat can trigger that cleanup.[^1]\n\nas of 30 december 2026, openai says codex keeps the 15 most recent managed worktrees by default. active or pinned chats protect their worktrees from automatic cleanup. change the limit or turn off automatic deletion in settings.[^1]\n\nbefore archiving a fix you want to keep, create a branch and commit it. keep a separate copy of local files git ignores. openai describes a snapshot of the work without promising to recover every ignored file.[^1]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "at": "how do i fix “already used by worktree”?",
+      "h": "how to review a typo while the redesign stays open",
+      "items": [
+        {
+          "pic": "file",
+          "name": "local folder",
+          "text": "leave the unfinished layout in its own checkout."
+        },
+        {
+          "pic": "computer",
+          "name": "release worktree",
+          "text": "open the old site here and inspect the typo fix."
+        },
+        {
+          "pic": "parcel",
+          "name": "ready to keep it?",
+          "text": "create a branch here and commit the correction."
+        }
+      ],
+      "note": "choose hand off instead if you need the change in local.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i start a worktree from codex cli?",
+      "a": "yes. in a local git project, type `/worktree` in an idle [codex cli session](/guides/install-codex-cli). choose a new chat or continue the current one. **browse worktrees** shows existing copies and their chats. the command needs local worktree support and won't run during a task.[^3]"
+    },
+    {
+      "q": "does the worktree run on my phone?",
+      "a": "no. [codex mobile](/guides/codex-mobile) controls the connected computer. the files and commands stay there or in its remote development environment.[^1]"
+    },
+    {
+      "q": "can a scheduled task use a worktree?",
+      "a": "yes, for a git repository. select a background worktree if a scheduled edit might interrupt work in your main folder. keep the computer on and the desktop app running. without version control, a scheduled task works directly in the project folder.[^4]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on worktree creation, handoff, ignored files and cleanup",
+      "url": "https://learn.chatgpt.com/docs/environments/git-worktrees",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "git manual for worktree list and linked checkouts",
+      "url": "https://git-scm.com/docs/git-worktree",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on /worktree in the terminal",
+      "url": "https://learn.chatgpt.com/docs/cli/slash-commands",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on choosing where a scheduled task runs",
+      "url": "https://learn.chatgpt.com/docs/automations",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on sandbox boundaries",
+      "url": "https://learn.chatgpt.com/docs/sandboxing",
+      "checked": "2026-12-30"
+    }
+  ],
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2
+}

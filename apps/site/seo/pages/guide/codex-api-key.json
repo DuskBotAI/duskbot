@@ -1,0 +1,208 @@
+{
+  "path": "/guides/codex-api-key",
+  "type": "guide",
+  "title": "Do I need a Codex API key if I pay for ChatGPT?",
+  "nav": "codex api key",
+  "h1": "do i need an api key to use codex with chatgpt?",
+  "description": "See which account pays for local Codex, confirm your login without exposing a key and switch the CLI and editor back to your ChatGPT plan.",
+  "keyword": "codex api key",
+  "keywords": [
+    "codex cli api key",
+    "codex login with chatgpt",
+    "codex api key vs chatgpt plus",
+    "codex login status",
+    "switch codex to chatgpt subscription"
+  ],
+  "tags": [
+    "codex",
+    "chatgpt",
+    "api billing",
+    "sign in"
+  ],
+  "related": [
+    "/ai-plans/codex",
+    "/ai-plans/api-or-plan",
+    "/guides/install-codex-cli",
+    "/use-your-ai-subscription",
+    "/guides/codex-usage-reset"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "s-key",
+      "p-receipt"
+    ],
+    "bubble": "which account pays?"
+  },
+  "og_line": "your login decides which bill to read.",
+  "answer": "**choose sign in with chatgpt to use codex on an eligible plan without an api key.** if you sign in to codex with an openai api key, openai bills your api account separately, even if you pay for chatgpt plus.[^commands.codex-sign-in.methods][^2] run `codex login status` in your terminal to see the active method.[^commands.codex-sign-in.status]",
+  "table": {
+    "h": "which codex sign-in should i use?",
+    "intro": "as of 30 december 2026, the local cli, editor extension and chatgpt desktop app support both sign-in methods. your workspace may restrict the choice.[^1]",
+    "cols": [
+      "what you need",
+      "how to sign in",
+      "where usage goes"
+    ],
+    "rows": [
+      {
+        "label": "local coding on your existing plan",
+        "cells": [
+          "choose **sign in with chatgpt**",
+          "your chatgpt allowance and any applicable credits"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "local coding billed to an api project",
+        "cells": [
+          "use that project's openai api key",
+          "your api organization at standard api rates"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "codex cloud",
+        "cells": [
+          "sign in with an eligible chatgpt account",
+          "an api key alone can't start a cloud task"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "a private build job",
+        "cells": [
+          "use a key scoped to the job",
+          "api billing applies. a saved cli login can apply instead if you don't give the job a key"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "enterprise automation that needs workspace access",
+        "cells": [
+          "an admin can allow a codex access token for a trusted local job",
+          "the enterprise workspace's codex access applies. general api calls still need their own credentials"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how can i tell whether codex is using my subscription?",
+      "md": "**run the status command in the same terminal where you start codex.** you need the sign-in method, never the contents of a credentials file. commands from openai's docs, read 30 december 2026.[^commands.codex-sign-in.status]\n\n```sh\ncodex login status\n```\n\nif you see **api key**, look at the api account. your [chatgpt plan](/ai-plans/codex) can have plenty left while the api project runs up charges.[^1][^2]\n\nif you see **chatgpt**, open `/status` inside a codex session for the [remaining allowance and reset](/guides/codex-usage-reset). on plus and pro, eligible requests can automatically use credits you already have after your included allowance runs out.[^3][^6]\n\nin the desktop app, open the profile menu for the active account or key status. for a script, look at how the job signs in too. `codex exec` can use a different key for that run.[^1][^4]"
+    },
+    {
+      "h": "how do i switch codex cli back to chatgpt?",
+      "md": "**sign out of the stored login, then sign in through the browser.** the cli and editor extension share a login. signing out of either one also affects the other.[^1]\n\n```sh\ncodex logout\ncodex login\ncodex login status\n```\n\nchoose the account and workspace with the plan you want. before sending a paid request, read the status again. if you're starting from scratch, follow the [codex cli installation steps](/guides/install-codex-cli).[^1]\n\nif codex logs you out and exits, ask your workspace admin whether a sign-in method or workspace is mandatory. on machines where a workload identity controls authentication, codex rejects the login and logout commands.[^1]"
+    },
+    {
+      "h": "where do i enter an api key if i want separate billing?",
+      "md": "**use the sign-in screen for the tool you work in.** create your own project key in the openai dashboard if you have permission. keep it out of chat, source code and shared logs.[^1][^5]\n\n- **desktop app.** from the signed-out screen, choose **sign in another way**, enter the key and select **continue**.[^1]\n- **editor extension.** choose **use api key** from the signed-out screen, enter the key and choose **ok**.[^1]\n- **cli.** the `codex login --with-api-key` option reads the key from standard input. use your secret manager to pass it privately. keep the value out of the command itself.[^1][^5]\n\nthis changes more than the [billing method](/ai-plans/api-or-plan). a key uses your api organization's retention and sharing settings. chatgpt sign-in follows workspace permissions and any applicable enterprise retention and residency settings.[^1]"
+    },
+    {
+      "h": "why do i see api charges after paying for plus?",
+      "md": "**openai keeps two billing histories.** the same email address can lead you to the wrong one.[^2]\n\nsay you use chatgpt for your local edits and an api key for a nightly build report. look at the build job before buying more chatgpt credits. even a promotional api credit on a linked organization belongs to that api balance.[^2][^4]\n\nfor a personal subscription bought on the web, open **billing** in chatgpt settings. for api charges, ask an organization owner to open the api billing overview. spend alerts alone won't stop api requests. even a hard limit can take time to apply.[^2][^5]"
+    },
+    {
+      "h": "where does codex save the key?",
+      "md": "**codex can use your operating system's credential store or a plain text file.** treat `~/.codex/auth.json` like a password if it exists. keep it out of support tickets and git.[^commands.codex-sign-in.credential_store]\n\nthe cli setting `cli_auth_credentials_store` controls the choice. `auto` can fall back to a file when the system store is unavailable. `keyring` fails in that situation. an administrator can enforce the setting.[^1]\n\nif you think you exposed a key, rotate it immediately in the api dashboard. update the jobs that use it and inspect usage for unexpected activity.[^5]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "places",
+      "at": "why do i see api charges after paying for plus?",
+      "h": "which balance should you look at after a nightly build?",
+      "items": [
+        {
+          "pic": "computer",
+          "name": "edits at your desk",
+          "text": "you chose chatgpt. look at the allowance in that workspace."
+        },
+        {
+          "pic": "server",
+          "name": "nightly report",
+          "text": "the job used an api key. look at the api organization’s bill."
+        }
+      ],
+      "note": "example with different sign-ins. by default, codex exec reuses the saved cli login.[^1][^4]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i use an api key for codex mobile remote control?",
+      "a": "no. openai lists mobile remote control as unavailable with api key sign-in. for [codex on your phone](/guides/codex-mobile), use a supported chatgpt account.[^3]"
+    },
+    {
+      "q": "can i give a teammate my codex api key?",
+      "a": "no. invite your teammate to the api organization instead. each person should use a separate key with the permissions their project needs.[^5]"
+    },
+    {
+      "q": "do i need a separate key to use the plan in another app?",
+      "a": "it depends on the app and your provider's terms. we make dusk bot, a desktop app for running ai bots. you can [sign in with chatgpt](/use-your-ai-subscription). your provider's limits still apply. when the plan runs out, wait for a reset or switch the bot to another ai.[^7][^8]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on codex authentication, login commands and credential storage",
+      "url": "https://learn.chatgpt.com/docs/auth",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on chatgpt billing and api organizations",
+      "url": "https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on codex plan access, mobile and credits",
+      "url": "https://learn.chatgpt.com/docs/pricing",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on authentication in non-interactive jobs",
+      "url": "https://learn.chatgpt.com/docs/non-interactive-mode",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on key safety, permissions and spend controls",
+      "url": "https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on viewing codex usage",
+      "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "signing in to a bot's ai",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "switching a bot to another ai",
+      "url": "/docs/bots"
+    }
+  ],
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2
+}

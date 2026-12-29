@@ -1,0 +1,192 @@
+{
+  "path": "/guides/codex-exec",
+  "type": "guide",
+  "title": "Codex exec examples for scripts, JSON output and CI",
+  "nav": "codex exec",
+  "h1": "how do i run codex exec in a script?",
+  "description": "Run Codex without the interactive prompt. Save a final report, request a JSON schema and separate progress events from the answer your script needs.",
+  "keyword": "codex exec",
+  "keywords": [
+    "codex exec examples",
+    "codex non interactive",
+    "codex exec json output",
+    "codex exec output schema",
+    "codex exec resume"
+  ],
+  "tags": [
+    "codex",
+    "cli",
+    "scripts",
+    "continuous integration"
+  ],
+  "related": [
+    "/guides/install-codex-cli",
+    "/glossary/ai-agent-sandbox",
+    "/guides/what-is-mcp",
+    "/ai-plans/codex"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "s-notebook",
+      "p-chart"
+    ],
+    "bubble": "one answer or events?"
+  },
+  "og_line": "keep the progress log out of the report.",
+  "answer": "run `codex exec \"summarize this project\"` in a git repository to use codex without opening an interactive chat. by default, progress goes to standard error and the final answer goes to standard output.[^1] use `--json` for a stream of events, or `--output-schema` for a final answer with the fields your script expects.[^1][^2]",
+  "table": {
+    "h": "which output should my script read?",
+    "intro": "a program expecting one json object can fail on a perfectly good run if you give it the event stream. choose the output before you write the parser.[^1]",
+    "cols": [
+      "you want",
+      "option",
+      "what to read"
+    ],
+    "rows": [
+      {
+        "label": "just the answer",
+        "cells": [
+          "no output flag",
+          "standard output contains the final message"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "a report on disk",
+        "cells": [
+          "`-o report.md`",
+          "the file holds the final message. the default output still prints it"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "progress as it happens",
+        "cells": [
+          "`--json`",
+          "standard output contains one json object per event"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "a final object with required fields",
+        "cells": [
+          "`--output-schema schema.json -o result.json`",
+          "read the result file after the run succeeds"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "progress and a final report",
+        "cells": [
+          "`--json -o report.md`",
+          "parse the event stream separately from the final message file"
+        ],
+        "src": [
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what's a safe first codex exec command?",
+      "md": "**start with a read-only question in a trusted git project.** [install codex cli](/guides/install-codex-cli) and sign in first. the command reuses your saved login and defaults to a read-only sandbox. commands from openai's docs, read 30 december 2026.[^1][^3]\n\n```sh\ncodex exec \"find the command that runs unit tests. cite the file that defines it. don't run tests.\"\n```\n\nopen the named file yourself. if the answer points at an integration test instead, fix the prompt before making the result part of a build.\n\nread-only limits the [sandboxed work](/glossary/ai-agent-sandbox). a project you trust can also load [mcp servers](/guides/what-is-mcp) that run commands outside the sandbox. review that setup before automating an unfamiliar checkout.[^1]"
+    },
+    {
+      "h": "how do i save the answer without the progress log?",
+      "md": "**use `-o` with a fresh filename.** keep the report out of version control if it contains private project details.[^1][^2]\n\n```sh\ncodex exec -o test-notes.md \"describe where the unit tests live and which folders they cover\"\n```\n\nseeing the answer on screen too is normal. if the next step wants progress updates as well, add `--json` and keep reading the final answer from the file.[^1][^2]\n\nyou can also pipe text into codex. if you include a prompt argument, codex uses that as the instruction and treats the piped material as extra context. remove keys and private data from any build log before passing it in.[^1]"
+    },
+    {
+      "h": "how do i get one json object instead of json lines?",
+      "md": "**give codex a json schema for the final answer.** say a build needs the test command and a path a reviewer can open. save this as `schema.json` in the project. the format follows openai's structured output example.[^1]\n\n```json\n{\n  \"type\": \"object\",\n  \"properties\": {\n    \"command\": { \"type\": \"string\" },\n    \"source_file\": { \"type\": \"string\" }\n  },\n  \"required\": [\"command\", \"source_file\"],\n  \"additionalProperties\": false\n}\n```\n\npick an unused output path. the example asks for empty strings when codex can't find the command. your script can stop there instead of guessing.[^1]\n\n```sh\ncodex exec --output-schema schema.json -o result.json \"find the unit test command and the file defining it. if missing, return empty strings.\"\n```\n\na valid string can still name the wrong command. treat that field as a suggestion for a reviewer. keep the actual command your build runs in trusted configuration."
+    },
+    {
+      "h": "why does codex exec fail before it gives an answer?",
+      "md": "**start in a git repository and confirm the runner has the login you expect.** the cli requires a repository by default. a required mcp server that fails to start can also end the run.[^1]\n\n- **an old script uses `--full-auto`.** openai no longer supports that flag. for a report, keep read-only access.[^1]\n- **the task needs to edit files.** a write-enabled run can change project files without you reviewing each edit. use a disposable checkout for that job. `--sandbox workspace-write` permits edits inside the workspace.[^1][^4]\n- **the parser failed.** if you chose `--json`, look for `turn.failed` or `error` events before assuming a final answer exists.[^1]"
+    },
+    {
+      "h": "how should i sign in on a build runner?",
+      "md": "**keep the credential out of steps that run project code.** build scripts and dependency installers can read a key you make available to the entire job.[^1]\n\nfor github actions, openai recommends `openai/codex-action`. it uses a proxy for the api key. on another trusted runner, give `CODEX_API_KEY` only to the codex invocation that needs it. an api key uses [separate api billing](/ai-plans/codex).[^1][^3]\n\nkeep the report job's repository access read-only. if you need to post a result, review the output first and give that permission to a separate step or job.[^1]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "at": "how do i get one json object instead of json lines?",
+      "h": "what to do with a suggested test command",
+      "items": [
+        {
+          "pic": "file",
+          "name": "project files",
+          "text": "ask where the test command comes from."
+        },
+        {
+          "pic": "notes",
+          "name": "result.json",
+          "text": "read the command and source_file fields."
+        },
+        {
+          "pic": "looking",
+          "name": "review",
+          "text": "open the file and compare the command before using it."
+        }
+      ],
+      "note": "if either field is blank, stop the job for review."
+    }
+  ],
+  "faq": [
+    {
+      "q": "can codex exec continue the previous run?",
+      "a": "yes. `codex exec resume --last \"show the evidence for that answer\"` continues the most recent session in the current working directory.[^2] use a specific session id if other jobs run there too. a resumed session reuses its working folder, workspace roots and sandbox permissions.[^1]"
+    },
+    {
+      "q": "does --ephemeral keep the job off disk?",
+      "a": "it stops codex saving the session rollout files. it doesn't reverse a decision to trust the project.[^1] handle reports and logs separately. keep sensitive material out of both."
+    },
+    {
+      "q": "do i need the json flag to get a structured response?",
+      "a": "no. use `--output-schema` to define the final response. add `--json` only if you want the individual events as the run progresses.[^1][^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on non-interactive runs, output streams and ci credentials",
+      "url": "https://learn.chatgpt.com/docs/non-interactive-mode",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai command reference for codex exec",
+      "url": "https://learn.chatgpt.com/docs/cli/reference",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on sign-in methods and api rates",
+      "url": "https://learn.chatgpt.com/docs/auth",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on workspace write permissions",
+      "url": "https://learn.chatgpt.com/docs/sandboxing",
+      "checked": "2026-12-30"
+    }
+  ],
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2
+}

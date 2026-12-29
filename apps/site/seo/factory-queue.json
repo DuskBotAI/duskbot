@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 423,
+ "ready": 427,
  "pages": [
   {
    "order": 1,
@@ -10155,7 +10155,95 @@
    "facts": [],
    "written": true,
    "reviewed": "2026-12-30"
+  },
+  {
+   "order": 426,
+   "page": "/guides/codex-automations",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-automations.json",
+   "cluster": "product help",
+   "search": "codex automations",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "codex scheduled tasks",
+    "codex automation examples",
+    "codex automation not running",
+    "codex automation worktree",
+    "codex automations laptop closed"
+   ],
+   "must_have": "Schedule a local code review, choose a worktree or your current folder and find a missed run. See which tasks can work with your laptop closed.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
+  },
+  {
+   "order": 427,
+   "page": "/guides/codex-worktrees",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-worktrees.json",
+   "cluster": "product help",
+   "search": "codex worktrees",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "codex worktree vs local",
+    "codex worktree handoff",
+    "codex worktree location",
+    "codex worktree detached head",
+    "codex worktree cleanup"
+   ],
+   "must_have": "Choose where Codex edits your project, find a missing branch, bring a fix back to your editor and see what happens when you archive a chat.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
+  },
+  {
+   "order": 428,
+   "page": "/guides/codex-api-key",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-api-key.json",
+   "cluster": "product help",
+   "search": "codex api key",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "codex cli api key",
+    "codex login with chatgpt",
+    "codex api key vs chatgpt plus",
+    "codex login status",
+    "switch codex to chatgpt subscription"
+   ],
+   "must_have": "See which account pays for local Codex, confirm your login without exposing a key and switch the CLI and editor back to your ChatGPT plan.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
+  },
+  {
+   "order": 429,
+   "page": "/guides/codex-exec",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-exec.json",
+   "cluster": "product help",
+   "search": "codex exec",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "codex exec examples",
+    "codex non interactive",
+    "codex exec json output",
+    "codex exec output schema",
+    "codex exec resume"
+   ],
+   "must_have": "Run Codex without the interactive prompt. Save a final report, request a JSON schema and separate progress events from the answer your script needs.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
   }
  ],
- "written": 424
+ "written": 428
 }

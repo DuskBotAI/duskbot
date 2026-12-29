@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Message } from "@/state/store";
-import { chatPieces, roomPieces } from "./transcript-pieces";
+import { chatPieces, pieceStarts, roomPieces } from "./transcript-pieces";
 
 let seq = 0;
 const row = (fields: Partial<Message>): Message => ({ id: `r${++seq}`, at: seq, role: "bot", kind: "text", ...fields }) as Message;
@@ -37,6 +37,31 @@ describe("a chat in the pieces it draws", () => {
     expect(index.get(messages[5]!.id)).toBe(1);
     expect(index.get(messages[40]!.id)).toBe(2);
     expect(index.get(messages.at(-1)!.id)).toBe(2);
+  });
+
+  it("counts a run of bot-to-bot rows as one line, also where it starts with a step nobody sees", () => {
+    const from = { peerAsk: { botId: "b", name: "B" } };
+    const lines = Array.from({ length: 20 }, (_, i) => row({ role: "user", text: `[From @B (bot) · message · x] line ${i}`, ...from }));
+    const alone = chatPieces([ask(), ...lines, ask("thanks")], false, visible, "bot").leads.length;
+    const behindStep = chatPieces([ask(), step("one"), ...lines, ask("thanks")], false, visible, "bot").leads.length;
+    expect(alone).toBe(3);
+    expect(behindStep).toBe(alone);
+  });
+
+  it("starts each piece once for mounting, a turn's steps with it", () => {
+    const messages = [ask(), ...steps(30, "one"), answer("one"), ask("next"), ...steps(3, "two"), answer("two")];
+    const { index } = chatPieces(messages, true, all, "bot");
+    expect(pieceStarts(messages, index)).toEqual([0, 1, 32, 33]);
+    expect(pieceStarts(messages.slice(0, 3))).toEqual([0, 1, 2]);
+  });
+
+  it("reads a long chat in one pass", () => {
+    const messages: Message[] = [];
+    for (let n = 0; n < 3_000; n++) messages.push(ask(), step(`t${n}`), answer(`t${n}`));
+    const began = performance.now();
+    chatPieces(messages, true, all, "bot");
+    // a scan of the list for each of its 3,000 turns takes well over this
+    expect(performance.now() - began).toBeLessThan(250);
   });
 
   it("gives every row a piece, whatever the chat holds", () => {

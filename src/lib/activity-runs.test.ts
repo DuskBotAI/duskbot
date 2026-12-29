@@ -38,9 +38,38 @@ describe("a repeat notice", () => {
     expect(groupActivityRuns([ask, step, said, answer]).flatMap((item) => item.kind === "message" ? [item.message.id] : item.messages.map((one) => one.id))).not.toContain(said.id);
   });
 
-  it("goes when the person writes again after a turn that never answered", () => {
+  it("stays through a message sent while its turn still runs, and through another bot's answer", () => {
+    const said = { ...notice(), turnId: "one" };
+    const step = { ...tool("Bash"), turnId: "one" };
+    const answer = (turnId: string): Message => ({ ...text("Done."), turnId, turnTerminal: true });
+    const nudge: Message = { ...text("are you ok?"), role: "user" };
+    const go: Message = { ...text("go"), role: "user" };
+    expect(kinds([go, step, said, nudge], true)).toContain(said.id);
+    expect(kinds([go, step, said, answer("other")], true)).toContain(said.id);
+    expect(kinds([go, step, said, nudge, answer("one")], true)).not.toContain(said.id);
+    // a turn that was stopped: the line goes once the person wrote again and was answered
+    expect(kinds([go, step, said, nudge, answer("two")], true)).not.toContain(said.id);
+  });
+
+  it("goes with the next message where it does not name its turn, as older ones don't", () => {
     const said = notice();
     expect(kinds([{ ...text("go"), role: "user" }, said, { ...text("still there?"), role: "user" }], true)).not.toContain(said.id);
+  });
+
+  it("is judged by the whole chat, not by the part of it on screen", () => {
+    const said = { ...notice(), turnId: "one" };
+    const step = { ...tool("Bash"), turnId: "one" };
+    const later: Message[] = [{ ...text("again"), role: "user" }, { ...text("Done."), turnId: "two", turnTerminal: true }];
+    const shown = [step, said];
+    expect(groupTranscript(shown, { advanced: true }).length).toBe(2);
+    expect(groupTranscript(shown, { advanced: true, whole: [...shown, ...later] }).length).toBe(1);
+  });
+
+  it("is no step of the turn it is about", () => {
+    const said = { ...notice(), turnId: "one" };
+    const items = groupTranscript([{ ...text("go"), role: "user" }, { ...tool("Bash"), turnId: "one" }, said], { advanced: true });
+    expect(items.map((item) => item.kind)).toEqual(["message", "turn", "message"]);
+    expect(items[1]!.kind === "turn" && items[1]!.messages).toHaveLength(1);
   });
 });
 

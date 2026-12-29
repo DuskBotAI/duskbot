@@ -26,7 +26,7 @@ describe("toolItemKey", () => {
     expect(toolItemKey("Builder: zoom and HiDPI: read", undefined)).toBeNull();
     expect(toolItemKey("Explore: read", undefined)).toBeNull();
     expect(toolItemKey("Builder: zoom and HiDPI: read", '{"path":"src/app.rs"}')).not.toBeNull();
-    expect(toolItemKey("git log --format=%s: src", undefined)).toBeNull();
+    expect(toolItemKey("Fetch: example.com", undefined)).not.toBeNull();
     expect(toolItemKey("curl http://127.0.0.1:9222/json", undefined)).not.toBeNull();
   });
 

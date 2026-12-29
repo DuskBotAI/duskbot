@@ -41,19 +41,34 @@ function listPieces(messages: readonly Message[], items: readonly TranscriptItem
   const drawn: Message[][] = [];
   const lines: Array<[string, number]> = [];
   let until = -1;
+  let runUntil = -1;
   let silentUntil = -1;
   items.forEach((item, at) => {
     const run = runAt.get(at);
     if (run && exchangeDrawsNothing(run.summary, false)) silentUntil = run.end;
+    else if (run) runUntil = run.end;
     if (at <= silentUntil || !draws(item)) return;
     if (at > until) drawn.push([]);
+    // a run is one line from here to its end, also where it starts with a step nobody sees
+    until = Math.max(until, at <= runUntil ? runUntil : at);
     drawn.at(-1)!.push(...itemRows(item));
     if (item.kind !== "message") lines.push([item.id, drawn.length - 1]);
     if (item.kind === "turn") until = Math.max(until, lastOfTurn.get(item.turnId) ?? at);
-    if (run) until = Math.max(until, run.end);
   });
   const pieces = transcriptPieces(messages, drawn);
   return { leads: pieces.leads, index: new Map([...pieces.index, ...lines]) };
+}
+
+/** Where each piece starts in `rows`, for mounting a list some pieces at a time. */
+export function pieceStarts(rows: readonly { id: string }[], index?: ReadonlyMap<string, number>): number[] {
+  const starts: number[] = [];
+  let last: number | undefined;
+  rows.forEach((row, at) => {
+    const piece = index?.get(row.id);
+    if (piece === undefined || piece !== last) starts.push(at);
+    last = piece;
+  });
+  return starts;
 }
 
 /** A bot's own chat. `steps`: its tool steps are drawn, folded under each turn's line. */

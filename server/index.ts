@@ -7964,7 +7964,7 @@ const canSteerThread = (threadId: string) => {
 const steerThread = async (threadId: string, text: string) => (await loopingEngine(threadId)?.steer?.(threadId, text)) ?? "refused";
 const repeats = createLoopGuard({
   settings: () => loopGuardSettings(cfg),
-  append: (threadId, tool) => void store.appendMessage(threadId, { role: "bot", kind: "activity", tool }),
+  append: (threadId, tool, turnId) => void store.appendMessage(threadId, { role: "bot", kind: "activity", tool, ...(turnId ? { turnId } : {}) }),
   live: (threadId) => { const bot = store.botByThread(threadId); return Boolean(bot && threadBusy(bot.id, threadId)); },
   waiting: (threadId) => watchdog.waiting(threadId),
   canSteer: canSteerThread, steer: steerThread,

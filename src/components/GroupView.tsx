@@ -359,7 +359,7 @@ export const Transcript = memo(function Transcript({
   const memberOf = (id?: string) => members.find((b) => b.id === id);
   // a turn's progress lines stay bubbles, as a 1:1 chat's do
   const items = useMemo(() => groupActivityRuns(messages.filter(message =>
-    message.kind !== "activity" || roomActivityVisible(message, showToolCalls))), [messages, showToolCalls, locale]);
+    message.kind !== "activity" || roomActivityVisible(message, showToolCalls)), transcript), [messages, transcript, showToolCalls, locale]);
   const newestMessageId = messages.at(-1)?.id;
   const newestUserMessageId = [...messages].reverse().find((message) => message.role === "user")?.id;
   const roomBusy = roomThreadWorking(group, group.threadId);

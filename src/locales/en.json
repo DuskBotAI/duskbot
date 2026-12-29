@@ -2979,7 +2979,6 @@
   "model.picker.disconnectedStatus": "Disconnected",
   "model.picker.reconnectName": "Reconnect {name}",
   "model.picker.needsSetup": "Needs setup",
-  "model.picker.onCloud": "These run on your dusk cloud, not on your computer.",
   "model.picker.scope": "Use this model for",
   "model.picker.thisBot": "This bot",
   "model.picker.allBots": "All bots",

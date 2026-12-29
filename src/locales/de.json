@@ -2883,7 +2883,6 @@
   "model.picker.connectName": "{name} verbinden",
   "model.picker.needsSignIn": "Anmeldung erforderlich",
   "model.picker.needsSetup": "Einrichtung erforderlich",
-  "model.picker.onCloud": "Diese laufen in deiner dusk cloud, nicht auf deinem Computer.",
   "model.picker.scope": "Dieses Modell verwenden für",
   "model.picker.thisBot": "Diesen Bot",
   "model.picker.allBots": "Alle Bots",

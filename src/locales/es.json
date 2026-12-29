@@ -2843,7 +2843,6 @@
   "model.picker.connectName": "Conectar {name}",
   "model.picker.needsSignIn": "Requiere iniciar sesión",
   "model.picker.needsSetup": "Requiere configuración",
-  "model.picker.onCloud": "Estos se ejecutan en tu dusk cloud, no en tu equipo.",
   "model.picker.scope": "Usar este modelo para",
   "model.picker.thisBot": "Este bot",
   "model.picker.allBots": "Todos los bots",

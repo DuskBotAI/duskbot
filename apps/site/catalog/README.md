@@ -141,6 +141,8 @@ the site's environment and a deploy.
   the newer answer says how things are now, and notices, old addresses and counts of both are kept. It says so in its log and moves the folder to `incoming.done`. Cut off halfway, it
   does it again. When a file is missing or could not be written the log says so and the folder stays for the next start. `release/` is never touched.
   After a deploy back to older code, which forgets the feeds it does not know, `mv -T incoming.done incoming` before going forward again.
+  Wait 4 to 5 hours after that deploy before a wave is made by hand: the well known feeds are fresh within a quarter of an hour, the last hidden ones only after some 3 hours, and
+  a service without a fresh answer is left out of a wave until then.
 - models: nothing to copy, the server reads the list itself.
 - mcp: `rsync -rlpt <data>/mcp/ contabo:/var/lib/dusk-catalog/mcp/`, both files together. What was seen on the server is in `changes.json`, which a build does not have.
 

@@ -26,7 +26,8 @@ func raceRoutes<R: Sendable, T: Sendable>(
     var next = 0, running = 0
     var failures: [DuskError] = []
     func startNext() {
-      guard next < routes.count else { return }
+      // the app going to the background ends a walk: its unfinished route must not hand over to the next one
+      guard next < routes.count, !Task.isCancelled else { return }
       let index = next, route = routes[index]
       group.addTask { .outcome(index, await attempt(route)) }
       group.addTask {
@@ -51,7 +52,7 @@ func raceRoutes<R: Sendable, T: Sendable>(
         failures.append(error)
         running -= 1
         if next == index + 1 { startNext() }
-        if running == 0 && next >= routes.count {
+        if running == 0 && (next >= routes.count || Task.isCancelled) {
           group.cancelAll()
           return .failure(failures.first { !$0.isTransient } ?? failures.last ?? .pairing(.unreachable))
         }

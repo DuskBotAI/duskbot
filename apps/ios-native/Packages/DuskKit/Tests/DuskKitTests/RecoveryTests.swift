@@ -74,12 +74,32 @@ import Testing
     let s = try session()
     await s.start()
     s.didEnterBackground()
+    // a request already on its way when the app left still lands
+    try await Task.sleep(for: .milliseconds(100))
     answers(home, true)
+    answers(away, false)
     try await Task.sleep(for: .milliseconds(200))
-    #expect(StubProtocol.seen(host: home).isEmpty)
+    #expect(StubProtocol.seen(host: home).isEmpty && StubProtocol.seen(host: away).isEmpty)
     s.recoverWaits = [.seconds(60)]
     s.willEnterForeground()
     #expect(await settles { s.phase == .connected })
+  }
+
+  @Test func `a walk ended by the background does not go on to the next route`() async throws {
+    let asked = Locked<[String]>([])
+    let first = AsyncStream.makeStream(of: Void.self)
+    let walk = Task {
+      try await raceRoutes([home, away], headStart: { _ in .seconds(5) }) { host -> RouteOutcome<Int> in
+        asked.withLock { $0.append(host) }
+        first.continuation.yield()
+        try? await Task.sleep(for: .seconds(5))
+        return .failed(.cancelled)
+      }
+    }
+    for await _ in first.stream { break }
+    walk.cancel()
+    await #expect(throws: DuskError.self) { _ = try await walk.value }
+    #expect(asked.value == [home])
   }
 
   @Test func `the live stream closes in the background unless a call needs it`() async throws {

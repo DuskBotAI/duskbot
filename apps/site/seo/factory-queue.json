@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 126,
+ "ready": 128,
  "pages": [
   {
    "order": 1,
@@ -7141,7 +7141,49 @@
    "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. separate two choices people mix up: the tool and the model. table of tools: claude code, codex, github copilot, grok build (formerly cursor), antigravity, devin desktop (formerly windsurf), opencode: price token, where it works, which models, limit type, what runs without asking. for models: published benchmark results from the makers or the benchmark's own site, named with version and date, with the warning that scores depend on the harness. picks by situation: large repo refactor, inline completion, code review on github, windows, privacy or no training, lowest price. how to choose in one afternoon on your own repo: three real tasks, same prompt, count what you had to fix (a scoring sheet to copy). what changed lately (cursor renamed, gemini cli closed to individuals, roo code gone).",
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 176,
+   "page": "/guides/ai-voice-agent-for-business",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-voice-agent-for-business.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai voice agent for business",
+   "volume": 480,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "ai voice agents for business",
+    "ai phone agent for business",
+    "ai receptionist",
+    "ai phone answering for small business",
+    "best ai voice agent for small business"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. two routes: a ready receptionist (for example goodcall, rosie, smith.ai, dialpad or openphone sona: read pages) and a build-it platform (retell, vapi, elevenlabs agents, synthflow). table: price, minutes or calls included, overage, books into a calendar, hands over to a person, setup by whom. a worked sum for 200 calls of 3 minutes on each pricing style. a script to copy: greeting that says it is an ai, the questions, when to put through, what never to promise. what to test before the number goes live (ten calls: accent, noise, angry caller, emergency). rules: calling out with an ai voice needs consent in the us (fcc 2024), call recording consent differs by state, health data needs a hipaa agreement. when voicemail with text back is enough.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 177,
+   "page": "/guides/ai-customer-service-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-customer-service-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agent for customer service",
+   "volume": 590,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "ai customer service agent",
+    "ai agents for customer service",
+    "ai customer support agent",
+    "best ai customer service agent",
+    "ai agents for customer support"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table: fin, zendesk ai agents, hubspot customer agent, salesforce agentforce, gorgias or tidio, and a general assistant that only drafts: how it charges (per resolution, conversation, action, seat), the published number, what counts as \"resolved\" in the maker's own words, where a person takes over. a worked sum for 1,000 conversations a month with the share solved written as an assumption the reader can change. which questions to hand over first and which never (refund disputes, legal threats, health, a cancelled account). a two-week trial in draft-only mode with the numbers to write down. the legal line: air canada had to honour what its chatbot said (moffatt v. air canada, cite the decision or a reliable page). phone support is another page.",
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 126
+ "written": 128
 }

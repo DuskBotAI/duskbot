@@ -5415,6 +5415,14 @@
      "checked": "2026-12-29",
      "quote": "7 message/day limit",
      "from": "best-ai-for-vibe-coding"
+    },
+    "plus": {
+     "value": "$30 a month per user",
+     "source": "https://v0.app/pricing",
+     "label": "v0: plus plan price",
+     "checked": "2026-12-29",
+     "quote": "$30 of included monthly credits per user",
+     "from": "best-ai-for-web-design"
     }
    }
   },
@@ -5446,6 +5454,411 @@
      "checked": "2026-12-29",
      "quote": "an allowance that refreshes every five hours",
      "from": "best-ai-for-vibe-coding"
+    }
+   }
+  },
+  "anthropic-benchmarks": {
+   "name": "Anthropic coding benchmarks",
+   "maker": "Anthropic",
+   "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+   "facts": {
+    "publication_date": {
+     "value": "21 december 2026",
+     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+     "label": "anthropic's publication date for its coding comparison",
+     "checked": "2026-12-29",
+     "quote": "Dec 21, 2026",
+     "from": "best-ai-for-programming"
+    },
+    "terminal_version": {
+     "value": "terminal-bench 4.1",
+     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+     "label": "the terminal-bench edition in anthropic's comparison",
+     "checked": "2026-12-29",
+     "quote": "Agentic coding Terminal-Bench 4.1",
+     "from": "best-ai-for-programming"
+    },
+    "opus": {
+     "value": "claude opus 5.6",
+     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+     "label": "opus version in anthropic's coding comparison",
+     "checked": "2026-12-29",
+     "quote": "Claude Opus 5.6",
+     "from": "best-ai-for-programming"
+    },
+    "sonnet": {
+     "value": "claude sonnet 5.6",
+     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+     "label": "sonnet version in anthropic's coding comparison",
+     "checked": "2026-12-29",
+     "quote": "Claude Sonnet 5.6",
+     "from": "best-ai-for-programming"
+    },
+    "astra": {
+     "value": "gpt-6.3 astra",
+     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+     "label": "openai model in anthropic's coding comparison",
+     "checked": "2026-12-29",
+     "quote": "GPT-6.3 Astra",
+     "from": "best-ai-for-programming"
+    }
+   }
+  },
+  "rosie": {
+   "name": "Rosie",
+   "maker": "Rosie",
+   "url": "https://heyrosie.com",
+   "facts": {
+    "scale": {
+     "value": "$149 a month for 1,000 minutes",
+     "source": "https://heyrosie.com/pricing",
+     "label": "rosie on the monthly price and minutes included with scale",
+     "checked": "2026-12-29",
+     "quote": "1,000 minutes per month",
+     "from": "ai-voice-agent-for-business"
+    },
+    "rounding": {
+     "value": "the next whole minute",
+     "source": "https://heyrosie.com/legal/terms",
+     "label": "rosie on how it rounds call duration",
+     "checked": "2026-12-29",
+     "quote": "next 60-second mark",
+     "from": "ai-voice-agent-for-business"
+    },
+    "upgrade_period": {
+     "value": "at least the next two billing periods",
+     "source": "https://heyrosie.com/legal/terms",
+     "label": "rosie on how long higher subscription fees apply",
+     "checked": "2026-12-29",
+     "quote": "at least the subsequent two consecutive billing periods",
+     "from": "ai-voice-agent-for-business"
+    },
+    "minimum_age": {
+     "value": "18 or older",
+     "source": "https://heyrosie.com/legal/terms",
+     "label": "rosie subscriber eligibility",
+     "checked": "2026-12-29",
+     "quote": "18 years of age",
+     "from": "ai-voice-agent-for-business"
+    },
+    "caller_minimum_age": {
+     "value": "16 or older",
+     "source": "https://heyrosie.com/legal/terms",
+     "label": "rosie minimum age for callers who interact with the receptionist",
+     "checked": "2026-12-29",
+     "quote": "Callers who are at least 16 years old",
+     "from": "ai-voice-agent-for-business"
+    },
+    "countries": {
+     "value": "the us and canada",
+     "source": "https://heyrosie.com/legal/terms",
+     "label": "rosie geographic restrictions for subscribers and callers",
+     "checked": "2026-12-29",
+     "quote": "United States and Canada only",
+     "from": "ai-voice-agent-for-business"
+    }
+   }
+  },
+  "quo": {
+   "name": "Quo",
+   "maker": "Quo",
+   "url": "https://www.quo.com",
+   "facts": {
+    "starter": {
+     "value": "$19 per user per month",
+     "source": "https://www.quo.com/pricing",
+     "label": "quo starter with monthly billing",
+     "checked": "2026-12-29",
+     "quote": "$19 per user per month",
+     "from": "ai-voice-agent-for-business"
+    },
+    "business": {
+     "value": "$33 per user per month",
+     "source": "https://www.quo.com/pricing",
+     "label": "quo business with monthly billing",
+     "checked": "2026-12-29",
+     "quote": "$33 per user per month",
+     "from": "ai-voice-agent-for-business"
+    },
+    "sona_tier_4": {
+     "value": "$99 a month for 25,000 credits",
+     "source": "https://support.quo.com/core-concepts/ai-automations/sona/sona-pricing",
+     "label": "quo sona tier 4 monthly credit bundle",
+     "checked": "2026-12-29",
+     "quote": "Tier 4 ($99/month): 25,000 credits → ~250 calls",
+     "from": "ai-voice-agent-for-business"
+    },
+    "sona_inbound": {
+     "value": "100 credits per answered call",
+     "source": "https://support.quo.com/core-concepts/ai-automations/sona/sona-pricing",
+     "label": "quo sona inbound call usage",
+     "checked": "2026-12-29",
+     "quote": "Sona uses 100 credits per call.",
+     "from": "ai-voice-agent-for-business"
+    },
+    "sona_extra": {
+     "value": "$0.55 per extra call",
+     "source": "https://support.quo.com/core-concepts/ai-automations/sona/sona-pricing",
+     "label": "quo sona tier 4 inbound overage rate",
+     "checked": "2026-12-29",
+     "quote": "Tier 4  | $0.55",
+     "from": "ai-voice-agent-for-business"
+    },
+    "registration": {
+     "value": "$19.50 upfront",
+     "source": "https://support.quo.com/getting-started/carrier-registration/carrier-registration",
+     "label": "quo us local number messaging registration fee",
+     "checked": "2026-12-29",
+     "quote": "One-time fee: $19.50",
+     "from": "ai-voice-agent-for-business"
+    },
+    "sole_proprietor": {
+     "value": "$2 a month",
+     "source": "https://support.quo.com/getting-started/carrier-registration/carrier-registration",
+     "label": "quo monthly messaging registration fee for a sole proprietor without an ein",
+     "checked": "2026-12-29",
+     "quote": "Monthly fee: $2 per month",
+     "from": "ai-voice-agent-for-business"
+    },
+    "baa_plans": {
+     "value": "business or scale",
+     "source": "https://support.quo.com/getting-started/introduction",
+     "label": "quo plans eligible for a business associate agreement",
+     "checked": "2026-12-29",
+     "quote": "Customers on our Business and Scale plans get:",
+     "from": "ai-voice-agent-for-business"
+    }
+   }
+  },
+  "smith-ai": {
+   "name": "Smith.ai",
+   "maker": "Smith.ai",
+   "url": "https://smith.ai",
+   "facts": {
+    "basic": {
+     "value": "$50 a month for 25 calls and $3.00 for each extra call",
+     "source": "https://smith.ai/ai-receptionist",
+     "label": "smith.ai: ai receptionist basic plan",
+     "checked": "2026-12-29",
+     "quote": "25 calls/mo ($3.00/call after that)",
+     "from": "ai-voice-agent-for-business"
+    }
+   }
+  },
+  "fin": {
+   "name": "Fin",
+   "maker": "Intercom",
+   "url": "https://fin.ai",
+   "facts": {
+    "outcome": {
+     "value": "$0.99 per outcome",
+     "source": "https://fin.ai/pricing",
+     "label": "fin pricing for chat and email",
+     "checked": "2026-12-29",
+     "quote": "$0.99 per outcome",
+     "from": "ai-customer-service-agent"
+    },
+    "minimum": {
+     "value": "a $49 monthly minimum covering 50 outcomes",
+     "source": "https://fin.ai/pricing",
+     "label": "fin minimum with an existing help desk",
+     "checked": "2026-12-29",
+     "quote": "$49/month minimum, which includes 50 outcomes",
+     "from": "ai-customer-service-agent"
+    },
+    "window": {
+     "value": "48 hours after fin’s first answer",
+     "source": "https://www.intercom.com/help/en/articles/8205718-fin-ai-agent-outcomes",
+     "label": "intercom on when a fin resolution becomes final",
+     "checked": "2026-12-29",
+     "quote": "within 48 hours of Fin’s first answer",
+     "from": "ai-customer-service-agent"
+    },
+    "intended_age": {
+     "value": "people aged 16 and over",
+     "source": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+     "label": "intercom on who fin is intended for",
+     "checked": "2026-12-29",
+     "quote": "Fin is intended for users aged 16 and above",
+     "from": "ai-customer-service-agent"
+    }
+   }
+  },
+  "hubspot-customer-agent": {
+   "name": "HubSpot Customer Agent",
+   "maker": "HubSpot",
+   "url": "https://www.hubspot.com/products/artificial-intelligence/ai-customer-service-agent",
+   "facts": {
+    "resolution": {
+     "value": "$0.50 per resolution",
+     "source": "https://www.hubspot.com/products/artificial-intelligence/ai-customer-service-agent",
+     "label": "hubspot customer agent messaging price",
+     "checked": "2026-12-29",
+     "quote": "$0.50 per resolution",
+     "from": "ai-customer-service-agent"
+    },
+    "editions": {
+     "value": "starter, professional or enterprise",
+     "source": "https://www.hubspot.com/products/artificial-intelligence/ai-customer-service-agent",
+     "label": "hubspot editions that include access to customer agent",
+     "checked": "2026-12-29",
+     "quote": "Starter, Professional, or Enterprise editions of HubSpot are required",
+     "from": "ai-customer-service-agent"
+    },
+    "window": {
+     "value": "72 hours after the customer's last reply",
+     "source": "https://knowledge.hubspot.com/customer-agent/understand-the-customer-agent",
+     "label": "hubspot on when it counts a support resolution",
+     "checked": "2026-12-29",
+     "quote": "72 hours after the last visitor response",
+     "from": "ai-customer-service-agent"
+    },
+    "draft_seat": {
+     "value": "a service seat in service hub professional or enterprise",
+     "source": "https://knowledge.hubspot.com/help-desk/use-reply-recommendations-in-help-desk",
+     "label": "hubspot plan and assigned seat requirement for all reply recommendations",
+     "checked": "2026-12-29",
+     "quote": "An assigned Service Seat is required to use reply recommendations.",
+     "from": "ai-customer-service-agent"
+    },
+    "draft_credits": {
+     "value": "no hubspot credits",
+     "source": "https://knowledge.hubspot.com/help-desk/use-reply-recommendations-in-help-desk",
+     "label": "hubspot credit use for reply recommendations",
+     "checked": "2026-12-29",
+     "quote": "Using reply recommendations does not consume HubSpot credits.",
+     "from": "ai-customer-service-agent"
+    }
+   }
+  },
+  "helpscout-envoy": {
+   "name": "Help Scout Envoy",
+   "maker": "Help Scout",
+   "url": "https://www.helpscout.com/envoy/",
+   "facts": {
+    "resolution": {
+     "value": "$0.75 per resolution",
+     "source": "https://www.helpscout.com/pricing/",
+     "label": "help scout envoy pay-as-you-go resolution price",
+     "checked": "2026-12-29",
+     "quote": "$0.75 per resolution",
+     "from": "ai-customer-service-agent"
+    }
+   }
+  },
+  "zendesk-ai-agents": {
+   "name": "Zendesk AI agents",
+   "maker": "Zendesk",
+   "url": "https://www.zendesk.com",
+   "facts": {
+    "payg": {
+     "value": "$2.00 per pay-as-you-go resolution",
+     "source": "https://www.zendesk.com/pricing/",
+     "label": "zendesk pricing table for pay-as-you-go resolutions",
+     "checked": "2026-12-29",
+     "quote": "US$ 2.00 US$ 2.00 US$ 2.00",
+     "from": "ai-customer-service-agent"
+    },
+    "window": {
+     "value": "72 hours after the first message",
+     "source": "https://support.zendesk.com/hc/en-us/articles/9570369117338-About-automated-resolution-tiers",
+     "label": "zendesk's review window for messaging and email",
+     "checked": "2026-12-29",
+     "quote": "72 hours after the first message or email in the conversation",
+     "from": "ai-customer-service-agent"
+    },
+    "included": {
+     "value": "5 or 10 included resolutions per agent a month, depending on plan",
+     "source": "https://www.zendesk.com/pricing/",
+     "label": "zendesk pricing table for included automated resolutions by plan",
+     "checked": "2026-12-29",
+     "quote": "5 ARs per agent/month 5 ARs per agent/month 10 ARs per agent/month",
+     "from": "ai-customer-service-agent"
+    }
+   }
+  },
+  "gorgias-ai-agent": {
+   "name": "Gorgias AI Agent",
+   "maker": "Gorgias",
+   "url": "https://www.gorgias.com",
+   "facts": {
+    "rate": {
+     "value": "$1.00 per automated interaction on monthly plans or $0.90 on annual plans",
+     "source": "https://www.gorgias.com/llm-info",
+     "label": "gorgias monthly and annual automated interaction rates",
+     "checked": "2026-12-29",
+     "quote": "$1.00 per automated interaction with monthly billing, or $0.90 with annual billing",
+     "from": "ai-customer-service-agent"
+    },
+    "overage": {
+     "value": "$1.50 per interaction beyond the allowance",
+     "source": "https://www.gorgias.com/llm-info",
+     "label": "gorgias automated interaction overage price",
+     "checked": "2026-12-29",
+     "quote": "Automated interactions beyond the plan's limit cost $1.50 each",
+     "from": "ai-customer-service-agent"
+    },
+    "platform": {
+     "value": "shopify stores only",
+     "source": "https://docs.gorgias.com/en-US/connect-shopify-to-gorgias-81814",
+     "label": "gorgias ai agent store platform requirement",
+     "checked": "2026-12-29",
+     "quote": "Connecting a Shopify store is required to use AI Agent in your helpdesk.",
+     "from": "ai-customer-service-agent"
+    },
+    "window": {
+     "value": "72 hours of the ai interaction",
+     "source": "https://docs.gorgias.com/en-US/how-youre-billed-for-using-gorgias-199385",
+     "label": "gorgias on when human involvement prevents an automation charge",
+     "checked": "2026-12-29",
+     "quote": "within 72 hours of the interaction",
+     "from": "ai-customer-service-agent"
+    }
+   }
+  },
+  "tidio-lyro": {
+   "name": "Tidio Lyro",
+   "maker": "Tidio",
+   "url": "https://www.tidio.com",
+   "facts": {
+    "starter_annual": {
+     "value": "$390 a year",
+     "source": "https://www.tidio.com/pricing/",
+     "label": "tidio starter with lyro on annual billing",
+     "checked": "2026-12-29",
+     "quote": "Billed annually: $390/yr.",
+     "from": "ai-customer-service-agent"
+    },
+    "starter_conversations": {
+     "value": "50 conversations a month",
+     "source": "https://www.tidio.com/pricing/",
+     "label": "tidio starter conversation allowance shared by lyro and staff",
+     "checked": "2026-12-29",
+     "quote": "50 AI + human conversations",
+     "from": "ai-customer-service-agent"
+    },
+    "growth_conversations": {
+     "value": "up to 1,000 conversations a month",
+     "source": "https://www.tidio.com/pricing/",
+     "label": "tidio growth maximum monthly conversation quota shared by lyro and staff",
+     "checked": "2026-12-29",
+     "quote": "Up to 1,000 conversations for Lyro and your team",
+     "from": "ai-customer-service-agent"
+    }
+   }
+  },
+  "agentforce-service": {
+   "name": "Salesforce Help Agent",
+   "maker": "Salesforce",
+   "url": "https://www.salesforce.com/agentforce/pricing/",
+   "facts": {
+    "help_agent_resolution": {
+     "value": "$2",
+     "source": "https://www.salesforce.com/agentforce/pricing/",
+     "label": "salesforce: help agent price per resolution",
+     "checked": "2026-12-29",
+     "quote": "Help Agent Resolutions $ 2",
+     "from": "ai-customer-service-agent"
     }
    }
   },
@@ -5610,411 +6023,6 @@
      "checked": "2026-12-29",
      "quote": "under a Hobby plan for your personal or non-commercial use",
      "from": "best-ai-for-web-design"
-    }
-   }
-  },
-  "anthropic-benchmarks": {
-   "name": "Anthropic coding benchmarks",
-   "maker": "Anthropic",
-   "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
-   "facts": {
-    "publication_date": {
-     "value": "21 december 2026",
-     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
-     "label": "anthropic's publication date for its coding comparison",
-     "checked": "2026-12-29",
-     "quote": "Dec 21, 2026",
-     "from": "best-ai-for-programming"
-    },
-    "terminal_version": {
-     "value": "terminal-bench 4.1",
-     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
-     "label": "the terminal-bench edition in anthropic's comparison",
-     "checked": "2026-12-29",
-     "quote": "Agentic coding Terminal-Bench 4.1",
-     "from": "best-ai-for-programming"
-    },
-    "opus": {
-     "value": "claude opus 5.6",
-     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
-     "label": "opus version in anthropic's coding comparison",
-     "checked": "2026-12-29",
-     "quote": "Claude Opus 5.6",
-     "from": "best-ai-for-programming"
-    },
-    "sonnet": {
-     "value": "claude sonnet 5.6",
-     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
-     "label": "sonnet version in anthropic's coding comparison",
-     "checked": "2026-12-29",
-     "quote": "Claude Sonnet 5.6",
-     "from": "best-ai-for-programming"
-    },
-    "astra": {
-     "value": "gpt-6.3 astra",
-     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
-     "label": "openai model in anthropic's coding comparison",
-     "checked": "2026-12-29",
-     "quote": "GPT-6.3 Astra",
-     "from": "best-ai-for-programming"
-    }
-   }
-  },
-  "fin": {
-   "name": "Fin",
-   "maker": "Intercom",
-   "url": "https://fin.ai",
-   "facts": {
-    "outcome": {
-     "value": "$0.99 per outcome",
-     "source": "https://fin.ai/pricing",
-     "label": "fin pricing for chat and email",
-     "checked": "2026-12-29",
-     "quote": "$0.99 per outcome",
-     "from": "ai-customer-service-agent"
-    },
-    "minimum": {
-     "value": "a $49 monthly minimum covering 50 outcomes",
-     "source": "https://fin.ai/pricing",
-     "label": "fin minimum with an existing help desk",
-     "checked": "2026-12-29",
-     "quote": "$49/month minimum, which includes 50 outcomes",
-     "from": "ai-customer-service-agent"
-    },
-    "window": {
-     "value": "48 hours after fin’s first answer",
-     "source": "https://www.intercom.com/help/en/articles/8205718-fin-ai-agent-outcomes",
-     "label": "intercom on when a fin resolution becomes final",
-     "checked": "2026-12-29",
-     "quote": "within 48 hours of Fin’s first answer",
-     "from": "ai-customer-service-agent"
-    },
-    "intended_age": {
-     "value": "people aged 16 and over",
-     "source": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
-     "label": "intercom on who fin is intended for",
-     "checked": "2026-12-29",
-     "quote": "Fin is intended for users aged 16 and above",
-     "from": "ai-customer-service-agent"
-    }
-   }
-  },
-  "hubspot-customer-agent": {
-   "name": "HubSpot Customer Agent",
-   "maker": "HubSpot",
-   "url": "https://www.hubspot.com/products/artificial-intelligence/ai-customer-service-agent",
-   "facts": {
-    "resolution": {
-     "value": "$0.50 per resolution",
-     "source": "https://www.hubspot.com/products/artificial-intelligence/ai-customer-service-agent",
-     "label": "hubspot customer agent messaging price",
-     "checked": "2026-12-29",
-     "quote": "$0.50 per resolution",
-     "from": "ai-customer-service-agent"
-    },
-    "editions": {
-     "value": "starter, professional or enterprise",
-     "source": "https://www.hubspot.com/products/artificial-intelligence/ai-customer-service-agent",
-     "label": "hubspot editions that include access to customer agent",
-     "checked": "2026-12-29",
-     "quote": "Starter, Professional, or Enterprise editions of HubSpot are required",
-     "from": "ai-customer-service-agent"
-    },
-    "window": {
-     "value": "72 hours after the customer's last reply",
-     "source": "https://knowledge.hubspot.com/customer-agent/understand-the-customer-agent",
-     "label": "hubspot on when it counts a support resolution",
-     "checked": "2026-12-29",
-     "quote": "72 hours after the last visitor response",
-     "from": "ai-customer-service-agent"
-    },
-    "draft_seat": {
-     "value": "a service seat in service hub professional or enterprise",
-     "source": "https://knowledge.hubspot.com/help-desk/use-reply-recommendations-in-help-desk",
-     "label": "hubspot plan and assigned seat requirement for all reply recommendations",
-     "checked": "2026-12-29",
-     "quote": "An assigned Service Seat is required to use reply recommendations.",
-     "from": "ai-customer-service-agent"
-    },
-    "draft_credits": {
-     "value": "no hubspot credits",
-     "source": "https://knowledge.hubspot.com/help-desk/use-reply-recommendations-in-help-desk",
-     "label": "hubspot credit use for reply recommendations",
-     "checked": "2026-12-29",
-     "quote": "Using reply recommendations does not consume HubSpot credits.",
-     "from": "ai-customer-service-agent"
-    }
-   }
-  },
-  "helpscout-envoy": {
-   "name": "Help Scout Envoy",
-   "maker": "Help Scout",
-   "url": "https://www.helpscout.com/envoy/",
-   "facts": {
-    "resolution": {
-     "value": "$0.75 per resolution",
-     "source": "https://www.helpscout.com/pricing/",
-     "label": "help scout envoy pay-as-you-go resolution price",
-     "checked": "2026-12-29",
-     "quote": "$0.75 per resolution",
-     "from": "ai-customer-service-agent"
-    }
-   }
-  },
-  "zendesk-ai-agents": {
-   "name": "Zendesk AI agents",
-   "maker": "Zendesk",
-   "url": "https://www.zendesk.com",
-   "facts": {
-    "payg": {
-     "value": "$2.00 per pay-as-you-go resolution",
-     "source": "https://www.zendesk.com/pricing/",
-     "label": "zendesk pricing table for pay-as-you-go resolutions",
-     "checked": "2026-12-29",
-     "quote": "US$ 2.00 US$ 2.00 US$ 2.00",
-     "from": "ai-customer-service-agent"
-    },
-    "window": {
-     "value": "72 hours after the first message",
-     "source": "https://support.zendesk.com/hc/en-us/articles/9570369117338-About-automated-resolution-tiers",
-     "label": "zendesk's review window for messaging and email",
-     "checked": "2026-12-29",
-     "quote": "72 hours after the first message or email in the conversation",
-     "from": "ai-customer-service-agent"
-    },
-    "tier_allowance": {
-     "value": "$2 to $10 per agent seat a month, depending on plan",
-     "source": "https://support.zendesk.com/hc/en-us/articles/10479587390106-Managing-resolution-allowances",
-     "label": "zendesk's included allowance on tiered plans",
-     "checked": "2026-12-29",
-     "quote": "Growth $5 per agent seat, per month",
-     "from": "ai-customer-service-agent"
-    }
-   }
-  },
-  "gorgias-ai-agent": {
-   "name": "Gorgias AI Agent",
-   "maker": "Gorgias",
-   "url": "https://www.gorgias.com",
-   "facts": {
-    "rate": {
-     "value": "$1.00 per automated interaction on monthly plans or $0.90 on annual plans",
-     "source": "https://www.gorgias.com/llm-info",
-     "label": "gorgias monthly and annual automated interaction rates",
-     "checked": "2026-12-29",
-     "quote": "$1.00 per automated interaction with monthly billing, or $0.90 with annual billing",
-     "from": "ai-customer-service-agent"
-    },
-    "overage": {
-     "value": "$1.50 per interaction beyond the allowance",
-     "source": "https://www.gorgias.com/llm-info",
-     "label": "gorgias automated interaction overage price",
-     "checked": "2026-12-29",
-     "quote": "Automated interactions beyond the plan's limit cost $1.50 each",
-     "from": "ai-customer-service-agent"
-    },
-    "platform": {
-     "value": "shopify stores only",
-     "source": "https://docs.gorgias.com/en-US/connect-shopify-to-gorgias-81814",
-     "label": "gorgias ai agent store platform requirement",
-     "checked": "2026-12-29",
-     "quote": "Connecting a Shopify store is required to use AI Agent in your helpdesk.",
-     "from": "ai-customer-service-agent"
-    },
-    "window": {
-     "value": "72 hours of the ai interaction",
-     "source": "https://docs.gorgias.com/en-US/how-youre-billed-for-using-gorgias-199385",
-     "label": "gorgias on when human involvement prevents an automation charge",
-     "checked": "2026-12-29",
-     "quote": "within 72 hours of the interaction",
-     "from": "ai-customer-service-agent"
-    }
-   }
-  },
-  "tidio-lyro": {
-   "name": "Tidio Lyro",
-   "maker": "Tidio",
-   "url": "https://www.tidio.com",
-   "facts": {
-    "starter_annual": {
-     "value": "$390 a year",
-     "source": "https://www.tidio.com/pricing/",
-     "label": "tidio starter with lyro on annual billing",
-     "checked": "2026-12-29",
-     "quote": "Billed annually: $390/yr.",
-     "from": "ai-customer-service-agent"
-    },
-    "starter_conversations": {
-     "value": "50 conversations a month",
-     "source": "https://www.tidio.com/pricing/",
-     "label": "tidio starter conversation allowance shared by lyro and staff",
-     "checked": "2026-12-29",
-     "quote": "50 AI + human conversations",
-     "from": "ai-customer-service-agent"
-    },
-    "growth_conversations": {
-     "value": "up to 1,000 conversations a month",
-     "source": "https://www.tidio.com/pricing/",
-     "label": "tidio growth maximum monthly conversation quota shared by lyro and staff",
-     "checked": "2026-12-29",
-     "quote": "Up to 1,000 conversations for Lyro and your team",
-     "from": "ai-customer-service-agent"
-    }
-   }
-  },
-  "agentforce-service": {
-   "name": "Salesforce Help Agent",
-   "maker": "Salesforce",
-   "url": "https://www.salesforce.com/agentforce/pricing/",
-   "facts": {
-    "help_agent_resolution": {
-     "value": "$2",
-     "source": "https://www.salesforce.com/agentforce/pricing/",
-     "label": "salesforce: help agent price per resolution",
-     "checked": "2026-12-29",
-     "quote": "Help Agent Resolutions $ 2",
-     "from": "ai-customer-service-agent"
-    }
-   }
-  },
-  "rosie": {
-   "name": "Rosie",
-   "maker": "Rosie",
-   "url": "https://heyrosie.com",
-   "facts": {
-    "scale": {
-     "value": "$149 a month for 1,000 minutes",
-     "source": "https://heyrosie.com/pricing",
-     "label": "rosie on the monthly price and minutes included with scale",
-     "checked": "2026-12-29",
-     "quote": "1,000 minutes per month",
-     "from": "ai-voice-agent-for-business"
-    },
-    "rounding": {
-     "value": "the next whole minute",
-     "source": "https://heyrosie.com/legal/terms",
-     "label": "rosie on how it rounds call duration",
-     "checked": "2026-12-29",
-     "quote": "next 60-second mark",
-     "from": "ai-voice-agent-for-business"
-    },
-    "upgrade_period": {
-     "value": "at least the next two billing periods",
-     "source": "https://heyrosie.com/legal/terms",
-     "label": "rosie on how long higher subscription fees apply",
-     "checked": "2026-12-29",
-     "quote": "at least the subsequent two consecutive billing periods",
-     "from": "ai-voice-agent-for-business"
-    },
-    "minimum_age": {
-     "value": "18 or older",
-     "source": "https://heyrosie.com/legal/terms",
-     "label": "rosie subscriber eligibility",
-     "checked": "2026-12-29",
-     "quote": "18 years of age",
-     "from": "ai-voice-agent-for-business"
-    },
-    "caller_minimum_age": {
-     "value": "16 or older",
-     "source": "https://heyrosie.com/legal/terms",
-     "label": "rosie minimum age for callers who interact with the receptionist",
-     "checked": "2026-12-29",
-     "quote": "Callers who are at least 16 years old",
-     "from": "ai-voice-agent-for-business"
-    },
-    "countries": {
-     "value": "the us and canada",
-     "source": "https://heyrosie.com/legal/terms",
-     "label": "rosie geographic restrictions for subscribers and callers",
-     "checked": "2026-12-29",
-     "quote": "United States and Canada only",
-     "from": "ai-voice-agent-for-business"
-    }
-   }
-  },
-  "quo": {
-   "name": "Quo",
-   "maker": "Quo",
-   "url": "https://www.quo.com",
-   "facts": {
-    "starter": {
-     "value": "$19 per user per month",
-     "source": "https://www.quo.com/pricing",
-     "label": "quo starter with monthly billing",
-     "checked": "2026-12-29",
-     "quote": "$19 per user per month",
-     "from": "ai-voice-agent-for-business"
-    },
-    "business": {
-     "value": "$33 per user per month",
-     "source": "https://www.quo.com/pricing",
-     "label": "quo business with monthly billing",
-     "checked": "2026-12-29",
-     "quote": "$33 per user per month",
-     "from": "ai-voice-agent-for-business"
-    },
-    "sona_tier_4": {
-     "value": "$99 a month for 25,000 credits",
-     "source": "https://support.quo.com/core-concepts/ai-automations/sona/sona-pricing",
-     "label": "quo sona tier 4 monthly credit bundle",
-     "checked": "2026-12-29",
-     "quote": "Tier 4 ($99/month): 25,000 credits → ~250 calls",
-     "from": "ai-voice-agent-for-business"
-    },
-    "sona_inbound": {
-     "value": "100 credits per answered call",
-     "source": "https://support.quo.com/core-concepts/ai-automations/sona/sona-pricing",
-     "label": "quo sona inbound call usage",
-     "checked": "2026-12-29",
-     "quote": "Sona uses 100 credits per call.",
-     "from": "ai-voice-agent-for-business"
-    },
-    "sona_extra": {
-     "value": "$0.55 per extra call",
-     "source": "https://support.quo.com/core-concepts/ai-automations/sona/sona-pricing",
-     "label": "quo sona tier 4 inbound overage rate",
-     "checked": "2026-12-29",
-     "quote": "Tier 4  | $0.55",
-     "from": "ai-voice-agent-for-business"
-    },
-    "registration": {
-     "value": "$19.50 upfront",
-     "source": "https://support.quo.com/getting-started/carrier-registration/carrier-registration",
-     "label": "quo us local number messaging registration fee",
-     "checked": "2026-12-29",
-     "quote": "One-time fee: $19.50",
-     "from": "ai-voice-agent-for-business"
-    },
-    "sole_proprietor": {
-     "value": "$2 a month",
-     "source": "https://support.quo.com/getting-started/carrier-registration/carrier-registration",
-     "label": "quo monthly messaging registration fee for a sole proprietor without an ein",
-     "checked": "2026-12-29",
-     "quote": "Monthly fee: $2 per month",
-     "from": "ai-voice-agent-for-business"
-    },
-    "baa_plans": {
-     "value": "business or scale",
-     "source": "https://support.quo.com/getting-started/introduction",
-     "label": "quo plans eligible for a business associate agreement",
-     "checked": "2026-12-29",
-     "quote": "Customers on our Business and Scale plans get:",
-     "from": "ai-voice-agent-for-business"
-    }
-   }
-  },
-  "smith-ai": {
-   "name": "Smith.ai",
-   "maker": "Smith.ai",
-   "url": "https://smith.ai",
-   "facts": {
-    "basic": {
-     "value": "$50 a month for 25 calls and $3.00 for each extra call",
-     "source": "https://smith.ai/ai-receptionist",
-     "label": "smith.ai: ai receptionist basic plan",
-     "checked": "2026-12-29",
-     "quote": "25 calls/mo ($3.00/call after that)",
-     "from": "ai-voice-agent-for-business"
     }
    }
   }

@@ -17,12 +17,12 @@
     "chatgpt task manager",
     "chatgpt task scheduling"
   ],
-  "answer": "**chatgpt scheduled tasks can remind you once, repeat a prompt or watch for changes.**[^1] in chat, say what to do and when, or choose **Scheduled** → **New task** on the web.[^1] as of 28 december 2026, you get 3 active tasks on free or go, 5 on plus, 10 on business or edu and 15 on pro or enterprise.[^1]",
-  "updated": "2026-12-28",
+  "answer": "**to schedule a task in chatgpt, say what to do and when in a text chat, or open Scheduled → New task on the web.**[^1] use **Scheduled** to read results, edit the schedule or pause a task.[^1] as of 30 december 2026, you get 3 active tasks on free or go, 5 on plus, 10 on business or edu and 15 on pro or enterprise.[^1]",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "the seo loop: written by codex, then checked claim by claim by a separate claude that did not see how it was written",
-    "at": "2026-12-28"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "chatgpt",
@@ -35,7 +35,8 @@
     "/scheduled-ai-tasks",
     "/ai-plans/chatgpt-limits",
     "/guides/gemini-scheduled-actions",
-    "/guides/grok-tasks"
+    "/guides/grok-tasks",
+    "/agents-when-laptop-closed"
   ],
   "art": {
     "props": [
@@ -48,11 +49,11 @@
   "shot": {
     "id": "routines",
     "at": "last",
-    "caption": "the top switch in dusk bot pauses the inbox sweep that runs every two hours. the shop and its orders are demo data."
+    "caption": "the top switch pauses the inbox sweep that runs every two hours. the shop and its orders are demo data."
   },
   "table": {
     "h": "how many scheduled tasks can i have in chatgpt?",
-    "intro": "**a weekday briefing uses one slot, even though it runs five times a week.** the limits below count active tasks.[^1] openai confirms that go includes tasks. it doesn’t say whether go gets hourly runs or a choice of start time.[^4]",
+    "intro": "**a weekday briefing uses one slot, even though it runs five times a week.** these limits count active tasks.[^1] openai confirms that go includes tasks, but doesn’t say whether go gets hourly runs or a choice of start time.[^1][^4]",
     "cols": [
       "plan",
       "active tasks",
@@ -150,6 +151,14 @@
       "md": "**chatgpt calls its task manager Scheduled.** open it in the web sidebar if you can’t find it in the desktop app.[^1]\n\n| where you are | how to find your tasks |\n| --- | --- |\n| web sidebar | select **Scheduled** |\n| settings | open **Notifications** → **Manage tasks** |\n| a task panel in chat | open **•••** → **See scheduled tasks** |\n\nselect a task to see recent results or change its schedule. click its title in the original chat to edit the instructions, pause it or delete it.[^1][^3]\n\ndeleting the task leaves the chat intact. deleting the chat pauses the task. if you’ve shared a link to it, remove that link separately.[^1]"
     },
     {
+      "h": "which chatgpt tasks work when my laptop is closed?",
+      "md": "**set up an inbox summary on the web so it can run with your laptop off.** a desktop task that reads a local folder needs your computer on, the app running and the folder available.[^3][^5]\n\ntry a one-time task before you make it daily. ask for the subject and time of the latest email from the ferry operator. shut the laptop and compare the answer with the message in your inbox when you return. if the times differ, look at which account you connected under **Settings** → **Plugins**.[^1]"
+    },
+    {
+      "h": "will chatgpt have my report ready at exactly 7 am?",
+      "md": "**no. on eligible paid plans, a task set for 7 am can start as early as 6:55.** chatgpt can schedule the start up to five minutes either side of the time you choose. the actual start can slip further, and delivery takes time too.[^1]\n\nsay your ferry operator posts a sailing bulletin at 7 am. a task set for 7 could read yesterday’s bulletin. try this instead.\n\n```\nevery weekday at 7:10 am london time, read [operator’s bulletin link].\nquote the date and time on the bulletin. if it’s missing or older than 7 am today, tell me to look at the operator’s page and stop.\notherwise, list cancellations for [route] this morning. include the link either way.\n```\n\non free, choose a morning window and keep the date rule.[^1] if you have to leave at 7:15, go straight to the operator before you set off."
+    },
+    {
       "h": "what if i need a sixth scheduled task on chatgpt plus?",
       "md": "**pause a task you can do without.** you can also delete one or wait for a one-time reminder to finish.[^1]\n\nif you read your weather and train reports together, pause the weather task. edit the train task to cover both.\n\n```\nevery weekday at 7 am london time, look up brighton’s forecast and delays on trains to london victoria. tell me if i need a raincoat or an earlier train. link to any service notices.\n```\n\nkeep them separate if you’d want to pause one without losing the other.\n\nthe number of slots and your [chatgpt usage allowance](/ai-plans/chatgpt-limits) are separate limits. a task in chat can use your allowance even when it finds nothing worth sending. run it less often to reduce usage.[^1]"
     },
@@ -159,19 +168,19 @@
     },
     {
       "h": "can gmail, slack or github start a chatgpt task?",
-      "md": "**yes. chatgpt work can respond to incoming email, slack channel messages and github pull request activity.** as of 28 december 2026, eligible plus, pro, business, edu and enterprise accounts have access. free and go don’t.[^1]\n\n1. on the web or in a supported mobile app, open **Settings** → **Plugins** and connect the account. add `@ChatGPT` to each slack channel you want to watch. for github, grant access to the repository.[^1][^3]\n2. in **Work**, describe what should start the task and what you want back. for gmail, you can narrow it down by sender or subject.\n3. review **Trigger**, **Condition** and **Prompt**. finish any authorisation steps. open **Scheduled** to manage the task.[^1]\n\none task can watch several events. it can’t also run at a set time. a refund alert and a 5 pm refund summary need separate tasks.[^3]\n\nas of 28 december 2026, all your event-triggered tasks together can run **30 times an hour and 720 times a day**. chatgpt can group several events into one run.[^1]"
+      "md": "**yes. chatgpt work can respond to incoming email, slack channel messages and github pull request activity.** as of 30 december 2026, eligible plus, pro, business, edu and enterprise accounts have access.[^1] free and go don’t. enterprise and edu admins must enable event triggers.[^1]\n\n1. on the web or in a supported mobile app, open **Settings** → **Plugins** and connect the account. add `@ChatGPT` to each slack channel you want to watch. for github, grant access to the repository.[^1][^3]\n2. in **Work**, describe what should start the task and what you want back. for gmail, you can narrow it down by sender or subject.\n3. review **Trigger**, **Condition** and **Prompt**. finish any authorisation steps. open **Scheduled** to manage the task.[^1]\n\none task can watch several events. it can’t also run at a set time. a refund alert and a 5 pm refund summary need separate tasks.[^3]\n\nas of 30 december 2026, all your event-triggered tasks together can run **30 times an hour and 720 times a day**. chatgpt can group several events into one run.[^1]"
     },
     {
       "h": "why didn’t my chatgpt scheduled task send a notification?",
-      "md": "**open Scheduled and look for the latest run.** if the result is there, start with **Settings** → **Notifications** and your browser or phone permissions.[^1]\n\n| what you see | what to do |\n| --- | --- |\n| the report is late | allow extra time. chatgpt can schedule an 8 am start between 7:55 and 8:05. the start can slip further and the report takes time.[^1] |\n| the original chat has gone quiet | select the task, then **Open chat** if shown. when a conversation fills up, new reports move to another chat.[^1] |\n| the task is paused | look for an approval request or a disconnected app. archiving the chat or leaving the task inactive can also pause it. resume it in **Scheduled**.[^1] |\n| the report leaves out a project file | a task created in a chatgpt project can’t read files stored in that project. put the essential details in the task instructions.[^1] |\n| you can’t create the task | try a regular text chat. voice chats, custom gpts and locked chats don’t support scheduling.[^1] |\n\nif a monitoring task ran successfully, it may have found no change that matched your instructions.[^1]"
+      "md": "**open Scheduled and look for the latest run.** if the result is there, start with **Settings** → **Notifications** and your browser or phone permissions.[^1]\n\n| what you see | what to do |\n| --- | --- |\n| the report is late | look for a result in **Scheduled** before you set up a second task. both the start and the notification can be late.[^1] |\n| the original chat has gone quiet | select the task, then **Open chat** if shown. when a conversation fills up, new reports move to another chat.[^1] |\n| the task is paused | look for an approval request or a disconnected app. archiving the chat or leaving the task inactive can also pause it. resume it in **Scheduled**.[^1] |\n| the report leaves out a project file | a task created in a chatgpt project can’t read files stored in that project. put the essential details in the task instructions.[^1] |\n| you can’t create the task | try a regular text chat. voice chats, custom gpts and locked chats don’t support scheduling.[^1] |\n\nif a monitoring task ran successfully, it may have found no change that matched your instructions.[^1]"
     },
     {
       "h": "what are 25 useful chatgpt scheduled task ideas?",
-      "md": "**start with something you already look up every day.** replace the words in brackets and connect any apps the prompt needs. try the request once to see what chatgpt can reach.[^3][^12]\n\n**5 things to watch, including on free and go**\n\n1. every monday morning, compare [pricing page] with last week. show old and new prices for the same billing period.\n2. every friday morning, find new public tenders for [service] in [region]. include the links and closing dates.\n3. every morning, flag disruptions on [rail route] for tonight. link to the operator’s notice.\n4. every thursday, look for official recalls of [product and model]. include affected batch numbers.\n5. every monday, find new jobs on [company careers page] matching [role and location]. link only to open applications.\n\n**5 daily or weekly routines, including on free and go**\n\n1. every sunday, plan five dinners using produce in season in [city]. combine the ingredients into one shopping list.\n2. every weekday morning, teach me a [language] phrase for [work situation]. quiz me on the previous one.\n3. every friday, find three new papers on [topic]. give one finding and one limitation per paper.\n4. every saturday morning, find free events in [neighbourhood] for the coming week. include dates and booking links.\n5. every monday morning, give me one practice problem on [subject]. wait for my answer before showing the solution.\n\n**5 inbox and calendar prompts for eligible paid plans**\n\n1. weekdays at 7 am, flag overlapping meetings on my calendar today. find the next free half hour.\n2. weekdays at 8 am, list unanswered questions in gmail since last night. include the sender and any deadline.\n3. fridays at 4 pm, find promises i made in sent mail this week. quote any that still need a follow-up.\n4. mondays at 9 am, find invoices due this week in gmail. show amounts, due dates and email links.\n5. at 5 pm daily, list tomorrow’s meetings. use our last email exchange to suggest one question for each person.\n\n**5 timed reports for eligible paid plans**\n\n1. hourly on [launch date], find new public complaints about [product]. group duplicates and link to one example per issue.\n2. on the 25th of each month at 8 am, use emailed receipts to list next month’s renewals. flag estimated dates.\n3. mondays at 9 am, read last week’s threads in [project channel]. list open questions and who last replied.\n4. wednesdays at noon, find applicants in gmail who’ve waited five days for a reply. draft a follow-up here for each.\n5. thursdays at 3 pm, turn unresolved items in [channel] into an agenda for friday. link each item to its thread.\n\n**5 app triggers for eligible plus, pro, business, edu and enterprise accounts**[^1][^3]\n\n1. when gmail gets a message from [client], summarise the request and draft a reply here. don’t send it.\n2. when an email subject contains [order number], extract the latest delivery date. flag any change.\n3. when someone posts in #support, classify the message as a bug, question or refund request. quote the key sentence.\n4. when a pull request opens in [repository], flag changes to payments or permissions. name the files to review first.\n5. when a pull request labelled [release] merges in [repository], draft a release note here. leave out internal changes."
+      "md": "**start with something you already look up every day.** replace the words in brackets and connect any apps the prompt needs. try the request once to see what chatgpt can reach.[^3][^12]\n\n**5 things to watch, including on free**\n\n1. every monday morning, compare [pricing page] with last week. show old and new prices for the same billing period.\n2. every friday morning, find new public tenders for [service] in [region]. include the links and closing dates.\n3. every morning, flag disruptions on [rail route] for tonight. link to the operator’s notice.\n4. every thursday, look for official recalls of [product and model]. include affected batch numbers.\n5. every monday, find new jobs on [company careers page] matching [role and location]. link only to open applications.\n\n**5 daily or weekly routines, including on free**\n\n1. every sunday, plan five dinners using produce in season in [city]. combine the ingredients into one shopping list.\n2. every weekday morning, teach me a [language] phrase for [work situation]. quiz me on the previous one.\n3. every friday, find three new papers on [topic]. give one finding and one limitation per paper.\n4. every saturday morning, find free events in [neighbourhood] for the coming week. include dates and booking links.\n5. every monday morning, give me one practice problem on [subject]. wait for my answer before showing the solution.\n\n**5 inbox and calendar prompts for eligible paid plans**\n\n1. weekdays at 7 am, flag overlapping meetings on my calendar today. find the next free half hour.\n2. weekdays at 8 am, list unanswered questions in gmail since last night. include the sender and any deadline.\n3. fridays at 4 pm, find promises i made in sent mail this week. quote any that still need a follow-up.\n4. mondays at 9 am, find invoices due this week in gmail. show amounts, due dates and email links.\n5. at 5 pm daily, list tomorrow’s meetings. use our last email exchange to suggest one question for each person.\n\n**5 timed reports for eligible paid plans**\n\n1. hourly on [launch date], find new public complaints about [product]. group duplicates and link to one example per issue.\n2. on the 25th of each month at 8 am, use emailed receipts to list next month’s renewals. flag estimated dates.\n3. mondays at 9 am, read last week’s threads in [project channel]. list open questions and who last replied.\n4. wednesdays at noon, find applicants in gmail who’ve waited five days for a reply. draft a follow-up here for each.\n5. thursdays at 3 pm, turn unresolved items in [channel] into an agenda for friday. link each item to its thread.\n\n**5 app triggers for eligible plus, pro, business, edu and enterprise accounts**[^1][^3]\n\n1. when gmail gets a message from [client], summarise the request and draft a reply here. don’t send it.\n2. when an email subject contains [order number], extract the latest delivery date. flag any change.\n3. when someone posts in #support, classify the message as a bug, question or refund request. quote the key sentence.\n4. when a pull request opens in [repository], flag changes to payments or permissions. name the files to review first.\n5. when a pull request labelled [release] merges in [repository], draft a release note here. leave out internal changes."
     },
     {
       "h": "when should i use another scheduler?",
-      "md": "**stay with chatgpt if your daily briefing fits your plan.** [compare schedulers](/scheduled-ai-tasks) if you need more slots or shorter intervals.\n\nas of 28 december 2026, [gemini](/guides/gemini-scheduled-actions) allows 10 active schedules on eligible accounts with history on. it prepares results up to an hour early, so it can miss late changes.[^6]\n\nif you already pay for claude, [claude cowork](/guides/claude-scheduled-tasks) includes scheduling on every paid plan.[^7]\n\na [routine](/docs/routines) in dusk bot, which we make, can look for new issues every 15 minutes. each bot has its own memory and can work in a [folder you choose](/docs/files-and-apps). local routines need your computer awake and the app open.[^2][^8]\n\n[dusk cloud](/docs/dusk-cloud) runs routines while your computer is off. as of 28 december 2026, it starts at $20 a month for personal use.[^9] if you sign in to codex with chatgpt, those runs still count towards your plan limits.[^10][^11]"
+      "md": "**stay with chatgpt if your daily briefing fits your plan.** [compare schedulers](/scheduled-ai-tasks) if you need more slots or shorter intervals.\n\nas of 30 december 2026, [gemini](/guides/gemini-scheduled-actions) allows 10 active schedules on eligible accounts with history on. it prepares results up to an hour early, so it can miss late changes.[^6]\n\nif you already pay for claude, [claude cowork](/guides/claude-scheduled-tasks) includes scheduling on every paid plan.[^7]\n\nif you need a regular 15-minute interval, a [routine](/docs/routines) in dusk bot, which we make, can look for new issues that often. each bot keeps its own memory.[^2][^8] for a [folder on your laptop](/docs/files-and-apps), keep the computer awake and the app open.[^2]\n\nto run a routine with your laptop off, [use a hosted computer](/docs/dusk-cloud) with access to the source.[^2] as of 30 december 2026, our plus plan costs $20 monthly for personal use.[^9] if you sign in to codex with chatgpt, those runs still count towards your plan limits.[^10][^11] your provider’s terms govern how you use that sign-in."
     }
   ],
   "faq": [
@@ -181,11 +190,11 @@
     },
     {
       "q": "can chatgpt run a task every 15 minutes?",
-      "a": "a regular schedule can’t repeat every 15 minutes. as of 28 december 2026, the shortest interval is one hour on eligible paid plans. openai also describes shorter intervals for active follow-ups in a chat, such as watching a job until it finishes.[^1][^3]"
+      "a": "a regular schedule can’t repeat every 15 minutes. as of 30 december 2026, the shortest interval is one hour on eligible paid plans. openai also describes shorter intervals for active follow-ups in a chat, such as watching a job until it finishes.[^1][^3]"
     },
     {
-      "q": "do chatgpt scheduled tasks run when my computer is off?",
-      "a": "yes, if the task runs in the cloud. schedule an inbox summary on the web to get it with your laptop off. for a task that needs a local folder, keep the computer awake and the desktop app open.[^3][^5]"
+      "q": "can a scheduled task use files from a chatgpt project?",
+      "a": "no. a task created in a project can’t read the files you uploaded or saved there.[^1] for a fixed reference, put the details in the prompt. for a changing one, use a source the web chat can reach through a connected app. try the prompt once before scheduling it.[^3]"
     },
     {
       "q": "can i share a scheduled task in chatgpt?",
@@ -196,7 +205,7 @@
     {
       "label": "openai help on scheduled tasks in chatgpt",
       "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot docs on routines",
@@ -205,27 +214,27 @@
     {
       "label": "openai on scheduled tasks on the web and desktop",
       "url": "https://learn.chatgpt.com/docs/automations",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on what chatgpt go includes",
       "url": "https://help.openai.com/en/articles/11989085-what-is-chatgpt-go",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on scheduling inbox reviews while your computer is off",
       "url": "https://learn.chatgpt.com/use-cases/manage-your-inbox",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "google on schedules in gemini apps",
       "url": "https://support.google.com/gemini/answer/16316416?hl=en",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on recurring tasks in claude cowork",
       "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot docs on bots",
@@ -238,18 +247,66 @@
     {
       "label": "openai on chatgpt and codex usage limits",
       "url": "https://learn.chatgpt.com/docs/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on signing in to codex with chatgpt",
       "url": "https://learn.chatgpt.com/docs/auth",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai’s walkthrough for turning a prompt into a recurring task",
       "url": "https://learn.chatgpt.com/training/walkthroughs/automate-tasks",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     }
   ],
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "places",
+      "at": "which chatgpt tasks work when my laptop is closed?",
+      "h": "three places to look for the same ferry notice",
+      "items": [
+        {
+          "pic": "mail",
+          "name": "connected inbox",
+          "text": "schedule the search on the web. the laptop can sleep."
+        },
+        {
+          "pic": "file",
+          "name": "chatgpt project",
+          "text": "the task can’t read the notice stored in the project."
+        },
+        {
+          "pic": "laptop",
+          "name": "downloads folder",
+          "text": "the desktop task needs your computer and app running."
+        }
+      ],
+      "note": "the web task needs access to the notice through a service such as gmail.[^1][^3]"
+    },
+    {
+      "kind": "route",
+      "at": "will chatgpt have my report ready at exactly 7 am?",
+      "h": "what a 7:10 am schedule buys you",
+      "items": [
+        {
+          "pic": "notes",
+          "name": "7:00 am",
+          "text": "the ferry bulletin is due."
+        },
+        {
+          "pic": "clock",
+          "name": "7:05 to 7:15 am",
+          "text": "the window chatgpt can pick for the start."
+        },
+        {
+          "pic": "looking",
+          "name": "when the task runs",
+          "text": "read the bulletin’s timestamp before trusting the sailing list."
+        }
+      ],
+      "note": "example on an eligible paid plan. the task can start after 7:15.[^1]"
+    }
+  ]
 }

@@ -4,7 +4,7 @@
   "title": "Claude Code alternatives by cost, limits and what carries over",
   "nav": "claude code alternatives",
   "h1": "which claude code alternative should i use?",
-  "description": "Compare Claude Code alternatives for usage limits, price, open source and model choice. See which read CLAUDE.md and which can import your chats and tools.",
+  "description": "Compare Claude Code alternatives by cost, limits and model choice. See what happens to your files and chats, and when your existing plan covers cloud coding.",
   "keyword": "claude code alternative",
   "keywords": [
     "claude code alternatives",
@@ -40,12 +40,13 @@
     "bubble": "what comes along?"
   },
   "og_line": "keep your project rules when you switch.",
-  "answer": "if you hit a claude code limit halfway through a fix, pick codex. codex can import your chat and use your chatgpt plus allowance.[^1][^2] opencode is an {{agents.opencode.what_it_is}} that reads `CLAUDE.md` when there’s no `AGENTS.md` beside it.[^agents.opencode.what_it_is][^agents.opencode.instructions_file] for terminal work without a paid plan, try google antigravity.[^agents.antigravity.free_way_in] for a local model, try pi.[^5]",
+  "answer": "for a claude code alternative halfway through a fix, use codex cli with chatgpt plus ({{plans.chatgpt.plus.month}} monthly).[^2] codex imports recent claude code chats and uses your chatgpt allowance.[^1][^2] for a terminal without a subscription, try google antigravity.[^agents.antigravity.free_way_in] opencode is an {{agents.opencode.what_it_is}} that reads `CLAUDE.md` if there's no `AGENTS.md` beside it.[^agents.opencode.what_it_is][^agents.opencode.instructions_file] for a local model, try pi.[^5]",
   "verdict": {
     "them_title": "claude code",
     "them": [
       "your build depends on claude code hooks. imported hooks can behave differently in codex.[^1]",
-      "you rarely hit the limit. claude pro, max and ultra let you cap extra spending each month.[^10]"
+      "you rarely hit the limit. claude pro, max and ultra let you cap extra spending each month.[^10]",
+      "you only need to close your laptop. claude pro, max and ultra already include cloud sessions.[^33]"
     ],
     "dusk_title": "another coding agent",
     "dusk": [
@@ -55,7 +56,7 @@
   },
   "compare": {
     "h": "what can i take with me when i switch from claude code?",
-    "intro": "opencode reads project files in place.[^agents.opencode.instructions_file] codex can import the conversation that explains why you changed them.[^1]",
+    "intro": "opencode reads project files in place.[^agents.opencode.instructions_file] codex can import the conversation that explains why you changed them.[^1] here's what each route keeps as of 30 december 2026.",
     "cols": [
       "which agent",
       "what carries over from claude code",
@@ -142,30 +143,34 @@
   "sections": [
     {
       "h": "how do i keep coding when claude code hits a limit?",
-      "md": "use a different plan’s allowance or wait for the reset. opening claude code in your editor won’t help. on pro, max and ultra, the editor and terminal share the same [claude limits](/ai-plans/claude-limits).[^9]\n\nif you have chatgpt plus, open [codex cli](/ai-plans/claude-code-vs-codex) in the same folder as your uncommitted edits.[^2] in an idle session, enter this command from the docs, read 28 december 2026.[^1]\n\n```text\n/import\n```\n\nchoose claude code and select the chat. if you connect to a remote server, codex looks for chats there.[^1]\n\nask codex to compare the chat with the actual changes before it edits anything. the last fix you discussed might still be missing from the files."
+      "md": "**switch to a different plan or wait for claude to reset.** opening claude code in your editor won’t help. on pro, max and ultra, the editor and terminal share the same [claude limits](/ai-plans/claude-limits).[^9]\n\non chatgpt plus, open [codex cli](/ai-plans/claude-code-vs-codex) in the same folder as your uncommitted edits.[^2] in an idle codex session, enter this command.[^1]\n\n```text\n/import\n```\n\nchoose claude code and select the chat. if you connect to a remote server, codex looks for chats there.[^1]\n\nsay claude stopped while fixing a checkout that charges twice. before letting another agent edit the same files, give it this request.\n\n“read the imported chat and compare it with the changes on this branch. which part of the fix is already in the code? find a test that submits the same order twice. if there isn't one, tell me. leave the files alone.”"
     },
     {
       "h": "which alternatives can i use without a paid plan?",
-      "md": "google antigravity offers terminal access without a subscription. you need to be 18 or older with a personal google account in a supported country, including the us.[^agents.antigravity.free_way_in][^agents.antigravity.known_limit]\n\n- **antigravity free and google ai plus** include gemini helium and hydrogen. claude models require paid google ai pro or ultra on personal accounts. pro trials don’t qualify.[^13] [antigravity overages](/ai-plans/antigravity) use ai credits if you enable them on paid pro or ultra.[^agents.antigravity.free_way_in]\n- **codex** offers gpt-6 luna in the desktop app on chatgpt free and go, subject to rollout.[^2] chatgpt plus includes terminal access.[^2]\n- **github copilot free** includes cli access and a credit allowance.[^8] out of credits? wait for the monthly reset or set a budget for extra use.[^17]\n- **opencode** offers some models at no charge for a limited time. paid console models charge per request.[^agents.opencode.free_way_in]"
+      "md": "**google antigravity offers terminal access without a subscription.** you need to be 18 or older with a personal google account in a supported country, including the us.[^agents.antigravity.free_way_in][^agents.antigravity.known_limit]\n\n- **antigravity free and google ai plus** include gemini helium and hydrogen. for claude models on a personal account, google's model table requires a paid pro or ultra plan. its footnote excludes pro trials.[^13] [antigravity overages](/ai-plans/antigravity) use ai credits if you enable them on paid pro or ultra.[^agents.antigravity.free_way_in]\n- **codex** offers gpt-6 luna in the desktop app on chatgpt free and go, subject to rollout.[^2] chatgpt plus includes terminal access.[^2]\n- **github copilot free** includes cli access and a credit allowance.[^8] out of credits? wait for the monthly reset or set a budget for extra use.[^17]\n- **opencode** offers some models at no charge for a limited time. paid console models charge per request.[^agents.opencode.free_way_in]"
+    },
+    {
+      "h": "can i keep my claude plan and close my laptop?",
+      "md": "**yes. start a cloud session at [claude.ai/code](https://claude.ai/code).** on personal pro, max and ultra, anthropic includes the cloud machine. it still counts the work against your claude limits.[^33]\n\nfor example, connect github and ask claude to find the first change that broke a test on a branch you've pushed. if the failure only appears with an uncommitted edit on your laptop, make sure the cloud session gets that change. remote control of a local session still depends on the laptop.[^33]\n\n**dusk bot, the desktop app we make,** lets you run bots with a separate desktop and browser on your own server.[^34][^35] you can switch the bot to a different ai and keep its files, chats and memory.[^36][^38] personal use costs $0 plus your server and ai. a monthly work licence costs $12.[^37][^39]\n\nour app runs claude code with your sign-in.[^34][^36] anthropic may allow paid subscribers with usage credits enabled to use third-party tools. it can bill those credits instead of counting the work against your plan.[^12] if you only need a cloud coding session, i'd start with anthropic's.\n\nnew bots start on **full access** and can change files or run commands without asking. set **ask for approval** before giving a bot a checkout.[^35]"
     },
     {
       "h": "can claude code and opencode share one set of rules?",
-      "md": "yes. put shared rules in `AGENTS.md` and add `@AGENTS.md` on its own line in your project’s `CLAUDE.md` file.[^agents.claude-code.instructions_file]\n\nwithout that import, the same checkout can give each agent different test instructions. when both files sit together, claude code normally reads `CLAUDE.md` and opencode reads `AGENTS.md` instead.[^agents.claude-code.instructions_file][^agents.opencode.instructions_file]\n\ncodex and antigravity read `AGENTS.md` directly.[^agents.codex.instructions_file][^agents.antigravity.instructions_file] github copilot cli combines the files without a fixed order of priority. clear up conflicting rules first.[^6]"
+      "md": "**yes. put shared rules in `AGENTS.md`** and add `@AGENTS.md` on its own line in your project’s `CLAUDE.md` file.[^agents.claude-code.instructions_file]\n\nwithout that import, the same checkout can give each agent different test instructions. when both files sit together, claude code normally reads `CLAUDE.md` and opencode reads `AGENTS.md` instead.[^agents.claude-code.instructions_file][^agents.opencode.instructions_file]\n\ncodex and antigravity read `AGENTS.md` directly.[^agents.codex.instructions_file][^agents.antigravity.instructions_file] github copilot cli combines the files without a fixed order of priority. clear up conflicting rules first.[^6]"
     },
     {
       "h": "what happens to my skills, hooks and connected tools?",
-      "md": "the chatgpt desktop app can import claude code memories, hooks and subagents. slash commands become skills. some mcp connections need a fresh sign-in.[^1]\n\nantigravity’s desktop app imports personal settings into a plugin. the app skips project memory, hooks and permission rules. leave project-only servers out of the import. a server from `.mcp.json` can become available across workspaces.[^3]\n\npi accepts claude code’s `mcpServers` entries in `.pi/mcp.json` for a trusted project.[^agents.pi.mcp] opencode uses a different format under `mcp.servers` in its configuration.[^agents.opencode.mcp]"
+      "md": "**the chatgpt desktop app can import claude code memories, hooks and subagents.** slash commands become skills. some mcp connections need a fresh sign-in.[^1]\n\nantigravity’s desktop app imports personal settings into a plugin. the app skips project memory, hooks and permission rules. leave project-only servers out of the import. a server from `.mcp.json` can become available across workspaces.[^3]\n\npi accepts claude code’s `mcpServers` entries in `.pi/mcp.json` for a trusted project.[^agents.pi.mcp] opencode uses a different format under `mcp.servers` in its configuration.[^agents.opencode.mcp]"
     },
     {
       "h": "can a new agent change files without asking?",
-      "md": "yes. back up unfinished work, including files git ignores.\n\n- **codex cli** in auto mode edits files and runs commands in your workspace. its sandbox blocks network access by default.[^agents.codex.sandbox]\n- **antigravity cli** starts in auto mode where available. it can approve some edits in other git repositories. request review pauses before writes.[^agents.antigravity.permission_default]\n- **github copilot cli** generally allows reads. manual mode asks before edits you haven’t already allowed.[^16]\n- **opencode** snapshots can restore a deleted file if they captured it. restoring can overwrite your later edits to the same files. snapshots require git and skip ignored files and files outside the active directory.[^14]\n- **pi** runs commands with your account’s access, without a built-in sandbox. use a container with just the files pi needs.[^15]"
+      "md": "**yes. back up unfinished work**, including files git ignores.\n\n- **codex cli** in auto mode edits files and runs commands in your workspace. its sandbox blocks network access by default.[^agents.codex.sandbox]\n- **antigravity cli** starts in auto mode where available. it can approve some edits in other git repositories. choose `default` mode to review each change before it writes.[^agents.antigravity.permission_default]\n- **github copilot cli** generally allows reads. manual mode asks before edits you haven’t already allowed.[^16]\n- **opencode** snapshots can restore a deleted file if they captured it. restoring can overwrite your later edits to the same files. snapshots require git and skip ignored files and files outside the active directory.[^14]\n- **pi** runs commands with your account’s access, without a built-in sandbox. use a container with just the files pi needs.[^15]"
     },
     {
       "h": "where does my code go, and can it train a model?",
-      "md": "even in a terminal, your model provider can receive code. on personal plans, training rules vary.\n\n- **codex and claude code** both offer a training opt-out on personal plans.[^19][^27] openai and anthropic can store personal data in the us and other countries.[^18][^26]\n- **google antigravity** can use interactions to improve models unless you opt out in settings. google staff and contractors may read them, so keep confidential code out. google processes data on servers around the world.[^21][^20]\n- **github copilot** on free, pro, pro+ and max can use code for training unless you opt out. github education’s free pro accounts are exempt.[^23] github stores personal data in the us and other countries.[^22]\n- **opencode console** hosts models in the us and eu. the default is no retention or training. exceptions include iceman free and tidepool alpha free, which keep data for model improvement. nvidia logs use of the free nemotron models and says not to send personal or confidential data.[^agents.opencode.free_way_in]\n- **pi** saves chats locally by default. your chosen provider receives the active conversation, so its training rules apply.[^24][^25]"
+      "md": "**even in a terminal, your model provider can receive code.** on personal plans, training rules vary.\n\n- **codex and claude code** both offer a training opt-out on personal plans.[^19][^27] openai and anthropic can store personal data in the us and other countries.[^18][^26]\n- **google antigravity** can use interactions to improve models unless you opt out in settings. google staff and contractors may read them, so keep confidential code out. google processes data on servers around the world.[^21][^20]\n- **github copilot** on free, pro, pro+ and max can use code for training unless you opt out. github education’s free pro accounts are exempt.[^23] github stores personal data in the us and other countries.[^22]\n- **opencode console** hosts models in the us and eu. the default is no retention or training. exceptions include iceman free and tidepool alpha free, which keep data for model improvement. nvidia logs use of the free nemotron models and says not to send personal or confidential data.[^agents.opencode.free_way_in]\n- **pi** saves chats locally by default. your chosen provider receives the active conversation, so its training rules apply.[^24][^25]"
     }
   ],
-  "method": "we read the makers’ plan terms and migration guides on 28 december 2026. we compared personal accounts and local projects. “reads” means the agent finds an existing file. “imports” means you choose what to copy.",
+  "method": "we read the makers’ plan terms and migration guides on 30 december 2026. we compared personal accounts and local projects. “reads” means the agent finds an existing file. “imports” means you choose what to copy.",
   "faq": [
     {
       "q": "what’s the best open source claude code alternative?",
@@ -173,7 +178,7 @@
     },
     {
       "q": "can i use my claude subscription in opencode?",
-      "a": "yes. [opencode’s claude agent](/ai-plans/claude-code-vs-opencode) needs claude code installed and signed in. claude code still calls the model, so switching apps won’t give you a fresh claude allowance.[^11] anthropic prefers api keys for third-party tools. it may allow your plan at its discretion and charge usage credits instead.[^12]"
+      "a": "yes. [opencode’s claude agent](/ai-plans/claude-code-vs-opencode) needs claude code installed and signed in. claude code still calls the model, so switching apps won’t give you a fresh claude allowance.[^11] anthropic prefers api keys for third-party tools. if you pay for claude and enable usage credits, anthropic may let you use your plan. it can charge those credits instead.[^12]"
     },
     {
       "q": "can i spend my monthly api credits on claude code overages?",
@@ -184,169 +189,255 @@
     {
       "label": "openai’s guide to importing a claude code setup",
       "url": "https://learn.chatgpt.com/docs/import",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "codex access, allowances and credits by chatgpt plan",
       "url": "https://learn.chatgpt.com/docs/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "google’s guide to moving from claude code to antigravity",
       "url": "https://antigravity.google/docs/migration/claude-code/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "where opencode looks for skills",
       "url": "https://opencode.ai/docs/skills",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "pi’s local models and model providers",
       "url": "https://docs.earendil.com/pi/latest/models",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "how github copilot cli combines instruction files",
       "url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "github copilot cli skill folders",
       "url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "github copilot plans and model selection",
       "url": "https://docs.github.com/en/copilot/get-started/plans",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic’s claude code limits on pro, max and ultra",
       "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "how anthropic charges for usage credits",
       "url": "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "how the claude agent connection in opencode works",
       "url": "https://opencode.ai/docs/claude-agent",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic’s terms for sign-in through other tools",
       "url": "https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "google antigravity model availability by plan",
       "url": "https://antigravity.google/docs/models/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "which files opencode snapshots can restore",
       "url": "https://opencode.ai/docs/snapshots",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "pi permissions and isolation",
       "url": "https://docs.earendil.com/pi/latest/security",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "github copilot cli tool permissions",
       "url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "github copilot credits for individual accounts",
       "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai’s us privacy policy",
       "url": "https://openai.com/policies/us-privacy-policy/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai’s training controls for codex",
       "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "google’s privacy policy",
       "url": "https://policies.google.com/privacy?hl=en-US",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "google antigravity terms for personal accounts",
       "url": "https://antigravity.google/terms/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "github’s privacy statement",
       "url": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "github copilot model training settings",
       "url": "https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "where pi stores sessions",
       "url": "https://docs.earendil.com/pi/latest/sessions",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "how pi sends requests and loads extensions",
       "url": "https://docs.earendil.com/pi/latest/how-pi-works",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic’s privacy policy",
       "url": "https://www.anthropic.com/legal/privacy",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic’s training options by plan",
       "url": "https://claude.com/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "google antigravity plans, quotas and credits",
       "url": "https://antigravity.google/docs/plans/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "how opencode finds project instructions",
       "url": "https://opencode.ai/docs/instructions",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "opencode licence",
       "url": "https://raw.githubusercontent.com/anomalyco/opencode/dev/LICENSE",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "how pi finds project instructions",
       "url": "https://docs.earendil.com/pi/latest/configuration",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "pi’s guide to moving mcp servers",
       "url": "https://docs.earendil.com/pi/latest/mcp",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on cloud sessions, local sessions and plan limits",
+      "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "running bots on a computer you manage",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "bot desktops, browser control and permissions",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "choosing a model with your own account",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "personal use and work licences",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "what stays with a bot when its model changes",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "always available hosting and the computers you manage",
+      "url": "/docs/dusk-cloud"
     }
   ],
-  "updated": "2026-12-28",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "route",
+      "at": "how do i keep coding when claude code hits a limit?",
+      "h": "did the checkout fix make it into the files?",
+      "items": [
+        {
+          "pic": "chat",
+          "name": "the imported chat",
+          "text": "find the proposed fix for a second click on pay."
+        },
+        {
+          "pic": "file",
+          "name": "the actual edits",
+          "text": "does the patch only disable the button?"
+        },
+        {
+          "pic": "looking",
+          "name": "the missing test",
+          "text": "what if the same order reaches the server twice?"
+        }
+      ],
+      "note": "a disabled button might handle a double click. a retry after a timeout can still send the order again."
+    },
+    {
+      "kind": "lanes",
+      "at": "can claude code and opencode share one set of rules?",
+      "h": "which test instructions will each agent see?",
+      "lanes": [
+        {
+          "mood": "stop",
+          "h": "two files disagree",
+          "items": [
+            "CLAUDE.md says run every test",
+            "AGENTS.md says run checkout tests only"
+          ]
+        },
+        {
+          "mood": "ask",
+          "h": "before the import",
+          "items": [
+            "claude code reads the first rule",
+            "opencode reads the second"
+          ]
+        },
+        {
+          "mood": "go",
+          "h": "one shared rule",
+          "items": [
+            "put the agreed test in AGENTS.md",
+            "replace the old rule in CLAUDE.md with @AGENTS.md"
+          ]
+        }
+      ],
+      "note": "this example assumes both files are in the same folder and there are no other rules.[^agents.claude-code.instructions_file][^agents.opencode.instructions_file]"
+    }
+  ]
 }

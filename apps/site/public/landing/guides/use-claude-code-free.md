@@ -31,7 +31,7 @@ claude code edits your files and runs commands. [29] the model decides what to c
 | claude chat on the free plan [18] [24] | limited coding help in chat | no claude code. you apply the fix to your files |
 | shared logins or keys [19] | access to someone else's account | skip these offers. anthropic bars credential sharing |
 
-see also: [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor), [antigravity vs claude code](https://dusk.bot/vs/antigravity-vs-claude-code)
+see also: [claude code router](https://dusk.bot/guides/claude-code-router)
 
 ## how do i try claude code without getting charged?
 
@@ -81,11 +81,13 @@ ollama recommends a context window of at least 64k tokens for coding tools. it s
 
 anthropic doesn't support using other models in claude code. [23] ollama lists gaps in hosted web search and advanced tool controls. [28]
 
+see also: [claude code with ollama](https://dusk.bot/guides/claude-code-ollama)
+
 ## what if my laptop can't run a model?
 
 if you can switch coding tools, [opencode](https://dusk.bot/ai-plans/claude-code-vs-opencode) offers hosted models at no charge inside its own app. read the privacy notes for the model you pick. for instance, the provider behind big pickle can use your data to improve the model. [17]
 
-openrouter offers 50 requests a day on free models. [30] a single bug fix can take several requests because claude code sends tool results back to the model. [2]
+[openrouter](https://dusk.bot/ai-plans/openrouter) offers 50 requests a day on free models. [30] a single bug fix can take several requests because claude code sends tool results back to the model. [2]
 
 adding an openrouter key changes who bills you. it doesn't select a free model. [16] `openrouter/free` chooses among free models. leave paid models out of the fallback list or you can get a bill when the free models are busy. [15] openrouter only guarantees compatibility with claude code when anthropic serves the model directly. [16]
 
@@ -160,15 +162,15 @@ yes. remove secrets, then paste the error and the smallest piece of code that re
 27. [qwen3.5 model downloads and tool support in ollama](https://ollama.com/library/qwen3.5), checked 28 december 2026
 28. [ollama help: claude code](https://docs.ollama.com/integrations/claude-code), checked 28 december 2026
 29. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 28 december 2026
-30. [openrouter pricing](https://openrouter.ai/pricing), checked 28 december 2026
+30. [openrouter pricing](https://openrouter.ai/pricing), checked 29 december 2026
 
 ## read next
 
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 - [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
-- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
-- [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
+- [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
+- [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
+- [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

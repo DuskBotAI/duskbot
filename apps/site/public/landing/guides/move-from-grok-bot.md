@@ -29,6 +29,8 @@ dusk bot imports the setup each bot could read. an 8 am routine comes over pause
 | chat history [3] | no. copy the conversations you need |
 | files on grok bot's computer [3] | no. download them separately |
 
+see also: [grok bot fixes](https://dusk.bot/guides/grok-bot-not-working)
+
 ## what do i send grok bot?
 
 in grok bot, paste this message into each bot's private chat. leave the example fields for the bot to fill in. [3]
@@ -74,8 +76,6 @@ If it is too long for one message or file, split it: send several documents, eac
 
 if grok bot attaches a file, open the file card and save it to **downloads**. [8]
 
-see also: [grok bot alternatives](https://dusk.bot/alternatives/grok-bot)
-
 ## what if grok bot sends text instead of a file?
 
 save just the json as a plain text file in **downloads**. copy from the first `{` through the last `}`, leaving out the backticks. name the file `grok-bot-export-name.json` and replace `name` with the bot's name. [3]
@@ -94,7 +94,7 @@ compare the file with the original setup, starting with anything the bot says it
 
 keep the backup somewhere private. make a fresh copy after you change the bot's job or routines.
 
-see also: [grok bot routines](https://dusk.bot/guides/grok-tasks)
+see also: [grok bot vs hermes](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
 
 ## can i clone a grok bot without sharing it?
 
@@ -180,11 +180,11 @@ personal use on your own computer costs $0 and includes every feature. a work li
 
 ## read next
 
+- [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 - [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
 - [**should i use grok bot, meta's muse or openai's dots?** grok bot and muse can both call to book.](https://dusk.bot/vs/grok-bot-vs-muse)
 - [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
 - [**how do i use claude code for marketing?** does a $50 order qualify?](https://dusk.bot/guides/claude-code-for-marketing)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
-- [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

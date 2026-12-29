@@ -42,6 +42,8 @@ on the api, fable 5.2 costs twice as much as opus 5.6 for the same uncached inpu
 | original models, api rates per million tokens [2] | $10 in, $50 out | $5 in, $25 out |
 | original models, cache reads per million tokens [13] [14] | $1 | $0.50 |
 
+see also: [opus 5 vs opus 4.8](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
+
 ## what is claude fable for?
 
 anthropic built fable 5.2 for "demanding reasoning and long-horizon agentic work". [3] that might mean tracing a discrepancy back through months of records and correcting every chart it affects. a job can take hours and still suit opus 5.6. [4]
@@ -84,7 +86,7 @@ one place the old comparison still matters is a recurring job that reads the sam
 
 `claude-fable-5` and `claude-opus-5` still point to the original models. [13] [14] both are legacy, so they won't get updates. anthropic still lists both as active and hasn't set a retirement date for either. [11]
 
-see also: [claude sonnet vs opus](https://dusk.bot/vs/claude-sonnet-vs-opus), [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
+see also: [gpt-5.6 sol vs fable 5](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
 
 ## which should i use in claude code?
 
@@ -132,10 +134,10 @@ partly. on the api, fable 5.2 can read the conversation you send along. the api 
 ## read next
 
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
+- [**claude vs claude code** one account, shared limits, different access.](https://dusk.bot/vs/claude-vs-claude-code)
 - [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
+- [**deepseek vs claude for coding and chat** one bug fix, down to the last cache read.](https://dusk.bot/vs/deepseek-vs-claude)
 - [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
-- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

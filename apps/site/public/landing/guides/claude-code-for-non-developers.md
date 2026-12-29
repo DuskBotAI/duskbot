@@ -22,6 +22,8 @@ put copies of your meeting notes and a draft invitation in one folder. open it i
 
 **Manual** lets you review edits before claude changes your notes. claude code can read files in the folder without asking, even ones you didn’t name. [11] [12]
 
+see also: [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
+
 ## what should i type for my first non-coding task?
 
 **ask claude code to separate decisions from suggestions.** try it with these two sample files.
@@ -102,8 +104,6 @@ you can steer the bot as the reply comes in. each tool gets a line in chat. answ
 new bots start on **Full access**. with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. [6]
 
 set **Sending on your behalf** to **Ask every time** to review each one. this setting covers connected apps only. it won’t stop a bot clicking **Send** on a web page. [6]
-
-see also: [cowork on windows and linux](https://dusk.bot/guides/claude-cowork-windows)
 
 ![The dusk bot permissions panel shows Ask for approval under Before it acts and Ask every time for emails, messages and posts.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 
@@ -188,7 +188,7 @@ dusk bot can remember your preferences. read or edit the notes in **Memory**, or
 ## read next
 
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
-- [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
+- [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 - [**a dropbox bot for files that arrive out of order** settle the destination before moving the file.](https://dusk.bot/integrations/dropbox)

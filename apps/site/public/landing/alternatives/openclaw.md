@@ -6,11 +6,11 @@ url: https://dusk.bot/alternatives/openclaw
 
 # which openclaw alternative should i use?
 
-we make dusk bot for people who want separate bots on their existing chatgpt or claude plan. [11] personal use on your computer costs $0. [26]
+dusk bot, which we make, is an openclaw alternative: a desktop app for several bots, each with its own job, on your chatgpt or claude plan. [11]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/openclaw#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/openclaw#how-made) · [Deutsch](https://dusk.bot/de/openclaw-alternative)
 
-routines stop when it sleeps. [27] for whatsapp, hermes agent is the closest open-source match. [1] rakazo imports your schedules. in hermes you recreate them. [5] [2] both offer hosting with ai from $20 a month. [1] [3]
+personal use of dusk bot costs $0. [26] its routines stop when your computer sleeps. [27] for whatsapp, hermes agent is the closest open-source match. [1] rakazo imports your schedules. in hermes you recreate them. [5] [2] both offer hosting with ai for $20, billed monthly. [1] [3]
 
 ## the short version
 
@@ -24,7 +24,7 @@ routines stop when it sleeps. [27] for whatsapp, hermes agent is the closest ope
 - you already pay for claude pro and want a weekly report. cowork comes with your plan. [14] [15]
 - you want to use whatsapp without looking after a computer. meta’s muse has a $0 plan with a usage limit. [4] [18]
 
-see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained), [openclaw vs dusk bot](https://dusk.bot/vs/openclaw), [openclaw vs claude](https://dusk.bot/vs/openclaw-vs-claude)
+see also: [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
 
 ## which openclaw alternative fits my setup?
 
@@ -40,6 +40,16 @@ if you want to stop managing a server, compare the hosted prices. switching to a
 | Grok Bot [16] [17] | cloud routines where grok bot chooses the model | $30 for premium on the x subscription, including ai and hosting | none listed |
 | Muse [4] [18] | a personal assistant in whatsapp, where available | meta hosts it. $0 up to a limit, then wait for a reset or pay $20 or $100 | none listed |
 
+## what is easier to set up than openclaw?
+
+**dusk bot comes with free ai models, so you can start with no api key, ai account or card.** [25] we make it. install the desktop app, make a bot and give it a job. add your chatgpt or claude plan later. [11]
+
+it can bring in openclaw bots from the same computer: their settings, memory, skills and routine list. it doesn't read logins or keys, and it changes nothing in openclaw's folder.
+
+if the terminal was your only problem, try openclaw's own desktop apps first. they now guide you through a first chat without it. [8]
+
+see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
+
 ## can i keep openclaw and stop looking after the server?
 
 **yes. hostinger charges $119.76 up front to run openclaw for 24 months.** the advertised $4.99 monthly rate rises to $9.99 at renewal. [28]
@@ -49,7 +59,7 @@ openclaw itself is free under the mit licence and has no paid tier. [6] if you l
 the $20 monthly alternatives cover different costs.
 
 - **hermes cloud** comes with nous portal plus, including ai usage. [1]
-- **rakazo standard** includes ai and $7.50 of computer time. idle time doesn’t count. [3]
+- **rakazo standard** includes $20 of credits a month, spent on ai and the bot’s computer. idle time doesn’t count. [3]
 - **dusk cloud plus** covers the computer and daily backups. you pay your ai provider separately. [12] [26]
 
 **who does the updates next**
@@ -127,7 +137,7 @@ hermes agent and nanoclaw use the mit licence. [1] [9] rakazo uses apache 2.0. [
 
 yes. you can keep the same telegram or discord bot when you move to dusk bot. [34] the people you’ve already allowed can still talk to it. dusk bot doesn’t support whatsapp.
 
-if you need whatsapp groups, keep openclaw. [7] rakazo supports direct messages only on whatsapp. [10] neither the cowork guide nor the grok bot faq lists telegram or whatsapp. [15] [17]
+for whatsapp groups, you can keep openclaw or move to hermes agent or nanoclaw. [7] [35] [36] hermes ignores groups until you allow them in its settings. [35] rakazo supports direct messages only on whatsapp. [10] neither the cowork guide nor the grok bot faq lists telegram or whatsapp. [15] [17]
 
 ### can i use dusk bot from my phone when my laptop is closed?
 
@@ -141,7 +151,7 @@ get the iphone app from the app store or the android `.apk` from [our download p
 
 1. [hermes agent and nous portal plans](https://hermesagent.com/), checked 28 december 2026
 2. [hermes: migrate from openclaw](https://hermesagent.com/docs/guides/migrate-from-openclaw), checked 28 december 2026
-3. [rakazo pricing](https://rakazo.com/pricing), checked 28 december 2026
+3. [rakazo pricing](https://rakazo.com/pricing), checked 29 december 2026
 4. [muse plans, meta help centre](https://www.meta.com/help/subscriptions/1021145227643680/), checked 28 december 2026
 5. [rakazo import](https://rakazo.com/docs/import-an-agent), checked 28 december 2026
 6. [openclaw faq: what it is and who funds it](https://docs.openclaw.ai/help/faq/what-is-openclaw), checked 28 december 2026
@@ -173,14 +183,16 @@ get the iphone app from the app store or the android `.apk` from [our download p
 32. [openclaw sandboxing defaults](https://docs.openclaw.ai/gateway/sandboxing), checked 28 december 2026
 33. [rakazo desktop requirements and licence](https://github.com/elie222/rakazo), checked 28 december 2026
 34. [dusk bot changelog for telegram and discord](https://dusk.bot/changelog)
+35. [hermes agent on whatsapp groups](https://hermesagent.com/docs/user-guide/messaging/whatsapp), checked 29 december 2026
+36. [nanoclaw on whatsapp chats and groups](https://docs.nanoclaw.dev/channels/whatsapp), checked 29 december 2026
 
 ## read next
 
+- [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
 - [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
-- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
-- [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
-- [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
-- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
+- [**openclaw vs gemini spark** a file in drive or a file back home.](https://dusk.bot/vs/openclaw-vs-gemini-spark)
+- [**openclaw vs manus for a week of small jobs** your machine or a cloud computer on credits.](https://dusk.bot/vs/openclaw-vs-manus)
+- [**openclaw vs n8n for automation** a fixed path or a judgement call.](https://dusk.bot/vs/openclaw-vs-n8n)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -17,7 +17,7 @@ let host: HTMLDivElement, root: Root | null = null;
 beforeEach(() => { setLocale("en"); host = document.createElement("div"); document.body.append(host); });
 afterEach(async () => { await act(async () => root?.unmount()); root = null; host.remove(); });
 
-async function render(platform: MobilePlatform, kind: "ended" | "payment" | "trial") {
+async function render(platform: MobilePlatform, kind: "ended" | "payment" | "trial" | "hold") {
   root = createRoot(host);
   await act(async () => {
     root!.render(createElement(PlatformContext.Provider, { value: platform }, createElement(PausedPlace, { paused: { kind, deleteAt: DAY }, onRetry: () => {}, onRemove: () => {}, onAddPlace: () => {} })));
@@ -53,5 +53,21 @@ describe("a saved place that is a paused cloud of the account in use", () => {
       expect(host.textContent ?? "", kind).not.toMatch(/buy|upgrade|card/i);
       await act(async () => root?.unmount());
     }
+  });
+
+  it("a trial paused early says so with nothing charged; the web app starts its plan, the store apps never mention one", async () => {
+    expect(pausedOf({ origin: ORIGIN, label: "My Cloud" }, [{ clouds: parseOwnClouds([entry({ status: "payment_problem", payment: { fixBy: DAY, trial: true, hold: { since: 5 } } })]) }])).toEqual({ kind: "hold", deleteAt: DAY });
+    const openExternal = vi.fn(async () => {});
+    await render({ ...webPlatform(), native: false, openExternal }, "hold");
+    expect(host.querySelector("h1")?.textContent).toBe("Your free trial is paused. Nothing was lost. You weren't charged.");
+    expect(host.querySelector("[data-paused-buy]")?.textContent).toBe("Start my plan");
+    await act(async () => { host.querySelector<HTMLElement>("[data-paused-buy]")!.click(); });
+    expect(openExternal).toHaveBeenCalledWith("https://dusk.bot/account");
+    await act(async () => root?.unmount());
+    await render({ ...webPlatform(), native: true }, "hold");
+    expect(host.querySelector("[data-paused-buy]")).toBeNull();
+    expect(host.textContent).toMatch(/Your bots, chats and files are safe until December 8\b/);
+    expect(host.textContent).not.toMatch(/\bplan\b|buy|upgrade|card|subscri/i);
+    expect([...host.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual([expect.stringMatching(/^mailto:/)]);
   });
 });

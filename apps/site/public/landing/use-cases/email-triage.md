@@ -55,7 +55,7 @@ receipts · 9
 review · a new address asked for the quote. i can’t tell if it’s rohan.
 ```
 
-see also: [ecommerce](https://dusk.bot/for/ecommerce), [create an email draft in outlook](https://dusk.bot/integrations/outlook/create-email-draft)
+see also: [ecommerce](https://dusk.bot/for/ecommerce), [openclaw and gmail](https://dusk.bot/guides/openclaw-gmail), [create an email draft in outlook](https://dusk.bot/integrations/outlook/create-email-draft)
 
 ![A dusk bot chat where a bot called Echo sums up five new emails, says two need a reply, and lists all five in a table by priority, sender and subject.](https://dusk.bot/art/shots/inbox.webp?v=036f12df)
 

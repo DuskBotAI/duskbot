@@ -39,7 +39,7 @@ claude --version
 | pin one release [1] [6] | you'll need to install security fixes yourself | set `DISABLE_AUTOUPDATER` to `1` for native or npm |
 | go back one native release [3] [4] | the entry below yours in anthropic's changelog | `claude install <version>` using the previous release number |
 
-see also: [add task comment in asana](https://dusk.bot/integrations/asana/create-task-comment), [install claude code](https://dusk.bot/guides/install-claude-code)
+see also: [claude code themes](https://dusk.bot/guides/claude-code-themes), [add task comment in asana](https://dusk.bot/integrations/asana/create-task-comment), [best terminal for claude code](https://dusk.bot/guides/best-terminal-for-claude-code)
 
 ## how can i tell which copy of claude code i'm using?
 
@@ -75,6 +75,8 @@ claude update
 restart claude code when you're ready to switch versions. [1]
 
 if you see **auto-update failed**, `claude doctor` gives you the date of the failed attempt. running the update by hand can show you what went wrong. [2]
+
+see also: [claude code exit code 1](https://dusk.bot/guides/claude-code-exited-with-code-1)
 
 ## how do i update claude code with homebrew or winget?
 
@@ -277,11 +279,11 @@ claude respawn --all
 
 ## read next
 
+- [**how to restart claude code without losing your conversation** keep the chat, undo the edit.](https://dusk.bot/guides/restart-claude-code)
+- [**hermes agent vs claude code** claude pro includes claude code.](https://dusk.bot/vs/hermes-agent-vs-claude-code)
+- [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
 - [**how do i use claude code for marketing?** does a $50 order qualify?](https://dusk.bot/guides/claude-code-for-marketing)
 - [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
-- [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
-- [**which claude scheduled tasks run with your laptop closed?** a local folder can keep a report waiting.](https://dusk.bot/guides/claude-scheduled-tasks)
-- [**how do i uninstall openclaw completely?** remove the gateway before the command.](https://dusk.bot/guides/uninstall-openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

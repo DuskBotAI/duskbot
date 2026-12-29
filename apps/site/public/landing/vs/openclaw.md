@@ -39,7 +39,7 @@ openclaw runs a program called the gateway. it uses rules called bindings to rou
 | recurring jobs [9] [4] | ask in chat. the bot’s side panel lists routines and recent runs | automations can send results to a chat channel or a webhook |
 | who runs the computer [12] [15] | run it on your computer or server, or let us manage it on dusk cloud | you or a [third-party host](https://dusk.bot/alternatives/openclaw-hosting). openclaw offers no hosting plan |
 
-see also: [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+see also: [openclaw vs n8n](https://dusk.bot/vs/openclaw-vs-n8n)
 
 ## what happens if my laptop sleeps through a 9 am report?
 
@@ -76,6 +76,8 @@ a server under $38 a month makes self-hosting cheaper than the monthly pro plan.
 a workspace alone doesn’t keep an agent inside that folder. openclaw leaves sandboxing off by default. run `openclaw sandbox explain` to see which folders and tools the sandbox allows. [1] [22]
 
 in dusk bot, use separate bots for home and work. different threads with the same bot share its job and memory. [6] keep client details out of **settings → about me**. every bot sees what you put there. [21]
+
+see also: [openclaw sandbox](https://dusk.bot/guides/openclaw-sandbox)
 
 ## what can i bring over from openclaw?
 
@@ -165,11 +167,11 @@ yes, if the bots run elsewhere. openclaw’s phone apps need a gateway running o
 
 ## read next
 
+- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+- [**how do i connect gmail to openclaw?** let the reader read. you press send.](https://dusk.bot/guides/openclaw-gmail)
+- [**should i install the openclaw macos app or use terminal?** your mac can run it without the app.](https://dusk.bot/guides/openclaw-macos-app)
+- [**how do i use openclaw mcp as a client or a server?** test the connection without sending a message.](https://dusk.bot/guides/openclaw-mcp)
+- [**how do i get started with openclaw?** a note to summarize, no files to open.](https://dusk.bot/guides/openclaw-tutorial)
 - [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
-- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
-- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
-- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

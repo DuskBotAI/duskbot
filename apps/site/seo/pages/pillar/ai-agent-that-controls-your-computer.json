@@ -15,7 +15,7 @@
     "desktop ai agent"
   ],
   "answer": "yes, an ai agent can read your screen, move the mouse and type in your apps. our desktop app, dusk bot, costs $0 for personal use on your computer.[^1][^4] for web tasks, let the bot use its own browser so you keep your mouse. share your screen only if it needs an app installed there. a separate desktop on dusk cloud plus costs $20 a month and works while your laptop sleeps.[^2]",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
     "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
@@ -99,6 +99,10 @@
     {
       "h": "how do i try an ai agent without giving it a password?",
       "md": "**choose a public contact page with a street address and phone number but no opening hours.** don’t tell the bot which detail is missing.\n\n1. [download dusk bot](/download). the desktop app includes free models, so you won’t need an ai account.[^3]\n2. choose **New bot**. give it the job “look up contact details on websites”.[^5]\n3. use the bot’s own browser. switch from **Full access** to **Ask for approval** for the first few days.[^1]\n4. paste the page address and the request below into chat. open **Screen** to watch live.[^1]\n\n```\nopen the contact page at the address i gave you.\ncopy the phone number, street address and opening hours into this chat.\nuse only that page. write “not listed” for anything missing.\ndon’t sign in, follow links or fill in a form.\n```\n\ncompare the phone number and address with the page. for opening hours, the right answer is “not listed”. if the bot found the hours elsewhere, it missed the instruction to stay on one page. point that out and try again."
+    },
+    {
+      "h": "which ai agent has its own computer i can watch live?",
+      "md": "**a dusk bot can have its own browser, and its own desktop on dusk cloud or your server.** we make dusk bot. you keep your mouse, and open **Screen** to watch it live.[^1]\n\nchoose **Take control** to click and type yourself, for a sign-in or a captcha. then hand control back.[^1] grok bot lets you watch and take over too, on one cloud computer that all your bots share.[^15]\n\nyou can also point a dusk bot at your own screen on a mac, on windows, or on ubuntu in beta. on windows, look at which computer the bot is set to. on **Auto** with **Full access**, it can use your screen without asking.[^1]"
     },
     {
       "h": "how do i stop the ai or take back the mouse?",
@@ -196,6 +200,11 @@
     {
       "label": "dusk bot docs: the phone app",
       "url": "/docs/phone"
+    },
+    {
+      "label": "grok bot docs: computer and apps",
+      "url": "https://docs.x.ai/grok-bot/computer-and-apps.md",
+      "checked": "2026-12-29"
     }
   ],
   "voice": 2,

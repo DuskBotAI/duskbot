@@ -86,7 +86,7 @@ grok bot's faq gives no country list. [9]
 
 [dusk bot](https://dusk.bot/vs/grok-bot) works with your chatgpt or claude plan. personal use on your computer is free. a work license costs $12 a month. [19] [24] dusk bot is source-available. [26] see [grok bot alternatives](https://dusk.bot/alternatives/grok-bot) for open source options.
 
-see also: [openai dots alternatives](https://dusk.bot/alternatives/openai-dots), [muse alternatives](https://dusk.bot/alternatives/muse)
+see also: [muse alternatives](https://dusk.bot/alternatives/muse), [openai dots alternatives](https://dusk.bot/alternatives/openai-dots)
 
 ## how we checked
 
@@ -147,6 +147,6 @@ a new bot starts on **Full access**. in connected apps, emails wait for your yes
 - [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
 - [**muse vs claude for everyday tasks** muse and claude duet can message you first.](https://dusk.bot/vs/muse-vs-claude)
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
-- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
+- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

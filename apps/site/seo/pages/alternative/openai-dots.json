@@ -161,7 +161,7 @@
       {
         "label": "Rakazo",
         "cells": [
-          "$0 to host yourself. $20 for standard, including ai and $7.50 of computer time",
+          "$0 to host yourself. $20 for standard, including $20 of credits for ai and the computer, up to 150 computer hours a month",
           "chatgpt, claude, local models or api keys",
           "several bots with separate memories on your server or rakazo’s"
         ],
@@ -324,7 +324,7 @@
     {
       "label": "rakazo pricing",
       "url": "https://rakazo.com/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-29"
     },
     {
       "label": "rakazo repository",

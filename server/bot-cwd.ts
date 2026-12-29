@@ -3,7 +3,9 @@ import { homedir } from "node:os";
 import { isAbsolute, relative, resolve } from "node:path";
 
 import { isOwnThreadFolder } from "../shared/thread-folder.ts";
+import { serverOwned } from "./bot-box/plan.ts";
 import { DATA_DIR } from "./config.ts";
+import { guardsPrograms, realOrSelf } from "./host-programs.ts";
 import { foreignDataDir, pickedFolderLost } from "./own-folders.ts";
 
 const SYSTEM_FOLDERS = new Set([
@@ -37,6 +39,7 @@ export function validateBotCwd(input: unknown): CwdValidation {
   }
   if (!stat.isDirectory()) return { ok: false, error: `that path is not a folder: ${cwd}` };
   if (isSystemFolder(cwd)) return { ok: false, error: "Pick a project folder, not a whole disk or system folder: a bot working there could change files your computer needs." };
+  if (guardsPrograms() && serverOwned(realOrSelf(cwd), realOrSelf(DATA_DIR), realOrSelf(homedir()))) return { ok: false, error: "Pick a project folder: that one holds dusk bot's own files." };
   if (foreignDataDir(cwd, DATA_DIR)) return { ok: false, error: "that folder belongs to another dusk bot workspace" };
   return { ok: true, cwd };
 }

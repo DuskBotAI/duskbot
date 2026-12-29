@@ -478,9 +478,9 @@
           "confidence": "medium"
         },
         "pricing": {
-          "value": "Free: $50 in credits that last 7 days. Team: from $29.99/month per active user for 3,000 credits, scaling to e.g. 20,000 credits $149.99 and up to 1,750,000 credits $9,999.50; top-ups $10 per 1,000 credits; credits pooled, no rollover. Enterprise custom.",
+          "value": "Free: $50 in credits that last 7 days. Team: from $49.99/month per active user for 5,000 credits, scaling to e.g. 20,000 credits $149.99 and up to 1,750,000 credits $9,999.50; top-ups $10 per 1,000 credits; credits pooled, no rollover. Enterprise custom.",
           "source_url": "https://www.lindy.ai/pricing",
-          "checked": "2026-11-12",
+          "checked": "2026-12-29",
           "confidence": "high",
           "note": "Feature list also mentions 'Computer use on Pro and Max' though only Free/Team/Enterprise plans are shown; page is internally inconsistent."
         },
@@ -1610,9 +1610,9 @@
           "confidence": "high"
         },
         "pricing": {
-          "value": "Self-hosted free. Hosted: Standard $20 ($16 on yearly), Pro $50, Max $100, Ultra $200 a month, AI included. Standard includes $7.50 of computer time a month. 7-day trial. Managed dedicated server $300/mo.",
+          "value": "Self-hosted free. Hosted: Standard $20 ($16 on yearly), Pro $50, Max $100, Ultra $200 a month, AI included. Standard includes $20 of credits, spent on AI and the computer, and 150 computer hours a month. 7-day trial. Managed dedicated server $300/mo.",
           "source_url": "https://rakazo.com/pricing",
-          "checked": "2026-12-28",
+          "checked": "2026-12-29",
           "confidence": "high",
           "note": "Older listings say $15, $49 and $99."
         },

@@ -1,0 +1,244 @@
+{
+  "path": "/vs/github-copilot-vs-microsoft-copilot",
+  "type": "comparison",
+  "title": "GitHub Copilot vs Microsoft Copilot plans and prices",
+  "nav": "github copilot vs microsoft copilot",
+  "h1": "is github copilot the same as microsoft copilot?",
+  "description": "Find out which Copilot you pay for, which account to sign in with and why the Code tab in Microsoft Copilot can connect to GitHub.",
+  "keyword": "github copilot vs microsoft copilot",
+  "keywords": [
+    "microsoft copilot vs github copilot",
+    "is github copilot the same as microsoft copilot"
+  ],
+  "tags": [
+    "github copilot",
+    "microsoft copilot",
+    "microsoft 365",
+    "coding",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/github-copilot",
+    "/vs/copilot-vs-chatgpt",
+    "/guides/microsoft-365-copilot-add-on-licenses"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "github-copilot",
+    "name": "GitHub Copilot",
+    "url": "https://docs.github.com/en/copilot/get-started/what-is-github-copilot"
+  },
+  "art": {
+    "label": "GitHub / Microsoft",
+    "props": [
+      "p-receipt",
+      "s-key"
+    ],
+    "bubble": "which one did i buy?"
+  },
+  "og_line": "one name. separate accounts and bills.",
+  "answer": "no, paying for github copilot doesn't give you microsoft 365 copilot or vice versa.[^1] for code suggestions in your editor, sign in with the github account that has access.[^2][^3] for help drafting a report in word or summarizing email in outlook, use microsoft copilot with an eligible microsoft 365 plan.[^5]",
+  "verdict": {
+    "them_title": "github copilot",
+    "them": [
+      "you want to hand over a github issue and get a pull request back for review.[^2]",
+      "you want to customize copilot's responses with instructions from your repository.[^2][^3]"
+    ],
+    "dusk_title": "microsoft copilot",
+    "dusk": [
+      "you want help making sense of the figures in an excel workbook.[^5]",
+      "you want to ask about a conversation you have open in teams.[^1]"
+    ]
+  },
+  "compare": {
+    "h": "what does each copilot plan cover?",
+    "cols": [
+      "GitHub Copilot",
+      "Microsoft Copilot"
+    ],
+    "rows": [
+      {
+        "label": "what it's for",
+        "cells": [
+          "writing, explaining and reviewing code",
+          "questions, documents, email and spreadsheets"
+        ],
+        "src": [
+          2,
+          5
+        ]
+      },
+      {
+        "label": "where it runs",
+        "cells": [
+          "editor, terminal, github website and mobile app",
+          "web, desktop, mobile and microsoft 365 apps"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "account",
+        "cells": [
+          "github account with a plan or work seat",
+          "personal microsoft account or work or school login"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "without paying",
+        "cells": [
+          "copilot free for eligible individual developers",
+          "limited personal chat, or copilot chat (basic) at no extra cost with eligible microsoft 365 work licenses[^1]"
+        ],
+        "src": [
+          3,
+          5
+        ]
+      },
+      {
+        "label": "regular monthly price for individuals in the us",
+        "cells": [
+          "github copilot pro {{plans.copilot.pro.month}}. pro+ and max cost more",
+          "microsoft 365 personal from {{products.copilot-personal.regular_month}}"
+        ],
+        "src": [
+          3,
+          5
+        ]
+      },
+      {
+        "label": "monthly price at work",
+        "cells": [
+          "business {{plans.copilot.business.month}} per seat or enterprise {{plans.copilot.enterprise.month}} per seat on {{products.github-copilot.enterprise_platform}}. unavailable on {{products.github-copilot.excluded_platform}}",
+          "microsoft 365 copilot add-on, enterprise: {{products.copilot-licenses.enterprise_month}} per user per month, paid yearly. your office apps need their own license[^7][^products.copilot-licenses.enterprise_month]"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "what a work license adds",
+        "cells": [
+          "central access controls and policies on business and enterprise",
+          "full copilot in office apps with the premium license"
+        ],
+        "src": [
+          3,
+          1
+        ]
+      },
+      {
+        "label": "data it can use",
+        "cells": [
+          "code, repository history, issues and pull requests",
+          "web, files and permitted work data, depending on license"
+        ],
+        "src": [
+          2,
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "why does copilot work in outlook but not in my editor?",
+      "md": "**if your employer pays for github copilot, your github admin has to assign you a seat.**[^2] even an enterprise license that includes access requires that step.[^2] if you have your own plan, sign in with the github account that holds it.[^2]\n\nopen [your github copilot settings](https://github.com/settings/copilot). look for **{{products.github-copilot.organization_request}}** and request access there.[^products.github-copilot.organization_request] if the option is missing, ask your organization or enterprise admin.[^2]\n\nonce you have a seat, sign in to your editor with that github account.[^2] open [your copilot features](https://github.com/settings/copilot/features) to see what's available.[^2] your admin can restrict features or exclude files from copilot.[^2]"
+    },
+    {
+      "h": "why can microsoft copilot read an email but miss a work file?",
+      "md": "**the difference is whether you have to bring the file to chat.**[^1]\n\nfirst, look beside your profile in the navigation pane. the label says **{{products.copilot-app.account_labels}}**.[^products.copilot-app.account_labels] for company work, sign in with your microsoft entra account.[^1]\n\nboth basic licenses let you attach a file or ask about open content in outlook and teams.[^1] neither gives chat automatic access to your organization's files through microsoft graph.[^1]\n\nwith **m365 copilot (premium)**, copilot can find work content automatically, within your permissions.[^1] if word itself is missing copilot, compare the [microsoft 365 license labels](/guides/microsoft-365-copilot-add-on-licenses). copilot chat (basic) leaves word out, while m365 copilot (basic) includes limited access.[^1]"
+    },
+    {
+      "h": "is the code tab in microsoft copilot github copilot?",
+      "md": "**no. microsoft's copilot code can connect to github and work with branches and pull requests.**[^6]\n\nthat connection doesn't grant a github copilot seat.[^1][^2]\n\nmicrosoft launched the personal preview in {{products.copilot-code.launch_countries}} for microsoft 365 premium and pro subscribers.[^6] participants in the {{products.copilot-code.first_access}} get access first.[^products.copilot-code.first_access] microsoft is rolling it out gradually on {{products.copilot-code.preview_platforms}}.[^products.copilot-code.preview_platforms]\n\nsign in with the personal microsoft account that has the subscription.[^6] open the microsoft copilot desktop app. choose **{{products.copilot-code.desktop_menu}}**.[^products.copilot-code.desktop_menu]\n\nreview requests before code runs commands, connects to the internet or changes files.[^6] check for personal information before attaching a spreadsheet.[^6] you can ask for a dashboard and edit the files it creates.[^6]\n\ncode and cowork share a {{products.copilot-code.shared_limit_period}} allowance on those plans.[^products.copilot-code.shared_limit_period] to see what's left, open your microsoft account and choose **{{products.copilot-personal.credits_menu}}**.[^products.copilot-personal.credits_menu]"
+    },
+    {
+      "h": "what can cost extra after you buy a work license?",
+      "md": "**ask which tasks draw on a budget before you approve the seat.**\n\ngithub copilot business contributes {{plans.copilot.business.credits}} ai credits per seat each month. enterprise contributes {{plans.copilot.enterprise.credits}}.[^3] the team shares them. github charges {{products.github-copilot.extra_credit}} beyond the pool.[^products.github-copilot.extra_credit]\n\nagent mode, code review, copilot in the cloud, copilot cli and the copilot app spend github ai credits.[^plans.copilot.facts.credit_use] so does copilot chat.[^9] inline suggestions don't spend those credits.[^3]\n\neligible enterprises can choose **copilot access**. they can't mix it with business or enterprise seats.[^products.github-copilot.access_exclusion] there's no seat charge for github enterprise cloud license holders.[^3] copilot standalone costs {{plans.copilot.facts.standalone}} per user per month.[^3]\n\nneither option includes credits. github bills metered usage from the first use.[^3] compare the [github copilot plans](/ai-plans/github-copilot) before choosing a budget.\n\nat work, microsoft offers copilot code through usage-based billing.[^1] if you see **request access**, ask your admin about the spending policy for your account.[^1] admins can manage those charges under **cost management** in the microsoft 365 admin center.[^products.copilot-licenses.spending_controls]"
+    },
+    {
+      "h": "what happens to my code and work chats?",
+      "md": "**paying for github copilot pro doesn't keep your code out of training. switch it off yourself.**[^8]\n\non copilot free, pro, pro+ and max, github may train on your inputs, outputs, code snippets and context unless you opt out.[^8] open your profile picture, then **Copilot settings**. set **Allow GitHub to use my data for AI model training** to **Disabled**.[^8]\n\ngithub doesn't train on business or enterprise data. students and teachers with free pro through github education aren't affected.[^8]\n\non the microsoft side, work or school copilot chats aren't used for model training.[^products.copilot.training_on_your_chats] for eu users, microsoft keeps traffic within its eu data boundary. elsewhere, it can send requests to other regions for processing.[^1]\n\non github copilot, anthropic keeps prompts and outputs by default for safety screening with claude fable 5.1, fable 5.2 and opus 5.6.[^3] some business and enterprise customers can qualify for zero data retention.[^3] ask your github account team about eligibility before sending sensitive code.[^3]"
+    },
+    {
+      "h": "someone asked for copilot. what should an admin ask?",
+      "md": "**send these three questions before assigning a license.**\n\n1. which app do you want to open, and what should copilot do there?\n2. which github username or microsoft work address needs access?\n3. what should it be able to read, and who can approve any usage charges?\n\nif the request is for microsoft 365, look for an existing entitlement first. {{products.copilot-licenses.included_enterprise_plan}} includes copilot.[^7] microsoft also sells it separately, but the person still needs licenses for the apps they plan to use.[^7]\n\nfor a github request, a useful reply is `i need github copilot in vs code to review changes in our repository. can you confirm which github account has my seat?`"
+    }
+  ],
+  "method": "we read github's and microsoft's product, support and licensing pages on 29 december 2026. we compared access for the same person at home and at work. individual prices exclude first-month offers. the microsoft enterprise price uses the monthly rate for yearly payment.",
+  "faq": [
+    {
+      "q": "how much coding can i do on github copilot free?",
+      "a": "you get {{plans.copilot.free.completions}} code completions a month and a limited allowance of ai credits.[^3] for code review, the free plan offers **review selection** in vs code.[^3] github reserves the free plan for individuals without copilot access through an organization or enterprise.[^3]"
+    },
+    {
+      "q": "do i need microsoft 365 copilot to use copilot studio?",
+      "a": "no. microsoft licenses copilot studio independently.[^1] choose studio if you want to build an agent that connects to business data and handles a process such as a help desk request.[^1]"
+    },
+    {
+      "q": "does everyone on microsoft 365 family get copilot in word?",
+      "a": "no. only the subscription owner gets the plan's copilot features in word, excel, powerpoint and outlook.[^5] other family members need an eligible subscription of their own for those features.[^5]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "microsoft learn, copilot licenses, work data and independently licensed products",
+      "url": "https://learn.microsoft.com/en-us/copilot/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github docs, what github copilot does and how to request a work seat",
+      "url": "https://docs.github.com/en/copilot/get-started/what-is-github-copilot",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github docs, copilot plans, credit allowances and model policies",
+      "url": "https://docs.github.com/en/copilot/get-started/plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft support, copilot app accounts and sign-in options",
+      "url": "https://support.microsoft.com/en-us/microsoft-365-copilot/what-is-microsoft-copilot-app",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft, individual copilot plans, prices and family benefits",
+      "url": "https://www.microsoft.com/en-us/copilot/pricing/individuals",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft support, copilot code personal preview and github connections",
+      "url": "https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-copilot-code",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft learn, copilot license options and app requirements",
+      "url": "https://learn.microsoft.com/en-us/copilot/plan/copilot-license-options",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github docs, copilot settings and the model training switch",
+      "url": "https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github, copilot plans and what spends ai credits",
+      "url": "https://github.com/features/copilot/plans",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

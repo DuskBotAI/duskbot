@@ -1,0 +1,266 @@
+{
+  "path": "/guides/openclaw-sandbox",
+  "type": "guide",
+  "title": "How to turn on the OpenClaw sandbox and verify each chat",
+  "nav": "openclaw sandbox",
+  "h1": "is openclaw sandboxed by default?",
+  "description": "OpenClaw sandboxing is off by default, even with Docker. Compare modes, copy settings for separate sessions and see which tools still run on the host.",
+  "keyword": "openclaw sandbox",
+  "keywords": [
+    "openclaw sandbox mode",
+    "is openclaw sandboxed"
+  ],
+  "tags": [
+    "openclaw",
+    "sandbox",
+    "docker"
+  ],
+  "related": [
+    "/guides/openclaw-architecture",
+    "/guides/openclaw-docker",
+    "/guides/is-openclaw-safe",
+    "/guides/openclaw-mcp",
+    "/guides/openclaw-gemini"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "p-shield",
+      "s-server"
+    ],
+    "bubble": "what stays outside?"
+  },
+  "og_line": "a chat reply can hide a missing sandbox image.",
+  "answer": "the openclaw sandbox is off by default, even with a docker install.[^commands.openclaw-docker.sandbox_separate] to isolate command and file tools in every session, build the docker sandbox image and set `agents.defaults.sandbox.mode` to `\"all\"`.[^commands.openclaw-sandbox.default_image][^commands.openclaw-sandbox.modes] the gateway, plugins and mcp tools stay on the host.[^5] send `/status` in the chat and look for `sandbox` beside `Execution`.[^commands.openclaw-sandbox.status_execution]",
+  "table": {
+    "h": "which openclaw sandbox mode should i use?",
+    "intro": "**choose `all` to cover your main chat too.**[^commands.openclaw-sandbox.modes]\n\non a fresh install, shell commands can change or delete files outside the agent's working folder without asking.[^commands.openclaw-commands.host_exec_default][^commands.openclaw-architecture.workspace]\n\nin the web app, **Home** is the main session.[^3] `non-main` still covers direct messages from other people, even when they share that conversation.[^commands.openclaw-sandbox.non_main_messages]\n\nthese are the defaults before agent or chat overrides.[^4][^1] a role with `sandbox: \"required\"` covers new sessions that person creates, even in `off` mode. if the sandbox can't start, commands fail.[^commands.openclaw-sandbox.role_required][^1]",
+    "cols": [
+      "mode",
+      "main chat tools",
+      "tools in other sessions and groups",
+      "gateway"
+    ],
+    "rows": [
+      {
+        "label": "`off` (default)",
+        "cells": [
+          "host",
+          "host",
+          "host"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "`non-main`",
+        "cells": [
+          "host",
+          "sandbox",
+          "host"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "`all`",
+        "cells": [
+          "sandbox",
+          "sandbox",
+          "host"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i build the openclaw sandbox image?",
+      "md": "**build `openclaw-sandbox:trixie-slim` on the machine that runs the gateway.**[^commands.openclaw-sandbox.default_image] docker is the default backend. make sure the `docker` command works there.[^6] if the gateway itself runs in docker, use the compose instructions below.[^8]\n\n**npm shortcut.** doctor can rewrite your config without asking.[^commands.openclaw-commands.doctor] it restarts the managed gateway once even if nothing changed, or starts it if stopped.[^commands.openclaw-gateway-errors.doctor_fix] to build only the image, use the matching script below.[^7]\n\nif you want the repairs too, set `agents.defaults.sandbox.mode` to `\"non-main\"` or `\"all\"`, then run `openclaw doctor --fix` to build the default image.[^commands.openclaw-sandbox.npm_doctor_build]\n\n**global npm install.** run the builder in your terminal.[^commands.openclaw-sandbox.global_npm_build]\n\n```sh\nbash \"$(npm root -g)/openclaw/scripts/sandbox-image-build.sh\"\n```\n\n**local npm install.** run the project's copy instead.[^7]\n\n```sh\nnode_modules/openclaw/scripts/sandbox-image-build.sh\n```\n\n**source checkout.** run this from the openclaw repository root.[^commands.openclaw-docker.sandbox_image]\n\n```sh\nscripts/sandbox-setup.sh\n```\n\n**skills that need node fail in the default image.** it doesn't include node.[^commands.openclaw-sandbox.default_no_node] from a source checkout, run `scripts/sandbox-common-setup.sh` and set `agents.defaults.sandbox.docker.image` to `\"openclaw-sandbox-common:trixie-slim\"`.[^commands.openclaw-sandbox.common_build][^commands.openclaw-sandbox.common_image] or install node with `docker.setupCommand` if your sandbox allows package installs.[^7][^21]"
+    },
+    {
+      "h": "what if the gateway already runs in docker?",
+      "md": "**the [gateway](/guides/openclaw-architecture) stays in its own container and creates separate containers for tools.** it needs the host's docker socket. never mount that socket in an agent sandbox. that gives the agent control of the host.[^6]\n\n[compose setup](/guides/openclaw-docker) needs git, docker desktop or engine and compose v2.[^commands.openclaw-docker.requirements] the script rewrites `.env` from your shell and the defaults. for an existing install, stop the stack and load your saved values into the shell from the repository root first.[^9][^commands.openclaw-docker.load_env]\n\n```sh\nset -a\n. ./.env\nset +a\n```\n\nrun both lines from the repository root.[^commands.openclaw-docker.sandbox_setup][^8]\n\n```sh\nexport OPENCLAW_SANDBOX=1\n./scripts/docker/setup.sh\n```\n\nif sandbox setup fails, the script switches sandbox mode back to `off`.[^commands.openclaw-docker.sandbox_failure] the gateway needs bind mounts for its state and workspace. named volumes won't work here.[^6]\n\nonce the gateway starts, use `docker compose exec openclaw-gateway bash` to run the next openclaw commands inside it. keep the same compose files in the same order.[^8]"
+    },
+    {
+      "h": "what setting gives every session its own sandbox?",
+      "md": "**set `mode` to `\"all\"` and `scope` to `\"session\"`.** with the default `agent` scope, an agent's chats share a container. `shared` puts all agents together.[^commands.openclaw-sandbox.scope_default][^1]\n\nrun `openclaw config file` to find the active file. open the path it prints, usually `~/.openclaw/openclaw.json` on the gateway machine. merge these fields into the existing settings.[^10]\n\n```json\n{\n  \"agents\": {\n    \"defaults\": {\n      \"sandbox\": {\n        \"mode\": \"all\",\n        \"backend\": \"docker\",\n        \"scope\": \"session\",\n        \"workspaceAccess\": \"none\",\n        \"docker\": { \"network\": \"none\" }\n      }\n    }\n  },\n  \"tools\": { \"elevated\": { \"enabled\": false } }\n}\n```\n\nthis keeps the tool container offline and hides the agent's usual workspace.[^21] it also turns off elevated commands for everyone.[^11]\n\nif a task needs outbound access, change `docker.network` from `\"none\"` to `\"bridge\"`. openclaw blocks `\"host\"`.[^commands.openclaw-sandbox.bridge_network]\n\nsave the file and run this in the terminal.[^commands.openclaw-commands.config_validate]\n\n```sh\nopenclaw config validate\n```\n\nif it exits with code `1`, fix the reported setting and try again.[^12] by default the gateway uses valid changes on the next turn. an invalid edit leaves the old settings in place.[^13]"
+    },
+    {
+      "h": "how do i know if this chat is sandboxed?",
+      "md": "**send `/status` on its own and read the `Execution` field.** it shows `host` or `sandbox`. `Runtime` tells you which software is answering.[^commands.openclaw-sandbox.status_execution]\n\nin your terminal, find the chat's full `key` with the first command. replace `agent:main:main` in the second command if you're checking a different session.[^15][^commands.openclaw-sandbox.explain_session]\n\n```sh\nopenclaw sessions --all-agents --json\nopenclaw sandbox explain --session agent:main:main\n```\n\nlook for mode `all`, scope `session` and workspace access `none`. review the mounted folders too.[^14] if chat still shows `host`, look for a different `agents.entries.*.sandbox.mode` or a chat exception.[^4][^1]\n\nask the agent to list its working folder with the `ls` tool. a text reply can arrive even if the image is missing. if the tool returns build instructions, run the builder for your install.[^5][^7]\n\nthen look for your session, the docker backend and a matching config in this list.[^commands.openclaw-sandbox.list]\n\n```sh\nopenclaw sandbox list\n```\n\nif the status is unknown, make sure openclaw can reach docker.[^14]"
+    },
+    {
+      "h": "which files can the sandbox change?",
+      "md": "**`workspaceAccess` defaults to `\"none\"`, so the sandbox has its own writable folder.** you'll find it under `~/.openclaw/sandboxes` on the host.[^commands.openclaw-sandbox.workspace_none]\n\n- `\"ro\"` shows the agent workspace at `/agent` and disables `write`, `edit` and `apply_patch`.[^16]\n- `\"rw\"` allows edits at `/workspace` unless a required sandbox reduces access to `\"ro\"`.[^16]\n\nextra folders in `docker.binds` stay visible even with `\"none\"`. they allow writes by default. add `:ro` for read-only access. blocking the `write` tool alone still lets shell commands edit files.[^17]\n\nmanaged projects work differently. with `worktree: true`, openclaw gives the session a private project copy and saves changes back to the host after each command.[^16]"
+    },
+    {
+      "h": "what still runs on the host with all sessions sandboxed?",
+      "md": "**the gateway still runs plugins and [mcp tools](/guides/openclaw-mcp) on the host.** the regular tool rules and `tools.sandbox.tools` must both allow a call.[^20]\n\n**coding agents.** local claude code runs on the host. the sandbox limits openclaw's own file and command tools.[^commands.openclaw-sandbox.claude_code_host] acp agents also run outside the openclaw sandbox.[^commands.openclaw-sandbox.acp_boundary]\n\n**native agents.** approve native permissions in **Models → Installed agents** and openclaw remembers your choice for the selected agent. every new chat that agent starts on that runtime gets **Full access** with optional sandboxing off.[^commands.openclaw-sandbox.native_runtime_consent]\n\nfor a runtime configured manually without consent, an admin can choose **Continue for this session**. only that chat uses native permissions until a reset or runtime change.[^commands.openclaw-sandbox.native_session_access][^commands.openclaw-sandbox.native_runtime_consent]\n\n**shell commands.** `tools.exec.host` defaults to `auto`, which uses an active sandbox. a different target in your settings or the chat's `/exec` directive can send commands elsewhere.[^18]\n\n**elevated access.** by default, `tools.elevated.enabled` lets approved senders run `exec` on the gateway or a paired node. an empty channel list under `tools.elevated.allowFrom` allows nobody. omit the channel and its plugin may supply a fallback.[^11]\n\n**code mode.** the default `node` executor runs javascript in the gateway process. for isolation, go to **Settings → Agents & Tools → Labs** and choose **QuickJS** for **Code Mode executor**. the code can still call any tools you allow.[^19]\n\n**telemetry.** the gateway sends daily update requests, installation counts and update results to openclaw by default. feature statistics start off. setting `update.checkOnStart` to `false` stops these reports and automatic updates.[^23]"
+    },
+    {
+      "h": "why is my container still using the old settings?",
+      "md": "**existing containers can keep old settings until you recreate them.** even `/new` and `/reset` normally keep the container. managed project sessions get a new sandbox on reset.[^14][^1]\n\ncopy out anything you need first. docker keeps workspace files on the host, but everything else inside the container is lost.[^6] on ssh or openshell in `remote` mode, recreation deletes the remote workspace. changes you haven't copied back are lost.[^14] crabbox releases the machine and its files.[^24]\n\nstop the gateway first. for an installed background service, run these one at a time in an interactive terminal. use the exact key from `openclaw sandbox list` in place of `agent:main:main` and confirm only that sandbox.[^25][^14]\n\n```sh\nopenclaw gateway stop\nopenclaw sandbox recreate --session \"agent:main:main\"\nopenclaw gateway start\n```\n\nopenclaw builds the replacement on the next run.[^commands.openclaw-sandbox.recreate_session]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can an admin turn off the sandbox for one chat?",
+      "a": "yes, unless the creator's role requires it. tools can then reach the host. the exception survives restarts and resets. for a blocked tool, review its policy first.[^1][^17] with `operator.admin`, stop the active run and call `sessions.patch` with `sandboxMode: \"off\"` for that chat. send `sandboxMode: null` to restore the configured mode.[^commands.openclaw-sandbox.per_chat_opt_out][^1]"
+    },
+    {
+      "q": "can i run the openclaw sandbox without docker?",
+      "a": "yes. `agents.defaults.sandbox.backend` also accepts `podman` for local containers, `ssh` for another machine and `openshell` for a managed sandbox.[^commands.openclaw-sandbox.backends][^1] `crabbox` uses a temporary cloud machine and needs crabbox 0.85.1 or later with daytona access.[^24] the sandboxed browser requires docker.[^21]"
+    },
+    {
+      "q": "how can a sandbox with no network still search the web?",
+      "a": "docker tool containers have no network by default.[^commands.openclaw-sandbox.docker_network] openai and anthropic can run [web search](/guides/openclaw-web-search) on their own servers when the tool is allowed. set `tools.web.search.enabled` to `false` to disable hosted and managed search.[^22]"
+    },
+    {
+      "q": "when does openclaw remove an idle sandbox?",
+      "a": "openclaw normally stops the docker container after 15 idle minutes. temporary files disappear, but workspace files stay. a running turn or tracked background command keeps it awake.[^6] by default, openclaw removes unused containers after 24 idle hours or 7 days of age. it skips sandboxes still in use.[^21]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw sandbox modes, scope and chat exceptions",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing/modes-scope-and-backend",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw sandbox defaults and gateway location",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw main session and home chat",
+      "url": "https://docs.openclaw.ai/concepts/main-session",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw sandbox settings for individual agents",
+      "url": "https://docs.openclaw.ai/tools/multi-agent-sandbox-tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "which openclaw tools run on the host",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing/what-gets-sandboxed",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw docker containers, mounts and idle stops",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing/docker-backend",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "building the openclaw sandbox images",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing/images-and-setup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw docker compose setup and gateway shell",
+      "url": "https://docs.openclaw.ai/install/docker/compose-operations",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "keeping openclaw compose settings when rerunning setup",
+      "url": "https://docs.openclaw.ai/install/docker/networking-and-storage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "finding and editing the openclaw configuration",
+      "url": "https://docs.openclaw.ai/gateway/configuration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw elevated commands and sender lists",
+      "url": "https://docs.openclaw.ai/tools/elevated",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw configuration validation and errors",
+      "url": "https://docs.openclaw.ai/cli/config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "when openclaw gateway changes take effect",
+      "url": "https://docs.openclaw.ai/gateway/configuration/hot-reload",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "inspecting and recreating openclaw sandboxes",
+      "url": "https://docs.openclaw.ai/cli/sandbox",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "finding complete openclaw session keys",
+      "url": "https://docs.openclaw.ai/cli/sessions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw workspace access and managed project copies",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing/workspace-access",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw tool policy and writable host folders",
+      "url": "https://docs.openclaw.ai/gateway/sandbox-vs-tool-policy-vs-elevated",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw shell commands and host selection",
+      "url": "https://docs.openclaw.ai/tools/exec",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw code mode executors and isolation",
+      "url": "https://docs.openclaw.ai/tools/code-mode/executors",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw plugin and mcp tools in sandboxed sessions",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing/supported-capability-matrix",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw sandbox network, browser and cleanup defaults",
+      "url": "https://docs.openclaw.ai/gateway/config-agents/sandbox",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw provider-hosted web search",
+      "url": "https://docs.openclaw.ai/tools/web",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw gateway telemetry and update controls",
+      "url": "https://docs.openclaw.ai/gateway/telemetry",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw crabbox requirements and file lifetime",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing/crabbox-backend",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "stopping and starting the openclaw gateway service",
+      "url": "https://docs.openclaw.ai/cli/gateway/service",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

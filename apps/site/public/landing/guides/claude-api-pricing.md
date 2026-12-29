@@ -33,7 +33,7 @@ prices are in us dollars for the claude api with global routing on 28 december 2
 | fable 5.1 and mythos 5.1 [1] | $10 | $50 | $0.25 |
 | fable 5 and mythos 5 [1] | $10 | $50 | $1 |
 
-see also: [claude sonnet vs opus](https://dusk.bot/vs/claude-sonnet-vs-opus), [grok vs claude](https://dusk.bot/vs/grok-vs-claude)
+see also: [opus 5 vs opus 4.8](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8), [grok vs claude](https://dusk.bot/vs/grok-vs-claude)
 
 ## how many words are in 1,000 claude tokens?
 
@@ -57,6 +57,8 @@ review   $0.08 + $0.04 = $0.12
 ```
 
 for a small bug fix, sonnet 5.6 costs half as much at those token counts. [13] save opus for a change that spans several parts of an app. [12] to estimate [the full cost of a coding agent](https://dusk.bot/guides/how-much-does-an-ai-agent-cost), count every call. each test failure you send back adds input tokens. [1]
+
+see also: [claude code token cost](https://dusk.bot/guides/reduce-claude-code-token-usage)
 
 ## how much does the batch api save on 10,000 invoices?
 
@@ -173,6 +175,6 @@ yes. anthropic charges $10 per 1,000 searches on the claude api. a search that r
 - [**how much do claude team and enterprise cost?** what a seat buys and when usage costs extra.](https://dusk.bot/ai-plans/claude-team-and-enterprise)
 - [**how much does the deepseek api cost?** sunday evening can cost double in new york.](https://dusk.bot/ai-plans/deepseek)
 - [**how much does kimi cost?** even on a yearly plan, credits reset monthly.](https://dusk.bot/ai-plans/kimi)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
+- [**how much does openrouter cost?** each standard card top-up has a minimum fee.](https://dusk.bot/ai-plans/openrouter)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

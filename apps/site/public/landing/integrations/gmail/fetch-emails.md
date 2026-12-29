@@ -55,8 +55,6 @@ westmere rail: outbound saturday; reference wr-716.
 searched to the end. every matching message loaded.
 ```
 
-see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
-
 ## set it up
 
 1. **pick the mailbox.** connect the intended gmail account with read only.
@@ -71,6 +69,8 @@ see also: [email triage](https://dusk.bot/use-cases/email-triage)
 dusk bot counts **Fetch emails** as a read: it looks and changes nothing. a bot you allow only to read can use it.
 
 the permissions Gmail asks for to run it: `https://mail.google.com/`, `gmail.modify`, `gmail.readonly`.
+
+see also: [openclaw and gmail](https://dusk.bot/guides/openclaw-gmail)
 
 ## where it stops
 

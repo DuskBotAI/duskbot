@@ -10,7 +10,7 @@ import { anyapiClient } from '../anyapi.mjs';
 import { fromCrumbs, names, nimbleClient } from '../nimble.mjs';
 import { claudeArgs, cleanEnv } from '../claude.mjs';
 import { addDays, NeedsPerson, PACE } from '../config.mjs';
-import { foldPages, growTracked, inspectOrder, isAssistant, isBrand, isUsable, learnDemand } from '../measure.mjs';
+import { foldPages, growTracked, inspectOrder, isAssistant, isBrand, isUsable, learnDemand, measure, withPages } from '../measure.mjs';
 import { answers, bestFit, buildPlan, clusters, demandOf, isOurs, slugOf, trackRecord } from '../plan.mjs';
 import { weigh } from '../families.mjs';
 import { findOpenings } from '../openings.mjs';
@@ -111,6 +111,12 @@ test('the tracked list grows from search console and drops what nobody searches'
   const pages = { '/a': { queries: [{ q: 'new ai bot', impressions: 20 }, { q: 'how can i keep my ai agents working after i close it?', impressions: 1 }, { q: 'rare', impressions: 2 }] } };
   const t = growTracked({ keywords: [{ q: 'seed' }, { q: 'gone', auto: true }], questions: [] }, pages);
   assert.deepEqual(t.keywords.map((k) => k.q), ['seed', 'new ai bot']); assert.equal(t.questions.length, 1);
+  // what the pages made from data answer already is not tracked, or thousands of "is x down" would be paid for
+  assert.deepEqual(growTracked({ keywords: [], questions: [] }, { '/status/discord': { queries: [{ q: 'discord down', impressions: 900 }] }, '/models/x': { queries: [{ q: 'x price', impressions: 900 }] } }).keywords, []);
+});
+test('a tracked search without a page takes the one named for it by hand, and keeps the one it has', () => {
+  const t = withPages({ keywords: [{ q: 'Claude pricing' }, { q: 'b', page: '/mine' }, { q: 'c' }], questions: [] }, { keywords: [{ q: 'claude pricing', page: '/ai-plans/claude' }, { q: 'b', page: '/other' }] });
+  assert.deepEqual(t.keywords.map((k) => k.page), ['/ai-plans/claude', '/mine', undefined]);
 });
 test('an address google shows in full is read, one it cut short is not guessed', () => {
   assert.equal(fromCrumbs('https://grok.com › pricing'), 'https://grok.com/pricing'); assert.equal(fromCrumbs('https://a.ai › blog › grok-bot-pricing-and-...'), ''); assert.equal(fromCrumbs('70+ comments  ·  3 months ago'), '');
@@ -384,6 +390,13 @@ test('a fact needs a quote that is in the release notes, and both passes', async
   assert.match(out.text, /read up to 0\.2\.50\)\n- Bots can be paused from the phone\. \(\/changelog, 0\.2\.50\)\n\n## things never/);
   assert.equal(await refreshFacts({ text: out.text, changelog, claude, folder: temp(), log: quiet }), null);
   const twice = withFacts(out.text, [{ line: 'Two.', version: '0.2.51' }], '0.2.51'); assert.equal(twice.match(/from the release notes/g).length, 1); assert.match(twice, /phone\..*\n- Two\./); assert.match(twice, /## things never to claim\n- x/);
+});
+
+test('a day whose nimble calls are used up still gets its measurements', async () => {
+  const state = new State(temp(), { caps: { nimble: 0, inspect: 0 }, today }), spend = async () => { state.spend('nimble'); };
+  const seeds = { keywords: [{ q: 'ai agent' }], questions: [{ q: 'which ai agent runs on my own computer' }] };
+  const out = await measure({ gsc: { query: async () => [] }, nimble: { rank: spend, answer: spend }, state, seeds, siteUrl, paths: ['/'], today, log: quiet });
+  assert.equal(out.taken, today); assert.deepEqual(out.ranks, {});
 });
 
 // ── shipping ──

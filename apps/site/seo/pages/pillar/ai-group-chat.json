@@ -13,8 +13,8 @@
     "ai agents team",
     "group chat with ai bots"
   ],
-  "answer": "yes. in dusk bot, a desktop app for ai bots, a group chat can hold a bot on chatgpt, one on claude and one on gemini. each keeps its own ai, job and permissions, and they pass work to each other with @mentions. you choose who answers: everyone, only the bots you mention, or a leader that hands out tasks. it is free for personal use, on ai accounts you already have.",
-  "updated": "2026-12-28",
+  "answer": "yes. in dusk bot, our desktop app for ai bots, a group chat can hold a bot on chatgpt, one on claude and one on gemini. each keeps its own ai, job and permissions, and they pass work to each other with @mentions. you choose who answers: everyone, only the bots you mention, or a leader that hands out tasks. it is free for personal use, on ai accounts you already have.",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
     "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
@@ -84,7 +84,7 @@
   "sections": [
     {
       "h": "how do you set up a group chat with several ais?",
-      "md": "1. make one bot per job through **new bot**, and pick an ai for each.\n2. put the bots in a group. each keeps its own ai and permissions.[^1]\n3. choose who answers.\n4. pin one short brief, and ask for something that ends: a revised paragraph, open questions or a plan you can decide on.\n\n**a few focused bots beat a crowd.** if one has nothing distinct to add, leave it out. every bot that answers also uses its own ai plan."
+      "md": "this is a room of separate bots, not a model picker: each has its own job, permissions and choice of ai. dusk bot runs on macos, windows and linux (beta).\n\n1. make one bot per job through **new bot**, and pick an ai for each.\n2. put the bots in a group. each keeps its own ai and permissions.[^1]\n3. choose who answers.\n4. pin one short brief, and ask for something that ends: a revised paragraph, open questions or a plan you can decide on.\n\n**a few focused bots beat a crowd.** if one has nothing distinct to add, leave it out. every bot that answers also uses its own ai plan."
     },
     {
       "h": "room one: a writing desk",

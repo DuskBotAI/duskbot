@@ -1,0 +1,244 @@
+{
+  "path": "/guides/openclaw-command-not-found",
+  "type": "guide",
+  "title": "How to fix the OpenClaw “command not found” error",
+  "nav": "openclaw not found",
+  "h1": "how do i fix “openclaw: command not found”?",
+  "description": "Find where npm put OpenClaw on macOS, Linux or Windows. Fix your PATH or retry an install blocked by scripts, permissions or missing Git.",
+  "keyword": "openclaw command not found",
+  "keywords": [
+    "openclaw npm install failed 170/3",
+    "openclaw install error",
+    "zsh command not found openclaw"
+  ],
+  "tags": [
+    "openclaw",
+    "npm",
+    "troubleshooting"
+  ],
+  "related": [
+    "/guides/openclaw-tutorial",
+    "/guides/restart-openclaw",
+    "/guides/openclaw-gui-501-gateway-error",
+    "/guides/openclaw-discord",
+    "/guides/openclaw-memory"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "p-magnifier",
+      "p-folder"
+    ],
+    "bubble": "did it install?"
+  },
+  "og_line": "look for the command before reinstalling.",
+  "answer": "npm's global bin folder is usually missing from `PATH`.[^commands.openclaw-install-errors.command_not_found] add the folder containing openclaw to `PATH` and reopen your terminal.[^1][^3] run `npm prefix -g` to find it. look for `openclaw` inside `bin` on macos or linux, or `openclaw.cmd` in the printed folder on windows.[^1][^2] if it's missing, check for install errors.[^4]",
+  "table": {
+    "h": "did the install fail or did my shell miss openclaw?",
+    "intro": "the default macos, linux and windows installers use global npm.[^3] the prefix tells you where to look. finding the file there tells you which fix to try first. even if npm reported success, look back for a warning about blocked scripts.[^1][^5]\n\n**chose git in the installer?** skip the npm prefix. look for `~/.local/bin/openclaw` on macos or linux, or `%USERPROFILE%\\.local\\bin\\openclaw.cmd` on windows.[^commands.openclaw-install-errors.git_unix_path][^commands.openclaw-install-errors.git_windows_path]",
+    "cols": [
+      "what you see",
+      "where to look",
+      "what to fix first"
+    ],
+    "rows": [
+      {
+        "label": "`openclaw: command not found`",
+        "cells": [
+          "macos or linux. compare `echo \"$PATH\"` with the folder containing `openclaw`",
+          "if `<npm-prefix>/bin` is missing from the output, add it to your shell startup file"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`openclaw is not recognized`",
+        "cells": [
+          "windows. look for `openclaw.cmd` in the folder from `npm config get prefix`",
+          "add that folder to your user `PATH` and reopen powershell"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "`npm error spawn git`",
+        "cells": [
+          "windows. see whether git for windows is installed and on `PATH`",
+          "make git available, reopen powershell and retry the installer"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "`EACCES`",
+        "cells": [
+          "linux. see whether root owns the folder from `npm prefix -g`",
+          "use a node version manager or a global folder you own"
+        ],
+        "src": [
+          3,
+          9
+        ]
+      },
+      {
+        "label": "scripts blocked by `allowScripts`",
+        "cells": [
+          "run `npm -v` to find your npm version",
+          "allow the openclaw package's install scripts when you retry"
+        ],
+        "src": [
+          4,
+          8
+        ]
+      },
+      {
+        "label": "`ENOSPC` during an update",
+        "cells": [
+          "look at the disks holding npm's global folder and cache",
+          "free space on the affected disk before retrying"
+        ],
+        "src": [
+          10
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i get zsh or bash to find openclaw?",
+      "md": "**try npm's bin folder in your current terminal before editing a file.** `PATH` is the list of folders your shell searches for commands. on macos and linux, npm puts global commands one folder below the prefix.[^1]\n\nif `openclaw` is missing from `PATH`, `install.sh` prints the exact line to copy into your shell profile.[^commands.openclaw-install-errors.installer_path_line]\n\nif you found `openclaw` in npm's bin folder, run these two lines.[^commands.openclaw-install-errors.unix_path][^commands.openclaw-install-errors.verify_cli]\n\n```sh\nexport PATH=\"$(npm prefix -g)/bin:$PATH\"\nopenclaw --version\n```\n\n**a version appears.** copy only the `export` line into your shell's startup file. use `${ZDOTDIR:-$HOME}/.zshrc` for zsh or `~/.bashrc` for bash. open a new terminal or run `rehash` in zsh or `hash -r` in bash.[^commands.openclaw-install-errors.zsh_rehash][^commands.openclaw-install-errors.bash_hash_reset] then run `openclaw --version` again.[^1][^4]\n\n**still missing.** run `echo \"$PATH\"` and look for the prefix with `/bin` at the end. if it's already there, go back to the install output.[^1][^4]\n\n**it disappears in every new terminal.** if you use a node version manager, make sure your startup file loads it. if the installer printed `nvm use <version>`, run that command in each new terminal where openclaw is missing. it switches node for that session only. the installer keeps your default node version.[^1][^3]"
+    },
+    {
+      "h": "why can't powershell find openclaw or git?",
+      "md": "**if windows can't find openclaw, add npm's folder itself to your user `PATH`.** get the folder name in powershell.[^commands.openclaw-install-errors.windows_path]\n\n```powershell\nnpm config get prefix\n```\n\nopen **Settings → System → Environment Variables**. add the printed folder to your user `PATH`. it's usually `%AppData%\\npm`. leave off `\\bin` and reopen powershell.[^1][^6]\n\n**if powershell blocks `openclaw.ps1`,** it found the command. leave the execution policy alone. for the default npm folder, ask the command file beside it for the version.[^commands.openclaw-install-errors.windows_cmd]\n\n```powershell\n& \"$env:APPDATA\\npm\\openclaw.cmd\" --version\n```\n\nif the error names a different folder, use the `openclaw.cmd` in that folder.[^2]\n\n**if npm says `spawn git`,** a dependency can need git even during an npm install. install **Git for Windows**, make sure `git` is on `PATH`, reopen powershell and retry the installer.[^commands.openclaw-install-errors.windows_git][^3]"
+    },
+    {
+      "h": "how do i fix an npm permissions error on linux?",
+      "md": "**give npm a global folder your account can write to.** npm recommends a node version manager. if you already use nvm, the openclaw installer can use its copy of node.[^9][^3]\n\nwithout nvm, rerunning `install.sh` can switch an unwritable npm prefix to `~/.npm-global` and update your shell profile.[^commands.openclaw-install-errors.linux_prefix_repair]\n\nfor a fresh linux install without a version manager, these commands change where npm puts global packages for your account.[^commands.openclaw-install-errors.eacces][^1]\n\n```sh\nmkdir -p \"$HOME/.npm-global\"\nnpm config set prefix \"$HOME/.npm-global\"\nexport PATH=\"$HOME/.npm-global/bin:$PATH\"\n```\n\nsave the last line in your zsh or bash startup file. run `npm prefix -g` again and look for `.npm-global` at the end. then retry the install without `sudo` using the command for your npm version below.[^1][^9]\n\nif an existing install failed during an update, first make sure you're using the account that installed it.[^10]"
+    },
+    {
+      "h": "which version of node does openclaw need?",
+      "md": "**use node 26.15.1 or newer on the 26.x line, or 24.24.0 or newer on 24.x.** those releases include security fixes that the minimum versions lack.[^commands.openclaw-install-errors.security_versions]\n\nrun both commands in the terminal where the install failed.[^8]\n\n```sh\nnode -v\nnpm -v\n```\n\nopenclaw accepts node 24 starting at 24.16.0 and node 26 starting at 26.1.0. node 22, 23 and 25 are unsupported.[^commands.openclaw-install-errors.node_versions][^commands.openclaw-install-errors.unsupported_node]\n\navoid node 26 releases before 26.15.1. a critical `JSON.parse` flaw can let a remote attacker crash the process or run code.[^commands.openclaw-install-errors.node_security_bug][^7]\n\nif node is missing, the standard installer provides node 26 on macos or node 24 on linux. if you already use fnm, you can install and select node 26 yourself.[^1]\n\n```sh\nfnm install 26\nfnm use 26\n```\n\none catch. `openclaw --version` can work on an unsupported node starting with node 22. running the gateway still needs a supported version. if you upgraded node while the gateway was running, [restart the gateway](/guides/restart-openclaw) to pick up the change.[^3][^7]"
+    },
+    {
+      "h": "why did npm report success if openclaw still won't run?",
+      "md": "**npm 12 can exit with code `0` and leave openclaw partly installed.** look for a warning that scripts are `blocked because they are not covered by allowScripts`.[^commands.openclaw-install-errors.npm12_incomplete][^4]\n\nallowing install scripts lets the package run code on your computer. limit that permission to openclaw. `npm approve-scripts openclaw` doesn't work for a global install.[^4]\n\n**npm 12 or npm 11.16 and later on the 11.x line.** retry with permission for this package.[^commands.openclaw-install-errors.npm_scripts_blocked]\n\n```sh\nnpm install -g openclaw@latest --allow-scripts=openclaw\n```\n\n**npm 11.15 and earlier.** use the install command without the scripts option.[^commands.openclaw-install-errors.legacy_npm]\n\n```sh\nnpm i -g openclaw@latest\n```\n\nopen a new terminal and run `openclaw --version` to verify the install. if a version appears and you haven't set up openclaw yet, continue with [first-time setup](/guides/openclaw-tutorial).[^4]"
+    },
+    {
+      "h": "how do i see why the openclaw installer failed?",
+      "md": "**rerun the installer with more detail and look for the npm error that names the problem.** openclaw's installer guides give no specific meaning for `170/3`. look for a message about scripts, permissions or git before choosing a fix.[^3][^6]\n\nthese commands download and run a remote script. only run them if you trust the source. on an existing install, a rerun updates openclaw, keeps your configuration, applies doctor repairs and restarts a running gateway.[^commands.openclaw-install-errors.installer_rerun][^commands.openclaw-commands.doctor]\n\n**macos, linux or wsl2.** the verbose option shows the shell commands and more npm output.[^commands.openclaw-install-errors.verbose_rerun][^6]\n\n```sh\ncurl -fsSL --proto '=https' --tlsv1.2 https://openclaw.ai/install.sh | bash -s -- --verbose\n```\n\n**windows with powershell 5 or later.** the installer has no verbose switch. these lines turn tracing on, run the installer without onboarding, then turn tracing off.[^3]\n\n```powershell\nSet-PSDebug -Trace 1\n& ([scriptblock]::Create((iwr -useb https://openclaw.ai/install.ps1))) -NoOnboard\nSet-PSDebug -Trace 0\n```\n\nremove credentials and personal details before sharing the output. if a fresh install opens setup, **Quick start** gives the agent full access. it can run commands on your computer without asking. choose **Custom setup** to [review access first](/guides/is-openclaw-safe).[^13][^14]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "what if i used install-cli.sh instead of the regular installer?",
+      "a": "that installer keeps openclaw under `~/.openclaw` by default. add `export PATH=\"$HOME/.openclaw/bin:$PATH\"` to `~/.zshrc` or `~/.bashrc` and open a new terminal. if you chose a different prefix, use the line the installer printed.[^commands.openclaw-install-errors.local_bin]"
+    },
+    {
+      "q": "why does the mac app work when my terminal can't find openclaw?",
+      "a": "the mac app includes its own command. the default profile puts it in `~/.openclaw/bin` and named profiles use `~/.openclaw-<profile>/bin`. open a new terminal after the first installation. if the app's bundled setup failed, choose **Retry setup**. installing a global command won't repair the bundled copy.[^11]"
+    },
+    {
+      "q": "why does my terminal show an older openclaw version than the gateway?",
+      "a": "you may have two installations. run `type -a openclaw node` on macos or linux. on windows, run `Get-Command openclaw -All` and `Get-Command node -All` to see the copies. put the newer openclaw installation first in `PATH` and verify the version again.[^15][^16]"
+    },
+    {
+      "q": "does openclaw send installation details by default?",
+      "a": "yes. openclaw's telemetry service receives daily update checks, installation counts and update outcomes by default. optional feature statistics start off. `openclaw telemetry off` stops feature statistics and installation counts. setting `update.checkOnStart: false` stops all gateway telemetry, including automatic update checks and installs.[^12]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw on node versions, shell startup files and npm folders",
+      "url": "https://docs.openclaw.ai/install/node",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on powershell script restrictions",
+      "url": "https://docs.openclaw.ai/platforms/windows",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw installer defaults, retries and windows tracing",
+      "url": "https://docs.openclaw.ai/install/installer",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw install commands and verification",
+      "url": "https://docs.openclaw.ai/install",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on incomplete installs with npm 12",
+      "url": "https://docs.openclaw.ai/install/updating",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw first-run fixes for missing git and installer errors",
+      "url": "https://docs.openclaw.ai/help/faq-first-run/quick-start",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw node compatibility and security fixes",
+      "url": "https://docs.openclaw.ai/install/node-compatibility",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on finding your node and npm versions",
+      "url": "https://docs.openclaw.ai/install/upstash",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "npm on permissions errors during global installs",
+      "url": "https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on npm error codes during updates",
+      "url": "https://docs.openclaw.ai/cli/update",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on the mac app's bundled terminal command",
+      "url": "https://docs.openclaw.ai/platforms/mac/bundled-gateway",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw telemetry defaults and controls",
+      "url": "https://docs.openclaw.ai/gateway/telemetry",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw first-run access choices",
+      "url": "https://docs.openclaw.ai/start/onboarding",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on default command permissions",
+      "url": "https://docs.openclaw.ai/gateway/security/trust-model",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on locating multiple installations",
+      "url": "https://docs.openclaw.ai/cli/update/repair-and-recovery",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on older commands after an update",
+      "url": "https://docs.openclaw.ai/gateway/troubleshooting/updates-and-rollbacks",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

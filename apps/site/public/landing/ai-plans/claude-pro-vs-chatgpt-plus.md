@@ -21,7 +21,7 @@ paying for a full year up front saves $40. [1] pick chatgpt plus for images or f
 | usage | the base amount (1x), per 5 hours and per week | a 5-hour limit and a weekly limit, shared with codex |
 | coding tool | claude code | codex: web, cli, ide and ios |
 | runs in dusk bot | yes, signed in to claude code | yes, signed in to codex |
-| last read | 28 dec 2026 | 28 dec 2026 |
+| last read | 29 dec 2026 | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -36,7 +36,7 @@ claude pro, one annual payment      $200
 
 for a course that runs from september through may, pay monthly. even if you need june for revisions, you break even.
 
-see also: [best ai subscription](https://dusk.bot/ai-plans/best-ai-subscription), [is claude pro worth it](https://dusk.bot/ai-plans/is-claude-pro-worth-it), [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
+see also: [best ai subscription](https://dusk.bot/ai-plans/best-ai-subscription), [is claude pro worth it](https://dusk.bot/ai-plans/is-claude-pro-worth-it)
 
 ## which plan lets me keep chatting when i hit the limit?
 
@@ -68,7 +68,7 @@ openai is rolling out a 5-hour limit and a weekly limit, shared with codex on ch
 
 for the shorter window, openai estimates 17 to 180 local codex messages on gpt-6.2 sol. a change across many files can use far more per message than a quick fix. [4]
 
-both tools run in a terminal. to compare claude code and codex, look at **usage** before and after a job you do every week.
+both tools run in a terminal. to compare [claude code and codex](https://dusk.bot/ai-plans/claude-code-vs-codex), look at **usage** before and after a job you do every week.
 
 ## is it worth paying for both subscriptions?
 
@@ -100,23 +100,23 @@ yes. if you cancel a monthly plan, you keep access through the paid period. if y
 
 ## sources
 
-1. [claude pricing](https://claude.com/pricing), checked 28 december 2026
-2. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
-3. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 28 december 2026
+1. [claude pricing](https://claude.com/pricing), checked 29 december 2026
+2. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
+3. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
 4. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
-5. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 28 december 2026
+5. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 29 december 2026
 6. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 7. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 8. [dusk bot docs: faq](https://dusk.bot/docs/faq)
-9. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
+9. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
 
 ## read next
 
+- [**is chatgpt plus worth $20 a month?** count only the time you save over free.](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
-- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
-- [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
+- [**perplexity vs chatgpt vs claude, which one should i pay for?** one subscription and a second app for free.](https://dusk.bot/vs/perplexity-vs-chatgpt-vs-claude)
+- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
+- [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
-- [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

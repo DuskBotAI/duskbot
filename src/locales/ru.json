@@ -6258,5 +6258,16 @@
   "giveFeedback.historyOneImage": "1 изображение",
   "giveFeedback.historyImages": "Изображений: {n}",
   "settings.docs.ws.showThisMac": "Показывать этот Mac в меню серверов",
-  "settings.docs.ws.showThisComputer": "Показывать этот компьютер в меню серверов"
+  "settings.docs.ws.showThisComputer": "Показывать этот компьютер в меню серверов",
+  "trialHold.title": "Ваш бесплатный пробный период на паузе.",
+  "trialHold.calm": "Ничего не потеряно. С вас ничего не списали.",
+  "trialHold.why": "Ваше облако много работало, пока ни один из ваших ботов не был занят, поэтому мы поставили его на паузу.",
+  "trialHold.kept": "Ваши боты, чаты и файлы в безопасности до {date}. Запустите тариф, чтобы сразу продолжить.",
+  "trialHold.keptPlain": "Ваши боты, чаты и файлы в безопасности до {date}.",
+  "trialHold.keptNoDate": "Ваши боты, чаты и файлы пока в безопасности.",
+  "trialHold.start": "Запустить мой тариф",
+  "trialHold.opened": "Завершите оформление в браузере. Облако вернётся само, как только тариф начнётся.",
+  "trialHold.wrong": "Думаете, это ошибка? Мы посмотрим.",
+  "trialHold.write": "Напишите нам",
+  "trialHold.mailSubject": "Мой пробный период на паузе"
 }

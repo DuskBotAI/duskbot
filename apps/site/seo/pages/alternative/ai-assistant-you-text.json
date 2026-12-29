@@ -12,8 +12,8 @@
     "ai assistant whatsapp",
     "personal ai assistant whatsapp"
   ],
-  "answer": "**poke is the quickest to text: imessage, whatsapp, telegram and rcs, free to start, nothing to install.** openclaw and hermes agent answer in telegram, whatsapp, discord and sms from a computer you run. dusk bot, a desktop app for ai bots, answers in telegram, discord, sms and email, and has its own phone app. it has no whatsapp or imessage. genspark claw offers cloud or local work.",
-  "updated": "2026-12-28",
+  "answer": "dusk bot, which we make, is a desktop app that gives you several ai coworkers to text, each with its own job and memory. text a dusk bot from its iphone or android app, telegram, discord, sms or email while your computer is on, or any time with dusk cloud.[^12][^21] it has no whatsapp or imessage. for those, poke is the quickest: free to start, nothing to install.[^1][^2] openclaw and hermes agent answer there too, with more setup.[^19][^20]",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
     "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
@@ -180,6 +180,10 @@
   },
   "method": "**choose how you want to talk and who keeps it running.** we make dusk bot. we read the product pages and docs on 12 november 2026.\n\nwe didn't run identical tasks, time message delivery or test every channel ourselves. use the channel and hosting rows to choose your first trial.",
   "sections": [
+    {
+      "h": "which app gives me several ai coworkers to text?",
+      "md": "**dusk bot, if each one needs its own job and memory.** you make the bots in a desktop app, pick an ai for each and text them from your phone.[^17] personal use on your computer costs $0.\n\npaired with your computer, the phone app works while that computer is on. with [dusk cloud](/docs/dusk-cloud) it works with the computer off.[^12] sms needs your own twilio number.[^21] for one assistant with no setup, poke is the simpler pick.[^1]"
+    },
     {
       "h": "if imessage is the requirement, start there",
       "md": "**want a contact in imessage? start with poke or openclaw.** poke lists apple messages, whatsapp, telegram and rcs.[^1] openclaw also lists imessage.[^4] compare their setup and hosting before choosing.\n\ndusk bot has no imessage. on iphone it has an app in the app store. on android, download the .apk from [our download page](/download). it isn't on google play yet. both tell you when a reply or a question arrives.[^12]\n\nif imessage decides it for you, read the [poke comparison](/alternatives/poke)."

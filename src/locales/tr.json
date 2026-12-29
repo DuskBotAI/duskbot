@@ -5243,5 +5243,16 @@
   "giveFeedback.historyOneImage": "1 görsel",
   "giveFeedback.historyImages": "{n} görsel",
   "settings.docs.ws.showThisMac": "Bu Mac'i sunucu menüsünde göster",
-  "settings.docs.ws.showThisComputer": "Bu bilgisayarı sunucu menüsünde göster"
+  "settings.docs.ws.showThisComputer": "Bu bilgisayarı sunucu menüsünde göster",
+  "trialHold.title": "Ücretsiz denemeniz duraklatıldı.",
+  "trialHold.calm": "Hiçbir şey kaybolmadı. Sizden ücret alınmadı.",
+  "trialHold.why": "Botlarınızın hiçbiri çalışmazken Cloud'unuz yoğun çalışıyordu, bu yüzden onu duraklattık.",
+  "trialHold.kept": "Botlarınız, sohbetleriniz ve dosyalarınız {date} tarihine kadar güvende. Hemen devam etmek için planı başlatın.",
+  "trialHold.keptPlain": "Botlarınız, sohbetleriniz ve dosyalarınız {date} tarihine kadar güvende.",
+  "trialHold.keptNoDate": "Botlarınız, sohbetleriniz ve dosyalarınız şimdilik güvende.",
+  "trialHold.start": "Planımı başlat",
+  "trialHold.opened": "Tarayıcınızda tamamlayın. Plan başlayınca Cloud'unuz kendiliğinden geri gelir.",
+  "trialHold.wrong": "Bunun bir hata olduğunu mu düşünüyorsunuz? İnceleyelim.",
+  "trialHold.write": "Bize yazın",
+  "trialHold.mailSubject": "Ücretsiz denemem duraklatıldı"
 }

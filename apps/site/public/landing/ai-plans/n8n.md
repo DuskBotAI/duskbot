@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/n8n
 
 n8n cloud starter costs €24 a month for 2,500 workflow runs. pro starts at €60 a month for 10,000 runs. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/n8n#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/n8n#how-made)
 
 with yearly billing, starter works out to €20 a month and pro to €50. a four-step workflow uses one execution per run. community edition costs €0, and you pay for hosting. [2]
 
@@ -16,14 +16,16 @@ with yearly billing, starter works out to €20 a month and pro to €50. a four
 
 | plan | paid yearly | usage | last read |
 | --- | --- | --- | --- |
-| community (self-hosted) [2] | - | no limit from n8n; you pay for the server | 28 dec 2026 |
-| starter [1] [2] | €240 a year (€20 a month) | 2,500 workflow runs a month, any number of steps | 28 dec 2026 |
-| pro [1] [2] | €600 a year (€50 a month) | 10,000 workflow runs a month | 28 dec 2026 |
-| business (self-hosted) [1] [2] | €8,000 a year (€666.67 a month) | 40,000 workflow runs a month | 28 dec 2026 |
+| community (self-hosted) [2] | - | no limit from n8n; you pay for the server | 29 dec 2026 |
+| starter [1] [2] | €240 a year (€20 a month) | 2,500 workflow runs a month, any number of steps | 29 dec 2026 |
+| pro [1] [2] | €600 a year (€50 a month) | 10,000 workflow runs a month | 29 dec 2026 |
+| business (self-hosted) [1] [2] | €8,000 a year (€666.67 a month) | 40,000 workflow runs a month | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
 **a year of n8n starter or pro costs the same as 10 monthly payments.** pay monthly if you'll finish sooner. over a full year, you save €48 on starter or €120 on pro. n8n rounds that saving to 17%. [2]
+
+see also: [openclaw vs n8n](https://dusk.bot/vs/openclaw-vs-n8n)
 
 ## how many n8n executions do i need?
 
@@ -63,14 +65,14 @@ if you only need the spreadsheet row, zapier uses 600 tasks. that fits professio
 
 business costs more per run than pro, even before hosting. consider it if you need single sign-on, separate test and production environments, or version control with git. [2]
 
-see also: [hermes agent pricing](https://dusk.bot/ai-plans/hermes-agent), [openclaw cost](https://dusk.bot/ai-plans/openclaw)
+see also: [openclaw cost](https://dusk.bot/ai-plans/openclaw)
 
 ## does n8n charge per user or per step?
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| users and workflows [2] | "All plans include unlimited users and workflows and every integration." | 28 dec 2026 |
-| what a run is [2] | "monthly workflow executions, regardless of complexity." | 28 dec 2026 |
+| users and workflows [2] | "All plans include unlimited users and workflows and every integration." | 29 dec 2026 |
+| what a run is [2] | "monthly workflow executions, regardless of complexity." | 29 dec 2026 |
 
 **no. adding a teammate or a step won't use another execution.** to see how many runs you've used, look for production executions in n8n insights. the number of runs saved in your history can be lower because n8n removes older records. [2]
 
@@ -108,20 +110,20 @@ your workflows keep running, but n8n may charge for extra executions. if you use
 
 ## sources
 
-1. [n8n pricing](https://n8n.io/pricing/), checked 28 december 2026
-2. [n8n pricing](https://n8n.io/pricing/), checked 28 december 2026
-3. [zapier pricing](https://zapier.com/pricing), checked 28 december 2026
+1. [n8n pricing](https://n8n.io/pricing/), checked 29 december 2026
+2. [n8n pricing](https://n8n.io/pricing/), checked 29 december 2026
+3. [zapier pricing](https://zapier.com/pricing), checked 29 december 2026
 4. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 5. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 6. [dusk bot docs: dusk cloud](https://dusk.bot/docs/dusk-cloud)
 
 ## read next
 
+- [**how much does hermes agent cost per month?** what the server price leaves out.](https://dusk.bot/ai-plans/hermes-agent)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
+- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
-- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
-- [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
+- [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
+- [**what are the best notebooklm alternatives?** keep your files local and still get citations.](https://dusk.bot/alternatives/notebooklm)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

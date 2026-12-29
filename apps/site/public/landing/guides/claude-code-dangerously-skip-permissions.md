@@ -41,6 +41,8 @@ an edit to `.git/config` changes settings for your repository. because claude co
 | `plan` [1] | reads and some shell commands to explore the code | you or the reviewing model decide. if bypass is available, the edit can go through during planning |
 | `dontAsk` [1] [3] | project reads, some read-only commands and tools you approved in advance | claude code blocks the edit. by default it denies calls that would prompt |
 
+see also: [claude code sandbox](https://dusk.bot/guides/claude-code-sandbox), [restart claude code](https://dusk.bot/guides/restart-claude-code)
+
 ## why does claude code still ask in bypass mode?
 
 claude code still asks when a rule requires approval or it recognizes a command that could wipe a critical folder. [1]
@@ -55,8 +57,6 @@ to find out whether a rule caused the prompt, open the permissions panel inside 
 /permissions
 ```
 
-see also: [prompt injection](https://dusk.bot/glossary/prompt-injection)
-
 ## why does claude code refuse root or sudo?
 
 as root, a command could change system files before you see it. claude code refuses bypass as root or under `sudo` on linux and macos. that includes adding bypass to the mode switcher. [1] [9]
@@ -64,8 +64,6 @@ as root, a command could change system files before you see it. claude code refu
 if you see "--dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons", restart claude code from a regular account without `sudo`. [1]
 
 your laptop login can be a regular account while the dev container runs as root. in `devcontainer.json` make sure `remoteUser` names a non-root account. [4]
-
-see also: [openclaw safety](https://dusk.bot/guides/is-openclaw-safe)
 
 ## what are three safer ways to cut permission prompts?
 
@@ -159,11 +157,11 @@ if you [leave claude code running overnight](https://dusk.bot/run-claude-code-24
 
 ## read next
 
+- [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
+- [**what is the claude code harness?** how claude knew which line to change.](https://dusk.bot/guides/claude-code-harness)
+- [**which claude code rules can stop an edit?** a deny rule can stop a direct edit.](https://dusk.bot/guides/claude-code-rules)
+- [**which claude code settings file should i edit?** trace a setting back to its file.](https://dusk.bot/guides/claude-code-settings)
+- [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
-- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
-- [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
-- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

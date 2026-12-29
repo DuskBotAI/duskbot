@@ -1,0 +1,197 @@
+{
+  "path": "/guides/grok-not-working",
+  "type": "guide",
+  "title": "Grok not working? What to fix and when to wait",
+  "nav": "grok not working",
+  "h1": "why is grok not working?",
+  "description": "Is Grok down or did one chat stall? Match the error to a fix, pick up an unfinished reply and find out when your usage resets.",
+  "keyword": "grok not working",
+  "keywords": [
+    "grok not working",
+    "grok was unable to finish replying",
+    "grok not responding",
+    "grok not loading",
+    "why is grok not working"
+  ],
+  "answer": "check [our live grok status page](/is-grok-down) or the official [status.x.ai](https://status.x.ai) first.[^8] if there's an outage, wait for it to clear.[^2] save your long prompt in a note before you reload. if you see a wait card, let it resume.[^products.grok-usage.capacity_card] if you see a limit, check its reset time.[^products.grok-usage.limit_card] if only one long chat keeps stalling, try your question in a fresh chat.[^3]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "grok",
+    "troubleshooting",
+    "outages",
+    "usage limits",
+    "x"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/grok-high-demand",
+    "/is-grok-down",
+    "/guides/grok-login"
+  ],
+  "art": {
+    "props": [
+      "s-server",
+      "s-mobile"
+    ],
+    "bubble": "is it just me?",
+    "label": "Grok"
+  },
+  "og_line": "save your prompt before you reload.",
+  "sections": [
+    {
+      "h": "how do i pick up an unfinished reply?",
+      "md": "**keep the last complete sentence.** users report seeing “grok was unable to finish replying” in long chats and during outages.[^3] the message alone can't tell you which happened.[^3]\n\ngive it a moment. if you still see part of the reply, look for the option to retry or regenerate it.[^3] the message itself suggests trying later or picking a different model.[^3]\n\nif the same thread stalls again, copy the key details into a fresh chat.[^3] bring over your original question, any decisions you made and the last complete sentence. put this above your notes.\n\n```\npick up where the reply stopped. keep the decisions in my notes. write only the part after the last complete sentence. if you're missing a detail, ask for it first.\n```\n\nif the question involves several large files, split it into follow-ups.[^1] for example, ask for the delivery dates in each order first. then ask which orders arrive after the event."
+    },
+    {
+      "h": "why is grok not loading in the app or on the web?",
+      "md": "**start with the app or browser that failed.** spacexsi recommends these fixes for sign-in and activation problems.[^1]\n\n**in the grok app**\n\n1. restart the grok app.[^1] if it still won't open, look for an update and try the website in the meantime.[^2]\n2. if you can get into the app, log out. sign back in the same way you did when you subscribed.[^1][^6]\n3. clear the app cache if your device offers that option.[^1]\n4. still stuck? delete the app, install it again and sign in to the same account.[^1]\n\n**on the web**\n\n1. clear your browser cache.[^1][^3] clearing cookies can sign you out of x, so leave cookies unchecked if you only want to clear the cache.[^3]\n2. in chrome, open **Settings > Privacy and security > Clear browsing data**.[^3] select **Cached images and files**, choose a time range and click **Clear data**.[^3]\n3. open [grok.com](https://grok.com) in a private window in {{products.grok-troubleshooting.private_browsers}}.[^products.grok-troubleshooting.private_browsers] if it loads there, a browser extension could be interfering in your regular window.[^2]\n\nif the site opens but you can't get past the sign-in screen, follow the [grok login steps](/guides/grok-login) for your sign-in method."
+    },
+    {
+      "h": "when should i stop retrying?",
+      "md": "**use the exact reset time if you've spent your weekly allowance.**[^1] open **{{products.grok-usage.usage_path}}** on the web or your phone for {{products.grok-usage-meter.reset_details}}.[^1]\n\nfree chat and voice limits reset on their own schedule.[^products.grok-usage.free_tier_reset] you may still have free usage after your paid allowance runs out.[^1]\n\nbarely used chat? if you've unified your grok build account, look under **Cursor** for terminal and desktop usage.[^products.grok-usage-meter.unified_build_line] see [grok usage limits](/ai-plans/grok-limits) for what counts toward your weekly allowance.[^5]\n\nto stay within your included allowance, wait for the reset. further use can spend prepaid credits.[^5] if you turned on **Auto Top Up**, grok can buy more when your balance runs low.[^1]"
+    },
+    {
+      "h": "where do i report a grok problem?",
+      "md": "**if only x fails, contact x.** use its help center or message {{products.grok-troubleshooting.x_support}} on x.[^products.grok-troubleshooting.x_support] spacexsi provides grok inside x, but x runs its own service.[^1]\n\nfor a grok bug, open **Settings** in the app and choose **Report a Problem**.[^products.grok-troubleshooting.report_path] to reach a person, use the **Contact support** form in [grok help](https://grok.com/help/troubleshooting).[^4]\n\nspacexsi asks for your account email, platform, browser and operating system.[^1] send your account email through the private support form. never put it in a public post on x.\n\ninclude a screenshot or a conversation share link.[^1] crop out private details before you send a screenshot. read the conversation before sharing a link. only send it if you're comfortable sharing its contents with support and {{products.grok-troubleshooting.bug_recipients}}.[^products.grok-troubleshooting.bug_recipients]\n\ncopy this into the private support form and fill in the blanks.\n\n```\nmy grok account email is ___.\ni'm using grok on web / ios / android.\nmy browser and operating system are ___.\nwhen i ___, grok shows ___.\nin a new chat, ___.\nin a private window, ___.\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does grok ask me to upgrade when i already paid?",
+      "a": "first, sign in with {{products.grok-login.subscription_account}}.[^products.grok-login.subscription_account] if you bought through an app store, confirm the plan shows as active there and in grok.[^1] for a web purchase, review your grok billing details.[^1]\n\nif you used apple's hide my email, choose **{{products.grok-login.apple_relay}}**.[^products.grok-login.apple_relay] typing the relay address into the email field won't bring up the subscription.[^6]"
+    },
+    {
+      "q": "why does grok say “tap to retry” when i attach a file?",
+      "a": "look at the file size first.[^1] grok allows {{products.grok-uploads.file_limit}} for most documents, images, audio and code.[^products.grok-uploads.file_limit] limits can vary by platform and plan.[^1] try a smaller copy or convert a document to pdf or plain text.[^1]"
+    },
+    {
+      "q": "does leaving voice mode open use up my allowance?",
+      "a": "yes. on paid plans, an open voice call counts against weekly usage even while you're quiet.[^1] tap the **{{products.grok-voice.end_call_button}}** when you're done speaking.[^products.grok-voice.end_call_button]"
+    },
+    {
+      "q": "what if every chat fails but there's no outage listed?",
+      "a": "try grok.com and the app, or another browser or device.[^2] if both fail and you see no limit or wait card, try switching from wi-fi to mobile data.[^7] if grok still won't respond, report the error to grok support.[^4] include the time it happened and what you tried."
+    }
+  ],
+  "sources": [
+    {
+      "label": "spacexsi's grok faq on app fixes, usage and support",
+      "url": "https://docs.grok.com/grok/faq.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "windows report on grok loading problems and high demand",
+      "url": "https://windowsreport.com/how-to-fix-grok-not-working-something-went-wrong-error/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grokipedia on user reports of unfinished replies and ways to resume",
+      "url": "https://grokipedia.com/page/Grok_Could_not_complete_reply_error",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok help on reporting a problem and contacting support",
+      "url": "https://grok.com/help/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi on weekly usage, reset times and additional charges",
+      "url": "https://docs.grok.com/x-subscription/usage-limits.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok help on account access and missing subscriptions",
+      "url": "https://grok.com/help/account-and-billing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "technipages on switching connections when grok returns errors",
+      "url": "https://www.technipages.com/how-to-fix-grok-ai-not-working/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the official grok and xai status page",
+      "url": "https://status.x.ai",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "is it grok or just me?",
+    "intro": "at capacity, grok shows a wait card that {{products.grok-usage.capacity_card}}.[^products.grok-usage.capacity_card] a usage limit card tells you {{products.grok-usage.limit_card}}.[^products.grok-usage.limit_card]",
+    "cols": [
+      "what you see",
+      "possible cause",
+      "what to do first"
+    ],
+    "rows": [
+      {
+        "label": "“grok was unable to finish replying”",
+        "cells": [
+          "a stalled thread or an outage",
+          "wait briefly, then retry"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "“high demand”",
+        "cells": [
+          "heavy traffic",
+          "let a wait card resume on its own.[^products.grok-usage.capacity_card] if the request failed, [wait a few minutes before retrying](/guides/grok-high-demand).[^2]"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "limit reached",
+        "cells": [
+          "a free limit or your paid weekly allowance",
+          "read the reset time on the card.[^products.grok-usage.limit_card] on a paid plan, open **{{products.grok-usage.usage_path}}**.[^1]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "blank page",
+        "cells": [
+          "a browser session problem",
+          "try a private window"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "app won't open",
+        "cells": [
+          "an outdated app",
+          "restart, then look for updates"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "only grok in x fails",
+        "cells": [
+          "an x app problem",
+          "reopen x and update it"
+        ],
+        "src": [
+          2
+        ]
+      }
+    ]
+  }
+}

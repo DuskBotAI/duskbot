@@ -22,8 +22,6 @@ ask it to flag questions the sheet can’t answer. if you need to assign new lea
 | 3:30 pm | looks for unanswered questions in gmail. a reply about parking can still leave the buyer waiting for the floor plan. |
 | 6 pm | flags overlapping showings and missing addresses. lists the gaps between tomorrow’s visits so you can plan the drive. |
 
-see also: [ecommerce](https://dusk.bot/for/ecommerce)
-
 ## the routines
 
 ### who’s still waiting for a reply?
@@ -99,6 +97,8 @@ with calendar write access, a bot on **Full access** can move a showing without 
 prices as of 28 december 2026.
 
 before closing your laptop, make sure dusk cloud has the latest fact sheet. its copy of your folder only updates while your computer is on. [8]
+
+see also: [ai for real estate agents](https://dusk.bot/guides/ai-for-real-estate-agents)
 
 ## does the buyer get both parking spaces?
 

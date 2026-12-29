@@ -42,6 +42,8 @@ pick claude to revise a report in word or trace a bug across files with claude c
 | large api requests [5] [7] | rates double for the whole request when the prompt reaches 200,000 tokens | same price across the whole 1 million token window |
 | coding hour with 50,000 tokens in and 15,000 out [5] [7] | $0.19 without caching | $0.50 without caching |
 
+see also: [opus 5 vs opus 4.8](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8), [claude code with openrouter](https://dusk.bot/guides/claude-code-openrouter)
+
 ## what does an hour of coding cost on each api?
 
 grok 4.7 costs $0.31 less in this example. [5] [7] opus 5.6 costs more for the output alone than grok charges for the whole hour. [5] [6]
@@ -69,8 +71,6 @@ runtime  1 hour × $0.08 per hour = $0.08
 total    $0.50 + $0.08 = $0.58
 ```
 
-see also: [deepseek api pricing](https://dusk.bot/ai-plans/deepseek)
-
 ## is claude better than grok for coding?
 
 if you already pay for claude, i'd start with claude code. every paid plan includes it, and coding draws on the same allowance as chat. [13] grok build makes sense if your work starts in jira or linear. you can assign tickets to cloud agents and review the pull requests they send back. [3]
@@ -96,8 +96,6 @@ if you're writing from a pdf, a long appendix can hide a chart from claude. in p
 ## how we checked
 
 we read the product guides and api price lists on 28 december 2026. the calculation holds token counts constant. a bug could take more turns to fix on one model, so the cheaper hour doesn't tell you which fix will cost less.
-
-see also: [kimi pricing](https://dusk.bot/ai-plans/kimi)
 
 ## questions
 
@@ -135,7 +133,7 @@ no. grok is the chat assistant. grok bot works on a cloud computer that keeps go
 14. [spacexsi docs: models](https://docs.grok.com/developers/models), checked 28 december 2026
 15. [grok: product page](https://grok.com/product/grok), checked 28 december 2026
 16. [claude help: upload files](https://support.claude.com/en/articles/8241126-upload-files-to-claude), checked 28 december 2026
-17. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 28 december 2026
+17. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 29 december 2026
 18. [grok docs: overview](https://docs.grok.com/grok/overview), checked 28 december 2026
 19. [claude help: get started](https://support.claude.com/en/articles/8114491-get-started-with-claude), checked 28 december 2026
 20. [grok: changelog](https://grok.com/product/grok/changelog), checked 28 december 2026

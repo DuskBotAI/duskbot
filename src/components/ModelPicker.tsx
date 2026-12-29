@@ -685,7 +685,6 @@ export function ModelPicker({
       onResetVariant={resetVariant}
       onDisconnect={mayChangeBot ? (instance, provider) => { close(false); setDisconnecting({ instance, provider }); } : undefined}
       scope={mayChangeBot ? { value: scope, onChange: setScope } : undefined}
-      where={state.config?.cloudHome ? t("model.picker.onCloud") : undefined}
       notConnected={connectRows.length > 0 ? { rows: connectRows, onConnect: connect } : undefined}
     />
   );

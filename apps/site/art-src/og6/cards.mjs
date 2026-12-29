@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { storyCard } from './stories.mjs';
 import { worldSvg, botSvg, rng } from './world.mjs';
 import { loadRecords, HUBS } from '../../seo/records.mjs';
 import { recordsAhead } from '../../seo/art/ahead.mjs';
@@ -285,7 +286,7 @@ for (const r of records) {
   const app = r.type === 'integration' ? r.app?.toolkit : r.type === 'action' ? r.action?.toolkit : null;
   const appRec = app && records.find((o) => o.type === 'integration' && o.app?.toolkit === app);
   const appName = appRec?.app?.name || r.art?.label || app;
-  const c = familyCard(family(r), { seed: r.path, app: app || r.path, logo: (appRec || r).art?.logo, appName, label: sides(r)?.join(' / ') || r.art?.label, props: r.art?.props?.length ? r.art.props : ['s-notebook'], title: shortTitle(r), line: r.og_line });
+  const c = storyCard(r, A) || familyCard(family(r), { seed: r.path, app: app || r.path, logo: (appRec || r).art?.logo, appName, label: sides(r)?.join(' / ') || r.art?.label, props: r.art?.props?.length ? r.art.props : ['s-notebook'], title: shortTitle(r), line: r.og_line });
   const id = sceneId(r.path); S[id] = c.html; META[id] = { seo: r.path, alt: c.alt };
 }
 // the hubs without a hand-set card

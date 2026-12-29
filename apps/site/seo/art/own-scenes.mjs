@@ -5,6 +5,11 @@
 import { stage, C } from './stage.mjs';
 import { house, pane, jar } from './pieces.mjs';
 import { PLANS } from './own-plans.mjs';
+import { CLAW_SCENES } from './claw-scenes.mjs';
+import { CODEX_SCENES } from './codex-scenes.mjs';
+import { GOOGLE_SCENES } from './google-scenes.mjs';
+import { DUELS } from './duel-scenes.mjs';
+import { DESKS } from './desk-scenes.mjs';
 import { WORK } from './work-scenes.mjs';
 import { SEARCHED } from './own-search.mjs';
 
@@ -309,7 +314,8 @@ export const OWN = {
   },
 };
 
-Object.assign(OWN, PLANS, SEARCHED, WORK);
+export const STORIES = { ...WORK, ...CLAW_SCENES, ...CODEX_SCENES, ...GOOGLE_SCENES, ...DUELS, ...DESKS };
+Object.assign(OWN, PLANS, SEARCHED, STORIES);
 
 // a price or a limit changes sooner than a picture is redrawn, so a bubble that carries one gives way to the scene's own words
 const words = (path, bubble) => (/[\d$€£¥%]/.test(bubble || '') ? OWN[path].say || '' : bubble || OWN[path].say || '');

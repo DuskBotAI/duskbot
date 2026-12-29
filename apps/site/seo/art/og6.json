@@ -578,8 +578,8 @@
  {
   "id": "for--customer-success-managers",
   "seo": "/for/customer-success-managers",
-  "alt": "an ai team for customer success managers: two pixel bots either side of a chart, on a hill under a blue pixel sky",
-  "hash": "c8f58d930b375102"
+  "alt": "customer reviews: a violet owl bot asks a customer about a rising login chart while the customer still types returns by hand on a red typewriter. a bubble says \"did it help?\"",
+  "hash": "fd45e478a9015967"
  },
  {
   "id": "for--ecommerce",
@@ -596,8 +596,8 @@
  {
   "id": "for--operations-managers",
   "seo": "/for/operations-managers",
-  "alt": "an ai team for operations managers: two pixel bots either side of a parcel, on a hill under a blue pixel sky",
-  "hash": "0e582a4044d8158d"
+  "alt": "short shipments: a blue bot driving a forklift with eight accepted cartons, a crushed ninth on hold and a dotted box where the tenth carton should be. a bubble says \"one carton short\"",
+  "hash": "15c5539b24e9e606"
  },
  {
   "id": "for--product-managers",
@@ -608,8 +608,8 @@
  {
   "id": "for--project-managers",
   "seo": "/for/project-managers",
-  "alt": "an ai team for project managers: two pixel bots either side of an alarm clock, on a hill under a blue pixel sky",
-  "hash": "95137dccbe0477ac"
+  "alt": "spot the delay: a missing bridge span marked blocked hangs above a gap between a waiting bot and the folder it needs. a bubble says \"which date moved?\"",
+  "hash": "a89f617a6fa69adf"
  },
  {
   "id": "for--real-estate-agents",
@@ -626,8 +626,8 @@
  {
   "id": "for--sales",
   "seo": "/for/sales",
-  "alt": "an ai team for sales reps: two pixel bots either side of a receipt, on a hill under a blue pixel sky",
-  "hash": "83b0ef0145a3053b"
+  "alt": "after the sales call: a pink cat bot sorts notes from a desk phone into two separate trays for what the buyer asked and what both sides agreed. a bubble says \"did we agree to that?\"",
+  "hash": "ce7375262485513d"
  },
  {
   "id": "for--small-business-owners",
@@ -1430,8 +1430,8 @@
  {
   "id": "guides--claude-code-modes",
   "seo": "/guides/claude-code-modes",
-  "alt": "claude code modes: three pixel bots in a line, heading for a big button, on a hill under a blue pixel sky",
-  "hash": "a9f6a02824044418"
+  "alt": "claude code modes: an orange bot at a Claude Code mixing desk with three sliders labelled manual, plan and auto, beside a shield. a bubble says \"who approves this edit?\"",
+  "hash": "11baf438f16c7c4f"
  },
  {
   "id": "guides--claude-code-new-line",
@@ -1844,8 +1844,8 @@
  {
   "id": "guides--codex-api-key",
   "seo": "/guides/codex-api-key",
-  "alt": "codex api key: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
-  "hash": "cc86058d52932b0b"
+  "alt": "codex login or api key?: a pink bear bot beside a large account selector with its lever pointing to the ChatGPT plan instead of the key for an API bill. a bubble says \"which account pays?\"",
+  "hash": "6eebf97768b0f8de"
  },
  {
   "id": "guides--codex-app-mac-linux",
@@ -1868,8 +1868,8 @@
  {
   "id": "guides--codex-automations",
   "seo": "/guides/codex-automations",
-  "alt": "codex automations: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
-  "hash": "328638d6d5b4509d"
+  "alt": "codex automations: a train at sunrise with a clock on its engine and a blue cat bot looking back at two folders in wagons marked local and worktree. a bubble says \"which folder at dawn?\"",
+  "hash": "e6517e7649f53d30"
  },
  {
   "id": "guides--codex-chrome-extension",
@@ -1898,8 +1898,8 @@
  {
   "id": "guides--codex-exec",
   "seo": "/guides/codex-exec",
-  "alt": "codex exec: three pixel bots in a line, heading for an open notebook, on a hill under a blue pixel sky",
-  "hash": "c8ca94b3465c7a4b"
+  "alt": "codex exec: an orange rabbit bot watches a printer produce one sheet marked answer beside a long perforated roll of events. a bubble says \"one answer or events?\"",
+  "hash": "8d96388f867b4146"
  },
  {
   "id": "guides--codex-hooks",
@@ -1988,8 +1988,8 @@
  {
   "id": "guides--codex-worktrees",
   "seo": "/guides/codex-worktrees",
-  "alt": "codex worktrees: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
-  "hash": "b06e7d465e6c9c51"
+  "alt": "codex worktrees: the trunk of a tree marked git history branches into a local folder and a separate worktree where a blue bot has the patch. a bubble says \"where did my fix go?\"",
+  "hash": "ebb06a721c194e05"
  },
  {
   "id": "guides--copilot-for-powerpoint",
@@ -2072,14 +2072,14 @@
  {
   "id": "guides--gemini-api-key",
   "seo": "/guides/gemini-api-key",
-  "alt": "gemini api key: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
-  "hash": "3f9816269ac0ef60"
+  "alt": "your gemini api key: a gold key and a pink key plug into the same project spending meter beside a coin purse and a purple cat bot. a bubble says \"which project pays?\"",
+  "hash": "e52539f2b139821b"
  },
  {
   "id": "guides--gemini-cli-migration",
   "seo": "/guides/gemini-cli-migration",
-  "alt": "move from gemini cli: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
-  "hash": "fca2fa1eed27168c"
+  "alt": "leaving gemini cli: a cable car carries a folder marked skills across the water to Antigravity CLI while GEMINI.md stays on the bank with a blue rabbit bot. a bubble says \"which files move?\"",
+  "hash": "bf0241683e3ec632"
  },
  {
   "id": "guides--gemini-gems",
@@ -2090,8 +2090,8 @@
  {
   "id": "guides--gemini-gmail",
   "seo": "/guides/gemini-gmail",
-  "alt": "gemini and gmail: three pixel bots in a line, heading for a mailbox, on a hill under a blue pixel sky",
-  "hash": "0a49c9362fa8e49a"
+  "alt": "ask gemini about gmail: a plane flies from a mailbox over two flight notices marked booked and changed, and a blue bot examines the newer one with a magnifier. a bubble says \"the newer email?\"",
+  "hash": "506cad44d0992fa5"
  },
  {
   "id": "guides--gemini-in-google-messages",
@@ -2102,8 +2102,8 @@
  {
   "id": "guides--gemini-mac-app",
   "seo": "/guides/gemini-mac-app",
-  "alt": "gemini for mac: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
-  "hash": "bfc6d0cb1a6f1b5f"
+  "alt": "gemini on your mac: an orange bot looks at overlapping list and chart windows above giant option and space keys, the Gemini shortcut on Mac. a bubble says \"which window?\"",
+  "hash": "1fd526780f775d43"
  },
  {
   "id": "guides--gemini-scheduled-actions",
@@ -2462,8 +2462,8 @@
  {
   "id": "guides--openclaw-backup",
   "seo": "/guides/openclaw-backup",
-  "alt": "openclaw backup: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
-  "hash": "9928ced863f966a4"
+  "alt": "back up openclaw: an orange bear bot inspects a blue .tar.gz suitcase holding a key, folder and notes before the move to another computer. a bubble says \"what made the trip?\"",
+  "hash": "effdfced2f5e09c9"
  },
  {
   "id": "guides--openclaw-browser-relay",
@@ -2504,8 +2504,8 @@
  {
   "id": "guides--openclaw-cron-jobs",
   "seo": "/guides/openclaw-cron-jobs",
-  "alt": "openclaw cron jobs: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
-  "hash": "c5b513526fd45043"
+  "alt": "openclaw cron jobs: a label printer with a calendar set to monday at 9:00, a gold envelope on the way to the mailbox by a waiting green bot. a bubble says \"did it arrive?\"",
+  "hash": "963c938cad8e11e4"
  },
  {
   "id": "guides--openclaw-discord",
@@ -4148,8 +4148,8 @@
  {
   "id": "use-cases--contract-renewal-tracker",
   "seo": "/use-cases/contract-renewal-tracker",
-  "alt": "contract renewals, handed to a bot: an orange pixel bot with an alarm clock, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "4ae1d27909c5e2ea"
+  "alt": "contract renewals: an orange cat bot beside three desk calendars, with the notice deadline of january 15 enlarged between the january 4 review and march 1 renewal. a bubble says \"when is notice due?\"",
+  "hash": "f7b9885931046dfe"
  },
  {
   "id": "use-cases--crm-updates",
@@ -4172,8 +4172,8 @@
  {
   "id": "use-cases--data-analysis",
   "seo": "/use-cases/data-analysis",
-  "alt": "weekly order counts, handed to a bot: an indigo pixel bot with a receipt, another bot looking on, on a hill under a blue pixel sky",
-  "hash": "adb6176e49c2b751"
+  "alt": "counting orders: two weekly spreadsheets with the same rows side by side, a green bot looking at the one red bar that grew. a bubble says \"same order twice?\"",
+  "hash": "1d0894d6a3e38fb7"
  },
  {
   "id": "use-cases--email-triage",
@@ -4382,8 +4382,8 @@
  {
   "id": "vs--codex-vs-gemini-cli",
   "seo": "/vs/codex-vs-gemini-cli",
-  "alt": "codex vs gemini cli: a coral pixel bot beside tiles saying Codex and Gemini CLI, on a hill under a blue pixel sky",
-  "hash": "03a4c8ab27ed90ae"
+  "alt": "codex vs gemini cli: a cat and a rabbit read the same open AGENTS.md manual, with the matching instruction highlighted on both the Codex and Gemini CLI pages. a bubble says \"which rules loaded?\"",
+  "hash": "3afa6f10c8c1e420"
  },
  {
   "id": "vs--copilot-cli-vs-claude-code",
@@ -4484,8 +4484,8 @@
  {
   "id": "vs--grok-bot-vs-cursor",
   "seo": "/vs/grok-bot-vs-cursor",
-  "alt": "grok bot vs cursor: a blue pixel bot beside tiles saying Grok Bot and Cursor, on a hill under a blue pixel sky",
-  "hash": "7ebba5e29903011b"
+  "alt": "grok bot vs cursor: an orange bot reviews two frames of a checkout bug recording. the parcel in the shopping cart disappears in the next frame. a bubble says \"can you reproduce it?\"",
+  "hash": "7b736d4e3844ce4d"
  },
  {
   "id": "vs--grok-bot-vs-grok",
@@ -4628,8 +4628,8 @@
  {
   "id": "vs--openclaw-vs-chatgpt-agent",
   "seo": "/vs/openclaw-vs-chatgpt-agent",
-  "alt": "openclaw vs chatgpt agent: a purple pixel bot beside tiles saying OpenClaw and ChatGPT, on a hill under a blue pixel sky",
-  "hash": "25dba35a58b694e0"
+  "alt": "openclaw vs chatgpt agent: a night owl waits by a phone while a single lime seat lights up on the box office seating chart under a crescent moon. a bubble says \"where’s my alert?\"",
+  "hash": "06ee5ee3e23f5267"
  },
  {
   "id": "vs--openclaw-vs-claude",
@@ -4688,8 +4688,8 @@
  {
   "id": "vs--openclaw-vs-zapier",
   "seo": "/vs/openclaw-vs-zapier",
-  "alt": "openclaw vs zapier: a blue pixel bot beside tiles saying OpenClaw and Zapier, on a hill under a blue pixel sky",
-  "hash": "bf0d0742925c8641"
+  "alt": "openclaw vs zapier: a yellow bot watches one flagged spreadsheet row pass through blue rollers and emerge as a pair of identical chat alerts. a bubble says \"post it twice?\"",
+  "hash": "ab7f57ad6c2c5c7a"
  },
  {
   "id": "vs--opencode-vs-cursor",

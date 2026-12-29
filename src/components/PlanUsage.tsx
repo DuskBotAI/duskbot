@@ -11,14 +11,14 @@ import { friendlyError } from "@/lib/plain-error";
 import { ArtState } from "./ui/Art";
 import { shownShare, useUsageDisplay, type UsageDisplay } from "@/lib/usage-display";
 
-interface PlanWindow {
+export interface PlanWindow {
   available: boolean;
   remainingPercent: number | null;
   usedPercent: number | null;
   resetsAt: string | null;
 }
 
-interface PlanExtra {
+export interface PlanExtra {
   label: string;
   remainingPercent: number;
   usedPercent: number;
@@ -26,12 +26,12 @@ interface PlanExtra {
   spend?: PlanSpend;
 }
 
-interface PlanModelUsage {
+export interface PlanModelUsage {
   name: string;
   windows: PlanExtra[];
 }
 
-interface PlanProvider {
+export interface PlanProvider {
   id: string;
   name: string;
   driver: string;
@@ -44,7 +44,7 @@ interface PlanProvider {
   models?: PlanModelUsage[];
 }
 
-interface PlanUsageReport {
+export interface PlanUsageReport {
   fetchedAt: string;
   providers: PlanProvider[];
 }

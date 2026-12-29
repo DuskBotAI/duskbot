@@ -19,6 +19,7 @@ const SETTING_ROWS: readonly SettingRow[] = [
   { id: "people", titleKey: "settings.section.people", paneKey: "settings.pane.advanced", icon: "person-add", target: "people" },
   { id: "backups", titleKey: "settings.section.backups", paneKey: "settings.pane.advanced", icon: "database", target: "backups" },
   { id: "skills", titleKey: "settings.section.skills", paneKey: "settings.pane.advanced", icon: "skills", target: "skills" },
+  { id: "usage-monitor", titleKey: "settings.usage.monitor", paneKey: "settings.pane.advanced", icon: "chart-bars", target: "usageMonitor" },
   { id: "archived", titleKey: "settings.advanced.bots.archived", paneKey: "settings.pane.advanced", icon: "archive", target: "advanced" },
 ];
 

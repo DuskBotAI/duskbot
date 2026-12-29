@@ -45,6 +45,7 @@ vi.mock("./OrganizationSettings", () => ({ OrganizationSettings: marker("organiz
 vi.mock("./PeopleSection", () => ({ PeopleSection: marker("people") }));
 vi.mock("./ActivitySection", () => ({ ActivitySection: marker("activity") }));
 vi.mock("./UsageSection", () => ({ UsageSection: marker("usage") }));
+vi.mock("./usage/UsageMonitor", () => ({ UsageMonitor: marker("usageMonitor") }));
 vi.mock("./McpServersPanel", () => ({ McpServersPanel: marker("mcp") }));
 vi.mock("./SkillsSection", () => ({ SkillsSection: marker("skills") }));
 vi.mock("./LoginsSettings", () => ({ LoginsSettings: marker("logins"), VaultNewItem: () => null }));
@@ -136,7 +137,7 @@ describe("Settings, drawn as Grok Bot's", () => {
       "advancedModelName:false", "advancedTurnUsage:false", "advancedStopStep:false", "advancedStopInComposer:false", "advancedTrace:false", "advancedTurnTiming:false", "acpPlanLines:false"]);
     expect([...html.matchAll(/data-settings-open="([^"]+)"/g)].map((match) => match[1])).toEqual([]);
     expect([...html.matchAll(/data-settings-advanced="([^"]+)"/g)].map((match) => match[1]))
-      .toEqual(["apps", "team", "data"]);
+      .toEqual(["apps", "team", "data", "usageMonitor"]);
     expect(markers(html)).toEqual([]);
     expect(html).not.toContain("data-settings-back");
   });
@@ -146,6 +147,11 @@ describe("Settings, drawn as Grok Bot's", () => {
     expect(current(html)).toBe("advanced");
     expect(title(html)).toBe("Apps and tools");
     expect(html).toContain('aria-label="Back to advanced"');
+    const monitor = open("usageMonitor");
+    expect(current(monitor)).toBe("advanced");
+    expect(title(monitor)).toBe("Usage monitor");
+    expect(markers(monitor)).toEqual(["usageMonitor"]);
+    expect(monitor).toContain('aria-label="Back to advanced"');
   });
 
   it("gives providers and keys their own Models pane, with Jev set up in the group chat instead", () => {
@@ -259,7 +265,7 @@ describe("where every section lives now", () => {
   const every: AppSettingsSection[] = [
     "general", "desktopWorkspaces", "organization", "cloudAccount", "appearance", "experimental", "connections", "engines",
     "companion", "remote", "computer", "logins", "usage", "people", "botAccess", "activity", "backups", "skills", "import", "updates",
-    "texting", "permissions", "advanced", "apps", "looks", "bots", "data", "builder", "about", "voice",
+    "texting", "permissions", "advanced", "apps", "looks", "bots", "data", "builder", "about", "voice", "usageMonitor",
   ];
 
   it("lands every old and new deep link on a pane, and Advanced's on a page", () => {

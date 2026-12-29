@@ -5,12 +5,13 @@ import type { LocaleKey } from "@/locales";
 import type { Action, AppSettingsSection } from "@/state/store";
 import type { IconName } from "@/components/Icon";
 
-export type AdvancedPage = "apps" | "team" | "data";
+export type AdvancedPage = "apps" | "team" | "data" | "usageMonitor";
 
 export const ADVANCED_PAGES: ReadonlyArray<{ id: AdvancedPage; icon: IconName; sections: AppSettingsSection[] }> = [
   { id: "apps", icon: "plug", sections: ["apps", "skills", "builder", "experimental"] },
   { id: "team", icon: "building", sections: ["organization", "people"] },
   { id: "data", icon: "database", sections: ["data", "backups"] },
+  { id: "usageMonitor", icon: "chart-bars", sections: ["usageMonitor"] },
 ];
 
 export type SettingsPane = "general" | "voice" | "artifacts" | "texting" | "computer" | "permissions" | "vault" | "models" | "bots" | "usage" | "updates" | "advanced";

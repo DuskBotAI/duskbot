@@ -563,6 +563,7 @@ export class RuntimeCoordinator implements Coordinator {
         const groups = new Set<string>();
         const threads = new Set<string>();
         for (const row of rows) {
+          if (isTerminal(row)) host.assignmentEnded?.(row.id);
           const groupId = row.assignee.destination.groupId;
           if (groupId) groups.add(groupId); else threads.add(row.assignee.destination.threadId);
         }

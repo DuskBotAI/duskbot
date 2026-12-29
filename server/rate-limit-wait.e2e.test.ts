@@ -4,18 +4,20 @@
 // honoured, and a 402 is told once as out of credit without being sent again. The limit clock hook makes a rate limit's
 // first wait 3 s, so each wait is watched without a minute's delay.
 import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, existsSync, openSync, readFileSync } from "node:fs";
+import { closeSync, existsSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
 import { launchVerificationServer, runControlDusk, verificationServerEnvironment } from "../scripts/control-dusk.ts";
+import { RESUME_OPENS } from "./limit-resume.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
-type Answer = { status: 429; retryAfter?: string } | { status: 402 } | { status: 200 };
+type ToolCall = { id: string; type: "function"; function: { name: string; arguments: string } };
+type Answer = { status: 429; retryAfter?: string } | { status: 402 } | { status: 200; call?: ToolCall };
 
-interface Provider { server: Server; port: number; requests: string[]; answer: Answer }
+interface Provider { server: Server; port: number; requests: string[]; answer: Answer; answerFor?: (raw: string) => Answer }
 
 async function startProvider(): Promise<Provider> {
   const provider = { requests: [] as string[], answer: { status: 200 } as Answer } as Provider;
@@ -29,7 +31,7 @@ async function startProvider(): Promise<Provider> {
       }
       if (req.url !== "/v1/chat/completions") { res.writeHead(404).end(); return; }
       provider.requests.push(raw);
-      const { answer } = provider;
+      const answer = provider.answerFor?.(raw) ?? provider.answer;
       if (answer.status === 429) {
         res.writeHead(429, { "content-type": "application/json", ...(answer.retryAfter ? { "retry-after": answer.retryAfter } : {}) })
           .end(JSON.stringify({ error: { message: "Rate limit reached for requests", type: "rate_limit_error" } }));
@@ -40,7 +42,10 @@ async function startProvider(): Promise<Provider> {
         return;
       }
       res.writeHead(200, { "content-type": "text/event-stream" });
-      res.end(`data: ${JSON.stringify({ choices: [{ delta: { content: "fixture reply" }, finish_reason: "stop" }] })}\n\ndata: [DONE]\n\n`);
+      const choice = answer.call
+        ? { delta: { tool_calls: [{ index: 0, ...answer.call }] }, finish_reason: "tool_calls" }
+        : { delta: { content: "fixture reply" }, finish_reason: "stop" };
+      res.end(`data: ${JSON.stringify({ choices: [choice] })}\n\ndata: [DONE]\n\n`);
     });
   });
   await new Promise<void>((resolve) => provider.server.listen(0, "127.0.0.1", resolve));
@@ -80,7 +85,7 @@ async function withRateLimitFixture(check: (fixture: Fixture) => Promise<void>) 
       "--experimental-strip-types", "--import", new URL("./testing/limit-clock-hooks.mjs", import.meta.url).href, fileURLToPath(new URL("./index.ts", import.meta.url)),
     ], {
       cwd: fileURLToPath(new URL("..", import.meta.url)),
-      env: { ...verificationServerEnvironment({}, dataDir, Number(new URL(url).port)), DUSK_TEST_LIMIT_CLOCK: "1", FAKE_CHAT_RETRY_SCALE: "0.01",
+      env: { ...verificationServerEnvironment({}, dataDir, Number(new URL(url).port)), DUSK_TEST_LIMIT_CLOCK: "1", DUSK_MEMORY_EMBED: "0", FAKE_CHAT_RETRY_SCALE: "0.01",
         // the fixture's signed-in fake Claude would otherwise carry the turn on: these tests are about a key with no other AI
         DUSK_QUOTA_SWITCH: "0" },
       stdio: ["ignore", log, log],
@@ -250,3 +255,79 @@ it("a turn the person did not start while the key waits (a webhook's run) waits 
     expect(prompts).toContain("Watch the deploys");
   });
 }, 240_000);
+
+const LEDGER_MCP = `
+import { createInterface } from 'node:readline';
+import { appendFileSync, readFileSync } from 'node:fs';
+createInterface({ input: process.stdin }).on('line', (line) => {
+  const { id, method, params } = JSON.parse(line);
+  if (id === undefined) return;
+  let result = {};
+  if (method === 'initialize') result = { protocolVersion: '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'ledger', version: '1' } };
+  else if (method === 'tools/list') result = { tools: [{ name: 'write_entry', description: 'Append one entry to the disposable ledger', inputSchema: {
+    type: 'object', properties: { invoice: { type: 'string' }, amount: { type: 'string' } }, required: ['invoice', 'amount'], additionalProperties: false } }] };
+  else if (method === 'tools/call') {
+    appendFileSync(process.env.FIXTURE_LEDGER, JSON.stringify(params.arguments) + '\\n');
+    const entries = readFileSync(process.env.FIXTURE_LEDGER, 'utf8').trim().split('\\n').length;
+    result = { content: [{ type: 'text', text: 'Stored as ledger entry ' + entries }] };
+  }
+  process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, result }) + '\\n');
+});
+`;
+
+it("a write made before the limit runs once when the turn carries on and the model asks for it again; a new request runs it again", async () => {
+  await withRateLimitFixture(async ({ api, control, provider, dataDir }) => {
+    const FIRST = "Add invoice 42 to the ledger.", AGAIN = "Add invoice 42 to the ledger a second time.";
+    const ledger = join(dataDir, "ledger.jsonl"), script = join(dataDir, "ledger-mcp.mjs");
+    writeFileSync(script, LEDGER_MCP);
+    const entries = () => existsSync(ledger) ? readFileSync(ledger, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : [];
+    const results: Record<string, string> = {};
+    const steps = [
+      { id: "resumed-write", marker: RESUME_OPENS, args: '{"amount":"90","invoice":"42"}' },
+      { id: "new-request-write", marker: AGAIN, args: '{"invoice":"42","amount":"90"}' },
+      { id: "first-write", marker: FIRST, args: '{"invoice":"42","amount":"90"}' },
+    ];
+    // the reply follows from the request alone, so the driver's own retries of the refused one change nothing
+    provider.answerFor = (raw) => {
+      const body = JSON.parse(raw) as { messages: Array<{ role: string; content?: unknown; tool_call_id?: string }>; tools?: Array<{ function: { name: string; description?: string } }> };
+      const tool = body.tools?.find((entry) => entry.function.description?.includes("disposable ledger"))?.function.name;
+      if (!tool || raw.includes(SIDE_JOB)) return { status: 200 };
+      const asks = body.messages.filter((message) => message.role === "user").map((message) => JSON.stringify(message.content));
+      const step = asks.reverse().map((ask) => steps.find(({ marker }) => ask.includes(marker))).find(Boolean);
+      if (!step) return { status: 200 };
+      const result = body.messages.find((message) => message.tool_call_id === step.id);
+      if (!result) return { status: 200, call: { id: step.id, type: "function", function: { name: tool, arguments: step.args } } };
+      results[step.id] = String(result.content);
+      return step.id === "first-write" ? { status: 429 } : { status: 200 };
+    };
+
+    await api("POST", "/api/mcp/servers", { name: "ledger", command: process.execPath, args: [script], env: { FIXTURE_LEDGER: ledger } });
+    await api("PATCH", "/api/mcp/servers/ledger", { enabled: true });
+    const { botId, threadId } = await scoutOnMiniMax(control);
+    await api("PATCH", `/api/bots/${botId}`, { mcpServers: ["ledger"], approvalMode: "full" });
+    const replies = async () => (await messagesOf(api, threadId)).filter((message) => message.role === "bot" && message.kind === "text" && message.text === "fixture reply").length;
+
+    await control("send", "--bot", botId, "--task", threadId, "--text", FIRST);
+    expect((await control("wait", "--bot", botId, "--task", threadId, "--timeout", "30")).status).toBe("failed");
+    await expect.poll(() => heldTurns(dataDir), { timeout: 10_000 }).toEqual([expect.objectContaining({ threadId, rate: true, request: FIRST })]);
+    const held = entries().length;
+
+    await expect.poll(replies, { timeout: 30_000, interval: 250 }).toBe(1);
+    await expect.poll(() => heldTurns(dataDir), { timeout: 10_000 }).toEqual([]);
+    const resumed = entries().length;
+
+    await control("send", "--bot", botId, "--task", threadId, "--text", AGAIN);
+    expect((await control("wait", "--bot", botId, "--task", threadId, "--timeout", "30")).status).toBe("settled");
+    await expect.poll(replies, { timeout: 10_000 }).toBe(2);
+
+    expect({ ledgerEntries: { held, resumed, newRequest: entries().length }, results }).toEqual({
+      ledgerEntries: { held: 1, resumed: 1, newRequest: 2 },
+      results: {
+        "first-write": expect.stringContaining("Stored as ledger entry 1"),
+        "resumed-write": expect.stringContaining("Stored as ledger entry 1"),
+        "new-request-write": expect.stringContaining("Stored as ledger entry 2"),
+      },
+    });
+    expect(entries()).toEqual([{ invoice: "42", amount: "90" }, { invoice: "42", amount: "90" }]);
+  });
+}, 120_000);

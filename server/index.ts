@@ -5,6 +5,7 @@ import { BOOT_CLOUD_SECRETS } from "./cloud-secrets-boot.ts";
 import { wslPortShareWarning } from "./wsl-port-share.ts";
 import { reserveGmailDrafts } from "./gmail-draft-policy.ts";
 import { createGmailDrafts } from "./host/gmail-drafts.ts";
+import { createRequestOwners } from "./host/request-owners.ts";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { existsSync, realpathSync, rmSync } from "node:fs";
@@ -510,7 +511,7 @@ import { SCRIPT_CHECK_ON_NOTE, scriptCheckGate, scriptRoutineRefusal, setsFullAc
 import type { WebhookTrigger } from "../shared/webhooks.ts";
 import { AGENTS_NODE_FLAG, SPAWNED_PROXIES } from "./proxy-paths.ts"; import { hostShellLaunch, mountsHostShell, SELF_HOSTED_ENV } from "./host-shell-mcp.ts";
 import { currentTrailId, startServerTrail, trail, trailError, withRequestTrail } from "./trail.ts"; import { traceRuntimeEvents } from "./trail-events.ts";
-import { agentsProxyLaunch, agentsToolBridgeEnv, applyAgentsBridge, bridgedToolTitle, modelPlace, turnEngine } from "./agents-bridge-switch.ts"; import { agentsServerEnv, COMPUTER_OFF_REFUSAL, computerPickRefusal, directTurnKind, roomSkillsRefusal, type TurnKind } from "./agents-turn.ts";
+import { agentsProxyLaunch, agentsToolBridgeEnv, applyAgentsBridge, bridgedToolTitle, modelPlace, turnEngine } from "./agents-bridge-switch.ts"; import { agentsServerEnv, COMPUTER_OFF_REFUSAL, computerPickRefusal, roomSkillsRefusal } from "./agents-turn.ts";
 import { harnessMcpTokenEnv } from "./harness-mcp-token.ts";
 import {
   loadBundledSkills,
@@ -1891,13 +1892,7 @@ async function asPlaceFailure(
 }
 const directTurnDispatchClaims = new Map<string, DirectTurnDispatchClaim>();
 const directTurnGenerationByThread = new Map<string, string>();
-// Latest direct request per thread, kept past Stop until completion or failure cleanup; unknown continuations deliberately lose proof.
-const directRequestOwners = new Map<string, {
-  generation: string; messageId?: string; generations: Set<string>; turnId: string | null; stopped?: boolean;
-  automation?: RoutineRunTrigger;
-  origin?: WorkOrigin; personLine?: true; kind?: TurnKind;
-  gmailDrafts?: Set<string>;
-}>();
+const directRequestOwners = createRequestOwners({ settlePrevious: settleTrackedRequest, draftsForNode: (id): Set<string> | undefined => gmailDrafts.forNode(id) });
 
 const gmailDrafts = createGmailDrafts({ node: (id) => coordinator.node(id), ended: (status) => ENDED.has(status as HandoffView["status"]), owner: (threadId) => directRequestOwners.get(threadId) });
 type DirectTurnOutcome = HostTurnResult;
@@ -4180,6 +4175,7 @@ const handoffTicks = createHandoffTicks(), coordinator: Coordinator = createCoor
       noteQueuedBehindPerson(n); queuedNotes(n);
       return true;
     },
+    assignmentEnded: directRequestOwners.assignmentEnded,
     changed: (groupIds, directThreadIds) => {
       for (const id of groupIds) {
         const group = store.group(id);
@@ -8616,6 +8612,7 @@ async function beginTurn(
     peerAsk?: Message["peerAsk"];
     /** The prompt is control-plane context, never a message authored by the user. */
     cardContinuation?: boolean;
+    chatLimitResume?: boolean;
     /** Harness-only provenance: never a client option, never inferred from the latest user line. */
     requestMessageId?: string;
     origin?: WorkOrigin;
@@ -8805,28 +8802,8 @@ async function beginTurn(
   const resourceOwner: TurnOwner = { threadId, generation: dispatchClaimId };
   turnResourceOwners.set(threadId, resourceOwner);
   directTurnGenerationByThread.set(threadId, dispatchClaimId);
-  let requestMessageId = opts?.cardContinuation ? opts.requestMessageId : userMessage.id;
-  const previousRequest = directRequestOwners.get(threadId);
-  // Close the previous request first, or it reads unsettled forever.
-  if (previousRequest && previousRequest.messageId !== requestMessageId) {
-    settleTrackedRequest(threadId, new Set([userMessage.id, ...(opts?.excludeMessageIds ?? [])]));
-  }
-  const requestGenerations = requestMessageId && previousRequest?.messageId === requestMessageId
-    ? previousRequest.generations : new Set<string>();
-  if (requestGenerations.size >= 500) { requestGenerations.clear(); requestMessageId = undefined; }
-  requestGenerations.add(dispatchClaimId);
-  // A continuation keeps its request's origin and never re-reads a stored line, which cannot say a routine or webhook wrote it.
-  const continuation = Boolean(opts?.cardContinuation || opts?.computerSelectionContinuation);
-  const continued = previousRequest && !previousRequest.stopped &&
-    (requestMessageId ? previousRequest.messageId === requestMessageId : opts?.cardContinuation) ? previousRequest.origin : undefined;
-  const requestKind = directTurnKind({ ...opts, peerAsk: opts?.peerAsk ?? userMessage.peerAsk }), requestOrigin = requestWorkOrigin({ trigger: opts?.automationSource, guest: guestConfined, handed: opts?.origin, continued,
-    line: !continuation && requestMessageId === userMessage.id ? userMessage : undefined });
-  directRequestOwners.set(threadId, { generation: dispatchClaimId, messageId: requestMessageId,
-    gmailDrafts: opts?.coordination ? gmailDrafts.forNode(opts.coordination.id) :
-      continuation && previousRequest && !previousRequest.stopped && (!requestMessageId || previousRequest.messageId === requestMessageId)
-        ? previousRequest.gmailDrafts ?? new Set<string>() : new Set<string>(),
-    generations: requestGenerations, turnId: null, ...(opts?.automationSource ? { automation: opts.automationSource } : {}), origin: requestOrigin, ...(personLine || (continued && previousRequest?.personLine) ? { personLine: true as const } : {}),
-    kind: requestKind });
+  const { messageId: requestMessageId, origin: requestOrigin, kind: requestKind, chatReceipts } =
+    directRequestOwners.begin(threadId, dispatchClaimId, userMessage, opts, personLine, guestConfined);
   const notesRefused = CLOUD_PERSONAL && ownerTurnRefusal(cloudOwnerTurn({ botId, threadId, generation: dispatchClaimId })) !== null;
   // An unknown control-plane wake must never acquire authority by guessing the latest user as its origin.
   const pendingSource = requestMessageId ?? store.activePath(threadId).findLast(message => message.role === "user")?.id;
@@ -8838,6 +8815,7 @@ async function beginTurn(
   directTurnBots.set(threadId, bot);
   beginInternalCapabilityGeneration(threadId, dispatchClaimId); devsReports.turnBegins(threadId, dispatchClaimId, requestMessageId);
   if (!opts?.coordination && !opts?.compactOnly && (!opts?.cardContinuation || opts.goalRunId)) {
+    directRequestOwners.assignment(dispatchClaimId, chatReceipts);
     const opener = handoffOpener({ botId: bot.id, threadId }, threadId);
     coordinator.beginTurn({ id: dispatchClaimId, address: { botId: bot.id, threadId }, brief: resolvedImages.text,
       level: approvalModeForTurn(bot, commsDepth > 0, threadId), ...(opener ? { opener } : {}), origin: requestOrigin,
@@ -9538,7 +9516,7 @@ async function beginTurn(
       let held = limitTakeover.heldAtStart(bot, { instanceId, model }, startupRecovery, threadId); if (held?.scope === "engine" && rateLimits.until(instanceId) !== null) { if (!await rateLimits.waitOut(instanceId, () => directTurnClaimIsCurrent(bot.id, dispatchClaimId, threadId) && !directRequestOwners.get(threadId)?.stopped)) throw new DirectTurnSetupCancelled("turn stopped while its AI waited out a rate limit"); held = limitTakeover.heldAtStart(bot, { instanceId, model }, startupRecovery, threadId); } // a limit or a sign-out already known: straight to an AI that can carry on, with the reset only when one was named; a turn nobody can hold (a card's continuation, a teammate's ask, an introduction, a routine's run) waits out a rate limit here instead
       if (held) throw held.scope === "signed-out" ? new TurnAuthenticationRefusedError(`signed-out-${randomUUID()}`, `${engineName(instanceId)} is signed out.`, true) : new TurnUsageLimitRefusedError(`limit-${randomUUID()}`, held.scope === "provider" ? `${engineName(instanceId)} did not answer a few minutes ago.` : rateLimits.until(instanceId) !== null ? `${engineName(instanceId)} hit a rate limit.` : `${engineName(instanceId)} is at its usage limit.`, held.resetsAt, held.scope, true);
       const dispatch = await guardTurnDispatch(shareNote.after(quickFallback.sendTurn(instance, {
-        threadId,
+        threadId, chatReceipts, chatLimitResume: opts?.chatLimitResume,
         botId: bot.id,
         startupRecovery,
         text: withTurnClock(clock, withRecalled(recalled, (oneOnOne(threadId) === bot.id ? openAsks.note(threadId, userMessage.id) : "") + turnBeats.note(threadId) + attachmentsForBox(dispatchContext.turnText, cwd) + shareNote.text + devsReports.note(threadId, Boolean(integrations.agents)))),
@@ -9879,7 +9857,7 @@ const limitHold = createLimitHold({ file: join(DATA_DIR, "limit-held-turns.json"
   busy: (botId, threadId) => threadBusy(botId, threadId) || hasQueuedSteeredMessages(botId, threadId),
   checklist: (botId, threadId) => { const dir = checklistDir(TASK_WORKSPACES_DIR, botId, threadId); return dir ? readChecklist(dir) : null; },
   // the person's own request, saved when it was held, keeps its origin across a restart
-  resume: (turn, note) => startTurn(turn.botId, note, { threadId: turn.threadId, unattended: true, cardContinuation: true, ...(turn.request ? { origin: { kind: "user" as const, request: turn.request } } : {}) }),
+  resume: (turn, note) => startTurn(turn.botId, note, { threadId: turn.threadId, unattended: true, cardContinuation: true, chatLimitResume: true, ...(turn.request ? { origin: { kind: "user" as const, request: turn.request } } : {}) }),
   line: (threadId, text) => void store.appendMessage(threadId, { role: "bot", kind: "activity", tool: { name: `notice: ${text}`, ok: true } }),
   paused: (threadId, state) => { const failed = store.messagesFor(threadId).slice(-50).findLast((row) => row.kind === "activity" && row.tool?.name.startsWith("error:")); if (failed?.tool) store.patchMessage(threadId, failed.id, { tool: { ...failed.tool, limitHold: state } }); },
   waitEnded: (threadId) => { for (const row of store.messagesFor(threadId).slice(-200)) if (row.tool?.limitHold) store.patchMessage(threadId, row.id, { tool: { ...row.tool, limitHold: undefined } }); },
@@ -10705,7 +10683,7 @@ const ROOM_POST_MAX_CHARS = 4_000;
 const approvalBus: ApprovalBus = { store, broadcast, notify };
 
 const { quotaSwitch, harnessCardOutcome } = createQuotaSwitchHost({ ownCards: (requestId, behavior) => jobs.ownCards(requestId, behavior), store, coordinator, registry, turnStops, approvalBus, providerConfigs: () => instanceConfigs(cfg), policyModelRefusal, checkedTaskModelSwitch, threadBusy, directRequestOwners, startOrQueueDirectMessage, takeover: limitTakeover,
-  limitMode: (botId) => store.bot(botId)?.limitMode ?? "wait", language: threadLanguage, carryOn: (botId, threadId, note, request) => startTurn(botId, note, { threadId, unattended: true, cardContinuation: true, ...(request ? { origin: { kind: "user" as const, request } } : {}) }),
+  limitMode: (botId) => store.bot(botId)?.limitMode ?? "wait", language: threadLanguage, carryOn: (botId, threadId, note, request) => startTurn(botId, note, { threadId, unattended: true, cardContinuation: true, chatLimitResume: true, ...(request ? { origin: { kind: "user" as const, request } } : {}) }),
   hold: ({ botId, threadId, from, resetsAt, request }) => Boolean(limitHold.hold({ botId, threadId, engine: from.instanceId, engineName: aiProductName(registry.get(from.instanceId) ?? undefined, from.instanceId), resetsAt: resetsAt ?? limitClock.resetAt(from.instanceId), ...(request ? { request } : {}) })) });
 
 // Peer approvals live only in memory: settle every peer card still open on disk, or it locks the composer forever.
@@ -11485,6 +11463,7 @@ async function runClaimedGroupMemberTurn(
     guardTurnDispatch(roomShareNote.after(instance.adapter.sendTurn({
         ...roomSession.send,
         threadId,
+        chatReceipts: directRequestOwners.assignment(orchestration?.roomHandoffId ?? internalGeneration),
         botId: readyBot.id,
         text: roomSession.text,
         ...(roomRecalled ? { recalled: roomRecalled } : {}),

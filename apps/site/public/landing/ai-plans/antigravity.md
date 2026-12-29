@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/antigravity
 
 google antigravity starts at $0 a month. google ai pro raises your weekly coding quota for $19.99 a month. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/antigravity#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/antigravity#how-made)
 
 google ai plus costs $4.99 a month but keeps the free tier's quota. [2] google ai ultra has the highest limits at $99.99 or $199.99 a month. [3] [1]
 
@@ -16,11 +16,11 @@ google ai plus costs $4.99 a month but keeps the free tier's quota. [2] google a
 
 | plan | a month | coding tool | last read |
 | --- | --- | --- | --- |
-| free [2] [3] [4] | free | antigravity, weekly quota | 28 dec 2026 |
-| google ai plus [2] [3] [4] | $4.99 | antigravity, weekly quota | 28 dec 2026 |
-| google ai pro [1] [3] [4] [9] | $19.99 | antigravity, refreshed every 5 hours | 28 dec 2026 |
-| google ai ultra 5x [1] [3] [4] | $99.99 | antigravity, highest quota | 28 dec 2026 |
-| google ai ultra 20x [1] [3] [4] | $199.99 | antigravity, highest quota | 28 dec 2026 |
+| free [2] [3] [4] | free | antigravity, weekly quota | 29 dec 2026 |
+| google ai plus [2] [3] [4] | $4.99 | antigravity, weekly quota | 29 dec 2026 |
+| google ai pro [1] [3] [4] [9] | $19.99 | antigravity, refreshed every 5 hours | 29 dec 2026 |
+| google ai ultra 5x [1] [3] [4] | $99.99 | antigravity, highest quota | 29 dec 2026 |
+| google ai ultra 20x [1] [3] [4] | $199.99 | antigravity, highest quota | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -101,15 +101,15 @@ yes, for personal accounts. Google AI Pro / Ultra (Google One) moved to Antigrav
 
 ## sources
 
-1. [antigravity pricing](https://antigravity.google/pricing), checked 28 december 2026
-2. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 28 december 2026
-3. [google ai plans](https://gemini.google/subscriptions/), checked 28 december 2026
-4. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 28 december 2026
-5. [gemini api pricing](https://aistudio.google.com/docs/pricing.md), checked 28 december 2026
+1. [antigravity pricing](https://antigravity.google/pricing), checked 29 december 2026
+2. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 29 december 2026
+3. [google ai plans](https://gemini.google/subscriptions/), checked 29 december 2026
+4. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 29 december 2026
+5. [gemini api pricing](https://aistudio.google.com/docs/pricing.md), checked 29 december 2026
 6. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 7. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-8. [gemini cli readme](https://github.com/google-gemini/gemini-cli), checked 28 december 2026
-9. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 28 december 2026
+8. [gemini cli readme](https://github.com/google-gemini/gemini-cli), checked 29 december 2026
+9. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 29 december 2026
 
 ## read next
 

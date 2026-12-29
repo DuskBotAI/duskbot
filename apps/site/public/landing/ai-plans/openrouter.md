@@ -16,9 +16,9 @@ paid requests draw on your credits at the model provider's list price. on standa
 
 | plan | a month | usage | last read |
 | --- | --- | --- | --- |
-| free [2] | free | 50 requests a day on free models | 28 dec 2026 |
-| standard [1] [2] | no monthly fee: a cut of each top-up | the model's own price, plus a fee when you buy credit | 28 dec 2026 |
-| business [2] | no monthly fee: a cut of each top-up | as standard, with admin controls | 28 dec 2026 |
+| free [2] | free | 50 requests a day on free models | 29 dec 2026 |
+| standard [1] [2] | no monthly fee: a cut of each top-up | the model's own price, plus a fee when you buy credit | 29 dec 2026 |
+| business [2] | no monthly fee: a cut of each top-up | as standard, with admin controls | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -100,9 +100,9 @@ openrouter doesn't charge for model tokens if a request fails. if another provid
 
 ## sources
 
-1. [openrouter faq](https://openrouter.ai/docs/faq), checked 28 december 2026
-2. [openrouter pricing](https://openrouter.ai/pricing), checked 28 december 2026
-3. [claude pricing](https://claude.com/pricing), checked 28 december 2026
+1. [openrouter faq](https://openrouter.ai/docs/faq), checked 29 december 2026
+2. [openrouter pricing](https://openrouter.ai/pricing), checked 29 december 2026
+3. [claude pricing](https://claude.com/pricing), checked 29 december 2026
 4. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 28 december 2026
 5. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 

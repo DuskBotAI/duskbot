@@ -28,7 +28,7 @@ cursor's [pull request view](https://cursor.com/changelog/05-07-26) shows your t
 | paid yearly | monthly billing only | $80 a year ($6.67 a month) | $300 a year ($25 a month) |
 | usage | a 5-hour limit and a weekly limit, shared with codex | the base weekly pool | 4x plus, per week |
 | coding tool | codex: web, cli, ide and ios | grok build | grok build and grok bot |
-| last read | 28 dec 2026 | 28 dec 2026 | 28 dec 2026 |
+| last read | 29 dec 2026 | 29 dec 2026 | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -104,19 +104,19 @@ no. chatgpt plus includes [codex](https://dusk.bot/ai-plans/codex) in your termi
 ## sources
 
 1. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
-2. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 28 december 2026
-3. [cursor pricing (opens grok pricing)](https://cursor.com/pricing), checked 28 december 2026
-4. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 28 december 2026
-5. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 28 december 2026
-6. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 28 december 2026
-7. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 28 december 2026
-8. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
+2. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 29 december 2026
+3. [cursor pricing (opens grok pricing)](https://cursor.com/pricing), checked 29 december 2026
+4. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 29 december 2026
+5. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 29 december 2026
+6. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 29 december 2026
+7. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 29 december 2026
+8. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
 9. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 10. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-11. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 28 december 2026
-12. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 28 december 2026
-13. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
-14. [grok plans and pricing](https://grok.com/pricing), checked 28 december 2026
+11. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 29 december 2026
+12. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
+13. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
+14. [grok plans and pricing](https://grok.com/pricing), checked 29 december 2026
 
 ## read next
 

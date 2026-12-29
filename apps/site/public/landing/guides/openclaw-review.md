@@ -135,7 +135,7 @@ the daily update request includes version and platform details. the foundation r
 
 1. [openclaw on everyday tasks, hosting and funding](https://docs.openclaw.ai/help/faq/what-is-openclaw), checked 29 december 2026
 2. [openclaw file tools and browser actions](https://docs.openclaw.ai/tools), checked 29 december 2026
-3. [openclaw on model accounts, hardware and laptop sleep](https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting), checked 28 december 2026
+3. [openclaw on model accounts, hardware and laptop sleep](https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting), checked 29 december 2026
 4. [openclaw on trusted owners and access across agents](https://docs.openclaw.ai/gateway/security/trust-model), checked 29 december 2026
 5. [openclaw on model charges and other paid services](https://docs.openclaw.ai/reference/api-usage-costs), checked 29 december 2026
 6. [openclaw shell commands and file changes](https://docs.openclaw.ai/tools/exec), checked 29 december 2026

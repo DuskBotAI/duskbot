@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/chatgpt-family-plan
 
 **as of 29 december 2026, there’s no chatgpt family plan in the us.** [1] you can’t share plus with family.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/chatgpt-family-plan#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/guides/chatgpt-family-plan#how-made)
 
 openai’s terms say you may not “share your account credentials or make your account available to anyone else”. [3] start each person on the free plan and upgrade only those who need more.
 
@@ -146,7 +146,7 @@ use only your own account details. leave out passwords, one-time codes and full 
 
 ## sources
 
-1. [openai’s chatgpt plans and pricing](https://chatgpt.com/pricing/), checked 28 december 2026
+1. [openai’s chatgpt plans and pricing](https://chatgpt.com/pricing/), checked 29 december 2026
 2. [openai help on separate chatgpt accounts, subscriptions and account switching](https://help.openai.com/en/articles/20001068-using-multiple-chatgpt-accounts-on-web-and-mobile), checked 29 december 2026
 3. [openai’s terms of use](https://openai.com/policies/row-terms-of-use/), checked 29 december 2026
 4. [openai on chatgpt business seats, billing and workspace controls](https://chatgpt.com/business), checked 29 december 2026
@@ -157,7 +157,7 @@ use only your own account details. leave out passwords, one-time codes and full 
 9. [openai help on buying and redeeming chatgpt gift cards](https://help.openai.com/en/articles/20001491-buying-and-redeeming-openai-gift-cards), checked 29 december 2026
 10. [openai help on payment card and device limits for households](https://help.openai.com/en/articles/20001559-understanding-card-and-device-limits-in-chatgpt), checked 29 december 2026
 11. [openai help on minimum ages and adult supervision](https://help.openai.com/en/articles/8313401-is-chatgpt-safe-for-all-ages), checked 29 december 2026
-12. [openai help on chatgpt business monthly and annual seat pricing](https://help.openai.com/en/articles/8792828-chatgpt-business-overview), checked 28 december 2026
+12. [openai help on chatgpt business monthly and annual seat pricing](https://help.openai.com/en/articles/8792828-chatgpt-business-overview), checked 29 december 2026
 13. [openai help on ads and privacy controls in chatgpt](https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt), checked 29 december 2026
 
 ## read next

@@ -139,7 +139,7 @@ yes. the x subscription gives grok, grok build and grok bot a shared weekly allo
 28. [grok docs: grok bot computer](https://docs.grok.com/grok-bot/computer-and-apps), checked 28 december 2026
 29. [chatgpt help: sora discontinuation](https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation), checked 28 december 2026
 30. [chatgpt help: file uploads](https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt), checked 28 december 2026
-31. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
+31. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
 
 ## read next
 

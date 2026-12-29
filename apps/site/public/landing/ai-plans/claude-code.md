@@ -16,11 +16,11 @@ sign in with your claude account to use your plan's allowance. if you use an api
 
 | plan | a month | usage | seats | last read |
 | --- | --- | --- | --- | --- |
-| pro [1] | $20 | the base amount (1x), per 5 hours and per week | one person | 28 dec 2026 |
-| max [1] | $100 | 5x pro, per 5 hours and per week | one person | 28 dec 2026 |
-| ultra [1] | $200 | 10x pro per week, no 5-hour limit on verified accounts | one person | 28 dec 2026 |
-| team, standard seat [1] [3] [13] | $25 | 1.25x pro per session | 2 to 150 | 28 dec 2026 |
-| team, premium seat [1] [3] [13] | $125 | 6.25x pro per session | 2 to 150 | 28 dec 2026 |
+| pro [1] | $20 | the base amount (1x), per 5 hours and per week | one person | 29 dec 2026 |
+| max [1] | $100 | 5x pro, per 5 hours and per week | one person | 29 dec 2026 |
+| ultra [1] | $200 | 10x pro per week, no 5-hour limit on verified accounts | one person | 29 dec 2026 |
+| team, standard seat [1] [3] [13] | $25 | 1.25x pro per session | 2 to 150 | 29 dec 2026 |
+| team, premium seat [1] [3] [13] | $125 | 6.25x pro per session | 2 to 150 | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -145,19 +145,19 @@ no. sign in to the vs code extension with the same claude account you use in the
 
 ## sources
 
-1. [claude pricing](https://claude.com/pricing), checked 28 december 2026
-2. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 28 december 2026
-3. [claude code](https://claude.com/product/claude-code), checked 28 december 2026
-4. [claude help: what is the enterprise plan](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan), checked 28 december 2026
+1. [claude pricing](https://claude.com/pricing), checked 29 december 2026
+2. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 29 december 2026
+3. [claude code](https://claude.com/product/claude-code), checked 29 december 2026
+4. [claude help: what is the enterprise plan](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan), checked 29 december 2026
 5. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 28 december 2026
-6. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 28 december 2026
-7. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 28 december 2026
-8. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 28 december 2026
-9. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 28 december 2026
+6. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
+7. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 29 december 2026
+8. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 29 december 2026
+9. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 29 december 2026
 10. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 11. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 12. [dusk bot docs: dusk cloud](https://dusk.bot/docs/dusk-cloud)
-13. [claude help: what is the team plan](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), checked 28 december 2026
+13. [claude help: what is the team plan](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), checked 29 december 2026
 
 ## read next
 

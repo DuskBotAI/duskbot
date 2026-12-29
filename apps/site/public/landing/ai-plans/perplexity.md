@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/perplexity
 
 perplexity starts at $0. pro costs $20 a month or $200 a year. [1] max costs $200 a month or $2,000 a year. [2] enterprise pro starts at $40 a month per seat. [3]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/perplexity#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/perplexity#how-made)
 
 stay on free for occasional searches with citations. choose pro for weekly research reports.
 
@@ -16,10 +16,10 @@ stay on free for occasional searches with citations. choose pro for weekly resea
 
 | plan | a month | paid yearly | usage | last read |
 | --- | --- | --- | --- | --- |
-| free [3] [4] | free | - | 3 pro searches a day, 1 research query a month | 28 dec 2026 |
-| pro [1] [3] [4] | $20 | $200 a year ($16.67 a month) | weekly and monthly limits, "average use" | 28 dec 2026 |
-| max [2] [3] [4] | $200 | $2,000 a year ($166.67 a month) | weekly and monthly limits, "advanced use" | 28 dec 2026 |
-| enterprise pro [3] | $40 | $400 a year ($33.33 a month) | 400 pro searches a week, 50 research queries a month | 28 dec 2026 |
+| free [3] [4] | free | - | 3 pro searches a day, 1 research query a month | 29 dec 2026 |
+| pro [1] [3] [4] | $20 | $200 a year ($16.67 a month) | weekly and monthly limits, "average use" | 29 dec 2026 |
+| max [2] [3] [4] | $200 | $2,000 a year ($166.67 a month) | weekly and monthly limits, "advanced use" | 29 dec 2026 |
+| enterprise pro [3] | $40 | $400 a year ($33.33 a month) | 400 pro searches a week, 50 research queries a month | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -107,13 +107,13 @@ no. perplexity bills api use separately. if you're building an app, buy credits 
 
 ## sources
 
-1. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 28 december 2026
-2. [perplexity help: perplexity max](https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max), checked 28 december 2026
-3. [perplexity help: which plan is right for you](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you), checked 28 december 2026
-4. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 28 december 2026
+1. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 29 december 2026
+2. [perplexity help: perplexity max](https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max), checked 29 december 2026
+3. [perplexity help: which plan is right for you](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you), checked 29 december 2026
+4. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 29 december 2026
 5. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
-6. [claude pricing](https://claude.com/pricing), checked 28 december 2026
-7. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
+6. [claude pricing](https://claude.com/pricing), checked 29 december 2026
+7. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
 8. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 
 ## read next

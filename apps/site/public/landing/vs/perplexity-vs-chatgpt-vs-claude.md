@@ -153,10 +153,10 @@ perplexity requires you to be at least 18 and legally an adult where you live. [
 6. [anthropic help, web search and fetching links in claude](https://support.claude.com/en/articles/10684626-enabling-and-using-web-search), checked 29 december 2026
 7. [perplexity privacy policy, transfers to other countries](https://www.perplexity.ai/hub/legal/privacy-policy), checked 29 december 2026
 8. [claude help: projects](https://support.claude.com/en/articles/9517075-what-are-projects), checked 28 december 2026
-9. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 28 december 2026
+9. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 29 december 2026
 10. [chatgpt help: file uploads](https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt), checked 28 december 2026
-11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
-12. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 28 december 2026
+11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
+12. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 29 december 2026
 13. [claude: product overview](https://claude.com/product/overview), checked 28 december 2026
 14. [openai: us privacy policy](https://openai.com/policies/us-privacy-policy/), checked 28 december 2026
 15. [anthropic: privacy policy](https://www.anthropic.com/legal/privacy), checked 28 december 2026

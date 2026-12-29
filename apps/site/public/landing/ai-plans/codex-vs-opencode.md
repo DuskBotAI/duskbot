@@ -50,7 +50,7 @@ on plus, connected apps stop at the plan limit unless you let them spend credits
 | paid yearly | monthly billing only | $108 a year ($9 a month) | $432 a year ($36 a month) |
 | usage | a 5-hour limit and a weekly limit, shared with codex | 5-hour, weekly and monthly allowance | higher limits on the same models |
 | coding tool | codex: web, cli, ide and ios | opencode, and other coding agents | opencode, and other coding agents |
-| last read | 28 dec 2026 | 28 dec 2026 | 28 dec 2026 |
+| last read | 29 dec 2026 | 29 dec 2026 | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -97,17 +97,17 @@ yes. openai publishes [codex cli](https://github.com/openai/codex) under the apa
 
 ## sources
 
-1. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
-2. [opencode docs: providers](https://opencode.ai/docs/providers), checked 28 december 2026
+1. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
+2. [opencode docs: providers](https://opencode.ai/docs/providers), checked 29 december 2026
 3. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
-4. [opencode go docs](https://opencode.ai/docs/go), checked 28 december 2026
-5. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 28 december 2026
-6. [openai help: your chatgpt plan in other apps](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites), checked 28 december 2026
-7. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 28 december 2026
+4. [opencode go docs](https://opencode.ai/docs/go), checked 29 december 2026
+5. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 29 december 2026
+6. [openai help: your chatgpt plan in other apps](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites), checked 29 december 2026
+7. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
 8. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 9. [dusk bot docs: dusk cloud](https://dusk.bot/docs/dusk-cloud)
-10. [opencode docs](https://opencode.ai/docs), checked 28 december 2026
-11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
+10. [opencode docs](https://opencode.ai/docs), checked 29 december 2026
+11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
 
 ## read next
 

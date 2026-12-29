@@ -28,7 +28,7 @@ see also: [grok pricing](https://dusk.bot/ai-plans/grok)
 | paid yearly | $80 a year ($6.67 a month) | $300 a year ($25 a month) | $1,000 a year ($83.33 a month) |
 | usage | the base weekly pool | 4x plus, per week | 15x plus, per week |
 | coding tool | grok build | grok build and grok bot | grok build and grok bot |
-| last read | 28 dec 2026 | 28 dec 2026 | 28 dec 2026 |
+| last read | 29 dec 2026 | 29 dec 2026 | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -66,10 +66,10 @@ if you paid through an app store, [the refund rules](https://docs.x.ai/x-subscri
 
 | plan | a month | paid yearly | coding tool | last read |
 | --- | --- | --- | --- | --- |
-| grok premium [1] [2] | $30 | $300 a year ($25 a month) | grok build and grok bot | 28 dec 2026 |
-| chatgpt plus [7] [8] [9] | $20 | monthly billing only | codex: web, cli, ide and ios | 28 dec 2026 |
-| claude pro [10] | $20 | $200 a year ($16.67 a month) | claude code | 28 dec 2026 |
-| google ai pro [11] [12] [13] [14] | $19.99 | $199.99 a year ($16.67 a month) | antigravity, refreshed every 5 hours | 28 dec 2026 |
+| grok premium [1] [2] | $30 | $300 a year ($25 a month) | grok build and grok bot | 29 dec 2026 |
+| chatgpt plus [7] [8] [9] | $20 | monthly billing only | codex: web, cli, ide and ios | 29 dec 2026 |
+| claude pro [10] | $20 | $200 a year ($16.67 a month) | claude code | 29 dec 2026 |
+| google ai pro [11] [12] [13] [14] | $19.99 | $199.99 a year ($16.67 a month) | antigravity, refreshed every 5 hours | 29 dec 2026 |
 
 **skip premium if you mainly code with claude or gpt.** choose claude pro for claude code or chatgpt plus for codex. grok premium costs $10 more a month than either.
 
@@ -108,20 +108,20 @@ no. ultra is the highest tier of the x subscription at $200 a month. if you alre
 
 ## sources
 
-1. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 28 december 2026
-2. [grok plans and pricing](https://grok.com/pricing), checked 28 december 2026
-3. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 28 december 2026
-4. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 28 december 2026
+1. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 29 december 2026
+2. [grok plans and pricing](https://grok.com/pricing), checked 29 december 2026
+3. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 29 december 2026
+4. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 29 december 2026
 5. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 6. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-7. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
-8. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
+7. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
+8. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
 9. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
-10. [claude pricing](https://claude.com/pricing), checked 28 december 2026
-11. [google ai plans](https://gemini.google/subscriptions/), checked 28 december 2026
-12. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 28 december 2026
-13. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 28 december 2026
-14. [antigravity pricing](https://antigravity.google/pricing), checked 28 december 2026
+10. [claude pricing](https://claude.com/pricing), checked 29 december 2026
+11. [google ai plans](https://gemini.google/subscriptions/), checked 29 december 2026
+12. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 29 december 2026
+13. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 29 december 2026
+14. [antigravity pricing](https://antigravity.google/pricing), checked 29 december 2026
 
 ## read next
 

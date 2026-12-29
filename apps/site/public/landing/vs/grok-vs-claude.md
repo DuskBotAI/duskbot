@@ -133,7 +133,7 @@ no. grok is the chat assistant. grok bot works on a cloud computer that keeps go
 14. [spacexsi docs: models](https://docs.grok.com/developers/models), checked 28 december 2026
 15. [grok: product page](https://grok.com/product/grok), checked 28 december 2026
 16. [claude help: upload files](https://support.claude.com/en/articles/8241126-upload-files-to-claude), checked 28 december 2026
-17. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 28 december 2026
+17. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 29 december 2026
 18. [grok docs: overview](https://docs.grok.com/grok/overview), checked 28 december 2026
 19. [claude help: get started](https://support.claude.com/en/articles/8114491-get-started-with-claude), checked 28 december 2026
 20. [grok: changelog](https://grok.com/product/grok/changelog), checked 28 december 2026

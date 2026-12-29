@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/claude
 
 claude costs $0 for limited use or $20 a month for pro ($200 a year). claude max costs $100 a month and ultra costs $200 a month. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/claude#how-made) · [Deutsch](https://dusk.bot/de/claude-kosten) · [Português](https://dusk.bot/pt-br/claude-preco) · [日本語](https://dusk.bot/ja/claude-ryokin)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/claude#how-made) · [Deutsch](https://dusk.bot/de/claude-kosten) · [Português](https://dusk.bot/pt-br/claude-preco) · [日本語](https://dusk.bot/ja/claude-ryokin)
 
 start with pro if you need claude code. a standard claude team seat costs $25 a month, or $20 a month billed annually. team requires at least 2 seats. [1]
 
@@ -16,13 +16,13 @@ start with pro if you need claude code. a standard claude team seat costs $25 a 
 
 | plan | a month | paid yearly | usage | seats | last read |
 | --- | --- | --- | --- | --- | --- |
-| free [1] | free | - | "limited usage" every 5 hours and every week | one person | 28 dec 2026 |
-| pro [1] | $20 | $200 a year ($16.67 a month) | the base amount (1x), per 5 hours and per week | one person | 28 dec 2026 |
-| max [1] | $100 | monthly billing only | 5x pro, per 5 hours and per week | one person | 28 dec 2026 |
-| ultra [1] | $200 | monthly billing only | 10x pro per week, no 5-hour limit on verified accounts | one person | 28 dec 2026 |
-| team, standard seat [1] [8] [11] | $25 | $240 a year ($20 a month) | 1.25x pro per session | 2 to 150 | 28 dec 2026 |
-| team, premium seat [1] [8] [11] | $125 | $1,200 a year ($100 a month) | 6.25x pro per session | 2 to 150 | 28 dec 2026 |
-| enterprise [1] [12] | billed annually only | $240 a year ($20 a month) | none included: all usage is billed on top at api rates | 20 or more | 28 dec 2026 |
+| free [1] | free | - | "limited usage" every 5 hours and every week | one person | 29 dec 2026 |
+| pro [1] | $20 | $200 a year ($16.67 a month) | the base amount (1x), per 5 hours and per week | one person | 29 dec 2026 |
+| max [1] | $100 | monthly billing only | 5x pro, per 5 hours and per week | one person | 29 dec 2026 |
+| ultra [1] | $200 | monthly billing only | 10x pro per week, no 5-hour limit on verified accounts | one person | 29 dec 2026 |
+| team, standard seat [1] [8] [11] | $25 | $240 a year ($20 a month) | 1.25x pro per session | 2 to 150 | 29 dec 2026 |
+| team, premium seat [1] [8] [11] | $125 | $1,200 a year ($100 a month) | 6.25x pro per session | 2 to 150 | 29 dec 2026 |
+| enterprise [1] [12] | billed annually only | $240 a year ($20 a month) | none included: all usage is billed on top at api rates | 20 or more | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -131,18 +131,18 @@ dusk bot is free for personal use on your computer. [local routines](https://dus
 
 ## sources
 
-1. [claude pricing](https://claude.com/pricing), checked 28 december 2026
-2. [claude help: holiday 2026 usage](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion), checked 28 december 2026
-3. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 28 december 2026
-4. [claude help: what is the max plan](https://support.claude.com/en/articles/11049741-what-is-the-max-plan), checked 28 december 2026
-5. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 28 december 2026
-6. [claude help: monthly api credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans), checked 28 december 2026
-7. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 28 december 2026
-8. [claude help: what is the team plan](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), checked 28 december 2026
+1. [claude pricing](https://claude.com/pricing), checked 29 december 2026
+2. [claude help: holiday 2026 usage](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion), checked 29 december 2026
+3. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
+4. [claude help: what is the max plan](https://support.claude.com/en/articles/11049741-what-is-the-max-plan), checked 29 december 2026
+5. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 29 december 2026
+6. [claude help: monthly api credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans), checked 29 december 2026
+7. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 29 december 2026
+8. [claude help: what is the team plan](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), checked 29 december 2026
 9. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 10. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-11. [claude code](https://claude.com/product/claude-code), checked 28 december 2026
-12. [claude help: what is the enterprise plan](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan), checked 28 december 2026
+11. [claude code](https://claude.com/product/claude-code), checked 29 december 2026
+12. [claude help: what is the enterprise plan](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan), checked 29 december 2026
 
 ## read next
 

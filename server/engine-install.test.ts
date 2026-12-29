@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
-import { chmodSync, linkSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StandaloneRelease } from "./contracts.ts";
+import { installFailureReason } from "./install-failure.ts";
 import { enginesBinDir, enginesPrefix, installNpmEngine, npmPackageOf, registerEnginesBinDir, serverInstallFor, standaloneEnginePath } from "./engine-install.ts";
 import { standaloneEngineDir, standalonePlatformKey } from "./engine-standalone.ts";
 import { scriptInstallerOf } from "./engine-script-install.ts";
@@ -38,7 +39,7 @@ else {
     writeFileSync(join(prefix, 'fakebin.cmd'), '@echo off\\r\\nnode "%~dp0\\\\fakebin.js" %*\\r\\n');
   } else if (mode !== 'no-bin') {
     mkdirSync(join(prefix, 'bin'), { recursive: true });
-    writeFileSync(join(prefix, 'bin', 'fakebin'), broken
+    writeFileSync(join(prefix, 'bin', 'fakebin'), mode === 'stopped' ? '#!/bin/sh\\nkill -9 $$\\n' : broken
       ? '#!/bin/sh\\necho "fakebin.js:1" >&2\\necho "Error: Missing optional dependency fake-engine-platform." >&2\\nexit 1\\n'
       : '#!/bin/sh\\necho fixture\\n', { mode: 0o755 });
   }
@@ -102,6 +103,14 @@ describe("npm package detection", () => {
 });
 
 describe("checking the installed command starts", () => {
+  it.skipIf(process.platform === "win32")("keeps a copy whose first start this computer did not finish", async () => {
+    process.env.FAKE_NPM_MODE = "stopped";
+    await installNpmEngine("fake-engine", { baseDir: ctx.base, cli: "fakebin" });
+    expect(existsSync(join(enginesBinDir(ctx.base), "fakebin"))).toBe(true);
+    // npm had nothing to do again
+    expect(readFileSync(process.env.FAKE_NPM_LOG!, "utf8").trim().split("\n")).toHaveLength(1);
+  });
+
   const { ctx, calls } = useFakeNpm();
 
   it("installs again when npm left a command that does not start", async () => {
@@ -115,6 +124,10 @@ describe("checking the installed command starts", () => {
     process.env.FAKE_NPM_MODE = "broken";
     const failure = await installNpmEngine("fake-engine", { baseDir: ctx.base, cli: "fakebin" }).catch((error: Error) => error.message);
     expect(failure).toContain("`fakebin` does not start: Error: Missing optional dependency fake-engine-platform.");
+    // what the person is told: not the network its advice mentions
+    expect(installFailureReason(new Error(String(failure)))).toBe("start");
+    // left behind, it would hide a copy that starts
+    expect(existsSync(join(enginesBinDir(ctx.base), process.platform === "win32" ? "fakebin.cmd" : "fakebin"))).toBe(false);
     expect(failure).toContain("install again from Settings");
     expect(calls()).toHaveLength(2);
   });

@@ -24,7 +24,7 @@ claude desktop includes chat and a code tab that runs the same agent as the term
 - you know what broke, but you don't know which file to open. [12]
 - you want to see what changed line by line and leave comments on the fix. [3]
 
-see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus)
+see also: [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
 
 ## what can each touch on your computer?
 
@@ -62,7 +62,7 @@ no. claude desktop installs its own copy of claude code. the code tab can show y
 
 you can switch halfway through a fix. once you close the terminal session, claude desktop can reopen the same conversation on that computer. [3]
 
-for a folder of documents, start with chat or cowork. anthropic is combining them on pro, max and ultra. if you no longer see a cowork button, ask in the chat box. the code tab stays separate. [7]
+for a folder of documents, start with [chat or cowork](https://dusk.bot/vs/claude-chat-vs-cowork). anthropic is combining them on pro, max and ultra. if you no longer see a cowork button, ask in the chat box. the code tab stays separate. [7]
 
 ## can claude code change files outside my project?
 
@@ -114,7 +114,7 @@ yes. on pro, max or ultra, open claude code in a browser and connect a github re
 14. [claude pricing and model training by plan](https://claude.com/pricing), checked 28 december 2026
 15. [claude: product overview](https://claude.com/product/overview), checked 28 december 2026
 16. [claude code docs: setup](https://code.claude.com/docs/en/setup), checked 28 december 2026
-17. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 28 december 2026
+17. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 29 december 2026
 18. [claude code docs: authentication](https://code.claude.com/docs/en/authentication), checked 28 december 2026
 19. [claude code docs: permission modes](https://code.claude.com/docs/en/permission-modes), checked 28 december 2026
 20. [claude code docs: worktrees](https://code.claude.com/docs/en/worktrees), checked 28 december 2026
@@ -123,11 +123,11 @@ yes. on pro, max or ultra, open claude code in a browser and connect a github re
 
 ## read next
 
+- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
+- [**claude opus 5 vs opus 4.8** same rates, different ways to spend tokens.](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
-- [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
+- [**deepseek vs claude for coding and chat** one bug fix, down to the last cache read.](https://dusk.bot/vs/deepseek-vs-claude)
+- [**gpt-5.6 sol vs claude fable 5** one code review, four api bills.](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
 - [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

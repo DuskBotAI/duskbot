@@ -24,7 +24,7 @@ use claude cowork to spot a changed deadline in a proposal. use claude code to f
 - you want to fix a bug and add a test that catches it next time. [14]
 - you want to review edits line by line. choose **Manual** in a local session to accept or reject each change. [16]
 
-see also: [openclaw vs claude](https://dusk.bot/vs/openclaw-vs-claude)
+see also: [openclaw vs claude](https://dusk.bot/vs/openclaw-vs-claude), [manus vs claude](https://dusk.bot/vs/manus-vs-claude)
 
 ## which tasks keep running when i close my laptop?
 
@@ -38,8 +38,6 @@ cloud tasks in claude cowork and claude code can keep running. [2] [12] for a sc
 | Claude Code in the cloud [4] [12] | reviewing a new github pull request | the review keeps running | same $20 pro plan |
 | dusk bot on your computer [6] [11] | bots with separate jobs and memories | routines need the computer awake and the app open [8] | $0 for personal use. a work license costs $12 |
 | dusk cloud plus [9] [11] | running those bots while your computer is off | dusk cloud wakes up to run the routine | $20 for personal use. ai charges are separate |
-
-see also: [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
 
 ## can i use claude code for non-coding work?
 
@@ -95,7 +93,7 @@ the reviewer can pass the changed terms to the planner with an @mention in a [gr
 
 dusk bot is source-available. work use on your computer costs $12 a month plus any ai charges. [19] [11] check your provider’s current sign-in terms before using your plan.
 
-see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent), [claude cowork alternatives](https://dusk.bot/alternatives/claude-cowork)
+see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent), [find file in google drive](https://dusk.bot/integrations/google-drive/find-file)
 
 ![Dusk bot settings showing Claude and ChatGPT connected, with an option to add a local model.](https://dusk.bot/art/shots/models.webp?v=bb23963d)
 
@@ -164,10 +162,10 @@ say a weekly review was due on friday and you open the app on monday. claude cod
 ## read next
 
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
+- [**claude opus 5 vs opus 4.8** same rates, different ways to spend tokens.](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
+- [**claude vs claude code** one account, shared limits, different access.](https://dusk.bot/vs/claude-vs-claude-code)
 - [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
-- [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**deepseek vs claude for coding and chat** one bug fix, down to the last cache read.](https://dusk.bot/vs/deepseek-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

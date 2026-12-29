@@ -16,7 +16,7 @@ the useful part is the judgment you want each time, like spotting a shortage bef
 
 an ai routine pairs a repeatable task with a time or event that tells the bot when to do it.
 
-see also: [always-on ai agent](https://dusk.bot/glossary/always-on-ai-agent), [background agent](https://dusk.bot/glossary/background-agent), [claude code scheduled tasks](https://dusk.bot/guides/claude-code-routines)
+see also: [always-on ai agent](https://dusk.bot/glossary/always-on-ai-agent), [background agent](https://dusk.bot/glossary/background-agent)
 
 ![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
 
@@ -63,9 +63,9 @@ pause the routine on its card. when term starts again, review the next run and u
 
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
-- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
-- [**put a new event in google calendar by asking** a new appointment, with the details checked.](https://dusk.bot/integrations/google-calendar/create-event)
-- [**how do i triage github issues with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
-- [**draft the weekly report from the work log in google docs** let dated notes carry the weekly report.](https://dusk.bot/routines/google-docs-weekly-report-draft)
+- [**which ai assistant is best for you?** what each does for $0 and where it stops.](https://dusk.bot/guides/best-ai-assistant)
+- [**which ai data analyst should i use?** ask for the formula behind the total.](https://dusk.bot/guides/best-ai-for-data-analysis)
+- [**how does the claude code /goal command work?** what counts as done, and when to stop.](https://dusk.bot/guides/claude-code-goal)
+- [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

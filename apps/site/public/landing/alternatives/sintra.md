@@ -112,6 +112,8 @@ set **Sending on your behalf** to **Ask every time** to review each send through
 
 ordinary edits can also go through without asking. give the writer read-only access to the app or choose **Ask for approval** to review changes. [9] [12]
 
+see also: [chatgpt for small business](https://dusk.bot/guides/chatgpt-for-small-business)
+
 ![A dusk bot’s Permissions panel with Ask for approval selected for actions and Ask every time selected for sends.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 
 the settings to review edits and sends through connected apps. select both for each bot you want to supervise.
@@ -186,8 +188,8 @@ if you pair your phone with your computer, keep the computer awake with dusk bot
 - [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
+- [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
+- [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
 - [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
-- [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
-- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -13,7 +13,7 @@
     "best self-hosted ai",
     "open source self hosted ai agent"
   ],
-  "answer": "a self-hosted ai agent runs on your computer or a server you control. a cloud model still sees what the agent reads.[^32] dusk bot, which we make, suits people who want several bots with separate memories.[^18] work use costs $12 a month.[^15] for whatsapp, openclaw runs on a 2 gb raspberry pi with a cloud model.[^1][^13] its smallest recommended local chat model needs 8 gib.[^10] to search files offline, use localai with a local model.[^14][^19]",
+  "answer": "a self-hosted ai agent runs on your computer or a server you control. a cloud model still sees what the agent reads.[^32] dusk bot, which we make, runs several bots with separate memories.[^18] personal use costs $0 and work use $12 a month.[^15] for whatsapp, openclaw runs on a 2 gb raspberry pi with a cloud model.[^1][^13] local models need a faster computer with 8 gib or more.[^10][^13] to search files offline, use localai with a local model.[^14][^19]",
   "review": {
     "status": "approved",
     "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
@@ -137,7 +137,7 @@
     },
     {
       "h": "how do i run dusk bot on my own server?",
-      "md": "**paste the command from the app into the terminal on a fresh ubuntu server.** you need root or sudo access. setup takes about 10 minutes. you don’t need a domain or an open port for dusk bot.[^8]\n\nthe app and server connect through a relay at `link.dusk.bot` using a key only they hold.[^8] if you use a cloud model, your prompts go straight to your ai provider.[^35]\n\na new bot starts on **Full access**. without a sending rule, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, up to 25 a day.[^23]\n\n- set **Sending on your behalf** to **Ask every time** to review each send through a connected app.\n- choose **Ask for approval** to review commands and file changes too.[^23]\n\na bot can still click **Send** or **Post** on a web page without asking. the sending rule covers connected apps only."
+      "md": "**dusk bot runs on your own ubuntu 22.04 or 24.04 server with 2 gb of memory or more.** on a fresh server, paste the one line the app gives you and wait about ten minutes. you need root or sudo access, but no domain or open port.[^8]\n\nuse 4 gb or more if a bot will run on claude code.[^38] you bring the ai. the app is free for personal use and source-available under polyform noncommercial, so it is not open source.[^9]\n\nthe app and server connect through a relay at `link.dusk.bot` using a key only they hold.[^8] if you use a cloud model, your prompts go straight to your ai provider.[^35]\n\na new bot starts on **Full access**. without a sending rule, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, up to 25 a day.[^23]\n\n- set **Sending on your behalf** to **Ask every time** to review each send through a connected app.\n- choose **Ask for approval** to review commands and file changes too.[^23]\n\na bot can still click **Send** or **Post** on a web page without asking. the sending rule covers connected apps only."
     },
     {
       "h": "will my scheduled tasks run with my laptop closed?",
@@ -341,9 +341,14 @@
     {
       "label": "dusk bot docs on using your phone",
       "url": "/docs/phone"
+    },
+    {
+      "label": "claude code system requirements",
+      "url": "https://code.claude.com/docs/en/setup",
+      "checked": "2026-12-29"
     }
   ],
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "shot": {
     "id": "permissions",
     "at": "how do i run dusk bot on my own server?",

@@ -1,0 +1,485 @@
+{
+  "path": "/guides/openclaw-commands",
+  "type": "guide",
+  "title": "OpenClaw commands cheat sheet for the terminal and chat",
+  "nav": "openclaw commands",
+  "h1": "openclaw commands for the terminal and chat",
+  "description": "Find OpenClaw CLI and slash commands by task. Stop a reply, see your remaining quota and spot which reset and uninstall options delete local data.",
+  "keyword": "openclaw commands",
+  "keywords": [
+    "openclaw cli commands",
+    "openclaw slash commands",
+    "openclaw cheat sheet"
+  ],
+  "tags": [
+    "openclaw",
+    "cli",
+    "slash-commands"
+  ],
+  "related": [
+    "/guides/restart-openclaw",
+    "/guides/uninstall-openclaw",
+    "/guides/openclaw-change-model",
+    "/guides/openclaw-memory",
+    "/guides/is-openclaw-safe"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "p-laptop",
+      "p-bubbles"
+    ],
+    "bubble": "where do i type it?"
+  },
+  "og_line": "a chat reset keeps your saved history.",
+  "answer": "run `openclaw --help` in your terminal to list cli commands.[^1][^2] use `openclaw status` to inspect the gateway and channels.[^commands.openclaw-commands.status] in chat, send `/commands` to browse slash commands or `/status` to see which model answered.[^commands.openclaw-commands.chat_catalog][^commands.openclaw-change-model.reply_model] send `/stop` on its own to end a run without resetting the conversation.[^commands.openclaw-commands.chat_stop][^28]",
+  "table": {
+    "h": "which openclaw commands do i run in the terminal?",
+    "intro": "**use the terminal to set up openclaw, find faults and manage the gateway.** the gateway connects your chat apps.[^commands.openclaw-architecture.gateway] run service commands on the computer that hosts it, from a terminal outside the agent.[^11]\n\nif you're investigating a problem, start with `openclaw doctor --lint` for a read-only report. plain `openclaw doctor` can update old settings and state on its own.[^commands.openclaw-commands.doctor_lint]",
+    "cols": [
+      "what you want to do",
+      "terminal command",
+      "what happens"
+    ],
+    "rows": [
+      {
+        "label": "see what's running",
+        "cells": [
+          "`openclaw status`",
+          "shows the gateway, channels, sessions and updates without changing anything"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "set up openclaw",
+        "cells": [
+          "`openclaw onboard`",
+          "tests your model with a real request. quick start offers to install the background service by default"
+        ],
+        "src": [
+          4,
+          36
+        ]
+      },
+      {
+        "label": "change an existing setup",
+        "cells": [
+          "`openclaw configure`",
+          "lets you choose which parts to change"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "connect a chat account",
+        "cells": [
+          "`openclaw channels add`",
+          "opens guided setup in an interactive terminal"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "open the dashboard",
+        "cells": [
+          "`openclaw dashboard`",
+          "pairs the browser as an administrator. use a browser you trust because it stays paired"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "find the default model",
+        "cells": [
+          "`openclaw models status`",
+          "shows the default, fallback models and sign-in status. a model picked for one chat won't appear here"
+        ],
+        "src": [
+          7
+        ]
+      },
+      {
+        "label": "see the last health report",
+        "cells": [
+          "`openclaw health`",
+          "shows the last completed result for the default agent's accounts. use `openclaw health --verbose` for a fresh result across all accounts"
+        ],
+        "src": [
+          8
+        ]
+      },
+      {
+        "label": "inspect the background service",
+        "cells": [
+          "`openclaw gateway status`",
+          "look for `Runtime: running` and a successful connection"
+        ],
+        "src": [
+          9,
+          10
+        ]
+      },
+      {
+        "label": "start the installed service",
+        "cells": [
+          "`openclaw gateway start`",
+          "waits for the gateway to become ready. `still-starting` means the service is still running"
+        ],
+        "src": [
+          9
+        ]
+      },
+      {
+        "label": "give active work time to finish",
+        "cells": [
+          "`openclaw gateway restart --safe`",
+          "requests a restart. the gateway waits up to 5 minutes"
+        ],
+        "src": [
+          11
+        ]
+      },
+      {
+        "label": "stop the background service",
+        "cells": [
+          "`openclaw gateway stop`",
+          "stops the gateway. on macos it returns at the next login"
+        ],
+        "src": [
+          9
+        ]
+      },
+      {
+        "label": "test chat connections now",
+        "cells": [
+          "`openclaw channels status --probe`",
+          "tests each account. if the gateway is unreachable, you see saved settings only"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "watch for errors",
+        "cells": [
+          "`openclaw logs --follow`",
+          "prints new gateway log lines as they arrive"
+        ],
+        "src": [
+          12
+        ]
+      },
+      {
+        "label": "diagnose without repairs",
+        "cells": [
+          "`openclaw doctor --lint`",
+          "reports problems with settings, models, plugins and local data"
+        ],
+        "src": [
+          13
+        ]
+      },
+      {
+        "label": "review security",
+        "cells": [
+          "`openclaw security audit`",
+          "inspects settings and files without changing them"
+        ],
+        "src": [
+          14
+        ]
+      },
+      {
+        "label": "preview an update",
+        "cells": [
+          "`openclaw update --dry-run`",
+          "shows the target version and restart plan. run `openclaw update` to apply the update"
+        ],
+        "src": [
+          15
+        ]
+      },
+      {
+        "label": "make a backup",
+        "cells": [
+          "`openclaw backup create --verify`",
+          "writes an archive and verifies it. keep it private because it contains credentials"
+        ],
+        "src": [
+          16
+        ]
+      },
+      {
+        "label": "remove the background service",
+        "cells": [
+          "`openclaw gateway uninstall`",
+          "**removes the service.** keeps settings, plugins, sessions and workspaces"
+        ],
+        "src": [
+          9
+        ]
+      },
+      {
+        "label": "reset the local installation",
+        "cells": [
+          "`openclaw reset`",
+          "**deletes data.** asks which scope to remove. `full` includes every workspace"
+        ],
+        "src": [
+          17
+        ]
+      },
+      {
+        "label": "choose what to uninstall",
+        "cells": [
+          "`openclaw uninstall`",
+          "**can delete local data.** only the gateway service starts selected. the cli stays installed"
+        ],
+        "src": [
+          18,
+          19
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which openclaw slash commands work in chat?",
+      "md": "**put the slash at the start of your message.** send `/commands` alone for the list available in your chat. add a search word after it to narrow the list. that word never reaches the model.[^20][^commands.openclaw-commands.chat_catalog]\n\nreplace anything in angle brackets with your own words, including the brackets.\n\n| what you want to do | send in chat | what happens |\n| --- | --- | --- |\n| get short help | `/help` | shows the command summary.[^20] |\n| find your sender id | `/whoami` | shows the id openclaw sees for you.[^20] |\n| inspect the current run | `/status` | shows runtime details and provider usage when available.[^commands.openclaw-commands.chat_status] |\n| browse models | `/model list` | opens the provider list.[^20] |\n| return to the default model | `/model default -s` | clears the model choice for this chat only.[^20] |\n| see available tools | `/tools` | lists what the agent can use in this conversation.[^commands.openclaw-commands.chat_tools] |\n| see what's filling the prompt | `/context list` | shows workspace files and their approximate sizes.[^35] |\n| ask a side question | `/btw <question>` | leaves the question and answer out of the conversation history.[^20] |\n| correct work in progress | `/steer <message>` | gives the agent guidance at its next opportunity. needs a gateway.[^21] |\n| give it the next job | `/followup <message>` | waits behind current and queued work.[^21] |\n| stop a reply | `/stop` | ends the run. **can cancel queued messages** in a channel.[^24] |\n| shorten a long conversation | `/compact` | summarizes older messages and keeps the full transcript.[^23] |\n| change topics | `/new` | archives the current session and starts fresh. **clears its goal.**[^20][^22] |\n| start over in this chat | `/reset` | resets the session in place. **clears its goal.**[^20][^22] |\n| pause an ongoing goal | `/goal pause` | stops automatic turns until you resume the goal.[^22] |\n| remove the goal | `/goal clear` | **removes the objective** from this session. use pause if you want to resume it.[^22] |"
+    },
+    {
+      "h": "how do i stop a run without losing my next message?",
+      "md": "**where you send the stop command decides what happens to waiting messages.** typing `stop` without the slash sends an ordinary message.[^28]\n\n- **in a chat channel**, sending `/stop` cancels the waiting turns you control and stops the run. send your next request after the stop.[^commands.openclaw-commands.channel_stop_queue][^24]\n- **in the browser**, the **Stop** button and `/stop` keep your draft and queued messages. openclaw fixed the queue behavior in version 2026.12.7.[^commands.openclaw-commands.browser_stop_queue][^27]\n- **in terminal chat**, press `Esc` to stop the current reply and let the next item start. a session-wide `/stop` clears the whole queue.[^commands.openclaw-commands.terminal_stop_queue] in gateway mode, version 2026.12.20 keeps the queue when it recognizes the active reply. after restoring history, `Esc` can still clear it.[^25][^26]\n\nif the agent started a service with `background: true`, it keeps running after `/stop` ends the reply. ask the agent to stop that specific process using its session id.[^34][^28]\n\nstopping a reply leaves the goal active. it continues after the next turn that ends normally. send `/goal pause` to stop automatic turns.[^22]"
+    },
+    {
+      "h": "what's the difference between /new, /reset and /compact?",
+      "md": "**use `/compact` to keep working on the same job and `/new` to change topics.** use `/reset` when you want a fresh start in the current session.[^23][^commands.openclaw-commands.chat_reset]\n\n**keeping the job.** compaction happens automatically by default. you can guide a manual summary with up to 800 characters after the command.[^23]\n\n```text\n/compact Focus on the API design decisions\n```\n\nwait for the current reply to finish first. `/compact` can stop an active run but keeps queued messages and pending command results.[^24]\n\n**starting over.** both `/new` and `/reset` clear the session goal.[^commands.openclaw-commands.reset_goal] they cancel queued messages and discard pending command results.[^commands.openclaw-commands.reset_queue] openclaw keeps the earlier transcript. automatic disk cleanup can remove old reset archives later. the default disk budget is `10gb` per agent.[^commands.openclaw-commands.reset_history][^32]\n\nin the browser, `/new` normally opens a separate chat. if you see **Reset conversation?**, confirming resets the current conversation and keeps its dashboard.[^20] to bring an archived chat back, open its session menu and choose **Restore**.[^33]"
+    },
+    {
+      "h": "how do i see which model answered and how much quota is left?",
+      "md": "**send `/status` in the conversation you're asking about.** if a fallback model answered, you'll see both the model you chose and the one that replied.[^commands.openclaw-change-model.reply_model]\n\nlook under **Auth** for the account whose quota you're seeing. another account may have handled the last reply. `/model status` shows sign-in and endpoint details, without usage figures.[^29][^20]\n\nfor a breakdown across providers, run this in your terminal.[^commands.openclaw-commands.status_usage][^29]\n\n```sh\nopenclaw status --usage\n```\n\n- **`X% left`** shows the remaining allowance. some providers return a balance instead.[^29]\n- **`Timeout`** means the provider didn't answer in time.[^3]\n- **no quota in chat?** the provider has to report usage and tracking must be on. `/usage cost` gives a separate estimate from local records.[^20][^29]\n\nif several agents share the installation and there's no default, add `--agent <id>` with the agent's id.[^3]"
+    },
+    {
+      "h": "how do i restart the gateway without cutting off a reply?",
+      "md": "**let important work finish first.** a plain restart interrupts replies. the safe restart gives active work up to 5 minutes, then restarts anyway.[^11][^commands.openclaw-gateway-restart-stop.safe_restart]\n\n```sh\nopenclaw gateway restart --safe\n```\n\nexit code `0` here means the gateway received the request. you still need to confirm it came back.[^commands.openclaw-commands.restart_ack]\n\n`--safe` can keep the gateway's old environment variables. if you changed them, run `openclaw gateway restart` once replies finish.[^commands.openclaw-commands.restart_environment]\n\n```sh\nopenclaw gateway status\n```\n\nlook for `Runtime: running` and a successful connection. if startup is taking a while, run `openclaw gateway status --deep` before trying another [gateway restart](/guides/restart-openclaw).[^10][^9]\n\n**running, but no reply?** run `openclaw channels status --probe` and look for `works` or `audit ok` where supported.[^10] then watch `openclaw logs --follow` while you send a message. `mention required` means you need to mention the bot. `pairing` can mean your account still needs approval.[^30]"
+    },
+    {
+      "h": "which reset and uninstall commands delete local data?",
+      "md": "**to remove the background service and keep your chats, run `openclaw gateway uninstall` in your terminal.** your settings, plugins and workspaces stay too.[^commands.openclaw-gateway-restart-stop.uninstall]\n\nbefore removing data, make a verified backup. it includes credentials, so keep the archive private.[^commands.openclaw-commands.backup_verify][^16]\n\ncopy work in managed chat worktrees separately.[^16] **the archive also skips completed transcripts and logs.** copy any `.jsonl` and `.log` files you need from `sessions/`, `agents/<agentId>/sessions/`, `cron/runs/` and `logs/` separately.[^commands.openclaw-commands.backup_skipped_logs][^16]\n\n```sh\nopenclaw backup create --verify\n```\n\n**reset the installation.** preview the databases, sessions and archives at risk before choosing a scope.[^commands.openclaw-commands.reset_preview]\n\n```sh\nopenclaw reset --dry-run\n```\n\n`openclaw reset` asks what to remove. `config` removes the settings file. `config+creds+sessions` also removes credentials and every agent's session history, keeping workspaces and memory. `full` deletes the entire state directory and all workspaces. there's no sessions-only option.[^17]\n\n**uninstall local data.** deleted state and workspaces cannot be recovered without a backup. preview all four removal options first.[^18][^19]\n\n```sh\nopenclaw uninstall --dry-run --all\n```\n\nrun `openclaw uninstall` to choose. the prompt preselects only the service. removing state keeps workspaces unless you select those too. removing a workspace alone keeps credentials and sessions.[^18][^19]\n\nin the default layout, `openclaw reset --scope full` and `openclaw uninstall` leave update recovery copies in `<stateDir>.update-captures/`.[^17][^18] they can contain secrets. delete them yourself only when you no longer need them for recovery.[^17]\n\nthe cli stays installed. [removing openclaw completely](/guides/uninstall-openclaw) takes a separate step for your installation method.[^19]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does openclaw answer my messages but ignore slash commands?",
+      "a": "a channel can let you chat while denying command access. openclaw silently ignores a denied text command. a denied native command gets a refusal. ask the owner to review command access for your account. some channel plugins reserve commands for owners.[^20]"
+    },
+    {
+      "q": "why can't i register /status in slack?",
+      "a": "slack reserves that name. register `/agentstatus` for the native command. you can still type `/status` in a slack message.[^20]"
+    },
+    {
+      "q": "can i chat with openclaw from the terminal while the gateway is down?",
+      "a": "yes. run `openclaw chat` for local mode. most local tools work there. features that need the gateway stay unavailable. run `openclaw tui` to connect through the gateway when it's back.[^25]"
+    },
+    {
+      "q": "does openclaw ask before running shell commands?",
+      "a": "by default, the agent can run shell commands on the gateway computer without approval. those commands can create, change or delete files.[^commands.openclaw-commands.host_exec_default] in the browser's **Permissions** menu, choose **Read only** to deny openclaw's command tool for that session. plugin tools that run commands have separate rules.[^31] the chat command `/bash` is off by default.[^20]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw cli commands, setup and help flags",
+      "url": "https://docs.openclaw.ai/cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw commands listed in terminal help",
+      "url": "https://docs.openclaw.ai/plugins/manifest",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw status output and provider quota",
+      "url": "https://docs.openclaw.ai/cli/status",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw guided setup and model verification",
+      "url": "https://docs.openclaw.ai/cli/onboard",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw channel accounts and live connection tests",
+      "url": "https://docs.openclaw.ai/cli/channels",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw dashboard and browser administrator access",
+      "url": "https://docs.openclaw.ai/cli/dashboard",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw default models and provider sign-in",
+      "url": "https://docs.openclaw.ai/cli/models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw health reports and fresh account tests",
+      "url": "https://docs.openclaw.ai/cli/health",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw gateway service commands and removal",
+      "url": "https://docs.openclaw.ai/cli/gateway/service",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw gateway and channel troubleshooting",
+      "url": "https://docs.openclaw.ai/gateway/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw restart timing and exit codes",
+      "url": "https://docs.openclaw.ai/cli/gateway/restart-and-supervision",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw gateway logs",
+      "url": "https://docs.openclaw.ai/cli/logs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw doctor and read-only diagnostics",
+      "url": "https://docs.openclaw.ai/cli/doctor",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw security audit modes",
+      "url": "https://docs.openclaw.ai/cli/security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw updates and previews",
+      "url": "https://docs.openclaw.ai/cli/update",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw backup verification and excluded files",
+      "url": "https://docs.openclaw.ai/cli/backup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw reset scopes and deletion previews",
+      "url": "https://docs.openclaw.ai/cli/reset",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw uninstall options and recovery limits",
+      "url": "https://docs.openclaw.ai/cli/uninstall",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw uninstall defaults and cli removal",
+      "url": "https://docs.openclaw.ai/install/uninstall",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw slash commands and channel differences",
+      "url": "https://docs.openclaw.ai/tools/slash-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw steering and follow-up messages",
+      "url": "https://docs.openclaw.ai/tools/steer",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw goal controls and resets",
+      "url": "https://docs.openclaw.ai/tools/goal",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw conversation summaries and saved history",
+      "url": "https://docs.openclaw.ai/concepts/compaction",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw session controls and waiting messages",
+      "url": "https://docs.openclaw.ai/concepts/session-controller",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw terminal chat and keyboard shortcuts",
+      "url": "https://docs.openclaw.ai/web/tui",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw 2026.12.20 terminal queue behavior",
+      "url": "https://docs.openclaw.ai/releases/2026.12.20",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw 2026.12.7 browser stop fix",
+      "url": "https://docs.openclaw.ai/releases/2026.12.7",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on stopping active tasks and background processes",
+      "url": "https://docs.openclaw.ai/help/faq/chat-commands-and-stopping",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw provider quotas, accounts and local cost estimates",
+      "url": "https://docs.openclaw.ai/concepts/usage-tracking",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw fixes for connected channels that stay quiet",
+      "url": "https://docs.openclaw.ai/gateway/troubleshooting/channel-delivery-and-tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw permissions for commands in a session",
+      "url": "https://docs.openclaw.ai/gateway/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw session cleanup and default disk limits",
+      "url": "https://docs.openclaw.ai/gateway/config-agents/sessions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw session menu and archive controls",
+      "url": "https://docs.openclaw.ai/web/control-ui/sessions-and-sidebar",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw background commands and independent services",
+      "url": "https://docs.openclaw.ai/gateway/background-process",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw context reports and workspace file sizes",
+      "url": "https://docs.openclaw.ai/concepts/context",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw quick start and background service defaults",
+      "url": "https://docs.openclaw.ai/start/onboarding",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

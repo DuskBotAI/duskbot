@@ -25,7 +25,7 @@ if your terminal says **command not found**, skip to [manual service removal](ht
 | workspace [1] [3] | `openclaw uninstall --workspace` | deletes the workspace and its contents, including instructions, memory and skills. keeps sessions and credentials |
 | mac app [1] [2] | `openclaw uninstall --app` | removes the app at `/Applications/OpenClaw.app` |
 
-see also: [openclaw safety](https://dusk.bot/guides/is-openclaw-safe)
+see also: [uninstall claude code](https://dusk.bot/guides/uninstall-claude-code)
 
 ## where should i run the uninstall commands?
 
@@ -40,6 +40,8 @@ compare the two config paths, one for the command line (cli) and one for the ser
 the default data folder is `~/.openclaw` in your home directory. [3] a profile called `work` uses `~/.openclaw-work` instead. start each openclaw command for that profile with `openclaw --profile work` and repeat for each profile you want to remove. [2] [7]
 
 **on older linux installs**, look for `clawdbot-gateway.service` or `openclaw.service` with `systemctl --user status` followed by the service name. if it belongs to this install, stop it before you back up. versions 2026.12.15 and 2026.11.33 can delete data while the old service still runs. [2]
+
+see also: [openclaw commands](https://dusk.bot/guides/openclaw-commands)
 
 ## how do i back up my agent before deleting openclaw?
 
@@ -56,8 +58,6 @@ if verification fails, stop here. the `.tar.gz` archive includes settings, saved
 your instructions and notes live in `~/.openclaw/workspace` by default. save `AGENTS.md`, `SOUL.md`, `USER.md`, `MEMORY.md` and the `memory` folder elsewhere if you want a plain text copy. [3]
 
 if you're [switching apps](https://dusk.bot/alternatives/openclaw), [import your agent](https://dusk.bot/guides/uninstall-openclaw#can-i-move-my-agent-to-another-app-before-uninstalling) while the folder is still there.
-
-see also: [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 
 ## how do i uninstall openclaw on mac, windows or linux?
 
@@ -199,11 +199,11 @@ no. the gateway and its data stay on the server until you remove them there. [2]
 
 ## read next
 
-- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
-- [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
-- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
-- [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
-- [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
-- [**how to install claude code on mac, windows and linux** one command for your terminal. five fixes.](https://dusk.bot/guides/install-claude-code)
+- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+- [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
+- [**how do i use codex in openclaw?** same model, different bill.](https://dusk.bot/guides/openclaw-codex)
+- [**how do i set up an openclaw discord bot?** a working dm doesn't mean server access.](https://dusk.bot/guides/openclaw-discord)
+- [**how do i run openclaw with docker compose?** the agent sandbox has its own switch.](https://dusk.bot/guides/openclaw-docker)
+- [**how do i use gemini in openclaw?** ultra can cover chat while search bills a key.](https://dusk.bot/guides/openclaw-gemini)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

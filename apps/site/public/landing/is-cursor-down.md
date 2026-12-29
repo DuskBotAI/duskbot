@@ -14,7 +14,7 @@ the status page cursor shares with xai has not answered us yet. open it yourself
 
 ## part by part
 
-- **the editor**: cursor on your computer. now: no word
+- **the editor**: cursor, now called grok build, on your computer. now: no word
 - **the terminal version**: cursor in the command line. now: no word
 - **cloud agents**: jobs that run on their machines. now: no word
 - **review agents**: bugbot and pull request reviews. now: no word
@@ -39,7 +39,7 @@ we have not read the status page cursor shares with xai yet, so there is nothing
 
 ## where cursor reports trouble now
 
-**cursor's old status address leads to xai's status page.** the two now share one feed, where cursor's parts carry the name grok build. we translate them back: "grok build: desktop" is the editor you know.
+**cursor has been called grok build since 30 november 2026, and its old status address leads to xai's status page.** the two now share one feed, where cursor's parts carry the name grok build. we translate them back: "grok build: desktop" is the editor you know.
 
 ## the editor and the agents
 

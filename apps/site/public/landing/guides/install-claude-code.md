@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/install-claude-code
 
 to install claude code, anthropic's coding assistant, run `curl -fsSL https://claude.ai/install.sh | bash` in your terminal on mac, linux or wsl. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/install-claude-code#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/install-claude-code#how-made) · [Deutsch](https://dusk.bot/de/claude-code-installieren) · [Português](https://dusk.bot/pt-br/instalar-claude-code) · [日本語](https://dusk.bot/ja/claude-code-install)
 
 on windows, run `irm https://claude.ai/install.ps1 | iex` in powershell. [2] once `claude --version` prints a number in a new terminal, run `claude` in your project folder to sign in. [3]
 
@@ -29,7 +29,7 @@ the native commands download and run a script from `claude.ai` without a progres
 | new terminal after install [3] | `claude --version` | a version number followed by `(Claude Code)` |
 | your project folder [3] | `claude` | a browser sign-in prompt on first use |
 
-see also: [cowork on windows and linux](https://dusk.bot/guides/claude-cowork-windows)
+see also: [claude code on windows](https://dusk.bot/guides/install-claude-code-windows)
 
 ## how do i sign in to claude code?
 
@@ -94,8 +94,6 @@ if you get a version number but no session, run this read-only check of the inst
 ```
 claude doctor
 ```
-
-see also: [install codex cli](https://dusk.bot/guides/install-codex-cli)
 
 ## how do i fix these five claude code install errors?
 
@@ -177,6 +175,8 @@ claude code needs 4 gb or more of ram and an x64 or arm64 processor. [2] you'll 
 
 on alpine linux, install bash and curl before you use the native command. alpine leaves both out by default. [2]
 
+see also: [claude code on ubuntu](https://dusk.bot/guides/install-claude-code-ubuntu)
+
 ## questions
 
 ### can i use claude code with claude's free plan?
@@ -208,11 +208,11 @@ the vs code extension keeps a private copy for its chat panel. it doesn't add cl
 
 ## read next
 
+- [**how do i change claude code themes?** pick a theme you can read.](https://dusk.bot/guides/claude-code-themes)
+- [**how do i uninstall claude code?** remove the command and keep your chats.](https://dusk.bot/guides/uninstall-claude-code)
+- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
-- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
-- [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
-- [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
+- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

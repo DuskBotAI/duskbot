@@ -15,7 +15,7 @@
     "what is a personal ai agent"
   ],
   "answer": "a personal ai agent remembers your preferences and carries out tasks in your apps. ask it once to compare your train ticket with your calendar every morning. we make dusk bot for people who want separate bots using their existing chatgpt or claude plan. personal use costs $0 on your computer. the bots stop when it sleeps.[^9][^10] choose poke for whatsapp or imessage.[^1][^2] grok bot includes ai and a cloud computer from $30 a month.[^3][^4]",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
     "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
@@ -158,6 +158,10 @@
     {
       "h": "do i need another subscription if i have claude pro?",
       "md": "**no. claude pro includes cowork.** start there for a report or a slide deck.[^5][^13]\n\ndusk bot runs the provider’s own app, such as claude code or openai’s codex. you sign in yourself.[^9][^23] your provider’s terms and usage limits apply.[^19]\n\ndusk cloud plus is optional. the extra $20 a month pays for hosting. your claude allowance stays the same.[^10][^13]\n\n```text\n  $20  claude pro\n+ $20  dusk cloud plus\n= $40  a month for personal use\n```\n\nif you don’t need claude, dusk cloud plus comes with free models.[^25] grok bot starts at $30 a month and chooses the model for you.[^3][^4]"
+    },
+    {
+      "h": "is there a free ai agent app that needs no api key?",
+      "md": "**yes. dusk bot is a desktop app that needs no api key, account or card for personal use on your own computer.**[^9][^10] free ai models come with it, so you can make a bot and give it a job right away.[^25]\n\nlater you can sign in with a chatgpt, claude, gemini or grok plan, add an api key or run a local model.[^9][^25]\n\nwe make it, for macos, windows and linux (beta). if one daily digest is all you want, chatgpt's $0 plan is simpler. it needs no api key either.[^6]"
     }
   ],
   "faq": [

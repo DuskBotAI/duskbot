@@ -6,11 +6,11 @@ url: https://dusk.bot/alternatives/grok-bot
 
 # what are the best free and paid grok bot alternatives?
 
-dusk bot, which we make, runs several bots on your computer using your existing chatgpt or claude plan. [4]
+dusk bot, which we make, is a grok bot alternative that costs $0 for personal use on windows, macos and ubuntu (beta). [4] [6]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/grok-bot#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/grok-bot#how-made)
 
-personal use costs $0, but routines stop when your computer sleeps. [6] [39] rakazo is open source and gives each bot its own computer. [23] hosting with ai starts at $20 a month for rakazo and $30 for grok bot. [21] [1] to keep individual grok bot chats, use openmausbot’s desktop connector. [34]
+dusk bot fits if you want several bots on your own chatgpt, claude, gemini or grok plan. [7] it can import a grok bot with its skills, memories and routines, which arrive paused. bots stop when your computer sleeps. [39] rakazo is open source, with hosting and ai for $20, billed monthly. [23] [21] to keep your grok bot chats, use openmausbot's desktop connector. [34]
 
 ## the short version
 
@@ -27,7 +27,7 @@ personal use costs $0, but routines stop when your computer sleeps. [6] [39] rak
 - you switch models mid-chat or use imessage on a mac. **turnstone** supports both. [25]
 - you need a hosted personal assistant. **muse** costs $0 up to a usage limit. [11] [12]
 
-see also: [rakazo vs dusk bot](https://dusk.bot/vs/rakazo), [openmausbot vs dusk bot](https://dusk.bot/vs/openmausbot)
+see also: [openmausbot vs dusk bot](https://dusk.bot/vs/openmausbot), [rakazo vs dusk bot](https://dusk.bot/vs/rakazo), [apps like grok alternatives](https://dusk.bot/alternatives/grok)
 
 ## which grok bot alternatives work with my laptop closed?
 
@@ -87,7 +87,7 @@ if you’d buy claude pro only for mausbot, grok bot wins on price. premium alon
 
 starter includes 100 computer-hours a month. each hour on a small computer counts as half an hour. the allowance resets on the first of each month, utc. [19]
 
-rakazo standard costs $20 a month including ai and $7.50 of computer time. idle time doesn’t count. [21]
+rakazo standard costs $20 a month. that includes $20 of credits, spent on ai and the bot’s computer. idle time doesn’t count. [21]
 
 ## which alternatives work with my chatgpt or claude plan?
 
@@ -201,7 +201,7 @@ dusk cloud wakes to run routines on time and includes models. [5] [7] you can al
 18. [openclaw faq: hardware and hosting](https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting), checked 28 december 2026
 19. [mausbot pricing](https://mausbot.com/pricing), checked 28 december 2026
 20. [openmausbot licensing](https://github.com/milind-soni/OpenMausBot/blob/main/LICENSING.md), checked 28 december 2026
-21. [rakazo pricing](https://rakazo.com/pricing), checked 28 december 2026
+21. [rakazo pricing](https://rakazo.com/pricing), checked 29 december 2026
 22. [rakazo model subscriptions](https://rakazo.com/docs/model-subscriptions), checked 28 december 2026
 23. [rakazo repository](https://github.com/elie222/rakazo), checked 28 december 2026
 24. [turnstone pricing](https://turnstone.bot/pricing), checked 28 december 2026
@@ -238,8 +238,8 @@ dusk cloud wakes to run routines on time and includes models. [5] [7] you can al
 - [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
 - [**what are the best meta muse alternatives?** a call to your bot isn’t a call to the hotel.](https://dusk.bot/alternatives/muse)
 - [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
+- [**grok bot vs hermes agent** both can run while your laptop sleeps.](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
 - [**should i use grok bot, meta's muse or openai's dots?** grok bot and muse can both call to book.](https://dusk.bot/vs/grok-bot-vs-muse)
 - [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
-- [**how much does hermes agent cost per month?** what the server price leaves out.](https://dusk.bot/ai-plans/hermes-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

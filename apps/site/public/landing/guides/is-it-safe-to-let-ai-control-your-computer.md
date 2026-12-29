@@ -8,9 +8,9 @@ url: https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer
 
 **no, it isn’t safe to give ai unrestricted control of your computer.** use a separate desktop. make the agent ask before it sends, buys or deletes. [4]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer#how-made)
 
-in dusk bot, new bots start on **Full access**. emails sent through connected apps wait for your approval. messages, comments and posts can go out without asking, up to 25 a day. the email rule doesn’t cover a click on **Send** in a browser. [2]
+in dusk bot, the desktop app we make, a new bot starts on **Full access**. by default, emails sent through connected apps wait for your approval, except some outlook actions. messages, comments and posts can go out without asking, up to 25 a day. no rule covers a click on **Send** in a browser. [2]
 
 ## how do i know if an ai agent has too much access?
 
@@ -40,8 +40,6 @@ when a job needs a login, sign in to that account alone. i’d keep these out of
 - your password manager and the inbox that gets your password reset links
 - admin accounts for systems other people rely on
 
-see also: [ai agent sandbox](https://dusk.bot/glossary/ai-agent-sandbox)
-
 ## can a website or email trick an ai agent?
 
 **yes. an ai can mistake text on a page or in an email for instructions from you.** that’s called **prompt injection**. [1]
@@ -57,6 +55,14 @@ see also: [prompt injection](https://dusk.bot/glossary/prompt-injection)
 **don’t let claude cowork control your screen if you need it to stay inside one folder.** through an approved app, claude can change or delete files outside the folders you connected. cowork’s usual protection against permanent deletion doesn’t cover computer use. [5]
 
 one app approval can last up to 24 hours in the same session. it expires after 2 hours without use. close private documents first, since claude saves screenshots with the session. [5]
+
+## which ai agent apps ask before sending an email?
+
+**openbot by copilotkit and dusk bot both do.** openbot asks by default, in its own browser and in connected apps. [6] dusk bot, which we make, asks for email sent through a connected app. the email waits on a card you can read and edit, even at **Full access**, the default. [2]
+
+in dusk bot, messages, comments and posts can go out without asking, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**. if you choose **Allow a daily amount**, emails go out too.
+
+the email card doesn't cover a send button the bot clicks on a web page, or outlook's send draft, reply all and forward. to approve sends in the browser too, choose openbot. [6]
 
 ## what can dusk bot do without asking?
 
@@ -132,9 +138,9 @@ only for work you can undo, with private data out of reach. try a job where you 
 
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**what does the claude code sandbox block?** a read-only file can still give away a key.](https://dusk.bot/guides/claude-code-sandbox)
+- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
-- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
-- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

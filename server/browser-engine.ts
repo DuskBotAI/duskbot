@@ -12,6 +12,7 @@ import { declaredPart } from "./app-parts.ts";
 import { browserProcessesRunning, browserProcessTree, releaseBrowserProfile, stopBrowserProcesses } from "./browser-processes.ts";
 import { BROWSER_VIEWPORT, viewportArgs, type PageSize } from "./browser-page-size.ts";
 import { browserRuntimeEnv, ownsBrowserViewport } from "./browser-runtime.ts";
+import { guardsPrograms, programPlace } from "./host-programs.ts";
 import { spawnBotWork } from "./oom-score.ts";
 import { SIGN_IN_PROMPT } from "./system-prompt.ts";
 import { gateChromeSettings } from "./browser/egress/gate.ts";
@@ -362,7 +363,8 @@ function onPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform, exists: (p: s
     const dir = part.trim().replace(/^"|"$/gu, "");
     if (!dir) continue;
     const candidate = resolve(dir, executableName(platform));
-    if (exists(candidate)) return candidate;
+    // security: on a Cloud home a copy in a folder bots write to is none of the server's
+    if (exists(candidate) && (!guardsPrograms() || programPlace(candidate))) return candidate;
   }
   return null;
 }

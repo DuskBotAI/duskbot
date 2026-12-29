@@ -25,7 +25,7 @@ claude can explain a photo or draw a diagram. [5] gemini can create a photo from
 - you want to ask about what's on your android screen without leaving the app. [4]
 - you need to generate a video from a written brief. [8]
 
-see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
+see also: [grok vs gemini](https://dusk.bot/vs/grok-vs-gemini), [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 
 ## where does each assistant have the edge?
 
@@ -77,7 +77,7 @@ gemini has an advantage when the bug is easier to show than to describe. the web
 
 in gemini for mac, you can comment on antigravity's plan before the agent edits your code. [14] antigravity also has its own desktop app, command line tool and editor extensions, and free accounts get a weekly quota. [18]
 
-see also: [antigravity vs claude code](https://dusk.bot/vs/antigravity-vs-claude-code)
+see also: [perplexity vs gemini](https://dusk.bot/vs/perplexity-vs-gemini)
 
 ## which api costs less per job?
 
@@ -147,9 +147,9 @@ neither is a substitute for the original. anthropic warns that claude can invent
 
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
+- [**claude opus 5 vs opus 4.8** same rates, different ways to spend tokens.](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
-- [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
+- [**deepseek vs claude for coding and chat** one bug fix, down to the last cache read.](https://dusk.bot/vs/deepseek-vs-claude)
+- [**gpt-5.6 sol vs claude fable 5** one code review, four api bills.](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

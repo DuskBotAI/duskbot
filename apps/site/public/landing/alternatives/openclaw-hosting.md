@@ -8,7 +8,7 @@ url: https://dusk.bot/alternatives/openclaw-hosting
 
 you don’t need a vps for openclaw if you can leave a computer awake and online. [2] we make dusk bot for people who want separate bots in a desktop app. [15]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/openclaw-hosting#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/alternatives/openclaw-hosting#how-made)
 
 if your laptop sleeps, run openclaw on digitalocean’s 2 gb vps for $12 a month. [1] that’s enough for chat with a cloud model. [2] for managed hosting, elestio starts at $16 a month. [5] hostinger charges $119.76 up front for 24 months. [4]
 
@@ -25,6 +25,8 @@ if your laptop sleeps, run openclaw on digitalocean’s 2 gb vps for $12 a month
 - you already have a spare desktop you can leave on. [2]
 - you want openclaw to work on local files or use a browser you can watch. [2]
 - you plan to run the model at home too. size the computer for the model. a 1 gb vps won’t do. [8]
+
+see also: [openclaw vs nemoclaw](https://dusk.bot/vs/openclaw-vs-nemoclaw)
 
 ## how much does openclaw hosting cost for a year?
 
@@ -43,8 +45,6 @@ you handle updates, security and backups unless you choose a managed plan. budge
 | your current computer [2] | $0 in hosting fees | $0 | openclaw stops when the computer sleeps |
 | raspberry pi [7] | $35 to $80 once | $35 to $80 | choose a 64-bit system and 2 gb of ram or more |
 | mac mini, m6 with 16 gb [3] [21] | from $899 | from $899 | keep macos up to date and the mac awake |
-
-see also: [uninstall openclaw](https://dusk.bot/guides/uninstall-openclaw)
 
 ## how much ram do i need for an openclaw vps?
 
@@ -77,6 +77,14 @@ renewal      24 × $9.99 = $239.76
 
 hostinger and elestio handle server security, updates and backups. [4] [5] you still decide which skills to install, which inbox to connect and who can message openclaw.
 
+## what else can i use instead of managed openclaw hosting?
+
+**dusk cloud runs your dusk bots on a computer we look after, from $20 a month.** pick it if you want a hosted agent and don't need it to be openclaw. it sleeps when idle and wakes up in seconds. [14] your ai provider bills you separately. [19]
+
+if openclaw runs on the same computer as dusk bot, the app can bring its bots in, with their memory, skills and routine list. it can't read an openclaw that lives on a host's server.
+
+if you want ai usage in the price, hermes agent's $20 plan includes it. [13] if you rely on whatsapp, stay with openclaw or pick hermes. dusk bot doesn't support it.
+
 ## do i need a mac mini for openclaw?
 
 **no. a small vps, a home server or a raspberry pi can run openclaw.** you need a mac for imessage and macos-only tools. even then, the gateway can stay on the vps. [2]
@@ -85,6 +93,8 @@ hostinger and elestio handle server security, updates and backups. [4] [5] you s
 - **for other mac tools**, pair the mac as a node. it has to be awake when you use those tools. [2]
 
 the m6 mac mini starts at $899. [3] [21] that pays for a little over six years of the $12 vps. [1] use the [hosting cost calculator](https://dusk.bot/tools/always-on-cost) to include electricity and your time.
+
+see also: [openclaw raspberry pi](https://dusk.bot/guides/openclaw-raspberry-pi)
 
 ## how do i keep the openclaw dashboard off the public internet?
 
@@ -110,10 +120,6 @@ back up the gateway’s state and workspace regularly. on a droplet, run `opencl
 if you’re open to [switching apps](https://dusk.bot/alternatives/openclaw), hermes agent includes hosting and ai usage on nous portal plus for $20 a month. [13] it can import openclaw’s memory and skills. you’ll need to recreate scheduled jobs. [18]
 
 dusk bot can use your existing chatgpt or claude plan. [15] the desktop app costs $0 for personal use. routines stop when your computer sleeps. [19] [20]
-
-dusk cloud plus costs $20 a month and includes daily backups. it sleeps when idle and wakes for scheduled work. [14] your ai provider bills you separately. [19]
-
-see also: [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 
 ![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
 
@@ -173,11 +179,11 @@ no. digitalocean keeps charging for a powered-off droplet because it reserves th
 
 ## read next
 
+- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
+- [**do you need a mac mini for openclaw?** a sleeping mac can miss a job.](https://dusk.bot/guides/openclaw-mac-mini)
+- [**grok bot vs hermes agent** both can run while your laptop sleeps.](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
 - [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
-- [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
-- [**should i run rakazo or dusk bot on my computer?** what keeps running when you quit the app.](https://dusk.bot/vs/rakazo)
-- [**how much does hermes agent cost per month?** what the server price leaves out.](https://dusk.bot/ai-plans/hermes-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

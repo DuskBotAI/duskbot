@@ -1,0 +1,85 @@
+{
+ "path": "/pt-br/chatgpt-go-ou-plus",
+ "title": "ChatGPT Go ou Plus? Preços e limites no Brasil",
+ "nav": "ChatGPT Go ou Plus",
+ "h1": "ChatGPT Go ou Plus? Quando vale a pena pagar",
+ "description": "Compare os preços do ChatGPT Go e do Plus em reais, veja o que muda nos modelos, nos anúncios e no Codex e saiba quando ficar no grátis.",
+ "keywords": [
+  "ChatGPT Go",
+  "Chat GPT Go",
+  "ChatGPT Go vale a pena",
+  "ChatGPT Go vs Plus",
+  "ChatGPT Plus vale a pena",
+  "ChatGPT Go preço Brasil"
+ ],
+ "answer": "Em dezembro de 2026, o ChatGPT Go custa {{local.br.chatgpt.go.month}} por mês no Brasil, e o Plus, {{local.br.chatgpt.plus.month}}.[^chatgpt-pricing-br] O Go vale a pena se você esbarra nos limites de arquivos e imagens do plano grátis.[^chatgpt-go] Escolha o Plus se precisa de agentes, quer escolher o modelo ou faz questão de usar o ChatGPT sem anúncios.[^chatgpt-pricing-br][^chatgpt-models][^chatgpt-ads] Se você só conversa por texto, fique no grátis.[^chatgpt-go]",
+ "sections": [
+  {
+   "h": "ChatGPT Go e Plus lado a lado",
+   "md": "**O Plus custa {{diff local.br.chatgpt.plus.month local.br.chatgpt.go.month}} a mais que o Go.**[^chatgpt-pricing-br]\n\n| Recurso | Go | Plus |\n|---|---|---|\n| Preço no Brasil | {{local.br.chatgpt.go.month}} | {{local.br.chatgpt.plus.month}}[^chatgpt-pricing-br] |\n| Anúncios | Podem aparecer | Sem anúncios[^chatgpt-ads] |\n| Modelos | Sem GPT-5.6 Sol | GPT-6.3 Astra, se disponível[^chatgpt-models] |\n| Raciocínio | Think por mensagem | Seletor de níveis[^chatgpt-models] |\n| Imagens | Mais que no grátis | Mais complexas e precisas[^chatgpt-pricing-br] |\n| Arquivos | Mais envios que no grátis | Mais envios que no Go[^chatgpt-pricing-br] |\n| Pesquisa aprofundada | Limitada | Ampliada[^chatgpt-pricing-br] |\n| Codex | Limitado no computador | Ampliado no computador, na web e no celular[^chatgpt-pricing-br] |\n| Ações de agentes | Não incluídas | Em apps e arquivos[^chatgpt-pricing-br] |\n\nEm 12 meses, mantendo os preços de hoje, você paga {{times local.br.chatgpt.plus.month 12}} pelo Plus e {{times local.br.chatgpt.go.month 12}} pelo Go.[^chatgpt-pricing-br]\n\nEssa conta serve para planejar o orçamento. A OpenAI cobra os dois planos mensalmente e, em dezembro de 2026, não oferece assinatura anual nem permite adiantar várias mensalidades.[^chatgpt-go][^chatgpt-plus]"
+  },
+  {
+   "h": "Quando ficar no grátis, assinar o Go ou escolher o Plus",
+   "md": "**Pense na última tarefa que você teve de interromper por causa de um limite.**\n\n- **Fique no grátis** se você usa o ChatGPT para revisar e-mails, tirar dúvidas ou organizar ideias. As conversas de texto do dia a dia são ilimitadas tanto no Free quanto no Go, sujeitas às medidas de prevenção de abuso.[^chatgpt-go] Confira os [limites do ChatGPT grátis](/pt-br/chatgpt-gratis) antes de assinar.\n- **Escolha o Go** se você costuma comparar planilhas, analisar documentos ou criar várias versões de uma imagem e precisa parar no meio do trabalho. O plano permite enviar mais arquivos, gerar mais imagens e usar com mais frequência ferramentas de análise de dados, como o Python.[^chatgpt-go]\n- **Escolha o Plus** se você precisa que um agente execute ações em apps e arquivos, usa o Codex também pelo celular ou faz pesquisas aprofundadas com frequência. No Go, esses recursos são limitados ou não estão incluídos.[^chatgpt-pricing-br]\n\nSe a dúvida é quanto texto cabe de uma vez, o Go já oferece um ganho em relação ao grátis. Para o GPT Instant, a OpenAI estima uma entrada de cerca de 12 páginas no Free e 40 páginas tanto no Go quanto no Plus. É uma estimativa, e o espaço disponível varia conforme os recursos em uso e o que está guardado na memória.[^chatgpt-pricing-br]"
+  },
+  {
+   "h": "Como usar o Think no ChatGPT Go",
+   "md": "**Até no plano grátis você pode pedir ao ChatGPT que pense por mais tempo em uma resposta.**[^chatgpt-models]\n\nNa web, selecione “Think” na caixa de mensagem antes de enviar a pergunta. No celular, abra o menu “+” e toque em “Think harder”. Esses são os nomes da ajuda em inglês. No app em português, o texto do botão pode ser outro.[^chatgpt-go]\n\nVale usar a opção para comparar dois orçamentos, por exemplo. Se um fornecedor cobra uma taxa fixa e o outro cobra por convidado, peça ao ChatGPT que mostre a partir de quantos convidados a proposta mais barata passa a ser a outra.\n\nA OpenAI dá duas informações diferentes sobre o modelo usado nessa etapa. A página do Go diz que o Think usa o GPT-5.6 Luna.[^chatgpt-go] Já o guia de modelos diz que o Free e o Go usam o GPT-6 Luna por padrão e que o botão dá mais tempo a esse mesmo modelo.[^chatgpt-models]\n\nOs dois guias concordam que o Go não inclui o GPT-5.6 Sol.[^chatgpt-go][^chatgpt-models] Também não vale assinar o Plus só para recuperar esse modelo. A OpenAI já o retirou de parte das contas pagas.[^chatgpt-models]"
+  },
+  {
+   "h": "O que consome a cota do Plus",
+   "md": "**Pedir ideias de logotipo no Instant não consome a cota compartilhada. Gerar o logotipo consome.**[^chatgpt-plus]\n\nEm dezembro de 2026, a OpenAI está implantando no Plus uma cota comum ao ChatGPT e ao Codex. Nas contas que já receberam a mudança, o uso de voz, a geração de imagens, os modelos avançados e o raciocínio avançado entram nessa cota. Uma pesquisa aprofundada também pode consumir a cota, mesmo que você comece no Instant.[^chatgpt-plus]\n\nPara conferir o saldo, abra “Configurações” > “Uso”. Você precisa ter saldo tanto no período de cinco horas quanto no semanal. Quando o período de cinco horas é renovado, o saldo semanal não é renovado junto.[^chatgpt-plus]\n\nSe aparecer um aviso de limite específico para uma ferramenta, confira nele o horário de liberação.[^chatgpt-plus] Para quem programa, vale conferir também [como funciona a cobrança do Codex](/pt-br/codex-preco)."
+  },
+  {
+   "h": "Como trocar o ChatGPT Plus pelo Go",
+   "md": "**Você mantém o Plus até o fim do período já pago e começa a pagar pelo Go na renovação seguinte.**[^chatgpt-go]\n\nSe você assinou pelo site, siga este caminho para mudar de plano.[^chatgpt-go]\n\n1. Entre no ChatGPT com a conta da assinatura.\n2. Clique no ícone do perfil e abra “Configurações”.\n3. Selecione “Conta” para gerenciar ou mudar a assinatura.[^chatgpt-go]\n\nA troca não dá direito a reembolso pelos dias restantes do Plus.[^chatgpt-go] Se você assinou pela App Store ou pelo Google Play, gerencie a assinatura na loja em que fez a compra.[^chatgpt-plus]\n\nSe a ideia é voltar ao grátis, veja [como cancelar o ChatGPT](/pt-br/cancelar-chatgpt). A troca para o Go mantém a cobrança mensal automática.[^chatgpt-go]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Quantas imagens por dia posso criar no ChatGPT Go?",
+   "a": "A OpenAI não informa uma quantidade diária fixa na página do Go. Ela confirma que você pode criar mais imagens do que no grátis e avisa que pode aplicar restrições temporárias quando a demanda aumenta.[^chatgpt-go]"
+  },
+  {
+   "q": "Dá para tirar os anúncios do ChatGPT Go?",
+   "a": "Não. Desativar a personalização muda a escolha dos anúncios, mas eles ainda podem aparecer. Nas regiões em que a OpenAI testa anúncios, a opção de removê-los em troca de limites menores só existe no Free. O Plus já vem sem anúncios.[^chatgpt-ads]"
+  },
+  {
+   "q": "O ChatGPT Go inclui créditos para usar a API?",
+   "a": "Não. A OpenAI cobra o uso da API separadamente, tanto para quem assina o Go quanto para quem assina o Plus.[^chatgpt-go][^chatgpt-plus]"
+  },
+  {
+   "q": "Assinei o Go pelo celular e ainda aparece Free. O que faço?",
+   "a": "Se você comprou pela App Store ou pelo Google Play, espere alguns minutos e reinicie o app do ChatGPT. A mudança de plano pode demorar um pouco para aparecer. Confira também o histórico de compras da conta usada na loja.[^chatgpt-go]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "chatgpt-go": {
+   "label": "OpenAI: recursos, limites e cobrança do ChatGPT Go (em inglês)",
+   "url": "https://help.openai.com/en/articles/11989085-what-is-chatgpt-go",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-plus": {
+   "label": "OpenAI: recursos e limites de uso do ChatGPT Plus (em inglês)",
+   "url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-models": {
+   "label": "OpenAI: como escolher o modelo e o nível de raciocínio no ChatGPT (em inglês)",
+   "url": "https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-ads": {
+   "label": "OpenAI: anúncios e controles de privacidade no ChatGPT (em inglês)",
+   "url": "https://help.openai.com/en/articles/20001047",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

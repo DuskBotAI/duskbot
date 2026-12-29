@@ -24,6 +24,8 @@ import { readTextSize, setTextSize, subscribeTextSize, TEXT_SIZES } from "../tex
 import { dur, ease, spring } from "../motion";
 import { useMobileAccount } from "../account/AccountGate";
 import { chooseAccountOrigin, environmentName, PREVIEW_ORIGIN, PRODUCTION_ORIGIN } from "../account/environment";
+import { TrialHoldHelp } from "@/components/TrialHoldHelp";
+import { trialHoldWords } from "@/lib/paused-cloud";
 import { LEGAL_LINKS, supportMail } from "../legal";
 import { useAiConsent } from "../consent/AiConsent";
 import { WorkingDots } from "@/components/WorkingIndicator";
@@ -107,9 +109,24 @@ function CloudCard({ onOpen }: { onOpen: () => void }) {
   );
 }
 
+function TrialHoldLine({ fixBy, onStart }: { fixBy: number; onStart: (() => void) | null }) {
+  const words = trialHoldWords(fixBy, { plain: !onStart });
+  return (
+    <SettingsSection card>
+      <div data-payment-notice="" data-trial-hold="" className="flex flex-col items-start gap-2 px-4 py-3.5">
+        <p role="status" className="text-[15px] font-medium leading-5 text-ink">{words.title} {words.calm}</p>
+        <p className="text-[15px] leading-5 text-ink-secondary">{words.why} {words.kept}</p>
+        {onStart && <button type="button" onClick={onStart} className="mobile-press my-1 rounded-full bg-ink px-3.5 py-1.5 text-[15px] font-semibold text-app">{t("trialHold.start")}</button>}
+        <TrialHoldHelp className="text-[15px] leading-5 text-ink-secondary" linkClassName="mobile-press inline-block py-2.5 -my-2.5" />
+      </div>
+    </SettingsSection>
+  );
+}
+
 /** a failed charge, in one line: the cloud is stopped, and until when its data is kept. Update card only where the dashboard may be linked:
  * the store apps never link to where plans are paid (App Store 3.1.1, Play payments policy) */
-export function PaymentLine({ payment, onUpdate }: { payment: { name: string; fixBy: number; trial?: true }; onUpdate: (() => void) | null }) {
+export function PaymentLine({ payment, onUpdate }: { payment: { name: string; fixBy: number; trial?: true; trialHold?: { since: number } }; onUpdate: (() => void) | null }) {
+  if (payment.trialHold) return <TrialHoldLine fixBy={payment.fixBy} onStart={onUpdate} />;
   const date = new Intl.DateTimeFormat(activeLocale(), { dateStyle: "medium" }).format(new Date(payment.fixBy));
   return (
     <SettingsSection card>

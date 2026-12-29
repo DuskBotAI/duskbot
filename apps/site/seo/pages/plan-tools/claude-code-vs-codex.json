@@ -36,6 +36,87 @@
   "og_line": "some chats count against your coding time.",
   "sections": [
     {
+      "h": "what's the difference between claude code and codex?",
+      "show": {
+        "t": "agents",
+        "rows": [
+          {
+            "fact": "agents.models",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "models"
+          },
+          {
+            "fact": "agents.runs_on",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "where you use it"
+          },
+          {
+            "fact": "agents.runs_where",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "where it runs"
+          },
+          {
+            "fact": "agents.permission_default",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "what it does without asking"
+          },
+          {
+            "fact": "agents.sandbox",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "sandbox"
+          },
+          {
+            "fact": "agents.scheduled_runs",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "scheduled runs"
+          },
+          {
+            "fact": "agents.remote_or_phone",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "from your phone"
+          },
+          {
+            "fact": "agents.open_source",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "open source"
+          },
+          {
+            "fact": "agents.known_limit",
+            "of": [
+              "claude-code",
+              "codex"
+            ],
+            "label": "a limit to know"
+          }
+        ]
+      },
+      "md": "**pick codex if you want a sandbox in powershell on windows.**\n\ncodex runs natively with its sandbox on and network access off by default. claude code runs on windows too. to sandbox its shell commands, run it in wsl2 and turn the sandbox on."
+    },
+    {
       "h": "does chat count against my coding limit?",
       "md": "**claude chat and claude code share an allowance.** if you spend the morning drafting a design document in claude, you'll have less left to build the feature that afternoon.[^claude-limits]\n\non chatgpt plus, you can ask instant to explain a failing test without using your codex allowance. if chatgpt switches to higher reasoning, that part counts. so do voice and image generation.[^chatgpt-plus]"
     },
@@ -61,11 +142,11 @@
     },
     {
       "h": "should i upgrade or pay for both?",
-      "md": "**if you regularly run out and can switch tools, try both before upgrading.** first, see which limit stopped you. type `/usage` in [claude code](/ai-plans/claude-code) or `/status` in the [codex cli](/ai-plans/codex).[^claude-code-costs][^codex-pricing]\n\n```text\nclaude pro and chatgpt plus    {{sum claude.pro.month chatgpt.plus.month}} a month\nclaude max                     {{claude.max.month}} a month\nchatgpt pro 100                {{chatgpt.pro_100.month}} a month\n```\n\n- **you run out before lunch with plenty left for the week.** chatgpt pro 100 removes the session limit.[^chatgpt-pro] at {{claude.max.month}} a month, claude max keeps both limits. each rises to {{claude.max.usage_x}} times the allowance on claude pro.[^claude-pricing]\n- **you've used up the week by thursday.** a fresh session won't refill a weekly allowance. open **settings** and select **usage** in claude or chatgpt to find your weekly reset time.[^claude-limits][^chatgpt-plus]"
+      "md": "**if you regularly run out and can switch tools, try both before upgrading.** first, see which limit stopped you. type `/usage` in [claude code](/ai-plans/claude-code) or `/status` in the [codex cli](/ai-plans/codex).[^claude-code-costs][^codex-pricing]\n\n```text\na month\nclaude pro and chatgpt plus  {{sum claude.pro.month chatgpt.plus.month}}\nclaude max                   {{claude.max.month}}\nchatgpt pro 100              {{chatgpt.pro_100.month}}\n```\n\n- **you run out before lunch with plenty left for the week.** chatgpt pro 100 removes the session limit.[^chatgpt-pro] at {{claude.max.month}} a month, claude max keeps both limits. each rises to {{claude.max.usage_x}} times the allowance on claude pro.[^claude-pricing]\n- **you've used up the week by thursday.** a fresh session won't refill a weekly allowance. open **settings** and select **usage** in claude or chatgpt to find your weekly reset time.[^claude-limits][^chatgpt-plus]"
     },
     {
       "h": "which costs less if i code all year?",
-      "md": "**claude pro's annual discount covers two months of chatgpt plus.** openai bills plus monthly only.[^claude-pricing][^chatgpt-plus]\n\nsay you use claude code year-round and want codex to review pull requests in your two busiest months.\n\n```text\nclaude pro, paid yearly           {{claude.pro.year}}\nplus for two months               {{times chatgpt.plus.month 2}}\ntotal for the year                {{sum claude.pro.year chatgpt.plus.month chatgpt.plus.month}}\n\nplus alone for 12 months          {{year12 chatgpt.plus}}\n```"
+      "md": "**claude pro's annual discount covers two months of chatgpt plus.** openai bills plus monthly only.[^claude-pricing][^chatgpt-plus]\n\nsay you use claude code year-round and want codex to review pull requests in your two busiest months.\n\n```text\nclaude pro, paid yearly       {{claude.pro.year}}\nplus for two months           {{times chatgpt.plus.month 2}}\ntotal for the year            {{sum claude.pro.year chatgpt.plus.month chatgpt.plus.month}}\n\nplus alone for 12 months      {{year12 chatgpt.plus}}\n```"
     },
     {
       "h": "how can i tell which agent writes better code?",
@@ -150,7 +231,7 @@
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
     "at": "2026-12-28"
   },
   "voice": 2

@@ -36,7 +36,7 @@ for repetitive jobs you can verify automatically, haiku is the fastest of the th
 | base api price per million output tokens [13] [12] [14] | $10 | $20 | $0.50 |
 | long prompts, per million tokens [2] | same price across the whole 1 million token window | same price across the whole 1 million token window | over 100,000 tokens: $0.50 input and $2.50 output |
 
-see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus), [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
+see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus), [opus 5 vs opus 4.8](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 
 ## when is opus worth it for coding?
 
@@ -139,16 +139,16 @@ yes, if the warning names opus alone. switching models won't restore a shared se
 12. [claude docs: claude opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview), checked 28 december 2026
 13. [claude docs: claude sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview), checked 28 december 2026
 14. [claude docs: claude haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), checked 28 december 2026
-15. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 28 december 2026
-16. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 28 december 2026
+15. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
+16. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 29 december 2026
 
 ## read next
 
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**claude vs claude code** one account, shared limits, different access.](https://dusk.bot/vs/claude-vs-claude-code)
 - [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
+- [**deepseek vs claude for coding and chat** one bug fix, down to the last cache read.](https://dusk.bot/vs/deepseek-vs-claude)
+- [**gpt-5.6 sol vs claude fable 5** one code review, four api bills.](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
 - [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
-- [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

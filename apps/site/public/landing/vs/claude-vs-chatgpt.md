@@ -1,16 +1,16 @@
 ---
-title: "Claude vs ChatGPT for writing, research and everyday work"
-description: "Choose Claude or ChatGPT by the work you do. Compare writing tools, free project limits, images, video, voice and what happens to your chats by default."
+title: "Claude vs ChatGPT: which should you use, task by task"
+description: "Pick Claude or ChatGPT by the work you do. Compare writing, coding, free limits, images, voice, prices and what happens to your chats by default."
 url: https://dusk.bot/vs/claude-vs-chatgpt
 ---
 
-# claude vs chatgpt for writing, research and everyday work
+# claude vs chatgpt: which should you use?
 
-pick claude over chatgpt if you write reports from a stack of documents.
+pick claude if you write reports from a stack of documents. pick chatgpt if you need original illustrations or want to share a whole project with a coauthor. [7] [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/vs/claude-vs-chatgpt#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/vs/claude-vs-chatgpt#how-made) · [Deutsch](https://dusk.bot/de/claude-oder-chatgpt) · [Português](https://dusk.bot/pt-br/claude-ou-chatgpt)
 
-pick chatgpt if you need original illustrations or want to share a whole project with a coauthor. [7] [2] claude's free plan gives you up to five projects. [1] chatgpt's free plan lets you create as many projects as you like, but each holds only five files. [2]
+both have a free plan, and claude pro and chatgpt plus each cost $20 a month. [15] [23] claude free holds up to five projects. [1] chatgpt free sets no project cap, but each holds only five files. [2]
 
 ## the short version
 
@@ -39,15 +39,15 @@ both can talk to you, remember details and search the web. if you need realistic
 | make images [8] [7] | charts and diagrams, including interactive ones. no photos or illustrations | create and edit images on every plan, with usage limits |
 | analyze recordings [3] [4] | claude chat lists no support for audio or video uploads | audio transcription on eligible paid plans, up to 6 minutes per recording in an ordinary chat. video analysis needs plus or higher |
 | generate video footage [9] [10] [7] | no realistic footage. claude motion exports animations on team and enterprise | no, openai closed its sora video app in april 2026. chatgpt images can make looping gifs |
-| talk out loud [23] [24] | yes, spoken conversations on phone, desktop and web, all plans | yes, live voice on web, desktop and phone, free plan included |
-| search the web [25] [26] | yes, searches the live web when it helps, free plan included | yes, on every plan and even when signed out |
+| talk out loud [24] [25] | yes, spoken conversations on phone, desktop and web, all plans | yes, live voice on web, desktop and phone, free plan included |
+| search the web [26] [27] | yes, searches the live web when it helps, free plan included | yes, on every plan and even when signed out |
 | schedule work [19] [20] | paid plans can run recurring tasks using files saved to your account | the free plan includes reminders. a task you create in a project can't read the project's files |
-| coding assistant [15] [27] | yes, claude code, on paid plans | yes, codex, inside the chatgpt desktop app and in the cloud |
+| coding assistant [15] [28] | yes, claude code, on paid plans | yes, codex, inside the chatgpt desktop app and in the cloud |
 | memory across chats [11] [12] | yes, on by default for individual plans, free included. asking claude to search old chats takes a paid plan | yes, from past chats and saved memories. deleting the chat can leave a saved memory behind |
 | training on personal chats [13] [14] | you choose at signup. anthropic's pricing page lists training on personal plans as opt-out [15] | on by default for free, plus and pro. you can opt out and keep your history |
 | us prices, billed monthly [15] [16] | free plan available. pro costs $20 | free plan available. go costs $8 and plus costs $20. free and go may show ads |
 
-see also: [perplexity vs chatgpt](https://dusk.bot/vs/perplexity-vs-chatgpt), [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude)
+see also: [perplexity vs chatgpt](https://dusk.bot/vs/perplexity-vs-chatgpt)
 
 ## is claude better than chatgpt for writing?
 
@@ -59,7 +59,9 @@ to find out which sounds more like you, give both the same rough paragraph and a
 
 suppose your notes say the board discussed a hiring freeze. if the shorter draft says the board approved it, the edit changed the story.
 
-both can invent quotes. [28] [29] before you publish an interview, find each quote in the original transcript.
+both can invent quotes. [29] [30] before you publish an interview, find each quote in the original transcript.
+
+see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
 
 ## which is better for research with lots of pdfs?
 
@@ -77,13 +79,13 @@ claude turns memory on by default for personal accounts. [11] anthropic asks you
 
 openai turns training on by default for personal chatgpt free, plus and pro accounts. to opt out, turn off **improve the model for everyone** in data controls. you keep your chat history. [14]
 
-both companies can still use flagged chats to improve safety systems. [17] [14] if you give a thumbs up or down, either company may use the whole conversation for training. [30] [14]
+both companies can still use flagged chats to improve safety systems. [17] [14] if you give a thumbs up or down, either company may use the whole conversation for training. [31] [14]
 
 ## when is it worth paying?
 
 if you only need more files in a chatgpt project, [chatgpt go](https://dusk.bot/ai-plans/chatgpt) is enough. go and plus both allow 25 files per project. [2]
 
-[claude pro](https://dusk.bot/ai-plans/claude) makes sense if you need claude code or recurring tasks. [15] [19] a long coding session eats into the allowance you have left for writing. [31] compare [claude pro and chatgpt plus](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus) if you use both chat and coding tools every day.
+[claude pro](https://dusk.bot/ai-plans/claude) makes sense if you need claude code or recurring tasks. [15] [19] a long coding session eats into the allowance you have left for writing. [32] compare [claude pro and chatgpt plus](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus) if you use both chat and coding tools every day.
 
 ## how we checked
 
@@ -93,19 +95,19 @@ we read anthropic's and openai's product, pricing and help pages on 28 december 
 
 ### is claude better than chatgpt for everyday use?
 
-for everyday questions and reminders, i'd start with chatgpt. both can search the web and cite sources. [25] [26] chatgpt also lets you schedule a daily reminder on the free plan. you pick a time of day, like morning, instead of an exact time. [20]
+for everyday questions and reminders, i'd start with chatgpt. both can search the web and cite sources. [26] [27] chatgpt also lets you schedule a daily reminder on the free plan. you pick a time of day, like morning, instead of an exact time. [20]
 
 ### can i use claude and chatgpt hands-free?
 
-yes, both support spoken conversations on the free plan. claude free can't start a task to create a document by voice. [23] in chatgpt voice on the web or mobile, you can't approve an action out loud. you have to confirm it on screen. [21]
+yes, both support spoken conversations on the free plan. claude free can't start a task to create a document by voice. [24] in chatgpt voice on the web or mobile, you can't approve an action out loud. you have to confirm it on screen. [21]
 
 ### can i have a chat that neither app remembers?
 
-yes. in claude, start an incognito chat outside a project. it stays out of your history and memory, and anthropic excludes it from model improvement. [11] [30] in chatgpt, choose an unpersonalized temporary chat and leave it unsaved. openai can keep a copy for up to 30 days for safety. [14] [12]
+yes. in claude, start an incognito chat outside a project. it stays out of your history and memory, and anthropic excludes it from model improvement. [11] [31] in chatgpt, choose an unpersonalized temporary chat and leave it unsaved. openai can keep a copy for up to 30 days for safety. [14] [12]
 
 ### should i use claude or chatgpt for coding?
 
-for a coding agent on a free plan, start with codex. chatgpt includes limited codex access in the desktop app. [32] anthropic includes claude code on paid plans starting with pro. [15] compare claude code and codex before choosing a paid plan.
+for a coding agent on a free plan, start with codex. chatgpt includes limited codex access in the desktop app. [23] anthropic includes claude code on paid plans starting with pro. [15] compare [claude code and codex](https://dusk.bot/ai-plans/claude-code-vs-codex) before choosing a paid plan.
 
 ## sources
 
@@ -131,24 +133,24 @@ for a coding agent on a free plan, start with codex. chatgpt includes limited co
 20. [openai on scheduled tasks and project files](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt), checked 28 december 2026
 21. [openai on approvals in chatgpt voice](https://help.openai.com/en/articles/20001274-chatgpt-voice), checked 28 december 2026
 22. [anthropic on keeping claude free of ads](https://www.anthropic.com/news/claude-is-a-space-to-think), checked 28 december 2026
-23. [claude help: voice mode](https://support.claude.com/en/articles/11101966-use-voice-mode), checked 28 december 2026
-24. [chatgpt help: release notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes), checked 28 december 2026
-25. [claude help: web search](https://support.claude.com/en/articles/10684626-enable-and-use-web-search), checked 28 december 2026
-26. [chatgpt help: web search](https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt), checked 28 december 2026
-27. [chatgpt help: agentic tools](https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt), checked 28 december 2026
-28. [claude help: incorrect responses](https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on), checked 28 december 2026
-29. [chatgpt help: does chatgpt tell the truth](https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth), checked 28 december 2026
-30. [anthropic privacy: model training](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training), checked 28 december 2026
-31. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 28 december 2026
-32. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
+23. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
+24. [claude help: voice mode](https://support.claude.com/en/articles/11101966-use-voice-mode), checked 28 december 2026
+25. [chatgpt help: release notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes), checked 28 december 2026
+26. [claude help: web search](https://support.claude.com/en/articles/10684626-enable-and-use-web-search), checked 28 december 2026
+27. [chatgpt help: web search](https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt), checked 28 december 2026
+28. [chatgpt help: agentic tools](https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt), checked 28 december 2026
+29. [claude help: incorrect responses](https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on), checked 28 december 2026
+30. [chatgpt help: does chatgpt tell the truth](https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth), checked 28 december 2026
+31. [anthropic privacy: model training](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training), checked 28 december 2026
+32. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
 
 ## read next
 
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
-- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
-- [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
-- [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**perplexity vs chatgpt vs claude, which one should i pay for?** one subscription and a second app for free.](https://dusk.bot/vs/perplexity-vs-chatgpt-vs-claude)
+- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
+- [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
+- [**where did chatgpt canvas go and what replaced it?** the editor moved into the reply.](https://dusk.bot/guides/chatgpt-canvas)
+- [**how do i write a cover letter with chatgpt that sounds like me?** one good story fits on half a page.](https://dusk.bot/guides/chatgpt-cover-letter)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

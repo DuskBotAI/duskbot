@@ -4,6 +4,7 @@ import { userInfo } from "node:os";
 import { dirname, join, sep } from "node:path";
 
 import { findCliCandidates } from "./env-path.ts";
+import { installsInto } from "./host-programs.ts";
 
 /** Claude Code's npm package: the one ClaudeDriver's install descriptor names. */
 export const CLAUDE_CODE_PACKAGE = "@anthropic-ai/claude-code";
@@ -48,7 +49,7 @@ export function claudeInstall(cli: string, platform: NodeJS.Platform = process.p
   if (!path || !existsSync(path)) return { path: null, npmPrefix: null, writable: false, others: [] };
   const npmPrefix = npmPrefixOf(path, platform);
   const modules = npmPrefix && (platform === "win32" ? join(npmPrefix, "node_modules") : join(npmPrefix, "lib", "node_modules"));
-  const writable = npmPrefix !== null && modules !== null
+  const writable = npmPrefix !== null && modules !== null && installsInto(npmPrefix)
     && [modules, join(modules, dirname(CLAUDE_CODE_PACKAGE)), join(modules, CLAUDE_CODE_PACKAGE), dirname(path)].every((dir) => mayWrite(dir) || !existsSync(dir));
   return { path, npmPrefix, writable, others };
 }

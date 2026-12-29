@@ -22,7 +22,7 @@ chat schedules repeat at a time you choose. on google ai pro or ultra, a new ema
 | task mode without a subscription or with google ai plus [4] | 10 | up to once a day per task. choose overnight, daytime or evening. |
 | task mode with google ai pro or ultra [4] | 50 | once, hourly, daily, weekly, monthly or yearly. you can also monitor gmail or a topic. |
 
-see also: [gemini pricing](https://dusk.bot/ai-plans/gemini), [apps that use your subscription](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+see also: [apps that use your subscription](https://dusk.bot/guides/apps-that-use-your-ai-subscription), [gemini pricing](https://dusk.bot/ai-plans/gemini)
 
 ## how do i schedule a weekly update in gemini chat?
 
@@ -125,10 +125,10 @@ as of 28 december 2026, google allows other tools to call the unmodified cli. yo
 ## read next
 
 - [**what are gemini's usage limits and when do they reset?** find your reset time before buying credits.](https://dusk.bot/ai-plans/gemini-limits)
-- [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
-- [**how do i connect claude to gmail?** save the draft. decide who can send it.](https://dusk.bot/integrations/gmail)
-- [**how do i connect google drive to claude?** ask for the current copy in drive.](https://dusk.bot/integrations/google-drive)
-- [**how do i use a google sheets bot from chat?** a blank stock count is different from zero.](https://dusk.bot/integrations/google-sheets)
-- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
+- [**what are google gemini gems and where did mine go?** find your gems and switch to skills.](https://dusk.bot/guides/gemini-gems)
+- [**does notebooklm have an api?** create a notebook from your terminal.](https://dusk.bot/guides/notebooklm-api)
+- [**how do i use notebooklm for studying?** turn wrong answers into flashcards.](https://dusk.bot/guides/notebooklm-for-studying)
+- [**how do i set up notebooklm mcp in claude code?** add sources straight from claude code.](https://dusk.bot/guides/notebooklm-mcp)
+- [**how much does notebooklm cost?** which limit is worth paying for.](https://dusk.bot/guides/notebooklm-pricing)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

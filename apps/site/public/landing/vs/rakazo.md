@@ -35,7 +35,7 @@ both give each bot its own job and memory. [1] [4] for work on your own computer
 | licence [8] [1] | source-available under polyform noncommercial | open source under apache 2.0, including commercial use |
 | desktop app [4] [1] | macos 12 or later, 64-bit windows 10 or 11, ubuntu 24.04 (beta) | macos, windows and linux. for local use without docker, you need apple silicon and macos 26 or later |
 | your own server [5] [1] | ubuntu 22.04 or 24.04, 2 gb of ram or more, root or sudo access. bring your own ai | docker, 2 vcpu and 4 gb of ram. set up https for public access and secure the server |
-| hosting, billed monthly [6] [3] | dusk cloud plus costs $20 for 2 vcpu, 4 gb of ram and 20 gb of disk | standard costs $20 with ai and $7.50 in computer time |
+| hosting, billed monthly [6] [3] | dusk cloud plus costs $20 for 2 vcpu, 4 gb of ram and 20 gb of disk | standard costs $20 with $20 of credits and 150 computer hours a month |
 | hosting, billed yearly [6] [3] | plus costs $200 a year | standard costs $192 a year, equivalent to $16 a month |
 | your ai plan [4] [9] | sign in to openai's codex cli or anthropic's claude code | sign in with chatgpt, claude pro or claude max |
 | phone apps [10] [16] | iphone from the app store, android as an .apk from [dusk.bot](https://dusk.bot/download) | iphone from the app store, android from google play |
@@ -56,23 +56,23 @@ if you need it at 8 am [with your laptop closed](https://dusk.bot/agents-when-la
 
 ## what does $20 a month buy on each cloud plan?
 
-**rakazo standard meters computer time. dusk cloud plus charges by machine size.** [3] [6]
+**rakazo standard counts computer hours. dusk cloud plus charges by machine size.** [3] [6]
 
-standard includes ai and $7.50 a month in computer time. the meter pauses when the computer sits idle. rakazo says most jobs never use it. [3]
+standard includes $20 of credits and a computer for 150 hours a month. hours count only while a bot uses its computer, and rakazo says most work doesn't need one. [3]
 
-say your bot opens a supplier's website once a day to check a price. if nothing else uses the computer, here's the budget for a 30-day month.
+say your bot opens a supplier's website once a day to check a price. if nothing else uses the computer, here's how long each visit could take in a 30-day month.
 
 ```
-$7.50 ÷ 30 visits = $0.25 per visit on average
+150 hours ÷ 30 visits = 5 hours per visit
 ```
 
-rakazo's 7-day trial includes $1 of computer time. [3] look at **Settings → Billing** before and after a typical run. [17] if a visit uses more than a quarter of the trial's computer time, 30 visits at that rate would exceed standard's allowance.
+the credits may run out before the hours do, because ai and the computer both draw on them. [3] you can also connect your own chatgpt or claude plan. [3] **Settings → Billing** shows the computer hours you have left. [17]
 
 dusk cloud plus comes with models you can use without a separate ai subscription. [8] if you connect your own paid plan or api key, your provider bills you separately. [7]
 
 **what $20 a month buys**
 
-- **rakazo** ai, and $7.50 of computer time.
+- **rakazo** $20 of credits, and a computer for 150 hours a month.
 - **dusk cloud** the computer, with starter models. or bring your own ai.
 
 ## can i keep my chatgpt or claude subscription?
@@ -104,7 +104,7 @@ a new bot starts on **Full access**. by default, emails through connected apps w
 
 ## how we checked
 
-we compared rakazo's repository, docs and pricing with dusk bot's on 28 december 2026. we didn't run rakazo's hosted plan. the example shows a budget per visit. rakazo lists $7.50 in computer time, but we couldn't verify a fixed number of hours. [3] [17]
+we compared rakazo's repository, docs and pricing with dusk bot's on 28 december 2026, and read its pricing again on 29 december. we didn't run rakazo's hosted plan. the example divides the hours rakazo lists by the number of visits. [3] [17]
 
 ## questions
 
@@ -128,7 +128,7 @@ both support telegram. [15] [2] only rakazo supports whatsapp, and only in direc
 
 1. [rakazo repository](https://github.com/elie222/rakazo), checked 28 december 2026
 2. [rakazo chat apps](https://rakazo.com/docs/messaging-apps), checked 28 december 2026
-3. [rakazo pricing](https://rakazo.com/pricing), checked 28 december 2026
+3. [rakazo pricing](https://rakazo.com/pricing), checked 29 december 2026
 4. [dusk bot: getting started](https://dusk.bot/docs/getting-started)
 5. [dusk bot: your own server](https://dusk.bot/docs/your-own-server)
 6. [dusk bot: dusk cloud](https://dusk.bot/docs/dusk-cloud)
@@ -142,7 +142,7 @@ both support telegram. [15] [2] only rakazo supports whatsapp, and only in direc
 14. [dusk bot routines](https://dusk.bot/docs/routines)
 15. [dusk bot messaging updates](https://dusk.bot/changelog)
 16. [rakazo mobile app](https://rakazo.com/docs/mobile-app/), checked 28 december 2026
-17. [rakazo account and billing](https://rakazo.com/docs/account/), checked 28 december 2026
+17. [rakazo account and billing](https://rakazo.com/docs/account/), checked 29 december 2026
 18. [dusk bot setup and chats](https://dusk.bot/docs/bots)
 19. [dusk bot memory](https://dusk.bot/docs/memory)
 20. [dusk bot computer and permissions](https://dusk.bot/docs/computer)
@@ -150,10 +150,10 @@ both support telegram. [15] [2] only rakazo supports whatsapp, and only in direc
 ## read next
 
 - [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
+- [**grok bot vs hermes agent** both can run while your laptop sleeps.](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
+- [**replit vs claude code: who hosts your app?** switch coding tools and keep your host.](https://dusk.bot/vs/replit-vs-claude-code)
 - [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
-- [**is chatgpt pro worth $80 more a month than plus?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
+- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

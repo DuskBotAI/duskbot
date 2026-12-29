@@ -1,7 +1,7 @@
 {
   "path": "/ai-plans/claude-team-and-enterprise",
   "type": "plan-price",
-  "title": "Claude Team pricing and what Enterprise costs with usage",
+  "title": "Claude Enterprise pricing and Team seats ({{asof claude}})",
   "nav": "claude team and enterprise",
   "h1": "how much do claude team and enterprise cost?",
   "description": "Claude Team Standard costs {{claude.team.month}} per seat per month or {{claude.team.year_month}} with annual billing. Enterprise costs {{claude.enterprise.year_month}} per seat per month plus usage at API rates.",
@@ -63,7 +63,23 @@
           "read"
         ]
       },
-      "md": "**start with standard unless you keep hitting your session limit.** standard already includes [claude code](/ai-plans/claude-code) and cowork. premium gives you {{ratio claude.team_premium.usage_x claude.team.usage_x}} times as much usage per session as standard. both seats have weekly limits.[^claude-team]\n\nyou can mix seats. here's the monthly cost for five people if only one needs premium.[^claude-team]\n\n```text\nper month        monthly plan   annual plan\n4 standard seats        {{times claude.team.month 4}}           {{times claude.team.year_month 4}}\n1 premium seat          {{claude.team_premium.month}}          {{claude.team_premium.year_month}}\ntotal                   {{sum claude.team.month claude.team.month claude.team.month claude.team.month claude.team_premium.month}}          {{sum claude.team.year_month claude.team.year_month claude.team.year_month claude.team.year_month claude.team_premium.year_month}}\n```"
+      "md": "**start with standard unless you keep hitting your session limit.** standard already includes [claude code](/ai-plans/claude-code) and cowork. premium gives you {{ratio claude.team_premium.usage_x claude.team.usage_x}} times as much usage per session as standard. both seats have weekly limits.[^claude-team]\n\nyou can mix seats. here's the monthly cost for five people if only one needs premium.[^claude-team]\n\n```text\na month, billed    monthly   yearly\n4 standard seats      {{times claude.team.month 4}}      {{times claude.team.year_month 4}}\n1 premium seat        {{claude.team_premium.month}}     {{claude.team_premium.year_month}}\ntotal                 {{sum claude.team.month claude.team.month claude.team.month claude.team.month claude.team_premium.month}}     {{sum claude.team.year_month claude.team.year_month claude.team.year_month claude.team.year_month claude.team_premium.year_month}}\n```"
+    },
+    {
+      "h": "claude team vs enterprise cost calculator",
+      "show": {
+        "t": "team",
+        "plans": [
+          "claude.team",
+          "claude.team_premium",
+          "claude.enterprise"
+        ],
+        "standard": 4,
+        "premium": 1,
+        "use": 150,
+        "note": "count seats on your team list. use last month’s usage bill to estimate cost per person. nothing leaves your browser."
+      },
+      "md": "**leave the seat fees out of your usage estimate. the calculator adds them for you.**\n\nthe starting figure of {{claude.facts.code_month_low}} is the low end of anthropic’s monthly claude code estimate per developer at large companies.[^claude-code-costs] if only a few people code, average usage across everyone.\n\nteam allows {{claude.team.min_seats}} to {{claude.team.max_seats}} seats. self-serve enterprise charges for at least {{claude.enterprise.min_seats}}, and buying through sales takes more.[^claude-pricing] totals exclude tax and any paid usage beyond team limits.[^claude-credits]"
     },
     {
       "h": "how much does a year of seats cost?",
@@ -86,7 +102,7 @@
     },
     {
       "h": "what does claude code add to an enterprise bill?",
-      "md": "**anthropic estimates claude code costs of {{claude.facts.code_month_low}} to {{claude.facts.code_month_high}} a month per developer at large companies.**[^claude-code-costs]\n\n```text\nper developer per month, annual billing\nenterprise seat          {{claude.enterprise.year_month}}\n+ claude code usage     {{claude.facts.code_month_low}} to {{claude.facts.code_month_high}}\n= seat and claude code  {{sum claude.enterprise.year_month claude.facts.code_month_low}} to {{sum claude.enterprise.year_month claude.facts.code_month_high}}\n\npremium seat            {{claude.team_premium.year_month}}\n```\n\nchoose claude team premium if that workload fits within its limits. on enterprise, chat and cowork add to the bill too.[^claude-enterprise]"
+      "md": "**anthropic estimates claude code costs of {{claude.facts.code_month_low}} to {{claude.facts.code_month_high}} a month per developer at large companies.**[^claude-code-costs]\n\n```text\na developer a month, billed yearly\nenterprise seat          {{claude.enterprise.year_month}}\n+ claude code usage     {{claude.facts.code_month_low}} to {{claude.facts.code_month_high}}\n= seat and claude code  {{sum claude.enterprise.year_month claude.facts.code_month_low}} to {{sum claude.enterprise.year_month claude.facts.code_month_high}}\n\npremium seat            {{claude.team_premium.year_month}}\n```\n\nchoose claude team premium if that workload fits within its limits. on enterprise, chat and cowork add to the bill too.[^claude-enterprise]"
     },
     {
       "h": "why did claude stop when i still had usage left?",
@@ -135,7 +151,7 @@
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
     "at": "2026-12-28"
   },
   "voice": 2

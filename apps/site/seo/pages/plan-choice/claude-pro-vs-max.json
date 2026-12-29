@@ -3,7 +3,7 @@
   "type": "plan-choice",
   "title": "Claude Pro vs Max: is the extra {{diff claude.max.month claude.pro.month}} a month worth it?",
   "nav": "claude pro vs max",
-  "h1": "claude pro vs max: should you upgrade?",
+  "h1": "claude pro vs max: which plan should you pay for?",
   "description": "Claude Max offers {{claude.max.usage_x}} times the usage for {{ratio claude.max.month claude.pro.month}} times the monthly price of Pro. See when usage credits cost less and what changes on Ultra.",
   "keyword": "claude pro vs max",
   "keywords": [
@@ -56,6 +56,21 @@
       "md": "**no. max costs {{ratio claude.max.month claude.pro.month}} times as much as monthly pro and gives you {{claude.max.usage_x}} times the usage per session and per week.** max subscribers also get priority at busy times.[^claude-pricing]\n\na long chat with large files can use more of your allowance than several short conversations. the model matters too.[^claude-limits]"
     },
     {
+      "h": "will claude max last me the week?",
+      "show": {
+        "t": "fit",
+        "plans": [
+          "claude.pro",
+          "claude.max",
+          "claude.ultra"
+        ],
+        "used": 100,
+        "days": 4,
+        "note": "look under settings > usage in claude. use the weekly figure and reset time. nothing leaves your browser."
+      },
+      "md": "**if pro runs out on day four, a full week at that pace would use 35% of max.**\n\nenter 100% and the day you ran out. if pro already lasts the week, keep it for now. the estimate assumes the same mix of models. it skips the five-hour limit. on pro, fable costs extra credits.[^claude-pricing]\n\nif you run out only a day early, waiting or buying a little credit can cost less than upgrading.\n\n{{until 2027-01-04 account created before december 21, 2026? anthropic counts usage at half rate until january 3, 2027 at 4 pm pacific. start measuring after that.[^claude-holiday]}}"
+    },
+    {
       "h": "how can i tell which claude limit i hit?",
       "md": "**open settings, then usage.** compare **current session** with your weekly usage. claude shows you when each resets.[^claude-limits]\n\n- **session limit.** the clock starts with your first message. if you run out before lunch, you may be able to finish that afternoon.[^claude-limits]\n- **weekly limit.** if you run out on thursday and your reset is on monday, a fresh session on friday won't help. claude code and chat [share the same limits](/ai-plans/claude-limits).[^claude-code-plan]\n\nfor two normal weeks, count the days a limit kept you from finishing a job. {{until 2027-01-04 until january 3, 2027, anthropic counts usage at half rate, so start after that.[^claude-holiday]}} if it only happened during one busy project, try capped usage credits on pro first."
     },
@@ -102,12 +117,16 @@
     [
       "claude.max.month / claude.pro.month",
       "claude.max.usage_x"
+    ],
+    [
+      "claude.max.usage_x",
+      "5"
     ]
   ],
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
     "at": "2026-12-28"
   },
   "voice": 2

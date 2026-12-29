@@ -12,6 +12,30 @@ by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources 
 
 selecting claude there requires premium ($30 a month) or higher. [3] pick claude code to delegate fixes. for tab completion, choose cursor, now grok build. plus includes grok for $8 a month. [4]
 
+## what's the difference between claude code and cursor?
+
+|  | claude code | cursor (now grok build) |
+| --- | --- | --- |
+| models | own only, claude models | grok, anthropic, openai, google, meta and others |
+| where you use it | terminal, vs code, jetbrains, desktop app, browser, phone app | desktop app and editor, terminal, web, phone app |
+| where it runs | your machine, or anthropic's cloud | your machine, or cloud agents |
+| what it does without asking | auto mode, a model reviews actions; manual mode asks first | auto, a classifier approves safe calls and may ask on others |
+| sandbox | yes for shell commands, off until you turn it on | yes, on in desktop auto-review, off by default in the terminal |
+| scheduled runs | yes, in anthropic's cloud, in the desktop app or in a session | yes, automations run cloud agents on a schedule; /loop repeats a prompt in a session |
+| from your phone | yes, remote control from the claude phone app or a browser | yes, ios and android apps with remote control |
+| open source | no, all rights reserved | yes, the terminal app, apache 2.0 licence |
+| a limit to know | no shell sandbox on native windows, only in wsl2 | free and plus plans do not include cloud agents |
+
+**where this was read**
+
+- on the makers' own pages, last read 28 dec 2026
+- claude code: [llm gateway](https://code.claude.com/docs/en/llm-gateway), [overview](https://code.claude.com/docs/en/overview), [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web), [permission modes](https://code.claude.com/docs/en/permission-modes), [sandboxing](https://code.claude.com/docs/en/sandboxing), [scheduled tasks](https://code.claude.com/docs/en/routines), [remote control](https://code.claude.com/docs/en/remote-control), [licence](https://raw.githubusercontent.com/anthropics/claude-code/main/LICENSE.md)
+- cursor (now grok build): [api keys](https://docs.grok.com/build/agents-window/help/models-and-usage/api-keys), [cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), [cloud agents](https://docs.grok.com/build/agents-window/cloud-agent), [permissions](https://docs.grok.com/build/features/permissions), [sandbox](https://docs.grok.com/build/features/sandbox), [automations](https://docs.grok.com/build/agents-window/cloud-agent/automations), [remote control](https://docs.grok.com/build/features/remote-control), [license](https://github.com/xai-org/grok-build), [cloud agents](https://docs.grok.com/build/agents-window/help/ai-features/cloud-agents)
+
+**pick claude code for scheduled tasks that run on your own computer.** they run while its desktop app is open and the computer is awake. [5]
+
+cursor is now called grok build. its scheduled automations run in the cloud, and the free and plus plans leave cloud agents out. inside an open session, `/loop` repeats a prompt until you stop it.
+
 ## can i use claude code in cursor without paying twice?
 
 **yes. pair claude pro with cursor's $0 plan.** cursor still limits requests to its own agent. [4]
@@ -30,15 +54,13 @@ if you also code with grok, claude pro and grok plus together cost $28 a month. 
 | paid yearly | $200 a year ($16.67 a month) | $300 a year ($25 a month) |
 | usage | the base amount (1x), per 5 hours and per week | 4x plus, per week |
 | coding tool | claude code | grok build and grok bot |
-| last read | 28 dec 2026 | 28 dec 2026 |
+| last read | 29 dec 2026 | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
 **claude pro includes opus.** [6] **grok premium's weekly allowance covers grok and composer.** [3]
 
 the multiplier for grok premium compares it with grok plus. grok build shares that allowance with grok chat and grok bot, xai's agent app. [2]
-
-see also: [claude code for free](https://dusk.bot/guides/use-claude-code-free), [claude code vs opencode](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 
 ## what would ten hours of coding with claude opus cost?
 
@@ -48,14 +70,18 @@ suppose you spend two hours a day on a refactor, monday through friday. it's you
 
 ```
 monthly cost including the plan
-claude code on pro, opus within limits  $20
-cursor on premium, opus                 $53.12
-cursor on premium, grok within limits   $30
+claude code on pro, opus*    $20
+cursor on premium, opus      $53.12
+cursor on premium, grok*     $30
+
+* if the work fits the limits
 ```
 
 our example hour costs about $2.31 at anthropic's standard opus 5.6 rates. [7] we assume 3 million input tokens per hour, 92% cached, and 40,000 output tokens.
 
 the total uses unrounded rates and leaves out cache writes and tool fees. [grok build charges more for fast mode](https://docs.grok.com/build/agents-window/models/claude-opus-5-6).
+
+see also: [cursor vs claude code vs codex](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex), [codex vs cursor](https://dusk.bot/ai-plans/codex-vs-cursor), [claude code vs github copilot](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 
 ## why does cursor ask me to buy credits when i have usage left?
 
@@ -101,26 +127,26 @@ spacex [acquired cursor](https://cursor.com/blog/joining-spacex). cursor's prici
 
 ## sources
 
-1. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 28 december 2026
-2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 28 december 2026
-3. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 28 december 2026
-4. [cursor pricing (opens grok pricing)](https://cursor.com/pricing), checked 28 december 2026
-5. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 28 december 2026
-6. [claude pricing](https://claude.com/pricing), checked 28 december 2026
+1. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 29 december 2026
+2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 29 december 2026
+3. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 29 december 2026
+4. [cursor pricing (opens grok pricing)](https://cursor.com/pricing), checked 29 december 2026
+5. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 29 december 2026
+6. [claude pricing](https://claude.com/pricing), checked 29 december 2026
 7. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 28 december 2026
-8. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 28 december 2026
+8. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
 9. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
-10. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 28 december 2026
-11. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 28 december 2026
-12. [grok plans and pricing](https://grok.com/pricing), checked 28 december 2026
+10. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 29 december 2026
+11. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 29 december 2026
+12. [grok plans and pricing](https://grok.com/pricing), checked 29 december 2026
 
 ## read next
 
+- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
+- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
+- [**what are the best cursor alternatives after the move to grok build?** which plan pays for the next edit?](https://dusk.bot/alternatives/cursor)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
-- [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
-- [**claude vs claude code** one account, shared limits, different access.](https://dusk.bot/vs/claude-vs-claude-code)
-- [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

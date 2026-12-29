@@ -6,11 +6,11 @@ url: https://dusk.bot/ai-employees
 
 # what are ai employees and how much do they cost?
 
-an ai employee is a bot that uses your files or apps for recurring work, like reviewing quotes. a dusk bot work license costs $12 a month on your computer. [1]
+an ai employee is a bot that uses your files or apps for recurring work, like reviewing quotes.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-employees#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-employees#how-made)
 
-we make dusk bot for people who want to choose the ai for each role. [8] if you prefer ready-made roles, sintra costs $48.50 month to month. [3] start with a weekly task you can verify in two minutes.
+dusk bot, the desktop app we make, costs $12 a month for work on your computer. [1] it suits people who want to choose the ai for each role. [8] your ai provider bills you separately. if you prefer ready-made roles, sintra costs $48.50 month to month. [3] start with a weekly task you can verify in two minutes.
 
 ## how much does an ai employee cost per month?
 
@@ -25,7 +25,7 @@ we make dusk bot for people who want to choose the ai for each role. [8] if you 
 | sintra [3] [10] | $48.50 month to month, $23.60 a month billed quarterly or $15.60 a month billed yearly. these are sale prices. sintra shows $97 as the full monthly rate | 250 credits a month per workspace. sintra estimates about one credit for a simple social post |
 | lindy team [4] | from $49.99 per active user | each active user adds 5,000 credits to the team pool. unused monthly credits expire |
 
-see also: [ai agents for business](https://dusk.bot/guides/ai-agents-for-business)
+see also: [how much an ai agent costs](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 
 ## what can an ai employee do for a small business?
 
@@ -40,8 +40,6 @@ see also: [ai agents for business](https://dusk.bot/guides/ai-agents-for-busines
 | social media | what you shipped this week | three drafts in the chat for you to review |
 
 you decide what price to offer, which delivery date to promise and whether to issue a refund.
-
-see also: [sintra alternatives](https://dusk.bot/alternatives/sintra)
 
 ## how do i hire an ai employee for the first time?
 
@@ -61,6 +59,16 @@ leave both files alone. don't contact the supplier.
 the bot should flag the missing delivery date without a hint from you. if it marks the requirement as met, read the line it cites. a shipping date alone fails the test.
 
 review the first few quotes closely. send corrections in a direct message. a dusk bot remembers what you tell it there. it doesn't learn from group chats. [11]
+
+## which ai employee app fits a solo founder?
+
+**dusk bot fits a founder who already pays for an ai plan and wants a few focused bots.** each has its own job, memory and app access, and they can hand work to each other in a group. [8] [6]
+
+a work license for one person costs $12 a month on your own computer. dusk cloud pro costs $50 a month and includes the license. [2] your ai provider bills you separately. [1]
+
+if you'd rather not set up the roles yourself, sintra comes with them ready-made. [3]
+
+see also: [sintra alternatives](https://dusk.bot/alternatives/sintra)
 
 ## what would a team of three pay?
 
@@ -150,11 +158,11 @@ yes. work at or for a business requires a dusk bot work license, even on your ow
 
 ## read next
 
-- [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**which ai agent can i text by sms?** plain sms, even on a flip phone.](https://dusk.bot/guides/ai-agent-you-can-text)
+- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 - [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
-- [**what is agent memory?** give temporary facts an end date.](https://dusk.bot/glossary/agent-memory)
-- [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
+- [**do you need a mac mini for openclaw?** a sleeping mac can miss a job.](https://dusk.bot/guides/openclaw-mac-mini)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

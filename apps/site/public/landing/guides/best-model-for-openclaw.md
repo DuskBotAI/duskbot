@@ -28,6 +28,8 @@ prices are in us dollars per million tokens as of 28 december 2026. input is wha
 | titles and recaps [2] [14] | claude haiku 5.5 | $0.10 / $0.50 up to 100,000 input tokens, then $0.50 / $2.50 |
 | a local model [5] | qwen3.8 27b | no per-token fee on your own machine. you pay for power. |
 
+see also: [openclaw on slack](https://dusk.bot/guides/openclaw-slack)
+
 ## how much would openclaw cost per month?
 
 **in this example, 600 jobs cost $270 on gpt-6.2 sol or $540 on claude opus.** each job uses 200,000 input tokens and 5,000 output tokens. these are standard api rates without caching. [13] [14]
@@ -76,8 +78,6 @@ if you see “model is not allowed”, use `/model list` to pick an allowed mode
 
 for outages, list backup models in `agents.defaults.model.fallbacks` in the order openclaw should try them. if your work needs to stay local, keep cloud models off that list. [8] [9]
 
-see also: [openclaw alternatives](https://dusk.bot/alternatives/openclaw)
-
 ## what's the best local model for openclaw?
 
 **qwen3.8 27b is openclaw's first choice when it fits.** it needs at least 32 gib of memory and gpu acceleration. without a gpu, openclaw's recommendations stop at qwen3.5 9b. use the memory figures for the machine running the openclaw gateway. [5]
@@ -102,6 +102,8 @@ the same advice goes for browsing, running commands or sending messages. save sm
 
 if you have to use a small model with tools, sandbox every session. limit it to read-only tools and disable `web_search`, `web_fetch` and `browser` for that agent. [sandboxing is off by default](https://dusk.bot/guides/is-openclaw-safe). [7]
 
+see also: [openclaw vs nemoclaw](https://dusk.bot/vs/openclaw-vs-nemoclaw)
+
 ## can i use my chatgpt, claude or google plan with openclaw?
 
 **yes, with different limits.** as of 28 december 2026, chatgpt shares your regular allowance with openclaw. google gives eligible subscribers a separate one. [10] [11]
@@ -111,8 +113,6 @@ if you have to use a small model with tools, sandbox every session. limit it to 
 - **google.** the pilot runs through 9 january 2027 for personal ai ultra subscribers. pro and plus don't qualify. you get a monthly allowance and need to reconnect every 7 days. [11] google may log prompts and responses from the pilot and use them to improve its products. keep private work out. [11]
 
 read your provider's current terms before [using your subscription in another app](https://dusk.bot/guides/apps-that-use-your-ai-subscription).
-
-see also: [claude plan and api costs](https://dusk.bot/guides/claude-subscription-vs-api)
 
 ## why does openrouter put deepseek ahead of claude?
 
@@ -179,11 +179,11 @@ yes. you choose a model for each bot. when you switch, that bot keeps its chats,
 
 ## read next
 
+- [**how do i run openclaw with a local ollama model?** see which model answered.](https://dusk.bot/guides/openclaw-ollama)
+- [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
+- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 - [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
-- [**what are ai employees and how much do they cost?** five jobs and the bill for a team of three.](https://dusk.bot/ai-employees)
-- [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
-- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
-- [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
-- [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**how do i change the model in openclaw?** try it in one chat before you set the default.](https://dusk.bot/guides/openclaw-change-model)
+- [**do you need a mac mini for openclaw?** a sleeping mac can miss a job.](https://dusk.bot/guides/openclaw-mac-mini)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

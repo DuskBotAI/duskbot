@@ -11,8 +11,10 @@ import type { LocaleKey } from "@/locales";
 import { AccountsSheet, CloudSignOutConfirm } from "./AccountMenu";
 import { openSignIn } from "@/lib/sign-in-sheet";
 import { continueInBrowser } from "@/lib/account-intent";
+import { trialHoldWords } from "@/lib/paused-cloud";
 const browserSignIn = () => Boolean(window.duskDesktop?.cloudAccount?.continueInBrowser);
 import { Card } from "./SettingsPrimitives";
+import { TrialHoldHelp } from "./TrialHoldHelp";
 import { StagingMark } from "./cloud-buy/parts";
 import { CloudSetupSteps } from "./CloudSetupSteps";
 import { useCloudSendNotice } from "./CloudSendStrip";
@@ -39,6 +41,16 @@ function trialLines(trial: CloudTrial | undefined) {
   return <div data-cloud-trial={trial.state} className="flex flex-col gap-1">
     <p className="text-[13px] font-medium text-ink">{view.title}</p>
     <p className="text-[13px] leading-relaxed text-ink-secondary">{view.body}</p>
+  </div>;
+}
+
+function TrialHoldCard({ fixBy, busy, onStart }: { fixBy: number; busy: boolean; onStart: () => void }) {
+  const words = trialHoldWords(fixBy);
+  return <div data-cloud-payment="" data-trial-hold="" className="flex flex-col items-start gap-2">
+    <p role="status" className="text-[13px] font-medium leading-relaxed text-ink">{words.title} {words.calm}</p>
+    <p className="text-[13px] leading-relaxed text-ink-secondary">{words.why} {words.kept}</p>
+    <button type="button" disabled={busy} className="ui-button ui-button-primary my-1" onClick={onStart}>{t("trialHold.start")}</button>
+    <TrialHoldHelp outside className="text-[13px] leading-relaxed text-ink-secondary" />
   </div>;
 }
 
@@ -230,6 +242,7 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
       try { return await bridge.connectHomeForPhone(); } catch { setPhoneFailed(true); return bridge.state(); }
     });
   };
+  const openBilling = () => void perform(async () => { if (await continueInBrowser({ kind: "billing" }) === "failed") throw new Error("billing did not open"); return bridge!.state(); });
   useEffect(() => {
     if (!linkRequest) link.current.request = 0;
     if (!bridge || !linkRequest || !account || pending.current) return;
@@ -289,9 +302,10 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
         {line && <p role="status" data-cloud-plan={view.kind} className="text-[15px] font-medium text-ink">{line}
           {view.kind === "paid" && view.checking && <span className="ms-2 text-[12px] font-normal text-ink-secondary">{t("cloudAccount.checking")}</span>}</p>}
         {account.status === "connected" && trialLines(account.trial)}
-        {account.status === "connected" && account.payment && <div data-cloud-payment="" className="flex flex-wrap items-center gap-3">
+        {account.status === "connected" && account.payment?.trialHold && <TrialHoldCard fixBy={account.payment.fixBy} busy={busy} onStart={openBilling} />}
+        {account.status === "connected" && account.payment && !account.payment.trialHold && <div data-cloud-payment="" className="flex flex-wrap items-center gap-3">
           <p role="status" className="min-w-0 flex-1 text-[13px] leading-relaxed text-ink">{t(account.payment.trial ? "cloudAccount.trialNotice" : "cloudAccount.paymentNotice", { name: account.payment.name, date: day(account.payment.fixBy) })}</p>
-          <button type="button" disabled={busy} className="ui-button" onClick={() => void perform(async () => { if (await continueInBrowser({ kind: "billing" }) === "failed") throw new Error("billing did not open"); return bridge!.state(); })}>{t(account.payment.trial ? "cloudHome.upgrade" : "cloudAccount.updateCard")}</button>
+          <button type="button" disabled={busy} className="ui-button" onClick={openBilling}>{t(account.payment.trial ? "cloudHome.upgrade" : "cloudAccount.updateCard")}</button>
         </div>}
         {view.kind === "free" && addCloudButton}
         <div className="flex flex-wrap gap-2">
@@ -316,7 +330,7 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
     </Card>
     {machine && (onTeamPlan
       ? cloudHomeCard({ machine, busy, failed: homeFailed, onConnect: () => { if (team) openTeam(team.id); }, team: { name: team?.name ?? null } })
-      : cloudHomeCard({ machine, busy, failed: homeFailed, onConnect: connectHome, trial: Boolean(account?.trial), waking: account?.waking === true, moving }))}
+      : cloudHomeCard({ machine, busy, failed: homeFailed, onConnect: connectHome, trial: Boolean(account?.trial || account?.payment?.trialHold), waking: account?.waking === true, moving }))}
     {!onTeamPlan && <CloudFilesSettings />}
     {signed && view.kind === "paid" && !onTeamPlan && phoneAppEnabled() && cloudPhoneCard({ ready: machine?.status === "ready", busy, failed: phoneFailed, onUse: openOnPhone })}
   </>;

@@ -1,0 +1,295 @@
+{
+  "path": "/guides/openclaw-raspberry-pi",
+  "type": "guide",
+  "title": "How to run OpenClaw on a Raspberry Pi 4 or 5",
+  "nav": "openclaw raspberry pi",
+  "h1": "how do i run openclaw on a raspberry pi?",
+  "description": "Pick a Raspberry Pi for OpenClaw, check space for swap, avoid SD card wear and get a reply on your laptop through a private SSH tunnel.",
+  "keyword": "openclaw raspberry pi",
+  "keywords": [
+    "openclaw on raspberry pi"
+  ],
+  "tags": [
+    "openclaw",
+    "raspberry-pi",
+    "hardware",
+    "how to"
+  ],
+  "related": [
+    "/guides/openclaw-architecture",
+    "/guides/openclaw-mac-mini",
+    "/guides/restart-openclaw",
+    "/guides/openclaw-system-requirements",
+    "/guides/openclaw-home-assistant"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-computer",
+      "s-cloud"
+    ],
+    "bubble": "will my pi work?"
+  },
+  "og_line": "the pi runs the gateway. your model runs online.",
+  "answer": "for openclaw, keep your 4 gb raspberry pi 4 or buy a 4 gb pi 5.[^1] install 64-bit raspberry pi os lite on a usb ssd to avoid sd card wear.[^commands.openclaw-raspberry-pi.operating_system][^commands.openclaw-raspberry-pi.ssd_state] run the gateway on the pi and use a cloud model.[^commands.openclaw-raspberry-pi.models_location] add 2 gb of swap on boards with 1 or 2 gb of ram.[^commands.openclaw-raspberry-pi.swap][^commands.openclaw-raspberry-pi.swap_threshold]",
+  "table": {
+    "h": "which raspberry pi should i buy for openclaw?",
+    "intro": "**buy the 4 gb pi 5 for chat.**[^commands.openclaw-raspberry-pi.best_model] i'd buy a usb ssd before paying for more ram.[^2] consider the 8 gb pi 5 if you plan to run browser or media tools.[^1][^3]\n\nopenclaw's minimum is {{commands.openclaw-raspberry-pi.minimum}}.[^commands.openclaw-raspberry-pi.minimum] it recommends at least 2 gb of ram and ethernet.[^commands.openclaw-raspberry-pi.recommended]",
+    "cols": [
+      "board and ram",
+      "storage i'd use",
+      "add swap?",
+      "what to expect"
+    ],
+    "rows": [
+      {
+        "label": "pi zero 2 w, 512 mb",
+        "cells": [
+          "skip",
+          "skip",
+          "too little ram for openclaw"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "pi 3b+, 1 gb",
+        "cells": [
+          "16 gb or larger sd card",
+          "yes",
+          "runs slowly"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "pi 4, 1 gb",
+        "cells": [
+          "usb ssd",
+          "yes",
+          "keep it to basic chat"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "pi 4, 2 gb",
+        "cells": [
+          "usb ssd",
+          "yes",
+          "works with swap"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "pi 4, 4 gb",
+        "cells": [
+          "16 gb or larger sd card, or usb ssd",
+          "skip for now",
+          "good for an always-on gateway"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "pi 5, 4 gb",
+        "cells": [
+          "usb ssd",
+          "skip for now",
+          "recommended for a new build"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "pi 5, 8 gb",
+        "cells": [
+          "usb ssd",
+          "skip for now",
+          "extra room for browser or media tools"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "why run the gateway on the pi and the model in the cloud?",
+      "md": "**openclaw recommends a cloud model because even small models run slowly on a pi.**[^1] the smallest local chat model it recommends needs 8 gib of memory.[^commands.openclaw-system-requirements.local_chat_minimum]\n\n- **on the pi**, the [gateway](/guides/openclaw-architecture) keeps your chat apps connected.[^commands.openclaw-architecture.gateway] your workspace and saved sessions survive reboots.[^1]\n- **in the cloud**, the model receives your message and can see earlier replies, file contents and tool results.[^4] your provider can [charge for replies and tool calls](/ai-plans/openclaw) when you use an api key.[^5]"
+    },
+    {
+      "h": "will a 16 gb sd card wear out?",
+      "md": "**a 16 gb card meets the storage recommendation, but it can still wear out.**[^1] for a new setup, put the operating system and openclaw on a usb ssd.[^2]\n\nby default, openclaw keeps sessions and credentials under `~/.openclaw/` on the pi.[^1] if the pi won't boot from the ssd, see **Pi USB boot guide** under **Performance tips** in openclaw's pi guide.[^1]\n\n**keeping the operating system on the card?** use the ssd for `OPENCLAW_STATE_DIR` once it mounts at the same path on every boot. openclaw's pi guide skips the mounting steps.[^commands.openclaw-raspberry-pi.ssd_state]\n\n**moving existing chats?** wait for replies to finish, then run `openclaw gateway stop` and `openclaw backup create --verify` on the pi.[^6][^commands.openclaw-commands.backup_verify] keep the archive encrypted on another drive because it contains credentials. with the gateway stopped, copy the whole `~/.openclaw/` folder to the ssd as the gateway user.[^6]\n\n**for a separate ssd**, replace `$HOME/openclaw-state-copy` below with the full path to your state folder on the ssd. run the edited line now and in each new ssh session on the pi before using openclaw.[^20][^6] otherwise, openclaw defaults to `~/.openclaw/` on the card.[^1]\n\n```sh\nexport OPENCLAW_STATE_DIR=\"$HOME/openclaw-state-copy\"\n```\n\n**already installed the service?** the next command reinstalls it and can restart it.[^21] run `openclaw gateway install --force` in that terminal so the service uses the new folder.[^22]\n\nrun `openclaw gateway restart`, then `openclaw doctor` to confirm the terminal and service use the same folder. a mismatch can make your saved chats look empty.[^6]"
+    },
+    {
+      "h": "how do i set up a raspberry pi without a screen?",
+      "md": "**choose Raspberry Pi OS Lite (64-bit) in raspberry pi imager and enable ssh before the first boot.**[^1] on a pi 5, use trixie or bookworm. older releases don't work.[^7]\n\n1. set the hostname to `gateway-host` and create an account for openclaw with a username and password. set up wi-fi if you're skipping ethernet.[^1]\n2. select a blank card or usb drive. write the image, connect the drive to the pi and power it on.[^1] for the pi 5, raspberry pi recommends a 5 v, 5 a usb-c supply.[^7]\n3. connect from a terminal on your laptop. replace `user` with your pi username in every ssh command.[^1]\n\n```sh\nssh user@gateway-host\n```\n\non the pi, run `uname -m` and look for `aarch64` in the result.[^commands.openclaw-raspberry-pi.arm_check] if you're using a 32-bit image, go back to imager and select the 64-bit one.[^2]\n\non a fresh image, update the pi and install the tools below. review both lines first because `-y` accepts package changes without asking.[^1]\n\n```sh\nsudo apt update && sudo apt upgrade -y\nsudo apt install -y git curl build-essential\n```\n\nset the pi's time zone for scheduled jobs and reminders. run `timedatectl list-timezones` and replace `America/Chicago` below with your zone.[^commands.openclaw-raspberry-pi.timezone]\n\n```sh\nsudo timedatectl set-timezone America/Chicago\n```"
+    },
+    {
+      "h": "when should i add a 2 gb swap file?",
+      "md": "**add swap on boards with 2 gb of ram or less.**[^commands.openclaw-raspberry-pi.swap_threshold] swap gives linux disk space to use when ram runs short.[^1] on the pi, look at the available space on `/` and list active swap devices.[^8][^9]\n\n```sh\ndf -h /\nswapon --show\n```\n\n- **already using `/swapfile`?** skip creation. if the list shows only `zram`, that's compressed swap using physical memory.[^9]\n- **short on space?** leave at least 500 mb free for openclaw after setting aside `2G` for swap.[^1] if both won't fit, switch to a larger drive first.\n- **planning for updates?** leave more room after installation. openclaw can refuse an update with less than about 1.5 gb free on the installation drive.[^commands.openclaw-install.update_space]\n\nskip these commands if `/swapfile` already exists or `/etc/fstab` already lists it. the commands prepare the file for swap and append settings to system files.[^1] run them once, one line at a time. stop if any line fails.\n\n```sh\nsudo fallocate -l 2G /swapfile\nsudo chmod 600 /swapfile\nsudo mkswap /swapfile\nsudo swapon /swapfile\necho '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab\necho 'vm.swappiness=10' | sudo tee -a /etc/sysctl.conf\nsudo sysctl -p\n```\n\nrun `free -h` to see the swap total and `swapon --show` to confirm that `/swapfile` appears.[^1][^9] if it's missing, review the first error before repeating any steps.\n\n**still short on memory?** on a headless pi that uses `/boot/config.txt`, set `gpu_mem=16` there to free up memory.[^1] if you use none of these services, disable them with `sudo systemctl disable cups bluetooth avahi-daemon`.[^1]\n\n**pi running slowly?** run `vcgencmd get_throttled` to look for cpu throttling. expect `0x0`.[^commands.openclaw-raspberry-pi.throttling]"
+    },
+    {
+      "h": "how do i install openclaw and keep it running after logout?",
+      "md": "**use the default npm package and install the gateway as a background service.**[^10] building from source needs more than 4 gb of memory.[^commands.openclaw-system-requirements.source_build_memory]\n\nthe first command downloads and runs `https://openclaw.ai/install.sh` and skips onboarding.[^commands.openclaw-install.no_onboard]\n\n```sh\ncurl -fsSL https://openclaw.ai/install.sh | bash -s -- --no-onboard\nnode --version\nopenclaw --version\n```\n\nthe linux installer adds node 24 lts if needed.[^11] for security fixes, look for `v24.24.0` or newer on 24.x, or `v26.15.1` or newer on 26.x.[^commands.openclaw-install-errors.security_versions] if the last line can't find openclaw, add the line the installer prints to your [shell profile](/guides/openclaw-command-not-found).[^11]\n\nby default, the agent can run commands on the pi and change or delete files without asking.[^commands.openclaw-commands.host_exec_default] keep personal files out of the pi account.[^3] \n\nkeeping the system on the card and state on a separate ssd? set `OPENCLAW_STATE_DIR` as shown above before continuing.[^commands.openclaw-raspberry-pi.ssd_state] run this in the same terminal to start the classic wizard and install the service.[^12][^commands.openclaw-install.onboarding]\n\n```sh\nopenclaw onboard --install-daemon\n```\n\nchoose **QuickStart (recommended)**, the default on a fresh install. it keeps the gateway on loopback at port `18789` and generates an access token.[^12] choose a cloud provider and enter its api key.[^1] skip channels and skills until chat works.[^2]\n\nthe wizard tries to enable lingering so the service survives logout.[^13] if closing ssh stops the gateway, reconnect as the same user and enable it once.[^commands.openclaw-raspberry-pi.linger]\n\n```sh\nsudo loginctl enable-linger \"$(whoami)\"\n```"
+    },
+    {
+      "h": "how do i get a first reply on my laptop?",
+      "md": "**use an ssh tunnel to reach the pi, then pair your browser with a one-time link.**[^1] on the pi, run `openclaw gateway status` and look for a listener on port `18789` in the output.[^14] if the installed service is stopped, run `openclaw gateway start` and wait for it to be ready.[^commands.openclaw-commands.gateway_start]\n\nif it still won't start, read the last 100 service log lines and look for setup errors without changing any settings.[^1][^commands.openclaw-commands.doctor_lint]\n\n```sh\njournalctl --user -u openclaw-gateway.service --no-pager -n 100\nopenclaw doctor --lint\n```\n\n**gateway times out during startup?** run `systemctl --user edit openclaw-gateway.service` on the pi and save these lines to give it 90 seconds.[^commands.openclaw-raspberry-pi.start_timeout]\n\n```ini\n[Service]\nTimeoutStartSec=90\n```\n\nreload the settings and restart the service.[^1]\n\n```sh\nsystemctl --user daemon-reload && systemctl --user restart openclaw-gateway.service\n```\n\n**on your laptop**, open a fresh terminal and leave this tunnel running.[^1]\n\n```sh\nssh -N -L 127.0.0.1:18789:127.0.0.1:18789 user@gateway-host\n```\n\n**back in your ssh session on the pi**, get a one-time link.[^15] for a separate ssd, use the session where you set `OPENCLAW_STATE_DIR`.[^6] it gives your browser administrator access, so keep the output private.[^1][^commands.openclaw-pairing.browser_only]\n\nopen the full `browserUrl` from this command in your browser within ten minutes.[^1]\n\n```sh\nopenclaw dashboard --json --browser-only\n```\n\nthe plain dashboard address can't pair a new browser.[^1] if the link expires, repeat the last command.[^15]\n\nchoose **Permissions** > **Read only** to block openclaw's shell commands in this chat.[^16] ask which month comes after june. a reply of july confirms chat works.[^14]\n\nif the message times out, read the chat history before resending. if there's no reply, run `openclaw models status` on the pi and look for a provider error in chat.[^14][^commands.openclaw-commands.models_status]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why is the model picker slow the first time i open it?",
+      "a": "run `openclaw status` on the pi to see its memory profile.[^17] by default, `auto` selects `lean` below 8 gib of memory and `standard` otherwise.[^commands.openclaw-system-requirements.auto_profile] in `lean` mode, the model picker and session history can take longer to open the first time.[^17]"
+    },
+    {
+      "q": "why does a skill report `exec format error`?",
+      "a": "the tool that comes with the skill may lack an arm64 build. if `uname -m` returns `aarch64` on the pi, look for a `linux-arm64` or `aarch64` release of that tool.[^1][^2]"
+    },
+    {
+      "q": "how do i tell if openclaw's data drive is filling up?",
+      "a": "run `openclaw doctor --lint --all` on the pi. the regular lint run skips the disk test.[^commands.openclaw-commands.state_disk_lint] look for `core/doctor/disk-space` in the findings. it warns below 500 mib free on the state drive and reports an error below 100 mib.[^commands.openclaw-commands.state_disk_lint]"
+    },
+    {
+      "q": "does the pi send usage data to openclaw?",
+      "a": "by default, the openclaw foundation receives daily update requests and can receive installation counts and update results. feature statistics are off.[^18] the service keeps approximate location from update requests for three months.[^commands.openclaw-system-requirements.update_location] set `update.checkOnStart: false` to stop gateway telemetry. this also stops automatic update checks and installs.[^19]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw on raspberry pi hardware, swap and setup",
+      "url": "https://docs.openclaw.ai/install/raspberry-pi",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on starting small and choosing storage for a pi",
+      "url": "https://docs.openclaw.ai/help/faq-first-run/quick-start",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on dedicated hosts and memory for browser and media tools",
+      "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what openclaw sends to the model",
+      "url": "https://docs.openclaw.ai/concepts/context",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on api charges for chat and tools",
+      "url": "https://docs.openclaw.ai/reference/api-usage-costs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on moving state and finding missing sessions",
+      "url": "https://docs.openclaw.ai/install/migrating",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "raspberry pi 5 operating systems, memory and power supplies",
+      "url": "https://www.raspberrypi.com/products/raspberry-pi-5/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "linux disk space command in the hermes quick commands example",
+      "url": "https://hermesagent.com/docs/user-guide/configuration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on linux swap devices and compressed memory",
+      "url": "https://docs.openclaw.ai/install/jetson",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw package installation and background services",
+      "url": "https://docs.openclaw.ai/install",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw installer on linux and node.js selection",
+      "url": "https://docs.openclaw.ai/install/installer",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw classic setup and gateway defaults",
+      "url": "https://docs.openclaw.ai/start/onboarding",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on linux services and staying online after logout",
+      "url": "https://docs.openclaw.ai/start/wizard-cli-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on gateway status and testing a first reply",
+      "url": "https://docs.openclaw.ai/start/getting-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on browser pairing from a computer without a screen",
+      "url": "https://docs.openclaw.ai/cli/dashboard",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw chat permissions and their limits",
+      "url": "https://docs.openclaw.ai/gateway/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw gateway memory profiles and first use delays",
+      "url": "https://docs.openclaw.ai/gateway/config-gateway",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what the openclaw foundation receives by default",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw update reports, location records and how to opt out",
+      "url": "https://docs.openclaw.ai/gateway/telemetry",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on setting the state directory in a shell",
+      "url": "https://docs.openclaw.ai/cli/sessions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on reinstalling a gateway service and changing its environment",
+      "url": "https://docs.openclaw.ai/cli/gateway/service",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on matching the terminal and gateway service settings",
+      "url": "https://docs.openclaw.ai/help/faq/gateway-ports-and-remote-mode",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/genspark
 
 genspark plus starts at $24.99 a month for 10,000 credits. pro starts at $249.99 a month for 125,000 credits. [1] team costs $40 a month per seat. [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/genspark#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/genspark#how-made)
 
 genspark free gives you 100 credits a day up to a lifetime cap. you can present slides and share a link on free. exporting the deck requires a paid plan such as plus. [2]
 
@@ -16,10 +16,10 @@ genspark free gives you 100 credits a day up to a lifetime cap. you can present 
 
 | plan | a month | paid yearly | credits a month | last read |
 | --- | --- | --- | --- | --- |
-| free [1] [2] | free | - | daily credits, up to a lifetime cap | 28 dec 2026 |
-| plus [1] [2] | $24.99 | $239.99 a year ($20 a month) | 10,000 | 28 dec 2026 |
-| pro [1] [2] | $249.99 | $2,399.99 a year ($200 a month) | 125,000 | 28 dec 2026 |
-| team [1] [2] [4] | $40 | $420 a year ($35 a month) | 10,000 | 28 dec 2026 |
+| free [1] [2] | free | - | daily credits, up to a lifetime cap | 29 dec 2026 |
+| plus [1] [2] | $24.99 | $239.99 a year ($20 a month) | 10,000 | 29 dec 2026 |
+| pro [1] [2] | $249.99 | $2,399.99 a year ($200 a month) | 125,000 | 29 dec 2026 |
+| team [1] [2] [4] | $40 | $420 a year ($35 a month) | 10,000 | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -41,7 +41,7 @@ team rates are per seat. enterprise customers get a custom quote. [1]
 
 a top-up can cover an unusually busy week. [3] if you run short every month, open **manage plan** and click the credit amount under plus. compare the higher plus tiers with pro before you switch. [2]
 
-see also: [manus pricing](https://dusk.bot/ai-plans/manus)
+see also: [manus pricing](https://dusk.bot/ai-plans/manus), [perplexity pricing](https://dusk.bot/ai-plans/perplexity)
 
 ## when does genspark start using my credits?
 
@@ -78,8 +78,6 @@ monthly total        $104.99
 
 to stop a personal plan you bought on the web, choose **settings > billing > cancel subscription**. for app store or google play purchases, cancel in the store. [2]
 
-see also: [best ai subscription](https://dusk.bot/ai-plans/best-ai-subscription)
-
 ## do i need genspark if i already pay for claude or chatgpt?
 
 **for a daily inbox summary, your existing claude or chatgpt plan can do the job.** we make dusk bot, a desktop app for running ai bots. it can [schedule the summary](https://dusk.bot/docs/routines) without using genspark credits. your ai plan's limits still apply. [5]
@@ -108,20 +106,20 @@ genspark charges for a full year of plus at checkout if you select annual billin
 
 ## sources
 
-1. [genspark pricing](https://www.genspark.ai/business/pricing), checked 28 december 2026
-2. [genspark help: membership plans](https://www.genspark.ai/helpcenter/membership-plans), checked 28 december 2026
-3. [genspark help: super agent](https://www.genspark.ai/helpcenter/super-agent), checked 28 december 2026
-4. [genspark help: team and enterprise plans](https://www.genspark.ai/helpcenter/team-enterprise-plans), checked 28 december 2026
+1. [genspark pricing](https://www.genspark.ai/business/pricing), checked 29 december 2026
+2. [genspark help: membership plans](https://www.genspark.ai/helpcenter/membership-plans), checked 29 december 2026
+3. [genspark help: super agent](https://www.genspark.ai/helpcenter/super-agent), checked 29 december 2026
+4. [genspark help: team and enterprise plans](https://www.genspark.ai/helpcenter/team-enterprise-plans), checked 29 december 2026
 5. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 6. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 
 ## read next
 
+- [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
+- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
+- [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
 - [**lindy ai alternatives for a smaller team of bots** fit the team before comparing the bill.](https://dusk.bot/alternatives/lindy)
-- [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
-- [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
-- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

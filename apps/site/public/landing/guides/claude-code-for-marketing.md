@@ -45,7 +45,7 @@ orders open friday. first orders of $50 or more get free standard shipping.
 
 before publishing, compare the final [newsletter](https://dusk.bot/use-cases/newsletter) and [social posts](https://dusk.bot/use-cases/social-media-posting) with the offer. include subject lines, preview text and links.
 
-see also: [add content blocks in notion](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
+see also: [chatgpt for content creation](https://dusk.bot/guides/chatgpt-for-content-creation), [add content blocks in notion](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
 
 ## what else can marketers do with claude code?
 
@@ -176,10 +176,10 @@ dusk cloud wakes for the review, but a shared folder only updates while your com
 ## read next
 
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
-- [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
+- [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**repurpose an article without losing the advice** shorter copy can still keep the caveat.](https://dusk.bot/use-cases/content-repurposing)
-- [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
-- [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
+- [**hermes agent vs claude code** claude pro includes claude code.](https://dusk.bot/vs/hermes-agent-vs-claude-code)
+- [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

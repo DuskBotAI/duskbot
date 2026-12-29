@@ -1,0 +1,177 @@
+{
+  "path": "/guides/chatgpt-wrapped",
+  "type": "guide",
+  "title": "Is ChatGPT Wrapped 2026 out? How to make your own",
+  "nav": "chatgpt wrapped",
+  "h1": "how do i get chatgpt wrapped for 2026?",
+  "description": "Find Your Year with ChatGPT, copy a prompt for your 2026 recap and count chats by month without uploading your private conversations.",
+  "keyword": "chatgpt wrapped",
+  "keywords": [
+    "chatgpt wrapped",
+    "your year with chatgpt",
+    "chatgpt wrapped 2026",
+    "chatgpt year in review",
+    "how to get chatgpt wrapped",
+    "chatgpt wrapped prompt"
+  ],
+  "answer": "**as of 29 december 2026, the only official chatgpt wrapped we can confirm is the 2025 edition.**[^2] look for **Your Year with ChatGPT** on your home screen or type that name in a new chat. for 2026, use memory for highlights and your data export for monthly chat counts.[^5]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then every later edit checked against the sources by a new reader who had not seen the page",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "prompts",
+    "memory",
+    "chat-history",
+    "privacy"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/export-chatgpt",
+    "/guides/chatgpt-archived-chats",
+    "/guides/how-much-water-does-chatgpt-use",
+    "/guides/delete-chatgpt-history",
+    "/guides/chatgpt-prompts"
+  ],
+  "art": {
+    "props": [
+      "p-chart",
+      "p-bubbles"
+    ],
+    "bubble": "what a year"
+  },
+  "og_line": "your highlights and your real chat counts.",
+  "table": {
+    "h": "who could get your year with chatgpt in 2025?",
+    "intro": "**openai launched the recap on 22 december 2025.** it showed themes from your conversations and stats about your year.[^1] the rules below applied to that edition. openai hasn’t confirmed which rules would carry over to 2026.[^2][^3]",
+    "cols": [
+      "country or requirement",
+      "what qualified in 2025"
+    ],
+    "rows": [
+      {
+        "label": "us, uk, canada, australia and new zealand",
+        "cells": [
+          "free, plus and pro"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "india",
+        "cells": [
+          "go, plus and pro"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "excluded plans",
+        "cells": [
+          "business, enterprise and edu"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "memory settings",
+        "cells": [
+          "both Reference saved memories and Reference chat history had to be on"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "chat activity",
+        "cells": [
+          "openai required a minimum but gave no number. very light use meant basic chat stats only."
+        ],
+        "src": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where do i look for the official chatgpt wrapped?",
+      "md": "**start on the chatgpt home screen on the web, iphone or android.**[^2]\n\n1. look for **Your Year with ChatGPT**.\n2. if you don’t see it, start a new chat and type `Your Year with ChatGPT`.\n3. if chatgpt writes you a summary, that alone doesn’t mean the official recap has arrived.[^2][^3]\n\non 15 december, gulf news reported that openai hadn’t announced a 2026 recap. on 24 december, ai toolbox reported that openai’s release notes through 23 december still listed only the 2025 edition.[^3][^2]\n\nopenai hasn’t given a return date.[^2] don’t upgrade a plan or switch on memory for the recap alone."
+    },
+    {
+      "h": "what prompt can i use to make my own chatgpt wrapped?",
+      "md": "**ask how your questions changed over the year.** chatgpt can draw on memories and relevant past chats. it doesn’t have a complete activity log to count from. any totals it gives from memory are guesses.[^4][^2]\n\nopen **Settings** → **Personalization** → **Memory**. look for **Reference saved memories** and **Reference chat history**. the controls vary by plan, country, device and workspace.[^4]\n\nhere’s our prompt to paste into a new chat.\n\n```\nwrite my chatgpt year in review for 2026. use only memories and past conversations you can tie to this year.\n\ngive my year a short title.\n\nfind a question i kept asking in different ways. show how i asked it early in the year and how i asked it later. paraphrase both.\n\npick a project i kept coming back to. what did i plan to do? what did i later say i’d finished? keep those separate.\n\ngive me a lighthearted award for a habit you can point to in my chats. explain why it fits.\n\nfinish with a question i left open that would be worth revisiting next year.\n\nleave out private details, names and direct quotes. don’t invent counts, rankings or dates. if you have too little to go on, tell me what’s missing.\n```\n\nif **Sources** appears below the reply, open it. you may find the original conversation behind a claim. openai says it can leave some sources out.[^4]\n\nmissing a project you spent months on? [look through your archived chats](/guides/chatgpt-archived-chats) and paste a short extract from the conversation you wanted included."
+    },
+    {
+      "h": "how do i download my chat history for the recap?",
+      "md": "**request an export from the account where you had the conversations.** free, go, plus and pro accounts can request one in settings. edu access depends on your role, workspace settings and data residency.[^5]\n\n- **web:** open your profile → **Settings** → **Data controls** → **Export data** → **Export** → **Confirm export**.[^5]\n- **iphone:** open account settings → **Data controls** → **Export data** → **Confirm export**.[^5]\n- **android:** open your profile → **Settings** → **Data controls** → **Export Data**. select **Export Data** again to confirm.[^5]\n\nif your phone offers **Open ChatGPT on web**, follow it and sign in to the same account. business, enterprise and chatgpt for healthcare users need to contact their workspace owner.[^5]\n\nallow up to 7 days for the email or text. select **Download data export** within 24 hours of receiving it. stay signed in to the account that requested it.[^5]\n\nif the link expires or the zip won’t open, see [how to get another chatgpt export](/guides/export-chatgpt)."
+    },
+    {
+      "h": "how do i count exactly how many chats i started each month?",
+      "md": "**count each conversation once, in the month it started.** a chat you opened in january and continued all spring goes under january. this counts new conversations, regardless of how many messages you sent in each.\n\nextract the zip. openai includes your conversations as json files, other account data and a viewer called `index.html`.[^5]\n\nlook for `conversations.json`. larger exports can have numbered parts such as `conversations-000.json` and `conversations-001.json`.[^6] keep all the parts from the same export together.\n\nour python script expects a list of chats in each file, with `create_time` in unix seconds. openai doesn’t promise a particular field name or time format in its export guide.[^5]\n\nsave this as `recap.py` beside the conversation files on a computer with python 3.\n\n```python\nimport json\nfrom datetime import datetime\nfrom pathlib import Path\n\nfolder = Path(__file__).parent\nparts = sorted(folder.glob('conversations-[0-9]*.json'))\nfiles = parts or [folder / 'conversations.json']\ncounts = [0] * 12\nskipped = 0\n\nfor path in files:\n    with path.open(encoding='utf-8') as f:\n        chats = json.load(f)\n    if not isinstance(chats, list):\n        raise SystemExit('expected a list of chats')\n    for chat in chats:\n        t = chat.get('create_time')\n        if type(t) not in (int, float):\n            skipped += 1\n            continue\n        start = datetime.fromtimestamp(t)\n        if start.year == 2026:\n            counts[start.month - 1] += 1\n\nfor month, count in enumerate(counts, 1):\n    print(f'2026-{month:02d}', count)\nprint('total', sum(counts))\nprint('skipped, no start time', skipped)\n```\n\nopen a terminal in that folder and run `python3 recap.py` or `py recap.py` on windows.\n\nyou’ll get a line for each month, including quiet months, and a total. the script uses your computer’s time zone and sends nothing anywhere.\n\nthe count covers the chats in the files. an export made before year-end can’t include the rest of december. deleted chats can’t be recovered through an export.[^5]"
+    },
+    {
+      "h": "should i upload my chatgpt export to a wrapped website?",
+      "md": "**keep the whole zip on your computer.** treat it as a copy of every chat in your saved history. it also holds other account data.[^5][^2]\n\nsome sites ask you to select the entire zip. kapwing says its unofficial wrapped tool reads conversations in your browser and sends only anonymous totals. that’s kapwing’s description of its own tool.[^6]\n\nyou can read the export yourself. open `index.html`, select **Choose folder** and choose the extracted folder. openai says the viewer works locally without uploading your files.[^5]\n\nfor something to share, paste only the monthly counts into the chat where you made your recap. try our follow-up prompt.\n\n```\nturn my recap into a short caption i can share. use the monthly counts below to name the month i started the most chats. mention any ties. include my award and leave out names, chat titles and private details.\n\n[paste monthly counts here]\n```\n\nread the caption before posting. even a topic with all the names removed can give away a job search."
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i make a chatgpt year in review with memory off?",
+      "a": "yes. turning off **Memory** leaves your past chats in your history.[^4] pick the conversations you want to include and paste short extracts into a new chat. ask for a recap based only on those extracts. you can also count chats from your export."
+    },
+    {
+      "q": "do temporary chats count towards chatgpt wrapped?",
+      "a": "the 2025 recap left temporary chats out.[^3] temporary chats don’t create or update memories. if you save one, it becomes a regular chat and follows your account’s memory settings.[^4]"
+    },
+    {
+      "q": "why does my recap mention something from a deleted chat?",
+      "a": "[deleting a chat](/guides/delete-chatgpt-history) can leave a separate saved memory behind. open **Settings** → **Personalization** → **Memory** and review the saved information. openai says removing a detail completely can also mean removing it from other chats, files and connected sources.[^4]"
+    },
+    {
+      "q": "what if my export is missing conversations?",
+      "a": "confirm you exported the right account and workspace. search for the missing chats in the export viewer. if a personal export from settings is incomplete, wait for it to finish and request a copy through openai’s privacy portal. contact support if that copy is incomplete too.[^5]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai release notes on your year with chatgpt, 22 december 2025",
+      "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ai toolbox on the 2026 recap status, updated 24 december 2026",
+      "url": "https://www.ai-toolbox.co/ai-toolbox-chatgpt-features/chatgpt-wrapped-2026",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gulf news on the missing 2026 recap and last year’s requirements",
+      "url": "https://gulfnews.com/technology/chatgpt-wrapped-2026-what-happened-to-your-year-end-recap-1.500784088",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on memory, past chats and sources",
+      "url": "https://help.openai.com/en/articles/8590148-memory-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on exporting chatgpt history and viewing your data",
+      "url": "https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kapwing on numbered conversation files and its unofficial wrapped tool",
+      "url": "https://www.kapwing.com/chatgpt-wrapped",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

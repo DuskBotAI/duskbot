@@ -6,9 +6,9 @@ url: https://dusk.bot/ai-group-chat
 
 # can chatgpt, claude and gemini talk to each other in one group chat?
 
-yes. in dusk bot, a desktop app for ai bots, a group chat can hold a bot on chatgpt, one on claude and one on gemini.
+yes. in dusk bot, our desktop app for ai bots, a group chat can hold a bot on chatgpt, one on claude and one on gemini.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · [how we made this](https://dusk.bot/ai-group-chat#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · [how we made this](https://dusk.bot/ai-group-chat#how-made)
 
 each keeps its own ai, job and permissions, and they pass work to each other with @mentions. you choose who answers: everyone, only the bots you mention, or a leader that hands out tasks. it is free for personal use, on ai accounts you already have.
 
@@ -28,6 +28,8 @@ one question, and each bot in the group answers for its own job. demo data.
 
 ## how do you set up a group chat with several ais?
 
+this is a room of separate bots, not a model picker: each has its own job, permissions and choice of ai. dusk bot runs on macos, windows and linux (beta).
+
 1. make one bot per job through **new bot**, and pick an ai for each.
 2. put the bots in a group. each keeps its own ai and permissions. [1]
 3. choose who answers.
@@ -46,6 +48,8 @@ group instructions: "the writer proposes wording. the editor checks clarity and 
 start with: "@writer, shorten this introduction for a new reader. keep the claims. @editor, wait for my review request." then ask the editor to compare it with the original.
 
 pin the agreed brief. the room can pin one thing, so make it the constraints rather than another draft.
+
+see also: [discord](https://dusk.bot/integrations/discord)
 
 **one draft, passed round the room**
 
@@ -86,8 +90,6 @@ put preferences such as your time zone and writing style in settings, **about me
 on **Full access**, where a new bot starts, ordinary app changes such as labels or page edits don't ask first. keep access read only or write "ask me before you change anything".
 
 you still decide whether the result is usable. the [ai teammates guide](https://dusk.bot/ai-teammates) covers fitting the room into a team's work.
-
-see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent)
 
 ## try it in 2 minutes
 
@@ -138,11 +140,11 @@ each bot uses the ai you sign it in to, so a claude bot needs a claude plan or k
 
 ## read next
 
-- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
-- [**what is agent memory?** give temporary facts an end date.](https://dusk.bot/glossary/agent-memory)
-- [**an obsidian helper that works with your note files** a local vault, with a clear file boundary.](https://dusk.bot/integrations/obsidian)
-- [**an x assistant that brings the conversation to you** read the conversation before you post.](https://dusk.bot/integrations/twitter)
-- [**find a product mention buried in a reddit comment** find the words that made a thread worth opening.](https://dusk.bot/routines/reddit-mentions-watch)
-- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
+- [**how do i get chatgpt wrapped for 2026?** your highlights and your real chat counts.](https://dusk.bot/guides/chatgpt-wrapped)
+- [**when should i use claude code’s /compact command?** keep the decisions you can’t read in the code.](https://dusk.bot/guides/claude-code-compact)
+- [**how does claude code memory work?** your instructions and the notes claude keeps.](https://dusk.bot/guides/claude-code-memory)
+- [**how do i delete my chatgpt history?** an empty sidebar can still leave memories.](https://dusk.bot/guides/delete-chatgpt-history)
+- [**how does openclaw memory work?** a missing search result can still be on disk.](https://dusk.bot/guides/openclaw-memory)
+- [**how do i use openclaw with obsidian?** keep your originals read-only.](https://dusk.bot/guides/openclaw-obsidian)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

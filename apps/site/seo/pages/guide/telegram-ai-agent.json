@@ -185,7 +185,7 @@
     },
     {
       "h": "can i run a telegram ai agent with my laptop off?",
-      "md": "**yes.** hermes cloud's team gateway routes messages through a shared telegram bot.[^13]\n\n**rakazo standard** includes $7.50 of computer time each month.[^16] open telegram from rakazo's messaging settings. send the code within 10 minutes. confirm the account is yours before replying **YES**.[^15]\n\neach rakazo agent answers in one chat app at a time. group members must link individually and approve the group. broadcast channel posts never reach the bot.[^15]\n\n**dusk bot** is free for personal use on your computer.[^31] when your computer sleeps, replies stop. run it on your own server or [dusk cloud](/docs/dusk-cloud) instead. plus costs $20 monthly or $200 yearly.[^24] work requires a licence ($12 monthly on its own).[^24][^29]"
+      "md": "**yes.** hermes cloud's team gateway routes messages through a shared telegram bot.[^13]\n\n**rakazo standard** includes $20 of credits and 150 computer hours each month.[^16] open telegram from rakazo's messaging settings. send the code within 10 minutes. confirm the account is yours before replying **YES**.[^15]\n\neach rakazo agent answers in one chat app at a time. group members must link individually and approve the group. broadcast channel posts never reach the bot.[^15]\n\n**dusk bot** is free for personal use on your computer.[^31] when your computer sleeps, replies stop. run it on your own server or [dusk cloud](/docs/dusk-cloud) instead. plus costs $20 monthly or $200 yearly.[^24] work requires a licence ($12 monthly on its own).[^24][^29]"
     },
     {
       "h": "can i control claude code from telegram?",
@@ -305,7 +305,7 @@
     {
       "label": "rakazo pricing",
       "url": "https://rakazo.com/pricing/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-29"
     },
     {
       "label": "claude code channels",

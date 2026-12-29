@@ -26,7 +26,7 @@ after the hello, the app asks which ai your bots think with:
 
 - **the one already signed in on this computer**, in one tap, when it finds one.
 - **free models**: no account and no card. a good way to start; switch any time.
-- **my plan**: claude, chatgpt, grok and others you already pay for. pick one and sign in the usual way.
+- **my plan**: claude, chatgpt, grok and others you already pay for. pick one and sign in the usual way. no plan yet? here is what [claude costs](/ai-plans/claude) and what [chatgpt costs](/ai-plans/chatgpt).
 
 {{include ui-signin}}
 

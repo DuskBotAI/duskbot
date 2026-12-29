@@ -8,7 +8,7 @@ import { GONE, REFUSED, SUBSCRIPTION, jaccard, ownText, staleFacts, strayBold, u
 import { evaluateGate, sliceSize, frozen, lastInLane, nextCohort } from '../jobs/release.mjs';
 import { answerParts, ctaLink, duskFirst, MAX_EXTRAS, pickExtras, shotOf, sourcesRead } from '../templates.mjs';
 import { bodyLinks, linkPlan, MIN_BODY_LINKS } from '../links.mjs';
-import { loadRecords } from '../records.mjs';
+import { dropPast, loadRecords } from '../records.mjs';
 import { trackingLink } from '../../check-index.mjs';
 import { changes } from '../jobs/indexnow.mjs';
 import { decide } from '../jobs/prune-report.mjs';
@@ -344,4 +344,12 @@ test('composed scenes: neighbours on a hub never share a sky and a drawing, a pa
   for (const p of pages) assert.deepEqual(later[p.path], first[p.path]);
   assert.deepEqual(sides('/vs/claude-vs-claude-code'), ['Claude', 'Claude Code']);
   assert.doesNotMatch(compose({ ...pages[0], art: { bubble: 'only $5' } }, first[pages[0].path], { base: '', font: '' }).html, /\$5/);
+});
+
+test('words with a last day leave the page after it, and words that are not there are refused', () => {
+  const rec = { path: '/x', sections: [{ md: 'stays. ends soon. stays too.' }], until: [{ day: '2027-01-02', text: ' ends soon.' }] };
+  assert.equal(dropPast(rec, '2027-01-02').sections[0].md, 'stays. ends soon. stays too.');
+  assert.equal(dropPast(rec, '2027-01-03').sections[0].md, 'stays. stays too.');
+  assert.equal(dropPast(rec, '2027-01-03').until, undefined);
+  assert.throws(() => dropPast({ ...rec, until: [{ day: '2027-01-02', text: 'not there' }] }, '2026-12-29'), /exactly once/);
 });

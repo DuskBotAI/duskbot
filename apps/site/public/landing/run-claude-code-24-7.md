@@ -8,7 +8,7 @@ url: https://dusk.bot/run-claude-code-24-7
 
 a claude code cloud session keeps running when you close your laptop. claude pro includes it for $20 a month. [1] [6]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/run-claude-code-24-7#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/run-claude-code-24-7#how-made)
 
 run `claude --cloud "fix the failing tests"` for one github job. [1] use `/schedule` for recurring jobs, up to once an hour. [2] if you need your own tools, run claude code in tmux on a server. [3] usage limits and permission requests can still stop a run.
 
@@ -40,9 +40,13 @@ stop when all tests pass or the same test fails 3 times.
 list what you changed and what you skipped."
 ```
 
-keep the **stop when** line. without it, claude can keep spending your plan's allowance on the same failure.\n\nbefore you close the lid, open the session at [claude.ai/code](https://claude.ai/code) and look for the failing test by name. if the test needs a file you never added to git, the cloud copy won't have it. [1]
+keep the **stop when** line. without it, claude can keep spending your plan's allowance on the same failure.
+
+before you close the lid, open the session at [claude.ai/code](https://claude.ai/code) and look for the failing test by name. if the test needs a file you never added to git, the cloud copy won't have it. [1]
 
 to start from your phone, tap **code** in the claude app. choose the repository and branch, then send the task. [18]
+
+see also: [when your laptop is closed](https://dusk.bot/agents-when-laptop-closed)
 
 ## how do i run claude code every night?
 
@@ -75,7 +79,7 @@ start with a fresh server. give it access only to the files and test databases y
 
 if you use an api key, skip remote control. run `claude` in step 4 and reconnect over ssh. [3]
 
-see also: [update claude code](https://dusk.bot/guides/update-claude-code), [skip permissions in claude code](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
+see also: [always-on cost calculator](https://dusk.bot/tools/always-on-cost)
 
 ## why did claude code stop overnight?
 
@@ -98,14 +102,14 @@ for heavy automation or a service your team shares, consider the [api](https://d
 
 ## when would i use dusk bot?
 
-**choose dusk bot for recurring work across apps, like a morning brief on overnight failures.** for one github fix, anthropic's cloud session is simpler. [1]
+**use dusk bot when you want a bot with a job, like a morning brief on overnight failures.** it runs claude code for you on your computer, your own server or dusk cloud. for one github fix, anthropic's cloud session is simpler. [1]
 
 we make dusk bot, a desktop app for running ai bots. each bot has a name, memory and routines. you can text it from your phone. [5] [20]
 
 if you choose claude, you sign in to anthropic's unmodified claude code app yourself. you can also add an api key. [5] either way, you pay for claude separately from hosting. [21]
 
 - **[dusk cloud](https://dusk.bot/pricing) plus** costs $20 a month. the computer sleeps when idle and wakes in seconds. [4] [15]
-- **[your own server](https://dusk.bot/docs/your-own-server)** costs whatever the host charges. paste one line to install dusk bot. the app is free for personal use. [19]
+- **[your own server](https://dusk.bot/docs/your-own-server)** costs whatever the host charges. use ubuntu 22.04 or 24.04 with 4 gb of memory, since claude code needs that much. [9] paste one line and wait about ten minutes. there are no ports to open, and the app is free for personal use. [19]
 
 a new bot starts on **Full access**. in connected apps, emails wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each one. this setting doesn't cover clicks on a website.
 
@@ -157,10 +161,10 @@ yes, in a running session. try `/loop 15m look for new test failures`. if claude
 
 ## read next
 
-- [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 - [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
-- [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
+- [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
+- [**claude code exited with code 1. what went wrong?** find the error behind the number.](https://dusk.bot/guides/claude-code-exited-with-code-1)
 - [**how do i use claude code for marketing?** does a $50 order qualify?](https://dusk.bot/guides/claude-code-for-marketing)
 - [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
 

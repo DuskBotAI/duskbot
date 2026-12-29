@@ -784,7 +784,7 @@ do_basics() {
 }
 
 # Ubuntu restricts capabilities in unprivileged user namespaces unless AppArmor allows them for Bubblewrap.
-bwrap_userns() (
+bwrap_userns() {
   [ -x /usr/bin/bwrap ] && [ -d /sys/kernel/security/apparmor ] && command -v apparmor_parser >/dev/null 2>&1 || return 0
   [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null || echo 0)" = 1 ] || return 0
   cat > "$TMP/new" <<'EOF'
@@ -808,7 +808,7 @@ EOF
     # Competing attachments for /usr/bin/bwrap can leave it unconfined at exec.
     if [ -f "$BWRAP_MANAGED" ]; then
       state_set bwrap-restart yes || return $?
-      if grep -q '^duskbot-bwrap ' /sys/kernel/security/apparmor/profiles; then
+      if grep -q '^duskbot-bwrap ' /sys/kernel/security/apparmor/profiles 2>/dev/null; then
         x apparmor_parser -R "$BWRAP_MANAGED" || return $?
       fi
       rm -f "$BWRAP_MANAGED" || return $?
@@ -821,7 +821,7 @@ EOF
     put_file "$BWRAP_MANAGED" 0644 || return $?
   fi
   x apparmor_parser -r "$BWRAP_MANAGED"
-)
+}
 
 # what the server's box check does: a user namespace with its own pid, network and mounts, as maus
 box_works() {

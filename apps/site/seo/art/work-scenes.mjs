@@ -1,6 +1,27 @@
 import { C } from './stage.mjs';
 
 export const WORK = {
+  '/guides/claude-code-status': {
+    set: { sky: 'pond', G: 450, ground: 'sand', clouds: [[84, 36]] },
+    draw(s, b) {
+      s.window(648, 48, 786, 402, { page: C.night, bar: C.cream });
+      s.words('> /statusline', 450, 114, 50, C.paper).r(612, 120, 24, 48, C.lime);
+      s.r(288, 198, 300, 18, C.blue).r(288, 240, 204, 18, C.sky);
+      s.r(288, 306, 720, 108, C.ink).words('context', 396, 336, 48, C.paper);
+      for (let i = 0; i < 10; i++) {
+        s.r(516 + i * 48, 330, 36, 60, i < 6 ? C.blue : C.night);
+      }
+      s.box(852, 288, 264, C.sky, { foot: 306, lip: C.paper });
+      s.r(720, 144, 264, 156, C.blue);
+      for (let i = 0; i < 8; i++) s.r(720, 78 + i * 30, i % 2 ? 18 : 36, 6, C.night);
+      for (const [x, y, d] of [[930, 174, 12], [912, 138, 18], [936, 108, 18]]) s.r(x, y, d, d, C.paper);
+      s.r(810, 198, 96, 54, C.red).r(834, 186, 48, 78, C.red).r(906, 210, 12, 30, C.red);
+      s.r(792, 210, 18, 30, C.red).r(780, 198, 12, 54, C.red).r(876, 210, 12, 12, C.ink);
+      s.bot('kit', 'tangerine', 'look', 186, 1146, { flip: true }).say(b, 1284, 216, { right: true, size: 38 });
+      s.prop('p-mug', 120, 162);
+    },
+    alt: 'an orange cat bot watches a fish in a tank filled to the same level as the context meter below the /statusline command',
+  },
   '/guides/claude-code-modes': {
     set: { sky: 'layers', G: 450, ground: 'sand' },
     draw(s, b) {

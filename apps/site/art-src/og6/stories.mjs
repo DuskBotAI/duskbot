@@ -2,6 +2,7 @@ import { STORIES, ownAlt, ownHtml } from '../../seo/art/own-scenes.mjs';
 import { C } from '../../seo/art/stage.mjs';
 
 const covers = {
+  '/guides/claude-code-status': ['claude code status line', C.night, true],
   '/alternatives/simular': ['simular alternatives', C.paper],
   '/alternatives/carly': ['carly alternatives', C.night, true],
   '/vs/open-webui-vs-librechat': ['open webui vs librechat', C.ink],

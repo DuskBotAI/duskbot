@@ -30,6 +30,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
   for (const s of services) { if (!bySource.has(s.src)) bySource.set(s.src, []); bySource.get(s.src).push(s); }
   const css = asset('statusbook.css'), js = asset('statusbook.js'), bot = createBots(kit), counts = {}, sum = new Map(); let ready = false, polling = false;
   const book = createBook({ dir: dataDir, sources: registry.sources, now, log, extra: counts, budget, mirrored: MIRRORED, top: new Set([...new Set([...services].sort((a, b) => b.vol - a.vol || a.id.localeCompare(b.id)).map((s) => s.src))].slice(0, BUDGET.openTop)), ...(fetch ? { fetch } : {}), onChange: changed });
+  const FIVE = new Set(['openai', 'claude', 'perplexity', 'replit', 'mistral']); let readAt = 0;
   const okAt = (s) => book.meta.get(s.src).okAt, staleAfter = (s) => book.limitOf(s.src);
   const href = (s) => s.path || `/status/${s.id}`;
 
@@ -165,14 +166,16 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
     // the addresses this page had before: what was released under one of them stays released
     former: (p) => former.get(p) || [],
     // a page about how something is now stands on its feed: when that last answered, and whether the page can say something today. a
-    // month or a notice is about the past and needs no fresh answer
+    // month or a notice is about the past and needs no fresh answer. a job that only reads the files judges by the moment it read them,
+    // however long it runs. failed: it was asked in the last day and did not answer, which is not the same as nobody asked
     heard(p) {
       const m = AT.exec(p); if (!m) return null; const s = byId.get(m[1]), q = s ? null : !m[2] && pairOf(m[1]), of = s ? (m[2] && /^\d{4}-/.test(m[2]) ? [] : [s]) : q ? [q.a, q.b] : []; if (!of.length) return null;
-      const at = Math.min(...of.map((x) => okAt(x) || 0)); return { at, fresh: of.every((x) => okAt(x) && now() - okAt(x) <= staleAfter(x)) };
+      const t = polling ? now() : readAt, feeds = [...new Set(of.map((x) => x.src))].map((id) => { const f = book.meta.get(id), limit = FIVE.has(id) ? Math.max(20 * MIN, book.limitOf(id)) : book.limitOf(id); return { id, by: book.providerOf(id), at: f.okAt, fresh: Boolean(f.okAt) && t - f.okAt <= limit, failed: f.fails > 0 && t - f.triedAt < DAY }; });
+      return { at: Math.min(...feeds.map((x) => x.at)), fresh: feeds.every((x) => x.fresh), feeds };
     },
-    async start({ poll = true } = {}) {
-      book.load(); let n = 0; if (poll) await book.takeIn(breathe);
-      for (const s of services) { try { work(s); } catch (err) { log.warn(`statusbook: ${s.id} could not be summed up (${err.message})`); } if (++n % 25 === 0) await breathe(); }
+    async start({ poll = true, alive = () => {} } = {}) {
+      book.load(); readAt = now(); let n = 0; if (poll) try { await book.takeIn(() => { alive(); return breathe(); }); } catch (err) { log.warn(`statusbook: incoming data could not be taken in (${err.message}); going on with what is here`); }
+      for (const s of services) { try { work(s); } catch (err) { log.warn(`statusbook: ${s.id} could not be summed up (${err.message})`); } if (++n % 25 === 0) { alive(); await breathe(); } }
       for (const id of bySource.keys()) heat(id);
       ready = true; polling = poll; if (poll) { mirror(); mirroring = setInterval(mirror, 30_000); mirroring.unref?.(); book.start(); }
     },

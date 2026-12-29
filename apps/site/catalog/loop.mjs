@@ -48,11 +48,13 @@ export async function measure({ gsc, state, released, moved = new Map(), pace, t
 }
 
 // why the live site does not show what is released, or null. asked before anything new goes out
-export async function hidden({ siteUrl, released, fetchImpl }) {
+export async function hidden({ siteUrl, released, fetchImpl, pace = numbers }) {
   const get = (at) => fetchImpl(`${siteUrl}${at}?seo-loop=${Date.now()}`, { redirect: 'manual', headers: { 'cache-control': 'no-cache' }, signal: AbortSignal.timeout(20_000) });
   try {
     const r = await get('/catalog/health.json'); if (r.status !== 200) return `the live site has no catalog (${r.status})`;
-    const h = await r.json(); if (!h.ok) return `the live catalog is not well: ${h.stopped ? 'stopped' : Object.entries(h.families || {}).filter(([, f]) => !f.ok).map(([id, f]) => `${id} (${f.note})`).join(', ')}`;
+    const h = await r.json(), ill = Object.entries(h.families || {}).filter(([id, f]) => !f.ok && pace.families[id]?.on !== false);
+    // a family that waits in stock does not hold up the others
+    if (h.stopped || ill.length || (!h.ok && !h.families)) return `the live catalog is not well: ${h.stopped ? 'stopped' : ill.map(([id, f]) => `${id} (${f.note})`).join(', ') || 'it does not say why'}`;
     const all = Object.keys(released.pages), some = all.filter((_, i) => i % Math.ceil(all.length / 6) === 0); let bad = 0, last = '';
     for (const p of some) { const x = await get(encodeURI(p)), html = await x.text(); if (x.status !== 200 || /noindex/i.test(x.headers.get('x-robots-tag') || '') || /<meta name="robots" content="[^"]*noindex/i.test(html)) { bad++; last = `${p} (${x.status})`; } }
     // one page may just have gone; half of them is the site
@@ -85,10 +87,10 @@ export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = lo
       for (const p of plans) if (p.back.length) { const r = takeBack(released, p.back, { why: 'google did not take it', today, families }); released = r.state; say(`${p.family}: ${r.n} pages ${dry ? 'would go' : 'went'} back into stock`); }
       const hush = pace.silent ? silence({ hosts, state: released, today, rule: pace.silent, families }) : { back: [], again: [], trouble: null };
       if (hush.trouble) { say(hush.trouble); person = hush.trouble; }
-      if (hush.back.length || hush.again.length) { released = hush.state; say(`${hush.back.length} pages ${dry ? 'would go' : 'went'} back because their feeds are silent${hush.back.length ? `: ${hush.back.slice(0, 5).join(', ')}` : ''}; ${hush.again.length} may go out again`); }
+      if (hush.back.length || hush.again.length) { released = hush.state; say(`${hush.back.length} pages ${dry ? 'would go' : 'went'} back because their feeds are silent${hush.back.length ? `: ${hush.back.slice(0, 5).join(', ')}` : ''}; ${hush.again.length} ${dry ? 'would go' : 'went'} out again because theirs answer`); }
       let grow = plans.filter((p) => p.count);
       // no new pages for a site that does not show the ones it has
-      const dark = grow.length ? await hidden({ siteUrl, released, fetchImpl }) : null; if (dark) { say(`no page goes out: ${dark}`); grow = []; }
+      const dark = grow.length ? await hidden({ siteUrl, released, fetchImpl, pace }) : null; if (dark) { say(`no page goes out: ${dark}`); grow = []; }
       if (grow.length) {
         const picked = [];
         for (const p of grow) { const host = hosts.filter((h) => h.id === p.family); if (!host.length) { say(`${p.family}: its folder is not here`); continue; } picked.push(...(await choose({ hosts: host, state: released, count: p.count, siteUrl, log: { log: say } })).paths); }

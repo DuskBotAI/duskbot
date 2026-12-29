@@ -23,8 +23,8 @@
     "indexed_share": 0.2, "page_days": 28, "most": 300
   },
   "silent": {
-    "_": "a status page needs a fresh answer to go out. a released one goes back into stock when its feed has not answered for this many days, most of them a day, and may go out again once it answers. when more than few pages, and more than this share of them, are silent at once, nobody is moved and a person is told",
-    "days": 3, "most": 100, "few": 20, "share": 0.1
+    "_": "a status page needs a fresh answer to go out. a released one goes back into stock when its feed has not answered for this many days, most of them a day, and goes out again once it answers. only a feed that was asked and did not answer counts. when more than few pages, and more than this share of them, are silent at once, or more than few_feeds and this share of the feeds at one host, those are not moved and a person is told",
+    "days": 3, "most": 100, "few": 20, "few_feeds": 3, "share": 0.1
   },
   "stop": {
     "_": "everything stops when the clicks on brand_pages over recent_days are under brand_share of their usual day and under their worst recent_days of the usual_days before, or when the whole site's impressions fall under site_share the same way. under least_* a day there is too little to judge by",

@@ -84,7 +84,7 @@ export function createFamily({ dataDir, asset, log = console, now = Date.now, fe
     },
     files(p) {
       if (!p.startsWith(`${BASE}/`) || !ready()) return null;
-      const f = /^\/mcp\/servers\/find\/([\w-]{0,400})\.json$/.exec(p); if (f) return { type: 'application/json; charset=utf-8', body: JSON.stringify(R.found(decode(f[1]))), cacheSeconds: 600 };
+      const f = /^\/mcp\/servers\/find\/([\w-]{0,400})\.json$/.exec(p); if (f) return { type: 'application/json; charset=utf-8', body: JSON.stringify(R.found(decode(f[1]))), cacheSeconds: 0 };
       const one = /^\/mcp\/servers\/([a-z0-9-]+)\.json$/.exec(p), i = one && store.by.get(one[1]); if (i === null || i === undefined) return null;
       const r = patch(store.read(i)), { s, k, name, m } = r; for (const x of ['s', 'near', 'k', 'name', 'full', 'm', 'guide']) delete r[x]; return { type: 'application/json; charset=utf-8', body: JSON.stringify({ about: 'n name, d description, v version, net addresses, pkg packages, r repository, p what we heard. from the official mcp registry (cc0), github and the package registries', page: `https://dusk.bot${BASE}/${s}`, title: name, maker: m.name, topics: k, checked: store.day, ...r }), cacheSeconds: 900 };
     },

@@ -17,7 +17,7 @@ export function createFamily({ dataDir, siteUrl, asset, now }) {
     health: () => ({ ok: true, updatedAt: at, note: `${count} things` }),
     // thing 5 was called was-5 once
     former: (p) => (p === '/fake/thing-5' ? ['/fake/was-5'] : []),
-    heard: (p) => { const n = numberOf(p), quiet = silent.includes(n); return n ? { at: now() - (quiet ? 9 * 864e5 : 0), fresh: !quiet } : null; },
+    heard: (p) => { const n = numberOf(p), quiet = silent.includes(n); const at = now() - (quiet ? 9 * 864e5 : 0); return n ? { at, fresh: !quiet, feeds: [{ id: `f${n}`, by: `h${n}`, at, fresh: !quiet, failed: quiet }] } : null; },
     owns: (p) => p === '/fake' || /^\/fake\/[a-z0-9-]+$/.test(p),
     render(p, { query }) {
       if (p === '/fake/was-5') return { redirect: '/fake/thing-5' };

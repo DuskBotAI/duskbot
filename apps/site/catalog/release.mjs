@@ -101,16 +101,27 @@ export async function chooseListed({ hosts, state, wanted, siteUrl, log = consol
   return { ...out, left: [...names].filter((p) => !got.has(p)).map((p) => ({ path: p, why: why.get(p) || (state.pages[p] ? 'released already' : 'not listed any more, or taken back') })) };
 }
 
-// released pages whose feed has said nothing for some days cannot answer their own question: they go back into stock, and are let go
-// again once the feed answers. when many are silent at once the fault is more likely ours, and then nobody is moved
+// released pages whose feed has said nothing for some days cannot answer their own question: they go back into stock, and out again, into
+// the wave they came from, once the feed answers. only a feed that was asked and did not answer counts. when many are silent at once, all
+// in all or at one company that hosts status pages, the fault is more likely ours: those are not moved and a person is told
 export function silence({ hosts, state, today, rule, now = Date.now(), families = FAMILIES }) {
-  const DAY = 864e5, old = new Map(), out = []; let asked = 0;
-  for (const h of hosts) if (h.family.heard) for (const x of h.family.list()) for (const p of [x.path, ...(h.family.former?.(x.path) || [])]) if (state.pages[p]) old.set(p, h.family.heard(x.path));
-  for (const [p, heard] of old) { if (!heard) continue; asked++; if (now - heard.at > rule.days * DAY) out.push(p); }
-  const again = state.held.filter((h) => h.silent).map((h) => h.what).filter((p) => hosts.some((h) => h.family.owns(p) && h.family.heard?.(p)?.fresh));
-  if (out.length && out.length > Math.max(rule.few, asked * rule.share)) return { state, back: [], again: [], trouble: `${out.length} of ${asked} released status pages have had no answer for ${rule.days} days; that looks like our own fault, so none was moved` };
-  const next = takeBack(state, out.slice(0, rule.most), { why: `its feed has not answered for ${rule.days} days`, today, families }).state, gone = new Set(out);
-  return { state: { ...next, held: next.held.filter((h) => !again.includes(h.what) && !again.includes(h.for)).map((h) => (gone.has(h.what) ? { ...h, silent: true } : h)) }, back: out.slice(0, rule.most), again, trouble: null };
+  const old = (f) => now - f.at > rule.days * 864e5, pages = [], feeds = new Map(), trouble = []; let asked = 0, unasked = 0;
+  for (const h of hosts) if (h.family.heard) for (const x of h.family.list()) for (const p of [x.path, ...(h.family.former?.(x.path) || [])]) {
+    const heard = state.pages[p] && h.family.heard(x.path); if (!heard) continue;
+    asked++; for (const f of heard.feeds) feeds.set(f.id, f); const quiet = heard.feeds.filter(old); if (quiet.some((f) => f.failed)) pages.push([p, quiet.filter((f) => f.failed)]); else if (quiet.length) unasked++;
+  }
+  const by = new Map(); for (const f of feeds.values()) { const b = by.get(f.by) || { all: 0, silent: 0 }; b.all++; if (old(f) && f.failed) b.silent++; by.set(f.by, b); }
+  const refused = new Set([...by].filter(([, b]) => b.silent > Math.max(rule.few_feeds, b.all * rule.share)).map(([k]) => k));
+  for (const k of refused) trouble.push(`${by.get(k).silent} of ${by.get(k).all} feeds at ${k} have not answered for ${rule.days} days; it may be refusing us, so their pages stay`);
+  if (unasked > rule.few) trouble.push(`${unasked} released status pages have had no answer for ${rule.days} days because nobody asked; they stay`);
+  let out = pages.filter(([, f]) => !f.some((x) => refused.has(x.by))).map(([p]) => p);
+  if (out.length > Math.max(rule.few, asked * rule.share)) { trouble.push(`${out.length} of ${asked} released status pages have had no answer for ${rule.days} days; that looks like our own fault, so none was moved`); out = []; }
+  out = out.slice(0, rule.most);
+  const again = state.held.filter((x) => x.silent && hosts.some((h) => h.family.owns(x.what) && h.family.heard?.(x.what)?.fresh)), free = new Set(again), kept = state.held.filter((x) => !free.has(x)), back = holds(kept);
+  const next = takeBack({ ...state, held: kept }, out, { why: `its feed has not answered for ${rule.days} days`, today, families }).state, gone = new Set(out);
+  // somebody may have taken the whole family back in the meantime, and that counts
+  for (const x of again) if (x.was && !back(x.what, familyOf(x.what, families))) next.pages[x.what] = x.was;
+  return { state: { ...next, held: next.held.map((h) => (gone.has(h.what) ? { ...h, silent: true, was: state.pages[h.what] } : h)) }, back: out, again: again.map((x) => x.what), trouble: trouble.join('; ') || null };
 }
 
 export function addWave(state, picked, today) {
@@ -120,13 +131,16 @@ export function addWave(state, picked, today) {
 }
 // former: the addresses a page had before, for an address that is not in the file because the page was released under an older one
 export function takeBack(state, what, { why = '', today, families = FAMILIES, former = () => [] }) {
+  // a person's word replaces what the silence rule wrote, which would be let go again by itself
+  const hold = (h) => { const i = held.findIndex((x) => x.what === h.what); if (i < 0) held.push(h); else if (held[i].silent) held[i] = h; };
   const list = [what].flat(), wave = (w) => /^wave-(\d+)$/.exec(w)?.[1], pages = { ...state.pages }, held = [...state.held]; let n = 0;
   for (const w of list) {
     if (!w.startsWith('/') && !wave(w) && !families[w]) throw new Error(`${w} is not an address, a family or a wave`);
     const hit = wave(w) ? (p, x) => x[0] === Number(wave(w)) : holds([{ what: w }]), out = [];
     for (const [p, x] of Object.entries(pages)) if (wave(w) ? hit(p, x) : hit(p, familyOf(p, families))) { delete pages[p]; out.push(p); n++; }
-    for (const h of wave(w) ? out : [w]) if (!held.some((x) => x.what === h)) held.push({ what: h, at: today, why });
-    if (w.startsWith('/') && !w.endsWith('/*')) for (const old of former(w)) { if (pages[old]) { delete pages[old]; n++; } if (!held.some((x) => x.what === old)) held.push({ what: old, at: today, why, for: w }); }
+    if (wave(w)) for (const x of held) if (x.silent && x.was?.[0] === Number(wave(w))) out.push(x.what);
+    for (const h of wave(w) ? out : [w]) hold({ what: h, at: today, why });
+    if (w.startsWith('/') && !w.endsWith('/*')) for (const old of former(w)) { if (pages[old]) { delete pages[old]; n++; } hold({ what: old, at: today, why, for: w }); }
   }
   return { state: { ...state, pages, held }, n };
 }
@@ -134,7 +148,7 @@ export function takeBack(state, what, { why = '', today, families = FAMILIES, fo
 // back, so putting a file back never releases a page somebody took away
 export function restore(dir, from = null) {
   const all = copies(dir), good = from ? parseState(fs.readFileSync(from, 'utf8')) : all.sort((a, b) => sizeOf(b) - sizeOf(a))[0]; if (!good) throw new Error('there is no backup that can be read; name a file');
-  const held = [...new Map([...good.held, ...copies(dir).flatMap((s) => s.held)].map((h) => [h.what, h])).values()], back = holds(held), pages = Object.fromEntries(Object.entries(good.pages).filter(([p]) => !back(p, familyOf(p))));
+  const held = [...new Map([...good.held, ...copies(dir).flatMap((s) => s.held)].sort((a, b) => Boolean(b.silent) - Boolean(a.silent)).map((h) => [h.what, h])).values()], back = holds(held), pages = Object.fromEntries(Object.entries(good.pages).filter(([p]) => !back(p, familyOf(p))));
   const next = { ...good, held, pages }; forceState(dir, next); return next;
 }
 
@@ -184,6 +198,8 @@ export function statusText(state, dir) {
   return lines.join('\n');
 }
 
+export const mayGo = (hosts, family, families = pace.families) => hosts.filter((h) => h.id === family || families[h.id]?.on !== false);
+
 export async function main(argv = process.argv.slice(2), env = process.env, log = console) {
   const has = (n) => argv.includes(`--${n}`), arg = (n) => { const i = argv.indexOf(`--${n}`), v = argv[i + 1]; return i >= 0 && v && !v.startsWith('--') ? v : null; };
   const dir = env.DUSK_CATALOG_DIR, siteUrl = (env.SITE_URL || 'https://dusk.bot').replace(/\/+$/, ''), today = localDay(), dry = has('dry-run');
@@ -211,7 +227,8 @@ export async function main(argv = process.argv.slice(2), env = process.env, log 
   if (family && !FAMILIES[family]) throw new Error(`there is no family ${family}`);
   const hold = heldBack(dir); if (hold && !dry) throw new Error(`on hold: ${hold}. look first, then --go`);
   await locked(dir, today, async () => {
-    const hosts = await openHosts({ dir, siteUrl, only: family, named: env.DUSK_CATALOG_FAMILIES?.split(','), log });
+    // a family that is off in pace.json goes out by hand only when it is named
+    const all = await openHosts({ dir, siteUrl, only: family, named: env.DUSK_CATALOG_FAMILIES?.split(','), log }), hosts = mayGo(all, family); for (const h of all) if (!hosts.includes(h)) log.log(`${h.id} is off in pace.json and stays in stock; --family ${h.id} releases it all the same`);
     try {
       const state = readState(dir); if (first && state.waves.length) throw new Error(`there has been a first wave already (${state.waves[0].at}); use --wave --count`);
       const { paths, waiting, left = [] } = wanted ? await chooseListed({ hosts, state, wanted, siteUrl, log }) : await choose({ hosts, state, count, siteUrl, limits: first && firstWave(first), log }), next = addWave(state, paths, today), w = next.waves.at(-1);

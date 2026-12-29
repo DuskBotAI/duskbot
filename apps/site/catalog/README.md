@@ -59,7 +59,7 @@ family by the numbers in `pace.json`:
 | hold | too few pages looked at, or between the lines |
 | grow | Google has 60% of those looked at and has shown 10%: a new wave of 30% of what is out, 50 to 1,000 pages |
 | shrink | under 20% of the pages 28 days and older: the ones Google does not have and never showed go back |
-| back for silence | the feed of a released service, part or comparison has not answered for 3 days: back into stock, and free again once it answers. Many at once is taken for our own fault: nobody is moved and a person is told |
+| back for silence | the feed of a released service, part or comparison has not answered for 3 days: back into stock, and out again into its old wave once it answers. Only a feed that was asked and failed counts. Many at once, in all or at one host of status pages, is taken for our own fault or a refusal: those are not moved and a person is told. What a person took back stays back |
 | stop everything | clicks on our main pages, or the whole site's impressions, fall far under their usual days, or `MANUAL_ACTION` is there |
 
 No status page about how something is now goes out without a fresh answer of its feed. Months and notices are about the past and need none.
@@ -137,9 +137,10 @@ the site's environment and a deploy.
 
 **8. More data for a site that is running.** Never copy over the live folders: they hold what was seen since the first day.
 
-- status: `rsync -rlpt <data>/status/ contabo:/var/lib/dusk-catalog/status/incoming/`, then deploy (or restart). The server takes it in at its next start, in a few seconds:
+- status: `rsync -rlpt <data>/status/ contabo:/var/lib/dusk-catalog/status/incoming.part/`, then `mv` that folder to `incoming`, so half a copy is never seen, then deploy (or restart). The server takes it in at its next start, in a few seconds:
   the newer answer says how things are now, and notices, old addresses and counts of both are kept. It says so in its log and moves the folder to `incoming.done`. Cut off halfway, it
-  does it again. `release/` is never touched.
+  does it again. When a file is missing or could not be written the log says so and the folder stays for the next start. `release/` is never touched.
+  After a deploy back to older code, which forgets the feeds it does not know, `mv incoming.done incoming` before going forward again.
 - models: nothing to copy, the server reads the list itself.
 - mcp: `rsync -rlpt <data>/mcp/ contabo:/var/lib/dusk-catalog/mcp/`, both files together. What was seen on the server is in `changes.json`, which a build does not have.
 

@@ -10,9 +10,9 @@ import { createCatalog } from './index.js';
 import { covers, isCatalog, FAMILIES } from './config.js';
 import { quiet as led } from './host.js';
 import { ReleaseLost, readState, releaseFile, writeState, watchState } from './state.js';
-import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave, restore, silence, main as releaseMain } from './release.mjs';
+import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave, restore, silence, mayGo, main as releaseMain } from './release.mjs';
 import { decide, fell, reasonsToStop, toInspect, addDays, perDay } from './rules.mjs';
-import { run } from './loop.mjs';
+import { hidden, run } from './loop.mjs';
 import { State } from '../seo/loop/state.mjs';
 import { readLive } from '../seo/loop/ship.mjs';
 
@@ -377,16 +377,28 @@ test('search engines are led to released pages and a few neighbours, and no furt
   assert.equal(led(page, () => false, 0).replace(/ rel="[^"]*"/g, ''), page.replace(/ rel="[^"]*"/g, ''), 'nothing but rel changes');
 });
 
-test('a page without a fresh answer does not go out, a silent one goes back and is let go again when it answers', async () => {
-  const DAY = 864e5, t = Date.parse('2027-01-20T06:00:00Z'), at = { a: 0, b: 1, c: 4, d: 0 }, names = Object.keys(at), words = 'word '.repeat(150);
-  const h = { id: 'status', family: { heard: (p) => { const days = at[p.split('/')[2].replace('-old', '')]; return p.endsWith('/2026-11') ? null : { at: t - days * DAY, fresh: days < 0.5 }; }, owns: (p) => p.startsWith('/status/'), former: (p) => (p === '/status/c' ? ['/status/c-old'] : []), *list() { for (const n of names) yield { path: `/status/${n}`, score: 5, group: 'service' }; yield { path: '/status/c/2026-11', score: 4, group: 'month' }; } }, answer: async (p) => ({ status: 200, type: 'text/html', body: `<head><title>${p}</title><link rel="canonical" href="${siteUrl}${p}"></head><main>${words}</main>` }) };
+test('a page without a fresh answer does not go out, a silent one goes back and comes out again when it answers', async () => {
+  const DAY = 864e5, t = Date.parse('2027-01-20T06:00:00Z'), at = { a: 0, b: 1, c: 4, d: 0 }, unasked = new Set(), names = Object.keys(at), words = 'word '.repeat(150);
+  const heard = (p) => { const n = p.split('/')[2].replace('-old', ''), days = at[n]; if (p.endsWith('/2026-11')) return null; const f = { id: n, by: 'host', at: t - days * DAY, fresh: days < 0.5, failed: days >= 0.5 && !unasked.has(n) }; return { at: f.at, fresh: f.fresh, feeds: [f] }; };
+  const h = { id: 'status', family: { heard, owns: (p) => p.startsWith('/status/'), former: (p) => (p === '/status/c' ? ['/status/c-old'] : []), *list() { for (const n of names) yield { path: `/status/${n}`, score: 5, group: 'service' }; yield { path: '/status/c/2026-11', score: 4, group: 'month' }; } }, answer: async (p) => ({ status: 200, type: 'text/html', body: `<head><title>${p}</title><link rel="canonical" href="${siteUrl}${p}"></head><main>${words}</main>` }) };
   const first = await choose({ hosts: [h], state: { pages: {}, held: [], waves: [] }, count: 9, siteUrl, log: quiet }); assert.deepEqual(first.paths.map((x) => x.path), ['/status/a', '/status/d']); assert.ok(first.skipped.every((x) => /no fresh answer/.test(x.why)));
-  const rule = { days: 3, most: 100, few: 1, share: 0.1 }, state = { v: 1, waves: [], held: [{ what: '/status/zz', at: 'x', why: 'by hand' }], pages: { '/status/a': [1, 'x'], '/status/b': [1, 'x'], '/status/c-old': [1, 'x'], '/status/c/2026-11': [1, 'x'], '/status/d': [1, 'x'] } };
-  const one = silence({ hosts: [h], state, today, rule, now: t }); assert.deepEqual(one.back, ['/status/c-old'], 'a day of silence is nothing, a month stays'); assert.ok(one.state.pages['/status/c/2026-11']); assert.deepEqual(one.state.held.map((x) => [x.what, Boolean(x.silent)]), [['/status/zz', false], ['/status/c-old', true]]);
-  at.c = 0; const two = silence({ hosts: [h], state: one.state, today, rule, now: t }); assert.deepEqual(two.state.held.map((x) => x.what), ['/status/zz'], 'what a person took back stays'); assert.equal(two.again.length, 1);
-  at.b = at.c = at.d = 9; const all = silence({ hosts: [h], state, today, rule, now: t }); assert.match(all.trouble, /our own fault/); assert.equal(all.state, state);
+  const rule = { days: 3, most: 100, few: 1, few_feeds: 1, share: 0.1 }, state = { v: 1, waves: [], held: [{ what: '/status/zz', at: 'x', why: 'by hand' }], pages: { '/status/a': [1, 'x'], '/status/b': [1, 'x'], '/status/c-old': [1, 'x'], '/status/c/2026-11': [1, 'x'], '/status/d': [1, 'x'] } }, look = (s, r = rule) => silence({ hosts: [h], state: s, today, rule: r, now: t });
+  const one = look(state); assert.deepEqual(one.back, ['/status/c-old'], 'a day of silence is nothing'); assert.ok(one.state.pages['/status/c/2026-11'], 'a month stays'); assert.deepEqual(one.state.held.map((x) => [x.what, Boolean(x.silent)]), [['/status/zz', false], ['/status/c-old', true]]); assert.deepEqual(look(one.state).state, one.state, 'a second look changes nothing');
+  // a person's word, for the page or for its wave, is not undone by an answer
+  const byHand = takeBack(one.state, '/status/c-old', { why: 'they asked', today }).state, byWave = takeBack(one.state, 'wave-1', { why: 'all of it', today }).state, family = takeBack(one.state, 'status', { why: 'off', today }).state;
+  at.c = 0; const two = look(one.state); assert.deepEqual(two.state.held.map((x) => x.what), ['/status/zz']); assert.deepEqual(two.state.pages, state.pages, 'back in the wave it came from');
+  for (const s of [byHand, byWave]) { const next = look(s); assert.deepEqual(next.again, []); assert.ok(next.state.held.some((x) => x.what === '/status/c-old' && !x.silent)); assert.ok(!next.state.pages['/status/c-old']); } assert.deepEqual(look(family).state.pages, {});
+  // nobody asked, one host refuses us, or all are silent: nobody is moved and a person hears of it
+  at.b = at.c = at.d = 9; const host = look(state); assert.match(host.trouble, /refusing us/); assert.deepEqual([host.back, host.state.pages], [[], state.pages]);
+  const all = look(state, { ...rule, few_feeds: 9 }); assert.match(all.trouble, /our own fault/); assert.deepEqual(all.back, []);
+  for (const n of 'bcd') unasked.add(n); const none = look(state); assert.match(none.trouble, /nobody asked/); assert.deepEqual(none.back, []);
+});
+test('a family that waits in stock neither goes out by hand unasked nor holds up the others', async () => {
+  const three = ['status', 'models', 'mcp'].map((id) => ({ id })); assert.deepEqual(mayGo(three, null).map((h) => h.id), ['status', 'models']); assert.equal(mayGo(three, 'mcp').length, 3);
+  const answer = (families, ok = false) => async (url) => (url.includes('health.json') ? new Response(JSON.stringify({ ok, stopped: false, families })) : new Response('<main>ok</main>')), pace = { ...rulesFake, families: { fake: { on: true }, later: { on: false } } }, released = { pages: {} }, bad = { ok: false, note: 'no data yet' };
+  assert.equal(await hidden({ siteUrl, released, pace, fetchImpl: answer({ fake: { ok: true }, later: bad }) }), null); assert.match(await hidden({ siteUrl, released, pace, fetchImpl: answer({ fake: bad, later: { ok: true } }) }), /fake \(no data yet\)/); assert.match(await hidden({ siteUrl, released, pace, fetchImpl: answer(undefined) }), /not well/);
 });
 test('a whole day: silent pages go back in the file, and many at once only call a person', async (t) => {
   for (const [few, back] of [[20, 5], [1, 0]]) { const dir = folder(t, 300), state = new State(path.join(dir, 'private'), { today, caps: { inspect: 60 }, log: quiet }); seedWave(dir, 200, addDays(today, -3)); fs.writeFileSync(path.join(dir, 'fake', 'silent.json'), JSON.stringify([1, 2, 3, 4, 5]));
-    const out = await run(asFake(dir, { state, gsc: console_(dir), fetchImpl: engine([]), pace: { ...rulesFake, silent: { days: 3, most: 100, few, share: 0.001 } } })); assert.equal(200 - Object.keys(readState(dir).pages).length, back); assert.equal(Boolean(out.person), !back); assert.equal(readState(dir).held.filter((x) => x.silent).length, back); }
+    const out = await run(asFake(dir, { state, gsc: console_(dir), fetchImpl: engine([]), pace: { ...rulesFake, silent: { days: 3, most: 100, few, few_feeds: 3, share: 0.001 } } })); assert.equal(200 - Object.keys(readState(dir).pages).length, back); assert.equal(Boolean(out.person), !back); assert.equal(readState(dir).held.filter((x) => x.silent).length, back); }
 });

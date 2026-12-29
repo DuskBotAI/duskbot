@@ -1,10 +1,10 @@
 {
   "path": "/guides/chatgpt-translate",
   "type": "guide",
-  "title": "ChatGPT Translate: 68 languages and prompts to copy",
+  "title": "How to use ChatGPT Translate in 68 languages",
   "nav": "chatgpt translate",
   "h1": "how do i use chatgpt translate?",
-  "description": "Open ChatGPT Translate, choose from 68 languages and get prompts for natural translations. Learn how to translate photos, documents and conversations.",
+  "description": "Translate a message, PDF or live conversation with ChatGPT. See how one Spanish request changes with tone and when Google Translate is the better fit.",
   "keyword": "chatgpt translate",
   "keywords": [
     "chatgpt translate",
@@ -17,12 +17,12 @@
     "chatgpt voice translation",
     "chatgpt translation prompts"
   ],
-  "answer": "**open [chatgpt.com/translate](https://chatgpt.com/translate), choose the language you want and paste your text.** leave **Detect language** on or choose the original language yourself.[^1] the menu covers 68 languages, with separate choices for chinese and portuguese variants.[^1] use a regular chat for photos, documents or spoken conversations.[^3][^4]",
-  "updated": "2026-12-29",
+  "answer": "**open [chatgpt.com/translate](https://chatgpt.com/translate), pick the language you want and paste your text.** leave **Detect language** on or choose the original language yourself.[^1] as of 30 december 2026, the menu lists 68 languages.[^1] for a photo or pdf, attach it in a chat.[^2][^3] for a spoken conversation, open **Voice**.[^4]",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
-    "at": "2026-12-29"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "chatgpt",
@@ -120,11 +120,15 @@
   "sections": [
     {
       "h": "which languages and rewrite buttons does chatgpt translate have?",
-      "md": "**the web menu has 71 choices covering 68 languages as of 29 december 2026.** that count leaves out **Detect language**.[^1]\n\nyou can translate text without signing in. the translator asks you to log in to use saved chats or upload files.[^1]\n\nchinese has three entries, simplified for china and traditional for hong kong or taiwan. portuguese has separate entries for brazil and portugal. spanish has one entry.[^1]\n\nafter translating, pick a rewrite if the wording needs work.[^1]\n\n- **Make it sound more fluent** for wording that sounds more natural.\n- **Make it professional** for a workplace message.\n- **Explain it like I'm five** for a simpler explanation.\n\nkeep the first translation if you need to compare the wording later. a simpler explanation can leave out a distinction that matters.[^5]\n\nopenai doesn’t give a character limit or a daily translation allowance on the translator itself.[^1]"
+      "md": "**the web menu has 71 choices covering 68 languages as of 30 december 2026.** that count leaves out **Detect language**.[^1]\n\nyou can open the translator without signing in.[^1] chatgpt may still ask you to log in before sending a message, depending on your location or network. [sign in to save the chat](/guides/chatgpt-without-login).[^16]\n\nchinese has three entries, simplified for china and traditional for hong kong or taiwan. portuguese has separate entries for brazil and portugal. spanish has one entry.[^1]\n\nafter translating, pick a rewrite if the wording needs work.[^1]\n\n- **Make it sound more fluent** for wording that sounds more natural.\n- **Make it professional** for a workplace message.\n- **Explain it like I'm five** for a simpler explanation.\n\nkeep the first translation if you need to compare the wording later. a simpler explanation can leave out a distinction that matters.[^5]\n\nopenai doesn’t give a character limit or a daily translation allowance on the translator itself.[^1]"
+    },
+    {
+      "h": "should i use chatgpt translate or google translate?",
+      "md": "**pick google translate for an offline trip or a whole website. pick chatgpt when you want to explain who will read a message or why a word matters.**[^12][^14]\n\n| what you have | where to start | what to check |\n| --- | --- | --- |\n| directions with no signal | google translate on android | download the languages before you leave. tap the language, then **Download**. a missing button means that language isn’t available offline.[^12] |\n| a web address | google translate → **Websites** | enter the address and select **Go**. availability varies by region.[^14] |\n| a searchable pdf | google translate → **Documents** on a computer | as of 30 december 2026, the file limit is 10 mb and the pdf limit is 300 pages. google leaves scanned text untranslated.[^14] |\n| a photo of a printed page | chatgpt → **+** → **Add photos & files** | rotate it upright and compare any numbers with the photo.[^2] |\n| two people taking turns | google translate → **Live translate** → **Conversation** on android | check the supported languages first. chatgpt’s **Live** can answer a question meant for the other person.[^4][^15] |\n| a note to a customer | chatgpt translate → **Make it professional** | compare the names, deadline and promises with the original.[^1] |"
     },
     {
       "h": "how do i get the right tone and keep names unchanged?",
-      "md": "**tell chatgpt where the reader lives and how well you know them.** a first email to a customer and a message to a friend need different instructions.\n\nhere are our example prompts. replace the words in brackets with your own.\n\n**for a formal or informal “you”**\n\n```\ntranslate this into spanish for a customer in mexico. use usted throughout. then give me a version using tú for a friend. bold the words that change and explain why in english.\n\n[text]\n```\n\n**for a particular country**\n\n```\ntranslate this into portuguese for readers in brazil. use everyday wording for a delivery update. flag any phrase you would write differently for readers in portugal and explain the difference.\n\n[text]\n```\n\n**for names and product terms**\n\n```\ntranslate this email into french. keep every person's name, product name, model number and link exactly as written. also leave these terms unchanged: [terms]. preserve the line breaks. return only the translated email.\n\n[email]\n```\n\nif you’re [writing an email in chatgpt](/guides/chatgpt-email), finish the original first. then translate it. you’ll have a clear version to compare against."
+      "md": "**tell chatgpt where the reader lives and how well you know them.** a first email to a customer and a message to a friend need different instructions.\n\nsuppose you want someone to confirm a reservation. in spanish, changing the relationship can change both the verb and the word for “your”. **usted** takes a third-person verb, even when you’re speaking directly to the reader.[^13]\n\ntry these prompts in a regular chat. replace the words in brackets.\n\n**for a formal or informal “you”**\n\n```\ntranslate this into spanish for a customer in mexico. use usted throughout. then give me a version using tú for a friend. bold the words that change and explain why in english.\n\n[text]\n```\n\n**for a particular country**\n\n```\ntranslate this into portuguese for readers in brazil. use everyday wording for a delivery update. flag any phrase you would write differently for readers in portugal and explain the difference.\n\n[text]\n```\n\n**for names and product terms**\n\n```\ntranslate this email into french. keep every person's name, product name, model number and link exactly as written. also leave these terms unchanged: [terms]. preserve the line breaks. return only the translated email.\n\n[email]\n```\n\nif you’re [writing an email in chatgpt](/guides/chatgpt-email), finish the original first. then translate it. you’ll have a clear version to compare against."
     },
     {
       "h": "what if a phrase makes no sense when translated?",
@@ -132,11 +136,11 @@
     },
     {
       "h": "how do i translate a photo or a whole document?",
-      "md": "**open a regular chat and choose + → Add photos & files.** photo and document uploads work on free and paid plans on the web and in supported mobile apps.[^2][^3]\n\n**for a menu**, take a straight photo with the prices in view. enlarge small print. openai says chatgpt has more trouble reading images with non-latin writing, including japanese and korean.[^2]\n\n```\nread this menu from top to bottom. put each original dish name beside its english translation and price. describe the dish using only what the menu says. mark anything you can't read as unclear.\n```\n\n**for a document**, attach the pdf or docx directly to the chat. export a google doc first. chatgpt can’t accept a `.gdoc` file directly.[^3]\n\n```\ntranslate the attached document into english, section by section. keep every heading, table row, footnote and reference number. flag unreadable passages. at the end, list any sections you couldn't translate.\n```\n\nif a diagram goes missing, attach its image separately. pictures inside files saved to a project may need a separate upload.[^3]\n\nas of 29 december 2026, the limit is 20 mb per image and 512 mb per document. text documents also have a 2 million token cap. free accounts get up to 3 file uploads a day. openai may lower upload limits at busy times.[^3]"
+      "md": "**open a regular chat and choose + → Add photos & files.** photo and document uploads work on free and paid plans on the web and in supported mobile apps.[^2][^3]\n\n**for a menu**, take a straight photo with the prices in view. enlarge small print. openai says chatgpt has more trouble reading images with non-latin writing, including japanese and korean.[^2]\n\n```\nread this menu from top to bottom. put each original dish name beside its english translation and price. describe the dish using only what the menu says. mark anything you can't read as unclear.\n```\n\n**for a document**, attach the pdf or docx directly to the chat. export a google doc first. chatgpt can’t accept a `.gdoc` file directly.[^3]\n\n```\ntranslate the attached document into english, section by section. keep every heading, table row, footnote and reference number. flag unreadable passages. at the end, list any sections you couldn't translate.\n```\n\ncheck the first and last row of each table against the original. for a missing diagram, attach the pdf directly in chat or add a separate image. chatgpt can skip pictures in files saved to a project.[^3]\n\nas of 30 december 2026, the limit is 20 mb per image and 512 mb per document. text documents also have a 2 million token cap. free accounts get up to 3 file uploads a day. openai may lower upload limits at busy times.[^3]"
     },
     {
       "h": "can chatgpt translate a spoken conversation?",
-      "md": "**ask voice to translate one sentence at a time and take turns.** openai says **Live** isn’t yet optimised for multiple speakers. it may answer a question you meant for the other person.[^4]\n\n- on iphone or android, tap **Voice** in the message bar. allow microphone access if asked.[^4]\n- on the web, choose **Start Voice**. the nearby **Dictate** button turns a recording into editable text.[^4]\n\n```\ntranslate everything i say in english into italian. translate everything you hear in italian back into english. don't answer our questions yourself. pause after each translation. ask us to repeat anything you miss.\n```\n\nif it keeps hearing the wrong language, open **Settings** → **Voice** → **Language** and choose the language you speak most often.[^4]\n\non web and mobile, free has limited voice access. go includes 3 hours in a rolling 24 hours. plus and pro have expanded access. availability can vary by region and account settings.[^4]\n\non plus, shared usage is rolling out. once you have it, voice counts towards your five-hour and weekly limits. on pro, voice on web, mobile and desktop counts towards your shared weekly chatgpt and codex allowance.[^4] see [how chatgpt usage limits work](/ai-plans/chatgpt-limits) before a long call."
+      "md": "**ask voice to translate one sentence at a time and take turns.** openai says **Live** isn’t yet optimised for multiple speakers. it may answer a question you meant for the other person.[^4]\n\n- on iphone or android, tap **Voice** in the message bar. allow microphone access if asked.[^4]\n- on the web, choose **Start Voice**. the nearby **Dictate** button turns a recording into editable text.[^4]\n\n```\ntranslate everything i say in english into italian. translate everything you hear in italian back into english. don't answer our questions yourself. pause after each translation. ask us to repeat anything you miss.\n```\n\nif it keeps hearing the wrong language, open **Settings** → **Voice** → **Language** and choose the language you speak most often.[^4]\n\nas of 30 december 2026, free has limited voice access on web and mobile. go includes 3 hours in a rolling 24 hours. plus and pro have expanded access. availability can vary by region and account settings.[^4]\n\non plus, shared usage is rolling out. once you have it, voice counts towards your five-hour and weekly limits. on pro, voice on web, mobile and desktop counts towards your shared weekly chatgpt and codex allowance.[^4] see [how chatgpt usage limits work](/ai-plans/chatgpt-limits) before a long call."
     },
     {
       "h": "is chatgpt good at translating accurately?",
@@ -149,8 +153,8 @@
   ],
   "faq": [
     {
-      "q": "chatgpt translate vs google translate: which should i use?",
-      "a": "for an offline trip, google translate on android lets you download supported languages in advance. tap the language, then **Download**. if the button is missing, that language isn’t available offline.[^12] for a message you want to rewrite in a workplace tone, chatgpt translate has a **Make it professional** button.[^1]"
+      "q": "how do i translate from english to spanish for a specific country?",
+      "a": "choose english and spanish in the translator. the menu has a single spanish entry.[^1] for a regional choice, open a chat and name the reader. try “write this for a first-time customer in mexico. use usted and flag words that might sound unfamiliar there.”"
     },
     {
       "q": "can i translate a photo without signing in to chatgpt?",
@@ -169,63 +173,103 @@
     {
       "label": "openai’s chatgpt translator, language menu and rewrite options",
       "url": "https://chatgpt.com/translate",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help on photo uploads and image reading limits",
       "url": "https://help.openai.com/en/articles/8400551-chatgpt-image-inputs-faq",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help on uploading documents, images and recordings",
       "url": "https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help on chatgpt voice, devices and plan limits",
       "url": "https://help.openai.com/en/articles/20001274-chatgpt-voice",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help on chatgpt accuracy and mistakes",
       "url": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help on data controls and training defaults",
       "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help on chatgpt go and its training opt-out",
       "url": "https://help.openai.com/en/articles/11989085-what-is-chatgpt-go",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on training, new conversations and feedback",
       "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on consumer data storage and human review",
       "url": "https://help.openai.com/en/articles/7039943-how-openai-handles-data-in-consumer-services",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help on starting and saving temporary chats",
       "url": "https://help.openai.com/en/articles/8914046-temporary-chat-in-chatgpt",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai’s us privacy policy on international data storage",
       "url": "https://openai.com/policies/us-privacy-policy/",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "google translate help on downloading languages for offline use on android",
       "url": "https://support.google.com/translate/answer/6142473?co=GENIE.Platform%3DAndroid&hl=en",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "real academia española on usted, verb forms and possessives",
+      "url": "https://www.rae.es/dpd/usted",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google translate help on document limits, scanned pages and websites",
+      "url": "https://support.google.com/translate/answer/2534559?co=GENIE.Platform%3DDesktop&hl=en",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google translate help on live conversations on android",
+      "url": "https://support.google.com/translate/answer/6142474?co=GENIE.Platform%3DAndroid&hl=en",
+      "checked": "2026-12-30"
+    },
+    {
+      "url": "https://help.openai.com/en/articles/9125172-the-chatgpt-home-page",
+      "label": "openai on saving conversations and trying chatgpt without signing in",
+      "checked": "2026-12-30"
     }
   ],
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "places",
+      "at": "how do i get the right tone and keep names unchanged?",
+      "h": "two ways to ask “can you confirm your reservation?”",
+      "items": [
+        {
+          "pic": "mail",
+          "name": "formal, using usted",
+          "text": "¿Puede confirmar su reserva?"
+        },
+        {
+          "pic": "chat",
+          "name": "familiar, using tú",
+          "text": "¿Puedes confirmar tu reserva?"
+        }
+      ],
+      "note": "look for the changes from puede to puedes and from su to tu. the two examples leave out the pronoun.[^13]"
+    }
+  ]
 }

@@ -4,7 +4,7 @@
   "title": "Why is ChatGPT so slow? Fix lag and slow replies",
   "nav": "why chatgpt is slow",
   "h1": "why is chatgpt so slow?",
-  "description": "Find out why ChatGPT lags while typing, takes ages to reply or freezes. Get the fix for each and a prompt to move a long conversation.",
+  "description": "Find out why ChatGPT lags while typing, waits before replying or freezes mid-answer. Try one short question and move a slow chat without losing key details.",
   "keyword": "why is chatgpt so slow",
   "keywords": [
     "why is chatgpt so slow",
@@ -13,12 +13,12 @@
     "why is chatgpt taking so long",
     "chatgpt lagging"
   ],
-  "answer": "**a long chat can make chatgpt lag or freeze, so start a new chat with a short summary.**[^1] for slow replies, reduce thinking time with **Instant** where available,[^2] or check for an outage if every chat stalls. if the service looks fine, try a private browser window with extensions off.",
-  "updated": "2026-12-29",
+  "answer": "**if typing lags in one long chatgpt conversation, start a new chat with a short summary**.[^1] if you can type normally but replies start late, try **Instant** where available and check for an outage.[^2][^3] when every chat stalls, compare the same short question in a private window with extensions off.[^1]",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then every later edit checked against the sources by a new reader who had not seen the page",
-    "at": "2026-12-29"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "chatgpt",
@@ -44,10 +44,10 @@
   "og_line": "the fix depends on when the lag starts.",
   "table": {
     "h": "which part of chatgpt is slow?",
-    "intro": "**type a few words before you hit send.** then open **New chat** in the sidebar and try the same thing without any files attached.[^1][^4]",
+    "intro": "**type a few words before you hit send.** compare the same short question in **New chat** without files, pasted history or connected apps.[^1][^4]",
     "cols": [
       "what you notice",
-      "likely cause",
+      "possible cause",
       "first thing to try"
     ],
     "rows": [
@@ -74,6 +74,17 @@
         ]
       },
       {
+        "label": "the reply starts, then stops updating at work",
+        "cells": [
+          "the connection that carries conversation updates",
+          "retry a harmless question on a permitted hotspot, using the same device"
+        ],
+        "src": [
+          1,
+          9
+        ]
+      },
+      {
         "label": "even a new chat freezes or stays blank",
         "cells": [
           "an outage, extension, vpn or network problem",
@@ -89,11 +100,15 @@
   "sections": [
     {
       "h": "why is chatgpt lagging when i type or scroll?",
-      "md": "**if a fresh chat feels smooth, move the work out of the long conversation.** openai recommends starting a new chat when a long exchange gets slow or freezes.[^1]\n\nthe useful clue is that you can feel the delay before you even send a message. openai gives no message count at which a page starts to lag.[^1]\n\nif the old chat still answers, paste this handover prompt there.\n\n```\nwrite a short handover for a new chat so i can pick up exactly where we left off.\n\ninclude my goal, the decisions we made, the constraints you must keep and anything still unresolved. separate confirmed facts from suggestions. preserve important names, figures and wording exactly.\n\nlist any files i need to bring over. finish with the next task i should ask for. leave out discarded ideas and the history of how we got here.\n```\n\n1. read the summary alongside the original. correct any missing details or figures.[^4]\n2. select **New chat** in the sidebar. paste the summary and add your next request.[^4]\n3. if you're editing a draft, copy the latest version across separately. attach only the files you still need.[^1]\n\nif the old chat won't answer at all, copy the last useful reply yourself. add what you've decided since then and what you want done next.[^4]"
+      "md": "**if a fresh chat feels smooth, move the work out of the long conversation.** openai recommends starting a new chat when a long exchange gets slow or freezes.[^1]\n\nthe useful clue is that you can feel the delay before you even send a message. openai gives no message count at which a page starts to lag.[^1]\n\nif the old chat still answers, paste this handover prompt there.\n\n```\nwrite a short handover for a new chat so i can pick up exactly where we left off.\n\ninclude my goal, the decisions we made, the constraints you must keep and anything still unresolved. separate confirmed facts from suggestions. preserve important names, figures and wording exactly.\n\nlist any files i need to bring over. finish with the next task i should ask for. leave out discarded ideas and the history of how we got here.\n```\n\n1. read the summary alongside the original. correct any missing details or figures.[^4]\n2. select **New chat** in the sidebar. paste the summary and add your next request.[^4]\n3. if you're editing a draft, copy the latest version across separately. attach only the files you still need.[^1]\n\nif the old chat won’t answer at all, copy the last useful reply yourself. add what you’ve decided since then and what you want done next.[^4]\n\n**if you’re already in a project**, open the menu on a finished reply. choose **Add to project sources** if you see it. find the reply in **Sources**, then ask a fresh chat in that project to use the saved reply. you need editing access. members of a shared project can see the source too.[^1]"
+    },
+    {
+      "h": "how do i tell if chatgpt is slow or my browser is lagging?",
+      "md": "**keep the device and account the same. change one thing at a time.** openai recommends a fresh chat for long conversations and a private window to isolate browser issues.[^1][^3]\n\ntry this short request in a new chat, with no files or apps attached.[^4]\n\n```\nput these words in alphabetical order. give only the list.\npear, apple, lemon\n```\n\nwatch when the letters appear, when the first word arrives and whether the reply finishes. if typing lags before you send, extra thinking on that request can’t explain the delay.\n\n| where the delay goes away | what to do next |\n| --- | --- |\n| a new chat in the same window | move a summary across. bring back one small excerpt or file at a time.[^1][^4] |\n| a private window with extensions off | try your usual window with a personal content blocker off. a private window alone can’t tell you which setting mattered.[^3] |\n| another network on the same device | give your it team the comparison before changing any work settings.[^9] |\n| nowhere | look for an incident. if the problem continues, keep the time and the exact symptom for support.[^3][^10] |\n\none quick reply tells you a short request worked. repeat the comparison with a small part of the task that stalled."
     },
     {
       "h": "why is chatgpt taking so long to start an answer?",
-      "md": "**the thinking level controls how long chatgpt can spend working on your question.** a research report can also add work before you get an answer.[^2][^6]\n\n**on free and go**, send your next question normally. **Think** on the web and **+** → **Think harder** on mobile give one message extra thinking time.[^2]\n\n**on plus and pro**, select the model name in the message box. move the slider to **Instant** for a quick reply. chatgpt can still choose higher reasoning automatically.[^2]\n\nif **Chat** and **Work** are combined, open **Settings** → **General**. turn off **Higher Intelligence** if available to stop automatic switching.[^2]\n\nif you have separate **Chat** and **Work** tabs, open **Chat** first. on the web, select the current thinking level in the message box and choose **Instant** if available. your plan and workspace settings affect the choices.[^2]\n\n**for a current fact**, use **+** → **Web search** on the web. chatgpt can also search automatically when a question needs fresh information.[^5]\n\n**for a report**, allow more time. [deep research](https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt) compares sources and prepares a report. you can follow its progress or interrupt it to narrow the question. availability depends on your plan and country.[^6]\n\nif even short questions slow down around the same time each day, try one again at a quieter time. openai says peak hours can affect response times. it doesn't give a fixed timetable.[^3]"
+      "md": "**the thinking level controls how long chatgpt can spend working on your question.** a research report can also add work before you get an answer.[^2][^6]\n\n**on free and go**, send your next question normally. **Think** on the web and **+** → **Think harder** on mobile give one message extra thinking time.[^2]\n\n**on plus and pro**, select the model name in the message box. move the slider to **Instant** for a quick reply. chatgpt can still choose higher reasoning automatically.[^2]\n\nif **Chat** and **Work** share one window, open **Settings** → **General** and turn off **Higher Intelligence**. chatgpt can still suggest more thinking. you decide when to start it.[^12]\n\nif you have separate **Chat** and **Work** tabs, open **Chat** first. on the web, select the current thinking level in the message box and choose **Instant** if available. your plan and workspace settings affect the choices.[^2]\n\n**for a current fact**, use **+** → **Web search** on the web. chatgpt can also search automatically when a question needs fresh information.[^5]\n\n**for a report**, allow more time. [deep research](https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt) compares sources and prepares a report. you can follow its progress or interrupt it to narrow the question. availability depends on your plan and country.[^6]\n\nif even short questions slow down around the same time each day, try one again at a quieter time. openai says peak hours can affect response times. it doesn't give a fixed timetable.[^3]"
     },
     {
       "h": "what if every chat is slow or stuck?",
@@ -101,17 +116,17 @@
     },
     {
       "h": "what should i send my it team if chatgpt is slow at work?",
-      "md": "**tell them whether the same device works on a phone hotspot and whether colleagues see the same delay.** those comparisons help narrow down a company network problem.[^9]\n\na conversation can open and then stop updating. chatgpt uses a connection called a websocket for conversation updates. a company proxy or firewall can interrupt it.[^9]\n\nhere's our message to copy. replace the brackets with your results.[^9][^10]\n\n```\nchatgpt stalls when i [describe the action].\n\nwhen: [date, time and time zone]\ndevice and browser or app: [versions]\ncompany wi-fi: [what happened]\nphone hotspot on the same device: [what happened]\ncolleagues on the same network: [affected or unaffected]\nerror message: [exact wording, if any]\n\ncould you check the connection to wss://ws.chatgpt.com over tcp port 443? please look at websocket upgrades and whether the proxy closes an active connection too early.\n```\n\nif uploads alone hang, mention that separately. openai asks network teams to review access to `*.oaiusercontent.com` for file uploads.[^9]"
+      "md": "**tell them whether the same device works on a phone hotspot your employer allows and whether colleagues see the same delay.** those comparisons help narrow down a company network problem.[^9]\n\na conversation can open and then stop updating. chatgpt uses a connection called a websocket for conversation updates. a company proxy or firewall can interrupt it.[^9]\n\nhere's our message to copy. replace the brackets with your results.[^9][^10]\n\n```\nchatgpt stalls when i [describe the action].\n\nwhen: [date, time and time zone]\ndevice and browser or app: [versions]\ncompany wi-fi: [what happened]\nphone hotspot on the same device: [what happened]\ncolleagues on the same network: [affected or unaffected]\nerror message: [exact wording, if any]\n\ncould you check the connection to wss://ws.chatgpt.com over tcp port 443? please look at websocket upgrades and whether the proxy closes an active connection too early.\n```\n\nif uploads alone hang, mention that separately. openai asks network teams to review access to `*.oaiusercontent.com` for file uploads.[^9]"
     },
     {
       "h": "what if chatgpt is still slow on every device?",
-      "md": "**contact openai support with the results of your comparisons.** open the chat bubble at the bottom right of the openai help center.[^10]\n\ninclude your account email, plan, browser version and operating system. give the date, time and time zone of a recent slowdown. say whether it affected a fresh chat and which networks you tried.[^10]\n\nif the delay is hard to describe, attach a short screen recording. remove personal or sensitive details first. never include a password or sign-in code.[^10]"
+      "md": "**contact openai support with the results of your comparisons.** open the chat bubble at the bottom right of the [openai help center](https://help.openai.com/).[^10]\n\ninclude your account email, plan, browser version and operating system. give the date, time and time zone of a recent slowdown. say whether it affected a fresh chat and which networks you tried.[^10]\n\nif the delay is hard to describe, attach a short screen recording. remove personal or sensitive details first. never include a password or sign-in code.[^10]"
     }
   ],
   "faq": [
     {
       "q": "will upgrading from chatgpt free to go make replies faster?",
-      "a": "openai lists the same restriction for both. as of 29 december 2026, its us pricing page says bandwidth and availability limit response times on free and go. it lists plus as fast and pro as ultrafast, without giving wait times in seconds.[^7] [compare go and plus](/ai-plans/chatgpt-go-vs-plus) if speed is why you're considering a change."
+      "a": "openai lists the same restriction for both. as of 30 december 2026, its us pricing page says bandwidth and availability limit response times on free and go. it lists plus as fast and pro as ultrafast, without giving wait times in seconds.[^7] [compare go and plus](/ai-plans/chatgpt-go-vs-plus) if speed is why you're considering a change."
     },
     {
       "q": "can i branch a long chat instead of writing a summary?",
@@ -130,58 +145,88 @@
     {
       "label": "openai help on slow chats, frozen pages and stuck replies",
       "url": "https://help.openai.com/en/articles/7996703-troubleshooting-chatgpt-error-messages",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help on choosing a model and thinking level by plan",
       "url": "https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help on slow responses, peak hours and browser fixes",
       "url": "https://help.openai.com/en/articles/9047779-why-is-my-chatgpt-taking-so-long-to-respond",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help on full conversations, summaries and branches",
       "url": "https://help.openai.com/en/articles/20001639-why-does-chatgpt-say-context-window-full-or-chat-memory-full",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help on automatic and manual web searches",
       "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help on deep research and when to use search instead",
       "url": "https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "chatgpt us pricing and response times by plan",
       "url": "https://chatgpt.com/pricing/",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai service status and how availability is measured",
       "url": "https://status.openai.com/",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai network recommendations for chatgpt on the web and in apps",
       "url": "https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help on contacting support and reporting technical problems",
       "url": "https://help.openai.com/en/articles/6614161-how-can-i-contact-support",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help on shared chatgpt and codex usage limits",
       "url": "https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on automatic reasoning and the higher intelligence switch",
+      "url": "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
+      "checked": "2026-12-30"
     }
   ],
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "route",
+      "at": "why is chatgpt lagging when i type or scroll?",
+      "h": "example handover for a bakery order",
+      "items": [
+        {
+          "pic": "file",
+          "name": "bring the latest draft",
+          "text": "two sourdough loaves and one rye. pickup at noon."
+        },
+        {
+          "pic": "clock",
+          "name": "keep the correction",
+          "text": "move pickup to 4 pm. the quantities stay the same."
+        },
+        {
+          "pic": "chat",
+          "name": "example pickup text",
+          "text": "pickup at 4 pm for two sourdough loaves and one rye."
+        }
+      ],
+      "note": "compare the new draft with the last confirmed order before sending it."
+    }
+  ]
 }

@@ -38,7 +38,7 @@
   "answer": "an ai design agent turns a brief into a layout and revises it as you give feedback.[^1] pick canva’s cora for layered social posts and the figma agent for editable app screens.[^2][^3] if you only need the illustration, use chatgpt images and add the headline separately.[^4]",
   "table": {
     "h": "which ai design agent should i use for each job?",
-    "intro": "we chose tools by what each maker says you can make, its prices, usage limits and licence terms as of 29 december 2026. nobody here ran them side by side. prices below cover getting started.",
+    "intro": "we chose one example per job using makers’ pages and forum replies on features, starting prices, limits and licences as of 29 december 2026. nobody here ran them side by side. we left out gemini because it overlaps with chatgpt for illustrations.[^38] microsoft designer overlaps with canva for social posts.[^39]",
     "cols": [
       "what you need",
       "start with",
@@ -65,28 +65,30 @@
         "label": "flyers and promotional graphics",
         "cells": [
           "adobe express ai assistant",
-          "the web beta is available on individual free and premium plans.[^8] {{products.adobe-express.free_android}}, with {{products.adobe-express.design_prompts}}.[^products.adobe-express.design_prompts]",
+          "the web beta is available on individual free and premium plans.[^8] {{products.adobe-express.free_android}}, with {{products.adobe-express.design_prompts}}.[^products.adobe-express.design_prompts] adobe is rolling out mobile access gradually.[^7]",
           "text and layout. separate layers in the web editor",
-          "firefly output permits commercial use unless a beta feature says otherwise"
+          "adobe treats generated output as your content.[^41] some third-party assets are for personal use only.[^9]"
         ],
         "src": [
           7,
           8,
-          9
+          9,
+          41
         ]
       },
       {
         "label": "a full campaign",
         "cells": [
           "lovart",
-          "{{products.lovart.free_start}}.[^products.lovart.free_start]",
+          "{{products.lovart.free_start}}.[^products.lovart.free_start] the subscription faq lists {{products.lovart.starter_credits}} for starter, but no price or free credit count.[^products.lovart.starter_credits] lovart’s guides disagree on plan prices.[^37][^46] confirm the price at checkout.",
           "campaign assets. separate an image into layers",
-          "you own the output. lovart licenses commercial use to members, subject to the model licence and platform terms"
+          "you own the output. members can use it commercially under model and platform terms. coverage for free accounts is unclear.[^37]"
         ],
         "src": [
           11,
           12,
-          13
+          13,
+          37
         ]
       },
       {
@@ -122,7 +124,7 @@
         "label": "screen ideas and front-end code",
         "cells": [
           "google stitch",
-          "a forum reply lists {{products.stitch.price}} and {{products.stitch.daily_credits}}.[^products.stitch.daily_credits]",
+          "a forum reply lists {{products.stitch.price}} and {{products.stitch.daily_credits}}.[^products.stitch.daily_credits] another reply on the same forum says you need {{products.stitch.account_age}}.[^products.stitch.account_age]",
           "interactive mockups, figma export and code",
           "google claims no ownership of original generated content"
         ],
@@ -142,7 +144,8 @@
         "src": [
           19,
           20,
-          21
+          21,
+          45
         ]
       },
       {
@@ -179,11 +182,11 @@
     },
     {
       "h": "can i use an ai design in a paid ad or a logo?",
-      "md": "**read the terms for both the generated work and anything the tool put inside it.** check your provider’s current terms before a commercial launch.\n\ncanva gives a useful example. you can own a presentation while holding a licence to the individual library photos inside it.[^5] canva bars its library content from trademarks, apart from fonts, simple shapes and lines.[^24]\n\nlovart says you own the output. its commercial licence for members also depends on the underlying model’s terms.[^12][^13] adobe allows commercial use of firefly output unless a beta feature says otherwise.[^9]\n\nopenai and figma both warn that someone else could receive similar output.[^22][^14] google claims no ownership of original generated content.[^18] anthropic assigns its rights in your output to you under its consumer terms.[^21]\n\nfor a us logo, the trademark office recommends searching its records and the wider web for similar marks. ask a trademark attorney to interpret the results before paying for packaging.[^26]"
+      "md": "**read the terms for both the generated work and anything the tool put inside it.** check your provider’s current terms before a commercial launch.\n\ncanva gives a useful example. you can own a presentation while holding a licence to the individual library photos inside it.[^5] canva bars its library content from trademarks, apart from fonts, simple shapes and lines.[^24]\n\nlovart says you own the output. its commercial licence for members also depends on the underlying model’s terms.[^12][^13] lovart’s guide gives conflicting answers about commercial use on free accounts.[^37] ask lovart before using a free design in an ad.\n\nin adobe express, confirm the template licence with adobe before running an ad. some third-party content is for personal use only.[^9] for a stock asset, select it and open **source info**. the express limited licence lets you publish the project but bars using the stock file alone outside express.[^40]\n\nopenai and lovart warn that someone else could receive similar output.[^22][^12] adobe says another user could generate the same design.[^41] figma and canva also warn that a design may not be exclusive to you.[^14][^2]\n\ngoogle claims no ownership of original generated content.[^18] anthropic assigns its rights in your output to you under its consumer terms.[^21]\n\nfor a us logo, the trademark office recommends searching its records and the wider web for similar marks. it says you can hire an experienced us-licensed attorney to interpret the results.[^26]"
     },
     {
       "h": "where does a client’s design brief go?",
-      "md": "**start with a public reference and sample copy until the client agrees to the tool’s data settings.**\n\n- **canva** lists storage and processing in the us, australia and other countries. privacy settings control whether canva and its partners can use your data to improve ai.[^28][^5]\n- **figma** stores personal information in the us. content training starts on for starter and professional teams. an admin can switch it off.[^29][^30]\n- **lovart** stores personal information in the us and can send prompts, images and results to model providers.[^31] ask which model will handle confidential work before uploading it.\n- **adobe** stores files on its servers and its providers’ servers. it excludes customer content from generative model training, with an exception for adobe stock submissions.[^32][^10]\n- **claude** transfers personal data to the us or other countries. consumer accounts can opt out of model training, with exceptions for safety reviews and feedback.[^33]\n- **chatgpt** stores personal data in the us and other countries. personal accounts can turn off model training or use temporary chat.[^34]\n- **stitch** links to its privacy notice from the menu beside your profile photo. google operates servers worldwide.[^36][^35] read the notice for your account before sharing a client file."
+      "md": "**start with a public reference and sample copy until the client agrees to the tool’s data settings.**\n\n- **canva** lists storage and processing in the us, australia and other countries.[^28] canva says it excludes uploads and design text from model training by default. review your privacy settings for canva and its partners.[^42][^5]\n- **figma** stores personal information in the us. content training starts on for starter and professional teams. an admin can switch it off.[^29][^30]\n- **lovart** stores personal information in the us and can send prompts, images and results to model providers.[^31] in a blog post for personal trainers, lovart says it doesn’t train models on customer content.[^43] ask whether the provider does before uploading confidential work.\n- **adobe** stores files on its servers and its providers’ servers. it excludes customer content from generative model training, with an exception for adobe stock submissions.[^32][^10]\n- **claude** transfers personal data to the us or other countries. consumer accounts can opt out of model training, with exceptions for safety reviews and feedback.[^33]\n- **chatgpt** stores personal data in the us and other countries.[^34] training data sharing starts on for personal free, plus and pro workspaces. you can turn it off or use temporary chat.[^44]\n- **stitch** links to its privacy notice from the menu beside your profile photo.[^36] google operates servers worldwide. its general privacy policy gives no training default for stitch.[^35] read the notice for your account before sharing a client file."
     },
     {
       "h": "what should i check before printing or publishing?",
@@ -254,8 +257,8 @@
       "checked": "2026-12-29"
     },
     {
-      "label": "adobe on commercial use of firefly output and beta exceptions",
-      "url": "https://helpx.adobe.com/firefly/web/get-started/learn-the-basics/adobe-firefly-faq.html",
+      "label": "adobe express terms on third-party content and stock licence restrictions",
+      "url": "https://wwwimages2.adobe.com/content/dam/cc/en/legal/servicetou/Adobe-Express-Product-Specific-Terms-en_US-20241007.pdf",
       "checked": "2026-12-29"
     },
     {
@@ -392,12 +395,64 @@
       "label": "google ai developers forum reply on finding the stitch privacy notice",
       "url": "https://discuss.ai.google.dev/t/is-there-official-terms-and-conditions-to-use-stitch-google-com-if-yes-please-share-the-links/142714",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "lovart’s guide on plan prices and conflicting commercial use terms for free output",
+      "url": "https://www.lovart.ai/blog/complete-guide-free-ai-design-tools-2026",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on generating and editing images in gemini",
+      "url": "https://support.google.com/gemini/answer/14286560?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on designing social posts with designer",
+      "url": "https://www.microsoft.com/en-us/microsoft-365/microsoft-designer",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "adobe stock on the express limited licence and finding an asset’s licence",
+      "url": "https://stock.adobe.com/uk/license-terms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "adobe generative ai terms on customer content and similar outputs",
+      "url": "https://www.adobe.com/cc-shared/assets/pdf/legal/servicetou/adobe-generative-ai-product-specific-terms-en-us-20260423.pdf",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "canva on the training default for uploaded media and design text",
+      "url": "https://www.canva.com/newsroom/news/magic-studio/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovart on model training and customer content",
+      "url": "https://www.lovart.ai/blog/best-ai-design-agent-for-personal-trainer",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on personal workspace training defaults and temporary chats",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude free pricing and usage limits",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovart’s video guide on starter and basic plan prices",
+      "url": "https://www.lovart.ai/blog/02-cluster-product-videos-ai",
+      "checked": "2026-12-29"
     }
   ],
   "voice": 2,
   "created": "2026-12-29",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
   }
 }

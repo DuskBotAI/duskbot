@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 116,
+ "ready": 121,
  "pages": [
   {
    "order": 1,
@@ -6774,7 +6774,7 @@
    "search": "ai agent examples",
    "volume": 1600,
    "difficulty": 19,
-   "ready": false,
+   "ready": true,
    "also": [
     "examples of ai agents",
     "real world ai agent examples",
@@ -6782,7 +6782,8 @@
     "ai agent use cases"
    ],
    "must_have": "real, named, sourced examples only: each with who, what the agent does step by step, what a person still does, the result the company or maker published and the link (open the original page for each). mix: everyday (inbox, calendar, files, price watching), coding, support, shopping or travel, research, science or operations. include at least two that went wrong or were pulled back, with the source (for example klarna's change of course, replit deleting a database, air canada's chatbot only if labelled as a chatbot). a table to sort them: example, trigger, tools, who approves, could you copy it. then two you can set up today with an exact message to paste into chatgpt, claude or any agent. say which famous \"examples\" are really chatbots or fixed automations. textbook types (simple reflex, goal-based and so on) in one short section because students search for it.",
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 159,
@@ -6793,7 +6794,7 @@
    "search": "ai design agent",
    "volume": 880,
    "difficulty": 15,
-   "ready": false,
+   "ready": true,
    "also": [
     "ai design agents",
     "ai agent for design",
@@ -6801,7 +6802,8 @@
     "ai graphic design agent"
    ],
    "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table by what you need made (social posts and brand assets, app screens, slides, full campaigns): canva ai, figma make and figma agent, lovart, google stitch, adobe firefly or express assistant, claude design if it exists today, chatgpt images: price, does it give editable layers or a flat picture, who owns the output or commercial use terms from the maker's terms, how many free tries. what makes something a design agent rather than an image generator. a copyable brief that gets better first results (brand facts, sizes, what to avoid, reference). what to check before you print or publish: text spelling, fonts licence, trademark. when a human designer is the better spend.",
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 160,
@@ -6874,7 +6876,7 @@
    "search": "ai agents talking to each other",
    "volume": 720,
    "difficulty": 4,
-   "ready": false,
+   "ready": true,
    "also": [
     "ai agents communicating with each other",
     "two ai agents talking to each other",
@@ -6883,7 +6885,8 @@
     "ai talking to ai"
    ],
    "must_have": "answer first: yes, usually in plain text through a shared chat, file or a protocol, because a program passes the messages along; they do not start on their own. what the famous clip was (gibberlink, a hackathon demo with ggwave: open its page or repo). the honest version of the \"secret language\" story (facebook 2017) with a source. how it works for real: shared chat, handoff inside one app, a2a protocol, mcp is for tools rather than agents. how to set it up today with real steps: claude code agent teams (what to turn on, from docs), openclaw agent to agent messaging (setting name from docs, off by default or not), a group chat with bots. what goes wrong: endless loops, polite agreement, cost doubling, passing on a wrong fact or an injected instruction; the limit for each (turn cap, one owner, facts with links). a tiny example exchange labelled as an example.",
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 164,
@@ -6894,7 +6897,7 @@
    "search": "ai agent orchestration",
    "volume": 720,
    "difficulty": 18,
-   "ready": false,
+   "ready": true,
    "also": [
     "agent orchestration",
     "ai agent orchestration tools",
@@ -6903,7 +6906,8 @@
     "ai orchestration"
    ],
    "must_have": "answer first: orchestration decides which agent works, in what order, with what context, and who has the last word; start with one agent and split only when a named limit is hit. decision table: pattern (one agent with tools, chain, router, parallel, manager and workers, handoff, peer team), use when, breaks when, rough token cost. published numbers with exact meaning: anthropic's multi-agent research post on token use, any published failure study (the mast paper) you open. tools that do it today: claude code subagents and agent teams, openai agents sdk, langgraph, microsoft agent framework, google adk, temporal or n8n for fixed steps; licence and one strength each. a worked handoff packet: exactly what one agent should pass to the next (goal, done when, files, what was ruled out, limits). what to log and how to stop a runaway. a test for \"do i need it\".",
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 165,
@@ -7029,7 +7033,29 @@
    "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. answer by situation: in powerpoint with your template (copilot in powerpoint, claude for powerpoint), from a document to a first draft (chatgpt, claude, gemini, notebook slide decks), web-first makers that export (gamma, beautiful.ai, canva, plus ai). table: does it give native editable text and charts in .pptx, does it keep your template, price, free allowance, limits. exact prompt that gives a decent outline first and slides second. the export trap: slides that come out as pictures; how to test it in ten seconds (click the title). what to fix by hand. speaker notes and sources. data privacy for a confidential deck.",
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 171,
+   "page": "/guides/best-ai-for-excel",
+   "type": "guide",
+   "record": "seo/pages/guide/best-ai-for-excel.json",
+   "cluster": "ai agents and best lists",
+   "search": "best ai for excel",
+   "volume": 880,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "ai for excel",
+    "best ai tool for excel",
+    "ai excel",
+    "best ai for excel formulas",
+    "best ai for spreadsheets",
+    "free ai for excel"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. answer by job: inside the workbook (copilot in excel, claude for excel add-in, chatgpt for excel add-in), quick formula help for free, big files and analysis, google sheets. a table: where it works (desktop, web, mac), plan needed and price, can it edit cells and show changes, limits (rows, file size) as published, what happens to your data. one formula task written out with the exact prompt and the formula it should give, which must be correct excel (for example sumifs or xlookup with a not-found value), plus a way to verify it. what ai gets wrong in excel (hardcoded results instead of formulas, hidden rows, dates as text) and the check for each. what the free options really give.",
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 121
+ "written": 122
 }

@@ -73,9 +73,9 @@
       {
         "label": "router",
         "cells": [
-          "the request tells you which specialist to pick",
-          "a ticket fits several queues",
-          "low for a short choice and a single path"
+          "a ticket needs billing, technical support or both",
+          "it sends a refund request only to technical support",
+          "low for one short path, more to combine replies"
         ],
         "src": [
           2,
@@ -147,7 +147,7 @@
     },
     {
       "h": "which ai agent orchestration tools should i use?",
-      "md": "**use code for steps you can predict. let an agent choose the next step when the evidence changes the plan.**[^2][^3]\n\nfor work inside a repository, [claude code subagents](/guides/claude-code-subagents) can read long logs in their own context.[^agents.claude-code.subagents] [agent teams](/guides/claude-code-agent-teams) add a shared task list and direct messages. teams are experimental and off by default.[^5]\n\nas of 29 december 2026, anthropic's consumer or commercial terms cover claude code, depending on your account.[^10]\n\ni picked the frameworks below for distinct jobs you might need to coordinate in your own application. the licences apply to the listed code as of 29 december 2026.\n\n| framework | licence | where it helps |\n| --- | --- | --- |\n| openai agents sdk for python | mit[^11] | call a specialist with `Agent.as_tool()` or hand over the conversation.[^3] |\n| langgraph for python | mit[^12] | inspect and change a running workflow's state during review.[^12] |\n| microsoft agent framework | mit[^13] | build a chain or group discussion in python or .net.[^13] |\n| google adk for python | apache-2.0[^14] | split a workflow into parallel branches and join the results.[^14] |\n| temporal python sdk | mit[^15] | keep the steps fixed and set a retry policy for each activity.[^16] |"
+      "md": "**use code for steps you can predict. let an agent choose the next step when the evidence changes the plan.**[^2][^3]\n\nfor work inside a repository, [claude code subagents](/guides/claude-code-subagents) can read long logs in their own context.[^agents.claude-code.subagents] [agent teams](/guides/claude-code-agent-teams) add a shared task list and direct messages. teams are experimental and off by default.[^5]\n\nonce you enable teams, claude code can start one without your request or confirmation.[^5] new teammates normally inherit the lead's permission mode, even when it skips approval prompts.[^5] {{products.claude-code.teammate_permissions}}.[^products.claude-code.teammate_permissions] for a read-only log reader, leave teams off and restrict the subagent's tools.[^agents.claude-code.subagents]\n\nas of 29 december 2026, anthropic's consumer or commercial terms cover claude code, depending on your account.[^10]\n\ni chose a sample of python libraries for coordinating agents or running fixed steps. each publishes its licence. their uses overlap. microsoft agent framework and google adk both support parallel work and human review.[^13][^14] the licences cover the listed code as of 29 december 2026.\n\n| framework | licence | example of what you can do |\n| --- | --- | --- |\n| openai agents sdk for python | mit[^11] | call a specialist with `Agent.as_tool()` or hand over the conversation.[^3] |\n| langgraph for python | mit[^12] | inspect and change a running workflow's state during review.[^12] |\n| microsoft agent framework | mit[^13] | build a chain or group discussion in python or .net.[^13] |\n| google adk for python | apache-2.0[^14] | split a workflow into parallel branches and join the results.[^14] |\n| crewai | mit[^21] | give each specialist a role in a crew and run it from an event-driven flow.[^21] |\n| temporal python sdk | mit[^15] | keep the steps fixed and set a retry policy per activity.[^16] the default policy has {{products.temporal.activity_attempts}}.[^products.temporal.activity_attempts] |"
     },
     {
       "h": "why do multi-agent systems fail?",
@@ -159,13 +159,13 @@
     },
     {
       "h": "how do i stop an agent loop?",
-      "md": "**enforce a shared budget in the code that starts each step.** cap elapsed time, tokens, tool calls and retries across the whole run. a handoff spends what's left.[^18]\n\nbefore starting another call, account for work already in progress. when the budget runs out, block new work and request cancellation of active calls.[^18]\n\npause if the same failing call returns with unchanged inputs and no new evidence. save the last good result and ask for [human review](/glossary/human-in-the-loop) with the blocker attached.[^1]\n\nin the openai agents sdk for python, `max_turns` counts model turns. catch `MaxTurnsExceeded` and inspect `exc.run_data.new_items` before deciding what to resume.[^19]"
+      "md": "**enforce a shared budget in the code that starts each step.** cap elapsed time, tokens, tool calls and retries across the whole run.[^18]\n\nwhen the budget runs out, block new work and request cancellation of active calls.[^18]\n\npause if the same failing call returns with unchanged inputs and no new evidence. save the last good result and ask for [human review](/glossary/human-in-the-loop) with the blocker attached.[^1]\n\nin the openai agents sdk for python, `max_turns` counts model turns. catch `MaxTurnsExceeded` and inspect `exc.run_data.new_items` before deciding what to resume.[^19]"
     }
   ],
   "faq": [
     {
       "q": "is ai orchestration the same as agent orchestration?",
-      "a": "ai orchestration is broader. it includes connecting models, data pipelines and apis. agent orchestration adds decisions about who acts next and who owns the result.[^20]"
+      "a": "ai orchestration is broader. it includes connecting models, data pipelines and apis. agent orchestration focuses on assigning tasks to agents and coordinating their work.[^20]"
     },
     {
       "q": "do i need an orchestration framework?",
@@ -280,12 +280,19 @@
       "label": "ibm on the scope of ai orchestration and agent orchestration",
       "url": "https://www.ibm.com/think/topics/ai-agent-orchestration",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "crewai on role-based crews, event-driven flows and licence",
+      "url": "https://github.com/crewAIInc/crewAI",
+      "checked": "2026-12-29"
     }
   ],
   "voice": 2,
   "created": "2026-12-29",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
   }
 }

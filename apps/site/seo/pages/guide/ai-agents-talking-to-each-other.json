@@ -38,7 +38,7 @@
   "answer": "yes, ai agents can talk to each other, usually in plain text.[^1] they need software to start the exchange and pass messages through a shared chat, a file or a protocol like a2a.[^2][^3] in the viral gibberlink call, the developers told the assistants when to switch to beeps.[^4]",
   "table": {
     "h": "how does a message get from one ai to another?",
-    "intro": "a chat carries a message, a handoff changes who answers, and a2a connects independent agents.[^5][^6] follow the same question about arriving late at a hotel. the last row shows where a tool fits in.[^7]",
+    "intro": "a chat carries a message, a handoff changes who answers, and a2a connects independent agents.[^5][^6] in this example, you're arriving late at a hotel. the last row shows where a tool fits in.[^7]",
     "cols": [
       "how they connect",
       "what travels",
@@ -79,7 +79,7 @@
         "label": "agent2agent (a2a)",
         "cells": [
           "a request for late arrival instructions",
-          "the hotel's agent can ask for the booking reference"
+          "the other agent can ask for missing details"
         ],
         "src": [
           3,
@@ -101,7 +101,7 @@
   "sections": [
     {
       "h": "was the phone call where the ai switched to beeps real?",
-      "md": "**yes. gibberlink was a hackathon demo, and its developers chose the sound protocol in advance.**[^4]\n\nthe developers gave the voice assistants the roles of a hotel receptionist and a caller. they instructed each to speak english until it identified the other as an ai. then it could switch to ggwave, software that turns data into sound.[^4][^8]\n\nthe gibberlink readme links to the original video and the ggwave web demo.[^4] open the demo and select `Init`.[^9] play the video to see what the beeps say.[^4]"
+      "md": "**yes. gibberlink was a hackathon demo, and its developers chose the sound protocol in advance.**[^4]\n\nthe developers gave the voice assistants the roles of a hotel receptionist and a caller. they instructed each to speak english until it identified the other as an ai. then it could switch to ggwave, software that turns data into sound.[^4][^8]\n\nthe gibberlink readme links to the original video and the ggwave web demo.[^4] select `Init` on the demo page.[^9] play the video to see what the beeps say.[^4]"
     },
     {
       "h": "did facebook shut down its bots for inventing a secret language?",
@@ -121,7 +121,7 @@
     },
     {
       "h": "is agent-to-agent messaging off by default in openclaw?",
-      "md": "**no. as of 29 december 2026, `tools.agentToAgent.enabled` defaults to `true`.** an empty `tools.agentToAgent.allow` list permits every agent pair.[^17]\n\nthe default session visibility is `all`. unsandboxed agents with the relevant tools can read each other's chats. host commands also run without approval by default. for a messaging exercise, add `exec` to each participant's existing `tools.deny` list.[^17][^18]\n\nfor a private gateway with `planner` and `reviewer` already set up, run `openclaw config file` to find your configuration. merge these fields into the existing entries. the visibility change applies across the gateway.[^19][^17]\n\nthis example uses explicit ownership. don't combine it with an older agent entry that has `default: true`.[^27]\n\n```json\n{\n  \"tools\": {\n    \"agentToAgent\": {\n      \"enabled\": true,\n      \"allow\": [\"planner\", \"reviewer\"]\n    },\n    \"sessions\": { \"visibility\": \"agent\" }\n  },\n  \"agents\": {\n    \"ownership\": \"explicit\",\n    \"entries\": {\n      \"planner\": {\n        \"tools\": {\n          \"deny\": [\"exec\"],\n          \"agentToAgent\": { \"send\": [\"reviewer\"] }\n        }\n      },\n      \"reviewer\": {\n        \"tools\": {\n          \"deny\": [\"exec\"],\n          \"agentToAgent\": { \"send\": [] }\n        }\n      }\n    }\n  }\n}\n```\n\nthe planner can ask the reviewer a question without gaining access to its chat history. the reviewer can reply, but its empty `send` list prevents it from starting another exchange.[^17]\n\nask the planner to use `sessions_send` with `agentId` set to `reviewer`. give it a question and ask it to wait for the reply. its tool policy must permit `sessions_send`. sandbox restrictions still apply.[^17]"
+      "md": "**no. as of 29 december 2026, `tools.agentToAgent.enabled` defaults to `true`.** an empty `tools.agentToAgent.allow` list permits every agent pair.[^17]\n\nthe default session visibility is `all`. unsandboxed agents with the relevant tools can read each other's chats. host commands also run without approval by default. for a messaging exercise, add `exec` to each participant's existing `tools.deny` list.[^17][^18]\n\nfor a private gateway with `planner` and `reviewer` already set up, run `openclaw config file` to find your configuration. merge only the `tools` settings below into your existing configuration. the visibility change applies across the gateway.[^19][^17]\n\nleave agent ownership, your default agent and channel bindings unchanged. without a matching binding or a default agent, openclaw can't route an incoming message.[^27]\n\n```json\n{\n  \"tools\": {\n    \"agentToAgent\": {\n      \"enabled\": true,\n      \"allow\": [\"planner\", \"reviewer\"]\n    },\n    \"sessions\": { \"visibility\": \"agent\" }\n  },\n  \"agents\": {\n    \"entries\": {\n      \"planner\": {\n        \"tools\": {\n          \"deny\": [\"exec\"],\n          \"agentToAgent\": { \"send\": [\"reviewer\"] }\n        }\n      },\n      \"reviewer\": {\n        \"tools\": {\n          \"deny\": [\"exec\"],\n          \"agentToAgent\": { \"send\": [] }\n        }\n      }\n    }\n  }\n}\n```\n\nthe planner can ask the reviewer a question without gaining access to its chat history. the reviewer can reply, but its empty `send` list prevents it from starting another exchange.[^17]\n\nask the planner to use `sessions_send` with `agentId` set to `reviewer`. give it a question and ask it to wait for the reply. its tool policy must permit `sessions_send`. sandbox restrictions still apply.[^17]"
     },
     {
       "h": "how do i stop them going in circles or agreeing on a wrong answer?",
@@ -188,7 +188,7 @@
       "checked": "2026-12-29"
     },
     {
-      "label": "waver, the ggwave browser demo and its init button",
+      "label": "waver, the ggwave browser demo and its init control",
       "url": "https://waver.ggerganov.com/",
       "checked": "2026-12-29"
     },
@@ -287,6 +287,8 @@
   "created": "2026-12-29",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
   }
 }

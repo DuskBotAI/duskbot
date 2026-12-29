@@ -4,7 +4,7 @@
   "title": "VPS for OpenClaw or a Mac mini? Compare hosting costs",
   "nav": "where to run openclaw",
   "h1": "do i need a vps for openclaw?",
-  "description": "Compare a $12 OpenClaw VPS with a Mac mini and managed hosting. See how much RAM you need, what backups cost and how much you pay at renewal.",
+  "description": "Find the right VPS for OpenClaw. Compare a $12 server, a Mac mini and managed hosting. See which tools stop when your laptop sleeps.",
   "keyword": "vps for openclaw",
   "keywords": [
     "openclaw hosting",
@@ -41,11 +41,11 @@
     "bubble": "what does it renew at?"
   },
   "og_line": "the $12 vps costs $15.60 with daily backups.",
-  "answer": "you don’t need a vps for openclaw if you can leave a computer awake and online.[^2] we make dusk bot for people who want separate bots in a desktop app.[^15] if your laptop sleeps, run openclaw on digitalocean’s 2 gb vps for $12 a month.[^1] that’s enough for chat with a cloud model.[^2] for managed hosting, elestio starts at $16 a month.[^5] hostinger charges $119.76 up front for 24 months.[^4]",
+  "answer": "you don’t need a vps for openclaw if you can leave a computer awake and online.[^2] if your laptop sleeps, a $12 monthly digitalocean droplet with 2 gib of ram can run openclaw’s gateway for chat with a cloud model.[^1][^2] the model costs extra if your plan doesn’t cover it. for managed hosting, elestio starts at $16 monthly. hostinger charges $119.76 up front for 24 months.[^5][^4]",
   "verdict": {
     "them_title": "a vps",
     "them": [
-      "you need openclaw to answer even during a power cut or internet outage at home.[^2]",
+      "you want openclaw to answer during a power cut at home. the model and files it needs are online.[^2][^12]",
       "you use a hosted model like claude or gpt. the vps only needs to run openclaw and its tools.[^2]",
       "you want to try it for a month without buying hardware.[^1]"
     ],
@@ -58,7 +58,7 @@
   },
   "compare": {
     "h": "how much does openclaw hosting cost for a year?",
-    "intro": "a 2 gb digitalocean vps costs $144 a year before backups.[^1] openclaw is free under the mit licence. the project sells no hosting.[^6]\n\nyou handle updates, security and backups unless you choose a managed plan. budget separately for the model. hostinger includes some ai credits.[^4]",
+    "intro": "a 2 gib digitalocean vps costs $144 for a year before backups, at prices on 30 december 2026.[^1] openclaw uses the mit licence. the project sells no hosting.[^24][^6]\n\nyou look after updates, security and backups unless you choose a managed plan. hostinger uses credits for ai requests. budget for top-ups.[^4] at elestio your model provider bills you separately.[^5]",
     "cols": [
       "price",
       "first 12 months",
@@ -66,7 +66,7 @@
     ],
     "rows": [
       {
-        "label": "digitalocean, 2 gb",
+        "label": "digitalocean, 2 gib",
         "cells": [
           "$12 a month",
           "$144",
@@ -78,7 +78,7 @@
         ]
       },
       {
-        "label": "digitalocean, 1 gb",
+        "label": "digitalocean, 1 gib",
         "cells": [
           "$6 a month",
           "$72",
@@ -159,7 +159,7 @@
       {
         "label": "mac mini, m6 with 16 gb",
         "cells": [
-          "from $899",
+          "from $899 at launch",
           "from $899",
           "keep macos up to date and the mac awake"
         ],
@@ -173,30 +173,30 @@
   "sections": [
     {
       "h": "how much ram do i need for an openclaw vps?",
-      "md": "**openclaw recommends at least 2 gb of ram for a vps.** the vps runs openclaw’s gateway, which handles your messages. your ai provider runs the cloud model. allow more memory for browser automation, media tools or several busy chat channels.[^2]\n\non digitalocean, pick a basic droplet with a regular cpu.[^8] openclaw recommends 1 or 2 virtual cpus and ubuntu lts.[^2]\n\nthe $6 plan has 1 gb of ram, openclaw’s minimum.[^1][^2] add 2 gb of swap space so linux can use disk space when memory runs low.[^8]\n\nafter an out-of-memory error on the $6 plan, run `free -h` on the server. a zero total on the `Swap` line means swap is off. if swap is already on, consider the $12 plan.[^8][^1]\n\n**why does openclaw’s hetzner guide say 6 gb?** that’s for building the docker image from source. on a smaller server, use openclaw’s prebuilt image.[^10]"
+      "md": "**openclaw recommends at least 2 gb of ram for a vps.** the vps runs openclaw’s gateway, which handles your messages. your ai provider runs the cloud model. allow more memory for browser automation, media tools or several busy chat channels.[^2]\n\non digitalocean, pick a basic droplet with a regular cpu.[^8] openclaw recommends 1 or 2 virtual cpus and ubuntu lts.[^2]\n\nthe $6 plan has 1 gib of ram. that clears [openclaw’s minimum](/guides/openclaw-system-requirements) of 1 gb.[^1][^2] add 2 gb of swap space so linux can use disk space when memory runs low.[^8]\n\nafter an out-of-memory error on the $6 plan, run `free -h` on the server. a zero total on the `Swap` line means swap is off. if swap is already on, consider the $12 plan.[^8][^1]\n\n**why does openclaw’s hetzner guide say 6 gb?** that’s for building the docker image from source. on a smaller server, use openclaw’s prebuilt image.[^10]"
+    },
+    {
+      "h": "what stops working when i close my laptop?",
+      "md": "**a vps keeps openclaw’s gateway running, but a sleeping laptop can’t supply its screen, local tools or files.** the gateway owns the workspace on the server. you can pair the laptop as a node for jobs that need the computer itself.[^2][^12]\n\nbefore relying on a [telegram](/guides/openclaw-telegram) report, put two test notes in the server workspace. give each a different first line that you haven’t typed in chat.\n\n1. with your laptop awake, ask openclaw for the first line of `morning.txt`.\n2. put the laptop to sleep. on your phone, switch to mobile data and start a fresh chat.\n3. ask openclaw to open `evening.txt` and return its first line and filename.\n\nif the second reply matches, you’ve tested chat with the laptop asleep. try the [scheduled version](/guides/openclaw-cron-jobs) next. a reply to your message doesn’t tell you where a scheduled job will send its result.[^30]\n\n**can the vps use my chatgpt plan?** as of 30 december 2026, openai lists openclaw for eligible go, plus, pro and business accounts.[^25] choose **Use your ChatGPT plan** when prompted. requests count against your existing allowance. under **Settings**, open **Usage** and set a weekly cap in **App limits**.[^25]"
     },
     {
       "h": "how much more does managed openclaw cost?",
-      "md": "**elestio’s entry plan costs 40 cents more a month than a 2 gb digitalocean vps with daily backups.** digitalocean’s basic daily backup plan adds 30% to the server price.[^16] elestio includes backups and updates in its $16 starting price.[^5]\n\n```text\ndaily backups    $12 × 30% =  $3.60\ndigitalocean   $12 + $3.60 = $15.60\ndifference    $16 − $15.60 =  $0.40\n```\n\nfor a short trial, choose elestio. it bills by the hour.[^5] if you expect to stay for two years, hostinger costs less than either option.[^4]\n\n```text\nfirst term   24 × $4.99 = $119.76 up front\nrenewal      24 × $9.99 = $239.76\n```\n\nhostinger and elestio handle server security, updates and backups.[^4][^5] you still decide which skills to install, which inbox to connect and who can message openclaw."
-    },
-    {
-      "h": "what else can i use instead of managed openclaw hosting?",
-      "md": "**dusk cloud runs your dusk bots on a computer we look after, from $20 a month.** pick it if you want a hosted agent and don't need it to be openclaw. it sleeps when idle and wakes up in seconds.[^14] your ai provider bills you separately.[^19]\n\nif openclaw runs on the same computer as dusk bot, the app can bring its bots in, with their memory, skills and routine list. it can't read an openclaw that lives on a host's server.\n\nif you want ai usage in the price, hermes agent's $20 plan includes it.[^13] if you rely on whatsapp, stay with openclaw or pick hermes. dusk bot doesn't support it."
+      "md": "**elestio’s entry plan costs 40 cents more per full month than a 2 gib digitalocean server with basic daily backups.** digitalocean charges 30% of the droplet price for those backups.[^16] elestio includes backups and updates in its $16 starting price.[^5]\n\n```text\ndaily backups    $12 × 30% =  $3.60\ndigitalocean   $12 + $3.60 = $15.60\ndifference    $16 − $15.60 =  $0.40\n```\n\n**how long will you keep it?** suppose you need openclaw for a project that could last four months or eight. elestio bills by the hour. hostinger’s lowest advertised monthly price requires paying for two years.[^5][^4]\n\n```text\n4 full months at elestio    4 × $16 =  $64\n8 full months at elestio    8 × $16 = $128\nhostinger up front      24 × $4.99 = $119.76\nhostinger renewal       24 × $9.99 = $239.76\n```\n\nat four months, elestio keeps $55.76 in your pocket. at eight, hostinger’s whole first term costs $8.24 less. that compares hosting alone at the listed rates on 30 december 2026. it assumes no refund for unused time.\n\nboth hosts handle server security, updates and backups.[^4][^5] you still decide which skills to install, which inbox to connect and who can message openclaw."
     },
     {
       "h": "do i need a mac mini for openclaw?",
-      "md": "**no. a small vps, a home server or a raspberry pi can run openclaw.** you need a mac for imessage and macos-only tools. even then, the gateway can stay on the vps.[^2]\n\n- **for imessage**, keep the mac signed in to messages. set `channels.imessage.cliPath` on the gateway to an ssh wrapper that runs `imsg` on the mac.[^2]\n- **for other mac tools**, pair the mac as a node. it has to be awake when you use those tools.[^2]\n\nthe m6 mac mini starts at $899.[^3][^21] that pays for a little over six years of the $12 vps.[^1] use the [hosting cost calculator](/tools/always-on-cost) to include electricity and your time."
+      "md": "**no. a small vps, a home server or a [raspberry pi](/guides/openclaw-raspberry-pi) can run openclaw.** you need a mac for imessage and macos-only tools. even then, the gateway can stay on the vps.[^2]\n\n- **for imessage**, keep the mac signed in to messages. set `channels.imessage.cliPath` on the gateway to an ssh wrapper that runs `imsg` on the mac.[^2]\n- **for other mac tools**, pair the mac as a node. it has to be awake when you use those tools.[^2]\n\nthe [m6 mac mini](/guides/openclaw-mac-mini) launched at $899 in the us.[^3][^21] that covers almost 75 months of the $12 vps before backups.[^1] use the [hosting cost calculator](/tools/always-on-cost) to include electricity and your time."
     },
     {
       "h": "how do i keep the openclaw dashboard off the public internet?",
-      "md": "**keep the gateway on loopback and connect through tailscale serve or an ssh tunnel.** leave port 18789 closed to the public.[^12][^10]\n\nsecure ssh before installing openclaw. if you use tailscale, test a second ssh session over tailscale before restricting public ssh.[^12]\n\nto open the dashboard through an ssh tunnel on the default port, run this on your laptop. replace `user` and `gateway-host` with your ssh username and server address.[^22]\n\n```sh\nssh -N -L 127.0.0.1:18789:127.0.0.1:18789 user@gateway-host\n```\n\n1. leave the tunnel open. in a separate session on the server, run `openclaw dashboard --json --browser-only`.[^22]\n2. open the `browserUrl` on your laptop within ten minutes. keep that link private.[^22]\n\nback up the gateway’s state and workspace regularly. on a droplet, run `openclaw backup create --verify` and copy the archive off the server.[^8][^12] see [how to limit openclaw’s access](/guides/is-openclaw-safe) before connecting accounts."
+      "md": "**keep the gateway on loopback and connect through [tailscale serve](/guides/openclaw-tailscale) or an ssh tunnel.** leave port 18789 closed to the public.[^12][^10]\n\nsecure ssh before installing openclaw. if you use tailscale, test a second ssh session over tailscale before restricting public ssh.[^12]\n\nto open the dashboard through an ssh tunnel on the default port, run this on your laptop. replace `user` and `gateway-host` with your ssh username and server address.[^22]\n\n```sh\nssh -N -L 127.0.0.1:18789:127.0.0.1:18789 user@gateway-host\n```\n\n1. leave the tunnel open. in a separate session on the server, run `openclaw dashboard --json --browser-only`.[^22]\n2. open the `browserUrl` on your laptop within ten minutes. keep that link private.[^22]\n\n[back up the gateway’s state and workspace](/guides/openclaw-backup) regularly. on a droplet, run `openclaw backup create --verify` and copy the archive off the server.[^8][^12] see [how to limit openclaw’s access](/guides/is-openclaw-safe) before connecting accounts."
     },
     {
       "h": "can i host openclaw on dusk cloud?",
-      "md": "**no. dusk cloud runs dusk bot.**[^14] to keep your openclaw setup and have someone else maintain the server, choose hostinger or elestio.[^4][^5]\n\nif you’re open to [switching apps](/alternatives/openclaw), hermes agent includes hosting and ai usage on nous portal plus for $20 a month.[^13] it can import openclaw’s memory and skills. you’ll need to recreate scheduled jobs.[^18]\n\ndusk bot can use your existing chatgpt or claude plan.[^15] the desktop app costs $0 for personal use. routines stop when your computer sleeps.[^19][^20]"
+      "md": "**no. dusk cloud hosts dusk bot, the desktop app we make for running ai bots.** to keep openclaw and let someone else manage the server, choose hostinger or elestio.[^4][^5]\n\nif you’re [switching apps](/alternatives/openclaw), decide who should pay for the model.\n\n- **ai included.** nous portal plus costs {{plans.hermes.plus.month}} monthly for hosted hermes agent with an ai allowance.[^13] hermes imports openclaw memory and skills, but you’ll need to rebuild the schedules.[^18]\n- **your existing ai plan.** you can sign in to chatgpt or claude in dusk bot, subject to your provider’s terms. ai usage stays on your provider’s bill.[^15][^19] you can also start with the free models in the desktop app or dusk cloud.[^15][^14]\n\nfor personal use, running the app on your computer costs $0. routines stop when it sleeps.[^19][^20] you can also install it on your own ubuntu server and supply the ai yourself.[^28]\n\ndusk cloud plus costs $20 monthly for personal use as of 30 december 2026.[^26] each bot gets its own desktop. the computer sleeps when idle and wakes in seconds.[^27][^14] pair your phone to text your bots with your laptop off.[^29]\n\nthe importer reads openclaw’s memory, skills and routine list on the same computer. it skips logins and keys. it can’t reach directly into a hosted openclaw installation. if you need whatsapp, keep openclaw or choose hermes.[^24][^13]"
     }
   ],
-  "method": "we compared prices in us dollars and euros on 28 december 2026, before tax. the first year covers 12 months at the listed rate or the cost of buying the hardware. for hostinger, we show how much of the two-year payment covers the first year.\n\nthe table excludes electricity, your time and optional backups. the hetzner row uses its regular performance line in helsinki. other locations cost more.[^9] hetzner also lists an 8 gb server from €8.99 a month, but it was marked not available when we looked.[^23] we haven’t run openclaw on every machine listed.",
+  "method": "we compared prices in us dollars and euros on 30 december 2026, before tax. the mac mini uses apple’s us launch price.[^21] the first year covers 12 months at the listed rate or the cost of buying the hardware. for hostinger, we show how much of the two-year payment covers the first year.\n\nthe table excludes electricity, your time and optional backups. the hetzner row uses its regular performance line in helsinki. prices vary by location.[^9] hetzner also lists an 8 gb server from €8.99 a month, but it was marked not available when we looked.[^23] we haven’t run openclaw on every machine listed.",
   "faq": [
     {
       "q": "what’s the cheapest way to run openclaw all day?",
@@ -208,18 +208,18 @@
     },
     {
       "q": "will openclaw still answer if i close my laptop?",
-      "a": "yes, if the gateway runs on a vps, a raspberry pi or another computer that stays online. a gateway on the laptop stops when it sleeps, restarts or loses its connection.[^2]"
+      "a": "yes, if the gateway runs on a vps or another computer that stays online. a laptop gateway stops when the laptop sleeps.[^2] a vps can still answer chats through a cloud model, but it loses access to any tools on the sleeping laptop.[^12][^2]"
     },
     {
       "q": "does turning off a digitalocean droplet stop the bill?",
       "a": "no. digitalocean keeps charging for a powered-off droplet because it reserves the resources for you.[^17] before you delete it, save a verified backup somewhere else.[^8] deleting the droplet ends the server charge.[^17]"
     }
   ],
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "voice": 2,
   "connectors": [],
@@ -227,67 +227,67 @@
     {
       "label": "digitalocean droplet prices",
       "url": "https://www.digitalocean.com/pricing/droplets",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw faq: hardware and hosting",
       "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "apple mac mini",
       "url": "https://www.apple.com/shop/buy-mac/mac-mini",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "hostinger managed openclaw",
       "url": "https://www.hostinger.com/managed-openclaw",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "elestio openclaw",
       "url": "https://elest.io/open-source/openclaw",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw faq: what it is and who funds it",
       "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw on a raspberry pi",
       "url": "https://docs.openclaw.ai/install/raspberry-pi",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw on digitalocean",
       "url": "https://docs.openclaw.ai/install/digitalocean",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "hetzner cloud prices",
       "url": "https://www.hetzner.com/cloud/regular-performance/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw on hetzner",
       "url": "https://docs.openclaw.ai/install/hetzner",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw on oracle cloud",
       "url": "https://docs.openclaw.ai/install/oracle",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw on a linux server",
       "url": "https://docs.openclaw.ai/vps",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "hermes agent and nous portal plans",
       "url": "https://hermesagent.com/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot: dusk cloud",
@@ -300,17 +300,17 @@
     {
       "label": "digitalocean backup prices",
       "url": "https://docs.digitalocean.com/products/backups/details/pricing/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "digitalocean droplet billing",
       "url": "https://docs.digitalocean.com/products/droplets/details/pricing/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "hermes agent’s openclaw import guide",
       "url": "https://hermesagent.com/docs/guides/migrate-from-openclaw",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot account and billing",
@@ -323,22 +323,77 @@
     {
       "label": "apple’s us starting price for the m6 mac mini",
       "url": "https://www.apple.com/newsroom/2026/09/the-new-mac-mini-and-mac-studio-are-available-today/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw remote access and dashboard pairing",
       "url": "https://docs.openclaw.ai/gateway/remote",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "hetzner cost-optimized cloud prices",
       "url": "https://www.hetzner.com/cloud/cost-optimized/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw license and supported channels",
+      "url": "https://github.com/openclaw/openclaw",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on using a chatgpt plan with another app",
+      "url": "https://learn.chatgpt.com/docs/sign-in-with-chatgpt",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot pricing",
+      "url": "/pricing"
+    },
+    {
+      "label": "dusk bot computer access",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "dusk bot on your own server",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "dusk bot on your phone",
+      "url": "/docs/phone"
+    },
+    {
+      "label": "openclaw automations and delivery",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs",
+      "checked": "2026-12-30"
     }
   ],
   "shot": {
     "id": "computer",
     "at": "last",
     "caption": "in dusk bot, open settings and choose computer to see where your bots run."
-  }
+  },
+  "figures": [
+    {
+      "kind": "places",
+      "at": "what stops working when i close my laptop?",
+      "h": "which computer needs to stay awake?",
+      "items": [
+        {
+          "pic": "server",
+          "name": "the vps",
+          "text": "keeps the gateway and its workspace available."
+        },
+        {
+          "pic": "laptop",
+          "name": "your laptop",
+          "text": "must be awake for tools that use its screen."
+        },
+        {
+          "pic": "phone",
+          "name": "your phone",
+          "text": "can reach the server with the laptop off."
+        }
+      ]
+    }
+  ]
 }

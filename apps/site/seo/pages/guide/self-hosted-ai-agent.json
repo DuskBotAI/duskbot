@@ -4,7 +4,7 @@
   "title": "Self-hosted AI agents compared by cost, RAM and privacy",
   "nav": "self-hosted ai agents",
   "h1": "which self-hosted ai agent should i run?",
-  "description": "Compare five self-hosted AI agents. See what a $12 server can run, how much RAM a local model needs and how to test a document search offline.",
+  "description": "Compare five self-hosted AI agents, from WhatsApp on a Raspberry Pi to offline file search. See what a $12 server runs and when you need more RAM.",
   "keyword": "self hosted ai agent",
   "keywords": [
     "self hosted ai agent",
@@ -13,11 +13,11 @@
     "best self-hosted ai",
     "open source self hosted ai agent"
   ],
-  "answer": "a self-hosted ai agent runs on your computer or a server you control. a cloud model still sees what the agent reads.[^32] dusk bot, which we make, runs several bots with separate memories.[^18] personal use costs $0 and work use $12 a month.[^15] for whatsapp, openclaw runs on a 2 gb raspberry pi with a cloud model.[^1][^13] local models need a faster computer with 8 gib or more.[^10][^13] to search files offline, use localai with a local model.[^14][^19]",
+  "answer": "a self-hosted ai agent runs on your computer or a server you control. choose openclaw for whatsapp, localai for offline file searches or dusk bot for separate bots you can text.[^1][^19] we make dusk bot, a desktop app that costs $0 for personal use and $12 monthly for work.[^15][^37] if you connect a cloud model, its provider can still see the text your agent sends it.[^32]",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "voice": 2,
   "tags": [
@@ -32,7 +32,8 @@
     "/agents-when-laptop-closed",
     "/guides/is-openclaw-safe",
     "/guides/best-model-for-openclaw",
-    "/vs/openclaw-vs-hermes-agent"
+    "/vs/openclaw-vs-hermes-agent",
+    "/alternatives/openclaw-hosting"
   ],
   "art": {
     "props": [
@@ -44,7 +45,7 @@
   "og_line": "can a $12 server run the model too?",
   "table": {
     "h": "which self-hosted ai agents are open source?",
-    "intro": "**openclaw, hermes agent and localai use the open-source mit license.** n8n uses a fair-code license.[^6] dusk bot is source-available under polyform noncommercial.[^9]",
+    "intro": "**openclaw and hermes agent use the mit license.[^1][^3]** so does localai.[^14] n8n uses a fair-code license.[^6][^17] dusk bot is source-available under polyform noncommercial.[^9] prices below cover the software as of 30 december 2026. allow for hardware and model use.",
     "cols": [
       "software",
       "choose it for",
@@ -68,7 +69,7 @@
         "label": "hermes agent",
         "cells": [
           "an agent that writes and reuses skills. chat in the desktop app, terminal, telegram, discord or slack",
-          "mac, windows, linux or docker",
+          "mac, windows or linux",
           "$0"
         ],
         "src": [
@@ -103,7 +104,7 @@
       {
         "label": "dusk bot",
         "cells": [
-          "giving each bot a different job and texting it from your desktop or phone[^37]",
+          "texting bots with separate memories from a phone. each can use a private desktop on your server.[^37][^23]",
           "your computer or a server with ubuntu 22.04 or 24.04 and at least 2 gb of ram",
           "$0 for personal use. work requires a $12 monthly license[^9][^15]"
         ],
@@ -117,19 +118,23 @@
   "sections": [
     {
       "h": "can a self-hosted ai agent work completely offline?",
-      "md": "**yes, if the model, tools and files the job needs are all on your computer.** a cloud model still receives the text of a pdf you ask it to summarise.[^32] files you put on a rented server live on the host’s hardware.\n\ntry a file search in localai. write the test note after you disconnect, so the agent can’t have seen it online.\n\n1. start localai on your computer and open `http://localhost:8080` in your browser. it has no login by default and listens on your whole network, so use one you trust.[^16] in **Models**, choose **Explore** and install `gemma-4-e2b-it-qat-q4_0` or another model that can use tools. try a message in **Chats**.[^16]\n2. in **Files**, choose **New folder**.[^30] open **Agents**, then **New agent**. name it, select your local model and tell it to find renewal dates in notes.[^19]\n3. under **Abilities**, choose **Look only**. change **All my files** to **Only these folders**. give the new folder **Can read** access. skip external connections and choose **Create agent**.[^19]\n4. disconnect from the internet. write a note called `membership.txt` with a made-up renewal date. drop it into the new folder in **Files**.[^30]\n5. choose **Chat** beside the agent. ask “when does my membership renew? give me the date and the filename.”[^19]\n\nthe right date and filename show that this search works offline. if the agent replies without opening the note, try a larger model that can use tools.[^16] sending the answer by email or whatsapp still needs a connection."
+      "md": "**yes, if the model, tools and files the job needs are all on your computer.** openclaw can send file contents, images and command output to a cloud model.[^32] files you put on a rented server live on the host’s hardware.\n\ntry a file search in localai. write the test note after you disconnect, so the agent can’t have seen it online.\n\n1. start localai on your computer and open `http://localhost:8080` in your browser. by default localai listens on all network interfaces without a login. keep other devices off that network or set up authentication first.[^16] in **Models**, choose **Explore** and install `gemma-4-e2b-it-qat-q4_0` or another model that can use tools. try a message in **Chats**.[^16]\n2. in **Files**, choose **New folder**.[^30] open **Agents**, then **New agent**. name it, select your local model and tell it to find renewal dates in notes.[^19]\n3. under **Abilities**, choose **Look only**. change **All my files** to **Only these folders**. give the new folder **Can read** access. skip external connections and choose **Create agent**.[^19]\n4. disconnect from the internet. write a note called `membership.txt` with a made-up renewal date. drop it into the new folder in **Files**.[^30]\n5. choose **Chat** beside the agent. ask “when does my membership renew? give me the date and the filename.”[^19]\n\nthe right date and filename show that this search works offline. if the agent replies without opening the note, try a larger model that can use tools.[^16] sending the answer by email or whatsapp still needs a connection."
     },
     {
       "h": "how much ram do i need to run openclaw?",
-      "md": "**openclaw recommends at least 2 gb on a raspberry pi with a cloud model.** on a 2 gb pi 4, add swap space.[^13] use the standard installer on a small virtual private server (vps). building from source takes more than 4 gb.[^2]\n\nfor local chat, openclaw’s managed llama.cpp setup starts at 8 gib. the machine running the openclaw gateway needs that memory. opening the dashboard on a more powerful laptop won’t help.[^10]\n\n| local chat model | minimum ram | approximate download |\n| --- | --- | --- |\n| qwen3.5 4b | 8 gib | 2.7 gb |\n| qwen3.5 9b | 16 gib | 5.7 gb |\n| gemma 4 12b | 24 gib with gpu | 7.1 gb |\n| qwen3.8 27b | 32 gib with gpu | 16.5 gb |\n| muse glimmer 30b | 32 gib with gpu | 16.8 gb |\n\nleave disk space for the software too. the default model for searching memory adds about 0.3 gb to the download. even with enough ram, the first reply on a cpu can take several minutes.[^10]\n\nsmall models are easier to trick. use them for trusted text with tools off. for browsing or reading files from strangers, pick a [stronger model](/guides/best-model-for-openclaw) and turn on sandboxing.[^11]"
+      "md": "**openclaw recommends at least 2 gb on a raspberry pi with a cloud model.** on a 2 gb pi 4, add swap space.[^13] on a virtual private server (vps), openclaw recommends 1 to 2 virtual cpus and at least 2 gb of ram.[^31] the regular installer skips the source build, which needs more than 4 gb.[^2]\n\nfor local chat, [openclaw’s managed llama.cpp setup](/guides/openclaw-system-requirements) starts at 8 gib as of 30 december 2026.[^10] the machine running the openclaw gateway needs that memory. opening the dashboard on a more powerful laptop won’t help.[^10]\n\n| local chat model | minimum ram | approximate download |\n| --- | --- | --- |\n| qwen3.5 4b | 8 gib | 2.7 gb |\n| qwen3.5 9b | 16 gib | 5.7 gb |\n| gemma 4 12b | 24 gib with gpu | 7.1 gb |\n| qwen3.8 27b | 32 gib with gpu | 16.5 gb |\n| muse glimmer 30b | 32 gib with gpu | 16.8 gb |\n\nleave disk space for the software too. the default model for searching memory adds about 0.3 gb to the download. even with enough ram, the first reply on a cpu can take several minutes.[^10]\n\nsmall models are easier to trick. use them for trusted text with tools off. for browsing or reading files from strangers, pick a [stronger model](/guides/best-model-for-openclaw) and turn on sandboxing.[^11]"
     },
     {
       "h": "how much does it cost to self-host an ai agent?",
-      "md": "**hosting dusk bot for personal use can cost $12 a month before ai charges.** digitalocean’s basic droplet at that price has one virtual cpu and 2 gib of ram.[^20] that meets dusk bot’s memory minimum.[^8]\n\nthe smallest local chat model openclaw recommends needs 8 gib.[^10] here’s the difference in rent at digitalocean’s basic rates on 28 december 2026.[^20]\n\n```text\n8 gib server   $48/month\n2 gib server   $12/month\nextra rent     $48 - $12 = $36/month\n```\n\nif switching to a local model would save less than $36 a month, the smaller server is cheaper. leave out any subscription you’d keep either way.\n\nrunning both the agent and model on your own hardware avoids server rent and cloud model charges. you still pay for electricity.\n\nfor dusk bot, add the license to the rent. these totals exclude ai usage.[^9][^15]\n\n```text\npersonal   $12 server + $0 license  = $12/month\nwork       $12 server + $12 license = $24/month\n```\n\non your own server, you provide the ai. your provider bills you directly. set a spending limit if you can. you handle updates, backups and repairs.[^8][^21]"
+      "md": "**start with the computer you already own if it can stay awake for the job.** a spare machine costs no extra rent. you still pay for electricity. compare that with [renting a server](/alternatives/openclaw-hosting) before you buy hardware.\n\nsuppose you need a bot to sort client notes. a basic digitalocean droplet with 1 virtual cpu and 2 gib of ram costs $12 monthly as of 30 december 2026.[^20] that meets dusk bot’s server minimum.[^8] claude code needs at least 4 gb, so budget for the $24 droplet if you use it.[^38][^20]\n\nhere’s the monthly bill before ai usage or backups. a work license for one person adds $12.[^15]\n\n```text\npersonal, 2 gib      $12 rent +  $0 license = $12\nclient work, 2 gib   $12 rent + $12 license = $24\nwith claude code     $24 rent + $12 license = $36\n```\n\non your own server you supply the ai. you can [use an existing plan](/use-your-ai-subscription) where your provider allows it, or add an api key. your provider bills you directly.[^36][^21]\n\n**when does renting enough ram for a local model save money?** take openclaw’s smallest managed llama.cpp recommendation, which needs 8 gib.[^10] digitalocean charges $48 for that size.[^20]\n\n```text\n8 gib server   $48/month\n2 gib server   $12/month\nextra rent     $48 - $12 = $36/month\n```\n\nyou’d have to avoid more than $36 in monthly model charges to come out ahead on rent. leave out any subscription you’d keep either way. try the model on a similar cpu first. even the first reply can take minutes.[^10]"
+    },
+    {
+      "h": "will my scheduled tasks run with my laptop closed?",
+      "md": "**yes, if the agent runs elsewhere and can reach its model, tools and files.** moving openclaw to a server still leaves a gap if the model runs on a [sleeping laptop](/agents-when-laptop-closed).[^31][^10]\n\nsuppose you want a 6 am list of memberships due for renewal. put a sample note with a made-up renewal date on the server. schedule the agent to return the filename and date in your chat. close the laptop for the run.\n\n- **no run recorded?** look at the job’s time zone and whether the scheduler stayed up.\n- **no date?** ask which file the agent opened. a path to a laptop folder won’t find the copy on the server.\n- **right date in the log but no message?** inspect the destination in the [openclaw schedule](/guides/openclaw-cron-jobs).[^24]\n\nlist the jobs, including disabled ones, then replace `<job-id>` with the report’s id to see recent runs.[^34]\n\n```text\nopenclaw cron list --all\nopenclaw cron runs <job-id>\n```\n\nhermes agent, localai and n8n also support schedules.[^3][^19] if an n8n job runs at the wrong hour in docker, look at `GENERIC_TIMEZONE`.[^7]\n\non a laptop, dusk bot stops when the app closes or the computer sleeps. by default it catches up once if less than 12 hours have passed.[^25] reopen at 5 pm and the 6 am report runs. reopen at 7 pm and it skips that run."
     },
     {
       "h": "how do i install openclaw on a spare computer?",
-      "md": "**download the [openclaw installer](https://openclaw.ai/install.sh) and read the script first.** use a fresh machine without personal files or saved logins.[^31] on mac, linux or windows with wsl2, open a terminal in an empty folder.[^2]\n\n```bash\ncurl -fsSL https://openclaw.ai/install.sh -o install.sh\nless install.sh\n```\n\npress `q` to leave the viewer. if you’re happy with what the script does, run it from the same folder.\n\n```bash\nbash install.sh\n```\n\n1. choose your cloud provider in setup. for a local model, choose **llama.cpp**, then **Managed local server**. confirm the model and download size.[^10]\n2. run `openclaw gateway status` to see whether the service is running. on the same computer, run `openclaw dashboard` and ask for a summary of a paragraph you know well.[^1]\n3. on a remote server, keep the dashboard private. use an ssh tunnel or a private network. leave the dashboard port closed to the internet.[^13]\n4. allow messages only from your account and leave group chats off. run `openclaw security audit` before connecting any apps. give the agent read-only access to the first account it needs.[^22]\n\nfor hermes agent, use the [hermes installer](https://hermesagent.com/install.sh) address in the download command. read that script before running it too.[^4]"
+      "md": "**download the [openclaw installer](https://openclaw.ai/install.sh) and read the script first.** use a fresh machine without personal files or saved logins.[^31] a new openclaw setup runs commands on its host with sandboxing off.[^11] on mac, linux or windows with wsl2, open a terminal in an empty folder.[^2]\n\n```bash\ncurl -fsSL https://openclaw.ai/install.sh -o install.sh\nless install.sh\n```\n\npress `q` to leave the viewer. if you’re happy with what the script does, run it from the same folder.\n\n```bash\nbash install.sh\n```\n\n1. choose your cloud provider in setup. for a local model, choose **llama.cpp**, then **Managed local server**. confirm the model and download size.[^10]\n2. run `openclaw gateway status` to see whether the service is running. on the same computer, run `openclaw dashboard` and ask for a summary of a paragraph you know well.[^1]\n3. on a remote server, keep the dashboard private. use an ssh tunnel or a private network. leave the dashboard port closed to the internet.[^13]\n4. allow messages only from your account and leave group chats off. run `openclaw security audit` before connecting any apps. give the agent read-only access to the first account it needs.[^22]\n\nfor hermes agent, use the [hermes installer](https://hermesagent.com/install.sh) address in the download command. read that script before running it too.[^4]"
     },
     {
       "h": "did openclaw switch to my local model?",
@@ -137,15 +142,11 @@
     },
     {
       "h": "how do i run dusk bot on my own server?",
-      "md": "**dusk bot runs on your own ubuntu 22.04 or 24.04 server with 2 gb of memory or more.** on a fresh server, paste the one line the app gives you and wait about ten minutes. you need root or sudo access, but no domain or open port.[^8]\n\nuse 4 gb or more if a bot will run on claude code.[^38] you bring the ai. the app is free for personal use and source-available under polyform noncommercial, so it is not open source.[^9]\n\nthe app and server connect through a relay at `link.dusk.bot` using a key only they hold.[^8] if you use a cloud model, your prompts go straight to your ai provider.[^35]\n\na new bot starts on **Full access**. without a sending rule, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, up to 25 a day.[^23]\n\n- set **Sending on your behalf** to **Ask every time** to review each send through a connected app.\n- choose **Ask for approval** to review commands and file changes too.[^23]\n\na bot can still click **Send** or **Post** on a web page without asking. the sending rule covers connected apps only."
-    },
-    {
-      "h": "will my scheduled tasks run with my laptop closed?",
-      "md": "**yes, if the agent runs elsewhere and can still reach its model and files.** a server can’t use a model on a [sleeping laptop](/agents-when-laptop-closed).[^31]\n\nopenclaw and hermes agent both support schedules.[^24][^3] so do localai and n8n.[^19][^7] if an n8n schedule fires at the wrong hour in docker, look at `GENERIC_TIMEZONE` in the container settings.[^7]\n\nfor a 6 am report, ask for a reply even when nothing changes. if it doesn’t arrive, see whether the agent restarted after the last update and whether you have model credit left.\n\nin openclaw, list the jobs and find the report’s id. add `--all` to include disabled jobs.[^34]\n\n```bash\nopenclaw cron list\n```\n\nreplace `<job-id>` with that id to see recent runs.[^24]\n\n```text\nopenclaw cron runs <job-id>\n```\n\non your computer, dusk bot stops when the app closes or the computer sleeps. it catches up once if you missed a run by less than 12 hours.[^25]\n\nreopen the app at 5 pm and the 6 am report runs. reopen at 7 pm and dusk bot skips it."
+      "md": "**dusk bot runs on an ubuntu 22.04 or 24.04 server with at least 2 gb of memory.** start with a fresh server and root or sudo access. paste the line the app gives you and allow about ten minutes. you need no domain or new public port.[^8]\n\nthe app and server connect through a relay at `link.dusk.bot` using a key only they hold.[^8] your chats, files and memory live on the server. if you choose a cloud model, your prompts go directly to your ai provider.[^35]\n\na bot can use a private desktop on that server.[^23] sign in there to the sites it needs. a login saved in the browser on your laptop won’t help a bot using a different desktop.\n\nfor sends through composio, a new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^23]\n\nchoose **Ask for approval** to review commands and file changes too.[^23] the sending rule misses clicks in a browser and calls through pasted app tokens. in outlook, the email card misses send draft, reply all and forward."
     },
     {
       "h": "do i need my own server for a daily summary?",
-      "md": "**no. [chatgpt free](/guides/chatgpt-scheduled-tasks) can run a task once a day in a flexible window such as morning.**[^26] [gemini](/guides/gemini-scheduled-actions) supports up to 10 active schedules on eligible accounts with **History** on.[^27]\n\nfor a managed computer, [dusk cloud](/pricing) plus costs $20 a month for personal use.[^15] [grok bot](/guides/grok-bot-pricing) starts at $30 a month on the x subscription’s premium plan. it draws on the plan’s weekly ai allowance.[^28] prices as of 28 december 2026."
+      "md": "**no. [chatgpt free](/guides/chatgpt-scheduled-tasks) can run a task once a day in a flexible window such as morning.**[^26] [gemini](/guides/gemini-scheduled-actions) supports up to 10 active schedules on eligible accounts with **History** on.[^27]\n\nfor a managed computer, [dusk cloud](/pricing) plus costs $20 monthly for personal use. each bot gets its own desktop and the computer wakes for routines.[^15][^39] [grok bot](/guides/grok-bot-pricing) starts at {{plans.grok.premium.month}} monthly on the x subscription’s premium plan. it draws on the plan’s weekly ai allowance.[^28] prices as of 30 december 2026."
     }
   ],
   "faq": [
@@ -155,7 +156,7 @@
     },
     {
       "q": "can i use my chatgpt subscription with a self-hosted agent?",
-      "a": "yes. as of 28 december 2026, openai lists openclaw and hermes agent for eligible go, plus, pro and business subscribers. each app draws on your existing allowance.[^12]\n\nin chatgpt, open **Settings**, then **Usage**. under **App limits**, set the app’s share of your weekly allowance and choose **Save**.[^12] [claude and other subscriptions](/guides/apps-that-use-your-ai-subscription) have different rules. read your provider’s current terms before scheduling work."
+      "a": "yes. as of 30 december 2026, openai lists openclaw and hermes agent for eligible go, plus, pro and business subscribers. both draw on the same allowance you use for codex and eligible chatgpt tasks.[^12]\n\nin chatgpt, open **Settings**, then **Usage**. under **App limits**, set a weekly cap for the app and choose **Save**. the cap doesn’t reserve any usage for the app.[^12] [claude and other subscriptions](/guides/apps-that-use-your-ai-subscription) have different rules. read your provider’s current terms before scheduling work."
     },
     {
       "q": "is a self-hosted ai agent safer than a cloud agent?",
@@ -163,44 +164,44 @@
     },
     {
       "q": "do my files stay on my computer if i self-host an ai agent?",
-      "a": "your original files stay on the machine running the agent. if you use a cloud model, its provider still gets the text the agent reads. in openclaw, that can include file contents and command output.[^32]\n\nin dusk bot, chats, files and memory live on the machine running your bots.[^35] to run the model there too, start ollama or lm studio and choose **Use a local model**.[^36]"
+      "a": "a local file can stay on disk while excerpts go to the cloud. the model provider sees the text in each request. in openclaw, that can include file contents and command output.[^32]\n\nin dusk bot, chats, files and memory live on the machine running your bots.[^35] to run the model there too, start ollama or lm studio and choose **Use a local model**.[^36]"
     }
   ],
   "sources": [
     {
       "label": "openclaw on github: license and channels",
       "url": "https://github.com/openclaw/openclaw",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw docs: install",
       "url": "https://docs.openclaw.ai/install",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "hermes agent on github: license",
       "url": "https://github.com/NousResearch/hermes-agent",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "hermes agent docs",
       "url": "https://hermesagent.com/docs/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "localagi on github",
       "url": "https://github.com/mudler/LocalAGI",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "n8n license",
       "url": "https://github.com/n8n-io/n8n/blob/master/LICENSE.md",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "n8n docs: self-hosting with docker",
       "url": "https://docs.n8n.io/hosting/installation/docker",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot docs: your own server",
@@ -213,27 +214,27 @@
     {
       "label": "openclaw docs: local model recommendations",
       "url": "https://docs.openclaw.ai/plugins/llama-cpp",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw docs: prompt injection and model choice",
       "url": "https://docs.openclaw.ai/gateway/security/prompt-injection",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai: apps that can use a chatgpt plan",
       "url": "https://learn.chatgpt.com/docs/sign-in-with-chatgpt",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw on raspberry pi",
       "url": "https://docs.openclaw.ai/install/raspberry-pi",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "localai on github",
       "url": "https://github.com/mudler/LocalAI",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot pricing",
@@ -242,12 +243,12 @@
     {
       "label": "localai quickstart",
       "url": "https://localai.io/docs/start/quickstart/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "n8n community edition and visual workflows",
       "url": "https://github.com/n8n-io/n8n",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot docs on bots and memory",
@@ -256,12 +257,12 @@
     {
       "label": "localai’s first agent and folder permissions",
       "url": "https://localai.io/docs/start/first-agent/index.html",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "digitalocean basic droplet prices",
       "url": "https://www.digitalocean.com/pricing/droplets",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot docs on ai usage and billing",
@@ -270,7 +271,7 @@
     {
       "label": "openclaw gateway security and access",
       "url": "https://docs.openclaw.ai/gateway/security",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot docs on approval levels",
@@ -279,7 +280,7 @@
     {
       "label": "openclaw schedules and run history",
       "url": "https://docs.openclaw.ai/automation/cron-jobs",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot routines and missed runs",
@@ -288,47 +289,47 @@
     {
       "label": "openai on scheduled tasks in chatgpt",
       "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "google on schedules in gemini",
       "url": "https://support.google.com/gemini/answer/16316416?hl=en",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "x subscription plans and grok bot usage",
       "url": "https://docs.x.ai/x-subscription/pricing.md",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "n8n editions and pricing",
       "url": "https://n8n.io/pricing/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "localai files and folders",
       "url": "https://localai.io/docs/features/files/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw on hosting and the mac requirement for imessage",
       "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw on what the model sees",
       "url": "https://docs.openclaw.ai/concepts/context",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw on checking the default model and fallbacks",
       "url": "https://docs.openclaw.ai/cli/models",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw commands for schedules and run history",
       "url": "https://docs.openclaw.ai/cli/cron",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot docs on where files and chats live",
@@ -345,13 +346,42 @@
     {
       "label": "claude code system requirements",
       "url": "https://code.claude.com/docs/en/setup",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk cloud desktops, routines and shared folders",
+      "url": "/docs/dusk-cloud"
     }
   ],
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "shot": {
     "id": "permissions",
     "at": "how do i run dusk bot on my own server?",
-    "caption": "dusk bot with both settings changed. commands, file changes and sends through connected apps now wait for approval."
-  }
+    "caption": "the bot now asks before running commands or changing files. the second setting asks before sends through composio."
+  },
+  "figures": [
+    {
+      "kind": "route",
+      "at": "will my scheduled tasks run with my laptop closed?",
+      "h": "can the renewal list run without the laptop?",
+      "items": [
+        {
+          "pic": "file",
+          "name": "the renewal note",
+          "text": "save a copy on the server before you close the lid."
+        },
+        {
+          "pic": "server",
+          "name": "the scheduled job",
+          "text": "use a model the server can reach on its own."
+        },
+        {
+          "pic": "phone",
+          "name": "the result",
+          "text": "look for the filename and date on your phone."
+        }
+      ],
+      "note": "on dusk cloud, a shared folder is a read-only copy. it updates only while your computer is on.[^39]"
+    }
+  ]
 }

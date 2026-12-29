@@ -86,6 +86,48 @@ describe("finish guard", () => {
     expect(other.carried).toEqual([]);
   });
 
+  it.each([
+    "You're right, it's Thursday.",
+    "You’re right, it's Thursday.",
+    "Yes, you're absolutely right: it’s **Thursday**, not Friday.",
+    "You're right, Canberra is the capital.",
+    "You're right that whales are mammals.",
+    "You're right, tea is better cold, and I think lemon helps.",
+    "You're right, you should rest.",
+  ])("leaves an agreement that is a complete answer alone: %s", (text) => {
+    const h = harness();
+    h.turn(text);
+    expect([...h.lines, ...h.carried]).toEqual([]);
+  });
+
+  it.each([
+    "You're right.",
+    "You're right, it is.",
+    "You're right about the date. Thanks!",
+    "You're right, good catch.",
+    "You're right, it's Thursday, my mistake.",
+    "You're right, it's Thursday. I had Friday in the invite.",
+    "You're right, it's Thursday.\n\nThe invite still says Friday.",
+    "You're right, it's too long.",
+    "You're right, fixing it now.",
+    "You’re right, I missed the attachment.",
+    "You're right, it's Thursday and I will fix the invite.",
+  ])("sends back an agreement that only acknowledges, admits or leaves work: %s", (text) => {
+    const h = harness();
+    h.turn(text);
+    expect(h.lines).toEqual([{ kind: "ack" }]);
+    expect(h.carried.map((one) => one.note)).toEqual([continueNote({ kind: "ack" })]);
+  });
+
+  it("holds a complete agreement to every other check", () => {
+    const text = "You're right, it's Thursday.";
+    expect(finishReason({ text, tools: 0, plan: { open: 1, total: 2 } })).toEqual({ kind: "plan", open: 1, total: 2 });
+    expect(finishReason({ text, tools: 0, plan: null, asks: ["the caption"] })).toEqual({ kind: "asks", items: ["the caption"] });
+    expect(finishReason({ text: `${text} I'll let you know when it changes.`, tools: 0, plan: null })).toEqual({ kind: "promise" });
+    expect(finishReason({ text: `${text} I've emailed Priya the new day.`, tools: 0, plan: null, evidence: new Set() })?.kind).toBe("claim");
+    expect(finishReason({ text: `${text} Now checking the rest.`, tools: 0, plan: null })).toEqual({ kind: "next" });
+  });
+
   it("leaves alone a question, a failed turn, a room, and a thread held for the person", () => {
     expect(finishReason({ text: "You're right. Want me to redo it?", tools: 0, plan: null })).toBeNull();
     const h = harness();

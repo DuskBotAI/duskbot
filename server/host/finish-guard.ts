@@ -24,7 +24,10 @@ const STATUS = /"status"\s*:\s*"(pending|in_progress|completed|cancelled)"/g;
 // engine-native tools that only look: Claude Code's and Codex's names
 const NATIVE_LOOKUP = /^(?:read|grep|glob|ls|websearch|webfetch|web_search|todowrite|notebookread|view_image)$/;
 const HANDS_OFF = /(?:^|_)(?:start_thread|coordinate_bots)$/;
-const AGREED = /\b(?:you'?re|you are)\s+(?:absolutely\s+|completely\s+|totally\s+|quite\s+)?right\b/i;
+const AGREED = /\b(?:you['\u2019]?re|you are)\s+(?:absolutely\s+|completely\s+|totally\s+|quite\s+)?right\b(?:\s+(?:about|to)\b[^.,;:!?\n]*)?/i;
+const FILLER = /\b(?:yes|yep|yeah|ah|oh|and|it|that|this|there|is|was|does|did|s|thanks|thank you|for|the|a|good|great|nice|fair|catch|point)\b/gi;
+const OWN_PART = /\bI\b(?!\s+(?:agree|think|like|love)\b)|\b(?:me|my|mine|we|our|sorry|apologies|oops|mistake|oversight|good catch)\b/i;
+const LEFT_TO_DO = /\b(?:wrong|incorrect|incomplete|missing|missed|broken|outdated|too \w+|not enough|still|needs|(?<!\byou )should|on it|fix|fixing|redo|redoing|correcting|updating|changing|rewriting)\b|(?:^|[.,;:!]\s*)will\b/i;
 
 export type PlanSteps = { open: number; total: number; steps?: string[] };
 export type FinishReason = { kind: "plan"; open: number; total: number; steps?: string[] } | { kind: "ack" } | { kind: "next" }
@@ -82,6 +85,14 @@ export function planSignature(plan: PlanSteps): string {
 
 const endsOnQuestion = (text: string) => /\?\s*[)"'”]?\s*$/.test(text.trim());
 
+/** The reply agrees with a correction and leaves it there: nothing past the agreement, the bot's own fault or intent, or
+ * something still off. Agreement that goes on to say its piece ("You're right, it's Thursday.") is a complete answer. */
+function agreedWithoutActing(text: string): boolean {
+  if (!AGREED.test(text)) return false;
+  const rest = text.replace(AGREED, " ");
+  return !/[\p{L}\p{N}]/u.test(rest.replace(FILLER, "")) || OWN_PART.test(rest) || LEFT_TO_DO.test(rest);
+}
+
 /** Why a finished turn should carry on, or null. */
 export function finishReason(turn: { text: string; tools: number; plan: PlanSteps | null; toolsAfterText?: number; cut?: boolean; scheduled?: boolean; effectful?: number; gated?: readonly string[]; unread?: string | null; asks?: readonly string[]; evidence?: ReadonlySet<string>; card?: boolean; recap?: boolean; automations?: ReadonlySet<AutomationDeed> }): FinishReason | null {
   if (!turn.text.trim()) return null;
@@ -100,7 +111,7 @@ export function finishReason(turn: { text: string; tools: number; plan: PlanStep
   if (deeds.length) return { kind: "claim", deeds };
   const items = turn.effectful && !turn.gated?.includes("checklist") ? openChecklist(turn.text) : null;
   if (items) return { kind: "checklist", items };
-  if (turn.tools === 0 && AGREED.test(turn.text)) return { kind: "ack" };
+  if (turn.tools === 0 && agreedWithoutActing(turn.text)) return { kind: "ack" };
   const delivered = !!turn.card && lastWords && claimsDone(turn.text);
   if (lastWords && !delivered && announcesStep(turn.text)) return { kind: "next" };
   if (turn.unread && !delivered && !turn.gated?.includes("unconfirmed_write") && claimsDone(turn.text)) return { kind: "unread", tool: turn.unread };

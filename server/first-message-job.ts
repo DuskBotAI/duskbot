@@ -12,7 +12,7 @@ const SMALL_TALK = [
   "ok", "okay", "k", "kk", "cool", "nice", "great", "awesome", "sure", "yes", "yeah", "yep", "no", "nope", "lol", "haha",
   "how are you", "how are you doing", "how is it going", "how's it going", "hows it going", "what's up", "whats up", "wassup",
   "nice to meet you", "pleased to meet you", "test", "testing", "hmm", "um",
-  "안녕", "안녕하세요", "감사합니다", "고마워", "네", "좋아요",
+  "안녕", "안녕하세요", "감사합니다", "고마워", "네", "좋아요", "你好", "您好", "こんにちは", "नमस्ते",
 ].map(phrase => phrase.split(" ")).sort((a, b) => b.length - a.length);
 
 /** orientation, not work: Dusk's follow-up answers these better than a turn would */
@@ -22,7 +22,7 @@ function words(text: string): string[] {
   return text.toLowerCase().normalize("NFKC")
     // oxlint-disable-next-line no-misleading-character-class -- strips zwj and vs16 one code point at a time
     .replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}‍️]/gu, " ")
-    .replace(/[^\p{L}\p{N}'\s]+/gu, " ")
+    .replace(/[^\p{L}\p{M}\p{N}'\s]+/gu, " ")
     .split(/\s+/).filter(Boolean);
 }
 
@@ -47,7 +47,5 @@ export function isJob(text: string | undefined | null): boolean {
   if (raw.startsWith("/")) return /^\/[\w-]+\s+\S/.test(raw);
   const rest = substance(words(raw));
   if (!rest.length || ORIENTATION.test(rest.join(" "))) return false;
-  // scripts without spaces between words (Korean, Japanese, Chinese) count by characters
-  const letters = rest.join("").length;
-  return rest.length >= 2 || letters >= 6;
+  return rest.length >= 2 || rest[0]!.length >= 2;
 }

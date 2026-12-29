@@ -15,4 +15,11 @@ describe("isJob", () => {
       "book a table for two tonight", "translate this", "remind me at 5", "/setup sort my inbox", "Hola, ordena mi bandeja de entrada",
       "매일 아침 받은편지함 정리해 줘", "weather?", "https://example.com summarize"]) expect(isJob(line), line).toBe(true);
   });
+
+  it("keeps a short command or question after removing greetings", () => {
+    for (const line of ["hi, edit", "Hey, send it", "retry", "fix!", "why?", "hola, lee", "总结", "翻訳して", "해줘"]) {
+      expect(isJob(line), line).toBe(true);
+    }
+    for (const line of ["h", "hi!", "你好", "こんにちは", "नमस्ते", "안녕 👋", "Olá!"]) expect(isJob(line), line).toBe(false);
+  });
 });

@@ -3,6 +3,7 @@ import { formatElapsed } from "@/lib/working-time";
 import { t } from "@/lib/i18n";
 import { failedTurnCause } from "../../shared/failed-turn";
 import { isStoppedTurnName } from "../../shared/client-cancel";
+import { isRepeatNotice } from "../../shared/repeat-notice";
 import { localDay } from "@/lib/transcript-derivations";
 
 export type ActivityTranscriptItem =
@@ -127,6 +128,9 @@ function group(messages: Message[], foldAssistantTurns: boolean, advanced = fals
   const folds = !foldAssistantTurns
     ? { byAnchorId: new Map<string, TurnFold>(), hiddenIds: new Set<string>() }
     : advanced ? advancedTurnFolds(messages) : toolStepFolds(messages);
+  // "it may be stuck" is news while the turn runs, and says nothing once it has ended
+  const ended = messages.findLast((message) => message.turnTerminal || message.role === "user");
+  let settled = ended !== undefined;
   let run: Message[] = [];
   const flush = () => {
     if (run.length > 1) items.push({ kind: "run", id: `run:${run[0].id}`, messages: run });
@@ -134,6 +138,8 @@ function group(messages: Message[], foldAssistantTurns: boolean, advanced = fals
     run = [];
   };
   for (const message of messages) {
+    if (message === ended) settled = false;
+    if (settled && isRepeatNotice(message.tool?.name)) continue;
     const turn = folds.byAnchorId.get(message.id);
     if (turn) {
       flush();

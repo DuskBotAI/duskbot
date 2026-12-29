@@ -22,6 +22,28 @@ describe("a reaction's own line", () => {
   });
 });
 
+describe("a repeat notice", () => {
+  const notice = () => tool("Same call repeated 5× (tool: cat notes.md), it may be stuck", false);
+  const kinds = (messages: Message[], advanced: boolean) => groupTranscript(messages, { advanced }).map((item) => item.kind === "message" ? item.message.id : item.kind);
+
+  it("shows while the turn runs and goes once it has its answer", () => {
+    const ask: Message = { ...text("go"), role: "user" };
+    const step = { ...tool("Bash"), turnId: "one" };
+    const said = notice();
+    const answer: Message = { ...text("Done."), turnId: "one", turnTerminal: true };
+    for (const advanced of [true, false]) {
+      expect(kinds([ask, step, said], advanced)).toContain(said.id);
+      expect(kinds([ask, step, said, answer], advanced)).not.toContain(said.id);
+    }
+    expect(groupActivityRuns([ask, step, said, answer]).flatMap((item) => item.kind === "message" ? [item.message.id] : item.messages.map((one) => one.id))).not.toContain(said.id);
+  });
+
+  it("goes when the person writes again after a turn that never answered", () => {
+    const said = notice();
+    expect(kinds([{ ...text("go"), role: "user" }, said, { ...text("still there?"), role: "user" }], true)).not.toContain(said.id);
+  });
+});
+
 describe("groupActivityRuns", () => {
   it("folds consecutive tool steps into one run", () => {
     const items = groupActivityRuns([tool("Edit"), tool("Bash"), tool("Edit")]);

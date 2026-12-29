@@ -7,14 +7,15 @@ export function callKey(tool: string, args: string | undefined): string | null {
   return `${tool}:${a}`;
 }
 
-/** Cursor's ACP adapter titles every MCP call "MCP: tool" and sends an empty input: like a bare tool name, it names no call. */
-const NAMELESS_TITLE = /^MCP:\s*tool$/i;
+/** A title that ends in one bare tool name says whose tool ran and not what it did: Cursor's ACP adapter titles every MCP
+ * call "MCP: tool", and a helper's steps come as "Builder: zoom and HiDPI: read". Five of those can be five different files. */
+const UNTOLD_TITLE = /:\s+[a-z][\w.-]*$/i;
 
 /** Antigravity's ACP adapter titles every call alike ("Running list_directory") and carries what differs only in the input. */
 export function toolItemKey(title: string | undefined, input: string | undefined): string | null {
   const t = (title ?? "").trim();
   if (!/\s|\//.test(t)) return null;
-  if (!input && NAMELESS_TITLE.test(t)) return null;
+  if (!input && UNTOLD_TITLE.test(t)) return null;
   return input ? `tool:${JSON.stringify([t, input])}` : callKey("tool", t);
 }
 

@@ -79,6 +79,7 @@ import { settledCardStays } from "./OptionsCardRow";
 import { isQuestionCard, QuestionCard } from "./QuestionCard";
 import { ManageMembersPanel } from "./ManageMembersPanel";
 import { groupActivityRuns, isStatusActivity } from "@/lib/activity-runs";
+import { itemRows, roomPieces, transparentItems } from "@/lib/transcript-pieces";
 import { ActivityRun } from "./ActivityRun";
 import { cn } from "@/lib/cn";
 import { useMenuMotion } from "./MenuMotion";
@@ -315,9 +316,6 @@ function RoomTextMessage({
 
 const NO_JOIN: BubbleJoin = { above: false, below: false };
 
-type RoomItem = { kind: "message"; message: Message } | { kind: "run"; messages: Message[] };
-const roomItemRows = (item: RoomItem): readonly Message[] => item.kind === "run" ? item.messages : [item.message];
-const noneTransparent = () => false;
 function visibleRoomRow(m: Message, showToolCalls: boolean): boolean {
   if (isCancelledTranscriptRow(m) || m.kind === "compaction") return false;
   if (m.kind === "activity") return Boolean(m.tool && roomActivityVisible(m, showToolCalls));
@@ -328,8 +326,6 @@ function visibleRoomRow(m: Message, showToolCalls: boolean): boolean {
   if (m.kind === "text" && m.role !== "user" && !m.attachments?.length && isPureLeakedBotText(m.text)) return false;
   return true;
 }
-
-const hiddenRuns = (item: RoomItem) => item.kind === "run";
 
 export const Transcript = memo(function Transcript({
   group,
@@ -371,7 +367,7 @@ export const Transcript = memo(function Transcript({
   const focus = state.focusMessage;
   const focusedId = focus && !focus.consumed && focus.threadId === group.threadId ? focus.messageId : null;
   const unreadIds = useMemo(() => unreadMessageIds(messages, unreadDividerId), [messages, unreadDividerId]);
-  const exchanges = useExchangeRows(messages, items, roomItemRows, showToolCalls ? noneTransparent : hiddenRuns);
+  const exchanges = useExchangeRows(messages, items, itemRows, transparentItems(showToolCalls));
   let dividerPlaced = false;
   const dividerAbove = (rows: readonly Message[]) => {
     if (!unreadIds || dividerPlaced || !rows.some((row) => unreadIds.has(row.id))) return null;
@@ -965,7 +961,7 @@ export function GroupView({ group: room }: { group: Group }) {
   }, [trailing, group.messages, group.id, group.threadId, members, dispatch]);
 
   const showToolCalls = showToolCallsEnabled(state.config);
-  const isVisibleRoomRow = useCallback((message: Message) => visibleRoomRow(message, showToolCalls), [showToolCalls]);
+  const pieces = useMemo(() => roomPieces(group.messages, showToolCalls, (message) => visibleRoomRow(message, showToolCalls)), [group.messages, showToolCalls]);
   const {
     scrollRef,
     clipRef,
@@ -987,7 +983,7 @@ export function GroupView({ group: room }: { group: Group }) {
     pinOn: [group.busyBotId, group.working, composerDock.pad],
     transcriptShown: !setupPending,
     hasMore: group.hasMore,
-    isVisible: isVisibleRoomRow,
+    pieces,
   });
   useTimestampPeek(scrollRef);
   // the status line keeps its slot at the end of the room whether it shows or not, so it never moves a row

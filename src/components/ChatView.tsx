@@ -127,7 +127,8 @@ import { effectivePlace, toolPlace, type EffectivePlace } from "@/lib/place";
 import { cn } from "@/lib/cn";
 import { activeLocale, t } from "@/lib/i18n";
 import { COMPACT_BUBBLE } from "@/lib/compact-chip";
-import { groupTranscript, isStatusActivity, statusActivity, type TranscriptItem } from "@/lib/activity-runs";
+import { groupTranscript, isStatusActivity, statusActivity } from "@/lib/activity-runs";
+import { chatPieces, itemRows, transparentItems } from "@/lib/transcript-pieces";
 import { StatusActivityRow } from "@/components/StatusActivityRow";
 import { ActivityRun } from "./ActivityRun";
 import { AdvancedTurn } from "./advanced/AdvancedTurn"; import { stepsSinceAsk, turnExtras } from "@/lib/advanced-turns"; import { ReplyDetails } from "./advanced/ReplyDetails"; import { modelName } from "@/lib/model-label"; import { AdvancedCompaction } from "./advanced/AdvancedCompaction";
@@ -760,10 +761,6 @@ export function useFirstPaintRows(key: string, rows: Message[], hold: boolean, s
   return useMemo(() => (count >= rows.length ? rows : rows.slice(-count)), [count, rows]);
 }
 
-const transcriptRows = (item: TranscriptItem): readonly Message[] => item.kind === "message" ? [item.message] : item.messages;
-const noneTransparent = () => false;
-const hiddenSteps = (item: TranscriptItem) => item.kind !== "message";
-
 function hiddenChatRow(message: Message, botId: string, showToolCalls: boolean, compactions: boolean): boolean {
   if (message.reaction || message.quietRun || isAutoSummaryRow(message) || isCancelledTranscriptRow(message) || message.tool?.newSession) return true;
   if (message.role === "bot" && message.kind === "text" && !message.attachments?.length && SILENT_LINE.test(message.text ?? "")) return true;
@@ -859,7 +856,7 @@ const MessagesList = memo(function MessagesList({
     const at = items.findIndex((item) => item.kind === "message" && item.message.id === seamId);
     return at < 0 ? layout.joins : layout.joins.map((join, index) => index === at ? { ...join, below: true } : join);
   }, [layout, items, seamId]);
-  const exchanges = useExchangeRows(messages, items, transcriptRows, showToolCalls ? noneTransparent : hiddenSteps, botId);
+  const exchanges = useExchangeRows(messages, items, itemRows, transparentItems(showToolCalls), botId);
   const rowJoins = useMemo(() => joins.map((join, index) => exchanges.closedBelow(index) || exchanges.closedAbove(index)
     ? { ...join, ...(exchanges.closedBelow(index) ? { below: false } : {}), ...(exchanges.closedAbove(index) ? { above: false } : {}) } : join), [joins, exchanges]);
   const dividerAbove = (rows: readonly Message[]) => {
@@ -879,7 +876,7 @@ const MessagesList = memo(function MessagesList({
         if (run && exchangeDrawsNothing(run.summary, !collapsed)) return null;
         const leads = run !== undefined && i === run.start;
         const newDay = needsStamp(prev, first);
-        const divider = dividerAbove(leads ? run.items.flatMap(transcriptRows) : transcriptRows(item));
+        const divider = dividerAbove(leads ? run.items.flatMap(itemRows) : itemRows(item));
         const lead = leads && (
           <>
             {divider}
@@ -1045,6 +1042,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
   const shows = useChatShows(state.config, state.instances);
   const isVisibleRow = useCallback((message: Message) => !hiddenChatRow(message, bot.id, showToolCalls, shows.compactions), [bot.id, showToolCalls, shows.compactions]);
   const latestVisibleIndex = useMemo(() => messages.findLastIndex(isVisibleRow), [messages, isVisibleRow]);
+  const pieces = useMemo(() => chatPieces(messages, showToolCalls, isVisibleRow, bot.id), [messages, showToolCalls, isVisibleRow, bot.id]);
   const focus = state.focusMessage?.threadId === bot.threadId ? state.focusMessage : null;
 
   const {
@@ -1067,7 +1065,7 @@ export function ChatView({ bot: profile }: { bot: Bot }) {
     messages,
     pinOn: [bot.busy, composerDock.pad],
     hasMore: bot.hasMore,
-    isVisible: isVisibleRow,
+    pieces,
   });
   useTimestampPeek(scrollRef);
 

@@ -26,6 +26,6 @@ grep -qsE '"package_name": *"bot\.dusk\.mobile\.beta"' "$app/app/google-services
 (cd "$app" && ./gradlew --no-configuration-cache -q :app:assembleRelease)
 apk="$app/app/build/outputs/apk/release/app-release.apk"
 tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
-"${tools}apksigner" verify --print-certs "$apk" | grep -m1 'SHA-256'
-"${tools}aapt2" dump badging "$apk" | head -1
+"${tools}apksigner" verify --print-certs "$apk" | sed -n '/certificate SHA-256/p'
+"${tools}aapt2" dump badging "$apk" | sed -n 1p
 echo "$apk"

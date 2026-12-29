@@ -1,10 +1,10 @@
 {
   "path": "/guides/claude-code-agent-teams",
   "type": "guide",
-  "title": "Claude Code agent teams vs subagents and background sessions",
+  "title": "Claude Code agent teams: setup, costs and a review prompt",
   "nav": "claude code agent teams",
   "h1": "when should i use claude code agent teams?",
-  "description": "Choose between Claude Code agent teams, subagents and background sessions. See Anthropic's token estimate for plan mode and copy a small first prompt.",
+  "description": "Set up Claude Code agent teams for one project. Trace a duplicate order, spot a blocked task and see when a teammate can start editing without your approval.",
   "keyword": "claude code agent teams",
   "keywords": [
     "agent teams claude code",
@@ -19,7 +19,10 @@
   ],
   "related": [
     "/ai-plans/claude-limits",
-    "/guides/restart-claude-code"
+    "/guides/restart-claude-code",
+    "/guides/claude-code-subagents",
+    "/guides/claude-code-agent-view",
+    "/guides/reduce-claude-code-token-usage"
   ],
   "connectors": [],
   "art": {
@@ -31,7 +34,7 @@
     "bubble": "compare notes first"
   },
   "og_line": "give each reviewer half the question.",
-  "answer": "claude code agent teams let a lead session split a job among teammates who can compare notes.[^commands.claude-code-agent-teams.what] use a team when one teammate's findings could change what another investigates next. use subagents for side questions and background sessions for independent jobs you manage yourself.[^1] compared with a standard claude code session, {{commands.claude-code-costs.team_cost}}.[^commands.claude-code-costs.team_cost]",
+  "answer": "use claude code agent teams when reviewers need to compare evidence as they work. a lead session coordinates teammates who each have their own context and can share a task list.[^commands.claude-code-agent-teams.what][^2] for a single question, use a subagent. for unrelated jobs, start background sessions.[^1] compared with a standard claude code session, {{commands.claude-code-costs.team_cost}}.[^commands.claude-code-costs.team_cost]",
   "table": {
     "h": "should i use an agent team, subagents or background sessions?",
     "cols": [
@@ -41,9 +44,9 @@
     ],
     "rows": [
       {
-        "label": "reviewers who challenge each other's findings",
+        "label": "trace the retry from the browser to the order database",
         "cells": [
-          "an agent team. give each reviewer a different question and ask for one joint answer",
+          "an agent team. ask the client and server reviewers to compare the identifiers they find",
           "anthropic estimates about 7x the tokens of a standard claude code session when teammates run in plan mode"
         ],
         "src": [
@@ -52,7 +55,7 @@
         ]
       },
       {
-        "label": "the cause of a failure buried in a long log",
+        "label": "find the first failed request in a long checkout log",
         "cells": [
           "a subagent. ask it to return the relevant lines",
           "the log stays out of your main chat, but the subagent still uses tokens"
@@ -63,7 +66,7 @@
         ]
       },
       {
-        "label": "unrelated jobs you can return to separately",
+        "label": "review checkout and fix an unrelated typo on the jobs page",
         "cells": [
           "background sessions. open each conversation in agent view",
           "{{commands.claude-code-subagents-view.quota}}"
@@ -73,7 +76,7 @@
         ]
       },
       {
-        "label": "several edits to the same file",
+        "label": "change the retry logic and its error text in the same file",
         "cells": [
           "one regular session",
           "teammates can overwrite each other's edits because they share a working copy"
@@ -83,28 +86,37 @@
           2
         ]
       }
-    ]
+    ],
+    "intro": "suppose a customer gets two order confirmations after clicking retry. start with the smallest setup that can tell you why. comparison as of 30 december 2026."
   },
   "sections": [
     {
       "h": "how do i enable claude code agent teams?",
-      "md": "to enable teams for yourself in one project, add the setting below to `.claude/settings.local.json` at the repository root.[^5] claude code agent teams are {{commands.claude-code-agent-teams.status}}.[^commands.claude-code-agent-teams.status] once you turn them on, claude can start a team you didn't ask for when it names a subagent.[^2]\n\nif you already have an `env` block, add the key inside it without replacing your other settings. if you create the file by hand, add it to `.gitignore` to keep it out of commits.[^5]\n\nsettings and commands from the docs, read 28 december 2026.[^commands.claude-code-agent-teams.enable][^6]\n\n```json\n{\n  \"env\": {\n    \"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS\": \"1\"\n  }\n}\n```\n\nstart an interactive claude code session in the project folder. use manual mode for the first review so claude asks before most edits.[^6] every new teammate starts in the lead's permission mode. if the lead skips permission checks, its teammates skip them too.[^2]\n\n```sh\nclaude --permission-mode default\n```\n\nto turn teams off again, change the value to `\"0\"` and save. the next time claude names a subagent, the change applies without a restart.[^2]"
+      "md": "**to try teams in one project, use `.claude/settings.local.json` at the repository root.**[^5] claude code agent teams are {{commands.claude-code-agent-teams.status}}.[^commands.claude-code-agent-teams.status] once you turn them on, claude can start a team you didn't ask for when it names a subagent.[^2]\n\nif you already have an `env` block, add the key inside it without replacing your other settings. if you create the file by hand, add it to `.gitignore` to keep it out of commits.[^5]\n\nsettings and commands from the docs, read 30 december 2026.[^commands.claude-code-agent-teams.enable][^6]\n\n```json\n{\n  \"env\": {\n    \"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS\": \"1\"\n  }\n}\n```\n\nopen your terminal in the project folder. start the lead in [manual mode](/guides/claude-code-permissions) for the first review so claude asks before most edits.[^6]\n\n```sh\nclaude --permission-mode default\n```\n\nto turn teams off again, change the value to `\"0\"` and save. the next named subagent follows that setting without a restart, unless a higher priority rule overrides it.[^2]"
     },
     {
       "h": "what's a good first prompt for a small team?",
-      "md": "give each reviewer a reason to talk to the other. a server can reject repeated order ids and still accept a duplicate order if the browser sends a fresh id. here's our example prompt for the lead.\n\n```prompt\ncreate an agent team with only two sonnet teammates.\nno edits or extra agents\n\n- client traces which id, if any, survives a checkout retry\n- server traces which id, if any, blocks a duplicate order\n\nhave them compare ids once and cite the file and line for each.\nreport whether a retry can create two orders or what evidence\nis missing, then ask both teammates to shut down.\n```\n\nwhen you adapt the prompt, include the relevant file paths or error text in each assignment. teammates read the project's `CLAUDE.md` file and their own instructions. they don't see your earlier conversation with the lead.[^2]\n\nif you could remove the request to compare findings and get an equally useful answer, use subagents.[^1]"
+      "md": "**give the reviewers one point of disagreement to settle.** two confirmations could mean two orders, or one order and two emails. trace the order first.\n\n```prompt\ncreate an agent team with two sonnet teammates, client and server.\nreview only. do not edit files, send requests or start more agents.\n\nclient, follow checkout from the first click through a timeout\nand retry. tell server which identifier stays the same, if any.\n\nserver, trace the identifier used to prevent a second order.\nshow client where the server compares or saves it.\n\ncompare the two identifiers. cite a file and line for each step.\nlead, report what could create a second order, what only repeats\nthe email, and what the code alone cannot prove.\n```\n\npoint each reviewer to its starting file. if the timeout appears in a log, include the relevant lines in the assignment. teammates load the project's `CLAUDE.md` and their own instructions. they don't see your earlier conversation with the lead.[^2]\n\n**what would count as evidence?** suppose the server rejects a second request with the same order key. the client reviewer needs to show what happens to that key on a retry.\n\n| what the client sends | what the server compares | what to ask next |\n| --- | --- | --- |\n| the original order key | the same key | do the two emails point to the same saved order? |\n| a fresh order key | only the order key | could a second order pass this particular check? |\n| no visible key | a key from another service | where does that service get the key? |\n\na code review can show a possible path to a duplicate. to find out what happened to a particular customer, compare the saved order records."
+    },
+    {
+      "h": "why did a teammate edit files in manual mode?",
+      "md": "**look at the lead's mode first.** in an interactive terminal, claude code 2.1.283 and later starts in auto mode when eligible. that lets claude run commands and edit files without stopping for you.[^6]\n\nin the default layout, a teammate can display manual and still follow a lead in auto mode. select the `main` row, press [[Enter]] and use [[Shift Tab]] to switch the lead to manual too. this also matters when the lead accepts edits automatically or skips permission checks.[^2][^6]\n\nnew teammates normally inherit the lead's mode. if the lead skips permission checks, so do they. a lead in `dontAsk` starts teammates in manual instead. for split panes, the manual and `dontAsk` rules require version 2.1.317 or later.[^2]\n\nfor a review, work in a copy you can discard. the words “no edits” in a prompt leave the session's permissions unchanged."
     },
     {
       "h": "how much does each extra teammate cost?",
-      "md": "anthropic gives no fixed token count per claude code teammate. its estimate compares a whole team in plan mode with a standard session. don't multiply that estimate by the number of reviewers.[^commands.claude-code-costs.team_cost]\n\neach active teammate has its own context and keeps using tokens as it works. a short final answer can still cost a lot if every reviewer reads the same files. anthropic recommends sonnet for teammates and small, specific assignments.[^3]\n\nto see how close you are to your [claude usage limits](/ai-plans/claude-limits), enter this at the claude code prompt.[^commands.claude-code-costs.usage_command]\n\n```\n/usage\n```\n\nthe bars show how much of your plan you've used. look under **session** for the current conversation's token counts. claude code calculates **estimated cost** locally. use your billing statement for the actual charge.[^commands.claude-code-costs.estimate]"
+      "md": "**anthropic's estimate of about 7x applies to the whole team when teammates run in plan mode.** the comparison is with one standard session. don't multiply it by the number of reviewers.[^commands.claude-code-costs.team_cost]\n\neach active teammate has its own context and keeps using tokens as it works. a short final answer can still cost a lot if every reviewer reads the same files. anthropic recommends sonnet for teammates and small, specific assignments.[^3]\n\nfor the checkout review, give the browser logs to client and the database writes to server. they can exchange a field name and a file location. if the task ends at finding one line in a log, [use a subagent](/guides/claude-code-subagents).[^1]\n\nto see how close you are to your [claude usage limits](/ai-plans/claude-limits), enter this at the claude code prompt.[^commands.claude-code-costs.usage_command]\n\n```\n/usage\n```\n\nthe bars show how much of your plan you've used. look under **session** for the current conversation's token counts. claude code calculates **estimated cost** locally. use your billing statement for the actual charge.[^commands.claude-code-costs.estimate]"
     },
     {
       "h": "how can i tell if claude started a team or subagents?",
-      "md": "look for your reviewers in the `members` list in `~/.claude/teams/{team-name}/config.json` while the lead is running. replace `{team-name}` with `session-` followed by the first eight characters of the session id. read the file without editing it.[^2]\n\nthe panel below the prompt shows both teammates and subagents. even a message between reviewers doesn't prove you have a team. named subagents with the `SendMessage` tool can talk to each other too.[^2][^7]\n\non a team, reviewers with the task tools can claim work from a shared list. without those tools, teammates coordinate by message. if claude started subagents instead, ask it to create an agent team.[^2]"
+      "md": "**look for both reviewer names in the team configuration.** read the `members` list in `~/.claude/teams/{team-name}/config.json` while the lead is running. replace `{team-name}` with `session-` followed by the first eight characters of the session id. read the file without editing it.[^2]\n\nthe panel below the prompt shows both teammates and subagents. even a message between reviewers doesn't prove you have a team. named subagents with the `SendMessage` tool can talk to each other too.[^2][^7]\n\non a team, reviewers with the task tools can claim work from a shared list. without those tools, teammates coordinate by message. if claude started subagents instead, ask it to create an agent team.[^2]"
+    },
+    {
+      "h": "how do i finish a review if a teammate is stuck?",
+      "md": "**press [[Ctrl T]] in the default layout to see which task is blocking the next one.** a finished investigation can still show as incomplete.[^2]\n\nfor example, server might be waiting on client even after client has found the retry key. select client with the arrow keys and press [[Enter]] to read the evidence.[^2] if the assignment is complete, ask the lead to have client mark it done. otherwise send client the missing file path.\n\nonce you have the answer, send the lead a final request.[^2]\n\n```text\nsave no files. put the two source locations and the open question\nin your reply here. ask client and server to shut down.\n```\n\na teammate can decline a shutdown request and explain why. it can also take time to finish a tool call. to stop a teammate directly in the default layout, select its row and press [[x]].[^2]\n\nwhen the lead exits normally, claude code removes the team's configuration directory. the task list stays in `~/.claude/tasks/{team-name}/` after the session ends.[^2]"
     },
     {
       "h": "what if i want claude code to keep working in the background?",
-      "md": "you can free up your terminal without starting a team. after the first message, move the conversation to the background from the claude code prompt.[^commands.claude-code-subagents-view.background_session]\n\n```\n/bg\n```\n\nto see your background sessions or start an independent job, open agent view from your shell.[^commands.claude-code-subagents-view.agent_view]\n\n```sh\nclaude agents\n```\n\neach new prompt in agent view starts another session. to reply to an existing one, select its row and press [[Space]] first.[^4]\n\na conversation you move to the background keeps editing the same files. if you want a separate working copy, start a new session from agent view. in a regular git checkout, claude code normally gives that session its own worktree before it edits.[^4]"
+      "md": "**use a background session to free up your terminal.** after the first message, move the conversation to the background from the claude code prompt.[^commands.claude-code-subagents-view.background_session]\n\n```\n/bg\n```\n\nto see your background sessions or start an independent job, open [agent view](/guides/claude-code-agent-view) from your shell.[^commands.claude-code-subagents-view.agent_view]\n\n```sh\nclaude agents\n```\n\neach new prompt in agent view starts another session. to reply to an existing one, select its row and press [[Space]] first.[^4]\n\na conversation you move to the background keeps editing the same files. if you want a separate working copy, start a new session from agent view. in a regular git checkout, claude code normally gives that session its own worktree before it edits.[^4]"
     }
   ],
   "faq": [
@@ -129,44 +141,102 @@
     {
       "label": "anthropic on choosing how to run agents in parallel",
       "url": "https://code.claude.com/docs/en/agents",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on setting up and managing claude code agent teams",
       "url": "https://code.claude.com/docs/en/agent-teams",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on agent team token costs and usage estimates",
       "url": "https://code.claude.com/docs/en/costs",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on agent view and background sessions",
       "url": "https://code.claude.com/docs/en/agent-view",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on project and personal settings",
       "url": "https://code.claude.com/docs/en/settings",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on manual mode and edit approval",
       "url": "https://code.claude.com/docs/en/permission-modes",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on how named subagents send messages",
       "url": "https://code.claude.com/docs/en/sub-agents",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     }
   ],
-  "updated": "2026-12-28",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "route",
+      "at": "what's a good first prompt for a small team?",
+      "h": "what if the order key changes on retry?",
+      "items": [
+        {
+          "pic": "laptop",
+          "name": "first click",
+          "text": "the browser sends key a. the order is saved."
+        },
+        {
+          "pic": "clock",
+          "name": "timeout",
+          "text": "the receipt never reaches the browser. the buyer retries."
+        },
+        {
+          "pic": "server",
+          "name": "second request",
+          "text": "key b looks new to a server that only remembers key a."
+        }
+      ],
+      "note": "example only. look for another duplicate check before concluding that a second order went through."
+    },
+    {
+      "kind": "lanes",
+      "at": "why did a teammate edit files in manual mode?",
+      "h": "who decides when a teammate can start?",
+      "lanes": [
+        {
+          "mood": "go",
+          "h": "claude code",
+          "items": [
+            "teammate starts in plan mode",
+            "mode stays unchanged",
+            "plan passes automatically"
+          ]
+        },
+        {
+          "mood": "ask",
+          "h": "the lead",
+          "items": [
+            "you switch a running teammate into plan mode in the same terminal",
+            "the lead reviews that plan"
+          ]
+        },
+        {
+          "mood": "stop",
+          "h": "you",
+          "items": [
+            "a tool needs your permission",
+            "answer the prompt in the lead session"
+          ]
+        }
+      ],
+      "note": "a plan can pass without anyone asking you. a message from another teammate cannot approve a tool for you.[^2]"
+    }
+  ]
 }

@@ -335,7 +335,7 @@
     "agents.opencode",
     "plans.claude"
    ],
-   "reviewed": "2026-12-28",
+   "reviewed": "2026-12-30",
    "written": true
   },
   {
@@ -380,7 +380,7 @@
    "facts": [
     "commands.claude-code-update"
    ],
-   "reviewed": "2026-12-28",
+   "reviewed": "2026-12-30",
    "written": true
   },
   {
@@ -1108,7 +1108,7 @@
     "commands.claude-code-costs"
    ],
    "written": true,
-   "reviewed": "2026-12-28"
+   "reviewed": "2026-12-30"
   },
   {
    "order": 49,

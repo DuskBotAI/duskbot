@@ -171,10 +171,10 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
     // a page about how something is now stands on its feed: when that last answered, and whether the page can say something today. a
     // month or a notice is about the past and needs no fresh answer. a job that only reads the files judges by the moment it read them,
     // however long it runs. failed: it was asked in the last day and did not answer, which is not the same as nobody asked.
-    // refused: it may be us it does not answer, unlike a page that is gone
+    // refused: anything but a clear sign that the page is gone, as it may be us it does not answer
     heard(p) {
       const m = AT.exec(p); if (!m) return null; const s = byId.get(m[1]), q = s ? null : !m[2] && pairOf(m[1]), of = s ? (m[2] && /^\d{4}-/.test(m[2]) ? [] : [s]) : q ? [q.a, q.b] : []; if (!of.length) return null;
-      const t = polling ? now() : readAt, feeds = [...new Set(of.map((x) => x.src))].map((id) => { const f = book.meta.get(id), limit = FIVE.has(id) ? Math.max(20 * MIN, book.limitOf(id)) : book.limitOf(id); return { id, by: book.providerOf(id), at: f.okAt, fresh: Boolean(f.okAt) && t - f.okAt <= limit, failed: f.fails > 0 && t - f.triedAt < DAY, refused: /answered (?:403|429)|no answer in time|TIMEOUT|TIMEDOUT/i.test(f.error) }; });
+      const t = polling ? now() : readAt, feeds = [...new Set(of.map((x) => x.src))].map((id) => { const f = book.meta.get(id), limit = FIVE.has(id) ? Math.max(20 * MIN, book.limitOf(id)) : book.limitOf(id); return { id, by: book.providerOf(id), at: f.okAt, fresh: Boolean(f.okAt) && t - f.okAt <= limit, failed: f.fails > 0 && t - f.triedAt < DAY, refused: f.fails > 0 && !/answered (?:404|410)\b|ENOTFOUND/.test(f.error) }; });
       return { at: Math.min(...feeds.map((x) => x.at)), fresh: feeds.every((x) => x.fresh), feeds };
     },
     async start({ poll = true, alive = () => {} } = {}) {

@@ -8,6 +8,8 @@ import { IDLE_HTTP_SERVER } from "./due-timer.ts";
 export const MAX_WEBHOOK_BODY_BYTES = 256 * 1024;
 const statusErrorSchema = z.object({ status: z.number().int().optional() });
 const serverAddressSchema = z.object({ port: z.number().int().min(1).max(65_535) });
+const REQUEST_TIMEOUT_MS = 30_000;
+const HEADERS_TIMEOUT_MS = 10_000;
 
 export interface WebhookIngress {
   server: Server;
@@ -199,7 +201,14 @@ export async function listenWebhookIngress(
   const host = options.host ?? "127.0.0.1";
   const advertised = options.publicBaseUrl === undefined ? undefined : advertisedWebhookBase(options.publicBaseUrl);
   const handle = createWebhookIngressHandler(manager, options.claimRequest, options.door);
-  const server = createServer(IDLE_HTTP_SERVER, (req, res) => {
+  const server = createServer(
+    { ...IDLE_HTTP_SERVER, headersTimeout: HEADERS_TIMEOUT_MS },
+    (req, res) => {
+      res.setTimeout(REQUEST_TIMEOUT_MS, () => {
+        res.destroy(new Error("webhook request timeout"));
+      });
+    },
+  );
     handle(req, res).catch((error: unknown) => {
       console.error("webhooks: receiver failed", error);
       if (res.headersSent) res.destroy();

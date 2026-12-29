@@ -790,7 +790,7 @@
     "commands.openclaw-telegram",
     "commands.openclaw-gateway-errors"
    ],
-   "reviewed": "2026-12-28",
+   "reviewed": "2026-12-30",
    "written": true
   },
   {
@@ -929,7 +929,7 @@
     "commands.openclaw-system-requirements",
     "commands.openclaw-imessage"
    ],
-   "reviewed": "2026-12-28",
+   "reviewed": "2026-12-30",
    "written": true
   },
   {
@@ -1372,7 +1372,7 @@
     "commands.openclaw-browser-relay"
    ],
    "written": true,
-   "reviewed": "2026-12-28"
+   "reviewed": "2026-12-30"
   },
   {
    "order": 61,

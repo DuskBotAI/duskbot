@@ -54,7 +54,7 @@ export function robotsTxt(SITE_URL) {
 // grouped by what it is for. facts only: nothing in it is addressed to an assistant. pages are { address, title,
 // description, group }; an seo page that sits at the root is a guide
 const LLMS_FIRST = ['/facts', '/pricing', '/download', '/agents-when-laptop-closed', '/use-your-ai-subscription', '/alternatives/grok-bot'];
-const LLMS_FOLDERS = [['alternatives', 'alternatives and comparisons'], ['vs', 'alternatives and comparisons'], ['integrations', 'integrations'], ['use-cases', 'use cases'], ['for', 'use cases'], ['routines', 'routines to copy'], ['glossary', 'glossary'], ['tools', 'free tools']];
+const LLMS_FOLDERS = [['alternatives', 'alternatives and comparisons'], ['vs', 'alternatives and comparisons'], ['integrations', 'integrations'], ['mcp', 'mcp servers, one at a time'], ['use-cases', 'use cases'], ['for', 'use cases'], ['routines', 'routines to copy'], ['glossary', 'glossary'], ['tools', 'free tools']];
 const LEGAL = ['/terms', '/privacy', '/cookies', '/refunds', '/acceptable-use', '/subprocessors', '/license', '/security', '/delete-account'];
 export function llmsTxt(SITE_URL, pages) {
   const line = (p) => `- [${p.title}](${SITE_URL}${p.address})${p.description ? `: ${p.description}` : ''}`;

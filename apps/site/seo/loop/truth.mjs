@@ -8,13 +8,13 @@ import fs from 'node:fs';
 import { isIP } from 'node:net';
 import path from 'node:path';
 import { seoDir } from '../records.mjs';
-import { fact as shownFact, resolveFacts } from '../facts.mjs';
+import { fact as shownFact, resolveFacts, serverFacts } from '../facts.mjs';
 import { flat } from '../plans/read.mjs';
 import { daysBetween, omit } from './config.mjs';
 import { tokens } from './plan.mjs';
 import { BudgetSpent } from './state.mjs';
 
-const BOOKS = { agents: 'agents', products: 'products', models: 'models', 'commands-coding': 'commands', 'commands-assistants': 'commands', 'commands-claude': 'commands' };
+const BOOKS = { agents: 'agents', products: 'products', models: 'models', 'commands-coding': 'commands', 'commands-assistants': 'commands', 'commands-claude': 'commands', mcp: 'mcp' };
 export const FACT_FILES = [...Object.keys(BOOKS), 'lists'];
 const strings = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
 const bare = (u) => String(u).replace(/^https?:\/\/(?:www\.)?|#.*$|\/+$/g, '');
@@ -37,7 +37,8 @@ export const saveFacts = (books, files, dir = path.join(seoDir, 'facts')) => { f
 // the facts a record names itself, as written: {{agents.codex.sandbox}}, [^agents.codex.sandbox] and whole rows of them
 export function namesFacts(raw) {
   const out = new Set(), text = JSON.stringify(raw);
-  for (const [, ref] of text.matchAll(/(?:\{\{|\[\^)((?:products|models|agents|commands)\.[a-z0-9_.-]+)(?:\}\}|\])/g)) out.add(ref);
+  for (const [, ref] of text.matchAll(/(?:\{\{|\[\^)((?:products|models|agents|commands|mcp)\.[a-z0-9_.-]+)(?:\}\}|\])/g)) out.add(ref);
+  if (raw.server) for (const f of serverFacts(raw.server)) out.add(`mcp.${raw.server}.${f}`);
   const walk = (v) => { if (!v || typeof v !== 'object') return; if (typeof v.fact === 'string' && Array.isArray(v.of)) { const at = v.fact.indexOf('.'); for (const id of v.of) out.add(`${v.fact.slice(0, at)}.${id}.${v.fact.slice(at + 1)}`); } Object.values(v).forEach(walk); };
   walk(raw);
   return out;

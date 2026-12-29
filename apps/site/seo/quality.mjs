@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { sceneId } from './art/scene.mjs';
 import { HUBS } from './records.mjs';
+import { CLIENTS } from './mcp.mjs';
 import { bodyLinks, MIN_BODY_LINKS } from './links.mjs';
 
 // claims no page may make, whatever else it says: that an ai vendor endorses, approves or partners with dusk bot, or that
@@ -97,6 +98,7 @@ const NEEDS = {
   glossary: () => [],
   plan: (r) => [...(r.broken || []),r.sections?.length >= 3 || 'needs at least 3 sections', r.sections?.some((s) => s.show) || 'needs a table drawn from seo/facts/plans.json', r.sources?.length >= 1 || 'needs at least 1 source'],
   action: (r) => [r.uses?.length >= 3 || 'needs at least 3 uses', r.steps?.length >= 3 || 'needs at least 3 steps', r.watch?.length >= 2 || 'needs at least 2 limits', r.routine?.message?.length > 80 || 'the routine message is too short', /^\/integrations\/[a-z0-9-]+\/[a-z0-9-]+$/.test(r.path) || 'an action lives at /integrations/<app>/<action>'],
+  mcp: (r) => [!/no results|#:~:text/i.test(JSON.stringify([r.answer, r.first, r.sections, r.errors, r.apps, r.before, r.after, r.simpler, r.faq])) || 'says "no results", which the publish check reads as an empty page, or links to a text fragment', Object.values(r.apps || {}).every((v) => Object.keys(v).every((k) => CLIENTS.some(([id]) => id === k))) || 'apps names an app the setup does not have (seo/mcp.mjs)', Boolean(r.mcp) || 'needs a server from seo/facts/mcp.json', r.can?.rows?.length >= 3 || 'needs at least 3 rows of what it can read and change', r.first?.ask?.length > 30 || 'needs a safe first question', r.errors?.length >= 3 || 'needs at least 3 things that go wrong', r.simpler?.length > 80 || 'needs to say when a plain integration is simpler'],
   tool: (r) => [fs.existsSync(path.join(path.dirname(new URL(import.meta.url).pathname), 'tools', `${r.tool}.html`)) || `no seo/tools/${r.tool}.html`],
 };
 
@@ -140,7 +142,7 @@ export function checkPages({ rendered, records, site, TYPES, hubPages, check = f
     const bold = strayBold(html); if (bold) say(r, `shows raw ** marks: "${bold}"`);
     for (const msg of [...staleFacts(r), ...unsourcedClaims(r)]) { if (STALE_FACTS === 'fail') say(r, msg); else warnings.push(`${r.path}: ${msg}`); }
     const shown = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' '); if (/```/.test(shown.replace(/<pre[\s\S]*?<\/pre>/g, ' '))) say(r, 'shows raw ``` marks: a table cell holds `one line of code`, a code block goes in the text');
-    if (/\{\{\s*(?:products|models|agents|commands|plans)\./.test(shown)) say(r, 'shows a fact\'s name instead of its value');
+    if (/\{\{\s*(?:products|models|agents|commands|mcp|plans)\./.test(shown)) say(r, 'shows a fact\'s name instead of its value');
     if (r.saves) warnings.push(`${r.path}: carries "saves", which no page shows any more; delete the field`);
     if (/—/.test(html) || /—/.test(JSON.stringify(r))) say(r, 'has an em dash');
     const m = PLACEHOLDER.exec(text); if (m) say(r, `placeholder text: "${m[0]}"`);

@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 320,
+ "ready": 362,
  "pages": [
   {
    "order": 1,
@@ -8050,7 +8050,846 @@
    "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. answer by what they leave with: a finished hosted site (wix, squarespace, framer, hostinger or durable: read pages), a design file (figma make, google stitch), code you own (v0, lovable, claude, codex). table: price to put it on your own domain, can you export, what is really ai in it, edit by hand or only by prompt, free try. how to avoid the generic look: a copyable brief with real words, real photos, one reference and a ban list. what ai leaves undone: accessibility contrast, page speed, seo titles, form that really sends, privacy notice, with a free way to check each (lighthouse, wave). total first year cost sum for one builder using published prices incl. domain if published. when a template beats ai.",
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 235,
+   "page": "/guides/how-to-build-an-mcp-server",
+   "type": "guide",
+   "record": "seo/pages/guide/how-to-build-an-mcp-server.json",
+   "cluster": "mcp",
+   "search": "node js mcp server",
+   "volume": 720,
+   "difficulty": 3,
+   "ready": true,
+   "also": [
+    "how to build an mcp server 480/5",
+    "build mcp server"
+   ],
+   "must_have": "title and h1 must serve both 'how to build an mcp server' and 'node js mcp server'. plain javascript, one file, no build step, the current v2 packages (many tutorials still show the old @modelcontextprotocol/sdk). order: the four commands and the file that work, connect it to claude code and codex, look at it with the inspector, then the http version, then what to change to make it yours (tool names and descriptions, input schema, errors, read only first), what breaks it (console.log on stdout, relative paths, old package names), what a public server needs that this one does not have (sign-in, host and origin). say python has its own sdk, one line. OUR OWN RUN is in the sources: use those files exactly, letter for letter.",
+   "facts": [],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 236,
+   "page": "/guides/claude-desktop-mcp-servers",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-desktop-mcp-servers.json",
+   "cluster": "mcp",
+   "search": "claude desktop mcp server",
+   "volume": 320,
+   "difficulty": 10,
+   "ready": true,
+   "also": [
+    "claude desktop mcp 320/6",
+    "add mcp server to claude desktop 90/10"
+   ],
+   "must_have": "the thing that confuses people: three ways in (desktop extension, claude_desktop_config.json, custom connector) and which one fits. table of the three: what it is for, where it runs, who sees it, what it needs. then each way as short steps with the exact menu names of today and the file paths on mac, windows and linux, a valid json example with one local server, how to add a second, why a remote url in the json file is not the way, quit fully and reopen, where the logs are, the usual failures (npx not found, json comma, windows backslashes, relative path). what a local server can reach on the computer. free plan limit on custom connectors. it must not repeat /guides/claude-connectors (what connectors are) or /guides/claude-code-mcp-servers (the terminal tool).",
+   "facts": [],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 237,
+   "page": "/mcp/linear",
+   "type": "mcp",
+   "record": "seo/pages/mcp/linear.json",
+   "cluster": "mcp",
+   "search": "linear mcp",
+   "volume": 3600,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "linear mcp server 590/17"
+   ],
+   "must_have": "official address, sign-in, what it reads and changes, narrower access",
+   "facts": [
+    "mcp.linear"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 238,
+   "page": "/mcp/playwright",
+   "type": "mcp",
+   "record": "seo/pages/mcp/playwright.json",
+   "cluster": "mcp",
+   "search": "playwright mcp",
+   "volume": 14800,
+   "difficulty": 26,
+   "ready": true,
+   "also": [
+    "playwright mcp server 1600/33"
+   ],
+   "must_have": "the project now also points coding agents at playwright cli with skills: say plainly when the cli is the better pick. say what a browser profile keeps, and how --isolated and origin limits work, and that they are not a security boundary if the docs say so",
+   "facts": [
+    "mcp.playwright"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 239,
+   "page": "/mcp/figma",
+   "type": "mcp",
+   "record": "seo/pages/mcp/figma.json",
+   "cluster": "mcp",
+   "search": "figma mcp",
+   "volume": 9900,
+   "difficulty": 57,
+   "ready": true,
+   "also": [
+    "figma mcp server 2400/29"
+   ],
+   "must_have": "figma only lets listed clients connect; say which. seat and plan limits decide the choice. write-to-canvas if the docs have it",
+   "facts": [
+    "mcp.figma"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 240,
+   "page": "/mcp/blender",
+   "type": "mcp",
+   "record": "seo/pages/mcp/blender.json",
+   "cluster": "mcp",
+   "search": "blender mcp",
+   "volume": 8100,
+   "difficulty": 45,
+   "ready": true,
+   "also": [
+    "blender mcp server 880/14"
+   ],
+   "must_have": "two different things share the name: the blender lab server from blender.org and the community mcp for blender (ahujasid/blender-mcp). help the reader pick, set up the one the sources support best for these apps as the main connect, and explain the other in its own section. it runs python inside blender: say what that means",
+   "facts": [
+    "mcp.blender"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 241,
+   "page": "/mcp/chrome-devtools",
+   "type": "mcp",
+   "record": "seo/pages/mcp/chrome-devtools.json",
+   "cluster": "mcp",
+   "search": "chrome devtools mcp",
+   "volume": 4400,
+   "difficulty": 27,
+   "ready": true,
+   "also": [
+    "chrome devtools mcp server"
+   ],
+   "must_have": "usage statistics and the flag that stops them, crux lookups, --autoConnect or attaching to your real browser and its risk, slim mode. how it differs from playwright mcp",
+   "facts": [
+    "mcp.chrome-devtools"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 242,
+   "page": "/mcp/github",
+   "type": "mcp",
+   "record": "seo/pages/mcp/github.json",
+   "cluster": "mcp",
+   "search": "github mcp",
+   "volume": 6600,
+   "difficulty": 32,
+   "ready": true,
+   "also": [
+    "github mcp server 4400/40"
+   ],
+   "must_have": "the remote server's sign-in differs per app: claude code and codex need a token unless the docs say otherwise. read-only and toolset headers/paths. when the gh command line tool is simpler",
+   "facts": [
+    "mcp.github"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 243,
+   "page": "/mcp/notion",
+   "type": "mcp",
+   "record": "seo/pages/mcp/notion.json",
+   "cluster": "mcp",
+   "search": "notion mcp",
+   "volume": 3600,
+   "difficulty": 30,
+   "ready": true,
+   "also": [
+    "notion mcp server 720/28"
+   ],
+   "must_have": "hosted server acts with your whole access; the older local server with an integration token is the way to limit it to some pages, if the sources say so and still maintain it",
+   "facts": [
+    "mcp.notion"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 244,
+   "page": "/mcp/kubernetes",
+   "type": "mcp",
+   "record": "seo/pages/mcp/kubernetes.json",
+   "cluster": "mcp",
+   "search": "kubernetes mcp server",
+   "volume": 320,
+   "difficulty": 20,
+   "ready": true,
+   "also": [
+    "kubernetes mcp 320/22"
+   ],
+   "must_have": "not from the kubernetes project itself: say who makes it. --read-only, --disable-destructive, a service account of its own, secrets",
+   "facts": [
+    "mcp.kubernetes"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 245,
+   "page": "/mcp/okta",
+   "type": "mcp",
+   "record": "seo/pages/mcp/okta.json",
+   "cluster": "mcp",
+   "search": "okta mcp",
+   "volume": 390,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "okta mcp server 320/6"
+   ],
+   "must_have": "managed server and self-hosted open source one. it can change who gets into everything: least scopes first",
+   "facts": [
+    "mcp.okta"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 246,
+   "page": "/mcp/salesforce-dx",
+   "type": "mcp",
+   "record": "seo/pages/mcp/salesforce-dx.json",
+   "cluster": "mcp",
+   "search": "salesforce dx mcp server",
+   "volume": 390,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "salesforce dx mcp"
+   ],
+   "must_have": "the developer server from salesforcecli: orgs, metadata, apex tests, code analysis. toolsets, --orgs, sandbox or scratch org first, never DEFAULT_TARGET_ORG on production",
+   "facts": [
+    "mcp.salesforce-dx"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 247,
+   "page": "/mcp/slack",
+   "type": "mcp",
+   "record": "seo/pages/mcp/slack.json",
+   "cluster": "mcp",
+   "search": "slack mcp",
+   "volume": 4400,
+   "difficulty": 34,
+   "ready": true,
+   "also": [
+    "slack mcp server 1600/29"
+   ],
+   "must_have": "slack does not let any app register itself: say exactly which clients work out of the box and what others need (own slack app, client id)",
+   "facts": [
+    "mcp.slack"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 248,
+   "page": "/mcp/jira",
+   "type": "mcp",
+   "record": "seo/pages/mcp/jira.json",
+   "cluster": "mcp",
+   "search": "jira mcp",
+   "volume": 3600,
+   "difficulty": 31,
+   "ready": true,
+   "also": [
+    "jira mcp server 1600/26",
+    "atlassian mcp server 1600/49"
+   ],
+   "must_have": "one atlassian server covers jira, confluence and more. the /v1/sse address people still paste: say what happened to it. admins can block it, api token sign-in, rate limits per plan. jira data center is not covered if the docs say so",
+   "facts": [
+    "mcp.jira"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 249,
+   "page": "/mcp/unity",
+   "type": "mcp",
+   "record": "seo/pages/mcp/unity.json",
+   "cluster": "mcp",
+   "search": "unity mcp",
+   "volume": 2900,
+   "difficulty": 29,
+   "ready": true,
+   "also": [
+    "unity mcp server 390/22"
+   ],
+   "must_have": "unity's own docs now describe the unity cli as the replacement for the in-editor mcp server: lead with what is current, then the package server and the community coplay one. pick as main connect the one the sources show with an exact command for these apps",
+   "facts": [
+    "mcp.unity"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 250,
+   "page": "/mcp/obsidian",
+   "type": "mcp",
+   "record": "seo/pages/mcp/obsidian.json",
+   "cluster": "mcp",
+   "search": "obsidian mcp",
+   "volume": 2900,
+   "difficulty": 16,
+   "ready": true,
+   "also": [
+    "obsidian mcp server 590/21"
+   ],
+   "must_have": "no official server from obsidian that the sources show: say so plainly and say which kind of route fits (vault files directly, local rest api plugin, obsidian cli). a vault is a folder of markdown, so the plain route is often to open the folder",
+   "facts": [
+    "mcp.obsidian"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 251,
+   "page": "/mcp/terraform",
+   "type": "mcp",
+   "record": "seo/pages/mcp/terraform.json",
+   "cluster": "mcp",
+   "search": "terraform mcp server",
+   "volume": 390,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "terraform mcp 390/14"
+   ],
+   "must_have": "docker, public registry without a token, hcp terraform with one, ENABLE_TF_OPERATIONS and what it lets the ai do",
+   "facts": [
+    "mcp.terraform"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 252,
+   "page": "/mcp/godot",
+   "type": "mcp",
+   "record": "seo/pages/mcp/godot.json",
+   "cluster": "mcp",
+   "search": "godot mcp",
+   "volume": 2400,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "godot mcp server 390/3"
+   ],
+   "must_have": "community only. godot has no server of its own that the sources show",
+   "facts": [
+    "mcp.godot"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 253,
+   "page": "/mcp/context7",
+   "type": "mcp",
+   "record": "seo/pages/mcp/context7.json",
+   "cluster": "mcp",
+   "search": "context7 mcp",
+   "volume": 2400,
+   "difficulty": 26,
+   "ready": true,
+   "also": [
+    "context7 mcp server 720/38"
+   ],
+   "must_have": "what is sent to them, the free limits without a key, private repos cost, the cli plus skills route",
+   "facts": [
+    "mcp.context7"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 254,
+   "page": "/mcp/sharepoint",
+   "type": "mcp",
+   "record": "seo/pages/mcp/sharepoint.json",
+   "cluster": "mcp",
+   "search": "sharepoint mcp",
+   "volume": 720,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "sharepoint mcp server 320/8"
+   ],
+   "must_have": "microsoft's work iq sharepoint server is a preview: licence, admin consent, address pattern with tenant. claude's microsoft 365 connector as the plain route: verify",
+   "facts": [
+    "mcp.sharepoint"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 255,
+   "page": "/mcp/microsoft-learn",
+   "type": "mcp",
+   "record": "seo/pages/mcp/microsoft-learn.json",
+   "cluster": "mcp",
+   "search": "microsoft learn mcp server",
+   "volume": 480,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "microsoft learn mcp 320/29"
+   ],
+   "must_have": "open, free, no sign-in, read only",
+   "facts": [
+    "mcp.microsoft-learn"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 256,
+   "page": "/mcp/supabase",
+   "type": "mcp",
+   "record": "seo/pages/mcp/supabase.json",
+   "cluster": "mcp",
+   "search": "supabase mcp",
+   "volume": 2900,
+   "difficulty": 27,
+   "ready": true,
+   "also": [
+    "supabase mcp server 390/15"
+   ],
+   "must_have": "project_ref and read_only in the address, prompt injection from rows, never on production: use what the docs say",
+   "facts": [
+    "mcp.supabase"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 257,
+   "page": "/mcp/salesforce",
+   "type": "mcp",
+   "record": "seo/pages/mcp/salesforce.json",
+   "cluster": "mcp",
+   "search": "salesforce mcp",
+   "volume": 2400,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "salesforce mcp server 720/11"
+   ],
+   "must_have": "hosted servers for org data. sister page /mcp/salesforce-dx covers the developer server: one line that says which is which. the exact address pattern, the external client app, editions",
+   "facts": [
+    "mcp.salesforce"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 258,
+   "page": "/mcp/zapier",
+   "type": "mcp",
+   "record": "seo/pages/mcp/zapier.json",
+   "cluster": "mcp",
+   "search": "zapier mcp",
+   "volume": 2400,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "zapier mcp server 320/8"
+   ],
+   "must_have": "tasks each call uses is the thing that decides it: state the count from zapier's docs. the address people get is per server or shared: use the docs",
+   "facts": [
+    "mcp.zapier"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 259,
+   "page": "/mcp/linkedin",
+   "type": "mcp",
+   "record": "seo/pages/mcp/linkedin.json",
+   "cluster": "mcp",
+   "search": "linkedin mcp",
+   "volume": 1900,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "linkedin mcp server 590/8"
+   ],
+   "must_have": "no official server that the sources show. the community one signs in as you in a browser and linkedin's own help page on automated tools forbids that kind of tool: the risk to the account comes before the setup. never help anyone get round limits or detection",
+   "facts": [
+    "mcp.linkedin"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 260,
+   "page": "/mcp/grafana",
+   "type": "mcp",
+   "record": "seo/pages/mcp/grafana.json",
+   "cluster": "mcp",
+   "search": "grafana mcp",
+   "volume": 1900,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "grafana mcp server 590/7"
+   ],
+   "must_have": "the cloud hosted server and the local one for self-hosted grafana. --disable-write, rbac, service account token",
+   "facts": [
+    "mcp.grafana"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 261,
+   "page": "/mcp/splunk",
+   "type": "mcp",
+   "record": "seo/pages/mcp/splunk.json",
+   "cluster": "mcp",
+   "search": "splunk mcp",
+   "volume": 880,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "splunk mcp server 720/7"
+   ],
+   "must_have": "an app from splunkbase on your own instance, encrypted token, roles and capabilities, the address pattern",
+   "facts": [
+    "mcp.splunk"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 262,
+   "page": "/mcp/filesystem",
+   "type": "mcp",
+   "record": "seo/pages/mcp/filesystem.json",
+   "cluster": "mcp",
+   "search": "filesystem mcp server",
+   "volume": 880,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "filesystem mcp 590/16"
+   ],
+   "must_have": "claude code, codex and cursor already read files, so this is mostly for claude desktop: say that early. pin the version, node version, windows paths, what allowed folders and roots mean",
+   "facts": [
+    "mcp.filesystem"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 263,
+   "page": "/mcp/stripe",
+   "type": "mcp",
+   "record": "seo/pages/mcp/stripe.json",
+   "cluster": "mcp",
+   "search": "stripe mcp",
+   "volume": 1300,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "stripe mcp server 260/6"
+   ],
+   "must_have": "money moves here: refunds and invoices. restricted keys, test mode or sandbox first, admins",
+   "facts": [
+    "mcp.stripe"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 264,
+   "page": "/mcp/power-bi",
+   "type": "mcp",
+   "record": "seo/pages/mcp/power-bi.json",
+   "cluster": "mcp",
+   "search": "power bi mcp",
+   "volume": 590,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "power bi mcp server 480/15"
+   ],
+   "must_have": "two servers: the remote one that asks questions of a semantic model, the local modeling one that changes models. which fits which app, tenant setting",
+   "facts": [
+    "mcp.power-bi"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 265,
+   "page": "/mcp/servicenow",
+   "type": "mcp",
+   "record": "seo/pages/mcp/servicenow.json",
+   "cluster": "mcp",
+   "search": "servicenow mcp",
+   "volume": 880,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "servicenow mcp server 590/21"
+   ],
+   "must_have": "mcp server console: release needed, roles, the address pattern on your own instance, oauth client, licence or assists. an admin does this",
+   "facts": [
+    "mcp.servicenow"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 266,
+   "page": "/mcp/postgres",
+   "type": "mcp",
+   "record": "seo/pages/mcp/postgres.json",
+   "cluster": "mcp",
+   "search": "postgres mcp",
+   "volume": 1000,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "postgres mcp server 480/18"
+   ],
+   "must_have": "the original reference server is archived with a known hole: say so. pick a maintained one, show read-only done in the database with a read-only role, not only in the server. a short sql block to create that role is useful (standard postgres, cite postgresql.org docs)",
+   "facts": [
+    "mcp.postgres"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 267,
+   "page": "/mcp/google-drive",
+   "type": "mcp",
+   "record": "seo/pages/mcp/google-drive.json",
+   "cluster": "mcp",
+   "search": "google drive mcp",
+   "volume": 1300,
+   "difficulty": 47,
+   "ready": true,
+   "also": [
+    "google drive mcp server 320/59"
+   ],
+   "must_have": "google's own drive server. must not repeat /mcp/gmail: center it on files, sharing rights, which file types it reads",
+   "facts": [
+    "mcp.google-drive"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 268,
+   "page": "/mcp/azure-devops",
+   "type": "mcp",
+   "record": "seo/pages/mcp/azure-devops.json",
+   "cluster": "mcp",
+   "search": "azure devops mcp",
+   "volume": 1300,
+   "difficulty": 31,
+   "ready": true,
+   "also": [
+    "azure devops mcp server 320/17"
+   ],
+   "must_have": "remote server with organisation in the address, which clients entra id lets in today, the local npx server for the rest. pick as main connect the one that works for most of these apps today by the sources",
+   "facts": [
+    "mcp.azure-devops"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 269,
+   "page": "/mcp/gong",
+   "type": "mcp",
+   "record": "seo/pages/mcp/gong.json",
+   "cluster": "mcp",
+   "search": "gong mcp",
+   "volume": 1000,
+   "difficulty": 10,
+   "ready": true,
+   "also": [
+    "gong mcp server 390/20"
+   ],
+   "must_have": "the direction confuses people: gong as a server that other ai apps use, and gong using other servers. admin setup, credits",
+   "facts": [
+    "mcp.gong"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 270,
+   "page": "/guides/best-mcp-servers",
+   "type": "guide",
+   "record": "seo/pages/guide/best-mcp-servers.json",
+   "cluster": "mcp",
+   "search": "best mcp servers",
+   "volume": 720,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "best mcp server 720/1",
+    "mcp servers 60500/66",
+    "mcp server list 590/67"
+   ],
+   "must_have": "a choice, not a directory: the directory is /mcp and must be linked. title like 'Best MCP servers by job'. one table of 10 to 14 rows, one per job (look up library docs, fix a web page in a browser, read issues, answer from a design, look at errors, ask a database, search company notes, and so on): the server, who makes it, how you sign in, how to keep it to reading. link every server to its page /mcp/<id>. pick from FACTS only. say how they were chosen in a short section: made or run by the product's own maker where there is one, can be held to reading or to one project, says what it changes, works in claude, claude code, codex and cursor. say plainly that this comes from the makers' docs and repositories read on 29 december 2026, that we did not run them, and that we make an app that uses mcp servers (dusk bot), once. then: three to start with that need no account; which to leave until you know what they can change (payments, sign-in rules, production databases); how many to add at once and why (tool names take context); when the best server is none. community-made ones are named as such. cite facts by name: [^mcp.linear.read_only] cites, {{mcp.linear.sign_in}} prints a value. 700 to 1000 words. do not copy the wording of the pages.",
+   "facts": [],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 271,
+   "page": "/mcp/sentry",
+   "type": "mcp",
+   "record": "seo/pages/mcp/sentry.json",
+   "cluster": "mcp",
+   "search": "sentry mcp",
+   "volume": 1600,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "sentry mcp server 320/21"
+   ],
+   "must_have": "org and project in the address path, seer costs, stdio for self-hosted",
+   "facts": [
+    "mcp.sentry"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 272,
+   "page": "/mcp/home-assistant",
+   "type": "mcp",
+   "record": "seo/pages/mcp/home-assistant.json",
+   "cluster": "mcp",
+   "search": "home assistant mcp",
+   "volume": 1300,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "home assistant mcp server 480/16"
+   ],
+   "must_have": "the built-in integration at /api/mcp and the community ha-mcp. only exposed entities. your address is your own, so claude on the web needs it reachable from the internet: say the risk",
+   "facts": [
+    "mcp.home-assistant"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 273,
+   "page": "/mcp/gmail",
+   "type": "mcp",
+   "record": "seo/pages/mcp/gmail.json",
+   "cluster": "mcp",
+   "search": "gmail mcp",
+   "volume": 1600,
+   "difficulty": 21,
+   "ready": true,
+   "also": [
+    "gmail mcp server 590/21"
+   ],
+   "must_have": "google's own gmail server: whether it can send, preview or not, the google cloud project and oauth client it needs. claude's own gmail connector is the plain route: verify",
+   "facts": [
+    "mcp.gmail"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 274,
+   "page": "/mcp/zendesk",
+   "type": "mcp",
+   "record": "seo/pages/mcp/zendesk.json",
+   "cluster": "mcp",
+   "search": "zendesk mcp",
+   "volume": 880,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "zendesk mcp server 390/1"
+   ],
+   "must_have": "zendesk's own server is in an early access program by the sources: who can get in, and what to use meanwhile",
+   "facts": [
+    "mcp.zendesk"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 275,
+   "page": "/mcp/tableau",
+   "type": "mcp",
+   "record": "seo/pages/mcp/tableau.json",
+   "cluster": "mcp",
+   "search": "tableau mcp",
+   "volume": 1300,
+   "difficulty": 20,
+   "ready": true,
+   "also": [
+    "tableau mcp server 390/17"
+   ],
+   "must_have": "personal access token, cloud and server versions, the hosted one if the docs show one",
+   "facts": [
+    "mcp.tableau"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 276,
+   "page": "/mcp/databricks",
+   "type": "mcp",
+   "record": "seo/pages/mcp/databricks.json",
+   "cluster": "mcp",
+   "search": "databricks mcp",
+   "volume": 1000,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "databricks mcp server 480/14"
+   ],
+   "must_have": "managed servers: addresses per service (genie, sql, unity catalog functions, vector search). which ones write. billing",
+   "facts": [
+    "mcp.databricks"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 321
+ "written": 363
 }

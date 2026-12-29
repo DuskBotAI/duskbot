@@ -9,7 +9,7 @@ import { hostOf, onSite } from './nimble.mjs';
 import { later } from './ship.mjs';
 
 const EXAMPLE = { pillar: 'pillar/agents-when-laptop-closed', guide: 'guide/is-it-safe-to-let-ai-control-your-computer', alternative: 'alternative/openclaw', comparison: 'comparison/openclaw-vs-hermes-agent', integration: 'integration/gmail', 'use-case': 'use-case/email-triage',
-  role: 'role/founders', routine: 'routine/weekly-calendar-preview', glossary: 'glossary/always-on-ai-agent', tool: 'tool/always-on-cost', action: 'action/gmail-create-email-draft' };
+  role: 'role/founders', routine: 'routine/weekly-calendar-preview', glossary: 'glossary/always-on-ai-agent', mcp: 'mcp/linear', tool: 'tool/always-on-cost', action: 'action/gmail-create-email-draft' };
 const brief = (name) => fs.readFileSync(path.join(seoDir, 'loop', 'briefs', `${name}.md`), 'utf8');
 const json = (v) => JSON.stringify(v, null, 2) + '\n';
 const REPAIRS = 2;

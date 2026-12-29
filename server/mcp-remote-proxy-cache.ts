@@ -7,6 +7,7 @@ import { McpRpcError } from "./mcp-http.ts";
 
 type Json = Record<string, unknown>;
 type Metadata = { initialize: Json; pages: Record<string, Json> };
+type SharedRead = { result: Promise<unknown>; stop: AbortController; callers: number };
 const record = (value: unknown): value is Json => !!value && typeof value === "object" && !Array.isArray(value);
 const cursorKey = (params: unknown) => JSON.stringify(record(params) ? params.cursor ?? null : null);
 const nextCursor = (page: Json) => page.nextCursor === undefined || page.nextCursor === null || page.nextCursor === "" ? undefined : page.nextCursor;
@@ -47,11 +48,21 @@ function unknownTool(value: unknown): boolean {
   return typeof text === "string" && /unknown[ _-]*tool|tool[^\n]{0,120}(?:not found|does not exist|not exist|unknown)|no such tool/i.test(text);
 }
 
+function untilAborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const abort = () => reject(new Error("aborted"));
+    signal.addEventListener("abort", abort, { once: true });
+    void promise.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+    if (signal.aborted) abort();
+  });
+}
+
 export class RemoteMcpMetadataCache {
   private saved?: Metadata;
   private liveInitialize?: Promise<unknown>;
   private initializeResult?: Json;
   private pages: Record<string, Json> = {};
+  private readonly reads = new Map<string, SharedRead>();
   private refreshing?: Promise<void>;
   private generation = 0;
   private readonly file?: string;
@@ -83,6 +94,7 @@ export class RemoteMcpMetadataCache {
     this.generation += 1;
     this.saved = undefined;
     this.pages = {};
+    this.reads.clear();
     if (this.file) try { unlinkSync(this.file); } catch {}
     this.changed();
   }
@@ -118,7 +130,7 @@ export class RemoteMcpMetadataCache {
       for (let count = 0; count < 100; count += 1) {
         const params = cursor === undefined ? {} : { cursor };
         const key = cursorKey(params);
-        if (Object.hasOwn(pages, key)) return;
+        if (Object.hasOwn(pages, key) || generation !== this.generation) return;
         const page = await this.requestUpstream("tools/list", params, signal);
         if (!record(page) || !Array.isArray(page.tools)) return;
         pages[key] = page;
@@ -135,28 +147,48 @@ export class RemoteMcpMetadataCache {
     void work.catch(() => {}).finally(() => { if (this.refreshing === work) this.refreshing = undefined; });
   }
 
+  private async list(params: unknown, signal: AbortSignal): Promise<unknown> {
+    const generation = this.generation;
+    const result = await this.requestUpstream("tools/list", params, signal);
+    if (!signal.aborted && record(result) && Array.isArray(result.tools) && generation === this.generation) {
+      this.pages[cursorKey(params)] = result;
+      const value = { initialize: this.initializeResult, pages: this.pages };
+      if (complete(value)) this.save(value);
+    }
+    return result;
+  }
+
+  /** Each caller keeps its own deadline and cancellation; the upstream read is cancelled when the last one leaves. */
+  private async listShared(params: unknown, signal: AbortSignal): Promise<unknown> {
+    const key = JSON.stringify(params ?? {});
+    let read = this.reads.get(key);
+    if (!read) {
+      const stop = new AbortController();
+      read = { result: this.list(params, stop.signal), stop, callers: 0 };
+      this.reads.set(key, read);
+    }
+    read.callers += 1;
+    try { return await untilAborted(read.result, signal); }
+    finally {
+      read.callers -= 1;
+      if (read.callers === 0) {
+        if (this.reads.get(key) === read) this.reads.delete(key);
+        read.stop.abort();
+      }
+    }
+  }
+
   async request(method: string, params: unknown, signal: AbortSignal): Promise<unknown> {
     if (method === "initialize" && this.saved) { this.refresh(); return this.saved.initialize; }
     if (method === "tools/list" && this.saved && Object.hasOwn(this.saved.pages, cursorKey(params))) {
       return this.saved.pages[cursorKey(params)];
     }
-    const live = this.live();
-    const initialize = await new Promise<unknown>((resolve, reject) => {
-      const abort = () => reject(new Error("aborted"));
-      signal.addEventListener("abort", abort, { once: true });
-      void live.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
-      if (signal.aborted) abort();
-    });
+    const initialize = await untilAborted(this.live(), signal);
     if (signal.aborted) throw new Error("aborted");
     if (method === "initialize") return initialize;
-    const generation = this.generation;
+    if (method === "tools/list") return this.listShared(params, signal);
     try {
       const result = await this.requestUpstream(method, params, signal);
-      if (method === "tools/list" && record(result) && Array.isArray(result.tools) && generation === this.generation) {
-        this.pages[cursorKey(params)] = result;
-        const value = { initialize: this.initializeResult, pages: this.pages };
-        if (complete(value)) this.save(value);
-      }
       if (method === "tools/call" && unknownTool(result)) this.invalidate();
       return result;
     } catch (error) {

@@ -102,6 +102,20 @@ describe("remote MCP metadata across turns", () => {
     expect(readFileSync(f.file, "utf8")).not.toContain("Bearer fixture-one");
   });
 
+  it("answers concurrent cold tools/list requests from one upstream read", async () => {
+    const f = await fixture();
+    const turn = f.start();
+    await turn.request("initialize");
+    f.block();
+    const reads = Array.from({ length: 4 }, () => turn.request("tools/list"));
+    // Requests are handled in order, so an answered ping proves all four reads were taken.
+    await turn.request("ping");
+    await expect.poll(() => f.lists).toBeGreaterThan(0);
+    f.release();
+    expect((await Promise.all(reads)).map(reply => reply.result.tools)).toEqual(reads.map(() => [tool("old")]));
+    expect(f.lists).toBe(1);
+  });
+
   it.each(["auth", "url", "transport"] as const)("invalidates on a %s config change", async (change) => {
     const f = await fixture();
     await warm(f);

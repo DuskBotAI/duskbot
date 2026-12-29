@@ -129,3 +129,115 @@ describe("remote MCP disk metadata", () => {
     expect(remoteMcpCacheDirectory(directory, home)).toBe(directory);
   });
 });
+
+describe("concurrent remote MCP tool reads", () => {
+  function cold() {
+    const directory = mkdtempSync(join(tmpdir(), "dusk-mcp-metadata-"));
+    homes.push(directory);
+    const reads: { params: unknown; signal: AbortSignal; resolve(value: unknown): void; reject(error: Error): void }[] = [];
+    const upstream = vi.fn((_method: string, params: unknown, signal: AbortSignal) =>
+      new Promise<unknown>((resolve, reject) => { reads.push({ params, signal, resolve, reject }); }));
+    const cache = new RemoteMcpMetadataCache({ directory, spec, handshake: {}, closed: signal, initialize: async () => initialize, request: upstream, changed: vi.fn() });
+    return { cache, reads, upstream };
+  }
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+
+  it("sends equal cold reads upstream once", async () => {
+    const f = cold();
+    const answers = [undefined, {}, {}, {}].map(params => f.cache.request("tools/list", params, signal));
+    await settle();
+    expect(f.reads).toHaveLength(1);
+    f.reads[0]!.resolve(listed("one"));
+    expect(await Promise.all(answers)).toEqual(answers.map(() => listed("one")));
+    expect(await request(f.cache, "tools/list")).toEqual(listed("one"));
+    expect(f.reads).toHaveLength(1);
+  });
+
+  it("keeps different cursors, request metadata and tool calls apart", async () => {
+    const f = cold();
+    const all = [{}, { cursor: "a" }, { cursor: "b" }, { _meta: { progressToken: 1 } }, { _meta: { progressToken: 2 } }].map(params => request(f.cache, "tools/list", params));
+    all.push(request(f.cache, "tools/call", { name: "one" }), request(f.cache, "tools/call", { name: "one" }));
+    await settle();
+    expect(f.reads).toHaveLength(7);
+    for (const read of f.reads) read.resolve(listed("one"));
+    await Promise.all(all);
+  });
+
+  it("stops one caller at its own cancellation while the others keep the read", async () => {
+    const f = cold();
+    const first = new AbortController();
+    const cancelled = f.cache.request("tools/list", {}, first.signal);
+    const kept = request(f.cache, "tools/list");
+    await settle();
+    first.abort();
+    await expect(cancelled).rejects.toThrow("aborted");
+    expect(f.reads).toHaveLength(1);
+    expect(f.reads[0]!.signal.aborted).toBe(false);
+    f.reads[0]!.resolve(listed("one"));
+    expect(await kept).toEqual(listed("one"));
+  });
+
+  it.each(["reject", "resolve"])("ignores a late %s after the last caller leaves and a new read starts", async (ending) => {
+    const f = cold();
+    const callers = [new AbortController(), new AbortController()];
+    const cancelled = callers.map(caller => f.cache.request("tools/list", {}, caller.signal).catch((error: Error) => error.message));
+    await settle();
+    for (const caller of callers) caller.abort();
+    expect(await Promise.all(cancelled)).toEqual(["aborted", "aborted"]);
+    expect(f.reads.map(read => read.signal.aborted)).toEqual([true]);
+    const next = request(f.cache, "tools/list");
+    await settle();
+    expect(f.reads).toHaveLength(2);
+    if (ending === "reject") f.reads[0]!.reject(new Error("late abort"));
+    else f.reads[0]!.resolve(listed("stale"));
+    await settle();
+    const joined = request(f.cache, "tools/list");
+    await settle();
+    expect(f.reads).toHaveLength(2);
+    f.reads[1]!.resolve(listed("two"));
+    expect(await Promise.all([next, joined])).toEqual([listed("two"), listed("two")]);
+  });
+
+  it("gives every caller the failure and does not keep it", async () => {
+    const f = cold();
+    const failed = [request(f.cache, "tools/list"), request(f.cache, "tools/list")].map(read => read.catch((error: Error) => error.message));
+    await settle();
+    expect(f.reads).toHaveLength(1);
+    f.reads[0]!.reject(new Error("offline"));
+    expect(await Promise.all(failed)).toEqual(["offline", "offline"]);
+    const retry = request(f.cache, "tools/list");
+    await settle();
+    expect(f.reads).toHaveLength(2);
+    f.reads[1]!.resolve(listed("back"));
+    expect(await retry).toEqual(listed("back"));
+  });
+
+  it("never joins a read that started before an invalidation", async () => {
+    const f = cold();
+    const before = request(f.cache, "tools/list");
+    await settle();
+    f.cache.invalidate();
+    const after = request(f.cache, "tools/list");
+    await settle();
+    expect(f.reads).toHaveLength(2);
+    f.reads[1]!.resolve(listed("new"));
+    expect(await after).toEqual(listed("new"));
+    f.reads[0]!.resolve(listed("old"));
+    await before;
+    expect(await request(f.cache, "tools/list")).toEqual(listed("new"));
+  });
+
+  it("stops a background refresh at the page where it was invalidated", async () => {
+    const f = await fixture();
+    const gate = deferred();
+    let refreshed = 0;
+    f.upstream.request.mockImplementation(async () => { refreshed += 1; await gate.promise; return { ...listed("obsolete"), nextCursor: `page${refreshed}` }; });
+    const turn = f.open();
+    await request(turn, "initialize");
+    await expect.poll(() => refreshed).toBe(1);
+    turn.invalidate();
+    gate.resolve();
+    await settle();
+    expect(refreshed).toBe(1);
+  });
+});

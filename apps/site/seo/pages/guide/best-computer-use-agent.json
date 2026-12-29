@@ -14,13 +14,13 @@
     "best computer use agents",
     "desktop ai agent"
   ],
-  "answer": "for your own mac or windows pc, pick claude pro at $20 a month. it asks before it uses each app. gemini costs $0 on an apple silicon mac, so far in the us, india, japan and korea. if the work is all websites, chatgpt plus can use a browser on a separate computer. grok bot has its own cloud computer, from $30 a month. for open source, choose browser use for chrome or agent s for whole desktops.",
-  "updated": "2026-12-28",
+  "answer": "choose claude cowork on pro ({{plans.claude.pro.month}} a month) to use approved apps on your mac or windows pc.[^1][^2] for an ai agent with its own computer, choose dusk bot on dusk cloud plus ($20 monthly for personal use) or grok bot on the x subscription’s premium plan ({{plans.grok.premium.month}} monthly).[^20][^38] each dusk bot gets a desktop. paid ai usage costs extra.[^19][^37] grok bot shares files and logins across bots.[^8]",
+  "updated": "2026-12-30",
   "voice": 2,
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "computer-use",
@@ -52,7 +52,7 @@
   },
   "table": {
     "h": "which computer use agent fits my job?",
-    "intro": "a [computer use agent](/glossary/computer-use-agent) reads a screen, clicks and types for you. our picks come from the makers' docs and prices on 28 december 2026. we chose by published prices, features and limits, and did not run them side by side. we make dusk bot.",
+    "intro": "a [computer use agent](/glossary/computer-use-agent) reads a screen, clicks and types for you. we compared the makers’ prices and limits from 28 to 30 december 2026. we didn’t run the apps side by side. we make dusk bot, a desktop app for running ai bots.",
     "cols": [
       "agent",
       "whose computer?",
@@ -66,7 +66,7 @@
         "cells": [
           "your windows pc or mac with macos 14+",
           "approved desktop apps, plus separate tools for websites",
-          "pro costs $20 a month",
+          "pro costs {{plans.claude.pro.month}} a month",
           "direct screen control leaves browser windows read-only"
         ],
         "src": [
@@ -94,13 +94,14 @@
         "cells": [
           "a cloud computer or, with computer use, your mac or windows pc",
           "websites in the cloud, local apps in supported regions",
-          "cloud browser on eligible plus accounts ($20 a month)",
+          "cloud browser on eligible plus accounts ({{plans.chatgpt.plus.month}} a month)",
           "cloud sign-ins are separate. some sites block access"
         ],
         "src": [
           6,
           7,
-          25
+          25,
+          36
         ]
       },
       {
@@ -108,12 +109,13 @@
         "cells": [
           "one cloud computer per account, with shared files and logins",
           "desktop apps and websites, with a separate screen per bot",
-          "premium costs $30 a month. extra usage needs prepaid credit",
+          "the x subscription’s premium plan costs {{plans.grok.premium.month}} a month. extra usage needs prepaid credit",
           "shares a weekly limit with grok build and the grok apps"
         ],
         "src": [
           8,
-          9
+          9,
+          38
         ]
       },
       {
@@ -175,13 +177,15 @@
         "cells": [
           "a cloud computer",
           "a desktop and browser per bot, with your choice of model",
-          "plus $20/month for personal use. models included, [paid ai usage](/docs/account-and-billing) billed separately",
-          "plus limits how many desktops can run at the same time"
+          "plus $20/month for personal use. free models included, paid ai usage separate",
+          "work needs a licence. pro includes one for $50/month"
         ],
         "src": [
           19,
           20,
-          21
+          21,
+          37,
+          39
         ]
       }
     ]
@@ -189,27 +193,31 @@
   "sections": [
     {
       "h": "do i need a browser agent or a desktop ai agent?",
-      "md": "start with the last step. chatgpt's cloud browser can look up a parcel on a supported courier site.[^6] if the delivery date goes into a dispatch app installed only on your pc, the agent needs access to that pc too.\n\nclaude can type the date into an approved desktop app. direct screen control gives it read-only access to browser windows.[^1] to enter a tracking number on the courier's site, cowork can use its built-in browser.[^30]\n\nyou must be at least 18 and in a supported country or territory to use claude cowork on pro.[^35]\n\ncowork on pro saves sessions and task files in anthropic's cloud. whether chats train its models follows your privacy setting.[^33]"
+      "md": "**choose a browser agent if the whole job ends on a website.** chatgpt's cloud browser can look up a parcel on a supported courier site.[^6] if the delivery date goes into a dispatch app installed only on your pc, the agent needs access to that pc too.\n\nclaude can type the date into an approved desktop app. direct screen control gives it read-only access to browser windows.[^1] to enter a tracking number on the courier's site, cowork can use its built-in browser.[^30]\n\nyou must be at least 18 and in a supported country or territory to use claude cowork on pro.[^35]\n\ncowork on pro saves sessions and task files in anthropic's cloud. whether chats train its models follows your privacy setting.[^33]"
+    },
+    {
+      "h": "which ai agents have their own computer?",
+      "md": "**grok bot and dusk bot on dusk cloud both have desktops separate from your laptop.**[^8][^19] for websites alone, chatgpt plus has a cloud browser on eligible accounts.[^6] a background window on your mac still needs that mac.[^1]\n\n| if you close the laptop during a parcel lookup | what happens next? |\n| --- | --- |\n| claude using a local dispatch app | the computer must stay on. background windows on a mac still use that machine.[^1] |\n| chatgpt using the courier’s site | the cloud browser can keep working. it pauses for sign-in or confirmation.[^6] |\n| grok bot using the courier’s account | cloud work continues. other bots on your account can use that login too.[^8] |\n| dusk bot reading a folder you shared with dusk cloud | the bot can read the cloud copy. updates to that copy wait until your computer is on.[^20] |\n\nif you add a tracking number to a file on your laptop and leave before it syncs, a cloud bot could miss that parcel. open the copy the bot will use and look for the last row before closing the lid.\n\nthe same distinction matters for [a job that starts while you’re away](/agents-when-laptop-closed). a server can run the job on time and still read yesterday’s file."
     },
     {
       "h": "how good are computer use agents at long tasks?",
-      "md": "claude opus 5 at maximum reasoning led the official osworld 2.1 full-set results. it scored 44.33% for full completion.[^24] super powers ai with gemini neon led the self-reported results on that measure at 55.34%. it passed 57 of the 103 tasks scored.[^24]\n\nclaude fable 5's 86.0% came from a different test. its 31 july 2026 run covered 358 tasks and led the general models on the osworld-verified leaderboard. an agentic framework, intelligence-indeed agent, scored higher at 90.2%.[^22] osworld 2.0 introduced 108 long tasks with a median human completion time of about 1.6 hours each.[^23]\n\nthese scores describe specific runs. they don't rate the desktop apps. for a month's worth of parcels, ask for a date or a blank beside each tracking number. a total won't tell you which parcel the agent missed."
+      "md": "**the best official osworld 2.1 full-set result was 44.33% for complete tasks as of 30 december 2026.** claude opus 5 achieved it at maximum reasoning. super powers ai with gemini neon led the self-reported results at 55.34%, or 57 of 103 tasks.[^24]\n\nclaude fable 5's 86.0% came from a different test. it led the general models on the osworld-verified leaderboard. an agentic framework, intelligence-indeed agent, scored higher at 90.2%.[^22] osworld 2.0 introduced 108 long tasks with a median human completion time of about 1.6 hours each.[^23]\n\nthese scores describe specific runs. they don’t rate the desktop apps. for a month’s worth of parcels, ask for a date or a blank beside each tracking number. a total won’t tell you which parcel the agent missed."
     },
     {
       "h": "can an ai use my computer while i work?",
-      "md": "on macos 15+, claude normally leaves your mouse and keyboard free. it works in background windows. the first time it needs the full screen each session, it asks.[^1]\n\n**gemini** moves apps to a virtual screen on your mac. you can watch a preview while you work.[^5]\n\non windows, **chatgpt computer use** takes over the active desktop.[^25] its cloud browser leaves your pc alone. access depends on your region, rollout and workspace settings.[^6]"
+      "md": "**yes. on macos 15 or later, claude normally leaves your mouse and keyboard free.** it works in background windows. the first time it needs the full screen each session, it asks.[^1]\n\n**gemini** moves apps to a virtual screen on your mac. you can watch a preview while you work. google announced a $0 rollout in the us, india, japan and korea.[^3] its help centre also lists australia and canada for computer use, without naming a price.[^5]\n\non windows, **chatgpt computer use** takes over the active desktop.[^25] its cloud browser leaves your pc alone. access depends on your region, rollout and workspace settings.[^6]"
     },
     {
       "h": "what do computer use agents refuse to do?",
-      "md": "using screen control, claude can click in terminals and code editors but can't type. many investment apps are view only. claude asks before using each app. it can change original files through apps you approve.[^1]\n\nonce you approve an app, claude can use screen control to delete files outside connected folders without a separate deletion prompt.[^1]\n\nchatgpt computer use can't operate a terminal or approve security prompts.[^25] gemini pauses for sign-ins and payments.[^3] in grok bot, you choose whether sending, spending, deleting or publishing needs your approval.[^26]\n\nnew dusk bots start on full access, which lets them change files and edit records in connected apps without asking. on a web page, a bot can also click send or post without asking. it stops before the last step of a purchase unless you already told it to go ahead.[^19]"
+      "md": "**claude’s direct screen control can click in terminals and code editors but can’t type there.** many investment apps are view only. claude asks before using each app. it can change original files through apps you approve.[^1]\n\nthat approval can last up to 24 hours in the same session. it expires after 2 hours without use. claude can delete files outside connected folders through an approved app without a separate deletion prompt.[^1]\n\nchatgpt computer use can't operate a terminal or approve security prompts.[^25] gemini pauses for sign-ins and payments.[^3] in grok bot, set **ask first** rules for sending, spending, deleting or publishing. make sure enforcement is on.[^8][^26]\n\nin dusk bot, choose **Ask for approval** before handing over files. a new bot starts on **Full access** and can change files without asking. on a web page, only the last step of a purchase always stops. the bot can still click **send** or **post**.[^19] [review what your bot can reach](/guides/is-it-safe-to-let-ai-control-your-computer)."
     },
     {
       "h": "can an agent stay signed in without knowing my password?",
-      "md": "yes. chatgpt's cloud browser and grok bot offer secure sign-in forms. both can use the session without seeing your password.[^6][^8] sign in to a shop on grok bot and your other bots can use that account too.[^8]\n\nopenai's cloud browser keeps its own cookies, and your chatgpt data-control settings decide how openai handles website data from your tasks.[^6]\n\non dusk cloud, each bot gets its own desktop. [take control to sign in](/ai-agent-that-controls-your-computer), then hand it back. the bot stays signed in without seeing your password.[^19]"
+      "md": "**yes. chatgpt’s cloud browser and grok bot offer secure sign-in forms.** both can use the session without seeing your password.[^6][^8] sign in to a shop on grok bot and your other bots can use that account too.[^8]\n\nopenai's cloud browser keeps its own cookies, and your chatgpt data-control settings decide how openai handles website data from your tasks.[^6]\n\non dusk cloud, each bot gets its own desktop. [take control to sign in](/ai-agent-that-controls-your-computer), then hand it back. the bot stays signed in without seeing your password.[^19] sign in only to the account the task needs."
     },
     {
       "h": "can i build an agent that uses my chrome logins?",
-      "md": "yes. turn on remote debugging in chrome first. browser use can then work in your open window with your existing sign-ins.[^10]\n\na list of allowed sites offers less protection in an open chrome session. the agent's python code can still contact other sites. run untrusted tasks in a container or virtual machine.[^10]\n\nbrowser use bills cloud browser time by the minute, with a one-minute minimum. traffic costs $0.20 per gb with the proxy off or $5 per gb with a home ip proxy. model charges are separate.[^12]"
+      "md": "**yes, but that gives the agent access to accounts you’ve left open.** try a separate browser with only the sign-in it needs. browser use can also work in your open chrome window if you enable remote debugging.[^10]\n\na list of allowed sites offers less protection in an open chrome session. the agent's python code can still contact other sites. run untrusted tasks in a container or virtual machine.[^10]\n\nbrowser use bills cloud browser time by the minute, with a one-minute minimum. traffic costs $0.20 per gb with the proxy off or $5 per gb with a home ip proxy. model charges are separate.[^12]"
     }
   ],
   "faq": [
@@ -234,32 +242,32 @@
     {
       "label": "anthropic on cowork's app permissions and screen control",
       "url": "https://support.claude.com/en/articles/14128542-let-claude-use-your-computer-in-cowork",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude plans and monthly prices",
       "url": "https://claude.com/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "google on gemini computer use eligibility and payment pauses",
-      "url": "https://gemini.google/release-notes/",
-      "checked": "2026-12-28"
+      "url": "https://gemini.google/release-notes/?hl=en",
+      "checked": "2026-12-30"
     },
     {
       "label": "google on mac hardware and software requirements",
       "url": "https://blog.google/innovation-and-ai/products/gemini-app/computer-use-mac/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "google on gemini's virtual screen and live preview",
       "url": "https://support.google.com/gemini/answer/18956635",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on chatgpt's cloud browser and eligible plans",
       "url": "https://help.openai.com/articles/20001280",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "chatgpt plan prices",
@@ -269,52 +277,52 @@
     {
       "label": "xai on grok bot plans, cloud computers and logins",
       "url": "https://docs.x.ai/grok-bot/faq",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "xai premium pricing",
       "url": "https://x.ai/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "browser use on chrome sessions and isolating untrusted tasks",
       "url": "https://raw.githubusercontent.com/browser-use/browser-use/main/README.md",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "browser use mit licence",
       "url": "https://raw.githubusercontent.com/browser-use/browser-use/main/LICENSE",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "browser use cloud pricing",
       "url": "https://browser-use.com/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "simular on agent s platforms, installers and local models",
       "url": "https://raw.githubusercontent.com/simular-ai/Agent-S/main/README.md",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "agent s apache licence",
       "url": "https://raw.githubusercontent.com/simular-ai/Agent-S/main/LICENSE",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "nous research on the desktop hermes agent controls",
       "url": "https://hermes-agent.nousresearch.com/docs/user-guide/features/computer-use",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "hermes agent mit licence",
       "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/LICENSE",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "microsoft on copilot studio computer use and credits per step",
       "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/computer-use",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "microsoft on copilot studio display and publishing limits",
@@ -336,22 +344,22 @@
     {
       "label": "osworld human baseline and verified leaderboard",
       "url": "https://os-world.github.io/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "osworld 2.0 tasks and human completion times",
       "url": "https://osworld-v2.xlang.ai/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "osworld 2.1 official and self-reported scores",
       "url": "https://osworld-v2.xlang.ai/static/data/leaderboard/official-results.json",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on chatgpt computer use in the desktop app",
       "url": "https://learn.chatgpt.com/docs/computer-use",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "xai on choosing which grok bot actions need approval",
@@ -361,7 +369,7 @@
     {
       "label": "openai on the end of chatgpt agent mode",
       "url": "https://help.openai.com/en/articles/11752874-chatgpt-agent",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "bytebot repository archive notice",
@@ -376,12 +384,12 @@
     {
       "label": "anthropic on filling forms in cowork's built-in browser",
       "url": "https://support.claude.com/en/articles/16607400",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "microsoft on windows machines, cloud pc pools and hosted browsers",
       "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/configure-where-computer-use-runs",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "microsoft on the copilot preview for public websites in teams",
@@ -391,17 +399,91 @@
     {
       "label": "claude cowork: data and privacy",
       "url": "https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "copilot studio: charges and limits",
       "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/use-cloud-pc-pool",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude cowork: who can use it",
       "url": "https://support.claude.com/en/articles/8114491-get-started-with-claude",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on the monthly price of chatgpt plus",
+      "url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot on licences and who bills for ai use",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "the x subscription’s premium plan and grok bot",
+      "url": "https://docs.x.ai/x-subscription/pricing.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot on included models",
+      "url": "/docs/faq"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "at": "do i need a browser agent or a desktop ai agent?",
+      "h": "where does the delivery date need to end up?",
+      "items": [
+        {
+          "pic": "parcel",
+          "name": "courier’s website",
+          "text": "look up the tracking number and copy the promised date."
+        },
+        {
+          "pic": "file",
+          "name": "a draft list",
+          "text": "keep one row per parcel. leave the date blank if it’s missing."
+        },
+        {
+          "pic": "computer",
+          "name": "dispatch app on your pc",
+          "text": "stop at the draft unless the agent can reach that app."
+        }
+      ]
+    },
+    {
+      "kind": "lanes",
+      "at": "can an agent stay signed in without knowing my password?",
+      "h": "signing in without giving away the password",
+      "lanes": [
+        {
+          "mood": "go",
+          "h": "let the bot read",
+          "items": [
+            "public tracking details",
+            "the delivery window"
+          ]
+        },
+        {
+          "mood": "ask",
+          "h": "take control yourself",
+          "items": [
+            "sign in to the courier",
+            "enter a two-step code"
+          ]
+        },
+        {
+          "mood": "stop",
+          "h": "keep out of the chat",
+          "items": [
+            "your password",
+            "account recovery codes"
+          ]
+        }
+      ],
+      "note": "a signed-in session can still change an order. use an account with only the access this job needs."
     }
   ]
 }

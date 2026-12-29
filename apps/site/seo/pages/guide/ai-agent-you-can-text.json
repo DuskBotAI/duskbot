@@ -15,13 +15,13 @@
     "ai you can text",
     "ai assistant sms"
   ],
-  "answer": "in the us, text voxie at 505-578-0813. it answers by plain sms with no app or account, up to three replies a day for $0. ohai sends reminders for $0, with family plans from $9.99 a month. martin takes texts and calls for $35 a month. to text your own agent, connect openclaw, hermes agent or dusk bot to a twilio number. our example comes to $7.87 a month plus setup.",
-  "updated": "2026-12-28",
+  "answer": "in the us, text voxie at 505-578-0813 for up to three sms replies a day at $0, with no app or data plan.[^1][^33] to text your own agent, connect a twilio number to openclaw, hermes agent or dusk bot, the desktop app we make.[^12][^15] twilio bills you for incoming and outgoing texts. our us example costs $7.87 a month plus setup, before ai and hosting.[^22][^24]",
+  "updated": "2026-12-30",
   "voice": 2,
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "sms",
@@ -53,7 +53,7 @@
   },
   "table": {
     "h": "how do sms assistants compare?",
-    "intro": "voxie gives you a number to text. openclaw, hermes agent and dusk bot use your own twilio number.\n\nwe compared features, limits and prices on the makers' sites on 28 december 2026. we picked from what each maker publishes and did not run the tools side by side. we make dusk bot.",
+    "intro": "**voxie gives you a number to text.** openclaw, hermes agent and dusk bot use your own twilio number. choose an assistant with its own number if you don’t want to register one.\n\nwe compared the makers’ published features, prices and limits on 30 december 2026. we didn’t run the tools side by side. we make dusk bot.",
     "cols": [
       "assistant",
       "use it for",
@@ -78,12 +78,13 @@
         "label": "ohai",
         "cells": [
           "reminders and family schedules",
-          "$0 for basic reminders. premium starts at $9.99 a month",
-          "shared calendars and family task assignments need premium"
+          "individual premium $9.99 a month. new users can try it first",
+          "connections can receive tasks by sms but can’t manage them"
         ],
         "src": [
           4,
-          5
+          5,
+          6
         ]
       },
       {
@@ -140,8 +141,8 @@
         "label": "dusk bot",
         "cells": [
           "using a desktop assistant with its own memory",
-          "$0 for personal use on your computer, plus twilio. work use needs a licence",
-          "requires your own twilio number"
+          "$0 for personal use on your computer, plus twilio. work license $12 a month",
+          "replies stop at 640 characters. no approvals by sms"
         ],
         "src": [
           17,
@@ -154,27 +155,35 @@
   "sections": [
     {
       "h": "which ai can i text without an app?",
-      "md": "a flip phone works if your carrier can deliver the text. you need sms service. you can skip the data plan and account.[^1] use the line for your mobile number's region.[^32]\n\n- **us** (voxie) 505-578-0813[^2]\n- **canada** (soarie) 365-648-5011[^2]\n- **puerto rico** (mia) 939-938-0044[^3]\n\nvoxie can search the web.[^3] for a pharmacy's sunday hours, give the street and town. ask for the hours in the reply. a link is little use without data."
+      "md": "**voxie works on a flip phone with sms service.** you don’t need an account. carrier charges can apply.[^1][^33] use the line for your mobile number's region.[^32]\n\n- **us** (voxie) 505-578-0813[^2]\n- **canada** (soarie) 365-648-5011[^2]\n- **puerto rico** (mia) 939-938-0044[^3]\n\nvoxie can search the web.[^3] for a pharmacy's sunday hours, give the street and town. ask for the hours in the reply. a link is little use without data.\n\n**used up your replies?** the daily allowance resets at 7 pm eastern time. a call draws on the same balance, so you might get fewer replies after calling. a $5 top-up buys 100 text replies.[^33]"
     },
     {
       "h": "can i text chatgpt?",
-      "md": "openai lists calls and whatsapp for 1-800-chatgpt, but no plain sms. in a supported country, call **1-800-242-8478** from a us or canadian number without an account. in the us and canada, openai covers 30 minutes a month. your carrier may charge.[^20]\n\nwhatsapp access depends on your number's country code. eligible numbers in the european economic area and türkiye may still have to wait. usage limits apply.[^20]\n\npoke lists apple messages, telegram, whatsapp and rcs. plain sms is missing from that list.[^21] compare [assistants you can text in those apps](/alternatives/ai-assistant-you-text)."
+      "md": "**openai lists calls and whatsapp for 1-800-chatgpt, but no plain sms.** in a supported country, call **1-800-242-8478** from a us or canadian number without an account. in the us and canada, openai covers 30 minutes a month. your carrier may charge.[^20]\n\nwhatsapp access depends on your number's country code. eligible numbers in the european economic area and türkiye may still have to wait. usage limits apply.[^20]\n\n**texting a dot requires imessage or rcs.** as of 30 december 2026, openai offers this beta to some chatgpt pro users in the us, canada and mexico. plus doesn’t qualify.[^41]\n\npoke lists apple messages, telegram, whatsapp and rcs. plain sms is missing from that list.[^21] compare [assistants you can text in those apps](/alternatives/ai-assistant-you-text)."
     },
     {
       "h": "which ai can i text about a change of plans?",
-      "md": "ohai's shared family calendar needs premium.[^5] create an account and connect your calendar. if swim practice moves to thursday, text ohai the new time and ask for a pickup reminder.[^4]\n\nohai records your texts, and its terms let it use conversation content to train models.[^36]\n\nadd a grandparent as a connection. they can get the reminder by sms without the app, but can't change the assignment.[^6]\n\n**martin** takes calls as well as texts.[^7] basic handles two tasks at once and has a seven-day trial.[^8]\n\nyou must be 18 or older to use martin, including by text.[^40]\n\n**carly** can poll a group for a meeting time. its pricing page lists sms on personal.[^9] its rates page reserves texts for organization. before paying, confirm your plan and fees. carly lists $20.50 for setup and $2.50 to $3 a month for messaging. toll-free registration costs $0.[^10]\n\ncarly includes 200 monthly credits per organization seat, and a one-time top-up of 200 more costs $35.[^10]\n\na single-segment ai text costs half a credit to the us or canada and 1.6 credits to puerto rico. longer replies can add a surcharge per segment.[^10]"
+      "md": "**ohai can turn a text into a reminder.** connect your calendar to keep the household schedule together.[^5] if swim practice moves to thursday, text ohai the new time and ask for a pickup reminder.[^4]\n\nohai records sms messages. its terms allow it to use conversations to improve the service. if ohai contacts someone for you, it can use those exchanges to train its algorithms.[^36][^42]\n\nadd a grandparent as a connection. they can get the reminder by sms without the app, but can't change the assignment.[^6]\n\n**martin** takes calls as well as texts.[^7] basic handles two tasks at once and has a seven-day trial.[^8]\n\nyou must be 18 or older to use martin, including by text.[^40]\n\n**carly** can poll a group for a meeting time. its pricing page lists sms on personal.[^9] its rates page reserves texts for organization. before paying, confirm your plan and fees. for a us local number, carly lists $20.50 for setup and $2.50 to $3 a month for messaging. toll-free registration costs $0.[^10]\n\ncarly includes 200 monthly credits per organization seat, and a one-time top-up of 200 more costs $35.[^44]\n\na single-segment ai text costs half a credit to the us or canada and 1.6 credits to puerto rico. longer replies can add a surcharge per segment.[^10]"
     },
     {
       "h": "how do i get my own ai phone number?",
-      "md": "start with a paid twilio account. buy a local us number. to reply to us phones, register for a2p 10dlc.[^23][^26] add the number to your campaign's messaging service. wait for campaign approval and number registration before sending.[^26][^12]\n\n**openclaw** connects to twilio through its sms plugin. give twilio a public https address for your openclaw gateway. only direct texts work.[^12]\n\nif you turn its command prompts off, openclaw can change or delete files on your computer without asking.[^37]\n\n**hermes agent** needs a public server address for incoming texts. it splits replies longer than 1,600 characters.[^15]\n\nhermes rejects every sms sender until you allow specific numbers or choose to open the bot to everyone.[^39]\n\nin **dusk bot**, ask your bot to set up sms on your twilio number.[^17] paste your twilio account sid and auth token into that chat. claim the bot with the pairing link or code.\n\ndusk bot's chats stay where your bot runs. your ai provider's policy decides whether it trains on your prompts.[^38]\n\ndusk bot cuts sms replies at 640 characters and sends up to 30 an hour. twilio bills you for the texts."
+      "md": "**for a us local number, start with a paid twilio account.** buy a number that supports sms. to reply to us phones, register for a2p 10dlc.[^23][^26] add the number to your campaign's messaging service. wait for campaign approval and number registration before sending.[^26][^12]\n\n**openclaw** connects to twilio through its sms plugin. give twilio a public https address for your openclaw gateway. only direct texts work.[^12]\n\nopenclaw’s sms plugin starts with pairing. for an allowlist, add your number. an empty allowlist rejects everyone.[^12] on its gateway computer, openclaw defaults to running commands without asking. a command can change or delete files. require approval before connecting private files.[^37]\n\n**hermes agent** needs a public server address for incoming texts. it splits replies longer than 1,600 characters.[^15]\n\nhermes rejects every sms sender until you allow specific numbers or choose to open the bot to everyone.[^39]\n\nin **dusk bot**, ask your bot to set up sms on your twilio number.[^17] enter your twilio account sid and auth token in the bot’s own chat, never by sms. the token stays in encrypted storage. use the pairing link or code to claim the bot. only you can message it until you let someone else in.[^17]\n\ndusk bot's chats stay where your bot runs. your ai provider's policy decides whether it trains on your prompts.[^38]\n\ndusk bot cuts sms replies at 640 characters and sends up to 30 an hour. twilio bills you for the texts.[^17][^22]"
     },
     {
       "h": "how much does it cost to text your own ai?",
-      "md": "in this us example, 200 questions and 200 replies cost $7.87 a month.[^22][^24] ai and hosting costs are separate.\n\nthe sole proprietor rate is for people in the us or canada without a business tax id.[^23] each text here fits in one segment. you text a local twilio number from a t-mobile phone. twilio charges for both directions, plus t-mobile's fees.[^22][^24]\n\n```text\nlocal number                  $1.15\nsole proprietor campaign    + $2.00\n400 segments  x $0.0083     + $3.32\n200 questions x $0.0025     + $0.50\n200 replies   x $0.0045     + $0.90\nmonthly total               = $7.87\n```\n\nbrand registration costs $4.50 once. twilio charges $15 to review the campaign.[^24] after a trial upgrade, eligible accounts get the first month of a us local number and 100 messages at no charge.[^27]\n\n```text\none-time fees\n$4.50 + $15.00   = $19.50\n\nfirst month at standard rates before credits\n$19.50 + $7.87   = $27.37\n```\n\ntwilio bills by the segment. one holds up to 160 characters. an emoji or curly quote can cut that to 70, so even a short reply can cost extra.[^34]"
+      "md": "**in this us example, 200 questions and 200 replies cost $7.87 a month.**[^22][^24] ai and hosting costs are separate.\n\nthese are twilio’s rates as of 30 december 2026. the sole proprietor rate is for people in the us or canada without a business tax id.[^23]\n\neach text here fits in one segment. you text a local twilio number from a t-mobile phone. twilio charges for both directions, plus t-mobile's fees.[^22][^24]\n\n```text\nlocal number                  $1.15\nsole proprietor campaign    + $2.00\n400 segments  x $0.0083     + $3.32\n200 questions x $0.0025     + $0.50\n200 replies   x $0.0045     + $0.90\nmonthly total               = $7.87\n```\n\nbrand registration costs $4.50 once. twilio charges $15 to review the campaign.[^24] after a trial upgrade, eligible accounts get the first month of a us local number and 100 messages at no charge.[^27]\n\n```text\none-time fees\n$4.50 + $15.00   = $19.50\n\nfirst month at standard rates before credits\n$19.50 + $7.87   = $27.37\n```\n\ntwilio bills by the segment. one holds up to 160 characters. an emoji or curly quote can cut that to 70, so even a short reply can cost extra.[^34]"
+    },
+    {
+      "h": "why did one short reply cost two texts?",
+      "md": "**one curly apostrophe can split a reply into two billable segments.** try this 76-character question with a straight apostrophe.[^34]\n\n```text\ncheck sunday's hours for the pharmacy on main street. reply with hours only.\n```\n\nreplace the apostrophe in `sunday's` with `’`. the message looks the same length. if the curly mark stays in the text, the whole message needs a different character set. for outgoing messages, twilio’s smart encoding can replace it with a straight apostrophe before sending.[^34][^45]"
     },
     {
       "h": "why can't i approve a task by sms?",
-      "md": "someone can fake the sender's number. that's why we don't accept approvals by sms in dusk bot.\n\nuse the approval card in the app.[^25]\n\na new bot starts on **Full access**. by default, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, up to 25 a day.\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. a bot can still click send or post on a website or screen without asking."
+      "md": "**someone can fake the sender’s number.** dusk bot won’t accept an approval by sms. open the approval card in the [phone app](/docs/phone) instead.[^25][^43]\n\nfor sends through composio, a new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^25]\n\noutlook’s send draft, reply all and forward skip the email card. the sending rule won’t stop a click on **Send** in a browser or apply to pasted app tokens. [review the bot’s access](/guides/is-it-safe-to-let-ai-control-your-computer) before you connect a mailbox."
+    },
+    {
+      "h": "can i text my agent without paying twilio?",
+      "md": "**yes, if an app works for you instead of ordinary sms.** try [telegram](/guides/telegram-ai-agent), discord or the dusk bot app for iphone and android. dusk bot doesn’t answer on whatsapp, imessage or signal.[^17][^43]\n\nif you pair your phone with your laptop, leave it awake with dusk bot open. for [replies with the laptop off](/agents-when-laptop-closed), pair the app with dusk cloud instead.[^43]"
     }
   ],
   "faq": [
@@ -199,82 +208,82 @@
     {
       "label": "mei on sms without data",
       "url": "https://www.textmei.com/offline-ai",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "mei's voxie and soarie numbers",
       "url": "https://www.textmei.com/products/voxie",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "voxie directory and features",
       "url": "https://voxie.network/ai-directory",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "ohai setup and plans",
       "url": "https://www.ohai.ai/how-it-works/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "ohai's free household features",
       "url": "https://www.ohai.ai",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "ohai on tasks by sms",
       "url": "https://www.ohai.ai/blog/summer-camp-prep-ai-household-manager/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "martin on phone calls and sms",
       "url": "https://docs.trymartin.com",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "martin plans and task limits",
       "url": "https://www.trymartin.com/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "carly plans and group scheduling",
       "url": "https://www.usecarly.com/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "carly phone and sms rates",
       "url": "https://carlyassistant.com/rates",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw on your computer",
       "url": "https://openclaw.ai",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw sms setup",
       "url": "https://docs.openclaw.ai/channels/sms",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw mit licence",
       "url": "https://raw.githubusercontent.com/openclaw/openclaw/main/LICENSE",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "hermes models and schedules",
       "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/README.md",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "hermes sms setup and limits",
       "url": "https://hermesagent.com/docs/user-guide/messaging/sms",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "hermes agent mit licence",
       "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/LICENSE",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot release notes on twilio",
@@ -291,27 +300,27 @@
     {
       "label": "openai on calls and whatsapp",
       "url": "https://help.openai.com/en/articles/10193193",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "poke messaging options",
       "url": "https://poke.com/docs",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "twilio us sms and carrier rates",
       "url": "https://www.twilio.com/en-us/sms/pricing/us",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "twilio a2p 10dlc eligibility",
       "url": "https://www.twilio.com/docs/messaging/compliance/a2p-10dlc",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "twilio registration and campaign fees",
       "url": "https://support.twilio.com/hc/en-us/articles/1260803965530",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot approval cards",
@@ -320,62 +329,62 @@
     {
       "label": "twilio a2p 10dlc setup",
       "url": "https://www.twilio.com/docs/messaging/compliance/a2p-10dlc/quickstart",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "twilio trial and upgrade credits",
       "url": "https://www.twilio.com/docs/usage/trials",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "rakazo messaging options",
       "url": "https://rakazo.com/docs/messaging-apps/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "rakazo hosting prices",
       "url": "https://rakazo.com/pricing/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "regal sms agents",
       "url": "https://www.regal.ai/sms-ai-agents",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "jotform sms agents",
       "url": "https://www.jotform.com/ai/agents/channels/sms/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "voxie regional coverage",
       "url": "https://voxie.network/help",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "voxie daily limits and top-ups",
       "url": "https://voxie.network/products#usage",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "twilio sms character limits",
       "url": "https://www.twilio.com/docs/glossary/what-sms-character-limit",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "jotform phone number availability",
       "url": "https://www.jotform.com/help/how-to-buy-a-phone-number-for-your-agent/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "ohai: data and privacy",
       "url": "https://www.ohai.ai/terms-of-service/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw: what it can do without asking",
       "url": "https://docs.openclaw.ai/tools/exec-approvals#yolo-mode-no-approval",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot: data and privacy",
@@ -384,12 +393,79 @@
     {
       "label": "hermes agent: who can message it",
       "url": "https://hermesagent.com/docs/user-guide/messaging/sms#user-allowlists",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "martin: who can use it",
       "url": "https://info.trymartin.com/tos",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on who can text a dot",
+      "url": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "ohai privacy policy on sms and third-party conversations",
+      "url": "https://www.ohai.ai/privacy-policy/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot on phone pairing and approvals",
+      "url": "/docs/phone"
+    },
+    {
+      "label": "carly rate sheet and calculation rules",
+      "url": "https://carlyassistant.com/rates.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "twilio smart encoding substitutions for curly apostrophes",
+      "url": "https://www.twilio.com/docs/messaging/services/smart-encoding-char-list",
+      "checked": "2026-12-30"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "places",
+      "at": "why did one short reply cost two texts?",
+      "h": "the same 76 characters on a us local number",
+      "items": [
+        {
+          "pic": "chat",
+          "name": "straight apostrophe",
+          "text": "one gsm-7 segment holds up to 160 characters."
+        },
+        {
+          "pic": "bill",
+          "name": "curly apostrophe",
+          "text": "past 70, this text splits into 67 characters and 9 more."
+        }
+      ],
+      "note": "these counts assume the punctuation stays as typed. twilio bills each segment, even if your phone shows one message.[^34][^45]"
+    },
+    {
+      "kind": "route",
+      "at": "why can't i approve a task by sms?",
+      "h": "how to review an email draft away from your desk",
+      "items": [
+        {
+          "pic": "phone",
+          "name": "by sms",
+          "text": "ask for a draft. leave the recipient’s private details out."
+        },
+        {
+          "pic": "mail",
+          "name": "in the app",
+          "text": "for a gmail send through composio, read the card and edit it."
+        },
+        {
+          "pic": "shield",
+          "name": "your decision",
+          "text": "choose allow or deny in the app. a text can’t approve a send."
+        }
+      ],
+      "note": "set Sending on your behalf to Ask every time for this example.[^25]"
     }
   ]
 }

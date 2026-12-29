@@ -25,6 +25,13 @@
       "pr": 827
     },
     {
+      "text": "ChatGPT connects on computers where installing it kept failing: on Windows with Git's tools, and on a Mac or Linux computer without npm.",
+      "area": "all",
+      "kind": "fixed",
+      "icon": "check",
+      "pr": 835
+    },
+    {
       "text": "New chats start lighter: bots load the tools they rarely need only when they need them, which uses less of your plan.",
       "area": "all",
       "kind": "better",

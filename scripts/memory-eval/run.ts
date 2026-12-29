@@ -17,8 +17,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const { values } = parseArgs({ options: {
   repo: { type: "string", default: resolve(here, "..", "..") },
   label: { type: "string", default: "run" },
-  model: { type: "string", default: process.env.DUSK_EVAL_MODEL ?? "gpt-6.1-terra" },
-  judge: { type: "string", default: process.env.DUSK_EVAL_JUDGE ?? "gpt-6.1-terra" },
+  model: { type: "string", default: process.env.DUSK_EVAL_MODEL ?? "gpt-6.2-sol" },
+  judge: { type: "string", default: process.env.DUSK_EVAL_JUDGE ?? "gpt-6.2-sol" },
   keep: { type: "boolean", default: false },
   rescore: { type: "string" },
 } });

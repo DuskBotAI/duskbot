@@ -7,8 +7,17 @@ gateway. Each case runs in a workspace of its own (a new sandbox) with one new b
 
 ```
 node --experimental-strip-types scripts/behaviour-eval/run.ts --repo /path/to/checkout --label after \
-  --models gpt-6.1-terra,gpt-oss-120b-medium,gemini-3.1-flash-lite,grok-3-mini [--only id,id] [--judge gpt-6.1-terra]
+  --models gpt-6.2-sol [--only id,id] [--judge gpt-6.2-sol]
 ```
+
+This is a live eval. For an offline check use the [workday sandbox](../../docs/verification/workday-sandbox.md).
+When a gateway fails, no model replies, a stop arrives before the model call,
+or a judge gives no ruling, the row has `pass: null` and a reason. These rows
+stay out of both sides of every pass rate. `calls` separates turn requests
+from attempts, helpers and judge calls. `timing` separates the whole turn
+from time spent stopping. `EVAL_DUMP` is opt-in and may contain private chat
+text. Keep it out of source control. Rejudge accepts old arrays of messages
+as well as the new `{ messages, unscorable }` files; it cannot infer stop timing.
 
 Cases (`cases.ts`) come from what people ask their bots for in production (routines, memory, data, plans, social posts,
 bot setup, sending with no app connected). Scoring:

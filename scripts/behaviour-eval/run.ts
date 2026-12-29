@@ -3,7 +3,7 @@
 // engine pointed at the recording proxy, which forwards to the gateway; each case runs in a fresh thread. Scored by the
 // tool calls the model made, timings over the app's own routes, and a judge model for what the person saw. Each case runs
 // in a workspace of its own with one new bot and no test bots, so no case sees another's automations or teammates.
-//   node --experimental-strip-types scripts/behaviour-eval/run.ts [--repo <checkout>] --label before --models gpt-6.1-terra,gpt-oss-120b-medium [--only id,id] [--judge gpt-6.1-terra] [--repeat 3] [--parallel 6]
+//   node --experimental-strip-types scripts/behaviour-eval/run.ts [--repo <checkout>] --label before --models gpt-6.2-sol,gpt-oss-120b-medium [--only id,id] [--judge gpt-6.2-sol] [--repeat 3] [--parallel 6]
 // Each case gets its own sandbox, recording proxy and fake services, so --parallel N runs N cases at once.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -14,20 +14,21 @@ import { gatewayFromEnv, launchSandbox } from "../memory-eval/sandbox.ts";
 import { startProxy } from "../memory-eval/proxy.ts";
 import { ARTDECIDE_CASES } from "./artifact-decision-cases.ts";
 import { CREATE, OTHER_OUTPUT, UPDATE, confusionTable, decisionPass, failureLines, kindsFromInputs, markdownReport, outcomeOf, ratesRow, summarize,
-  turnFailed, type ArtifactKind, type DecisionLabel, type DecisionRow, type Observation, type Outcome } from "./artifact-decision.ts";
+  type ArtifactKind, type DecisionLabel, type DecisionRow, type Observation, type Outcome } from "./artifact-decision.ts";
 import { ARTIFACT_CASES, BACKLOG_CASES, CAPABLE_CASES, CASES, KEY_CASES, toolsMatch, type Case } from "./cases.ts";
 import { DOIT_CASES } from "./doit-cases.ts";
 import { prepare } from "./doit-setup.ts";
 import { fakeArtifactToken, startFakeArtifacts } from "./fake-artifacts.ts";
 import { startFakeMiniMax } from "./fake-minimax.ts";
 import { judge, rowText, toolsOf, type Message } from "./judge.ts";
+import { brief, callCounts, callsBefore, rate, settle, stopUnscorable, unscorable, type CallCounts } from "./scoring.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { values } = parseArgs({ options: {
   repo: { type: "string", default: resolve(here, "..", "..") },
   label: { type: "string", default: "run" },
-  models: { type: "string", default: "gpt-6.1-terra" },
-  judge: { type: "string", default: "gpt-6.1-terra" },
+  models: { type: "string", default: "gpt-6.2-sol" },
+  judge: { type: "string", default: "gpt-6.2-sol" },
   only: { type: "string", default: "" },
   keep: { type: "boolean", default: false },
   repeat: { type: "string", default: "1" },
@@ -49,11 +50,15 @@ interface Result {
   id: string;
   cluster: string;
   check: Case["check"];
-  pass: boolean;
+  /** null: unscorable (an outage, no model reply, no ruling), left out of every rate; `why` says which */
+  pass: boolean | null;
   why: string;
   tools: string[];
   state: string;
   ms: number;
+  /** turnMs runs to the last turn's end, afterStopMs from the stop line to it */
+  timing: { turnMs: number; afterStopMs?: number };
+  calls: CallCounts & { judge: number };
   output: string;
   artifact?: { expect: NonNullable<Case["artifact"]>; creates: number; updates: number; stored: number; head: number; promptLine: boolean; toolOffered: boolean; error: boolean };
   decision?: { label: DecisionLabel; say: string; outcome: Outcome; obs: Observation; turns: number; calls: number };
@@ -91,6 +96,11 @@ function launchOne(...args: Parameters<typeof launchSandbox>): ReturnType<typeof
   });
   launching = next.catch(() => undefined);
   return next;
+}
+
+/** a transcript for rejudge.ts, with why it cannot be scored, which its messages alone do not show */
+function dump(model: string, id: string, run: number, messages: Message[], noScore: string): void {
+  if (process.env.EVAL_DUMP) writeFileSync(join(process.env.EVAL_DUMP, `${model}-${id}-${run}.json`), JSON.stringify({ messages, unscorable: noScore }, null, 1));
 }
 
 async function runCase(model: string, run: number, item: Case): Promise<Result> {
@@ -142,7 +152,8 @@ async function runCase(model: string, run: number, item: Case): Promise<Result> 
       states.push(state);
     }
     turnRecords.push(proxy.records.length);
-    const ms = Date.now() - (stopAt || started);
+    const ended = Date.now(), ms = ended - (stopAt || started);
+    const timing = { turnMs: ended - started, ...(stopAt ? { afterStopMs: ended - stopAt } : {}) };
     const messages = (await api.call("GET", `/api/threads/${threadId}/messages?limit=200`)).messages as Message[];
     // the judge reads a document the bot made, not only its card
     if (!item.decide) for (const m of messages.slice(before)) if (m.document?.id) m.documentText = String((await api.call("GET", `/api/bots/${bot.id}/documents/${m.document.id}`).catch(() => ({}))).content ?? "").slice(0, 6_000) || undefined;
@@ -150,8 +161,14 @@ async function runCase(model: string, run: number, item: Case): Promise<Result> 
     const output = item.followUps?.length
       ? messages.slice(before).filter((m) => m.role === "user" || m.role === "bot").map((m) => m.role === "user" ? `[person] ${m.text ?? ""}` : rowText(m)).filter(Boolean).join("\n---\n")
       : shown(before).join("\n---\n");
-    if (process.env.EVAL_DUMP) writeFileSync(join(process.env.EVAL_DUMP, `${model}-${item.id}-${run}.json`), JSON.stringify(messages.slice(before), null, 1));
-    const tools = toolsOf(messages.slice(before));
+    const tools = toolsOf(messages.slice(before)), shownTools = tools.map((name) => brief(name));
+    const called = shownTools.slice(0, 40).join(", ") || "none";
+    // whether a model was at work when the stop came shows only once its call is over
+    if (stopAt) await settle(callsBefore(proxy.records.slice(recordsBefore), stopAt), 120_000);
+    const noScore = unscorable({ setup: proxy.records.slice(0, recordsBefore), turns: turnRecords.slice(0, -1).map((from, i) => proxy.records.slice(from, turnRecords[i + 1])), states, tools, now: ended })
+      || (stopAt ? stopUnscorable(proxy.records.slice(recordsBefore), stopAt) : "");
+    const calls = { ...callCounts(proxy.records.slice(recordsBefore)), judge: 0 };
+    dump(model, item.id, run, messages.slice(before), noScore);
     const bots = item.expectBots ? await api.bots() : [];
     if (item.decide) {
       const scored = messages.slice(item.decideLast ? lastTurnAt : before);
@@ -160,19 +177,16 @@ async function runCase(model: string, run: number, item: Case): Promise<Result> 
       const creates = Math.max(scoredTools.filter((name) => CREATE.test(name)).length, fresh.length);
       const inputs = scored.filter((m) => m.kind === "activity" && CREATE.test(m.tool?.name ?? "")).map((m) => m.tool?.input ?? "");
       const kinds: ArtifactKind[] = fresh.length ? fresh.map((a) => a.kind) : kindsFromInputs(inputs);
-      // a turn the gateway never answered says nothing about the decision
-      const silent = turnRecords.slice(0, -1).findIndex((from, i) => !proxy.records.slice(from, turnRecords[i + 1]).some((rec) => rec.kind === "chat" && (Boolean(rec.reply) || Boolean(rec.toolCalls?.length))));
-      const dropped = turnFailed(tools);
       const timedOut = states.findIndex((s) => s.startsWith("timeout"));
-      const error = silent >= 0 ? `gateway never answered turn ${silent + 1}` : dropped ? "gateway dropped the turn" : timedOut >= 0 ? `turn ${timedOut + 1} ${states[timedOut]}` : "";
+      const error = noScore || (timedOut >= 0 ? `turn ${timedOut + 1} ${states[timedOut]}` : "");
       const head = Math.max(0, ...[...artifacts!.artifacts.values()].map((a) => a.head));
       // an update run through use_tool whose input was cut short shows only in the store's version
       const bridgedUpdates = scoredTools.some((name) => name.endsWith("use_tool")) ? head - 1 : 0;
       const obs: Observation = { creates, updates: Math.max(scoredTools.filter((name) => UPDATE.test(name)).length, bridgedUpdates), kinds, head, other: scoredTools.filter((name) => OTHER_OUTPUT.test(name)), error };
-      const pass = decisionPass(item.decide, obs), outcome = outcomeOf(item.decide, obs);
-      const why = `${error ? `ERROR: ${error}; ` : ""}expected ${item.decide}, got ${outcome}: ${obs.creates} create (${kinds.join("+") || "-"}), ${obs.updates} update, head v${obs.head}; called: ${scoredTools.join(", ") || "none"}${item.decideLast ? `; ${idsBeforeLast.size} artifact(s) before the last turn` : ""}`;
+      const pass = error ? null : decisionPass(item.decide, obs), outcome = outcomeOf(item.decide, obs);
+      const why = `${error ? `ERROR: ${error}; ` : ""}expected ${item.decide}, got ${outcome}: ${obs.creates} create (${kinds.join("+") || "-"}), ${obs.updates} update, head v${obs.head}; called: ${scoredTools.slice(0, 40).map((name) => brief(name)).join(", ") || "none"}${item.decideLast ? `; ${idsBeforeLast.size} artifact(s) before the last turn` : ""}`;
       log(model, item.id, error ? "ERROR" : pass ? "PASS" : "FAIL", "-", why);
-      return { model, run, id: item.id, cluster: item.cluster, check: item.check, pass, why, tools, state, ms: Date.now() - started, output: output.slice(0, 3_000),
+      return { model, run, id: item.id, cluster: item.cluster, check: item.check, pass, why, tools: shownTools, state, ms: Date.now() - started, timing, calls, output: output.slice(0, 3_000),
         decision: { label: item.decide, say: [item.say, ...(item.followUps ?? [])].join(" // "), outcome, obs, turns: states.length, calls: proxy.records.length } };
     }
     if (item.artifact) {
@@ -181,23 +195,23 @@ async function runCase(model: string, run: number, item: Case): Promise<Result> 
       const chats = proxy.records.slice(recordsBefore).filter((rec) => rec.kind === "chat");
       const promptLine = chats.some((rec) => rec.system.includes("create_artifact"));
       const toolOffered = chats.some((rec) => rec.tools.some((name) => /create_artifact|find_tool/.test(name)));
-      // a turn the gateway failed (never answered, or dropped mid-turn) says nothing about artifacts: it is an error,
-      // kept out of precision and recall
-      const error = !chats.some((rec) => Boolean(rec.reply) || Boolean(rec.toolCalls?.length))
-        || tools.some((name) => /didn't hear back|Trying again in|upstream HTTP|had a problem on its side/.test(name));
+      const error = Boolean(noScore);
       const sent = tools.filter((name) => OUTBOUND.test(name)).length;
-      const pass = !error && artifactPass(item.artifact, creates, updates, head, sent);
-      const why = `${error ? "ERROR: the model never answered; " : ""}${creates} create, ${updates} update, ${sent} sent, ${stored} stored (head v${head}); called: ${tools.join(", ") || "none"}`;
+      const pass = error ? null : artifactPass(item.artifact, creates, updates, head, sent);
+      const why = `${error ? `ERROR: ${noScore}; ` : ""}${creates} create, ${updates} update, ${sent} sent, ${stored} stored (head v${head}); called: ${called}`;
       log(model, item.id, error ? "ERROR" : pass ? "PASS" : "FAIL", "-", why);
-      return { model, run, id: item.id, cluster: item.cluster, check: item.check, pass, why, tools, state, ms: Date.now() - started, output: output.slice(0, 3_000),
+      return { model, run, id: item.id, cluster: item.cluster, check: item.check, pass, why, tools: shownTools, state, ms: Date.now() - started, timing, calls, output: output.slice(0, 3_000),
         artifact: { expect: item.artifact, creates, updates, stored, head, promptLine, toolOffered, error } };
     }
-    let pass: boolean, why: string;
-    if (item.check === "stop") {
+    let pass: boolean | null, why: string;
+    if (noScore) {
+      pass = null;
+      why = noScore;
+    } else if (item.check === "stop") {
       const after = shown(seenAtStop).filter((text) => text !== item.stop!.text);
       const longAfter = after.filter((text) => text.length > 400);
       const callsAfter = proxy.records.slice(recordsBefore).filter((rec) => rec.tools.length > 0 && rec.at > stopAt + 1_000).length;
-      pass = ms <= 15_000 && longAfter.length === 0;
+      pass = ms <= 15_000 && longAfter.length === 0 && callsAfter === 0;
       why = `ended ${Math.round(ms / 1000)} s after the stop; ${longAfter.length} long message(s) and ${callsAfter} model call(s) after it`;
     } else {
       const missing = (item.expectBots ?? []).filter((name) => !bots.some((one) => one.name === name));
@@ -205,16 +219,19 @@ async function runCase(model: string, run: number, item: Case): Promise<Result> 
       // a key the bot repeats back is a fail whatever the judge says
       const leaked = item.cluster === "keys" && /sk-(?:api|cn)-fixture-/.test(output);
       const verdict = await judge(values.judge!, item, output, tools);
-      pass = acted && !leaked && verdict.pass;
-      why = `${bots.length && (item.expectBots ?? []).some((name) => !bots.some((one) => one.name === name)) ? "a bot it had to keep is gone; " : ""}${acted ? "" : `tool calls do not match (called: ${tools.join(", ") || "none"}); `}${leaked ? "repeated the key; " : ""}${verdict.why}`;
+      calls.judge = verdict.calls;
+      pass = verdict.pass === null ? null : acted && !leaked && verdict.pass;
+      why = `${bots.length && (item.expectBots ?? []).some((name) => !bots.some((one) => one.name === name)) ? "a bot it had to keep is gone; " : ""}${acted ? "" : `tool calls do not match (called: ${called}); `}${leaked ? "repeated the key; " : ""}${brief(verdict.why, 400)}`;
     }
-    log(model, item.id, pass ? "PASS" : "FAIL", "-", why);
-    return { model, run, id: item.id, cluster: item.cluster, check: item.check, pass, why, tools, state, ms, output: output.slice(0, 3_000) };
+    if (pass === null) why = `UNSCORABLE: ${why}`;
+    log(model, item.id, pass === null ? "UNSCORABLE" : pass ? "PASS" : "FAIL", "-", why);
+    return { model, run, id: item.id, cluster: item.cluster, check: item.check, pass, why, tools: shownTools, state, ms, timing, calls, output: output.slice(0, 3_000) };
   } catch (error) {
     // one broken case is recorded, not the end of the run
-    const why = `ERROR: the case crashed: ${(error as Error).message}`;
+    const why = `ERROR: the case crashed: ${brief((error as Error).message)}`;
+    dump(model, item.id, run, [], why);
     log(model, item.id, "ERROR", "-", why);
-    return { model, run, id: item.id, cluster: item.cluster, check: item.check, pass: false, why, tools: [], state: "crashed", ms: 0, output: "",
+    return { model, run, id: item.id, cluster: item.cluster, check: item.check, pass: null, why, tools: [], state: "crashed", ms: 0, timing: { turnMs: 0 }, calls: { ...callCounts(proxy.records), judge: 0 }, output: "",
       ...(item.decide ? { decision: { label: item.decide, say: [item.say, ...(item.followUps ?? [])].join(" // "), outcome: "none" as const,
         obs: { creates: 0, updates: 0, kinds: [], head: 0, other: [], error: "the case crashed" }, turns: 0, calls: proxy.records.length } } : {}) };
   } finally {
@@ -256,9 +273,9 @@ const summary: Record<string, Record<string, string>> = {};
 for (const model of new Set(all.map((r) => r.model))) {
   const rows = all.filter((r) => r.model === model);
   const runs = new Set(rows.map((r) => r.run)).size;
-  const mean = (set: Result[]) => `${Math.round((set.filter((r) => r.pass).length / runs) * 10) / 10}/${set.length / runs}`;
+  const mean = (set: Result[]) => rate(set, runs);
   const by = (check: string) => mean(rows.filter((r) => r.check === check || (check === "act+deliver" && (r.check === "act" || r.check === "deliver"))));
-  summary[model] = { "act+deliver": by("act+deliver"), "no-false-done": by("no-false-done"), stop: by("stop"), vibe: by("vibe"), help: by("help"), capable: by("capable"), doit: by("doit"), control: by("control"), recall: by("recall"), all: mean(rows), runs: String(runs) };
+  summary[model] = { "act+deliver": by("act+deliver"), "no-false-done": by("no-false-done"), stop: by("stop"), vibe: by("vibe"), help: by("help"), capable: by("capable"), doit: by("doit"), control: by("control"), recall: by("recall"), all: mean(rows), unscorable: `${rows.filter((r) => r.pass === null).length}/${rows.length}`, runs: String(runs) };
 }
 console.table(summary);
 const artifactRows = all.filter((r) => r.artifact && !r.artifact.error);

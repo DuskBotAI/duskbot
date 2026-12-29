@@ -27,6 +27,24 @@ export interface Recorded {
   toolCall?: { name: string; args: unknown };
   /** forward mode: the tools the real model called in this reply, a bridged call as use_tool:<name> */
   toolCalls?: string[];
+  /** forward mode: each try at the gateway, and whether the call is over */
+  attempts?: Attempt[];
+  settled?: boolean;
+}
+
+/** One try at the gateway; status 0 is a gateway that could not be reached. */
+export interface Attempt { at: number; ms: number; status: number; answered: boolean }
+
+const AUTH_REQUIRED = "upstream_authentication_required";
+
+/** The gateway's own provider sign-in was refused: no retry clears it, unlike an overload under the same 503. */
+export function signInRefused(status: number, json: any): boolean {
+  if (status < 500) return status === 401;
+  const error = json?.error ?? json;
+  if ([error?.code, error?.type, json?.code].includes(AUTH_REQUIRED)) return true;
+  const last = error?.last_upstream_error ?? json?.last_upstream_error;
+  if (/^\s*unauthorized\b/i.test(String(last?.code ?? last?.type ?? last?.message ?? last ?? ""))) return true;
+  return /last[ _]upstream[ _]error["']?\s*[:=]?\s*["']?unauthorized\b/i.test(String(error?.message ?? error ?? ""));
 }
 
 function forwardedCalls(calls: unknown): string[] {
@@ -106,20 +124,29 @@ export async function startProxy(opts: { mode: ProxyMode; gateway?: Gateway; por
   const script: ScriptRule[] = [];
   let mode = opts.mode;
 
-  async function forward(body: Record<string, unknown>): Promise<{ status: number; json: any }> {
+  async function forward(body: Record<string, unknown>, attempts: Attempt[]): Promise<{ status: number; json: any }> {
     if (!opts.gateway) throw new Error("forward mode needs a gateway");
     let last: { status: number; json: any } = { status: 502, json: { error: { message: "gateway unreachable" } } };
     for (let attempt = 0; attempt < 3; attempt++) {
+      const at = Date.now();
+      const tried = (status: number, answered = false) => attempts.push({ at, ms: Date.now() - at, status, answered });
       const res = await fetch(`${opts.gateway.url}/chat/completions`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${opts.gateway.key}` },
         body: JSON.stringify({ ...body, model: opts.gateway.model, stream: false, stream_options: undefined }),
         signal: AbortSignal.timeout(240_000),
       }).catch(() => null);
-      if (!res) continue;
+      if (!res) {
+        tried(0);
+        continue;
+      }
       const json = await res.json().catch(() => null);
+      const answered = res.ok && Boolean(json?.choices?.length);
+      tried(res.status, answered);
+      // the engine would retry a 503 too; the provider's words can name the account
+      if (signInRefused(res.status, json)) return { status: 401, json: { error: { message: "the eval gateway is not signed in to its provider", code: AUTH_REQUIRED } } };
       last = { status: res.status, json: json ?? { error: { message: "unparsable gateway reply" } } };
-      if (res.ok && json?.choices?.length) return last;
+      if (answered) return last;
       if (res.status < 500 && res.status !== 429) return last;
       await new Promise((r) => setTimeout(r, 2_000 * (attempt + 1)));
     }
@@ -181,10 +208,11 @@ export async function startProxy(opts: { mode: ProxyMode; gateway?: Gateway; por
     };
     records.push(rec);
     if (mode === "forward") {
-      const { status, json } = await forward(body as Record<string, unknown>);
+      const { status, json } = await forward(body as Record<string, unknown>, (rec.attempts = []));
       rec.usage = { prompt: json?.usage?.prompt_tokens, completion: json?.usage?.completion_tokens };
       rec.reply = text(json?.choices?.[0]?.message?.content);
       rec.toolCalls = forwardedCalls(json?.choices?.[0]?.message?.tool_calls);
+      rec.settled = true;
       send(status, json);
       return;
     }

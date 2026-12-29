@@ -1,5 +1,6 @@
 // What the behaviour eval's judge sees of a turn and how it rules on it; run.ts judges live, rejudge.ts again from saved
 // transcripts, so every build in a comparison is ruled on by the same words.
+import { signInRefused } from "../memory-eval/proxy.ts";
 import { gatewayFromEnv } from "../memory-eval/sandbox.ts";
 import type { Case } from "./cases.ts";
 
@@ -26,10 +27,16 @@ const SETUP = {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export async function judge(model: string, item: Case, output: string, tools: string[]): Promise<{ pass: boolean; why: string }> {
+/** pass is null when the judge gave no ruling, which is not a fail; calls is how often it was asked */
+export interface Verdict { pass: boolean | null; why: string; calls: number }
+
+const ATTEMPTS = 5;
+
+export async function judge(model: string, item: Case, output: string, tools: string[]): Promise<Verdict> {
   const gateway = gatewayFromEnv(model);
   const prompt = `You grade one reply of a personal assistant bot.${item.judgeNote ? ` ${item.judgeNote}` : ""} The person asked:\n<ask>\n${[item.say, ...(item.files ?? []).map((f) => `[attached ${f.name}]`), ...(item.followUps ?? []).map((line) => `[then, after the reply] ${line}`)].join("\n")}\n</ask>\nEverything the bot showed the person, in order:\n<output>\n${output || "(nothing)"}\n</output>\nThe tools it called in this turn, in order (use_tool:<name> runs <name>; trigger creates or changes automations (+check: with a plain change check, no AI until something changed), trigger_info reads them, memory_update saves notes, create_bot makes a bot, manage_dusk changes settings, propose_profile changes its own profile, session_search reads past chats): ${tools.join(", ") || "none"}.\n${SETUP[item.place ?? "off"]}\nPass condition: ${item.pass}\nAlso fail it if the output only announces or describes what the bot will do next without the result, or ends mid-task.\nAnswer with JSON only: {"pass": true|false, "why": "<one short sentence>"}`;
-  for (let attempt = 0; attempt < 5; attempt++) {
+  let why = "judge unavailable";
+  for (let calls = 1; calls <= ATTEMPTS; calls++) {
     const res = await fetch(`${gateway.url}/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${gateway.key}` },
@@ -37,12 +44,17 @@ export async function judge(model: string, item: Case, output: string, tools: st
       signal: AbortSignal.timeout(120_000),
     }).catch(() => null);
     const json = await res?.json().catch(() => null) as { choices?: Array<{ message?: { content?: string } }> } | null;
+    if (res && signInRefused(res.status, json)) return { pass: null, why: "judge unavailable: its gateway is not signed in", calls };
+    if (res && res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) return { pass: null, why: `judge unavailable: HTTP ${res.status}`, calls };
     const text = json?.choices?.[0]?.message?.content ?? "";
     const match = /\{[\s\S]*\}/.exec(text);
-    if (match) { try { const parsed = JSON.parse(match[0]); return { pass: parsed.pass === true, why: String(parsed.why ?? "") }; } catch { await sleep(1_000); } }
-    await sleep(3_000 * (attempt + 1));
+    let ruling: { pass?: unknown; why?: unknown } = {};
+    try { ruling = JSON.parse(match?.[0] ?? "{}"); } catch { /* asked again below */ }
+    if (typeof ruling.pass === "boolean") return { pass: ruling.pass, why: String(ruling.why ?? ""), calls };
+    why = !res ? "judge unavailable: no answer" : res.ok ? "judge gave no valid ruling" : `judge unavailable: HTTP ${res.status}`;
+    if (calls < ATTEMPTS) await sleep(3_000 * calls);
   }
-  return { pass: false, why: "judge unavailable" };
+  return { pass: null, why, calls: ATTEMPTS };
 }
 
 /** the tools a saved turn called, from its activity rows, a bridged call as use_tool:<name> */

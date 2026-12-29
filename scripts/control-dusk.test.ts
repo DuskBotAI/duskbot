@@ -9,6 +9,10 @@ import { verificationServerArgs, verificationServerEnvironment } from "./control
 
 const childEnv = (parentEnv: NodeJS.ProcessEnv) => verificationServerEnvironment(parentEnv, join(tmpdir(), "dusk-fixture-env"), 9100);
 
+it("never downloads an embedding model in the isolated harness", () => {
+  expect(childEnv({ DUSK_MEMORY_EMBED: "1" }).DUSK_MEMORY_EMBED).toBe("0");
+});
+
 it("keeps the home and every login folder beside the data folder only for its explicit switch, so a workspace backup can run", () => {
   const dir = join(tmpdir(), "dusk-fixture-env");
   const outside = childEnv({ DUSK_VERIFY_HOME_OUTSIDE: "1" });

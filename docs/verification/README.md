@@ -20,7 +20,8 @@ it receives Ctrl-C and can stop its child before removing the temporary data.
 It gives the child a temporary data directory and home, chooses a free
 harness/webhook port pair, installs only the repository's fake engine, prints
 the URL, PID, data directory, and persistent log path, then stays attached to
-that exact child. The parent shell and the user's dusk bot data are
+that exact child. It uses lexical memory recall (`DUSK_MEMORY_EMBED=0`) so an
+empty fixture home does not trigger a model download. The parent shell and the user's dusk bot data are
 untouched. Only `FAKE_CLAUDE_*` variables cross from the launcher's
 environment into that child, so a recipe can script the fake engine's mode,
 replies and tool calls without writing a wrapper CLI. Live calls add one

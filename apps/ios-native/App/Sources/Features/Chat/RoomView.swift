@@ -34,6 +34,8 @@ struct RoomView: View {
   /// The app opened on this room and its rows are where they belong.
   @State private var placed = false
   @FocusState private var focused: Bool
+  /// Goes up with each new text size.
+  @State private var fieldSize = 0
 
   private var group: WireGroup? { session.home.groups.first { $0.id == groupId } }
 
@@ -62,6 +64,7 @@ struct RoomView: View {
             row(message, opensGroup: index == 0 || Self.sender(messages[index - 1]) != Self.sender(message))
               .id(message.id)
               .environment(\.cardRowId, message.id)
+              .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { older.reading.heights[message.id] = $0 }
           }
           if group?.working == true, messages.last.map(ChatRowShape.waits) != true {
             HStack(spacing: 8) {
@@ -76,7 +79,9 @@ struct RoomView: View {
           }
           Color.clear.frame(height: 8).id("end")
         }
-        .padding(.top, 8)
+        .padding(.top, Self.topPadding)
+        .background { TextSizeWatch(onChange: textSizeChanged) }
+        .background { ScrollViewReach { older.hold.view = $0 } }
       }
       .defaultScrollAnchor(.bottom)
       .scrollPosition($position)
@@ -87,12 +92,23 @@ struct RoomView: View {
       .onScrollGeometryChange(for: ChatScrollGeometry.self) { ChatScrollGeometry($0) } action: { old, now in
         older.geometry = now
         if now.offsetY != old.offsetY { older.movedAt = CACurrentMediaTime() }
+        if older.reading.resizing {
+          if now.contentHeight != old.contentHeight { putLineBack() }
+          return
+        }
+        if now.contentHeight == old.contentHeight {
+          older.awayFromEnd = now.fromBottom > 4
+          older.reading.keep(rows: messages.map(\.id), top: Self.topPadding, at: now)
+        }
         if older.joining, now.contentHeight != old.contentHeight, old.fromBottom > 4 {
-          // rows joining above a reader leave the distance to the end as it was, so nothing on screen moves
-          var quiet = Transaction()
-          quiet.disablesAnimations = true
-          withTransaction(quiet) { position.scrollTo(y: old.offsetY + now.contentHeight - old.contentHeight + now.insetTop) }
-        } else if now.nearTop {
+          // rows joining above a reader leave the distance to the end as it was, so nothing on screen moves; the scroll
+          // view, when it is known, has moved with its new size already
+          if older.hold.view == nil {
+            var quiet = Transaction()
+            quiet.disablesAnimations = true
+            withTransaction(quiet) { position.scrollTo(y: old.offsetY + now.contentHeight - old.contentHeight + now.insetTop) }
+          }
+        } else if older.wantsMore {
           showOlder()
         }
       }
@@ -206,12 +222,12 @@ struct RoomView: View {
 
   /// Reads the rows before the oldest one held, until some of them are messages the room shows.
   private func readOlder() async {
-    guard !older.reading, let client = session.client, let threadId = group?.threadId, stored.hasMore, let oldest = stored.messages.first else { return }
-    older.reading = true
-    defer { older.reading = false }
+    guard !older.fetching, let client = session.client, let threadId = group?.threadId, stored.hasMore, let oldest = stored.messages.first else { return }
+    older.fetching = true
+    defer { older.fetching = false }
     let rows = await OlderRows.read(client: client, threadId: threadId, before: oldest.id, limit: 60, wanted: Self.fullScreen, draws: Self.shows)
     if rows.error != nil { older.retryAt = Date().addingTimeInterval(2) }
-    while !older.still { try? await Task.sleep(for: .milliseconds(50)) }
+    while !older.still, older.hold.view == nil || !older.runsOut { try? await Task.sleep(for: .milliseconds(16)) }
     // a newest page read meanwhile can reach further back than the row these came before
     guard let index = stored.messages.firstIndex(where: { $0.id == oldest.id }) else { return }
     if !rows.messages.isEmpty { stored.messages.replaceSubrange(..<index, with: rows.messages) }
@@ -219,17 +235,19 @@ struct RoomView: View {
     var quiet = Transaction()
     quiet.disablesAnimations = true
     older.joining = true
+    older.hold.on = older.geometry.fromBottom > 4
     withTransaction(quiet) { messages = stored.messages.filter(Self.shows) }
     await FrameSettle.wait()
     older.joining = false
+    older.hold.on = false
   }
 
   /// The messages before the oldest one shown join ahead of a reader on the way up.
   private func showOlder() {
-    guard loaded, older.readerScrolled || !older.geometry.overflows, !older.reading, stored.hasMore, Date() >= older.retryAt else { return }
+    guard loaded, older.readerScrolled || !older.geometry.overflows, !older.fetching, stored.hasMore, Date() >= older.retryAt else { return }
     Task {
       await readOlder()
-      if older.geometry.nearTop { showOlder() }
+      if older.wantsMore { showOlder() }
     }
   }
 
@@ -242,6 +260,22 @@ struct RoomView: View {
         if fromEnd <= 4 { return }
       }
     }
+  }
+
+  private static let topPadding: CGFloat = 8
+
+  private func putLineBack() {
+    guard let view = older.hold.view else { return }
+    older.reading.putBack(rows: messages.map(\.id), top: Self.topPadding, at: older.geometry, in: view)
+  }
+
+  /// Someone reading further up keeps their line, and the field is measured anew: the system leaves it as tall as the
+  /// larger text was.
+  private func textSizeChanged() {
+    if older.awayFromEnd { older.reading.whileResizing { putLineBack() } }
+    let typing = focused
+    fieldSize += 1
+    if typing { Task { focused = true } }
   }
 
   private static func shows(_ message: WireMessage) -> Bool {
@@ -333,6 +367,7 @@ struct RoomView: View {
           .font(DuskFont.bubble)
           .lineLimit(1...6)
           .focused($focused)
+          .id(fieldSize)
           .padding(.horizontal, 16)
           .padding(.vertical, 11)
           .background(DuskColor.ink.opacity(0.05), in: .rect(cornerRadius: 22, style: .continuous))
@@ -544,9 +579,18 @@ private final class RoomOlderRows {
   /// A finger or its fling moves the column.
   var finger = false
   var movedAt: CFTimeInterval = 0
-  var reading = false
+  var fetching = false
   var joining = false
   var retryAt = Date.distantPast
+  let hold = EndHold()
+  let reading = ReadingLine()
+  /// Whether the newest message was out of view, as of the last layout that kept its size: smaller text can bring the end
+  /// into view by itself.
+  var awayFromEnd = false
+  /// Within a dozen screens of the oldest message, further than a hard fling goes.
+  var wantsMore: Bool { geometry.above < geometry.visibleHeight * 12 }
+  /// Near enough that a fling would reach it: what is read joins without waiting for the column to rest.
+  var runsOut: Bool { geometry.above < geometry.visibleHeight * 5 }
   /// Nothing moves the column. A slow drag reports no phase until it ends, and an animated scroll with nowhere to go
   /// never reports its end (iOS 27.2), so the column's own moves count.
   var still: Bool { !finger && CACurrentMediaTime() - movedAt > 0.15 }

@@ -108,7 +108,7 @@ struct ChatView: View {
             ChatRowView(row: row, look: look)
               .equatable()
               .modifier(RowLift(row: row.id))
-              .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { scroll.heights[row.id] = $0 }
+              .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { scroll.reading.heights[row.id] = $0 }
           }
         }
         .scrollTargetLayout()
@@ -149,7 +149,7 @@ struct ChatView: View {
       })
       .padding(.top, Self.topPadding)
       .padding(.bottom, Self.bottomPadding)
-      .background { ScrollViewReach { scroll.view = $0 } }
+      .background { ScrollViewReach { scroll.hold.view = $0 } }
     }
     .contentMargins(.bottom, jumpShown ? Self.jumpRoom : 0, for: .scrollContent)
     .readableScrollColumn()
@@ -181,15 +181,20 @@ struct ChatView: View {
       }
       if now.width > 0 { flight.columnWidth = now.width }
       if !following {
-        if scroll.resizing {
+        if scroll.reading.resizing {
           if now.contentHeight != old.contentHeight { putLineBack() }
           return
         }
         if now.contentHeight == old.contentHeight {
           keepLine()
         } else if scroll.joiningAbove {
-          // rows joining above a reader leave the distance to the end as it was, so nothing on screen moves
-          moveColumn(by: now.contentHeight - old.contentHeight, from: old.offsetY)
+          // rows joining above a reader leave the distance to the end as it was, so nothing on screen moves; the scroll
+          // view, when it is known, has moved with its new size already
+          if scroll.view == nil {
+            var quiet = Transaction()
+            quiet.disablesAnimations = true
+            withTransaction(quiet) { position.scrollTo(y: old.offsetY + now.contentHeight - old.contentHeight + now.insetTop) }
+          }
           return
         }
       }
@@ -756,7 +761,7 @@ struct ChatView: View {
   private func showOlder() {
     // the first page lands with the top in view for a moment; only a reader who scrolled up, a column that does not
     // fill the screen, or a chat that has settled asks for more
-    guard measured, !scroll.left, !scroll.resizing, readerScrolled || scroll.settled || (opened && !scroll.geometry.overflows),
+    guard measured, !scroll.left, !scroll.reading.resizing, readerScrolled || scroll.settled || (opened && !scroll.geometry.overflows),
           transcript.rows.indices.contains(shownStart) else { return }
     // what arrives waits above the window until it joins
     firstShownId = transcript.rows[shownStart].id
@@ -793,7 +798,7 @@ struct ChatView: View {
           try? await Task.sleep(for: .milliseconds(16))
         }
         // someone typing at the end is not on the way up
-        guard !scroll.left, !scroll.resizing, !(following && scroll.keyboardUp), thread == session.chat.threadId, let firstShownId,
+        guard !scroll.left, !scroll.reading.resizing, !(following && scroll.keyboardUp), thread == session.chat.threadId, let firstShownId,
               let index = transcript.rows.firstIndex(where: { $0.id == firstShownId }) else { return }
         let done = index == 0
         if done, session.chat.hasMore || !olderWaits { return }
@@ -801,11 +806,13 @@ struct ChatView: View {
         quiet.disablesAnimations = true
         withTransaction(quiet) {
           scroll.joiningAbove = true
+          scroll.hold.on = !following
           self.firstShownId = transcript.rows[max(0, index - 1)].id
           showOlderRoom()
         }
         await FrameSettle.wait()
         scroll.joiningAbove = false
+        scroll.hold.on = false
         if done { return }
       }
     }
@@ -813,65 +820,23 @@ struct ChatView: View {
 
   // MARK: keeping the reader's place
 
-  /// Moves the column without touching a fling or the finger on it.
-  private func moveColumn(by distance: CGFloat, from offsetY: CGFloat) {
-    if let view = scroll.view {
-      view.contentOffset.y += distance
-    } else {
-      var quiet = Transaction()
-      quiet.disablesAnimations = true
-      withTransaction(quiet) { position.scrollTo(y: offsetY + distance + scroll.geometry.insetTop) }
-    }
-  }
-
   private var columnTop: CGFloat { Self.topPadding + (olderWaits ? OlderRowsSpinner.height : 0) }
 
-  /// Notes the row a third of the way down the screen and how far into it that is.
   private func keepLine() {
-    let line = scroll.geometry.lineY
-    var top = columnTop
-    for row in transcript.rows[shownStart...] {
-      guard let height = scroll.heights[row.id] else { return }
-      if top + height > line {
-        scroll.line = (row.id, height > 0 ? max(0, line - top) / height : 0)
-        return
-      }
-      top += height
-    }
+    scroll.reading.keep(rows: transcript.rows[shownStart...].map(\.id), top: columnTop, at: scroll.geometry)
   }
 
-  /// Puts that row's line back where it was, whatever the rows measure now.
   private func putLineBack() {
-    guard let line = scroll.line, let view = scroll.view else { return }
-    var top = columnTop
-    for row in transcript.rows[shownStart...] {
-      let height = scroll.heights[row.id] ?? 0
-      if row.id == line.row {
-        let inset = view.adjustedContentInset
-        let end = max(-inset.top, view.contentSize.height + inset.bottom - view.bounds.height)
-        let y = top + line.part * height - (scroll.geometry.lineY - scroll.geometry.offsetY)
-        view.contentOffset.y = min(end, max(-inset.top, y))
-        return
-      }
-      top += height
-    }
+    guard let view = scroll.view else { return }
+    scroll.reading.putBack(rows: transcript.rows[shownStart...].map(\.id), top: columnTop, at: scroll.geometry, in: view)
   }
 
   /// The text size or bold text changed: every row takes a new height, over a few layout passes. A following reader's
   /// column keeps its end; anyone further up keeps the line they were on.
   private func keepLineWhileResizing() {
-    guard measured, !following, scroll.line != nil else { return }
-    scroll.resizing = true
+    guard measured, !following else { return }
     position = ScrollPosition()
-    scroll.resizeEnds?.cancel()
-    scroll.resizeEnds = Task {
-      for _ in 0..<20 {
-        try? await Task.sleep(for: .milliseconds(16))
-        guard !Task.isCancelled else { return }
-        putLineBack()
-      }
-      scroll.resizing = false
-    }
+    scroll.reading.whileResizing { putLineBack() }
   }
 }
 
@@ -941,14 +906,9 @@ final class ChatScrollBox {
   /// The screen is gone.
   var left = false
   /// The system's scroll view under the column.
-  weak var view: UIScrollView?
-  /// Every drawn row's height, as last laid out.
-  var heights: [String: CGFloat] = [:]
-  /// The row a third of the way down the screen, and how far into it (0 to 1).
-  var line: (row: String, part: CGFloat)?
-  /// The rows are taking a new text size.
-  var resizing = false
-  var resizeEnds: Task<Void, Never>?
+  let hold = EndHold()
+  var view: UIScrollView? { hold.view }
+  let reading = ReadingLine()
   /// Older rows are being read from the place.
   var readingOlder = false
   /// Held rows are joining the column.
@@ -1040,7 +1000,7 @@ private struct LiveTurnWatch: View {
 }
 
 /// Hears the phone's or the app's text size, or bold text, change.
-private struct TextSizeWatch: View {
+struct TextSizeWatch: View {
   let onChange: () -> Void
   @Environment(\.dynamicTypeSize) private var size
   @Environment(\.legibilityWeight) private var weight
@@ -1161,6 +1121,76 @@ private struct OlderRowsSpinner: View {
       .opacity(loading ? 1 : 0)
       .frame(maxWidth: .infinity)
       .frame(height: Self.height)
+  }
+}
+
+/// Keeps what is on screen in place while rows join a column above it: the offset takes the new height in the pass that
+/// lays the rows out. A frame later the text would be seen to move, and a fling goes on from an offset set this way.
+@MainActor final class EndHold {
+  var on = false
+  weak var view: UIScrollView? {
+    didSet {
+      guard view !== oldValue else { return }
+      watch = view?.observe(\.contentSize, options: [.old, .new]) { [weak self] view, change in
+        MainActor.assumeIsolated {
+          guard let self, self.on, let old = change.oldValue, let new = change.newValue, new.height != old.height else { return }
+          view.contentOffset.y += new.height - old.height
+        }
+      }
+    }
+  }
+  private var watch: NSKeyValueObservation?
+}
+
+/// The line someone reads, kept where it is on screen while the text size changes under them.
+@MainActor final class ReadingLine {
+  /// Every drawn row's height, as last laid out.
+  var heights: [String: CGFloat] = [:]
+  /// The rows are taking a new text size.
+  private(set) var resizing = false
+  /// The row a third of the way down the screen, and how far into it (0 to 1).
+  private var line: (row: String, part: CGFloat)?
+  private var ends: Task<Void, Never>?
+
+  func keep(rows: [String], top: CGFloat, at geometry: ChatScrollGeometry) {
+    var top = top
+    for row in rows {
+      guard let height = heights[row] else { return }
+      if top + height > geometry.lineY {
+        line = (row, height > 0 ? max(0, geometry.lineY - top) / height : 0)
+        return
+      }
+      top += height
+    }
+  }
+
+  func putBack(rows: [String], top: CGFloat, at geometry: ChatScrollGeometry, in view: UIScrollView) {
+    guard let line else { return }
+    var top = top
+    for row in rows {
+      let height = heights[row] ?? 0
+      if row == line.row {
+        let inset = view.adjustedContentInset
+        let end = max(-inset.top, view.contentSize.height + inset.bottom - view.bounds.height)
+        view.contentOffset.y = min(end, max(-inset.top, top + line.part * height - (geometry.lineY - geometry.offsetY)))
+        return
+      }
+      top += height
+    }
+  }
+
+  func whileResizing(_ putBack: @escaping () -> Void) {
+    guard line != nil else { return }
+    resizing = true
+    ends?.cancel()
+    ends = Task {
+      for _ in 0..<20 {
+        try? await Task.sleep(for: .milliseconds(16))
+        guard !Task.isCancelled else { return }
+        putBack()
+      }
+      resizing = false
+    }
   }
 }
 

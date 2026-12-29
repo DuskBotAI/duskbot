@@ -143,6 +143,8 @@ the site's environment and a deploy.
   After a deploy back to older code, which forgets the feeds it does not know, `mv -T incoming.done incoming` before going forward again.
   Wait 4 to 5 hours after that deploy before a wave is made by hand: the well known feeds are fresh within a quarter of an hour, the last hidden ones only after some 3 hours, and
   a service without a fresh answer is left out of a wave until then.
+  Two things stay as they are: a notice with a wrong date in the live data is only put right when the new data has it too, and when the new data's answer is the newer one, its
+  line about a notice wins over the live one, dates included.
 - models: nothing to copy, the server reads the list itself.
 - mcp: `rsync -rlpt <data>/mcp/ contabo:/var/lib/dusk-catalog/mcp/`, both files together. What was seen on the server is in `changes.json`, which a build does not have.
 

@@ -489,6 +489,8 @@ public final class ChatStore {
     await deliver(sendId: sendId)
   }
 
+  var hasWaiting: Bool { outbox?.entries().isEmpty == false || !sendStates.isEmpty }
+
   /// Sends what is waiting (on reconnect or resume): this launch's failed sends, then the place's persisted outbox
   /// oldest first, one at a time, so a conversation gets its messages in the order they were written. What was handed
   /// back waits for the person's retry.

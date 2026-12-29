@@ -115,6 +115,27 @@ enum CapacitorFixture {
     #expect(try migration.runIfNeeded().alreadyDone)
   }
 
+  @Test func `an answer to "Before you chat" moves over word for word, for places that moved only`() throws {
+    let suite = "duskkit-migration-consent-\(UUID().uuidString)"
+    let legacy = try #require(UserDefaults(suiteName: suite + "-legacy"))
+    legacy.set(CapacitorFixture.connections, forKey: "CapacitorStorage.dusk.mobile.connections.v1")
+    let vps = "9b2f0c1e-1111-4a5b-8c9d-000000000001", cloud = "9b2f0c1e-4444-4a5b-8c9d-000000000004", gone = "9b2f0c1e-3333-4a5b-8c9d-000000000003"
+    let yes = #"{"answer":"allowed","at":1796500000000,"providers":["Claude","ChatGPT"]}"#
+    let key = "dusk.mobile.ai-consent.v1."
+    legacy.set(yes, forKey: "CapacitorStorage.\(key)acc1.\(vps)")
+    legacy.set(#"{"answer":"declined","at":1796500000000}"#, forKey: "CapacitorStorage.\(key)none.\(vps)")
+    legacy.set(#"{"answer":"allowed","at":1796500000000}"#, forKey: "CapacitorStorage.\(key)acc1.\(cloud)")
+    legacy.set(yes, forKey: "CapacitorStorage.\(key)acc1.\(gone)")
+    let store = PlaceStore(defaults: try #require(UserDefaults(suiteName: suite)), secrets: MemorySecretStore())
+    try CapacitorMigration(store: store, legacyDefaults: legacy, legacySecrets: MemorySecretStore([
+      "dusk.token.\(vps)": Data("t".utf8), "dusk.token.\(cloud)": Data("t".utf8),
+    ])).runIfNeeded()
+    #expect(legacy.data(forKey: "\(key)acc1.\(vps)") == Data(yes.utf8))
+    #expect(legacy.data(forKey: "\(key)none.\(vps)") != nil)
+    // a yes that does not say to which AIs is no yes, and a place that did not move has none
+    #expect(legacy.data(forKey: "\(key)acc1.\(cloud)") == nil && legacy.data(forKey: "\(key)acc1.\(gone)") == nil)
+  }
+
   @Test func `a locked Keychain leaves the move for the next launch`() throws {
     struct Locked: SecretStore {
       func read(_ key: String) throws(DuskError) -> Data? { throw .keychain(status: errSecInteractionNotAllowed) }

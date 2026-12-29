@@ -111,6 +111,7 @@ public struct CapacitorMigration: Sendable {
       try store.save(record, token: token)
       if let route = pref("dusk.mobile.route.\(record.id)") { store.setLastRoute(route, for: record.id) }
       if let outbox = pref("dusk.mobile.outbox.\(record.id)"), store.local("outbox.\(record.id)") == nil { store.setLocal("outbox.\(record.id)", outbox) }
+      moveConsent(placeId: record.id)
       moved += 1
     }
     if let active = pref("dusk.mobile.active.v1"), records.contains(where: { $0.id == active }), store.activePlaceId == nil {
@@ -130,6 +131,25 @@ public struct CapacitorMigration: Sendable {
     store.setLocal(markerKey, "1")
     return Outcome(places: moved, account: account, alreadyDone: false)
   }
+
+  /// Every "Before you chat" answer given for a place, one per account. The question names the same recipients in both
+  /// apps (the computer, the AIs by name, connected apps, the relay), and a yes keeps the AI names it was given for, so an
+  /// AI added since is still asked about.
+  private func moveConsent(placeId: String) {
+    let start = prefsPrefix + Self.consentKey
+    for key in legacyDefaults.dictionaryRepresentation().keys where key.hasPrefix(start) && key.hasSuffix(".\(placeId)") {
+      let own = String(key.dropFirst(prefsPrefix.count))
+      guard legacyDefaults.data(forKey: own) == nil, let text = legacyDefaults.string(forKey: key),
+            let answer = try? JSONDecoder().decode(JSONObject.self, from: Data(text.utf8)), answer["at"]?.millis != nil else { continue }
+      switch answer["answer"]?.stringValue {
+      case "declined": break
+      case "allowed": guard let names = answer["providers"]?.arrayValue, names.allSatisfy({ $0.stringValue != nil }) else { continue }
+      default: continue
+      }
+      legacyDefaults.set(Data(text.utf8), forKey: own)
+    }
+  }
+  static let consentKey = "dusk.mobile.ai-consent.v1."
 
   /// The Capacitor app's saved places (`dusk.mobile.connections.v1`, `MobileConnectionRecord[]`) as native records.
   /// Records that are not well formed are skipped, as the Capacitor store skipped them.

@@ -137,6 +137,7 @@ public final class DuskSession {
       store.setLocal("keychain.thisDevice.v1", "1")
     }
     watchNetwork()
+    account.readSaved()
     places = store.places()
     let active = store.activePlaceId.flatMap { id in places.first { $0.id == id } } ?? places.first
     guard let active else {
@@ -744,7 +745,7 @@ public final class DuskSession {
       }
       // sends and a missing history load must not hold up the frames behind this hello
       Task { [chat] in
-        await chat.flushOutbox()
+        if await knowsRecipients() { await chat.flushOutbox() }
         await chat.loadHistoryIfMissing()
       }
     case .frame(let frame):
@@ -756,6 +757,14 @@ public final class DuskSession {
       if error == .unauthorized || error == .gone { phase = .refused }
       recover()
     }
+  }
+
+  /// What waits to be sent goes only where the person said yes to, and the yes names the AIs: which ones the bots use now
+  /// is read again first.
+  private func knowsRecipients() async -> Bool {
+    guard chat.hasWaiting, home.bots.contains(where: { $0.modelSelection != nil }) else { return true }
+    await models.load()
+    return !models.instances.isEmpty
   }
 
   /// Applies one live frame to every store (also usable from tests and previews).

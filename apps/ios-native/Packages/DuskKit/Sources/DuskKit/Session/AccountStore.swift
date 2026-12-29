@@ -32,10 +32,15 @@ public final class AccountStore {
     accounts = client.accounts
   }
 
-  /// The saved sign-in at once (no network), then checks it with the service. Call at launch.
-  public func restore() async {
+  /// The saved sign-in, without the network: answers kept per account are found from the first request on.
+  func readSaved() {
     _ = try? client.cached()
     refreshProfile()
+  }
+
+  /// The saved sign-in at once (no network), then checks it with the service. Call at launch.
+  public func restore() async {
+    readSaved()
     _ = try? await client.restore()
     refreshProfile()
   }

@@ -151,6 +151,12 @@ ever stop getting answers, write the `STOP` file first and look after.
 **7. The release file is gone or broken.** The site goes on with its backup and `/catalog/health.json` says so. Nothing can be released until a person runs `--restore`
 (the backup beside it, the same as the file was after its last change) or `--restore ~/.local/state/dusk-seo-loop/catalog/released.json` (the daily job's copy). What was taken back stays back in either case. Look at `--status` after it.
 
+## to build before step two goes out
+
+A status page whose company does not let us read it can never answer its own question. On 29 december 2026 `/status/preply` was taken back by hand for that. The rule to
+build: a page only goes into a wave when its feed has a fresh answer, and a released one goes back into stock by itself when its feed has not answered for some days
+(its reason written down, and let go again once the feed answers). It belongs in `choose` (release.mjs) and in the daily job, with the number of days in `pace.json`.
+
 ## load numbers
 
 `node catalog/load.mjs` measures the real server with 100,000 made-up released addresses. Run it on the Mac, never on the server.

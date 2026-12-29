@@ -1,10 +1,10 @@
 {
   "path": "/guides/claude-code-buddy",
   "type": "guide",
-  "title": "Claude Code buddy guide for terminal, desktop and web",
+  "title": "Claude Code buddy dates, setup and missing /buddy fixes",
   "nav": "claude code /buddy",
   "h1": "how do i get a claude code buddy?",
-  "description": "The /buddy hatching window runs from December 15, 2026 through January 3, 2027 UTC. Find out why the command is missing and what Anthropic receives.",
+  "description": "Hatch a Claude Code buddy by January 3, 2027 UTC. Check your plan, terminal version and display mode, and see what Anthropic gets even when the pet stays quiet.",
   "keyword": "claude code buddy",
   "keywords": [
     "claude code /buddy",
@@ -33,7 +33,7 @@
     "bubble": "click to pet"
   },
   "og_line": "one buddy per account. pick it in each app.",
-  "answer": "claude code buddy is a virtual pet with a hatching window from 15 december 2026 through 3 january 2027 utc.[^commands.claude-code-buddy.window] inside those dates, on pro, max or ultra, type `/buddy` in the message box and press [[Enter]] twice.[^commands.claude-code-buddy.plans][^commands.claude-code-buddy.hatch] after 3 january 2027, your buddy leaves the message box.[^1] the command first appeared in v2.1.89 on 1 april 2026.[^4]",
+  "answer": "type `/buddy` in the claude code message box and press [[Enter]] twice to hatch your virtual pet.[^commands.claude-code-buddy.hatch] pro, max and ultra accounts can hatch one from 15 december 2026 through 3 january 2027 utc.[^commands.claude-code-buddy.window][^commands.claude-code-buddy.plans] after that, the pet leaves the message box.[^1] the terminal needs fullscreen and v2.1.347 or later on the latest release channel.[^commands.claude-code-buddy.terminal_version][^1]",
   "table": {
     "h": "why is /buddy missing in claude code?",
     "intro": "start with the date and your [claude plan](/ai-plans/claude). if the picker opens in your browser on the same account, go straight to the terminal rows.[^1][^2]\n\nif you can already see a pet beside the message box, it’s hatched. a quiet buddy has different causes.[^1]",
@@ -46,8 +46,8 @@
       {
         "label": "calendar",
         "cells": [
-          "the hatching window runs from 15 december 2026 through 3 january 2027 utc",
-          "leave your settings alone. after 3 january 2027, the pet leaves the message box"
+          "outside 15 december 2026 through 3 january 2027 utc",
+          "leave your settings alone. changing the terminal display can’t extend the window"
         ],
         "src": [
           1,
@@ -68,7 +68,7 @@
       {
         "label": "terminal version",
         "cells": [
-          "you have v2.1.89 from the april release or another version below v2.1.347",
+          "your version is older than v2.1.347, including the april release v2.1.89",
           "update to v2.1.347 or later from the latest release channel"
         ],
         "src": [
@@ -133,7 +133,7 @@
   "sections": [
     {
       "h": "how do i hatch and pet my buddy?",
-      "md": "**open the buddy picker wherever you want the pet to sit.** these steps are for the window that ends on 3 january 2027 utc. after that, your buddy leaves the message box.[^1] during the window, you can use the terminal, the [desktop app](/guides/claude-code-gui) or your browser.[^1]\n\n- **desktop.** open claude → `Code` tab → message box.\n- **web.** open `claude.ai/code` → message box.\n- **terminal.** go to the prompt inside a fullscreen claude code conversation.[^1]\n\nbefore you hatch one, consider the folder you have open. claude code sends anthropic its name when your buddy hatches. in the terminal, it also sends recent commit titles.[^1]\n\ntype this in the claude code message box.\n\n```text\n/buddy\n```\n\n1. press [[Enter]] to open the picker. claude code highlights your unhatched buddy for you.[^commands.claude-code-buddy.hatch]\n2. press [[Enter]] again to hatch it. on desktop and web, you can click the highlighted buddy instead.[^1]\n3. click the pet beside the message box to pet it.[^1]\n\nif you move from your laptop to another computer, open the picker there too. you’ll get the same pet.[^commands.claude-code-buddy.account]"
+      "md": "**open the buddy picker wherever you want the pet to sit.** through 3 january 2027 utc, you can use the terminal, the [desktop app](/guides/claude-code-gui) or your browser.[^1]\n\n- **desktop.** open claude → `Code` tab → message box.\n- **web.** open `claude.ai/code` → message box.\n- **terminal.** go to the prompt inside a fullscreen claude code conversation.[^1]\n\nbefore you hatch one, consider the folder you have open. claude code sends anthropic its name when your buddy hatches. in the terminal, it also sends recent commit titles.[^1]\n\ntype this in the claude code message box.\n\n```text\n/buddy\n```\n\n1. press [[Enter]] to open the picker. claude code highlights your unhatched buddy for you.[^commands.claude-code-buddy.hatch]\n2. press [[Enter]] again to hatch it. on desktop and web, you can click the highlighted buddy instead.[^1]\n3. click the pet beside the message box to pet it.[^1]\n\nif you move from your laptop to another computer, open the picker there too. you’ll get the same pet.[^commands.claude-code-buddy.account]"
     },
     {
       "h": "how do i turn on fullscreen for /buddy?",
@@ -141,11 +141,11 @@
     },
     {
       "h": "what does claude code send to anthropic for my buddy?",
-      "md": "**claude code sends anthropic a short excerpt of your conversation to decide whether your buddy should speak.** it starts sending session information for this feature when you hatch or pick a buddy.[^commands.claude-code-buddy.excerpt][^1]\n\n- **when you hatch it**, anthropic receives the folder name. terminal users also send recent commit titles.[^1]\n- **when deciding what to say**, claude code sends parts of your last three messages, claude’s replies and recent tool output.[^commands.claude-code-buddy.excerpt]\n\nsuppose your folder has a client’s name and the last commit title describes an unannounced product. both can go to anthropic when you hatch a terminal buddy. if those details need to stay private, leave the buddy unselected.[^1]\n\nsilence doesn’t tell you whether claude code sent an excerpt. deciding to say nothing uses the same information.[^1]"
+      "md": "**a quiet buddy can still send session details to anthropic.** claude code uses an excerpt to decide whether the pet should say anything at all.[^commands.claude-code-buddy.excerpt][^1]\n\nsuppose you’re working in a folder named `north-pier`. your latest commit title is `add launch date to checkout`. hatching a buddy in the terminal sends both pieces of information, even if you never mention the launch in chat.[^1]\n\nlook at the folder name before pressing [[Enter]] a second time. in the terminal, read the latest commit titles too. if those details need to stay private, leave the buddy unselected.[^1]"
     },
     {
       "h": "why is my buddy there but quiet?",
-      "md": "**during the window, a buddy skips some turns and sometimes takes a break.** even when it’s sitting beside the message box, the kind of session you open can rule out comments.[^1]\n\n- **desktop and web.** your buddy stays quiet in shared sessions and sessions inside `Projects`. open an unshared session outside `Projects` if you want comments.[^1]\n- **terminal.** your buddy stays quiet in a cloud session that belongs to someone else. use your own session for comments.[^1]\n\nduring the window, even an eligible session can go several turns without a word from your pet. click it if you want to pet it, or open `/buddy` to see its name.[^1]"
+      "md": "**your buddy skips some turns and can take breaks.** a pet that never speaks in one particular chat may have a reason to stay quiet.[^1]\n\n- **desktop and web.** your buddy stays quiet in shared sessions and sessions inside `Projects`. try a new session outside `Projects` and keep it private.[^1]\n- **terminal.** your buddy stays quiet in a cloud session that belongs to someone else. try your own session.[^1]\n\nfor example, suppose your pet chats while you work alone. you share the desktop session with a teammate and the pet goes quiet. that’s expected. hatching it again won’t change the rules for that session.[^1]"
     },
     {
       "h": "how do i turn my buddy off and bring it back?",
@@ -153,13 +153,13 @@
     },
     {
       "h": "can i keep my buddy after 3 january 2027?",
-      "md": "**the pet leaves the message box after 3 january 2027 utc.** when we read it on 29 december 2026, anthropic’s buddy guide listed no option to extend that date in the buddy picker.[^1][^2]\n\nthe april release explains why older guides mention v2.1.89. that was the version that introduced `/buddy` for 1 april 2026. the december terminal requirement is v2.1.347 or later.[^4][^commands.claude-code-buddy.terminal_version]\n\nskip third-party buddy tools that ask to patch claude code. a patch changes the program you run. anthropic’s instructions for hatching and hiding a buddy use the built-in picker.[^1]"
+      "md": "**the pet leaves the message box after 3 january 2027 utc.** when we read it on 30 december 2026, anthropic’s buddy guide listed no option to extend that date in the buddy picker.[^1][^2]\n\nanthropic first announced `/buddy` in v2.1.89 on 1 april 2026. the december terminal requirement is v2.1.347 or later.[^4][^commands.claude-code-buddy.terminal_version]\n\nskip third-party buddy tools that ask to patch claude code. a patch changes the program you run. anthropic’s instructions for hatching and hiding a buddy use the built-in picker.[^1]"
     }
   ],
   "faq": [
     {
       "q": "does my claude code buddy use up my plan limits?",
-      "a": "no. anthropic excludes your buddy’s comments from your [claude usage limits](/ai-plans/claude-limits).[^commands.claude-code-buddy.usage] that applies to what the pet says, even when it comments on your work."
+      "a": "no. anthropic excludes your buddy’s comments from your [claude usage limits](/ai-plans/claude-limits).[^commands.claude-code-buddy.usage]"
     },
     {
       "q": "can i reroll my buddy or hatch a different one?",
@@ -167,7 +167,7 @@
     },
     {
       "q": "how rare is my claude code buddy?",
-      "a": "anthropic’s buddy guide lists neither species nor the odds of hatching each one.[^1] anthropic’s guide doesn’t back the lists and percentages on fan sites. during the window, open `/buddy` in the claude code message box to see your pet’s name.[^1]"
+      "a": "anthropic’s buddy guide lists neither species nor the odds of hatching each one.[^1] during the window, open `/buddy` in the claude code message box to see your pet’s name.[^1]"
     },
     {
       "q": "can i switch back to the classic terminal after hiding my buddy?",
@@ -178,29 +178,54 @@
     {
       "label": "claude code buddy requirements, controls and session data",
       "url": "https://code.claude.com/docs/en/buddy",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude code commands and buddy availability",
       "url": "https://code.claude.com/docs/en/commands",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "switching claude code to fullscreen and fixing display problems",
       "url": "https://code.claude.com/docs/en/fullscreen",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude code v2.1.89 and the first april buddy release",
       "url": "https://code.claude.com/docs/en/changelog",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     }
   ],
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
-    "at": "2026-12-29"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "route",
+      "at": "what does claude code send to anthropic for my buddy?",
+      "h": "what goes to anthropic for the pet?",
+      "items": [
+        {
+          "pic": "shield",
+          "name": "before you choose",
+          "text": "no session data for buddy until you hatch or select one."
+        },
+        {
+          "pic": "file",
+          "name": "when it hatches",
+          "text": "the folder name, plus recent commit titles in the terminal."
+        },
+        {
+          "pic": "chat",
+          "name": "when it may speak",
+          "text": "parts of your last three messages, replies and recent tool output."
+        }
+      ],
+      "note": "anthropic describes these transfers specifically for buddy.[^1]"
+    }
+  ]
 }

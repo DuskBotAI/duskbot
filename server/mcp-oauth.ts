@@ -233,6 +233,12 @@ export class McpOAuthManager {
     return record.state === "signed-in" && record.tokens ? "signed-in" : "needs-sign-in";
   }
 
+  /** Names the sign-in an entry holds, the same until another one replaces it; undefined when nothing can. */
+  receiptId(name: string, url: string): string | undefined {
+    const record = this.store.get(name, url);
+    return record?.state === "signed-in" ? record.receiptId : undefined;
+  }
+
   /** The sign-in kept for an entry, with its tokens: only for moving it to the person's own Cloud, never for a route. */
   signInRecord(name: string, url: string): McpOAuthRecord | undefined {
     return this.store.get(name, url);
@@ -245,7 +251,7 @@ export class McpOAuthManager {
     const current = this.store.get(name, url);
     if (current && this.authState(name, url) === "signed-in" && !current.lent && !replaces?.(current)) return "kept";
     this.cancel(name);
-    this.store.put(name, { ...record, url, state: record.tokens ? "signed-in" : "needs-sign-in" });
+    this.store.put(name, { ...record, url, state: record.tokens ? "signed-in" : "needs-sign-in", receiptId: randomUUID() });
     return "adopted";
   }
 
@@ -434,6 +440,7 @@ export class McpOAuthManager {
       url, state: "signed-in", ...Object.fromEntries(Object.entries(meta).filter(([, value]) => value !== undefined)),
       tokens: { access: lent.access, ...(lent.expiresAt ? { expiresAt: lent.expiresAt } : {}) },
       lent: { from: lent.from, grantAt: lent.grantAt },
+      receiptId: randomUUID(),
     });
     return "borrowed";
   }
@@ -443,7 +450,7 @@ export class McpOAuthManager {
     const record = this.store.get(name, url);
     if (!record?.tokens) { this.forget(name); return; }
     this.store.put(name, { url, state: "signed-in", tokens: { access: record.tokens.access, ...(record.tokens.expiresAt ? { expiresAt: record.tokens.expiresAt } : {}) },
-      lent: { from, grantAt } });
+      lent: { from, grantAt }, ...(record.receiptId ? { receiptId: record.receiptId } : {}) });
   }
 
   dispose(): void {
@@ -484,7 +491,7 @@ export class McpOAuthManager {
     }
     // the entry may have been removed or re-pointed while this was in flight
     if (!this.store.get(name, record.url)) return null;
-    this.store.put(name, { ...record, state: "signed-in", tokens: next });
+    this.store.put(name, { ...record, state: "signed-in", tokens: next, receiptId: record.receiptId ?? randomUUID() });
     return next.access;
   }
 
@@ -733,6 +740,7 @@ export class McpOAuthManager {
         tokenEndpoint: flow.meta.tokenEndpoint,
         ...(flow.meta.revocationEndpoint ? { revocationEndpoint: flow.meta.revocationEndpoint } : {}),
         tokens,
+        receiptId: randomUUID(),
       });
       return null;
     } catch {

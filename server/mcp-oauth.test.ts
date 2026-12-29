@@ -5,11 +5,14 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { cardOwner, McpOAuthError, McpOAuthManager, mcpCallbackOrigin, mcpOAuthRedirectUri, type McpSignInPhase, type McpSignInStatus, withMcpSignIn, withoutPendingSignIn } from "./mcp-oauth.ts";
+import type { RemoteMcpSpec } from "./contracts.ts";
 import type { McpOAuthClientConfig } from "./mcp-registry.ts";
 import { MCP_CLIENT_ID, MCP_CLIENT_METADATA, MCP_CLIENT_METADATA_REDIRECT } from "../shared/mcp-client-metadata.ts";
 import { startFakeHttpMcp, type FakeHttpMcp } from "./testing/fake-http-mcp-server.ts";
 import { startFakeOAuth, type FakeOAuth, type FakeOAuthOptions } from "./testing/fake-oauth-server.ts";
 import { engineMcpSignIn, MCP_OAUTH_PROXY_PATH, mcpOAuthProxyRoutes } from "./mcp-oauth-proxy.ts";
+import { McpOAuthStore } from "./mcp-oauth-store.ts";
+import { mcpReceiptSource } from "./mcp-receipt-source.ts";
 import { PASS } from "./routes/table.ts";
 import { decryptBrowserState } from "./browser-sites.ts";
 import { withFreeSignInPort } from "./testing/ports.ts";
@@ -900,6 +903,57 @@ describe("MCP OAuth through the local proxy", () => {
     expect(answer.status).toBe(200);
     expect(oauth.counts.refresh).toBe(1);
     expect(manager.authState("docs", mcp.url)).toBe("signed-in");
+  });
+
+  const sourceOf = async () => mcpReceiptSource(await engineSpec() as RemoteMcpSpec);
+  const reopened = () => new McpOAuthManager({ file: join(dir, "mcp-oauth.json"), clients: () => registered });
+
+  it("names one sign-in the same in receipts through a refused token, an expiry refresh and a restart, and a second one anew", async () => {
+    await signedIn({ expiresIn: 60 });
+    const spec = await engineSpec(), first = mcpReceiptSource(spec as RemoteMcpSpec);
+    expect(oauth.counts.refresh, "one due token was refreshed on the way").toBe(1);
+    refusedTokens.add(`Bearer ${manager.signInRecord("docs", mcp.url)!.tokens!.access}`);
+    expect((await initialize(spec)).status).toBe(200);
+    expect(oauth.counts.refresh).toBeGreaterThan(1);
+    expect(await sourceOf()).toBe(first);
+    manager.dispose();
+    manager = reopened();
+    expect(await sourceOf(), "the same store in a new manager").toBe(first);
+
+    const again = await manager.start("docs", mcp.url);
+    await approve(again);
+    await settled("docs", again.flowId);
+    const second = await sourceOf();
+    expect(second).toBeDefined();
+    expect(second).not.toBe(first);
+  });
+
+  it("tells two sign-ins through one pre-registered app apart", async () => {
+    registered = { clientId: "corp" };
+    await signedIn({ noRegistration: true, preRegistered: { corp: null } });
+    const spec = await engineSpec(), first = mcpReceiptSource(spec as RemoteMcpSpec);
+    await manager.signOut("docs", mcp.url);
+    const again = await manager.start("docs", mcp.url);
+    await approve(again);
+    await settled("docs", again.flowId);
+    expect(await engineSpec(), "the address alone says nothing").toEqual(spec);
+    expect(await sourceOf()).not.toBe(first);
+  });
+
+  it("matches a sign-in kept without an id to nothing until a refresh names it, and looking writes nothing", async () => {
+    await signedIn();
+    const { receiptId: _named, ...legacy } = manager.signInRecord("docs", mcp.url)!;
+    const file = join(dir, "mcp-oauth.json");
+    new McpOAuthStore(file).put("docs", legacy);
+    const before = readFileSync(file);
+    const looks = [await sourceOf(), await sourceOf()];
+    expect(looks).not.toContain(undefined);
+    expect(looks[0]).not.toBe(looks[1]);
+    expect(readFileSync(file).equals(before)).toBe(true);
+    await manager.refreshRejected("docs", mcp.url, legacy.tokens!.access);
+    const named = await sourceOf();
+    expect(looks).not.toContain(named);
+    expect(await sourceOf()).toBe(named);
   });
 
   it("answers a refused sign-in it cannot refresh without a 401, so the engine never starts its own sign-in", async () => {

@@ -2,12 +2,13 @@
 // requests through it carry the token, refreshed once when the server refuses it.
 // Security invariant: the route's bearer works only on its route and only during this boot; the token, the server's
 // own headers and the refresh token never leave this process.
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Readable } from "node:stream";
 
 import type { McpServerSpec } from "./contracts.ts";
 import { harnessPort } from "./harness-port.ts";
+import { mcpReceiptDigest, setMcpReceiptSource } from "./mcp-receipt-source.ts";
 import { mcpServerLabel } from "./remote-mcp-label.ts";
 import { withoutPendingSignIn, type McpOAuthManager } from "./mcp-oauth.ts";
 import { PASS, type RouteContext, type RouteHandler } from "./routes/table.ts";
@@ -49,7 +50,10 @@ export async function engineMcpSignIn(servers: Record<string, McpServerSpec>, ma
       if (!("url" in server) || manager.authState(name, server.url) !== "signed-in") return [name, server];
       if (!await manager.accessToken(name, server.url)) return null;
       const id = routeFor(manager, name, server);
-      return [name, { ...server, url: `http://127.0.0.1:${port}${MCP_OAUTH_PROXY_PATH}${id}`, headers: { Authorization: `Bearer ${bearerFor(id)}` } }];
+      const proxied: McpServerSpec = { ...server, url: `http://127.0.0.1:${port}${MCP_OAUTH_PROXY_PATH}${id}`, headers: { Authorization: `Bearer ${bearerFor(id)}` } };
+      // a sign-in kept without an id may be anyone's: it matches no other mount
+      setMcpReceiptSource(proxied, mcpReceiptDigest(["oauth", manager.receiptId(name, server.url) ?? randomUUID(), server]));
+      return [name, proxied];
     },
   ));
   return Object.fromEntries(entries.filter((entry): entry is [string, McpServerSpec] => entry !== null));

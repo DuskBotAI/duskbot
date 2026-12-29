@@ -10,6 +10,7 @@ import { remoteMcpSpec } from "../mcp-http.ts";
 
 import { listNames } from "../../shared/place-view.ts";
 import type { McpServerSpec } from "../contracts.ts";
+import { mcpReceiptDigest, mcpReceiptSource, setMcpReceiptSource } from "../mcp-receipt-source.ts";
 import { serverLine } from "../server-lines.ts";
 import { botBox, type BoxBroker } from "./box.ts";
 import { brokerUrl } from "./broker.ts";
@@ -57,7 +58,9 @@ export function brokerRemoteMcp(custom: Record<string, McpServerSpec>, turn: Bro
   for (const name of brokered) {
     const server = custom[name] as McpServerSpec & { url: string; type?: string };
     const original = remoteMcpSpec(server);
-    out[name] = { ...server, ...(original ? { [remoteMcpCacheIdentity]: remoteMcpCacheKey(original, {}) } : {}), url: brokerUrl(broker.port, token, mcpGrantName(name)), headers: {} } as McpServerSpec;
+    const brokeredServer = { ...server, ...(original ? { [remoteMcpCacheIdentity]: remoteMcpCacheKey(original, {}) } : {}), url: brokerUrl(broker.port, token, mcpGrantName(name)), headers: {} } as McpServerSpec;
+    setMcpReceiptSource(brokeredServer, mcpReceiptSource(server) ?? mcpReceiptDigest(server));
+    out[name] = brokeredServer;
   }
   return out;
 }

@@ -27,6 +27,9 @@ const recordSchema = z.object({
   tokenEndpoint: z.string().optional(),
   revocationEndpoint: z.string().optional(),
   tokens: tokensSchema.optional(),
+  /** A random name for this one sign-in, kept through its refreshes: it tells finished work apart by account and is
+   * neither a credential nor taken from another place. Absent on a sign-in from before, until it refreshes. */
+  receiptId: z.string().optional(),
   /** Lent by another place of the person's own, which keeps the refresh token (connector-sync.ts): only an access
    * token here, never refreshed here. `grantAt`: when the holder signed in, so a later sign-out anywhere ends it. */
   lent: z.object({ from: z.string().max(200), grantAt: z.number() }).optional(),

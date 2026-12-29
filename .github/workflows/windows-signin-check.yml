@@ -1,0 +1,41 @@
+name: windows sign-in check
+on:
+  push:
+    branches: [ci/windows-signin-check]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24
+      - name: Claude Code the way the app installs it
+        shell: powershell
+        run: irm https://claude.ai/install.ps1 | iex
+      - name: the CLIs from npm
+        run: npm i -g @openai/codex @anthropic-ai/claude-code 2>&1 | tail -2
+      - name: a recorder as a program
+        shell: powershell
+        run: |
+          Add-Type -OutputType ConsoleApplication -OutputAssembly "$env:RUNNER_TEMP\record.exe" -TypeDefinition 'using System; using System.IO; class R { static void Main(string[] a) { File.WriteAllText(Environment.GetEnvironmentVariable("RECORD_TO"), String.Join(" | ", a)); } }'
+          "RECORD_EXE=$env:RUNNER_TEMP\record.exe" >> $env:GITHUB_ENV
+      - name: the app's own sign-in code
+        run: |
+          mv package.json p.json; echo '{"type":"module"}' > package.json; npm i --silent --ignore-scripts zod@4 2>&1 | tail -1
+          C="$(cygpath -w "$USERPROFILE/.local/bin/claude.exe")"; "$C" --version
+          for i in 1 2 3; do node --no-warnings --experimental-strip-types tmp-signin/try.mjs "$C"; done
+          echo "waiting up to 20 s for the link:"; for i in 1 2; do node --no-warnings --experimental-strip-types tmp-signin/try.mjs "$C" 20000; done
+      - name: how the CLIs call the browser
+        if: always()
+        run: |
+          node tmp-signin/probe.mjs "$(cygpath -w "$USERPROFILE/.local/bin/claude.exe")" auth login
+          codex --version; node tmp-signin/probe.mjs codex.cmd login

@@ -1,0 +1,335 @@
+{
+  "path": "/guides/claude-code-environment-variables",
+  "type": "guide",
+  "title": "Claude Code environment variables and how to set them",
+  "nav": "claude code environment variables",
+  "h1": "which claude code environment variables do i need?",
+  "description": "Set 12 Claude Code environment variables for one run, a terminal or a project. See which value wins and when an API key changes your bill.",
+  "keyword": "claude code environment variables",
+  "keywords": [
+    "claude code env vars",
+    "claude code environment variables list",
+    "claude code settings env",
+    "anthropic_api_key claude code"
+  ],
+  "tags": [
+    "claude code",
+    "environment variables",
+    "settings"
+  ],
+  "related": [
+    "/guides/claude-code-settings",
+    "/guides/claude-subscription-vs-api",
+    "/guides/claude-code-openrouter",
+    "/guides/restart-claude-code"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-key",
+      "p-receipt"
+    ],
+    "bubble": "which account pays?"
+  },
+  "og_line": "one variable can change who pays.",
+  "answer": "set claude code environment variables in your shell before starting `claude`.[^1] to keep them across projects, put them under `env` in `~/.claude/settings.json`.[^commands.claude-code-environment-variables.settings_env][^2] leave `ANTHROPIC_API_KEY` unset to use your subscription. when claude code uses that key, you pay api rates even if you’re signed in.[^commands.claude-code-environment-variables.api_rates][^4]",
+  "table": {
+    "h": "which variable changes what?",
+    "intro": "**never commit an api key or token.** anyone who gets your key can run up charges on your account.[^5] settings files store `env` values in plain text.[^6] the two credentials below are examples.\n\nthese 12 variables cover sign-in, models, limits, privacy, proxies and features you can turn off. see [anthropic’s full environment variables list](https://code.claude.com/docs/en/env-vars) for the rest.[^1]",
+    "cols": [
+      "what you want",
+      "variable",
+      "example value",
+      "what changes"
+    ],
+    "rows": [
+      {
+        "label": "pay for api use",
+        "cells": [
+          "`ANTHROPIC_API_KEY`",
+          "`example-key`",
+          "the account behind the key pays api rates when claude code uses it"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "sign in to a gateway",
+        "cells": [
+          "`ANTHROPIC_AUTH_TOKEN`",
+          "`example-token`",
+          "claude code adds `Bearer` before the token in the `Authorization` header"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "choose a model",
+        "cells": [
+          "`ANTHROPIC_MODEL`",
+          "`sonnet`",
+          "start on sonnet unless you pick another model with `--model` or `/model`"
+        ],
+        "src": [
+          1,
+          13
+        ]
+      },
+      {
+        "label": "set model effort",
+        "cells": [
+          "`CLAUDE_CODE_EFFORT_LEVEL`",
+          "`high`",
+          "request high effort on models that support it. an effort cap still applies"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "limit reply length",
+        "cells": [
+          "`CLAUDE_CODE_MAX_OUTPUT_TOKENS`",
+          "`32000`",
+          "cap most replies at 32,000 tokens. a lower model limit wins"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "give commands more time",
+        "cells": [
+          "`BASH_DEFAULT_TIMEOUT_MS`",
+          "`300000`",
+          "give foreground bash and powershell commands five minutes by default, up from two"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "set the longest command timeout",
+        "cells": [
+          "`BASH_MAX_TIMEOUT_MS`",
+          "`600000`",
+          "the usual ceiling is ten minutes. a longer default timeout raises it"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "stop usage metrics",
+        "cells": [
+          "`DISABLE_TELEMETRY`",
+          "`1`",
+          "stop telemetry and requests for feature flags. error reporting has a separate switch"
+        ],
+        "src": [
+          1,
+          19
+        ]
+      },
+      {
+        "label": "route requests to a gateway",
+        "cells": [
+          "`ANTHROPIC_BASE_URL`",
+          "`https://gateway.example.com`",
+          "send api requests to this address. a host other than `api.anthropic.com` disables remote control"
+        ],
+        "src": [
+          1,
+          15
+        ]
+      },
+      {
+        "label": "use a network proxy",
+        "cells": [
+          "`HTTPS_PROXY`",
+          "`https://proxy.example.com:8080`",
+          "route https connections through the proxy. lowercase `https_proxy` takes priority"
+        ],
+        "src": [
+          1,
+          14
+        ]
+      },
+      {
+        "label": "turn off background updates",
+        "cells": [
+          "`DISABLE_AUTOUPDATER`",
+          "`1`",
+          "you can still update manually with `claude update`"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "turn off automatic summaries",
+        "cells": [
+          "`DISABLE_AUTO_COMPACT`",
+          "`1`",
+          "stop automatic and idle compaction. `/compact` still works"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i make sure claude code uses my subscription?",
+      "md": "**leave `ANTHROPIC_API_KEY` unset in the terminal that starts claude code.** signing in again won’t displace a key you’ve approved.[^4]\n\nin an interactive session, claude code asks once before using the key. a `claude -p` run uses a key it finds without asking.[^commands.claude-code-environment-variables.api_key_modes] that matters if a script runs against your [api account instead of your subscription](/guides/claude-subscription-vs-api).[^3]\n\nif you already approved the key, type this at the claude code terminal prompt.[^4]\n\n```text\n/config\n```\n\nopen `Config` and turn off `Use custom API key`. the option appears only while the variable exists.[^2][^4]\n\nto remove the key from the current shell as well, exit claude code. in bash or zsh on mac or linux, run the following.[^3]\n\n```sh\nunset ANTHROPIC_API_KEY\n```\n\nin powershell, clear the variable for this terminal.[^10]\n\n```powershell\n$env:ANTHROPIC_API_KEY = $null\n```\n\nif the key returns in a new terminal, look for its export in `~/.zshrc`, `~/.bashrc` or `~/.bash_profile`.[^1][^3] on windows, open `System Properties` → `Advanced` → `Environment Variables` and look under `User variables`.[^3] remove the saved entry if you no longer need it."
+    },
+    {
+      "h": "how do i set a variable for one run or one terminal?",
+      "md": "**put the value on the launch command for one run. set it in the shell to reuse it.**[^7][^9]\n\nsuppose a build needs longer than the usual two minutes. `BASH_DEFAULT_TIMEOUT_MS` takes milliseconds. the examples below give foreground commands five minutes.[^commands.claude-code-environment-variables.command_timeout]\n\n**mac and linux, one run.** in bash or zsh, put the assignment before `claude`. the next launch keeps your previous shell setting.[^7][^8]\n\n```sh\nBASH_DEFAULT_TIMEOUT_MS=300000 claude\n```\n\n**mac and linux, this terminal.** export the variable once. subsequent launches from that shell inherit it.[^1]\n\n```sh\nexport BASH_DEFAULT_TIMEOUT_MS=300000\nclaude\n```\n\n**windows, one run.** powershell 7.4 added the `-Environment` option to `Start-Process`.[^commands.claude-code-environment-variables.powershell_environment] run this in powershell to keep the change in the new process.[^9]\n\n```powershell\nStart-Process claude -NoNewWindow -Wait -Environment @{ BASH_DEFAULT_TIMEOUT_MS = '300000' }\n```\n\n**windows, this terminal.** in powershell, use `$env:` before the variable name. this also works if your version lacks `-Environment`.[^1][^10]\n\n```powershell\n$env:BASH_DEFAULT_TIMEOUT_MS = '300000'\nclaude\n```"
+    },
+    {
+      "h": "where do i put environment variables in settings.json?",
+      "md": "**add an `env` object at the top level of the file.** use strings for the values, including numbers.[^commands.claude-code-environment-variables.settings_env][^6]\n\nchoose the [claude code settings file](/guides/claude-code-settings) by who needs the change.[^2]\n\n- **your projects on this computer.** edit `~/.claude/settings.json`. on windows, the path is `%USERPROFILE%\\.claude\\settings.json`.[^2]\n- **one project, for you.** edit `.claude/settings.local.json`. if you create it yourself, add it to `.gitignore`.[^2]\n- **everyone on the project.** put shared values in `.claude/settings.json`. keep credentials out of the file.[^2][^5]\n\nopen the file in your editor. for a new file, paste the whole example. if you already have an `env` object, add the two entries inside it.[^6]\n\n```json\n{\n  \"env\": {\n    \"BASH_DEFAULT_TIMEOUT_MS\": \"300000\",\n    \"CLAUDE_CODE_EFFORT_LEVEL\": \"high\"\n  }\n}\n```\n\nclaude code reads the strings directly. it leaves `~` and `$HOME` as written inside a value. use an absolute path for variables that take a folder name.[^1]"
+    },
+    {
+      "h": "how do i check what’s set without showing my api key?",
+      "md": "**use your terminal to inspect the shell, then use `/status` to see which account and settings files claude code picked up.**[^3][^commands.claude-code-environment-variables.status]\n\nin bash or zsh, these commands show the timeout and report whether the key has a value. they leave the key itself off screen.[^7][^11]\n\n```sh\necho \"$BASH_DEFAULT_TIMEOUT_MS\"\nif [ -n \"${ANTHROPIC_API_KEY:-}\" ]\nthen\n  echo 'api key set'\nelse\n  echo 'api key empty or unset'\nfi\n```\n\nin powershell, `Test-Path` reports `True` when the variable exists, even if its value is empty.[^10][^12]\n\n```powershell\n$env:BASH_DEFAULT_TIMEOUT_MS\nTest-Path Env:ANTHROPIC_API_KEY\n```\n\ninside claude code, type the following before sending a request.[^4]\n\n```text\n/status\n```\n\non the `Status` tab, read `Setting sources` to find the files in use. claude code skips empty files.[^2] if you have both a login and a key, it marks the credential it isn’t using.[^4]\n\nfor a gateway such as [openrouter](/guides/claude-code-openrouter), look for `Anthropic base URL` and either `Auth token` or `API key`. a missing address means the gateway setting didn’t reach the session.[^15]"
+    },
+    {
+      "h": "why does claude code ignore my environment variable?",
+      "md": "**look for the same variable in a settings file first.** in a normal terminal session, an `env` entry replaces the value claude code inherited from your shell.[^commands.claude-code-environment-variables.shell_override]\n\nsuppose your terminal prints `300000`, but commands still time out after two minutes. if the project’s `env` sets `BASH_DEFAULT_TIMEOUT_MS` to `120000`, that explains the difference.[^1][^6]\n\n- **two files set it.** managed settings come first, then `--settings`, project local, shared project and user settings. put a personal project exception in `.claude/settings.local.json`.[^2]\n- **a flag sets it too.** `--model` and `/model` override `ANTHROPIC_MODEL`. the order reverses for effort. `CLAUDE_CODE_EFFORT_LEVEL` beats both `--effort` and `/effort`.[^commands.claude-code-environment-variables.model_and_effort]\n- **you removed it.** saving applies new and changed values to the running environment. removing an entry takes effect when you [restart claude code](/guides/restart-claude-code). features that read variables only at startup also need a restart.[^commands.claude-code-environment-variables.restart][^1]\n- **the file never loaded.** remove trailing commas and `//` comments. run this in your terminal to find entries claude code rejected.[^2]\n\n```sh\nclaude doctor\n```"
+    },
+    {
+      "h": "how do i set environment variables in vs code?",
+      "md": "**use `~/.claude/settings.json` for both the terminal and the vs code extension.** for the chat panel alone, use `claudeCode.environmentVariables` in vs code’s own settings.[^2][^16]\n\nopen the command palette with [[Cmd+Shift+P]] on mac or [[Ctrl+Shift+P]] on windows and linux. choose `Preferences: Open User Settings (JSON)`.[^17]\n\nadd this property to the existing settings object. the extension expects a list of names and values.[^16]\n\n```json\n{\n  \"claudeCode.environmentVariables\": [\n    {\n      \"name\": \"BASH_DEFAULT_TIMEOUT_MS\",\n      \"value\": \"300000\"\n    }\n  ]\n}\n```\n\nif you want to use the same timeout from the integrated terminal, put it in claude code’s `env` object instead.[^2][^16]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does setting `DISABLE_TELEMETRY` to `0` turn telemetry back on?",
+      "a": "no. any nonempty value turns telemetry off, including `0` and `false`. unset the variable to allow it again.[^1] the switch stops usage metrics that go to anthropic and its logging providers. to opt out of error reports as well, set `DISABLE_ERROR_REPORTING` to `1`.[^19]"
+    },
+    {
+      "q": "where do i set environment variables for claude code on the web?",
+      "a": "open your cloud session’s `⋯` menu → `Edit environment` → `Environment variables`. enter one `KEY=value` pair per line and choose `Save changes`.[^18] start a new session to use the change immediately. anyone using the environment can read its values, so use a network secret for eligible api keys.[^18]"
+    },
+    {
+      "q": "can i use a different claude code folder for work?",
+      "a": "yes. set `CLAUDE_CONFIG_DIR` in your shell or user settings. it changes where claude code keeps settings, session history and plugins.[^1] project and local settings can’t set it. in bash or zsh, start a work session like this.[^1][^8]\n\n```sh\nCLAUDE_CONFIG_DIR=\"$HOME/.claude-work\" claude\n```"
+    },
+    {
+      "q": "do i need both `HTTPS_PROXY` and `ANTHROPIC_BASE_URL`?",
+      "a": "they do different jobs. use `HTTPS_PROXY` when your network requires an https proxy.[^14] use `ANTHROPIC_BASE_URL` when your gateway provides a different api endpoint. confirm the address with whoever runs the gateway before sending code through it.[^15] changing the host away from `api.anthropic.com` also turns off [remote control from your phone](/claude-code-from-your-phone).[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code environment variables",
+      "url": "https://code.claude.com/docs/en/env-vars",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code settings files and precedence",
+      "url": "https://code.claude.com/docs/en/settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "managing api keys and subscription billing in claude code",
+      "url": "https://support.claude.com/en/articles/12304248-manage-api-key-environment-variables-in-claude-code",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code authentication and credential priority",
+      "url": "https://code.claude.com/docs/en/authentication",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s api key security guidance",
+      "url": "https://support.claude.com/en/articles/9767949-api-key-best-practices-keep-your-keys-safe-and-secure",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how claude code applies the env setting",
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "bash reference manual on command environments and conditions",
+      "url": "https://www.gnu.org/software/bash/manual/bash.pdf",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zsh command assignments",
+      "url": "https://zsh.sourceforge.io/Doc/Release/Shell-Grammar.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "starting one process with a different environment in powershell",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/start-process?view=powershell-7.5",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "powershell environment variables and scope",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_environment_variables?view=powershell-7.5",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zsh conditional expressions",
+      "url": "https://zsh.sourceforge.io/Doc/Release/Conditional-Expressions.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "testing whether a powershell path exists",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/test-path?view=powershell-7.5",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code model names and aliases",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code network proxy settings",
+      "url": "https://code.claude.com/docs/en/network-config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "connecting claude code to a gateway and verifying the address",
+      "url": "https://code.claude.com/docs/en/llm-gateway-connect",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code extension settings in vs code",
+      "url": "https://code.claude.com/docs/en/vs-code-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opening user settings in vs code",
+      "url": "https://code.visualstudio.com/docs/configure/settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "environment variables and network secrets in cloud sessions",
+      "url": "https://code.claude.com/docs/en/cloud-environments",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code usage metrics and error reports",
+      "url": "https://code.claude.com/docs/en/data-usage",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

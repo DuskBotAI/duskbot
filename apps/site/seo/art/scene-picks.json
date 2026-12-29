@@ -1,18 +1,4 @@
 {
- "/ai-plans/chatgpt-go-vs-plus": {
-  "group": "duo",
-  "v": 2,
-  "look": 9,
-  "frame": 2,
-  "cast": 1
- },
- "/ai-plans/is-chatgpt-pro-worth-it": {
-  "group": "review",
-  "v": 1,
-  "look": 2,
-  "frame": 0,
-  "cast": 6
- },
  "/alternatives/claude": {
   "group": "pick",
   "v": 0,
@@ -33,20 +19,6 @@
   "look": 10,
   "frame": 2,
   "cast": 15
- },
- "/alternatives/grok": {
-  "group": "pick",
-  "v": 2,
-  "look": 7,
-  "frame": 1,
-  "cast": 13
- },
- "/alternatives/notebooklm": {
-  "group": "thing",
-  "v": 0,
-  "look": 3,
-  "frame": 0,
-  "cast": 1
  },
  "/guides/ai-agent-you-can-text": {
   "group": "chat",
@@ -146,13 +118,6 @@
   "frame": 1,
   "cast": 2
  },
- "/guides/best-chatgpt-apps": {
-  "group": "pick",
-  "v": 2,
-  "look": 0,
-  "frame": 2,
-  "cast": 8
- },
  "/guides/best-computer-use-agent": {
   "group": "pick",
   "v": 2,
@@ -167,19 +132,12 @@
   "frame": 2,
   "cast": 14
  },
- "/guides/best-mcp-servers": {
-  "group": "plugs",
-  "v": 0,
-  "look": 3,
-  "frame": 2,
-  "cast": 12
- },
- "/guides/best-model-for-hermes-agent": {
-  "group": "thing",
-  "v": 0,
-  "look": 13,
-  "frame": 0,
-  "cast": 1
+ "/guides/best-mcp-servers-for-claude-code": {
+  "group": "pick",
+  "v": 2,
+  "look": 0,
+  "frame": 1,
+  "cast": 10
  },
  "/guides/best-private-ai": {
   "group": "guard",
@@ -194,6 +152,1028 @@
   "look": 5,
   "frame": 0,
   "cast": 11
+ },
+ "/guides/claude-code-advisor": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 3,
+  "cast": 8
+ },
+ "/guides/claude-code-agent-view": {
+  "group": "thing",
+  "v": 0,
+  "look": 1,
+  "frame": 4,
+  "cast": 15
+ },
+ "/guides/claude-code-architecture": {
+  "group": "plan",
+  "v": 0,
+  "look": 3,
+  "frame": 0,
+  "cast": 10
+ },
+ "/guides/claude-code-artifacts": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 0,
+  "cast": 12
+ },
+ "/guides/claude-code-best-practices": {
+  "group": "thing",
+  "v": 0,
+  "look": 6,
+  "frame": 0,
+  "cast": 1
+ },
+ "/guides/claude-code-btw": {
+  "group": "thing",
+  "v": 0,
+  "look": 13,
+  "frame": 3,
+  "cast": 2
+ },
+ "/guides/claude-code-buddy": {
+  "group": "thing",
+  "v": 0,
+  "look": 8,
+  "frame": 1,
+  "cast": 9
+ },
+ "/guides/claude-code-change-model": {
+  "group": "route",
+  "v": 1,
+  "look": 9,
+  "frame": 3,
+  "cast": 13
+ },
+ "/guides/claude-code-channels": {
+  "group": "chat",
+  "v": 1,
+  "look": 2,
+  "frame": 1,
+  "cast": 15
+ },
+ "/guides/claude-code-cheat-sheet": {
+  "group": "sheet",
+  "v": 1,
+  "look": 7,
+  "frame": 2,
+  "cast": 8
+ },
+ "/guides/claude-code-compact": {
+  "group": "press",
+  "v": 0,
+  "look": 6,
+  "frame": 4,
+  "cast": 10
+ },
+ "/guides/claude-code-conductor": {
+  "group": "thing",
+  "v": 0,
+  "look": 8,
+  "frame": 1,
+  "cast": 6
+ },
+ "/guides/claude-code-environment-variables": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 2,
+  "cast": 7
+ },
+ "/guides/claude-code-exited-with-code-1": {
+  "group": "broken",
+  "v": 1,
+  "look": 1,
+  "frame": 3,
+  "cast": 5
+ },
+ "/guides/claude-code-fast-mode": {
+  "group": "thing",
+  "v": 0,
+  "look": 2,
+  "frame": 3,
+  "cast": 14
+ },
+ "/guides/claude-code-for-email": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 3,
+  "cast": 4
+ },
+ "/guides/claude-code-for-marketing": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 0,
+  "cast": 6
+ },
+ "/guides/claude-code-for-non-developers": {
+  "group": "thing",
+  "v": 0,
+  "look": 5,
+  "frame": 1,
+  "cast": 3
+ },
+ "/guides/claude-code-for-product-managers": {
+  "group": "work",
+  "v": 1,
+  "look": 6,
+  "frame": 2,
+  "cast": 9
+ },
+ "/guides/claude-code-for-video-editing": {
+  "group": "thing",
+  "v": 0,
+  "look": 7,
+  "frame": 1,
+  "cast": 5
+ },
+ "/guides/claude-code-fork": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 4,
+  "cast": 0
+ },
+ "/guides/claude-code-frontend-design-skill": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 4,
+  "cast": 1
+ },
+ "/guides/claude-code-game-studios": {
+  "group": "thing",
+  "v": 0,
+  "look": 2,
+  "frame": 1,
+  "cast": 2
+ },
+ "/guides/claude-code-goal": {
+  "group": "plan",
+  "v": 1,
+  "look": 4,
+  "frame": 3,
+  "cast": 9
+ },
+ "/guides/claude-code-gui": {
+  "group": "thing",
+  "v": 0,
+  "look": 8,
+  "frame": 2,
+  "cast": 11
+ },
+ "/guides/claude-code-harness": {
+  "group": "dials",
+  "v": 1,
+  "look": 6,
+  "frame": 0,
+  "cast": 14
+ },
+ "/guides/claude-code-in-cursor": {
+  "group": "thing",
+  "v": 0,
+  "look": 11,
+  "frame": 3,
+  "cast": 3
+ },
+ "/guides/claude-code-insights": {
+  "group": "thing",
+  "v": 0,
+  "look": 0,
+  "frame": 4,
+  "cast": 4
+ },
+ "/guides/claude-code-ios-app": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 3,
+  "cast": 5
+ },
+ "/guides/claude-code-lsp": {
+  "group": "thing",
+  "v": 0,
+  "look": 5,
+  "frame": 2,
+  "cast": 12
+ },
+ "/guides/claude-code-mcp-servers": {
+  "group": "plugs",
+  "v": 1,
+  "look": 3,
+  "frame": 0,
+  "cast": 15
+ },
+ "/guides/claude-code-memory": {
+  "group": "memory",
+  "v": 1,
+  "look": 1,
+  "frame": 1,
+  "cast": 8
+ },
+ "/guides/claude-code-new-line": {
+  "group": "thing",
+  "v": 0,
+  "look": 6,
+  "frame": 1,
+  "cast": 14
+ },
+ "/guides/claude-code-notifications": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 1,
+  "cast": 1
+ },
+ "/guides/claude-code-ollama": {
+  "group": "local",
+  "v": 0,
+  "look": 7,
+  "frame": 4,
+  "cast": 12
+ },
+ "/guides/claude-code-openrouter": {
+  "group": "route",
+  "v": 0,
+  "look": 10,
+  "frame": 0,
+  "cast": 0
+ },
+ "/guides/claude-code-output-styles": {
+  "group": "thing",
+  "v": 0,
+  "look": 12,
+  "frame": 3,
+  "cast": 5
+ },
+ "/guides/claude-code-permissions": {
+  "group": "boardwork",
+  "v": 1,
+  "look": 3,
+  "frame": 0,
+  "cast": 13
+ },
+ "/guides/claude-code-plan-mode": {
+  "group": "plan",
+  "v": 1,
+  "look": 0,
+  "frame": 4,
+  "cast": 3
+ },
+ "/guides/claude-code-plugins": {
+  "group": "plugs",
+  "v": 0,
+  "look": 8,
+  "frame": 4,
+  "cast": 11
+ },
+ "/guides/claude-code-prompt-is-too-long": {
+  "group": "thing",
+  "v": 0,
+  "look": 7,
+  "frame": 4,
+  "cast": 8
+ },
+ "/guides/claude-code-routines": {
+  "group": "thing",
+  "v": 0,
+  "look": 6,
+  "frame": 2,
+  "cast": 2
+ },
+ "/guides/claude-code-rules": {
+  "group": "rules",
+  "v": 0,
+  "look": 11,
+  "frame": 1,
+  "cast": 14
+ },
+ "/guides/claude-code-sandbox": {
+  "group": "fence",
+  "v": 0,
+  "look": 9,
+  "frame": 2,
+  "cast": 9
+ },
+ "/guides/claude-code-settings": {
+  "group": "dials",
+  "v": 0,
+  "look": 1,
+  "frame": 2,
+  "cast": 1
+ },
+ "/guides/claude-code-simplify": {
+  "group": "thing",
+  "v": 0,
+  "look": 7,
+  "frame": 3,
+  "cast": 8
+ },
+ "/guides/claude-code-slow": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 4,
+  "cast": 10
+ },
+ "/guides/claude-code-ssh": {
+  "group": "thing",
+  "v": 0,
+  "look": 0,
+  "frame": 4,
+  "cast": 7
+ },
+ "/guides/claude-code-student-discount": {
+  "group": "thing",
+  "v": 0,
+  "look": 9,
+  "frame": 0,
+  "cast": 15
+ },
+ "/guides/claude-code-subagents": {
+  "group": "crew",
+  "v": 1,
+  "look": 12,
+  "frame": 0,
+  "cast": 13
+ },
+ "/guides/claude-code-superpowers": {
+  "group": "thing",
+  "v": 0,
+  "look": 2,
+  "frame": 2,
+  "cast": 11
+ },
+ "/guides/claude-code-tasks": {
+  "group": "thing",
+  "v": 0,
+  "look": 1,
+  "frame": 0,
+  "cast": 6
+ },
+ "/guides/claude-code-telegram-discord-slack": {
+  "group": "chat",
+  "v": 3,
+  "look": 7,
+  "frame": 3,
+  "cast": 0
+ },
+ "/guides/claude-code-teleport": {
+  "group": "thing",
+  "v": 0,
+  "look": 5,
+  "frame": 0,
+  "cast": 3
+ },
+ "/guides/claude-code-templates": {
+  "group": "thing",
+  "v": 0,
+  "look": 6,
+  "frame": 2,
+  "cast": 9
+ },
+ "/guides/claude-code-themes": {
+  "group": "theme",
+  "v": 0,
+  "look": 10,
+  "frame": 3,
+  "cast": 4
+ },
+ "/guides/claude-code-tmux": {
+  "group": "terminal",
+  "v": 0,
+  "look": 0,
+  "frame": 1,
+  "cast": 2
+ },
+ "/guides/claude-code-to-figma": {
+  "group": "thing",
+  "v": 0,
+  "look": 12,
+  "frame": 0,
+  "cast": 11
+ },
+ "/guides/claude-code-tui": {
+  "group": "thing",
+  "v": 0,
+  "look": 7,
+  "frame": 1,
+  "cast": 0
+ },
+ "/guides/claude-code-ultracode": {
+  "group": "dials",
+  "v": 2,
+  "look": 9,
+  "frame": 3,
+  "cast": 10
+ },
+ "/guides/claude-code-ultraplan": {
+  "group": "plan",
+  "v": 0,
+  "look": 11,
+  "frame": 4,
+  "cast": 1
+ },
+ "/guides/claude-code-ultrareview": {
+  "group": "review",
+  "v": 1,
+  "look": 8,
+  "frame": 3,
+  "cast": 2
+ },
+ "/guides/claude-code-ultrathink": {
+  "group": "thing",
+  "v": 0,
+  "look": 13,
+  "frame": 3,
+  "cast": 4
+ },
+ "/guides/claude-code-vs-code": {
+  "group": "duo",
+  "v": 2,
+  "look": 1,
+  "frame": 0,
+  "cast": 13
+ },
+ "/guides/claude-code-websites": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 2,
+  "cast": 6
+ },
+ "/guides/claude-code-zed": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 2,
+  "cast": 3
+ },
+ "/guides/claude-connectors": {
+  "group": "plugs",
+  "v": 1,
+  "look": 2,
+  "frame": 0,
+  "cast": 5
+ },
+ "/guides/claude-cowork-windows": {
+  "group": "thing",
+  "v": 0,
+  "look": 8,
+  "frame": 4,
+  "cast": 15
+ },
+ "/guides/claude-md-vs-agents-md": {
+  "group": "duo",
+  "v": 8,
+  "look": 0,
+  "frame": 3,
+  "cast": 14
+ },
+ "/guides/claude-scheduled-tasks": {
+  "group": "thing",
+  "v": 0,
+  "look": 10,
+  "frame": 1,
+  "cast": 12
+ },
+ "/guides/claude-skills": {
+  "group": "plugs",
+  "v": 2,
+  "look": 12,
+  "frame": 2,
+  "cast": 7
+ },
+ "/guides/claude-subscription-vs-api": {
+  "group": "duo",
+  "v": 6,
+  "look": 13,
+  "frame": 0,
+  "cast": 13
+ },
+ "/guides/codex-mobile": {
+  "group": "phone",
+  "v": 0,
+  "look": 7,
+  "frame": 0,
+  "cast": 4
+ },
+ "/guides/codex-usage-reset": {
+  "group": "gauge",
+  "v": 2,
+  "look": 2,
+  "frame": 4,
+  "cast": 6
+ },
+ "/guides/discord-ai-bot": {
+  "group": "chat",
+  "v": 4,
+  "look": 3,
+  "frame": 3,
+  "cast": 11
+ },
+ "/guides/grok-bot-marketplace": {
+  "group": "market",
+  "v": 0,
+  "look": 4,
+  "frame": 3,
+  "cast": 7
+ },
+ "/guides/how-much-does-an-ai-agent-cost": {
+  "group": "sum",
+  "v": 0,
+  "look": 9,
+  "frame": 1,
+  "cast": 8
+ },
+ "/guides/install-claude-code-ubuntu": {
+  "group": "install",
+  "v": 2,
+  "look": 8,
+  "frame": 1,
+  "cast": 0
+ },
+ "/guides/install-claude-code-windows": {
+  "group": "install",
+  "v": 0,
+  "look": 7,
+  "frame": 1,
+  "cast": 3
+ },
+ "/guides/is-it-safe-to-let-ai-control-your-computer": {
+  "group": "guard",
+  "v": 0,
+  "look": 0,
+  "frame": 2,
+  "cast": 9
+ },
+ "/guides/oh-my-claude-code": {
+  "group": "crew",
+  "v": 0,
+  "look": 2,
+  "frame": 4,
+  "cast": 6
+ },
+ "/guides/open-source-ai-assistant": {
+  "group": "pick",
+  "v": 1,
+  "look": 0,
+  "frame": 4,
+  "cast": 8
+ },
+ "/guides/openclaw-architecture": {
+  "group": "plan",
+  "v": 0,
+  "look": 9,
+  "frame": 2,
+  "cast": 4
+ },
+ "/guides/openclaw-browser-relay": {
+  "group": "web",
+  "v": 0,
+  "look": 10,
+  "frame": 2,
+  "cast": 7
+ },
+ "/guides/openclaw-clawdbot-moltbot-explained": {
+  "group": "thing",
+  "v": 0,
+  "look": 1,
+  "frame": 3,
+  "cast": 10
+ },
+ "/guides/openclaw-gateway-token": {
+  "group": "key",
+  "v": 1,
+  "look": 13,
+  "frame": 1,
+  "cast": 11
+ },
+ "/guides/openclaw-gmail": {
+  "group": "mail",
+  "v": 0,
+  "look": 2,
+  "frame": 3,
+  "cast": 6
+ },
+ "/guides/openclaw-hooks": {
+  "group": "plugs",
+  "v": 4,
+  "look": 9,
+  "frame": 3,
+  "cast": 9
+ },
+ "/guides/openclaw-mac-mini": {
+  "group": "machine",
+  "v": 3,
+  "look": 4,
+  "frame": 1,
+  "cast": 0
+ },
+ "/guides/openclaw-mcp": {
+  "group": "plugs",
+  "v": 0,
+  "look": 5,
+  "frame": 3,
+  "cast": 12
+ },
+ "/guides/openclaw-mission-control": {
+  "group": "boardwork",
+  "v": 0,
+  "look": 11,
+  "frame": 1,
+  "cast": 7
+ },
+ "/guides/openclaw-obsidian": {
+  "group": "memory",
+  "v": 0,
+  "look": 8,
+  "frame": 0,
+  "cast": 2
+ },
+ "/guides/openclaw-plugins": {
+  "group": "plugs",
+  "v": 3,
+  "look": 10,
+  "frame": 4,
+  "cast": 13
+ },
+ "/guides/openclaw-qmd": {
+  "group": "memory",
+  "v": 2,
+  "look": 3,
+  "frame": 2,
+  "cast": 3
+ },
+ "/guides/openclaw-slack": {
+  "group": "chat",
+  "v": 4,
+  "look": 0,
+  "frame": 2,
+  "cast": 1
+ },
+ "/guides/openclaw-telegram": {
+  "group": "chat",
+  "v": 2,
+  "look": 12,
+  "frame": 0,
+  "cast": 15
+ },
+ "/guides/openclaw-web-search": {
+  "group": "web",
+  "v": 1,
+  "look": 8,
+  "frame": 3,
+  "cast": 5
+ },
+ "/guides/restart-claude-code": {
+  "group": "restart",
+  "v": 1,
+  "look": 6,
+  "frame": 3,
+  "cast": 8
+ },
+ "/guides/restart-openclaw": {
+  "group": "restart",
+  "v": 0,
+  "look": 5,
+  "frame": 1,
+  "cast": 10
+ },
+ "/guides/telegram-ai-agent": {
+  "group": "chat",
+  "v": 1,
+  "look": 2,
+  "frame": 1,
+  "cast": 12
+ },
+ "/guides/uninstall-claude-code": {
+  "group": "remove",
+  "v": 1,
+  "look": 1,
+  "frame": 0,
+  "cast": 4
+ },
+ "/guides/what-is-an-ai-agent": {
+  "group": "thing",
+  "v": 0,
+  "look": 2,
+  "frame": 4,
+  "cast": 14
+ },
+ "/guides/what-is-mcp": {
+  "group": "plugs",
+  "v": 3,
+  "look": 3,
+  "frame": 2,
+  "cast": 1
+ },
+ "/vs/antigravity-vs-claude-code": {
+  "group": "duo",
+  "v": 7,
+  "look": 11,
+  "frame": 1,
+  "cast": 4
+ },
+ "/vs/chatgpt-work-vs-codex": {
+  "group": "duo",
+  "v": 9,
+  "look": 5,
+  "frame": 2,
+  "cast": 5
+ },
+ "/vs/claude-chatgpt-gemini-grok": {
+  "group": "trio",
+  "v": 1,
+  "look": 6,
+  "frame": 3,
+  "cast": 10
+ },
+ "/vs/claude-opus-5-vs-opus-4-8": {
+  "group": "duo",
+  "v": 5,
+  "look": 7,
+  "frame": 1,
+  "cast": 12
+ },
+ "/vs/cline-vs-claude-code": {
+  "group": "duo",
+  "v": 10,
+  "look": 8,
+  "frame": 0,
+  "cast": 7
+ },
+ "/vs/codex-vs-copilot": {
+  "group": "duo",
+  "v": 3,
+  "look": 9,
+  "frame": 4,
+  "cast": 8
+ },
+ "/vs/copilot-cli-vs-claude-code": {
+  "group": "duo",
+  "v": 4,
+  "look": 5,
+  "frame": 2,
+  "cast": 14
+ },
+ "/vs/cursor-vs-claude-code-vs-codex": {
+  "group": "trio",
+  "v": 0,
+  "look": 13,
+  "frame": 1,
+  "cast": 1
+ },
+ "/vs/deepseek-vs-chatgpt": {
+  "group": "duo",
+  "v": 6,
+  "look": 11,
+  "frame": 2,
+  "cast": 5
+ },
+ "/vs/deepseek-vs-claude": {
+  "group": "duo",
+  "v": 1,
+  "look": 10,
+  "frame": 1,
+  "cast": 13
+ },
+ "/vs/devin-vs-claude-code": {
+  "group": "duo",
+  "v": 11,
+  "look": 4,
+  "frame": 0,
+  "cast": 9
+ },
+ "/vs/google-ai-vs-chatgpt": {
+  "group": "duo",
+  "v": 2,
+  "look": 0,
+  "frame": 4,
+  "cast": 14
+ },
+ "/vs/gpt-5-6-sol-vs-fable-5": {
+  "group": "duo",
+  "v": 10,
+  "look": 5,
+  "frame": 3,
+  "cast": 8
+ },
+ "/vs/grok-build-vs-claude-code": {
+  "group": "duo",
+  "v": 7,
+  "look": 11,
+  "frame": 1,
+  "cast": 7
+ },
+ "/vs/kimi-vs-claude": {
+  "group": "duo",
+  "v": 6,
+  "look": 6,
+  "frame": 2,
+  "cast": 0
+ },
+ "/vs/kiro-vs-claude-code": {
+  "group": "duo",
+  "v": 3,
+  "look": 1,
+  "frame": 0,
+  "cast": 6
+ },
+ "/vs/lovable-vs-claude-code": {
+  "group": "duo",
+  "v": 1,
+  "look": 7,
+  "frame": 4,
+  "cast": 1
+ },
+ "/vs/manus-vs-claude": {
+  "group": "duo",
+  "v": 5,
+  "look": 8,
+  "frame": 2,
+  "cast": 3
+ },
+ "/vs/meta-ai-vs-chatgpt": {
+  "group": "duo",
+  "v": 9,
+  "look": 2,
+  "frame": 2,
+  "cast": 11
+ },
+ "/vs/muse-vs-chatgpt": {
+  "group": "duo",
+  "v": 8,
+  "look": 4,
+  "frame": 4,
+  "cast": 2
+ },
+ "/vs/muse-vs-claude": {
+  "group": "duo",
+  "v": 0,
+  "look": 0,
+  "frame": 3,
+  "cast": 15
+ },
+ "/vs/notebooklm-vs-chatgpt": {
+  "group": "duo",
+  "v": 11,
+  "look": 10,
+  "frame": 1,
+  "cast": 13
+ },
+ "/vs/openclaw-vs-gemini-spark": {
+  "group": "duo",
+  "v": 4,
+  "look": 5,
+  "frame": 0,
+  "cast": 12
+ },
+ "/vs/openclaw-vs-manus": {
+  "group": "duo",
+  "v": 1,
+  "look": 6,
+  "frame": 0,
+  "cast": 0
+ },
+ "/vs/openclaw-vs-n8n": {
+  "group": "duo",
+  "v": 9,
+  "look": 3,
+  "frame": 4,
+  "cast": 4
+ },
+ "/vs/openclaw-vs-nanoclaw": {
+  "group": "duo",
+  "v": 0,
+  "look": 11,
+  "frame": 4,
+  "cast": 5
+ },
+ "/vs/openclaw-vs-nemoclaw": {
+  "group": "duo",
+  "v": 10,
+  "look": 7,
+  "frame": 4,
+  "cast": 3
+ },
+ "/vs/openclaw-vs-opencode": {
+  "group": "duo",
+  "v": 7,
+  "look": 8,
+  "frame": 2,
+  "cast": 14
+ },
+ "/vs/openclaw-vs-perplexity-computer": {
+  "group": "duo",
+  "v": 3,
+  "look": 4,
+  "frame": 4,
+  "cast": 6
+ },
+ "/vs/opencode-vs-cursor": {
+  "group": "duo",
+  "v": 8,
+  "look": 9,
+  "frame": 0,
+  "cast": 2
+ },
+ "/vs/opencode-vs-pi": {
+  "group": "duo",
+  "v": 4,
+  "look": 1,
+  "frame": 0,
+  "cast": 11
+ },
+ "/vs/perplexity-computer-vs-claude-cowork": {
+  "group": "duo",
+  "v": 2,
+  "look": 5,
+  "frame": 1,
+  "cast": 9
+ },
+ "/vs/pi-vs-claude-code": {
+  "group": "duo",
+  "v": 11,
+  "look": 0,
+  "frame": 4,
+  "cast": 10
+ },
+ "/vs/qwen-vs-deepseek": {
+  "group": "duo",
+  "v": 0,
+  "look": 11,
+  "frame": 0,
+  "cast": 7
+ },
+ "/vs/replit-vs-claude-code": {
+  "group": "duo",
+  "v": 7,
+  "look": 3,
+  "frame": 3,
+  "cast": 12
+ },
+ "/vs/windsurf-vs-claude-code": {
+  "group": "duo",
+  "v": 5,
+  "look": 9,
+  "frame": 4,
+  "cast": 15
+ },
+ "/ai-plans/chatgpt-go-vs-plus": {
+  "group": "duo",
+  "v": 2,
+  "look": 9,
+  "frame": 2,
+  "cast": 1
+ },
+ "/ai-plans/is-chatgpt-pro-worth-it": {
+  "group": "review",
+  "v": 1,
+  "look": 2,
+  "frame": 0,
+  "cast": 6
+ },
+ "/alternatives/grok": {
+  "group": "pick",
+  "v": 2,
+  "look": 7,
+  "frame": 1,
+  "cast": 13
+ },
+ "/alternatives/notebooklm": {
+  "group": "thing",
+  "v": 0,
+  "look": 3,
+  "frame": 0,
+  "cast": 1
+ },
+ "/guides/best-chatgpt-apps": {
+  "group": "pick",
+  "v": 2,
+  "look": 0,
+  "frame": 2,
+  "cast": 8
+ },
+ "/guides/best-mcp-servers": {
+  "group": "plugs",
+  "v": 0,
+  "look": 3,
+  "frame": 2,
+  "cast": 12
+ },
+ "/guides/best-model-for-hermes-agent": {
+  "group": "thing",
+  "v": 0,
+  "look": 13,
+  "frame": 0,
+  "cast": 1
  },
  "/guides/can-chatgpt-analyze-videos": {
   "group": "thing",
@@ -412,236 +1392,12 @@
   "frame": 2,
   "cast": 3
  },
- "/guides/claude-code-channels": {
-  "group": "chat",
-  "v": 1,
-  "look": 2,
-  "frame": 1,
-  "cast": 15
- },
- "/guides/claude-code-cheat-sheet": {
-  "group": "sheet",
-  "v": 1,
-  "look": 7,
-  "frame": 2,
-  "cast": 8
- },
- "/guides/claude-code-compact": {
-  "group": "press",
-  "v": 0,
-  "look": 6,
-  "frame": 4,
-  "cast": 10
- },
- "/guides/claude-code-exited-with-code-1": {
-  "group": "broken",
-  "v": 1,
-  "look": 1,
-  "frame": 3,
-  "cast": 5
- },
- "/guides/claude-code-for-email": {
-  "group": "thing",
-  "v": 0,
-  "look": 3,
-  "frame": 3,
-  "cast": 4
- },
- "/guides/claude-code-for-marketing": {
-  "group": "thing",
-  "v": 0,
-  "look": 11,
-  "frame": 0,
-  "cast": 6
- },
- "/guides/claude-code-for-non-developers": {
-  "group": "thing",
-  "v": 0,
-  "look": 5,
-  "frame": 1,
-  "cast": 3
- },
- "/guides/claude-code-goal": {
-  "group": "plan",
-  "v": 1,
-  "look": 4,
-  "frame": 3,
-  "cast": 9
- },
- "/guides/claude-code-harness": {
-  "group": "dials",
-  "v": 1,
-  "look": 6,
-  "frame": 0,
-  "cast": 14
- },
- "/guides/claude-code-mcp-servers": {
-  "group": "plugs",
-  "v": 1,
-  "look": 3,
-  "frame": 0,
-  "cast": 15
- },
- "/guides/claude-code-memory": {
-  "group": "memory",
-  "v": 1,
-  "look": 1,
-  "frame": 1,
-  "cast": 8
- },
- "/guides/claude-code-ollama": {
-  "group": "local",
-  "v": 0,
-  "look": 7,
-  "frame": 4,
-  "cast": 12
- },
- "/guides/claude-code-openrouter": {
-  "group": "route",
-  "v": 0,
-  "look": 10,
-  "frame": 0,
-  "cast": 0
- },
- "/guides/claude-code-plugins": {
-  "group": "plugs",
-  "v": 0,
-  "look": 8,
-  "frame": 4,
-  "cast": 11
- },
- "/guides/claude-code-routines": {
-  "group": "thing",
-  "v": 0,
-  "look": 6,
-  "frame": 2,
-  "cast": 2
- },
- "/guides/claude-code-rules": {
-  "group": "rules",
-  "v": 0,
-  "look": 11,
-  "frame": 1,
-  "cast": 14
- },
- "/guides/claude-code-sandbox": {
-  "group": "fence",
-  "v": 0,
-  "look": 9,
-  "frame": 2,
-  "cast": 9
- },
- "/guides/claude-code-settings": {
-  "group": "dials",
-  "v": 0,
-  "look": 1,
-  "frame": 2,
-  "cast": 1
- },
- "/guides/claude-code-subagents": {
-  "group": "crew",
-  "v": 1,
-  "look": 12,
-  "frame": 0,
-  "cast": 13
- },
- "/guides/claude-code-telegram-discord-slack": {
-  "group": "chat",
-  "v": 3,
-  "look": 7,
-  "frame": 3,
-  "cast": 0
- },
- "/guides/claude-code-themes": {
-  "group": "theme",
-  "v": 0,
-  "look": 10,
-  "frame": 3,
-  "cast": 4
- },
- "/guides/claude-code-tmux": {
-  "group": "terminal",
-  "v": 0,
-  "look": 0,
-  "frame": 1,
-  "cast": 2
- },
- "/guides/claude-code-ultracode": {
-  "group": "dials",
-  "v": 2,
-  "look": 9,
-  "frame": 3,
-  "cast": 10
- },
- "/guides/claude-code-ultraplan": {
-  "group": "plan",
-  "v": 0,
-  "look": 11,
-  "frame": 4,
-  "cast": 1
- },
- "/guides/claude-connectors": {
-  "group": "plugs",
-  "v": 1,
-  "look": 2,
-  "frame": 0,
-  "cast": 5
- },
- "/guides/claude-cowork-windows": {
-  "group": "thing",
-  "v": 0,
-  "look": 8,
-  "frame": 4,
-  "cast": 15
- },
  "/guides/claude-desktop-mcp-servers": {
   "group": "plugs",
   "v": 4,
   "look": 1,
   "frame": 4,
   "cast": 2
- },
- "/guides/claude-md-vs-agents-md": {
-  "group": "duo",
-  "v": 8,
-  "look": 0,
-  "frame": 3,
-  "cast": 14
- },
- "/guides/claude-scheduled-tasks": {
-  "group": "thing",
-  "v": 0,
-  "look": 10,
-  "frame": 1,
-  "cast": 12
- },
- "/guides/claude-skills": {
-  "group": "plugs",
-  "v": 2,
-  "look": 12,
-  "frame": 2,
-  "cast": 7
- },
- "/guides/claude-subscription-vs-api": {
-  "group": "duo",
-  "v": 6,
-  "look": 13,
-  "frame": 0,
-  "cast": 13
- },
- "/guides/codex-mobile": {
-  "group": "phone",
-  "v": 0,
-  "look": 7,
-  "frame": 0,
-  "cast": 4
- },
- "/guides/codex-usage-reset": {
-  "group": "gauge",
-  "v": 2,
-  "look": 2,
-  "frame": 4,
-  "cast": 6
  },
  "/guides/copilot-for-powerpoint": {
   "group": "thing",
@@ -670,13 +1426,6 @@
   "look": 4,
   "frame": 4,
   "cast": 14
- },
- "/guides/discord-ai-bot": {
-  "group": "chat",
-  "v": 4,
-  "look": 3,
-  "frame": 3,
-  "cast": 11
  },
  "/guides/does-copilot-use-chatgpt": {
   "group": "thing",
@@ -733,13 +1482,6 @@
   "look": 8,
   "frame": 1,
   "cast": 12
- },
- "/guides/grok-bot-marketplace": {
-  "group": "market",
-  "v": 0,
-  "look": 4,
-  "frame": 3,
-  "cast": 7
  },
  "/guides/grok-bot-not-working": {
   "group": "broken",
@@ -881,13 +1623,6 @@
   "frame": 4,
   "cast": 1
  },
- "/guides/how-much-does-an-ai-agent-cost": {
-  "group": "sum",
-  "v": 0,
-  "look": 9,
-  "frame": 1,
-  "cast": 8
- },
  "/guides/how-much-water-does-chatgpt-use": {
   "group": "thing",
   "v": 0,
@@ -909,20 +1644,6 @@
   "frame": 4,
   "cast": 5
  },
- "/guides/install-claude-code-ubuntu": {
-  "group": "install",
-  "v": 2,
-  "look": 8,
-  "frame": 1,
-  "cast": 0
- },
- "/guides/install-claude-code-windows": {
-  "group": "install",
-  "v": 0,
-  "look": 7,
-  "frame": 1,
-  "cast": 3
- },
  "/guides/is-chatgpt-safe": {
   "group": "guard",
   "v": 2,
@@ -943,13 +1664,6 @@
   "look": 2,
   "frame": 0,
   "cast": 6
- },
- "/guides/is-it-safe-to-let-ai-control-your-computer": {
-  "group": "guard",
-  "v": 0,
-  "look": 0,
-  "frame": 2,
-  "cast": 9
  },
  "/guides/is-perplexity-free": {
   "group": "free",
@@ -993,47 +1707,12 @@
   "frame": 4,
   "cast": 0
  },
- "/guides/oh-my-claude-code": {
-  "group": "crew",
-  "v": 0,
-  "look": 2,
-  "frame": 4,
-  "cast": 6
- },
- "/guides/open-source-ai-assistant": {
-  "group": "pick",
-  "v": 1,
-  "look": 0,
-  "frame": 4,
-  "cast": 8
- },
- "/guides/openclaw-architecture": {
-  "group": "plan",
-  "v": 0,
-  "look": 9,
-  "frame": 2,
-  "cast": 4
- },
- "/guides/openclaw-browser-relay": {
-  "group": "web",
-  "v": 0,
-  "look": 10,
-  "frame": 2,
-  "cast": 7
- },
  "/guides/openclaw-change-model": {
   "group": "route",
   "v": 1,
   "look": 6,
   "frame": 4,
   "cast": 9
- },
- "/guides/openclaw-clawdbot-moltbot-explained": {
-  "group": "thing",
-  "v": 0,
-  "look": 1,
-  "frame": 3,
-  "cast": 10
  },
  "/guides/openclaw-codex": {
   "group": "thing",
@@ -1070,26 +1749,12 @@
   "frame": 1,
   "cast": 0
  },
- "/guides/openclaw-gateway-token": {
-  "group": "key",
-  "v": 1,
-  "look": 13,
-  "frame": 1,
-  "cast": 11
- },
  "/guides/openclaw-gemini": {
   "group": "thing",
   "v": 0,
   "look": 1,
   "frame": 4,
   "cast": 1
- },
- "/guides/openclaw-gmail": {
-  "group": "mail",
-  "v": 0,
-  "look": 2,
-  "frame": 3,
-  "cast": 6
  },
  "/guides/openclaw-gui-501-gateway-error": {
   "group": "broken",
@@ -1112,13 +1777,6 @@
   "frame": 0,
   "cast": 2
  },
- "/guides/openclaw-hooks": {
-  "group": "plugs",
-  "v": 4,
-  "look": 9,
-  "frame": 3,
-  "cast": 9
- },
  "/guides/openclaw-imessage": {
   "group": "chat",
   "v": 3,
@@ -1133,13 +1791,6 @@
   "frame": 2,
   "cast": 8
  },
- "/guides/openclaw-mac-mini": {
-  "group": "machine",
-  "v": 3,
-  "look": 4,
-  "frame": 1,
-  "cast": 0
- },
  "/guides/openclaw-macos-app": {
   "group": "thing",
   "v": 0,
@@ -1147,33 +1798,12 @@
   "frame": 3,
   "cast": 13
  },
- "/guides/openclaw-mcp": {
-  "group": "plugs",
-  "v": 0,
-  "look": 5,
-  "frame": 3,
-  "cast": 12
- },
  "/guides/openclaw-memory": {
   "group": "memory",
   "v": 1,
   "look": 7,
   "frame": 1,
   "cast": 3
- },
- "/guides/openclaw-mission-control": {
-  "group": "boardwork",
-  "v": 0,
-  "look": 11,
-  "frame": 1,
-  "cast": 7
- },
- "/guides/openclaw-obsidian": {
-  "group": "memory",
-  "v": 0,
-  "look": 8,
-  "frame": 0,
-  "cast": 2
  },
  "/guides/openclaw-ollama": {
   "group": "local",
@@ -1196,20 +1826,6 @@
   "frame": 3,
   "cast": 8
  },
- "/guides/openclaw-plugins": {
-  "group": "plugs",
-  "v": 3,
-  "look": 10,
-  "frame": 4,
-  "cast": 13
- },
- "/guides/openclaw-qmd": {
-  "group": "memory",
-  "v": 2,
-  "look": 3,
-  "frame": 2,
-  "cast": 3
- },
  "/guides/openclaw-raspberry-pi": {
   "group": "machine",
   "v": 0,
@@ -1231,13 +1847,6 @@
   "frame": 1,
   "cast": 0
  },
- "/guides/openclaw-slack": {
-  "group": "chat",
-  "v": 4,
-  "look": 0,
-  "frame": 2,
-  "cast": 1
- },
  "/guides/openclaw-system-requirements": {
   "group": "size",
   "v": 0,
@@ -1245,26 +1854,12 @@
   "frame": 1,
   "cast": 7
  },
- "/guides/openclaw-telegram": {
-  "group": "chat",
-  "v": 2,
-  "look": 12,
-  "frame": 0,
-  "cast": 15
- },
  "/guides/openclaw-tutorial": {
   "group": "study",
   "v": 0,
   "look": 4,
   "frame": 4,
   "cast": 11
- },
- "/guides/openclaw-web-search": {
-  "group": "web",
-  "v": 1,
-  "look": 8,
-  "frame": 3,
-  "cast": 5
  },
  "/guides/openclaw-whatsapp": {
   "group": "chat",
@@ -1294,27 +1889,6 @@
   "frame": 4,
   "cast": 9
  },
- "/guides/restart-claude-code": {
-  "group": "restart",
-  "v": 1,
-  "look": 6,
-  "frame": 3,
-  "cast": 8
- },
- "/guides/restart-openclaw": {
-  "group": "restart",
-  "v": 0,
-  "look": 5,
-  "frame": 1,
-  "cast": 10
- },
- "/guides/telegram-ai-agent": {
-  "group": "chat",
-  "v": 1,
-  "look": 2,
-  "frame": 1,
-  "cast": 12
- },
  "/guides/things-to-never-tell-chatgpt": {
   "group": "thing",
   "v": 0,
@@ -1336,33 +1910,12 @@
   "frame": 1,
   "cast": 2
  },
- "/guides/uninstall-claude-code": {
-  "group": "remove",
-  "v": 1,
-  "look": 1,
-  "frame": 0,
-  "cast": 4
- },
  "/guides/uninstall-hermes-agent": {
   "group": "remove",
   "v": 0,
   "look": 10,
   "frame": 1,
   "cast": 2
- },
- "/guides/what-is-an-ai-agent": {
-  "group": "thing",
-  "v": 0,
-  "look": 2,
-  "frame": 4,
-  "cast": 14
- },
- "/guides/what-is-mcp": {
-  "group": "plugs",
-  "v": 3,
-  "look": 3,
-  "frame": 2,
-  "cast": 1
  },
  "/guides/why-is-chatgpt-so-slow": {
   "group": "thing",
@@ -1378,76 +1931,6 @@
   "frame": 3,
   "cast": 11
  },
- "/vs/antigravity-vs-claude-code": {
-  "group": "duo",
-  "v": 7,
-  "look": 11,
-  "frame": 1,
-  "cast": 4
- },
- "/vs/chatgpt-work-vs-codex": {
-  "group": "duo",
-  "v": 9,
-  "look": 5,
-  "frame": 2,
-  "cast": 5
- },
- "/vs/claude-chatgpt-gemini-grok": {
-  "group": "trio",
-  "v": 1,
-  "look": 6,
-  "frame": 3,
-  "cast": 10
- },
- "/vs/claude-opus-5-vs-opus-4-8": {
-  "group": "duo",
-  "v": 5,
-  "look": 7,
-  "frame": 1,
-  "cast": 12
- },
- "/vs/cline-vs-claude-code": {
-  "group": "duo",
-  "v": 10,
-  "look": 8,
-  "frame": 0,
-  "cast": 7
- },
- "/vs/codex-vs-copilot": {
-  "group": "duo",
-  "v": 3,
-  "look": 9,
-  "frame": 4,
-  "cast": 8
- },
- "/vs/cursor-vs-claude-code-vs-codex": {
-  "group": "trio",
-  "v": 0,
-  "look": 13,
-  "frame": 1,
-  "cast": 1
- },
- "/vs/deepseek-vs-chatgpt": {
-  "group": "duo",
-  "v": 6,
-  "look": 11,
-  "frame": 2,
-  "cast": 5
- },
- "/vs/deepseek-vs-claude": {
-  "group": "duo",
-  "v": 1,
-  "look": 10,
-  "frame": 1,
-  "cast": 13
- },
- "/vs/devin-vs-claude-code": {
-  "group": "duo",
-  "v": 11,
-  "look": 4,
-  "frame": 0,
-  "cast": 9
- },
  "/vs/github-copilot-vs-microsoft-copilot": {
   "group": "duo",
   "v": 4,
@@ -1462,26 +1945,12 @@
   "frame": 0,
   "cast": 10
  },
- "/vs/google-ai-vs-chatgpt": {
-  "group": "duo",
-  "v": 2,
-  "look": 0,
-  "frame": 4,
-  "cast": 14
- },
  "/vs/google-assistant-vs-gemini": {
   "group": "duo",
   "v": 0,
   "look": 8,
   "frame": 4,
   "cast": 7
- },
- "/vs/gpt-5-6-sol-vs-fable-5": {
-  "group": "duo",
-  "v": 10,
-  "look": 5,
-  "frame": 3,
-  "cast": 8
  },
  "/vs/grok-bot-vs-chatgpt": {
   "group": "duo",
@@ -1532,138 +2001,12 @@
   "frame": 0,
   "cast": 9
  },
- "/vs/kimi-vs-claude": {
-  "group": "duo",
-  "v": 6,
-  "look": 6,
-  "frame": 2,
-  "cast": 0
- },
- "/vs/kiro-vs-claude-code": {
-  "group": "duo",
-  "v": 3,
-  "look": 1,
-  "frame": 0,
-  "cast": 6
- },
- "/vs/lovable-vs-claude-code": {
-  "group": "duo",
-  "v": 1,
-  "look": 7,
-  "frame": 4,
-  "cast": 1
- },
- "/vs/manus-vs-claude": {
-  "group": "duo",
-  "v": 5,
-  "look": 8,
-  "frame": 2,
-  "cast": 3
- },
- "/vs/meta-ai-vs-chatgpt": {
-  "group": "duo",
-  "v": 9,
-  "look": 2,
-  "frame": 2,
-  "cast": 11
- },
- "/vs/muse-vs-chatgpt": {
-  "group": "duo",
-  "v": 8,
-  "look": 4,
-  "frame": 4,
-  "cast": 2
- },
- "/vs/muse-vs-claude": {
-  "group": "duo",
-  "v": 0,
-  "look": 0,
-  "frame": 3,
-  "cast": 15
- },
- "/vs/notebooklm-vs-chatgpt": {
-  "group": "duo",
-  "v": 11,
-  "look": 10,
-  "frame": 1,
-  "cast": 13
- },
  "/vs/notebooklm-vs-gemini": {
   "group": "duo",
   "v": 2,
   "look": 12,
   "frame": 1,
   "cast": 14
- },
- "/vs/openclaw-vs-gemini-spark": {
-  "group": "duo",
-  "v": 4,
-  "look": 5,
-  "frame": 0,
-  "cast": 12
- },
- "/vs/openclaw-vs-manus": {
-  "group": "duo",
-  "v": 1,
-  "look": 6,
-  "frame": 0,
-  "cast": 0
- },
- "/vs/openclaw-vs-n8n": {
-  "group": "duo",
-  "v": 9,
-  "look": 3,
-  "frame": 4,
-  "cast": 4
- },
- "/vs/openclaw-vs-nanoclaw": {
-  "group": "duo",
-  "v": 0,
-  "look": 11,
-  "frame": 4,
-  "cast": 5
- },
- "/vs/openclaw-vs-nemoclaw": {
-  "group": "duo",
-  "v": 10,
-  "look": 7,
-  "frame": 4,
-  "cast": 3
- },
- "/vs/openclaw-vs-opencode": {
-  "group": "duo",
-  "v": 7,
-  "look": 8,
-  "frame": 2,
-  "cast": 14
- },
- "/vs/openclaw-vs-perplexity-computer": {
-  "group": "duo",
-  "v": 3,
-  "look": 4,
-  "frame": 4,
-  "cast": 6
- },
- "/vs/opencode-vs-cursor": {
-  "group": "duo",
-  "v": 8,
-  "look": 9,
-  "frame": 0,
-  "cast": 2
- },
- "/vs/opencode-vs-pi": {
-  "group": "duo",
-  "v": 4,
-  "look": 1,
-  "frame": 0,
-  "cast": 11
- },
- "/vs/perplexity-computer-vs-claude-cowork": {
-  "group": "duo",
-  "v": 2,
-  "look": 5,
-  "frame": 1,
-  "cast": 9
  },
  "/vs/perplexity-vs-chatgpt-vs-claude": {
   "group": "trio",
@@ -1678,27 +2021,6 @@
   "look": 2,
   "frame": 2,
   "cast": 6
- },
- "/vs/pi-vs-claude-code": {
-  "group": "duo",
-  "v": 11,
-  "look": 0,
-  "frame": 4,
-  "cast": 10
- },
- "/vs/qwen-vs-deepseek": {
-  "group": "duo",
-  "v": 0,
-  "look": 11,
-  "frame": 0,
-  "cast": 7
- },
- "/vs/replit-vs-claude-code": {
-  "group": "duo",
-  "v": 7,
-  "look": 3,
-  "frame": 3,
-  "cast": 12
  },
  "/guides/ai-agent-architecture": {
   "group": "plan",

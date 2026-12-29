@@ -1,0 +1,266 @@
+{
+  "path": "/guides/claude-code-in-cursor",
+  "type": "guide",
+  "title": "Claude Code in Cursor with the extension or CLI",
+  "nav": "claude code in cursor",
+  "h1": "how do i use claude code in cursor?",
+  "description": "Install Claude Code in Cursor or run it in the terminal. Fix a missing panel, see which plan pays and keep both agents from editing the same file.",
+  "keyword": "claude code in cursor",
+  "keywords": [
+    "how to use claude code in cursor",
+    "claude code cursor extension",
+    "cursor claude code setup"
+  ],
+  "tags": [
+    "claude code",
+    "cursor",
+    "code editors"
+  ],
+  "related": [
+    "/ai-plans/claude-code-vs-cursor",
+    "/guides/claude-code-vs-code",
+    "/vs/cursor-vs-claude-code-vs-codex",
+    "/guides/install-claude-code"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-plug",
+      "p-laptop"
+    ],
+    "bubble": "who’s editing this file?"
+  },
+  "og_line": "give each file one editor at a time.",
+  "answer": "in cursor, install anthropic’s `Claude Code` extension, open a file and click the orange starburst to sign in.[^commands.claude-code-in-cursor.cursor_extension] for the terminal, install the standalone cli and run `claude` in your project folder.[^commands.claude-code-in-cursor.standalone_cli] choose `Claude.ai subscription` to use your claude plan. for api billing, choose `Anthropic Console`.[^1]",
+  "table": {
+    "h": "should i use cursor’s agent, the claude code panel or the terminal?",
+    "intro": "cursor’s desktop app now goes by grok build.[^5] its model picker sits at the top of the chat input.[^9] claude models cost extra on premium and above. plus and free don’t offer them.[^10]\n\ngrok build charges your prepaid credit at the model’s api list price from the first request. teams and enterprise pay a surcharge per token on top.[^10]\n\nopen anthropic’s extension when you want claude code beside your files.[^1]",
+    "cols": [
+      "what you want to do",
+      "where to start",
+      "what to choose"
+    ],
+    "rows": [
+      {
+        "label": "understand how a function works without changing files",
+        "cells": [
+          "cursor’s agent",
+          "choose `Ask` in the mode menu for read-only questions"
+        ],
+        "src": [
+          7
+        ]
+      },
+      {
+        "label": "apply an existing cursor rule to matching files",
+        "cells": [
+          "cursor’s agent",
+          "use `Apply to Specific Files` on the rule in `.cursor/rules`"
+        ],
+        "src": [
+          7,
+          8
+        ]
+      },
+      {
+        "label": "ask claude about a few selected lines",
+        "cells": [
+          "claude code panel",
+          "select the lines and press [[Option+K]] on mac or [[Alt+K]] on windows and linux"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "approve each proposed edit",
+        "cells": [
+          "claude code panel",
+          "choose `Manual` below the prompt box"
+        ],
+        "src": [
+          11
+        ]
+      },
+      {
+        "label": "review the files claude edited",
+        "cells": [
+          "claude code panel",
+          "run `Claude Code: Review Session Changes` from v2.1.334 onward. the list can miss shell edits"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "work at a shell prompt and see changes in the editor",
+        "cells": [
+          "claude code cli with the extension",
+          "start `claude` in the integrated terminal. the connection also gives claude access to editor errors and warnings"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "let both agents edit at once",
+        "cells": [
+          "claude code cli",
+          "give claude a separate git worktree and leave cursor’s agent in the original folder"
+        ],
+        "src": [
+          17
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i install the claude code extension in cursor?",
+      "md": "**open the editor window first.** if grok build opens in the `Agents Window`, press [[Cmd+Shift+P]] on mac or [[Ctrl+Shift+P]] on windows and linux. run `Open IDE` to open the same project in the editor.[^6]\n\n1. open `Extensions` with [[Cmd+Shift+X]] on mac or [[Ctrl+Shift+X]] on windows and linux.[^19]\n2. search for `Claude Code`. choose anthropic’s extension, `anthropic.claude-code`, and click `Install`. you can also choose `Install for Cursor` on [anthropic’s install page](https://code.claude.com/docs/en/vs-code#install-the-extension).[^1]\n3. open a project file. click the orange starburst at the top right of the editor. finish signing in through your browser.[^1]\n4. to keep the conversation beside your files, open the command palette and run `Claude Code: Open in Side Bar`. the extension remembers that choice.[^2]\n\nthis is the same extension you use for [claude code in vs code](/guides/claude-code-vs-code). it includes the program that runs the chat panel. you can stop here if you don’t need a terminal command.[^1][^2]"
+    },
+    {
+      "h": "does claude code use my cursor subscription?",
+      "md": "**claude code uses the account you sign in with through anthropic.** the extension and the terminal share that login.[^1]\n\n- `Claude.ai subscription` uses your pro, max, ultra, team or enterprise plan.[^commands.claude-code-in-cursor.subscription_plans]\n- `Anthropic Console` bills api usage separately. this sign-in creates an api key in your console organization. if you see `Anthropic Console (no API key)`, that option also bills api usage.[^1]\n- if work provides claude through bedrock, google cloud, microsoft foundry or a company gateway, use your organization’s setup.[^1]\n\nbefore sending a request, type `/` in the claude code panel and choose `Status` to see the account. to see what counts against it, type this in the same prompt box. the extension added the command in v2.1.14.[^1][^4]\n\n```text\n/usage\n```\n\na subscription shows plan limits. an api key shows the session’s cost and token usage.[^1] if you’re deciding which subscription to keep, see [claude code vs cursor pricing](/ai-plans/claude-code-vs-cursor)."
+    },
+    {
+      "h": "how do i run claude code in cursor’s terminal?",
+      "md": "**the extension alone won’t give your shell a `claude` command.** open `Terminal > New Terminal` in the editor. use the folder that contains your project.[^2][^15]\n\nif you already installed the standalone cli, skip to the version command. otherwise, the following installers download and run a script from anthropic. use the one for your shell.[^13]\n\non mac, linux or windows subsystem for linux, run this in the terminal.[^13]\n\n```sh\ncurl -fsSL https://claude.ai/install.sh | bash\n```\n\non windows, run this in powershell.[^13]\n\n```sh\nirm https://claude.ai/install.ps1 | iex\n```\n\nopen a fresh terminal and look for a version number.[^13]\n\n```sh\nclaude --version\n```\n\nif the shell still can’t find it, add the installation folder to `PATH`. the native installer uses `~/.local/bin` on mac and linux and `%USERPROFILE%\\.local\\bin` on windows.[^16] the [claude code installation guide](/guides/install-claude-code) walks through each shell.\n\nfrom v2.1.283, interactive sessions start in auto mode by default when available. claude can edit files without asking you first.[^12]\n\nfor a first look around the project, start in plan mode. shell commands can still change your files. when auto mode is available and `useAutoModeDuringPlan` is on (the default), a classifier reviews most shell commands instead of asking you to approve them.[^12]\n\n```sh\nclaude --permission-mode plan\n```\n\nto start with your usual permission settings, run this in the project folder. follow the browser sign-in prompt if it appears.[^14]\n\n```sh\nclaude\n```"
+    },
+    {
+      "h": "why isn’t claude code showing up in cursor?",
+      "md": "**start with what’s missing.** a missing extension, a missing icon and a blank conversation have different fixes.[^3]\n\n- **no search result.** download the `.vsix` for your system from [anthropic’s open vsx listing](https://open-vsx.org/extension/Anthropic/claude-code). open the command palette and run `Extensions: Install from VSIX`. choose the downloaded file.[^3]\n- **no orange icon.** open a file. if the folder is in `Restricted Mode`, the extension can’t run. only if you trust the project, open `Workspaces: Manage Workspace Trust`.[^3]\n- **cursor says the extension has been modified.** update the extension to v2.1.346 or later. anthropic fixed the signature verification problem in that release.[^commands.claude-code-in-cursor.signature_fix]\n- **no session history or new session button.** if you use `New Look`, update to v2.1.347 or later. that release restored both controls in cursor’s sidebar.[^4]\n- **an empty panel.** update the extension to at least v2.1.309. run `Developer: Reload Window` from the command palette. if it stays blank, run `Claude Code: Show Logs`. remove private details before sharing a log.[^3]"
+    },
+    {
+      "h": "how do i stop cursor and claude code editing the same file?",
+      "md": "**give one agent the edit and the other the question.** if cursor’s agent has already started editing, click `Stop` and review its changes before handing the file to claude.[^7]\n\nsuppose you’re fixing a discount in `checkout.ts`. in cursor’s agent panel, choose `Ask` from the mode menu. ask how the discount calculation works. `Ask` answers questions without editing files.[^commands.claude-code-in-cursor.ask_mode]\n\nthen click the mode name below claude code’s prompt box and choose `Manual`. ask claude to change the calculation. review the proposed edit before accepting it.[^11]\n\nif both agents need to write, give claude a separate copy of the tracked files. claude code added `--worktree` in v2.1.49.[^4] a new worktree starts from the repository’s default branch by default. it won’t include the edits you just made in cursor.[^17]\n\nwhen you exit, keep the worktree if you still need its changes. removing it can lose uncommitted work and ignored files such as `.env`. git can’t restore files it never tracked.[^17]\n\nin cursor’s terminal, run this from a git project you’ve already opened and trusted in claude code.[^commands.claude-code-in-cursor.worktree]\n\n```sh\nclaude --worktree checkout-fix\n```\n\nleave cursor’s agent in the original folder. claude now works in `.claude/worktrees/checkout-fix/`.[^17]"
+    },
+    {
+      "h": "can claude code use cursor’s rules?",
+      "md": "**yes, you can share instructions through `AGENTS.md` at the project root.** cursor’s own project rules use `.mdc` files in `.cursor/rules`. claude code looks for its own markdown rules in `.claude/rules`.[^8][^18]\n\nput a project-wide instruction such as `use pnpm for package installs` in `AGENTS.md`. keep a cursor rule that applies only to certain files in its `.mdc` file.[^8]\n\nclaude code can read `AGENTS.md` directly from v2.1.277.[^commands.claude-code-in-cursor.agents_md] by default, a project `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` in your working folder or above it takes precedence. adding a local instruction file can make the shared rules disappear for you alone.[^18]\n\nif you already have a root `CLAUDE.md`, add this line to that file. keep your claude-specific instructions below it.[^18]\n\n```text\n@AGENTS.md\n```\n\nclaude expands the import when it reads the file. leave the line outside any markdown code block.[^18] see [how `CLAUDE.md` and `AGENTS.md` work together](/guides/claude-md-vs-agents-md) for projects with instructions in several folders."
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does /ide say it can’t find cursor?",
+      "a": "if you see `No available IDEs detected`, make sure cursor has the claude code extension and the same folder open where you started `claude`.[^commands.claude-code-in-cursor.ide_connection] the integrated terminal connects automatically with the extension installed. from an external terminal, start claude code in that folder, then type this at the claude code prompt and select your editor.[^2]\n\n```text\n/ide\n```"
+    },
+    {
+      "q": "can i continue a claude code panel chat in the terminal?",
+      "a": "yes. close the conversation in the panel first. using the same conversation in two places can mix up its messages.[^3] run this in the shell from the folder where you started the chat, then select the conversation.[^commands.claude-code-in-cursor.resume_chat]\n\n```sh\nclaude --resume\n```"
+    },
+    {
+      "q": "does .gitignore keep selected code out of claude’s messages?",
+      "a": "the chat panel normally leaves out selected text from ignored files when `search.useIgnoreFiles` and `claudeCode.respectGitIgnore` are both on. the connected cli can still receive that selection.[^2] for a sensitive file, add a `Read` deny rule for its path in your [claude code settings](/guides/claude-code-settings). that also keeps its open-file notice out of cli prompts.[^2]"
+    },
+    {
+      "q": "can i make the claude icon open the terminal?",
+      "a": "yes. install the standalone cli, open editor settings with [[Cmd+,]] on mac or [[Ctrl+,]] on windows and linux, then search for `claudeCode.useTerminal`. tick the box to open claude in terminal mode from the icon.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic’s cursor extension and sign-in options",
+      "url": "https://code.claude.com/docs/en/vs-code",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code extension settings, shortcuts and terminal connections",
+      "url": "https://code.claude.com/docs/en/vs-code-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "fixing a missing extension, icon or conversation",
+      "url": "https://code.claude.com/docs/en/vs-code-troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code releases and cursor fixes",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cursor’s new name and desktop app",
+      "url": "https://grok.com/product/build",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opening the editor from the agents window",
+      "url": "https://docs.grok.com/build/agents-window/agent/agents-window",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cursor agent modes and read-only questions",
+      "url": "https://docs.grok.com/build/agents-window/help/ai-features/agent",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cursor project rules and shared instruction files",
+      "url": "https://docs.grok.com/build/agents-window/rules",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "choosing a model in the built-in agent",
+      "url": "https://docs.grok.com/build/agents-window/agent/prompting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build plans and third-party model billing",
+      "url": "https://docs.grok.com/build/agents-window/models-and-pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "choosing a permission mode and reviewing proposed edits",
+      "url": "https://code.claude.com/docs/en/vs-code-guide",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code starting permissions and plan mode limits",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code standalone installers",
+      "url": "https://code.claude.com/docs/en/setup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "starting claude code in a project folder",
+      "url": "https://code.claude.com/docs/en/quickstart",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opening the integrated terminal in the editor",
+      "url": "https://code.visualstudio.com/docs/terminal/basics",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "fixing a missing claude command on each system",
+      "url": "https://code.claude.com/docs/en/troubleshoot-install",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code worktree branches and cleanup",
+      "url": "https://code.claude.com/docs/en/worktrees",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how claude code chooses project instructions and imports",
+      "url": "https://code.claude.com/docs/en/memory",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "installing extensions in grok build",
+      "url": "https://docs.grok.com/build/agents-window/help/customization/extensions",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

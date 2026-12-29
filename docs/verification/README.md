@@ -51,6 +51,7 @@ Use only mapped, tested commands:
 
 - [The headless command line](headless-cli.md)
 - [Chat turns](chat-turns.md)
+- [Offline workday: memory, routines, delegation and artifacts](workday-sandbox.md)
 - [Reply while working: quick replies, steers and stops mid-turn](reply-while-working.md)
 - [Conversation context compaction](context-compaction.md)
 - [Context size: what a turn sends each engine](context-size.md)

@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 process.env.FAKE_CHAT_RETRY_SCALE = "0.001";
 
 import type { RuntimeEvent, SendTurnInput } from "../contracts.ts";
+import { failureOf } from "../../shared/usage-signals.ts";
+import { failedReplyReason } from "../failed-reply-reason.ts";
 import { OpenAICompatDriver } from "./openai-compat.ts";
 import { startFakeHttpMcp, type FakeHttpMcp, type FakeHttpMcpTool } from "../testing/fake-http-mcp-server.ts";
 import { sseText, startFakeOpenAIProvider, type FakeOpenAIProvider, type FakeProviderReply, type FakeProviderRequest } from "../testing/fake-openai-provider.ts";
@@ -152,6 +154,22 @@ describe("models without tool support", () => {
 });
 
 describe("rate limits and dropped connections", () => {
+  it("stops on a gateway sign-in rejection even when the gateway answers 503", async () => {
+    const { instance, turn } = await setup(REMOTE, "fixture-model", () => ({
+      status: 503, json: { error: { code: "upstream_authentication_required", message: "auth_unavailable: no auth available" } },
+    }));
+    try {
+      const result = await turn();
+      expect(provider!.requests).toHaveLength(1);
+      expect(result.events.some((event) => event.type === "turn.retrying")).toBe(false);
+      const error = result.events.find((event) => event.type === "runtime.error")!;
+      expect(error).toMatchObject({ terminal: true, errorCode: "upstream_authentication_required" });
+      expect(failedReplyReason(error.message, error)).toBe("signed_out");
+      expect(failureOf(error.message, { code: error.errorCode }).reason).toBe("auth");
+      expect(result.events.find((event) => event.type === "turn.completed")).toMatchObject({ ok: false });
+    } finally { await instance.dispose(); }
+  }, 30_000);
+
   it("waits out a per-minute rate limit with no Retry-After over more than two tries", async () => {
     const { instance, turn } = await setup(REMOTE, "fixture-model", ({ n }) => n <= 3
       ? { status: 429, json: { error: { message: "Rate limit reached for requests per minute", type: "requests", code: "rate_limit_exceeded" } } }

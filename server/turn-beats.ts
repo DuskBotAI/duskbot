@@ -11,6 +11,7 @@ import { redactSecretsInText } from "./redact.ts";
 import { botVoice } from "./character.ts";
 import { CARD_TOOL } from "./claim-check.ts";
 import { ranTool } from "./turn-stop-gates.ts";
+import { classifyError } from "./drivers/retry.ts";
 
 export type BeatKind = "ack" | "plan" | "milestone";
 
@@ -327,7 +328,8 @@ export function createTurnBeats(deps: TurnBeatsDeps) {
     const once = () => writer(prompt, { signal, timeoutMs: WRITE_TIMEOUT_MS });
     // a busy model answers 429 or a 5xx "overloaded" at the busiest moment, the turn's start: one more try after a short pause
     const written = once().catch(async (error: unknown) => {
-      if (!BUSY.test(error instanceof Error ? error.message : String(error)) || signal.aborted) throw error;
+      const text = error instanceof Error ? error.message : String(error);
+      if (signal.aborted || !BUSY.test(text) || !classifyError({ text }).transient) throw error;
       await new Promise((done) => setTimeout(done, RETRY_BUSY_MS));
       if (signal.aborted || beat.phase !== "writing") throw error;
       return once();

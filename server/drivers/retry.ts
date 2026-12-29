@@ -2,6 +2,7 @@
 // (429/5xx/overloaded/reset) gets up to MAX_ATTEMPTS tries, an auth or request-shape problem none.
 import type { ProviderErrorCode } from "../contracts.ts";
 import { isProviderSafetyBlock } from "../../shared/provider-safety.ts";
+import { UPSTREAM_SIGN_IN } from "../../shared/usage-signals.ts";
 
 export const RETRY_MAX_ATTEMPTS = 3;
 
@@ -58,6 +59,7 @@ const TERMINAL_PATTERNS: Array<{ pattern: RegExp; reason: TerminalReason }> = [
   // a provider that serves no requests from where its caller runs: OpenRouter-style routes answer HTTP 451
   // "(location_blocked)", OpenAI answers 403 "unsupported_country_region_territory"; read before the 403 of auth
   { pattern: REGION_BLOCKED, reason: "region_blocked" },
+  { pattern: UPSTREAM_SIGN_IN, reason: "auth" },
   {
     pattern: /\b(?:40[13]|unauthorized|forbidden|invalid api key|missing bearer|authentication required|not logged in|logged out)\b/i,
     reason: "auth",

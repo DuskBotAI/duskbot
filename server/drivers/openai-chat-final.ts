@@ -1,5 +1,6 @@
 // A chat-completions round that ends with nothing to show: one nudged retry, then a plain failure, never silence.
 import { ChatProtocolError } from "./openai-chat-protocol.ts";
+import { UPSTREAM_SIGN_IN } from "../../shared/usage-signals.ts";
 
 /** failures where the provider ran nothing and showed nothing, so asking once more repeats no work */
 const RETRY_ONCE = new Set(["empty_reply", "stream_cut", "tool_call_malformed", "tools_unavailable", "no_choice", "no_completion"]);
@@ -56,8 +57,10 @@ export function nudgeOnce(error: unknown, retried: boolean, after?: { toolsRan: 
   return after?.toolsRan ? FINALIZE + (after.failed ? FINALIZE_FAILED : "") : NUDGE;
 }
 
-/** a protocol failure's code for the turn's runtime.error */
-export const failureCodeOf = (error: unknown): string | undefined => error instanceof ChatProtocolError ? error.code : undefined;
+export function failureCodeOf(error: unknown): string | undefined {
+  if (error instanceof ChatProtocolError) return error.code;
+  return error instanceof Error && UPSTREAM_SIGN_IN.test(error.message) ? "upstream_authentication_required" : undefined;
+}
 
 /** a coded no-reply failure in the person's words, whatever the protocol layer called it; anything else as it is */
 export function inPlainWords(error: unknown): unknown {

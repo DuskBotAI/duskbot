@@ -261,9 +261,12 @@ export function cliExitCode(exit: { code: number | null; signal?: string | null;
 export const POLICY_REFUSAL_CODE = /^(?:cyberPolicy|bioPolicy|misalignmentPolicyViolation)$/;
 /** a driver's code hint ("cyberPolicy", "cyberPolicy:http_400") names a usage-policy refusal */
 export const policyRefusalCode = (code: unknown): boolean => typeof code === "string" && POLICY_REFUSAL_CODE.test(code.split(":")[0]!);
+/** A gateway can wrap a sign-in refusal in HTTP 503. `auth_unavailable` alone can also mean overload. */
+export const UPSTREAM_SIGN_IN = /\bupstream_authentication_required\b|\blast upstream error:\s*unauthorized\b/i;
 // the engines' structured codes: codex app-server's codexErrorInfo, OpenCode's error class names, providers' error codes
 const CODE_REASONS: ReadonlyArray<[RegExp, UsageReason]> = [
   [POLICY_REFUSAL_CODE, "refused"],
+  [UPSTREAM_SIGN_IN, "auth"],
   [/^(?:request_too_large|contextWindowExceeded|context_length_exceeded|ContextOverflowError|string_above_max_length|MessageOutputLengthError)$/, "context"],
   [/^(?:usageLimitExceeded|insufficient_quota|quota_exceeded|billing_hard_limit_reached|insufficient_balance|subscription_sharing_usage_limit_exceeded|free_pool_limit)$/, "quota"],
   [/^(?:rate_limit_exceeded|rate_limit_error|free_rate_limited)$/, "rate_limit"],
@@ -377,6 +380,7 @@ function reasonOf(line: string, hint: string | undefined): UsageReason {
   if (CONTEXT_WORDS.test(line)) return "context";
   if (MODEL_WORDS.test(line)) return "model_not_found";
   if (QUOTA_STRONG.test(line)) return "quota";
+  if (UPSTREAM_SIGN_IN.test(line)) return "auth";
   const status = STATUS.exec(line)?.slice(1).find(Boolean);
   if (status) { const reason = byStatus(Number(status), line); if (reason) return reason; }
   if (RATE_WORDS.test(line)) return "rate_limit";

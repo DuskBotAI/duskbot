@@ -29,6 +29,8 @@ describe("the api engine (openai-chat: \"<label> HTTP <status>: <provider messag
     ["upstream HTTP 429: 余额不足或无可用资源包,请充值。", "quota", "http_429"],
     ["upstream HTTP 400: 模型不存在，请检查模型代码。", "model_not_found", "http_400"],
     ["upstream HTTP 503: upstream connect error or disconnect/reset before headers", "provider_down", "http_503"],
+    ["upstream HTTP 503: auth_unavailable: no auth available (last upstream error: unauthorized) (upstream_authentication_required)", "auth", "http_503:upstream_authentication_required"],
+    ["upstream HTTP 503: auth_unavailable: no auth available (last upstream error: server_is_overloaded)", "provider_down", "http_503"],
     ["upstream HTTP 500: {\"error\":{\"message\":\"Internal error\",\"type\":\"server_error\"}}", "provider_down", "http_500:server_error"],
     ["TypeError: fetch failed", "network", "TypeError"],
     ["connect ECONNREFUSED 127.0.0.1:11434", "network", "econnrefused"],

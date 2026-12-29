@@ -109,6 +109,20 @@ describe("turn beats", () => {
     expect(broken.posts).toEqual([]);
   });
 
+  it.each([
+    "upstream HTTP 503: auth_unavailable (last upstream error: unauthorized) (upstream_authentication_required)",
+    "upstream HTTP 503: blocked by our safety systems",
+    "upstream HTTP 429: weekly limit reached",
+  ])("does not retry a status update after a terminal failure inside a busy response: %s", async (failure) => {
+    const { beats, send, prompts, posts } = setup({ fails: [failure] });
+    beats.start({ botId: "b", threadId: THREAD, text: "Research budget keyboards", attachments: 0, unattended: false });
+    send(event({ type: "turn.started" }));
+    send(toolStart("WebSearch", { query: "keyboards" }));
+    await vi.advanceTimersByTimeAsync(RETRY_BUSY_MS + 3_000);
+    expect(prompts.map((prompt) => prompt.kind)).toEqual(["ack"]);
+    expect(posts).toEqual([]);
+  });
+
   it("asks the writer once more after a rate limit, and gives up after a second one", async () => {
     const limited = setup({ fails: ["429 Too Many Requests"] });
     limited.beats.start({ botId: "b", threadId: THREAD, text: "Research the best budget mechanical keyboards in India", attachments: 0, unattended: false });
@@ -537,4 +551,3 @@ describe("what a beat may promise", () => {
     expect(beatPrompt("ack", input)).toContain("Write names and products exactly as the person did");
   });
 });
-

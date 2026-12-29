@@ -15,8 +15,8 @@
   "updated": "2026-11-12",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "receipts",
@@ -118,15 +118,6 @@
   "worked": {
     "before": "sophie sees two heathquill emails for receipt a17.\nexpenses row 18 shows usd 42.00.\ncounting emails would make one purchase look like two.",
     "after": "both emails refer to a17 with the same transaction details.\nproposed match: one receipt, expenses row 18.\nkeep the duplicate email separate from any new expense."
-  },
-  "saves": {
-    "estimate": "roughly 15 minutes per weekly sweep, under these assumptions",
-    "formula": "25 minutes comparing receipts yourself\n- 10 minutes reviewing the proposed matches\n= 15 minutes a week",
-    "assumptions": [
-      "your current weekly comparison takes 25 minutes",
-      "reviewing all exceptions and sample matches takes 10 minutes",
-      "you still correct the records yourself; setup time is excluded"
-    ]
   },
   "mistakes": [
     {

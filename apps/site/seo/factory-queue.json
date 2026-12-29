@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 442,
+ "ready": 443,
  "pages": [
   {
    "order": 1,
@@ -10535,7 +10535,29 @@
    "facts": [],
    "written": true,
    "reviewed": "2026-12-30"
+  },
+  {
+   "order": 444,
+   "page": "/alternatives/simular",
+   "type": "alternative",
+   "record": "seo/pages/alternative/simular.json",
+   "cluster": "alternative",
+   "search": "simular ai alternatives",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "simular sai alternative",
+    "simular agent s vs sai",
+    "simular ai pricing",
+    "ai agent with its own desktop",
+    "simular sai local computer"
+   ],
+   "must_have": "Compare Simular Sai, Agent S and dusk bot. See where the agent clicks, who pays for the AI and how to spot an old file before an overnight run.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
   }
  ],
- "written": 442
+ "written": 443
 }

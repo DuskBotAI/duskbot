@@ -1,0 +1,240 @@
+{
+  "path": "/alternatives/simular",
+  "type": "alternative",
+  "title": "Simular Sai alternatives that leave your screen alone",
+  "nav": "simular sai",
+  "h1": "which simular sai alternative has its own desktop?",
+  "description": "Compare Simular Sai, Agent S and dusk bot. See where the agent clicks, who pays for the AI and how to spot an old file before an overnight run.",
+  "keyword": "simular ai alternatives",
+  "keywords": [
+    "simular sai alternative",
+    "simular agent s vs sai",
+    "simular ai pricing",
+    "ai agent with its own desktop",
+    "simular sai local computer"
+  ],
+  "answer": "**choose agent s for a separate linux desktop that runs on your mac**.[^12] if you want each bot to have its own desktop with your laptop closed, try the cloud option in dusk bot, an app we make.[^2][^3] simular sai already works with the lid shut on its cloud computer.[^4] stay with sai if you want one credit balance for the computer and the ai.[^5]",
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2,
+  "tags": [
+    "simular",
+    "computer-use",
+    "desktop",
+    "cloud"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/best-computer-use-agent",
+    "/guides/is-it-safe-to-let-ai-control-your-computer",
+    "/guides/self-hosted-ai-agent",
+    "/alternatives/chatgpt-agent"
+  ],
+  "competitor": {
+    "key": "simular",
+    "name": "Simular Sai",
+    "url": "https://www.simular.ai/sai"
+  },
+  "art": {
+    "props": [
+      "s-computer",
+      "p-laptop"
+    ],
+    "label": "Simular",
+    "bubble": "whose screen?"
+  },
+  "og_line": "a second desktop can still sleep with your mac.",
+  "verdict": {
+    "them_title": "sai",
+    "them": [
+      "you want to try a cloud windows computer on a free daily allowance[^5]",
+      "you want separate computers for different jobs, each with its own signed-in accounts[^6]"
+    ],
+    "dusk_title": "agent s",
+    "dusk": [
+      "you want to run the agent and a local model on your mac[^1]",
+      "your task works in linux and you can leave the mac awake until it finishes[^1]"
+    ]
+  },
+  "compare": {
+    "h": "which setup keeps working when the laptop sleeps?",
+    "intro": "these are three ways to keep the agent off your own screen. the agent s column covers the linux sandbox on a mac with ollama. prices in us dollars as of 30 december 2026.",
+    "cols": [
+      "sai in the cloud",
+      "agent s on a mac",
+      "our cloud option"
+    ],
+    "rows": [
+      {
+        "label": "where clicks land",
+        "cells": [
+          "on a computer that simular hosts",
+          "in a linux virtual machine on the mac",
+          "on the desktop that belongs to that bot"
+        ],
+        "src": [6, 1, 2]
+      },
+      {
+        "label": "what to select",
+        "cells": [
+          "the right computer in Screens",
+          "Linux Sandbox, called Sandbox on This Mac in the overview",
+          "the bot’s cloud desktop"
+        ],
+        "src": [6, 1, 12, 2]
+      },
+      {
+        "label": "when the laptop sleeps",
+        "cells": [
+          "cloud work can continue",
+          "keep the mac awake for local work",
+          "scheduled work can still run"
+        ],
+        "src": [4, 1, 7]
+      },
+      {
+        "label": "how you get the ai",
+        "cells": [
+          "simular bills model use in credits",
+          "run a model on the mac with ollama",
+          "sign in with your ai provider"
+        ],
+        "src": [5, 1, 8]
+      },
+      {
+        "label": "what you need to start",
+        "cells": [
+          "explore includes limited windows access at $0",
+          "apple silicon and macos 14 or later",
+          "a cloud plan and a card for the trial"
+        ],
+        "src": [5, 1, 3]
+      },
+      {
+        "label": "what to budget for",
+        "cells": [
+          "$50 monthly buys 50,000 credits on pay as you go",
+          "the model needs memory beyond what you give linux",
+          "plus costs $20 monthly for personal use. paid ai costs extra"
+        ],
+        "src": [5, 12, 9, 10]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "can i keep my mouse and still use a mac app?",
+      "md": "**yes, if your mac can run a second copy of macos.** simular’s mac guide lists **macOS Sandbox** for apple silicon with macos 27 or later. choose it under **Runs**. once the guest desktop opens, install agent s inside it. choose **This Mac** there and the agent works inside the guest.[^12]\n\nselect **This Mac** in the original app instead and you’re giving the agent access to your usual mac apps and files.[^1] return to **macOS Sandbox** to show the guest window. make sure you’re starting the task in that copy of the app.[^12]\n\nthink of a train itinerary you keep in apple numbers. if you only need someone to look up a departure, copy the train details into chat. you can use the linux sandbox for that. to edit the sheet in the mac app, you’d need numbers and the file inside the guest.\n\nif you prefer a hosted desktop, sai starts with windows. for macos, simular’s **Screens** guide says to bring your own device.[^6]"
+    },
+    {
+      "h": "will a cloud agent see the last change i made before bed?",
+      "md": "**check the copy on the agent’s desktop before you shut the lid.** suppose you want the bot to look for delays before an early train. you’ve just moved your departure to a different station. accurate times for the old station could still send you to the wrong platform.\n\nour cloud option keeps a read-only copy of a shared folder. it updates while your computer is on.[^3] save the itinerary and ask the bot to read back the departure station, date and train number. compare all three with the ticket. a matching filename proves very little.\n\nask for the operator’s timetable link and the time the bot looked it up. if the station differs from the ticket or the operator hasn’t posted the service, have the bot flag that gap. read the live board yourself before setting out.\n\nif your itinerary lives behind a login, open **Screen** and choose **Take control** to sign in yourself. use **Hand control back** when the right trip is visible.[^2] leave the booking account out of the job if the public timetable will do."
+    },
+    {
+      "h": "does moving sai onto my computer cut the bill?",
+      "md": "**on pay as you go, it removes the computer time charge.** simular still counts ai use when sai runs on your own mac or windows computer. in the cloud, the same credit balance pays for model use and time on the machine.[^5]\n\nthat’s why a credit balance alone won’t tell you how many timetable checks you can run. compare the balance before and after one complete run. include the work of opening the timetable, finding the right date and checking the stations. a chat about the journey leaves those steps out.\n\nwith our app, you can use an ai subscription you already pay for. the provider sets the terms and bills you separately.[^8][^10] a [cloud plan](/pricing) covers the computer. if your ai plan hits its limit, wait for it to reset or switch the bot to another model.[^11]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "at": "will a cloud agent see the last change i made before bed?",
+      "h": "does the agent have the right ticket?",
+      "items": [
+        {
+          "pic": "computer",
+          "name": "on your laptop",
+          "text": "save the revised itinerary. leave the laptop awake."
+        },
+        {
+          "pic": "cloud",
+          "name": "on the bot’s desktop",
+          "text": "read back the station, date and train number from the copy."
+        },
+        {
+          "pic": "laptop",
+          "name": "before closing the lid",
+          "text": "if any field differs, wait for the new copy and try again."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "are simular sai and agent s the same thing?",
+      "a": "no. simular offers sai as a hosted service. agent s is a separate project you can run locally. you can also connect agent s to a sai computer.[^1][^4] the project overview calls that option **Cloud Computer**. the mac guide calls it **Private Cloud Computer**.[^1][^12]"
+    },
+    {
+      "q": "does a local agent s sandbox keep the ai on my mac?",
+      "a": "only if you also pick a local model. the linux sandbox supports local inference with ollama and hosted inference with openrouter. each linux sandbox agent keeps its original provider. to change providers, create a new agent.[^1][^12]"
+    },
+    {
+      "q": "can i use an existing ai subscription in agent s?",
+      "a": "yes. the linux sandbox offers claude code and codex account options. choose the matching provider when creating an agent. start the sandbox and select **Sign in** above the message box.[^12] your provider decides which plans qualify."
+    },
+    {
+      "q": "does each bot need its own cloud plan in your app?",
+      "a": "no. a cloud computer can host several bots, each with its own desktop. the plan limits how many desktops can be active together. the computer sleeps when idle and wakes in seconds.[^2][^3]"
+    }
+  ],
+  "method": "we compared simular’s agent s setup instructions with the sai screens guide and pricing table. we checked our own computer and billing guides for the cloud option. the train example shows what to verify before leaving a job overnight. we didn’t run a benchmark or estimate a cost per trip.",
+  "sources": [
+    {
+      "label": "simular agent s desktop modes, hardware and model choices",
+      "url": "https://github.com/simular-ai/Agent-S",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot desktops, sign-ins and awake limits",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "dusk cloud plans, folder copies and wake times",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "simular on sai with the laptop closed",
+      "url": "https://academy.simular.ai/guides",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "simular sai plan prices, computer time and credits",
+      "url": "https://www.simular.ai/pricing",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "simular on screens and separate accounts",
+      "url": "https://academy.simular.ai/guides/screens",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot scheduled work and sleep",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "dusk bot model sign-in and existing plans",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot monthly prices",
+      "url": "/pricing"
+    },
+    {
+      "label": "dusk bot billing and ai provider charges",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "dusk bot model changes and limits",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "simular’s mac guide to the macos and linux sandboxes and account sign-in",
+      "url": "https://github.com/simular-ai/Agent-S/blob/main/app/macos/README.md",
+      "checked": "2026-12-30"
+    }
+  ]
+}

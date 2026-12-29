@@ -80,13 +80,16 @@
           "text": "on free, pro, max or ultra, open **Connectors** → **+ Add** → **Add custom connector**. free allows one custom connector.[^11]"
         },
         {
-          "text": "for a shared client, use [google’s manual setup](https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server#enable-apis). under **Audience**, choose **Internal** if available. otherwise choose **External** and add test users.[^1]"
+          "text": "paste `{{mcp.gmail.address}}` and click **Continue**. choose **OAuth** → **Your own OAuth client**. enter both credentials and click **Add**. click **Connect** if prompted and sign in with google.[^11][^6]"
+        },
+        {
+          "text": "on team or enterprise, use [google’s manual setup](https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server#enable-apis) for a shared client. under **Audience**, choose **Internal** if available. otherwise choose **External** and add test users.[^1]"
         },
         {
           "text": "an owner opens **Organization settings** → **Connectors** → **Add** → **Custom** → **Web**.[^11]"
         },
         {
-          "text": "paste `{{mcp.gmail.address}}` and click **Continue**. choose **OAuth** → **Your own OAuth client**. enter both credentials and click **Add**. each member then clicks **Connect**.[^11]"
+          "text": "the owner pastes `{{mcp.gmail.address}}` and clicks **Continue**. choose **OAuth** → **Your own OAuth client**. enter both credentials and click **Add**. each member then clicks **Connect** and signs in with google.[^11]"
         }
       ],
       "codex": [
@@ -116,7 +119,7 @@
       ],
       "dusk": [
         {
-          "text": "add servers under **Plugins** → **MCP servers**. the docs don’t explain google’s oauth sign-in here. write to [hello@dusk.bot](mailto:hello@dusk.bot) or use the built-in connection below.[^22]"
+          "text": "add servers under **Connect apps** → **MCP servers**. the docs don’t explain google’s oauth sign-in here. write to [hello@dusk.bot](mailto:hello@dusk.bot) or use the built-in connection below.[^22]"
         },
         {
           "text": "the built-in [gmail connection](/integrations/gmail) routes your mail through composio. it doesn’t use google’s gmail mcp server.[^23]"
@@ -277,6 +280,13 @@
       "a": "web clients default to online access. to let your app renew access, add `offline_access` alongside your gmail scope.[^1]\n\n- in claude code, use `\"scopes\":\"https://www.googleapis.com/auth/gmail.messages.readonly offline_access\"` inside `oauth`[^10]\n- in codex, use `scopes = [\"https://www.googleapis.com/auth/gmail.messages.readonly\", \"offline_access\"]` under `[mcp_servers.gmail]`[^12]\n- in grok build, add `\"offline_access\"` as a second item in `auth.scopes`[^14]\n\nremove the existing connection in your google account and sign in again.[^1]\n\nclaude’s custom connectors request `offline_access` when google advertises it. google doesn’t list it.[^11][^24] without a refresh token, expect another sign-in about every hour.[^1]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "google: configure the gmail mcp server",
@@ -335,7 +345,7 @@
     },
     {
       "label": "openai: codex mcp oauth clients, callbacks and scopes",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
@@ -345,7 +355,7 @@
     },
     {
       "label": "grok build: static oauth credentials and desktop callback",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -398,12 +408,5 @@
       "url": "https://accounts.google.com/.well-known/openid-configuration",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

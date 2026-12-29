@@ -213,10 +213,10 @@
     },
     "sign_in": {
      "value": "no sign-in for the server",
-     "source": "https://openskills.app/mcp/chrome-devtools",
-     "label": "open skills: chrome devtools mcp setup",
+     "source": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+     "label": "google: chrome devtools mcp standard setup",
      "checked": "2026-12-29",
-     "quote": "No authentication is required"
+     "quote": "\"chrome-devtools\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"chrome-devtools-mcp@latest\"]\n    }"
     },
     "needs": {
      "value": "latest node.js lts, npm and current stable chrome",
@@ -227,17 +227,17 @@
     },
     "read_only": {
      "value": "in codex, use enabled_tools to allow only read-only tools",
-     "source": "https://developers.openai.com/codex/mcp.md",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
      "label": "openai: codex mcp tool limits",
      "checked": "2026-12-29",
      "quote": "`enabled_tools` (optional): Tool allow list."
     },
     "cost": {
-     "value": "free to run locally",
-     "source": "https://addmcp.net/servers/chrome-devtools-mcp",
-     "label": "addmcp: chrome devtools mcp server",
+     "value": "free to run locally under the bsd-3-clause license",
+     "source": "https://raw.githubusercontent.com/ChromeDevTools/chrome-devtools-mcp/main/package.json",
+     "label": "google: chrome devtools mcp package license",
      "checked": "2026-12-29",
-     "quote": "It runs locally over stdio, is free to use, and needs no API key."
+     "quote": "\"license\": \"BSD-3-Clause\""
     },
     "profile": {
      "value": "chrome reuses the mcp profile between runs by default",
@@ -330,6 +330,13 @@
      "quote": "private repositories are only available on Pro and Enterprise plans."
     },
     "read_only": {
+     "value": "no dedicated switch shown. turn off experimental tools under tools in the dashboard",
+     "source": "https://context7.com/docs/howto/experimental-tools",
+     "label": "context7: experimental tool controls",
+     "checked": "2026-12-29",
+     "quote": "To opt out, turn off Allow experimental tools by default in the Tools tab of the Context7 dashboard."
+    },
+    "core_tools": {
      "value": "both core lookup tools are read-only",
      "source": "https://raw.githubusercontent.com/upstash/context7/master/packages/mcp/src/index.ts",
      "label": "upstash: mcp tool permissions",
@@ -414,17 +421,17 @@
     },
     "needs": {
      "value": "workspace assignment plus execute, use catalog and use schema privileges",
-     "source": "https://docs.databricks.com/aws/en/ai-gateway/govern-mcp-service.md",
+     "source": "https://docs.databricks.com/aws/en/ai-gateway/govern-mcp-service",
      "label": "databricks: mcp permissions and policies",
      "checked": "2026-12-29",
-     "quote": "Callers need `EXECUTE` on the MCP, `USE CATALOG` and `USE SCHEMA` on its parents, and assignment to the workspace."
+     "quote": "Callers need EXECUTE on the MCP, USE CATALOG and USE SCHEMA on its parents, and assignment to the workspace."
     },
     "read_only": {
-     "value": "apply a read-only policy to block ontology_create_page and ontology_submit_feedback",
-     "source": "https://docs.databricks.com/aws/en/agents/mcp-tools/unity-ontology.md",
-     "label": "databricks: unity ontology mcp tools",
+     "value": "use a custom deny policy to block calls to the two ontology write tools (beta)",
+     "source": "https://docs.databricks.com/aws/en/ai-gateway/govern-mcp-service",
+     "label": "databricks: mcp permissions and policies",
      "checked": "2026-12-29",
-     "quote": "If a read-only policy applies to the MCP, `ontology_create_page` and `ontology_submit_feedback` aren't available."
+     "quote": "For a registered MCP that exposes push_files, this custom function denies that tool when the acting agent has a specific OAuth client ID."
     },
     "policy_access": {
      "value": "attaching a guardrail needs manage on the mcp, use catalog and use schema",
@@ -456,17 +463,17 @@
     },
     "scope": {
      "value": "genie one uses the ai-gateway oauth scope",
-     "source": "https://docs.databricks.com/aws/en/agents/mcp-tools/genie-mcp.md",
+     "source": "https://docs.databricks.com/aws/en/agents/mcp-tools/genie-mcp",
      "label": "databricks: genie one oauth scope",
      "checked": "2026-12-29",
-     "quote": "include the `ai-gateway` OAuth scope"
+     "quote": "include the ai-gateway OAuth scope"
     },
     "gateway_access": {
      "value": "the default execute grant on system.ai can cover both mcp servers and models",
-     "source": "https://docs.databricks.com/aws/en/ai-gateway/govern-mcp-service.md",
+     "source": "https://docs.databricks.com/aws/en/ai-gateway/govern-mcp-service",
      "label": "databricks: inherited gateway permissions",
      "checked": "2026-12-29",
-     "quote": "For Databricks-provided MCPs in `system.ai`, you must remove the default schema-level `EXECUTE` grant before the tag restricts anything. That grant also covers models"
+     "quote": "For Databricks-provided MCPs in system.ai, you must remove the default schema-level EXECUTE grant before the tag restricts anything. That grant also covers models"
     },
     "default_apps": {
      "value": "databricks provides client ids for claude, claude code, codex and cursor",
@@ -546,7 +553,7 @@
     },
     "read_only": {
      "value": "in codex, set enabled_tools to allow only read tools",
-     "source": "https://developers.openai.com/codex/mcp.md",
+     "source": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
      "label": "openai: codex tool permissions",
      "checked": "2026-12-29",
      "quote": "`enabled_tools` (optional): Tool allow list."
@@ -1063,7 +1070,7 @@
      "quote": "When run_agent runs a Gong agent, the agent's actions can create or update data in Gong or the CRM. The other tools are read-only."
     },
     "callback": {
-     "value": "gong accepts only https redirect addresses",
+     "value": "the grok build plugin readme says gong accepts only https callbacks",
      "source": "https://raw.githubusercontent.com/cursor/plugins/main/third_party/gong/README.md",
      "label": "grok build: gong redirect requirements",
      "checked": "2026-12-29",
@@ -2241,7 +2248,7 @@
      "quote": "You need permission and licensed access to the report or semantic model that you ask about."
     },
     "read_only": {
-     "value": "fabric iq tools always read only. the fabric access token can also authorize jobs",
+     "value": "fabric iq tools are always read-only",
      "source": "https://learn.microsoft.com/en-us/fabric/iq/connectors/governance",
      "label": "microsoft: fabric iq governance",
      "checked": "2026-12-29",
@@ -2697,6 +2704,13 @@
      "label": "servicenow: default access token lifespan",
      "checked": "2026-12-29",
      "quote": "The default value is 1800 seconds."
+    },
+    "refresh_lifespan": {
+     "value": "refresh tokens last 100 days by default",
+     "source": "https://www.servicenow.com/docs/r/platform-security/authentication/configure-an-oauth-authorization-code-grant.html",
+     "label": "servicenow: default refresh token lifespan",
+     "checked": "2026-12-29",
+     "quote": "The default value is 8,640,000 seconds."
     }
    }
   },
@@ -2837,11 +2851,11 @@
      "quote": "If you'd rather not build a Slack app, you can use the Slack MCP server through a partner-built client, no coding needed."
     },
     "read_only": {
-     "value": "for public channel search, request only search:read.public at sign-in",
-     "source": "https://docs.slack.dev/apis/web-api/real-time-search-api/",
-     "label": "slack: minimum search permissions",
+     "value": "use your own slack app and grant only read scopes under oauth & permissions",
+     "source": "https://docs.slack.dev/ai/slack-mcp-server/connect-to-harnesses/",
+     "label": "slack: choose mcp permissions",
      "checked": "2026-12-29",
-     "quote": "Your app must contain at least the search:read.public scope and can optionally contain any of the scopes following that in this list."
+     "quote": "On the OAuth & Permissions page, adjust the scopes as needed based on which tools you want."
     },
     "registration": {
      "value": "slack doesn’t support dynamic client registration",

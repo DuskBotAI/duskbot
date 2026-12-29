@@ -40,7 +40,7 @@
   },
   "og_line": "read the scene before changing it.",
   "answer": "unity’s official mcp server runs with `{{mcp.unity.command}}` and needs no separate sign-in.[^mcp.unity.command][^mcp.unity.sign_in] run `unity auth login` to sign in through your browser before installing pipeline.[^2][^4]\n\nunity deprecated the assistant package’s server. controlling a running editor requires unity 6.0 lts or later.[^1] on 6000.5.0 through 6000.5.2, update to 6000.5.3f1 or later first.[^6]",
-  "before": "by default, unity exposes tools that delete assets and run c# with your permissions.[^3][^5] if your app auto-approves them, they can run without asking. commit first or work on a copy.[^14][^3]\n\nrun `unity --version` in a terminal. missing the cli? use `brew install --cask unity-cli` on macos or linux, or `winget install Unity.CLI` on windows. linux needs homebrew 6.0 or later for the cask.[^4]\n\nopen your project. run these from its root to install pipeline without adding a global agent skill.[^2][^5]\n\n```sh\nunity auth login\nunity pipeline install --project-path . --no-skill\n```\n\nreturn to unity. after compilation, look for `Pipeline: Installed` in the output of `unity pipeline editors`[^2]\n\nuse pipeline 0.8.0 or later for localhost-only access.[^mcp.unity.local_access]\n\n**start with a hierarchy read.** replace plain `unity mcp` below with `unity mcp --tools scene_get_hierarchy` or use `\"args\": [\"mcp\", \"--tools\", \"scene_get_hierarchy\"]` in json. the filter leaves shell and file permissions unchanged.[^5][^3]",
+  "before": "by default, unity exposes tools that delete assets and run c# with your permissions.[^3][^5] if your app auto-approves them, they can run without asking. commit first or work on a copy.[^14][^3]\n\nrun `unity --version` in a terminal. missing the cli? use `brew install --cask unity-cli` on macos or linux, or `winget install Unity.CLI` on windows. linux needs homebrew 6.0 or later for the cask.[^4]\n\nopen your project. run these from its root to install pipeline without adding a global agent skill.[^2][^5]\n\n```sh\nunity auth login\nunity pipeline install --project-path . --no-skill\n```\n\nreturn to unity. after compilation, look for `Pipeline: Installed` in the output of `unity pipeline editors`[^2]\n\nuse pipeline 0.8.0 or later for localhost-only access.[^mcp.unity.local_access]\n\n**start with a hierarchy read in one project.** apps can start the server outside your project folder. use `--project-path` on every launch. replace `/full/path/to/MyProject` below with your project’s full path from `unity status --format json`[^5][^16]\n\nreplace plain `unity mcp` below with `unity mcp --tools scene_get_hierarchy --project-path \"/full/path/to/MyProject\"` or use `\"args\": [\"mcp\", \"--tools\", \"scene_get_hierarchy\", \"--project-path\", \"/full/path/to/MyProject\"]` in json. the filter leaves shell and file permissions unchanged.[^5][^3]",
   "after": "look for `scene_get_hierarchy` in your app’s unity tools. with the filter above, `asset_delete` and `script_eval` should be absent.[^5]",
   "apps": {
     "unlisted": true,
@@ -59,7 +59,7 @@
           "label": "run in your terminal"
         },
         {
-          "text": "before starting codex, open `~/.codex/config.toml` and replace `\"--tool-groups\"` in the unity server’s `args` with `\"--tools\", \"scene_get_hierarchy\"` to limit editor access.[^5][^13]"
+          "text": "before starting codex, open `~/.codex/config.toml` and replace `\"--tool-groups\"` in the unity server’s `args` with `\"--tools\", \"scene_get_hierarchy\", \"--project-path\", \"/full/path/to/MyProject\"` using your project’s full path.[^5][^13]"
         }
       ],
       "cursor": [
@@ -67,7 +67,7 @@
           "text": "use `.cursor/mcp.json` in your project or `~/.cursor/mcp.json` for every project. if `mcpServers` already exists, add only the `unity` entry.[^14]"
         },
         {
-          "code": "{\n  \"mcpServers\": {\n    \"unity\": {\n      \"command\": \"unity\",\n      \"args\": [\"mcp\", \"--tools\", \"scene_get_hierarchy\"]\n    }\n  }\n}",
+          "code": "{\n  \"mcpServers\": {\n    \"unity\": {\n      \"command\": \"unity\",\n      \"args\": [\"mcp\", \"--tools\", \"scene_get_hierarchy\", \"--project-path\", \"/full/path/to/MyProject\"]\n    }\n  }\n}",
           "label": "start with the hierarchy read"
         },
         {
@@ -149,14 +149,14 @@
     },
     {
       "h": "how do i keep it on one project?",
-      "md": "append `--project-path \"/path/to/MyProject\"` to the server command, replacing the example with your project’s full path.[^5]\n\nwithout that flag, the cli can use its working directory or a project it reached earlier.[^5]"
+      "md": "keep `--project-path \"/full/path/to/MyProject\"` in the server command, replacing the example with your project’s full path.[^5]\n\nwithout that flag, the cli can use its working directory, revisit an earlier project or search every running editor.[^5]\n\nseeing `AMBIGUOUS_EDITOR`? several editors are running and the cli can’t pick one. run `unity status --format json` and copy the right `projectPath` into the server’s `--project-path` argument.[^5]"
     }
   ],
   "errors": [
     {
       "see": "only `unity-cli-status` appears",
       "why": "the server can’t reach an editor. unity may be in safe mode, or codex’s sandbox may block localhost.",
-      "fix": "open the project and call `unity-cli-status` again. if `unity pipeline editors --json` shows `safeMode.detected` as true, fix the compile errors. if codex blocks localhost, run `unity mcp configure codex` and reapply the hierarchy filter.",
+      "fix": "open the project and call `unity-cli-status` again. if `unity pipeline editors --json` shows `safeMode.detected` as true, fix the compile errors. if codex blocks localhost, run `unity mcp configure codex` and reapply the hierarchy filter and project path.",
       "src": [
         5,
         8
@@ -183,20 +183,20 @@
       ]
     },
     {
-      "see": "`STATUS_PIPELINE_LOAD_PENDING` after installation",
-      "why": "the editor hasn’t loaded the pipeline package yet.",
-      "fix": "switch back to unity and let it recompile. on 6000.5.0 through 6000.5.2, update the editor first.",
+      "see": "`PIPELINE_EDITOR_UNSUPPORTED` from `unity pipeline install`",
+      "why": "pipeline can’t start on 6000.5.0 through 6000.5.2. the cli exits with code 6 before changing `Packages/manifest.json`",
+      "fix": "update to 6000.5.3f1 or later with `unity install latest` and reopen the project in the new editor. run the pipeline install command again.",
       "src": [
         6,
-        8
+        2
       ]
     },
     {
-      "see": "`AMBIGUOUS_EDITOR`",
-      "why": "several editors are running and the cli can’t pick one.",
-      "fix": "run `unity status --format json` and copy the right `projectPath` into the server’s `--project-path` argument.",
+      "see": "`STATUS_PIPELINE_LOAD_PENDING` after installation",
+      "why": "the editor hasn’t loaded the pipeline package yet.",
+      "fix": "switch back to unity and let it recompile.",
       "src": [
-        5
+        8
       ]
     }
   ],
@@ -211,6 +211,13 @@
       "a": "unity leaves both runtime switches off by default. for games you ship, keep **Project Settings** → **Pipeline** → **Runtime** → **Enable in Release Builds** off.[^3]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "unity: replacing the assistant mcp server with the cli",
@@ -274,12 +281,12 @@
     },
     {
       "label": "openai: codex mcp tool permissions",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
       "label": "grok build: mcp approval, enterprise allowlists and network modes",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -297,12 +304,5 @@
       "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/where",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

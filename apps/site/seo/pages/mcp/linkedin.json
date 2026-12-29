@@ -107,7 +107,7 @@
       ],
       "dusk": [
         {
-          "text": "in dusk bot, which we make, open **Plugins** → **MCP servers** → **Add server**. this command prevents cookie imports but exposes every tool, including invitations and applications. use the export for read-only access.[^1][^13]"
+          "text": "in dusk bot, which we make, open **Connect apps** → **MCP servers** → **Add server**. this command prevents cookie imports but exposes every tool, including invitations and applications. use the export for read-only access.[^1][^13]"
         },
         {
           "text": "the first download can exceed the 8-second startup limit.[^1][^17] run `uvx mcp-server-linkedin@latest --help` once in a terminal first. if the test times out, choose **Try again**.[^17]"
@@ -118,6 +118,9 @@
         },
         {
           "text": "set `UV_HTTP_TIMEOUT` to `300` in the server environment. sign in through the browser if prompted.[^1]"
+        },
+        {
+          "text": "keep permission prompts on. a bot’s **Tools** → **Access** → **MCP servers** picks which whole servers that bot gets. individual approvals depend on your engine and approval mode.[^17] for the question below, allow only `get_session_status` and `get_saved_jobs`. deny anything else.[^1]"
         }
       ]
     }
@@ -264,6 +267,13 @@
       "a": "no. download and open the new `.mcpb` file for each release. the `uvx` setup with `@latest` picks up updates on restart.[^5]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "daniel sticker: linkedin mcp installation, sessions and tools",
@@ -350,12 +360,5 @@
       "url": "https://github.com/DuskBotAI/duskbot/blob/main/docs/custom-mcp-servers.md",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

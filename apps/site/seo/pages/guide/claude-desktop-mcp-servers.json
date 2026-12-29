@@ -112,7 +112,7 @@
     },
     {
       "h": "add a remote mcp server by url",
-      "md": "the json file tells desktop which programs to launch. a remote url belongs in your account’s connectors. anthropic needs to reach the endpoint over https on port 443.[^2][^3]\n\nreview the permissions first. a remote server can change data in the connected service. a shared api key gives everyone using it the same access.[^3]\n\non team, only owners and primary owners can add one. enterprise also allows custom roles with **Manage access to Libraries**. members ask an owner to add it, then click **Connect** under **Connectors**.[^3]\n\nowners use **Organization settings** → **Connectors** → **Add** → **Custom** → **Web**, then start at step 2.[^3]\n\non free, pro, max or ultra, start at step 1. the free plan allows one custom connector.[^3]\n\n1. open [**Connectors**](https://claude.ai/customize/connectors) and click **+ Add** → **Add custom connector**.\n2. paste the provider’s complete mcp address, including its path. click **Continue**.\n3. confirm the name and **Sign-in method**. choose **OAuth**, **API key** or **No sign-in** to match the server.[^3]\n   - **OAuth** → choose **Claude's OAuth client (CIMD)** or **Automatic registration (DCR)** as the provider directs. choose **Your own OAuth client** only if the provider requires it. enter the client id and any secret it issued. register `https://claude.ai/api/mcp/auth_callback` as the redirect url.[^3]\n   - **API key** → paste the key and choose the provider’s header under **Send as**. **Authorization: Bearer** adds the prefix for you.[^3]\n4. click **Add**. complete sign-in if prompted.\n5. in your chat, open **+** → **Connectors** and enable the connector.[^3]"
+      "md": "the json file tells desktop which programs to launch. a remote url belongs in your account’s connectors. anthropic needs to reach the endpoint over https on port 443.[^2][^3]\n\nreview the permissions first. a remote server can change data in the connected service. a shared api key gives everyone using it the same access.[^3]\n\non team, only owners and primary owners can add one. on enterprise, a custom role with **Manage access to Libraries** can too. members ask an owner to add it, then click **Connect** under **Connectors**.[^3]\n\nowners use **Organization settings** → **Connectors** → **Add** → **Custom** → **Web**, then start at step 2.[^3]\n\non free, pro, max or ultra, start at step 1. the free plan allows one custom connector.[^3]\n\n1. open [**Connectors**](https://claude.ai/customize/connectors) and click **+ Add** → **Add custom connector**.\n2. paste the provider’s complete mcp address, including its path. click **Continue**.\n3. confirm the name and **Sign-in method**. choose **OAuth**, **API key** or **No sign-in** to match the server.[^3]\n   - if you chose **OAuth**, pick **Claude's OAuth client (CIMD)** or **Automatic registration (DCR)** as the provider directs. choose **Your own OAuth client** only if the provider requires it. enter the client id and any secret it issued. register `https://claude.ai/api/mcp/auth_callback` as the redirect url.[^3]\n   - if you chose **API key**, paste the key and choose the provider’s header under **Send as**. **Authorization: Bearer** adds the prefix for you.[^3]\n4. click **Add**. complete sign-in if prompted.\n5. in your chat, open **+** → **Connectors** and enable the connector.[^3]"
     },
     {
       "h": "find the logs when a server won’t start",
@@ -155,6 +155,13 @@
       "a": "on mac, press `Command-Q` while claude is active. on windows, right-click the claude icon in the system tray and choose **Quit**. reopen the app to load your changes.[^13][^7]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "anthropic, local mcp servers and desktop extensions",
@@ -182,7 +189,7 @@
       "checked": "2026-12-29"
     },
     {
-      "label": "anthropic, finding and editing the desktop config",
+      "label": "anthropic, claude desktop on third-party platforms: move to a new device",
       "url": "https://claude.com/docs/third-party/claude-desktop/move-to-new-device",
       "checked": "2026-12-29"
     },
@@ -221,12 +228,5 @@
       "url": "https://usenaive.ai/blogs/mcp-server-not-showing-claude-desktop",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

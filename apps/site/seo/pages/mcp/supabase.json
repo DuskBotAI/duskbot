@@ -105,14 +105,14 @@
       ],
       "dusk": [
         {
-          "text": "open **plugins** → **MCP servers** → **add server**. name it `supabase`"
+          "text": "open **Connect apps** → **MCP servers** → **Add server**. name it `supabase`"
         },
         {
           "code": "https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_REF&read_only=true&features=database",
           "label": "paste as the server url"
         },
         {
-          "text": "choose **Test** → **Needs sign-in** → **Sign in**. authorize the organization that owns your project.[^21][^15]"
+          "text": "choose **Add**. when the row shows **Needs sign-in**, choose **Sign in** and authorize the organization that owns your project.[^21][^15]"
         }
       ]
     }
@@ -207,7 +207,7 @@
     },
     {
       "h": "does project_ref limit the oauth token?",
-      "md": "no. automatic registration skips scoped grants.[^2]\n\nopen **Account Settings** → **Access Tokens** → **Generate new token**. **Expires in** defaults to 7 days. rotate the token before then or choose a longer expiry.[^3]\n\nunder **Resource access** → **Project**, choose your organization and project. set **Database** to **Read only**. add **Migrations** → **Read only** for migration history. leave everything else off. choose **Review access** → **Create token**.[^3][^20]\n\nthe token acts as you within its permissions. keep it out of chat and git. revoke it under **Access Tokens**.[^20]\n\nkeep the read-only url and use a bearer header instead of oauth.[^1]\n\n- claude: **API key** → **Send as** → **Authorization: Bearer**. paste the token alone. shared connectors share its access.[^8]\n- claude code: already added supabase? log out with `claude mcp logout supabase` then run `claude mcp remove supabase` first. set `SUPABASE_ACCESS_TOKEN` in your environment. append `--header 'Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}'` to the add command.[^5]\n- codex: set the same variable. add `bearer_token_env_var = \"SUPABASE_ACCESS_TOKEN\"` under `[mcp_servers.supabase]` in `~/.codex/config.toml`[^6]\n- grok build: add `\"headers\": {\"Authorization\": \"Bearer ${env:SUPABASE_ACCESS_TOKEN}\"}` beside `url` in the server entry.[^7]\n- dusk: add an `Authorization` header with the value `Bearer YOUR_ACCESS_TOKEN`[^21]"
+      "md": "no. automatic registration skips scoped grants.[^2]\n\nopen **Account Settings** → **Access Tokens** → **Generate new token**. **Expires in** defaults to 7 days. rotate the token before then or choose a longer expiry.[^3]\n\nunder **Resource access** → **Project**, choose your organization and project. set **Database** to **Read only**. add **Migrations** → **Read only** for migration history. leave everything else off. choose **Review access** → **Create token**.[^3][^20]\n\n**Database** → **Read only** still lets the token run sql through `execute_sql`.[^20] keep `read_only=true` in the url so postgres blocks writes on this connection.[^1]\n\nthe token acts as you within its permissions. keep it out of chat and git. revoke it under **Access Tokens**.[^20]\n\nkeep the read-only url and use a bearer header instead of oauth.[^1]\n\n- claude: **API key** → **Send as** → **Authorization: Bearer**. paste the token alone. shared connectors share its access.[^8]\n- claude code: already added supabase? log out with `claude mcp logout supabase` then run `claude mcp remove supabase` first. set `SUPABASE_ACCESS_TOKEN` in your environment. append `--header 'Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}'` to the add command.[^5]\n- codex: set the same variable. add `bearer_token_env_var = \"SUPABASE_ACCESS_TOKEN\"` under `[mcp_servers.supabase]` in `~/.codex/config.toml`[^6]\n- grok build: add `\"headers\": {\"Authorization\": \"Bearer ${env:SUPABASE_ACCESS_TOKEN}\"}` beside `url` in the server entry.[^7]\n- dusk: add an `Authorization` header with the value `Bearer YOUR_ACCESS_TOKEN`[^21]"
     },
     {
       "h": "how do i limit oauth itself to one project?",
@@ -272,13 +272,20 @@
     },
     {
       "q": "why did claude skip the supabase sign-in screen?",
-      "a": "claude auto-connect skips individual sign-in and consent. you keep your existing supabase permissions.[^10]\n\nboth services need team or enterprise plans and admin setup. your emails must match. sign in through supabase sso at least once.[^10]"
+      "a": "claude auto-connect skips individual sign-in and consent. you keep your existing supabase permissions.[^10]\n\nauto-connect uses claude’s supabase connector at the base url. it includes write tools across projects where your role allows writes.[^9][^10] need read-only access? turn off the broader connector’s tools under **Search and tools** and use the read-only url above.[^8][^1] a claude owner can remove the broader connector for the whole organization.[^8]\n\nboth services need team or enterprise plans and admin setup. your emails must match. sign in through supabase sso at least once.[^10]"
     },
     {
       "q": "where can i review or revoke access?",
-      "a": "open supabase organization settings → **OAuth Apps** → **Authorized apps** → **Manage app** → **View access**.[^16]\n\nan owner or administrator can choose **Revoke access** for the whole organization. this ends every grant for that app. revoke your own grant under account settings → **OAuth Apps**.[^16]"
+      "a": "open supabase organization settings → **OAuth Apps** → **Authorized apps** → **Manage app** → **View access**.[^16]\n\nrevoke a grant tied to you under account settings → **OAuth Apps**. only an owner or administrator can revoke an organization-wide grant. choosing **Revoke access** for the organization ends every grant for that app.[^16]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "supabase: mcp setup, tools and security",
@@ -307,12 +314,12 @@
     },
     {
       "label": "openai: codex mcp setup and authentication",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
       "label": "grok build: mcp configuration and tool approval",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -395,12 +402,5 @@
       "url": "https://supabase.com/docs/guides/platform/access-control.md",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

@@ -49,7 +49,7 @@
       "claude-code": "missing attachments? review `network.allowedDomains` in your sandbox. atlassian lists `api.media.atlassian.com` and `*.frontend.public.atl-paas.net` for media access.[^7]",
       "claude": "upgrading from v1? disable the old **Custom Web** connection before reinstalling.[^8]\n\non team or enterprise, auto-connect can skip your individual atlassian sign-in and consent screen. ask your admin which sites you get.[^6][^22]",
       "codex": "for ticket lookups and jql searches only, add this under `[mcp_servers.atlassian]` in `~/.codex/config.toml` before your first request.[^2][^9]\n\n`enabled_tools = [\"getAccessibleAtlassianResources\", \"searchJiraIssuesUsingJql\", \"getJiraIssue\"]`",
-      "cursor": "using grok build web or agents? ask your admin to add `https://www.cursor.com/agents/mcp/oauth/callback` under **Atlassian Administration** → **Connectors** → **Atlassian MCP server** → **Add domain**.[^32][^14]\n\ndesktop uses `localhost`, which atlassian allows by default. if desktop sign-in stops at an unauthorized redirect, ask your admin to add the web callback above too.[^32][^26]\n\ngrok build asks before running tools by default. expand `transitionJiraIssue` to review the ticket and transition.[^10][^2]"
+      "cursor": "using grok build web or agents? ask your admin to add `https://www.cursor.com/agents/mcp/oauth/callback` under **Atlassian Administration** → **Connectors** → **Atlassian MCP server** → **Add domain**.[^10][^14]\n\ndesktop uses `localhost`, which atlassian allows by default. if desktop sign-in stops at an unauthorized redirect, ask your admin to add the web callback above too.[^10][^26]\n\ngrok build asks before running tools by default. expand `transitionJiraIssue` to review the ticket and transition.[^10][^2]"
     },
     "steps": {
       "claude": [
@@ -62,7 +62,7 @@
           "text": "atlassian allows local sign-in through `127.0.0.1` by default.[^26][^27] for a hosted workspace, ask your admin to add `https://YOUR_WORKSPACE_HOST/mcp-oauth/callback` under **Atlassian Administration** → **Connectors** → **Atlassian MCP server** → **Add domain** first.[^14][^27]"
         },
         {
-          "text": "open **Plugins** → **MCP servers** → **Add server** and paste this address.[^27]"
+          "text": "open **Connect apps** → **MCP servers** → **Add server** and paste this address.[^27]"
         },
         {
           "code": "https://mcp.atlassian.com/v2/mcp",
@@ -227,6 +227,13 @@
       "a": "open **Manage account** → **Connected apps** in atlassian. find the connection and revoke access.[^25][^4]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "atlassian: connect clients and choose sites",
@@ -270,12 +277,12 @@
     },
     {
       "label": "openai: codex mcp tool allowlists and headers",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
       "label": "grok build: mcp callbacks, tool approval and environment variables",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -382,18 +389,6 @@
       "label": "anthropic: atlassian connector for claude",
       "url": "https://claude.com/marketplace/plugins/atlassian-connector",
       "checked": "2026-12-29"
-    },
-    {
-      "label": "grok build: desktop and web oauth callback addresses",
-      "url": "https://docs.grok.com/build/agents-window/mcp.md",
-      "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

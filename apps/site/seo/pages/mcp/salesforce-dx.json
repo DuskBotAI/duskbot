@@ -40,7 +40,7 @@
   },
   "og_line": "keep production out of your dx tools.",
   "answer": "salesforce ended support for its official dx mcp server on november 2, 2026.[^mcp.salesforce-dx.support] sign in to a sandbox through salesforce cli before your app runs `{{mcp.salesforce-dx.command}}` locally.[^mcp.salesforce-dx.sign_in][^mcp.salesforce-dx.command]\n\nversion `0.30.15` remains installable. salesforce plans no further releases and recommends skills for new development.[^1] keep production out of the org list.",
-  "before": "start with a sandbox or scratch org. never use `DEFAULT_TARGET_ORG` if production could be your default. dx resolves it again on every tool call, even when you switch project folders.[^16]\n\norg tools use the permissions of your salesforce cli login. choose a sandbox user with only the rights you want the app to have.[^4][^16]\n\ninstall salesforce cli and node.js 20 or newer. open your dx project and run `sf org list` in a terminal.[^5][^mcp.salesforce-dx.needs]\n\nalready see your development org? replace `dx-sandbox` below with its alias. otherwise, replace `MyDomainName` and `SandboxName` with your sandbox’s values. run this and sign in through your browser.[^4]\n\n```sh\nsf org login web --instance-url https://MyDomainName--SandboxName.sandbox.my.salesforce.com --alias dx-sandbox\n```\n\nkeep `--toolsets orgs` for the first connection. leave `--allow-non-ga-tools` out. adding it enables `delete_org` for sandboxes and scratch orgs.[^3] don’t count on recovering a deleted sandbox.[^6]\n\nthe launch command turns off telemetry.[^mcp.salesforce-dx.telemetry]\n\nthe first download can outlast your app’s startup timeout. run this once in a terminal so npm caches the package. wait for the server to start, then press `ctrl+c`.[^2][^23]\n\n```sh\n{{mcp.salesforce-dx.command}}\n```",
+  "before": "start with a sandbox or scratch org. never use `DEFAULT_TARGET_ORG` if production could be your default. dx resolves it again on every tool call, even when you switch project folders.[^16]\n\norg tools use the permissions of your salesforce cli login. choose a sandbox user with only the rights you want the app to have.[^4][^16]\n\ninstall salesforce cli and node.js 20 or newer. open your dx project and run `sf org list` in a terminal.[^5][^mcp.salesforce-dx.needs]\n\nalready see your development org? replace `dx-sandbox` below with its alias. otherwise, replace `MyDomainName` and `SandboxName` with your sandbox’s values. run this and sign in through your browser.[^4]\n\n```sh\nsf org login web --instance-url https://MyDomainName--SandboxName.sandbox.my.salesforce.com --alias dx-sandbox\n```\n\nkeep `--toolsets orgs` for the first connection. leave `--allow-non-ga-tools` out. adding it enables `delete_org` for sandboxes and scratch orgs.[^3] don’t count on recovering a deleted sandbox.[^6]\n\nthe launch command turns off telemetry.[^mcp.salesforce-dx.telemetry]\n\nthe first download can outlast your app’s startup timeout. run this once in a terminal so npm caches the package.[^2][^23] wait until it prints `✅ Salesforce MCP Server v0.30.15 running on stdio`, then press `ctrl+c`.[^27]\n\n```sh\n{{mcp.salesforce-dx.command}}\n```",
   "after": "look for `list_all_orgs` in your app’s tool list. dx also loads `get_username` and `resume_tool_operation` every time.[^3] disable the latter two if you want only the listing tool.[^mcp.salesforce-dx.read_only]\n\nreplace `/full/path/to/my-dx-project` in the first question with your dx project’s full path.[^11][^22]",
   "apps": {
     "notes": {
@@ -123,11 +123,11 @@
     },
     {
       "h": "can i pull metadata without giving it deploy access?",
-      "md": "add `--tools retrieve_metadata` alone. the full `metadata` toolset also includes `deploy_metadata`.[^3]\n\nname the files or give a manifest. otherwise, source tracking can carry deletions from the org into your project.[^10]\n\nkeep `--orgs dx-sandbox` in place. `ALLOW_ALL_ORGS` would open every org you’ve authorized locally.[^17]"
+      "md": "add `--tools retrieve_metadata` alone. if you limited tools in codex, add `retrieve_metadata` to `enabled_tools` too.[^8] the full `metadata` toolset also includes `deploy_metadata`.[^3]\n\nname the files or give a manifest. otherwise, source tracking can carry deletions from the org into your project.[^10]\n\nkeep `--orgs dx-sandbox` in place. `ALLOW_ALL_ORGS` would open every org you’ve authorized locally.[^17]"
     },
     {
       "h": "which server should i use for opportunities?",
-      "md": "for accounts, cases or opportunities, choose `platform/sobject-reads`. it can query records and inspect fields without creating, editing or deleting records.[^18]\n\nhosted servers start off. an admin must enable yours under **Setup** → **API Catalog** → **MCP Servers**.[^24]\n\nfor new connections, register your agent in **Headless Toolkit App**. salesforce creates the external client app for you.[^25] use its consumer key as the client id and request the `mcp_api` scope.[^26]\n\nfollow the hosted setup at https://dusk.bot/mcp/salesforce"
+      "md": "for accounts, cases or opportunities, choose `platform/sobject-reads`. it can query records and inspect fields without creating, editing or deleting records.[^18]\n\nhosted servers start off. an admin must enable yours under **Setup** → **API Catalog** → **MCP Servers**.[^24]\n\nfor new connections, register your agent in **Headless Toolkit App**. salesforce creates the external client app for you.[^25] use its consumer key as the client id and request the `mcp_api` scope.[^26]\n\nfollow the hosted setup at [https://dusk.bot/mcp/salesforce](/mcp/salesforce)"
     }
   ],
   "errors": [
@@ -180,6 +180,13 @@
       "a": "remove the server from your app. if `--orgs` lists several orgs, remove only the sandbox alias and restart.[^17]\n\nto end the cli login too, run `sf org logout --target-org dx-sandbox` and confirm.[^21]\n\nkeep your scratch org login if you don’t have its password. logging out can lock you out of that org.[^21]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "salesforce: dx mcp retirement and replacement",
@@ -218,12 +225,12 @@
     },
     {
       "label": "openai: codex mcp tool permissions and startup timeout",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
       "label": "grok build: mcp tool approvals and arguments",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -310,13 +317,11 @@
       "label": "salesforce: hosted mcp consumer key and oauth scopes",
       "url": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/postman.html",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce cli: dx mcp startup message on stdio",
+      "url": "https://raw.githubusercontent.com/salesforcecli/mcp/main/packages/mcp/src/index.ts",
+      "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

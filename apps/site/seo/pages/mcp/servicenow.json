@@ -41,7 +41,7 @@
   },
   "og_line": "find your ticket without changing it.",
   "answer": "servicenow’s official itsm mcp server normally runs at `{{mcp.servicenow.address}}` on your instance.[^4][^mcp.servicenow.address] an admin registers your app, then you sign in with your servicenow account through oauth 2.0.[^mcp.servicenow.registration][^mcp.servicenow.sign_in]\n\nthe server starts inactive. activation exposes all registered tools.[^1] even requesters can resolve their own active incidents through `incident.modify`.[^2]",
-  "before": "claude **Research** can run tools without asking again.[^7] for ticket status alone, ask your admin to limit tools before connecting.\n\n**read-only applies to the mcp tool list only.** without token restrictions, the app’s token can also read and change records through other rest apis wherever your permissions and api policies allow.[^3][^5]\n\n1. confirm your itsm entitlement. activate `sn_itsm_gen_ai`, `sn_mcp_server` and `sn_itsm_mcp_server`.[^1][^14]\n2. as `sn_mcp_server.admin` or `admin`, open **All** → **MCP Server Console** → **Configuration** → **Servers** → **ITSM MCP Server**. switch the application scope to **ITSM MCP Server**.[^1]\n3. under **Tools**, keep only `sn_itsm_mcp_server.requester.check_status` for this lookup. coordinate changes with anyone sharing the server.[^2][^16] if inactive, select **Activate** from the **Deactivate** list. copy **Server URL**.[^1][^16]\n4. as `oauth_admin` or `admin`, open **All** → **Machine Identity Console** → **Inbound integrations** → **New integration** → **OAuth - Authorization code grant**.[^1][^3]\n5. register your app’s redirect url below. for claude code, codex and grok build desktop, select **This is a public client**. public clients get no refresh token. you’ll sign in again after 30 minutes by default. admins can change **Access token lifespan** (1800 seconds).[^5][^mcp.servicenow.refresh]\n6. for claude web or desktop and dusk, use a separate confidential integration with a client secret. clear **This is a public client**.[^5][^17]\n7. under **Advanced options**, set **Token Format** to `JWT`. leave **Allow access only to APIs in selected scope** clear for tool discovery.[^3] to limit the token itself, configure a rest api access policy and select **Enforce token restriction**.[^5]\n8. for the lookup alone, choose **Skip for now** if prompted for **Auth scope**.[^3] servicenow calls for `a2aauthscope` to enable ai agent tools such as `incident.create`.[^1][^2]\n\nuse your regular account with `sn_mcp_server.viewer`.[^2] replace each example address below with the full **Server URL** from step 3. replace `YOUR_CLIENT_ID` with your app’s client id.[^4]",
+  "before": "claude **Research** can run tools without asking again.[^7] for ticket status alone, ask your admin to limit tools before connecting.\n\n**read-only applies to the mcp tool list only.** without token restrictions, the app’s token can also read and change records through other rest apis wherever your permissions and api policies allow.[^3][^5]\n\n1. confirm your itsm entitlement. activate `sn_itsm_gen_ai`, `sn_mcp_server` and `sn_itsm_mcp_server`.[^1][^14]\n2. as `sn_mcp_server.admin` or `admin`, open **All** → **MCP Server Console** → **Configuration** → **Servers** → **ITSM MCP Server**. switch the application scope to **ITSM MCP Server**.[^1]\n3. under **Tools**, keep only `sn_itsm_mcp_server.requester.check_status` for this lookup. coordinate changes with anyone sharing the server.[^2][^16] if inactive, select **Activate** from the **Deactivate** list. copy **Server URL**.[^1][^16]\n4. as `oauth_admin` or `admin`, open **All** → **Machine Identity Console** → **Inbound integrations** → **New integration** → **OAuth - Authorization code grant**.[^1][^3]\n5. register your app’s redirect url below. for claude code, codex and grok build desktop, select **This is a public client**. public clients get no refresh token. you’ll sign in again after 30 minutes by default. admins can change **Access token lifespan** (1800 seconds).[^5][^mcp.servicenow.refresh]\n6. for claude web or desktop and dusk, use a separate confidential integration with a client secret. clear **This is a public client**. confidential clients get a refresh token that lasts 100 days by default.[^17][^mcp.servicenow.refresh_lifespan] admins can shorten **Refresh token lifespan** or clear **Active** to stop the integration processing requests.[^5]\n7. under **Advanced options**, set **Token Format** to `JWT`. leave **Allow access only to APIs in selected scope** clear for tool discovery.[^3]\n8. to limit the token to listed apis, select **Enforce token restriction** there too. the rest api access policy must then allow the mcp endpoint.[^5] servicenow’s mcp instructions don’t say how to allow it, so test discovery and the lookup before rollout.[^3][^5]\n9. for the lookup alone, choose **Skip for now** if prompted for **Auth scope**.[^3] servicenow calls for `a2aauthscope` to enable ai agent tools such as `incident.create`.[^1][^2]\n\nuse your regular account with `sn_mcp_server.viewer`.[^2] replace each example address below with the full **Server URL** from step 3. replace `YOUR_CLIENT_ID` with your app’s client id.[^4]",
   "after": "for this lookup, expect only `sn_itsm_mcp_server.requester.check_status` in the tool list.[^2][^4]",
   "apps": {
     "steps": {
@@ -112,7 +112,7 @@
       ],
       "dusk": [
         {
-          "text": "open **Plugins** → **MCP servers** → **Add server**.[^12]"
+          "text": "open **Connect apps** → **MCP servers** → **Add server**.[^12]"
         },
         {
           "code": "https://YOUR_INSTANCE.service-now.com/sncapps/mcp-server/mcp/sn_itsm_mcp_server_itsm_default",
@@ -160,7 +160,7 @@
       {
         "label": "change requests",
         "cells": [
-          "find scheduling conflicts",
+          "find scheduling conflicts with `sn_change_read` and `itil`",
           "create a change or planned outage with `itil`"
         ],
         "src": [
@@ -170,7 +170,7 @@
       {
         "label": "approvals",
         "cells": [
-          "list pending approvals on a change",
+          "list pending approvals on a change with `sn_change_read` and `itil`",
           "approve or reject your oldest pending change or incident approval"
         ],
         "src": [
@@ -217,7 +217,7 @@
     {
       "see": "sign-in succeeds but no tools appear",
       "why": "the oauth integration may restrict access to selected apis.",
-      "fix": "confirm the server is active. tool discovery requires **Allow access only to APIs in selected scope** to stay clear. ask your admin to review the token’s rest api access policy separately.",
+      "fix": "confirm the server is active. tool discovery requires **Allow access only to APIs in selected scope** to stay clear. if **Enforce token restriction** is on, ask your admin to verify that the rest api access policy allows the mcp endpoint.",
       "src": [
         1,
         3,
@@ -253,6 +253,13 @@
       "a": "`incident.get_details` includes work notes for users with `itil` or `sn_incident_read`. requesters see only comments in their own incidents’ activity history.[^2]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "servicenow: activate the itsm mcp server",
@@ -301,12 +308,12 @@
     },
     {
       "label": "openai: codex mcp client registration and callbacks",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
       "label": "grok build: static oauth and mcp tool approvals",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -354,12 +361,5 @@
       "url": "https://platform.claude.com/docs/en/api/ip-addresses",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

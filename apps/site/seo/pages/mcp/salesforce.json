@@ -69,7 +69,7 @@
           "text": "your salesforce admin turns on **Salesforce in Claude** in **Salesforce Go**, activates **Salesforce** and registers a hosted agent with `https://claude.ai/api/mcp/auth_callback`[^27][^8]"
         },
         {
-          "text": "a claude owner opens **Plugins** → **Salesforce** → **Add** → **Make available to org members**. on the older layout, choose **Connectors** → **Add for your team**.[^27]"
+          "text": "a claude owner opens **Plugins** → **Salesforce** → **Add** → **Make available to org members**. if your sidebar says **Customize**, open the plugin’s **Connectors** tab and click **Add for your team** instead.[^27]"
         },
         {
           "code": "https://api.salesforce.com/platform/mcp/v1/platform/headless",
@@ -79,7 +79,7 @@
           "text": "enter the consumer key in **OAuth Client ID** and the secret in **OAuth Client Secret**. click **Connect**.[^27]"
         },
         {
-          "text": "for read-only access, open **Organization settings** → **Connectors** → **Salesforce** → **Tools**. set **Dispatch** to **Blocked**. leave **Dispatch (Read-Only)** available.[^1][^30]"
+          "text": "for read-only access, open **Organization settings** → **Connectors** → **Salesforce** → **Tools**. set **Dispatch** to **Blocked**. keep **Discover**, **Describe** and **Dispatch (Read-Only)** on **Always allow**.[^30][^33]"
         },
         {
           "text": "beta connections end in march 2027. set tool restrictions again before users sign in.[^27]"
@@ -106,7 +106,7 @@
           "label": "run in your terminal"
         },
         {
-          "text": "give your admin the exact callback that codex prints, including any suffix. register a local agent. in `~/.codex/config.toml` replace `YOUR_CLIENT_ID` under `[mcp_servers.salesforce.oauth]` with your consumer key. keep the saved `callback_url`.[^12]"
+          "text": "give your admin the exact callback that codex prints, including any suffix. if none prints, copy `callback_url` from `[mcp_servers.salesforce.oauth]` in `~/.codex/config.toml`[^12]\n\nregister a local agent. in that same section, replace `YOUR_CLIENT_ID` with your consumer key. keep the saved `callback_url`.[^12]"
         },
         {
           "code": "codex -c 'mcp_oauth_callback_url=\"http://localhost:8765/callback\"' -c mcp_oauth_callback_port=8765 mcp login salesforce",
@@ -130,7 +130,7 @@
           "text": "bots inherit all enabled global servers by default. under **Tools** → **Access** → **MCP servers**, exclude salesforce from each bot you control that doesn’t need it.[^17]"
         },
         {
-          "text": "open **Plugins** → **MCP servers** → **Add server**. paste the read-only url and save.[^17]"
+          "text": "open **Connect apps** → **MCP servers** → **Add server**. paste the read-only url and save.[^17]"
         },
         {
           "code": "https://api.salesforce.com/platform/mcp/v1/platform/sobject-reads",
@@ -167,7 +167,7 @@
         ]
       },
       {
-        "label": "orders",
+        "label": "orders (commerce cloud order management)",
         "cells": [
           "find an order",
           "cancel it or issue a refund"
@@ -260,6 +260,13 @@
       "a": "open **Setup** → **API Catalog** → **MCP Servers**. select the server and click **Deactivate**. this cuts access for every app using that server.[^5][^26]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "salesforce: server tools and dispatch controls",
@@ -318,7 +325,7 @@
     },
     {
       "label": "openai: codex mcp and oauth callbacks",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
@@ -333,7 +340,7 @@
     },
     {
       "label": "grok build: desktop mcp and static oauth",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -420,13 +427,11 @@
       "label": "salesforce: local and hosted client credentials",
       "url": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/client-connection-overview.html",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "salesforce: required read tools for claude skills",
+      "url": "https://www.salesforce.com/blog/what-claude-can-see-and-change-in-salesforce/?bc=OTH",
+      "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

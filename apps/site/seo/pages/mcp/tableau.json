@@ -89,15 +89,15 @@
       ],
       "cursor": [
         {
-          "text": "use the local token setup below for cloud or server. grok build describes automatic registration and fixed client ids. hosted tableau sign-in remains unverified here.[^12][^34]"
+          "text": "use the local token setup below for cloud or server. grok build describes automatic registration and fixed client ids. hosted tableau sign-in remains unverified here.[^12]"
         },
         {
-          "text": "merge the grok build example below into `~/.cursor/mcp.json` and set `TABLEAU_PAT` in your terminal.[^12][^21] run `grok` in that terminal to open the grok build terminal app.[^35]"
+          "text": "merge the grok build example below into `~/.cursor/mcp.json` and set `TABLEAU_PAT` in your terminal.[^12][^21] run `grok` in that terminal to open the grok build terminal app.[^34]"
         }
       ],
       "dusk": [
         {
-          "text": "use the local token setup below. open **Plugins** → **MCP servers** → **Add server** and paste this command.[^33][^21]"
+          "text": "use the local token setup below. open **Connect apps** → **MCP servers** → **Add server** and paste this command.[^33][^21]"
         },
         {
           "code": "npx -y @tableau/mcp-server@latest",
@@ -195,7 +195,7 @@
     },
     {
       "h": "how do i connect locally with a personal access token?",
-      "md": "use a separate token per app.[^28] open your profile → **My Account Settings** → **Personal Access Tokens**. enter a **Token Name**, click **Create Token**, then **Copy Secret**.[^20]\n\nrevoke it there with **Revoke** on server or **Revoke Token** on cloud, then **Delete**.[^20]\n\nuse node.js 22.7.5 or later. `SERVER` is your cloud pod or tableau server url. `SITE_NAME` follows `/site/` in your browser. leave it empty for the default server site. replace the examples below.[^21][^22]\n\nfor claude code or codex, enter the secret privately in bash or zsh.[^31][^32] the add commands save it in your user configuration.[^8][^11]\n\n```bash\nprintf 'tableau token: '; IFS= read -rs PAT_VALUE; printf '\\n'\n```\n\nrun one command in that terminal.\n\nclaude code, user scope.[^8]\n\n```bash\n[ -n \"$PAT_VALUE\" ] && claude mcp add --scope user --env SERVER=https://tableau.example.com --env SITE_NAME=sales-example --env PAT_NAME=my-mcp-example --env PAT_VALUE=\"$PAT_VALUE\" --env INCLUDE_TOOLS=list-workbooks --transport stdio tableau-local -- npx -y @tableau/mcp-server@latest\nunset PAT_VALUE\n```\n\ncodex, user config.[^11]\n\n```bash\n[ -n \"$PAT_VALUE\" ] && codex mcp add tableau-local --env SERVER=https://tableau.example.com --env SITE_NAME=sales-example --env PAT_NAME=my-mcp-example --env PAT_VALUE=\"$PAT_VALUE\" --env INCLUDE_TOOLS=list-workbooks -- npx -y @tableau/mcp-server@latest\nunset PAT_VALUE\n```\n\ngrok build, merge into `~/.cursor/mcp.json` [^12][^21]\n\n```json\n{\n  \"mcpServers\": {\n    \"tableau-local\": {\n      \"type\": \"stdio\",\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@tableau/mcp-server@latest\"],\n      \"env\": {\n        \"SERVER\": \"https://tableau.example.com\",\n        \"SITE_NAME\": \"sales-example\",\n        \"AUTH\": \"pat\",\n        \"PAT_NAME\": \"my-mcp-example\",\n        \"PAT_VALUE\": \"${env:TABLEAU_PAT}\",\n        \"INCLUDE_TOOLS\": \"list-workbooks\"\n      }\n    }\n  }\n}\n```\n\nenter your secret in bash or zsh.[^31][^32]\n\n```bash\nprintf 'tableau token: '; IFS= read -rs TABLEAU_PAT; printf '\\n'\n[ -n \"$TABLEAU_PAT\" ] && export TABLEAU_PAT\n```\n\nin that terminal, run `grok` to open the grok build terminal app. it reads `~/.cursor/mcp.json` [^34][^35]\n\nin claude desktop, skip node.js. open **Settings** → **Desktop app** → **Manage** beside **Extensions**. choose **Browse extensions**, install **Tableau** and enter your connection details.[^29][^2]\n\nreview tableau’s tools under **+** → **Connectors**. disable unwanted tools in **Search and tools**.[^29][^6]"
+      "md": "use a separate token per app.[^28] open your profile → **My Account Settings** → **Personal Access Tokens**. enter a **Token Name**, click **Create Token**, then **Copy Secret**.[^20]\n\nrevoke it there with **Revoke** on server or **Revoke Token** on cloud, then **Delete**.[^20]\n\nuse node.js 22.7.5 or later. `SERVER` is your cloud pod or tableau server url. `SITE_NAME` follows `/site/` in your browser. leave it empty for the default server site. replace the examples below.[^21][^22]\n\nfor claude code or codex, enter the secret privately in bash or zsh.[^31][^32] the add commands save it in your user configuration.[^8][^11]\n\n```bash\nprintf 'tableau token: '; IFS= read -rs PAT_VALUE; printf '\\n'\n```\n\nrun one command in that terminal.\n\nclaude code, user scope.[^8]\n\n```bash\n[ -n \"$PAT_VALUE\" ] && claude mcp add --scope user --env SERVER=https://tableau.example.com --env SITE_NAME=sales-example --env PAT_NAME=my-mcp-example --env PAT_VALUE=\"$PAT_VALUE\" --env INCLUDE_TOOLS=list-workbooks --transport stdio tableau-local -- npx -y @tableau/mcp-server@latest\nunset PAT_VALUE\n```\n\ncodex, user config.[^11]\n\n```bash\n[ -n \"$PAT_VALUE\" ] && codex mcp add tableau-local --env SERVER=https://tableau.example.com --env SITE_NAME=sales-example --env PAT_NAME=my-mcp-example --env PAT_VALUE=\"$PAT_VALUE\" --env INCLUDE_TOOLS=list-workbooks -- npx -y @tableau/mcp-server@latest\nunset PAT_VALUE\n```\n\ngrok build, merge into `~/.cursor/mcp.json` [^12][^21]\n\n```json\n{\n  \"mcpServers\": {\n    \"tableau-local\": {\n      \"type\": \"stdio\",\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@tableau/mcp-server@latest\"],\n      \"env\": {\n        \"SERVER\": \"https://tableau.example.com\",\n        \"SITE_NAME\": \"sales-example\",\n        \"AUTH\": \"pat\",\n        \"PAT_NAME\": \"my-mcp-example\",\n        \"PAT_VALUE\": \"${env:TABLEAU_PAT}\",\n        \"INCLUDE_TOOLS\": \"list-workbooks\"\n      }\n    }\n  }\n}\n```\n\nenter your secret in bash or zsh.[^31][^32]\n\n```bash\nprintf 'tableau token: '; IFS= read -rs TABLEAU_PAT; printf '\\n'\n[ -n \"$TABLEAU_PAT\" ] && export TABLEAU_PAT\n```\n\nin that terminal, run `grok` to open the grok build terminal app. it reads `~/.cursor/mcp.json` [^12][^34]\n\nin claude desktop, skip node.js. open **Settings** → **Desktop app** → **Manage** beside **Extensions**. choose **Browse extensions**, install **Tableau** and enter your connection details.[^29][^2]\n\nreview tableau’s tools under **+** → **Connectors**. disable unwanted tools in **Search and tools**.[^29][^6]"
     },
     {
       "h": "can i limit queries to one data source?",
@@ -254,6 +254,13 @@
       "a": "use tableau’s separate desktop authoring server. it needs a running tableau desktop instance with the external client api enabled. the npm package contains web tools only.[^26]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "tableau: hosted mcp, permissions and switching sites",
@@ -307,12 +314,12 @@
     },
     {
       "label": "openai: codex mcp configuration, oauth scopes and tool limits",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
       "label": "grok build: mcp tool approvals and environment variables",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -421,21 +428,9 @@
       "checked": "2026-12-29"
     },
     {
-      "label": "grok build: oauth registration, stdio settings and terminal compatibility",
-      "url": "https://docs.grok.com/build/agents-window/mcp.md",
-      "checked": "2026-12-29"
-    },
-    {
       "label": "grok build: launching the terminal ui",
       "url": "https://docs.grok.com/build/overview",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

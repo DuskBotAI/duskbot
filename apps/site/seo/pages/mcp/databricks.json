@@ -43,7 +43,7 @@
   },
   "og_line": "ask genie. keep table writes off.",
   "answer": "databricks hosts its official genie one mcp server at `{{mcp.databricks.address}}`.[^2] sign in with databricks oauth using your app’s client id.[^3]\n\nthe `ai-gateway` token also covers other gateway servers and models your grants allow.[^6][^10] genie runs read-only sql but can save ontology drafts and send feedback.[^5][^4]",
-  "before": "you need **Consumer access** or **Workspace access**.[^3] the `ai-gateway` token lets your app call gateway mcps and models you have `EXECUTE` on.[^6][^10] that can include billed models and sql writes.[^21][^32]\n\nfor genie one alone, ask an admin to limit `EXECUTE`. review inherited grants too. the default grant on `system.ai` covers mcps and models.[^6]\n\nto block ontology writes, a workspace admin enables **Previews** → **Unity Gateway Service Policies**. a metastore admin first grants themselves `MANAGE` on `system.ai` to manage access.[^6]\n\nwhoever attaches the policy needs `MANAGE` on `system.ai.genie_one_mcp`, `USE CATALOG` and `USE SCHEMA`.[^6]\n\nfirst create a unity catalog function that returns `DENY` for `ontology_create_page` and `ontology_submit_feedback`. adapt databricks’ `push_files` example in *govern an mcp*. remove both actor conditions to cover everyone the policy applies to.[^6][^mcp.databricks.read_only]\n\nopen the mcp’s **Policies** → **New policy**. name it and choose callers under **Applied to**. choose **Custom** under **Guardrail type**, then **Custom function** under **Implementation**. click **Select function**, pick yours, set **Rank** and click **Create policy**.[^6]\n\nonly need one genie agent? copy its id from **Settings**. use `https://YOUR_WORKSPACE_HOSTNAME/api/2.0/mcp/genie/YOUR_AGENT_ID` with scope `genie`. this requires **Managed MCP Servers** under workspace **Previews** and bypasses gateway policies.[^19]\n\nfor genie one, copy the url from **Unity Gateway** → **MCPs** → `system.ai.genie_one_mcp`. if your browser url lacks `o=`, get the workspace id from any databricks rest api response’s `x-databricks-org-id` header.[^2][^33]",
+  "before": "you need **Consumer access** or **Workspace access**.[^3] the `ai-gateway` token lets your app call gateway mcps and models you have `EXECUTE` on.[^6][^10] that can include billed models and sql writes.[^21][^32]\n\nfor genie one alone, ask an admin to grant you `EXECUTE` only on `system.ai.genie_one_mcp`, directly or through a tag `GRANT` policy. review other direct and inherited grants too.[^6]\n\nask the admin to [remove the default schema grant](https://docs.databricks.com/aws/en/ai-gateway/govern-access-to-models-with-grant-policies#remove-default-schema-grant) on `system.ai`. everyone relying on that grant loses model access too. arrange replacement grants first.[^6]\n\nto block ontology writes, a workspace admin enables **Previews** → **Unity Gateway Service Policies**. a metastore admin first grants themselves `MANAGE` on `system.ai` to manage access.[^6]\n\nwhoever attaches the policy needs `MANAGE` on `system.ai.genie_one_mcp`, `USE CATALOG` and `USE SCHEMA`.[^6]\n\nadapt databricks’ `push_files` example in *govern an mcp*. keep `event:type::string = 'request'` and remove both actor conditions. return `DENY` when `event:context.tool.name::string` matches `ontology_create_page` or `ontology_submit_feedback`. run the sql to create the function.[^6][^4]\n\nthis custom policy blocks calls for everyone it covers. both tools still appear in `tools/list`.[^6]\n\nopen the mcp’s **Policies** → **New policy**. name it and choose callers under **Applied to**. choose **Custom** under **Guardrail type**, then **Custom function** under **Implementation**. click **Select function**, pick yours, set **Rank** and click **Create policy**.[^6]\n\nonly need one genie agent? copy its id from **Settings**. use `https://YOUR_WORKSPACE_HOSTNAME/api/2.0/mcp/genie/YOUR_AGENT_ID` with scope `genie`. this requires **Managed MCP Servers** under workspace **Previews** and bypasses gateway policies.[^19]\n\nfor genie one, copy the url from **Unity Gateway** → **MCPs** → `system.ai.genie_one_mcp`. if your browser url lacks `o=`, get the workspace id from any databricks rest api response’s `x-databricks-org-id` header.[^2][^33]",
   "apps": {
     "steps": {
       "claude-code": [
@@ -91,7 +91,7 @@
       ],
       "cursor": [
         {
-          "text": "for one project, merge this into `.cursor/mcp.json`. databricks provides the cursor client id. restart grok build and sign in through your browser.[^14][^35]"
+          "text": "for one project, merge this into `.cursor/mcp.json`. databricks provides the cursor client id. restart grok build and sign in through your browser.[^14][^15]"
         },
         {
           "code": "{\n  \"mcpServers\": {\n    \"databricks\": {\n      \"url\": \"https://YOUR_WORKSPACE_HOSTNAME/ai-gateway/mcp-services/system.ai.genie_one_mcp?o=YOUR_WORKSPACE_ID\",\n      \"auth\": {\n        \"CLIENT_ID\": \"https://cursor.com/oauth/mcp-client.json\",\n        \"scopes\": [\"ai-gateway\", \"offline_access\"]\n      }\n    }\n  }\n}",
@@ -107,7 +107,7 @@
         },
         {
           "code": "https://YOUR_WORKSPACE_HOSTNAME/ai-gateway/mcp-services/system.ai.genie_one_mcp?o=YOUR_WORKSPACE_ID",
-          "label": "save under Plugins → MCP servers → Add server"
+          "label": "save under Connect apps → MCP servers → Add server → Add"
         },
         {
           "text": "copy the editor’s redirect uri.[^16] ask an account admin to register it under **Settings** → **App connections** → **Add connection** in the account console. select `ai-gateway` and clear **Generate a client secret**.[^17][^18]"
@@ -128,12 +128,13 @@
         "label": "genie one",
         "cells": [
           "workspace data through read-only sql, plus ontology pages and domains you can see",
-          "submit feedback or draft a page with permission"
+          "submit feedback or draft a page with permission. databricks doesn’t say if `genie_ask` can act in connected apps such as slack or jira"
         ],
         "src": [
           2,
           4,
-          5
+          5,
+          7
         ]
       },
       {
@@ -323,7 +324,7 @@
     },
     {
       "label": "openai: codex mcp sign-in and tool limits",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
@@ -333,7 +334,7 @@
     },
     {
       "label": "grok build: static oauth and project settings",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -429,11 +430,6 @@
     {
       "label": "databricks: tool approval policies",
       "url": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/service-policies",
-      "checked": "2026-12-29"
-    },
-    {
-      "label": "grok build: static oauth client credentials and scopes",
-      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     }
   ]

@@ -186,9 +186,16 @@
     },
     {
       "q": "can i connect two open blender projects?",
-      "a": "give each blender instance its own port. in the second blender window, press `N`, open **MCP for Blender** and set the port to `9877`. give its separate server entry the arguments `mcp-for-blender --port 9877` after `uvx`.[^4][^2]"
+      "a": "give each blender instance its own port. in the second blender window, press `N`, open **MCP for Blender** and set the port to `9877`. add a second server entry with a different name, such as `blender-b`, and give it the arguments `mcp-for-blender --port 9877` after `uvx`.[^4][^2]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "blender lab: official mcp server and security warning",
@@ -232,7 +239,7 @@
     },
     {
       "label": "openai: codex mcp tool permissions",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
@@ -242,7 +249,7 @@
     },
     {
       "label": "grok build: mcp tool approval and enterprise controls",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -300,12 +307,5 @@
       "url": "https://developers.openai.com/codex/cli/slash-commands.md",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

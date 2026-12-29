@@ -82,7 +82,7 @@
     }
   },
   "can": {
-    "intro": "neither core tool edits your files.[^mcp.context7.read_only] claude’s **Research** can run connector tools without asking again.[^22]",
+    "intro": "neither core tool edits your files.[^mcp.context7.core_tools] claude’s **Research** can run connector tools without asking again.[^22]",
     "rows": [
       {
         "label": "library search",
@@ -180,7 +180,7 @@
       ]
     }
   ],
-  "simpler": "for one question, use node.js 22.13 or newer. this works without signing in.[^15]\n\n```sh\nnpx ctx7 docs /vercel/next.js \"where does proxy.ts go with src/app?\" --tag 16\n```\n\nfor repeat lookups in one [claude code](/guides/claude-code-mcp-servers) project, install the `find-docs` skill and its rule without mcp. setup signs you in and generates a key.[^15]\n\n```sh\nnpx ctx7 setup --cli --claude --project\n```\n\nthe key acts with your teamspace role. keep it out of chat and git. revoke it under **Settings** → **API Keys** → **Revoke** → **Revoke API Key**.[^16][^17]",
+  "simpler": "for one question, use node.js 22.13 or newer. this works without signing in.[^15]\n\n```sh\nnpx ctx7 docs /vercel/next.js \"where does proxy.ts go with src/app?\" --tag 16\n```\n\nfor repeat lookups in one [claude code](/guides/claude-code-mcp-servers) project, install the `find-docs` skill and its rule without mcp. setup signs you in and generates a key.[^15]\n\n```sh\nnpx ctx7 setup --cli --claude --project\n```\n\nthe key’s lookups count against your plan’s monthly calls, counted per seat on pro.[^2] it can read your teamspace’s settings and usage.[^16] a key needs **Write access** to change the teamspace. context7 doesn’t say if setup grants it.[^15][^16]\n\nin **Settings**, the **Access** column of the **API Keys** card shows if your key is read only or has write access. keep it out of chat and git. revoke it under **Settings** → **API Keys** → **Revoke** → **Revoke API Key**.[^16][^17]",
   "faq": [
     {
       "q": "can i restrict searches to one library?",
@@ -191,6 +191,13 @@
       "a": "claude code may already have your signed-in claude.ai connector.[^6] the plain `/mcp` address also accepts anonymous requests.[^23] run a lookup and watch **Overview** → **Requests** in your context7 teamspace.[^11]\n\non enterprise, your employer may use okta cross-app access. claude code then uses your corporate sign-in and skips individual oauth consent.[^21]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "context7: mcp clients and tool parameters",
@@ -234,12 +241,12 @@
     },
     {
       "label": "openai: codex mcp login and tool restrictions",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
       "label": "grok build: mcp settings and tool approval",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -307,12 +314,5 @@
       "url": "https://github.com/upstash/context7/issues/3385",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

@@ -209,7 +209,7 @@
     },
     {
       "h": "add microsoft learn to the app you use",
-      "md": "a remote server receives your search. keep private code and credentials out of the question. use the same address in each app.[^mcp.microsoft-learn.address]\n\n**claude on free, pro and max** · open **Connectors**, then **+ Add** and **Add custom connector**. enter `https://learn.microsoft.com/api/mcp` and choose **No sign-in**. free accounts get one custom connector.[^14]\n\n**claude on team and enterprise** · an owner adds it under **Organization settings** > **Connectors** > **Add** > **Custom** > **Web**. enterprise also allows custom roles with **Manage access to Libraries**. each member then selects **Connect** under **Connectors**.[^14]\n\n**claude code** · run these commands from the project folder. the second shows connection status.[^13]\n\n```sh\nclaude mcp add --transport http microsoft-learn https://learn.microsoft.com/api/mcp\nclaude mcp list\n```\n\n**codex** · add the remote address from your terminal.[^16]\n\n```sh\ncodex mcp add microsoft-learn --url https://learn.microsoft.com/api/mcp\n```\n\n**grok build (cursor)** · put this in a new `.cursor/mcp.json` for one project. if the file exists, add the entry inside `mcpServers`.[^17]\n\n```json\n{\n  \"mcpServers\": {\n    \"microsoft-learn\": {\n      \"url\": \"https://learn.microsoft.com/api/mcp\"\n    }\n  }\n}\n```"
+      "md": "a remote server receives your search. keep private code and credentials out of the question. use the same address in each app.[^mcp.microsoft-learn.address]\n\n**claude on free, pro and max** · open **Connectors**, then **+ Add** and **Add custom connector**. enter `https://learn.microsoft.com/api/mcp` and choose **No sign-in**. free accounts get one custom connector.[^14]\n\n**claude on team and enterprise** · an owner adds it under **Organization settings** > **Connectors** > **Add** > **Custom** > **Web**. on enterprise, a member with a custom role that includes **Manage access to Libraries** can add it too. each member then selects **Connect** under **Connectors**.[^14]\n\n**claude code** · run these commands from the project folder. the second shows connection status.[^13]\n\n```sh\nclaude mcp add --transport http microsoft-learn https://learn.microsoft.com/api/mcp\nclaude mcp list\n```\n\n**codex** · add the remote address from your terminal.[^16]\n\n```sh\ncodex mcp add microsoft-learn --url https://learn.microsoft.com/api/mcp\n```\n\n**grok build (cursor)** · put this in a new `.cursor/mcp.json` for one project. if the file exists, add the entry inside `mcpServers`.[^17]\n\n```json\n{\n  \"mcpServers\": {\n    \"microsoft-learn\": {\n      \"url\": \"https://learn.microsoft.com/api/mcp\"\n    }\n  }\n}\n```"
     },
     {
       "h": "leave payments, sign-in rules and production for later",
@@ -238,6 +238,13 @@
       "a": "the address expects an mcp client. opening it in a browser can return `405 Method Not Allowed`. add it through your app and ask for an article instead.[^10]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "context7 lookup tools and supported clients",
@@ -316,12 +323,12 @@
     },
     {
       "label": "codex mcp configuration and tool permissions",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
       "label": "grok build mcp configuration and cursor compatibility",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -359,12 +366,5 @@
       "url": "https://docs.stripe.com/mcp",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

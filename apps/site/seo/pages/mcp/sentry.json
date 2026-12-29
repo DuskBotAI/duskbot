@@ -66,7 +66,7 @@
       ],
       "dusk": [
         {
-          "text": "open **plugins** → **MCP servers** and paste your project address.[^35]"
+          "text": "open **Connect apps** → **MCP servers** and paste your project address.[^35]"
         },
         {
           "code": "https://mcp.sentry.dev/mcp/YOUR_ORG/YOUR_PROJECT",
@@ -132,7 +132,7 @@
         "label": "alerts and monitors",
         "cells": [
           "inspect alert rules and cron, uptime and metric monitors",
-          "create or edit rules and monitors. deleting a rule permanently removes its notifications but keeps its monitors. separate tools permanently delete uptime monitors, metric monitors or individual cron environments"
+          "create or edit rules and monitors. deleting a rule permanently removes its notifications for every connected project and monitor. sentry keeps the monitors. separate tools permanently delete uptime monitors, metric monitors or individual cron environments"
         ],
         "src": [
           2,
@@ -178,7 +178,7 @@
     },
     {
       "h": "how do i connect self-hosted sentry over stdio?",
-      "md": "use the sentry cli. local connections normally include write tools and omit seer on self-hosted instances.[^17][^19]\n\nfor oauth on sentry 26.1.0 or later, open **Settings** → **Developer Settings** → **Applications** → **Create New Application**. choose **Public**. enter a name and any redirect url, such as `https://example.com/callback` then save and copy the **Client ID**.[^18]\n\nreplace the client id and host, then run these commands in your terminal.[^17][^18]\n\n```sh\nnpm install -g sentry\nSENTRY_CLIENT_ID=YOUR_CLIENT_ID sentry auth login --url https://sentry.example.com\n```\n\nchoose your app below. replace the host and both slugs. each setup limits tools to reads and switches off server telemetry.[^17][^19]\n\n**codex**[^28]\n\n```sh\ncodex mcp add sentry --env SENTRY_HOST=sentry.example.com --env SENTRY_CLI_NO_TELEMETRY=1 -- sentry mcp YOUR_ORG/YOUR_PROJECT --access=inspect\n```\n\n**claude code**[^7]\n\n```sh\nclaude mcp add --env SENTRY_HOST=sentry.example.com --env SENTRY_CLI_NO_TELEMETRY=1 --transport stdio sentry -- sentry mcp YOUR_ORG/YOUR_PROJECT --access=inspect\n```\n\n**grok build** uses `.cursor/mcp.json` in your project.[^10]\n\n**claude desktop** uses these files.[^34]\n\n- macos: `~/Library/Application Support/Claude/claude_desktop_config.json`\n- windows: `%APPDATA%\\Claude\\claude_desktop_config.json`\n\nadd the `sentry` entry under `mcpServers` in your app’s file.\n\n```json\n{\n  \"mcpServers\": {\n    \"sentry\": {\n      \"command\": \"sentry\",\n      \"args\": [\"mcp\", \"YOUR_ORG/YOUR_PROJECT\", \"--access=inspect\"],\n      \"env\": {\n        \"SENTRY_HOST\": \"sentry.example.com\",\n        \"SENTRY_CLI_NO_TELEMETRY\": \"1\"\n      }\n    }\n  }\n}\n```\n\nrestart claude desktop.[^34] open **Settings** → **Desktop app** → **Manage** next to **Extensions**. look under **Local MCP servers** for the connection status.[^29]\n\nsee [claude desktop’s local server settings](/guides/claude-desktop-mcp-servers). web connectors run from anthropic’s cloud.[^9]"
+      "md": "use the sentry cli. local connections normally include write tools and omit seer on self-hosted instances.[^17][^19]\n\nfor oauth on sentry 26.1.0 or later, open **Settings** → **Developer Settings** → **Applications** → **Create New Application**. choose **Public**. enter a name and any redirect url, such as `https://example.com/callback` then save and copy the **Client ID**.[^18]\n\nreplace the client id and host, then run these commands in your terminal.[^17][^18]\n\n```sh\nnpm install -g sentry\nSENTRY_CLIENT_ID=YOUR_CLIENT_ID sentry auth login --url https://sentry.example.com\n```\n\nchoose your app below. replace the host and both slugs. each setup limits tools to reads and switches off server telemetry.[^17][^19]\n\n**codex**[^28]\n\n```sh\ncodex mcp add sentry --env SENTRY_HOST=sentry.example.com --env SENTRY_CLI_NO_TELEMETRY=1 -- sentry mcp YOUR_ORG/YOUR_PROJECT --access=inspect\n```\n\n**claude code**[^7]\n\n```sh\nclaude mcp add --env SENTRY_HOST=sentry.example.com --env SENTRY_CLI_NO_TELEMETRY=1 --transport stdio sentry -- sentry mcp YOUR_ORG/YOUR_PROJECT --access=inspect\n```\n\n**grok build** uses `.cursor/mcp.json` in your project.[^10]\n\n**claude desktop** uses these files.[^34]\n\n- macos: `~/Library/Application Support/Claude/claude_desktop_config.json`\n- windows: `%APPDATA%\\Claude\\claude_desktop_config.json`\n\nadd the `sentry` entry under `mcpServers` in your app’s file.\n\n```json\n{\n  \"mcpServers\": {\n    \"sentry\": {\n      \"command\": \"sentry\",\n      \"args\": [\"mcp\", \"YOUR_ORG/YOUR_PROJECT\", \"--access=inspect\"],\n      \"env\": {\n        \"SENTRY_HOST\": \"sentry.example.com\",\n        \"SENTRY_CLI_NO_TELEMETRY\": \"1\"\n      }\n    }\n  }\n}\n```\n\nrestart claude desktop.[^34] open **Settings** → **Desktop app** → **Manage** next to **Extensions**. look under **Local MCP servers** for the connection status.[^29]\n\nuse [claude desktop’s local server settings](/guides/claude-desktop-mcp-servers) for this setup. claude on the web can’t reach your local stdio server because its connectors run from anthropic’s cloud.[^9][^29]"
     }
   ],
   "errors": [
@@ -240,6 +240,13 @@
       "a": "no. mcp monitoring records calls and failures in servers you build. to investigate errors your project already reports, connect to sentry’s hosted server.[^23][^1]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "sentry: mcp server setup and project urls",
@@ -288,7 +295,7 @@
     },
     {
       "label": "grok build: project settings and mcp approval",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -378,7 +385,7 @@
     },
     {
       "label": "openai: codex stdio setup and oauth login",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
@@ -416,12 +423,5 @@
       "url": "https://dusk.bot/docs/files-and-apps",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

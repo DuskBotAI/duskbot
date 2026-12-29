@@ -40,7 +40,7 @@
   },
   "og_line": "read a dashboard without editing it.",
   "answer": "grafana labs hosts the official grafana mcp server for cloud at `{{mcp.grafana.address}}` over streamable http.[^1] sign in to grafana in your browser with oauth 2.1.[^mcp.grafana.sign_in]\n\nself-hosted grafana needs the local server. it exposes write tools by default.[^1][^18] for read-only access, run `uvx mcp-grafana --disable-write` with a service account token.[^19][^mcp.grafana.local_read_only]",
-  "before": "**self-hosted?** skip the cloud rows. on grafana 10.2 or later, the local setup below limits access to one dashboard.[^13][^14] claude on the web can’t run local commands. use claude desktop instead.[^24]\n\n**cloud** requires **Assistant Cloud MCP User**. editors and admins get it by default.[^mcp.grafana.needs] connecting counts you as an active assistant user that month, even at zero tokens. active users affect your bill and count toward your monthly limit. [see plan rates](https://grafana.com/pricing/)[^2][^23]\n\neligible free and pro stacks accept assistant terms automatically on first use. for additional terms, an admin opens **Administration** → **Plugins and data** → **Plugins** → **Grafana Assistant** → **Enable Assistant**, accepts them and clicks **Save**.[^4]\n\nkeep **Read access**. clear **Write access** and **Query any data source**. leaving the second on lets sql change data if the data source credentials allow writes.[^1]\n\n**Tool areas** starts with everything selected unless your app requests fewer areas. choose **Clear** → **Dashboards** → **Allow access** for the first question. no area picker yet? your stack grants all areas at your chosen access level.[^1][^3]",
+  "before": "**self-hosted?** skip the cloud rows. on grafana 10.2 or later, the local setup below limits access to one dashboard.[^13][^14] claude on the web can’t run local commands. use claude desktop instead.[^24]\n\n**cloud** requires **Assistant Cloud MCP User**. editors and admins get it by default.[^mcp.grafana.needs] connecting counts you as an active assistant user that month, even at zero tokens. active users affect your bill and count toward your monthly limit. [see plan rates](https://grafana.com/pricing/)[^2][^23]\n\neligible free and pro stacks accept assistant terms automatically on first use. for additional terms, an admin opens **Administration** → **Plugins and data** → **Plugins** → **Grafana Assistant** → **Enable Assistant**, accepts them and clicks **Save**.[^4]\n\nwhen grafana asks, enter your stack url (`https://YOUR_STACK.grafana.net`) to reach the consent page.[^1]\n\nkeep **Read access**. clear **Write access** and **Query any data source**. leaving the second on lets sql change data if the data source credentials allow writes.[^1]\n\n**Tool areas** starts with everything selected unless your app requests fewer areas. choose **Clear** → **Dashboards** → **Allow access** for the first question. no area picker yet? your stack grants all areas at your chosen access level.[^1][^3]",
   "after": "review **AI** → **Settings** → **Connectors** → **MCP clients** → **Your connections**. to narrow access, click **Revoke** and reconnect.[^2]",
   "apps": {
     "steps": {
@@ -114,7 +114,7 @@
     },
     {
       "h": "local setup for one dashboard",
-      "md": "save the token alone in a private file outside git. keep it out of chat. replace the url and absolute path below. unset `GRAFANA_SERVICE_ACCOUNT_TOKEN` because it overrides the file.[^17][^22]\n\nthese examples expose only dashboard read tools.[^18] choose your app.\n\nclaude code[^7]\n\n```sh\nclaude mcp add --env GRAFANA_URL=https://grafana.example.com GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE=/private/path/grafana-token --transport stdio grafana -- uvx mcp-grafana --disable-write --enabled-tools=dashboard\n```\n\ncodex[^8]\n\n```sh\ncodex mcp add grafana --env GRAFANA_URL=https://grafana.example.com --env GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE=/private/path/grafana-token -- uvx mcp-grafana --disable-write --enabled-tools=dashboard\n```\n\nmerge the json below into your app’s file.[^20][^9]\n\n- claude desktop on macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`\n- claude desktop on windows: `%APPDATA%\\Claude\\claude_desktop_config.json`\n- grok build: `~/.cursor/mcp.json`\n\n```json\n{\n  \"mcpServers\": {\n    \"grafana\": {\n      \"command\": \"uvx\",\n      \"args\": [\"mcp-grafana\", \"--disable-write\", \"--enabled-tools=dashboard\"],\n      \"env\": {\n        \"GRAFANA_URL\": \"https://grafana.example.com\",\n        \"GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE\": \"/private/path/grafana-token\"\n      }\n    }\n  }\n}\n```\n\nafter saving, restart grok build or fully quit and reopen claude desktop (`Cmd+Q` on macOS). closing the window won’t reload the file. start a new chat.[^1][^20]\n\nin dusk bot, which we make, open **Plugins** → **MCP servers** → **Add server**. choose a command and use the same url and token file path.[^17][^19]\n\n```sh\nenv GRAFANA_URL=https://grafana.example.com GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE=/private/path/grafana-token uvx mcp-grafana --disable-write --enabled-tools=dashboard\n```"
+      "md": "save the token alone in a private file outside git. keep it out of chat. replace the url and absolute path below. unset `GRAFANA_SERVICE_ACCOUNT_TOKEN` because it overrides the file.[^17][^22]\n\nthese examples expose only dashboard read tools.[^18] choose your app.\n\nclaude code[^7]\n\n```sh\nclaude mcp add --env GRAFANA_URL=https://grafana.example.com GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE=/private/path/grafana-token --transport stdio grafana -- uvx mcp-grafana --disable-write --enabled-tools=dashboard\n```\n\ncodex[^8]\n\n```sh\ncodex mcp add grafana --env GRAFANA_URL=https://grafana.example.com --env GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE=/private/path/grafana-token -- uvx mcp-grafana --disable-write --enabled-tools=dashboard\n```\n\nmerge the json below into your app’s file.[^20][^9]\n\n- claude desktop on macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`\n- claude desktop on windows: `%APPDATA%\\Claude\\claude_desktop_config.json`\n- grok build: `~/.cursor/mcp.json`\n\n```json\n{\n  \"mcpServers\": {\n    \"grafana\": {\n      \"command\": \"uvx\",\n      \"args\": [\"mcp-grafana\", \"--disable-write\", \"--enabled-tools=dashboard\"],\n      \"env\": {\n        \"GRAFANA_URL\": \"https://grafana.example.com\",\n        \"GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE\": \"/private/path/grafana-token\"\n      }\n    }\n  }\n}\n```\n\nafter saving, restart grok build or fully quit and reopen claude desktop (`Cmd+Q` on macOS). closing the window won’t reload the file. start a new chat.[^1][^20]\n\nin dusk bot, which we make, open **Connect apps** → **MCP servers** → **Add server**. paste the entire `mcpServers` json block above with your grafana url and token file path. click **Add**.[^17][^19]"
     }
   ],
   "errors": [
@@ -163,6 +163,13 @@
       "a": "after 30 days. until then, oauth refreshes the one-hour token automatically.[^1]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "grafana: cloud mcp server and consent",
@@ -201,12 +208,12 @@
     },
     {
       "label": "openai: codex mcp configuration",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
       "label": "grok build: mcp settings and tool approvals",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -289,12 +296,5 @@
       "url": "https://docs.grok.com/build/agents-window/agent/security/run-modes.md",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

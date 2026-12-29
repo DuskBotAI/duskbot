@@ -173,6 +173,13 @@
       "a": "the server has no general filter for that. include the package name and version in your question. ask for the api reference link so you can compare versions.[^14]\n\ncode sample search has a separate language filter. you can ask for python examples without getting c# snippets.[^1]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "microsoft: learn mcp tools, installation and troubleshooting",
@@ -201,7 +208,7 @@
     },
     {
       "label": "grok build: mcp tool approval and arguments",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -244,12 +251,5 @@
       "url": "https://learn.microsoft.com/en-us/training/support/mcp-faq",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

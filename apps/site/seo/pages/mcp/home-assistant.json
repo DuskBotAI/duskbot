@@ -45,8 +45,8 @@
     "unlisted": true,
     "notes": {
       "claude-code": "use your https address. for terminal sign-in, run `claude mcp login home-assistant` after adding the server.[^1][^16]",
-      "claude": "on team or enterprise, an owner or primary owner adds it first under **Organization settings** → **Connectors**. on enterprise, a custom role with **Manage access to Libraries** can too.[^6] choose **OAuth** → **Claude's OAuth client (CIMD)**. home assistant calls this **Use Claude’s published identity** and doesn't support **Automatic registration (DCR)**.[^6][^1]",
-      "codex": "on your home network, use `http://homeassistant.local:8123/api/mcp` if that’s your local address. skip the login command if adding the server already signed you in.[^1]",
+      "claude": "on team or enterprise, open **Organization settings** → **Connectors**.[^6] choose **OAuth** → **Claude's OAuth client (CIMD)**. home assistant calls this **Use Claude’s published identity** and doesn't support **Automatic registration (DCR)**.[^6][^1]",
+      "codex": "on your home network, codex can use `http://homeassistant.local:8123/api/mcp` (or your own local address).[^1]",
       "dusk": "dusk bot, which we make, uses its published client id metadata document when the server offers no registration endpoint.[^22][^23] use https when home assistant runs on another machine. browser sign-in accepts plain http only on loopback addresses.[^14]"
     },
     "steps": {
@@ -185,6 +185,13 @@
       "a": "open **Settings** → **Tools** → **Action history**. find the light and read **Cause** to identify the user, script or automation behind the action.[^5]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "home assistant: model context protocol server",
@@ -248,7 +255,7 @@
     },
     {
       "label": "grok build: mcp configuration and oauth registration",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -301,12 +308,5 @@
       "url": "https://raw.githubusercontent.com/DuskBotAI/duskbot/main/shared/mcp-client-metadata.ts",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

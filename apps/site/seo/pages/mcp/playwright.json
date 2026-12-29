@@ -162,6 +162,13 @@
       "a": "yes. add `auth-state.json` to your project’s `.gitignore` first. keep its contents out of chat. its cookies could let someone use your account.[^12]\n\n`--caps=storage` lets the ai read, change and delete cookies, local storage and session storage. those values can reach the chat. approve only `browser_storage_state` among the storage tools.[^16][^17]\n\nuse the same absolute path inside your workspace for both steps. replace `/Users/you/project` with your project folder. relative filenames resolve from the workspace root when saving.[^2][^17]\n\nadd `--caps=storage` and restart the server. sign in once in playwright’s window. ask playwright to run `browser_storage_state` with `{\"filename\":\"/Users/you/project/auth-state.json\"}`.[^17]\n\nimmediately replace `--caps=storage` with `--storage-state=/Users/you/project/auth-state.json` and restart. keep `--isolated` on.[^3]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "playwright: getting started with mcp",
@@ -200,12 +207,12 @@
     },
     {
       "label": "openai: codex mcp tool permissions",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
       "label": "grok build: mcp tool approval",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -247,13 +254,11 @@
       "label": "playwright: storage and authentication",
       "url": "https://playwright.dev/mcp/tools/storage",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk bot: custom mcp servers",
+      "url": "https://github.com/DuskBotAI/duskbot/blob/main/docs/custom-mcp-servers.md",
+      "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

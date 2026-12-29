@@ -221,6 +221,13 @@
       "a": "no. enterprise-managed authorization can skip individual oauth prompts for [claude connectors](/guides/claude-connectors). directory access needs its own grants.[^23][^2]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "okta: managed mcp server eligibility and confirmations",
@@ -264,12 +271,12 @@
     },
     {
       "label": "openai: codex oauth clients, callbacks and scopes",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
       "label": "grok build: static oauth credentials and redirects",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -377,12 +384,5 @@
       "url": "https://help.okta.com/en-us/Content/Topics/Security/custom-admin-role/about-role-permissions.htm",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

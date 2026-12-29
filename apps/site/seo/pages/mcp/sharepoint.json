@@ -39,7 +39,7 @@
   },
   "og_line": "find the library before opening a file.",
   "answer": "microsoft’s official sharepoint mcp tools run in public preview at `{{mcp.sharepoint.address}}` through work iq.[^mcp.sharepoint.preview][^mcp.sharepoint.address] sign in through microsoft entra with a registered app and your work or school account.[^2]\n\nyou don’t need a microsoft 365 copilot license.[^mcp.sharepoint.license] your admin must approve the app and cover you under a spending policy.[^2] microsoft bills usage in copilot credits.[^mcp.sharepoint.cost]",
-  "before": "only searching files in claude? skip to **Microsoft 365** in the claude row.[^8]\n\n**before setting up billing**, confirm single-tenant sign-in with microsoft and your app’s maker. mcp apps discover sign-in settings from work iq.[^26] the shared `/organizations` or `/common` endpoint may reject the single-tenant app in step 3. keep the tenant restriction.[^2]\n\nfor work iq, request `WorkIQ.Read` as your only work iq permission. it covers more than one site.[^3] tenant policy blocks changes by default.[^mcp.sharepoint.writes] with `WorkIQ.Act` and a policy change, your app could share files or delete libraries.[^1][^4]\n\nask for an approved client id. if you need one, send your admin these steps.[^2]\n\n1. a global or billing admin sets up usage-based billing and activates the default spending policy.[^2][^5] a global admin then [enables work iq once](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/enable-work-iq).[^25]\n2. in the microsoft 365 admin center, open **Copilot** → **Cost Management** → **Configuration**. confirm an identity-based policy covers your group and **Work IQ API for custom apps and agents**.[^2][^5] if you set a user limit, allow at least 2,000 credits per person monthly.[^mcp.sharepoint.budget]\n3. in **Entra ID** → **App registrations** → **New registration**, name the app. choose **Accounts in this organizational directory only** → **Register**.[^2]\n4. under **API permissions** → **Add a permission** → **APIs my organization uses**, find `fdcc1f02-fc51-4226-8753-f668596af7f7`.[^2] select **Delegated permissions** → `WorkIQ.Read` → **Add permissions**. review permissions before selecting **Grant admin consent**.[^2][^3]\n5. for `localhost` callbacks, open **Authentication** → **Redirect URI configuration** → **Add Redirect URI** → **Mobile and desktop applications**.[^6] for `http://127.0.0.1` use **Manifest** as shown below.[^15]\n\nreplace `YOUR_CLIENT_ID` with **Overview** → **Application (client) ID**.[^2]",
+  "before": "only searching files in claude? skip to **Microsoft 365** in the claude row.[^8]\n\n**before setting up billing**, confirm single-tenant sign-in with microsoft and your app’s maker. your app discovers sign-in settings through work iq.[^26] if discovery selects `/organizations` or `/common`, sign-in may fail for the single-tenant app in step 3. keep the tenant restriction.[^2]\n\nfor work iq, request `WorkIQ.Read` as your only work iq permission. it lets the app read microsoft 365 data you can access through work iq, across all your sharepoint sites and beyond.[^3]\n\ntenant policy blocks changes by default.[^mcp.sharepoint.writes] with `WorkIQ.Act` and a policy change, your app could share files or delete libraries.[^1][^4]\n\nask for an approved client id. if you need one, send your admin these steps.[^2]\n\n1. a global or billing admin sets up usage-based billing and activates the default spending policy.[^2][^5] a global admin then [enables work iq once](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/enable-work-iq).[^25]\n2. in the microsoft 365 admin center, open **Copilot** → **Cost Management** → **Configuration**. confirm an identity-based policy covers your group and **Work IQ API for custom apps and agents**.[^2][^5] if you set a user limit, allow at least 2,000 credits per person monthly.[^mcp.sharepoint.budget]\n3. in **Entra ID** → **App registrations** → **New registration**, name the app. choose **Accounts in this organizational directory only** → **Register**.[^2]\n4. under **API permissions** → **Add a permission** → **APIs my organization uses**, find `fdcc1f02-fc51-4226-8753-f668596af7f7`.[^2] select **Delegated permissions** → `WorkIQ.Read` → **Add permissions**. review permissions before selecting **Grant admin consent**.[^2][^3]\n5. for `localhost` callbacks, open **Authentication** → **Redirect URI configuration** → **Add Redirect URI** → **Mobile and desktop applications**.[^6] for `http://127.0.0.1` use **Manifest** as shown below.[^15]\n\nreplace `YOUR_CLIENT_ID` with **Overview** → **Application (client) ID**.[^2]",
   "apps": {
     "unlisted": true,
     "steps": {
@@ -57,7 +57,7 @@
       ],
       "claude": [
         {
-          "text": "for file search, use **Microsoft 365**. an entra global admin must consent. on team and enterprise, a claude owner enables it first.[^8]"
+          "text": "for file search, use **Microsoft 365**. an entra global admin must consent. on team and enterprise, a claude owner enables it first.[^8]\n\nthat one-time consent covers your whole tenant. it includes reading and sending mail and teams messages, editing calendars and writing files.[^9]\n\nan admin can then revoke unwanted permissions. in entra, open **Enterprise Applications**, remove the application type filter and open **M365 MCP Server for Claude** → **Permissions** → **Admin consent**. in the **Microsoft Graph** list, select each unwanted permission and click **…** to revoke it.[^9]\n\noverlapping permissions can keep access. granting admin consent again restores every permission, including write permissions. revoke any you still want removed.[^9]"
         },
         {
           "text": "write tools start on for organizations that first added the connector after november 9, 2026. since december 9, untouched write tools that were blocked by default may now be on **Always ask**.[^9] **Always allow** can let claude delete folders without asking.[^9][^10]"
@@ -110,7 +110,7 @@
       ],
       "dusk": [
         {
-          "text": "under **Plugins** → **MCP servers** → **Add server**, choose **Connect to a URL**. paste `{{mcp.sharepoint.address}}` and open **Edit details** → **Sign-in app**. fill **Client ID** and **Scopes**.[^17]"
+          "text": "under **Connect apps** → **MCP servers** → **Add server**, choose **Connect to a URL**. paste `{{mcp.sharepoint.address}}` and open **Edit details** → **Sign-in app**. fill **Client ID** and **Scopes**.[^17]"
         },
         {
           "code": "offline_access api://workiq.svc.cloud.microsoft/WorkIQ.Read",
@@ -191,7 +191,7 @@
     },
     {
       "see": "sign-in reports a single-tenant error with `/organizations` or `/common`",
-      "why": "your app uses a shared sign-in endpoint with a single-tenant registration.",
+      "why": "discovery may have selected a shared sign-in endpoint for your single-tenant app.",
       "fix": "keep the tenant restriction. confirm support with microsoft and your app’s maker.",
       "src": [
         2,
@@ -238,6 +238,13 @@
       "a": "prior admin consent can skip that prompt. your own sharepoint permissions still apply.[^2]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "microsoft: sharepoint tools in work iq",
@@ -306,7 +313,7 @@
     },
     {
       "label": "openai: codex mcp clients, callbacks and scopes",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
@@ -316,7 +323,7 @@
     },
     {
       "label": "grok build: desktop mcp and static oauth",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -379,12 +386,5 @@
       "url": "https://learn.microsoft.com/en-us/entra/identity-platform/scopes-oidc",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

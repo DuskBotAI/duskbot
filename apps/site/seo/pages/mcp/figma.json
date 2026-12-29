@@ -172,6 +172,13 @@
       "a": "`get_design_context` defaults to both. name your stack and component folder. for example, `build this card in vue using components from src/ui`.[^4]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "figma: remote server setup and frame links",
@@ -210,7 +217,7 @@
     },
     {
       "label": "openai: codex mcp configuration and tool permissions",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
@@ -225,7 +232,7 @@
     },
     {
       "label": "grok build: mcp tool approval",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -273,12 +280,5 @@
       "url": "https://code.claude.com/docs/en/mcp.md",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

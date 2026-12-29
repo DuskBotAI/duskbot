@@ -77,7 +77,7 @@
       ],
       "dusk": [
         {
-          "text": "**Connected apps** → **Zapier** offers built-in sign-in on zapier’s page. the docs don’t say if it uses your default mcp server.[^22]"
+          "text": "use the token route below to keep the limits from steps 1–4.[^2] if you use **Connect apps** → **Zapier** instead, give each bot read-only access there. the docs don’t say which mcp server the built-in connection uses.[^22]"
         },
         {
           "text": "no server yet? at [zapier mcp](https://mcp.zapier.com), click **Add MCP server** → **Other**, then follow steps 1–4 above.[^17]"
@@ -86,7 +86,7 @@
           "text": "on that server, open **Settings** → **API token** → **Generate token**. copy the token and keep it out of chat and git.[^17]"
         },
         {
-          "text": "open **plugins** → **MCP servers** → **Add server**. enter `{{mcp.zapier.address}}` and add the header `Authorization: Bearer YOUR_CONNECTION_TOKEN` with your token.[^22][^17]"
+          "text": "open **Connect apps** → **MCP servers** → **Add server**. enter `{{mcp.zapier.address}}` and add the header `Authorization: Bearer YOUR_CONNECTION_TOKEN` with your token.[^22][^17]"
         }
       ]
     }
@@ -180,11 +180,12 @@
     {
       "see": "removed tools still appear",
       "why": "your app may have cached the old list.",
-      "fix": "restart claude desktop or reload the grok build window. in claude code, open `/mcp` → `zapier` → **Reconnect**. restart other apps first. if you remove an oauth app under **Clients**, sign in again.",
+      "fix": "restart claude desktop or reload the grok build window. in claude code, open `/mcp` → `zapier` → **Reconnect**. in the chatgpt desktop app (codex), open **Settings** → **MCP servers** and select **Restart**. in the codex ide extension, open the gear menu → **MCP servers** → **Restart extension**. in other apps, restart the app first. if tools still look stale and you use oauth, remove the app under **Clients**, then sign in to zapier again from that app. with a token, compare the server url with **Settings**.",
       "src": [
         5,
         9,
-        13
+        13,
+        14
       ]
     },
     {
@@ -207,6 +208,13 @@
       "a": "an account owner or super admin must enable **Next Gen Zaps** under **Admin Center** → **Beta features**. individual app actions don’t need this.[^4]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "zapier: how mcp tasks count",
@@ -323,12 +331,5 @@
       "url": "https://docs.grok.com/build/agents-window/plugins.md",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

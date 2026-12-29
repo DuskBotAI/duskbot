@@ -51,7 +51,7 @@
     "steps": {
       "claude": [
         {
-          "text": "in claude desktop, open the **Claude** menu → **Settings…** → **Developer** → **Edit Config**. this creates the file if it’s missing.[^19]\n\n- mac: `~/Library/Application Support/Claude/claude_desktop_config.json`\n- windows: `%APPDATA%\\Claude\\claude_desktop_config.json`\n- linux: `~/.config/Claude/claude_desktop_config.json`[^19]"
+          "text": "claude on the web can’t start local servers, so use claude desktop.[^8][^22]\n\nin the older layout, open the **Claude** menu → **Settings…** → **Developer** → **Edit Config**. this creates the file if it’s missing.[^8][^19]\n\nif you don’t see **Developer**, open the file at the path below in a text editor. create it if it’s missing.[^19]\n\n- mac: `~/Library/Application Support/Claude/claude_desktop_config.json`\n- windows: `%APPDATA%\\Claude\\claude_desktop_config.json`\n- linux: `~/.config/Claude/claude_desktop_config.json`[^19]"
         },
         {
           "text": "if the file already has an `mcpServers` section, add only the `obsidian` entry inside it.[^3]"
@@ -87,7 +87,7 @@
           "text": "**before adding obsidian**, existing bots get access by default once the server passes its test. for any bot that must never read the folder, stop its running turns. open that bot’s **Tools** → **Access** → **MCP servers** and select only the servers it should use.[^21]"
         },
         {
-          "text": "open **Plugins** → **MCP servers** → **Add server** and paste the command below.[^21]"
+          "text": "open **Connect apps** → **MCP servers** → **Add server** and paste the command below.[^21]"
         },
         {
           "code": "npx -y @bitbonsai/mcpvault@latest /path/to/your/vault --read-only",
@@ -147,7 +147,7 @@
         ]
       }
     ],
-    "after": "with writes on, `delete_note` accepts matching `path` and `confirmPath` values in one call. your app can fill in both. grok build asks you first by default.[^3][^10]\n\ndeletion bypasses the trash unless the call sets `trashMode` to `local` or `system`.[^3]"
+    "after": "with writes on, `delete_note` accepts matching `path` and `confirmPath` values in one call. your app can fill in both.[^3] your app controls when it asks for approval.[^10][^21] keep automatic approval off for `delete_note`.\n\ndeletion bypasses the trash unless the call sets `trashMode` to `local` or `system`.[^3]"
   },
   "first": {
     "ask": "use only obsidian mcp. list the top folder and call get_note_outline on the first .md file there. what’s its path and what are its first three headings, in order? leave out the body.",
@@ -226,6 +226,13 @@
       "a": "no. `move_note` reports affected notes in `linkedFrom` and leaves their links alone. review those notes before you forget the old filename.[^11]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "obsidian: connectors and skills",
@@ -331,13 +338,11 @@
       "label": "dusk: custom mcp servers, bot access and test timeouts",
       "url": "https://github.com/DuskBotAI/duskbot/blob/main/docs/custom-mcp-servers.md",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: remote mcp connectors",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

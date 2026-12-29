@@ -40,8 +40,8 @@
     "bubble": "who can post?"
   },
   "og_line": "find the thread without posting.",
-  "answer": "slack runs its official mcp server at `{{mcp.slack.address}}`.[^mcp.slack.address] sign in with oauth and choose your workspace in the browser.[^mcp.slack.sign_in][^3]\n\nslack blocks automatic client registration.[^mcp.slack.registration] claude code and grok build (cursor) offer plugins.[^11] claude’s built-in connector requires team or enterprise.[^4] direct setup in codex or dusk bot (which we make) needs your slack app’s client id and secret.[^3][^25]",
-  "before": "`chat:write` lets your app send and schedule messages as you.[^1][^mcp.slack.acts_as] automatic approval can let it post without another prompt.[^9] get admin approval if your workspace requires it.[^mcp.slack.admin_approval]\n\nfor public search only, [make your own slack app](#connect-with-your-own-slack-app), add only `search:read.public` to it, and request only that scope in your ai app.[^8] skip the plugins. cancel sign-in if slack lists more access.[^23]\n\nclaude’s built-in connector searches channels, dms and files. slack’s separate plugin for claude can also post.[^4][^21]",
+  "answer": "slack runs its official mcp server at `{{mcp.slack.address}}`.[^mcp.slack.address] sign in with oauth and choose your workspace in the browser.[^mcp.slack.sign_in][^3]\n\nslack blocks automatic client registration.[^mcp.slack.registration] claude code and grok build (cursor) offer plugins.[^11] claude supports plugins on all plans. its built-in slack connector requires team or enterprise.[^32][^4] direct setup in codex or dusk bot (which we make) needs your slack app’s client id and secret.[^3][^25]",
+  "before": "`chat:write` lets your app send and schedule messages as you.[^1][^mcp.slack.acts_as] automatic approval can let it post without another prompt.[^9] get admin approval if your workspace requires it.[^mcp.slack.admin_approval]\n\nfor public search only, [make your own slack app](#connect-with-your-own-slack-app), add only `search:read.public` to it, and request only that scope in your ai app.[^8] skip the plugins. cancel sign-in if slack lists more access.[^23]\n\nslack’s plugin lists `slack_search_public`, but slack’s mcp docs don’t say if that scope alone enables it.[^21][^1]\n\nclaude’s built-in connector searches channels, dms and files. slack’s separate plugin for claude can also post.[^4][^21]",
   "apps": {
     "steps": {
       "claude-code": [
@@ -62,10 +62,10 @@
       ],
       "claude": [
         {
-          "text": "if your plan offers [slack’s plugin](https://claude.com/marketplace/plugins/slack-connector), select **Add to Claude** and sign in. you don’t need your own slack app. the plugin can post.[^21][^22]"
+          "text": "on any plan, open [slack’s plugin](https://claude.com/marketplace/plugins/slack-connector), select **Add to Claude** and sign in.[^32][^21] you don’t need your own slack app. the plugin can post.[^22][^21]"
         },
         {
-          "text": "for a custom connection, [create your slack app](#connect-with-your-own-slack-app). on pro or max, open **Customize** → **Connectors** → **+ Add** → **Add custom connector**.[^23]"
+          "text": "for a custom connection, [create your slack app](#connect-with-your-own-slack-app). on free, pro, max or ultra, open **Customize** → **Connectors** → **+ Add** → **Add custom connector**. free allows one custom connector.[^23]"
         },
         {
           "text": "on team or enterprise, an owner or primary owner opens **Organization settings** → **Connectors** → **Add** → **Custom** → **Web**. enterprise also allows a custom role with **Manage access to Libraries**.[^23]"
@@ -88,7 +88,7 @@
           "text": "make [your own slack app](#connect-with-your-own-slack-app) first. in bash, run `read -rs SLACK_CLIENT_SECRET` and enter its **Client Secret**.[^3]"
         },
         {
-          "text": "for public search only, cancel the sign-in this command opens. it requests write access.[^29][^20]"
+          "text": "for public search only, don’t approve the first browser sign-in. it requests write access.[^29][^20] press `Ctrl+C` in the terminal. codex has already saved the server, so continue with the login command below.[^29]"
         },
         {
           "code": "codex mcp add slack --url https://mcp.slack.com/mcp --oauth-client-id YOUR_CLIENT_ID --oauth-client-secret \"$SLACK_CLIENT_SECRET\"",
@@ -96,7 +96,7 @@
         },
         {
           "code": "codex mcp login slack --scopes search:read.public",
-          "label": "sign in for public search only"
+          "label": "request only the public search scope"
         }
       ],
       "cursor": [
@@ -117,7 +117,7 @@
       ],
       "dusk": [
         {
-          "text": "[create your slack app](#connect-with-your-own-slack-app). open **Plugins** → **MCP servers** → **Add server** and paste the address below.[^25]"
+          "text": "[create your slack app](#connect-with-your-own-slack-app). open **Connect apps** → **MCP servers** → **Add server** and paste the address below.[^25]"
         },
         {
           "code": "https://mcp.slack.com/mcp",
@@ -211,7 +211,7 @@
   "sections": [
     {
       "h": "connect with your own slack app",
-      "md": "codex needs this. claude code and grok build can use it to grant less. claude web and desktop request slack’s advertised permissions, including writes.[^23][^20]\n\n1. open [slack app settings](https://api.slack.com/apps) → **Create New App** → **Pick features**. create an internal app.[^16]\n2. under **Agents**, enable **Slack Model Context Protocol (MCP) Server**.[^3]\n3. for public search, add only `search:read.public` under **OAuth & Permissions** → **Scopes** → **User Token Scopes**.[^17][^8]\n4. under **OAuth & Permissions** → **Redirect URLs**, save your app’s entry below.[^3] leave **PKCE** off for these client-secret setups. only slack support can switch it back off.[^7]\n5. find **Client ID** and **Client Secret** under **Basic Information**. keep the secret out of chat and git.[^3]\n\n| app | redirect url |\n| --- | --- |\n| claude code | `http://localhost:3118/callback`[^19] |\n| codex | `http://127.0.0.1` without a port or path. slack accepts codex’s changing port and callback id.[^3][^6] |\n| claude web and desktop | `https://claude.ai/api/mcp/auth_callback`[^23] |\n| grok build desktop | `http://localhost:8787/callback`[^10] |\n| grok build web and agents | `https://www.cursor.com/agents/mcp/oauth/callback`[^10] |\n| dusk | `http://127.0.0.1:36284/mcp-oauth/callback` for the address above. use the redirect shown after saving.[^24][^25] |\n\n**claude code**\n\n```sh\nclaude mcp add --transport http --client-id YOUR_CLIENT_ID --client-secret --callback-port 3118 slack https://mcp.slack.com/mcp\n```\n\n`--client-secret` hides your input.[^3][^19] before running `/mcp`, add `\"scopes\": \"search:read.public\"` inside slack’s `oauth` object in `~/.claude.json`[^19]\n\n**grok build**\n\nstore the secret in the `SLACK_CLIENT_SECRET` environment variable. replace the published `auth` block in `~/.cursor/mcp.json` with this one.[^10][^28]\n\n```json\n\"auth\": {\n  \"CLIENT_ID\": \"YOUR_CLIENT_ID\",\n  \"CLIENT_SECRET\": \"${env:SLACK_CLIENT_SECRET}\",\n  \"scopes\": [\"search:read.public\"]\n}\n```\n\nif slack requests more than `search:read.public`, cancel sign-in and fix the scopes first.[^23][^26]\n\nalready granted more? revoke your previous authorization first.[^mcp.slack.existing_scopes] in slack, open **Tools & settings** → **Manage apps** → **Installed apps** → your app → **App details** → **Configuration**. under **Authorized members**, choose **See all** → **Revoke** beside your account.[^27]"
+      "md": "codex needs this. claude code and grok build can use it to grant less. claude web and desktop request slack’s advertised permissions, including writes.[^23][^20]\n\n1. open [slack app settings](https://api.slack.com/apps) → **Create New App** → **Pick features**. create an internal app.[^16]\n2. under **Agents**, enable **Slack Model Context Protocol (MCP) Server**.[^3]\n3. to limit access to public search, add only `search:read.public` under **OAuth & Permissions** → **Scopes** → **User Token Scopes**.[^17][^8]\n4. under **OAuth & Permissions** → **Redirect URLs**, save your app’s entry below.[^3] leave **PKCE** off for these client-secret setups. only slack support can switch it back off.[^7]\n5. find **Client ID** and **Client Secret** under **Basic Information**. keep the secret out of chat and git.[^3]\n\n| app | redirect url |\n| --- | --- |\n| claude code | `http://localhost:3118/callback`[^19] |\n| codex | `http://127.0.0.1` without a port or path. slack accepts codex’s changing port and callback id.[^3][^6] |\n| claude web and desktop | `https://claude.ai/api/mcp/auth_callback`[^23] |\n| grok build desktop | `http://localhost:8787/callback`[^10] |\n| grok build web and agents | `https://www.cursor.com/agents/mcp/oauth/callback`[^10] |\n| dusk | `http://127.0.0.1:36284/mcp-oauth/callback` for the address above. use the redirect shown after saving.[^24][^25] |\n\n**claude code**\n\n```sh\nclaude mcp add --transport http --client-id YOUR_CLIENT_ID --client-secret --callback-port 3118 slack https://mcp.slack.com/mcp\n```\n\n`--client-secret` hides your input.[^3][^19] claude code saves the server under your current project by default. before running `/mcp`, open `~/.claude.json` and find `projects` → your folder → `mcpServers` → `slack` → `oauth`. add `\"scopes\": \"search:read.public\"` there.[^19]\n\n**grok build**\n\nstore the secret in the `SLACK_CLIENT_SECRET` environment variable. replace the published `auth` block in `~/.cursor/mcp.json` with this one.[^10][^28]\n\n```json\n\"auth\": {\n  \"CLIENT_ID\": \"YOUR_CLIENT_ID\",\n  \"CLIENT_SECRET\": \"${env:SLACK_CLIENT_SECRET}\",\n  \"scopes\": [\"search:read.public\"]\n}\n```\n\nif slack requests more than `search:read.public`, cancel sign-in and fix the scopes first.[^23][^26]\n\nalready granted more? revoke your previous authorization first.[^mcp.slack.existing_scopes] in slack, open **Tools & settings** → **Manage apps** → **Installed apps** → your app → **App details** → **Configuration**. under **Authorized members**, choose **See all** → **Revoke** beside your account.[^27]"
     },
     {
       "h": "can i restrict search to one channel?",
@@ -222,7 +222,7 @@
       "md": "in claude, **Always allow** skips future prompts. under **Tool permissions**, set every write tool to **Blocked**. remember canvas edits too.[^9][^21]\n\nclaude code defaults to auto mode in interactive terminals from v2.1.283.[^30] under `/permissions`, add an **Ask** rule for `mcp__plugin_slack_slack` if you installed the plugin.[^19][^22] for a direct connection, use `mcp__slack` instead. both forms cover every tool from their server.[^31]\n\nin codex, set `default_tools_approval_mode = \"writes\"` under `[mcp_servers.slack]` to prompt for tools without a read-only label.[^6]\n\ngrok build asks by default. expand the tool’s arrow to inspect the destination and text.[^10]\n\ndusk never pre-approves custom servers. prompts depend on your engine and approval mode. the claude engine shows **Allow**/**Deny** cards. the codex engine keeps its on-request policy. acp engines pass on the agent’s own prompts.[^25]"
     },
     {
-      "h": "how do i limit codex to public search?",
+      "h": "how do i limit codex to the public search scope?",
       "md": "for future logins, set `scopes = [\"search:read.public\"]` under `[mcp_servers.slack]` in `~/.codex/config.toml`[^6]\n\nwithout a scope setting or login flag, codex can request slack’s advertised permissions, including writes.[^6][^20] keep the file private. codex stores the client secret there.[^3]"
     }
   ],
@@ -277,6 +277,13 @@
       "a": "chatgpt, credal ai, devin, dropbox, guru, jasper, notion, perplexity, thoughtspot, wordsmith and workleap. slack’s openai and chatgpt entries link to the same setup.[^15]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "slack: mcp tools and user scopes",
@@ -305,7 +312,7 @@
     },
     {
       "label": "openai: codex oauth clients, callbacks and scopes",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
@@ -325,7 +332,7 @@
     },
     {
       "label": "grok build: mcp tool approval and oauth settings",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -432,13 +439,11 @@
       "label": "anthropic: claude code permission rules for mcp tools",
       "url": "https://code.claude.com/docs/en/permissions.md",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: plugin availability by plan",
+      "url": "https://support.claude.com/en/articles/13837440-use-plugins-in-claude",
+      "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

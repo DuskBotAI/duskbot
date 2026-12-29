@@ -41,7 +41,7 @@
   },
   "og_line": "read an invoice before touching live money.",
   "answer": "stripe hosts its official mcp server at `{{mcp.stripe.address}}`.[^mcp.stripe.runs] sign in to stripe with oauth in your browser.[^mcp.stripe.sign_in]\n\nstripe can preselect **Write**.[^mcp.stripe.default_access] start with read-only access to one sandbox.[^2] with live write access and automatic tool approval, your app can void an invoice without asking.[^1] you can’t undo it.[^mcp.stripe.void_invoice] stripe asks you to confirm refunds.[^mcp.stripe.refunds]",
-  "before": "1. in stripe’s account picker, choose **Switch to sandbox**. pick a general sandbox. legacy test mode shares some settings with live mode.[^3][^4]\n\n   no sandbox listed? ask an admin for access. new sandboxes default to private. you can also choose **Create sandbox** with the sandbox administrator, administrator, developer or sandbox user role.[^3][^4]\n2. if mcp is off, ask an admin to open [mcp and cli access](https://dashboard.stripe.com/settings/mcp-and-cli-access) in that sandbox and turn on **Allow MCP access through OAuth**.[^1][^2]\n3. turn on tool approval in your app.[^1] at stripe sign-in, select only that sandbox. under **Permissions requested**, set **All permissions** to **None**. use the › arrows to find **Invoices** and set only that row to **Read**.[^2][^6]\n\nthe write tool still appears with read-only access. a blocked write can open another consent screen. stripe can preselect **Write** again, so check your permissions before clicking **Authorize**.[^5][^2]",
+  "before": "1. in stripe’s account picker, choose **Switch to sandbox**. pick a general sandbox. legacy test mode shares some settings with live mode.[^3][^4] no sandbox listed? ask an admin for access or choose **Create sandbox** with the sandbox administrator, administrator, developer or sandbox user role.[^3][^4]\n2. if mcp is off, ask an admin to open [mcp and cli access](https://dashboard.stripe.com/settings/mcp-and-cli-access) in that sandbox and turn on **Allow MCP access through OAuth**.[^1][^2]\n3. turn on tool approval in your app.[^1] at stripe sign-in, select only that sandbox. under **Permissions requested**, set **All permissions** to **None**. use the › arrows to find **Invoices** and set only that row to **Read**.[^2][^6]\n\nthe write tool still appears with read-only access. a blocked write can open another consent screen. stripe can preselect **Write** again, so check your permissions before clicking **Authorize**.[^5][^2]",
   "after": "in stripe, open **Workbench** → **Logs** → **MCP tool calls**. filter by your app to see requests and responses.[^7]",
   "apps": {
     "notes": {
@@ -194,6 +194,13 @@
       "a": "switch to the live account. open **User settings** → **OAuth sessions**. beside your app, select **⋯** → **Revoke access**. your sandbox session stays active.[^1]"
     }
   ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
   "sources": [
     {
       "label": "stripe: mcp setup, tools and human confirmation",
@@ -242,12 +249,12 @@
     },
     {
       "label": "openai: codex mcp tool permissions",
-      "url": "https://developers.openai.com/codex/mcp.md",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
       "checked": "2026-12-29"
     },
     {
       "label": "grok build: mcp configuration and tool approval",
-      "url": "https://cursor.com/docs/mcp.md",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
       "checked": "2026-12-29"
     },
     {
@@ -300,12 +307,5 @@
       "url": "https://docs.stripe.com/billing/subscriptions/cancel",
       "checked": "2026-12-29"
     }
-  ],
-  "updated": "2026-12-29",
-  "review": {
-    "status": "approved",
-    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
-    "at": "2026-12-29"
-  },
-  "voice": 2
+  ]
 }

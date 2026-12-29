@@ -1,20 +1,20 @@
 {
   "path": "/for/small-business-owners",
   "type": "role",
-  "title": "AI assistant for small business owners: daily admin",
+  "title": "AI assistant for small business owners from $12 a month",
   "nav": "small business owners",
-  "h1": "an ai assistant for the admin around your business",
-  "description": "A routine pack for customer mail, invoice questions, booking checks and review reply drafts. Start with records you already keep and review the result.",
+  "h1": "what can an ai assistant do for a small business owner?",
+  "description": "Catch a booking clash, flag a missing deposit and draft replies before you open. Copy three routines and see when they run with your laptop closed.",
   "keyword": "ai assistant for small business owners",
   "keywords": [
     "ai virtual assistant for small business"
   ],
-  "answer": "**you opened a shop, not a second career in inbox admin.** a dusk bot can bring you customer questions, invoice mismatches and tomorrow’s booking gaps from the mail, files and calendar you allow. it can draft replies to reviews you attach too. business use needs a work license. start read only, with answers in chat for you to use.",
-  "updated": "2026-11-12",
+  "answer": "dusk bot, a desktop app for running ai bots, can compare customer emails with your bookings and flag invoice disputes before you open. a work license costs $12 monthly on your computer, plus any ai charges.[^4] start with a read-only morning list. if a customer asks to move a repair, you’ll want the original slot and the request side by side.",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "small-business",
@@ -31,7 +31,9 @@
   "related": [
     "/use-cases/email-triage",
     "/use-cases/invoice-follow-up",
-    "/use-cases/expense-reports"
+    "/use-cases/expense-reports",
+    "/guides/ai-agents-for-small-business",
+    "/integrations/google-calendar"
   ],
   "art": {
     "props": [
@@ -40,73 +42,77 @@
     ],
     "bubble": "ready for opening"
   },
-  "og_line": "customer admin, ready for your decision.",
-  "day_h": "a helper around opening hours",
+  "og_line": "did we count the deposit twice?",
+  "day_h": "what should i ask for before i open the shop?",
   "day": [
     {
-      "when": "before opening",
-      "what": "**see who needs an answer today.** customer messages tied to today’s appointments come first."
+      "when": "8:30 am",
+      "what": "**put today’s customers first.** flag bookings with a request to cancel or move. show the last message you sent back."
     },
     {
-      "when": "mid-morning",
-      "what": "**answer from the invoice in front of you.** put the customer’s question beside any amount disagreement."
-    },
-    {
-      "when": "between appointments",
-      "what": "**draft a review response.** paste the review and keep invented visit details out."
+      "when": "between jobs",
+      "what": "**prepare a review reply.** paste a complaint without private details. ask for a draft that acknowledges the issue without inventing a fix."
     },
     {
       "when": "before closing",
-      "what": "**look at tomorrow’s diary.** flag overlaps and missing details without moving bookings."
+      "what": "**look ahead to tomorrow.** show appointments that overlap for the same technician and bookings without a service address."
+    },
+    {
+      "when": "monday at 10 am",
+      "what": "**pull up disputed invoices.** put the amount in the customer’s email beside the invoice and your latest payment note."
     },
     {
       "when": "weekly admin time",
-      "what": "**line up receipts with your spending records.** the [receipts sweep](/use-cases/expense-reports) compares emailed receipts with the sheet you maintain."
+      "what": "**compare receipts with your spending records.** the [receipt review](/use-cases/expense-reports) uses the sheet you maintain."
     }
   ],
   "pack": [
     {
-      "name": "the opening inbox list",
-      "message": "every working day at 8:30, read business gmail since yesterday’s closing time. use hours and policies from the business-rules file in the project folder.\n\n- list today’s customer questions first\n- then show supplier questions and deadlines stated in the email\n- draft possible answers here\n- ask when the rules leave a gap\n\nnever send, archive, label or delete mail.",
-      "note": "**set working days and closing time first.** [email triage](/use-cases/email-triage) covers a fuller inbox setup."
+      "name": "which customers need an answer before opening?",
+      "message": "every weekday at 8:30 am, read the past week’s customer threads in business gmail, including sent mail. compare with today’s appointments in my shop calendar. match by booking reference first. ask if a match is uncertain.\n\nput changes to today’s bookings first. show the calendar time, the customer’s request and the last reply we sent. never treat a draft as a sent reply. list unanswered supplier questions next, with any deadlines they gave us.\n\nuse the current hours and cancellation rules in our shop folder. draft replies here. if a policy is missing or conflicts with an email, ask me. don’t send or change anything. stay quiet if there’s no action for me.",
+      "note": "choose your working days. looking back a week catches a request that arrived on friday after closing. use [email triage](/use-cases/email-triage) for a wider inbox review."
     },
     {
-      "name": "the invoice question review",
-      "message": "every monday at 10, find unanswered invoice questions in business gmail. compare them with invoices and current payment notes in the project’s invoice-records folder.\n\nshow the invoice reference, customer question and any conflicting amount or date here. draft a neutral reply. do not assume silence means unpaid. never contact anyone.",
-      "note": "**the source is your records, not a bank connection.** [invoice follow-up](/use-cases/invoice-follow-up) covers the related job."
+      "name": "which invoices need a second look?",
+      "message": "every monday at 10 am, find open invoice questions in business gmail. use the invoice reference to find the current invoice and dated payment notes in the shop folder. include the customer’s question, each amount and where you found it.\n\nseparate confirmed payments from ones the customer reports. flag a missing reference, an old payment record or a deposit that the invoice may already include. don’t subtract a deposit twice.\n\ndraft a neutral reply here. never ask for payment, change a balance or contact anyone. stay quiet if there are no open questions.",
+      "note": "give the bot a current copy of your payment records. keep bank access off. use [invoice follow-up](/use-cases/invoice-follow-up) once you know the balance."
     },
     {
-      "name": "the next-day booking review",
-      "message": "each afternoon at 4:30, read tomorrow’s bookings in business google calendar. flag overlaps or missing service, location or contact details. draft clarification questions here. never send them or move, cancel or create bookings. if the diary is clear, give only the opening appointment time.",
-      "note": "**calendar read access is enough.** connect the diary that actually holds confirmed bookings."
+      "name": "does tomorrow’s diary work?",
+      "message": "at 4:30 pm each day, read tomorrow’s bookings in my shop calendar. compare start and end times for each technician. identify overlaps, missing assignments, missing addresses for home visits and jobs with no service listed.\n\nshow the booking references and draft questions for me here. don’t move, create or cancel appointments. don’t contact customers. if there are no issues, show the first start time or tell me there are no bookings. report a failed calendar lookup separately.",
+      "note": "use the [calendar](/integrations/google-calendar) that holds confirmed bookings. add a technician to each event so overlapping jobs on different benches don’t look like a clash."
     }
   ],
   "sections": [
     {
-      "h": "give it the rules customers keep asking about",
-      "md": "**stop retyping your opening hours and cancellation policy.** attach the current rules, services and hours. name the version to use and have the bot bring exceptions to you.\n\nkeep the first drafts in dusk chat with gmail read only. once the tone is right, allow specific draft actions if saving replies in the mailbox helps. you still decide what the customer gets."
+      "h": "how do i set up the morning list without coding?",
+      "md": "**choose New bot and give it the job of preparing your opening list.** use a past booking change to see how it handles a request you declined.[^1]\n\n1. open **Connect apps** and link your own composio account. sign in to your work gmail and google calendar.[^5][^6] set both connections to read only for the bot.[^2]\n2. give it a project folder with the current hours and cancellation policy. leave out old versions.[^2]\n3. paste the morning routine in chat. read the next run on the schedule card. use **Run now** in the bot’s side panel to try it.[^3]\n\nread the proposed reply against the original thread. if your booking system already catches the changes you care about, keep using it. compare [small business ai tools](/guides/ai-agents-for-small-business) for other jobs."
     },
     {
-      "h": "a polite reply still needs the facts",
-      "md": "**answer the review you received, with the facts you have.** paste it and add the visit details needed to respond. keep private customer information out.\n\nyou post the reply yourself in this setup. if the complaint needs investigation, say that. the bot should never invent a phone call, a resolution or a policy exception to make the answer sound better."
+      "h": "can the assistant move a booking or contact customers?",
+      "md": "**the read-only connections above block changes through those apps.** keep answers in chat and move bookings yourself. before allowing any calendar edits, select **Ask for approval**. otherwise the bot can move a booking without asking at its default level.[^7]\n\nhere’s how sends work through connected apps. a new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^2][^7]\n\nthose rules don’t stop a click on a website’s send button. leave browser and screen work out of these routines. for a public review, write your reply in private first. take out names and invoice details before you post it yourself."
     },
     {
-      "h": "budget for the business, not the personal trial",
-      "md": "**budget for business use from the start.** dusk cloud pro includes a work license for one person; see [pricing](/pricing). your ai provider bills usage separately. free personal use does not cover the shop’s work.\n\nlocal routines need dusk running on an awake computer. dusk cloud is another home for the bots. keep reviewing bookings normally during the trial; the bot only sees the mail, calendar and records you give it."
+      "h": "how much does a small business pay for dusk bot?",
+      "md": "**a solo owner can use the $12 monthly work license on a shop computer.** the free personal license doesn’t cover business use. here are the [monthly prices](/pricing) as of 30 december 2026.[^4][^8]\n\n| setup | monthly cost | what happens at opening time |\n| --- | --- | --- |\n| work license on your computer | $12 | leave the computer awake with dusk bot running for the 8:30 list. |\n| dusk cloud plus with a work license | $20 for plus and $12 for the license | the cloud runs the list with your laptop closed. plus alone lacks the work license. |\n| dusk cloud pro | $50 | the cloud runs the list and includes a work license for one person. you get priority wake and more memory than plus. |\n| team license on your own computers | $30 for two seats | each computer needs to be awake for local routines. |\n\ndusk bot can use your existing ai plan. your provider sets its terms and bills any paid usage separately.[^4][^9]"
+    },
+    {
+      "h": "what if the laptop is still shut at 8:30?",
+      "md": "**a local routine waits for the app to run again.** by default it catches up once if you’re less than 12 hours late. if you reopen the app at 9 pm, it skips that morning’s list.[^3]\n\non dusk cloud, make sure your latest policy reached the cloud before you shut the lid. its copy of a folder only updates while your computer is on.[^8]"
     }
   ],
   "faq": [
     {
-      "q": "can i set this up without coding?",
-      "a": "**yes, describe the job in chat.** make a bot, connect the supported app and ask for a routine. begin with one inbox or calendar you already know."
+      "q": "do i need to give the bot access to my bank?",
+      "a": "no. use invoices and a dated copy of your payment records. a gap in the records is a reason to look up a payment yourself. silence from a customer tells you nothing about what they owe."
     },
     {
-      "q": "is it free for my business?",
-      "a": "**no, business use needs a work license.** free local use is personal. ai usage also stays on your provider’s bill."
+      "q": "can i read the opening list on my phone?",
+      "a": "yes. pair your phone with the shop computer and keep dusk bot running there. if you pair with dusk cloud, the phone still works when the shop computer is off.[^10]"
     },
     {
-      "q": "can it chase every unpaid invoice?",
-      "a": "**give it current invoices and payment records first.** review the proposed follow-up against those records. email silence or a missing receipt alone cannot show who owes you money."
+      "q": "can i save draft replies in gmail?",
+      "a": "yes. add **Create email draft** to the actions you allow for the bot on your composio gmail connection.[^5] if you only want suggestions in chat, leave gmail read only."
     }
   ],
   "sources": [
@@ -129,12 +135,28 @@
     {
       "label": "composio: gmail actions",
       "url": "https://docs.composio.dev/toolkits/gmail",
-      "checked": "2026-11-12"
+      "checked": "2026-12-30"
     },
     {
       "label": "composio: google calendar actions",
       "url": "https://docs.composio.dev/toolkits/googlecalendar",
-      "checked": "2026-11-12"
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot approvals and computer control",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "dusk cloud and folder copies",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "using an existing ai plan",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot on your phone",
+      "url": "/docs/phone"
     }
   ],
   "quick": {
@@ -146,9 +168,12 @@
     ]
   },
   "worked": {
-    "intro": "invented example: ruth runs a repair shop.",
-    "before": "a customer asks to cancel tomorrow’s appointment. the old hours sheet and current policy say different things.",
-    "after": "ruth gets the policy conflict and a draft question in chat. she can settle the cancellation with the current policy in front of her."
+    "h": "is the deposit missing or did the shop already deduct it?",
+    "intro": "**the invoice already accounts for the deposit.** the owner still needs to verify a later payment before asking for any balance.",
+    "before_label": "repair shop records",
+    "before": "halima asks why she still owes money after paying on collection.\n\ninvoice · repair $180\ndeposit credited · $40\nbalance shown · $140\n\npayment log · last updated before collection",
+    "after_label": "draft for the owner to review",
+    "after": "hi halima, the invoice shows the $40 deposit. the $140 was the balance before collection. i need to match the payment you made at pickup to the repair ticket before i can confirm the final balance."
   },
   "checklist": {
     "h": "before relying on the opening list",
@@ -172,5 +197,62 @@
   "tip": {
     "text": "start with the question customers ask every day. you already know what a correct answer sounds like."
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "night",
+      "at": "what if the laptop is still shut at 8:30?",
+      "h": "when does the owner get the opening list?",
+      "times": [
+        "7 am",
+        "8:30 am",
+        "10 am"
+      ],
+      "light": [
+        "dawn",
+        "day",
+        "day"
+      ],
+      "rows": [
+        {
+          "pic": "laptop",
+          "name": "on the shop laptop",
+          "steps": [
+            {
+              "text": "lid shut"
+            },
+            {
+              "text": "list waits"
+            },
+            {
+              "text": "app opens, list runs",
+              "on": true
+            }
+          ]
+        },
+        {
+          "pic": "cloud",
+          "name": "on dusk cloud",
+          "steps": [
+            {
+              "text": "idle"
+            },
+            {
+              "text": "list runs on time",
+              "on": true
+            },
+            {
+              "text": "list already in chat"
+            }
+          ]
+        }
+      ],
+      "note": "example for a weekday with new customer requests and a successful run."
+    }
+  ],
+  "blocks": [
+    "worked",
+    "mistakes"
+  ],
+  "cta_line": "dusk bot is source-available. work at your shop requires a work license."
 }

@@ -1,21 +1,22 @@
 {
   "path": "/use-cases/job-applications",
   "type": "use-case",
-  "title": "Prepare a job application you can defend in an interview",
+  "title": "An AI job application assistant that shows its evidence",
   "nav": "job applications",
-  "h1": "draft job application answers from work you actually did",
-  "description": "Compare a job posting with your experience in Google Docs. Get evidence for each requirement, a draft answer and gaps to resolve before you apply.",
+  "h1": "how can i use ai to answer job application questions?",
+  "description": "Match job requirements to your own work in Google Docs. Copy a prompt that separates what you did from team results and flags gaps before you apply.",
   "keyword": "ai job application assistant",
   "keywords": [
+    "ai agent for job applications",
     "tailor job application answers",
     "job application evidence"
   ],
-  "answer": "**write the answer you could explain in an interview tomorrow.** give a bot a job posting and a google doc of your own work examples. it can match a requirement to a project, draft an answer in your words and flag the experience it couldn't find. you decide what to claim and where to apply.",
-  "updated": "2026-11-20",
+  "answer": "give an ai job application assistant the exact question and a list of projects you worked on. ask for an answer with a source beside each claim and a separate list of skills it couldn't verify. dusk bot, a desktop app for running ai bots, can read those notes in google docs.[^1][^2] personal use on your computer costs $0, plus any ai charges.[^5]",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after four independent reviewers read every page against seo/facts (2026-11-20); every finding applied",
-    "at": "2026-11-20"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "voice": 2,
   "tags": [
@@ -27,9 +28,10 @@
     "googledocs"
   ],
   "related": [
-    "/use-cases/form-filling",
+    "/guides/chatgpt-resume-prompts",
+    "/guides/chatgpt-cover-letter",
     "/integrations/google-docs",
-    "/use-cases/meeting-notes"
+    "/use-cases/form-filling"
   ],
   "art": {
     "props": [
@@ -40,35 +42,42 @@
   },
   "og_line": "every answer starts with your own work.",
   "routine": {
-    "intro": "**prepare one role at a time.** keep the posting text, employer and application question together.",
-    "message": "each wednesday at 6 pm, read the posting marked next in the google doc “roles to apply for”. use my experience doc at https://docs.google.com/document/d/1m7c3r9n5v2k8p6b4x7t3a9s5f2j8q6h4w7z3d9l5y2/edit. copy the application question and its word limit. map the role's required skills to specific work in my doc. separate my contribution from what the team did. show the source heading for every match.\n\nfor the strongest match, draft a first-person answer under the limit. put missing facts in a question for me. don't invent dates, tools, credentials or results. leave the draft in chat. don't open a hiring portal, contact anyone or submit an application.",
-    "when": "wednesdays at 6 pm, for the posting you chose",
-    "needs": "posting text, the actual question and a read only google docs connection. use your postings doc title and experience doc link.",
-    "output": "example application prep for warren\nrequirement | train seasonal staff → experience doc, 'winter intake'\ndraft | i ran the first stockroom walkthrough for our seasonal hires and wrote the shelf guide they used during the shift.\ngap | the posting asks about managing staff. did you supervise anyone beyond training?"
+    "intro": "**give the bot a place to look for your next application.** keep the posting, question and word limit in a document called `roles to apply for`. mark the role you want to work on as `next`. put your own project notes in a second document called `work examples`.\n\nin dusk bot, choose **Connect apps**. link [google docs](/integrations/google-docs) through your own composio account and give the bot read-only access. send the links to both documents with this message.[^1][^2]",
+    "message": "each wednesday at 6 pm, read the role marked next in my google doc called roles to apply for. stay quiet if none is marked. if several have that mark, ask me which one i want.\n\ncopy the employer, exact question and word limit. read my work examples doc. for each requirement, list what i personally did, what the team achieved and what you couldn't find. include the source heading for every match.\n\ndraft a first-person answer using the strongest example. stay under the word limit if there is one. put the evidence and any questions for me below the answer. never add tools, dates, qualifications or results. leave everything in this chat. don't edit the documents, open a hiring portal, contact anyone or submit anything.",
+    "when": "wednesdays at 6 pm. remove the next mark yourself after reviewing the draft.",
+    "needs": "links to the job postings and your work examples, plus read-only google docs access",
+    "output": "stockroom lead · example screening answer\n\ni taught seasonal staff how to spot a misplaced item. i showed them how to match the code on the bin to the shelf guide i wrote.\n\nevidence · work examples, winter intake\nopen question · did you supervise staff after training?"
   },
   "sections": [
     {
-      "h": "build an evidence file worth quoting",
-      "md": "**record what you personally did on the project.** give each example a heading, your role, an action and an outcome you can defend. “i tested the returns screen” tells the bot more than “worked on a launch.” remove client names if they belong in confidence."
+      "h": "what should i put in my work examples?",
+      "md": "**choose a task you could explain on a call tomorrow.** give it a heading. add the problem, what you did yourself, who else helped and what happened next. remove confidential names and details.\n\n| the role asks for | evidence to look for | what to ask before claiming more |\n| --- | --- | --- |\n| training staff | a walkthrough you led or a guide you wrote | did you also supervise their work? |\n| managing a budget | spending decisions you could approve | did you own the budget or prepare the figures? |\n| improving a process | a step you changed and the result you observed | did anyone measure how much time it saved? |\n\nif you already have a [resume draft](/guides/chatgpt-resume-prompts), use it to find projects worth describing. a job title alone won't tell the bot what you did."
     },
     {
-      "h": "fit the evidence to the actual question",
-      "md": "**a screening question deserves its own answer.**\n\n1. copy the wording and word limit from the posting you chose.\n2. have the bot read the named google doc and return headings for matching examples.[^1]\n3. draft around one example. keep an unsupported requirement visible so you can address it honestly."
+      "h": "how do i tailor the answer to the question?",
+      "md": "**match the verb in the question to an action in your notes.** if the employer asks how you taught someone, show the part of the lesson that made the task clear. a list of tools won't answer that question.\n\n1. compare each sentence with the heading the bot cited. put team results in the team's voice.\n2. remove any number you can't trace to a record. describe the change directly instead.\n3. paste only the finished answer into the employer's form. use its word counter if it has one. keep the prompts and source notes out of your application."
     },
     {
-      "h": "read the draft in your own voice",
-      "md": "**stop on any sentence you couldn't follow up with a story.** fix verbs that overstate responsibility. read the final version against the employer's question before pasting it into the application.\n\nif you want applications sent in bulk, dusk bot is the wrong pick for this job. choosing a role and attesting to the answers belong with you."
+      "h": "can i try the prompt without scheduling it?",
+      "md": "**yes. attach a copy of the posting and your notes in chat.** replace the first paragraph of the prompt with a request to read the attachments once. remove the reference to google docs too.[^2]\n\nfor more applications, send the weekly version and read the schedule card. try **Run now** in the bot's side panel. the app must be open and your computer awake for local runs.[^3]"
+    },
+    {
+      "h": "should i let ai submit job applications for me?",
+      "md": "**keep the final submission in your hands.** follow the employer's rules for ai assistance. if they ask for your unaided writing, write it yourself. skip this routine for bulk applications.\n\nread every sentence aloud before you submit. if the first follow-up question would force you to backtrack, change the verb or choose a better example."
     }
   ],
   "safeguards": [
-    "leave the experience doc read only. rewrite your source material yourself if you spot an error.",
-    "answer eligibility, work authorization and personal declarations yourself. keep identity documents out of the writing sample.",
-    "an email through a connected app waits for your yes unless you set a daily amount. this routine needs no recruiter mailbox.[^4]"
+    "keep the connection read only. leave hiring portals, browser access and recruiter email out of this job. **Ask for approval** adds a pause before file changes and commands.[^4]",
+    "answer questions about eligibility, work authorization and personal declarations yourself. keep identity documents out of the writing sample.",
+    "remove client details and other private material before sharing notes. your messages go to the ai provider you choose.[^6]"
   ],
   "worked": {
-    "intro": "an invented application for a stockroom lead",
-    "before": "warren's notes say he trained incoming staff. the posting asks about line management. a cover letter that calls him a manager would misstate his role.",
-    "after": "the answer describes the walkthrough and shelf guide. warren can now clarify his responsibilities or choose a vacancy that values training experience."
+    "h": "how can i show leadership without claiming i managed staff?",
+    "intro": "**show the part of the job you led.** here the applicant can describe training new hires. the notes say nothing about managing their shifts.",
+    "before_label": "work examples · winter intake",
+    "before": "warren wrote the shelf guide and led the walkthrough for seasonal staff. he showed them how to spot misplaced items by comparing the bin code with the guide.\n\nthe team updated induction and covered the extra shifts.",
+    "after_label": "draft for a question about training",
+    "after": "i wrote a shelf guide for seasonal staff and led their first stockroom walkthrough. i showed them how to spot a misplaced item by comparing its bin code with the guide."
   },
   "mistakes": [
     {
@@ -80,28 +89,25 @@
       "fix": "describe an observable result you can explain. add a number only if your records support it."
     }
   ],
-  "quick": {
-    "steps": [
-      "choose a question from one role you want",
-      "give the bot a short doc with a relevant project",
-      "read the proposed answer aloud and correct the verbs"
-    ]
-  },
   "faq": [
     {
       "q": "what if i have no direct experience with a requirement?",
-      "a": "describe adjacent work in plain language if it helps. leave the gap clear. training someone on a tool doesn't necessarily mean you administered it."
+      "a": "give the nearest relevant example if the question allows it. name the gap. teaching someone to use a system doesn't mean you administered it."
     },
     {
-      "q": "can i reuse the draft for a different company?",
-      "a": "start from the same work example, then read the new question. the second employer might ask what went wrong instead of what you achieved."
+      "q": "can i reuse the same draft for another company?",
+      "a": "reuse the evidence and start again from the new question. one employer may ask what went wrong. another may want to know how you taught someone to handle it."
+    },
+    {
+      "q": "can i use the same notes for a cover letter?",
+      "a": "yes. pick the project that best explains why you want this role. keep the detailed examples for screening questions. try a [cover letter prompt](/guides/chatgpt-cover-letter) for the first draft."
     }
   ],
   "sources": [
     {
       "label": "composio: google docs actions",
       "url": "https://docs.composio.dev/toolkits/googledocs",
-      "checked": "2026-11-20"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot docs: files and connected apps",
@@ -114,6 +120,48 @@
     {
       "label": "dusk bot docs: a bot’s computer",
       "url": "/docs/computer"
+    },
+    {
+      "label": "dusk bot prices and ai billing",
+      "url": "/pricing"
+    },
+    {
+      "label": "where your prompts go",
+      "url": "/docs/privacy-and-data"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "lanes",
+      "at": "how do i tailor the answer to the question?",
+      "h": "who can take credit for a team project?",
+      "lanes": [
+        {
+          "mood": "go",
+          "h": "say what you did",
+          "items": [
+            "wrote the shelf guide",
+            "led the walkthrough"
+          ]
+        },
+        {
+          "mood": "ask",
+          "h": "credit the team",
+          "items": [
+            "updated the induction program",
+            "covered the extra shifts"
+          ]
+        },
+        {
+          "mood": "stop",
+          "h": "leave out without proof",
+          "items": [
+            "managed the department",
+            "cut training time in half"
+          ]
+        }
+      ],
+      "note": "example for a stockroom role. use your own record of the work."
     }
   ]
 }

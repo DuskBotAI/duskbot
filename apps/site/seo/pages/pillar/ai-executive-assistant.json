@@ -1,25 +1,26 @@
 {
   "path": "/ai-executive-assistant",
   "type": "pillar",
-  "title": "AI executive assistant or AI chief of staff? 6 prompts to copy",
+  "title": "Best AI executive assistant for your day? 6 prompts to try",
   "nav": "ai executive assistant",
-  "h1": "what does an ai executive assistant do?",
-  "description": "Compare ChatGPT, Claude Cowork, dusk bot and Lindy by monthly cost. Try six prompts for meeting prep, reply drafts and tracking promises across projects.",
+  "h1": "which ai executive assistant is best for my workday?",
+  "description": "Choose between ChatGPT, Claude Cowork, Lindy and dusk bot for meeting prep. Try six prompts for email, scheduling and an AI chief of staff.",
   "keyword": "ai executive assistant",
   "keywords": [
     "ai executive assistant",
+    "best ai executive assistant",
     "ai chief of staff",
     "ai executive assistant free",
     "ai chief of staff prompt",
     "ai virtual assistant for small business",
     "ai chief of staff claude"
   ],
-  "answer": "an ai executive assistant flags calendar conflicts, prepares meeting briefs and drafts replies. an ai chief of staff tracks promises across projects. we make dusk bot for people who want separate assistants on their own computer. personal use is free. a work license costs $12 a month.[^4] if you already pay $20 a month for claude pro, use cowork for scheduled briefs while your laptop sleeps.[^8][^9]",
-  "updated": "2026-12-28",
+  "answer": "if you have claude pro, start with cowork for meeting briefs while your laptop sleeps. the {{plans.claude.pro.month}} monthly plan includes it.[^8][^14] for separate assistants on your own computer, try dusk bot, the desktop app we make. a work license costs $12 a month, plus any paid ai usage.[^4][^11] choose lindy if you want to text your assistant over imessage.[^6]",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "calendar",
@@ -47,8 +48,8 @@
   },
   "og_line": "what do you owe before your first call?",
   "table": {
-    "h": "which ai executive assistant should i use?",
-    "intro": "**try chatgpt free for a daily summary if the time is flexible.** for a brief before your first call, leave time for the task to finish. even on paid chatgpt plans with exact scheduling, a 7:30am task can start at 7:35am.[^7]\n\nmonthly prices in us dollars on 28 december 2026.",
+    "h": "what's the best ai executive assistant for each job?",
+    "intro": "**try chatgpt free for a daily summary if the time is flexible.** for a brief before your first call, leave time for the task to finish. even on paid chatgpt plans with exact scheduling, a 7:30am task can start at 7:35am or later.[^7]\n\nmonthly prices in us dollars on 30 december 2026.",
     "cols": [
       "assistant",
       "monthly cost",
@@ -79,21 +80,24 @@
       {
         "label": "claude cowork on claude pro",
         "cells": [
-          "$20",
-          "scheduled briefs run in the cloud. tasks that use files on your computer still need claude desktop open."
+          "{{plans.claude.pro.month}}",
+          "schedule a brief in the cloud. use a connector or save the files to your claude account."
         ],
         "src": [
           8,
-          9
+          9,
+          14
         ]
       },
       {
         "label": "lindy",
         "cells": [
           "from $49.99 per active user",
-          "the starting price includes 5,000 credits. unused monthly credits expire. $10 buys another 1,000.[^6]"
+          "text lindy over imessage. the plan includes 5,000 credits. unused monthly credits expire. $10 buys 1,000 more."
         ],
-        "src": []
+        "src": [
+          6
+        ]
       },
       {
         "label": "dusk cloud pro",
@@ -111,15 +115,15 @@
   "sections": [
     {
       "h": "can i use chatgpt or claude as my executive assistant?",
-      "md": "**yes. both can help with meeting prep and reply drafts.** chatgpt can schedule a brief on its free plan. claude cowork requires a paid plan.[^7][^8]\n\nif you use claude pro for work, you already pay for cowork. here's the monthly cost with and without dusk bot, a desktop app for running ai bots.[^4][^8]\n\n```text\nclaude pro with cowork                          $20\nclaude pro + dusk bot work license  $20 + $12 = $32\nclaude pro + dusk cloud pro         $20 + $50 = $70\n```\n\nthe $70 total includes the work license. your ai provider bills you separately for any extra usage.[^4]"
+      "md": "**yes. both can help with meeting prep and reply drafts.** chatgpt can schedule a brief on its free plan. claude cowork requires a paid plan.[^7][^8]\n\nif you [already pay for claude pro](/use-your-ai-subscription), you can keep that plan. compare the monthly cost of cowork alone with adding dusk bot on your computer or in the cloud.[^4][^8]\n\n```text\nclaude pro with cowork                          $20\nclaude pro + dusk bot work license  $20 + $12 = $32\nclaude pro + dusk cloud pro         $20 + $50 = $70\n```\n\nthe $70 total includes the work license. your ai provider bills you separately for any extra usage.[^4]"
     },
     {
       "h": "how do i set up an ai executive assistant in dusk bot?",
-      "md": "**start with read-only access to your work inbox and calendar.**\n\n1. select **New bot**. give it a job in plain words, such as “prepare my day. point me to the email behind each request. flag anything you're unsure about.”[^11]\n2. choose **Connect apps**. sign in to [gmail](/integrations/gmail) and [google calendar](/integrations/google-calendar). select your assistant and set both connections to **read only**.[^1]\n3. open **about me** in **settings**. add your name, time zone and writing preferences. every bot sees those details.[^2]\n4. ask for today's agenda in chat. compare the times with your calendar. do this two days in a row before you schedule the brief."
+      "md": "**start with read-only access to your work inbox and calendar.**\n\n1. select **New bot**. give it a job in plain words, such as “prepare my day. point me to the email behind each request. flag anything you're unsure about.”[^11]\n2. choose **Connect apps**. link your own composio account, then sign in to [gmail](/integrations/gmail) and [google calendar](/integrations/google-calendar). select your assistant and set both connections to **read only**.[^1]\n3. open **about me** in **settings**. add your name, time zone and writing preferences. every bot sees those details.[^2]\n4. ask for today's agenda in chat. compare the times with your calendar. do this two days in a row before you schedule the brief."
     },
     {
       "h": "what should be in my morning brief?",
-      "md": "**list what you owe before each meeting.** the calendar tells you when the client will call. the email tells you they expect a quote first.\n\n```\nevery weekday at 7:30am, read today's work calendar.\nread work email since 7:30am on the previous weekday.\non monday, start on friday.\nlist meetings in order and flag overlaps.\nflag proposed changes that aren't on my calendar yet.\nshow what i owe before each meeting. include the email subject.\nlist other unanswered requests, one line each.\nif none need me, say so. flag any account you couldn't read.\n```\n\nsend the prompt in dusk bot. the schedule card shows the next runs. open the routine in the bot's side panel and choose **Run now**.[^10]\n\npick a meeting someone asked to move. if you never agreed, the brief should show the original time and flag the request."
+      "md": "**list what you owe before each meeting.** the calendar tells you when the client will call. the email tells you they expect a quote first.\n\n```\nevery weekday at 7:30am, read today's work calendar.\nread work email since 7:30am on the previous weekday.\non monday, start on friday.\nlist meetings in order and flag overlaps.\nflag proposed changes that aren't on my calendar yet.\nshow what i owe before each meeting. include the email subject.\nlist other unanswered requests, one line each.\nif none need me, say so. flag any account you couldn't read.\n```\n\nsend the prompt in dusk bot. the schedule card shows the next runs. open the routine in the bot's side panel and choose **Run now**.[^10]\n\ntry a [morning brief](/use-cases/daily-briefing) with a meeting someone asked to move. suppose you promised to send a quote an hour before a 10am call. the client asked to move the call to noon. nobody accepted. when is the quote due?"
     },
     {
       "h": "how can i prepare for tomorrow's client calls?",
@@ -135,7 +139,7 @@
     },
     {
       "h": "can dusk bot move a meeting or send email without asking?",
-      "md": "**by default, a bot can move a meeting if it has calendar write access.** choose **Ask for approval** to review calendar changes and invites.[^13]\n\na new bot starts on **Full access**. with no sending rule, emails through connected apps still wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. in gmail, adding a label to a single email counts as a send.\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. this rule doesn't cover calendar events. with write access, a bot can add a meeting with guests and google calendar emails them the invite. it doesn't cover a bot clicking **send** on a web page either."
+      "md": "**by default, a bot can move a meeting if it has calendar write access.** choose **Ask for approval** to review calendar changes.[^13]\n\nfor gmail and google calendar through composio, a new bot starts on **Full access**. gmail sends wait for your yes by default. messages, comments and posts can go out without asking, up to 25 a day. adding a label to a single email counts as a send.[^1][^13]\n\nset **Sending on your behalf** to **Ask every time** to review each send. calendar changes have a separate rule. these controls don't cover clicks on a website or a pasted app token.[^13]"
     },
     {
       "h": "do i need an ai executive assistant or an ai chief of staff?",
@@ -149,11 +153,11 @@
     },
     {
       "q": "will my morning brief run if my laptop is asleep?",
-      "a": "a sleeping laptop can't run dusk bot. if you return less than 12 hours late, the brief runs once. dusk bot skips older runs.[^10] dusk cloud wakes up for the brief. pair your phone with dusk cloud and you can text the bot even with your laptop off.[^12]"
+      "a": "a sleeping laptop can't run dusk bot. by default, if you return less than 12 hours late, the brief runs once. dusk bot skips older runs.[^10] dusk cloud wakes up for the brief. pair your phone with dusk cloud and you can [message the bot](/guides/ai-agent-you-can-text) even with your laptop off.[^12]"
     },
     {
       "q": "can i keep work and personal email separate?",
-      "a": "yes. dusk bot supports up to five accounts per app. give each gmail account a distinct label and name it in the routine. use separate bots if you want each to keep its own memory.[^1][^11]"
+      "a": "label your work and personal accounts separately. name the account in each routine. dusk bot supports up to five accounts per app.[^1] separate bots have their own memories but can read each other's chats by default. turn that off under **Permissions**.[^11][^15]"
     },
     {
       "q": "can ai replace a human executive assistant?",
@@ -184,22 +188,22 @@
     {
       "label": "lindy pricing",
       "url": "https://www.lindy.ai/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on scheduled tasks in chatgpt",
       "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude plans and scheduling",
       "url": "https://claude.com/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on where claude cowork runs",
       "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot docs on routines and missed runs",
@@ -216,6 +220,15 @@
     {
       "label": "dusk bot docs on approval levels",
       "url": "/docs/computer"
+    },
+    {
+      "label": "anthropic on scheduling recurring tasks in claude cowork",
+      "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot changelog, version 0.2.30",
+      "url": "/changelog"
     }
   ],
   "voice": 2,
@@ -223,5 +236,30 @@
     "id": "question",
     "at": "how do i get reply drafts without sending them?",
     "caption": "a draft in dusk bot. quill asks which subject line to use. demo data."
-  }
+  },
+  "figures": [
+    {
+      "kind": "route",
+      "at": "what should be in my morning brief?",
+      "h": "when a client asks to move the call",
+      "items": [
+        {
+          "pic": "file",
+          "name": "9am, quote due",
+          "text": "keep the deadline until the new time is certain."
+        },
+        {
+          "pic": "clock",
+          "name": "10am, confirmed",
+          "text": "the calendar still shows the original call."
+        },
+        {
+          "pic": "mail",
+          "name": "noon, proposed",
+          "text": "ask whether to move the call. leave the invite alone."
+        }
+      ],
+      "note": "a brief that says the quote is due at 11am treats a request as a decision."
+    }
+  ]
 }

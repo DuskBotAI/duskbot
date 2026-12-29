@@ -15,12 +15,12 @@
     "gemini scheduled actions",
     "grok bot routines"
   ],
-  "answer": "in claude chat, describe the job and when to repeat it, then click **Schedule**.[^2] claude pro ($20 a month) supports hourly runs.[^2][^3] it can run while your laptop sleeps unless you select a local folder.[^2] to schedule across several ais, use dusk bot, the desktop app we make: each bot has its own ai and routines. those stop when your computer sleeps, unless you use dusk cloud.[^8] for daily briefings, chatgpt free allows 3 active tasks.[^1]",
-  "updated": "2026-12-29",
+  "answer": "on a paid claude plan, ask for the job and its schedule in chat, then click **Schedule**.[^2] claude runs it in the cloud while your laptop sleeps unless you choose a local folder.[^2] for a daily report without a subscription, chatgpt free allows 3 active tasks in broad time windows like morning.[^1] choose dusk bot if you want each routine to use a bot with its own ai.[^8][^17]",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "scheduling",
@@ -47,7 +47,7 @@
   "og_line": "what happens if you miss the 8 am run.",
   "table": {
     "h": "how many tasks can i schedule and what does it cost?",
-    "intro": "**chatgpt free allows 3 active tasks. gemini allows 10.**[^1][^5] if you need a fourth daily digest, look for **Scheduled** in gemini before paying for an upgrade. you'll need history on. google is still rolling out schedules to personal accounts.[^5]\n\nmonthly prices in us dollars as of 28 december 2026.",
+    "intro": "**chatgpt free allows 3 active tasks. gemini allows 10 active schedules.**[^1][^5] for a fourth daily digest, look for **Scheduled** in gemini before paying for an upgrade. you'll need history on. google is still rolling out schedules to personal accounts.[^5]\n\nmonthly prices in us dollars as of 30 december 2026.",
     "cols": [
       "app",
       "monthly cost",
@@ -59,7 +59,7 @@
       {
         "label": "claude chat and cowork",
         "cells": [
-          "pro $20",
+          "pro {{plans.claude.pro.month}}",
           "hourly, daily, weekdays, weekly or on demand",
           "no task count listed",
           "yes, unless you select a local folder"
@@ -72,7 +72,7 @@
       {
         "label": "claude code cloud",
         "cells": [
-          "pro $20",
+          "pro {{plans.claude.pro.month}}",
           "once an hour at most per schedule, or on a github event or api call",
           "100 scheduled runs per hour across the account",
           "yes"
@@ -85,7 +85,7 @@
       {
         "label": "claude code desktop (local)",
         "cells": [
-          "pro $20",
+          "pro {{plans.claude.pro.month}}",
           "up to hourly in the form, every minute if you ask claude",
           "one catch-up run per task",
           "no"
@@ -99,7 +99,7 @@
         "label": "chatgpt scheduled tasks",
         "cells": [
           "from $0",
-          "once a day on free, up to hourly on eligible paid plans, or on a gmail, slack or github event from plus up",
+          "once a day on free, up to hourly on eligible paid plans, or on supported events with work on eligible plans from plus up",
           "3 on free or go, 5 on plus, 10 on business or edu, 15 on pro or enterprise",
           "yes for cloud tasks"
         ],
@@ -122,7 +122,7 @@
       {
         "label": "grok bot routines",
         "cells": [
-          "$30 for premium on the x subscription",
+          "{{plans.grok.premium.month}} for premium on the x subscription",
           "as often as every 5 minutes, or on an event",
           "50 routines per bot",
           "yes"
@@ -138,7 +138,7 @@
           "$0 for personal use on your computer, $12 for a work license",
           "set in chat, for example every 15 minutes",
           "no routine count listed",
-          "yes on dusk cloud (from $20) or your own server"
+          "only if the bot runs elsewhere, like dusk cloud (from $20) or an awake server"
         ],
         "src": [
           8,
@@ -150,7 +150,7 @@
   "sections": [
     {
       "h": "how do i set up a scheduled task in claude?",
-      "md": "**in claude chat, ask for the report and its schedule in one message.** if chat and cowork appear separately, open [Scheduled](https://claude.ai/scheduled-task) in cowork. choose **New task**, then **Create with Claude**.[^2]\n\nfor this example, connect google drive first.[^11] the tricky part of a weekday report is monday. ask for files added “since yesterday” and you'll miss a proposal that came in at 4 pm on friday.\n\n```\nevery weekday at 8 am london time, read the proposals folder in google drive.\ninclude files added since 8 am on the previous weekday and before 8 am today.\non monday, start at 8 am on friday.\ngive me one line per proposal in this chat.\ninclude a link, the sender, the deadline and one open question.\nif there are no new files, say “no new proposals”.\nif you can't read the folder, say so instead.\ndon't edit files or send anything.\n```\n\nreview the time and instructions, then click **Schedule**. open **Scheduled** to run the task on demand and see past results.[^2] test it with a proposal you know arrived in that time window."
+      "md": "**in claude chat, ask for the report and its schedule in one message.** if chat and cowork appear separately, open [Scheduled](https://claude.ai/scheduled-task) in cowork. choose **New task**, then **Create with Claude**.[^2]\n\nfor this example, connect google drive first.[^11] the tricky part of a weekday report is monday. ask for files added “since yesterday” and you'll miss a proposal that came in at 4 pm on friday.\n\n```\nevery weekday at 8 am london time, read the proposals folder in google drive.\ninclude files added since 8 am on the previous weekday and before 8 am today.\non monday, start at 8 am on friday.\ngive me one line per proposal in this chat.\ninclude a link, the deadline and one open question.\nif you can't confirm a date, write “unknown”.\nif there are no new files, say “no new proposals”.\nif you can't read the folder, say so instead.\ndon't edit files or send anything.\n```\n\nreview the time and instructions, then click **Schedule**. open **Scheduled** to run the task on demand and see past results.[^2] for a monday test, use the example below. if a friday afternoon file is missing, ask which folder and time zone claude used.\n\n**if a run fails, widen the next report.** say monday failed and the next run is tuesday. a normal tuesday report starts on monday at 8 am. ask for a one-off report from friday at 8 am to monday at 8 am to fill the gap."
     },
     {
       "h": "can claude run scheduled tasks when my computer is off?",
@@ -158,15 +158,15 @@
     },
     {
       "h": "which claude code scheduler should i use?",
-      "md": "**use a cloud task for a github repository and a local task for changes you haven't pushed.**[^10]\n\n- **cloud tasks** start from a fresh copy of your repository and count towards your plan's usage. type `/schedule` in claude code. to review each new pull request, choose a github trigger.[^4]\n- **local tasks** need claude desktop open and your computer awake. in the code tab, open **Scheduled**, then **New task**. turn on **Only on this computer** in **Advanced settings** and pick your folder. try **Run now** to catch permission prompts.[^10]\n- **`/loop`** can watch a build every minute while you work. it needs an open session and an awake computer.[^10]\n\nfor a [claude code cloud task](/guides/claude-scheduled-tasks), the 100 scheduled runs per hour apply to the whole account. a single schedule still can't run every 15 minutes.[^4]"
+      "md": "**use a cloud task for a github repository and a local task for changes you haven't pushed.**[^10]\n\n- **cloud tasks** start from a fresh copy of your repository and count towards your plan's usage. type `/schedule` in claude code. to review each new pull request, choose a github trigger.[^4]\n- **local tasks** need claude desktop open and your computer awake. in the code tab, open **Scheduled**, then **New task**. turn on **Only on this computer** in **Advanced settings** and pick your folder. try **Run now** to catch permission prompts. leave **Worktree** off to include your uncommitted edits.[^10]\n- **`/loop`** can watch a build every minute while you work. it needs an open session and an awake computer.[^10]\n\nfor a [claude code cloud task](/guides/claude-scheduled-tasks), the 100 scheduled runs per hour apply to the whole account. a single schedule still can't run every 15 minutes. a task set for the top of the hour can start several minutes late.[^4]"
     },
     {
       "h": "what happens if my laptop sleeps through the 8 am run?",
-      "md": "**if you wake the laptop at 9 pm, claude code desktop still runs the 8 am job.** a local dusk bot skips it.[^10][^8]\n\nclaude code desktop looks back 7 days when the app opens or the computer wakes. if a daily task missed six mornings, it runs once for the last one.[^10]\n\non your computer, dusk bot only runs while the app is open. it catches up once if the run is less than 12 hours late. it skips older runs.[^8]\n\nif the brief is for a 10 am meeting, add “skip the brief if it's already 10 am or later”."
+      "md": "**wake your laptop at 9 pm and claude code desktop still runs the 8 am job.** a local dusk bot with its default settings skips it. the job is 13 hours late.[^10][^8]\n\n- **claude code desktop** looks back 7 days when the app opens or the computer wakes. if a daily task missed six mornings, it runs once for the last one.[^10]\n- **dusk bot on your computer** catches up once if the run is less than 12 hours late. you can change how late each routine may start or tell it never to catch up.[^8][^13]\n- **dusk cloud** runs the job on schedule while your laptop sleeps.[^8]\n\nfor a 10 am meeting, add “skip the brief if it's already 10 am or later.” if your bot needs a file on your laptop, make sure it has today's copy before you close the lid."
     },
     {
       "h": "why is my 8 am report late or out of date?",
-      "md": "**8 am is a start time in chatgpt and a delivery time in gemini.**[^1][^5]\n\n| app | where to set the time | what to expect |\n| --- | --- | --- |\n| [chatgpt](/guides/chatgpt-scheduled-tasks) | open **Scheduled** on the web and select **New task** | free offers a window such as morning. on eligible paid plans, chatgpt can schedule the start up to 5 minutes early or late. delivery can take longer.[^1] |\n| [gemini](/guides/gemini-scheduled-actions) | put the time in your prompt and review the schedule gemini returns | gemini can prepare an 8 am digest as early as 7 am. fine for news, poor for live prices or scores.[^5] |\n| [grok bot](/guides/grok-tasks) | describe the routine in chat, then open **When to run** | if the hour is wrong, open **Settings**, then **Bot** and look at **Timezone**.[^6][^12] |"
+      "md": "**8 am is a target start time on eligible paid chatgpt plans. in gemini, it’s a delivery time.**[^1][^5]\n\n| app | where to set the time | what to expect |\n| --- | --- | --- |\n| [chatgpt](/guides/chatgpt-scheduled-tasks) | open **Scheduled** on the web and select **New task** | free offers a window such as morning. on eligible paid plans, chatgpt can schedule the start up to 5 minutes early or late. delivery can take longer.[^1] |\n| [gemini](/guides/gemini-scheduled-actions) | put the time in your prompt and review the schedule gemini returns | gemini can prepare an 8 am digest as early as 7 am. fine for news, poor for live prices or scores.[^5] |\n| [grok bot](/guides/grok-tasks) | describe the routine in chat, then open **When to run** | if the hour is wrong, open **Settings**, then **Bot** and look at **Timezone**.[^6][^12] |"
     },
     {
       "h": "when should i use a bot for a recurring job?",
@@ -174,21 +174,21 @@
     },
     {
       "h": "is there one app to schedule tasks across chatgpt, claude and gemini?",
-      "md": "**dusk bot does this.** give one bot chatgpt, another claude and another gemini, and each can have its own routines. say “summarise my inbox every weekday at 8” and the bot replies with a card showing the schedule and the next runs.[^8]\n\non your computer nothing runs while it sleeps. dusk cloud, from $20 a month, runs routines on time.[^8][^9] if all your work is in one ai, its built-in scheduler is simpler."
+      "md": "**dusk bot, the app we make, lets you pick a different ai for each bot.**[^17] use chatgpt for a morning brief and claude for a friday review. a routine can read another routine's latest report or start when it finishes.[^13]\n\nsay the brief needs to be ready before the review. if you schedule them both for 8 am, the review might read yesterday's brief. ask for the review to start when the brief finishes. if you only need a daily digest from one ai, its built-in scheduler is simpler."
     },
     {
       "h": "how do i schedule a routine in dusk bot?",
-      "md": "**ask for the routine in the bot's chat.** for a connected inbox, try “every weekday at 8 am, summarise my inbox here. leave the emails untouched.”\n\n1. read the next run times on the card. choose **Edit**, **Pause** or **Undo** there.\n2. open the routine in the bot's side panel and choose **Run now**.\n3. read the result in chat. the side panel keeps the recent runs.[^8]\n\n[dusk cloud](/pricing) wakes up for the routine when your computer is off.[^8] dusk cloud plus costs $20 a month for hosting.[^9] if the bot uses your ai subscription, each run still counts towards that plan's limits.[^14]"
+      "md": "**ask for the routine in the bot's chat.** for a connected inbox, try “every weekday at 8 am, summarise my inbox here. leave the emails untouched.”\n\n1. the bot replies with a schedule card. read the next run times. choose **Edit**, **Pause** or **Undo** there.\n2. open the routine in the bot's side panel and choose **Run now**.\n3. read the result in chat. the side panel keeps the recent runs.[^8]\n\n[dusk cloud](/pricing) wakes up for the routine when your computer is off.[^8] plus costs $20 a month for personal use. pro includes a work license at $50 a month.[^9] if the bot uses your ai subscription, each run still counts towards that plan's limits.[^14]"
     }
   ],
   "faq": [
     {
       "q": "are claude scheduled tasks free?",
-      "a": "no. claude includes scheduling on every paid plan, starting with pro at $20 a month.[^2][^3] chatgpt free suits a daily digest if any time in the morning will do.[^1]"
+      "a": "no. claude includes scheduling on every paid plan, starting with pro at {{plans.claude.pro.month}} a month.[^2][^3] chatgpt free suits a daily digest if any time in the morning will do.[^1]"
     },
     {
       "q": "can grok bot check a web page for changes every 5 minutes?",
-      "a": "no. grok bot can run a scheduled task every 5 minutes.[^6] its web page watcher looks for changes at most once every 15 minutes. you can watch up to 5 pages across all routines.[^13]"
+      "a": "no. grok bot can run a scheduled task every 5 minutes.[^6] its web page watcher looks for changes at most once every 15 minutes. you can watch up to 5 pages across all routines.[^6]"
     },
     {
       "q": "why did my scheduled task stop?",
@@ -196,44 +196,44 @@
     },
     {
       "q": "can a scheduled task send email without asking?",
-      "a": "yes, if you choose **Allow a daily amount** in dusk bot. a new bot starts on **Full access**. through connected apps, emails wait for your yes by default. messages, comments and posts can go out without asking, up to 25 a day.\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. this setting doesn't stop a bot clicking **Send** on a web page. for a first run, ask for drafts in chat."
+      "a": "yes. in dusk bot, **Allow a daily amount** can let emails go out without approval. a new bot starts on **Full access**. by default, gmail sends through composio wait for your yes. messages, comments and posts can go out without asking, up to 25 a day.\n\nchoose **Sending on your behalf**, then **Ask every time** for composio sends. don't rely on this for pasted app tokens or browser clicks. outlook's send draft, reply all and forward skip the email card. for a first run, ask for drafts in chat."
     }
   ],
   "sources": [
     {
       "label": "openai help: scheduled tasks",
       "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude help: scheduled tasks in cowork",
       "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude pricing",
       "url": "https://claude.com/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude code docs: cloud scheduled tasks",
       "url": "https://code.claude.com/docs/en/routines",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "google help: schedules in gemini apps",
       "url": "https://support.google.com/gemini/answer/16316416?hl=en",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot docs: routine triggers and limits",
-      "url": "https://docs.x.ai/grok-bot/routine-triggers.md",
-      "checked": "2026-12-28"
+      "url": "https://docs.grok.com/grok-bot/routine-triggers",
+      "checked": "2026-12-30"
     },
     {
       "label": "x subscription prices",
       "url": "https://docs.x.ai/x-subscription/pricing.md",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot docs: routines",
@@ -246,22 +246,21 @@
     {
       "label": "claude code docs: desktop scheduled tasks",
       "url": "https://code.claude.com/docs/en/desktop-scheduled-tasks",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude help on connecting google drive",
       "url": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot schedules and time zones",
       "url": "https://docs.grok.com/grok-bot/skills-routines-and-automations.md",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
-      "label": "grok bot limits on watching web pages",
-      "url": "https://docs.grok.com/grok-bot/routine-triggers",
-      "checked": "2026-12-28"
+      "label": "dusk bot 0.2.30 on late runs",
+      "url": "/changelog"
     },
     {
       "label": "dusk cloud and ai usage",
@@ -270,11 +269,15 @@
     {
       "label": "grok bot faq on browsing and memory",
       "url": "https://docs.x.ai/grok-bot/faq.md",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot memory",
       "url": "/docs/memory"
+    },
+    {
+      "label": "dusk bot docs on choosing a model for each bot",
+      "url": "/docs/bots"
     }
   ],
   "voice": 2,
@@ -282,5 +285,30 @@
     "id": "routines",
     "at": "last",
     "caption": "the top routine in this dusk bot demo reads the inbox every 2 hours. on a new install, ask the bot to look for new mail on a schedule."
-  }
+  },
+  "figures": [
+    {
+      "kind": "places",
+      "at": "how do i set up a scheduled task in claude?",
+      "h": "which proposals belong in monday's 8 am report?",
+      "items": [
+        {
+          "pic": "file",
+          "name": "friday, 7:59 am",
+          "text": "leave it out. it belonged in friday's report."
+        },
+        {
+          "pic": "parcel",
+          "name": "friday, 4 pm",
+          "text": "include it. a search for yesterday's files would miss it."
+        },
+        {
+          "pic": "clock",
+          "name": "monday, 8 am",
+          "text": "save it for tuesday. monday's window ends just before 8."
+        }
+      ],
+      "note": "this example uses the time the file arrived in the folder, in london time. a missing timestamp needs a second look."
+    }
+  ]
 }

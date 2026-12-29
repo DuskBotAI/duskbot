@@ -2,6 +2,11 @@ import { STORIES, ownAlt, ownHtml } from '../../seo/art/own-scenes.mjs';
 import { C } from '../../seo/art/stage.mjs';
 
 const covers = {
+  '/routines/shipping-labels-without-scans': ['where’s the first scan?', C.night],
+  '/routines/monthly-customer-churn': ['customer churn', C.ink, true],
+  '/routines/google-calendar-rsvp-check': ['who hasn’t replied?', C.paper],
+  '/routines/missing-job-runs': ['did the job run?', C.night, true],
+  '/vs/rakazo-vs-mausbot': ['rakazo vs mausbot', C.paper],
   '/guides/claude-code-modes': ['claude code modes', C.night],
   '/guides/codex-api-key': ['codex login or api key?', C.ink, true],
   '/guides/codex-automations': ['codex automations', C.paper],

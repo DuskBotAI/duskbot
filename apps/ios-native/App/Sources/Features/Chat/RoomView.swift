@@ -10,6 +10,10 @@ struct RoomView: View {
   let groupId: String
   @Environment(DuskSession.self) private var session
   @State private var messages: [WireMessage] = []
+  /// Every row held, the steps the room does not show included, and whether the place has older ones.
+  @State private var stored = MessagesPage(messages: [], hasMore: false, activeLeafId: nil)
+  @State private var position = ScrollPosition()
+  @State private var older = RoomOlderRows()
   @State private var loaded = false
   @State private var failed = false
   @State private var draft = ""
@@ -36,7 +40,7 @@ struct RoomView: View {
   var body: some View {
     ScrollViewReader { proxy in
       ScrollView {
-        // at most 60 messages, measured rather than estimated: the end of a tall reply is where the scroll says it is
+        // measured rather than estimated: the end of a tall reply is where the scroll says it is
         VStack(alignment: .leading, spacing: 0) {
           if !loaded && !failed && messages.isEmpty {
             ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
@@ -75,6 +79,23 @@ struct RoomView: View {
         .padding(.top, 8)
       }
       .defaultScrollAnchor(.bottom)
+      .scrollPosition($position)
+      .onScrollPhaseChange { _, phase in
+        older.finger = phase == .tracking || phase == .interacting || phase == .decelerating
+        if phase == .interacting { older.readerScrolled = true }
+      }
+      .onScrollGeometryChange(for: ChatScrollGeometry.self) { ChatScrollGeometry($0) } action: { old, now in
+        older.geometry = now
+        if now.offsetY != old.offsetY { older.movedAt = CACurrentMediaTime() }
+        if older.joining, now.contentHeight != old.contentHeight, old.fromBottom > 4 {
+          // rows joining above a reader leave the distance to the end as it was, so nothing on screen moves
+          var quiet = Transaction()
+          quiet.disablesAnimations = true
+          withTransaction(quiet) { position.scrollTo(y: old.offsetY + now.contentHeight - old.contentHeight + now.insetTop) }
+        } else if now.nearTop {
+          showOlder()
+        }
+      }
       .opacity(navigator.comingBack && !placed ? 0 : 1)
       .task {
         // a cold start drops the scrolls asked for in its first layout
@@ -135,7 +156,8 @@ struct RoomView: View {
     .onChange(of: session.phase) { if !loaded { Task { await load() } } }
     .onAppear {
       guard !loaded, let threadId = group?.threadId else { return }
-      messages = session.chat.keptRoom(threadId: threadId).filter { Self.shows($0) }
+      stored = MessagesPage(messages: session.chat.keptRoom(threadId: threadId), hasMore: true, activeLeafId: nil)
+      messages = stored.messages.filter(Self.shows)
     }
     .onAppear { if draft.isEmpty { draft = ComposerDrafts.shared.words(inRoom: groupId) } }
     .onChange(of: draft) { ComposerDrafts.shared.keep(draft, inRoom: groupId) }
@@ -165,14 +187,49 @@ struct RoomView: View {
       return
     }
     do throws(DuskError) {
-      let page = try await client.messages(threadId: threadId, limit: 60)
-      session.chat.keepRoom(threadId: threadId, page: page)
-      messages = page.messages.filter { Self.shows($0) }
+      let newest = try await client.messages(threadId: threadId, limit: 60)
+      session.chat.keepRoom(threadId: threadId, page: newest)
+      let page = await OlderRows.filling(newest, upTo: stored.messages, client: client, threadId: threadId)
+      stored = page.joined(onto: stored.messages, hasMore: stored.hasMore)
+      let shown = stored.messages.filter(Self.shows)
+      if shown.count < Self.fullScreen, stored.hasMore { await readOlder() } else { messages = shown }
       dropLanded()
       loaded = true
       failed = false
     } catch {
       failed = true
+    }
+  }
+
+  /// Messages a room needs before it fills a screen: its bots' steps can fill whole pages and are never shown.
+  static let fullScreen = 8
+
+  /// Reads the rows before the oldest one held, until some of them are messages the room shows.
+  private func readOlder() async {
+    guard !older.reading, let client = session.client, let threadId = group?.threadId, stored.hasMore, let oldest = stored.messages.first else { return }
+    older.reading = true
+    defer { older.reading = false }
+    let rows = await OlderRows.read(client: client, threadId: threadId, before: oldest.id, limit: 60, wanted: Self.fullScreen, draws: Self.shows)
+    if rows.error != nil { older.retryAt = Date().addingTimeInterval(2) }
+    while !older.still { try? await Task.sleep(for: .milliseconds(50)) }
+    // a newest page read meanwhile can reach further back than the row these came before
+    guard let index = stored.messages.firstIndex(where: { $0.id == oldest.id }) else { return }
+    if !rows.messages.isEmpty { stored.messages.replaceSubrange(..<index, with: rows.messages) }
+    if index == 0 || !rows.messages.isEmpty { stored.hasMore = rows.hasMore ?? stored.hasMore }
+    var quiet = Transaction()
+    quiet.disablesAnimations = true
+    older.joining = true
+    withTransaction(quiet) { messages = stored.messages.filter(Self.shows) }
+    await FrameSettle.wait()
+    older.joining = false
+  }
+
+  /// The messages before the oldest one shown join ahead of a reader on the way up.
+  private func showOlder() {
+    guard loaded, older.readerScrolled || !older.geometry.overflows, !older.reading, stored.hasMore, Date() >= older.retryAt else { return }
+    Task {
+      await readOlder()
+      if older.geometry.nearTop { showOlder() }
     }
   }
 
@@ -478,6 +535,21 @@ struct RoomView: View {
     Haptics.play(.medium)
     Task { try? await client.stopRoom(groupId: group.id, threadId: group.threadId) }
   }
+}
+
+/// A room's scroll as older messages join it, kept out of observation so scrolling never redraws the room.
+private final class RoomOlderRows {
+  var geometry = ChatScrollGeometry()
+  var readerScrolled = false
+  /// A finger or its fling moves the column.
+  var finger = false
+  var movedAt: CFTimeInterval = 0
+  var reading = false
+  var joining = false
+  var retryAt = Date.distantPast
+  /// Nothing moves the column. A slow drag reports no phase until it ends, and an animated scroll with nowhere to go
+  /// never reports its end (iOS 27.2), so the column's own moves count.
+  var still: Bool { !finger && CACurrentMediaTime() - movedAt > 0.15 }
 }
 
 /// Who is in a room: rename it, and switch bots in or out. The room keeps at least one member, and the place may hold a

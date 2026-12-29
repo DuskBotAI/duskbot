@@ -182,7 +182,7 @@ public final class ChatStore {
         let done = Task.detached(priority: .userInitiated) {
           let rows = HeldRows.read(cache, thread: thread, botId: botId)
           read.finish(rows)
-          if let rows, let prepare { await prepare(Array(rows.page.messages.suffix(30))) }
+          if let rows, let prepare { await prepare(Self.drawn(rows.page.messages)) }
         }
         reading = Task {
           await done.value
@@ -221,18 +221,19 @@ public final class ChatStore {
       let bot = try await client.openThread(botId: botId, threadId: thread)
       guard token == openToken else { return }
       let page = MessagesPage(messages: bot.messages ?? [], hasMore: bot.hasMore ?? false, activeLeafId: bot.activeLeafId)
-      if let prepare { await prepare(Array(page.messages.suffix(30))) }
+      if let prepare { await prepare(Self.drawn(page.messages)) }
       guard token == openToken else { return }
       heldRead = nil
       home?.replace(bot)
       let local = messages.filter { $0.id.hasPrefix(Self.localPrefix) }
-      load(page: page)
+      load(page: page.joined(onto: messages.filter { !$0.id.hasPrefix(Self.localPrefix) }, hasMore: hasMore))
       for stored in page.messages where stored.isUser { if let sendId = stored.sendId { settle(sendId) } }
       for message in local where !messages.contains(where: { $0.sendId == message.sendId }) { messages.append(message) }
       historyMissing = false
       cache?.saveThread(thread, page: page)
       showHeld()
       DuskPerf.mark("chat.fetched rows=\(page.messages.count)")
+      if hasMore, visibleMessages.count < Self.fullScreen { await loadOlder(limit: 200, showing: Self.fullScreen) }
     } catch {
       guard token == openToken else { return }
       self.error = error
@@ -371,10 +372,12 @@ public final class ChatStore {
     guard let client, let threadId else { return }
     let token = openToken
     do throws(DuskError) {
-      let page = try await client.messages(threadId: threadId, limit: 200)
+      var page = try await client.messages(threadId: threadId, limit: 200)
+      guard token == openToken else { return }
+      page = await OlderRows.filling(page, upTo: messages, client: client, threadId: threadId)
       guard token == openToken else { return }
       let local = messages.filter { $0.id.hasPrefix(Self.localPrefix) }
-      load(page: page)
+      load(page: page.joined(onto: messages.filter { !$0.id.hasPrefix(Self.localPrefix) }, hasMore: hasMore))
       for stored in page.messages where stored.isUser { if let sendId = stored.sendId { settle(sendId) } }
       for message in local where !messages.contains(where: { $0.sendId == message.sendId }) { messages.append(message) }
     } catch {
@@ -386,21 +389,30 @@ public final class ChatStore {
   public func keptRoom(threadId: String) -> [WireMessage] { cache?.loadThread(threadId)?.messages ?? [] }
   public func keepRoom(threadId: String, page: MessagesPage) { cache?.saveThread(threadId, page: page) }
 
-  /// Loads the page before the oldest loaded row.
-  public func loadOlder(limit: Int = 50) async {
+  /// Loads the page before the oldest loaded row, and the ones before that until `wanted` of the new rows are ones the
+  /// chat draws.
+  public func loadOlder(limit: Int = 50, showing wanted: Int = 0) async {
     guard let client, let threadId, hasMore, !isLoadingOlder, let oldest = messages.first(where: { !$0.id.hasPrefix(Self.localPrefix) }) else { return }
     let token = openToken
     isLoadingOlder = true
-    defer { isLoadingOlder = false }
-    do throws(DuskError) {
-      let page = try await client.messages(threadId: threadId, limit: limit, before: oldest.id)
-      guard token == openToken else { return }
-      let known = Set(messages.map(\.id))
-      messages.insert(contentsOf: page.messages.filter { !known.contains($0.id) }, at: 0)
-      hasMore = page.hasMore
-    } catch {
-      self.error = error
-    }
+    defer { if token == openToken { isLoadingOlder = false } }
+    let bot = botId ?? ""
+    let older = await OlderRows.read(client: client, threadId: threadId, before: oldest.id, limit: limit, wanted: wanted) { !ChatRowFilter.isHidden($0, botId: bot) }
+    guard token == openToken else { return }
+    if !older.messages.isEmpty, let prepare { await prepare(Self.drawn(older.messages)) }
+    guard token == openToken else { return }
+    let known = Set(messages.map(\.id))
+    messages.insert(contentsOf: older.messages.filter { !known.contains($0.id) }, at: 0)
+    if let more = older.hasMore { hasMore = more }
+    if let failure = older.error { error = failure }
+  }
+
+  /// Rows a page needs before it fills a screen: a bot's long run can fill a whole page with steps the chat hides.
+  static let fullScreen = 8
+
+  /// The newest rows of a page that carry words to parse; a long run of steps between them has none.
+  static func drawn(_ messages: [WireMessage]) -> [WireMessage] {
+    Array(messages.filter { $0.kind != "activity" }.suffix(30))
   }
 
   /// Shows a thread from a page already in hand (tests, previews, a cached transcript).
@@ -801,8 +813,8 @@ public final class ChatStore {
           if !older.isEmpty { hasMore = page.hasMore }
         } else {
           var tries = 0
-          while !messages.contains(where: { $0.id == messageId }), hasMore, tries < 10, token == openToken {
-            await loadOlder(limit: 200)
+          while !messages.contains(where: { $0.id == messageId }), hasMore, tries < 50, token == openToken {
+            if isLoadingOlder { try? await Task.sleep(for: .milliseconds(100)) } else { await loadOlder(limit: 200) }
             tries += 1
           }
         }

@@ -297,6 +297,10 @@ final class FrameSettle: NSObject {
     settle.link = link
   }
 
+  static func wait() async {
+    await withCheckedContinuation { done in after { done.resume() } }
+  }
+
   @objc private func tick(_ link: CADisplayLink) {
     frames += 1
     let interval = link.targetTimestamp - link.timestamp

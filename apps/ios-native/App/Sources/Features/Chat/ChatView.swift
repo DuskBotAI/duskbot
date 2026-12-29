@@ -35,6 +35,8 @@ struct ChatView: View {
   }
   /// The oldest row in the stack; rows that arrive later are always added below it.
   @State private var firstShownId: String?
+  /// History above the oldest row in the stack, held or still at the place: it has its spinner's room.
+  @State private var olderWaits = false
   @State private var opened = false
   @State private var readerScrolled = false
   @State private var timeReveal = TimeReveal()
@@ -72,6 +74,8 @@ struct ChatView: View {
 
   /// Rows added to the stack per step back through the history.
   static let rowsPerPage = 30
+  /// Rows kept ready above the window; with fewer, the place is asked for more.
+  static let rowsAhead = 8
   static let bottomPadding: CGFloat = 24
   static let topPadding: CGFloat = 8
   /// Room the jump disc takes over the end of the transcript (its 32pt disc 14pt up its touch frame, 8pt over the
@@ -97,8 +101,8 @@ struct ChatView: View {
       // the column measures every row it holds, so a streaming reply grows from exact heights instead of lazy
       // estimates that shift it; older rows join it a page at a time as the reader nears the top
       VStack(spacing: 0) {
-        if (session.chat.hasMore || shown.count < transcript.rows.count) && !transcript.rows.isEmpty {
-          OlderRowsSentinel(loading: session.chat.isLoadingOlder) { showOlder() }
+        if olderWaits {
+          OlderRowsSpinner(loading: session.chat.isLoadingOlder)
         }
         VStack(spacing: 0) {
           ForEach(shown) { row in
@@ -165,12 +169,21 @@ struct ChatView: View {
     }
     .onScrollGeometryChange(for: ChatScrollGeometry.self) { ChatScrollGeometry($0) } action: { old, now in
       scroll.geometry = now
+      if now.offsetY != old.offsetY { scroll.movedAt = CACurrentMediaTime() }
       if now.overflows != overflowing { overflowing = now.overflows }
       if !measured, now.insetTop > 0, !transcript.rows.isEmpty {
         measured = true
         if navigator.comingBack { putInPlace() }
       }
       if now.width > 0 { flight.columnWidth = now.width }
+      if scroll.joiningAbove, now.contentHeight != old.contentHeight, !following {
+        // rows joining above a reader leave the distance to the end as it was, so nothing on screen moves
+        var quiet = Transaction()
+        quiet.disablesAnimations = true
+        withTransaction(quiet) { position.scrollTo(y: old.offsetY + now.contentHeight - old.contentHeight + now.insetTop) }
+        return
+      }
+      if now.nearTop { showOlder() }
       // the column moved to keep a change in view: the rows are drawn back where they were, then eased up; a reader
       // brought down from far up rises the last screen of the way
       if let from = liftFrom.offsetY {
@@ -279,6 +292,7 @@ struct ChatView: View {
       session.reportPresence()
       if applied.matches(session.chat) { restoreReadMark() } else { apply() }
       opened = true
+      showOlder()
       if let id = navigator.focusMessageId {
         navigator.focusMessageId = nil
         focus.request = id
@@ -287,6 +301,9 @@ struct ChatView: View {
     }
     .onChange(of: session.chat.messages) { apply() }
     .onChange(of: session.chat.activeLeafId) { apply() }
+    .onChange(of: session.isLive) { _, live in
+      if live, scroll.geometry.nearTop { showOlder() }
+    }
     .onChange(of: session.chat.threadId) { old, _ in
       saveReadMark(thread: old)
       flight.settle()
@@ -491,6 +508,7 @@ struct ChatView: View {
       quiet.disablesAnimations = true
       withTransaction(quiet) { transcript.commit(change) }
     }
+    if !scroll.joiningOlder { showOlderRoom() }
     DuskPerf.mark("chat.apply rows=\(transcript.rows.count)")
     if change.sent { DuskPerf.mark("send.row") }
     fillFirstPageWhenStill()
@@ -716,31 +734,50 @@ struct ChatView: View {
     }
   }
 
-  /// Shows the next page of held rows, or loads the page before the oldest one; while reading back, the row that was
-  /// on top stays where it was.
+  private func showOlderRoom() {
+    let waits = !transcript.rows.isEmpty && (session.chat.hasMore || shownStart > 0)
+    if waits != olderWaits { olderWaits = waits }
+  }
+
+  /// Shows the next page of held rows, or loads the page before the oldest one, ahead of a reader on the way up. What is
+  /// on screen stays where it is.
   private func showOlder() {
     // the first page lands with the top in view for a moment; only a reader who scrolled up, or a column that does
     // not fill the screen, asks for more
-    guard readerScrolled || (opened && !scroll.geometry.overflows) else { return }
+    guard readerScrolled || (opened && !scroll.geometry.overflows), !scroll.joiningOlder, let thread = session.chat.threadId else { return }
     let start = shownStart
-    let anchor = transcript.rows.indices.contains(start) ? transcript.rows[start].id : nil
+    guard transcript.rows.indices.contains(start), start > 0 || session.chat.hasMore, Date() >= scroll.olderRetryAt else { return }
+    let anchor = transcript.rows[start].id
+    // a page that arrives in the middle of a fling waits above the window until the column rests
+    firstShownId = anchor
+    scroll.joiningOlder = true
     Task {
-      if start == 0 {
-        await session.chat.loadOlder()
+      var joined = false
+      defer { if !joined { scroll.joiningOlder = false } }
+      if start < Self.rowsAhead, session.chat.hasMore {
+        await session.chat.loadOlder(showing: Self.rowsAhead - start)
+        guard thread == session.chat.threadId else { return }
         apply()
       }
       // the rows join in one layout pass that holds the main thread: never while the reader drags or flings the
       // column, nor while the keyboard moves
-      while userScrolling || keyboardMoving {
+      while userScrolling || !scroll.still || keyboardMoving {
         try? await Task.sleep(for: .milliseconds(50))
       }
-      guard let anchor, let index = transcript.rows.firstIndex(where: { $0.id == anchor }) else { return }
-      firstShownId = transcript.rows[max(0, index - Self.rowsPerPage)].id
-      if !following {
-        var quiet = Transaction()
-        quiet.disablesAnimations = true
-        withTransaction(quiet) { position.scrollTo(id: anchor, anchor: .top) }
+      guard thread == session.chat.threadId, firstShownId == anchor, let index = transcript.rows.firstIndex(where: { $0.id == anchor }) else { return }
+      joined = true
+      if index == 0 { scroll.olderRetryAt = Date().addingTimeInterval(2) }
+      var quiet = Transaction()
+      quiet.disablesAnimations = true
+      withTransaction(quiet) {
+        scroll.joiningAbove = true
+        firstShownId = transcript.rows[max(0, index - Self.rowsPerPage)].id
+        showOlderRoom()
       }
+      await FrameSettle.wait()
+      scroll.joiningAbove = false
+      scroll.joiningOlder = false
+      if scroll.geometry.nearTop { showOlder() }
     }
   }
 }
@@ -800,8 +837,18 @@ final class ChatScrollBox {
   var keyboardUntil: CFTimeInterval = 0
   /// Where the keyboard's last move ended.
   var keyboardFrame: CGRect?
+  /// Older rows are being read or are about to join the column.
+  var joiningOlder = false
+  /// Older rows are joining the column above the reader.
+  var joiningAbove = false
+  /// When a page that did not come may be asked for again.
+  var olderRetryAt = Date.distantPast
   /// Nothing moves the column: no finger, no fling, no animated scroll.
   var atRest = true
+  /// When the column last moved: a slow drag reports no phase until it ends, and an animated scroll with nowhere to go
+  /// never reports its end (iOS 27.2).
+  var movedAt: CFTimeInterval = 0
+  var still: Bool { CACurrentMediaTime() - movedAt > 0.15 }
 }
 
 /// How far the transcript sits from its end.
@@ -814,6 +861,8 @@ struct ChatScrollGeometry: Equatable {
   var width: CGFloat = 0
 
   var overflows: Bool { contentHeight > visibleHeight + 1 }
+  /// Within three screens of the oldest row: older ones are asked for before the reader gets to it.
+  var nearTop: Bool { offsetY + insetTop < visibleHeight * 3 }
 
   init() {}
 
@@ -948,10 +997,9 @@ private struct ChatSkeleton: View {
   }
 }
 
-/// Asks for older rows when the top of the loaded transcript comes into view.
-private struct OlderRowsSentinel: View {
+/// Room above the oldest row while more history waits, with a spinner while it is read.
+private struct OlderRowsSpinner: View {
   let loading: Bool
-  let load: () -> Void
 
   var body: some View {
     ProgressView()
@@ -959,7 +1007,6 @@ private struct OlderRowsSentinel: View {
       .opacity(loading ? 1 : 0)
       .frame(maxWidth: .infinity)
       .frame(height: 44)
-      .onScrollVisibilityChange(threshold: 0.01) { visible in if visible { load() } }
   }
 }
 

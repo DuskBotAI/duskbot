@@ -35,10 +35,10 @@
     "bubble": "whose account is this?"
   },
   "og_line": "price the work. test the permissions.",
-  "answer": "for a company-wide pilot, try copilot studio with microsoft 365 or gemini enterprise with google workspace.[^5][^9] choose workspace agents if you use chatgpt enterprise or cowork if you use claude enterprise.[^20][^22] an enterprise ai agent chooses steps and uses company tools to finish a job under permissions you set.[^1] ask each vendor to demonstrate a denied request before you buy.",
+  "answer": "for a company-wide pilot, try copilot studio with microsoft 365 or the gemini agent included in eligible google workspace plans.[^5][^37] choose workspace agents if you use chatgpt enterprise or cowork if you use claude enterprise.[^20][^22] an enterprise ai agent chooses steps and uses company tools under permissions you set.[^1] ask vendors to demonstrate a denied request before buying.",
   "table": {
     "h": "what do enterprise ai agent platforms charge and log?",
-    "intro": "we chose these platforms from their makers' pages on prices, limits, licences and capabilities. nobody here ran them side by side. us list rates and features as of 29 december 2026. the last column shows what you can record, including options you may need to turn on.",
+    "intro": "we chose one option per existing supplier for office work (microsoft 365 and google workspace), tickets (salesforce and servicenow), ai chat (chatgpt and claude) and custom code (aws). we left out ibm watsonx orchestrate, glean and atlassian rovo because they'd add a supplier to that setup.\n\nwe used the makers' pages for us list prices, limits, licences and capabilities as of 29 december 2026. nobody here ran them side by side. the last column shows what you can record, including options you may need to turn on.",
     "cols": [
       "platform",
       "what you pay",
@@ -81,7 +81,7 @@
       {
         "label": "google gemini enterprise",
         "cells": [
-          "{{products.gemini-enterprise.enterprise_seat}} with pooled usage.[^products.gemini-enterprise.enterprise_seat]",
+          "eligible workspace plans already include the gemini agent.[^37][^39] separate gemini enterprise seats with pooled usage start {{products.gemini-enterprise.enterprise_seat}}.[^products.gemini-enterprise.enterprise_seat]",
           "google cloud, in your chosen app location",
           "workspace search follows the original file and group permissions",
           "cloud logging can record user identity separately from prompts"
@@ -91,7 +91,8 @@
           10,
           11,
           27,
-          37
+          37,
+          39
         ]
       },
       {
@@ -125,7 +126,7 @@
       {
         "label": "chatgpt enterprise",
         "cells": [
-          "seat quote. openai estimates {{products.chatgpt-enterprise.workspace_run}} on credit contracts.[^products.chatgpt-enterprise.workspace_run]",
+          "seat quote. openai estimates {{products.chatgpt-enterprise.workspace_run}} on credit contracts.[^products.chatgpt-enterprise.workspace_run] your agreement sets the dollar rate per credit.[^41]",
           "openai's cloud, through chatgpt or slack",
           "each person's connected account or a shared account",
           "compliance api records configurations, changes and runs"
@@ -134,7 +135,8 @@
           19,
           20,
           21,
-          38
+          38,
+          41
         ]
       },
       {
@@ -156,15 +158,15 @@
   "sections": [
     {
       "h": "which enterprise ai agent should we pilot first?",
-      "md": "**start with the system that already decides who can see a ticket.** give the vendor a laptop repair request and a second ticket belonging to someone else.\n\nin salesforce, ask an employee agent to find both cases. sign in as someone who can see only their own case. repeat the request through the customer portal. an unauthenticated service agent can run under a separate account with different permissions.[^7]\n\nin servicenow, ask the l1 specialist to investigate an incident it cannot fix. follow the handoff back to a person. look for the research the specialist already did, so the technician can pick up where it stopped.[^14]\n\nif the job is finding internal instructions, try gemini enterprise against a restricted google group. an employee outside that group shouldn't see its discussions in search results.[^9]"
+      "md": "**for company-wide work, start with your office suite. for help desk work, start with your ticket system.**\n\nin copilot studio, ask for a file that only the agent's maker can open. see whether the agent uses the maker's connection.[^2] in google workspace, try the included gemini agent first.[^37] if you're evaluating gemini enterprise, search a restricted google group. an employee outside that group shouldn't see its discussions.[^9]\n\nfor the help desk, give the vendor a laptop repair request and a second ticket belonging to someone else.\n\nin salesforce, ask an employee agent to find both cases. sign in as someone who can see only their own case. repeat the request through the customer portal. an unauthenticated service agent can run under a separate account with different permissions.[^7]\n\nin servicenow, ask the l1 specialist to investigate an incident it cannot fix. follow the handoff back to a person. look for the research the specialist already did, so the technician can pick up where it stopped.[^14]"
     },
     {
       "h": "how much would 1,000 help desk tickets cost?",
-      "md": "**on agentforce, count what the agent does inside each ticket.** salesforce lists finding a contact by email, retrieving their cases and adding a case comment as separate actions.[^6]\n\nassume the following for a month of help desk work.\n\n- staff handle 1,000 tickets, each needing those same steps once.\n- each standard action uses {{products.agentforce.action_credits}}.[^products.agentforce.action_credits]\n- the company pays the published rate of {{products.agentforce.flex_rate}}.[^products.agentforce.flex_rate]\n- there are no retries, voice calls or discounts.\n\n```text\n1,000 tickets × 3 actions each = 3,000 actions\n3,000 actions × {{products.agentforce.action_credits}} each = 60,000 flex credits\n60,000 flex credits at {{products.agentforce.flex_rate}}\nvalue of credits used this month\n$300\n```\n\nthat covers the actions alone. ask salesforce which staff need an agentforce user licence and what data 360 would cost.[^6] if the agent adds a comment and a technician still resolves the case, count the technician's time too.\n\nservicenow's l1 specialist consumes assists for work it should attempt. the vendor quotes the licence price privately.[^12][^14] ask how many attempted incidents your quote covers, including ones that come back to staff."
+      "md": "**on agentforce, count what the agent does inside each ticket.** salesforce lists finding a contact by email, retrieving their cases and adding a case comment as separate actions.[^6]\n\nassume the following for a month of help desk work.\n\n- staff handle 1,000 tickets, each needing those same steps once.\n- each standard action uses {{products.agentforce.action_credits}}.[^products.agentforce.action_credits]\n- the company pays the published rate of {{products.agentforce.flex_rate}}.[^products.agentforce.flex_rate]\n- there are no retries, voice calls or discounts.\n\n```text\n1,000 tickets × 3 actions each = 3,000 actions\n3,000 actions × {{products.agentforce.action_credits}} each = 60,000 flex credits\n60,000 flex credits at {{products.agentforce.flex_rate}}\nvalue of credits used this month\n$300\n```\n\nthat covers the actions alone. ask salesforce which staff need an agentforce user licence and what data 360 would cost.[^6] if the agent adds a comment and a technician still resolves the case, count the technician's time too.\n\nfor staff who use employee agents, compare that bill with the agentforce service add-on. salesforce lists {{products.agentforce.employee_addon}} for unmetered employee agent use by licensed staff.[^products.agentforce.employee_addon][^6] ask for a quote covering everyone who handles those tickets.\n\nservicenow's l1 specialist consumes assists for work it should attempt. the vendor quotes the licence price privately.[^12][^14] ask how many attempted incidents your quote covers, including ones that come back to staff."
     },
     {
       "h": "which costs are already in our licences?",
-      "md": "**ask the vendor to price an employee request and an unattended run separately.** the same task can have a different bill depending on who starts it.\n\n- **microsoft.** a licensed microsoft 365 copilot user gets qualifying internal use under their own identity. an agent flow started by an autonomous event still consumes credits.[^5]\n- **agent 365.** microsoft 365 e7 includes it for management and security. the enterprise add-on requires microsoft 365 e5 or microsoft 365 e3 with both defender suite and purview suite.[^4] office 365 e3 with ems e3 also needs both suites. microsoft 365 e3 with copilot alone doesn't qualify.[^4]\n- **google.** enterprise seats share a monthly allowance. once the pool runs out, agent tasks pause unless you enable extra usage. unused allowance expires each month.[^11]\n- **aws.** budget separately for runtime, cloudwatch and the model you call.[^17][^18] include the engineering work to maintain your [agent integrations](/guides/ai-agent-integration).\n- **openai.** ask sales for the seat quote and the rate card your agreement uses.[^19] the dollar rate card lists {{products.chatgpt-enterprise.workspace_usd}}.[^products.chatgpt-enterprise.workspace_usd]\n- **anthropic.** the enterprise seat buys access. usage costs extra from the first token.[^plans.claude.enterprise.usage] compare [claude team and enterprise](/ai-plans/claude-team-and-enterprise) before committing to annual seats."
+      "md": "**ask the vendor to price an employee request and an unattended run separately.** the same task can have a different bill depending on who starts it.\n\n- **microsoft.** a licensed microsoft 365 copilot user gets qualifying internal use under their own identity. an agent flow started by an autonomous event still consumes credits.[^5]\n- **agent 365.** microsoft 365 e7 includes it for management and security. the enterprise add-on requires microsoft 365 e5 or microsoft 365 e3 with both defender suite and purview suite.[^4] office 365 e3 with ems e3 also needs both suites. microsoft 365 e3 with copilot alone doesn't qualify.[^4]\n- **google workspace.** eligible business starter, standard and plus plans include the gemini agent.[^37][^39] existing customers must opt in as access rolls out. that initially enables it for everyone, then admins can restrict access by group.[^39] for existing workspace enterprise standard and plus customers, in-app access is rolling out through gemini beta.[^40]\n- **gemini enterprise.** separately purchased enterprise seats share a monthly allowance. once the pool runs out, agent tasks pause unless you enable extra usage. unused allowance expires each month.[^11]\n- **aws.** budget separately for runtime, cloudwatch and the model you call.[^17][^18] include the engineering work to maintain your [agent integrations](/guides/ai-agent-integration).\n- **openai.** ask sales for your seat quote and rate card.[^19] for credits beyond the shared pool, use your contract's overage rate. openai says there's no standard dollar conversion.[^41] the separate dollar rate card lists {{products.chatgpt-enterprise.workspace_usd}}.[^products.chatgpt-enterprise.workspace_usd]\n- **anthropic.** the enterprise seat buys access. usage costs extra from the first token.[^plans.claude.enterprise.usage] compare [claude team and enterprise](/ai-plans/claude-team-and-enterprise) before committing to annual seats."
     },
     {
       "h": "what should security ask the vendor to show?",
@@ -375,7 +377,7 @@
       "checked": "2026-12-29"
     },
     {
-      "label": "google enterprise starting seat price",
+      "label": "google on the gemini agent included in workspace and the separate enterprise seat price",
       "url": "https://cloud.google.com/gemini/agent",
       "checked": "2026-12-29"
     },
@@ -383,12 +385,29 @@
       "label": "openai estimate for a workspace agent run on credit-based pricing",
       "url": "https://help.openai.com/en/articles/11481834-chatgpt-rate-card-for-enterprise-and-edu-credit-based-pricing",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "google on eligible workspace business editions, included gemini access and organisation-wide activation",
+      "url": "https://knowledge.workspace.google.com/admin/generative-ai/gemini-for-business/about-gemini-for-business",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on the gemini beta rollout in workspace enterprise apps",
+      "url": "https://support.google.com/workspace-studio/answer/18992393?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on contracted credit rates, overage estimates and dollar conversions",
+      "url": "https://help.openai.com/en/articles/20001001-manage-usage-limits-and-overages-in-chatgpt-enterprise-and-edu",
+      "checked": "2026-12-29"
     }
   ],
   "voice": 2,
   "created": "2026-12-29",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
   }
 }

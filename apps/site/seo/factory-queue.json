@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 108,
+ "ready": 116,
  "pages": [
   {
    "order": 1,
@@ -6631,7 +6631,7 @@
    "search": "no-code ai agent builder",
    "volume": 5400,
    "difficulty": 18,
-   "ready": false,
+   "ready": true,
    "also": [
     "no code ai agent builder",
     "no-code ai agent platforms 880/5",
@@ -6640,7 +6640,8 @@
     "free ai agent builder"
    ],
    "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table by what the reader wants to build (a chat agent on a website, an inbox helper, a workflow across apps, something inside microsoft or google): lindy, gumloop, zapier agents, n8n, relevance ai, microsoft copilot studio, make, mindstudio or others whose own pages you read today; for each the free allowance, first paid price, what one unit (credit, task, run) really buys, and the catch. a worked sum for one job run 20 times a workday on each unit system where the maker publishes the rate. what \"no-code\" still asks of you (connecting accounts, writing instructions, testing). how to build a first one in general steps that work in any of them. when you do not need a builder at all, because a normal assistant with scheduled tasks does it. say plainly who writes the usual lists: builders ranking themselves; and say the same of us.",
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 152,
@@ -6651,7 +6652,7 @@
    "search": "open source ai coding agent",
    "volume": 5400,
    "difficulty": 12,
-   "ready": false,
+   "ready": true,
    "also": [
     "best open source ai coding agent",
     "open source ai coding assistant",
@@ -6660,7 +6661,8 @@
     "open source cursor alternative"
    ],
    "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table: opencode, codex cli, cline, kilo code, aider, goose, pi, qwen code, openhands (read its repo today): licence, last release and its date, where it runs, which plans or local models it takes, what it does without asking. say which are dead or closing (roo code archived, continue read-only, cline accounts winding down after the replit news) and what still works. a pick per situation: terminal, vs code, jetbrains, fully offline, your chatgpt plan. install command for each pick, exactly from its readme. how to tell open source from \"open repo\" (claude code and copilot cli are not). the privacy point: open source tool, closed model, where the code goes. a local model setup in a few lines (ollama or lm studio) with the honest limit.",
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 153,
@@ -6671,7 +6673,7 @@
    "search": "enterprise ai agent",
    "volume": 2900,
    "difficulty": 7,
-   "ready": false,
+   "ready": true,
    "also": [
     "enterprise ai agents",
     "enterprise ai agent platform",
@@ -6679,7 +6681,8 @@
     "best enterprise ai agents"
    ],
    "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table of the real choices (microsoft copilot studio with agent 365, salesforce agentforce, google gemini enterprise, servicenow, aws bedrock agentcore, chatgpt enterprise, claude enterprise): how each charges in its own unit (credit, conversation, action, seat) with the published number, where the agent runs, how identity and permissions work, what gets logged. one worked sum for a clear example of a help desk job at published rates, or say which vendors publish none. the questions for the security review (whose identity does it act as, what can it write to, what is logged, how is it switched off, data residency, training). a pilot plan with a stop rule. gartner's or another named study's figure on cancelled projects only if you open the original page.",
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 154,
@@ -6690,7 +6693,7 @@
    "search": "ai agent platforms",
    "volume": 2400,
    "difficulty": 12,
-   "ready": false,
+   "ready": true,
    "also": [
     "best ai agent platforms",
     "ai agent platform",
@@ -6698,7 +6701,8 @@
     "top ai agent platforms"
    ],
    "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. sort the market into kinds first (ready-made agents you just use; no-code builders; developer frameworks and their hosting; company suites; self-hosted open source), one decision table from \"who runs it and who builds it\" to the kind to look at, then two or three named examples per kind with one published price or licence each and one real limit each. what you are locked into with each kind (prompts, connections, history: what can be exported). which kinds need a developer. what to try first for free. links to our deeper page for each kind.",
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 155,
@@ -6709,7 +6713,7 @@
    "search": "ai marketing agent",
    "volume": 2400,
    "difficulty": 19,
-   "ready": false,
+   "ready": true,
    "also": [
     "ai marketing agents",
     "ai agents for marketing",
@@ -6717,7 +6721,8 @@
     "best ai marketing agent"
    ],
    "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table by job (research and competitor watching, drafting posts and newsletters, ads, seo, email campaigns, reporting) naming tools that do that job today with price and what still needs a person: for example hubspot breeze, canva, jasper, google ads or meta ads built-in agents, sintra, relevance ai, general assistants like chatgpt and claude. for each: can it publish or spend money by itself, and how to stop that. a week with one agent: what it does on which day. a copyable brief to give any agent for a monday competitor and numbers report. the rules that bite: disclosure of ai content on ad platforms, email consent, and google's stance on mass-made pages, each from the rule maker's own page.",
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 156,
@@ -6728,7 +6733,7 @@
    "search": "how to build an ai agent",
    "volume": 1900,
    "difficulty": 23,
-   "ready": false,
+   "ready": true,
    "also": [
     "how to build ai agents",
     "build an ai agent",
@@ -6737,7 +6742,8 @@
     "building ai agents for beginners"
    ],
    "must_have": "a choice in the first lines: no code (instructions, a connected app and a schedule in an assistant you have) or code. then the smallest useful agent in python: a loop, one harmless tool (read files in one folder), a step limit; complete and copyable, following the current openai or anthropic sdk docs you open today (cite them), with the install command and the environment variable name for the key. every line must be real api use, no pseudo code; keep it under 45 lines in one code block in a section. say what each part does. then: how to add one tool safely, how to test it with ten saved cases, how to cap cost, and the mistakes that sink first agents (too many tools, no stop rule, no log, write access on day one). a small table of frameworks (openai agents sdk, claude agent sdk, langgraph, google adk, pydantic ai) with licence, language and when to pick it. never say the script was run.",
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 157,
@@ -6982,7 +6988,48 @@
    "must_have": "answer first: today's agents mostly improve by saving notes, skills and better instructions, not by retraining the model. table: what changes (memory notes, skills or playbooks, prompts, code, model weights), named real example with docs opened today (hermes agent creating skills, openclaw memory or dreaming, claude skills or memory, darwin goedel machine or alphaevolve as research), who approves the change, how it goes wrong. how to set up a safe loop by hand: keep ten test jobs, write the lesson, let the agent propose a change, compare before and after, keep or undo; with a copyable lesson template and prompt. memory poisoning and drift: why an unchecked note repeats a mistake forever, and the fix. what research has and has not shown, exact claims and dates. what \"recursive self-improvement\" means and why it is not this.",
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 169,
+   "page": "/guides/ai-agent-integration",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-agent-integration.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agent integration",
+   "volume": 1000,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "ai agent integrations",
+    "ai agent integration platform",
+    "integrating ai agents",
+    "connect ai agent to apps"
+   ],
+   "must_have": "the four ways to connect an agent to an app (ready-made connector in the assistant, an mcp server, an integration platform such as composio, zapier mcp, merge or paragon, and writing a direct api call as a tool) in a decision table: who sets it up, who holds the login token, what it costs (published prices), what breaks. exact menu path for adding a connector in claude and chatgpt and one real command for adding an mcp server in claude code (from docs). the safety part: read only first, one account per agent, scopes, what an agent can delete, prompt injection from the content of the app, how to revoke access at google and microsoft. a checklist for testing one integration before it touches real records. what goes wrong: expired tokens, rate limits, duplicate writes, and the fix for each.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 170,
+   "page": "/guides/best-ai-for-powerpoint",
+   "type": "guide",
+   "record": "seo/pages/guide/best-ai-for-powerpoint.json",
+   "cluster": "ai agents and best lists",
+   "search": "best ai for powerpoint",
+   "volume": 880,
+   "difficulty": 22,
+   "ready": true,
+   "also": [
+    "ai for powerpoint",
+    "best ai for making powerpoint presentations",
+    "ai powerpoint generator",
+    "best ai presentation maker",
+    "free ai for powerpoint"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. answer by situation: in powerpoint with your template (copilot in powerpoint, claude for powerpoint), from a document to a first draft (chatgpt, claude, gemini, notebook slide decks), web-first makers that export (gamma, beautiful.ai, canva, plus ai). table: does it give native editable text and charts in .pptx, does it keep your template, price, free allowance, limits. exact prompt that gives a decent outline first and slides second. the export trap: slides that come out as pictures; how to test it in ten seconds (click the title). what to fix by hand. speaker notes and sources. data privacy for a confidential deck.",
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 119
+ "written": 121
 }

@@ -35,23 +35,35 @@
     "bubble": "did i approve that?"
   },
   "og_line": "a week of drafts you can review.",
-  "answer": "for a small team, choose sintra to watch competitors and report on campaign results every monday.[^1] use its weekly social media manager for posts that wait for your approval. a custom automation can skip that step if you tell it to schedule posts.[^2] as of 29 december 2026, sintra costs {{products.sintra.monthly}}.[^products.sintra.monthly]",
+  "answer": "start with chatgpt's {{plans.chatgpt.free.month}} monthly plan to watch competitors' public offers each week.[^12][^plans.chatgpt.free.month] choose sintra for monday reports that pull campaign results from a connected spreadsheet.[^1] as of 29 december 2026, sintra costs {{products.sintra.monthly}}.[^products.sintra.monthly] its weekly social posts wait for approval. custom automations can schedule posts without it.[^2]",
   "table": {
     "h": "which ai marketing tools can publish or spend money?",
-    "intro": "we chose these tools from the makers' own pages as of 29 december 2026, comparing price, limits and what each can do. nobody here ran them side by side.\n\nboth sintra rows use one subscription. all {{products.sintra.employees}} share {{products.sintra.credits}}.[^2][^products.sintra.credits] sintra offers a {{products.sintra.guarantee}}.[^products.sintra.guarantee]\n\nthe last columns cover the job shown. leave your ad accounts disconnected when you only need drafts.",
+    "intro": "we chose one example per job from the makers' pages as of 29 december 2026. we compared prices, limits and what can go live. we also read the licence terms for chatgpt and sintra output.[^24][^25] nobody here ran them side by side.\n\nwe chose brevo to show how a newsletter goes from draft to scheduled send in one app.[^6][^11] we chose performance max over meta advantage+ to cover google search and youtube in one campaign.[^7][^28]\n\nboth sintra rows use one subscription. all {{products.sintra.employees}} share {{products.sintra.credits}}.[^2][^products.sintra.credits] the other sale rates are {{products.sintra.quarterly}} and {{products.sintra.yearly}}.[^products.sintra.quarterly][^products.sintra.yearly] sintra offers a {{products.sintra.guarantee}}.[^products.sintra.guarantee]\n\nthe last columns cover the job shown. leave your ad accounts disconnected when you only need drafts.",
     "cols": [
       "job",
       "tool",
-      "price",
+      "price and limits",
       "can it post, send or spend?",
       "what you still do"
     ],
     "rows": [
       {
+        "label": "watching public offers",
+        "cells": [
+          "chatgpt scheduled tasks",
+          "{{plans.chatgpt.free.month}} a month, {{products.chatgpt.free_task_frequency}}[^plans.chatgpt.free.month][^products.chatgpt.free_task_frequency]",
+          "it can notify you by email or push",
+          "name the pages, leave publishing accounts disconnected and pause the task to stop alerts"
+        ],
+        "src": [
+          12
+        ]
+      },
+      {
         "label": "competitor research",
         "cells": [
           "chatgpt deep research",
-          "{{plans.chatgpt.free.month}} a month, {{products.chatgpt.free_research}}[^plans.chatgpt.free.month]",
+          "{{plans.chatgpt.free.month}} a month, {{products.chatgpt.free_research}}.[^plans.chatgpt.free.month] {{products.chatgpt.research_availability}}[^products.chatgpt.research_availability]",
           "no. research uses read access",
           "pick the sites and match equivalent offers"
         ],
@@ -64,7 +76,7 @@
         "label": "social posts",
         "cells": [
           "sintra social media manager",
-          "{{products.sintra.monthly}}[^products.sintra.monthly]",
+          "{{products.sintra.monthly}}, {{products.sintra.credits}} shared[^products.sintra.monthly][^products.sintra.credits]",
           "weekly drafts wait for approval. custom automations can schedule posts without it",
           "review the photo and caption. decline a draft or delete a scheduled post"
         ],
@@ -89,7 +101,7 @@
         "label": "paid ads",
         "cells": [
           "google ads performance max",
-          "you set the ad budget",
+          "daily billing limit usually {{products.google-ads.daily}}.[^products.google-ads.daily] pay-per-lead goals have {{products.google-ads.per_lead}}[^products.google-ads.per_lead]",
           "yes. a live campaign bids and runs ads",
           "choose the goal and budget. pause the campaign to stop ads"
         ],
@@ -102,7 +114,7 @@
         "label": "seo",
         "cells": [
           "google search console ai filters, experimental",
-          "{{products.google-search-console.price}}[^products.google-search-console.price]",
+          "{{products.google-search-console.price}}.[^products.google-search-console.price] available to {{products.google-search-console.access}}, with {{products.google-search-console.requests}}[^products.google-search-console.access][^products.google-search-console.requests]",
           "no. it suggests report settings",
           "confirm the filters and edit your site yourself"
         ],
@@ -114,7 +126,7 @@
         "label": "email campaigns",
         "cells": [
           "brevo standard, send at best time",
-          "{{products.brevo.standard}}[^products.brevo.standard]",
+          "{{products.brevo.standard}}, delivery {{products.brevo.window}}[^products.brevo.standard][^products.brevo.window]",
           "yes, once you schedule it. aura picks each recipient's time",
           "approve the audience. leave the campaign in draft until ready"
         ],
@@ -125,10 +137,10 @@
         ]
       },
       {
-        "label": "weekly reporting and competitor watching",
+        "label": "weekly campaign reporting",
         "cells": [
-          "sintra custom automation",
-          "included in the same sintra subscription",
+          "sintra custom automation with a connected spreadsheet",
+          "same sintra subscription. each run uses credits",
           "can email the report if you allow it",
           "block sends, keep the report in chat and reconcile the totals"
         ],
@@ -145,7 +157,7 @@
     },
     {
       "h": "can the monday report run by itself?",
-      "md": "**yes, if the agent can reach the fresh figures when it runs.** a spreadsheet you attached last week can only tell it about last week.\n\n**chatgpt.** use [scheduled tasks](/guides/chatgpt-scheduled-tasks) to watch public offers. a task created inside a project {{products.chatgpt.project_files}}.[^12] for the combined report, open deep research and attach the latest export yourself.[^3]\n\n**sintra.** connect the spreadsheet, ask for a weekly report and approve the schedule. each custom run uses credits. the report always appears in that run's chat. for an email copy too, connect gmail or outlook and ask sintra to email it.[^1]\n\napproving the schedule doesn't approve the email. by default, sintra pauses for your approval when the send action is set to **ask every time**. if nobody responds before the request expires, sintra cancels the send.[^1]\n\nsintra can send without asking only if you turn on **run without asking** or set the send action to **always allow**. **run without asking** is off by default. to block email, set the send action to **never allow** in tool permissions.[^1]\n\na local routine in dusk bot (we make it) can report in chat every monday, but it needs your computer awake and the app open.[^27] give the reporting bot read-only access to your spreadsheet through composio.\n\nfor gmail and social accounts connected through composio, the sending setting matters. it doesn't cover pasted app tokens or a bot clicking **post** in a browser.\n\na new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first."
+      "md": "**yes, if the agent can reach the fresh figures when it runs.** a spreadsheet you attached last week can only tell it about last week.\n\n**chatgpt.** use [scheduled tasks](/guides/chatgpt-scheduled-tasks) to watch public offers. the free plan allows {{products.chatgpt.free_active_tasks}}.[^products.chatgpt.free_active_tasks] they run in {{products.chatgpt.free_task_windows}}.[^products.chatgpt.free_task_windows]\n\na task created inside a project {{products.chatgpt.project_files}}.[^12] for the combined report, open deep research and attach the latest export yourself.[^3]\n\n**sintra.** connect the spreadsheet, ask for a weekly report and approve the schedule. each custom run uses credits. the report always appears in that run's chat. for an email copy too, connect gmail or outlook and ask sintra to email it.[^1]\n\napproving the schedule doesn't approve the email. by default, sintra pauses for your approval when the send action is set to **ask every time**.[^1] if nobody responds within {{products.sintra.approval_window}}, sintra cancels the send.[^products.sintra.approval_window]\n\nsintra can send without asking only if you turn on **run without asking** or set the send action to **always allow**. **run without asking** is off by default. to block email, set the send action to **never allow** in tool permissions.[^1]\n\na local routine in dusk bot (we make it) can report in chat every monday, but it needs your computer awake and the app open.[^27] give the reporting bot read-only access to your spreadsheet through composio.\n\nfor apps connected through composio, such as gmail, the sending setting matters. it doesn't cover pasted app tokens or a bot clicking **post** in a browser.\n\na new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first."
     },
     {
       "h": "what would a week with an ai marketing agent look like?",
@@ -161,11 +173,11 @@
     },
     {
       "h": "do i have to disclose ai in an ad?",
-      "md": "**tiktok requires disclosure for fully ai-generated or significantly altered media.** its examples include making someone appear to say something they never said. undisclosed ads can face rejection or restrictions.[^15]\n\nfor a non-spark ad, turn on **this ad contains ai-generated content** during ad creation. duplicating the campaign resets that switch. spark ads follow the disclosure rules for organic posts.[^16]\n\nin google ads, select the asset and open **manage ai label**. google says local rules can require disclosure and its label alone doesn't guarantee compliance.[^14]\n\nask a lawyer familiar with the market where the ad will run if you're unsure which rules apply."
+      "md": "**tiktok requires disclosure for fully ai-generated or significantly altered media.** its examples include making someone appear to say something they never said. undisclosed ads can face rejection or restrictions.[^15]\n\nfor a non-spark ad, turn on **this ad contains ai-generated content** during ad creation. duplicating the campaign resets that switch. spark ads follow the disclosure rules for organic posts.[^16]\n\nwhen creating a google ads campaign, select the asset and open **manage ai label**. for an existing asset, go to **tools > asset studio > asset library**. select the asset, choose its ai label and save.[^14]\n\ngoogle says local rules can require disclosure and its label alone doesn't guarantee compliance.[^14]\n\nask a lawyer familiar with the market where the ad will run if you're unsure which rules apply."
     },
     {
       "h": "can i email everyone who bought something?",
-      "md": "**a purchase alone doesn't meet brevo's newsletter signup requirements.** brevo wants people to actively select a separate subscription box that explains the messages they'll receive. a preselected box or acceptance of general terms doesn't count.[^17]\n\ncanada's regulator says commercial emails generally need consent, sender identification and an unsubscribe option. consent can be implied in some circumstances. the sender must be able to prove it.[^18]\n\nkeep the signup wording, date and source with each subscription. exclude anyone who opted out. ask your email provider about its sending rules and a local adviser about consent in your market."
+      "md": "**a purchase alone doesn't meet brevo's newsletter signup requirements.** brevo wants people to actively select a separate subscription box that explains the messages they'll receive. a preselected box or acceptance of general terms doesn't count.[^17]\n\ncanada's regulator says commercial emails generally need consent, sender identification and an unsubscribe option.[^18] a purchase can start a {{products.crtc.purchase_window}}.[^products.crtc.purchase_window] an abandoned cart doesn't start that period. the sender must be able to prove consent.[^18]\n\nkeep the signup wording, date and source with each subscription. exclude anyone who opted out. ask your email provider about its sending rules and a local adviser about consent in your market."
     },
     {
       "h": "will google penalize ai-written pages?",
@@ -183,7 +195,7 @@
     },
     {
       "q": "where do my marketing files go when i upload them?",
-      "a": "openai can store personal data in the us and other countries. personal chatgpt workspaces enable training by default. turn off **improve the model for everyone** under data controls.[^21][^22]\n\nsintra stores chats and business knowledge in the us or eu. it bars its ai providers from training their models on your personal data.[^23] for a weekly report, remove customer names and email addresses before uploading the export."
+      "a": "openai can store personal data in the us and other countries. personal chatgpt workspaces enable training by default. turn off **improve the model for everyone** under data controls.[^21][^22]\n\nsintra stores chats and business knowledge in the us or eu. sintra and its providers may also process that data in other countries. sintra bars its ai providers from training their models on your personal data.[^23] for a weekly report, remove customer names and email addresses before uploading the export."
     },
     {
       "q": "do i own the marketing copy an ai agent writes?",
@@ -258,7 +270,7 @@
     },
     {
       "label": "google ads on labelling ai-generated and edited creative assets",
-      "url": "https://support.google.com/google-ads/answer/17140115",
+      "url": "https://support.google.com/google-ads/answer/17140115?hl=en",
       "checked": "2026-12-29"
     },
     {
@@ -324,12 +336,19 @@
     {
       "label": "how scheduled routines report in chat and when they run on your computer",
       "url": "/docs/routines"
+    },
+    {
+      "label": "meta on advantage+ and how it allocates budgets across placements",
+      "url": "https://about.fb.com/news/2025/07/centralized-campaigns-ai-support-businesses-whatsapp/",
+      "checked": "2026-12-29"
     }
   ],
   "voice": 2,
   "created": "2026-12-29",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
   }
 }

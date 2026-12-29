@@ -39,7 +39,7 @@
   "answer": "to build an ai agent without code, connect google drive to claude cowork on a paid plan, write instructions and schedule the task.[^products.claude.scheduled_tasks][^14] in python, give the model a read-only file tool and write a loop that stops when it answers or reaches three model calls.[^2][^19]",
   "table": {
     "h": "which framework should i use for my first ai agent?",
-    "intro": "you can skip a framework for the file reader below. several frameworks support both human review and tracing.[^3][^7] pick one that fits the tools you already use. the licence column covers the python source as of 29 december 2026. anthropic also sets commercial terms for sdk use.[^4][^5]",
+    "intro": "the file reader needs no framework. we chose official python frameworks for openai, claude, gemini, langchain and pydantic. that excludes crewai and microsoft agent framework, though both support openai's responses api.[^29][^30] several frameworks offer human review and tracing.[^3][^7] licences cover python source as of 29 december 2026. anthropic also sets commercial terms.[^4][^5]",
     "cols": [
       "framework",
       "languages",
@@ -101,10 +101,11 @@
         "cells": [
           "python",
           "mit",
-          "your next step needs an answer with exact fields and types"
+          "you use pydantic for typed fields like `room` and `source`. openai's agents sdk supports this too"
         ],
         "src": [
-          11
+          11,
+          28
         ]
       }
     ]
@@ -310,12 +311,29 @@
       "label": "microsoft on when environment variables saved with setx take effect",
       "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setx",
       "checked": "2026-12-29"
+    },
+    {
+      "label": "openai agents sdk on structured output with pydantic models",
+      "url": "https://openai.github.io/openai-agents-python/agents/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "crewai on using openai's responses api",
+      "url": "https://docs.crewai.com/en/concepts/llms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft agent framework on using openai's responses api in python",
+      "url": "https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/openai",
+      "checked": "2026-12-29"
     }
   ],
   "voice": 2,
   "created": "2026-12-29",
   "updated": "2026-12-29",
   "review": {
-    "status": "needs_review"
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
   }
 }

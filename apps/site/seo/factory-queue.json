@@ -1879,7 +1879,7 @@
     "commands.claude-code-skip-permissions"
    ],
    "written": true,
-   "reviewed": "2026-12-28"
+   "reviewed": "2026-12-30"
   },
   {
    "order": 83,
@@ -2102,7 +2102,7 @@
     "commands.claude-code-modes"
    ],
    "written": true,
-   "reviewed": "2026-12-28"
+   "reviewed": "2026-12-30"
   },
   {
    "order": 93,

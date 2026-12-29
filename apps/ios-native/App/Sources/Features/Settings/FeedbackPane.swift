@@ -28,7 +28,8 @@ enum SentFeedback {
   }
 }
 
-/// Give feedback: what happened or what to change, with up to three pictures, sent to the dusk bot team through the place.
+/// Give feedback: what happened or what to change, with up to three pictures, sent to the dusk bot team through the place,
+/// or straight to them when it can't.
 struct FeedbackPane: View {
   struct Picture: Identifiable {
     let id = UUID()
@@ -38,7 +39,8 @@ struct FeedbackPane: View {
 
   @Environment(DuskSession.self) private var session
   @Environment(\.dismiss) private var dismiss
-  @State private var text = ""
+  /// Kept until it is sent, so words written with no connection are still here later.
+  @AppStorage("dusk.mobile.feedbackDraft") private var text = ""
   @State private var pictures: [Picture] = []
   @State private var picked: [PhotosPickerItem] = []
   @State private var choosing = false
@@ -93,6 +95,7 @@ struct FeedbackPane: View {
                   .scaledToFill()
                   .frame(width: 72, height: 72)
                   .clipShape(.rect(cornerRadius: 12, style: .continuous))
+                  .accessibilityLabel("Attached image \(index + 1)")
                   .overlay(alignment: .topTrailing) {
                     Button {
                       withAnimation(.easeOut(duration: 0.18)) { _ = pictures.remove(at: index) }
@@ -108,7 +111,6 @@ struct FeedbackPane: View {
                     }
                     .accessibilityLabel("Remove image \(index + 1)")
                   }
-                  .accessibilityLabel("Attached image \(index + 1)")
               }
               Spacer(minLength: 0)
             }
@@ -155,7 +157,10 @@ struct FeedbackPane: View {
     }
   }
 
-  /// A JPEG no wider or taller than 1600 points, so three fit in the place's 2.5 MB.
+  /// The most one picture may weigh (server/workspace-banner.ts).
+  static let maxPicture = 400 * 1024
+
+  /// A JPEG no wider or taller than 1600 points and no heavier than the team takes.
   @concurrent static func prepare(_ data: Data) async -> Picture? {
     guard let image = UIImage(data: data) else { return nil }
     let longest = max(image.size.width, image.size.height)
@@ -164,7 +169,8 @@ struct FeedbackPane: View {
     let format = UIGraphicsImageRendererFormat.default()
     format.scale = 1
     let resized = UIGraphicsImageRenderer(size: size, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
-    guard let jpeg = resized.jpegData(compressionQuality: 0.7),
+    let tries = [0.7, 0.5, 0.35, 0.2].lazy.compactMap { resized.jpegData(compressionQuality: $0) }
+    guard let jpeg = tries.first(where: { $0.count <= Self.maxPicture }),
           let thumbnail = await resized.byPreparingThumbnail(ofSize: CGSize(width: 144, height: 144)) else { return nil }
     return Picture(jpeg: jpeg, thumbnail: thumbnail)
   }
@@ -172,19 +178,16 @@ struct FeedbackPane: View {
   private func send() {
     let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !body.isEmpty, !sending else { return }
-    guard let client = session.client else {
-      problem = "Connect to your computer to send feedback."
-      return
-    }
     focused = false
     sending = true
     problem = nil
     Task {
       defer { sending = false }
       do throws(DuskError) {
-        try await client.sendFeedback(text: body, images: pictures.map(\.jpeg))
+        try await Self.sender(session).send(body, images: pictures.map(\.jpeg), email: session.account.profile?.email, place: session.isLive ? session.client : nil)
         SentFeedback.add(.init(id: UUID().uuidString, text: body, at: .now, images: pictures.count))
         Haptics.play(.success)
+        text = ""
         sent = true
       } catch {
         feedbackLog.error("feedback send failed: \(String(describing: error), privacy: .public)")
@@ -193,13 +196,20 @@ struct FeedbackPane: View {
     }
   }
 
+  private static func sender(_ session: DuskSession) -> FeedbackSender {
+    let info = { (key: String) in Bundle.main.object(forInfoDictionaryKey: key) as? String ?? "0" }
+    // a debug launch against a test server never reaches the real team
+    let testing = LaunchOptions.direct != nil && LaunchOptions.accountOrigin == nil
+    return FeedbackSender(app: .init(version: info("CFBundleShortVersionString"), build: info("CFBundleVersion"), system: UIDevice.current.systemVersion),
+                          install: session.store.installId, origin: testing ? nil : session.account.client.origin)
+  }
+
   static func message(_ error: DuskError) -> String {
     switch error {
-    case .http(404, _, _): "This server is too old to take feedback. Update it and try again, or report it at github.com/DuskBotAI/duskbot/issues."
     case .http(413, _, _): "That's too much to send at once. Try fewer or smaller pictures."
     case .http(429, _, _): "You've sent a lot of feedback this hour. Try again later."
     case .http(400, _, _): "Some of that couldn't be sent. Check the message and pictures, then try again."
-    case .http(502, _, _): "The feedback service didn't answer. Try again in a minute."
+    case .http(500..., _, _): "The feedback service didn't answer. Try again in a minute."
     default: "That didn't send. Check your connection and try again."
     }
   }

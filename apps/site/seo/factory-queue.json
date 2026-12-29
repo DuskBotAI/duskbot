@@ -96,7 +96,7 @@
     "products.chatgpt",
     "agents.github-copilot"
    ],
-   "reviewed": "2026-12-28",
+   "reviewed": "2026-12-30",
    "written": true
   },
   {
@@ -216,7 +216,7 @@
     "agents.claude-code",
     "agents.github-copilot"
    ],
-   "reviewed": "2026-12-28",
+   "reviewed": "2026-12-30",
    "written": true
   },
   {

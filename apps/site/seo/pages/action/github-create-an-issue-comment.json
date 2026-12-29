@@ -1,22 +1,22 @@
 {
   "path": "/integrations/github/create-an-issue-comment",
   "type": "action",
-  "title": "Comment on GitHub issues with AI after reviewing the text",
+  "title": "How to review an AI comment before it posts to GitHub",
   "nav": "add an issue comment",
-  "h1": "write the github issue comment that moves things along",
-  "description": "Turn a GitHub issue discussion into a useful follow-up question or workaround. Read the proposed comment, then allow the bot to post it for you.",
+  "h1": "how do i review an ai comment before it goes on github?",
+  "description": "Give a bot the GitHub issue link and ask for one missing detail. Set a rule to review each comment before it appears on an issue or pull request.",
   "keyword": "comment github issue with ai",
   "keywords": [
     "github issue comment with ai",
     "chatgpt post github comment",
     "claude comment on github pull request"
   ],
-  "answer": "**get the missing detail without writing another follow-up yourself.** the bot reads a github issue or pull request and drafts a markdown comment. paste the discussion link so it lands in the right repository.\n\ncomments count as sends. they ask by default, and you can set a daily amount for the bot.",
-  "updated": "2026-11-27",
+  "answer": "**paste the github issue link and ask for one question in chat.** to review each comment before the bot posts it through composio, choose **Ask every time** under **Sending on your behalf**.[^3]\n\nturn that on before you grant posting access. a new bot starts on **Full access**. with no sending rule, it can send up to 25 messages, comments and posts a day without asking.[^3]",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after two independent reviewer passes, against dusk bot docs and the composio catalog",
-    "at": "2026-11-12"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "github",
@@ -45,38 +45,41 @@
     "toolkit": "github",
     "slug": "GITHUB_CREATE_AN_ISSUE_COMMENT"
   },
-  "what": "**a good question gets the reporter unstuck.** paste the issue or pull request link. it gives the bot the account, repository and number. have it read the discussion so it asks for what's still missing.\n\nthis adds a new discussion comment. editing an old comment and reviewing specific code lines need other actions.\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.\n\nfor a pull request, [read it first](/integrations/github/get-a-pull-request) so the comment matches what changed. a settled issue can then be [closed](/integrations/github/close-an-issue).",
+  "what": "**one link tells the bot where to post.** in `github.com/fernwharf-labs/relay/issues/68`, the owner is `fernwharf-labs`, the repository is `relay` and the issue number is `68`. the fourth thing github needs is the comment itself. you can use markdown.[^6]\n\nask the bot to read the report and every reply first. a question like “what model is this?” sounds careless when the answer is two comments up. if the thread already has what you need, skip the post.",
   "uses": [
-    "**ask for the missing step.** review the question before the reporter sees it.",
-    "**share a confirmed workaround.** help people waiting on the issue without promising a release.",
-    "**follow up on a pull request.** leave a general comment when a line-by-line review is unnecessary."
+    "**narrow down a crash.** if the report mentions an export, ask which file format failed.",
+    "**share a workaround.** give the bot the steps you confirmed and ask it to keep the release date out.",
+    "**ask about a pull request.** have the bot [read the proposed change](/integrations/github/get-a-pull-request) and ask whether anyone needs to update their settings."
   ],
   "routine": {
-    "message": "when a new issue opens in fernwharf-labs/relay, read it and its discussion. if the device model is missing, draft a short question asking for it. show the issue link and question here. post only after i allow it, then confirm here.\n\nnever promise a fix date or close the issue. if the reporter already gave the model, stay quiet.",
-    "when": "when a new issue opens in fernwharf-labs/relay",
-    "needs": "github read and write for reading and commenting; sending set to **Ask every time**",
-    "output": "fernwharf-labs/relay #68\n\nquestion for lior: which device model has the connection drop?\n\nopen the linked issue, read the question, then choose **Allow** or **Deny**."
+    "message": "every weekday at 9 am, look for new open issues in fernwharf-labs/relay since your last run. start with the past day. skip pull requests.\n\nfor each report of a dropped connection, read every reply. if nobody has mentioned the device model or asked for it, show me the full issue link and one short question here. otherwise stay quiet.\n\nuse only the github action through composio to post. read the latest reply again first. skip the comment if someone beat us to it. wait for my approval on each comment. never close an issue or promise a fix.",
+    "when": "weekdays at 9 am, including the weekend’s reports on monday",
+    "needs": "github access to find issues, read discussions and add comments. set **Sending on your behalf** to **Ask every time**.",
+    "output": "github.com/fernwharf-labs/relay/issues/68\nlior says the connection drops after sleep. the thread names the operating system but leaves out the device.\n\nproposed comment\n“lior, which device model loses its connection when it wakes up?”"
   },
   "steps": [
-    "**allow only the work it needs.** connect github with reading and commenting actions for this bot.",
-    "**set the send rule.** choose **Ask every time**.",
-    "**start with one issue link.** ask for a comment based on the discussion, with no extra promises.",
-    "**read it where it will land.** confirm the repository and question, then choose **Allow**. early event runs appear in **automations**."
+    "open **Connect apps** in dusk bot, the desktop app we make for running ai bots. link your own composio account and sign in to github.[^1]",
+    "start with **read only**. paste one issue link and ask for a draft in chat. compare the question with the last reply.[^1]",
+    "choose **Ask every time** for sending. then give this bot **read and write** access. limit it to [finding issues](/integrations/github/search-issues-and-pull-requests), reading them and their replies, and adding comments.[^1][^3]",
+    "check the repository, issue number and wording before you approve. once you like the drafts, paste the routine into chat. open the routine in the bot’s side panel to see recent runs.[^2]"
   ],
   "watch": [
-    "**issue numbers repeat across repositories.** use the full link with the owner, repository and issue number.",
-    "**people can read what you post.** remove private customer details even if they helped the investigation.",
-    "**use a general comment for discussion.** a fix still needs code, and a formal code review needs its own action.",
-    "**events arrive at once; sleeping bots cannot act.** local work needs the computer awake and the app open. dusk cloud stays on."
+    "**github sends notifications.** take customer names, private logs and internal links out of the draft before you approve it.[^4]",
+    "**a second post adds a second comment.** if the connection times out, reload the discussion before trying again. look for your question at the end of the thread.[^4]",
+    "**a sleeping laptop misses the 9 am run.** on your computer, keep the app open and the computer awake. by default, a run less than 12 hours late catches up once. older runs get skipped. you can choose a different cutoff for each routine.[^2]"
   ],
   "faq": [
     {
-      "q": "can it comment on a pull request too?",
-      "a": "**yes.** paste its link and ask for a general discussion comment."
+      "q": "can the bot draft a github comment without posting it?",
+      "a": "**yes. keep the composio connection to github on read only** and ask for the wording in chat. you can paste the comment into github yourself.[^1]"
     },
     {
-      "q": "can every comment wait for me?",
-      "a": "**yes. set sending to Ask every time.** each comment then comes to you with an approval card."
+      "q": "can i use this to approve a pull request?",
+      "a": "**no.** the comment appears in the conversation. use github’s review controls to approve a change.[^5]"
+    },
+    {
+      "q": "where can i see what the bot posted?",
+      "a": "ask for the link to the new comment. github returns a link with each successful post. open it and read the comment in context.[^4]"
     }
   ],
   "sources": [
@@ -91,6 +94,16 @@
     {
       "label": "dusk bot docs: computer permissions",
       "url": "/docs/computer"
+    },
+    {
+      "label": "GitHub, creating and updating issue comments",
+      "url": "https://docs.github.com/en/rest/issues/comments",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "GitHub, pull request review comments",
+      "url": "https://docs.github.com/en/rest/pulls/comments",
+      "checked": "2026-12-30"
     }
   ],
   "quick": {
@@ -116,7 +129,42 @@
   },
   "voice": 2,
   "worked": {
-    "before": "issue 87 in vireo/app: export crashes.\nthe report has no app version.",
-    "after": "proposed comment:\n\"thanks willa. which app version were you on when the export crashed?\"\nposted only after your yes."
-  }
+    "h": "what if the reporter already answered one question?",
+    "intro": "**read the replies as well as the title.** the app version is already there. the file format is still missing.",
+    "before_label": "example issue in vireo/app",
+    "before": "willa: export crashes as soon as i choose a folder.\nmaintainer: which version?\nwilla: the screenshot shows version 4.2.",
+    "after_label": "the question to review",
+    "after": "thanks, willa. which format did you choose before the export crashed?"
+  },
+  "rules": "**the sending rule covers github comments through composio.** a pasted github token goes straight to github. neither the sending rule nor the read only setting covers that token. the rule also won’t catch a bot clicking the comment button in a browser or on your screen.[^3]",
+  "sections": [
+    {
+      "h": "which github comment should i use on a pull request?",
+      "md": "**use an issue comment for a question about the whole pull request.** a review comment can point to a particular change in the code.[^5]\n\n| what you want to ask | where it belongs | action |\n| --- | --- | --- |\n| does this change affect existing accounts? | main pull request discussion | create an issue comment |\n| can this line return an empty list? | next to the changed line | create a review comment |\n| can i fix a typo in my earlier question? | the original comment | update an issue comment[^4] |"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "at": "which github comment should i use on a pull request?",
+      "h": "what if someone replies while you review the draft?",
+      "items": [
+        {
+          "pic": "chat",
+          "name": "the draft",
+          "text": "“which version crashes?” waits in your chat."
+        },
+        {
+          "pic": "looking",
+          "name": "a new reply",
+          "text": "the reporter adds the version to the thread."
+        },
+        {
+          "pic": "shield",
+          "name": "decline the post",
+          "text": "the answer is already there. skip the extra notification."
+        }
+      ]
+    }
+  ]
 }

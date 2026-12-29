@@ -18,7 +18,7 @@ import {
   writeMemoryDoc,
 } from "./memory-store.ts";
 import { redactSecretsInText } from "./redact.ts";
-import { memoryFilesOnDisk, readMemoryText, workspaceDir } from "./workspace.ts";
+import { isMemorySeed, memoryFilesOnDisk, readMemoryText, workspaceDir } from "./workspace.ts";
 
 export type MemoryActor = "bot" | "person" | "import" | "upkeep";
 export type MemoryChangeKind = "created" | "edited" | "deleted";
@@ -486,7 +486,7 @@ function reconcile(botId: string, actor: MemoryActor, via: string, threadId: str
   for (const [path, text] of docs) {
     const known = baseline.get(path);
     if (known === text) continue;
-    if (known === undefined && !unknownIsNew) {
+    if (known === undefined && (!unknownIsNew || isMemorySeed(text))) {
       baseline.set(path, text);
       continue;
     }

@@ -25,7 +25,7 @@ import {
   unifiedDiff,
 } from "./memory-journal.ts";
 import { MEMORY_INDEX, hashMemoryText, readMemoryDoc } from "./memory-store.ts";
-import { WORKSPACES_DIR, appendMemoryLog, ensureWorkspace, memoryLogPath, workspaceDir } from "./workspace.ts";
+import { WORKSPACES_DIR, appendMemoryLog, ensureWorkspace, memoryLogPath, updateMemory, workspaceDir } from "./workspace.ts";
 import * as workspace from "./workspace.ts";
 
 let counter = 0;
@@ -319,6 +319,17 @@ describe("turn boundary", () => {
     beginMemoryTurn(bot, "t1");
     journalMemoryWrite(bot, MEMORY_INDEX, "- person note\n", { actor: "person", via: "ui" });
     expect(endMemoryTurn("t1")).toEqual([]);
+  });
+
+  it("records nothing when a refused correction only lays down the starter file, then the first note saved", () => {
+    const bot = freshBot();
+    beginMemoryTurn(bot, "t1");
+    expect(updateMemory(bot, { action: "supersede", oldText: "never saved", text: "corrected" }).ok).toBe(false);
+    expect(endMemoryTurn("t1")).toEqual([]);
+
+    beginMemoryTurn(bot, "t2");
+    expect(updateMemory(bot, { action: "append", text: "prefers short replies" }).ok).toBe(true);
+    expect(endMemoryTurn("t2")).toMatchObject([{ path: MEMORY_INDEX, kind: "edited", actor: "bot", threadId: "t2", canRevert: true }]);
   });
 
   it("journals a file the turn deleted", () => {

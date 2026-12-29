@@ -124,7 +124,7 @@ import { connectorCallFromFrame, connectorRefusalText, connectorScopeRefusalText
 import { connectorCardDescription, connectorCardText } from "./connector-card-text.ts";
 import { BOT_LIMIT_CODE } from "../shared/bot-limit.ts"; import { createBotLimit } from "./host/starter-bot-limit.ts"; import { chiefOfStaffSystemPrompt } from "./chief-of-staff.ts"; import { chiefLevel, readTeamRolesWith } from "./chief-level.ts"; import { defaultBotRefusal, ensureDefaultBot, renameLegacyDefaultBots } from "./default-bot.ts";
 import { buildRecall, otherRoomsHidden, recallRooms, recallThreadIds, withRecalled } from "./recall.ts";
-import { heldMemory, releaseHeldMemory, takeMemoryDelta } from "./memory-snapshot.ts";
+import { heldMemory, memoryTexts, releaseHeldMemory, takeMemoryDelta } from "./memory-snapshot.ts";
 import { aboutOwner, embedPendingFacts, hasPendingFactsToEmbed } from "./memory-facts.ts";
 import { migrateMemory } from "./memory-migrate.ts";
 import { personsOwnWords, readOutsideContent } from "./memory-trust.ts"; import { skillAppliesNow, skillTrustWarnings } from "./skill-write-trust.ts";
@@ -354,7 +354,6 @@ import {
   memoryLogPath,
   loadMemory, readMemoryFile,
   memorySystemPrompt,
-  memoryTopicIndex,
   readMemoryRaw, memoryNotesOnly,
   memorySourceLabel,
   searchMemoryFiles,
@@ -1164,11 +1163,7 @@ function heldMemoryParts(bot: BotRecord, threadId: string, turnShape: Parameters
   const profile = teamHost.profileFor(threadId, cfg.profile);
   const layer = teamHost.layer(bot.id, threadId);
   const room = store.groupByThread(threadId), shape = room ? { ...turnShape, room: memorySourceLabel({ room, threadId }) } : turnShape;
-  const held = heldMemory(heldKey(bot.id, threadId), JSON.stringify(shape), () => ({
-    about: profile?.aboutMe ?? "",
-    notes: shape.enabled === false ? "" : readMemoryRaw(layer),
-    topics: shape.enabled === false ? "" : memoryTopicIndex(layer),
-  }));
+  const held = heldMemory(heldKey(bot.id, threadId), JSON.stringify(shape), () => memoryTexts(layer, profile?.aboutMe ?? "", shape));
   return {
     about: userProfileSystemPrompt(profile ? { ...profile, aboutMe: held.about } : profile),
     core: memorySystemPrompt(layer, { ...shape, held: { notes: held.notes, topics: held.topics } }) + teamHost.sharedNotesPrompt(bot.id, threadId),
@@ -9017,9 +9012,9 @@ async function beginTurn(
       }
       const worksInWorkspace = supportsWorkspaceFiles(instance.driverKind);
       if (worksInWorkspace) {
-        ensureWorkspace(bot.id, appLanguage());
-        if (bot.memoryEnabled !== false) beginMemoryTurn(teamHost.layer(bot.id, threadId), threadId); botBox.lend(bot.id, threadId, teamHost.boxFolders(bot.id, threadId), skillsHost.readOnlyLibraryFolders(bot));
+        ensureWorkspace(bot.id, appLanguage()); botBox.lend(bot.id, threadId, teamHost.boxFolders(bot.id, threadId), skillsHost.readOnlyLibraryFolders(bot));
       }
+      if (bot.memoryEnabled !== false) beginMemoryTurn(teamHost.layer(bot.id, threadId), threadId);
       const privateWorkspace = worksInWorkspace ? ensureTaskWorkspaceWithSkills(bot.id, threadId, skillsHost.turnImports(bot, threadId, instance)) : undefined;
       const skillInstructions = renderSkillInstructions(selectedSkills, {
         includeRoot: worksInWorkspace,
@@ -11293,7 +11288,7 @@ async function runClaimedGroupMemberTurn(
   // The room's folder pins at its first dispatch, so a room that already worked somewhere never has its folder moved.
   const { cwd, lost: lostRoomFolder } = roomTurnFolder(workspace && cloudGuestOpened(threadId)
     ? ensureTaskWorkspaceWithSkills(bot.id, threadId, skillsHost.turnImports(bot, threadId, instance))
-    : groupTurnCwd(workspace, () => store.pinGroupCwd(readyGroup.id, threadId)), { dataDir: DATA_DIR, isBot: (id) => Boolean(store.bot(id)), fallback: workspace, repin: (pinned) => store.repinGroupCwd(readyGroup.id, threadId, pinned) }); if (workspace && bot.memoryEnabled !== false) beginMemoryTurn(teamHost.layer(bot.id, threadId), threadId); if (workspace) botBox.lend(bot.id, threadId, teamHost.boxFolders(bot.id, threadId), skillsHost.readOnlyLibraryFolders(bot));
+    : groupTurnCwd(workspace, () => store.pinGroupCwd(readyGroup.id, threadId)), { dataDir: DATA_DIR, isBot: (id) => Boolean(store.bot(id)), fallback: workspace, repin: (pinned) => store.repinGroupCwd(readyGroup.id, threadId, pinned) }); if (bot.memoryEnabled !== false) beginMemoryTurn(teamHost.layer(bot.id, threadId), threadId); if (workspace) botBox.lend(bot.id, threadId, teamHost.boxFolders(bot.id, threadId), skillsHost.readOnlyLibraryFolders(bot));
   {
     const drift = checkSoulDrift(bot.id, bot.soul ?? "", bot.soulHash ?? "");
     if (drift.drift !== Boolean(bot.soulDrift)) store.patchBot(bot.id, { soulDrift: drift.drift });

@@ -170,10 +170,12 @@ that helpfully "remembers" a key it read from a `.env` does not get to keep it.
 ## What loads, and the budget
 
 At the start of a conversation the bot's `MEMORY.md` is read and a part of it
-goes into the system prompt (`coreForPrompt` in `server/workspace.ts`): every
-line the person wrote by hand (no date), then dated health and safety notes
-(`CORE_PINNED_CHARS`, 1,500 characters, newest first), then the newest live
-entries until `CORE_LOAD_CHARS` (5,000 characters), all in file order. Struck
+goes into the system prompt (`coreForPrompt` in `server/workspace.ts`).
+Verified standing rules and health and safety notes get first claim on space
+(up to 1,500 characters each, newest first). Handwritten lines without dates
+come next, then the newest other live entries that fit. The usual budget is
+5,000 characters, with up to 1,500 extra for protected content. Notes stay
+in file order. Struck
 (superseded or merged) and expired entries never load. When something is left
 out, the prompt says how many older notes are not shown and that they are
 recalled when a message touches them; the file keeps every line.
@@ -203,8 +205,10 @@ read once per conversation and kept (`server/memory-snapshot.ts`), so the
 "memory" and "About the user" parts of the prompt are the same bytes on every
 turn and sit in its cached half. A line saved meanwhile reaches the bot once,
 at the top of its next message ("Saved to your memory since this
-conversation started"). A line removed, forgotten or replaced takes a fresh
-copy at once, cache or not. After 30 minutes without a turn (longer than a
+conversation started"). Only notes allowed in this conversation reach that
+message. The bot takes a fresh copy instead if an entry is removed or
+replaced, or if the new lines together exceed 1,500 characters. It never
+sends a cut-off version of a new line. After 30 minutes without a turn (longer than a
 provider keeps its prompt cache) the next turn reads them again.
 
 Two more things load with it:

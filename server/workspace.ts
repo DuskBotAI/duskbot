@@ -176,12 +176,13 @@ export interface CoreSelection {
   omitted: number;
   /** Struck-through and expired entries, which never load: they answer only questions about the past. */
   hidden: number;
-  /** The person's own lines alone passed the budget and were cut at a line end. */
+  /** The person's own undated lines were cut, at a line end unless the first one alone is too long. */
   clipped: boolean;
 }
 
-/** What of MEMORY.md loads: the person's own undated lines, then pinned health and safety entries, then the newest
- * live entries, within `budget` characters, in file order. The same bytes when nothing changed, so caches hold. */
+/** What of MEMORY.md loads, in file order: pinned rules and health and safety entries, the person's own undated lines
+ * in the room those leave, then the newest live entries that fit `budget`. At most `budget` + CORE_PINNED_CHARS
+ * characters, and the same bytes when nothing changed, so caches hold. */
 /** `rules`: the identities of the verified standing rules (standing-rule-store.ts); only those are pinned. */
 export function coreForPrompt(raw: string, today: string, budget = CORE_LOAD_CHARS, rules: ReadonlySet<string> = new Set()): CoreSelection {
   const entries = parseMemoryEntries(raw);
@@ -197,12 +198,13 @@ export function coreForPrompt(raw: string, today: string, budget = CORE_LOAD_CHA
   const inEntry = new Set<number>();
   for (const entry of entries) for (let line = entry.line; line < entry.end; line++) inEntry.add(line);
   let used = all.reduce((sum, line, index) => (inEntry.has(index) ? sum : sum + line.length + 1), 0);
-  const size = (entry: MemoryEntryLine) => all.slice(entry.line, entry.end).join("\n").length + 1;
+  const blocked = new Set(live.filter((entry) => looksLikeInstruction(entry.body, { ownRule: isVerifiedRule(entry.body, rules) })));
+  const size = (entry: MemoryEntryLine) => (blocked.has(entry) ? `- ${BLOCKED_LINE}` : all.slice(entry.line, entry.end).join("\n")).length + 1;
   const keep = new Set<MemoryEntryLine>();
   const pin = (entries: MemoryEntryLine[], cap: number) => {
     let pinned = 0;
     for (const entry of entries.sort((a, b) => b.date.localeCompare(a.date) || b.line - a.line)) {
-      if (pinned + size(entry) > cap) continue;
+      if (keep.has(entry) || pinned + size(entry) > cap) continue;
       keep.add(entry);
       pinned += size(entry);
       used += size(entry);
@@ -221,18 +223,30 @@ export function coreForPrompt(raw: string, today: string, budget = CORE_LOAD_CHA
     omitted += 1;
     for (let line = entry.line; line < entry.end; line++) drop.add(line);
   }
-  const blocked = new Map<number, number>();
-  for (const entry of keep) if (looksLikeInstruction(entry.body, { ownRule: isVerifiedRule(entry.body, rules) })) blocked.set(entry.line, entry.end);
-  for (const [line, end] of blocked) for (let index = line + 1; index < end; index++) drop.add(index);
-  const shown = blocked.size ? all.map((line, index) => (blocked.has(index) ? `- ${BLOCKED_LINE}` : line)) : all;
-  let text = drop.size || blocked.size ? shown.filter((_, index) => !drop.has(index)).join("\n") : raw;
-  // the person's own undated lines alone can pass the budget; they are cut at a line end, and recalled like the rest
-  const clipped = text.length > budget + CORE_PINNED_CHARS;
-  if (clipped) {
-    const cut = text.slice(0, budget + CORE_PINNED_CHARS);
-    text = cut.includes("\n") ? cut.slice(0, cut.lastIndexOf("\n")) : cut;
+  const shown = [...all];
+  for (const entry of blocked) {
+    shown[entry.line] = `- ${BLOCKED_LINE}`;
+    for (let line = entry.line + 1; line < entry.end; line++) drop.add(line);
   }
-  return { text, omitted, hidden, clipped };
+  const join = () => shown.filter((_, index) => !drop.has(index)).join("\n");
+  const limit = budget + CORE_PINNED_CHARS;
+  const text = join();
+  if (text.length <= limit) return { text, omitted, hidden, clipped: false };
+  let room = limit - [...keep].reduce((sum, entry) => sum + size(entry), 0);
+  const undated = all.flatMap((_, index) => (inEntry.has(index) ? [] : [index]));
+  for (const [position, index] of undated.entries()) {
+    if (all[index].length <= room) {
+      room -= all[index].length + 1;
+      continue;
+    }
+    for (const rest of undated.slice(position)) drop.add(rest);
+    if (position === 0) {
+      shown[index] = all[index].slice(0, room).replace(/[\uD800-\uDBFF]$/, "");
+      drop.delete(index);
+    }
+    break;
+  }
+  return { text: join(), omitted, hidden, clipped: true };
 }
 
 export interface LoadedMemory {

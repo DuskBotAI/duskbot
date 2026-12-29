@@ -123,7 +123,7 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteHandler {
       try {
         const botId = m[1];
         const { doc } = write(botId, () => journalMemoryWrite(botId, MEMORY_INDEX, parsed.data.text, { actor: "person", via: "api" }));
-        return json(res, 200, { ok: true, hash: doc.hash, truncated: memoryCapacity(doc.text).truncated });
+        return json(res, 200, { ok: true, hash: doc.hash, truncated: memoryCapacity(doc.text, undefined, botId).truncated });
       } catch (error) {
         // The old route answered 400 for an oversized body; its callers keep that.
         if (error instanceof MemoryStoreError && error.code === "too-large") return json(res, 400, { error: error.message });

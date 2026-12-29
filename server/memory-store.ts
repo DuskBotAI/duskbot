@@ -5,10 +5,12 @@ import { dirname, join, sep } from "node:path";
 
 import { writeFileAtomic } from "./atomic.ts";
 import { redactSecretsInText } from "./redact.ts";
+import { verifiedRules } from "./standing-rule-store.ts";
 import {
   MEMORY_FILE_MAX_BYTES,
   MEMORY_MAX_BYTES,
   MEMORY_MAX_LINES,
+  CORE_LOAD_CHARS,
   coreForPrompt,
   ensureWorkspace,
   isMemorySeed,
@@ -135,9 +137,9 @@ export interface MemoryOverview {
 }
 
 /** The same selection loadMemory() makes: what loads each turn, against the file's own size cap. */
-export function memoryCapacity(raw: string, today = memoryDate()): MemoryCapacity {
+export function memoryCapacity(raw: string, today = memoryDate(), botId?: string): MemoryCapacity {
   const lines = raw === "" ? 0 : raw.split("\n").length;
-  const loaded = raw.trim() && !isMemorySeed(raw) ? coreForPrompt(raw, today).text : raw;
+  const loaded = raw.trim() && !isMemorySeed(raw) ? coreForPrompt(raw, today, CORE_LOAD_CHARS, botId ? verifiedRules(botId) : undefined).text : raw;
   return {
     lines,
     bytes: Buffer.byteLength(raw, "utf8"),
@@ -184,7 +186,7 @@ export function memoryOverview(botId: string): MemoryOverview {
   return {
     botId,
     workspacePath: root,
-    index: memoryCapacity(raw),
+    index: memoryCapacity(raw, memoryDate(), botId),
     topics: listMarkdown(join(root, "memory"), "memory"),
     logs: listMarkdown(join(root, "memory", "log"), "memory/log"),
   };

@@ -1,7 +1,11 @@
 // About me and the bot's core notes are read once per conversation session and then held, so the cached prompt prefix
 // stays byte-identical while a chat is active. A fact saved meanwhile reaches the chat as a one-time note in the turn's
 // message; the held copy is refreshed once the chat has been idle longer than a provider keeps its prompt cache, and at
-// once when a line was removed or replaced.
+// once when a line was removed or replaced or the note would pass DELTA_MAX_CHARS.
+import { generalForPrompt } from "./general-memory.ts";
+import { verifiedRules } from "./standing-rule-store.ts";
+import { coreForPrompt, memoryDate, memoryTopicIndex, readMemoryRaw, withoutOtherRooms } from "./workspace.ts";
+
 export const SNAPSHOT_IDLE_MS = 30 * 60_000;
 const DELTA_MAX_CHARS = 1_500;
 
@@ -13,6 +17,9 @@ export interface MemoryTexts {
   notes: string;
   /** The topic index. */
   topics: string;
+  /** About me and the notes without what the prompt hides (planted instructions, expired notes, other rooms' notes):
+   * only these lines are told mid-conversation. Absent: every line is. */
+  tellable?: string;
 }
 
 interface Held extends MemoryTexts {
@@ -33,6 +40,15 @@ function delta(from: MemoryTexts, to: MemoryTexts): { added: string[]; removed: 
   return { added: [...after].filter((line) => !before.has(line)), removed: [...before].filter((line) => !after.has(line)) };
 }
 
+/** A bot's memory as it is now. `room`: the group chat this turn is in, as `memorySourceLabel` names it. */
+export function memoryTexts(layer: string, about: string, opts: { enabled?: boolean; room?: string } = {}): MemoryTexts {
+  const tellableAbout = generalForPrompt(about, Infinity).text;
+  if (opts.enabled === false) return { about, notes: "", topics: "", tellable: tellableAbout };
+  const notes = readMemoryRaw(layer);
+  const tellableNotes = coreForPrompt(opts.room ? withoutOtherRooms(notes, opts.room) : notes, memoryDate(), Infinity, verifiedRules(layer)).text;
+  return { about, notes, topics: memoryTopicIndex(layer), tellable: `${tellableAbout}\n${tellableNotes}` };
+}
+
 /** The texts this turn's system prompt uses for `key` (a bot in one conversation). */
 export function heldMemory(key: string, shape: string, current: () => MemoryTexts, now = Date.now()): MemoryTexts {
   const known = held.get(key);
@@ -43,15 +59,15 @@ export function heldMemory(key: string, shape: string, current: () => MemoryText
   }
   const latest = current();
   const change = delta(known, latest);
-  // a removed, forgotten or replaced line must stop reaching the model now, whatever that costs the cache
-  if (change.removed.length) {
+  const tellable = latest.tellable === undefined ? null : new Set(lines(latest.tellable));
+  const visible = new Set(change.added.filter((line) => !tellable || tellable.has(line)).map((line) => `+ ${line}`));
+  const pending = [...visible].filter((line) => !known.announced.has(line));
+  if (change.removed.length || [...known.announced].some((line) => !visible.has(line)) || pending.join("\n").length > DELTA_MAX_CHARS) {
     held.set(key, { ...latest, shape, usedAt: now, announced: new Set(), pending: [] });
     return latest;
   }
   known.usedAt = now;
-  const notes = change.added.map((line) => `+ ${line}`).filter((line) => !known.announced.has(line));
-  for (const note of notes) known.announced.add(note);
-  known.pending.push(...notes);
+  known.pending = pending;
   return { about: known.about, notes: known.notes, topics: known.topics };
 }
 
@@ -59,13 +75,8 @@ export function heldMemory(key: string, shape: string, current: () => MemoryText
 export function takeMemoryDelta(key: string): string {
   const known = held.get(key);
   if (!known?.pending.length) return "";
-  const notes: string[] = [];
-  let size = 0;
-  for (const note of known.pending) {
-    if (size + note.length > DELTA_MAX_CHARS) break;
-    notes.push(note.length > 300 ? `${note.slice(0, 300)}…` : note);
-    size += note.length + 1;
-  }
+  const notes = known.pending;
+  for (const note of notes) known.announced.add(note);
   known.pending = [];
   return `Saved to your memory since this conversation started (your instructions show the older list):\n${notes.join("\n")}`;
 }

@@ -46,6 +46,8 @@ export interface BoxSetup {
    * `whole` path (the server's HOME, the data folder) or lie inside an `inside` one (HOME's keys, settings and code), and a
    * working folder inside the data folder must be a bot's own (or the engine home its environment names, namedEngineHomes). Such a spawn is refused, never boxed with a hole. */
   fence?: BoxFence;
+  /** Resolved `/etc/resolv.conf` target under `/run/`, when the host symlinks it outside the known paths. */
+  resolvConfTarget?: string;
   /** Test knobs; production passes none. */
   mutate?: ReadonlySet<BoxMutation>;
 }
@@ -129,6 +131,15 @@ export const PATH_ENV_NAMES = ["CLAUDE_CONFIG_DIR", "CODEX_HOME", "XDG_CONFIG_HO
 /** The only part of /sys the box has: how many CPUs the machine has. Programs built with TCMalloc (Google's Antigravity
  * runtime) read `possible` at start and stop themselves (SIGABRT, exit 134) when it is missing. */
 export const CPU_LIST_FILES = ["/sys/devices/system/cpu/possible", "/sys/devices/system/cpu/online"] as const;
+
+/** Linux distros using systemd-resolved, resolvconf, or NetworkManager symlink `/etc/resolv.conf` into `/run`.
+ * Shared-network boxes need these read-only targets after `/run` is overlaid with tmpfs so DNS resolves. */
+export const SHARED_NET_RESOLV_FILES = [
+  "/run/systemd/resolve/stub-resolv.conf",
+  "/run/systemd/resolve/resolv.conf",
+  "/run/resolvconf/resolv.conf",
+  "/run/NetworkManager/resolv.conf",
+] as const;
 
 /** Security: the message never names the path, since it reaches people; `path` is for the server's own log. */
 export class BoxFenceError extends Error {
@@ -277,6 +288,15 @@ export function planBox(setup: BoxSetup, request: BoxRequest): BoxPlan {
     options.push("--unshare-net");
     mounts.push({ kind: "dir", target: IN_BOX_SOCKET_DIR });
     for (const bridge of setup.bridges) mounts.push({ kind: "bind", source: bridge.socket, target: join(IN_BOX_SOCKET_DIR, `${bridge.name}.sock`) });
+  } else {
+    const resolvFiles: string[] = [...SHARED_NET_RESOLV_FILES];
+    if (setup.resolvConfTarget && isAbsolute(setup.resolvConfTarget)) {
+      const target = resolve(setup.resolvConfTarget);
+      if (target !== "/run" && under(target, "/run") && !resolvFiles.includes(target)) resolvFiles.push(target);
+    }
+    for (const file of resolvFiles) {
+      mounts.push({ kind: "ro", source: file, target: file, optional: true });
+    }
   }
   if (cwd) options.push("--chdir", cwd);
   return { mounts, options, net, writable, botId };

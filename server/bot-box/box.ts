@@ -2,7 +2,7 @@
 // boxes reach through unix sockets (egress-gate.ts, harness-gate.ts), and wraps each bot spawn (server/procs.ts spawnCli
 // with owner "bot") in bubblewrap by the plan (plan.ts). Nothing here changes a spawn when the box is off: the command,
 // its arguments and its environment go through untouched, so every host that is not a Cloud home behaves as before.
-import { existsSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, openSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, posix, resolve } from "node:path";
 
 import { homedSpawn } from "../engine-homes/layout.ts";
@@ -199,6 +199,16 @@ export function flyApiPrivate(stat: (path: string) => { mode: number } = statSyn
   try { return (stat("/.fly").mode & 0o077) === 0; } catch { return true; }
 }
 
+/** Resolves `/etc/resolv.conf` when it points under `/run/`, so shared-network boxes keep working DNS on any Linux resolver. */
+export function resolvConfRunTarget(realpath: (path: string) => string = realpathSync): string | undefined {
+  try {
+    const target = posix.resolve(realpath("/etc/resolv.conf"));
+    return target.startsWith("/run/") ? target : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export interface StartOptions {
   dataDir: string;
   home: string;
@@ -273,12 +283,14 @@ export class BotBox {
       { name: "harness", port: options.port, socket: harnessSocket },
       { name: "broker", port: BOX_BROKER_PORT, socket: brokerSocket },
     ];
+    const resolvConfTarget = resolvConfRunTarget();
     this.runner = new BoxRunner({
       bwrap: this.detection.tools.bwrap,
       bridge: { socat: this.detection.tools.socat, bridgeScript: BOX_BRIDGE_SCRIPT, node: process.execPath },
       setup: {
         dataDir: options.dataDir, home: options.home, codeRoots: [...(options.codeRoots ?? defaultCodeRoots()), ...extraCodeRoots(env)],
         engineRoots: options.engineRoots ?? [...engineInstallRoots(options.dataDir), ...vendorEngineRoots(options.home)], bridges,
+        ...(resolvConfTarget ? { resolvConfTarget } : {}),
         ...(this.required ? { fence: requiredFence(options.home, options.dataDir) } : {}),
       },
       ...(this.required ? { engineHome: engineHomeDir(options.dataDir) } : {}),

@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { engineInstallRoots } from "../engine-roots.ts";
-import { BOX_MUTATIONS, CPU_LIST_FILES, argvPaths, bwrapArgs, planBox, taskWorkspaceIds, visibleInBox, type BoxMutation, type BoxSetup } from "./plan.ts";
+import { BOX_MUTATIONS, CPU_LIST_FILES, SHARED_NET_RESOLV_FILES, argvPaths, bwrapArgs, planBox, taskWorkspaceIds, visibleInBox, type BoxMutation, type BoxSetup } from "./plan.ts";
 
 const home = "/data";
 const dataDir = "/data/.duskbot";
@@ -105,11 +105,25 @@ linuxBox("the box plan", () => {
 
   it("a shared-network box (a browser) has no bridges and no network namespace", () => {
     const plan = planBox(setup(), { command: "/opt/chrome", args: [], env: {}, net: "shared", rw: ["/data/.duskbot/browser/profiles/p1"] });
+    const text = bwrapArgs(plan).join(" ");
     expect(plan.net).toBe("shared");
-    expect(bwrapArgs(plan).join(" ")).not.toContain("--unshare-net");
-    expect(bwrapArgs(plan).join(" ")).not.toContain("/run/omb");
+    expect(text).not.toContain("--unshare-net");
+    expect(text).not.toContain("/run/omb");
     expect(visibleInBox(plan, "/data/.duskbot/browser/profiles/p1/Default")).toBe("rw");
     expect(visibleInBox(plan, "/data/.duskbot/messages.db")).toBe("none");
+    for (const file of SHARED_NET_RESOLV_FILES) {
+      expect(visibleInBox(plan, file), file).toBe("ro");
+      expect(text).toContain(`--ro-bind-try ${file} ${file}`);
+      expect(visibleInBox(turn(), file), `isolated box hides ${file}`).toBe("none");
+    }
+    for (const hidden of ["/run/systemd/private", "/run/duskbot-docker/docker.sock", "/run/dbus/system_bus_socket"]) {
+      expect(visibleInBox(plan, hidden), hidden).toBe("none");
+    }
+    const custom = planBox({ ...setup(), resolvConfTarget: "/run/connman/resolv.conf" }, { command: "/opt/chrome", args: [], env: {}, net: "shared" });
+    expect(visibleInBox(custom, "/run/connman/resolv.conf")).toBe("ro");
+    expect(bwrapArgs(custom).join(" ")).toContain("--ro-bind-try /run/connman/resolv.conf /run/connman/resolv.conf");
+    const ignored = planBox({ ...setup(), resolvConfTarget: "/root/.ssh/id_ed25519" }, { command: "/opt/chrome", args: [], env: {}, net: "shared" });
+    expect(visibleInBox(ignored, "/root/.ssh/id_ed25519")).toBe("none");
   });
 
   it("has the machine's CPU list read-only and nothing else of /sys, so a TCMalloc runtime (Antigravity) can start", () => {

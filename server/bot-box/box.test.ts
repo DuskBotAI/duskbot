@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { BotBox, BoxRunner, BOX_EGRESS_PORT, flyApiPrivate, procHidepid, writeSeccompFile } from "./box.ts";
+import { BotBox, BoxRunner, BOX_EGRESS_PORT, flyApiPrivate, procHidepid, resolvConfRunTarget, writeSeccompFile } from "./box.ts";
 import { visibleInBox } from "./plan.ts";
 import { DENIED_SYSCALLS, seccompBytes } from "./seccomp.ts";
 import { engineInstallRoots, npmEnginesPrefix } from "../engine-roots.ts";
@@ -116,6 +116,11 @@ describe("the box's hardening (T0c)", () => {
     expect(flyApiPrivate(() => ({ mode: 0o40700 }))).toBe(true);
     expect(flyApiPrivate(() => ({ mode: 0o40755 }))).toBe(false);
     expect(flyApiPrivate(() => { throw new Error("absent"); })).toBe(true);
+    expect(resolvConfRunTarget(() => "/run/systemd/resolve/stub-resolv.conf")).toBe("/run/systemd/resolve/stub-resolv.conf");
+    expect(resolvConfRunTarget(() => "/run/connman/resolv.conf")).toBe("/run/connman/resolv.conf");
+    expect(resolvConfRunTarget(() => "/etc/resolv.conf")).toBeUndefined();
+    expect(resolvConfRunTarget(() => "/run")).toBeUndefined();
+    expect(resolvConfRunTarget(() => { throw new Error("absent"); })).toBeUndefined();
   });
 });
 

@@ -4,6 +4,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileS
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { botBox } from "../bot-box/box.ts";
 
 import type { ModelCatalog, ProviderSnapshot, StandaloneRelease } from "../contracts.ts";
 import { standalonePlatformKey } from "../engine-standalone.ts";
@@ -600,6 +601,14 @@ process.exit(0);
     expect(ran).toEqual([[{ url: "https://vendor.test/install.sh", shell: "sh" }, { cli: "fakebin" }]]);
     expect(warned.mock.calls.flat().join("\n")).toContain("trying the vendor's installer");
     for (const code of ["ENOTFOUND", "ENOSPC"]) { npmSays(code); await expect(registry.installRuntime("a")).rejects.toThrow(code); }
+    npmSays("EPERM");
+    // bots in the box would not see it
+    const boxed = vi.spyOn(botBox, "enabled").mockReturnValue(true);
+    await expect(registry.installRuntime("a")).rejects.toThrow("EPERM");
+    boxed.mockRestore();
+    // a failed update of a copy that is there: a second one would not be the one that runs
+    writeFileSync(join(binDir, "fakebin"), "#!/bin/sh\necho 1\n", { mode: 0o755 });
+    await expect(registry.installRuntime("a")).rejects.toThrow("EPERM");
     expect(ran).toHaveLength(1);
     warned.mockRestore();
   });

@@ -1,12 +1,13 @@
 // What the engine card offers when a newer stable Codex CLI is out: the update command for the configured executable.
 import { existsSync } from "node:fs";
+import { botBox } from "../bot-box/box.ts";
 import type { ProviderSnapshot } from "../contracts.ts";
 import { splitCliString } from "../env-path.ts";
 import { codexVersionBehind, readLatestCodexRelease } from "./codex-release.ts";
 
 const LATEST = "https://github.com/openai/codex/releases/latest/download", UNIX_INSTALL = `curl -fsSL ${LATEST}/install.sh | sh`;
-/** OpenAI's own installers, for a computer without npm or where npm fails */
-export const CODEX_INSTALLER = { darwin: UNIX_INSTALL, linux: UNIX_INSTALL, win32: `irm ${LATEST}/install.ps1 | iex` };
+/** OpenAI's own installers, for a computer without npm or where npm fails. Bots in the box do not see what the Linux one installs */
+export const CODEX_INSTALLER = { darwin: UNIX_INSTALL, get linux() { return botBox.enabled() ? undefined : UNIX_INSTALL; }, win32: `irm ${LATEST}/install.ps1 | iex` };
 
 /** Ask the configured executable to update itself, so a non-PATH Codex is the one updated. */
 export function codexUpdateCommand(cli: string, platform: NodeJS.Platform = process.platform): string {

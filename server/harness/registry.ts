@@ -490,9 +490,10 @@ export class ProviderRegistry {
           await installNpmEngine(server.package, { baseDir: this.enginesBaseDir, cli: cliDefaultOf(driver), onProgress });
           return true;
         } catch (error) {
-          // the vendor's own installer needs no npm, but a full disk or no network stops it too
-          const reason = installFailureReason(error);
-          if (!script || reason === "disk" || reason === "network") throw error;
+          // the vendor's own installer needs no npm. a full disk or no network stops it too, a copy that is there stays the one
+          // that runs, and bots in the box do not see what it installs
+          const reason = installFailureReason(error), cli = cliDefaultOf(driver);
+          if (!script || !cli || reason === "disk" || reason === "network" || botBox.enabled() || findCliCandidates(cli).length > 0) throw error;
           console.warn(installFailureLog(`${instanceId} with npm, trying the vendor's installer`, reason, error));
         }
       }

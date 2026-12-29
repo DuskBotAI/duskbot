@@ -2,7 +2,7 @@
   "path": "/ai-plans/cursor",
   "type": "plan-price",
   "title": "Cursor pricing ({{asof grok}}): Grok Build plans and limits",
-  "nav": "cursor pricing",
+  "nav": "cursor (grok build) pricing",
   "h1": "how much does cursor cost now?",
   "description": "Cursor is now Grok Build. Plus costs {{grok.plus.month}} a month and Premium costs {{grok.premium.month}}. Claude costs extra on Premium. See what you give up if you leave Cursor Pro.",
   "keyword": "cursor pricing",

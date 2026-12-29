@@ -106,7 +106,7 @@ A Anthropic exige que você tenha pelo menos 18 anos para usar o Claude, inclusi
 1. [Anthropic, primeiros passos e limites do Claude gratuito (em inglês)](https://support.claude.com/en/articles/8114491-get-started-with-claude), acesso em 29 de dezembro de 2026
 2. [Anthropic, preços e recursos dos planos do Claude (em inglês)](https://claude.com/pricing), acesso em 29 de dezembro de 2026
 3. [Anthropic, como funcionam os limites de uso e comprimento](https://support.claude.com/pt/articles/11647753), acesso em 29 de dezembro de 2026
-4. [SpaceXSI, o Cursor agora é Grok Build (em inglês)](https://grok.com/news/cursor-is-now-grok-build), acesso em 29 de dezembro de 2026
+4. [SpaceXSI, mudança de nome do Cursor para Grok Build (em inglês)](https://grok.com/news/cursor-is-now-grok-build), acesso em 29 de dezembro de 2026
 5. [Anthropic, uso do Claude Code nos planos Pro, Max e Ultra (em inglês)](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), acesso em 29 de dezembro de 2026
 6. [Anthropic, uso de dados no treinamento de modelos (em inglês)](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training), acesso em 29 de dezembro de 2026
 7. [Custos de IA, levantamento independente dos preços do Claude no Brasil](https://custosdeia.com.br/quanto-custa-claude/), acesso em 29 de dezembro de 2026

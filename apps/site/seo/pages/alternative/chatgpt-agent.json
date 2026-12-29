@@ -1,22 +1,22 @@
 {
   "path": "/alternatives/chatgpt-agent",
   "type": "alternative",
-  "title": "ChatGPT agent alternatives now that Work has replaced it",
+  "title": "ChatGPT agent alternatives for browser tasks and bookings",
   "nav": "chatgpt agent",
-  "h1": "chatgpt agent is gone: compare work with a team of bots",
-  "description": "ChatGPT Work replaced agent mode. Compare the current option with dusk bot on local work, models, phone access and shared usage limits.",
+  "h1": "which chatgpt agent alternative can use a website for me?",
+  "description": "Compare ChatGPT, Grok Bot and dusk bot on a camera rental. See which can keep browsing with the lid shut, who sees the login and when to take over.",
   "keyword": "chatgpt agent alternative",
   "keywords": [
     "chatgpt agent review",
     "chatgpt agent use cases",
     "openai operator alternative"
   ],
-  "answer": "**try work before you leave chatgpt over agent mode.** as of 12 november 2026, openai says agent is no longer available.[^1] work handles longer, multi-step tasks and finished deliverables instead. it can also run locally through the desktop app. dusk suits you if separate bots, their own memory and different ai choices matter more than staying inside chatgpt.",
-  "updated": "2026-11-20",
+  "answer": "try chatgpt’s cloud browser first if your plan includes it.[^15] for a chatgpt agent alternative, choose grok bot to share a signed-in computer across bots, or dusk bot to pick a different ai for each job.[^16][^9] we make dusk bot, a desktop app for running ai bots. it’s free for personal use on your computer.[^10] local routines stop when it sleeps.[^14]",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "chatgpt-agent",
@@ -25,12 +25,13 @@
   "connectors": [],
   "related": [
     "/vs/chatgpt-agent",
-    "/guides/chatgpt-scheduled-tasks",
+    "/guides/best-computer-use-agent",
+    "/alternatives/grok-bot",
     "/ai-group-chat"
   ],
   "competitor": {
     "key": "chatgpt-agent",
-    "name": "ChatGPT Work",
+    "name": "ChatGPT",
     "url": "https://chatgpt.com/"
   },
   "art": {
@@ -38,174 +39,198 @@
       "s-computer",
       "p-folder"
     ],
-    "label": "ChatGPT Work",
-    "bubble": "what replaced agent?"
+    "label": "ChatGPT",
+    "bubble": "who can book it?"
   },
-  "og_line": "compare work, not retired agent mode.",
+  "og_line": "the day rate missed the weekend.",
   "verdict": {
-    "them_title": "chatgpt work",
+    "them_title": "stay in chatgpt if",
     "them": [
-      "**stay inside chatgpt.** choose work without organising another bot app.",
-      "**keep openai models and plan usage together.** one product may be enough.",
-      "**use web, phone or desktop.** desktop work also has a local option."
+      "the site works in its cloud browser and you want to approve a booking in the same chat.[^15]",
+      "you need to turn a web comparison into a spreadsheet. try asking for both in one conversation.[^3]"
     ],
+    "dusk_title": "try another app if",
     "dusk": [
-      "**give each helper a job.** named bots keep their own chats and memory.",
-      "**change the ai per bot.** its chats, files and memory stay put.",
-      "**bring bots together.** use a group thread with a leader or mentions."
+      "you want to hand off a signed-in page between helpers. grok bot shares browser sessions across your account.[^16]",
+      "you want a second model to challenge a quote. in a dusk bot group chat, each bot keeps its own ai and permissions.[^13]"
     ]
   },
   "compare": {
-    "h": "the current comparison: work and dusk bot",
-    "intro": "**compare today's work, not yesterday's agent caps.** status and prices are as of 12 november 2026. old agent message limits aren't work allowances.",
+    "h": "which agent keeps working when i close my laptop?",
+    "intro": "all three have a cloud option. a site can still ask you to sign in again or block the visit. these are monthly us prices for personal use on 30 december 2026.",
     "cols": [
-      "ChatGPT Work",
+      "ChatGPT",
+      "Grok Bot",
       "dusk bot"
     ],
     "rows": [
       {
-        "label": "what you open",
+        "label": "personal cloud price",
         "cells": [
-          "work in chatgpt; the former chatgpt agent is no longer available",
-          "desktop app where you create bots with their own jobs"
+          "plus {{plans.chatgpt.plus.month}}. cloud browser access depends on rollout, region and workspace",
+          "the x subscription’s premium plan {{plans.grok.premium.month}} for new subscribers",
+          "dusk cloud plus $20 for hosting. free models included"
         ],
         "src": [
-          1,
-          2,
+          5,
+          15,
+          17,
+          8,
           7
         ]
       },
       {
-        "label": "where tasks run",
+        "label": "after you close the lid",
         "cells": [
-          "cloud on web and mobile; desktop can work locally with files, apps and browser",
-          "your computer, your own server or dusk cloud"
+          "cloud browsing continues until it needs you",
+          "background work and routines continue on the cloud computer",
+          "dusk cloud runs routines on time. local routines wait or skip the run"
         ],
         "src": [
-          3,
-          8
+          15,
+          16,
+          14
         ]
       },
       {
-        "label": "ai choice",
+        "label": "where you sign in",
         "cells": [
-          "openai models in your chatgpt plan",
-          "choose ai per bot: sign in, add an api key or use a local model"
+          "cloud browser with its own cookies, separate from your regular browser",
+          "one shared computer per account. bots share logins and files",
+          "each bot on dusk cloud gets a desktop. take control to sign in"
+        ],
+        "src": [
+          15,
+          16,
+          18
+        ]
+      },
+      {
+        "label": "local computer",
+        "cells": [
+          "desktop app can use local files with permission",
+          "asks each time by default before running a command on your desktop",
+          "desktop app can use a project folder or work on your screen"
         ],
         "src": [
           3,
-          7,
+          16,
+          12,
+          18
+        ]
+      },
+      {
+        "label": "which model answers",
+        "cells": [
+          "choose among available models and reasoning levels",
+          "grok bot chooses for each task",
+          "choose per bot. switch models without losing files, memory or chats"
+        ],
+        "src": [
+          3,
+          16,
           9
         ]
       },
       {
-        "label": "usage limits",
+        "label": "what uses the allowance",
         "cells": [
-          "work and codex share pricing, credits and usage limits",
-          "your ai provider's limits apply; a bot tells you when the plan runs out"
+          "chatgpt and codex share usage on pro and some plus accounts",
+          "on premium, the bot draws from your shared weekly pool",
+          "your ai plan’s limits apply when you connect it"
         ],
         "src": [
-          4,
+          3,
+          17,
           9
-        ]
-      },
-      {
-        "label": "plan prices",
-        "cells": [
-          "free $0; go $8/month; plus $20/month; pro tiers $100, $200 or $500/month",
-          "personal desktop use free; cloud $20 or $50/month, with ai usage separate"
-        ],
-        "src": [
-          4,
-          5,
-          6,
-          8,
-          10
         ]
       },
       {
         "label": "phone access",
         "cells": [
-          "ios and android, plus web access",
-          "pair the iphone app from the app store or use the browser on android until the google play release"
+          "ios and android",
+          "ios and android",
+          "iphone app store or android apk. pair with an awake computer or dusk cloud"
         ],
         "src": [
           3,
+          16,
           11
-        ]
-      },
-      {
-        "label": "connected tools",
-        "cells": [
-          "plugins library, including slack and google drive",
-          "connected apps assigned per bot, plus trusted mcp servers"
-        ],
-        "src": [
-          2,
-          12
         ]
       }
     ]
   },
-  "method": "**here's what you're buying in each app.** we make dusk bot. we compared openai's pages checked on 12 november 2026 with our own docs.\n\nthese are feature and price comparisons; we didn't run matching tasks. work has its own usage rules, so retired agent message caps don't belong in the budget.",
+  "method": "we compared the makers’ instructions, prices and privacy terms on 30 december 2026. the rental is a task you can try. we didn’t book equipment or measure the agents’ speed.",
   "sections": [
     {
-      "h": "your old agent guide might be the problem",
-      "md": "**you don't need another app just because the button disappeared.** openai's help article says agent is no longer available and points to work.[^1] start with the current work instructions.[^2]\n\nan old review may accurately describe a retired feature. look for its date and whether it covers work before paying for a plan. use [work versus dusk](/vs/chatgpt-agent) when those are your final two choices."
+      "h": "can i get a real weekend price without making a booking?",
+      "md": "**ask for a quote that includes the return trip.** a camera shop can list the lowest day rate and still cost you more. if it closes on sunday, you might pay for monday too.\n\ntry this prompt on the public pages of a pair of rental sites you trust.\n\n**prompt**\n\ncompare the same camera body at both shops. i can collect on friday after work and return on sunday afternoon.\n\nshow me the earliest return each shop accepts, the total fee and any refundable deposit. link the terms behind each number. leave missing prices blank. stop before making a reservation.\n\nread the links beside the answer. a deposit can tie up more money on the card without making the rental more expensive. ask for two separate totals.\n\n| amount | what belongs in it |\n| --- | --- |\n| cost of the rental | rental days, mandatory cover, tax and any required extras |\n| amount needed at pickup | charges due then plus any hold on the card. leave out what you already paid |\n\nfor a second opinion, put the quote in a [group chat](/ai-group-chat). ask a reviewer on another model to find one assumption that could change the cheaper option.[^13]"
     },
     {
-      "h": "take the same document into either desktop app",
-      "md": "**you can try the document job on the machine you already own.** web and mobile run in the cloud. the desktop app can work locally with files, apps and a browser.[^3]\n\ndusk's difference is the team you keep: separate jobs, chats and memory. each bot can hold several threads. switching its ai keeps those chats, files and notes.[^9] in a [group chat](/ai-group-chat), each keeps its own ai and permissions.[^13]\n\ntry an attached planning document first. ask for a decision brief with evidence and open questions.[^12] read it beside the source."
+      "h": "can i keep using chatgpt after agent mode disappeared?",
+      "md": "**yes. openai retired agent mode.**[^1] describe the job in the message box. if you see separate tabs, select **Work** first. plus and pro can use chat and work together.[^3]\n\nif the site needs clicks, ask chatgpt to use the cloud browser. free and go don’t include it. even on plus, access depends on region, rollout and workspace settings.[^15]\n\nfor a quote you already have in google drive or slack, connect the app and ask for a comparison instead.[^2] see [chatgpt work and dusk bot](/vs/chatgpt-agent) for the desktop options."
     },
     {
-      "h": "count shared usage before buying",
-      "md": "**work and codex draw from shared usage.** openai groups their pricing, credits and limits together.[^4] openai doesn't give a fixed work task count per plan. include codex use when you budget.\n\nas of 12 november 2026, plus costs $20 monthly. pro tiers cost $100, $200 or $500 monthly. local prices can differ.[^5][^6] dusk cloud hosting and ai usage are separate bills.[^8][^10]\n\nfor repeat jobs, read the [scheduled tasks guide](/guides/chatgpt-scheduled-tasks). dusk routines need the app open and computer awake locally; cloud runs them on time.[^14] check your ai provider's current terms before relying on a sign-in."
+      "h": "which agent can use a site where i’m already signed in?",
+      "md": "**first find out whose browser is open.** signing in to a shop on your laptop doesn’t sign you in to chatgpt’s cloud browser. use the secure sign-in form there. it keeps your username and password out of the model’s view. a cookie can keep the session open for another task.[^15]\n\nin [grok bot](/alternatives/grok-bot), every bot on your account can use that computer’s signed-in sessions. giving a bot a different name doesn’t separate its access.[^16]\n\nif the shop only works on your machine, [computer use](/guides/best-computer-use-agent) can interrupt what you’re doing. on windows, chatgpt can move your pointer while it works.[^19] dusk bot can use your own screen too. look at which computer the bot is set to before you start.[^18]\n\non a dusk bot desktop, open **Screen**, choose **Take control**, sign in yourself, then **Hand control back**.[^18]"
+    },
+    {
+      "h": "does the agent ask before it books anything?",
+      "md": "**chatgpt’s cloud browser asks in chat before confirming a booking or making a payment.** grok bot says sensitive actions can stop for approval. don’t count on a prompt for every click.[^15][^16]\n\nin dusk bot, the last step of a purchase on a website always waits. a send button on the site can go through. sending rules for connected apps don’t cover clicks on a screen.[^18]\n\nfor a quote alone, stay signed out. if the shop hides the price behind a form, ask for a link and fill it in yourself."
+    },
+    {
+      "h": "what does another model cost if i already pay for plus?",
+      "md": "**you can try another model without another monthly fee.** for personal use on your computer, dusk bot costs $0 and comes with free models. you can also run ollama or lm studio locally.[^7][^10]\n\nif you sign in with chatgpt, dusk bot runs openai’s codex cli on the bot’s machine. your provider’s terms decide how you can use the plan.[^20]\n\non pro and some plus accounts, codex and chatgpt draw on the same allowance. text replies on instant don’t count against it. higher reasoning and image generation do. open **Settings**, then **Usage**, to see what’s left and when it resets.[^3][^4]\n\nas of 30 december 2026, plus costs {{plans.chatgpt.plus.month}} monthly in the us. the api has a separate bill.[^5] the monthly pro tiers cost {{plans.chatgpt.pro_100.month}}, {{plans.chatgpt.pro_200.month}} or {{plans.chatgpt.pro_500.month}}.[^4][^6] a short chat and a long site visit can use different amounts. don’t budget from old agent message caps."
+    },
+    {
+      "h": "where does a signed-in session leave my data?",
+      "md": "**in chatgpt, clear a shop’s saved session under Settings, Cloud browser, Cookies.** this signs you out of the shop in the cloud browser.[^15] even a local task can store messages and context in the cloud.[^3]\n\nopenai can store personal data in the us and other countries.[^21] personal plus accounts share data by default. turn off **Improve the model for everyone** in **Data controls** to opt out of training.[^22]\n\ngrok bot keeps the computer’s files and browser sessions in the us. messages live separately on the provider’s servers. with **Privacy Mode** on, grok bot data doesn’t train models.[^23]\n\ndusk bot keeps chats and files on the machine running the bot. what you say goes to your chosen model provider. read that provider’s training settings before sharing private details.[^24]"
     }
   ],
   "faq": [
     {
-      "q": "what happened to chatgpt agent mode?",
-      "a": "**openai points you to work now.** as of 12 november 2026, its help article says agent is no longer available. work replaces it for longer, multi-step tasks and finished deliverables.[^1]"
+      "q": "can i ask a bot to check stock from my phone?",
+      "a": "yes. chatgpt and grok bot have ios and android apps.[^3][^16] get dusk bot for iphone in the app store or install the android apk from [our download page](/download). both can notify you of replies and approvals. a paired computer must stay on. dusk cloud works with that computer off.[^11]"
     },
     {
-      "q": "can i use the replacement on my iphone?",
-      "a": "**yes. work supports ios and android.** it also has web, macos and windows apps. phone and web tasks run in the cloud; desktop can work locally.[^3]"
+      "q": "what happens if my laptop sleeps through a price check?",
+      "a": "a local dusk bot routine can’t run until the app is open and the computer is awake. by default, it catches up once if you’re less than 12 hours late. it skips older runs.[^14] for a reminder in chatgpt, try [scheduled tasks](/guides/chatgpt-scheduled-tasks)."
     },
     {
-      "q": "how many work tasks do i get with plus or pro?",
-      "a": "**budget for work and codex together.** they share usage, pricing and credits. openai doesn't give a fixed task count per plan; read the current shared limits before buying.[^4]"
+      "q": "can i give each job its own bot without paying for hosting?",
+      "a": "yes. for personal use, run dusk bot on your computer. give each bot its own job. it keeps its chats, files and memory when you switch models.[^9] for work on your computer, a licence costs $12 monthly.[^10]"
     }
   ],
   "sources": [
     {
       "label": "openai: chatgpt agent availability",
       "url": "https://help.openai.com/en/articles/11752874-chatgpt-agent",
-      "checked": "2026-11-12"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai: get started with work",
       "url": "https://learn.chatgpt.com/docs/get-started-with-work",
-      "checked": "2026-11-12"
+      "checked": "2026-12-30"
     },
     {
-      "label": "openai: chatgpt work help",
-      "url": "https://help.openai.com/articles/20001275",
-      "checked": "2026-11-12"
+      "label": "openai on work, agent mode and shared use",
+      "url": "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt",
+      "checked": "2026-12-30"
     },
     {
       "label": "openai: work and codex pricing",
       "url": "https://learn.chatgpt.com/docs/pricing",
-      "checked": "2026-11-12"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai: chatgpt plus",
       "url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
-      "checked": "2026-11-12"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai: chatgpt pro tiers",
       "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-      "checked": "2026-11-12"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot: getting started",
@@ -238,53 +263,90 @@
     {
       "label": "dusk bot: routines",
       "url": "/docs/routines"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "open work in chatgpt",
-      "attach a short planning note",
-      "ask for decisions, evidence and open questions",
-      "compare the answer with the note before trying another app"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "shopping from an old agent-mode review",
-      "fix": "look for work and current shared usage in the review, along with its date."
     },
     {
-      "mistake": "choosing dusk just for local file access",
-      "fix": "work has a local desktop option too. decide whether separate bot roles matter."
+      "label": "openai cloud browser eligibility, sign-in and approval",
+      "url": "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "grok bot shared computer, models and access",
+      "url": "https://docs.x.ai/grok-bot/faq.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "the x subscription plans and shared use",
+      "url": "https://docs.x.ai/x-subscription/pricing.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot desktops and screen controls",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "openai desktop computer use on windows",
+      "url": "https://learn.chatgpt.com/docs/computer-use",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "how the ai apps run",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "openai privacy and data locations",
+      "url": "https://openai.com/policies/privacy-policy/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai data controls for personal plans",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "grok bot data, training and privacy mode",
+      "url": "https://docs.grok.com/grok-bot/security/data-and-privacy.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot data and ai providers",
+      "url": "/docs/privacy-and-data"
     }
   ],
-  "decide": {
-    "h": "what would make you switch?",
-    "cols": [
-      "your need",
-      "first thing to try"
-    ],
-    "rows": [
-      [
-        "longer tasks without leaving chatgpt",
-        "chatgpt work"
-      ],
-      [
-        "different ai choices for different helpers",
-        "dusk bots"
-      ],
-      [
-        "a local document task",
-        "test the desktop option in either app"
-      ],
-      [
-        "several bots discussing one job",
-        "dusk group chat"
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "lanes",
+      "at": "can i get a real weekend price without making a booking?",
+      "h": "what to do with each quote",
+      "lanes": [
+        {
+          "mood": "go",
+          "h": "compare",
+          "items": [
+            "same camera body",
+            "same pickup window",
+            "confirmed return time"
+          ]
+        },
+        {
+          "mood": "ask",
+          "h": "ask the shop",
+          "items": [
+            "no sunday hours",
+            "cover priced separately",
+            "unclear deposit"
+          ]
+        },
+        {
+          "mood": "stop",
+          "h": "leave it out",
+          "items": [
+            "different model",
+            "pickup ends too early",
+            "no stock for your dates"
+          ]
+        }
       ]
-    ]
-  },
-  "tip": {
-    "text": "don't move your whole week because one old tutorial points to a missing button."
-  },
-  "voice": 2
+    }
+  ]
 }

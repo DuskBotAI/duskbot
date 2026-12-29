@@ -1,10 +1,10 @@
 {
   "path": "/alternatives/claude-cowork",
   "type": "alternative",
-  "title": "Claude Cowork alternatives: platforms and AI choice",
-  "nav": "claude cowork",
-  "h1": "a claude cowork alternative when you want more ai choices",
-  "description": "Claude Cowork is becoming Claude and now covers Windows and Linux beta. Compare its platforms, paid plans and engine choice with dusk bot.",
+  "title": "Claude Cowork alternatives for local files and scheduled work",
+  "nav": "claude cowork alternatives",
+  "h1": "which claude cowork alternative fits my files and schedule?",
+  "description": "Compare Claude, ChatGPT and dusk bot for a weekly report. Find out which files each can reach after you close your laptop and when a paid plan helps.",
   "keyword": "claude cowork alternative",
   "keywords": [
     "claude desktop alternative",
@@ -12,12 +12,12 @@
     "claude cowork vs chatgpt agent",
     "claude cowork pricing"
   ],
-  "answer": "dusk bot, which we make, is a claude cowork alternative for people who want more than one ai. dusk bot keeps several bots in one desktop app, each on claude, chatgpt, gemini, grok or a local model.[^3][^14] switch a bot's ai and it keeps its chats, files and memory.[^7] personal use costs $0, and your ai provider bills you separately.[^8] if claude alone does the job, stay with it: it runs on windows, macos and linux (beta).[^2]",
-  "updated": "2026-12-29",
+  "answer": "for a claude cowork alternative that can use a local model, dusk bot costs $0 for personal use on your computer.[^3][^8] keep claude pro ({{plans.claude.pro.month}} monthly) for scheduled reports from connected apps.[^6][^13] try chatgpt free for a daily reminder.[^15] we make dusk bot, a desktop app for running ai bots. local routines stop during sleep.[^9] a cloud task in claude can keep going but lose access to local folders.[^12]",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent: read against seo/facts, automated gate, independent fact-check pass",
-    "at": "2026-11-12"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "claude",
@@ -45,150 +45,171 @@
     "label": "Claude Cowork",
     "bubble": "which ai answers?"
   },
-  "og_line": "platform support is no longer the whole story.",
+  "og_line": "the report ran. did it see the new invoice?",
   "verdict": {
-    "them_title": "stay with claude when",
+    "them_title": "stay with claude if",
     "them": [
-      "**you want anthropic’s own app.** give it work across chosen folders, apps and connectors.",
-      "**you want scheduling inside your paid plan.** that includes cloud work you start from your phone."
+      "you already have pro and want to schedule a report from a connected drive.[^13]",
+      "you want to start work on your phone and review it on the web, with files saved to your claude account.[^12]"
     ],
+    "dusk_title": "try an alternative if",
     "dusk": [
-      "**different jobs need different ais.** give each bot its own job and engine.",
-      "**you want to choose the home for your bots.** keep chats and memory on your disk, your server or dusk cloud."
+      "a reminder each morning is enough. chatgpt free supports 3 active tasks, each repeating up to once a day.[^15]",
+      "you want to switch between a local model and a paid ai without moving your files and memory to another bot.[^3][^7]"
     ]
   },
   "compare": {
-    "h": "what you get on each platform",
-    "intro": "**windows users can choose either app.** these platform and plan details are as of 12 november 2026. both linux offerings are beta; match the listed system to the machine you use.",
+    "h": "which app can finish a report while my laptop sleeps?",
+    "intro": "compare the source of the report first. a link to a connected drive and a folder on your laptop can hold different versions of the same file. us prices as of 30 december 2026.",
     "cols": [
-      "claude, formerly cowork",
+      "Claude Cowork",
+      "ChatGPT",
       "dusk bot"
     ],
     "rows": [
       {
-        "label": "desktop systems",
+        "label": "personal starting point",
         "cells": [
-          "macos and windows; ubuntu/debian linux beta with cowork available",
-          "macos 12+, windows 10/11 64-bit, ubuntu 24.04 beta"
-        ],
-        "src": [
-          2,
-          3
-        ]
-      },
-      {
-        "label": "phone and web",
-        "cells": [
-          "web, ios and android, with phone notifications",
-          "iphone app and an android .apk, both with notifications"
-        ],
-        "src": [
-          2,
-          12,
-          5
-        ]
-      },
-      {
-        "label": "which engine",
-        "cells": [
-          "anthropic claude models; enterprise can use claude through its own cloud provider",
-          "each bot can use a different ai, api provider or local model"
+          "pro {{plans.claude.pro.month}} monthly for scheduling",
+          "{{plans.chatgpt.free.month}} for daily reminders",
+          "$0 for personal use on your computer"
         ],
         "src": [
           6,
-          3,
-          7
-        ]
-      },
-      {
-        "label": "entry cost",
-        "cells": [
-          "paid plan needed for hand-off and scheduling; pro $20 monthly",
-          "personal desktop use is free; the ai provider bills ai usage"
-        ],
-        "src": [
-          1,
-          6,
+          15,
           8
         ]
       },
       {
-        "label": "work while the laptop is shut",
+        "label": "a file on your laptop",
         "cells": [
-          "since 6 october 2026, new tasks on pro, max and ultra run in the cloud, and scheduled tasks keep running while your computer sleeps",
-          "pair with dusk cloud for access while your computer is off"
+          "the cloud session needs claude desktop open to reach the connected folder",
+          "desktop tasks can use local files with permission on eligible accounts",
+          "attach a file or choose a project folder"
         ],
         "src": [
           12,
+          16,
+          17
+        ]
+      },
+      {
+        "label": "a job while you sleep",
+        "cells": [
+          "scheduled tasks can use connectors and files in your claude account",
+          "cloud browsing requires an eligible paid plan. scheduled tasks can’t read files in their project",
+          "use your server or dusk cloud plus at $20 monthly for personal use"
+        ],
+        "src": [
           13,
+          15,
           4,
+          11,
+          21
+        ]
+      },
+      {
+        "label": "model choice",
+        "cells": [
+          "claude models. fable on pro uses extra credits",
+          "choose reasoning effort where available",
+          "choose a model for each bot, including ollama or lm studio"
+        ],
+        "src": [
+          6,
+          16,
+          3
+        ]
+      },
+      {
+        "label": "desktop systems",
+        "cells": [
+          "macos, windows and linux beta on ubuntu or debian",
+          "macos and windows",
+          "macos 12+, 64-bit windows 10 or 11 and ubuntu 24.04 in beta"
+        ],
+        "src": [
+          2,
+          16,
+          3
+        ]
+      },
+      {
+        "label": "phone",
+        "cells": [
+          "ios and android with notifications",
+          "ios and android. web and mobile tasks run in the cloud",
+          "iphone app or android apk. pair with an awake computer or dusk cloud"
+        ],
+        "src": [
+          12,
+          16,
           5
         ]
       },
       {
-        "label": "recurring tasks",
+        "label": "what can interrupt a run",
         "cells": [
-          "schedule daily, weekly, monthly or another cadence",
-          "ask a bot for a routine; local runs depend on an awake app"
+          "a connector waiting for approval",
+          "an action needing approval",
+          "a plan limit or a missing sign-in"
         ],
         "src": [
-          1,
-          9
-        ]
-      },
-      {
-        "label": "separate jobs",
-        "cells": [
-          "agent mode works across chosen folders, apps and connectors",
-          "named bots with separate chats and memory, also able to share a group thread"
-        ],
-        "src": [
-          1,
+          13,
+          15,
           7,
-          10
+          18
         ]
       }
     ]
   },
-  "method": "**use this to choose a setup, then try your own work in it.** we make dusk bot. we read anthropic's product, pricing and help pages on 12 november 2026.\n\nwe didn't run matching file tasks on every operating system or benchmark the engines. the rename is rolling out, so your installed app may still say cowork. support for a platform doesn't promise the same results on it.",
+  "method": "we compared the personal plans in the makers’ help and pricing pages on 30 december 2026. the invoice example shows what to look for in a report. we didn’t time the apps or rate the models.",
   "sections": [
     {
-      "h": "the name changed; the paid features still cost money",
-      "md": "**budget $20 a month for pro if you need hand-off and scheduling.** that is the monthly price as of 12 november 2026; the free plan has neither feature.[^6]\n\nanthropic says cowork is becoming claude, rolling out to pro, max and ultra first. more plans follow. file tasks bring in cowork's capabilities automatically.[^1]\n\nif cost is the sticking point, read the [pricing guide](/guides/claude-cowork-pricing) before trying a different app."
+      "h": "why did my weekly report miss the newest invoice?",
+      "md": "**the report can start on time and still miss a file.** say a supplier corrects an invoice on friday. you save the new copy in downloads and close the laptop. the old version stays in drive.\n\n| where is the correction? | what to do before the next report |\n| --- | --- |\n| in a local folder connected to claude | leave claude desktop open on that computer or put the corrected copy where the cloud task can reach it.[^12] |\n| in a chatgpt project | a scheduled task can’t use those project files. give it a source it can reach, such as a connected app.[^15] |\n| in a folder you share with dusk cloud | let the read-only copy update while your computer is on. look for the correction before you close the lid.[^4] |\n\nask the report to name the file behind each amount. if it finds an original and a correction, have it flag the pair for review. don’t let it add both to the total."
     },
     {
-      "h": "use the app that fits your actual computer",
-      "md": "**you can keep claude on windows.** its downloads also include ubuntu/debian linux beta with cowork available.[^2] the [windows guide](/guides/claude-cowork-windows) covers that narrower question.\n\ndusk bot supports macos 12+, windows 10/11 64-bit and ubuntu 24.04 beta, through .deb or appimage.[^3] use the listed linux versions; beta support stops short of every distribution.\n\nclaude has ios and android apps. dusk's iphone app is in the app store. on android, get the .apk from [our download page](/download); it isn't on google play yet. both notify you of replies.[^2][^5]"
+      "h": "where did the cowork button go?",
+      "md": "**if your message box has no cowork option, describe the task in chat.** anthropic combined chat and cowork for pro, max and ultra. some organisations still have separate controls.[^1][^12]\n\non those personal plans, new cowork sessions have run in the cloud since 6 october 2026. a session you started locally before the change can stay on that computer. you can’t switch new sessions back to local mode.[^12]\n\nfree lacks hand-off and scheduling.[^6] if that’s all you’re missing, compare [cowork prices](/guides/claude-cowork-pricing) before rebuilding your setup."
     },
     {
-      "h": "choose the ai arrangement you want to live with",
-      "md": "**keep the bot's memory when you change its ai.** claude stays within anthropic's app and models.[^6] dusk runs vendors' own command-line apps where your bots live, with your sign-in. it has no model of its own.[^3][^11]\n\nlet a bot use claude, then switch its ai without losing chats, files or memory.[^7] different jobs can use different ais.\n\nmore choice also means more to manage. stay with claude if it does the job. read your provider's current sign-in terms, and use the [direct comparison](/vs/claude-cowork) to weigh the daily workflow."
+      "h": "what should i change if claude waits for my laptop?",
+      "md": "**look at the schedule and the folder separately.** in claude, open **Scheduled** and read the instructions and recent runs. if you can’t see it in the sidebar, look in the library.[^13]\n\nin organisations with computer access enabled, picking a local folder turns on **Require this computer**. the machine must stay awake with claude desktop open. a connector set to **Always ask** can also leave a report waiting or missing data.[^13]\n\nfor a [routine on your laptop](/agents-when-laptop-closed), dusk bot needs the app open and the computer awake. by default, a missed run starts once when you return less than 12 hours late. it skips older runs.[^9]"
+    },
+    {
+      "h": "which alternative can use a different ai for each job?",
+      "md": "**dusk bot keeps a bot’s chats, files and memory when you change its ai.** try an invoice reader on a local model and a separate writer on your chatgpt or claude plan.[^3][^7] in a [group chat](/ai-group-chat), each bot keeps its own ai and permissions.[^10]\n\nfor work, a licence costs $12 monthly on your machine. dusk cloud pro costs $50 monthly and includes a work licence for one person. the app comes with free models. paid ai usage goes on your provider’s bill.[^8][^14]\n\ndusk bot runs the providers’ command-line apps where your bots live. read the provider’s current terms before using a sign-in for work.[^11]"
+    },
+    {
+      "h": "does a desktop app keep my files private?",
+      "md": "**installing an app locally doesn’t tell you where it sends the contents.** on claude pro, a cloud task can fetch a copy of a file from a connected folder. anthropic saves sessions and files to your account. it can transfer personal data to the us or other countries.[^12][^22] model training is opt-out on pro.[^6]\n\nchatgpt desktop can store messages and task context in the cloud even for local tasks.[^16] openai can store personal data in the us and other countries.[^23] on a personal plus account, turn off **Improve the model for everyone** under **Data controls** to opt out of training.[^19]\n\nin dusk bot, chats and files live on the machine running the bot. prompts still go to any remote model provider you choose.[^20] use a local model if the content needs to stay on the machine.[^3]"
     }
   ],
   "faq": [
     {
       "q": "is there a claude cowork alternative for windows?",
-      "a": "**yes, and claude itself runs on windows now.** dusk supports windows 10 and 11. try the current claude app before rebuilding your setup just for the operating system.[^2][^3]"
+      "a": "yes. chatgpt has a windows desktop app.[^16] dusk bot runs on 64-bit windows 10 or 11 and needs no administrator rights to install.[^3] if windows was the only obstacle, [claude desktop runs there too](/guides/claude-cowork-windows).[^2]"
     },
     {
-      "q": "is claude cowork free or paid?",
-      "a": "**hand-off and scheduling need a paid plan.** pro costs $20 monthly as of 12 november 2026. the rename does not add those features to free.[^1][^6]"
+      "q": "can i use a claude alternative without a subscription?",
+      "a": "yes. for a personal job on your computer, dusk bot comes with free models. no account or card required.[^14][^8] for a daily reminder on chatgpt free, choose a window such as morning. eligible paid plans let you pick a time. a task can still start early or late.[^15]"
     },
     {
-      "q": "where does my agent run when my laptop is closed?",
-      "a": "**new cowork tasks can keep going in claude’s cloud.** that applies to pro, max and ultra since 6 october 2026; schedules also run remotely.[^12][^13] local dusk routines stop during sleep. dusk cloud keeps them running.[^4][^9]"
+      "q": "can i start a report from my phone?",
+      "a": "yes. claude pro lets you start and review cloud tasks on ios and android.[^12] dusk bot has an iphone app in the app store and an android apk on the [download page](/download). both send notifications. pair your phone with dusk cloud if you want to leave your computer off.[^5]"
     }
   ],
   "sources": [
     {
       "label": "claude cowork product and rename notice",
       "url": "https://claude.com/product/cowork",
-      "checked": "2026-11-12"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude download platforms",
       "url": "https://claude.com/download",
-      "checked": "2026-11-12"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk desktop and ai setup",
@@ -205,7 +226,7 @@
     {
       "label": "claude pricing",
       "url": "https://claude.com/pricing",
-      "checked": "2026-11-12"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot model switching",
@@ -230,63 +251,83 @@
     {
       "label": "claude help: use claude cowork on web, desktop and mobile",
       "url": "https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude help: schedule recurring tasks in claude cowork",
       "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
-      "checked": "2026-11-12"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot docs: common questions",
       "url": "/docs/faq"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "write down what your current claude setup cannot do",
-      "see whether the current claude app already does that job",
-      "try one file question with a dusk bot",
-      "compare the review work each result leaves you"
-    ]
-  },
-  "decide": {
-    "h": "is switching worth the setup?",
-    "cols": [
-      "your reason",
-      "first move"
-    ],
-    "rows": [
-      [
-        "i need windows",
-        "try current claude desktop"
-      ],
-      [
-        "i want a different ai for each job",
-        "try separate dusk bots"
-      ],
-      [
-        "i need phone notifications now",
-        "either one: both send phone notifications"
-      ],
-      [
-        "i want new tasks to stay local",
-        "compare dusk’s local option with claude’s cloud move"
-      ]
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "using an old mac-only comparison",
-      "fix": "use the platform details dated 12 november 2026."
     },
     {
-      "mistake": "treating a beta badge as universal linux support",
-      "fix": "match your distribution and version to the supported systems."
+      "label": "chatgpt scheduled tasks, plans and project files",
+      "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on desktop tasks and mobile access",
+      "url": "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "files and project folders",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "dusk bot sign-ins and approvals",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "openai on training choices",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "where dusk bot keeps your data",
+      "url": "/docs/privacy-and-data"
+    },
+    {
+      "label": "openai cloud browser and availability",
+      "url": "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic privacy and international transfers",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai privacy and data locations",
+      "url": "https://openai.com/policies/privacy-policy/",
+      "checked": "2026-12-30"
     }
   ],
-  "tip": {
-    "text": "change tools for a job your current setup cannot do, not a problem it fixed months ago."
-  },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "route",
+      "h": "one invoice, one correction, one total",
+      "at": "why did my weekly report miss the newest invoice?",
+      "items": [
+        {
+          "pic": "file",
+          "name": "input",
+          "text": "put the invoice number and revision date beside each file."
+        },
+        {
+          "pic": "looking",
+          "name": "review",
+          "text": "if the same number appears twice, compare the revisions."
+        },
+        {
+          "pic": "bill",
+          "name": "report",
+          "text": "count only the agreed amount. link the file that supports it."
+        }
+      ]
+    }
+  ]
 }

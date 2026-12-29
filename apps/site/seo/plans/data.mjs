@@ -87,6 +87,8 @@ const FN = {
   savepct: (p) => { const x = plan(p); return `${Math.round((1 - yearly(x) / (x.month.value * 12)) * 100)}%`; },
   months: (p) => String(Math.ceil(yearly(plan(p)) / plan(p).month.value)),
   diff: (a, b) => money(Math.round((num(a) - num(b)) * 100) / 100, currencyOf(a)),
+  // what the step from one monthly plan to the next costs over twelve months: {{diff12 chatgpt.plus.month chatgpt.go.month}}
+  diff12: (a, b) => money(Math.round((num(a) - num(b)) * 1200) / 100, currencyOf(a)),
   sum: (...r) => money(Math.round(r.reduce((t, x) => t + num(x), 0) * 100) / 100, currencyOf(r[0])),
   times: (a, k) => money(num(a) * Number(k), currencyOf(a)),
   ratio: (a, b) => count(Math.round(num(a) / num(b) * 10) / 10),

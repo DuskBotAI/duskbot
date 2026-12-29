@@ -42,7 +42,7 @@ possible match | #208 also mentions an empty export. that report concerns a save
 question | did this export use a saved filter?
 ```
 
-see also: [sentry](https://dusk.bot/integrations/sentry), [gitlab](https://dusk.bot/integrations/gitlab), [gitlab merge request digest](https://dusk.bot/routines/gitlab-merge-request-digest)
+see also: [sentry](https://dusk.bot/integrations/sentry), [gitlab](https://dusk.bot/integrations/gitlab)
 
 ## find the observation hiding in the title
 

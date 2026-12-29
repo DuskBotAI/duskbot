@@ -37,7 +37,7 @@ add nvidia's nemoclaw if you want to run openclaw itself in a sandbox that limit
 | do you need a gpu? [5] [12] | no local gpu for a hosted model | no local gpu for a hosted model. if nemoclaw manages ollama for you, the model server needs an nvidia gpu |
 | updates [7] [13] | stable releases and an extended stable option with manual updates | alpha. a new release can require a fresh setup |
 
-see also: [openclaw vs dusk bot](https://dusk.bot/vs/openclaw)
+see also: [openclaw in docker](https://dusk.bot/guides/openclaw-docker)
 
 ## what is nemoclaw?
 
@@ -131,10 +131,10 @@ no. nvidia's migration guide lets you carry over some settings. keep classic sep
 ## read next
 
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
+- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
 - [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
 - [**openclaw vs gemini spark** a file in drive or a file back home.](https://dusk.bot/vs/openclaw-vs-gemini-spark)
 - [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**openclaw vs manus for a week of small jobs** your machine or a cloud computer on credits.](https://dusk.bot/vs/openclaw-vs-manus)
-- [**openclaw vs n8n for automation** a fixed path or a judgement call.](https://dusk.bot/vs/openclaw-vs-n8n)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

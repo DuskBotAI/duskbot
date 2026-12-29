@@ -53,7 +53,7 @@ if you've already run out, enter 100 and the day it happened. grok chat and grok
 
 if you run out only a day early, waiting or buying a little credit can cost less than upgrading.
 
-see also: [is supergrok worth it](https://dusk.bot/ai-plans/is-supergrok-worth-it)
+see also: [grok usage limits](https://dusk.bot/ai-plans/grok-limits)
 
 ## should i upgrade to super or buy extra credit?
 
@@ -112,7 +112,7 @@ to make your allowance last longer, try these changes.
 - schedule [grok bot routines](https://dusk.bot/guides/grok-tasks) a few times a day instead of every few minutes. [4]
 - limit slack triggers to a quiet channel. a busy one can use a week's allowance in a day. [5]
 
-see also: [grok bot marketplace](https://dusk.bot/guides/grok-bot-marketplace)
+see also: [grok bot for teams](https://dusk.bot/guides/grok-bot-for-teams)
 
 ## what happens when i hit the weekly limit?
 
@@ -176,9 +176,9 @@ you may have hit your monthly additional usage limit. adding credit won't raise 
 
 - [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**how much does cursor cost now?** what you give up when you leave cursor pro.](https://dusk.bot/ai-plans/cursor)
+- [**is grok free?** chat and images have limits. video costs extra.](https://dusk.bot/guides/is-grok-free)
 - [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
-- [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

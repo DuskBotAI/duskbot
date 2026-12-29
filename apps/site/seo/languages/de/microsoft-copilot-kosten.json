@@ -1,0 +1,80 @@
+{
+ "path": "/de/microsoft-copilot-kosten",
+ "title": "Was kostet Microsoft Copilot in Deutschland?",
+ "nav": "Microsoft Copilot",
+ "h1": "Was kostet Microsoft Copilot und wann reicht die Gratisversion?",
+ "description": "Wann der kostenlose Chat reicht, wer Copilot in Word und Excel nutzen darf und was Microsoft 365 für Privatpersonen und Unternehmen kostet.",
+ "keywords": [
+  "Microsoft Copilot Kosten",
+  "Copilot kostenlos",
+  "Microsoft 365 Copilot Kosten",
+  "Copilot Pro Kosten",
+  "Microsoft 365 Premium Preis",
+  "Copilot Business Preise"
+ ],
+ "answer": "Microsoft Copilot ist im Browser kostenlos, auch ohne Anmeldung.[^ms-free] Für Copilot direkt in Word, Excel und Outlook reicht privat Microsoft 365 Single für regulär {{local.de.microsoft.single.month}} im Monat.[^microsoft-compare-de] Bei Family, Premium und Pro bekommt nur die Person, die das Abo abgeschlossen hat, die KI-Funktionen in den Apps.[^microsoft-plans-de]",
+ "sections": [
+  {
+   "h": "Was du mit Copilot kostenlos erledigen kannst",
+   "md": "**Für einen Mailentwurf oder eine kurze Recherche brauchst du kein Abo.**\n\nÖffne `copilot.cloud.microsoft` im Browser. Dort kannst du dir beim Schreiben helfen lassen, Texte zusammenfassen lassen und Fragen stellen, die Copilot mithilfe der Websuche beantwortet. In Edge kannst du auch die gerade geöffnete Webseite zusammenfassen lassen.[^ms-free]\n\nWenn du eine lange E-Mail kürzen willst, füge deinen Entwurf in den Chat ein und schreib dazu zum Beispiel diesen Prompt:\n\n`Kürze die Mail auf die wesentlichen Punkte. Behalte alle Termine und Namen bei. Stell die Bitte um Rückmeldung an den Anfang.`\n\nMit einem kostenlosen Microsoft-Konto kannst du außerdem den Chatverlauf abrufen, Bilder erstellen und längere Gespräche führen.[^ms-free] Erreichst du ein Nutzungslimit, kannst du es später erneut versuchen.[^microsoft-plans-de]\n\nWenn du hauptsächlich Texte überarbeitest, lohnt sich auch ein Blick darauf, [was ChatGPT kostenlos kann](/de/chatgpt-kostenlos)."
+  },
+  {
+   "h": "Die regulären Preise für Microsoft 365 mit Copilot",
+   "md": "**Single ist der günstigste Privattarif mit Copilot in den Office-Apps.**\n\nDie Tabelle zeigt die regulären deutschen Preise in Euro. Die letzte Spalte gibt an, wer die KI-Funktionen in den Desktop-Apps nutzen darf.[^microsoft-compare-de][^microsoft-plans-de]\n\n| Tarif | Monatsabo | Jahresabo | KI in Apps |\n| --- | --- | --- | --- |\n| Single | {{local.de.microsoft.single.month}} | {{local.de.microsoft.single.year}} | 1 Person |\n| Family | {{local.de.microsoft.family.month}} | {{local.de.microsoft.family.year}} | Nur Inhaber |\n| Premium | {{local.de.microsoft.premium.month}} | {{local.de.microsoft.premium.year}} | Nur Inhaber |\n| Pro | {{local.de.microsoft.pro.month}} | Entfällt | Nur Inhaber |\n\nBei Single zahlst du für zwölf einzelne Monate insgesamt {{times local.de.microsoft.single.month 12}}. Entscheidest du dich gleich für das Jahresabo, sparst du {{less local.de.microsoft.single.month 12 local.de.microsoft.single.year}}.[^microsoft-compare-de] Pro rechnet Microsoft laut der Copilot-Preisseite ausschließlich monatlich ab.[^microsoft-plans-de]\n\nAm 29. Dezember 2026 zeigte Microsoft bei Single und Premium einen Rabatt auf den ersten Monat an. Auch für das erste Jahr gab es ein Angebot. Einen festen Endtermin nennt Microsoft für diese Aktion nicht. Ohne Kündigung verlängert sich das Abo zum regulären Preis.[^microsoft-compare-de]"
+  },
+  {
+   "h": "Für wen sich das Familienabo lohnt",
+   "md": "**Family lohnt sich, wenn nur eine Person im Haushalt Copilot braucht.**\n\nAngenommen, du schreibst mit Copilot in Word und jemand aus deinem Haushalt braucht Excel für die Haushaltskasse. Dann passt Family, wenn das Abo auf deinen Namen läuft. Bis zu sechs Personen können die Office-Apps nutzen und sich 2 TB OneDrive-Speicher teilen.[^microsoft-plans-de]\n\nWollt ihr beide Copilot direkt in den Apps einsetzen, braucht ihr jeweils ein eigenes berechtigtes Abo. Zwei Single-Abos kosten zusammen regulär {{times local.de.microsoft.single.month 2}} im Monat. Auch ein Wechsel zu Premium oder Pro bringt euch keinen zweiten KI-Zugang in Word.[^microsoft-compare-de][^microsoft-plans-de]\n\nHat dich jemand zu Family oder Premium eingeladen, bleibt dir der Chat unter `microsoft365.com`. Melde dich dort mit dem Microsoft-Konto an, das mit dem freigegebenen Abo verknüpft ist.[^ms-free]\n\nWenn du studierst, prüfe vor dem Kauf, ob deine Hochschule Microsoft 365 bereitstellt oder du einen [KI-Studentenrabatt](/de/ki-studentenrabatt) bekommst. Die Bildungsangebote hängen von der Einrichtung und der Region ab.[^microsoft-plans-de]"
+  },
+  {
+   "h": "Wann sich Premium oder Pro lohnt",
+   "md": "**Premium lohnt sich vor allem für die erweiterten Recherche- und Analysefunktionen.**\n\nFür eine gewöhnliche Websuche genügt der kostenlose Chat. Willst du dagegen den Recherche-Agenten oder den Analyse-Agenten nutzen, brauchst du privat mindestens Premium. Bei Single und Family fehlen beide.[^ms-free][^ms-credits]\n\nPro bietet die höchsten Nutzungsgrenzen, etwa für die visuelle Unterstützung per Kamera oder Bildschirm.[^microsoft-plans-de] Wie viele zusätzliche Chatnachrichten du dafür bekommst, bleibt offen. Die Preisseite verspricht bei Pro das höchste Kontingent. Die Microsoft-Hilfe nennt beim Chat für alle vier Tarife lediglich „Umfangreiche Nutzung“.[^ms-credits][^microsoft-plans-de]\n\nBevor du deshalb das teurere Abo buchst, prüfe deinen Verbrauch:\n\n1. Melde dich bei deinem Microsoft-Konto an.\n2. Öffne „Dienste & Abonnements“.\n3. Prüfe dort dein verbleibendes KI-Guthaben und die Limits der einzelnen Funktionen.[^ms-credits]\n\nIst ein Kontingent ausgeschöpft, steht die betreffende Funktion unter Umständen erst nach dem Zurücksetzen wieder zur Verfügung.[^microsoft-plans-de]"
+  },
+  {
+   "h": "Was Microsoft 365 Copilot für Unternehmen kostet",
+   "md": "**Prüfe zuerst, ob eure Firmenlizenz Copilot Chat bereits enthält.**\n\nWähle auf der Microsoft-Preisseite für Unternehmen „Copilot Chat öffnen“ und melde dich mit deinem Geschäftskonto an. Mit einer berechtigten Microsoft-365-Lizenz kannst du ohne Aufpreis im Web recherchieren und Dokumente zusammenfassen.[^microsoft-business-de][^ms-free]\n\nSoll Copilot für seine Antworten auch eure E-Mails, Dateien und Chats heranziehen, kommt eine kostenpflichtige Zusatzlizenz infrage.[^ms-free] Microsoft nennt für die Tarife mit Teams folgende Preise **pro Nutzer und Monat bei jährlicher Abrechnung, zuzüglich Mehrwertsteuer**.[^microsoft-business-de]\n\n- **Microsoft 365 Copilot Business** kostet regulär {{local.de.microsoft.copilot_business.year_month}} zusätzlich zur bestehenden Lizenz. Die Office-Apps selbst sind im Preis nicht enthalten.[^microsoft-business-de]\n- **Microsoft 365 Business Standard mit Copilot** kostet {{local.de.microsoft.business_standard.year_month}}. Das Paket umfasst unter anderem die Desktop-Apps, geschäftliche E-Mail und Teams.[^microsoft-business-de]\n- **Microsoft 365 Business Premium mit Copilot** ist der teuerste der drei Tarife und enthält zusätzlich erweiterte Sicherheits- und Geräteverwaltungsfunktionen.[^microsoft-business-de]\n\nAm 29. Dezember 2026 bewarb Microsoft bei Copilot Business einen Rabatt für das erste Vertragsjahr. Laut Angebotsbedingungen gilt er nur bis zum 31. Dezember 2026, setzt ein Jahresabo voraus und gilt nicht für Testabonnements.[^microsoft-business-de]\n\nFür Funktionen wie Cowork und Autopilot können weitere Kosten nach Verbrauch anfallen. Als Administrator kannst du im Microsoft 365 Admin Center unter „Cost Management“ Nutzungsgrenzen und Ausgabenrichtlinien festlegen.[^microsoft-business-de]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Was kostet Copilot Pro?",
+   "a": "Am 29. Dezember 2026 führte Microsoft in seiner deutschen Preisliste keinen separaten Tarif namens „Copilot Pro“. Der ähnlich benannte Tarif Microsoft 365 Pro kostet {{local.de.microsoft.pro.month}}. Was mit bestehenden Copilot-Pro-Abos passiert, geht aus der Preisliste nicht hervor.[^microsoft-plans-de]"
+  },
+  {
+   "q": "Ist GitHub Copilot dasselbe wie Microsoft Copilot?",
+   "a": "Nein. GitHub Copilot ist ein eigenes Produkt fürs Programmieren mit eigenen Tarifen, darunter GitHub Copilot Pro.[^copilot-plans] Microsoft führt GitHub Copilot bei seinen privaten Microsoft-365-Abos nicht als enthaltene Leistung auf.[^microsoft-plans-de]"
+  },
+  {
+   "q": "Warum funktioniert Copilot in Excel trotz Abo nicht?",
+   "a": "Prüfe zuerst, ob das Abo auf dein Konto läuft. Speichere die Arbeitsmappe anschließend in OneDrive und aktiviere „Automatisches Speichern“. Bei einer ungespeicherten Datei funktioniert Copilot in Excel nicht.[^microsoft-compare-de]"
+  },
+  {
+   "q": "Kann ich Microsoft 365 mit Copilot kostenlos testen?",
+   "a": "Für Single, Family und Premium zeigte Microsoft am 29. Dezember 2026 die Option „Einen Monat lang kostenlos testen“. Für Pro gab es keine Testversion. Den Einstiegsrabatt kannst du damit nicht kombinieren. Willst du anschließend nichts bezahlen, kündige die Testversion vor Ablauf des Probemonats.[^microsoft-plans-de][^microsoft-compare-de]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "ms-free": {
+   "label": "Microsoft-Hilfe zum Unterschied zwischen kostenlosem Copilot und Copilot in Microsoft 365",
+   "url": "https://support.microsoft.com/de-de/microsoft-365-copilot/what-s-the-difference-between-microsoft-copilot-free-and-copilot-in-microsoft-365",
+   "checked": "2026-12-29"
+  },
+  "ms-credits": {
+   "label": "Microsoft-Hilfe zu KI-Guthaben und Nutzungslimits der Privattarife",
+   "url": "https://support.microsoft.com/de-de/office/ai-credits-and-limits-for-microsoft-365-copilot-68530f1a-4459-4d02-9818-8233c1f673b8",
+   "checked": "2026-12-29"
+  },
+  "copilot-plans": {
+   "label": "GitHub-Dokumentation zu den Tarifen von GitHub Copilot (Englisch)",
+   "url": "https://docs.github.com/en/copilot/get-started/plans",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

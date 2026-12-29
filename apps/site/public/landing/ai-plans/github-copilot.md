@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/github-copilot
 
 github copilot costs $0 a month on free, $10 on pro, $39 on pro+ and $100 on max. teams pay $19 per seat each month for business or $39 for enterprise. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/github-copilot#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/github-copilot#how-made) · [日本語](https://dusk.bot/ja/github-copilot-ryokin)
 
 pro includes 1,500 ai credits worth $15 for chat and agents. on paid plans, code completions have no cap and use no credits. [2]
 
@@ -95,7 +95,7 @@ if you [upgrade midmonth](https://docs.github.com/en/copilot/concepts/billing-an
 
 if you regularly run out in the first week, consider [claude code on claude pro](https://dusk.bot/ai-plans/claude-code-vs-github-copilot) or [codex on chatgpt plus](https://dusk.bot/ai-plans/codex). both have weekly resets and shorter session limits. chatgpt is rolling out a shared allowance for chat and codex. [3] [4]
 
-see also: [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt)
+see also: [codex vs copilot](https://dusk.bot/vs/codex-vs-copilot)
 
 ## how do i avoid extra charges on copilot business or enterprise?
 
@@ -138,9 +138,9 @@ we make dusk bot, a desktop app for running ai bots. it is free for personal use
 
 - [**how much does cursor cost now?** what you give up when you leave cursor pro.](https://dusk.bot/ai-plans/cursor)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
+- [**is github copilot the same as microsoft copilot?** one name. separate accounts and bills.](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot)
 - [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

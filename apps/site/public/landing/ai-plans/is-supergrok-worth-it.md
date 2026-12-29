@@ -18,7 +18,7 @@ choose premium if you regularly make videos or need grok bot, xai's cloud agent.
 
 if you pay for supergrok and x premium separately, add up the monthly charges. if the total is close to $30, keep the separate limits. [xai can't undo the switch](https://docs.x.ai/x-subscription/grok-bot.md).
 
-see also: [grok usage limits](https://dusk.bot/ai-plans/grok-limits), [grok pricing](https://dusk.bot/ai-plans/grok)
+see also: [grok pricing](https://dusk.bot/ai-plans/grok)
 
 ## what does grok premium add to plus?
 
@@ -35,6 +35,8 @@ these are list prices, as a visitor in the united states sees them. tax can come
 **premium adds video generation, grok bot and cloud agents.** if you only make still images for thumbnails or posts, plus already covers that. [2]
 
 if you follow live posts on x for work, connect your x account. both plans include x premium benefits. plus gives you a checkmark and fewer ads in your timeline. premium gives your replies a bigger boost. [1] [2]
+
+see also: [grok heavy](https://dusk.bot/guides/grok-heavy)
 
 ## is it cheaper to buy extra credits or upgrade?
 
@@ -123,11 +125,11 @@ no. ultra is the highest tier of the x subscription at $200 a month. if you alre
 
 ## read next
 
+- [**what are grok's usage limits?** your reset date is in the grok dashboard.](https://dusk.bot/ai-plans/grok-limits)
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
-- [**how do i schedule a task in grok bot?** estimate weekly usage before you schedule.](https://dusk.bot/guides/grok-tasks)
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
-- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
-- [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
-- [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
+- [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
+- [**what does grok mean?** a word from mars for when it clicks.](https://dusk.bot/glossary/what-does-grok-mean)
+- [**how do i cancel my grok subscription?** your receipt tells you where to cancel.](https://dusk.bot/guides/cancel-grok-subscription)
+- [**how do i delete my grok account?** cancel first, export next, delete last.](https://dusk.bot/guides/delete-grok-account)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

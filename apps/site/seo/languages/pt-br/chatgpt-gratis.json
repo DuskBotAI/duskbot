@@ -1,0 +1,130 @@
+{
+ "path": "/pt-br/chatgpt-gratis",
+ "en": "/ai-plans/chatgpt-limits",
+ "title": "Como usar o ChatGPT grátis sem cartão no Brasil",
+ "nav": "ChatGPT grátis",
+ "h1": "O que dá para fazer no ChatGPT grátis e quais são os limites",
+ "description": "Use o ChatGPT grátis sem cartão pelo site ou celular. Veja quantos arquivos pode enviar, quando os limites voltam e se vale pagar pelo Go ou Plus.",
+ "keywords": [
+  "ChatGPT grátis",
+  "chat GPT grátis",
+  "ChatGPT gratuito sem cartão",
+  "ChatGPT online em português",
+  "limite do ChatGPT grátis",
+  "ChatGPT grátis no celular"
+ ],
+ "answer": "Para usar o ChatGPT grátis sem cartão, abra chatgpt.com no navegador e envie sua pergunta.[^inicio-br] No plano Free, as mensagens de texto do dia a dia não têm limite fixo.[^free-br] Imagens, arquivos, análise de dados, pesquisa aprofundada e voz têm limites próprios.[^chatgpt-pricing-br][^free-br] O ChatGPT avisa quando você pode tentar de novo.[^free-br]",
+ "sections": [
+  {
+   "h": "Como entrar no site ou baixar o app oficial",
+   "md": "**Você pode começar pelo navegador, sem instalar nada.**\n\nDigite `chatgpt.com` na barra de endereços. Se aparecer a caixa de mensagem, já pode escrever em português. Dependendo da rede ou da localização, o site pode pedir que você entre ou crie uma conta antes de enviar a primeira pergunta.[^inicio-br]\n\nPara guardar as conversas, escolha “Cadastre-se grátis”.[^chatgpt-pricing-br] Sem entrar na conta, você só tem acesso à conversa durante aquela sessão do navegador. Se começar uma nova conversa, perde o acesso à anterior.[^inicio-br]\n\nNo celular, procure por “OpenAI ChatGPT” na loja. Para evitar apps falsos, confira quem publicou o aplicativo antes de baixar.[^app-br]\n\n- **Android:** no Google Play, procure a publicação da OpenAI.[^app-br]\n- **iPhone:** na App Store, confira se o desenvolvedor é OpenAI OpCo, LLC.[^app-br]"
+  },
+  {
+   "h": "Quantas perguntas posso fazer por dia?",
+   "md": "**Você pode conversar por texto o dia inteiro, respeitando as regras de prevenção de abuso.**[^free-br]\n\nPara perguntas comuns, revisão de textos e explicações, a tabela brasileira da OpenAI informa que as conversas de texto são ilimitadas.[^chatgpt-pricing-br]\n\nO que muda é a ferramenta que você pede para o ChatGPT usar.[^free-br]\n\n| Recurso | Limite no Free |\n|---|---|\n| Texto do dia a dia | Sem cota fixa[^free-br] |\n| Envio de arquivos | Até 3 por dia[^uploads-en] |\n| Criação de imagens | Cota própria[^free-br] |\n| Análise de dados | Cota própria[^free-br] |\n| Pesquisa aprofundada | Acesso limitado[^chatgpt-pricing-br] |\n| Conversas por voz | Acesso limitado[^chatgpt-pricing-br] |\n\nVocê pode pesquisar na web gratuitamente.[^free-br] A pesquisa aprofundada tem um limite específico. A tabela brasileira não informa quantas pesquisas aprofundadas nem quantos minutos de voz o plano inclui.[^chatgpt-pricing-br]\n\nPara pedir mais tempo de raciocínio em uma pergunta, clique em “Pensar” na caixa de mensagem do computador. No celular, abra o menu “+” e escolha “Pensar mais”.[^free-br]"
+  },
+  {
+   "h": "O que fazer quando aparece o aviso de limite",
+   "md": "**Confira qual ferramenta atingiu o limite e o horário indicado para tentar novamente.**[^free-br]\n\nSe acabou a cota de criação de imagens, por exemplo, você ainda pode conversar por texto para acertar a descrição da imagem. Espere o horário indicado para pedir a criação. O intervalo pode variar.[^free-br]\n\nSe o problema for enviar um PDF ou uma planilha, faça estas verificações antes de tentar de novo.\n\n1. Confira se entrou na conta certa. Às vezes, um envio que falhou também conta no limite de envios.[^uploads-en]\n2. Veja o tamanho do arquivo. O máximo é de 512 MB por documento, cerca de 50 MB por planilha e 20 MB por imagem.[^uploads-en]\n3. No navegador, abra “Configurações” > “Armazenamento”. Ali aparece o espaço ocupado pelos arquivos salvos. No momento, o ChatGPT não mostra quantos envios ainda restam.[^arquivos-br][^uploads-en]\n\nA OpenAI pode reduzir o limite de envios nos horários de pico. Se o erro persistir depois do horário indicado, consulte o Status da OpenAI para verificar se há alguma falha no serviço.[^uploads-en]"
+  },
+  {
+   "h": "Por que a conversa ficou cheia?",
+   "md": "**Se aparecer “Janela de contexto cheia”, você pode abrir outro chat imediatamente.**[^free-br]\n\nEsse aviso diz respeito ao espaço disponível naquela conversa. Tanto o que você escreve quanto as respostas ocupam espaço. Poucas mensagens longas podem encher a conversa mais rápido do que muitas trocas curtas.[^free-br]\n\nAbra “Novo chat”.[^primeiros-passos-br] Se o ChatGPT oferecer um resumo da conversa anterior, confira se ele preservou as instruções importantes. Para continuar revisando um trabalho, cole o trecho exato e diga de onde quer retomar.[^free-br]\n\nPor exemplo, escreva “Continue a revisão a partir deste parágrafo. Mantenha os termos técnicos e corte as repetições”.\n\nVocê ainda pode consultar a conversa original no histórico. Não precisa apagar outros chats, limpar as memórias salvas nem esperar até amanhã.[^free-br]"
+  },
+  {
+   "h": "Como desativar o uso das conversas para treinamento",
+   "md": "**Dá para desativar o treinamento e manter o histórico.**[^gpt-data]\n\nNas contas pessoais do plano Free, o compartilhamento para treinamento vem ativado por padrão.[^gpt-data]\n\n1. No computador, abra o menu do perfil e selecione “Configurações”. No celular, toque em “Início” se essa aba aparecer, abra a barra lateral e toque no ícone do perfil.[^dados-br][^gpt-data]\n2. Selecione “Controles de dados”.[^dados-br]\n3. Desative “Melhorar o modelo para todo mundo”.[^dados-br][^gpt-data]\n\nCom a conta conectada, a escolha vale no computador e no celular. Sem login, fica salva apenas naquele navegador.[^dados-br][^gpt-data]\n\nO modo de voz tem um controle separado. E, se você avaliar uma resposta, a OpenAI poderá usar a conversa inteira para treinamento.[^gpt-data]"
+  },
+  {
+   "h": "Quando vale pagar pelo Go ou pelo Plus",
+   "md": "**Se você usa o ChatGPT principalmente para escrever, estudar e tirar dúvidas, fique no Free.**\n\nConsidere pagar quando o limite de uma ferramenta interromper seu trabalho com frequência. Os preços abaixo são os da página brasileira da OpenAI em dezembro de 2026. Veja os [preços do ChatGPT no Brasil](/pt-br/chatgpt-preco) para comparar os planos.\n\n- **Go por {{local.br.chatgpt.go.month}}.** Vale considerar se você precisa enviar mais arquivos, criar mais imagens ou conversar por voz por mais tempo. Este plano pode incluir anúncios.[^chatgpt-pricing-br][^chatgpt-ads]\n- **Plus por {{local.br.chatgpt.plus.month}}.** Faz mais sentido para quem precisa de pesquisa aprofundada com frequência, modelos de raciocínio avançado ou voz com vídeo ao vivo. O Plus não tem anúncios.[^chatgpt-pricing-br][^chatgpt-ads]\n\nA diferença entre o Plus e o Go é de {{diff local.br.chatgpt.plus.month local.br.chatgpt.go.month}}.[^chatgpt-pricing-br] Se a única dificuldade é anexar documentos, comece pelo Go. A OpenAI também mantém limites no Plus.[^chatgpt-pricing-br] A comparação entre [ChatGPT Go e Plus](/pt-br/chatgpt-go-ou-plus) detalha o que muda em cada recurso."
+  }
+ ],
+ "faq": [
+  {
+   "q": "Por quanto tempo posso usar o ChatGPT de graça?",
+   "a": "O plano Free não tem prazo definido para acabar. Você pode criar uma conta gratuita e continuar usando os recursos incluídos sem contratar uma assinatura.[^plano-free-br]"
+  },
+  {
+   "q": "Qual é o modelo do ChatGPT grátis?",
+   "a": "As páginas da OpenAI divergem. A ajuda do plano gratuito em português e em inglês ainda menciona o GPT-5.6 Luna.[^free-br][^free-en] O guia de modelos indica o GPT-6 Luna como padrão do Free e do Go, e a tabela brasileira anuncia conversas com o GPT-6.[^chatgpt-models][^chatgpt-pricing-br]"
+  },
+  {
+   "q": "Posso enviar um áudio para o ChatGPT transcrever de graça?",
+   "a": "O Free permite conversar por voz, com limite de uso.[^chatgpt-pricing-br] Já o envio de uma gravação, como um arquivo MP3 de uma aula, não está disponível no Free no momento e exige um plano pago compatível.[^uploads-en]"
+  },
+  {
+   "q": "O ChatGPT grátis tem anúncios no Brasil?",
+   "a": "A OpenAI prevê anúncios no Free e no Go em algumas regiões, mas a página de ajuda não informa se o Brasil está entre essas regiões. Onde a opção gratuita sem anúncios aparece, escolhê-la reduz o limite de mensagens e pode tirar o acesso à criação de imagens e à pesquisa aprofundada.[^chatgpt-ads]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "inicio-br": {
+   "label": "OpenAI: como usar o ChatGPT antes de criar uma conta",
+   "url": "https://help.openai.com/pt-br/articles/9125172-the-chatgpt-home-page",
+   "checked": "2026-12-29"
+  },
+  "free-br": {
+   "label": "OpenAI: perguntas frequentes sobre o ChatGPT Free",
+   "url": "https://help.openai.com/pt-br/articles/9275245-chatgpt-free-tier-faq",
+   "checked": "2026-12-29"
+  },
+  "free-en": {
+   "label": "OpenAI: recursos e limites do plano gratuito (em inglês)",
+   "url": "https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq",
+   "checked": "2026-12-29"
+  },
+  "app-br": {
+   "label": "OpenAI: como identificar e instalar o aplicativo oficial do ChatGPT",
+   "url": "https://help.openai.com/pt-br/articles/8142208-using-the-chatgpt-mobile-app-classic-experience",
+   "checked": "2026-12-29"
+  },
+  "uploads-en": {
+   "label": "OpenAI: limites de envio de arquivos, imagens e gravações (em inglês)",
+   "url": "https://help.openai.com/en/articles/8555545-file-uploads-faq",
+   "checked": "2026-12-29"
+  },
+  "arquivos-br": {
+   "label": "OpenAI: envio de arquivos e consulta do armazenamento no ChatGPT",
+   "url": "https://help.openai.com/pt-br/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",
+   "checked": "2026-12-29"
+  },
+  "primeiros-passos-br": {
+   "label": "OpenAI: primeiros passos e início de uma nova conversa",
+   "url": "https://help.openai.com/pt-br/articles/12677804-what-is-chatgpt-faq",
+   "checked": "2026-12-29"
+  },
+  "dados-br": {
+   "label": "OpenAI: controles de dados no ChatGPT",
+   "url": "https://help.openai.com/pt-br/articles/7730893-data-controls-in-chatgpt",
+   "checked": "2026-12-29"
+  },
+  "gpt-data": {
+   "label": "OpenAI: treinamento de modelos, histórico e privacidade (em inglês)",
+   "url": "https://help.openai.com/en/articles/7730893-data-controls-faq",
+   "checked": "2026-12-29"
+  },
+  "plano-free-br": {
+   "label": "ChatGPT Free: recursos e duração do plano gratuito",
+   "url": "https://chatgpt.com/pt-BR/plans/free/",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-models": {
+   "label": "OpenAI: modelos disponíveis e níveis de raciocínio no ChatGPT (em inglês)",
+   "url": "https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-ads": {
+   "label": "OpenAI: anúncios e controles de privacidade no ChatGPT (em inglês)",
+   "url": "https://help.openai.com/en/articles/20001047",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

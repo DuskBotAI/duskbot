@@ -1,0 +1,189 @@
+{
+  "path": "/guides/chatgpt-flyer",
+  "type": "guide",
+  "title": "How to make a ChatGPT flyer you can print",
+  "nav": "chatgpt flyer",
+  "h1": "how do i make a flyer with chatgpt?",
+  "description": "Copy a flyer prompt, pick the right size for print or Instagram, fix spelling mistakes and work out how large your image can print clearly.",
+  "keyword": "chatgpt flyer",
+  "keywords": [
+    "chatgpt flyer",
+    "can chatgpt make a flyer",
+    "chatgpt flyer maker",
+    "how to make a flyer with chatgpt",
+    "chatgpt poster"
+  ],
+  "answer": "**yes, chatgpt can make a flyer on every plan in supported countries.**[^1] choose a size, then paste your exact wording in quotes into a chat or pick a design under **Images** → **Templates**.[^2] proofread the dates, add a real qr code if needed and print one copy at full size first.",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "images",
+    "prompts",
+    "design",
+    "printing"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/chatgpt-image-limit",
+    "/guides/can-chatgpt-edit-photos",
+    "/guides/chatgpt-for-small-business",
+    "/guides/chatgpt-for-content-creation",
+    "/guides/best-chatgpt-apps"
+  ],
+  "art": {
+    "props": [
+      "s-palette",
+      "p-megaphone"
+    ],
+    "bubble": "leave room for details"
+  },
+  "og_line": "make the flyer. proof it on paper.",
+  "table": {
+    "h": "what size should i make my flyer?",
+    "intro": "**pick the paper or the post first.** use the paper size in your printer for a handout. for instagram, these are adobe’s suggested sizes.[^4] you can ask chatgpt for a shape, but openai doesn’t promise an exact pixel count in its images guide.[^1]",
+    "cols": [
+      "portrait format",
+      "width",
+      "height"
+    ],
+    "rows": [
+      {
+        "label": "us letter",
+        "cells": [
+          "8.5 inches",
+          "11 inches"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "a4",
+        "cells": [
+          "210 mm",
+          "297 mm"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "instagram feed post",
+        "cells": [
+          "1,080 pixels",
+          "1,350 pixels"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "instagram story",
+        "cells": [
+          "1,080 pixels",
+          "1,920 pixels"
+        ],
+        "src": [
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where do i find flyer templates in chatgpt?",
+      "md": "**open Images → Templates in the sidebar.** if you can’t find **Images**, look under **Explore**.[^1]\n\n1. choose a poster design with enough room for your words.\n2. enter the event details and describe the look you want. add a reference picture if you see an upload option.\n3. send the request. answer any follow-up questions about the design.[^1]\n\nalready know what you want? paste the prompt below into a regular chat. you can also enter it in **Images**. select **Create** first if it appears.[^1]\n\nin the aspect ratio menu, choose the portrait ratio closest to your paper size.[^1] for us letter, 3:4 is a close fit if offered.\n\nimage creation works on the web, desktop, iphone and android. enterprise and edu workspaces can restrict access. a parent or guardian may also control image creation on a linked teen account.[^1]"
+    },
+    {
+      "h": "what should i put in a chatgpt flyer prompt?",
+      "md": "**write the words first, put each line in quotes and tell chatgpt where to leave space.** give the headline a size and a place. say what else can appear on the flyer.[^2]\n\ncopy the date, time and address from your booking confirmation. keep that list beside you for proofreading.\n\nhere’s our invented event, a saturday workshop where people mend their jeans. the venue, date and layout measurements are ours. replace the quoted lines with your own.\n\n```\nmake a portrait flyer for a neighborhood sewing workshop. design it for us letter paper, 8.5 inches wide and 11 inches tall. show the flat artwork with no frame or desk around it.\n\nuse a white background and dark blue lettering. draw a blue denim pocket with a loose red thread curling out of it. keep the illustration in the upper right.\n\ninclude only these lines, exactly as written, without the quotation marks:\n\n\"patch your jeans\"\n\"saturday, march 6, 2027\"\n\"2 to 4 pm\"\n\"loom room, 18 alder street\"\n\"bring your jeans. we’ll bring the patches.\"\n\"scan to save a seat\"\n\nmake the headline the largest text. put the date and time in bold below it. keep the address easy to read. put the last line directly above the blank white square at the bottom right.\n\nleave a half-inch white margin around the page. leave a blank white square 1.5 inches wide at the bottom right, inside the margin. do not draw a qr code or a box around the space.\n```\n\nfor a4, replace the paper dimensions with the a4 measurements above. for a phone post, drop the scan instruction and put the booking details in the caption."
+    },
+    {
+      "h": "how do i fix one misspelled word without starting over?",
+      "md": "**open the image and leave a comment on the wrong word.** on the web, select **Enter full view** if the toolbar is missing.[^1]\n\n1. select **Comment** and click the word.\n2. describe the correction. for our invented flyer, suppose the street came out as “elder”.\n\n```\nchange only “elder” to “alder” in the address. keep the lettering, date, time, illustration and layout exactly as they are.\n```\n\n3. select **Add comment** or press **Enter**. then select **Send**.[^1]\n\non iphone or android, open the image, tap **Edit** and select the spot. enter the correction, tap the checkmark, then the up arrow or **Send**.[^1]\n\na change can reach beyond the spot you picked.[^1] read the date against your calendar again. compare the street number digit by digit. if the small print keeps coming back wrong, remove it from the picture and type it yourself in a design tool.[^2]"
+    },
+    {
+      "h": "how do i know if my flyer will print clearly?",
+      "md": "**aim for 300 pixels per inch at the size people will hold in their hands.** a print shop may call that 300 dpi. the image measurement is pixels per inch, or ppi. the printer’s own dpi measures dots of ink.[^5]\n\nopen the finished image and choose **Download** on the web or **Save** on mobile.[^1] on windows, right-click the file and open **Properties** → **Details**. on a mac, select the file and choose **Get Info**.[^5]\n\nuse the width the image will occupy on paper. here’s our sum with an invented file width for the jeans flyer.[^5]\n\n```text\npixel width ÷ printed width in inches = ppi\n1,275 pixels ÷ 8.5 inches = 150 ppi\n1,275 pixels ÷ 4.25 inches = 300 ppi\n```\n\nthe same file meets the target at half the width. the words will also be half as big. if you need the full sheet, use a higher-resolution image or place the pocket illustration on a smaller part of the page and type the words separately.\n\nchanging the dpi number in the file alone won’t add detail. if you cropped the image, repeat the sum for its height and use the lower result.[^5]"
+    },
+    {
+      "h": "when should i finish the flyer in canva?",
+      "md": "**use canva when you need to edit the words yourself or reuse the layout next month.** if the canva plugin is available to you, mention `@Canva` in chat to ask for a design.[^7]\n\n1. open **Plugins** in the chatgpt sidebar and find canva. review the permissions and select **Install plugin** if shown. choose **Connect** if prompted.[^6]\n2. attach the illustration or describe the design you want. for our workshop, use the original wording from the first prompt.\n\n```\n@Canva, make an editable us letter flyer from the workshop details above. use the denim pocket illustration. put each line of text in its own editable text box. leave the lower right corner empty for the qr code.\n```\n\n3. if you get a design, open it in canva. click the date and make sure you can edit it before you reuse the design.\n\nplugin access can vary by chatgpt plan, workspace, role, region and device.[^6] if canva is missing, download the artwork and place it in a design tool you already use."
+    },
+    {
+      "h": "how do i add a qr code and print a test copy?",
+      "md": "**never let chatgpt draw the qr code.** generate one from the real booking link after you finish editing the picture.\n\n1. paste the booking address into the adobe express qr code generator. select **Download** and save the code as a png. its destination is fixed, so make a new code if the link changes.[^8]\n2. in canva or another design tool, place the code in the white square. leave a clear border at least four of the code’s tiny squares wide on every side.[^9] add a short booking address underneath for anyone who can’t scan it.\n3. save a pdf for printing. ask your print shop if it needs crop marks and bleed before you export the file.\n4. for a home proof, print one copy at full size on the paper you chose. look for anything cut off around the edges.\n\nscan the paper copy with your phone. for our workshop, the link should open the march 6 booking form. if it won’t scan, enlarge the code and restore its white border. read the smallest line on paper before ordering the rest."
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need chatgpt plus to make a flyer?",
+      "a": "no. the free plan includes image creation in supported countries. the number of images you can make depends on your plan.[^1] if you’re planning several versions, see [how chatgpt image limits work](/guides/chatgpt-image-limit)."
+    },
+    {
+      "q": "can chatgpt make a flyer from my own photo?",
+      "a": "yes. upload the photo and describe where the lettering should go.[^1] if you also attach an old flyer, tell chatgpt which image provides the photo and which shows the layout.[^2] see [how to edit photos in chatgpt](/guides/can-chatgpt-edit-photos) for more ways to change the picture."
+    },
+    {
+      "q": "can i turn the same flyer into an instagram story?",
+      "a": "yes. open the image and select **Resize**. choose the tallest portrait ratio offered, or ask for 9:16.[^1][^4] review the new layout on your phone. move any long directions into the accompanying text and keep the event name, time and place on the picture."
+    },
+    {
+      "q": "can chatgpt make a poster too?",
+      "a": "yes. give it the poster dimensions, what it’s for and the exact text.[^2] for a noticeboard, make the headline and date readable from a few steps back. ask the printer what resolution it needs at that size. viewing distance affects the answer.[^5]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai help on creating, editing and downloading images in chatgpt",
+      "url": "https://help.openai.com/en/articles/11084440-images-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on image prompts, exact wording and poster layouts",
+      "url": "https://learn.chatgpt.com/docs/image-generation",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "epson paper dimensions for letter and a4",
+      "url": "https://files.support.epson.com/docid/cpd5/cpd52462.pdf",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "adobe express guide to instagram post and story sizes",
+      "url": "https://www.adobe.com/express/discover/sizes/instagram",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "fatprint on calculating print resolution, dpi and ppi",
+      "url": "https://fatprint.co.uk/help/dpi-for-printing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on finding and installing chatgpt plugins",
+      "url": "https://help.openai.com/en/articles/20001256-plugins-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on using plugins and mentioning canva in chatgpt",
+      "url": "https://chatgpt.com/features/plugins",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "adobe express qr code generator and static booking links",
+      "url": "https://www.adobe.com/express/feature/image/qr-code-generator",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "denso wave on the clear margin around a qr code",
+      "url": "https://www.qrcode.com/en/howto/code.html",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

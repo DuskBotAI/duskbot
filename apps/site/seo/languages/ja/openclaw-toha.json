@@ -1,0 +1,132 @@
+{
+ "path": "/ja/openclaw-toha",
+ "title": "OpenClawとは？できること、料金とインストール方法",
+ "nav": "OpenClawの使い方",
+ "h1": "OpenClawとは？できることと安全な始め方",
+ "description": "OpenClawで自分のPCに作業を任せる方法を紹介します。AIの利用料、Mac・Windows・Linuxへのインストール手順、LINEへの対応状況、権限の設定と削除方法まで解説します。",
+ "keywords": [
+  "OpenClaw",
+  "OpenClawとは",
+  "OpenClaw 使い方",
+  "OpenClaw できること",
+  "OpenClaw 料金",
+  "OpenClaw インストール",
+  "OpenClaw Windows",
+  "OpenClaw LINE"
+ ],
+ "answer": "OpenClawは、自分のPCで動かし、普段のチャットから作業を頼めるAIアシスタントです。[^oc-ja]本体は無料で、使うAIによっては料金がかかります。[^gh-readme][^openclaw-costs]まずはデスクトップアプリでAIにログインし、外部のチャットアプリをつなぐ前に短い質問を送ってみましょう。[^oc-insthome]",
+ "sections": [
+  {
+   "h": "OpenClawでできること",
+   "md": "**毎週繰り返す作業は、実行する曜日と結果の届け先まで指定できます。**\n\nたとえば、会議のメモをチャットに添付して、担当者と期限を表にまとめてもらいます。毎週の作業なら、メモの保存先へのアクセスを読み取り専用で許可し、金曜に未完了の項目をSlackに届けるよう設定しておくと便利です。[^oc-ja][^oc-sec]\n\nOpenClaw（オープンクロー）は、MITライセンスで公開されているオープンソースのソフトです。[^openclaw-wiki][^gh-readme]PCやサーバーで動く「Gateway」が、チャットアプリとAIをつなぎ、会話やツールを管理します。AIに専用のブラウザを用意することもできます。[^gh-readme][^oc-ja]\n\nたまに文章を直したり、質問に答えてもらったりするだけなら、OpenClawを入れる必要はありません。まずは[ChatGPTの無料版](/ja/chatgpt-muryo)や[Claudeの無料版](/ja/claude-muryo)で十分か試してみましょう。[^chatgpt-pricing][^claude-pricing]"
+  },
+  {
+   "h": "本体は無料。AIの利用料はいくら？",
+   "md": "**すでにAIの有料プランを契約しているなら、先にそのアカウントでログインできるか確認しましょう。**\n\nOpenClaw自体に有料プランはありません。[^gh-readme]日本語版の公式トップにはAPIキーが必要とありますが、英語版の入門ガイドでは、対応サービスへのログインや、Claude Code、Codex CLIのログイン情報の再利用も案内しています。[^oc-ja][^oc-start]\n\nたとえば、自宅のPCで動かせばサーバー代はかからないので、有料契約がChatGPT Plusだけなら、[ChatGPTのプラン料金](/ja/chatgpt-ryokin)と合わせて月額{{sum local.jp.chatgpt.plus.month openclaw.own.month}}です（2026年12月時点）。[^chatgpt-pricing-jp][^openclaw-hosting]\n\nAPIキーで有料のモデルを使う場合は、利用量に応じた料金が別途かかります。[^openclaw-costs]外部のAIサービスを契約せずに始めたい場合は、OllamaやLM Studioを使って自分のPCでモデルを動かす方法もあります。[^oc-start][^oc-models]"
+  },
+  {
+   "h": "Mac・Windows・Linuxへのインストール",
+   "md": "**公式の配布ページでPCに合うアプリを選べば、ターミナルを開かずに始められます。**\n\nデスクトップ版の対応環境と配布形式は次のとおりです。[^oc-insthome]\n\n| OS | 対応環境 | ダウンロード |\n| --- | --- | --- |\n| Mac | macOS 26.2以降 | Universal、Apple silicon、Intel |\n| Windows | Windows 10（20H2以降）、Windows 11 | x64、ARM64 |\n| Linux | x64 | AppImage、.deb |\n\nWindowsでは「スタート」から「OpenClaw Companion」を開きます。「Install a local native gateway」に「Recommended」と表示されたら、その項目を選びます。WSLは不要です。選べないPCではWSL版を使えます。[^oc-win]\n\nコマンドで入れる場合は、公式インストーラーが必要に応じてNode.jsも導入します。Mac、Linux、WSL2ではターミナルで次のコマンドを実行します。[^oc-ja]Macでは初回に、Homebrewを入れるため管理者パスワードを求められることがあります。[^oc-insthome]\n\n```sh\ncurl -fsSL https://openclaw.ai/install.sh | bash\n```\n\nWindowsのPowerShellではこちらを使います。[^oc-ja]\n\n```sh\niwr -useb https://openclaw.ai/install.ps1 | iex\n```"
+  },
+  {
+   "h": "初期設定から最初のチャットまで",
+   "md": "**まずはPC上でAIから返事が届くところまで進めます。**\n\n1. アプリを初めて開くと、初期設定が始まります。コマンドでのインストール後に設定を再開するには、`openclaw onboard`を実行します。[^oc-insthome]\n2. 「クイックスタート」を選び、検出されたAIの接続先を確認します。別のサービスを使う場合は、提供元を選んでログインするか、APIキーを入力します。[^oc-ja][^oc-start]\n3. 定期的に作業を任せるなら、バックグラウンドでの実行を許可します。ここで許可すれば、Gatewayを別途サービスとして登録する手間が省けます。[^oc-start]\n4. ダッシュボードのチャットで短い質問を送ります。ブラウザで開き直すときは`openclaw dashboard`を実行します。[^oc-start]"
+  },
+  {
+   "h": "チャットをつなぐ前に確認したい権限",
+   "md": "**誰が指示を送れるかと、AIがPC上で何を操作できるかを分けて確認します。**\n\n通常のメインセッションでは、実行環境を隔離しない限り、ツールはPC上で直接動きます。権限によってはファイルの編集やコマンドの実行もできます。メモの要約だけなら、まずは読み取り専用にしましょう。[^gh-readme][^oc-sec]\n\n設定や認証情報は手元に保存されますが、入力した内容は設定したAIの提供元やチャットサービスにも送られます。[^gh-readme]また、毎日の更新確認が標準で有効になっていて、バージョンや環境の情報が送られます。止めるには`update.checkOnStart: false`を設定します。[^gh-readme]\n\n多くのチャットサービスでは、初めてDMを送った相手にペアリングコードが届きます。ただし、ClickClackなど一部のワークスペース型チャンネルでは、メンバー全員が信頼されます。送信者を確認し、許可する場合だけ`openclaw pairing approve <channel> <code>`を実行します。`<channel>`と`<code>`は、実際のチャンネル名とコードに置き換えてください。[^oc-sec][^gh-readme]\n\n1つのGatewayを共有するのは、自分だけか、互いに信頼できる人同士に限りましょう。利用者同士を隔離する必要がある場合は、Gatewayと認証情報を分けてください。設定変更後は次のコマンドで安全性を点検します。[^oc-sec]\n\n```sh\nopenclaw security audit\n```"
+  },
+  {
+   "h": "OpenClawをアンインストールする方法",
+   "md": "**標準の選択のまま削除すると、設定や作業ファイルが残ります。**\n\n残したいファイルを別の場所に移し、次のコマンドで削除対象を確認します。この段階では削除されません。[^oc-uninst]\n\n```sh\nopenclaw uninstall --dry-run --all\n```\n\n公式ガイドでは、`openclaw uninstall`では消えない更新用のフォルダーを片付けるため、削除前に`openclaw doctor --fix`を実行するよう案内しています。[^oc-uninst]\n\nサービス管理を使わずにGatewayを動かしている場合は、先に停止してから`openclaw uninstall`を実行します。最初に選択されているのはGatewayサービスだけです。設定などの保存データ、ワークスペース、アプリも消す場合は、それぞれ追加で選びます。標準のインストーラーで入れたコマンドが残っていれば、最後に`npm rm -g openclaw`で削除します。Macでは、Gatewayのログ（`~/Library/Logs/openclaw/gateway.log`）は削除されないため、不要なら自分で削除します。[^oc-uninst]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "OpenClawはLINEで使えますか？",
+   "a": "2026年12月29日時点で、日本語版の公式トップにある「チャンネルを接続」には、Discord、Telegram、WhatsApp、Slack、Signal、iMessage、Google Chat、Microsoft Teams、Feishu、Lark、Matrix、Mattermostが掲載されています。LINEの記載はなく、この一覧だけでは対応の有無を判断できません。[^oc-ja]"
+  },
+  {
+   "q": "スマホだけでOpenClawを始められますか？",
+   "a": "iPhone版とAndroid版は、起動済みのGatewayに接続して使うアプリです。先にPCかサーバーでGatewayを動かしておく必要があります。[^oc-insthome]"
+  },
+  {
+   "q": "ダッシュボードが開くのに返事が来ないときは？",
+   "a": "再送する前にチャット履歴を確認してください。返事がなければ`openclaw models status`を実行し、チャットに表示されたAI提供元のエラーも確認します。Gatewayが起動途中なら、`openclaw gateway status --deep`で状態を調べられます。[^oc-start]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "oc-ja": {
+   "label": "OpenClaw公式ドキュメント日本語版",
+   "url": "https://docs.openclaw.ai/ja-JP",
+   "checked": "2026-12-29"
+  },
+  "oc-insthome": {
+   "label": "OpenClaw公式ダウンロードとインストール手順（英語）",
+   "url": "https://openclaw.ai/install",
+   "checked": "2026-12-29"
+  },
+  "oc-start": {
+   "label": "OpenClaw公式の初期設定ガイド（英語）",
+   "url": "https://docs.openclaw.ai/start/getting-started",
+   "checked": "2026-12-29"
+  },
+  "oc-win": {
+   "label": "Windows Hubの導入方法と動作環境（英語）",
+   "url": "https://docs.openclaw.ai/platforms/windows",
+   "checked": "2026-12-29"
+  },
+  "oc-sec": {
+   "label": "OpenClawのセキュリティとアクセス制御（英語）",
+   "url": "https://docs.openclaw.ai/gateway/security",
+   "checked": "2026-12-29"
+  },
+  "oc-models": {
+   "label": "OpenClawが対応するAIサービスとローカルモデル（英語）",
+   "url": "https://docs.openclaw.ai/concepts/model-providers",
+   "checked": "2026-12-29"
+  },
+  "openclaw-wiki": {
+   "label": "日本語版Wikipedia「OpenClaw」",
+   "url": "https://ja.wikipedia.org/wiki/OpenClaw",
+   "checked": "2026-12-29"
+  },
+  "gh-readme": {
+   "label": "OpenClaw公式GitHubの機能説明とライセンス（英語）",
+   "url": "https://github.com/openclaw/openclaw",
+   "checked": "2026-12-29"
+  },
+  "oc-uninst": {
+   "label": "OpenClaw公式アンインストール手順（英語）",
+   "url": "https://docs.openclaw.ai/install/uninstall",
+   "checked": "2026-12-29"
+  },
+  "openclaw-hosting": {
+   "label": "OpenClawのAI提供元とサーバー費用に関する公式FAQ（英語）",
+   "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting",
+   "checked": "2026-12-29"
+  },
+  "openclaw-costs": {
+   "label": "OpenClawのAPI利用量と費用（英語）",
+   "url": "https://docs.openclaw.ai/reference/api-usage-costs",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-pricing": {
+   "label": "ChatGPTの無料版と有料プランの比較（英語）",
+   "url": "https://chatgpt.com/pricing/",
+   "checked": "2026-12-29"
+  },
+  "claude-pricing": {
+   "label": "Claudeの無料版と有料プランの比較（英語）",
+   "url": "https://claude.com/pricing",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

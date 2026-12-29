@@ -1,0 +1,219 @@
+{
+  "path": "/guides/chatgpt-gift-card",
+  "type": "guide",
+  "title": "Where to buy a ChatGPT gift card and how to redeem it",
+  "nav": "chatgpt gift cards",
+  "h1": "where can i buy a chatgpt gift card?",
+  "description": "Buy a ChatGPT gift card in the US, work out how many months of Plus it covers and redeem it. See what changes if Apple or Google bills you.",
+  "keyword": "chatgpt gift card",
+  "keywords": [
+    "chatgpt gift card",
+    "openai gift card",
+    "can you gift chatgpt plus",
+    "chatgpt plus gift",
+    "where to buy chatgpt gift card",
+    "how to redeem chatgpt gift card",
+    "do chatgpt gift cards expire",
+    "gift chatgpt credits"
+  ],
+  "answer": "**yes, you can buy a chatgpt gift card in the us at retailers such as best buy, or in chatgpt itself if you see the option.**[^1] redeem it in the us with a us account billed in dollars, then use the balance for plus, other eligible subscriptions or usage credits on the web.[^1]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then every later edit checked against the sources by a new reader who had not seen the page",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "gift-cards",
+    "billing",
+    "subscriptions",
+    "credits"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/chatgpt-go-vs-plus",
+    "/guides/chatgpt-family-plan",
+    "/guides/cancel-chatgpt-subscription",
+    "/guides/chatgpt-free-trial",
+    "/guides/chatgpt-student-discount"
+  ],
+  "art": {
+    "props": [
+      "s-parcel",
+      "s-coins"
+    ],
+    "bubble": "a few months on me"
+  },
+  "og_line": "give them the balance to choose a plan.",
+  "table": {
+    "h": "which gift can pay for chatgpt plus?",
+    "intro": "**choose an openai gift card if chatgpt bills the subscription directly on the web.**[^1] if they already subscribe, ask them to look at their receipt first. it shows whether apple, google or openai bills them.[^10]",
+    "cols": [
+      "gift",
+      "what they get",
+      "can it pay for plus?",
+      "the catch"
+    ],
+    "rows": [
+      {
+        "label": "openai gift card",
+        "cells": [
+          "a dollar balance in chatgpt",
+          "yes, for eligible web purchases and renewals",
+          "us only, with billing in us dollars"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "gifted chatgpt credits",
+        "cells": [
+          "extra usage for supported features, including codex where eligible",
+          "no",
+          "claim within 30 days and match the buyer’s billing currency"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "apple gift card",
+        "cells": [
+          "apple account balance",
+          "potentially, if apple bills the subscription and accepts the balance",
+          "apple excludes some subscriptions and may require a card on file"
+        ],
+        "src": [
+          4,
+          9
+        ]
+      },
+      {
+        "label": "google play gift card",
+        "cells": [
+          "google play balance",
+          "don’t count on it in the us",
+          "google’s us list of eligible purchases leaves out subscriptions"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where do i buy an openai gift card and how much can i send?",
+      "md": "**the usual range is $15 to $250, and the card never expires.**[^1] sellers can offer different amounts.[^1]\n\nas of 29 december 2026, openai sells digital cards through chatgpt on the web and desktop in the us. the option is still rolling out.[^1]\n\n1. open **Settings** → **Buy a gift card**.[^1]\n2. read **Gift card safety** and select **I acknowledge** to continue.[^1]\n3. choose the amount and design, then enter the delivery details.[^1]\n4. review the order, pay and keep the confirmation email.[^1]\n\nmissing the button? best buy is one us retailer openai names. its list isn’t complete.[^1] buy through chatgpt or an authorized seller. the issuer says cards from unauthorized resellers are invalid.[^7]\n\n**nobody from a real business or government agency will ask you to buy gift cards to pay them.**[^8] keep the pin between you and the person receiving the gift.[^1]"
+    },
+    {
+      "h": "how many months of chatgpt plus or go will a $50 gift card cover?",
+      "md": "**our $50 example covers two full months of plus or six months of go before tax.**[^plans.chatgpt.plus.month][^plans.chatgpt.go.month]\n\nhere’s the math using the us monthly prices for [go and plus](/ai-plans/chatgpt-go-vs-plus). assume the recipient spends the whole balance on their subscription.\n\n```text\nplus\n2 × {{plans.chatgpt.plus.month}} = $40\n$50 - $40 = $10 left\n\ngo\n6 × {{plans.chatgpt.go.month}} = $48\n$50 - $48 = $2 left\n```\n\ntax can change how many full payments the card covers. look at **Due today** before confirming the purchase.[^2]\n\nthe recipient can also put the money toward an eligible pro subscription or upgrade.[^2] let them [compare chatgpt plans](/ai-plans/chatgpt) before they spend it."
+    },
+    {
+      "h": "how do i redeem a chatgpt gift card?",
+      "md": "**sign in to the account you want to keep the money in.** the full card goes into one account, and you can’t move it afterward.[^1]\n\n1. in a web browser, go to `chatgpt.com/redeem` while you're in the us.[^1]\n2. sign in or create an account. confirm the email address, workspace and us dollar billing before continuing.[^1]\n3. enter the gift card pin and confirm redemption.[^1]\n4. open **Settings** → **Billing**. look for **Wallet balance** and a **Gift card** entry under **Transaction history**.[^1]\n5. to start a subscription, open your profile menu on the web and select **Upgrade plan**. choose the plan you want.[^9]\n6. review **Balance** and **Due today** at checkout, including any tax, before paying.[^2]\n\nfree, go, plus and pro accounts can redeem cards. some complimentary subscriptions are ineligible.[^1]\n\nstill on free after entering the pin? that’s expected. redeeming the card adds money to your account without changing your plan.[^1]"
+    },
+    {
+      "h": "what if apple or google already bills me for chatgpt?",
+      "md": "**your openai gift card won’t pay that subscription or cancel it.**[^1] you can keep your current billing arrangement or switch to web billing when the paid period ends.[^1]\n\nif you want to switch, [cancel the existing subscription](/guides/cancel-chatgpt-subscription) at least 24 hours before the next billing date.[^10]\n\n- **iphone or ipad:** open **Settings** → your name → **Subscriptions** → **ChatGPT** → **Cancel Subscription** and confirm.[^10]\n- **android:** open the google play store with the account that paid. go to **Subscriptions** → **ChatGPT** → **Cancel subscription** and confirm.[^10]\n\nwait until the store subscription ends. then sign in to the same chatgpt account on the web and subscribe using your balance.[^1]\n\nyou can still use that subscription on your phone. sign in with the same chatgpt account there.[^10]"
+    },
+    {
+      "h": "what happens when my gift card balance runs out?",
+      "md": "**chatgpt uses the available balance first and charges the rest to another payment method.** without enough money or a backup payment method, your subscription may fail to renew.[^2]\n\nyou can’t reserve part of the balance for next month. eligible purchases draw from it automatically.[^1]\n\nthat matters if you use chatgpt work or codex. you can spend the balance on usage credits, and automatic credit reloads can spend it too.[^1] the money you set aside for plus could go toward credits before renewal.\n\nopen **Settings** → **Billing** to see your remaining dollars.[^2] open **Settings** → **Usage** to see your usage credits and [plan allowance](/ai-plans/chatgpt-limits).[^11]\n\n**you can’t use the balance to buy openai api credits.**[^2] you can redeem another eligible gift card, but you can’t reload the original card.[^1]"
+    },
+    {
+      "h": "how do i gift chatgpt credits instead?",
+      "md": "**send credits if the recipient wants more use of a feature their plan already supports.** chatgpt uses their included allowance first, then draws on eligible credits.[^3]\n\ncredit gifting is available on the web to eligible personal plus and pro accounts. business customers can buy gifts from their **Personal** workspace.[^3]\n\n1. open the credit gifting option in chatgpt on the web, if available. choose the amount and pay.[^3]\n2. email the claim link or copy it into a private message. anyone eligible with the link could claim it first.[^3]\n3. the recipient opens the link, signs in to their personal account and selects **Redeem**.[^3]\n\npersonal free and go accounts can receive credits too. business customers must use **Personal**. enterprise workspaces and their associated personal workspaces can’t take part.[^3]\n\nthe billing currencies must match. openai limits gifting to supported locations but doesn’t list every eligible country in its gifting guide.[^3]\n\n**the link expires after 30 days.** if nobody claims it, openai refunds the buyer’s original payment method, subject to payment processing limits.[^3]\n\nclaimed credits last 12 months. in japan, credits claimed after 13 november 2026 last 180 days.[^3]"
+    },
+    {
+      "h": "why is my gift card balance missing or lower than expected?",
+      "md": "**look at the transactions before you buy another card.** an amount you already owed can use up some of the money as soon as you redeem it.[^2]\n\n- **the pin fails.** confirm the account, workspace, country, currency and pin. an inactive or previously redeemed card can also fail.[^1]\n- **the balance keeps loading.** refresh the browser and try again later. avoid repeating the redemption to test it.[^2]\n- **the card appears in your history but plus hasn’t renewed.** open **Billing** and review the subscription status. the gift card entry confirms the deposit alone.[^1]\n\nif the amount still looks wrong, contact openai support. give them the account email, timing and amounts. never include the redemption pin.[^2]\n\nhere’s a message to copy.\n\n```text\ni redeemed an openai gift card on [date] at [time and time zone].\nmy chatgpt account email is [email].\nmy plan and workspace are [details].\ni expected [amount and currency] and see [amount and currency].\nthe error message was [message, if any].\ncan you review the redemption and any charges against it?\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i buy a chatgpt gift card for someone outside the us?",
+      "a": "no. openai limits gift card purchases and redemption to the united states. sending the code abroad doesn’t change that. someone traveling outside the us may need to return before redeeming it.[^1]"
+    },
+    {
+      "q": "can i use a chatgpt gift card without a credit card?",
+      "a": "sometimes. if the balance covers the full purchase, look for **Payment method (optional)** at checkout. select **Skip for now** if offered. some purchases, trials and promotions still require a payment method.[^2]"
+    },
+    {
+      "q": "can i give a chatgpt gift card to a teenager?",
+      "a": "chatgpt’s minimum age is 13 in the us. anyone under 18 needs permission from a parent or guardian.[^12] the recipient also needs an eligible us account billed in dollars to redeem the card.[^1]"
+    },
+    {
+      "q": "what if the chatgpt gift card email never arrives?",
+      "a": "verify the delivery address on your order and ask the recipient to look in their spam folder. for a purchase through chatgpt, reply to the order confirmation email with your order number. for a retail purchase, contact the seller before buying another card.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai help on buying, redeeming and using gift cards",
+      "url": "https://help.openai.com/en/articles/20001491-buying-and-redeeming-openai-gift-cards",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on chatgpt balances, payments and renewals",
+      "url": "https://help.openai.com/en/articles/20001508-using-your-chatgpt-balance",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on gifting chatgpt credits",
+      "url": "https://help.openai.com/en/articles/20001417-gifting-credits-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "apple on subscriptions and purchases with an apple gift card",
+      "url": "https://support.apple.com/en-us/118245",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google play gift card terms for the united states",
+      "url": "https://play.google/intl/ALL_us/card-terms/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on eligible play balance purchases by country",
+      "url": "https://support.google.com/googleplay/answer/6080850?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the openai gift card issuer’s purchase and redemption terms",
+      "url": "https://mycardterms.com/openai/home/terms/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "us federal trade commission on gift card scams",
+      "url": "https://consumer.ftc.gov/articles/avoiding-and-reporting-gift-card-scams",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on upgrading through chatgpt web or the iphone app",
+      "url": "https://help.openai.com/en/articles/7905739-chatgpt-ios-app-upgrading-to-a-paid-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on canceling chatgpt through apple, google play or the web",
+      "url": "https://help.openai.com/en/articles/7232927-canceling-your-chatgpt-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on chatgpt usage, credit balances and automatic reloads",
+      "url": "https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai’s us privacy policy on minimum age and parental permission",
+      "url": "https://openai.com/policies/us-privacy-policy/",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

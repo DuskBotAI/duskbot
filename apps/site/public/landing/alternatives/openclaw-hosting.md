@@ -46,8 +46,6 @@ you handle updates, security and backups unless you choose a managed plan. budge
 | raspberry pi [7] | $35 to $80 once | $35 to $80 | choose a 64-bit system and 2 gb of ram or more |
 | mac mini, m6 with 16 gb [3] [21] | from $899 | from $899 | keep macos up to date and the mac awake |
 
-see also: [openclaw on a mac mini](https://dusk.bot/guides/openclaw-mac-mini)
-
 ## how much ram do i need for an openclaw vps?
 
 **openclaw recommends at least 2 gb of ram for a vps.** the vps runs openclaw’s gateway, which handles your messages. your ai provider runs the cloud model. allow more memory for browser automation, media tools or several busy chat channels. [2]
@@ -95,6 +93,8 @@ if you want ai usage in the price, hermes agent's $20 plan includes it. [13] if 
 - **for other mac tools**, pair the mac as a node. it has to be awake when you use those tools. [2]
 
 the m6 mac mini starts at $899. [3] [21] that pays for a little over six years of the $12 vps. [1] use the [hosting cost calculator](https://dusk.bot/tools/always-on-cost) to include electricity and your time.
+
+see also: [openclaw raspberry pi](https://dusk.bot/guides/openclaw-raspberry-pi)
 
 ## how do i keep the openclaw dashboard off the public internet?
 
@@ -181,9 +181,9 @@ no. digitalocean keeps charging for a powered-off droplet because it reserves th
 
 - [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
+- [**do you need a mac mini for openclaw?** a sleeping mac can miss a job.](https://dusk.bot/guides/openclaw-mac-mini)
+- [**grok bot vs hermes agent** both can run while your laptop sleeps.](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
 - [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
-- [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
-- [**openclaw vs gemini spark** a file in drive or a file back home.](https://dusk.bot/vs/openclaw-vs-gemini-spark)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

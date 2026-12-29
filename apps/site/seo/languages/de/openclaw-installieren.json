@@ -1,0 +1,111 @@
+{
+ "path": "/de/openclaw-installieren",
+ "title": "OpenClaw installieren: Mac, Windows, Linux und Docker",
+ "nav": "OpenClaw installieren",
+ "h1": "OpenClaw installieren und sicher einrichten",
+ "description": "So installierst du OpenClaw auf dem Mac, unter Windows, Linux oder mit Docker. Mit Befehlen für den ersten Chat, die Sicherheitsprüfung und die Deinstallation.",
+ "keywords": [
+  "OpenClaw",
+  "was ist OpenClaw",
+  "OpenClaw installieren",
+  "OpenClaw Docker",
+  "OpenClaw Raspberry Pi",
+  "OpenClaw Windows",
+  "OpenClaw einrichten"
+ ],
+ "answer": "OpenClaw ist ein KI-Assistent, der auf deinem Rechner Dateien bearbeiten und Befehle ausführen kann.[^oc-win] Über seinen Hintergrunddienst, das Gateway, erreichst du ihn im Browser oder per Telegram.[^oc-start] Lade die Desktop-App von `openclaw.ai/install` herunter, wähle beim ersten Start einen KI-Anbieter und schick eine Testnachricht.[^oc-insthome][^oc-start]",
+ "sections": [
+  {
+   "h": "Welcher Installationsweg passt zu dir?",
+   "md": "**Für den ersten Chat reicht dein eigener Rechner.**\n\nDie offiziellen Downloads findest du unter `openclaw.ai/install`.[^oc-insthome]\n\n| Weg | Wann er sich lohnt |\n| --- | --- |\n| Desktop-App | Du möchtest ohne Terminal loslegen.[^oc-insthome] |\n| Terminal | Du verwaltest OpenClaw lieber per Befehl.[^oc-de] |\n| Docker | Du willst das Gateway in einem eigenen Container betreiben.[^oc-docker] |\n| VPS | Der Assistent soll auch bei ausgeschaltetem Laptop laufen.[^oc-vps] |\n\nSpar dir die Servermiete, wenn du OpenClaw nur am eigenen Rechner nutzt. Auf einem gemieteten Server liegen auch Einstellungen und Arbeitsdateien, um deren Sicherung du dich selbst kümmern musst.[^oc-vps] Wenn du keinen eigenen Dienst verwalten möchtest, lohnt sich ein Blick auf die [OpenClaw-Alternativen](/de/openclaw-alternative)."
+  },
+  {
+   "h": "Installation auf Mac, Windows und Linux",
+   "md": "**Wähle die App oder den Befehl für dein System.**\n\n- **Mac:** Die Desktop-App läuft ab macOS 26.2 auf Macs mit Apple-Chip oder Intel-Prozessor. Auf älteren Macs bleibt die Installation per Terminal, sofern der Mac die Anforderungen für Node.js erfüllt.[^oc-insthome]\n- **Windows:** Installiere Windows Hub ab Windows 10 20H2 oder unter Windows 11. Öffne im Startmenü „OpenClaw Companion“. Ist „Install a local native gateway“ als „Recommended“ markiert, wähle diese Option. Andernfalls kannst du „Install a local Gateway (WSL)“ nehmen.[^oc-win]\n- **Linux:** Für x64-Rechner gibt es ein AppImage und ein Debian-Paket. Das Installationsskript läuft auf Debian, Ubuntu, Fedora, Arch und Raspberry Pi OS.[^oc-insthome]\n\nFür **macOS, Linux und WSL2** öffnest du das Terminal und führst diesen Befehl aus.[^oc-de]\n\n```sh\ncurl -fsSL https://openclaw.ai/install.sh | bash\n```\n\nUnter **Windows** öffnest du für die direkte Installation die PowerShell und führst diesen Befehl aus.[^oc-de]\n\n```sh\niwr -useb https://openclaw.ai/install.ps1 | iex\n```\n\nBeide Skripte installieren bei Bedarf Node.js und starten anschließend die Einrichtung.[^oc-de] Auf dem Mac kann dabei eine Passwortabfrage für die Installation von Homebrew erscheinen.[^oc-insthome]"
+  },
+  {
+   "h": "OpenClaw mit Docker starten",
+   "md": "**Mit dem fertigen Docker-Image sparst du dir das Kompilieren.**\n\nDu brauchst Git, Docker Desktop oder Docker Engine sowie Docker Compose v2. Mindestens 6 GB Arbeitsspeicher verlangt OpenClaw nur, wenn du das Image selbst baust.[^oc-docker]\n\nFür eine neue lokale Installation lädst du die Projektdateien herunter und wählst das offizielle Image. Die Portangabe `127.0.0.1:18789` empfiehlt die Docker-Anleitung für die Browser-Anmeldung von MCP-Diensten unter Linux mit Docker Engine. Auf einem VPS oder öffentlich erreichbaren Server lies vorher die Hinweise zur Netzwerkfreigabe, vor allem zur Firewall-Kette `DOCKER-USER`.[^oc-docker]\n\n```sh\ngit clone --depth 1 --branch main https://github.com/openclaw/openclaw.git\ncd openclaw\nexport OPENCLAW_IMAGE=\"ghcr.io/openclaw/openclaw:latest\"\nexport OPENCLAW_GATEWAY_PORT=127.0.0.1:18789\n./scripts/docker/setup.sh\n```\n\nDas Skript fragt nach dem API-Schlüssel, erzeugt ein Zugangstoken und startet das Gateway. Öffne `http://127.0.0.1:18789/` und trage das Token aus der Datei `.env` unter „Settings“ ein.[^oc-docker]\n\nDie separate Sandbox, die die Rechte des Assistenten begrenzt, bleibt auch bei einer Docker-Installation standardmäßig ausgeschaltet.[^oc-docker]"
+  },
+  {
+   "h": "KI-Konto wählen und den ersten Chat starten",
+   "md": "**Du brauchst ein Sprachmodell, aber kein neues KI-Abo.**\n\n1. Wähle bei der Einrichtung im Terminal „Quick start“. Hast du die Einrichtung übersprungen, holst du sie mit `openclaw onboard` nach.[^oc-start]\n2. Melde dich bei einem unterstützten Anbieter an oder gib dessen API-Schlüssel ein. Falls du [Claude Code](/de/claude-code-installieren) oder die Codex-CLI bereits nutzt, kannst du die vorhandene Anmeldung übernehmen.[^oc-start]\n3. Ohne Anbieterkonto kannst du ein lokales Modell über Ollama oder LM Studio verwenden. Auf dem Mac reichen Apples integrierte Foundation Models nur für die Einrichtung, für den Chat brauchst du ein anderes Modell.[^oc-start]\n4. Beantworte „Keep OpenClaw running in the background?“ mit „Yes“, wenn das Gateway im Hintergrund weiterlaufen soll. Bei „No“ läuft es nur in diesem Terminal, bis du `Strg+C` drückst. Deine Einstellungen bleiben in beiden Fällen gespeichert.[^oc-start]\n\nNach der Installation per Terminal prüfst du den Dienst und öffnest die Bedienoberfläche im Browser.[^oc-start]\n\n```sh\nopenclaw gateway status\nopenclaw dashboard\n```\n\nSchick im Chat eine kurze Nachricht. Erst die Antwort bestätigt, dass auch die Verbindung zum Modell funktioniert.[^oc-start]"
+  },
+  {
+   "h": "Zugriff prüfen und häufige Fehler beheben",
+   "md": "**Lass das Gateway auf dem eigenen Rechner und nutze für den Fernzugriff einen Tunnel.**\n\nAußerhalb von Containern nimmt das Gateway standardmäßig nur Verbindungen vom eigenen Rechner an.[^oc-sec] Für den Zugriff auf einen VPS empfiehlt OpenClaw einen SSH-Tunnel oder Tailscale Serve.[^oc-vps]\n\nPrüfe nach der Einrichtung, ob deine Einstellungen von den sicheren Vorgaben abweichen.[^oc-sec]\n\n```sh\nopenclaw security audit\n```\n\nBei den meisten Messengern erhalten unbekannte Absender zunächst einen Kopplungscode. Bestätige beim sogenannten Pairing nur Anfragen, die du zuordnen kannst. Manche Dienste wie ClickClack vertrauen dagegen allen Mitgliedern des Arbeitsbereichs.[^oc-sec]\n\n- **Befehl nicht gefunden:** Prüfe mit `node -v` die Node-Installation und mit `npm prefix -g` den Speicherort der globalen Pakete. Häufig fehlt das zugehörige Programmverzeichnis im Suchpfad `PATH` der Shell.[^oc-de]\n- **PowerShell blockiert das Skript:** Lass die Ausführungsrichtlinie unverändert. Rufe stattdessen `openclaw.cmd` auf, das im selben Verzeichnis wie die blockierte Datei `openclaw.ps1` liegt.[^oc-win]\n- **Gateway startet nicht:** Prüfe die Konfiguration mit `openclaw doctor` und den Startvorgang mit `openclaw gateway status --deep` auf Fehler.[^oc-install][^oc-start]\n- **Chat bleibt stumm:** Sieh zuerst im Verlauf nach, ob die Antwort inzwischen da ist. Falls sie fehlt, prüfe mit `openclaw models status` die Modellverbindung und lies die Fehlermeldung im Chat.[^oc-start]"
+  },
+  {
+   "h": "OpenClaw deinstallieren",
+   "md": "**Sichere zuerst die Arbeitsdateien, die du behalten möchtest.**\n\nSolange der Befehl `openclaw` noch installiert ist, empfiehlt OpenClaw vor der Deinstallation einen Reparaturlauf, der auch Reste früherer Updates entfernt. Der zweite Befehl zeigt dir vorab, was bei einer vollständigen Deinstallation verschwindet.[^oc-uninst]\n\n```sh\nopenclaw doctor --fix\nopenclaw uninstall --dry-run --all\n```\n\nLäuft das Gateway ohne Dienstverwaltung, beende es zuerst. Starte anschließend mit `openclaw uninstall` die Auswahl. Nur der Gateway-Dienst ist vorausgewählt. Einstellungen und gespeicherte Daten, Arbeitsverzeichnis und App kannst du einzeln hinzufügen.[^oc-uninst]\n\nHast du das Standardskript verwendet, entfernst du zuletzt mit `npm rm -g openclaw` das Befehlszeilenprogramm. Läuft das Gateway auf einem Server, löschst du Dienst und Daten dort separat.[^oc-uninst]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Läuft OpenClaw auf einem Raspberry Pi?",
+   "a": "Ja. Das Linux-Installationsskript unterstützt Raspberry Pi OS.[^oc-insthome] Auf einem Pi mit wenig Arbeitsspeicher empfiehlt sich die normale Paketinstallation. Um OpenClaw direkt aus dem Git-Quellcode zu bauen, brauchst du mehr als 4 GB Arbeitsspeicher.[^oc-install]"
+  },
+  {
+   "q": "Welche Node.js-Version braucht OpenClaw?",
+   "a": "Die Angaben widersprechen sich. Die deutsche Anleitung nennt Node 22.22.3, 24.15 oder 25.9 als Mindestversionen der jeweiligen Reihe.[^oc-de] Die englische Anleitung verlangt (Stand: Dezember 2026) 24.16.0 innerhalb der 24er-Reihe oder mindestens 26.1.0. Wegen Sicherheitskorrekturen empfiehlt sie 24.24.0 oder 26.15.1 und neuer.[^oc-install] Prüfe deine Version mit `node --version` im Terminal.[^oc-start]"
+  },
+  {
+   "q": "Kann ich OpenClaw nur auf dem Handy installieren?",
+   "a": "Nein. Die Apps für iOS und Android brauchen ein laufendes Gateway auf einem Rechner oder Server.[^oc-insthome] Für ein iPhone richtest du zuerst den sicheren Fernzugriff ein. Öffne dann im Browser „Settings“ → „Devices“ → „Connect a device“ → „Create setup code“. Tippe auf dem iPhone auf „Scan QR“.[^oc-start]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "oc-de": {
+   "label": "OpenClaw installieren und die Installation überprüfen",
+   "url": "https://docs.openclaw.ai/de/install",
+   "checked": "2026-12-29"
+  },
+  "oc-insthome": {
+   "label": "Offizielle OpenClaw-Downloads und Systemanforderungen (Englisch)",
+   "url": "https://openclaw.ai/install",
+   "checked": "2026-12-29"
+  },
+  "oc-install": {
+   "label": "OpenClaw installieren und Node.js-Versionen prüfen (Englisch)",
+   "url": "https://docs.openclaw.ai/install",
+   "checked": "2026-12-29"
+  },
+  "oc-start": {
+   "label": "OpenClaw einrichten und den ersten Chat starten (Englisch)",
+   "url": "https://docs.openclaw.ai/start/getting-started",
+   "checked": "2026-12-29"
+  },
+  "oc-win": {
+   "label": "Windows Hub, PowerShell und WSL2 einrichten (Englisch)",
+   "url": "https://docs.openclaw.ai/platforms/windows",
+   "checked": "2026-12-29"
+  },
+  "oc-docker": {
+   "label": "OpenClaw mit Docker und Docker Compose betreiben (Englisch)",
+   "url": "https://docs.openclaw.ai/install/docker",
+   "checked": "2026-12-29"
+  },
+  "oc-sec": {
+   "label": "Sicherheitsprüfung und Zugriff auf das Gateway (Englisch)",
+   "url": "https://docs.openclaw.ai/gateway/security",
+   "checked": "2026-12-29"
+  },
+  "oc-vps": {
+   "label": "OpenClaw auf einem Linux-Server oder VPS betreiben (Englisch)",
+   "url": "https://docs.openclaw.ai/vps",
+   "checked": "2026-12-29"
+  },
+  "oc-uninst": {
+   "label": "OpenClaw deinstallieren und lokale Daten entfernen (Englisch)",
+   "url": "https://docs.openclaw.ai/install/uninstall",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

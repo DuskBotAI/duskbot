@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/chatgpt
 
 in the us, chatgpt costs $0 a month on free, $8 on go and $20 on plus. [1] pro costs $100, $200 or $500 a month. [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/chatgpt#how-made) · [Deutsch](https://dusk.bot/de/chatgpt-kosten) · [Português](https://dusk.bot/pt-br/chatgpt-preco)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/chatgpt#how-made) · [Deutsch](https://dusk.bot/de/chatgpt-kosten) · [Português](https://dusk.bot/pt-br/chatgpt-preco) · [日本語](https://dusk.bot/ja/chatgpt-ryokin)
 
 a standard chatgpt business seat costs $25 a month, or $20 a month if you pay yearly. [3] stay on free for everyday text chat. openai sets no fixed cap on those messages, though abuse safeguards apply. [1]
 
@@ -31,7 +31,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 go, plus and pro renew monthly. openai lists no annual option for these plans. you can cancel before the next renewal. [1] [2]
 
-see also: [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it), [codex mobile](https://dusk.bot/guides/codex-mobile)
+see also: [meta ai vs chatgpt](https://dusk.bot/vs/meta-ai-vs-chatgpt), [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
 
 ## when is it worth upgrading from chatgpt plus to pro?
 
@@ -131,11 +131,11 @@ you may be in the wrong account. switch to your personal workspace and sign in t
 
 ## read next
 
+- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
+- [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
+- [**does chatgpt have a student discount?** the plus offer closed. codex credits remain.](https://dusk.bot/guides/chatgpt-student-discount)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**when does codex usage reset?** find your reset time before you spend one.](https://dusk.bot/guides/codex-usage-reset)
-- [**how to install codex cli on mac, linux or windows** find the copy your terminal opens.](https://dusk.bot/guides/install-codex-cli)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -1,0 +1,266 @@
+{
+  "path": "/guides/openclaw-review",
+  "type": "guide",
+  "title": "OpenClaw review for anyone weighing self-hosting",
+  "nav": "openclaw review",
+  "h1": "is openclaw worth running yourself?",
+  "description": "Weigh five reasons to run OpenClaw against five to skip it. See what runs without asking, what can cost extra and what happens when your laptop sleeps.",
+  "keyword": "openclaw review",
+  "keywords": [
+    "is openclaw worth it",
+    "openclaw honest review"
+  ],
+  "tags": [
+    "openclaw",
+    "self-hosting",
+    "costs"
+  ],
+  "related": [
+    "/guides/openclaw-architecture",
+    "/guides/openclaw-mac-mini",
+    "/vs/openclaw-vs-manus",
+    "/vs/openclaw-vs-n8n",
+    "/guides/openclaw-system-requirements"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-server",
+      "p-receipt"
+    ],
+    "bubble": "who keeps it running?"
+  },
+  "og_line": "your morning brief needs an awake computer.",
+  "answer": "openclaw is worth hosting if you want to text an ai assistant that can work with files on your computer.[^1][^2] skip it for occasional questions. you maintain the machine, and shell commands run without asking by default.[^3][^agents.openclaw.permission_default] we based our verdict on the project’s docs. we haven’t tested the app.",
+  "table": {
+    "h": "when is openclaw worth it and when should i pass?",
+    "intro": "pick a job you do every week. think about what that job needs and what you’d be willing to look after.",
+    "cols": [
+      "decision",
+      "what openclaw offers",
+      "worth it if",
+      "skip it if"
+    ],
+    "rows": [
+      {
+        "label": "phone access",
+        "cells": [
+          "ask about a file on your computer from telegram",
+          "you need answers away from your desk",
+          "you usually have the file open already"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "timing",
+        "cells": [
+          "the gateway runs jobs on a schedule",
+          "you have a computer that stays on",
+          "your only laptop sleeps through a deadline you can’t miss"
+        ],
+        "src": [
+          3,
+          9
+        ]
+      },
+      {
+        "label": "model costs",
+        "cells": [
+          "use a supported subscription, an api key or a local model",
+          "you want to choose the model and how you pay",
+          "you want one monthly price covering every model call"
+        ],
+        "src": [
+          1,
+          3,
+          5
+        ]
+      },
+      {
+        "label": "file access",
+        "cells": [
+          "shell commands can change files without asking",
+          "you can set aside a machine and limit access",
+          "you expect a prompt before every edit from day one"
+        ],
+        "src": [
+          4,
+          6
+        ]
+      },
+      {
+        "label": "sharing",
+        "cells": [
+          "an agent without a sandbox can read other agents’ chats by default",
+          "everyone sharing the gateway trusts each other",
+          "you need to keep unrelated clients’ work private on one gateway"
+        ],
+        "src": [
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what can i ask openclaw to do from my phone?",
+      "md": "**you can ask for a list of overdue invoices in telegram and get the answer in the same chat.**[^1][^2]\n\nthe [gateway](/guides/openclaw-architecture) is the program on your computer or server that connects your chat apps to the agent.[^commands.openclaw-architecture.gateway]\n\nby default, `main` handles your private telegram messages.[^commands.openclaw-architecture.main_session][^commands.openclaw-architecture.default_agent] before the test, turn off the shell tool for that agent. in `~/.openclaw/openclaw.json`, add `\"exec\"` to `agents.entries.<agentId>.tools.deny` using your telegram agent’s id in place of `<agentId>`.[^14][^commands.openclaw-permissions.deny_exec] the top-level `tools.deny` affects every agent.[^8]\n\n1. put a text copy of your invoice list in the agent’s workspace. leave out names and bank details. the default folder is `~/.openclaw/workspace` on the gateway computer.[^14]\n2. in your [private telegram chat](/guides/openclaw-telegram), send `/tools` on its own. continue only if the list includes `read` and leaves out `exec`.[^commands.openclaw-commands.chat_tools][^2]\n3. give the agent the filename. ask it to list only unpaid invoices past their due date, with each invoice number and date. compare the reply with the file before scheduling anything.\n\nif `read` is missing, open **Agents → Tools** in the dashboard. a tool blocked by a global rule has no switch there.[^8]\n\nafter repeated requests, the agent may offer a schedule. confirm the time and task only if a test run is safe. openclaw runs it once in that chat and removes the new job if the test fails.[^9]"
+    },
+    {
+      "h": "what can openclaw change without asking me?",
+      "md": "**for a trusted owner, the default shell tool can create, change or delete files without approval.**[^4][^commands.openclaw-commands.host_exec_default]\n\neven if you disable the file editing tools, `exec` can still change files.[^6]\n\nthe sandbox is off by default. an absolute path can reach outside the workspace.[^commands.openclaw-sandbox.default][^commands.openclaw-architecture.workspace] if you enable the default docker sandbox, its tool containers start with no network access. the gateway itself stays on the host.[^commands.openclaw-sandbox.docker_network][^commands.openclaw-sandbox.gateway_location]\n\nin the dashboard’s chat box, choose **Permissions → Read only**. you need `operator.write` for this. it confines openclaw’s file reads to that session’s folder and blocks its shell commands.[^7]\n\nthis covers telegram only if you choose it in the same session. by default, private telegram messages share the dashboard’s **Home** session.[^7][^commands.openclaw-architecture.main_session]\n\nchanging permissions won’t stop a command already running or undo a deletion. some plugin tools can still run commands.[^7] the `message` tool can reach any conversation on any connected channel by default.[^commands.openclaw-permissions.cross_chat_messages]"
+    },
+    {
+      "h": "will my morning report arrive if my laptop sleeps?",
+      "md": "**if your laptop runs the gateway, it has to be awake when the report is due.**[^plans.openclaw.facts.sleep][^agents.openclaw.scheduled_runs]\n\nby default, a repeating job catches up once after waking, even if it missed several runs.[^commands.openclaw-architecture.wake] if it starts more than three hours after its scheduled time or retry deadline, openclaw normally skips the chat announcement. a gateway restart can still deliver older reports.[^commands.openclaw-automations.recurring_late_start]\n\nif a restart delays a main-session reminder past that limit, look in the conversation history for the result and the reason it didn’t go out.[^21]\n\nto skip overdue repeats at startup, set `cron.skipMissedJobs: true` in your config. one-time reminders still catch up.[^commands.openclaw-automations.skip_missed][^10]\n\nfor a deadline, put the gateway on an always-on server. its workspace lives there too, so make sure it has the latest invoice list.[^3][^19]\n\n**a crash is different.** if the gateway crashes before a scheduled agent delivers its report, openclaw retries once. a tool action can happen twice.[^9][^commands.openclaw-automations.crash_retry] that’s why i’d automate the list and send the payment reminders myself.\n\nif the report is missing, choose **Automations** in openclaw’s Control UI, select the job and open **Activity history**.[^10] for **Not delivered**, look for a delivery error or a reason the agent stayed silent. for **Unknown**, look in the destination chat before running it again.[^11]"
+    },
+    {
+      "h": "what will openclaw cost me each month?",
+      "md": "**the self-hosted app costs {{plans.openclaw.own.month}} a month.** the foundation sells no hosted plan.[^1] add any [server rental](/alternatives/openclaw-hosting) and the cost of the model you choose.[^19][^5]\n\na rented server needs at least 1 vcpu, 1 gb of ram and about 500 mb of disk space. openclaw recommends 2 gb of ram or more.[^commands.openclaw-system-requirements.minimum_server][^commands.openclaw-system-requirements.recommended_server]\n\n- **model use.** you can run a local model, sign in with a supported subscription or pay for api use.[^1][^3] replies and tool calls drive the [model bill](/ai-plans/openclaw). some web search providers charge separately.[^5]\n- **background work.** the built-in **Proactive check** starts off.[^commands.openclaw-heartbeat.new_install] on a personal install, private chat recall is on by default unless you isolate direct messages. openai, the default embedding provider, can charge for indexing eligible chats before your first search.[^commands.openclaw-memory.private_recall][^commands.openclaw-memory.embedding_default]\n\nopen **Usage** in the dashboard. it starts with the last 30 calendar days. set the dates to match your bill and filter by provider.[^12] **Unpriced** means openclaw lacks a price.[^commands.openclaw-usage.unpriced] compare the local estimate with your provider’s invoice.[^5] if totals are partial, narrow the dates and select **Refresh**.[^12]"
+    },
+    {
+      "h": "do my conversations stay on my computer?",
+      "md": "**your chat app and hosted model provider see what you send through them.** openclaw saves chats and memory on the gateway computer.[^14] its docs don’t say whether your provider trains models on that data. read your provider’s terms before sharing client files.\n\neven with a local chat model, `memory.search.provider` defaults to `\"openai\"`. if openclaw has access to openai embeddings, it can send eligible private chats to openai for indexing.[^commands.openclaw-memory.embedding_default][^commands.openclaw-memory.private_recall]\n\nby default, openclaw can save corrections as skills for future jobs.[^13] after 10 eligible model calls in a conversation, a background review comes due. it starts once the gateway has been idle for 30 seconds.[^commands.openclaw-self-learning.background_review]\n\nthat review can send the conversation and tool results to the model provider several times, at extra cost.[^13] in **Plugins → Skill workshop**, choose `propose` to review drafts or `off` to stop background reviews. if a change already went through, choose **Undo** on the **Learned** row in the dashboard chat.[^13]"
+    },
+    {
+      "h": "what maintenance am i signing up for?",
+      "md": "**plan to keep backups and install gateway updates yourself.** openclaw looks for updates daily, but the gateway won’t install them automatically by default.[^15][^commands.openclaw-install.gateway_auto_updates]\n\nbefore a major update, make a verified backup. the archive includes saved logins, so keep it private.[^16][^17] run this from a terminal on the gateway computer.[^commands.openclaw-commands.backup_verify]\n\n```sh\nopenclaw backup create --verify\n```\n\nlook for a dated `.tar.gz` archive in the current folder. if the backup includes that folder, look in your home folder instead. if a changing file interrupted the backup, retry when the workspace is idle.[^16]\n\neven a full backup skips completed `.jsonl` transcripts and logs in the session, cron run and log folders. copy them separately if you need them.[^commands.openclaw-commands.backup_skipped_logs]\n\nfor a global npm install, preview the release and planned restart with `openclaw update --dry-run` first.[^18] when a restart won’t interrupt your work, run `openclaw update` and then use `openclaw update status` to see how it went.[^17][^18]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need to buy a mac mini for openclaw?",
+      "a": "no. a small server or raspberry pi can run the gateway. imessage needs a mac signed into messages, even when the gateway runs elsewhere.[^3]"
+    },
+    {
+      "q": "can i use my chatgpt subscription with openclaw?",
+      "a": "yes, if your account has access to the model. codex limits are separate from chatgpt web usage.[^3] when you hit a codex limit, openclaw can switch to the next saved openai profile without changing models. an api key on that profile can mean a separate bill.[^20][^3]"
+    },
+    {
+      "q": "does deleting a chat stop the jobs i set up in it?",
+      "a": "openclaw disables an agent job linked to the deleted chat at its next run.[^commands.openclaw-automations.linked_chat_removed] command jobs keep running.[^commands.openclaw-automations.chat_deletion] choose **Automations** and turn the job off separately. **Delete** removes the job permanently. deleting a reminder won’t erase earlier deliveries.[^10]"
+    },
+    {
+      "q": "what does openclaw send to the foundation?",
+      "a": "the daily update request includes version and platform details. the foundation records your approximate location. it can count installs and update outcomes without an identifier. feature statistics are off by default. these reports exclude prompts.[^1][^15] set `update.checkOnStart: false` to stop gateway telemetry and automatic updates. clawhub has a separate switch, `CLAWHUB_DISABLE_TELEMETRY=1` for each process that uses it.[^15]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw on everyday tasks, hosting and funding",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw file tools and browser actions",
+      "url": "https://docs.openclaw.ai/tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on model accounts, hardware and laptop sleep",
+      "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on trusted owners and access across agents",
+      "url": "https://docs.openclaw.ai/gateway/security/trust-model",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on model charges and other paid services",
+      "url": "https://docs.openclaw.ai/reference/api-usage-costs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw shell commands and file changes",
+      "url": "https://docs.openclaw.ai/tools/exec",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw chat permissions and their limits",
+      "url": "https://docs.openclaw.ai/gateway/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw tool profiles and agent settings",
+      "url": "https://docs.openclaw.ai/gateway/config-tools/tool-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw scheduled jobs, test runs and crash recovery",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/how-it-works",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw automation history and missed schedules",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/managing-jobs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw delivery statuses and missing reports",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/delivery",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw usage totals, estimates and missing prices",
+      "url": "https://docs.openclaw.ai/concepts/usage-tracking",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw background learning, costs and controls",
+      "url": "https://docs.openclaw.ai/tools/self-learning",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "where openclaw keeps chats and what leaves the computer",
+      "url": "https://docs.openclaw.ai/help/faq/where-things-live-on-disk",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw update requests and telemetry switches",
+      "url": "https://docs.openclaw.ai/gateway/telemetry",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw backup contents, location and verification",
+      "url": "https://docs.openclaw.ai/cli/backup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw upgrade preparation and gateway restarts",
+      "url": "https://docs.openclaw.ai/install/updating",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw update preview and status commands",
+      "url": "https://docs.openclaw.ai/cli/update",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw server hosting and workspace location",
+      "url": "https://docs.openclaw.ai/vps",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on codex limits and switching accounts",
+      "url": "https://docs.openclaw.ai/providers/openai/runtimes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openclaw on late reminders and saved results",
+      "url": "https://docs.openclaw.ai/releases/2026.12.8",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

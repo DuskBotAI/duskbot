@@ -109,4 +109,52 @@ export const DESKS = {
     },
     alt: 'a blue bot and its phone ride a red cable car from the OpenClaw and Hermes Agent signs to a house marked dusk bot',
   },
+  '/alternatives/carly': {
+    set: { sky: 'terraces', G: 456, ground: 'sand' },
+    draw(s, b) {
+      for (const x of [180, 1104]) s.r(x, 396, 36, 96, C.bark);
+      for (const x of [528, 756]) s.r(x, 126, 36, 180, C.bark).r(x, 126, 18, 180, C.wood);
+      s.box(660, 264, 54, C.wood, { foot: 162, lip: C.cream });
+      for (let i = 0; i < 4; i++) s.r(582 + i * 48, 162, 18, 126, C.wood);
+      s.bot('kit', 'tangerine', 'look', 204, 306, { foot: 306 });
+      s.bot('bruin', 'blue', 'look', 192, 1002, { foot: 306, flip: true });
+      s.prop('s-mobile', 150, 450, { foot: 306 });
+      for (const [x, y, c] of [[438, 210, C.paper], [456, 240, C.lemon]]) s.box(x, 36, 18, c, { foot: y });
+      for (let i = 0; i < 10; i++) s.r(150 - i * 6, 288 + i * 12, 1020 + i * 12, 12, C.red);
+      for (let i = 0; i < 19; i++) {
+        s.r(90 + i * 60, 408, 60, 36, i % 2 ? C.blush : C.cream);
+        s.r(90 + i * 60, 444, 60, 24, i % 2 ? C.red : C.blush);
+      }
+      for (const x of [306, 660, 1014]) {
+        for (const [i, w] of [114, 174, 198, 216, 216, 198, 174, 114].entries()) s.r(x - w / 2, 300 + i * 12, w, 12, C.paper);
+        for (const dx of [-12, 0, 12]) s.r(x - 138 + dx, 306, 6, 24, C.cream);
+        s.r(x - 150, 330, 30, 12, C.cream).r(x - 138, 342, 6, 48, C.cream);
+        s.r(x + 126, 306, 18, 42, C.cream).r(x + 126, 348, 6, 42, C.cream);
+      }
+      s.prop('s-clock', 162, 660, { foot: 372 });
+      s.say(b, 222, 108, { size: 42 });
+    },
+    alt: 'an orange cat bot with a phone and a blue bear bot sit at a lunch table. a clock stands on the plate in front of an empty chair',
+  },
+  '/alternatives/simular': {
+    set: { sky: 'night', G: 492, hills: [[198, 276, 48]] },
+    draw(s, b) {
+      s.prop('p-laptop', 258, 234, { foot: 450 });
+      s.prop('s-cloud', 192, 888, { foot: 432 });
+      for (const [inset, colour] of [[0, C.paper], [18, C.sky]]) {
+        for (const [i, w] of [396, 504, 588, 648, 684, 708, 732].entries()) {
+          s.r(888 - w / 2 + inset, 30 + i * 18 + inset, w - inset * 2, 318 - i * 18 - inset, colour);
+        }
+      }
+      for (const [x, y, n] of [[588, 156, 5], [624, 168, 3], [1122, 174, 3]]) {
+        for (let i = 0; i < n; i++) s.r(x + i * 18, y - i * 18, 24, 24, C.paper);
+      }
+      s.bot('kit', 'pink', 'focus', 216, 768, { foot: 318 });
+      s.prop('s-computer', 222, 1008, { foot: 318 });
+      s.box(888, 756, 48, C.deep, { foot: 366, lip: C.cream });
+      for (const x of [1164, 1200]) s.r(x, 342, 18, 12, C.lime);
+      s.say(b, 492, 126, { right: true, size: 44 });
+    },
+    alt: 'a pink cat bot works at a computer under a glass dome on a cloud. a separate laptop is closed on a hill below',
+  },
 };

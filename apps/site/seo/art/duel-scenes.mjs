@@ -101,4 +101,89 @@ export const DUELS = {
     },
     alt: 'a cat and a rabbit read the same open AGENTS.md manual, with the matching instruction highlighted on both the Codex and Gemini CLI pages',
   },
+  '/vs/open-webui-vs-librechat': {
+    set: { sky: 'dunes', ground: 'sand', G: 306 },
+    draw(s, b) {
+      for (const d of [-1, 0, 1]) {
+        const y = 336 + d * 162;
+        for (let i = 0; i < 27; i++) {
+          const x = 372 + i * 12, dy = 336 + i * 6 * d;
+          if (i % 3 === 1) s.r(x, dy - 30, 18, 60, C.bark);
+          for (const k of [-18, 12]) s.r(x, dy + k, 12, 12, C.night);
+        }
+        for (let x = 708; x < 1320; x += 42) s.r(x, y - 30, 18, 60, C.bark);
+        for (const k of [-18, 12]) s.r(696, y + k, 624, 12, C.night);
+      }
+      for (let x = 0; x <= 378; x += 42) s.r(x, 306, 18, 60, C.bark);
+      s.r(0, 318, 408, 12, C.night).r(0, 348, 402, 12, C.night);
+      s.box(210, 240, 180, C.red, { foot: 282 });
+      s.r(114, 114, 192, 132, C.sky).box(210, 282, 24, C.night, { foot: 132 });
+      s.bot('bruin', 'tangerine', 'look', 126, 186, { foot: 246 });
+      s.box(342, 180, 96, C.red, { foot: 282, lip: C.blush });
+      s.r(360, 132, 36, 54, C.night).box(378, 54, 24, C.night, { foot: 144 });
+      s.box(450, 48, 48, C.gold, { foot: 258 });
+      s.r(66, 264, 390, 18, C.night);
+      for (const x of [132, 240, 372]) s.box(x, 78, 78, C.ink, { foot: 336 }).box(x, 42, 42, C.cream, { foot: 318 });
+      s.r(126, 288, 252, 18, C.grey);
+      for (const x of [132, 240, 372]) s.r(x - 6, 288, 12, 18, C.red);
+      s.say(b, 114, 90, { size: 36 });
+      for (const [i, name] of ['ChatGPT', 'OpenAI API', 'Ollama'].entries()) {
+        const y = 174 + 162 * i, x = [930, 1050, 882][i];
+        s.box(x, 414, 36, [C.deep, C.red, C.green][i], { foot: y - 12 });
+        s.box(x, 396, 84, C.paper, { foot: y - 42 });
+        s.words(name, x + 54, y - 102, 38);
+        if (i === 0) {
+          s.r(x - 180, y - 120, 96, 78, C.grey).r(x - 180, y - 120, 96, 18, C.red);
+          for (const d of [-162, -114]) s.r(x + d, y - 132, 12, 24, C.night);
+          for (let j = 0; j < 6; j++) s.r(x - 168 + j % 3 * 24, y - 90 + Math.floor(j / 3) * 24, 18, 18, j === 4 ? C.red : C.paper);
+        }
+        if (i === 1) s.prop('s-coins', 84, x - 138, { foot: y - 42 });
+        if (i === 2) {
+          for (const dy of [114, 78]) {
+            s.box(x - 132, 108, 30, C.night, { foot: y - dy + 30 });
+            s.r(x - 174, y - dy + 12, 12, 12, C.lime).r(x - 144, y - dy + 12, 54, 12, C.blue);
+          }
+        }
+      }
+    },
+    alt: 'a bear driving a red locomotive reaches a three-way junction. the ChatGPT platform carries a calendar, OpenAI API a purse of coins, and Ollama a server',
+  },
+  '/vs/openclaw-vs-open-webui': {
+    set: { sky: 'night', G: 456, hills: [[1260, 180, 48]] },
+    draw(s, b) {
+      s.moon(690, 42, 16);
+      s.r(0, 90, 630, 366, C.wood);
+      for (let i = 0; i < 9; i++) s.r(0, i * 12, 396 + 30 * i, 108 - i * 12, C.red);
+      s.r(0, 108, 606, 144, C.night).r(0, 276, 606, 162, C.deep);
+      s.r(0, 252, 642, 12, C.cream).r(0, 438, 642, 12, C.cream);
+      s.laptop(156, { w: 198, foot: 252, on: false });
+      s.r(90, 138, 132, 96, C.ink);
+      s.bot('loaf', 'pink', 'sleepy', 174, 396, { foot: 252 });
+      s.zzz(480, 198, C.lemon);
+      s.paper(282, 174, 96, 78, { rows: 2, hi: 0, rot: -8 });
+      for (let i = 0; i < 3; i++) {
+        const y = 288 + i * 48;
+        s.box(174, 270, 42, C.night, { foot: y + 42, lip: C.ink });
+        for (const x of [66, 90, 114]) s.r(x, y + 18, 12, 12, i === 1 && x === 90 ? C.gold : C.lime);
+        s.r(180, y + 18, 102, 12, C.blue);
+      }
+      s.bot('kit', 'sun', 'focus', 162, 438, { foot: 438 });
+      s.trail([[534, 378], [684, 378], [792, 282], [900, 264]], C.lemon, 24);
+      s.grid([
+        '.............ww', '..........wwwww', '.......wwwwwwwb', '....wwwwwwwwbb.',
+        '.wwwwwwwwwwbbb.', 'wwwwwwwbwwbbb..', '...wwbbwwwwbb..', '.....bwwwwwb...',
+        '.....bbbwwwb...', '.....bb..ww....', '.....b....w....',
+      ], 9, 660, 246, { w: C.paper, b: C.blue });
+      s.box(924, 192, 312, C.grey, { foot: 462, lip: C.paper });
+      s.r(840, 180, 168, 234, C.night).r(888, 162, 72, 6, C.night).r(906, 426, 36, 18, C.paper);
+      s.grid([
+        '.....gg.....', '...gggggg...', '..ggyyyygg..', '.ggywwyyygg.',
+        '.gyywyyyyyg.', '.gyyyyyyyyg.', '.gyyyyyyyyg.', '.gyyyyyyyyg.',
+        'ggyyyyyyyygg', 'gyyyyyyyyyyg', 'gggggggggggg', '....yyyy....', '.....gg.....',
+      ], 10, 864, 228, { g: C.gold, y: C.lemon, w: C.paper });
+      s.bot('hop', 'emerald', 'big', 222, 1164, { flip: true });
+      s.say(b, 1290, 144, { right: true, size: 36 });
+    },
+    alt: 'a sleeping pink bot beside a dark laptop upstairs, while a cat bot downstairs at a running server sends a paper plane to a phone with a yellow bell',
+  },
 };

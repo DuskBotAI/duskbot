@@ -2,6 +2,10 @@ import { STORIES, ownAlt, ownHtml } from '../../seo/art/own-scenes.mjs';
 import { C } from '../../seo/art/stage.mjs';
 
 const covers = {
+  '/alternatives/simular': ['simular alternatives', C.paper],
+  '/alternatives/carly': ['carly alternatives', C.night, true],
+  '/vs/open-webui-vs-librechat': ['open webui vs librechat', C.ink],
+  '/vs/openclaw-vs-open-webui': ['openclaw vs open webui', C.paper, true],
   '/use-cases/vendor-quote-comparison': ['compare vendor quotes', C.night],
   '/use-cases/agency-client-report': ['agency client reports', C.ink, true],
   '/guides/claude-code-to-codex': ['claude code to codex', C.ink, true],

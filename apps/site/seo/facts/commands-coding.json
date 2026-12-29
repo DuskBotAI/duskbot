@@ -6463,7 +6463,7 @@
      "checked": "2026-12-29",
      "command": "/fast",
      "os": "any",
-     "risk": "higher token prices apply and switching mid-chat can bill earlier messages again"
+     "risk": "higher token prices apply. every later switch, including turning fast mode off, bills part or all of the chat again"
     },
     "session_effort": {
      "value": "the effort slider supports a session-only choice from v2.1.257",
@@ -6514,7 +6514,7 @@
      "os": "any"
     },
     "waiting_banner": {
-     "value": "the waiting banner appears after at least 20 seconds without data",
+     "value": "the waiting banner normally appears after 20 seconds without data, or 45 on certain gateway and aws connections from v2.1.309",
      "source": "https://code.claude.com/docs/en/errors",
      "label": "waiting for an api response",
      "checked": "2026-12-29"
@@ -6609,10 +6609,10 @@
      "checked": "2026-12-29",
      "risk": "choosing claude directly spends prepaid credit even with included grok usage left"
     },
-    "claude_shared_usage": {
-     "value": "claude code and chat share the paid plan's usage allowance",
+    "claude_plan_limits": {
+     "value": "pro, max and ultra have five-hour and weekly usage limits",
      "source": "https://claude.com/pricing",
-     "label": "claude plans and usage",
+     "label": "claude plans and usage limits",
      "checked": "2026-12-29"
     },
     "grok_inspect": {
@@ -6992,9 +6992,9 @@
      "risk": "the agent can change or delete workspace files before you review them"
     },
     "auto_start": {
-     "value": "claude code 2.1.283 and later starts eligible interactive terminal and vs code sessions in auto mode",
-     "source": "https://code.claude.com/docs/en/permission-modes",
-     "label": "claude code starting permission mode",
+     "value": "claude code 2.1.284 extended the auto default to interactive terminal and vs code sessions on every plan and provider when no permission mode is set",
+     "source": "https://code.claude.com/docs/en/changelog",
+     "label": "claude code 2.1.284 release notes",
      "checked": "2026-12-29",
      "risk": "a model can approve commands without asking you"
     },

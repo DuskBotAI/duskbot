@@ -128,7 +128,7 @@
         "label": "`Claude's response exceeded the ... output token maximum`",
         "cells": [
           "room for claude’s reply",
-          "if claude wrote part of the answer, reply `continue` or ask for one file at a time"
+          "if claude wrote part of the answer, reply `continue` in an interactive session or ask for one file at a time"
         ],
         "src": [
           1
@@ -165,7 +165,7 @@
     },
     {
       "h": "how do i send a large log, screenshot or pdf?",
-      "md": "**give claude the smallest part that answers the question.** the api can reject a request over 32mb before it even counts tokens.[^commands.claude-code-prompt-is-too-long.request_size]\n\n- **logs and source files.** give the path and name the function or error you want. if claude needs to read the whole file, ask a [subagent](/guides/claude-code-subagents) to do it in a separate context window.[^4]\n- **screenshots.** crop to the error and the lines around it. if old images have accumulated, `/compact` drops them from context.[^1]\n- **pdfs.** ask claude to read the pages you need. if the file won’t open, look for a password or an invalid pdf before trying a smaller request.[^1]\n\nfor example, type this at the claude code prompt with the pdf in your project.\n\n```text\nuse the Read tool to read only pages 3 to 5 of spec.pdf. find the required fields for the import form.\n```\n\nif `Autocompact is thrashing` keeps appearing, the summary worked. something filled the window again.[^4] the [guide to reducing token usage](/guides/reduce-claude-code-token-usage) covers how to keep repeated reads smaller."
+      "md": "**give claude the smallest part that answers the question.** the api can reject a request over 32mb before it even counts tokens.[^commands.claude-code-prompt-is-too-long.request_size]\n\n- **logs and source files.** give the path and name the function or error you want. if claude needs to read the whole file, ask a [subagent](/guides/claude-code-subagents) to do it in a separate context window.[^4]\n- **screenshots.** crop to the error and the lines around it. if old images have accumulated, `/compact` drops them from context.[^1]\n- **pdfs.** ask claude to read the pages you need. if the file won’t open, look for a password or an invalid pdf before trying a smaller request.[^1]\n\nfor example, type this at the claude code prompt with the pdf in your project.\n\n```text\nuse the Read tool to read only pages 3 to 5 of spec.pdf. find the required fields for the import form.\n```\n\nif claude reports `pdftoppm is not installed`, install poppler first. page ranges need it. on a mac with homebrew, run `brew install poppler` in your shell.[^1]\n\nif `Autocompact is thrashing` keeps appearing, the summary worked. something filled the window again.[^4] the [guide to reducing token usage](/guides/reduce-claude-code-token-usage) covers how to keep repeated reads smaller."
     },
     {
       "h": "how do i turn auto-compact back on?",

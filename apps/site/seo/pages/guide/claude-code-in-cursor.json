@@ -35,7 +35,7 @@
   "answer": "in cursor, install anthropic’s `Claude Code` extension, open a file and click the orange starburst to sign in.[^commands.claude-code-in-cursor.cursor_extension] for the terminal, install the standalone cli and run `claude` in your project folder.[^commands.claude-code-in-cursor.standalone_cli] choose `Claude.ai subscription` to use your claude plan. for api billing, choose `Anthropic Console`.[^1]",
   "table": {
     "h": "should i use cursor’s agent, the claude code panel or the terminal?",
-    "intro": "cursor’s desktop app now goes by grok build.[^5] its model picker sits at the top of the chat input.[^9] claude models cost extra on premium and above. plus and free don’t offer them.[^10] grok build charges your prepaid credit at the model’s api list price from the first request. teams and enterprise pay a surcharge per token on top.[^10]\n\nopen anthropic’s extension when you want claude code beside your files.[^1]",
+    "intro": "cursor’s desktop app now goes by grok build.[^5] its model picker sits at the top of the chat input.[^9] claude models cost extra on premium and above. plus and free don’t offer them.[^10]\n\ngrok build charges your prepaid credit at the model’s api list price from the first request. teams and enterprise pay a surcharge per token on top.[^10]\n\nopen anthropic’s extension when you want claude code beside your files.[^1]",
     "cols": [
       "what you want to do",
       "where to start",

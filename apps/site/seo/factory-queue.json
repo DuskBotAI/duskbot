@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 129,
+ "ready": 144,
  "pages": [
   {
    "order": 1,
@@ -7105,7 +7105,7 @@
    "search": "claude code in cursor",
    "volume": 720,
    "difficulty": 12,
-   "ready": false,
+   "ready": true,
    "also": [
     "how to use claude code in cursor",
     "claude code cursor extension",
@@ -7116,10 +7116,7 @@
     "commands.claude-code-in-cursor"
    ],
    "written": true,
-   "reviewed": "2026-12-29",
-   "problems": [
-    "/guides/claude-code-in-cursor: 1 paragraph(s) over 60 words, e.g. \"cursor’s desktop app now goes by grok build. 5 its model picker sits a...\""
-   ]
+   "reviewed": "2026-12-29"
   },
   {
    "order": 173,
@@ -7277,7 +7274,319 @@
    ],
    "written": true,
    "reviewed": "2026-12-29"
+  },
+  {
+   "order": 180,
+   "page": "/guides/best-mcp-servers-for-claude-code",
+   "type": "guide",
+   "record": "seo/pages/guide/best-mcp-servers-for-claude-code.json",
+   "cluster": "claude code help",
+   "search": "best mcp servers for claude code",
+   "volume": 320,
+   "difficulty": 5,
+   "ready": true,
+   "also": [
+    "best claude code mcp servers",
+    "claude code mcp list",
+    "top mcp servers claude code"
+   ],
+   "must_have": "a short list by job, not a ranking of forty: github, sentry, context7 docs, playwright browser, figma, a read-only database, linear or notion.",
+   "facts": [
+    "commands.best-mcp-servers-for-claude-code"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 181,
+   "page": "/guides/claude-code-advisor",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-advisor.json",
+   "cluster": "claude code help",
+   "search": "claude code advisor",
+   "volume": 390,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude code /advisor",
+    "claude advisor tool",
+    "claude code advisor deprecated"
+   ],
+   "must_have": "say first that it is deprecated and turns off starting january 2027, with the source.",
+   "facts": [
+    "commands.claude-code-advisor"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 182,
+   "page": "/guides/claude-code-conductor",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-conductor.json",
+   "cluster": "claude code help",
+   "search": "claude code conductor",
+   "volume": 390,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "conductor claude code",
+    "conductor.build",
+    "conductor mac app claude code"
+   ],
+   "must_have": "conductor is a third-party app (name the maker) that runs several claude code and codex sessions side by side, each in its own copy of the repo.",
+   "facts": [
+    "commands.claude-code-conductor"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 183,
+   "page": "/guides/claude-code-for-product-managers",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-for-product-managers.json",
+   "cluster": "claude code help",
+   "search": "claude code for product managers",
+   "volume": 390,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "claude code product manager",
+    "claude code for pms"
+   ],
+   "must_have": "what a product manager can do with it that chat cannot: ask how a feature really works in the repo, turn a folder of interviews into themes with quotes and file names, draft a spec against the code, build a throwaway prototype, read analytics exports.",
+   "facts": [
+    "commands.claude-code-for-product-managers"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 184,
+   "page": "/guides/claude-code-for-video-editing",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-for-video-editing.json",
+   "cluster": "claude code help",
+   "search": "claude code for video editing",
+   "volume": 390,
+   "difficulty": 10,
+   "ready": true,
+   "also": [
+    "claude code video editing",
+    "claude code edit videos",
+    "claude code ffmpeg",
+    "claude code remotion"
+   ],
+   "must_have": "what works: claude code runs tools such as ffmpeg and remotion on your files, it does not watch the video by itself.",
+   "facts": [
+    "commands.claude-code-for-video-editing"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 185,
+   "page": "/guides/claude-code-ios-app",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-ios-app.json",
+   "cluster": "claude code help",
+   "search": "claude code ios app development",
+   "volume": 320,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "build ios app with claude code",
+    "claude code xcode",
+    "claude code swift",
+    "claude code ios simulator"
+   ],
+   "must_have": "what you need (a mac, xcode, a claude plan, an apple developer account only to ship), two setups: claude desktop with the simulator pane, or the terminal with xcodebuild, plus claude inside xcode itself if apple or anthropic documents it.",
+   "facts": [
+    "commands.claude-code-ios-app"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 186,
+   "page": "/guides/claude-code-slow",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-slow.json",
+   "cluster": "claude code help",
+   "search": "claude code slow",
+   "volume": 390,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "why is claude code so slow",
+    "claude code running slow",
+    "claude code slow response",
+    "claude code stuck"
+   ],
+   "must_have": "find which kind of slow first: a table of what you see (long wait before the first word, slow typing or flicker, slow start, slow search, stuck on one command, slow only at some hours) with cause and first thing to try.",
+   "facts": [
+    "commands.claude-code-slow"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 187,
+   "page": "/guides/claude-code-ssh",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-ssh.json",
+   "cluster": "claude code help",
+   "search": "claude code ssh",
+   "volume": 320,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "claude code over ssh",
+    "claude code remote server",
+    "claude code ssh login",
+    "claude desktop ssh"
+   ],
+   "must_have": "two ways: run the cli on the server inside ssh, or let claude desktop open an ssh session.",
+   "facts": [
+    "commands.claude-code-ssh"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 188,
+   "page": "/guides/claude-code-teleport",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-teleport.json",
+   "cluster": "claude code help",
+   "search": "claude code teleport",
+   "volume": 320,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "claude --teleport",
+    "claude code /teleport",
+    "claude code web to terminal",
+    "claude --cloud"
+   ],
+   "must_have": "move a cloud session into your terminal: what must be true first (same repo, clean git, branch pushed, same account), the three ways to start it, what comes along and what stays, the other direction, what each error means, how it differs from remote control and --resume in a table.",
+   "facts": [
+    "commands.claude-code-teleport"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 189,
+   "page": "/guides/claude-code-tui",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-tui.json",
+   "cluster": "claude code help",
+   "search": "claude code tui",
+   "volume": 320,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude code /tui",
+    "claude code fullscreen",
+    "claude code flickering",
+    "claude code no flicker"
+   ],
+   "must_have": "what the fullscreen screen is against the classic one, how to switch and go back, what changes for scroll, search, copy and mouse, which terminals have trouble, tmux, the environment variable and the setting, how to read or save the conversation outside it.",
+   "facts": [
+    "commands.claude-code-tui"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 190,
+   "page": "/guides/claude-code-ultrareview",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-ultrareview.json",
+   "cluster": "claude code help",
+   "search": "claude code ultrareview",
+   "volume": 320,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "claude code /ultrareview",
+    "ultrareview cost",
+    "claude code review ultra"
+   ],
+   "must_have": "how to run it now (the command name changed), what it does that a local review does not, price and free runs from the docs, how long it takes, what is uploaded, who cannot use it, reviewing a pr, from ci, what to do while it runs, how to stop it.",
+   "facts": [
+    "commands.claude-code-ultrareview"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 191,
+   "page": "/guides/claude-code-ultrathink",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-ultrathink.json",
+   "cluster": "claude code help",
+   "search": "claude code ultrathink",
+   "volume": 390,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "ultrathink",
+    "does ultrathink still work",
+    "claude code think hard",
+    "claude code effort levels"
+   ],
+   "must_have": "what the word does today according to the docs, what \"think\", \"think hard\" and \"think harder\" do now, how it differs from the effort level and from ultracode, how to set effort for good, which models, what it costs, how to see the thinking.",
+   "facts": [
+    "commands.claude-code-ultrathink"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 192,
+   "page": "/vs/copilot-cli-vs-claude-code",
+   "type": "comparison",
+   "record": "seo/pages/comparison/copilot-cli-vs-claude-code.json",
+   "cluster": "claude code help",
+   "search": "copilot cli vs claude code",
+   "volume": 390,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude code vs copilot cli",
+    "github copilot cli vs claude code"
+   ],
+   "must_have": "terminal agent against terminal agent only: our live page /ai-plans/claude-code-vs-github-copilot is about which subscription to pay, so do not repeat it, link it.",
+   "facts": [
+    "commands.copilot-cli-vs-claude-code"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 193,
+   "page": "/vs/windsurf-vs-claude-code",
+   "type": "comparison",
+   "record": "seo/pages/comparison/windsurf-vs-claude-code.json",
+   "cluster": "claude code help",
+   "search": "windsurf vs claude code",
+   "volume": 390,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "claude code vs windsurf",
+    "windsurf or claude code"
+   ],
+   "must_have": "first settle what windsurf is today: owner, name, whether it is still sold under that name, from its own site.",
+   "facts": [
+    "commands.windsurf-vs-claude-code"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 130
+ "written": 144
 }

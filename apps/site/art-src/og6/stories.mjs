@@ -2,6 +2,8 @@ import { STORIES, ownAlt, ownHtml } from '../../seo/art/own-scenes.mjs';
 import { C } from '../../seo/art/stage.mjs';
 
 const covers = {
+  '/guides/claude-code-to-codex': ['claude code to codex', C.ink, true],
+  '/guides/codex-computer-use': ['codex computer use', C.paper],
   '/routines/shipping-labels-without-scans': ['where’s the first scan?', C.night],
   '/routines/monthly-customer-churn': ['customer churn', C.ink, true],
   '/routines/google-calendar-rsvp-check': ['who hasn’t replied?', C.paper],

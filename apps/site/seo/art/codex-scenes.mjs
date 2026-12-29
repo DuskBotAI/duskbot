@@ -2,6 +2,58 @@ import { C } from './stage.mjs';
 import { wagon } from './pieces.mjs';
 
 export const CODEX_SCENES = {
+  '/guides/claude-code-to-codex': {
+    set: { sky: 'cliffs', G: 384, water: [[240, 1080]], clouds: [[78, 36, 'pink']] },
+    draw(s, b) {
+      s.sun(1116, 54, 12);
+      for (const [x, name] of [[144, 'Claude Code'], [1176, 'Codex']]) {
+        for (const dx of [-96, 96]) {
+          s.r(x + dx - 15, 312, 30, 150, C.bark).r(x + dx - 21, 312, 42, 18, C.cream);
+        }
+        s.box(x, 276, 36, C.wood, { foot: 384, lip: C.cream }).tile(name, 186, x, { foot: 348 });
+      }
+      s.r(372, 186, 60, 162, C.night).r(372, 216, 60, 36, C.paper);
+      s.box(402, 84, 36, C.red, { foot: 192, lip: C.blush });
+      for (const [x, y, w] of [[402, 114, 42], [357, 66, 54], [288, 24, 72]]) s.box(x, w, 30, C.paper, { foot: y + 24 });
+      s.box(606, 276, 198, C.cream, { foot: 360 }).r(486, 168, 240, 168, C.sky);
+      s.bot('bruin', 'blue', 'look', 168, 606, { foot: 336 }).say(b, 516, 106);
+      s.box(606, 318, 30, C.red, { foot: 168, lip: C.blush });
+      s.prop('p-folder', 168, 873, { foot: 354 });
+      s.box(873, 162, 60, C.lemon, { foot: 342, label: 'skills', size: 42 });
+      for (let i = 0; i < 5; i++) s.r(318 + i * 18, 348 + i * 24, 702 - i * 42, 24, [C.red, C.paper, C.deep, C.deep, C.night][i]);
+      for (const x of [630, 702, 774, 846]) s.box(x, 30, 30, C.sky, { foot: 432 });
+      s.grid([
+        '...rrrrr...', '..rrwwwrr..', '.rrwwrwwrr.', 'rrwrwrwrwrr', 'rwwwrrrwwwr', 'rwrrryrrrwr',
+        'rwwwrrrwwwr', 'rrwrwrwrwrr', '.rrwwrwwrr.', '..rrwwwrr..', '...rrrrr...',
+      ], 16, 366, 294, { r: C.red, w: C.cream, y: C.gold });
+      for (const x of [294, 378, 576, 876, 948]) s.r(x, 468, 66, 12, C.paper);
+    },
+    alt: 'a blue bear bot pilots a paddlewheel ferry carrying a folder marked skills from the Claude Code dock to the Codex dock',
+  },
+  '/guides/codex-computer-use': {
+    set: { sky: 'night', G: 474 },
+    draw(s, b) {
+      s.r(576, 384, 168, 108, C.grey).box(660, 384, 30, C.cream, { foot: 510, lip: C.paper });
+      s.box(660, 1176, 420, C.grey, { foot: 444, lip: C.paper });
+      s.r(96, 48, 1128, 354, C.night);
+      s.window(960, 114, 432, 252, { bar: C.purple, page: C.lilac });
+      s.grid([
+        'wwwwwwwwwwwww', 'bbwwwwwwwwwbb', 'wbbwwwwwwwbbw', 'wwbbwwwwwbbww', 'wwwbbwwwbbwww',
+        'wwwwbbbbbwwww', 'wwwbbwwwbbwww', 'wwbbwwwwwbbww', 'wbbwwwwwwwbbw',
+      ], 12, 942, 174, { b: C.blue, w: C.paper });
+      s.words('mail', 1020, 294, 43, C.night);
+      s.window(486, 72, 696, 312, { bar: C.blue, page: C.cream });
+      s.r(138, 108, 84, 276, C.grey);
+      for (const [i, colour] of [C.red, C.gold, C.lime, C.deep, C.ink].entries()) s.r(156, 126 + i * 48, 48, 36, colour);
+      s.grid([
+        '.......b....', '......b..ggg', '......bgggg.', '.....ll.....', '....llll....', '....llll....',
+        '...llwllg...', '..llwllllg..', '.llwllllllg.', '.lllllllllg.', '.llllllllgg.', '..llllllgg..', '...gggggg...',
+      ], 18, 270, 132, { b: C.bark, g: C.green, l: C.grass, w: C.lemon });
+      s.bot('kit', 'tangerine', 'focus', 168, 678, { foot: 366, flip: true }).say(b, 798, 192, { right: true, size: 38 });
+      s.grid(['......pp', '.....ppp', '....yyp.', '...yyy..', '..yyy...', '.byy....', '.bb.....', 'k.......'], 12, 480, 252, { p: C.pink, y: C.gold, b: C.wood, k: C.ink });
+    },
+    alt: 'an orange cat bot draws a green pear in a paint window while a separate mail window stays in the background',
+  },
   '/guides/codex-automations': {
     set: { sky: 'layers', ground: 'sand', G: 432, clouds: [[180, 30, 'pink']] },
     draw(s, b) {

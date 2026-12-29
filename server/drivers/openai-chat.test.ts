@@ -1,6 +1,6 @@
 // MiniMax's api.minimax.io/v1 closes the connection after the finish_reason chunk without `data: [DONE]`,
 // and reports account failures as HTTP 200 with a JSON `base_resp` body.
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -180,7 +180,9 @@ describe("createOpenAIChatRuntime tool approvals", () => {
       expect(bodies[0].tools.map((tool: any) => tool.function.name)).toEqual(["fx_write"]);
       await vi.waitFor(() => expect(events.some((event) => event.type === "turn.completed")).toBe(true), { timeout: 10_000 });
       expect(events.filter((event) => event.type === "request.opened")).toEqual([]);
-      expect(readFileSync(receipt, "utf8")).toBe("write\n");
+      expect(existsSync(receipt)).toBe(false);
+      const selected = bodies[1].messages.find((message: any) => message.role === "tool" && message.tool_call_id === "selected");
+      expect(JSON.parse(selected.content)).toMatchObject({ ok: false, result: expect.stringContaining("No calls in this batch ran") });
       const withheld = bodies[1].messages.find((message: any) => message.role === "tool" && message.tool_call_id === "withheld");
       expect(JSON.parse(withheld.content)).toMatchObject({ ok: false });
       expect(withheld.content).toMatch(/tool selection excludes/i);

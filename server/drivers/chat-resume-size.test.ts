@@ -148,17 +148,18 @@ describe("a turn resumed after a usage limit that the provider then refuses as t
       server.closeAllConnections();
       await new Promise<void>((resolve) => server.close(() => resolve()));
     });
-    const run = async (text: string) => {
+    const run = async (text: string, chatLimitResume = false) => {
       recorder.events.length = 0;
       await instance.adapter.sendTurn({
-        threadId: "resume-size", text, system: "Fixture system prompt.", model: "fixture-model", approvalMode: "full",
+        threadId: "resume-size", text, chatLimitResume, system: "Fixture system prompt.", model: "fixture-model", approvalMode: "full",
         integrations: { custom: { notes: { type: "http", url: notes.url, headers: {} } } },
       });
       return recorder.until((event) => event.type === "turn.completed");
     };
     expect(await run("Read both notes.")).toMatchObject({ ok: false });
     expect(notes.calls).toHaveLength(2);
-    const done = await run(resumeNote({ engineName: "Fixture", request: "Read both notes." }, null));
+    const done = await run(resumeNote({ engineName: "Fixture", request: "Read both notes." }, null), true);
+    expect(sent[2]!.messages.filter((message) => message.role === "tool").map((message) => message.tool_call_id)).toEqual(["call_a", "call_b"]);
     const errors = recorder.events.flatMap((event) => event.type === "runtime.error" ? [event.message] : []);
     return { done, errors, resumed: sent.slice(2), calls: notes.calls };
   }

@@ -10,6 +10,7 @@ import type { ValidateFunction } from "ajv";
 import { withNextStepResult } from "./tool-next-step.ts";
 import {
   CALL_TOOL,
+  CHECK_DIRECTORY_CALL,
   DESCRIBE_TOOL,
   INSTRUCTIONS_CHARS,
   SEARCH_TOOL,
@@ -31,7 +32,7 @@ import {
   remoteMcpSpec,
 } from "./mcp-http.ts";
 import { APP_ONLY_REFUSAL, AppObserver, REMOTE_MCP_APPS_ENV, UI_EXTENSION, modelVisible, parseAppMount } from "./mcp-app-observer.ts";
-import { lenientToolValidator, schemaProblems } from "./mcp-schema-validator.ts";
+import { compileServerToolSchema, lenientToolValidator, schemaProblems } from "./mcp-schema-validator.ts";
 import { fitToolListResult } from "./mcp-tool-schema.ts";
 import { toolSchemaProfileFromEnv } from "./tool-schema-profile.ts";
 import { capToolListResult, toolLimitFromEnv } from "./tool-count-limit.ts";
@@ -289,6 +290,17 @@ async function callTool(params: unknown, signal: AbortSignal): Promise<unknown> 
 }
 
 async function directed(message: Json, signal: AbortSignal): Promise<unknown> {
+  if (message.method === CHECK_DIRECTORY_CALL) {
+    const { tools } = await currentCatalog(signal);
+    const call = tools.call(message.params);
+    if ("answer" in call) return { error: call.answer.content.map((part) => part.text).join("\n") };
+    const tool = tools.tools.find((entry) => entry.name === call.name);
+    if (!tool || !allowed(call.name) || appOnly.has(call.name)) return { error: SELECTION_EXCLUDES };
+    if (!isRecord(tool.inputSchema)) return { error: "This tool's input schema could not be checked. Nothing was run." };
+    const validate = compileServerToolSchema(tool.inputSchema);
+    if (!validate(call.arguments)) return { error: `${schemaProblems(validate.errors).join("; ")}. Nothing was run.` };
+    return { name: call.name, annotations: tool.annotations };
+  }
   if (message.method === "initialize") {
     const result = await upstream("initialize", undefined, signal);
     if (!isRecord(result)) return result;
@@ -341,7 +353,7 @@ async function handle(message: Json): Promise<void> {
   const timedOut = AbortSignal.timeout(deadline);
   const signal = AbortSignal.any([controller.signal, timedOut]);
   try {
-    const result = directory ? await directed(message, signal) : await upstream(message.method, message.params, signal);
+    const result = directory || message.method === CHECK_DIRECTORY_CALL ? await directed(message, signal) : await upstream(message.method, message.params, signal);
     if (message.method === "initialize") initialized = true;
     send({ jsonrpc: "2.0", id: message.id, result: message.method === "tools/list" ? capToolListResult(fitToolListResult(result, SCHEMA_PROFILE, logFit), TOOL_LIMIT, logFit) : result });
   } catch (failure) {

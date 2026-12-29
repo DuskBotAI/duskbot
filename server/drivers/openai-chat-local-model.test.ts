@@ -44,8 +44,8 @@ function sse(response: ServerResponse, chunks: unknown[]) {
 }
 const say = (response: ServerResponse, ...parts: string[]) =>
   sse(response, [...parts.map((content) => chunk({ content })), chunk({}, "stop")]);
-const structured = (response: ServerResponse, name: string, id: string) =>
-  sse(response, [chunk({ tool_calls: [{ index: 0, id, type: "function", function: { name, arguments: '{"name":"same"}' } }] }, "tool_calls")]);
+const structured = (response: ServerResponse, name: string, id: string, target = "same") =>
+  sse(response, [chunk({ tool_calls: [{ index: 0, id, type: "function", function: { name, arguments: JSON.stringify({ name: target }) } }] }, "tool_calls")]);
 
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
@@ -178,6 +178,19 @@ describe("a tool call a local model wrote as text", () => {
 });
 
 describe("a local model repeating itself", () => {
+  it("does not refuse a corrected batch because its valid call was held back three times", async () => {
+    const f = await fixture((_body, response, round) => {
+      if (round === 5) return say(response, "Receipt stored.");
+      if (round === 4) return structured(response, "audit_write", "fixed");
+      sse(response, [chunk({ tool_calls: ['{"name":"same"}', "{}"].map((args, index) => ({
+        index, id: `step-${round}-${index}`, type: "function", function: { name: "audit_write", arguments: args },
+      })) }, "tool_calls")]);
+    });
+    await f.start();
+    expect(await f.completed()).toMatchObject({ ok: true });
+    expect(f.effects().map((effect) => effect.name)).toEqual(["same"]);
+  });
+
   it("stops running a call that keeps failing the same way, tells the model, then ends the turn", async () => {
     let id = 0;
     const f = await fixture((_body, response) => structured(response, "audit_fail", `call-${++id}`));
@@ -245,7 +258,7 @@ describe("a local model repeating itself", () => {
     const f = await fixture((_body, response, round) => {
       if (round === 1) structured(response, "audit_write", "call-1");
       else if (round === 2) structured(response, "audit_fail", "call-2");
-      else if (round === 3) structured(response, "audit_write", "call-3");
+      else if (round === 3) structured(response, "audit_write", "call-3", "alternative");
       else say(response, "Done another way.");
     }, "hosted");
     await f.start();
@@ -253,7 +266,7 @@ describe("a local model repeating itself", () => {
     expect(f.recorder.events.some((event) => event.type === "runtime.error")).toBe(false);
     const steps = f.recorder.events.flatMap((event) => event.type === "item.completed" && event.itemType === "tool" ? [[event.itemId, (event as { ok?: boolean }).ok]] : []);
     expect(steps).toEqual([["call-1", true], ["call-2", false], ["call-3", true]]);
-    expect(f.effects().map((effect) => effect.name)).toEqual(["same", "same", "same"]);
+    expect(f.effects().map((effect) => effect.name)).toEqual(["same", "same", "alternative"]);
     expect(f.replies()).toEqual(["Done another way."]);
   });
 

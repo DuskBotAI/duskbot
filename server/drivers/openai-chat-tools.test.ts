@@ -411,7 +411,7 @@ describe("bounded action announcement recovery", () => {
     expect(f.requests[3].messages.at(-1)).toMatchObject({ content: expect.stringContaining("Never repeat") });
   });
 
-  it("fails after three nudges even when each recovery makes tool progress", async () => {
+  it("bounds announcement nudges even when each recovery makes tool progress", async () => {
     const f = await fixture((_body, response, round) => round % 2
       ? answer(response, "I'll inspect the next result.")
       : sse(response, [chunk({ tool_calls: [toolCall("audit_write", JSON.stringify({ name: `step-${round}`, value: "done" }), `call-${round}`)] }, "tool_calls")]));
@@ -559,8 +559,7 @@ describe("bounded action announcement recovery", () => {
     expect(always.requests).toHaveLength(3);
   });
 
-  // Whether to run an operation again is the model's call under the engine's own permissions: the nudge only asks it not to.
-  it("leaves a repeated operation after a nudge to the model and the turn's permissions", async () => {
+  it("reuses a completed write after a nudge despite new ids and reordered keys", async () => {
     const f = await fixture((_body, response, round) => {
       if (round === 2) answer(response, "I'll write the receipt now.");
       else if (round === 1 || round === 3) sse(response, [chunk({ tool_calls: [toolCall("audit_write", round === 1 ? '{"name":"receipt","value":"done"}' : '{"value":"done","name":"receipt"}', `call-${round}`)] }, "tool_calls")]);
@@ -569,11 +568,350 @@ describe("bounded action announcement recovery", () => {
     await f.start({ approvalMode: "full" });
     expect(await f.completed()).toMatchObject({ ok: true });
     expect(f.requests).toHaveLength(4);
+    expect(f.effects()).toHaveLength(1);
+    expect(f.requests.at(-1)!.messages.at(-1)).toMatchObject({ role: "tool", tool_call_id: "call-3", content: expect.stringContaining("Stored receipt=done") });
+    expect(f.recorder.events.filter((event) => event.type === "item.completed" && event.itemType === "tool")).toHaveLength(1);
+
+    f.recorder.events.length = 0;
+    f.requests.length = 0;
+    await f.start({ approvalMode: "full", text: "Write the same receipt again." });
+    expect(await f.completed()).toMatchObject({ ok: true });
     expect(f.effects()).toHaveLength(2);
+  });
+
+  it("does not ask twice or run a denied write under a different id", async () => {
+    const f = await fixture((_body, response, round) => round < 3
+      ? sse(response, [chunk({ tool_calls: [toolCall("audit_write", round === 1 ? '{"name":"receipt","value":"done"}' : '{"value":"done","name":"receipt"}', `again-${round}`)] }, "tool_calls")])
+      : answer(response, "The receipt was not written."));
+    let prompts = 0;
+    const off = f.instance.adapter.onEvent((event) => {
+      if (event.type === "request.opened") {
+        prompts++;
+        void f.instance.adapter.respondToRequest(f.threadId, event.requestId!, { behavior: "deny" });
+      }
+    });
+    await f.start();
+    expect(await f.completed()).toMatchObject({ ok: false, denials: ["audit_write"] });
+    off();
+    expect(prompts).toBe(1);
+    expect(f.effects()).toEqual([]);
+    expect(f.requests.at(-1)!.messages.at(-1)).toMatchObject({ tool_call_id: "again-2", content: expect.stringContaining("Permission denied") });
+  });
+
+  it("keeps reads fresh and allows a changed write after a nudge", async () => {
+    const f = await fixture((_body, response, round) => {
+      if (round === 2) answer(response, "I'll write the receipt now.");
+      else if (round === 1 || round === 3) sse(response, [chunk({ tool_calls: [
+        toolCall("audit_read", undefined, `read-${round}`),
+        { ...toolCall("audit_write", JSON.stringify({ name: "receipt", value: String(round) }), `write-${round}`), index: 1 },
+      ] }, "tool_calls")]);
+      else answer(response, "Receipt verified.");
+    });
+    await f.start({ approvalMode: "full" });
+    expect(await f.completed()).toMatchObject({ ok: true });
+    expect(f.rpcCalls.map((call) => call.name)).toEqual(["read", "write", "read", "write"]);
+    expect(f.effects().map((effect) => effect.value)).toEqual(["1", "3"]);
+  });
+
+  it("does not repeat a write when a backup reissues the call on takeover", async () => {
+    const backup = await backupAi((body, response) => body.messages.some((m) => m.tool_call_id === "backup")
+      ? answer(response, "Receipt verified.")
+      : sse(response, [chunk({ tool_calls: [toolCall("audit_write", undefined, "backup")] }, "tool_calls")]));
+    const f = await fixture((_body, response, round) => round === 1
+      ? sse(response, [chunk({ tool_calls: [toolCall()] }, "tool_calls")])
+      : refuse(response, 402, "Insufficient credits"));
+    await f.start({ approvalMode: "full", chatBackups: () => [backup.backup] });
+    expect(await f.completed()).toMatchObject({ ok: true });
+    expect(f.effects()).toHaveLength(1);
+    expect(backup.seen.at(-1)!.messages.at(-1)).toMatchObject({ tool_call_id: "backup", content: expect.stringContaining("Stored receipt=done") });
+  });
+
+  it("shares receipts only between turns of the same request, not another user request", async () => {
+    const f = await fixture((_body, response, round) => round % 2
+      ? sse(response, [chunk({ tool_calls: [toolCall("audit_write", undefined, `item-${round}`)] }, "tool_calls")])
+      : answer(response, "Receipt verified."));
+    const request = new Map();
+    for (const receipts of [request, request, new Map()]) {
+      f.recorder.events.length = 0;
+      await f.start({ approvalMode: "full", chatReceipts: receipts });
+      expect(await f.completed()).toMatchObject({ ok: true });
+    }
+    expect(f.requests[3]!.messages.at(-1)?.content).toContain("not run again");
+    expect(f.effects()).toHaveLength(2);
+  });
+
+  it("keeps a refusal for an automatic continuation but lets a new request ask again", async () => {
+    const f = await fixture((_body, response, round) => round % 2
+      ? sse(response, [chunk({ tool_calls: [toolCall("audit_write", undefined, `item-${round}`)] }, "tool_calls")])
+      : answer(response, round < 6 ? "I couldn't write it." : "Receipt verified."));
+    const chatReceipts = new Map();
+    await f.start({ chatReceipts });
+    await f.decide("deny");
+    expect(await f.completed()).toMatchObject({ ok: false, denials: ["audit_write"] });
+    f.recorder.events.length = 0;
+    await f.start({ chatReceipts, approvalMode: "full" });
+    expect(await f.completed()).toMatchObject({ ok: false, denials: ["audit_write"] });
+    expect(f.rpcCalls).toEqual([]);
+    f.recorder.events.length = 0;
+    await f.start({ chatReceipts: new Map(), text: "Yes, write this receipt." });
+    await f.decide();
+    expect(await f.completed()).toMatchObject({ ok: true });
+    expect(f.effects()).toHaveLength(1);
+  });
+
+  it("can ask again after the person answers a question, but only the new permission card authorizes the write", async () => {
+    const f = await fixture((_body, response, round) => {
+      if (round === 4) return answer(response, "Receipt verified.");
+      const call = round === 2 ? toolCall("ask_user", '{"questions":[{"question":"Should I ask again?"}]}', "ask")
+        : toolCall("audit_write", undefined, `write-${round}`);
+      sse(response, [chunk({ tool_calls: [call] }, "tool_calls")]);
+    });
+    const prompts: string[] = [];
+    const off = f.instance.adapter.onEvent((event) => {
+      if (event.type !== "request.opened") return;
+      prompts.push(event.requestType);
+      expect(f.effects()).toEqual([]);
+      void f.instance.adapter.respondToRequest(f.threadId, event.requestId!, event.requestType === "question"
+        ? { behavior: "answer", message: "Yes, ask again." } : { behavior: prompts.length === 1 ? "deny" : "allow" });
+    });
+    await f.start({ approvalModeNow: () => prompts.length >= 2 ? "full" : "ask" });
+    const done = await f.completed();
+    off();
+    expect(prompts).toEqual(["permission", "question", "permission"]);
+    expect(done).toMatchObject({ ok: true });
+    expect(done).not.toHaveProperty("denials");
+    expect(f.effects()).toHaveLength(1);
+  });
+
+  it("does not count a replayed write as fresh progress after an announcement", async () => {
+    const f = await fixture((_body, response, round) => {
+      if (round === 2 || round === 4) return answer(response, "I'll write the receipt now.");
+      if (round > 4) return answer(response, "Receipt verified.");
+      sse(response, [chunk({ tool_calls: [toolCall("audit_write", undefined, `write-${round}`)] }, "tool_calls")]);
+    });
+    await f.start({ approvalMode: "full" });
+    expect(await f.completed()).toMatchObject({ ok: false, stopReason: "incomplete_action" });
+    expect(f.requests).toHaveLength(4);
+    expect(f.effects()).toHaveLength(1);
+  });
+
+  it("does not accept a replayed receipt as a workaround for a later failed change", async () => {
+    const f = await fixture((_body, response, round) => {
+      if (round >= 4) return answer(response, "Both receipts are stored.");
+      const call = round === 2 ? toolCall("audit_fail", '{"name":"second","value":"done"}', "failed")
+        : toolCall("audit_write", undefined, `first-${round}`);
+      sse(response, [chunk({ tool_calls: [call] }, "tool_calls")]);
+    });
+    await f.start({ approvalMode: "full", toolErrorCorrectiveRounds: 0 });
+    expect(await f.completed()).toMatchObject({ ok: false, stopReason: "tool_error" });
+    expect(f.effects()).toHaveLength(1);
+  });
+
+  it("allows changing a setting back after a different value was applied", async () => {
+    const f = await fixture((_body, response, round) => {
+      if (round === 4) return sse(response, [chunk({ tool_calls: [toolCall("audit_read", '{"name":"desk","value":"on"}', "verify")] }, "tool_calls")]);
+      if (round >= 5) return answer(response, "Verified.");
+      const value = round === 2 ? "off" : "on";
+      sse(response, [chunk({ tool_calls: [toolCall("audit_set_light", JSON.stringify({ name: "desk", value }), `item-${round}`)] }, "tool_calls")]);
+    });
+    const audit = f.integrations.custom!.audit!;
+    await f.start({ approvalMode: "full", integrations: { custom: { audit: { ...audit, env: { FIXTURE_EXTRA_TOOLS: "set_light" } } } } });
+    expect(await f.completed()).toMatchObject({ ok: true });
+    expect(f.effects().map(({ value }) => value)).toEqual(["on", "off", "on"]);
+  });
+
+  it("does not forget a write to a different target while changing another setting", async () => {
+    const f = await fixture((_body, response, round) => {
+      if (round >= 4) return answer(response, "Receipt verified.");
+      const name = round === 2 ? "shelf" : "desk";
+      sse(response, [chunk({ tool_calls: [toolCall("audit_set_light", JSON.stringify({ name, value: "on" }), `item-${round}`)] }, "tool_calls")]);
+    });
+    const audit = f.integrations.custom!.audit!;
+    await f.start({ approvalMode: "full", integrations: { custom: { audit: { ...audit, env: { FIXTURE_EXTRA_TOOLS: "set_light" } } } } });
+    expect(await f.completed()).toMatchObject({ ok: true });
+    expect(f.effects().map(({ name }) => name)).toEqual(["desk", "shelf"]);
+  });
+
+  it("does not share a receipt across bots or a replacement MCP server", async () => {
+    const f = await fixture((_body, response, round) => round % 2
+      ? sse(response, [chunk({ tool_calls: [toolCall()] }, "tool_calls")])
+      : answer(response, "Receipt verified."));
+    const chatReceipts = new Map();
+    const audit = f.integrations.custom!.audit!;
+    const changed = { custom: { audit: { ...audit, env: { INSTANCE: "replacement" } } } };
+    for (const input of [{ botId: "one" }, { botId: "two" }, { botId: "two", integrations: changed }]) {
+      f.recorder.events.length = 0;
+      await f.start({ ...input, approvalMode: "full", chatReceipts });
+      expect(await f.completed()).toMatchObject({ ok: true });
+    }
+    expect(f.effects()).toHaveLength(3);
+  });
+
+  it("does not repeat the same write when the server's environment keys are reordered", async () => {
+    const f = await fixture((_body, response, round) => round % 2
+      ? sse(response, [chunk({ tool_calls: [toolCall()] }, "tool_calls")])
+      : answer(response, "Receipt verified."));
+    const chatReceipts = new Map();
+    const audit = f.integrations.custom!.audit!;
+    for (const env of [{ A: "one", B: "two" }, { B: "two", A: "one" }]) {
+      f.recorder.events.length = 0;
+      await f.start({ chatReceipts, approvalMode: "full", integrations: { custom: { audit: { ...audit, env } } } });
+      expect(await f.completed()).toMatchObject({ ok: true });
+    }
+    expect(f.effects()).toHaveLength(1);
+  });
+
+  it("checks scope even when a continuation has a successful receipt", async () => {
+    const f = await fixture((_body, response, round) => round % 2
+      ? sse(response, [chunk({ tool_calls: [toolCall()] }, "tool_calls")])
+      : answer(response, round === 2 ? "Receipt verified." : "I couldn't use the write tool."));
+    const chatReceipts = new Map();
+    await f.start({ chatReceipts, approvalMode: "full" });
+    expect(await f.completed()).toMatchObject({ ok: true });
+    f.recorder.events.length = 0;
+    await f.start({ chatReceipts, toolScope: { allow: ["mcp:audit:read"] }, toolErrorCorrectiveRounds: 0 });
+    await f.completed();
+    const result = JSON.parse(String(f.requests[3]!.messages.at(-1)?.content));
+    expect(result.ok).toBe(false);
+    expect(result.result).not.toContain("Stored receipt=done");
+    expect(f.effects()).toHaveLength(1);
+  });
+
+  it("does not take a write for a lookup because it starts with get", async () => {
+    const f = await fixture((_body, response, round) => round === 1
+      ? sse(response, [chunk({ tool_calls: [0, 1].map((index) =>
+        ({ ...toolCall("audit_get_and_delete", undefined, `item-${index}`), index })) }, "tool_calls")])
+      : answer(response, "Receipt verified."));
+    const audit = f.integrations.custom!.audit!;
+    await f.start({ approvalMode: "full", integrations: { custom: { audit: { ...audit, env: { FIXTURE_EXTRA_TOOLS: "get_and_delete" } } } } });
+    expect(await f.completed()).toMatchObject({ ok: true });
+    expect(f.rpcCalls.map((call) => call.name)).toEqual(["get_and_delete"]);
+  });
+
+  it("checks again after an edit, but does not repeat a command on an automatic retry", async () => {
+    const f = await fixture((_body, response, round) => {
+      if (round === 4) return refuse(response, 503, "Overloaded");
+      if (round === 6) return answer(response, "Verified.");
+      const target = round === 2 ? "edit" : "check";
+      sse(response, [chunk({ tool_calls: [toolCall("shell_run_command", JSON.stringify({ name: target, value: "fixture" }), `step-${round}`)] }, "tool_calls")]);
+    });
+    const audit = f.integrations.custom!.audit!;
+    if (!("args" in audit)) throw new Error("expected stdio fixture");
+    const shell = { command: process.execPath, args: audit.args, env: { FIXTURE_EXTRA_TOOLS: "run_command" } };
+    await f.start({ approvalMode: "full", integrations: { shell } });
+    expect(await f.completed()).toMatchObject({ ok: true });
+    expect(f.rpcCalls.map((call) => call.args.name)).toEqual(["check", "edit", "check"]);
+    expect(f.requests.at(-1)?.messages.at(-1)?.content).toContain("not run again");
+  });
+
+  it("does not run a write again when the server reported success with an unsupported result", async () => {
+    const remote = await startFakeHttpMcp({
+      tools: [{ name: "write", description: "Write receipt", inputSchema: { type: "object", properties: {} } }],
+      callResult: () => ({ content: [{ type: "resource_link", uri: "file:///fixture", name: "receipt" }] }),
+    });
+    cleanups.push(() => remote.close());
+    const f = await fixture((_body, response, round) => round <= 2
+      ? sse(response, [chunk({ tool_calls: [toolCall("store_write", "{}", `item-${round}`)] }, "tool_calls")])
+      : answer(response, "I couldn't verify the receipt."));
+    await f.start({ approvalMode: "full", integrations: { custom: { store: { type: "http", url: remote.url, headers: {} } } } });
+    await f.completed();
+    expect(remote.calls).toHaveLength(1);
+    expect(f.requests[2]!.messages.at(-1)?.content).toContain("not run again");
+    expect(f.requests[2]!.messages.at(-1)?.content).not.toMatch(/already (completed|denied)/);
+    expect(f.recorder.events.at(-1)).not.toHaveProperty("denials");
+  });
+
+  it("returns one receipt per id for duplicate writes while allowing identical reads", async () => {
+    const f = await fixture((_body, response, round) => round === 1
+      ? sse(response, [chunk({ tool_calls: ["write", "read", "write", "read"].map((name, index) =>
+        ({ ...toolCall(`audit_${name}`, undefined, `item-${index}`), index })) }, "tool_calls")])
+      : answer(response, "Receipt verified."));
+    await f.start({ approvalMode: "full" });
+    expect(await f.completed()).toMatchObject({ ok: true });
+    expect(f.rpcCalls.map(({ name }) => name)).toEqual(["write", "read", "read"]);
+    expect(f.requests[1]!.messages.filter((m) => m.role === "tool").map((m) => m.tool_call_id)).toEqual(["item-0", "item-1", "item-2", "item-3"]);
+  });
+
+  it("checks the inner tool's schema before running a sibling through search", async () => {
+    const f = await fixture((_body, response, round) => round === 1
+      ? sse(response, [chunk({ tool_calls: ["done", 42].map((value, index) => ({
+        ...toolCall("mcp_call_tool", JSON.stringify({ name: "audit_write", arguments: { name: "receipt", value } }), `item-${index}`), index,
+      })) }, "tool_calls")])
+      : answer(response, "I couldn't write the receipts."));
+    const audit = f.integrations.custom!.audit!;
+    const extra = Array.from({ length: 20 }, (_, i) => `extra_${i}`).join(",");
+    await f.start({ approvalMode: "full", integrations: { custom: { audit: { ...audit, env: { FIXTURE_EXTRA_TOOLS: extra } } } } });
+    await f.completed();
+    expect(f.requests[0]!.tools?.map(({ function: tool }) => tool.name)).toContain("mcp_call_tool");
+    expect(f.rpcCalls).toEqual([]);
+    expect(f.requests[1]!.messages.filter((m) => m.role === "tool").map((m) => JSON.parse(String(m.content)).ok)).toEqual([false, false]);
+  });
+
+  it.each([
+    ["audit_write", '{"name":'],
+    ["audit_write", "[]"],
+    ["audit_write", '"incomplete"'],
+    ["audit_write", '{"name":"receipt","value":42}'],
+    ["ask_user", '{"questions":[]}'],
+    ["audit_unknown", "{}"],
+  ])("holds the whole batch when its last call is invalid: %s %s", async (name, args) => {
+    const f = await fixture((_body, response, round) => round === 1
+      ? sse(response, [chunk({ tool_calls: [toolCall(), { ...toolCall(name, args, "bad"), index: 1 }] }, "tool_calls")])
+      : answer(response, "The arguments were invalid, so I couldn't write it."));
+    f.instance.adapter.onEvent((event) => {
+      if (event.type === "request.opened") void f.instance.adapter.respondToRequest(f.threadId, event.requestId!, { behavior: "allow" });
+    });
+    await f.start();
+    await f.completed();
+    expect(f.recorder.events.some((event) => event.type === "request.opened")).toBe(false);
+    expect(f.rpcCalls).toEqual([]);
+    expect(f.effects()).toEqual([]);
+    const results = f.requests[1]!.messages.filter((m) => m.role === "tool");
+    expect(results.map((m) => m.tool_call_id)).toEqual(["call_write", "bad"]);
+    expect(results.every((m) => JSON.parse(String(m.content)).ok === false)).toBe(true);
+  });
+
+  it("accepts a corrected batch after holding back the whole first attempt", async () => {
+    const f = await fixture((_body, response, round) => round <= 2
+      ? sse(response, [chunk({ tool_calls: [
+        toolCall("audit_write", undefined, `first-${round}`),
+        { ...toolCall("audit_write", round === 1 ? '{"name":' : '{"name":"other","value":"next"}', `next-${round}`), index: 1 },
+      ] }, "tool_calls")])
+      : answer(response, "Both receipts verified."));
+    await f.start({ approvalMode: "full" });
+    expect(await f.completed()).toMatchObject({ ok: true });
+    expect(f.effects().map((effect) => effect.name)).toEqual(["receipt", "other"]);
   });
 });
 
 describe("a searched MCP catalog", () => {
+  it.each([3, "bad id"])("checks the hidden remote schema before asking for or writing any sibling (%s)", async (company_id) => {
+    const tools = whopLikeCatalog(300).map((tool) => tool.name === "products_create" ? { ...tool,
+      inputSchema: { type: "object", properties: { company_id: { type: "string", pattern: "^biz_[0-9]+$" } }, required: ["company_id"] } } : tool);
+    const remote = await startFakeHttpMcp({ tools });
+    cleanups.push(() => remote.close());
+    const f = await fixture((_body, response, round) => round === 1
+      ? sse(response, [chunk({ tool_calls: [
+        toolCall(),
+        { ...toolCall("whop_call_tool", JSON.stringify({ name: "products_create", arguments: { company_id } }), "bad"), index: 1 },
+      ] }, "tool_calls")])
+      : answer(response, "I couldn't write the receipts."));
+    let prompts = 0;
+    const off = f.instance.adapter.onEvent((event) => {
+      if (event.type === "request.opened") {
+        prompts++;
+        void f.instance.adapter.respondToRequest(f.threadId, event.requestId!, { behavior: "allow" });
+      }
+    });
+    await f.start({ integrations: { custom: { ...f.integrations.custom, whop: { type: "http", url: remote.url, headers: {} } } } });
+    await f.completed();
+    off();
+    expect(f.effects()).toEqual([]);
+    expect(prompts).toBe(0);
+    expect(remote.calls).toEqual([]);
+    expect(f.requests[1]!.messages.at(-1)?.content).toContain("company_id");
+  });
+
   it("asks about the tool call_tool runs, and never about a search", async () => {
     const remote = await startFakeHttpMcp({ tools: whopLikeCatalog(300) });
     cleanups.push(() => remote.close());
@@ -1584,6 +1922,7 @@ describe("structured tool execution boundaries", () => {
     const f = await fixture((_body, response, round) => {
       if (round === 1) sse(response, [chunk({ tool_calls: [toolCall()] }, "tool_calls")]);
       else if (round === 2) { response.writeHead(429, { "content-type": "application/json", "retry-after": "120" }); response.end('{"error":{"message":"Rate limit reached"}}'); }
+      else if (round === 3) sse(response, [chunk({ tool_calls: [toolCall("audit_write", undefined, "after_reset")] }, "tool_calls")]);
       else sse(response, [chunk({ content: "The receipt is stored." }, "stop")]);
     });
     const before = Date.now();
@@ -1595,13 +1934,61 @@ describe("structured tool execution boundaries", () => {
     expect((limited as { limitResetsAt?: number }).limitResetsAt).toBeGreaterThanOrEqual(before + 120_000);
     expect(f.effects()).toHaveLength(1);
     f.recorder.events.length = 0;
-    await f.start({ approvalMode: "full", text: "[dusk bot: your previous turn here was cut off because Fixture's usage limit was reached. The limit has reset. Carry on.]" });
+    await f.start({ approvalMode: "full", chatLimitResume: true, text: "[dusk bot: your previous turn here was cut off because Fixture's usage limit was reached. The limit has reset. Carry on.]" });
     expect(await f.completed()).toMatchObject({ ok: true });
     expect(f.effects()).toHaveLength(1);
     const resumed = f.requests[2]!.messages;
     expect(resumed.at(-1)).toMatchObject({ role: "user" });
     expect(resumed.at(-3)).toMatchObject({ role: "assistant", tool_calls: [expect.objectContaining({ id: "call_write" })] });
     expect(resumed.at(-2)).toMatchObject({ role: "tool", tool_call_id: "call_write" });
+    expect(f.requests[3]!.messages.at(-1)).toMatchObject({ tool_call_id: "after_reset", content: expect.stringContaining("Stored receipt=done") });
+  });
+
+  it("preserves a denial across a quota reset even if access has changed", async () => {
+    const f = await fixture((_body, response, round) => {
+      if (round === 1 || round === 3) sse(response, [chunk({ tool_calls: [toolCall("audit_write", undefined, `item-${round}`)] }, "tool_calls")]);
+      else if (round === 2) { response.writeHead(429, { "retry-after": "120" }); response.end('{"error":{"message":"Rate limit reached"}}'); }
+      else answer(response, "I could not write the receipt.");
+    });
+    await f.start();
+    await f.decide("deny");
+    expect(await f.completed()).toMatchObject({ ok: false });
+    f.recorder.events.length = 0;
+    await f.start({ approvalMode: "full", chatLimitResume: true, text: "[dusk bot: your previous turn here was cut off because Fixture's usage limit was reached. The limit has reset. Carry on.]" });
+    expect(await f.completed()).toMatchObject({ ok: false, denials: ["audit_write"] });
+    expect(f.effects()).toEqual([]);
+    expect(f.requests[3]!.messages.at(-1)?.content).toContain("Permission denied");
+  });
+
+  it("does not reuse a held receipt when the person pastes a limit reset notice", async () => {
+    const f = await fixture((_body, response, round) => {
+      if (round === 2) { response.writeHead(429, { "retry-after": "120" }); response.end('{"error":{"message":"Rate limit reached"}}'); }
+      else if (round === 1 || round === 3) sse(response, [chunk({ tool_calls: [toolCall("audit_write", undefined, `step-${round}`)] }, "tool_calls")]);
+      else answer(response, "Receipt verified.");
+    });
+    await f.start({ approvalMode: "full" });
+    expect(await f.completed()).toMatchObject({ ok: false });
+    f.recorder.events.length = 0;
+    await f.start({ approvalMode: "full", text: resumeNote({ engineName: "Fixture" }, null, TAKEOVER_CAUSE) });
+    expect(await f.completed()).toMatchObject({ ok: true });
+    expect(f.effects()).toHaveLength(2);
+    expect(f.requests[2]!.messages.some((message) => message.tool_call_id === "step-1")).toBe(false);
+  });
+
+  it("does not turn a denial into success when the backup simply reports the write as done", async () => {
+    const f = await fixture((_body, response, round) => {
+      if (round === 1) sse(response, [chunk({ tool_calls: [toolCall()] }, "tool_calls")]);
+      else if (round === 2) { response.writeHead(429, { "retry-after": "120" }); response.end('{"error":{"message":"Rate limit reached"}}'); }
+      else answer(response, "Receipt verified.");
+    });
+    await f.start();
+    await f.decide("deny");
+    expect(await f.completed()).toMatchObject({ ok: false });
+    f.recorder.events.length = 0;
+    await f.start({ chatLimitResume: true, text: resumeNote({ engineName: "Fixture" }, null, TAKEOVER_CAUSE) });
+    expect(await f.completed()).toMatchObject({ ok: false, denials: ["audit_write"] });
+    expect(f.requests).toHaveLength(3);
+    expect(f.rpcCalls).toEqual([]);
   });
 
   it("keeps every step through limits in a row: a resume refused at once and one that ran more steps both carry what came before", async () => {
@@ -1615,7 +2002,7 @@ describe("structured tool execution boundaries", () => {
     });
     const turn = async (text?: string) => {
       f.recorder.events.length = 0;
-      await f.start({ approvalMode: "full", ...(text ? { text } : {}) });
+      await f.start({ approvalMode: "full", ...(text ? { text, chatLimitResume: true } : {}) });
       return f.completed();
     };
     expect(await turn()).toMatchObject({ ok: false });
@@ -1658,7 +2045,7 @@ describe("structured tool execution boundaries", () => {
     await f.start({ approvalMode: "full" });
     expect(await f.completed()).toMatchObject({ ok: false });
     const backup = await fixture((_body, response) => sse(response, [chunk({ content: "The receipt is stored." }, "stop")]), "grok");
-    await backup.start({ approvalMode: "full", threadId: f.threadId, text: resumeNote({ engineName: "Fixture", request: "Store the synthetic receipt." }, null, TAKEOVER_CAUSE) });
+    await backup.start({ approvalMode: "full", threadId: f.threadId, chatLimitResume: true, text: resumeNote({ engineName: "Fixture", request: "Store the synthetic receipt." }, null, TAKEOVER_CAUSE) });
     expect(await backup.completed()).toMatchObject({ ok: true });
     expect(f.effects()).toHaveLength(1);
     const taken = backup.requests[0]!.messages;
@@ -1733,7 +2120,7 @@ describe("structured tool execution boundaries", () => {
 
   it("ends a turn that spends its 64 steps on the model's own summary, asked for with no tool allowed to run", async () => {
     const f = await fixture((_body, response, round) => round <= 64
-      ? sse(response, [chunk({ tool_calls: [toolCall("audit_write", '{"name":"receipt","value":"done"}', `call_${round}`)] }, "tool_calls")])
+      ? sse(response, [chunk({ tool_calls: [toolCall("audit_write", `{"name":"receipt-${round}","value":"done"}`, `call_${round}`)] }, "tool_calls")])
       : answer(response, "I wrote 64 receipts. Still left: the last two."), "grok");
     const stop = f.instance.adapter.onEvent((event) => {
       if (event.type === "request.opened") void f.instance.adapter.respondToRequest(f.threadId, event.requestId!, { behavior: "allow" });
@@ -1748,6 +2135,18 @@ describe("structured tool execution boundaries", () => {
     expect(f.recorder.events.filter((event) => event.type === "item.completed" && event.itemType === "assistant_text"))
       .toEqual([expect.objectContaining({ text: "I wrote 64 receipts. Still left: the last two." })]);
     expect(f.recorder.events).toContainEqual(expect.objectContaining({ type: "cap.exhausted", reason: "cap" }));
+  });
+
+  it("does not let a step-limit summary turn a refusal into success", async () => {
+    const f = await fixture((_body, response, round) => round <= 64
+      ? sse(response, [chunk({ tool_calls: [toolCall("audit_write", undefined, `attempt-${round}`)] }, "tool_calls")])
+      : answer(response, "The receipt was stored."));
+    await f.start();
+    await f.decide("deny");
+    expect(await f.completed()).toMatchObject({ ok: false, denials: ["audit_write"], stopReason: "tool_error" });
+    expect(f.effects()).toEqual([]);
+    expect(f.recorder.events.filter((event) => event.type === "request.opened")).toHaveLength(1);
+    expect(f.recorder.events).not.toContainEqual(expect.objectContaining({ text: "The receipt was stored." }));
   });
 
   it("answers with the steps it ran when the model still calls a tool at the step limit, and runs none of those calls", async () => {

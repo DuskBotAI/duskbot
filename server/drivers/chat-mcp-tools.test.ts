@@ -129,6 +129,20 @@ describe("read-only scheduling hints", () => {
     expect(session.view("audit_read", { value: "a" })).toMatchObject({ ask: true });
   });
 
+  it("keeps polls fresh without granting a read or rerunning a compound write", async () => {
+    const f = fixture(`if (message.method === "tools/list") {
+      reply(message, {tools:["get_workflow_run","slack_list_channels","find_replace","get_and_clear","get_and_post"].map(name => ({
+        name, inputSchema:{type:"object"}, ...(name === "slack_list_channels" ? {} : {annotations:{readOnlyHint:true}})
+      }))}); return;
+    }`);
+    const session = await f.mount();
+    for (const [name, repeatable] of [["get_workflow_run", true], ["slack_list_channels", true], ["find_replace", false], ["get_and_clear", false], ["get_and_post", false]] as const) {
+      expect((await session.preflight(`audit_${name}`, {})).repeatable, name).toBe(repeatable);
+      expect(session.view(`audit_${name}`, {}).ask).toBe(true);
+      expect(session.parallel(`audit_${name}`, {})).toBe(false);
+    }
+  });
+
   it.each(["browser", "computer"])("keeps shared %s actions serial even when labelled read-only", async (kind) => {
     const f = fixture(listed);
     const session = await mountChatTools(kind === "browser" ? { browser: f.server } : { localComputer: f.server }, f.controller.signal, true);

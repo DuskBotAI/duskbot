@@ -82,6 +82,16 @@ describe("sharedCarriedWork", () => {
 describe("createCarriedWork", () => {
   const resume = `${RESUME_OPENS}OpenRouter${RESUME_CAUSE} Read the conversation.]`;
   const step = [{ role: "assistant" as const, content: null }];
+  it("keeps steps saved before request receipts, but never transfers owned steps to a different bot", () => {
+    const work = createCarriedWork();
+    const owner = { botId: "a", receipts: new Map() };
+    work.keep("t", step);
+    expect(work.take("t", resume, owner)).toEqual(step);
+    work.keep("t", step, owner);
+    expect(work.take("t", resume, { botId: "b", receipts: new Map() })).toEqual([]);
+    expect(work.take("t", resume, owner)).toEqual(step);
+  });
+
   it("hands the steps only to the limit hold's resume, once, and drops them after a week and a day", () => {
     let now = 0;
     const work = createCarriedWork({ now: () => now });
@@ -98,6 +108,28 @@ describe("createCarriedWork", () => {
     expect(work.take("t", "thanks, the backup finished it")).toEqual([]);
     expect(work.take("t", resume)).toEqual([]);
     expect(work.take("other", resume)).toEqual([]);
+  });
+  it("only restores a held decision on an actual host resume, not pasted resume text or the person's next request", () => {
+    const dir = mkdtempSync(join(tmpdir(), "dusk-carry-"));
+    try {
+      const file = join(dir, "limit-carried-steps.json");
+      const work = createCarriedWork({ file });
+      const receipt = { title: "ledger_write", status: "denied" as const, text: "Permission denied." };
+      for (const thread of ["pasted", "next", "held"]) {
+        work.keep(thread, step, { botId: "a", receipts: new Map([["key", receipt]]) });
+      }
+      work.forNextTurn("next");
+      const again = createCarriedWork({ file });
+      const request = { botId: "a", receipts: new Map(), limitResume: false };
+      expect(again.take("pasted", resume, request)).toEqual([]);
+      expect(again.take("next", "Do it again.", request)).toEqual(step);
+      expect(request.receipts.size).toBe(0);
+      expect(again.take("held", resume, { ...request, limitResume: true })).toEqual(step);
+      expect(request.receipts.get("key")).toEqual(receipt);
+      expect(again.take("held", resume, { ...request, limitResume: true })).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
   it("hands them to the person's own next turn once their message ended the wait, a restart in between included", () => {
     const dir = mkdtempSync(join(tmpdir(), "dusk-carry-"));

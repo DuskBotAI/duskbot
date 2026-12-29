@@ -6,6 +6,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { dataDirFor } from "../../electron/legacy-names.mjs";
 import { writeFileAtomic } from "../atomic.ts";
+import type { ChatReceipt, ChatReceipts } from "../contracts.ts";
 import { prefixBytes } from "../context-rebuild.ts";
 import { isLimitResume } from "../limit-resume.ts";
 import { object, type ChatToolCall } from "./openai-chat-protocol.ts";
@@ -31,6 +32,10 @@ const RESULT_MAX = 2_000;
 const CARRY_MAX = 48_000;
 const KEEP_MS = 8 * 24 * 60 * 60_000;
 const THREADS_MAX = 64;
+
+export function receiptText(text: string): string {
+  return Buffer.byteLength(text) <= RESULT_MAX ? text : `${prefixBytes(text, RESULT_MAX)}\n[earlier result shortened]`;
+}
 
 function boundedResult(text: string): string {
   if (text.length <= RESULT_MAX) return text;
@@ -79,7 +84,16 @@ export function carriedWorkFile(env: NodeJS.ProcessEnv = process.env): string {
   return join(dataDirFor(env.DUSK_DATA_DIR, homedir()), "limit-carried-steps.json");
 }
 
-type Kept = { at: number; steps: CarriedMessage[]; next?: true };
+type Request = { botId?: string; receipts: ChatReceipts; limitResume?: boolean };
+type Kept = { at: number; steps: CarriedMessage[]; next?: true; botId?: string; receipts?: Array<[string, ChatReceipt]> };
+
+function heldReceipts(receipts: ChatReceipts): Kept["receipts"] {
+  let room = CARRY_MAX;
+  return Array.from(receipts, ([key, receipt]): [string, ChatReceipt] => {
+    room -= Buffer.byteLength(receipt.text);
+    return [key, room >= 0 ? receipt : { ...receipt, text: "" }];
+  });
+}
 
 function load(file: string | undefined): Map<string, Kept> {
   if (!file) return new Map();
@@ -87,7 +101,11 @@ function load(file: string | undefined): Map<string, Kept> {
     const saved = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
     return new Map(Object.entries(saved).flatMap(([threadId, value]): Array<[string, Kept]> => {
       const row = value as Partial<Kept> | null;
-      return row && Number.isFinite(row.at) && Array.isArray(row.steps) ? [[threadId, { at: row.at!, steps: row.steps, ...(row.next === true ? { next: true as const } : {}) }]] : [];
+      if (!row || !Number.isFinite(row.at) || !Array.isArray(row.steps)) return [];
+      const receipts = Array.isArray(row.receipts) ? row.receipts.filter((r) => Array.isArray(r)
+        && typeof r[0] === "string" && typeof r[1]?.text === "string" && typeof r[1].title === "string"
+        && ["completed", "denied", "uncertain"].includes(r[1].status)) : undefined;
+      return [[threadId, { at: row.at!, steps: row.steps, botId: row.botId, receipts, ...(row.next === true ? { next: true as const } : {}) }]];
     }));
   } catch {
     return new Map();
@@ -109,10 +127,10 @@ export function createCarriedWork(options: { file?: string; now?: () => number }
     }
   };
   return {
-    keep(threadId: string, steps: CarriedMessage[]): void {
-      if (!steps.length) return;
+    keep(threadId: string, steps: CarriedMessage[], request?: Request): void {
+      if (!steps.length && !request?.receipts.size) return;
       kept.delete(threadId);
-      kept.set(threadId, { at: now(), steps });
+      kept.set(threadId, { at: now(), steps, botId: request?.botId, receipts: request && heldReceipts(request.receipts) });
       if (kept.size > THREADS_MAX) kept.delete(kept.keys().next().value!);
       save();
     },
@@ -123,12 +141,18 @@ export function createCarriedWork(options: { file?: string; now?: () => number }
       entry.next = true;
       save();
     },
-    take(threadId: string, text: string): CarriedMessage[] {
+    take(threadId: string, text: string, request?: Request): CarriedMessage[] {
       const entry = kept.get(threadId);
-      if (!entry) return [];
+      if (!entry || (entry.botId !== undefined && entry.botId !== request?.botId)) return [];
       kept.delete(threadId);
       save();
-      return (entry.next || isLimitResume(text)) && now() - entry.at <= KEEP_MS ? entry.steps : [];
+      if (now() - entry.at > KEEP_MS || (!entry.next && !(request?.limitResume ?? isLimitResume(text)))) return [];
+      if (request && !entry.next) {
+        for (const [key, receipt] of entry.receipts ?? []) {
+          if (!request.receipts.has(key)) request.receipts.set(key, receipt);
+        }
+      }
+      return entry.steps;
     },
   };
 }

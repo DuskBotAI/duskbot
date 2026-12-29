@@ -306,10 +306,19 @@ export class TurnGates {
   recap = false;
 
   /** `carried`: steps a turn cut off by a limit already ran, which this turn carries on from. */
-  constructor(carried: ReadonlyArray<{ tool_calls?: ReadonlyArray<{ function?: { name?: string; arguments?: string } }> }> = []) {
-    for (const call of carried.flatMap((message) => message.tool_calls ?? [])) {
-      const name = call.function?.name ?? "";
-      if (name && effectfulCall(name, call.function?.arguments ?? "{}")) for (const proof of callEvidence(name, call.function?.arguments)) this.evidence.add(proof);
+  constructor(carried: ReadonlyArray<{ role: string; content?: unknown; tool_call_id?: string; tool_calls?: ReadonlyArray<{ id: string; function: { name: string; arguments?: string } }> }> = []) {
+    const calls = new Map<string, { name: string; arguments?: string }>();
+    for (const message of carried) {
+      if (message.role === "assistant") {
+        calls.clear();
+        for (const call of message.tool_calls ?? []) calls.set(call.id, call.function);
+      }
+      if (message.role !== "tool" || !message.tool_call_id || typeof message.content !== "string") continue;
+      const call = calls.get(message.tool_call_id);
+      calls.delete(message.tool_call_id);
+      if (!call || !effectfulCall(call.name, call.arguments ?? "{}")) continue;
+      try { if (JSON.parse(message.content)?.ok !== true) continue; } catch { continue; }
+      for (const proof of callEvidence(call.name, call.arguments)) this.evidence.add(proof);
     }
   }
   private lookupFor = (_tool: string) => false;

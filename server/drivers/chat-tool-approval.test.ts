@@ -17,7 +17,7 @@ describe("chat tool approval lifecycle", () => {
 
     await vi.advanceTimersByTimeAsync(100);
 
-    await expect(answer).resolves.toBe(false);
+    await expect(answer).resolves.toBeNull();
     expect(resolved).toHaveBeenCalledExactlyOnceWith(request, false, "timeout");
     expect(gate.answer(request.id, "allow")).toBe("unavailable");
     expect(vi.getTimerCount()).toBe(0);
@@ -33,10 +33,10 @@ describe("chat tool approval lifecycle", () => {
 
     abort.abort();
 
-    await expect(answer).resolves.toBe(false);
+    await expect(answer).resolves.toBeNull();
     expect(resolved).toHaveBeenCalledExactlyOnceWith(request, false, "system");
     expect(gate.answer(request.id, "allow")).toBe("unavailable");
-    await expect(gate.ask("audit_write", "A later request")).resolves.toBe(false);
+    await expect(gate.ask("audit_write", "A later request")).resolves.toBeNull();
     expect(open).toHaveBeenCalledTimes(1);
   });
 
@@ -51,13 +51,13 @@ describe("chat tool approval lifecycle", () => {
     gate.close();
     gate.close();
 
-    await expect(Promise.all([first, second])).resolves.toEqual([false, false]);
+    await expect(Promise.all([first, second])).resolves.toEqual([null, null]);
     expect(resolved).toHaveBeenCalledTimes(2);
     for (const request of requests) {
       expect(resolved).toHaveBeenCalledWith(request, false, "system");
       expect(gate.answer(request.id, "allow")).toBe("unavailable");
     }
-    await expect(gate.ask("audit_write", "Request after close")).resolves.toBe(false);
+    await expect(gate.ask("audit_write", "Request after close")).resolves.toBeNull();
     expect(open).toHaveBeenCalledTimes(2);
   });
 
@@ -121,7 +121,7 @@ describe("Always allow this session", () => {
     await expect(denied).resolves.toBe(false);
     const expired = gate.ask("audit_write", "Write", '["audit","write"]');
     await vi.advanceTimersByTimeAsync(100);
-    await expect(expired).resolves.toBe(false);
+    await expect(expired).resolves.toBeNull();
     expect(granted.size).toBe(0);
 
     const setless = vi.fn();

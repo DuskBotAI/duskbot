@@ -45,8 +45,9 @@ export function createChatToolApproval(options: {
       if (!call.shown.ask || !(call.full || covered(call.shown.grant))) return null;
       return floorBlockForToolCall({ threadId: call.threadId, botId: call.botId, tool: call.shown.title, summary: call.summary, input: call.shown.input });
     },
-    ask(tool: string, summary: string, grant?: string, sendKey?: string): Promise<boolean> {
-      if (closed || options.signal.aborted) return Promise.resolve(false);
+    /** Only true permits execution. Null means nobody decided, not a refusal to carry into a later turn. */
+    ask(tool: string, summary: string, grant?: string, sendKey?: string): Promise<boolean | null> {
+      if (closed || options.signal.aborted) return Promise.resolve(null);
       if (covered(grant)) return Promise.resolve(true);
       const ask: Ask = { id: newId(), tool, summary, ...(grant !== undefined && options.granted ? { grant } : {}), ...(sendKey ? { sendKey } : {}) };
       return new Promise((resolve) => {
@@ -61,7 +62,7 @@ export function createChatToolApproval(options: {
             const allowed = decision?.allowed === true;
             if (allowed && decision?.always && ask.grant !== undefined) options.granted?.add(ask.grant);
             options.resolved(ask, allowed, source);
-            resolve(allowed);
+            resolve(source === "user" ? allowed : null);
           },
         };
         const abort = () => card.finish("system");

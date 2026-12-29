@@ -2,6 +2,7 @@
 // kept per server configuration, so an approval can read "Create a page in Notion" and a plain read need not ask.
 // Security: annotations are the server's own claims. A read-only claim only skips the ask when the tool's name has no
 // write word in it and the server doesn't also call it destructive; anything unsure keeps asking.
+import { isReadOnlyAction } from "../shared/connector-scopes.ts";
 import { isReadOnlyTool, isOutboundTool } from "../shared/outbound.ts";
 import { isConnectedAppsServer } from "../shared/own-apps.ts";
 import type { McpServerSpec } from "./contracts.ts";
@@ -32,6 +33,7 @@ const WRITE_WORDS = new Set([
   "create", "update", "delete", "remove", "send", "post", "write", "edit", "move", "archive", "add", "set", "insert", "upsert",
   "patch", "put", "publish", "share", "invite", "cancel", "complete", "close", "assign", "upload", "merge", "duplicate",
   "restore", "rename", "reply", "forward", "pay", "transfer", "run", "execute", "trash", "submit", "approve", "reject",
+  "replace", "append", "clear", "mark", "copy", "modify",
 ]);
 
 type Json = Record<string, unknown>;
@@ -52,6 +54,17 @@ export function toolHint(tool: unknown): [string, McpToolHint] | null {
 export function readsByHint(tool: string, hint: McpToolHint | undefined): boolean {
   if (!hint?.readOnly || hint.destructive) return false;
   return !nameWords(tool).some((word) => WRITE_WORDS.has(word));
+}
+
+/** For keeping lookups fresh, never for allowing or parallelizing a call. */
+export function looksLikeLookup(tool: string): boolean {
+  const words = nameWords(tool);
+  if (!isReadOnlyTool(tool) && !isReadOnlyAction(tool) && words.at(-1) !== "status") return false;
+  return !words.some((word, index) => {
+    if (word === "run" && words[index - 1] === "workflow") return false;
+    if (word === "post" && ["get", "fetch", "read"].includes(words[index - 1]!)) return false;
+    return WRITE_WORDS.has(word);
+  });
 }
 
 const nameWords = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);

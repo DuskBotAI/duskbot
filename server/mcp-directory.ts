@@ -13,6 +13,8 @@ export interface DirectoryResult {
 export const SEARCH_TOOL = "search_tools";
 export const DESCRIBE_TOOL = "describe_tool";
 export const CALL_TOOL = "call_tool";
+/** Private chat driver to local directory proxy RPC. Never advertised or sent to a remote server. */
+export const CHECK_DIRECTORY_CALL = "dusk/checkDirectoryCall";
 const DIRECTORY_TOOLS = new Set([SEARCH_TOOL, DESCRIBE_TOOL, CALL_TOOL]);
 
 /** The chat runtime's 128-tool cap is shared by every server of a turn plus the built-ins. */

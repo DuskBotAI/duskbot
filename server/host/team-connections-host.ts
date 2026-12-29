@@ -228,9 +228,9 @@ export function createTeamConnectionsHost(deps: TeamConnectionsHostDeps) {
 
     /** The connected-apps bridges of a turn: the team's, and in a turn that acts for a member their own beside it.
      * `names`: how the engine spells the app tools' names. */
-    async appsIntegrations(bot: Bot, threadId: string, generation: string, names: "dotted" | "plain" = "plain"): Promise<{ composio?: Integration; composioOwn?: Integration }> {
+    async appsIntegrations(bot: Bot, threadId: string, generation: string, names: "dotted" | "plain" = "plain"): Promise<{ composio?: Integration; composioOwn?: Integration; connectorOwner?: string }> {
       const cfg = deps.cfg();
-      const out: { composio?: Integration; composioOwn?: Integration } = {};
+      const out: { composio?: Integration; composioOwn?: Integration; connectorOwner?: string } = {};
       const base = { harnessUrl: deps.harnessUrl, botId: bot.id, threadId, connectorTools: bot.connectorTools };
       const shared = await deps.composio.mcpIntegration(cfg, { ...base, commsToken: deps.mint({ botId: bot.id, threadId, generation }) });
       if (shared) out.composio = await withAppTools(shared, bot, names);
@@ -238,7 +238,10 @@ export function createTeamConnectionsHost(deps: TeamConnectionsHostDeps) {
       const access = person ? people.appsAccess(person) : null;
       if (person && access) {
         const own = await deps.composio.mcpIntegration(cfg, { ...base, as: access, commsToken: deps.mint({ botId: bot.id, threadId, generation, connectorsFor: person }) });
-        if (own) out.composioOwn = await withAppTools(own, bot, names, access);
+        if (own) {
+          out.composioOwn = await withAppTools(own, bot, names, access);
+          out.connectorOwner = createHash("sha256").update(person).digest("hex");
+        }
       }
       return out;
     },

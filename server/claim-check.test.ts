@@ -58,6 +58,17 @@ describe("callEvidence", () => {
 });
 
 describe("TurnGates: claims", () => {
+  it.each([true, false])("uses a carried send as proof only if its own tool result succeeded: %s", (ok) => {
+    const steps = [
+      { role: "assistant", tool_calls: [{ id: "send", function: { name: "gmail_send" } }, { id: "lookup", function: { name: "gmail_list" } }] },
+      { role: "tool", tool_call_id: "lookup", content: JSON.stringify({ ok: true, result: "Inbox" }) },
+      { role: "tool", tool_call_id: "send", content: JSON.stringify({ ok, result: ok ? "sent" : "Permission denied" }) },
+    ];
+    const gates = new TurnGates(steps);
+    gates.mount(["gmail_send", "gmail_list"]);
+    expect(gates.gate("I forwarded the receipt to Penny.") === null).toBe(ok);
+  });
+
   it("sends back 'notes are ready' when nothing was saved, once, and lets it end when a note was made", () => {
     const gates = new TurnGates();
     gates.mount(["notes_create", "notes_search", "crm_contact"]);

@@ -106,6 +106,15 @@ export type InstanceConfigMap = Record<InstanceId, InstanceConfig>;
 /** `allowed-once` grants only the asked-about action; `unavailable` is the fail-closed default: no answerer, no action. */
 export type RequestOutcome = "allowed-once" | "rejected" | "answered" | "unavailable";
 
+/** A receipt prevents an unsafe repeat. It never authorizes a tool or certifies an uncertain result. */
+export interface ChatReceipt {
+  status: "completed" | "denied" | "uncertain";
+  title: string;
+  text: string;
+  replaces?: string;
+}
+export type ChatReceipts = Map<string, ChatReceipt>;
+
 // Sessions start implicitly on the first turn; resumeCursor carries the provider-native continuation (e.g. a Claude session id).
 export interface SendTurnInput {
   threadId: ThreadId;
@@ -163,6 +172,8 @@ export interface SendTurnInput {
     composio?: { command: string; args: string[]; env: Record<string, string> };
     /** The same bridge to a Team Cloud member's own apps, only in that member's own turns. */
     composioOwn?: { command: string; args: string[]; env: Record<string, string> };
+    /** Identifies whose own bridge is mounted across changes of the turn token. */
+    connectorOwner?: string;
     /** Stdio bridge to the selected host desktop, Local VM or sandboxed VPS computer. Provider credentials stay in the harness.
      * `scope` is set only for the host desktop, so host-only approval rules never apply elsewhere. */
     localComputer?: {
@@ -221,6 +232,10 @@ export interface SendTurnInput {
   /** The chat-completions AIs a chat-engine turn falls back to, best first, when its own AI's provider refuses or drops a
    * request after its retries; read only on such a failure: `limit` for a usage or rate limit, `outage` for anything else. */
   chatBackups?: (why: "limit" | "outage") => readonly ChatBackup[];
+  /** Shared by the chat-engine turns that continue this request, never by a fresh request. */
+  chatReceipts?: ChatReceipts;
+  /** Only the host's limit hold or takeover can resume a saved set of receipts. */
+  chatLimitResume?: boolean;
 }
 
 /** An MCP server this machine starts and talks to over stdio. */

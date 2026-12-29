@@ -236,9 +236,11 @@ export function HomeScreen({ onOpenChat, onOpenSheet, activeId = null }: { onOpe
     new: () => onOpenSheet({ kind: "create" }),
   });
   const listTop = systemBar ? LIST_TOP_UNDER_BAR : LIST_TOP;
+  const android = platform.kind === "android";
+  const syncing = backgroundSyncing(state) && <Loader2 size={14} data-home-syncing className="shrink-0 animate-spin text-ink-tertiary motion-reduce:animate-none" aria-label={waking ? undefined : t("sidebar.syncing")} aria-hidden={waking || undefined} />;
 
   return (
-    <div data-bar-screen className="relative h-full bg-app">
+    <div data-bar-screen data-home-page="" className="relative h-full bg-app">
       <div
         ref={scrollRef}
         data-home-scroll=""
@@ -272,7 +274,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet, activeId = null }: { onOpe
               <div ref={reveal}>
                 {pinned.length > 0 && (
                   <section aria-labelledby="home-pinned">
-                  <h2 id="home-pinned" className="px-5 pb-1 text-[15px] text-ink-secondary">{t("sidebar.section.pinned")}</h2>
+                  <h2 id="home-pinned" className={android ? "sr-only" : "px-5 pb-1 text-[15px] text-ink-secondary"}>{t("sidebar.section.pinned")}</h2>
                   <div className="flex flex-wrap justify-center gap-y-2 px-3 pb-2 pt-1">
                     {pinnedEntries.map((entry) => (
                       <div key={entry.id} className="flex w-1/3 justify-center">
@@ -304,7 +306,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet, activeId = null }: { onOpe
                         </button>
                         )}
                         {open && (
-                          <ul role="list" aria-label={folder.name} className="px-2">
+                          <ul role="list" data-home-list="" aria-label={folder.name} className="px-2">
                             {folder.entries.map((entry) => (
                               <li key={entry.id} data-flip-key={entry.id} {...dragRow(entry)}>
                                 <HomeRow entry={entry} onOpen={onOpenChat} onMenu={openMenu} native={native} reordering={reordering} active={entry.id === activeId} />
@@ -318,7 +320,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet, activeId = null }: { onOpe
                   {loose.length > 0 && (pinned.length > 0 || folders.length > 0) && <h2 className="px-5 pb-1 pt-3 text-[15px] text-ink-secondary">{t("mobile.home.chats")}</h2>}
                   {loose.length > 0 && (
                     <section {...dropZone(BOTS_SECTION_ID)}>
-                      <ul role="list" aria-label={t("mobile.home.chats")} className="px-2">
+                      <ul role="list" data-home-list="" aria-label={t("mobile.home.chats")} className="px-2">
                         {loose.map((entry) => (
                           <li key={entry.id} data-flip-key={entry.id} {...dragRow(entry)}>
                             <HomeRow entry={entry} onOpen={onOpenChat} onMenu={openMenu} native={native} reordering={reordering} active={entry.id === activeId} />
@@ -329,7 +331,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet, activeId = null }: { onOpe
                   )}
                   </>
                 ) : (
-                  <div className="mx-4 mt-4 flex flex-col items-start gap-3 rounded-[20px] bg-ink/[0.04] px-5 py-5">
+                  <div data-home-only-pinned="" className="mx-4 mt-4 flex flex-col items-start gap-3 rounded-[20px] bg-ink/[0.04] px-5 py-5">
                     <p className="text-[16px] font-semibold text-ink">{t("mobile.home.onlyPinnedTitle")}</p>
                     <p className="text-[15px] leading-[22px] text-ink-secondary">{t("mobile.home.onlyPinnedBody")}</p>
                     <button type="button" onClick={() => onOpenSheet({ kind: "create" })} className="mobile-press mt-1 flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-medium text-app"><Plus size={18} />{t("mobile.home.emptyAction")}</button>
@@ -346,25 +348,35 @@ export function HomeScreen({ onOpenChat, onOpenSheet, activeId = null }: { onOpe
           <MascotLoader naps={false} resumed={loaderResumed} leaving={shown} waking={state.loadWaking === true} say={wakingLine && t(wakingLine)} onExit={() => setListIn(true)} onGone={() => setLoaderGone(true)} />
         </div>
       )}
-      <div aria-hidden className={cn("mobile-edge pointer-events-none absolute inset-x-0 top-0 z-[5] bg-gradient-to-b", systemBar ? "h-[calc(var(--m-safe-top)+16px)]" : "h-[calc(var(--m-safe-top)+72px)]", "from-app from-60% to-transparent transition-opacity duration-150", scrolled ? "opacity-100" : "opacity-0")} />
+      <div aria-hidden data-home-edge="" className={cn("mobile-edge pointer-events-none absolute inset-x-0 top-0 z-[5] bg-gradient-to-b", systemBar ? "h-[calc(var(--m-safe-top)+16px)]" : "h-[calc(var(--m-safe-top)+72px)]", "from-app from-60% to-transparent transition-opacity duration-150", scrolled ? "opacity-100" : "opacity-0")} />
       {systemBar && face && faceKey && !faceTaken && (
         <div ref={faceRef} aria-hidden className="pointer-events-none fixed left-0 top-0 z-[-1] size-8 overflow-hidden rounded-full">
           <UserFace account={face} size={32} className="size-full" />
         </div>
       )}
       {!systemBar && <header data-home-bar="" className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center gap-2 px-4" style={{ paddingTop: BAR_TOP }}>
-        <RoundButton floating label={t("mobile.home.you")} onClick={() => onOpenSheet({ kind: "settings" })} className="pointer-events-auto overflow-visible">
+        <RoundButton floating size={android ? 48 : 44} label={t("mobile.home.you")} onClick={() => onOpenSheet({ kind: "settings" })} className="pointer-events-auto overflow-visible">
           {face
             ? <UserFace account={face} size={40} className="size-full" />
             : <span className="text-[14px] font-semibold">{you?.initials ?? <UserRound size={19} />}</span>}
         </RoundButton>
-        <div className="flex min-w-0 flex-1 items-center">
-          {backgroundSyncing(state) && <Loader2 size={14} data-home-syncing className="shrink-0 animate-spin text-ink-tertiary motion-reduce:animate-none" aria-label={waking ? undefined : t("sidebar.syncing")} aria-hidden={waking || undefined} />}
+        {android ? (
+          <>
+            <button type="button" data-home-search="" aria-label={t("mobile.home.search")} onClick={() => onOpenSheet({ kind: "search" })}
+              className="pointer-events-auto flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full px-4 text-start text-[16px] text-ink-secondary">
+              <Search size={20} strokeWidth={1.9} aria-hidden className="shrink-0 text-ink" />
+              <span className="min-w-0 flex-1 truncate">{waking ? t("app.loading.waking") : t("mobile.home.search")}</span>
+              {syncing}
+            </button>
+            {waking && <span role="status" data-home-waking="" className="sr-only">{t("app.loading.waking")}</span>}
+          </>
+        ) : <div className="flex min-w-0 flex-1 items-center">
+          {syncing}
           {waking && <span role="status" data-home-waking="" className="ms-1.5 min-w-0 truncate text-[13px] leading-[18px] text-ink-tertiary">{t("app.loading.waking")}</span>}
-        </div>
+        </div>}
         <ConnectionPill notice={liveNotice} trying={live.trying} onRetry={live.retry} testId="mobile-connection-status" />
-        <RoundButton floating glass data-home-glass="search" label={t("mobile.home.search")} onClick={() => onOpenSheet({ kind: "search" })} className="pointer-events-auto"><Search size={19} strokeWidth={1.9} /></RoundButton>
-        <RoundButton floating glass data-home-glass="newBot" label={t("mobile.home.newBot")} onClick={() => onOpenSheet({ kind: "create" })} className="pointer-events-auto"><Plus size={21} strokeWidth={1.9} /></RoundButton>
+        {!android && <RoundButton floating glass data-home-glass="search" label={t("mobile.home.search")} onClick={() => onOpenSheet({ kind: "search" })} className="pointer-events-auto"><Search size={19} strokeWidth={1.9} /></RoundButton>}
+        <RoundButton floating glass size={android ? 48 : 44} data-home-glass="newBot" label={t("mobile.home.newBot")} onClick={() => onOpenSheet({ kind: "create" })} className="pointer-events-auto"><Plus size={android ? 24 : 21} strokeWidth={1.9} /></RoundButton>
       </header>}
 
       <ContextMenu
@@ -439,7 +451,7 @@ export function PinnedTileFace({ bot }: { bot: Bot }) {
         {unread && <span aria-hidden className="absolute right-0.5 top-0.5 size-3 rounded-full bg-ink ring-[3px] ring-app" />}
       </span>
       <span className={cn("line-clamp-2 w-full break-words text-center text-[13px] leading-4", unread ? "font-semibold text-ink" : "font-medium text-ink-secondary")}>{bot.name}</span>
-      {bot.activity === "waiting-on-you" && <span className="-mt-1 w-full text-center text-[13px] font-medium leading-4 text-warning">{t("sidebar.preview.waiting")}</span>}
+      {bot.activity === "waiting-on-you" && <span data-needs-you="" className="-mt-1 w-full text-center text-[13px] font-medium leading-4 text-warning">{t("sidebar.preview.waiting")}</span>}
     </span>
   );
 }
@@ -469,6 +481,7 @@ const HomeRow = memo(function HomeRow({ entry, onOpen, onMenu, native, reorderin
       onClick={(event) => { holdPressed(event.currentTarget); onOpen(entry.id); }}
       aria-label={unreadRowLabel(name, entry)}
       aria-current={active ? "page" : undefined}
+      data-home-row=""
       className="mobile-row block w-full rounded-[18px] text-left"
     >
       <RowFace entry={entry} />
@@ -483,7 +496,7 @@ export function RowFace({ entry }: { entry: Entry }) {
     ? <BotAvatar bot={entry.bot} size={48} state={working ? "working" : stateForBot(entry.bot) === "failed" ? "failed" : "idle"} animated={working} label="" />
     : <GroupAvatar members={entry.members} size={48} />;
   return (
-    <span className="flex min-h-[80px] items-center gap-3.5 px-3 py-3">
+    <span data-row-face="" className="flex min-h-[80px] items-center gap-3.5 px-3 py-3">
       <span className="shrink-0">{avatar}</span>
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
@@ -492,7 +505,7 @@ export function RowFace({ entry }: { entry: Entry }) {
           {entry.unread && <span aria-hidden className="size-2.5 shrink-0 self-center rounded-full bg-ink" />}
         </span>
         <span className="mt-0.5 flex items-center gap-2">
-          <span className={cn("min-w-0 flex-1 truncate text-[15px] leading-5", entry.unread ? "text-ink" : "text-ink-secondary")}>
+          <span data-needs-you={entry.kind === "bot" && entry.bot.activity === "waiting-on-you" ? "" : undefined} className={cn("min-w-0 flex-1 truncate text-[15px] leading-5", entry.unread ? "text-ink" : "text-ink-secondary")}>
             {entry.kind === "bot" && working && !entry.bot.waitingForTeammates && entry.bot.activity !== "waiting-on-you"
               ? <SidebarWorkingWord bot={entry.bot} last={lastPreviewable(sidebarPreviewMessages(entry.bot))} />
               : <span dir="auto" className="block w-fit max-w-full truncate">{entry.preview || " "}</span>}

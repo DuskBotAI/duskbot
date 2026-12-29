@@ -1,10 +1,10 @@
 {
   "path": "/guides/codex-usage-reset",
   "type": "guide",
-  "title": "Codex usage reset times and when to use a banked reset",
+  "title": "When does Codex usage reset? Track both limits with /status",
   "nav": "codex usage reset",
   "h1": "when does codex usage reset?",
-  "description": "Find your next Codex reset with /status, see which limit is holding up your work and decide whether to spend a banked reset or wait.",
+  "description": "Find which Codex limit ran out, keep your limits in view as you type and see when a banked reset will move your weekly reset date.",
   "keyword": "codex usage reset",
   "keywords": [
     "codex reset tracker",
@@ -19,7 +19,9 @@
   ],
   "related": [
     "/ai-plans/chatgpt-limits",
-    "/ai-plans/codex"
+    "/ai-plans/codex",
+    "/guides/install-codex-cli",
+    "/guides/codex-mobile"
   ],
   "connectors": [],
   "art": {
@@ -31,7 +33,7 @@
     "bubble": "which limit ran out?"
   },
   "og_line": "find your reset time before you spend one.",
-  "answer": "codex usage resets at the time shown for the limit you hit.[^commands.codex-usage-reset.see_reset_time] find yours with `/status` in the codex cli or under **settings > usage** in chatgpt.[^commands.codex-usage-reset.cli_check][^4] on plus and business standard, codex draws from both a five-hour allowance and a weekly one.[^2] if both run out, wait for the later reset to use your plan allowance again.[^3]",
+  "answer": "type `/status` in codex cli or open **settings > usage** in chatgpt to see when your codex limit resets.[^commands.codex-usage-reset.cli_check][^commands.codex-usage-reset.see_reset_time] on plus and business standard, if both the five-hour and weekly allowances run out, you need the later reset.[^3] pro and business premium have a weekly allowance with no five-hour limit.[^1]",
   "table": {
     "h": "which codex reset applies to me?",
     "cols": [
@@ -68,14 +70,13 @@
           "look for the monthly allowance in **settings > usage**"
         ],
         "src": [
-          1,
           2
         ]
       },
       {
         "label": "banked reset",
         "cells": [
-          "you decide when to spend the free reset saved on your account",
+          "you choose when to use a saved reset before it expires",
           "if you can't wait for the scheduled reset, open `/usage` and choose **redeem reset**"
         ],
         "src": [
@@ -95,41 +96,46 @@
       {
         "label": "paid instant reset",
         "cells": [
-          "as of 28 december 2026, {{commands.codex-usage-reset.buying_resets}}",
+          "{{commands.codex-usage-reset.buying_resets}}",
           "if a past purchase didn't refill your allowance, contact openai support from the account that paid"
         ],
         "src": [
           2
         ]
       }
-    ]
+    ],
+    "intro": "as of 30 december 2026, the first three rows show scheduled refills. the rest explain what can change that schedule.[^1][^2]"
   },
   "sections": [
     {
       "h": "how do i see my codex reset time in the terminal?",
-      "md": "type this at the chat prompt in the codex cli, openai's coding agent for the terminal.[^commands.codex-usage-reset.cli_check]\n\n```text\n/status\n```\n\nlook for **resets** beside the percentage left.[^4] the codex cli shows the time on the machine running it. over ssh, that can be the server's time zone.[^5]\n\nif the time is missing, look up the same limit in chatgpt under **settings > usage**.[^commands.codex-usage-reset.see_reset_time] on plus or business standard, use the [reset calculator](/tools/usage-reset) to work out when your five hours end.\n\nboth slash commands are from the docs, read 28 december 2026.[^commands.codex-status.status_command]"
+      "md": "**in an active [codex cli session](/guides/install-codex-cli), type `/status` at the chat prompt.** look for **resets** beside the percentage left.[^commands.codex-status.status_command][^4] over ssh, the time can look wrong because codex uses the time zone on the machine running the cli.[^5]\n\nto track your limits as you work, type `/statusline`. choose the rate limits field and confirm. codex saves your choice. the context field tells you how much room the conversation has left, a different number.[^7]\n\nif a time is missing, find that limit in **settings > usage**. on plus or business standard, the [reset calculator](/tools/usage-reset) can estimate the end of a five-hour period if you know when it started.[^commands.codex-usage-reset.see_reset_time]"
     },
     {
       "h": "when do the five hours start?",
-      "md": "on plus and business standard, the next five hours start with the first request that counts after the previous period ends.[^commands.codex-usage-reset.five_hour_start] idle time between periods doesn't count against the new one.[^3]\n\nif you [share an allowance with chatgpt](/ai-plans/chatgpt-limits), using voice or generating an image can start the clock before you open codex.[^3] on plus with separate chat limits, the first request in work or codex starts it.[^3]"
+      "md": "**the first request that counts after the old period ends starts the next five hours.** this applies on plus and business standard.[^commands.codex-usage-reset.five_hour_start] idle time between periods doesn't count against the new one.[^3]\n\nif you [share an allowance with chatgpt](/ai-plans/chatgpt-limits), using voice or generating an image can start the clock before you open codex.[^3] on plus with separate chat limits, the first request in work or codex starts it.[^3]\n\nif you finish for the night and your window ends while you sleep, the next one can start at breakfast. it depends on when you send that next request.[^3]"
     },
     {
       "h": "when should i use a banked codex reset?",
-      "md": "save a banked reset for work you'd otherwise have to put off. it's especially useful when your weekly allowance runs out with days to go. redeem it before the deadline under **available**. you can still use the refreshed allowance after that deadline.[^commands.codex-usage-reset.banked_reset]\n\na full banked reset tops up each allowance it covers to 100%.[^commands.codex-usage-reset.restores] an allowance already at 100% keeps its schedule.[^2] if codex restarts your week, you lose the old reset date. your billing date stays the same.[^2]\n\nsay you're on plus and your weekly allowance refills at lunch, but your five-hour allowance is empty until dinner. to keep your weekly schedule, wait for the weekly refill and redeem before your next request that counts. codex can then refill just the five-hour allowance.[^2]"
+      "md": "**save a banked reset for work you'd otherwise have to put off.** if the warning names file uploads, keep the reset. it won't restore a separate feature limit.[^2]\n\nlook under **available** for the deadline. you have to redeem by then, but you can use the refreshed allowance afterwards.[^commands.codex-usage-reset.banked_reset][^2]\n\na full reset refills every covered allowance below 100%. an allowance already at 100% keeps its schedule.[^commands.codex-usage-reset.restores][^2] if the reset restarts your week, the new date replaces the old one. your billing date stays put.[^2]\n\nsay your week refills at lunch but your five-hour allowance stays empty until dinner. to keep that weekly date, let the week refill first. redeem before sending another request that counts.[^2]"
     },
     {
       "h": "how do i redeem a banked reset?",
-      "md": "open the usage menu in your codex cli session with this command.[^commands.codex-status.usage_command]\n\n```text\n/usage\n```\n\nchoose **redeem reset**. before you confirm, make sure the reset covers the limit you hit.[^commands.codex-usage-reset.redeem_cli]\n\nif the option is missing, open **settings > usage & billing** on desktop or **usage settings** on the web. select the summary that shows your available resets. the mobile app has no reset controls.[^commands.codex-usage-reset.redeem_app]\n\nfor a manual reset in usage settings, read the percentage **remaining**.[^commands.codex-usage-reset.redeem_threshold]\n\n- **more than 48 hours before expiry**, at least one covered allowance must have less than 80% left.[^2]\n- **in the last 48 hours**, you can redeem if any covered allowance falls below 100%.[^2]\n\nif nothing qualifies, the reset stays available until it expires.[^2]\n\nasking codex to spend a reset for you has a stricter rule. you need **allow your assistant to use resets** turned on in the desktop app. your main five-hour or weekly allowance must have 10% or less left.[^2]"
+      "md": "**type `/usage` in codex cli, then choose redeem reset.**[^commands.codex-status.usage_command] before you confirm, make sure the reset covers the limit you hit.[^commands.codex-usage-reset.redeem_cli]\n\nif the option is missing, open **settings > usage & billing** on desktop or **usage settings** on the web. select the summary that shows your available resets. [codex mobile](/guides/codex-mobile) has no reset controls.[^commands.codex-usage-reset.redeem_app]\n\nfor a manual reset in usage settings, read the percentage **remaining**.[^commands.codex-usage-reset.redeem_threshold]\n\n- **more than 48 hours before expiry**, at least one covered allowance must have less than 80% left.[^2]\n- **in the last 48 hours**, you can redeem if any covered allowance falls below 100%.[^2]\n\nif nothing qualifies, the reset stays available until it expires.[^2]\n\nasking codex to spend a reset for you has a stricter rule. you need **allow your assistant to use resets** turned on in the desktop app. your main five-hour or weekly allowance must have 10% or less left.[^2]"
+    },
+    {
+      "h": "why does my reset history show a reset i can't use?",
+      "md": "**history tells you what happened in the last 30 days. open available to see what you can spend now.** on desktop, open **settings > usage & billing**, then **history** under **usage limit resets**.[^2]\n\n| what you see | what it means |\n| --- | --- |\n| reset received | openai gave you a banked reset. you may have spent it since, or it may have expired. |\n| reset used | a reset restored at least one allowance. look at the remaining balance for the limit that stopped you. |\n| a new date without a history entry | a global reset can move the date. neither global nor paid resets appear in this list. |\n\nif a reset looks wrong, reopen usage and confirm the account and workspace. don't spend a second reset to test the first.[^2]"
     },
     {
       "h": "can a codex reset tracker predict a surprise reset?",
-      "md": "no. {{commands.codex-usage-reset.no_guarantee}}.[^commands.codex-usage-reset.no_guarantee] a tracker can count down to a time your account already shows. past announcements can't tell you when openai will run another offer or whether you'll qualify. even people on the same plan can get different offers.[^2]\n\na global reset can move your weekly date without adding anything to your banked reset history. if the date changes, use the new time in **usage**. before the new period starts, that time can still be an estimate.[^2]"
+      "md": "**no.** {{commands.codex-usage-reset.no_guarantee}}.[^commands.codex-usage-reset.no_guarantee] a tracker can count down to a time your account already shows. past announcements can't tell you when openai will run another offer or whether you'll qualify. even people on the same plan can get different offers.[^2]\n\na global reset can move your weekly date without adding anything to your banked reset history. if the date changes, use the new time in **usage**. before the new period starts, that time can still be an estimate.[^2]"
     }
   ],
   "faq": [
     {
-      "q": "why did i get a codex reset but my usage didn't change?",
-      "a": "**reset received** in your history means openai added a reset for later. **reset used** means you spent it. on desktop, open **usage & billing** and look under **available** for resets you can still use.[^2] if you've already redeemed one, reopen usage. the balance can take a moment to update.[^2]"
+      "q": "if my codex task failed, do i get the usage back?",
+      "a": "a failed task can still use your allowance or credits.[^1] if a chat keeps compacting, stop it and inspect any changed files. open a new chat with the remaining work. your usage carries over.[^1]"
     },
     {
       "q": "what if openai resets codex right after i use my banked reset?",
@@ -148,39 +154,69 @@
     {
       "label": "openai on codex usage and reset times by chatgpt plan",
       "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on banked, automatic and paid codex resets",
       "url": "https://help.openai.com/en/articles/20001498",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on when the five-hour allowance starts",
       "url": "https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-chatgpt-and-codex",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai's codex cli code for displaying reset times in /status",
       "url": "https://raw.githubusercontent.com/openai/codex/main/codex-rs/tui/src/status/card.rs",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "how the codex cli converts reset times to local time",
       "url": "https://raw.githubusercontent.com/openai/codex/main/codex-rs/tui/src/status/rate_limits.rs",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on credit use after reaching a codex limit",
       "url": "https://learn.chatgpt.com/docs/pricing.md",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on /status, /statusline and /usage in codex cli",
+      "url": "https://learn.chatgpt.com/docs/cli/slash-commands",
+      "checked": "2026-12-30"
     }
   ],
-  "updated": "2026-12-28",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "route",
+      "at": "when should i use a banked codex reset?",
+      "h": "how to keep your weekly date on plus",
+      "items": [
+        {
+          "pic": "clock",
+          "name": "before lunch",
+          "text": "your week is nearly over. the five-hour allowance is empty."
+        },
+        {
+          "pic": "plan",
+          "name": "weekly refill",
+          "text": "let the week reach 100%. hold off on the next request."
+        },
+        {
+          "pic": "work",
+          "name": "redeem now",
+          "text": "only the five-hour allowance needs a refill."
+        }
+      ],
+      "note": "this assumes the banked reset covers both limits and is still valid at lunch.[^2]"
+    }
+  ]
 }

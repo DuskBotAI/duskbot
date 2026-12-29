@@ -2218,7 +2218,7 @@
     "commands.codex-status"
    ],
    "written": true,
-   "reviewed": "2026-12-28"
+   "reviewed": "2026-12-30"
   },
   {
    "order": 98,
@@ -2319,7 +2319,7 @@
     "commands.codex-update"
    ],
    "written": true,
-   "reviewed": "2026-12-28"
+   "reviewed": "2026-12-30"
   },
   {
    "order": 100,
@@ -2521,7 +2521,7 @@
     "commands.codex-mobile"
    ],
    "written": true,
-   "reviewed": "2026-12-28"
+   "reviewed": "2026-12-30"
   },
   {
    "order": 107,

@@ -4,7 +4,7 @@
   "title": "How to use Codex mobile in ChatGPT on iPhone and Android",
   "nav": "codex mobile",
   "h1": "how do i use codex mobile on iphone or android?",
-  "description": "Find Codex in the ChatGPT app, pair a Mac or Windows PC, and approve commands from your phone. Choose Cloud if your laptop will be asleep.",
+  "description": "Use Codex on iPhone or Android. Pair a Mac or Windows PC for local files, or open Cloud to review a fix on your phone while your laptop sleeps.",
   "keyword": "codex mobile",
   "keywords": [
     "codex on phone",
@@ -19,7 +19,9 @@
   ],
   "related": [
     "/agents-when-laptop-closed",
-    "/ai-plans/codex"
+    "/ai-plans/codex",
+    "/guides/ai-agent-you-can-text",
+    "/guides/codex-usage-reset"
   ],
   "connectors": [],
   "art": {
@@ -31,10 +33,10 @@
     "bubble": "can i close it?"
   },
   "og_line": "choose where the code runs before you leave.",
-  "answer": "codex mobile is openai's coding agent in the chatgpt app for iphone and android.[^commands.codex-mobile.app][^commands.codex-mobile.platforms] codex {{commands.codex-mobile.runs_where}} you keep awake and online.[^commands.codex-mobile.runs_where] to use your mac or windows pc, scan the qr code in the chatgpt desktop app.[^commands.codex-mobile.pairing] from your phone, you can {{commands.codex-mobile.actions}}.[^commands.codex-mobile.actions]",
+  "answer": "**open codex in the chatgpt app on iphone or android.** choose **cloud** to work while your laptop sleeps, or scan the qr code in the chatgpt desktop app to use files on your mac or windows pc.[^commands.codex-mobile.app][^commands.codex-mobile.pairing] for local work, {{commands.codex-mobile.awake}}.[^commands.codex-mobile.runs_where] on your phone you can {{commands.codex-mobile.actions}}.[^commands.codex-mobile.actions]",
   "table": {
     "h": "what can i do with codex in chatgpt on ios or android?",
-    "intro": "you can start or continue a task without a separate codex download.[^commands.codex-mobile.app] on iphone, open **codex** in chatgpt. if you see **remote** instead, tap that.[^commands.codex-mobile.platforms]",
+    "intro": "as of 30 december 2026, chatgpt supports remote access from ios and android. availability depends on your workspace and rollout.[^commands.codex-mobile.platforms] on iphone, open **codex** in chatgpt. if your app still says **remote**, open that instead.[^2]",
     "cols": [
       "what you want",
       "where to go in chatgpt",
@@ -60,6 +62,16 @@
         ],
         "src": [
           1,
+          3
+        ]
+      },
+      {
+        "label": "pick up yesterday's cloud changes",
+        "cells": [
+          "reopen the same cloud task",
+          "a new task gets a fresh workspace, even in the same environment"
+        ],
+        "src": [
           3
         ]
       },
@@ -100,27 +112,31 @@
   "sections": [
     {
       "h": "how do i pair my phone with my mac or windows pc?",
-      "md": "on your mac or pc, open **settings** in the chatgpt desktop app and choose **connections**. a paired phone can direct codex to use that computer's files and signed-in accounts. only pair devices you own and trust.[^commands.codex-mobile.hosts]\n\n1. under **control this mac or pc**, choose **set up** or **add**. approve remote access and finish any verification. the qr code appears on your computer.[^2]\n2. scan the code with your phone. when chatgpt opens, confirm that the account and workspace match the ones on your computer. approve the connection.[^commands.codex-mobile.pairing]\n3. select the computer on your phone. choose a project and describe the job, or open a chat you started at your desk.[^1][^2]\n\neach qr code pairs that phone with that computer. to control another computer, repeat setup there.[^2]"
+      "md": "**start in settings > connections in the chatgpt desktop app on your mac or pc.** a paired phone can direct codex to use that computer's files and signed-in accounts. only pair devices you own and trust.[^commands.codex-mobile.hosts][^2]\n\n1. under **control this mac or pc**, choose **set up** or **add**. approve remote access and finish any verification. the qr code appears on your computer.[^2]\n2. scan the code with your phone. when chatgpt opens, confirm that the account and workspace match the ones on your computer. approve the connection.[^commands.codex-mobile.pairing]\n3. select the computer on your phone. choose a project and describe the job, or open a chat you started at your desk.[^1][^2]\n\neach qr code pairs that phone with that computer. to control another computer, repeat setup there.[^2]"
     },
     {
       "h": "what can i approve from my phone?",
-      "md": "you can approve or deny a terminal command before codex runs it on your computer.[^commands.codex-mobile.actions] other requests can include downloading a package, editing a file outside the project or using a connected app.[^6]\n\nread the whole command. if you see both **approve** and **always approve**, choose **approve** for a single run.[^1][^5]\n\nsay you asked codex to fix a typo on the checkout screen. the command on your phone would publish the site. tap **deny** and ask codex for a screenshot of the fix first.[^1][^2]\n\nto review the work, open the diff and look for changes outside the files you expected. if a test failed, read the terminal output and ask codex about the failure in the same chat.[^2]"
+      "md": "**when codex asks to run a command on your computer, you can approve or deny it from your phone.**[^commands.codex-mobile.actions] other requests can include downloading a package, editing a file outside the project or using a connected app.[^6]\n\nread the whole command. if you see both **approve** and **always approve**, choose **approve** for a single run.[^1][^5]\n\nsay you asked codex to fix a typo on the checkout screen. the command on your phone would publish the site. tap **deny** and ask codex for a screenshot of the fix first.[^1][^2]\n\nto review the work, open the diff and look for changes outside the files you expected. if a test failed, read the terminal output and ask codex about the failure in the same chat.[^2]"
     },
     {
       "h": "why didn't codex ask me before changing a file?",
-      "md": "codex can make edits and run routine commands inside a project you've allowed it to change. those actions can go ahead without a prompt, even after you pair your phone.[^5][^2]\n\nin the chatgpt desktop app, codex defaults to **approve for me** unless you or your workspace chose otherwise. a separate ai reviewer decides which eligible requests to allow.[^4] look for **auto-review approved** or **auto-review denied** on the action in the desktop chat.[^6]\n\nto decide for yourself, open the permissions menu below the message box in that desktop chat. choose **ask for approval** if your workspace allows it. this changes who reviews requests. routine edits can still go ahead.[^4][^5]"
+      "md": "**pairing your phone doesn't change which edits need approval.** codex can edit files and run routine commands inside an allowed project without a prompt.[^5][^2]\n\nin the chatgpt desktop app, codex defaults to **approve for me** unless you or your workspace chose otherwise. a separate ai reviewer decides which eligible requests to allow.[^4] look for **auto-review approved** or **auto-review denied** on the action in the desktop chat.[^6]\n\nto decide for yourself, open the permissions menu below the message box in that desktop chat. choose **ask for approval** if your workspace allows it. this changes who reviews requests. routine edits can still go ahead.[^4][^5]"
     },
     {
       "h": "can i close my laptop while codex works?",
-      "md": "yes, if you started the task in codex cloud.[^3] for a local task, your phone loses access if the laptop sleeps or goes offline. quitting the chatgpt desktop app also breaks the connection.[^2]\n\non a macbook, plug in the power cable. to keep working with the lid shut, connect an external display too. look under **connections** for **keep this mac awake**. choosing **sleep** still cuts the connection.[^2]\n\ndecide [where the work will run with the laptop closed](/agents-when-laptop-closed) before you leave. the desktop app's **hand off** option can't move a local chat to codex cloud.[^2]"
+      "md": "**yes, if you started the task in codex cloud.**[^3] for a local task, your phone loses access if the laptop sleeps or goes offline. quitting the chatgpt desktop app also breaks the connection.[^2]\n\non a macbook, plug in the power cable. to keep working with the lid shut, connect an external display too. look under **connections** for **keep this mac awake**. choosing **sleep** still cuts the connection.[^2]\n\ndecide [where the work will run with the laptop closed](/agents-when-laptop-closed) before you leave. the desktop app's **hand off** option can't move a local chat to codex cloud.[^2]"
     },
     {
       "h": "how do i start a codex task without pairing a computer?",
-      "md": "open codex on your phone, choose **cloud** and pick an environment. that's the set of tools and repositories available to the task. if **default environment** appears, you can start without a repository. on enterprise, choose a published environment you can access.[^3][^8]\n\nfor an existing project, ask codex to get the repository from your connected github or gitlab account. a fresh copy won't include edits saved only on your laptop.[^8] to keep changes from an earlier cloud task, reopen that chat.[^3]\n\na cloud workspace can still reach the public internet. to limit that access, open **network access** in the environment settings on the web or desktop. turn off **allow unrestricted internet access** and allow only the domains you need. save and publish the environment before starting a new task.[^3]"
+      "md": "**in codex on your phone, choose cloud and pick an environment.** that's the set of tools and repositories available to the task. if **default environment** appears, you can start without a repository. on enterprise, choose a published environment you can access.[^3][^8]\n\nfor an existing project, ask codex to get the repository from your connected github or gitlab account. a fresh copy won't include edits saved only on your laptop.[^8] to keep changes from an earlier cloud task, reopen that chat.[^3]\n\na cloud workspace can still reach the public internet. to limit that access, open **network access** in the environment settings on the web or desktop. turn off **allow unrestricted internet access** and allow only the domains you need. save and publish the environment before starting a new task.[^3]"
+    },
+    {
+      "h": "how do i try the fix on my phone before publishing it?",
+      "md": "**if your cloud task offers http previews, you can open the app in your own browser.** say the checkout button slips off the right edge of a phone. ask codex to start the app in the cloud workspace and tell you which port it uses.[^3]\n\n1. open **http previews** in the task. if you see the port, open it.[^3]\n2. if the port is missing, edit the task's environment. add the port under **http previews**, press enter and choose **apply**, then **apply to this chat**.[^3]\n3. try the private link in your phone's browser. fill the basket with a product whose name wraps onto another line. can you still reach checkout?\n\nonly you can open that link. remove the port when you're done to block new requests.[^3]"
     },
     {
       "h": "why can't i see my computer in chatgpt on my phone?",
-      "md": "make sure chatgpt is running on the computer and **allow other devices to connect** is on. match both the account and the workspace on your phone to the ones on your computer.[^2]\n\n- **no codex or remote option?** update both apps. access depends on rollout and workspace settings. openai's codex mobile pages don't list countries. ask your admin whether **remote control** is enabled.[^2]\n- **signed out recently?** signing out turns off remote control but keeps the pairing. sign back in and turn remote control back on.[^2]\n- **old connection?** if you haven't used the connection since 8 june 2026, update both apps and pair again.[^2]\n- **computer listed, approval missing?** if the desktop chat is waiting for you, scan the qr code again or restart pairing from the computer.[^2]"
+      "md": "**look at the workspace name on both devices, even if the email addresses match.** the account and workspace must match. on the computer, keep chatgpt open with **allow other devices to connect** on.[^2]\n\n- **no codex or remote option?** update both apps. access depends on rollout and workspace settings. ask your admin whether **remote control** is enabled.[^2]\n- **signed out recently?** signing out turns off remote control but keeps the pairing. sign back in and turn remote control back on.[^2]\n- **old connection?** if you haven't used the connection since 8 june 2026, update both apps and pair again.[^2]\n- **computer listed, approval missing?** if the desktop chat is waiting for you, scan the qr code again or restart pairing from the computer.[^2]"
     }
   ],
   "faq": [
@@ -135,55 +151,121 @@
     {
       "q": "can i use an api key for codex mobile?",
       "a": "no. openai lists mobile remote control and codex cloud for chatgpt plus, pro, business, enterprise and education. an api key alone gives you neither.[^7] see [codex plans and usage limits](/ai-plans/codex) for what each plan covers."
+    },
+    {
+      "q": "can i text a bot from my phone with my laptop off?",
+      "a": "yes. choose codex cloud for code.[^3] for other jobs, we make dusk bot, a desktop app for running ai bots. pair the phone app with a paid cloud computer to [text your bots](/guides/ai-agent-you-can-text) with the laptop off. local pairing requires the computer and app to stay on.[^9][^10]"
     }
   ],
   "sources": [
     {
       "label": "openai, codex on mobile",
       "url": "https://learn.chatgpt.com/docs/mobile",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai, pairing and troubleshooting remote connections",
       "url": "https://learn.chatgpt.com/docs/remote-connections",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai, codex cloud environments on mobile",
       "url": "https://learn.chatgpt.com/docs/environments/cloud-environments",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai, desktop permission modes",
       "url": "https://learn.chatgpt.com/docs/permission-modes",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai, what codex can do inside the sandbox",
       "url": "https://learn.chatgpt.com/docs/sandboxing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai, which requests go to auto-review",
       "url": "https://learn.chatgpt.com/docs/sandboxing/auto-review",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai, codex features by chatgpt plan",
       "url": "https://learn.chatgpt.com/docs/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai, starting a codex cloud task",
       "url": "https://learn.chatgpt.com/docs/cloud",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "where a bot runs",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "pairing the phone app",
+      "url": "/docs/phone"
     }
   ],
-  "updated": "2026-12-28",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "night",
+      "at": "can i close my laptop while codex works?",
+      "h": "where can you review a fix on the way home?",
+      "times": [
+        "at your desk",
+        "laptop asleep",
+        "on the train"
+      ],
+      "light": [
+        "day",
+        "night",
+        "night"
+      ],
+      "rows": [
+        {
+          "name": "paired laptop",
+          "pic": "laptop",
+          "steps": [
+            {
+              "text": "open the local checkout project",
+              "on": true
+            },
+            {
+              "text": "remote access stops"
+            },
+            {
+              "text": "the phone can't reach your laptop"
+            }
+          ]
+        },
+        {
+          "name": "codex cloud",
+          "pic": "cloud",
+          "steps": [
+            {
+              "text": "start with the repository online",
+              "on": true
+            },
+            {
+              "text": "the cloud task can keep running",
+              "on": true
+            },
+            {
+              "text": "reopen the task to read the diff",
+              "on": true
+            }
+          ]
+        }
+      ],
+      "note": "the cloud copy won't have changes you saved only on your laptop.[^2][^3]"
+    }
+  ]
 }

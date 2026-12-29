@@ -2738,22 +2738,6 @@
    "maker": "Anomaly",
    "url": "https://opencode.ai/",
    "facts": {
-    "go_price": {
-     "value": "$10 a month",
-     "source": "https://opencode.ai/docs/console/go/",
-     "label": "opencode go monthly subscription",
-     "checked": "2026-12-29",
-     "quote": "Go  | $10/month  | Lower-cost access to the models below",
-     "from": "best-ai-for-programming"
-    },
-    "go_windows": {
-     "value": "5-hour, weekly and monthly limits",
-     "source": "https://opencode.ai/docs/console/go/",
-     "label": "opencode go usage periods",
-     "checked": "2026-12-29",
-     "quote": "`rolling` for the 5-hour limit, `weekly`, and `monthly`",
-     "from": "best-ai-for-programming"
-    },
     "release": {
      "value": "v2.6.7, 22 dec 2026",
      "source": "https://github.com/anomalyco/opencode/releases/tag/v2.6.7",
@@ -2769,6 +2753,22 @@
      "checked": "2026-12-29",
      "quote": "Big Pickle is a stealth model that’s free on OpenCode for a limited time.",
      "from": "best-free-ai-for-coding"
+    },
+    "go_price": {
+     "value": "$10 a month",
+     "source": "https://opencode.ai/docs/console/go/",
+     "label": "opencode go monthly subscription",
+     "checked": "2026-12-29",
+     "quote": "Go  | $10/month  | Lower-cost access to the models below",
+     "from": "best-ai-for-programming"
+    },
+    "go_windows": {
+     "value": "5-hour, weekly and monthly limits",
+     "source": "https://opencode.ai/docs/console/go/",
+     "label": "opencode go usage periods",
+     "checked": "2026-12-29",
+     "quote": "`rolling` for the 5-hour limit, `weekly`, and `monthly`",
+     "from": "best-ai-for-programming"
     }
    }
   },
@@ -2777,14 +2777,6 @@
    "maker": "OpenAI",
    "url": "https://github.com/openai/codex",
    "facts": {
-    "plus_windows": {
-     "value": "5-hour and weekly limits",
-     "source": "https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-chatgpt-and-codex",
-     "label": "openai on the usage periods that apply to codex on plus",
-     "checked": "2026-12-29",
-     "quote": "On Plus and Business Standard, you need usage left in both the five-hour and weekly periods.",
-     "from": "best-ai-for-programming"
-    },
     "release": {
      "value": "v0.180.0, 23 dec 2026",
      "source": "https://github.com/openai/codex/releases/tag/rust-v0.180.0",
@@ -2800,6 +2792,14 @@
      "checked": "2026-12-29",
      "quote": "GPT-6 Luna at Standard speed in the desktop app, subject to rollout",
      "from": "best-free-ai-for-coding"
+    },
+    "plus_windows": {
+     "value": "5-hour and weekly limits",
+     "source": "https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-chatgpt-and-codex",
+     "label": "openai on the usage periods that apply to codex on plus",
+     "checked": "2026-12-29",
+     "quote": "On Plus and Business Standard, you need usage left in both the five-hour and weekly periods.",
+     "from": "best-ai-for-programming"
     }
    }
   },
@@ -3089,14 +3089,6 @@
    "maker": "GitHub",
    "url": "https://github.com/features/copilot",
    "facts": {
-    "balanced_review": {
-     "value": "$1.50 in ai credits per review",
-     "source": "https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review",
-     "label": "github's estimated average for a balanced code review",
-     "checked": "2026-12-29",
-     "quote": "$1.50 USD with Balanced",
-     "from": "best-ai-for-programming"
-    },
     "student_completions": {
      "value": "no monthly cap on code completions",
      "source": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
@@ -3144,6 +3136,30 @@
      "checked": "2026-12-29",
      "quote": "Copilot Free includes 2000 code completions per month",
      "from": "best-ai-for-students"
+    },
+    "balanced_review": {
+     "value": "$1.50 in ai credits per review",
+     "source": "https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review",
+     "label": "github's estimated average for a balanced code review",
+     "checked": "2026-12-29",
+     "quote": "$1.50 USD with Balanced",
+     "from": "best-ai-for-programming"
+    },
+    "pro_flex": {
+     "value": "500 flex credits",
+     "source": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
+     "label": "github on copilot pro's base credits and variable monthly flex allotment",
+     "checked": "2026-12-29",
+     "quote": "Copilot Pro  | $10 USD  | 1,000  | 500  | 1,500",
+     "from": "best-ai-for-programming"
+    },
+    "pro_flex_value": {
+     "value": "$5",
+     "source": "https://github.com/features/copilot/plans",
+     "label": "github on the current monthly value of copilot pro's flex allotment",
+     "checked": "2026-12-29",
+     "quote": "$5 per month",
+     "from": "best-ai-for-programming"
     }
    }
   },
@@ -3152,22 +3168,6 @@
    "maker": "Google",
    "url": "https://antigravity.google/",
    "facts": {
-    "paid_pro_limits": {
-     "value": "5-hour resets with a weekly cap",
-     "source": "https://antigravity.google/docs/plans/",
-     "label": "google on antigravity quotas for paid google ai pro accounts",
-     "checked": "2026-12-29",
-     "quote": "Every 5 hours (up to a higher weekly limit)",
-     "from": "best-ai-for-programming"
-    },
-    "windows_sandbox": {
-     "value": "windows 11 24h2 or later with the august 2026 update or later",
-     "source": "https://antigravity.google/docs/cli/modes/",
-     "label": "google on the windows version and update required for antigravity cli sandboxing",
-     "checked": "2026-12-29",
-     "quote": "On Windows, the sandbox requires Windows 11 24H2 or later with the August 2026 update or later.",
-     "from": "best-ai-for-programming"
-    },
     "free_quota": {
      "value": "agent quota that resets weekly",
      "source": "https://antigravity.google/pricing/",
@@ -3199,6 +3199,30 @@
      "checked": "2026-12-29",
      "quote": "Antigravity is unavailable to users under 18.",
      "from": "best-free-ai-for-coding"
+    },
+    "paid_pro_limits": {
+     "value": "5-hour resets with a weekly cap",
+     "source": "https://antigravity.google/docs/plans/",
+     "label": "google on antigravity quotas for paid google ai pro accounts",
+     "checked": "2026-12-29",
+     "quote": "Every 5 hours (up to a higher weekly limit)",
+     "from": "best-ai-for-programming"
+    },
+    "windows_sandbox": {
+     "value": "windows 11 24h2 or later with the august 2026 update or later",
+     "source": "https://antigravity.google/docs/cli/modes/",
+     "label": "google on the windows version and update required for antigravity cli sandboxing",
+     "checked": "2026-12-29",
+     "quote": "On Windows, the sandbox requires Windows 11 24H2 or later with the August 2026 update or later.",
+     "from": "best-ai-for-programming"
+    },
+    "telemetry_models": {
+     "value": "fable 5 and 5.1",
+     "source": "https://antigravity.google/terms/",
+     "label": "google on third-party models that require telemetry in consumer antigravity",
+     "checked": "2026-12-29",
+     "quote": "Anthropic Fable 5 and 5.1 under the consumer version of Antigravity",
+     "from": "best-ai-for-programming"
     }
    }
   },
@@ -3207,14 +3231,6 @@
    "maker": "Cognition",
    "url": "https://devin.ai/",
    "facts": {
-    "pro_reset": {
-     "value": "daily and weekly limits",
-     "source": "https://devin.ai/pricing",
-     "label": "cognition on when devin pro restores usage",
-     "checked": "2026-12-29",
-     "quote": "daily and weekly on Pro, weekly on Max",
-     "from": "best-ai-for-programming"
-    },
     "free_usage": {
      "value": "uncapped tab completions and inline edits, light agent use",
      "source": "https://devin.ai/pricing",
@@ -3254,6 +3270,14 @@
      "checked": "2026-12-29",
      "quote": "You must be at least 13 years old to use the Services.",
      "from": "best-free-ai-for-coding"
+    },
+    "pro_reset": {
+     "value": "daily and weekly limits",
+     "source": "https://devin.ai/pricing",
+     "label": "cognition on when devin pro restores usage",
+     "checked": "2026-12-29",
+     "quote": "daily and weekly on Pro, weekly on Max",
+     "from": "best-ai-for-programming"
     }
    }
   },
@@ -3437,302 +3461,6 @@
     }
    }
   },
-  "bolt": {
-   "name": "Bolt",
-   "maker": "StackBlitz",
-   "url": "https://bolt.new",
-   "facts": {
-    "free_price": {
-     "value": "$0",
-     "source": "https://bolt.new/pricing",
-     "label": "bolt free plan",
-     "checked": "2026-12-29",
-     "quote": "Build for free with usage and hosting limits.",
-     "from": "best-ai-for-vibe-coding"
-    },
-    "free_tokens": {
-     "value": "300,000 tokens a day, up to 1 million a month",
-     "source": "https://support.bolt.new/account/tokens",
-     "label": "bolt daily and monthly token limits",
-     "checked": "2026-12-29",
-     "quote": "up to 300K tokens a day and up to 1 million tokens a month",
-     "from": "best-ai-for-vibe-coding"
-    },
-    "restore_cost": {
-     "value": "no tokens",
-     "source": "https://support.bolt.new/prompting/maximizing-token-efficiency",
-     "label": "bolt on restoring an earlier version without spending tokens",
-     "checked": "2026-12-29",
-     "quote": "restore your project to a previous state without consuming tokens",
-     "from": "best-ai-for-vibe-coding"
-    }
-   }
-  },
-  "base44": {
-   "name": "Base44",
-   "maker": "Base44",
-   "url": "https://base44.com",
-   "facts": {
-    "free_price": {
-     "value": "$0",
-     "source": "https://base44.com/pricing",
-     "label": "base44 free plan",
-     "checked": "2026-12-29",
-     "quote": "All of Base44's core features, for free.",
-     "from": "best-ai-for-vibe-coding"
-    },
-    "free_month": {
-     "value": "25 message credits a month",
-     "source": "https://docs.base44.com/Account-and-billing/Billing-and-plans",
-     "label": "base44 personal workspace monthly message allowance",
-     "checked": "2026-12-29",
-     "quote": "25 message credits / month",
-     "from": "best-ai-for-vibe-coding"
-    },
-    "free_day": {
-     "value": "up to 5 a day",
-     "source": "https://docs.base44.com/Account-and-billing/Billing-and-plans",
-     "label": "base44 daily message credit limit within the monthly allowance",
-     "checked": "2026-12-29",
-     "quote": "Up to 5 message credits a day, within your monthly total",
-     "from": "best-ai-for-vibe-coding"
-    },
-    "export_plan": {
-     "value": "builder or higher",
-     "source": "https://docs.base44.com/Getting-Started/Quick-start-guide",
-     "label": "base44 plan required for zip downloads and github sync",
-     "checked": "2026-12-29",
-     "quote": "Builder plan or higher",
-     "from": "best-ai-for-vibe-coding"
-    },
-    "builder_year_month": {
-     "value": "$40 a month billed yearly",
-     "source": "https://base44.com/pricing",
-     "label": "base44 builder price with annual billing",
-     "checked": "2026-12-29",
-     "quote": "$40/mo\n\nBilled annually",
-     "from": "best-ai-for-vibe-coding"
-    }
-   }
-  },
-  "v0": {
-   "name": "v0",
-   "maker": "Vercel",
-   "url": "https://v0.app",
-   "facts": {
-    "free_price": {
-     "value": "$0",
-     "source": "https://v0.app/docs/pricing",
-     "label": "vercel on the cost of v0 free",
-     "checked": "2026-12-29",
-     "quote": "Free: No cost.",
-     "from": "best-ai-for-vibe-coding"
-    },
-    "free_messages": {
-     "value": "7 messages a day",
-     "source": "https://v0.app/pricing",
-     "label": "v0 daily message limit on free",
-     "checked": "2026-12-29",
-     "quote": "7 message/day limit",
-     "from": "best-ai-for-vibe-coding"
-    }
-   }
-  },
-  "replit": {
-   "name": "Replit",
-   "maker": "Replit",
-   "url": "https://replit.com",
-   "facts": {
-    "core_month": {
-     "value": "$20 a month",
-     "source": "https://replit.com/blog/pro-plan",
-     "label": "replit on the monthly price of core",
-     "checked": "2026-12-29",
-     "quote": "Core: more features, lower price ($20/month).",
-     "from": "best-ai-for-vibe-coding"
-    },
-    "core_trial": {
-     "value": "3-day free trial",
-     "source": "https://docs.replit.com/billing/plans/starter-plan",
-     "label": "replit core trial for eligible new customers",
-     "checked": "2026-12-29",
-     "quote": "3-day free trial",
-     "from": "best-ai-for-vibe-coding"
-    },
-    "free_mode_reset": {
-     "value": "every 5 hours",
-     "source": "https://docs.replit.com/chat/agent-modes.md",
-     "label": "replit free mode allowance on core and pro",
-     "checked": "2026-12-29",
-     "quote": "an allowance that refreshes every five hours",
-     "from": "best-ai-for-vibe-coding"
-    }
-   }
-  },
-  "wix": {
-   "name": "Wix",
-   "maker": "Wix",
-   "url": "https://www.wix.com",
-   "facts": {
-    "light_month": {
-     "value": "$17",
-     "source": "https://www.wix.com/blog/wix-premium-plans",
-     "label": "wix light monthly rate with annual billing",
-     "checked": "2026-12-29",
-     "quote": "Light costs $17 per month",
-     "from": "best-ai-for-web-design"
-    },
-    "light_year": {
-     "value": "$204",
-     "source": "https://www.wix.com/blog/how-much-is-a-wix-website",
-     "label": "wix light annual plan cost",
-     "checked": "2026-12-29",
-     "quote": "Personal portfolio  | Light  | $204",
-     "from": "best-ai-for-web-design"
-    },
-    "core_month": {
-     "value": "$29 a month billed yearly",
-     "source": "https://www.wix.com/blog/wix-premium-plans",
-     "label": "wix core with annual billing",
-     "checked": "2026-12-29",
-     "quote": "Core costs $29",
-     "from": "best-ai-for-web-design"
-    },
-    "first_domain": {
-     "value": "$0",
-     "source": "https://support.wix.com/en/article/about-your-free-domain-voucher",
-     "label": "wix first-year domain voucher",
-     "checked": "2026-12-29",
-     "quote": "free domain for one year",
-     "from": "best-ai-for-web-design"
-    },
-    "voucher_window": {
-     "value": "two months",
-     "source": "https://support.wix.com/en/article/about-your-free-domain-voucher",
-     "label": "wix domain voucher expiry",
-     "checked": "2026-12-29",
-     "quote": "The voucher is valid for two months",
-     "from": "best-ai-for-web-design"
-    },
-    "com_renewal": {
-     "value": "$21.35 a year",
-     "source": "https://www.wix.com/blog/how-much-is-a-wix-website",
-     "label": "wix published .com renewal rate",
-     "checked": "2026-12-29",
-     "quote": ".com at $21.35 per year",
-     "from": "best-ai-for-web-design"
-    },
-    "free_site": {
-     "value": "a wix address and ads",
-     "source": "https://www.wix.com/blog/wix-premium-plans",
-     "label": "wix free site address and advertising",
-     "checked": "2026-12-29",
-     "quote": "Wix ads and a Wix-branded URL",
-     "from": "best-ai-for-web-design"
-    },
-    "hosting": {
-     "value": "wix hosting only",
-     "source": "https://support.wix.com/en/article/exporting-or-embedding-your-wix-site-elsewhere",
-     "label": "wix site hosting requirement",
-     "checked": "2026-12-29",
-     "quote": "your site must run on Wix’s servers",
-     "from": "best-ai-for-web-design"
-    }
-   }
-  },
-  "framer": {
-   "name": "Framer",
-   "maker": "Framer",
-   "url": "https://www.framer.com",
-   "facts": {
-    "basic": {
-     "value": "$10 a month billed yearly",
-     "source": "https://www.framer.com/pricing",
-     "label": "framer basic with yearly billing",
-     "checked": "2026-12-29",
-     "quote": "Creative personal sites\n\n$10",
-     "from": "best-ai-for-web-design"
-    },
-    "free_credits": {
-     "value": "500 ai credits a month",
-     "source": "https://www.framer.com/pricing",
-     "label": "framer free plan ai allowance",
-     "checked": "2026-12-29",
-     "quote": "500 AI credits / month",
-     "from": "best-ai-for-web-design"
-    }
-   }
-  },
-  "hostinger": {
-   "name": "Hostinger AI Builder",
-   "maker": "Hostinger",
-   "url": "https://www.hostinger.com/ai-builder",
-   "facts": {
-    "premium_upfront": {
-     "value": "$143.52 upfront for 48 months",
-     "source": "https://www.hostinger.com/ai-builder/pricing",
-     "label": "hostinger premium introductory payment",
-     "checked": "2026-12-29",
-     "quote": "Today you pay $143.52 for 48 months.",
-     "from": "best-ai-for-web-design"
-    },
-    "premium_renewal": {
-     "value": "$10.99 a month for 12 months",
-     "source": "https://www.hostinger.com/ai-builder/pricing",
-     "label": "hostinger premium renewal after the introductory term",
-     "checked": "2026-12-29",
-     "quote": "Renews at $10.99/mo for 12 months.",
-     "from": "best-ai-for-web-design"
-    },
-    "trial": {
-     "value": "7-day preview",
-     "source": "https://www.hostinger.com/support/11131062-hostinger-ai-builder-how-to-try-it-for-free/",
-     "label": "hostinger ai builder trial duration",
-     "checked": "2026-12-29",
-     "quote": "The trial lasts 7 days.",
-     "from": "best-ai-for-web-design"
-    },
-    "download": {
-     "value": "the site owner",
-     "source": "https://www.hostinger.com/support/10771345-hostinger-ai-builder-agentic-mode-how-to-export-code/",
-     "label": "hostinger project download permission",
-     "checked": "2026-12-29",
-     "quote": "Only the website owner can download the project.",
-     "from": "best-ai-for-web-design"
-    },
-    "mode_copy": {
-     "value": "another website on your plan",
-     "source": "https://www.hostinger.com/support/hostinger-ai-builder-how-to-switch-to-agentic-mode/",
-     "label": "hostinger site allowance when switching editing modes",
-     "checked": "2026-12-29",
-     "quote": "counted as an additional website on your plan",
-     "from": "best-ai-for-web-design"
-    }
-   }
-  },
-  "vercel": {
-   "name": "Vercel",
-   "maker": "Vercel",
-   "url": "https://vercel.com",
-   "facts": {
-    "pro_fee": {
-     "value": "$20 a month",
-     "source": "https://vercel.com/docs/plans/pro-plan",
-     "label": "vercel pro hosting platform fee",
-     "checked": "2026-12-29",
-     "quote": "$20/month Pro platform fee",
-     "from": "best-ai-for-web-design"
-    },
-    "hobby_use": {
-     "value": "personal or non-commercial use",
-     "source": "https://vercel.com/legal/terms",
-     "label": "vercel hobby permitted use",
-     "checked": "2026-12-29",
-     "quote": "under a Hobby plan for your personal or non-commercial use",
-     "from": "best-ai-for-web-design"
-    }
-   }
-  },
   "anthropic-compiler": {
    "name": "Claude C compiler experiment",
    "maker": "Anthropic",
@@ -3760,53 +3488,6 @@
      "checked": "2026-12-29",
      "quote": "around $165,000 at API pricing.",
      "from": "ai-agent-swarms"
-    }
-   }
-  },
-  "anthropic-benchmarks": {
-   "name": "Anthropic coding benchmarks",
-   "maker": "Anthropic",
-   "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
-   "facts": {
-    "publication_date": {
-     "value": "21 december 2026",
-     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
-     "label": "anthropic's publication date for its coding comparison",
-     "checked": "2026-12-29",
-     "quote": "Dec 21, 2026",
-     "from": "best-ai-for-programming"
-    },
-    "terminal_version": {
-     "value": "terminal-bench 4.1",
-     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
-     "label": "the terminal-bench edition in anthropic's comparison",
-     "checked": "2026-12-29",
-     "quote": "Agentic coding Terminal-Bench 4.1",
-     "from": "best-ai-for-programming"
-    },
-    "opus": {
-     "value": "claude opus 5.6",
-     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
-     "label": "opus version in anthropic's coding comparison",
-     "checked": "2026-12-29",
-     "quote": "Claude Opus 5.6",
-     "from": "best-ai-for-programming"
-    },
-    "sonnet": {
-     "value": "claude sonnet 5.6",
-     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
-     "label": "sonnet version in anthropic's coding comparison",
-     "checked": "2026-12-29",
-     "quote": "Claude Sonnet 5.6",
-     "from": "best-ai-for-programming"
-    },
-    "astra": {
-     "value": "gpt-6.3 astra",
-     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
-     "label": "openai model in anthropic's coding comparison",
-     "checked": "2026-12-29",
-     "quote": "GPT-6.3 Astra",
-     "from": "best-ai-for-programming"
     }
    }
   },
@@ -3951,108 +3632,6 @@
      "checked": "2026-12-29",
      "quote": "Minimum number of seats  | 20  | 50",
      "from": "enterprise-ai-agent"
-    }
-   }
-  },
-  "rosie": {
-   "name": "Rosie",
-   "maker": "Rosie",
-   "url": "https://heyrosie.com",
-   "facts": {
-    "scale": {
-     "value": "$149 a month for 1,000 minutes",
-     "source": "https://heyrosie.com/pricing",
-     "label": "rosie on the monthly price and minutes included with scale",
-     "checked": "2026-12-29",
-     "quote": "1,000 minutes per month",
-     "from": "ai-voice-agent-for-business"
-    },
-    "rounding": {
-     "value": "the next whole minute",
-     "source": "https://heyrosie.com/legal/terms",
-     "label": "rosie on how it rounds call duration",
-     "checked": "2026-12-29",
-     "quote": "next 60-second mark",
-     "from": "ai-voice-agent-for-business"
-    },
-    "upgrade_period": {
-     "value": "at least the next two billing periods",
-     "source": "https://heyrosie.com/legal/terms",
-     "label": "rosie on how long higher subscription fees apply",
-     "checked": "2026-12-29",
-     "quote": "at least the subsequent two consecutive billing periods",
-     "from": "ai-voice-agent-for-business"
-    },
-    "minimum_age": {
-     "value": "18 or older",
-     "source": "https://heyrosie.com/legal/terms",
-     "label": "rosie subscriber eligibility",
-     "checked": "2026-12-29",
-     "quote": "18 years of age",
-     "from": "ai-voice-agent-for-business"
-    },
-    "countries": {
-     "value": "the us and canada",
-     "source": "https://heyrosie.com/legal/terms",
-     "label": "rosie geographic restrictions for subscribers and callers",
-     "checked": "2026-12-29",
-     "quote": "United States and Canada only",
-     "from": "ai-voice-agent-for-business"
-    }
-   }
-  },
-  "quo": {
-   "name": "Quo",
-   "maker": "Quo",
-   "url": "https://www.quo.com",
-   "facts": {
-    "business": {
-     "value": "$33 per user per month",
-     "source": "https://www.quo.com/pricing",
-     "label": "quo business with monthly billing",
-     "checked": "2026-12-29",
-     "quote": "$33 per user per month",
-     "from": "ai-voice-agent-for-business"
-    },
-    "sona_tier_4": {
-     "value": "$99 a month for 25,000 credits",
-     "source": "https://support.quo.com/core-concepts/ai-automations/sona/sona-pricing",
-     "label": "quo sona tier 4 monthly credit bundle",
-     "checked": "2026-12-29",
-     "quote": "Tier 4 ($99/month): 25,000 credits → ~250 calls",
-     "from": "ai-voice-agent-for-business"
-    },
-    "sona_inbound": {
-     "value": "100 credits per answered call",
-     "source": "https://support.quo.com/core-concepts/ai-automations/sona/sona-pricing",
-     "label": "quo sona inbound call usage",
-     "checked": "2026-12-29",
-     "quote": "Sona uses 100 credits per call.",
-     "from": "ai-voice-agent-for-business"
-    },
-    "sona_extra": {
-     "value": "$0.55 per extra call",
-     "source": "https://support.quo.com/core-concepts/ai-automations/sona/sona-pricing",
-     "label": "quo sona tier 4 inbound overage rate",
-     "checked": "2026-12-29",
-     "quote": "Tier 4  | $0.55",
-     "from": "ai-voice-agent-for-business"
-    },
-    "registration": {
-     "value": "$19.50 upfront",
-     "source": "https://support.quo.com/getting-started/carrier-registration/carrier-registration",
-     "label": "quo us local number messaging registration fee",
-     "checked": "2026-12-29",
-     "quote": "One-time fee: $19.50",
-     "from": "ai-voice-agent-for-business"
-    },
-    "sole_proprietor": {
-     "value": "$2 a month",
-     "source": "https://support.quo.com/getting-started/carrier-registration/carrier-registration",
-     "label": "quo monthly messaging registration fee for a sole proprietor without an ein",
-     "checked": "2026-12-29",
-     "quote": "Monthly fee: $2 per month",
-     "from": "ai-voice-agent-for-business"
     }
    }
   },
@@ -5738,6 +5317,349 @@
     }
    }
   },
+  "bolt": {
+   "name": "Bolt",
+   "maker": "StackBlitz",
+   "url": "https://bolt.new",
+   "facts": {
+    "free_price": {
+     "value": "$0",
+     "source": "https://bolt.new/pricing",
+     "label": "bolt free plan",
+     "checked": "2026-12-29",
+     "quote": "Build for free with usage and hosting limits.",
+     "from": "best-ai-for-vibe-coding"
+    },
+    "free_tokens": {
+     "value": "300,000 tokens a day, up to 1 million a month",
+     "source": "https://support.bolt.new/account/tokens",
+     "label": "bolt daily and monthly token limits",
+     "checked": "2026-12-29",
+     "quote": "up to 300K tokens a day and up to 1 million tokens a month",
+     "from": "best-ai-for-vibe-coding"
+    },
+    "restore_cost": {
+     "value": "no tokens",
+     "source": "https://support.bolt.new/prompting/maximizing-token-efficiency",
+     "label": "bolt on restoring an earlier version without spending tokens",
+     "checked": "2026-12-29",
+     "quote": "restore your project to a previous state without consuming tokens",
+     "from": "best-ai-for-vibe-coding"
+    }
+   }
+  },
+  "base44": {
+   "name": "Base44",
+   "maker": "Base44",
+   "url": "https://base44.com",
+   "facts": {
+    "free_price": {
+     "value": "$0",
+     "source": "https://base44.com/pricing",
+     "label": "base44 free plan",
+     "checked": "2026-12-29",
+     "quote": "All of Base44's core features, for free.",
+     "from": "best-ai-for-vibe-coding"
+    },
+    "free_month": {
+     "value": "25 message credits a month",
+     "source": "https://docs.base44.com/Account-and-billing/Billing-and-plans",
+     "label": "base44 personal workspace monthly message allowance",
+     "checked": "2026-12-29",
+     "quote": "25 message credits / month",
+     "from": "best-ai-for-vibe-coding"
+    },
+    "free_day": {
+     "value": "up to 5 a day",
+     "source": "https://docs.base44.com/Account-and-billing/Billing-and-plans",
+     "label": "base44 daily message credit limit within the monthly allowance",
+     "checked": "2026-12-29",
+     "quote": "Up to 5 message credits a day, within your monthly total",
+     "from": "best-ai-for-vibe-coding"
+    },
+    "export_plan": {
+     "value": "builder or higher",
+     "source": "https://docs.base44.com/Getting-Started/Quick-start-guide",
+     "label": "base44 plan required for zip downloads and github sync",
+     "checked": "2026-12-29",
+     "quote": "Builder plan or higher",
+     "from": "best-ai-for-vibe-coding"
+    },
+    "builder_year_month": {
+     "value": "$40 a month billed yearly",
+     "source": "https://base44.com/pricing",
+     "label": "base44 builder price with annual billing",
+     "checked": "2026-12-29",
+     "quote": "$40/mo\n\nBilled annually",
+     "from": "best-ai-for-vibe-coding"
+    }
+   }
+  },
+  "v0": {
+   "name": "v0",
+   "maker": "Vercel",
+   "url": "https://v0.app",
+   "facts": {
+    "free_price": {
+     "value": "$0",
+     "source": "https://v0.app/docs/pricing",
+     "label": "vercel on the cost of v0 free",
+     "checked": "2026-12-29",
+     "quote": "Free: No cost.",
+     "from": "best-ai-for-vibe-coding"
+    },
+    "free_messages": {
+     "value": "7 messages a day",
+     "source": "https://v0.app/pricing",
+     "label": "v0 daily message limit on free",
+     "checked": "2026-12-29",
+     "quote": "7 message/day limit",
+     "from": "best-ai-for-vibe-coding"
+    }
+   }
+  },
+  "replit": {
+   "name": "Replit",
+   "maker": "Replit",
+   "url": "https://replit.com",
+   "facts": {
+    "core_month": {
+     "value": "$20 a month",
+     "source": "https://replit.com/blog/pro-plan",
+     "label": "replit on the monthly price of core",
+     "checked": "2026-12-29",
+     "quote": "Core: more features, lower price ($20/month).",
+     "from": "best-ai-for-vibe-coding"
+    },
+    "core_trial": {
+     "value": "3-day free trial",
+     "source": "https://docs.replit.com/billing/plans/starter-plan",
+     "label": "replit core trial for eligible new customers",
+     "checked": "2026-12-29",
+     "quote": "3-day free trial",
+     "from": "best-ai-for-vibe-coding"
+    },
+    "free_mode_reset": {
+     "value": "every 5 hours",
+     "source": "https://docs.replit.com/chat/agent-modes.md",
+     "label": "replit free mode allowance on core and pro",
+     "checked": "2026-12-29",
+     "quote": "an allowance that refreshes every five hours",
+     "from": "best-ai-for-vibe-coding"
+    }
+   }
+  },
+  "wix": {
+   "name": "Wix",
+   "maker": "Wix",
+   "url": "https://www.wix.com",
+   "facts": {
+    "light_month": {
+     "value": "$17",
+     "source": "https://www.wix.com/blog/wix-premium-plans",
+     "label": "wix light monthly rate with annual billing",
+     "checked": "2026-12-29",
+     "quote": "Light costs $17 per month",
+     "from": "best-ai-for-web-design"
+    },
+    "light_year": {
+     "value": "$204",
+     "source": "https://www.wix.com/blog/how-much-is-a-wix-website",
+     "label": "wix light annual plan cost",
+     "checked": "2026-12-29",
+     "quote": "Personal portfolio  | Light  | $204",
+     "from": "best-ai-for-web-design"
+    },
+    "core_month": {
+     "value": "$29 a month billed yearly",
+     "source": "https://www.wix.com/blog/wix-premium-plans",
+     "label": "wix core with annual billing",
+     "checked": "2026-12-29",
+     "quote": "Core costs $29",
+     "from": "best-ai-for-web-design"
+    },
+    "first_domain": {
+     "value": "$0",
+     "source": "https://support.wix.com/en/article/about-your-free-domain-voucher",
+     "label": "wix first-year domain voucher",
+     "checked": "2026-12-29",
+     "quote": "free domain for one year",
+     "from": "best-ai-for-web-design"
+    },
+    "voucher_window": {
+     "value": "two months",
+     "source": "https://support.wix.com/en/article/about-your-free-domain-voucher",
+     "label": "wix domain voucher expiry",
+     "checked": "2026-12-29",
+     "quote": "The voucher is valid for two months",
+     "from": "best-ai-for-web-design"
+    },
+    "com_renewal": {
+     "value": "$21.35 a year",
+     "source": "https://www.wix.com/blog/how-much-is-a-wix-website",
+     "label": "wix published .com renewal rate",
+     "checked": "2026-12-29",
+     "quote": ".com at $21.35 per year",
+     "from": "best-ai-for-web-design"
+    },
+    "free_site": {
+     "value": "a wix address and ads",
+     "source": "https://www.wix.com/blog/wix-premium-plans",
+     "label": "wix free site address and advertising",
+     "checked": "2026-12-29",
+     "quote": "Wix ads and a Wix-branded URL",
+     "from": "best-ai-for-web-design"
+    },
+    "hosting": {
+     "value": "wix hosting only",
+     "source": "https://support.wix.com/en/article/exporting-or-embedding-your-wix-site-elsewhere",
+     "label": "wix site hosting requirement",
+     "checked": "2026-12-29",
+     "quote": "your site must run on Wix’s servers",
+     "from": "best-ai-for-web-design"
+    }
+   }
+  },
+  "framer": {
+   "name": "Framer",
+   "maker": "Framer",
+   "url": "https://www.framer.com",
+   "facts": {
+    "basic": {
+     "value": "$10 a month billed yearly",
+     "source": "https://www.framer.com/pricing",
+     "label": "framer basic with yearly billing",
+     "checked": "2026-12-29",
+     "quote": "Creative personal sites\n\n$10",
+     "from": "best-ai-for-web-design"
+    },
+    "free_credits": {
+     "value": "500 ai credits a month",
+     "source": "https://www.framer.com/pricing",
+     "label": "framer free plan ai allowance",
+     "checked": "2026-12-29",
+     "quote": "500 AI credits / month",
+     "from": "best-ai-for-web-design"
+    }
+   }
+  },
+  "hostinger": {
+   "name": "Hostinger AI Builder",
+   "maker": "Hostinger",
+   "url": "https://www.hostinger.com/ai-builder",
+   "facts": {
+    "premium_upfront": {
+     "value": "$143.52 upfront for 48 months",
+     "source": "https://www.hostinger.com/ai-builder/pricing",
+     "label": "hostinger premium introductory payment",
+     "checked": "2026-12-29",
+     "quote": "Today you pay $143.52 for 48 months.",
+     "from": "best-ai-for-web-design"
+    },
+    "premium_renewal": {
+     "value": "$10.99 a month for 12 months",
+     "source": "https://www.hostinger.com/ai-builder/pricing",
+     "label": "hostinger premium renewal after the introductory term",
+     "checked": "2026-12-29",
+     "quote": "Renews at $10.99/mo for 12 months.",
+     "from": "best-ai-for-web-design"
+    },
+    "trial": {
+     "value": "7-day preview",
+     "source": "https://www.hostinger.com/support/11131062-hostinger-ai-builder-how-to-try-it-for-free/",
+     "label": "hostinger ai builder trial duration",
+     "checked": "2026-12-29",
+     "quote": "The trial lasts 7 days.",
+     "from": "best-ai-for-web-design"
+    },
+    "download": {
+     "value": "the site owner",
+     "source": "https://www.hostinger.com/support/10771345-hostinger-ai-builder-agentic-mode-how-to-export-code/",
+     "label": "hostinger project download permission",
+     "checked": "2026-12-29",
+     "quote": "Only the website owner can download the project.",
+     "from": "best-ai-for-web-design"
+    },
+    "mode_copy": {
+     "value": "another website on your plan",
+     "source": "https://www.hostinger.com/support/hostinger-ai-builder-how-to-switch-to-agentic-mode/",
+     "label": "hostinger site allowance when switching editing modes",
+     "checked": "2026-12-29",
+     "quote": "counted as an additional website on your plan",
+     "from": "best-ai-for-web-design"
+    }
+   }
+  },
+  "vercel": {
+   "name": "Vercel",
+   "maker": "Vercel",
+   "url": "https://vercel.com",
+   "facts": {
+    "pro_fee": {
+     "value": "$20 a month",
+     "source": "https://vercel.com/docs/plans/pro-plan",
+     "label": "vercel pro hosting platform fee",
+     "checked": "2026-12-29",
+     "quote": "$20/month Pro platform fee",
+     "from": "best-ai-for-web-design"
+    },
+    "hobby_use": {
+     "value": "personal or non-commercial use",
+     "source": "https://vercel.com/legal/terms",
+     "label": "vercel hobby permitted use",
+     "checked": "2026-12-29",
+     "quote": "under a Hobby plan for your personal or non-commercial use",
+     "from": "best-ai-for-web-design"
+    }
+   }
+  },
+  "anthropic-benchmarks": {
+   "name": "Anthropic coding benchmarks",
+   "maker": "Anthropic",
+   "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+   "facts": {
+    "publication_date": {
+     "value": "21 december 2026",
+     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+     "label": "anthropic's publication date for its coding comparison",
+     "checked": "2026-12-29",
+     "quote": "Dec 21, 2026",
+     "from": "best-ai-for-programming"
+    },
+    "terminal_version": {
+     "value": "terminal-bench 4.1",
+     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+     "label": "the terminal-bench edition in anthropic's comparison",
+     "checked": "2026-12-29",
+     "quote": "Agentic coding Terminal-Bench 4.1",
+     "from": "best-ai-for-programming"
+    },
+    "opus": {
+     "value": "claude opus 5.6",
+     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+     "label": "opus version in anthropic's coding comparison",
+     "checked": "2026-12-29",
+     "quote": "Claude Opus 5.6",
+     "from": "best-ai-for-programming"
+    },
+    "sonnet": {
+     "value": "claude sonnet 5.6",
+     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+     "label": "sonnet version in anthropic's coding comparison",
+     "checked": "2026-12-29",
+     "quote": "Claude Sonnet 5.6",
+     "from": "best-ai-for-programming"
+    },
+    "astra": {
+     "value": "gpt-6.3 astra",
+     "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+     "label": "openai model in anthropic's coding comparison",
+     "checked": "2026-12-29",
+     "quote": "GPT-6.3 Astra",
+     "from": "best-ai-for-programming"
+    }
+   }
+  },
   "fin": {
    "name": "Fin",
    "maker": "Intercom",
@@ -5824,19 +5746,26 @@
     }
    }
   },
+  "helpscout-envoy": {
+   "name": "Help Scout Envoy",
+   "maker": "Help Scout",
+   "url": "https://www.helpscout.com/envoy/",
+   "facts": {
+    "resolution": {
+     "value": "$0.75 per resolution",
+     "source": "https://www.helpscout.com/pricing/",
+     "label": "help scout envoy pay-as-you-go resolution price",
+     "checked": "2026-12-29",
+     "quote": "$0.75 per resolution",
+     "from": "ai-customer-service-agent"
+    }
+   }
+  },
   "zendesk-ai-agents": {
    "name": "Zendesk AI agents",
    "maker": "Zendesk",
    "url": "https://www.zendesk.com",
    "facts": {
-    "included": {
-     "value": "5 or 10 included resolutions per agent a month, depending on plan",
-     "source": "https://www.zendesk.com/pricing/",
-     "label": "zendesk pricing table for included automated resolutions by plan",
-     "checked": "2026-12-29",
-     "quote": "5 ARs per agent/month 5 ARs per agent/month 10 ARs per agent/month",
-     "from": "ai-customer-service-agent"
-    },
     "payg": {
      "value": "$2.00 per pay-as-you-go resolution",
      "source": "https://www.zendesk.com/pricing/",
@@ -5851,6 +5780,14 @@
      "label": "zendesk's review window for messaging and email",
      "checked": "2026-12-29",
      "quote": "72 hours after the first message or email in the conversation",
+     "from": "ai-customer-service-agent"
+    },
+    "tier_allowance": {
+     "value": "$2 to $10 per agent seat a month, depending on plan",
+     "source": "https://support.zendesk.com/hc/en-us/articles/10479587390106-Managing-resolution-allowances",
+     "label": "zendesk's included allowance on tiered plans",
+     "checked": "2026-12-29",
+     "quote": "Growth $5 per agent seat, per month",
      "from": "ai-customer-service-agent"
     }
    }
@@ -5878,10 +5815,10 @@
     },
     "platform": {
      "value": "shopify stores only",
-     "source": "https://www.gorgias.com/llm-info",
+     "source": "https://docs.gorgias.com/en-US/connect-shopify-to-gorgias-81814",
      "label": "gorgias ai agent store platform requirement",
      "checked": "2026-12-29",
-     "quote": "only for Shopify stores",
+     "quote": "Connecting a Shopify store is required to use AI Agent in your helpdesk.",
      "from": "ai-customer-service-agent"
     },
     "window": {
@@ -5914,6 +5851,170 @@
      "checked": "2026-12-29",
      "quote": "50 AI + human conversations",
      "from": "ai-customer-service-agent"
+    },
+    "growth_conversations": {
+     "value": "up to 1,000 conversations a month",
+     "source": "https://www.tidio.com/pricing/",
+     "label": "tidio growth maximum monthly conversation quota shared by lyro and staff",
+     "checked": "2026-12-29",
+     "quote": "Up to 1,000 conversations for Lyro and your team",
+     "from": "ai-customer-service-agent"
+    }
+   }
+  },
+  "agentforce-service": {
+   "name": "Salesforce Help Agent",
+   "maker": "Salesforce",
+   "url": "https://www.salesforce.com/agentforce/pricing/",
+   "facts": {
+    "help_agent_resolution": {
+     "value": "$2",
+     "source": "https://www.salesforce.com/agentforce/pricing/",
+     "label": "salesforce: help agent price per resolution",
+     "checked": "2026-12-29",
+     "quote": "Help Agent Resolutions $ 2",
+     "from": "ai-customer-service-agent"
+    }
+   }
+  },
+  "rosie": {
+   "name": "Rosie",
+   "maker": "Rosie",
+   "url": "https://heyrosie.com",
+   "facts": {
+    "scale": {
+     "value": "$149 a month for 1,000 minutes",
+     "source": "https://heyrosie.com/pricing",
+     "label": "rosie on the monthly price and minutes included with scale",
+     "checked": "2026-12-29",
+     "quote": "1,000 minutes per month",
+     "from": "ai-voice-agent-for-business"
+    },
+    "rounding": {
+     "value": "the next whole minute",
+     "source": "https://heyrosie.com/legal/terms",
+     "label": "rosie on how it rounds call duration",
+     "checked": "2026-12-29",
+     "quote": "next 60-second mark",
+     "from": "ai-voice-agent-for-business"
+    },
+    "upgrade_period": {
+     "value": "at least the next two billing periods",
+     "source": "https://heyrosie.com/legal/terms",
+     "label": "rosie on how long higher subscription fees apply",
+     "checked": "2026-12-29",
+     "quote": "at least the subsequent two consecutive billing periods",
+     "from": "ai-voice-agent-for-business"
+    },
+    "minimum_age": {
+     "value": "18 or older",
+     "source": "https://heyrosie.com/legal/terms",
+     "label": "rosie subscriber eligibility",
+     "checked": "2026-12-29",
+     "quote": "18 years of age",
+     "from": "ai-voice-agent-for-business"
+    },
+    "caller_minimum_age": {
+     "value": "16 or older",
+     "source": "https://heyrosie.com/legal/terms",
+     "label": "rosie minimum age for callers who interact with the receptionist",
+     "checked": "2026-12-29",
+     "quote": "Callers who are at least 16 years old",
+     "from": "ai-voice-agent-for-business"
+    },
+    "countries": {
+     "value": "the us and canada",
+     "source": "https://heyrosie.com/legal/terms",
+     "label": "rosie geographic restrictions for subscribers and callers",
+     "checked": "2026-12-29",
+     "quote": "United States and Canada only",
+     "from": "ai-voice-agent-for-business"
+    }
+   }
+  },
+  "quo": {
+   "name": "Quo",
+   "maker": "Quo",
+   "url": "https://www.quo.com",
+   "facts": {
+    "starter": {
+     "value": "$19 per user per month",
+     "source": "https://www.quo.com/pricing",
+     "label": "quo starter with monthly billing",
+     "checked": "2026-12-29",
+     "quote": "$19 per user per month",
+     "from": "ai-voice-agent-for-business"
+    },
+    "business": {
+     "value": "$33 per user per month",
+     "source": "https://www.quo.com/pricing",
+     "label": "quo business with monthly billing",
+     "checked": "2026-12-29",
+     "quote": "$33 per user per month",
+     "from": "ai-voice-agent-for-business"
+    },
+    "sona_tier_4": {
+     "value": "$99 a month for 25,000 credits",
+     "source": "https://support.quo.com/core-concepts/ai-automations/sona/sona-pricing",
+     "label": "quo sona tier 4 monthly credit bundle",
+     "checked": "2026-12-29",
+     "quote": "Tier 4 ($99/month): 25,000 credits → ~250 calls",
+     "from": "ai-voice-agent-for-business"
+    },
+    "sona_inbound": {
+     "value": "100 credits per answered call",
+     "source": "https://support.quo.com/core-concepts/ai-automations/sona/sona-pricing",
+     "label": "quo sona inbound call usage",
+     "checked": "2026-12-29",
+     "quote": "Sona uses 100 credits per call.",
+     "from": "ai-voice-agent-for-business"
+    },
+    "sona_extra": {
+     "value": "$0.55 per extra call",
+     "source": "https://support.quo.com/core-concepts/ai-automations/sona/sona-pricing",
+     "label": "quo sona tier 4 inbound overage rate",
+     "checked": "2026-12-29",
+     "quote": "Tier 4  | $0.55",
+     "from": "ai-voice-agent-for-business"
+    },
+    "registration": {
+     "value": "$19.50 upfront",
+     "source": "https://support.quo.com/getting-started/carrier-registration/carrier-registration",
+     "label": "quo us local number messaging registration fee",
+     "checked": "2026-12-29",
+     "quote": "One-time fee: $19.50",
+     "from": "ai-voice-agent-for-business"
+    },
+    "sole_proprietor": {
+     "value": "$2 a month",
+     "source": "https://support.quo.com/getting-started/carrier-registration/carrier-registration",
+     "label": "quo monthly messaging registration fee for a sole proprietor without an ein",
+     "checked": "2026-12-29",
+     "quote": "Monthly fee: $2 per month",
+     "from": "ai-voice-agent-for-business"
+    },
+    "baa_plans": {
+     "value": "business or scale",
+     "source": "https://support.quo.com/getting-started/introduction",
+     "label": "quo plans eligible for a business associate agreement",
+     "checked": "2026-12-29",
+     "quote": "Customers on our Business and Scale plans get:",
+     "from": "ai-voice-agent-for-business"
+    }
+   }
+  },
+  "smith-ai": {
+   "name": "Smith.ai",
+   "maker": "Smith.ai",
+   "url": "https://smith.ai",
+   "facts": {
+    "basic": {
+     "value": "$50 a month for 25 calls and $3.00 for each extra call",
+     "source": "https://smith.ai/ai-receptionist",
+     "label": "smith.ai: ai receptionist basic plan",
+     "checked": "2026-12-29",
+     "quote": "25 calls/mo ($3.00/call after that)",
+     "from": "ai-voice-agent-for-business"
     }
    }
   }

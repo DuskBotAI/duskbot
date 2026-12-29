@@ -815,5 +815,7 @@
  "for--project-managers": "95137dccbe0477ac",
  "for--sales": "83b0ef0145a3053b",
  "use-cases--data-analysis": "adb6176e49c2b751",
- "vs--grok-bot-vs-cursor": "7ebba5e29903011b"
+ "vs--grok-bot-vs-cursor": "7ebba5e29903011b",
+ "vs--openclaw-vs-chatgpt-agent": "25dba35a58b694e0",
+ "vs--openclaw-vs-zapier": "bf0d0742925c8641"
 }

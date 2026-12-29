@@ -2693,5 +2693,19 @@
   "look": 9,
   "frame": 0,
   "cast": 6
+ },
+ "/vs/openclaw-vs-chatgpt-agent": {
+  "group": "duo",
+  "v": 6,
+  "look": 9,
+  "frame": 3,
+  "cast": 8
+ },
+ "/vs/openclaw-vs-zapier": {
+  "group": "duo",
+  "v": 11,
+  "look": 10,
+  "frame": 3,
+  "cast": 8
  }
 }

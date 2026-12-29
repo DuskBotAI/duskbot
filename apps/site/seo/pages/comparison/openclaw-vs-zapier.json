@@ -1,0 +1,308 @@
+{
+  "path": "/vs/openclaw-vs-zapier",
+  "title": "OpenClaw vs Zapier for Slack alerts and follow-ups",
+  "nav": "openclaw vs zapier",
+  "h1": "openclaw or zapier for a busy slack channel?",
+  "description": "See what 90 repair requests cost in Zapier tasks, which jobs suit OpenClaw on your computer and how to avoid sending the same Slack alert twice.",
+  "keyword": "openclaw vs zapier",
+  "keywords": [
+    "zapier vs openclaw",
+    "openclaw vs zapier agents",
+    "can openclaw replace zapier"
+  ],
+  "tags": [
+    "openclaw",
+    "zapier",
+    "slack",
+    "automation"
+  ],
+  "related": [
+    "/ai-plans/zapier",
+    "/vs/openclaw-vs-n8n",
+    "/guides/openclaw-slack",
+    "/alternatives/zapier-agents",
+    "/ai-plans/openclaw"
+  ],
+  "competitor": {
+    "key": "openclaw",
+    "name": "OpenClaw",
+    "url": "https://openclaw.ai/"
+  },
+  "art": {
+    "label": "OpenClaw / Zapier",
+    "props": [
+      "p-receipt",
+      "s-button"
+    ],
+    "bubble": "post it twice?"
+  },
+  "og_line": "one slack alert can cost more than one task.",
+  "answer": "choose zapier for a slack alert per new google sheets row, with {{plans.zapier.free.tasks}} tasks a month on the free plan.[^1][^2] choose openclaw to answer follow-up questions in slack using files on your computer.[^3][^4] openclaw has no software fee, but you pay for any model usage your plan doesn’t cover.[^5][^6]",
+  "verdict": {
+    "them_title": "use openclaw when",
+    "them": [
+      "someone needs to ask which past repair notes mention the same fault.[^4]",
+      "you want to run the assistant on your hardware and choose which model handles a request.[^3][^6]"
+    ],
+    "dusk_title": "use zapier when",
+    "dusk": [
+      "you can name the exact columns to send to slack when a new row appears.[^1]",
+      "you need to find a failed action in the run history and replay it separately.[^7]"
+    ]
+  },
+  "compare": {
+    "h": "what can i automate on each plan?",
+    "intro": "prices and limits as of 30 december 2026. the zapier figures cover classic zaps. zapier is moving its separate agents product into the zap editor as **AI by Zapier**.[^8]",
+    "cols": [
+      "OpenClaw",
+      "Zapier"
+    ],
+    "rows": [
+      {
+        "label": "starting cost",
+        "cells": [
+          "{{plans.openclaw.own.month}} for the software. add your model and any rented server",
+          "{{plans.zapier.free.month}} for {{plans.zapier.free.tasks}} monthly tasks in two-step zaps"
+        ],
+        "src": [
+          2,
+          5,
+          6
+        ]
+      },
+      {
+        "label": "a repair request",
+        "cells": [
+          "ask in slack for related notes from the workspace",
+          "use a new spreadsheet row to start a zap"
+        ],
+        "src": [
+          1,
+          3,
+          4
+        ]
+      },
+      {
+        "label": "what runs while you’re away",
+        "cells": [
+          "the gateway needs an awake computer or server",
+          "zapier hosts the service in the us"
+        ],
+        "src": [
+          9,
+          10
+        ]
+      },
+      {
+        "label": "how to count the work",
+        "cells": [
+          "model calls and any paid tools",
+          "ordinary app actions count when they succeed. triggers don’t"
+        ],
+        "src": [
+          6,
+          11
+        ]
+      },
+      {
+        "label": "adding ai",
+        "cells": [
+          "connect a model provider or use a local model",
+          "the free plan can preview an ai step but can’t publish it"
+        ],
+        "src": [
+          6,
+          12,
+          13
+        ]
+      },
+      {
+        "label": "a repeat alert",
+        "cells": [
+          "one automatic retry if a scheduled agent turn crashes before delivery. previous tool actions can happen twice",
+          "replaying an entire classic zap runs successful steps again and counts them again"
+        ],
+        "src": [
+          7,
+          14
+        ]
+      },
+      {
+        "label": "what to protect",
+        "cells": [
+          "the files the assistant can read and the chat where it replies",
+          "the spreadsheet columns you pass into a shared channel"
+        ],
+        "src": [
+          1,
+          4,
+          15
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how many tasks do 90 repair requests use?",
+      "md": "**90 slack alerts cost 90 tasks if each row triggers one successful message.** that fits the [zapier free plan](/ai-plans/zapier). start with a new row in google sheets and send a message to a slack channel.[^1][^11]\n\nsay the shop also wants a short fault category on each alert. an **AI by Zapier** step adds its own charge. new steps start on premium. for a plain summary with no tools, consider standard.[^12]\n\n```text\nexample month with 90 new rows and no retries\nslack alone              90 × 1       =  90 tasks\nstandard ai then slack   90 × (1 + 1) = 180 tasks\npremium ai then slack    90 × (5 + 1) = 540 tasks\n```\n\nboth ai versions need a paid plan. professional starts at {{plans.zapier.pro.year_month}} a month billed yearly for {{plans.zapier.pro.tasks}} tasks a month.[^2][^12] if the form already asks for a fault category, use that column and skip the ai step."
+    },
+    {
+      "h": "which part would i give openclaw?",
+      "md": "**i’d ask openclaw to read the repair history after an alert.** the technician needs to know if anyone has fixed a similar leak. the person filling in the form may call it condensation.\n\nstart with a copy of the service notes in the assistant’s workspace. remove names, addresses and access codes. limit tools to reading the files it needs, and use a [private slack conversation](/guides/openclaw-slack).[^3][^4]\n\n```text\nlook for notes on water under the freezer door.\ninclude entries about condensation or a blocked drain.\nshow the date and filename for each match.\nseparate repairs that held from repeat visits.\nif the notes don’t say what happened, leave it unknown.\n```\n\nthat last line matters. a note saying someone ordered a replacement seal tells you little about whether the leak stopped."
+    },
+    {
+      "h": "how do i stop duplicate alerts?",
+      "md": "**give every repair a reference and put it in the alert.** if an action times out, search slack for the reference before you try again.\n\n- **zapier.** open **Zap history**. replay the error if the slack message already went through and a later step failed. **Entire Zap** runs even the successful steps again.[^7]\n- **openclaw.** after a crash, look at run history and the destination chat. a scheduled agent turn that stopped before delivery can retry once, including a tool action that already succeeded.[^14]\n\nuse a private test channel while building the zap. a test action can post a real message even though zapier charges no tasks for the test.[^11]"
+    },
+    {
+      "h": "who keeps the repair notes?",
+      "md": "**zapier stores data in the us. openclaw stores transcripts on the machine running the gateway.**[^10][^15]\n\nzapier automatically opts enterprise customers out of model training. other plans can opt out through its security form.[^10] with openclaw, a remote provider still processes the material you send it. read that provider’s training terms before you share private notes.[^6]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "lanes",
+      "h": "which parts of the repair ticket belong in slack?",
+      "at": "which part would i give openclaw?",
+      "lanes": [
+        {
+          "mood": "go",
+          "h": "send to dispatch",
+          "items": [
+            "repair reference",
+            "equipment type"
+          ]
+        },
+        {
+          "mood": "ask",
+          "h": "review first",
+          "items": [
+            "copied notes",
+            "customer photos"
+          ]
+        },
+        {
+          "mood": "stop",
+          "h": "keep out",
+          "items": [
+            "door code",
+            "private phone number"
+          ]
+        }
+      ]
+    }
+  ],
+  "method": "we used zapier’s classic zap rules and openclaw’s guides. the repair shop is an example. the task count assumes one alert per row and no extra tool calls. it excludes any fees charged by the connected apps.",
+  "faq": [
+    {
+      "q": "can openclaw replace a zap that already works?",
+      "a": "for a predictable row-to-slack alert, i’d keep the zap. use [openclaw](/ai-plans/openclaw) when the reply needs information from your own files. the gateway must stay online for slack to reach it.[^3][^9]"
+    },
+    {
+      "q": "does using my own api key remove zapier task charges?",
+      "a": "no. ai by zapier charges one task for the step and one per successful tool call when you bring your own key. your model provider can also bill you.[^12]"
+    },
+    {
+      "q": "what if i want a report in a private bot chat instead?",
+      "a": "we make dusk bot, a desktop app for running ai bots. ask for a routine that reads a folder of repair notes every friday. the report goes to the bot’s chat. on a laptop the routine stops during sleep.[^16][^17] work use requires a license.[^18]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "zapier for google sheets and slack",
+      "url": "https://zapier.com/apps/google-sheets/integrations/slack",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "zapier plans and task allowances",
+      "url": "https://zapier.com/pricing",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw gateway and chat channels",
+      "url": "https://docs.openclaw.ai/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw file and messaging tools",
+      "url": "https://docs.openclaw.ai/tools",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw foundation and fees",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw model and tool costs",
+      "url": "https://docs.openclaw.ai/reference/api-usage-costs",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "zapier on replaying classic zaps",
+      "url": "https://help.zapier.com/hc/en-us/articles/8496241726989-Replay-Classic-Zap-runs",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "zapier on the move from agents",
+      "url": "https://help.zapier.com/hc/en-us/articles/47402591569805-Migrating-from-Agents-to-AI-by-Zapier",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw on laptop sleep and hosting",
+      "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "zapier storage and training controls",
+      "url": "https://zapier.com/security-compliance",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "how zapier counts tasks",
+      "url": "https://help.zapier.com/hc/en-us/articles/8496196837261-How-is-task-usage-measured-in-Zapier",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "ai by zapier model charges and tool calls",
+      "url": "https://help.zapier.com/hc/en-us/articles/46425475442829-AI-by-Zapier-model-tier-pricing",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw on local models",
+      "url": "https://docs.openclaw.ai/providers/ollama",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw on recovery after a restart",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/how-it-works",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw on transcript storage",
+      "url": "https://docs.openclaw.ai/gateway/security/secrets-and-storage",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot and files",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "dusk bot routines",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "dusk bot license",
+      "url": "/docs/faq"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "connectors": [],
+  "type": "comparison"
+}

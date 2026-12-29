@@ -4542,6 +4542,12 @@
   "hash": "fae6f6e4b236a4d7"
  },
  {
+  "id": "vs--openclaw-vs-chatgpt-agent",
+  "seo": "/vs/openclaw-vs-chatgpt-agent",
+  "alt": "openclaw vs chatgpt agent: a purple pixel bot beside tiles saying OpenClaw and ChatGPT, on a hill under a blue pixel sky",
+  "hash": "25dba35a58b694e0"
+ },
+ {
   "id": "vs--openclaw-vs-claude",
   "seo": "/vs/openclaw-vs-claude",
   "alt": "openclaw vs claude: an orange pixel bot beside tiles saying OpenClaw and Claude, on a hill under a blue pixel sky",
@@ -4594,6 +4600,12 @@
   "seo": "/vs/openclaw-vs-perplexity-computer",
   "alt": "openclaw vs perplexity computer: a pink pixel bot beside tiles saying OpenClaw and Perplexity, on a hill under a blue pixel sky",
   "hash": "6acc12fc47d4767e"
+ },
+ {
+  "id": "vs--openclaw-vs-zapier",
+  "seo": "/vs/openclaw-vs-zapier",
+  "alt": "openclaw vs zapier: a blue pixel bot beside tiles saying OpenClaw and Zapier, on a hill under a blue pixel sky",
+  "hash": "bf0d0742925c8641"
  },
  {
   "id": "vs--opencode-vs-cursor",

@@ -39,7 +39,7 @@ file chat means you can ask about an upload. **unverified** means the maker's pa
 | recall [6] | chat with saved material | plus costs 10 dollars monthly, billed yearly | unverified | reads saved summaries aloud | chat and listen mode need plus |
 | perplexity projects [2] | store up to 10,000 files per project | from $0 [21] | unverified | unverified | 5 gb total |
 | chatgpt projects [7] | file chat and writing in canvas | from $0 [22] | unverified | live voice, podcasts unverified | 5 files and 5 collaborators on the free plan |
-| claude projects [8] | let colleagues question a draft | from $0 for up to 5 projects. sharing needs team, $25 per standard seat monthly, at least 2 seats [23] [23] | unverified | unverified | the beta lacks sharing |
+| claude projects [8] | let colleagues question a draft | from $0 for up to 5 projects. sharing needs team, $25 per standard seat monthly, at least 2 seats [23] | unverified | unverified | the beta lacks sharing |
 | notion [9] | write a wiki you can export | free plan with an ai trial | unverified | unverified | 5 mb per file, 512 mb total. the block limit stops new blocks |
 
 ## which open source notebooklm alternative keeps files on my computer?

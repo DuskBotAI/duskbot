@@ -16,7 +16,7 @@ your personal bots share one cloud computer, including files and logins. [20] us
 
 **auto review is on by default.** a second model can let a risky action run, ask you or block it. [2] it skips memory updates and most settings changes. [22]
 
-members can turn **Auto-review** off unless an enterprise admin enables **Enforce Auto-review**. [22] [22] without enforcement, team bots skip **Auto-review** in slack channels and group chats. [22]
+members can turn **Auto-review** off unless an enterprise admin enables **Enforce Auto-review**. [22] without enforcement, team bots skip **Auto-review** in slack channels and group chats. [22]
 
 the email examples cover the built-in `mail.grokbot.com` address. on teams, **Agent Email** is off by default. [3]
 

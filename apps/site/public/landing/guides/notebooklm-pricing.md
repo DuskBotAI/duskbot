@@ -34,7 +34,7 @@ a library of 100 notebooks can fit on free if each stays within its source limit
 
 say you need to compare 100 papers, each a separate source. plus is the cheapest personal plan that fits them together. [2] [4] for 101 separate papers in one notebook, pro is the cheapest personal plan that fits. [2] [4]
 
-if a single upload fails, check its size before upgrading. google allows up to 500,000 words per source or 200 mb for uploaded files. [10] [10]
+if a single upload fails, check its size before upgrading. google allows up to 500,000 words per source or 200 mb for uploaded files. [10]
 
 **notes get their own allowance.** free, plus and pro each let you use 500 notes as sources per notebook. [2] both ultra plans raise that to 600. [2]
 

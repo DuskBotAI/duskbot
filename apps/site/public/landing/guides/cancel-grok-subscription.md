@@ -36,7 +36,7 @@ see also: [cancel chatgpt](https://dusk.bot/guides/cancel-chatgpt-subscription)
 
 **cancel before the trial ends, or it renews at the normal price.** [10]
 
-the us [grok premium referral trial](https://dusk.bot/guides/grok-free-trial) lasts two weeks. [20] [20] grok sends a reminder 7 days before your first charge. [20] if you signed up on grok.com, open [your billing dashboard](https://grok.com/dashboard/billing) when that reminder arrives. [2]
+the us [grok premium referral trial](https://dusk.bot/guides/grok-free-trial) lasts two weeks. [20] grok sends a reminder 7 days before your first charge. [20] if you signed up on grok.com, open [your billing dashboard](https://grok.com/dashboard/billing) when that reminder arrives. [2]
 
 don't leave it to the last day. the subscription terms ask for 24 hours notice before a period ends. [10] don't cancel on day one either, unless you're finished with it. the trial and your premium access end the moment you cancel, and you aren't charged. [18]
 

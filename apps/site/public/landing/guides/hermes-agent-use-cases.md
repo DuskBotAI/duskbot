@@ -80,7 +80,7 @@ ask hermes to use `tool_search` to list gmail's send tools without calling them.
 hermes approvals test --tool '<tool>' --args '{}'
 ```
 
-look for `ask`. the test sends nothing. if you see `allow`, add that exact tool name under `approvals.tools` with the value `ask` and test again before continuing. [24] [24]
+look for `ask`. the test sends nothing. if you see `allow`, add that exact tool name under `approvals.tools` with the value `ask` and test again before continuing. [24]
 
 the memory tool writes immediately by default. [25] type `/memory approval on` to review new entries first. [14]
 

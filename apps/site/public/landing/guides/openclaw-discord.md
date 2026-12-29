@@ -6,7 +6,7 @@ url: https://dusk.bot/guides/openclaw-discord
 
 # how do i set up an openclaw discord bot?
 
-install the openclaw discord plugin, create a bot and enable **Message Content Intent** for ordinary server messages. [21] [21]
+install the openclaw discord plugin, create a bot and enable **Message Content Intent** for ordinary server messages. [21]
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/openclaw-discord#how-made)
 
@@ -178,7 +178,7 @@ each server channel has its own session. openclaw loads `MEMORY.md` automaticall
 
 ### does discord need to approve message content intent?
 
-below 10,000 users you can turn it on in the portal. at 10,000, discord requires review for continued access. it counts unique people with access across all servers where you installed the app. you have 90 days to apply. [15] [15]
+below 10,000 users you can turn it on in the portal. at 10,000, discord requires review for continued access. it counts unique people with access across all servers where you installed the app. you have 90 days to apply. [15]
 
 ### where can i join the official openclaw discord server?
 

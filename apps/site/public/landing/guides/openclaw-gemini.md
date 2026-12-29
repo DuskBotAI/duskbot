@@ -6,7 +6,7 @@ url: https://dusk.bot/guides/openclaw-gemini
 
 # how do i use gemini in openclaw?
 
-get a gemini api key in google ai studio. [1] for carbon on a paid project, run `openclaw onboard --auth-choice gemini-api-key`. [20] [20]
+get a gemini api key in google ai studio. [1] for carbon on a paid project, run `openclaw onboard --auth-choice gemini-api-key`. [20]
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/openclaw-gemini#how-made)
 
@@ -180,7 +180,7 @@ that can happen when your browser and gateway run on different computers. copy t
 
 ### why does openclaw say my gemini model is not allowed?
 
-a nonempty `agents.defaults.modelPolicy.allow` limits which models you can select. add the exact gemini model name to that list or choose a permitted model. an empty or missing list allows any model, so clearing it removes the restriction for other providers too. [27] [27]
+a nonempty `agents.defaults.modelPolicy.allow` limits which models you can select. add the exact gemini model name to that list or choose a permitted model. an empty or missing list allows any model, so clearing it removes the restriction for other providers too. [27]
 
 ## sources
 

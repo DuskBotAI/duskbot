@@ -16,7 +16,7 @@ run `npm prefix -g` to find it. look for `openclaw` inside `bin` on macos or lin
 
 the default macos, linux and windows installers use global npm. [3] the prefix tells you where to look. finding the file there tells you which fix to try first. even if npm reported success, look back for a warning about blocked scripts. [1] [5]
 
-**chose git in the installer?** skip the npm prefix. look for `~/.local/bin/openclaw` on macos or linux, or `%USERPROFILE%\.local\bin\openclaw.cmd` on windows. [18] [18]
+**chose git in the installer?** skip the npm prefix. look for `~/.local/bin/openclaw` on macos or linux, or `%USERPROFILE%\.local\bin\openclaw.cmd` on windows. [18]
 
 | what you see | where to look | what to fix first |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ export PATH="$(npm prefix -g)/bin:$PATH"
 openclaw --version
 ```
 
-**a version appears.** copy only the `export` line into your shell's startup file. use `${ZDOTDIR:-$HOME}/.zshrc` for zsh or `~/.bashrc` for bash. open a new terminal or run `rehash` in zsh or `hash -r` in bash. [17] [17] then run `openclaw --version` again. [1] [4]
+**a version appears.** copy only the `export` line into your shell's startup file. use `${ZDOTDIR:-$HOME}/.zshrc` for zsh or `~/.bashrc` for bash. open a new terminal or run `rehash` in zsh or `hash -r` in bash. [17] then run `openclaw --version` again. [1] [4]
 
 **still missing.** run `echo "$PATH"` and look for the prefix with `/bin` at the end. if it's already there, go back to the install output. [1] [4]
 
@@ -95,7 +95,7 @@ node -v
 npm -v
 ```
 
-openclaw accepts node 24 starting at 24.16.0 and node 26 starting at 26.1.0. node 22, 23 and 25 are unsupported. [17] [17]
+openclaw accepts node 24 starting at 24.16.0 and node 26 starting at 26.1.0. node 22, 23 and 25 are unsupported. [17]
 
 avoid node 26 releases before 26.15.1. a critical `JSON.parse` flaw can let a remote attacker crash the process or run code. [17] [7]
 

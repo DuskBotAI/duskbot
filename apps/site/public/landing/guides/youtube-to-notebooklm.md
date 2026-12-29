@@ -29,7 +29,7 @@ open the link on youtube first. if the address is valid, look at the upload date
 **start on youtube, even if you found the lecture on a course website.** importing the course page brings in its text and skips the embedded video. [1]
 
 1. copy the address of the video. on your computer, open [notebook.google](https://notebook.google) and create a notebook or open one you own. [1]
-2. on the left, select **add sources**. paste the video address as a youtube url. [1] [1]
+2. on the left, select **add sources**. paste the video address as a youtube url. [1]
 3. open the new source in the viewer on the left. the **source guide** has a summary of the whole video. [1]
 
 **on iphone or android**, open gemini notebook and tap **create new** if you need a notebook. [8] open the video in youtube, tap **share**, select **gemini notebook** and choose your existing notebook. [8]

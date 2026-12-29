@@ -160,7 +160,7 @@ look for `true` and a list containing `"nous"`. if you see `false`, the gateway 
 
 ## can i use hermes desktop instead?
 
-**yes. the native app uses the same agent, chats and settings.** the mac package needs apple silicon and macos 13 or later. the windows package needs windows 11 22h2 or later. [14] [14] on linux, run `hermes desktop` after a source install. [2] [8]
+**yes. the native app uses the same agent, chats and settings.** the mac package needs apple silicon and macos 13 or later. the windows package needs windows 11 22h2 or later. [14] on linux, run `hermes desktop` after a source install. [2] [8]
 
 to connect to your [hermes server](https://dusk.bot/guides/hermes-agent-vps), open **Settings → Machines → Saved connections → Add connection → Remote machine**. enter a unique **Name** and paste the https address into **Machine URL**. change **Authentication** from **Session token** to **Sign in**. [7]
 

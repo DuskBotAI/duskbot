@@ -14,7 +14,7 @@ use deepseek flash for cheaper summaries only if the middle of your chat may go 
 
 ## which model fits my work and what does it cost?
 
-**deepseek flash costs the least here, even at peak rates.** [21] [21]
+**deepseek flash costs the least here, even at peak rates.** [21]
 
 these are direct api rates in us dollars per million tokens on 28 december 2026. the last column prices a day with the coding session in the hermes guide. that’s 100,000 uncached input tokens and 20,000 output tokens, before side jobs and cache writes. [1]
 
@@ -185,7 +185,7 @@ yes, if your account lists it. run `hermes model` and choose **ChatGPT or Codex 
 
 hermes saves messages and tool results in `~/.hermes/state.db` on the host machine. [13] openai doesn’t train on api data by default. [14] for client files, keep chat and summaries local and leave cloud fallbacks off. [1] [9]
 
-deepseek stores data in china. its privacy policy lets it train on your chats unless you opt out. [20] [20] kimi stores data in mainland china and may train on de-identified chats. email its support to opt out. [39] [39]
+deepseek stores data in china. its privacy policy lets it train on your chats unless you opt out. [20] kimi stores data in mainland china and may train on de-identified chats. email its support to opt out. [39]
 
 ## sources
 

@@ -87,13 +87,13 @@ the github actions guide covers opencode v1. a scheduled workflow requires a `pr
 2. type `@` and select the test file. use a range like `@src/auth.ts#20-45` to narrow it down. [12]
 3. ask opencode to use **Explore** to trace the code the test calls. [9]
 
-**Explore** reports back from a separate session. a subagent has its own permissions and can have more access than its parent. [9] [9]
+**Explore** reports back from a separate session. a subagent has its own permissions and can have more access than its parent. [9]
 
 to work in a separate git worktree, press **Ctrl+O**, then **Right** on the project. press **Ctrl+N** to create it. [12] choose [hermes kanban](https://dusk.bot/guides/hermes-agent-kanban) for tasks that need to survive restarts or wait for a reviewer. [8]
 
 ## can opencode edit files outside my project without asking?
 
-**yes. opencode v2 allows outside edits and shell commands by default in `build` mode. [11] [11]**
+**yes. opencode v2 allows outside edits and shell commands by default in `build` mode. [11]**
 
 the read tool asks before opening `.env` or `.env.` files and allows `.env.example` files. **Plan** blocks ordinary edits through file tools. shell commands still have your file and network access. [11]
 
@@ -108,7 +108,7 @@ to get a prompt for outside access and shell commands, add these rules to your p
 }
 ```
 
-keep both rules. opencode can't always tell which folders a shell command will touch. choose **Allow once** to approve only the pending request. [11] [11]
+keep both rules. opencode can't always tell which folders a shell command will touch. choose **Allow once** to approve only the pending request. [11]
 
 in hermes, a separate model call reviews risky local commands in the default `smart` mode. [29] by default, scheduled jobs block commands that need human approval. they can still push to branches other than `main` or `master` if they have access. [10] [30]
 
@@ -119,7 +119,7 @@ in hermes, a separate model call reviews risky local commands in the default `sm
 with ollama running, use `ollama list` to find a model you've downloaded. pick one with tool support for file edits. [24] [6]
 
 - in a terminal, run `hermes model` and choose **Custom endpoint (self-hosted / VLLM / etc.)**. enter `http://localhost:11434/v1` as the address. skip the key, leave api mode blank for automatic detection and enter the model name. [6]
-- in opencode, run `/models` to find it. opencode lists only ollama models that report the `completion` capability. [7] [7]
+- in opencode, run `/models` to find it. opencode lists only ollama models that report the `completion` capability. [7]
 
 if opencode lists it but hermes refuses to start, look at the `CONTEXT` column in `ollama ps` while the model is loaded. hermes needs at least 64,000 tokens for tool use. [6] [31]
 

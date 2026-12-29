@@ -64,7 +64,7 @@ if your computer goes to sleep, avoid sending the same task again. telegram queu
 
 **you can quit hermes desktop. keep the computer awake with the gateway and tunnel running.** [16] [1]
 
-the mac bundle needs apple silicon and macos 13 or later. the windows bundle needs windows 11 22h2 or later. [17] [17] when setup offers to share metrics with nous, **No thanks** keeps collection and sending off. [9]
+the mac bundle needs apple silicon and macos 13 or later. the windows bundle needs windows 11 22h2 or later. [17] when setup offers to share metrics with nous, **No thanks** keeps collection and sending off. [9]
 
 update in desktop, through the microsoft store for store installs, or with `hermes update` for source installs. [10] get a reply locally first. use `hermes model` to choose your [model provider](https://dusk.bot/guides/best-model-for-hermes-agent) if needed. [18]
 

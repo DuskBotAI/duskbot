@@ -14,7 +14,7 @@ on the web, open **all settings → account → your subscription → manage**. 
 
 ## where do i cancel my perplexity subscription?
 
-can't remember where you paid? web invoices appear under **your subscription → manage → invoice history**. [2] used apple pay or google pay on perplexity's website? look there first. [2] [2] apple and google keep purchase records in their stores. [2]
+can't remember where you paid? web invoices appear under **your subscription → manage → invoice history**. [2] used apple pay or google pay on perplexity's website? look there first. [2] apple and google keep purchase records in their stores. [2]
 
 | where you paid | open | how to stop renewal |
 | --- | --- | --- |
@@ -88,7 +88,7 @@ the first two rows ask you to cancel within that time. name your country in the 
 
 **your account returns to the [free plan](https://dusk.bot/guides/is-perplexity-free) when the current billing cycle ends.** [2]
 
-basic searches still work. [9] you get 3 pro searches a day and 1 research query a month. [9] [9]
+basic searches still work. [9] you get 3 pro searches a day and 1 research query a month. [9]
 
 for new search uploads, the file size limit drops from 50 mb to 25 mb. [10] free accounts can use past searches for memory, while saved memories require a paid plan. [11]
 

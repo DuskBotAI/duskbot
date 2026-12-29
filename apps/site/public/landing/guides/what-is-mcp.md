@@ -32,6 +32,8 @@ if you need a server, read its available tools. does it read the folder you need
 
 reading a folder and changing a workspace are different jobs. keep that distinction in your request.
 
+know which app you want to reach? the mcp servers list has the address, the sign-in and a safe first question for each one.
+
 ## the two routes in dusk bot
 
 **for a supported app, start in connected apps.** dusk uses composio there. sign in and choose which bots may use the app, with read-only or read-and-write access. [4]

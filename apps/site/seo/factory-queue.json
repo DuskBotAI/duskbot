@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 422,
+ "ready": 423,
  "pages": [
   {
    "order": 1,
@@ -10135,7 +10135,27 @@
    "facts": [],
    "written": true,
    "reviewed": "2026-12-30"
+  },
+  {
+   "order": 425,
+   "page": "/use-cases/contract-renewal-tracker",
+   "type": "use-case",
+   "record": "seo/pages/use-case/contract-renewal-tracker.json",
+   "cluster": "agents by job",
+   "search": "contract renewal tracker",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "contract renewal spreadsheet template",
+    "track contract notice periods",
+    "ai contract renewal reminders"
+   ],
+   "must_have": "Copy a spreadsheet template and a reminder prompt. Keep notice periods, confirmed deadlines and renewal dates separate, with a source for each entry.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
   }
  ],
- "written": 423
+ "written": 424
 }

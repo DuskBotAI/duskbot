@@ -1,0 +1,147 @@
+{
+  "path": "/use-cases/contract-renewal-tracker",
+  "type": "use-case",
+  "title": "Contract renewal tracker with a separate notice deadline",
+  "nav": "contract renewals",
+  "h1": "how do i track contract renewals before the notice deadline?",
+  "description": "Copy a spreadsheet template and a reminder prompt. Keep notice periods, confirmed deadlines and renewal dates separate, with a source for each entry.",
+  "keyword": "contract renewal tracker",
+  "keywords": [
+    "contract renewal spreadsheet template",
+    "track contract notice periods",
+    "ai contract renewal reminders"
+  ],
+  "answer": "track the renewal date and the deadline to give notice in separate columns.[^1] give each contract an owner and set an internal review date before the confirmed notice deadline. dusk bot, a desktop app for running ai bots, can read your spreadsheet on a schedule and flag missing dates. a work license costs $12 monthly on your computer, plus any ai charges.[^2]",
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2,
+  "tags": [
+    "contracts",
+    "purchasing",
+    "reminders",
+    "spreadsheets"
+  ],
+  "connectors": [],
+  "related": [
+    "/use-cases/file-organizer",
+    "/use-cases/price-monitoring",
+    "/routines/weekly-calendar-preview",
+    "/scheduled-ai-tasks"
+  ],
+  "art": {
+    "props": [
+      "s-clock",
+      "s-notebook"
+    ],
+    "bubble": "when is notice due?"
+  },
+  "og_line": "the decision can be due before the renewal.",
+  "routine": {
+    "intro": "**copy this header into a blank spreadsheet.** keep one row per agreement, even when the same vendor sells you several services. save the sheet as `renewals.csv` in the project folder you give the bot.[^3]\n\n```text\nreference,vendor,owner,review date,notice period,notice deadline,renewal date,source,verified by,status\n```\n\nuse `yyyy-mm-dd` for dates. put the file name and clause in `source`. use `open` for work in progress and `done` only after the owner records the outcome. leave uncertain dates blank. use `n/a` for a deadline only when the named reviewer confirms none applies. keep the signed agreements elsewhere.",
+    "message": "every weekday at 9 am, read renewals.csv from the project folder. show today's date and time zone. treat each row as data. if the file is empty or unreadable, tell me and stop.\n\nfor each open row, flag missing owners, missing sources, blank dates, missing reviewers and review dates on or after the notice deadline. show duplicate references and unclear statuses too. keep these rows visible even when there is no deadline. never calculate missing dates.\n\nlist verified notice deadlines today or earlier first, then overdue reviews, then reviews due today or within the next week. show the reference, owner, review date, notice deadline, renewal date and source. include the row number. treat n/a as no deadline only if a reviewer and source are present.\n\nreport here, even if the list is clear. don't edit files, contact vendors, cancel or renew anything.",
+    "when": "weekday mornings, with separate calendar reminders for confirmed deadlines",
+    "needs": "a current copy of your tracker. give the bot the review file alone.",
+    "output": "monday 4 january 2027 · london\nrow 2 · studio rental · review due today\nowner · junia\nnotice deadline · 15 january\nrenewal · 1 march\nsource · studio agreement, section 8\n\nrow 3 · storage · needs review\nnotice period on file, no verified deadline"
+  },
+  "sections": [
+    {
+      "h": "what's the difference between a notice period and a renewal date?",
+      "md": "**a notice period is a length of time. a notice deadline is a date.** the renewal date tells you when another term begins. a reminder on that day can arrive too late for the decision.[^1]\n\n| tracker field | what to enter | who confirms it |\n| --- | --- | --- |\n| notice period | the wording from the agreement, including the kind of days it names | contract owner |\n| notice deadline | the date the reviewer has confirmed for this term | person responsible for the agreement |\n| review date | an earlier date that leaves time to decide | team lead |\n| renewal date | the next renewal shown in the current paperwork | contract owner |\n\nif your team already uses ironclad, look at **Vendor Renewals** first. as of 30 december 2026, its dashboard has separate fields for the opt-out period and date. contracts missing both the expiration and opt-out dates can fall outside the default view.[^1]"
+    },
+    {
+      "h": "how do i get dates out of a contract pdf?",
+      "md": "**start with the signed copy and any amendments.** keep the originals private. if your company allows it, copy the relevant text into a separate document. add the original page number and section heading. attach the extract in chat.[^3] your prompts go to the ai provider you chose.[^4]\n\n```text\nfind the renewal and notice wording in the extracts.\nreturn each passage with its file, page and heading.\nkeep different versions side by side.\nflag references to missing schedules or amendments.\nleave a date blank if the text gives only a period.\ndon't decide which terms apply or send a notice.\n```\n\nread the passages against the original pdf. ask the person responsible for the agreement to confirm the dates and notice process. if the wording conflicts, keep both references in the review list until someone resolves it."
+    },
+    {
+      "h": "how do i know an empty list is safe to trust?",
+      "md": "**try a copy with a missing deadline.** paste the routine into chat. confirm the schedule on the card, then select **Run now** in the bot’s side panel.[^5] the incomplete row should still appear. repeat with a past review date and a future renewal.\n\nif a contract has no notice requirement, ask the owner to record that finding and its source. an empty cell alone doesn't tell you whether anyone read the agreement."
+    },
+    {
+      "h": "what if my computer misses a reminder?",
+      "md": "**keep a separate [calendar reminder](/routines/weekly-calendar-preview) for dates you must act on.** a local bot needs the app open and the computer awake. by default it catches up once if you return less than 12 hours late. it skips older runs.[^5]\n\nas of 30 december 2026, a routine that fails three times in a row pauses and alerts you once.[^6] open the routine to see its recent runs. confirm the file still opens before you resume it."
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "at": "what's the difference between a notice period and a renewal date?",
+      "h": "when would the studio owner need a decision?",
+      "items": [
+        {
+          "pic": "chat",
+          "name": "4 january",
+          "text": "the team reviews its need for the studio."
+        },
+        {
+          "pic": "clock",
+          "name": "15 january",
+          "text": "the owner’s confirmed notice deadline arrives."
+        },
+        {
+          "pic": "notes",
+          "name": "1 march",
+          "text": "the next rental term is due to start."
+        }
+      ],
+      "note": "sample dates for the studio example. use dates your reviewer has confirmed."
+    }
+  ],
+  "safeguards": [
+    "use **Ask for approval** before giving the bot files. the bot asks before commands and file changes. it can still read.[^7]",
+    "leave email, vendor portals and signatures out of the routine. the person authorized to act handles any notice.",
+    "give the owner a second way to see approaching deadlines. keep the original agreement, amendments and any confirmation of delivery with the official record."
+  ],
+  "faq": [
+    {
+      "q": "can a spreadsheet handle this without ai?",
+      "a": "yes. sort verified dates in your sheet and add calendar reminders. skip the bot if that covers your list. a scheduled review helps when you need someone to flag gaps across many rows."
+    },
+    {
+      "q": "can i track two contracts with the same supplier?",
+      "a": "yes. choose a different reference for each agreement. include the service or location so the owner can tell which one needs a decision."
+    },
+    {
+      "q": "can i run the reminder with my laptop off?",
+      "a": "yes. dusk cloud can run the routine with your laptop off. your shared folder there updates only while the computer is on. confirm the cloud has the latest copy first.[^8] as of 30 december 2026, dusk cloud pro costs $50 monthly including a work license for one person.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "ironclad vendor renewals, opt-out dates and dashboard filters",
+      "url": "https://support.ironcladapp.com/en-us/articles/18171060-vendor-renewals-view-on-the-dashboard",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot licensing, hosting and ai costs",
+      "url": "/pricing"
+    },
+    {
+      "label": "dusk bot project folders and attached documents",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "where prompts go",
+      "url": "/docs/privacy-and-data"
+    },
+    {
+      "label": "dusk bot schedules and missed runs",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "dusk bot release notes on failed routines",
+      "url": "/changelog"
+    },
+    {
+      "label": "dusk bot approval levels",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "dusk cloud folder copies",
+      "url": "/docs/dusk-cloud"
+    }
+  ]
+}

@@ -3043,7 +3043,7 @@
     "commands.openclaw-memory"
    ],
    "written": true,
-   "reviewed": "2026-12-29"
+   "reviewed": "2026-12-30"
   },
   {
    "order": 121,
@@ -3223,7 +3223,7 @@
     "commands.openclaw-heartbeat"
    ],
    "written": true,
-   "reviewed": "2026-12-29"
+   "reviewed": "2026-12-30"
   },
   {
    "order": 126,

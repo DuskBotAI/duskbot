@@ -1,10 +1,10 @@
 {
   "path": "/guides/openclaw-tutorial",
   "type": "guide",
-  "title": "OpenClaw tutorial for beginners, from setup to Telegram",
+  "title": "OpenClaw tutorial: your first reply on desktop and Telegram",
   "nav": "openclaw tutorial",
   "h1": "how do i get started with openclaw?",
-  "description": "Install OpenClaw, connect Telegram and summarize a pasted note. Limit the agent’s tools, approve your account and find out why a reply is missing.",
+  "description": "Get OpenClaw running, limit its tools and try a book swap note in Telegram. Find the exact step to revisit if a reply goes missing.",
   "keyword": "openclaw tutorial",
   "keywords": [
     "how to use openclaw",
@@ -34,34 +34,80 @@
     "bubble": "start with a note"
   },
   "og_line": "a note to summarize, no files to open.",
-  "answer": "install openclaw with the installer from `openclaw.ai`, connect a chat model in **Quick start** and get a first reply in the dashboard.[^3][^1] then limit the agent’s tools to `session_status`, connect telegram and confirm only your account.[^8][^11] paste a short note for the bot to summarize. send `/stop` on its own to cancel the run.[^15]",
+  "answer": "to start using openclaw, run the installer for your computer, choose **Quick start** and connect a chat model.[^1] get a reply in the dashboard before adding telegram so you know the model works.[^4] for your first task, limit the agent’s tools and paste a note to summarize. you can spot a wrong answer without asking it to open your files.[^8][^25]",
   "table": {
-    "h": "what should i try tonight and what can wait?",
-    "intro": "get a reply in the dashboard before you connect telegram. that gives you somewhere to try the same question if your phone goes quiet.[^1]",
+    "h": "how do i know each step worked?",
+    "intro": "**try one change at a time.** these steps use the terminal installer and a fresh setup. skip the telegram steps if you only want chat on your computer.[^1][^4]",
     "cols": [
-      "job",
-      "when and where",
+      "what to test",
+      "where to run it",
       "what to type",
       "what to look for"
     ],
     "rows": [
       {
-        "label": "first reply",
+        "label": "gateway",
         "cells": [
-          "tonight, in the dashboard",
-          "`what’s the plural of library?`",
-          "a reply with `libraries`"
+          "second terminal",
+          "`openclaw gateway status`",
+          "a listener on port `18789` by default"
         ],
         "src": [
           1
         ]
       },
       {
+        "label": "first reply",
+        "cells": [
+          "browser dashboard",
+          "`what’s the plural of library?`",
+          "the word `libraries` once you finish naming the agent"
+        ],
+        "src": [
+          1,
+          27
+        ]
+      },
+      {
+        "label": "settings",
+        "cells": [
+          "second terminal",
+          "`openclaw config validate`",
+          "no errors after you limit the tools"
+        ],
+        "src": [
+          7
+        ]
+      },
+      {
+        "label": "permissions",
+        "cells": [
+          "second terminal",
+          "`openclaw security audit`",
+          "warnings to read before connecting a chat app. the audit alone changes nothing"
+        ],
+        "src": [
+          19
+        ]
+      },
+      {
+        "label": "telegram",
+        "cells": [
+          "second terminal",
+          "`openclaw channels status --probe`",
+          "a working connection to the new bot"
+        ],
+        "src": [
+          11,
+          16
+        ]
+      },
+      {
         "label": "tool access",
         "cells": [
-          "tonight, in telegram",
-          "`/tools`",
-          "only `session_status` after you apply the limit below"
+          "private chat with your bot",
+          "`/tools verbose`",
+          "check for any tool besides `session_status`"
         ],
         "src": [
           8,
@@ -69,36 +115,15 @@
         ]
       },
       {
-        "label": "note summary",
-        "cells": [
-          "tonight, in telegram",
-          "the practice message below",
-          "the new venue and the job nobody has taken yet"
-        ],
-        "src": [
-          17
-        ]
-      },
-      {
-        "label": "permissions",
-        "cells": [
-          "next week, in the terminal",
-          "`openclaw security audit`",
-          "any warnings about access to files or commands. this check changes nothing"
-        ],
-        "src": [
-          19
-        ]
-      },
-      {
         "label": "scheduled work",
         "cells": [
-          "next week, in the terminal",
-          "`openclaw automations list --all`",
-          "a new install has **Proactive check** turned off"
+          "second terminal",
+          "`openclaw cron list --all`",
+          "a fresh install has **Proactive check** turned off"
         ],
         "src": [
-          20
+          20,
+          29
         ]
       }
     ]
@@ -106,31 +131,31 @@
   "sections": [
     {
       "h": "how do i install openclaw on my computer?",
-      "md": "**use a computer you control and a browser profile only you use.** setup gives that browser lasting administrator access to openclaw.[^5] the gateway is the program on your computer that connects your chat apps to the agent.[^21]\n\nboth installers below run downloaded code immediately. compare the whole command with openclaw’s install instructions first. verify the address starts with `https://openclaw.ai/` and run only the command for your system.[^2][^3]\n\n**macos, linux or wsl2.** linux armv7 is unsupported. on a mac, you can also [use the mac app](/guides/openclaw-macos-app).[^3][^commands.openclaw-install.installer_unix]\n\n```sh\ncurl -fsSL https://openclaw.ai/install.sh | bash\n```\n\n**native windows.** open powershell 5 or later.[^3][^commands.openclaw-install.installer_windows]\n\n```powershell\niwr -useb https://openclaw.ai/install.ps1 | iex\n```\n\nthe installer adds node.js if needed and starts guided setup.[^2] if you manage node yourself, the minimum is 24.16.0 on 24.x or 26.1.0. for the security fixes, use 24.24.0 or later on 24.x, or 26.15.1 or later.[^commands.openclaw-install-errors.node_versions][^3]"
+      "md": "**use a computer you control and a browser profile only you use.** setup gives that browser lasting administrator access to openclaw.[^5] the gateway is the program on your computer that connects your chat apps to the agent.[^21]\n\nboth installers below run downloaded code immediately. compare the whole command with openclaw’s install instructions first. verify the address starts with `https://openclaw.ai/` and run only the command for your system.[^2][^3]\n\n**macos, linux or wsl2.** linux armv7 is unsupported. on a mac, you can also [use the mac app](/guides/openclaw-macos-app).[^3][^commands.openclaw-install.installer_unix]\n\n```sh\ncurl -fsSL https://openclaw.ai/install.sh | bash\n```\n\n**native windows.** open powershell 5 or later.[^3][^commands.openclaw-install.installer_windows]\n\n```powershell\niwr -useb https://openclaw.ai/install.ps1 | iex\n```\n\nthe installer adds node.js if needed and starts guided setup.[^2] as of 30 december 2026, the minimum is 24.16.0 on 24.x or 26.1.0. for security fixes, use 24.24.0 or later on 24.x, or 26.15.1 or later.[^commands.openclaw-install-errors.node_versions][^3]"
     },
     {
       "h": "which setup options should i choose?",
-      "md": "**choose a chat model you already have access to and keep the gateway in your terminal tonight.** use a provider sign-in or an api key for this walkthrough.[^1] skip connections that launch a separate command-line assistant. those programs can have their own permissions.[^24]\n\non a fresh install, openclaw can run shell commands on your computer without asking. those commands can change or delete files. sandboxing starts off.[^commands.openclaw-commands.host_exec_default][^6]\n\n1. read the security notice. choose **Quick start**, which uses full access, then **One agent**, the default.[^commands.openclaw-install.quick_start_access][^4]\n2. pick a detected connection or choose **More…** to find your provider. openclaw requests a real reply. if verification fails, fix the reported error and retry. **Skip for now** leaves chat and the gateway off.[^4]\n3. at **Keep OpenClaw running in the background?** choose **No** tonight. the default, **Yes**, installs a service. **No** keeps the gateway in this terminal.[^commands.openclaw-install.background_choice]\n\nthe dashboard should open in your browser. leave the first terminal open and use a second one for the remaining commands. if you need to reopen the dashboard, run `openclaw dashboard` from that second terminal.[^1][^commands.openclaw-commands.dashboard]"
+      "md": "**choose a chat model you already have access to and keep the gateway in your terminal.** use a provider sign-in or an api key for this walkthrough.[^1] skip connections that launch a separate command-line assistant. those programs can have their own permissions.[^24]\n\non a fresh install, openclaw can run shell commands on your computer without asking. those commands can change or delete files. sandboxing starts off.[^commands.openclaw-commands.host_exec_default][^6]\n\n1. read the security notice. choose **Quick start**, which uses full access, then **One agent**, the default.[^commands.openclaw-install.quick_start_access][^4]\n2. pick a detected connection or choose **More…** to find your provider. openclaw requests a real reply. if verification fails, fix the reported error and retry. **Skip for now** leaves chat and the gateway off.[^4]\n3. at **Keep OpenClaw running in the background?** choose **No** for this first session. the default, **Yes**, installs a service. **No** keeps the gateway in this terminal.[^commands.openclaw-install.background_choice]\n\nleave that terminal open. use a second one for the other terminal commands. the dashboard should open in your browser. if you need to reopen the dashboard, run `openclaw dashboard` from that second terminal.[^1][^commands.openclaw-commands.dashboard]\n\nask the library question from the table. your first message can start a conversation about the agent’s name and style. finish that first so openclaw can save the identity and remove `BOOTSTRAP.md`. ask the question again if you still need an answer.[^27]\n\nif you see **Skip for now** and choose it, return to setup with `openclaw onboard`. on a configured installation, select the existing model to verify it again.[^4]"
     },
     {
       "h": "how do i turn off shell and file tools?",
-      "md": "**allow only the `session_status` tool for tonight’s job.** it can show usage and change the model for this chat.[^9] openclaw still posts the agent’s answer when the separate `message` tool is blocked.[^commands.openclaw-commands.automatic_replies]\n\nbefore you apply the limit, try the library question from the table in the dashboard. when the agent asks what to call it, pick a name and finish setup.[^1][^27]\n\nwith only `session_status`, the agent can’t save its identity to `IDENTITY.md` and `SOUL.md` or delete `BOOTSTRAP.md`. setup can come back.[^commands.openclaw-install.first_run_identity][^25]\n\nrun `openclaw config file` to find the active settings file. open it in a text editor. merge these settings into the top level. if `tools` already exists, add `allow` inside it and keep the other settings.[^7][^8]\n\n```json\n{\n  \"tools\": {\n    \"allow\": [\"session_status\"]\n  }\n}\n```\n\nkeep `session_status` in the list. an empty `tools.allow` removes that filter. other restrictions still apply.[^commands.openclaw-commands.tool_allow] don’t put `allow` and `alsoAllow` in the same object.[^25]\n\nsave the file and run `openclaw config validate` to catch mistakes.[^commands.openclaw-commands.config_validate] the gateway normally applies valid edits automatically. an invalid edit leaves the old settings in force. fix any reported errors before continuing.[^7]\n\nlater, for messaging without `exec`, set `tools.profile` to `\"messaging\"` and remove `tools.allow` in the same edit.[^25] add extra tools by name in `tools.alsoAllow`.[^commands.openclaw-commands.profile_extras]"
+      "md": "**limit openclaw to `session_status` for this exercise.** the tool can show usage and change the model for this chat.[^9] openclaw can still reply to a message when you block the separate `message` tool.[^commands.openclaw-commands.automatic_replies]\n\nwait until the agent has finished saving its name. without file tools, it can’t update `IDENTITY.md` and `SOUL.md` or delete `BOOTSTRAP.md`. setup can come back.[^commands.openclaw-install.first_run_identity][^25]\n\nrun `openclaw config file` to find the active settings file. save a private copy. in a text editor, merge these settings into the top level. if `tools` exists, add `allow` inside it. keep the rest of the file.[^7][^8]\n\n```json\n{\n  \"tools\": {\n    \"allow\": [\"session_status\"]\n  }\n}\n```\n\nan empty `tools.allow` removes the filter. leave `session_status` in the list. if you already use `alsoAllow` in that object, choose one approach. openclaw rejects a file with both.[^commands.openclaw-commands.tool_allow][^25]\n\nsave the file, then run these commands separately. neither applies repairs.[^7][^19]\n\n```sh\nopenclaw config validate\nopenclaw security audit\n```\n\nthe running gateway usually picks up a valid edit automatically. if validation fails, the previous settings can still be active. fix any errors before continuing.[^7]\n\nin the dashboard chat, send `/tools verbose` on its own. read the list before pasting anything private. if you see `exec`, `write` or another tool you didn’t expect, stop and revisit the active file. a valid file can still give the agent more access than you intended.[^8][^10]\n\nlater, for messaging without `exec`, switch `tools.profile` to `\"messaging\"` and remove `tools.allow` in the same edit.[^25] add extra tools by name in `tools.alsoAllow`.[^commands.openclaw-commands.profile_extras]"
     },
     {
       "h": "how do i let only my telegram account in?",
-      "md": "**confirm your own telegram account during setup and keep the bot out of groups.**[^11]\n\nin telegram, verify the handle is exactly `@BotFather` before sending `/newbot` in that chat. follow the prompts and save the token.[^commands.openclaw-telegram.bot_creation] keep it private. anyone with it can control your bot.[^28]\n\nin your second terminal, run the command below. paste the token when setup asks for it.[^commands.openclaw-telegram.add_channel]\n\n```sh\nopenclaw channels add --channel telegram\n```\n\nopen the link or scan the qr code, tap **Start** in telegram and confirm your account back in setup. this sets `dmPolicy` to `allowlist` for your account alone.[^commands.openclaw-telegram.account_confirmation] an empty `allowFrom` in that mode blocks every private message.[^commands.openclaw-telegram.empty_dm_allowlist]\n\nyour confirmed account can also use the bot in groups you allow.[^11][^12] if the gateway has a public https address, send `/controlui` in a private chat with the bot and tap **Open Control UI**.[^11][^commands.openclaw-telegram.control_ui]\n\n**got a pairing code instead?** if you skipped confirmation, private messages use pairing by default. message your new bot privately. in the dashboard, open **Settings → Channels → DM access requests**. match the sender to `Your Telegram user id` in the pairing reply. choose **Approve** only for yourself.[^12][^13]\n\nlook for **DM access approved**. pending requests get no further replies and codes expire after an hour. once approved, send your question again.[^13] the [telegram setup guide](/guides/openclaw-telegram) covers group access for later."
+      "md": "**confirm your own telegram account during setup and keep the bot out of groups.**[^11]\n\nin telegram, verify the handle is exactly `@BotFather` before sending `/newbot` in that chat. follow the prompts and save the token.[^commands.openclaw-telegram.bot_creation] treat it like a password. telegram uses it to identify the bot.[^28]\n\nin your second terminal, run the command below. paste the token when setup asks for it.[^commands.openclaw-telegram.add_channel]\n\n```sh\nopenclaw channels add --channel telegram\n```\n\nopen the link or scan the qr code, tap **Start** in telegram and confirm your account back in setup. on a new bot without prior permissions, this sets `dmPolicy` to `allowlist` for your account alone.[^commands.openclaw-telegram.account_confirmation] an empty `allowFrom` in that mode blocks every private message.[^commands.openclaw-telegram.empty_dm_allowlist]\n\nrun `openclaw channels status --probe` to test the connection.[^11] your confirmed account can also use the bot in groups you allow.[^11][^12] if the gateway has a public https address, send `/controlui` in a private chat with the bot and tap **Open Control UI**.[^11][^commands.openclaw-telegram.control_ui]\n\n**got a pairing code instead?** if you skipped confirmation, private messages use pairing by default. message your new bot privately. in the dashboard, open **Settings → Channels → DM access requests**. match the sender to `Your Telegram user id` in the pairing reply. choose **Approve** only for yourself.[^12][^13]\n\nlook for **DM access approved**. pending requests get no further replies and codes expire after an hour. once approved, send your question again.[^13] the [telegram setup guide](/guides/openclaw-telegram) covers group access for later."
     },
     {
       "h": "what should i ask openclaw to do first?",
-      "md": "**paste a short note with an outdated detail and a missing name.** you can spot a bad summary at a glance.\n\nfirst send `/tools` by itself in your private telegram chat. the list can change between channels.[^commands.openclaw-commands.chat_tools] if you see `exec` or `write`, pause and revisit `tools.allow` in the active settings file.[^8][^25]\n\nuse this practice note. openclaw keeps chat history on the gateway computer. telegram and a hosted model provider both see the text you send.[^14]\n\n```text\nsummarize this note for someone who missed the meeting.\ngive me the current venue, next action and owner.\nif nobody took the job, write unassigned.\n\nthe book swap moved to the library.\nthe invitation still says café.\nsomeone needs to correct it before we send it.\n```\n\nlook for the library as the current venue, an invitation to correct and an unassigned owner. if the bot picks the café, ask it to quote the line about the move."
+      "md": "**ask the bot to separate what changed from what someone still needs to do.** start with a made-up note. the invitation in this example still has the old address, and nobody took the job of fixing it.\n\nsend `/tools verbose` by itself in your private telegram chat. the list can change between channels. if a tool you blocked in the dashboard appears here, stop and review the settings first.[^commands.openclaw-commands.chat_tools][^10]\n\npaste the whole example as one message. your chat history stays on the gateway computer. telegram and a hosted model provider both see the text you send.[^14]\n\n```text\nsummarize this for someone who missed the book swap meeting.\ngive the current venue, the next task and who agreed to do it.\nwrite unassigned if nobody took the task.\nfor each answer, point to the line that supports it.\n\n1. the invitation still says café.\n2. sam booked the library instead. that’s where we’ll meet.\n3. we need to correct the invitation before it goes out.\n4. nobody volunteered to make that change.\n```\n\nlook for the library on line 2, an invitation to correct on line 3 and an unassigned task on line 4. if the bot assigns it to sam, ask which line says sam accepted the edit.\n\n**try changing just the last line.** send the whole note again, this time ending with `4. sam agreed to correct the invitation.` the owner should change. the venue and task should stay the same."
     },
     {
       "h": "how do i stop a run or find a missing reply?",
-      "md": "**send `/stop` alone in the same chat to interrupt the job.** plain `stop` goes to the agent as another message.[^15] `/stop` ends the active run and its commands. services started with `background: true` keep running.[^commands.openclaw-commands.chat_stop][^10]\n\nif a reply is missing, reopen the conversation and read the history before sending the task twice.[^26]\n\n- **both chats are quiet.** run `openclaw gateway status` and look for the gateway listening on the default port `18789`. if you closed the foreground gateway, run `openclaw gateway` and leave it running.[^1][^11]\n- **the dashboard loads but can’t answer.** run `openclaw models status` to inspect the default model and sign-in. use `openclaw onboard` to repair the connection.[^commands.openclaw-commands.models_status][^4]\n- **only telegram is quiet.** run `openclaw channels status --probe` for a live connection test.[^commands.openclaw-commands.channels_probe] if you see `getMe returned 401`, repeat channel setup with the current botfather token. if connected, use the account you confirmed.[^17][^11]"
+      "md": "**send `/stop` alone in the same chat to interrupt the job.** plain `stop` goes to the agent as another message.[^15] `/stop` ends the active run and its commands. services started with `background: true` keep running.[^commands.openclaw-commands.chat_stop][^10]\n\nif a reply is missing, reopen the conversation and read the history before sending the task twice. if you find the answer there, look at delivery first.[^26]\n\n- **both chats are quiet.** run `openclaw gateway status` and look for the gateway listening on the default port `18789`. if you closed the foreground gateway, run `openclaw gateway` and leave it running.[^1][^11]\n- **the dashboard loads but can’t answer.** run `openclaw models status` to inspect the default model and sign-in. use `openclaw onboard` to repair the connection.[^commands.openclaw-commands.models_status][^4]\n- **only telegram is quiet.** run `openclaw channels status --probe` again for a live connection test.[^commands.openclaw-commands.channels_probe] if you see `getMe returned 401`, repeat channel setup with the current botfather token. if connected, use the account you confirmed.[^17][^11]"
     },
     {
-      "h": "what should i leave off until next week?",
-      "md": "**leave extra plugins, group chats and scheduled work for later.** [plugins](/guides/openclaw-plugins) run code on your gateway.[^commands.openclaw-plugins.review_first] with the default group policy and no groups configured, openclaw blocks all telegram groups.[^12]\n\nleave **Proactive check** off. once enabled, it normally runs every 30 minutes, or every hour with an anthropic sign-in, when the agent is idle. it skips a run if its notes are empty.[^commands.openclaw-heartbeat.new_install][^20]\n\nwhen you’re done, press **Ctrl+C** in the first terminal. that stops the foreground gateway and keeps your settings. tomorrow, run `openclaw gateway` to start it again.[^4][^11]\n\nto run it in the background instead, run `openclaw gateway install` and then `openclaw gateway start`.[^1] use `openclaw gateway status --deep` to see if it’s ready.[^1]"
+      "h": "how do i stop openclaw and come back tomorrow?",
+      "md": "**press Ctrl+C in the first terminal to stop the foreground gateway.** your settings stay in place. tomorrow, run `openclaw gateway` and leave that terminal open.[^4][^11]\n\nif you want the gateway to keep running after you close the terminal, stop the foreground copy first. the first command below installs a background service. the next two start it and show whether it’s ready.[^1]\n\n```sh\nopenclaw gateway install\nopenclaw gateway start\nopenclaw gateway status --deep\n```\n\nleave [plugins](/guides/openclaw-plugins) and group chats for later. plugins run code on your gateway. with the default group policy and no groups configured, openclaw blocks all telegram groups.[^commands.openclaw-plugins.review_first][^12]\n\nleave [Proactive check](/guides/openclaw-heartbeat) off while you learn the controls. `openclaw cron list --all` includes disabled jobs. `openclaw cron` is another name for `openclaw automations`.[^20][^29]\n\nonce enabled, that job normally runs every 30 minutes, or hourly with anthropic oauth or token sign-in. it waits for an idle agent and skips a run if its checklist is empty.[^20][^30]"
     }
   ],
   "faq": [
@@ -155,149 +180,216 @@
     {
       "label": "openclaw getting started and first dashboard reply",
       "url": "https://docs.openclaw.ai/start/getting-started",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw installation commands and requirements",
       "url": "https://docs.openclaw.ai/install",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw installer scripts and supported systems",
       "url": "https://docs.openclaw.ai/install/installer",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw quick start, model verification and background service",
       "url": "https://docs.openclaw.ai/start/onboarding",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw guided setup and browser administrator access",
       "url": "https://docs.openclaw.ai/cli/onboard",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw shell commands and default execution permissions",
       "url": "https://docs.openclaw.ai/tools/exec",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw settings file, editing and validation",
       "url": "https://docs.openclaw.ai/gateway/configuration",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw tool access rules and allowlists",
       "url": "https://docs.openclaw.ai/gateway/sandbox-vs-tool-policy-vs-elevated",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw session status tool and model changes",
       "url": "https://docs.openclaw.ai/concepts/session-tool",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw chat commands, available tools and stopping work",
       "url": "https://docs.openclaw.ai/tools/slash-commands",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw telegram setup and account confirmation",
       "url": "https://docs.openclaw.ai/channels/telegram/setup",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw telegram private messages and group access",
       "url": "https://docs.openclaw.ai/channels/telegram/access-control",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw pairing requests, approval and expiry",
       "url": "https://docs.openclaw.ai/channels/pairing",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw local storage and messages sent to providers",
       "url": "https://docs.openclaw.ai/help/faq/where-things-live-on-disk",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw on canceling a running task",
       "url": "https://docs.openclaw.ai/help/faq/chat-commands-and-stopping",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw channel setup, live connection tests and removal",
       "url": "https://docs.openclaw.ai/cli/channels",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw telegram replies and rejected tokens",
       "url": "https://docs.openclaw.ai/channels/telegram/messaging",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw api charges and estimated costs in chat",
       "url": "https://docs.openclaw.ai/reference/api-usage-costs",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw security audit and read-only checks",
       "url": "https://docs.openclaw.ai/cli/security",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw scheduled checks on a new installation",
       "url": "https://docs.openclaw.ai/gateway/heartbeat",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw gateway and reports to the foundation",
       "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw telemetry defaults and controls",
       "url": "https://docs.openclaw.ai/gateway/telemetry",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw on running the gateway on a laptop",
       "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw and the permissions of local command-line assistants",
       "url": "https://docs.openclaw.ai/gateway/cli-backends",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw tool profiles and configuration rules",
       "url": "https://docs.openclaw.ai/gateway/config-tools/tool-policy",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw on finding a missing reply",
       "url": "https://docs.openclaw.ai/concepts/messages",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw first conversation and agent identity",
       "url": "https://docs.openclaw.ai/start/bootstrapping",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
-      "label": "hermes telegram guide on who can control a bot with its token",
-      "url": "https://hermesagent.com/docs/user-guide/messaging/telegram",
-      "checked": "2026-12-29"
+      "label": "telegram on creating and protecting your bot token",
+      "url": "https://core.telegram.org/bots/tutorial",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw schedule commands and the cron alias",
+      "url": "https://docs.openclaw.ai/cli/cron",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw on the interval for proactive checks",
+      "url": "https://docs.openclaw.ai/start/openclaw",
+      "checked": "2026-12-30"
     }
   ],
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
-    "at": "2026-12-29"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "route",
+      "at": "which setup options should i choose?",
+      "h": "which window stays open?",
+      "items": [
+        {
+          "pic": "computer",
+          "name": "first terminal",
+          "text": "the gateway runs here. leave this window open."
+        },
+        {
+          "pic": "looking",
+          "name": "second terminal",
+          "text": "ask the gateway for its status before changing settings."
+        },
+        {
+          "pic": "chat",
+          "name": "dashboard",
+          "text": "ask the library question here. the reply tests the model."
+        }
+      ],
+      "note": "this example uses the foreground gateway. press ctrl+c in the first terminal to stop it.[^1][^4]"
+    },
+    {
+      "kind": "lanes",
+      "at": "what should i ask openclaw to do first?",
+      "h": "what should change when you edit line four?",
+      "lanes": [
+        {
+          "mood": "go",
+          "h": "keep both answers",
+          "items": [
+            "venue: library",
+            "task: correct the invitation"
+          ]
+        },
+        {
+          "mood": "ask",
+          "h": "change the owner",
+          "items": [
+            "original note: unassigned",
+            "revised note: sam"
+          ]
+        },
+        {
+          "mood": "stop",
+          "h": "question the answer",
+          "items": [
+            "it picks the café",
+            "it names sam before anyone volunteers"
+          ]
+        }
+      ],
+      "note": "booking the library and editing the invitation are separate jobs."
+    }
+  ]
 }

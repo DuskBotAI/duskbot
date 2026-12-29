@@ -13,6 +13,8 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager};
 use tokio::sync::{broadcast, oneshot};
+use tower_http::compression::predicate::{NotForContentType, Predicate};
+use tower_http::compression::{CompressionLayer, DefaultPredicate};
 
 use super::secure::{Door, Identity, Peer};
 use super::{dispatch, PairError, Remote};
@@ -35,6 +37,7 @@ pub async fn serve(app: AppHandle, port: u16, identity: &Identity, stop: oneshot
         .merge(paired)
         .fallback(get(page))
         .layer(middleware::from_fn_with_state(app.clone(), only_private))
+        .layer(CompressionLayer::new().compress_when(compressible()))
         .with_state(app);
     axum::serve(Door::open(listener, identity)?, router.into_make_service_with_connect_info::<Peer>())
         .with_graceful_shutdown(async {
@@ -67,6 +70,11 @@ async fn only_paired(State(app): State<AppHandle>, ConnectInfo(peer): ConnectInf
     };
     request.extensions_mut().insert(token);
     next.run(request).await
+}
+
+/// Everything but the event stream, which must not wait to be packed, and files that are packed already.
+fn compressible() -> impl Predicate {
+    DefaultPredicate::new().and(NotForContentType::const_new("font/"))
 }
 
 fn error(status: StatusCode, text: &str) -> Response {
@@ -172,4 +180,32 @@ async fn page(State(app): State<AppHandle>, uri: Uri) -> Response {
         HeaderValue::from_static(if html { "no-cache" } else { "public, max-age=31536000, immutable" }),
     );
     response
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    #[tokio::test]
+    async fn answers_are_packed_but_not_the_event_stream_or_fonts() {
+        let answer = |kind: &'static str| get(move || async move { ([(header::CONTENT_TYPE, kind)], "Silas ".repeat(500)) });
+        let router = Router::new()
+            .route("/json", answer("application/json"))
+            .route("/events", answer("text/event-stream"))
+            .route("/font", answer("font/woff2"))
+            .route("/picture", answer("image/png"))
+            .layer(CompressionLayer::new().compress_when(compressible()));
+        let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
+        let address = listener.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(listener, router).await });
+        for (path, packed) in [("/json", true), ("/events", false), ("/font", false), ("/picture", false)] {
+            let mut stream = tokio::net::TcpStream::connect(address).await.unwrap();
+            let request = format!("GET {path} HTTP/1.1\r\nHost: x\r\nAccept-Encoding: gzip\r\nConnection: close\r\n\r\n");
+            stream.write_all(request.as_bytes()).await.unwrap();
+            let mut answer = Vec::new();
+            stream.read_to_end(&mut answer).await.unwrap();
+            assert_eq!(String::from_utf8_lossy(&answer).contains("content-encoding: gzip"), packed, "{path}");
+        }
+    }
 }

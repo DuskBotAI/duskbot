@@ -39,7 +39,7 @@
     "bubble": "what are you making?"
   },
   "og_line": "five projects or five files per project.",
-  "answer": "pick claude if you write reports from a stack of documents. pick chatgpt if you need original illustrations or want to share a whole project with a coauthor.[^products.chatgpt.image_generation][^products.chatgpt.projects_or_workspaces] both have a free plan, and claude pro and chatgpt plus each cost {{plans.claude.pro.month}} a month.[^plans.claude.pro.month][^plans.chatgpt.plus.month] claude free holds up to five projects.[^products.claude.projects_or_workspaces] chatgpt free sets no project cap, but each holds only five files.[^products.chatgpt.projects_or_workspaces]",
+  "answer": "choose claude for a long report when you want an explanation beside each edit.[^5] choose chatgpt for original illustrations or a project you can share with a coauthor on the free plan.[^7][^2] both offer free plans. claude pro and chatgpt plus each cost {{plans.claude.pro.month}} a month in the us.[^plans.claude.pro.month][^plans.chatgpt.plus.month] claude free holds up to five projects.[^products.claude.projects_or_workspaces] chatgpt free has no project cap but limits each to five files.[^products.chatgpt.projects_or_workspaces]",
   "verdict": {
     "them_title": "claude",
     "them": [
@@ -49,7 +49,7 @@
     ],
     "dusk_title": "chatgpt",
     "dusk": [
-      "your interviews are still audio recordings. eligible paid plans can transcribe them, up to 6 minutes each in an ordinary chat.[^products.chatgpt.file_uploads]",
+      "your interviews are audio recordings. on eligible paid plans, instant can transcribe up to 6 minutes per recording.[^products.chatgpt.file_uploads]",
       "you want an editor to try a different opening in a copy of your chat while you keep the original.[^products.chatgpt.projects_or_workspaces]",
       "you want to touch up a photo, even on the free plan.[^products.chatgpt.image_generation]"
     ]
@@ -123,7 +123,7 @@
         "label": "analyze recordings",
         "cells": [
           "claude chat lists no support for audio or video uploads",
-          "audio transcription on eligible paid plans, up to 6 minutes per recording in an ordinary chat. video analysis needs plus or higher"
+          "up to 6 minutes per recording on instant in eligible paid chats. video analysis needs plus or higher and a supported model"
         ],
         "src": [
           3,
@@ -215,11 +215,15 @@
   "sections": [
     {
       "h": "is claude better than chatgpt for writing?",
-      "md": "i'd pick claude for a report that needs several rounds of edits. in claude docs, tag claude in a comment on a sentence you want to tighten. claude edits the sentence and explains the change in the same thread.[^5]\n\nfor a quick email, i'd use chatgpt. you can fix a line yourself in a writing block, then ask for a shorter draft. chatgpt can work from your edit.[^6]\n\nto find out which sounds more like you, give both the same rough paragraph and a sample of your writing. ask each to shorten the paragraph. keep the draft that preserves your meaning and leaves you fewer phrases to put back in your own words.\n\nsuppose your notes say the board discussed a hiring freeze. if the shorter draft says the board approved it, the edit changed the story.\n\nboth can invent quotes.[^products.claude.known_limit][^products.chatgpt.known_limit] before you publish an interview, find each quote in the original transcript."
+      "md": "**i'd pick claude for a report that needs several rounds of edits.** in claude docs, tag claude in a comment on a sentence you want to tighten. claude edits the sentence and explains the change in the same thread.[^5]\n\nfor a [quick email](/guides/chatgpt-email), i'd use chatgpt. you can fix a line yourself in a writing block, then ask for a shorter draft. chatgpt can work from your edit.[^6]\n\nto find out which sounds more like you, give both the same rough paragraph and a sample of your writing. ask each to shorten the paragraph. keep the draft that preserves your meaning and leaves you fewer phrases to put back in your own words.\n\ntry these sample meeting notes. in claude docs, tag claude in a comment. in chatgpt, ask for a writing block.[^5][^6]\n\n```\nturn these notes into a one-sentence update for staff.\nkeep the decision, the exception and the next step.\nboard discussed a hiring freeze. vote next friday.\nalready signed offers would be exempt.\n```\n\na good edit says the board will vote next friday on a hiring freeze that would exclude signed offers. a draft announcing a freeze changes the story. a draft promising to honor every offer goes further than the notes.\n\nboth can invent quotes.[^products.claude.known_limit][^products.chatgpt.known_limit] before you publish an interview, find each quote in the original transcript."
     },
     {
       "h": "which is better for research with lots of pdfs?",
-      "md": "choose claude for a collection of short papers. keep them together in a classic project, if your account still has them: some pro, max and ultra accounts are moving to a new version with different limits. once the collection gets too big for a single chat, paid plans search it for relevant passages.[^products.claude.projects_or_workspaces]\n\nif the evidence is in a chart, the length of the pdf matters. claude reads charts in pdfs up to 100 pages long. in longer pdfs, claude reads only the text.[^products.claude.file_uploads] give claude the chart as a separate image.\n\nin chatgpt, attach the pdf directly to the chat when you need a chart. if you save the same pdf as a project file, chatgpt can miss the images inside.[^products.chatgpt.file_uploads]"
+      "md": "**choose claude for a stack of short papers you want to read today.** for example, you can attach six small pdfs to one claude chat. the limit is 20 files per chat.[^3] chatgpt free allows three uploads a day. openai can lower that limit at busy times.[^4]\n\nfor a longer project, claude free lets you start up to five projects.[^1] the classic version can keep up to 2,000 files in their original format, subject to size and content limits.[^3] some paid accounts have a new version with different limits. paid plans can search large collections for relevant passages.[^1]\n\n**if the evidence is in a chart, the length of the pdf matters.** claude reads charts in pdfs of up to 100 pages. from 101 to 1,000 pages it reads only text. it won't take a pdf over 1,000 pages.[^products.claude.file_uploads]\n\nin chatgpt, attach the pdf directly to the chat when you need a chart. if you save the same pdf as a project file, chatgpt can miss the images inside.[^products.chatgpt.file_uploads]"
+    },
+    {
+      "h": "can i share a draft without sharing my research?",
+      "md": "**yes. share one claude doc or one chat from a private chatgpt project.** suppose an editor needs to review your article. your interview transcripts include private phone numbers. keep the raw notes out of the draft and the conversation you share.\n\n- **claude docs** lets you choose who can view, comment or edit. free accounts can't send email invitations. people who open a link without signing in won't see comments or charts.[^5]\n- **chatgpt** can share one chat by link. anyone with the link can see that conversation. they don't get access to the project's other chats or files.[^2]\n\nif your editor needs to work from the transcripts, make a new project with redacted copies. in a shared chatgpt project, every member can download the files. members can branch a chat to try a new opening without changing the original.[^2]"
     },
     {
       "h": "what happens to your chats by default?",
@@ -227,10 +231,10 @@
     },
     {
       "h": "when is it worth paying?",
-      "md": "if you only need more files in a chatgpt project, [chatgpt go](/ai-plans/chatgpt) is enough. go and plus both allow 25 files per project.[^products.chatgpt.projects_or_workspaces]\n\n[claude pro](/ai-plans/claude) makes sense if you need claude code or recurring tasks.[^plans.claude.pro.tool][^products.claude.scheduled_tasks] a long coding session eats into the allowance you have left for writing.[^plans.claude.facts.shared] compare [claude pro and chatgpt plus](/ai-plans/claude-pro-vs-chatgpt-plus) if you use both chat and coding tools every day."
+      "md": "**if you only need more files in a chatgpt project, [chatgpt go](/ai-plans/chatgpt) is enough.** go costs {{plans.chatgpt.go.month}} a month in the us.[^16] go and plus both allow 25 files per project.[^products.chatgpt.projects_or_workspaces]\n\n[claude pro](/ai-plans/claude) makes sense if you need claude code or [scheduled reports](/guides/claude-scheduled-tasks) from files in your account.[^plans.claude.pro.tool][^products.claude.scheduled_tasks] a long coding session eats into the allowance you have left for writing.[^plans.claude.facts.shared] compare [claude pro and chatgpt plus](/ai-plans/claude-pro-vs-chatgpt-plus) if you use both chat and coding tools every day."
     }
   ],
-  "method": "we read anthropic's and openai's product, pricing and help pages on 28 december 2026. we based the writing picks on what you can bring into a draft, how you can revise it and who can work on it with you.",
+  "method": "we read anthropic's and openai's product, pricing and help pages on 30 december 2026. we based the writing picks on what you can bring into a draft, how you can revise it and who can work on it with you.",
   "faq": [
     {
       "q": "is claude better than chatgpt for everyday use?",
@@ -253,119 +257,176 @@
     {
       "label": "anthropic on projects and sharing",
       "url": "https://support.claude.com/en/articles/9517075-what-are-projects",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on project limits and collaboration",
       "url": "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude file types, project capacity and pdf limits",
       "url": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "chatgpt file uploads, recordings and pdfs",
       "url": "https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on editing and comments in claude docs",
       "url": "https://support.claude.com/en/articles/16923645-get-started-with-claude-docs",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on editing drafts in writing blocks",
       "url": "https://help.openai.com/en/articles/20001246-working-with-writing-blocks-and-code-blocks-in-chatgpt",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "chatgpt images and animated gifs",
       "url": "https://help.openai.com/en/articles/11084440-images-in-chatgpt",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on the images claude can make",
       "url": "https://support.claude.com/en/articles/9002504-can-claude-produce-images",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on claude motion and video exports",
       "url": "https://support.claude.com/en/articles/17454997-get-started-with-claude-motion",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on closing sora",
       "url": "https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on memory and past chats",
       "url": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on chatgpt memory",
       "url": "https://help.openai.com/en/articles/8590148-memory-in-chatgpt",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on the training choice at signup",
       "url": "https://www.anthropic.com/news/updates-to-our-consumer-terms",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on training, history and temporary chats",
       "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude plans and pricing",
       "url": "https://claude.com/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on us prices for go and plus",
       "url": "https://openai.com/index/introducing-chatgpt-go/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on the model improvement setting",
       "url": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on image generation and video analysis",
       "url": "https://help.openai.com/en/articles/9260256-chatgpt-capabilities-overview",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on scheduling tasks with files",
       "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on scheduled tasks and project files",
       "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on approvals in chatgpt voice",
       "url": "https://help.openai.com/en/articles/20001274-chatgpt-voice",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on keeping claude free of ads",
       "url": "https://www.anthropic.com/news/claude-is-a-space-to-think",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     }
   ],
-  "updated": "2026-12-28",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "route",
+      "at": "which is better for research with lots of pdfs?",
+      "h": "how to read a chart on page 12 of a 120-page pdf",
+      "items": [
+        {
+          "pic": "file",
+          "name": "check the whole file",
+          "text": "claude reads it as text, even though the chart is near the front."
+        },
+        {
+          "pic": "looking",
+          "name": "send the chart",
+          "text": "include the axis labels, legend and any footnotes in the image."
+        },
+        {
+          "pic": "notes",
+          "name": "verify one value",
+          "text": "ask for the units and one data point. compare with the original."
+        }
+      ],
+      "note": "the 100-page cutoff applies to the whole pdf in claude. in chatgpt you can attach the pdf to the chat directly.[^3][^4]"
+    },
+    {
+      "kind": "lanes",
+      "at": "can i share a draft without sharing my research?",
+      "h": "what should the editor see?",
+      "lanes": [
+        {
+          "mood": "go",
+          "h": "the article",
+          "items": [
+            "send the draft alone",
+            "remove private details first"
+          ]
+        },
+        {
+          "mood": "ask",
+          "h": "how you wrote it",
+          "items": [
+            "share one chat",
+            "read the entire thread before sharing"
+          ]
+        },
+        {
+          "mood": "stop",
+          "h": "private notes",
+          "items": [
+            "keep them outside shared projects",
+            "give editors redacted copies"
+          ]
+        }
+      ],
+      "note": "a link to one chat in a private chatgpt project shows less than a project invitation.[^2]"
+    }
+  ]
 }

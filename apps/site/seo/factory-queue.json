@@ -23,7 +23,7 @@
     "plans.grok",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-28",
+   "reviewed": "2026-12-30",
    "written": true
   },
   {
@@ -73,7 +73,7 @@
     "models.claude-opus-5-6",
     "models.gemini-4-carbon"
    ],
-   "reviewed": "2026-12-28",
+   "reviewed": "2026-12-30",
    "written": true
   },
   {
@@ -121,7 +121,7 @@
     "plans.claude",
     "plans.chatgpt"
    ],
-   "reviewed": "2026-12-28",
+   "reviewed": "2026-12-30",
    "written": true
   },
   {

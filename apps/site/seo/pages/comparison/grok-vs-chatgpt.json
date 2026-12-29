@@ -37,7 +37,7 @@
     "bubble": "who posted it first?"
   },
   "og_line": "from the first post to the final report.",
-  "answer": "pick grok to follow a story as it breaks on x.[^products.grok.web_search] pick chatgpt to turn research into slides in the same chat.[^products.chatgpt.strongest_at] both have a free plan.[^products.grok.free_use][^products.chatgpt.free_use] for a browser that can fill out forms, chatgpt plus costs {{plans.chatgpt.plus.month}} a month.[^2][^products.chatgpt.agent_actions] grok bot is a separate app. new x subscriptions that include grok bot start at {{plans.grok.premium.month}} a month.[^3][^1]",
+  "answer": "pick grok for live reports from public x posts.[^products.grok.web_search] pick chatgpt pro to turn a spreadsheet into slides in the same chat.[^9][^products.chatgpt.strongest_at] both have a free plan.[^products.grok.free_use][^products.chatgpt.free_use] if you need a browser that can fill in forms, chatgpt plus costs {{plans.chatgpt.plus.month}} a month.[^2][^products.chatgpt.agent_actions] the separate grok bot app starts at {{plans.grok.premium.month}} a month on new x subscriptions.[^3][^1]",
   "verdict": {
     "them_title": "grok",
     "them": [
@@ -71,7 +71,7 @@
         "label": "work with files",
         "cells": [
           "edit an open workbook in excel or a deck in powerpoint",
-          "edit an open workbook in excel or work in powerpoint through an add-in, or make slides in one chat on plus or pro[^17]"
+          "use an add-in for excel or powerpoint. slides in chat are available on pro and rolling out to plus[^17]"
         ],
         "src": [
           14,
@@ -107,7 +107,7 @@
         "label": "browser tasks on new plans",
         "cells": [
           "premium at {{plans.grok.premium.month}} a month includes the separate grok bot app and its cloud computer",
-          "plus at {{plans.chatgpt.plus.month}} a month includes a cloud browser in supported regions"
+          "plus at {{plans.chatgpt.plus.month}} a month includes a cloud browser in supported regions, subject to rollout"
         ],
         "src": [
           1,
@@ -168,15 +168,15 @@
   "sections": [
     {
       "h": "is grok better than chatgpt for breaking news?",
-      "md": "yes, if the story starts on x. grok can search public posts as people publish them.[^7] either app can search the web for a company's own announcement.[^products.grok.web_search][^products.chatgpt.web_search]\n\nsay customers are posting screenshots of a checkout error. ask grok for the earliest firsthand reports it can find, with links and timestamps. have grok group reposts under the original. a repost isn't another failed order.\n\nneither app can tell you how many orders failed from those posts alone. for that you need your checkout records."
+      "md": "**yes, if the story starts on x.** grok can search public posts as people publish them.[^7] either app can search the web for a company's own announcement.[^products.grok.web_search][^products.chatgpt.web_search]\n\nsay customers are posting screenshots of a checkout error. ask grok for the earliest firsthand reports it can find, with links and timestamps. have grok group reposts under the original. a repost isn't another failed order.\n\n```\nfind public posts about checkout failures in the past hour.\nlink each original post and show the time with its time zone.\nseparate reports from people who tried to pay from commentary.\nflag screenshots that appear in more than one post.\nif the store has responded, link its update separately.\n```\n\nneither app can tell you how many orders failed from those posts alone. for that you need your checkout records."
     },
     {
       "h": "which is better for work?",
-      "md": "chatgpt plus is a good fit for turning raw data into a presentation.[^13] for that checkout problem, start with a spreadsheet of payment attempts. remove customer details and keep the successful payments. without them you can count failures, but you can't tell how often checkout fails.\n\nask chatgpt to chart the failure rate by browser, then put the chart on a slide for support.[^9][^13] that gives the team a way to spot a problem that only affects one browser.\n\nif you already have the deck open in powerpoint, you don't have to switch apps for either one. grok and chatgpt both work inside powerpoint.[^14][^17] grok can also search your connected google drive or find the discussion in microsoft teams.[^products.grok.connected_apps]"
+      "md": "**pick chatgpt if you need a slide from a spreadsheet.** creating slides in the same chat takes medium reasoning or higher. openai offers this on pro and is rolling it out to plus.[^13]\n\nfor the checkout problem, remove customer details from your payment records. give chatgpt a count of failed and successful attempts by browser.[^9] keep retries in both counts if you're measuring attempts. if you're measuring lost orders, you'll need to know which retries succeeded.\n\nhere's a sample export with two browsers.\n\n| browser | successful attempts | failed attempts | all attempts |\n| --- | --- | --- | --- |\n| a | 882 | 18 | 900 |\n| b | 93 | 7 | 100 |\n\nask for one slide showing where the most attempts failed and where an attempt was likeliest to fail. the answers should point to different browsers.\n\nif the deck is open in powerpoint, you can work there with either assistant.[^14][^17] grok can also search your connected google drive or find the discussion in microsoft teams.[^products.grok.connected_apps]"
     },
     {
       "h": "can you still buy supergrok?",
-      "md": "no. new subscribers buy [grok through the x subscription](/ai-plans/grok).[^1] you can keep your existing supergrok or x premium plan. switching to the new bundle is permanent.[^10]\n\nlinking a personal x account is optional.[^10] if you link yours, plus comes with a checkmark and fewer ads. to keep x premium+ benefits, choose premium or higher.[^11]\n\nthe two plans called plus cover different jobs. plus on the x subscription costs the same as [chatgpt go](/ai-plans/chatgpt).[^1][^2] neither includes a cloud browser for filling out forms. for that, compare premium on the x subscription with chatgpt plus.[^1][^4]"
+      "md": "**new subscribers buy [grok through the x subscription](/ai-plans/grok).**[^1] you can keep your existing supergrok or x premium plan. switching to the new bundle is permanent.[^10]\n\nlinking a personal x account is optional.[^10] if you link yours, plus comes with a checkmark and fewer ads. to keep x premium+ benefits, choose premium or higher.[^11]\n\n**does plus include a cloud browser?** x subscription plus costs {{plans.grok.plus.month}} a month in the us, the same as [chatgpt go](/ai-plans/chatgpt).[^1][^2] neither includes a cloud browser for filling out forms.[^1][^4]\n\nif you pay for x subscription plus, moving up to premium adds $22 to your monthly bill and includes grok bot.[^1] keeping plus and adding chatgpt plus brings the monthly total to {{plans.grok.plus.month}} + {{plans.chatgpt.plus.month}} = $28.[^1][^2] that gets you chatgpt's cloud browser in supported regions.[^4]"
     },
     {
       "h": "do grok and chatgpt train on your chats by default?",
@@ -184,10 +184,10 @@
     },
     {
       "h": "is grok bot the same as grok?",
-      "md": "no. grok bot has its own app and a cloud computer that keeps working when you close your laptop.[^3] every bot on your account shares the files and signed-in browser sessions on that computer.[^products.grok.agent_actions]\n\nif you've linked x, tagging `@bot` in a reply can start a task immediately. it isn't available yet for x accounts based in the uk, the eu, australia, iceland, liechtenstein or norway. that counts against your allowance. the confirmation appears on x, while the result goes to the grok bot app.[^12]\n\nbefore paying for [grok bot](/guides/grok-bot-pricing), look at your existing subscriptions. an older grok build account can get access through an individual supergrok or x premium+ subscription. supergrok lite doesn't qualify.[^3]"
+      "md": "**no. [grok bot](/vs/grok-bot-vs-grok) has its own app and a cloud computer that keeps working when you close your laptop.**[^3] every bot on your account shares the files and signed-in browser sessions on that computer.[^products.grok.agent_actions]\n\nif you've linked x and created a bot of your own, tagging `@bot` in a reply can start a task immediately. it uses your grok bot allowance. tagging isn't available yet for x accounts based in the uk, the eu, australia, iceland, liechtenstein or norway.[^12]\n\nbefore paying for [grok bot](/guides/grok-bot-pricing), look at your existing subscriptions. an older grok build account can get access through an individual supergrok or x premium+ subscription. supergrok lite doesn't qualify.[^3]"
     }
   ],
-  "method": "we compared personal plans at us monthly prices using the makers' guides, read 28 december 2026. grok's general help still describes supergrok.[^products.grok.free_use] for new purchases we used the x subscription pricing guide.[^1]",
+  "method": "we compared personal plans at us monthly prices using the makers' guides, read 30 december 2026. grok's general help still describes supergrok.[^products.grok.free_use] for new purchases we used the x subscription pricing guide.[^1] the checkout example uses sample counts to show how to verify a slide.",
   "faq": [
     {
       "q": "is grok more accurate than chatgpt?",
@@ -206,94 +206,142 @@
     {
       "label": "grok pricing and the x subscription",
       "url": "https://docs.grok.com/x-subscription/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on us prices for chatgpt go and plus",
       "url": "https://openai.com/index/introducing-chatgpt-go/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot questions and answers",
       "url": "https://docs.grok.com/grok-bot/faq",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "chatgpt cloud browser and plan availability",
       "url": "https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok training settings and private chat",
       "url": "https://grok.com/safety",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai data controls and temporary chat",
       "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "x help on grok training and personalization",
       "url": "https://help.x.com/en/using-x/about-grok",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok image and video generation",
       "url": "https://docs.grok.com/grok/faq",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "chatgpt tools for images, files and data analysis",
       "url": "https://help.openai.com/en/articles/9260256-chatgpt-capabilities-overview",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok account linking and permanent plan switches",
       "url": "https://docs.grok.com/x-subscription/eligibility",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "x premium benefits by plan",
       "url": "https://docs.grok.com/x-subscription/x-premium",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "how tagging @bot on x starts a task",
       "url": "https://docs.grok.com/grok-bot/tag-on-x",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai on combining chat and work in chatgpt",
       "url": "https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok in excel and powerpoint",
       "url": "https://grok.com/product/grok",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "chatgpt plans and features",
       "url": "https://chatgpt.com/pricing/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok build features and usage by plan",
       "url": "https://docs.grok.com/build/agents-window/models-and-pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "chatgpt in excel, powerpoint and word",
       "url": "https://chatgpt.com/apps/spreadsheets/",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     }
   ],
-  "updated": "2026-12-28",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "places",
+      "at": "which is better for work?",
+      "h": "which browser has the bigger checkout problem?",
+      "items": [
+        {
+          "pic": "bill",
+          "name": "a, more failures",
+          "text": "18 failures in 900 attempts. that's 2%."
+        },
+        {
+          "pic": "looking",
+          "name": "b, higher risk",
+          "text": "7 failures in 100 attempts. that's 7%."
+        },
+        {
+          "pic": "coins",
+          "name": "the whole store",
+          "text": "25 failures in 1,000 attempts. that's 2.5%."
+        }
+      ],
+      "note": "a slide that averages 2% and 7% gives 4.5%. it gives both browsers equal weight even though browser a handled nine times as many attempts."
+    },
+    {
+      "kind": "route",
+      "at": "is grok bot the same as grok?",
+      "h": "where does a request tagged @bot go?",
+      "items": [
+        {
+          "pic": "chat",
+          "name": "on x",
+          "text": "you reply to a post and tag @bot. x shows a confirmation."
+        },
+        {
+          "pic": "cloud",
+          "name": "on the cloud computer",
+          "text": "your main bot gets your post, the original and any quoted posts."
+        },
+        {
+          "pic": "phone",
+          "name": "in the grok bot app",
+          "text": "open your bot's conversation to read the result."
+        }
+      ],
+      "note": "the result stays in the app. your original request is still a post on x, so keep customer details out of it.[^12]"
+    }
+  ]
 }

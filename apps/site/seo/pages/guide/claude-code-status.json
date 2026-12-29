@@ -1,0 +1,196 @@
+{
+  "path": "/guides/claude-code-status",
+  "type": "guide",
+  "title": "How to set up the Claude Code status line",
+  "nav": "status line",
+  "h1": "how do i show a status line in claude code?",
+  "description": "Show your model and context use at the bottom of Claude Code. Try a short Bash script with sample data and find out why your status line stays blank.",
+  "keyword": "claude code status line",
+  "keywords": [
+    "claude code statusline",
+    "claude code /status",
+    "claude code status",
+    "claude code status line not showing"
+  ],
+  "tags": [
+    "claude-code",
+    "terminal",
+    "settings"
+  ],
+  "related": [
+    "/guides/claude-code-settings",
+    "/guides/claude-code-themes",
+    "/guides/reduce-claude-code-token-usage",
+    "/guides/best-terminal-for-claude-code"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-laptop",
+      "p-magnifier"
+    ],
+    "bubble": "how full?"
+  },
+  "og_line": "your model and context use at a glance.",
+  "answer": "type `/statusline show model name and context percentage with a progress bar` **inside claude code**.[^commands.claude-code-status.statusline_setup] claude code writes a script in `~/.claude/` and updates your settings to show the result above the footer badges.[^1] read the script before approving any edits. it runs on your computer every time the line refreshes.[^1]",
+  "table": {
+    "h": "what’s the difference between /status and /statusline?",
+    "intro": "`/status` shows a snapshot of your session. `/statusline` changes what you see as you work.[^2] here’s which one to run as of 30 december 2026.",
+    "cols": [
+      "what do i want to know?",
+      "where do i run it?",
+      "what happens?"
+    ],
+    "rows": [
+      {
+        "label": "which account am i using?",
+        "cells": [
+          "`/status` in claude code",
+          "see your account, model, version and connection details."
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "can i keep the model in view?",
+        "cells": [
+          "`/statusline` in claude code",
+          "describe the line you want after the command. claude sets it up."
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "what’s taking up space?",
+        "cells": [
+          "`/context` in claude code",
+          "see a grid of what fills the context window."
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "how much have i spent?",
+        "cells": [
+          "`/usage` in claude code",
+          "see token counts, estimated cost and any plan usage bars."
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "did claude reject a setting?",
+        "cells": [
+          "`claude doctor` at your shell prompt",
+          "see installation details and errors in your settings."
+        ],
+        "src": [
+          4,
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what’s a short status line script i can change myself?",
+      "md": "use this bash script on a mac or linux computer with `jq` installed. choose this route if you’d like to see `pending` until claude has a context reading. you can skip the automatic setup above.[^1][^6]\n\nread the script and save it as `~/.claude/statusline.sh`. if you already have a script there, save a copy of it first.[^1]\n\n```sh\n#!/bin/bash\njq -r '\n  (.model.display_name // \"unknown\" | gsub(\"[^A-Za-z0-9 ._-]\"; \"\")) as $name\n  | .context_window.used_percentage as $pct\n  | if ($pct | type) == \"number\" then \"\\($pct)%\" else \"pending\" end\n  | \"\\($name) | context \\(.)\"\n'\n```\n\nthe first line picks bash. `jq -r` reads the session data as json and prints plain text. the single quotes around the filter keep bash from expanding its variables.[^1][^6]\n\n`$name` holds the model’s display name or `unknown` if it’s missing. `gsub` strips everything except letters, digits, spaces, dots, underscores and hyphens.[^6]\n\n`$pct` holds the context reading. the `if` line adds `%` to a number, including zero. anything else becomes `pending`. the last expression joins the name and that result on one line.[^1][^6]"
+    },
+    {
+      "h": "how can i try the script before i change my settings?",
+      "md": "make the script executable, then feed it three sample readings in your terminal. these examples use a fictional model called `demo`. each `echo` sends the input that claude code would normally send.[^1]\n\n```sh\nchmod +x ~/.claude/statusline.sh\necho '{\"model\":{\"display_name\":\"demo\"},\"context_window\":{\"used_percentage\":25}}' | ~/.claude/statusline.sh\necho '{\"model\":{\"display_name\":\"demo\"},\"context_window\":{\"used_percentage\":null}}' | ~/.claude/statusline.sh\necho '{\"model\":{\"display_name\":\"demo\"},\"context_window\":{\"used_percentage\":0}}' | ~/.claude/statusline.sh\n```\n\nlook for these three lines, in order.\n\n```text\ndemo | context 25%\ndemo | context pending\ndemo | context 0%\n```\n\nbefore the first response, claude code can send `null`. a script that replaces it with zero would show the same number for the last two examples.[^1]"
+    },
+    {
+      "h": "where do i put the script path in claude code?",
+      "md": "add `statusLine` at the top level of `~/.claude/settings.json`. keep the capital `L`. if you have other [claude code settings](/guides/claude-code-settings), merge this field into the existing object. keep a copy of the old value if you already have one.[^commands.claude-code-status.statusline_manual]\n\n```json\n{\n  \"statusLine\": {\n    \"type\": \"command\",\n    \"command\": \"~/.claude/statusline.sh\"\n  }\n}\n```\n\nsave the file. claude code runs the new command right away. editing the script itself takes effect on the next refresh, such as when claude replies or `/compact` finishes.[^1]\n\nleave the timer off for this script. if you add a clock later, put `\"refreshInterval\": 1` beside `command` inside `statusLine`, with a comma between them. one second is the shortest interval as of 30 december 2026.[^commands.claude-code-status.statusline_refresh]"
+    },
+    {
+      "h": "why is my claude code status line blank?",
+      "md": "close the help menu or finish any permission prompt first. both can hide the line temporarily.[^1]\n\n**if the demo fails**, check the path and run the `chmod` step above. a `jq: command not found` error means the shell can’t find the json reader. the script needs to print its result to standard output.[^1]\n\n**if the demo works**, run `/status` and look for `User settings` under `Setting sources`. if it’s missing, look for a typo in the filename. run `claude doctor` in your terminal to spot settings errors.[^4][^5]\n\n**if it only fails in one folder**, look for the workspace trust prompt. claude code waits for your approval before running the command there. review the project before granting trust.[^1]\n\n**on a work computer**, ask your administrator whether `allowManagedHooksOnly` applies. that setting lets the organization choose the status line and prevents your own script from running.[^1]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "at": "how can i try the script before i change my settings?",
+      "h": "how can an empty reading still give you a line?",
+      "items": [
+        {
+          "pic": "file",
+          "name": "session data",
+          "text": "the model is demo. its context field comes in as null."
+        },
+        {
+          "pic": "computer",
+          "name": "the script",
+          "text": "jq gets no number, so it picks the word pending."
+        },
+        {
+          "pic": "laptop",
+          "name": "your footer",
+          "text": "demo | context pending"
+        }
+      ],
+      "note": "a visible pending message tells you the script ran. an empty row could mean the script failed.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does 25% mean i’ve used a quarter of my plan?",
+      "a": "no. in a local session from version `2.1.336` onward, the percentage tracks how full your conversation is against the point where claude summarizes it. turn off automatic compaction and it uses the full context window.[^1] open `/usage` for plan limits and session cost estimates.[^commands.claude-code-costs.usage_command]"
+    },
+    {
+      "q": "can i use a status line on windows?",
+      "a": "yes. use `/statusline` or follow [anthropic’s windows examples](https://code.claude.com/docs/en/statusline#windows-configuration) for powershell or git bash. with git bash, use forward slashes in the command path. the shell can swallow backslashes.[^1]"
+    },
+    {
+      "q": "how do i turn off the status line?",
+      "a": "run `/statusline clear` in claude code or remove just the `statusLine` field from your settings. if you saved an earlier version of the field, put it back to restore your previous line.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on setting up and troubleshooting the status line",
+      "url": "https://code.claude.com/docs/en/statusline",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic’s claude code command list",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on tracking costs and usage",
+      "url": "https://code.claude.com/docs/en/costs",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on claude code settings",
+      "url": "https://code.claude.com/docs/en/settings",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic’s command line reference",
+      "url": "https://code.claude.com/docs/en/cli-reference",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "the jq manual on filters and output",
+      "url": "https://jqlang.org/manual/v1.7/",
+      "checked": "2026-12-30"
+    }
+  ],
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2
+}

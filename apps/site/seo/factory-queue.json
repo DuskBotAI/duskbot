@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 445,
+ "ready": 446,
  "pages": [
   {
    "order": 1,
@@ -3100,7 +3100,7 @@
    "search": "claude code status line",
    "volume": 590,
    "difficulty": 14,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code statusline",
     "claude code /status",
@@ -3111,76 +3111,8 @@
     "commands.claude-code-status",
     "commands.claude-code-costs"
    ],
-   "written": false,
-   "draft": {
-    "title": "How to set up the Claude Code status line",
-    "nav": "status line",
-    "h1": "how do i show a status line in claude code?",
-    "description": "See what /status tells you about your session, add a small shell script with each line explained and find out why the bar stays blank.",
-    "og_line": "your model and context use at a glance.",
-    "tags": [
-     "claude-code",
-     "terminal",
-     "settings"
-    ],
-    "art": {
-     "label": "Claude Code",
-     "props": [
-      "p-laptop",
-      "p-magnifier"
-     ],
-     "bubble": "where’s my status bar?"
-    },
-    "questions": [
-     "what does /status tell me about this session?",
-     "how do i show my model and context use at the bottom?",
-     "what’s a short script i can paste, and what does each line do?",
-     "where do i put the script path and set the refresh interval?",
-     "why is my status line blank?",
-     "where can i see token use and estimated cost?",
-     "is [claude code](/is-claude-code-down) or [claude](/is-claude-down) down?"
-    ],
-    "table": "Compare /status, /statusline, /context, /usage and claude doctor by question answered, where to run it and what it shows or changes.",
-    "risk": "The bar runs a shell script and can repeat it every second. Read every line before pointing the setting at a script you copied.",
-    "related": [
-     "/guides/claude-code-settings",
-     "/guides/claude-code-themes",
-     "/guides/reduce-claude-code-token-usage",
-     "/guides/best-terminal-for-claude-code"
-    ],
-    "sources": [
-     {
-      "label": "claude code help: commands",
-      "url": "https://code.claude.com/docs/en/commands",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code help: settings",
-      "url": "https://code.claude.com/docs/en/settings",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code help: errors",
-      "url": "https://code.claude.com/docs/en/errors",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code help: statusline",
-      "url": "https://code.claude.com/docs/en/statusline",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code help: setup",
-      "url": "https://code.claude.com/docs/en/setup",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code help: costs",
-      "url": "https://code.claude.com/docs/en/costs",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "written": true,
+   "reviewed": "2026-12-30"
   },
   {
    "order": 124,
@@ -10599,5 +10531,5 @@
    "reviewed": "2026-12-30"
   }
  ],
- "written": 445
+ "written": 446
 }

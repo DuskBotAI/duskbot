@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 408,
+ "ready": 409,
  "pages": [
   {
    "order": 1,
@@ -309,7 +309,7 @@
     "commands.claude-code-modes",
     "commands.claude-code-sandbox"
    ],
-   "reviewed": "2026-12-28",
+   "reviewed": "2026-12-30",
    "written": true
   },
   {
@@ -3054,7 +3054,7 @@
    "search": "claude code modes",
    "volume": 480,
    "difficulty": 10,
-   "ready": false,
+   "ready": true,
    "also": [
     "claude code plan mode",
     "claude code auto mode",
@@ -3065,56 +3065,8 @@
     "commands.claude-code-modes",
     "commands.claude-code-skip-permissions"
    ],
-   "written": false,
-   "draft": {
-    "title": "Claude Code modes and what runs without asking",
-    "nav": "permission modes",
-    "h1": "which claude code permission mode should i use?",
-    "description": "Compare all six modes, see when Claude Code asks before an edit and learn which modes Shift+Tab can reach during a session.",
-    "og_line": "auto reviews actions. manual asks you first.",
-    "tags": [
-     "claude-code",
-     "permissions",
-     "safety"
-    ],
-    "art": {
-     "label": "Claude Code",
-     "props": [
-      "s-button",
-      "p-shield"
-     ],
-     "bubble": "who approves this edit?"
-    },
-    "questions": [
-     "what can each of the six modes do without asking me?",
-     "which mode should i start in for research, edits or ci?",
-     "why does claude code start in auto mode?",
-     "how do i switch modes with shift+tab, and why is dontask missing?",
-     "when might plan mode ask for permission?",
-     "what still gets blocked in bypasspermissions mode?",
-     "how do i set a default or block bypass mode?"
-    ],
-    "table": "Compare manual, acceptEdits, plan, auto, dontAsk and bypassPermissions by actions allowed without a prompt, what still prompts or gets denied, Shift+Tab access and starting task.",
-    "risk": "Bypass mode drops most safeguards, even for writes to protected paths. Prefer auto, or confine bypass to an isolated container or VM with no internet access.",
-    "related": [
-     "/guides/claude-code-dangerously-skip-permissions",
-     "/guides/claude-code-sandbox",
-     "/guides/claude-code-settings",
-     "/guides/claude-code-rules"
-    ],
-    "sources": [
-     {
-      "label": "claude code help: cli reference",
-      "url": "https://code.claude.com/docs/en/cli-reference",
-      "checked": "2026-12-28"
-     },
-     {
-      "label": "claude code help: permission modes",
-      "url": "https://code.claude.com/docs/en/permission-modes",
-      "checked": "2026-12-28"
-     }
-    ]
-   }
+   "written": true,
+   "reviewed": "2026-12-30"
   },
   {
    "order": 122,
@@ -9920,5 +9872,5 @@
    "reviewed": "2026-12-29"
   }
  ],
- "written": 409
+ "written": 410
 }

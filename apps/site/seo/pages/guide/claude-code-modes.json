@@ -1,0 +1,211 @@
+{
+  "path": "/guides/claude-code-modes",
+  "type": "guide",
+  "title": "Claude Code modes compared and how to switch with Shift+Tab",
+  "nav": "claude code modes",
+  "h1": "which claude code permission mode should i use?",
+  "description": "Compare all six Claude Code modes, see which edits can run without asking and find out why Shift+Tab skips Plan or approves it instead.",
+  "keyword": "claude code modes",
+  "keywords": [
+    "claude code permission modes",
+    "claude code auto mode",
+    "claude code shift tab",
+    "claude code accept edits"
+  ],
+  "tags": [
+    "claude code",
+    "permissions",
+    "safety"
+  ],
+  "related": [
+    "/guides/claude-code-plan-mode",
+    "/guides/claude-code-permissions",
+    "/guides/claude-code-settings",
+    "/guides/claude-code-sandbox"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-button",
+      "p-shield"
+    ],
+    "bubble": "who approves this edit?"
+  },
+  "og_line": "the same shortcut can approve a plan.",
+  "answer": "use manual mode in claude code to approve most edits yourself, plan to explore a change or auto to let a model review risky actions.[^1] at the regular terminal prompt, press [[Shift Tab]] to switch modes and read the status bar.[^commands.claude-code-modes.switch] **at a plan approval prompt, that shortcut approves the plan.** press [[Esc]] first to leave without approving.[^1]",
+  "table": {
+    "h": "what can each claude code mode do without asking?",
+    "intro": "these are the local terminal modes as of 30 december 2026. rules and tools you add can change the outcome.[^1][^2]\n\nbypass can delete work without asking. stick with manual on an unfamiliar project. keep bypass for an isolated, disposable machine with no internet access.[^commands.claude-code-skip-permissions.isolation_advice]",
+    "cols": [
+      "mode and job",
+      "what can run alone",
+      "what still stops",
+      "shift + tab"
+    ],
+    "rows": [
+      {
+        "label": "manual (`default`) for a new project",
+        "cells": [
+          "reads in the working folder and some read-only commands",
+          "most edits and other commands wait for you",
+          "yes"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "`acceptEdits` for a batch of renames",
+        "cells": [
+          "local edits, moves and even some file deletions",
+          "protected files and most other shell commands need approval",
+          "yes"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`plan` to trace a bug",
+        "cells": [
+          "reads and some shell commands, which can still change files",
+          "file edits usually wait for approval",
+          "unless `/plan` opens a sidebar"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`auto` for a longer fix",
+        "cells": [
+          "routine edits and commands that pass background review",
+          "the reviewing model can block an action. matching ask rules still prompt",
+          "when available"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "`dontAsk` for a build script",
+        "cells": [
+          "project reads, some read-only commands and preapproved tools",
+          "calls needing approval normally fail",
+          "never"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "`bypassPermissions` for an isolated test machine",
+        "cells": [
+          "most edits and commands, even writes to protected files",
+          "deny rules block tools. ask rules still prompt",
+          "only if enabled at launch"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i switch from auto to manual without restarting?",
+      "md": "**press [[Shift Tab]] once at the ordinary prompt in auto mode.** look for **manual mode on** below the input. press it again and you'll land in accept edits instead.[^1]\n\nsuppose you're fixing a broken link in a shared footer. in manual mode you can review the change before claude writes the file. if the edit looks right, approve it once. approving edits for the session gives claude more room on the next file too.[^3]\n\nif the same link appears in a folder of old posts, you might want to inspect the whole batch afterwards. choose accept edits only if you can recover those files. the name understates what you allow.[^commands.claude-code-modes.accept_edits]"
+    },
+    {
+      "h": "why does shift+tab skip plan mode?",
+      "md": "**if `/plan` opens a sidebar, the mode switcher skips plan.** the sidebar keeps whatever permissions you had. in auto, claude can still edit the project as you read the proposal.[^1]\n\nfor a new session in [plan mode](/guides/claude-code-plan-mode), run this in your terminal. look for **plan mode on**. commands from anthropic's docs, read 30 december 2026.[^commands.claude-code-modes.plan][^2]\n\n```sh\nclaude --permission-mode plan\n```\n\na plan isn't a read-only guarantee. a shell command can change files. by default, when auto is available, its model reviews commands during planning. if auto is unavailable, expect approval requests for commands outside the built-in read-only list.[^1]\n\n**there's an exception in the interactive terminal.** even putting bypass in the mode cycle can let edits and commands run before you approve the plan. leave [bypass](/guides/claude-code-dangerously-skip-permissions) out of the session.[^2]"
+    },
+    {
+      "h": "why does claude code start in auto when the setting says default?",
+      "md": "**the value `default` means manual. leaving the setting out can put you in auto.** from version 2.1.283 new interactive terminal sessions normally start in auto when available. if your model doesn't support it or your organization disables it, expect manual instead.[^commands.claude-code-modes.default_start][^1]\n\nif you saved `default` but still see auto, look at how you launched claude. a command-line choice overrides the starting mode in your settings. for a single session, these two commands mean the same thing.[^2]\n\n```sh\nclaude --permission-mode manual\n```\n\n```sh\nclaude --permission-mode default\n```\n\nto keep manual as your usual starting point, merge this into `~/.claude/settings.json`. if you already have a `permissions` section, add the key there. project and managed settings can take priority over that file.[^1][^commands.claude-code-modes.set_default]\n\n```json\n{\n  \"permissions\": {\n    \"defaultMode\": \"default\"\n  }\n}\n```"
+    },
+    {
+      "h": "does don't ask mean allow everything?",
+      "md": "**no. `dontAsk` normally refuses a request that needs your approval.** it never appears in the shortcut cycle.[^commands.claude-code-modes.dont_ask_cycle] start a session in that mode from your shell.[^commands.claude-code-modes.dont_ask]\n\n```sh\nclaude --permission-mode dontAsk\n```\n\nsay a build job may run the exact test command you've approved but wants to install a missing package. if installing needs permission, the job can finish without running the tests. look for which tests ran and any denied commands before relying on the answer.[^1][^3]\n\nread the project's test script before you allow it. an approved script can change files. an installed claude code mod can also approve some requests that would otherwise fail. [permission rules](/guides/claude-code-permissions) cover specific tool calls, while a [sandbox](/guides/claude-code-sandbox) limits what a shell command can reach.[^1][^3]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "lanes",
+      "at": "how do i switch from auto to manual without restarting?",
+      "h": "which changes go through in accept edits?",
+      "lanes": [
+        {
+          "mood": "go",
+          "h": "goes ahead",
+          "items": [
+            "edit the footer text",
+            "move an old post inside the project"
+          ]
+        },
+        {
+          "mood": "ask",
+          "h": "asks first",
+          "items": [
+            "edit `.git/config`",
+            "write outside the working folders"
+          ]
+        },
+        {
+          "mood": "stop",
+          "h": "blocked by a rule",
+          "items": [
+            "edit the footer with a matching edit denial"
+          ]
+        }
+      ],
+      "note": "local files in a terminal session. only the last example adds a permission rule.[^1][^3]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i turn off bypass mode for everyone on my team?",
+      "a": "yes. an administrator can set `permissions.disableBypassPermissionsMode` to `\"disable\"` in managed settings. that also blocks the command-line request to start in bypass. choosing a different starting mode alone leaves people free to change it.[^1][^4]"
+    },
+    {
+      "q": "why do i still get prompts in auto mode?",
+      "a": "an ask rule can require you to decide. open `/permissions` to find the matching rule. if you'd like a prompt before a particular action, keep the rule even in auto mode.[^1][^3]"
+    },
+    {
+      "q": "where do i switch modes in vs code?",
+      "a": "select the mode at the bottom of the prompt box. to start each new conversation in manual, set `claudeCode.initialPermissionMode` to `manual` in your vs code user settings. the extension ignores the project's starting mode.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on permission modes and keyboard shortcuts",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "claude code command-line options",
+      "url": "https://code.claude.com/docs/en/cli-reference",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on permission rules and tool access",
+      "url": "https://code.claude.com/docs/en/permissions",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on settings that block bypass",
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "checked": "2026-12-30"
+    }
+  ],
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2
+}

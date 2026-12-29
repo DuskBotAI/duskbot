@@ -222,7 +222,7 @@
  "guides--claude-code-cheat-sheet": "307c1a7f6a2a91ed",
  "guides--claude-code-compact": "e4bbe34572b0c428",
  "guides--claude-code-conductor": "311b4ae42a158270",
- "guides--claude-code-dangerously-skip-permissions": "14b420642a8dbbc9",
+ "guides--claude-code-dangerously-skip-permissions": "9ad156e837f2f335",
  "guides--claude-code-environment-variables": "182e9a8ca85afaf1",
  "guides--claude-code-exited-with-code-1": "23396f23eea8ccf0",
  "guides--claude-code-fast-mode": "1dbf2a7e059d3f7a",
@@ -253,7 +253,7 @@
  "guides--claude-code-plugins": "61f3b150a9bf0707",
  "guides--claude-code-prompt-is-too-long": "88c969a3df5576e9",
  "guides--claude-code-router": "c615114020f5045d",
- "guides--claude-code-routines": "a6249ebeccc1fa1f",
+ "guides--claude-code-routines": "7b1144d01da9a6c7",
  "guides--claude-code-rules": "fc436e71d600d187",
  "guides--claude-code-sandbox": "d2ea7b0348b79b67",
  "guides--claude-code-settings": "941ded4e66793578",
@@ -810,5 +810,6 @@
  "vs--qwen-vs-deepseek": "10635b19e7a2ec14",
  "vs--rakazo": "070c70b5f13194cb",
  "vs--replit-vs-claude-code": "9a150c5bfadd85c4",
- "vs--windsurf-vs-claude-code": "3c59eefb83f0e06e"
+ "vs--windsurf-vs-claude-code": "3c59eefb83f0e06e",
+ "guides--claude-code-modes": "a9f6a02824044418"
 }

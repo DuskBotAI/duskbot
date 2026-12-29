@@ -1280,8 +1280,8 @@
  {
   "id": "guides--claude-code-dangerously-skip-permissions",
   "seo": "/guides/claude-code-dangerously-skip-permissions",
-  "alt": "claude code --dangerously-skip-permissions: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
-  "hash": "14b420642a8dbbc9"
+  "alt": "skip permissions in claude code: three pixel bots in a line, heading for a shield, on a hill under a blue pixel sky",
+  "hash": "9ad156e837f2f335"
  },
  {
   "id": "guides--claude-code-environment-variables",
@@ -1404,6 +1404,12 @@
   "hash": "d40fba692de1c4cf"
  },
  {
+  "id": "guides--claude-code-modes",
+  "seo": "/guides/claude-code-modes",
+  "alt": "claude code modes: three pixel bots in a line, heading for a big button, on a hill under a blue pixel sky",
+  "hash": "a9f6a02824044418"
+ },
+ {
   "id": "guides--claude-code-new-line",
   "seo": "/guides/claude-code-new-line",
   "alt": "claude code new line: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
@@ -1467,7 +1473,7 @@
   "id": "guides--claude-code-routines",
   "seo": "/guides/claude-code-routines",
   "alt": "claude code scheduled tasks: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
-  "hash": "a6249ebeccc1fa1f"
+  "hash": "7b1144d01da9a6c7"
  },
  {
   "id": "guides--claude-code-rules",

@@ -105,6 +105,60 @@ describe("recall from memory files", () => {
     expect(labels(await recallText("suggest a restaurant for tonight"))).toEqual(["memory/dining.md"]);
   });
 
+  describe("words alone", () => {
+    beforeEach(() => {
+      vi.stubEnv("DUSK_MEMORY_EMBED", "0");
+      return () => vi.unstubAllEnvs();
+    });
+
+    it.each([
+      ["any csv import tips", "The important parcel arrives by courier"],
+      ["give a general overview", "The generator is in the shed"],
+      ["tune the organ", "The organization files taxes in March"],
+      ["is the universe infinite", "The university library closes at nine"],
+      ["should both cats see another vet before winter travel", "The travel category is reimbursed monthly"],
+      ["should both cats see another vet before winter travel", "The travel catering menu is vegetarian"],
+      ["should both cars get new tyres before winter travel", "The travel card is in the drawer"],
+      ["compare hotel prices for the 2026 summer offsite", "The hotel invoice from 2025 is paid"],
+    ])("does not recall an unrelated word: %s / %s", async (message, note) => {
+      writeMemoryTopic(BOT, "misc.md", `- ${note}\n`);
+      expect(await recallText(message)).not.toContain(note);
+    });
+
+    it.each([
+      ["feed the cats", "The cat is called Miso"],
+      ["feed the cat", "Both cats eat at seven"],
+      ["pick a category", "Expense categories are travel and food"],
+      ["any catering ideas", "The team prefers to cater from Bistro Nine"],
+      ["important imports today", "Always import from the staging sheet"],
+      ["good hiking spots", "Likes to hike on Sundays"],
+      ["send an invitation", "Always invite the design team"],
+      ["list drink preferences", "Prefers oolong over coffee"],
+      ["tighten security", "Secure mode stays on"],
+      ["any investment tips", "They invest in index funds"],
+      ["wash the dishes", "The blue dish is fragile"],
+      ["update my resume", "The résumé lives in the shared drive"],
+      ["buscar cafés", "El café favorito es Lumbre"],
+      ["preparar las reuniones", "La reunión semanal es el lunes"],
+      ["gatos en casa", "El gato se llama Miso"],
+      ["Hunde im Park", "Der Hund heißt Bruno"],
+      ["купить корм для кошка", "Наша кошка любит рыбу"],
+    ])("recalls the same word in another form: %s / %s", async (message, note) => {
+      writeMemoryTopic(BOT, "misc.md", `- ${note}\n`);
+      expect(await recallText(message)).toContain(note);
+    });
+
+    it.each([
+      ["comprare cibo buono per gatti anziani domani mattina", "Il gatto mangia cibo secco"],
+      ["neues futter kaufen zwei katzen morgen früh", "Die Katze mag nasses Futter"],
+      ["купить вкусный корм нашей кошке завтра утром", "Наша кошка ест сухой корм"],
+      ["should both cats try different food before winter", "The cat eats dry food"],
+    ])("counts an inflected second word in a long message: %s / %s", async (message, note) => {
+      writeMemoryTopic(BOT, "misc.md", `- ${note}\n`);
+      expect(await recallText(message)).toContain(note);
+    });
+  });
+
   it("recalls a topic's facts by its name, title or alias even when the fact never says the word", async () => {
     writeMemoryTopic(BOT, "Dining.md", "# Dining\n\n---\naliases: [Bhel, Irani Cafe]\n---\n- Loves pasta\n");
     writeMemoryTopic(BOT, "family.md", "---\ntitle: Family\n---\n- Sister Asha lives in Delhi\n");

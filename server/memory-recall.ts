@@ -72,9 +72,60 @@ function factSpan(fact: FactRow, today: string): DayRange | null {
   return { start: from, end: fact.validUntil && fact.validUntil < today ? fact.validUntil : today };
 }
 
+/** Lowercase without Latin accents, as FTS5's unicode61 folds them; NFC again so Hangul stays whole. */
+function foldWord(text: string): string {
+  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+}
+
+function singularForms(word: string): string[] {
+  const out = [word];
+  if (/[^s]s$/.test(word) && word.length > 3 && word !== "news") out.push(word.slice(0, -1));
+  if (/(?:ies|ied)$/.test(word) && word.length > 4) out.push(`${word.slice(0, -3)}y`);
+  // English boxes, dishes; Spanish reuniones, ciudades. Shorter -nes/-res words are mostly English silent-e plurals (planes, cares).
+  if (/(?:[sxzo]|ch|sh)es$/.test(word) && word.length > 4 || /[nlrd]es$/.test(word) && word.length > 6) out.push(word.slice(0, -2));
+  return out;
+}
+
+const SHORT_SYLLABLE = /^[^aeiou]*[aeiou][^aeiouwxy]$/;
+const INFLECTION = /^(?:e|en|ed|ing)$/;
+const DERIVATION = /^(?:ly|ness|ful|e?ment|able|ible|ably|ibly|ive|ous|ation|ion|or|er|[ae]nce)$/;
+
+/** Whether two words differ only by an ending (hike, hiking; prefer, preference; gatto, gatti). */
+function sameStem(a: string, b: string): boolean {
+  if (a === b) return true;
+  let at = 0;
+  while (at < a.length && a[at] === b[at]) at++;
+  const rest = Math.min(a.length, b.length) - at;
+  if (rest && a[at - 1] === "e") at--;
+  if (at < 3) return false;
+  const root = a.slice(0, at);
+  const [short, long] = [a.slice(at), b.slice(at)].sort((x, y) => x.length - y.length) as [string, string];
+  if (!short) {
+    if (long[0] === root.at(-1) && /^.(?:ed|ing|er|ation)$/.test(long)) return true;
+    if (at >= 4 && (/^(?:ly|ful)$/.test(long) || (root.endsWith("e") && /^[drn]$/.test(long)))) return true;
+    // plan is not plane and car is not caring: a short syllable doubles its consonant before an ending
+    if (SHORT_SYLLABLE.test(root) || long === "y") return false;
+    return INFLECTION.test(long) || (at >= 5 && DERIVATION.test(long));
+  }
+  if (INFLECTION.test(short) && INFLECTION.test(long)) return true;
+  if (rest > 1) return false;
+  if (/[ae]n$/.test(root) && /^(?:t|c[ey])$/.test(short) && /^(?:t|c[ey])$/.test(long)) return true;
+  if (short === "e" && at >= 4 && /^(?:ation|ion|able|ment)$/.test(long)) return true;
+  if (short === "e" && root.endsWith("r") && long === "ity") return true;
+  return at >= 4 && /^[aeio]$/.test(short) && /^[aeio]$/.test(long);
+}
+
+/** Both words already folded. */
+function sameWord(term: string, word: string): boolean {
+  if (term === word) return true;
+  if (!/^\p{L}{3,}$/u.test(term) || !/^\p{L}{3,}$/u.test(word)) return false;
+  if (/^[a-z]+$/.test(term) && /^[a-z]+$/.test(word)) return singularForms(term).some((a) => singularForms(word).some((b) => sameStem(a, b)));
+  return term.length >= 4 && term.length === word.length && word.startsWith(term.slice(0, -1));
+}
+
 function wordHits(terms: readonly string[], fact: FactRow): number {
-  const words = `${fact.text} ${fact.keys}`.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  return terms.filter((term) => words.some((word) => word === term || (term.length >= 4 && word.length >= 4 && (word.startsWith(term.slice(0, -1)) || term.startsWith(word.slice(0, -1)))))).length;
+  const words = foldWord(`${fact.text} ${fact.keys}`).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return terms.map(foldWord).filter((term) => words.some((word) => sameWord(term, word))).length;
 }
 
 /** The message names the fact's topic (its file name, title or an alias): a topic match counts on its own, as one word. */

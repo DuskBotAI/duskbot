@@ -314,14 +314,14 @@ createInterface({ input: process.stdin }).on("line", (line) => {
     expect(existsSync(join(scratch, "spill"))).toBe(false);
   });
 
-  it.each(["{", "null", '{"allow":null}'])("exits on invalid scope %s before starting the upstream", async (scope) => {
+  it.each(["{", "null", '{"allow":null}'])("denies all tools instead of crashing on invalid scope %s", async (scope) => {
     start({}, { DUSK_GATE_TOOL_SCOPE: scope }, SCOPED_UPSTREAM);
-    const closed = once(gate!, "close");
-    gate!.stdin.end();
-    const [code] = await closed;
-    expect(code).toBe(1);
-    expect(existsSync(join(scratch, "reply.json.started"))).toBe(false);
-    expect(lines).toEqual([]);
+    // Gate stays alive; upstream started normally.
+    send({ jsonrpc: "2.0", id: 1, method: "tools/list" });
+    expect(JSON.parse(await nextLine()).result.tools).toEqual([]);
+    // Every call is refused by the deny-all scope.
+    expect((await call("read")).error).toMatchObject({ code: -32602 });
+    expect((await call("write")).error).toMatchObject({ code: -32602 });
   });
 
   it("never exposes malformed tool definitions in a restricted connection", async () => {

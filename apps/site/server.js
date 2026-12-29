@@ -77,12 +77,17 @@ function isGone(urlPath) {
 
 // an assistant that asks for markdown first gets the page's markdown copy (build-pages.mjs writes one beside every page)
 function wantsMarkdown(req) {
-  const q = {};
+  const q = new Map();
   for (const part of String(req.headers.accept || '').split(',')) {
     const [type, ...params] = part.trim().toLowerCase().split(/\s*;\s*/);
-    q[type] = Number(params.find((p) => p.startsWith('q='))?.slice(2) ?? 1);
+    const weight = Number(params.find((p) => p.startsWith('q='))?.slice(2) ?? 1);
+    if (weight >= 0 && weight <= 1 && weight > (q.get(type) ?? -1)) q.set(type, weight);
   }
-  return (q['text/markdown'] || 0) > 0 && q['text/markdown'] >= (q['text/html'] || 0);
+  const markdown = q.get('text/markdown') ?? 0;
+  const html = q.get('text/html') ?? q.get('text/*') ?? q.get('*/*') ?? 0;
+  if (markdown !== html || !markdown) return markdown > html;
+  const types = [...q.keys()];
+  return !q.has('text/html') || types.indexOf('text/markdown') < types.indexOf('text/html');
 }
 
 // short and old addresses the build listed in _redirects.json, each with the page that answers it; read again when it changes
@@ -314,9 +319,10 @@ function handle(req, res) {
   if (serveMirrored(req, res, urlPath) || serveVoiceModel(req, res, urlPath)) return;
   // curl -fsSL https://dusk.bot/install-mac | sh: the mac installer has a short address
   let file = resolveFile(urlPath === '/install-mac' ? '/install-mac.sh' : urlPath), status = 200;
-  // a page has one address, without the slash at its end
-  if (file && urlPath.length > 1 && urlPath.endsWith('/') && file.endsWith('index.html')) {
-    res.writeHead(308, { Location: urlPath.replace(/\/+$/, '') + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''), 'Cache-Control': 'public, max-age=300' });
+  // security: the address comes from the file found, since one built from the request (//host/..%2fpricing/) can leave the site
+  if (file && path.basename(file) === 'index.html' && urlPath !== '/' && /\/(index\.html)?$/.test(urlPath)) {
+    const address = encodeURI(`/${path.relative(root, path.dirname(file)).split(path.sep).join('/')}`);
+    res.writeHead(308, { Location: address + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''), 'Cache-Control': 'public, max-age=300' });
     return res.end();
   }
   if (!file && HOME_ONLY && !/\.[a-z0-9]{1,5}$/i.test(urlPath)) {

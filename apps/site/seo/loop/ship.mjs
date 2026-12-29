@@ -122,14 +122,29 @@ export function readBuild(root = path.join(siteDir, 'public', 'landing')) {
   return { pages, version: topVersion(JSON.parse(read('releases/changelog.json'))), moved: new Set([...Object.keys(JSON.parse(read('_redirects.json'))), ...JSON.parse(read('_gone.json'))]) };
 }
 const fetchText = async (url, fetchImpl) => { const r = await fetchImpl(url, { headers: { 'cache-control': 'no-cache' }, signal: AbortSignal.timeout(30_000) }); if (!r.ok) throw new Error(`${url} answered ${r.status}`); return r.text(); };
+// the day each status page was deployed with. sitemaps/built.json says it, which the server leaves alone. a site from before
+// that file: the page names its newest incident's day, and only a sitemap day later than that is the build's own. a page
+// that says neither keeps its live day, so doubt stops the build
+async function ownDays({ pages, filled, siteUrl, fetchImpl }) {
+  let own = {};
+  try { own = JSON.parse(await fetchText(`${siteUrl}/sitemaps/built.json?seo-loop=${Date.now()}`, fetchImpl)) || {}; } catch { /* not there yet */ }
+  await Promise.all([...filled].map(async (p) => {
+    if (/^\d{4}-\d\d-\d\d$/.test(own[p] || '')) return pages.set(p, own[p]);
+    const html = await fetchText(`${siteUrl}${p}?seo-loop=${Date.now()}`, fetchImpl).catch(() => ''), said = /"dateModified":"(\d{4}-\d\d-\d\d)/.exec(html)?.[1];
+    if (said && said >= pages.get(p)) pages.set(p, '');
+  }));
+}
 export async function readLive(siteUrl, fetchImpl = fetch) {
   // the waves are pages the server makes from data (catalog/); no build has them, so they say nothing about how new it is
   const maps = locs(await fetchText(`${siteUrl}/sitemap.xml`, fetchImpl)).filter((u) => !/\/sitemaps\/wave-\d+\.xml$/.test(u));
   if (!maps.length) throw new Error('the live sitemap lists nothing');
-  const pages = new Map((await Promise.all(maps.map((u) => fetchText(siteUrl + new URL(u).pathname, fetchImpl)))).flatMap(entries));
+  const parts = await Promise.all(maps.map(async (u) => [u, entries(await fetchText(siteUrl + new URL(u).pathname, fetchImpl))])), pages = new Map(parts.flatMap(([, list]) => list));
+  // the server writes the status pages (status/index.js) and dates them by their newest incident, so that day is not the build's
+  const filled = new Set(parts.filter(([u]) => /\/sitemaps\/status(?:-\d+)?\.xml$/.test(u)).flatMap(([, list]) => list.map(([p]) => p)).filter((p) => !p.startsWith('/tools/')));
+  await ownDays({ pages, filled, siteUrl, fetchImpl });
   const version = topVersion(JSON.parse(await fetchText(`${siteUrl}/releases/changelog.json`, fetchImpl)));
   if (!pages.size || !version) throw new Error('the live sitemap or changelog could not be read');
-  return { pages, version };
+  return { pages, version, filled };
 }
 // why this build may not replace what is live; an empty list means it may
 export function olderThanLive(build, live) {
@@ -143,6 +158,9 @@ export function olderThanLive(build, live) {
 }
 
 // ── live pages ──
+// about eight live pages to look at after a deploy, besides the changed ones. never one the server fills in: it is not the
+// build's word for word, and that would undo a good deploy
+export const sample = (live) => { const all = [...live.pages.keys()].filter((p) => !live.filled?.has(p)).sort(); return all.filter((_, i) => i % Math.ceil(all.length / 8) === 0); };
 export const fileOf = (at, root = path.join(siteDir, 'public', 'landing')) => path.join(root, at === '/' ? '' : at, 'index.html');
 // does the live site answer this address exactly as this build has it
 export async function isLive(at, siteUrl, { fetchImpl = fetch, to, root } = {}) {

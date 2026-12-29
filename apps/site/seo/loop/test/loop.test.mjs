@@ -21,7 +21,7 @@ import { addLesson, dueLook, judge, reverts, untouched, windows } from '../judge
 import { acceptRecord } from '../record.mjs';
 import { refreshFacts, verdictOf, withFacts, writeAndReview } from '../write.mjs';
 import { CodexDown, codexArgs, packet, readAnswer, writerFor } from '../writer.mjs';
-import { isLive, merge3, mergeFacts, mergeMain, olderThanLive, readLive, release, Undo } from '../ship.mjs';
+import { isLive, merge3, mergeFacts, mergeMain, olderThanLive, readLive, release, sample, Undo } from '../ship.mjs';
 
 const today = '2027-02-01', siteUrl = 'https://dusk.bot';
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'seo-loop-test-'));
@@ -416,6 +416,37 @@ test('a live site that cannot be read is never taken for an empty one', async ()
   await assert.rejects(readLive(siteUrl, async () => ok('<html></html>')));
   const live = await readLive(siteUrl, async (u) => ok(u.endsWith('changelog.json') ? '{"releases":[{"version":"0.2.9"},{"version":"0.2.10"}]}' : u.endsWith('/sitemap.xml') ? '<loc>https://dusk.bot/sitemaps/a.xml</loc>' : '<url><loc>https://dusk.bot/x/</loc><lastmod>2026-12-01</lastmod></url>'));
   assert.equal(live.version, '0.2.10'); assert.deepEqual([...live.pages], [['/x', '2026-12-01']]);
+});
+// a live site with status pages, whose server moves their dates to the day of the newest incident
+const liveSite = ({ x = '2026-12-20', ds = '2026-12-29', said = '2026-12-29T11:54:44Z', hub = '2026-12-29', own = null, down = false } = {}) => async (u) => {
+  const at = new URL(u).pathname, ok = (body) => ({ ok: true, status: 200, text: async () => body }), map = (rows) => ok(rows.map(([p, d]) => `<url><loc>https://dusk.bot${p}</loc><lastmod>${d}</lastmod></url>`).join(''));
+  const page = (p, day) => ok(`<script type="application/ld+json">{"@type":"WebPage","@id":"https://dusk.bot${p}","dateModified":"${day}"}</script>`);
+  if (at === '/sitemap.xml') return ok('<loc>https://dusk.bot/sitemaps/core.xml</loc><loc>https://dusk.bot/sitemaps/status.xml</loc>');
+  if (at === '/sitemaps/core.xml') return map([['/', '2026-12-20'], ['/x', x]]);
+  if (at === '/sitemaps/status.xml') return map([['/is-deepseek-down', ds], ['/status', hub], ['/tools/token-counter', '2026-12-28']]);
+  if (at === '/sitemaps/built.json') return own ? ok(JSON.stringify(own)) : { ok: false, status: 404, text: async () => '' };
+  if (at === '/releases/changelog.json') return ok('{"releases":[{"version":"0.2.50"}]}');
+  if (down) return { ok: false, status: 503, text: async () => '' };
+  return page(at, at === '/status' ? '2026-12-29T11:54:44Z' : said);
+};
+const statusBuild = (over = {}) => build({ pages: new Map([['/', '2026-12-20'], ['/x', '2026-12-20'], ['/is-deepseek-down', '2026-12-28'], ['/status', '2026-12-28'], ['/tools/token-counter', '2026-12-28']]), ...over });
+const refused = async (site, mine = statusBuild()) => olderThanLive(mine, await readLive(siteUrl, liveSite(site)));
+test('an incident today moves a status page\'s live date, and that does not stop the build', async () => {
+  assert.deepEqual(await refused({}), [], 'told by the page itself');
+  assert.deepEqual(await refused({ own: { '/is-deepseek-down': '2026-12-28', '/status': '2026-12-28' } }), [], 'told by the deployed dates');
+});
+test('a missing status page and a newer ordinary page still stop the build', async () => {
+  const less = statusBuild(); less.pages.delete('/is-deepseek-down');
+  assert.match((await refused({}, less))[0], /not in this build: \/is-deepseek-down/);
+  assert.match((await refused({ x: '2026-12-29' }))[0], /newer than this build's: \/x$/);
+});
+test('a status page that was itself deployed later still stops the build', async () => {
+  assert.match((await refused({ said: '2026-12-28T00:00:00Z' }))[0], /\/is-deepseek-down$/, 'no incident that day, so the server did not move it');
+  assert.match((await refused({ own: { '/is-deepseek-down': '2026-12-29', '/status': '2026-12-28' } }))[0], /\/is-deepseek-down$/, 'even with an incident on the same day');
+  assert.match((await refused({ down: true }))[0], /\/is-deepseek-down/, 'a page that cannot be read explains nothing');
+});
+test('the pages looked at after a deploy leave out the ones the server fills in', async () => {
+  const live = await readLive(siteUrl, liveSite()); assert.deepEqual(sample(live), ['/', '/tools/token-counter', '/x']);
 });
 test('a live page must be this build\'s page, word for word', async () => {
   const root = temp(), html = (t) => `<head><title>${t}</title><meta name="description" content="d"></head><main><p>${t} words</p></main>`, answer = (body, status = 200, headers = {}) => async () => ({ status, headers: new Headers(headers), text: async () => body });

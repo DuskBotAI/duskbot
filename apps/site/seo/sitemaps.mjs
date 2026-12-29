@@ -38,6 +38,9 @@ export function writeSitemaps({ site, SITE_URL, built, cohorts, today = localDay
     files.push([name, list.reduce((m, p) => (next[p.address].lastmod > m ? next[p.address].lastmod : m), '')]);
   }
   fs.writeFileSync(path.join(site, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${files.map(([name, lastmod]) => `  <sitemap><loc>${SITE_URL}/sitemaps/${name}.xml</loc><lastmod>${lastmod}</lastmod></sitemap>`).join('\n')}\n</sitemapindex>\n`);
+  // the status pages' own dates. the server moves the ones in status.xml to the day of the newest incident, and the loop has to
+  // tell that from a newer deploy (seo/loop/ship.mjs)
+  if (groups.has('status')) fs.writeFileSync(path.join(dir, 'built.json'), `${JSON.stringify(Object.fromEntries(groups.get('status').map((p) => [p.address, next[p.address].lastmod])), null, 1)}\n`);
   return files.map(([name]) => name);
 }
 

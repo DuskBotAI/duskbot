@@ -164,6 +164,12 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
     id: 'status', book, rows, sum,
     // the addresses this page had before: what was released under one of them stays released
     former: (p) => former.get(p) || [],
+    // a page about how something is now stands on its feed: when that last answered, and whether the page can say something today. a
+    // month or a notice is about the past and needs no fresh answer
+    heard(p) {
+      const m = AT.exec(p); if (!m) return null; const s = byId.get(m[1]), q = s ? null : !m[2] && pairOf(m[1]), of = s ? (m[2] && /^\d{4}-/.test(m[2]) ? [] : [s]) : q ? [q.a, q.b] : []; if (!of.length) return null;
+      const at = Math.min(...of.map((x) => okAt(x) || 0)); return { at, fresh: of.every((x) => okAt(x) && now() - okAt(x) <= staleAfter(x)) };
+    },
     async start({ poll = true } = {}) {
       book.load(); let n = 0; if (poll) await book.takeIn(breathe);
       for (const s of services) { try { work(s); } catch (err) { log.warn(`statusbook: ${s.id} could not be summed up (${err.message})`); } if (++n % 25 === 0) await breathe(); }

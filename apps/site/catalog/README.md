@@ -59,7 +59,10 @@ family by the numbers in `pace.json`:
 | hold | too few pages looked at, or between the lines |
 | grow | Google has 60% of those looked at and has shown 10%: a new wave of 30% of what is out, 50 to 1,000 pages |
 | shrink | under 20% of the pages 28 days and older: the ones Google does not have and never showed go back |
+| back for silence | the feed of a released service, part or comparison has not answered for 3 days: back into stock, and free again once it answers. Many at once is taken for our own fault: nobody is moved and a person is told |
 | stop everything | clicks on our main pages, or the whole site's impressions, fall far under their usual days, or `MANUAL_ACTION` is there |
+
+No status page about how something is now goes out without a fresh answer of its feed. Months and notices are about the past and need none.
 
 A family's first wave is always made by hand. A stop writes `release/HOLD` and stays until a person runs `--go`. It does not take pages back.
 **Google's manual actions cannot be read through its API.** A person who sees one puts its words in `~/.local/state/dusk-seo-loop/catalog/MANUAL_ACTION`.
@@ -150,12 +153,6 @@ ever stop getting answers, write the `STOP` file first and look after.
 
 **7. The release file is gone or broken.** The site goes on with its backup and `/catalog/health.json` says so. Nothing can be released until a person runs `--restore`
 (the backup beside it, the same as the file was after its last change) or `--restore ~/.local/state/dusk-seo-loop/catalog/released.json` (the daily job's copy). What was taken back stays back in either case. Look at `--status` after it.
-
-## to build before step two goes out
-
-A status page whose company does not let us read it can never answer its own question. On 29 december 2026 `/status/preply` was taken back by hand for that. The rule to
-build: a page only goes into a wave when its feed has a fresh answer, and a released one goes back into stock by itself when its feed has not answered for some days
-(its reason written down, and let go again once the feed answers). It belongs in `choose` (release.mjs) and in the daily job, with the number of days in `pace.json`.
 
 ## load numbers
 

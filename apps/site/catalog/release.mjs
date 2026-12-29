@@ -79,7 +79,8 @@ export async function choose({ hosts, state, count, siteUrl, limits = null, take
     const above = waiting.get(x.path.slice(0, x.path.lastIndexOf('/')));
     if (above) { await take(above); if (!taken.has(above.path)) return; }
     if (taken.size >= count) return;
-    let why;
+    let why; const heard = x.host.family.heard?.(x.path);
+    if (heard && !heard.fresh) { x.no = true; skipped.push({ path: x.path, why: 'its feed has no fresh answer' }); return; }
     try {
       const out = await x.host.answer(x.path);
       const html = out?.body && String(out.body), title = html && /<title>([^<]*)/.exec(html)?.[1];
@@ -95,9 +96,21 @@ export async function choose({ hosts, state, count, siteUrl, limits = null, take
 
 // exactly these addresses and no others. each is held to the same checks; one that no longer passes is left out and named
 export async function chooseListed({ hosts, state, wanted, siteUrl, log = console }) {
-  const names = new Set(wanted), only = hosts.map((h) => ({ id: h.id, answer: h.answer, family: { former: h.family.former, *list() { for (const x of h.family.list()) if (names.has(x.path)) yield { ...x, score: Math.max(x.score, 1e-6) }; } } }));
+  const names = new Set(wanted), only = hosts.map((h) => ({ id: h.id, answer: h.answer, family: { former: h.family.former, heard: h.family.heard, *list() { for (const x of h.family.list()) if (names.has(x.path)) yield { ...x, score: Math.max(x.score, 1e-6) }; } } }));
   const out = await choose({ hosts: only, state, count: names.size, siteUrl, log }), got = new Set(out.paths.map((x) => x.path)), why = new Map(out.skipped.map((x) => [x.path, x.why]));
   return { ...out, left: [...names].filter((p) => !got.has(p)).map((p) => ({ path: p, why: why.get(p) || (state.pages[p] ? 'released already' : 'not listed any more, or taken back') })) };
+}
+
+// released pages whose feed has said nothing for some days cannot answer their own question: they go back into stock, and are let go
+// again once the feed answers. when many are silent at once the fault is more likely ours, and then nobody is moved
+export function silence({ hosts, state, today, rule, now = Date.now(), families = FAMILIES }) {
+  const DAY = 864e5, old = new Map(), out = []; let asked = 0;
+  for (const h of hosts) if (h.family.heard) for (const x of h.family.list()) for (const p of [x.path, ...(h.family.former?.(x.path) || [])]) if (state.pages[p]) old.set(p, h.family.heard(x.path));
+  for (const [p, heard] of old) { if (!heard) continue; asked++; if (now - heard.at > rule.days * DAY) out.push(p); }
+  const again = state.held.filter((h) => h.silent).map((h) => h.what).filter((p) => hosts.some((h) => h.family.owns(p) && h.family.heard?.(p)?.fresh));
+  if (out.length && out.length > Math.max(rule.few, asked * rule.share)) return { state, back: [], again: [], trouble: `${out.length} of ${asked} released status pages have had no answer for ${rule.days} days; that looks like our own fault, so none was moved` };
+  const next = takeBack(state, out.slice(0, rule.most), { why: `its feed has not answered for ${rule.days} days`, today, families }).state, gone = new Set(out);
+  return { state: { ...next, held: next.held.filter((h) => !again.includes(h.what) && !again.includes(h.for)).map((h) => (gone.has(h.what) ? { ...h, silent: true } : h)) }, back: out.slice(0, rule.most), again, trouble: null };
 }
 
 export function addWave(state, picked, today) {

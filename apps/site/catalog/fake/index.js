@@ -4,18 +4,20 @@ import path from 'node:path';
 
 export function createFamily({ dataDir, siteUrl, asset, now }) {
   const css = asset('fake.css'), js = asset('fake.js');
-  let count = 0, at = null, things = [];
+  let count = 0, at = null, things = [], silent = [];
   const page = (n) => `/fake/thing-${n}`, day = (n) => Date.UTC(2026, 11, 1 + (n % 28));
   const numberOf = (p) => { const m = /^\/fake\/thing-([1-9]\d{0,6})$/.exec(p); return m && Number(m[1]) <= count ? Number(m[1]) : null; };
   return {
     id: 'fake',
     start() { try { count = JSON.parse(fs.readFileSync(path.join(dataDir, 'fake.json'), 'utf8')).count; } catch { count = 50; }
+      try { silent = JSON.parse(fs.readFileSync(path.join(dataDir, 'silent.json'), 'utf8')); } catch { silent = []; }
       // as much kept in memory as a real family has: a record of its own for every page
       things = Array.from({ length: count }, (_, i) => ({ name: `thing ${i + 1}`, group: `g${i % 10}`, parts: Array.from({ length: 12 }, (_, k) => (i * 31 + k * 7) % 97), note: `made-up words about thing ${i + 1}` })); at = now(); },
     stop() {},
     health: () => ({ ok: true, updatedAt: at, note: `${count} things` }),
     // thing 5 was called was-5 once
     former: (p) => (p === '/fake/thing-5' ? ['/fake/was-5'] : []),
+    heard: (p) => { const n = numberOf(p), quiet = silent.includes(n); return n ? { at: now() - (quiet ? 9 * 864e5 : 0), fresh: !quiet } : null; },
     owns: (p) => p === '/fake' || /^\/fake\/[a-z0-9-]+$/.test(p),
     render(p, { query }) {
       if (p === '/fake/was-5') return { redirect: '/fake/thing-5' };

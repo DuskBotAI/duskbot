@@ -14,7 +14,7 @@ import { gscClient, gscConfigured } from '../seo/jobs/gsc.mjs';
 import { FAMILIES } from './config.js';
 import { isBlank, readState, sizeOf, writeState } from './state.js';
 import { addDays, decide, localDay, perDay, reasonsToStop, toInspect } from './rules.mjs';
-import { addWave, choose, closeHosts, familyOf, heldBack, holdFile, locked, openHosts, pace as numbers, ping, statusText, takeBack } from './release.mjs';
+import { addWave, choose, closeHosts, familyOf, heldBack, holdFile, locked, openHosts, pace as numbers, silence, ping, statusText, takeBack } from './release.mjs';
 
 const pathOf = (url) => { try { return decodeURIComponent(new URL(url).pathname); } catch { return url; } };
 const quote = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -70,7 +70,7 @@ export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = lo
     let released = readState(dir);
     // the whole folder may be lost, backup and all: the private copy still knows better
     const kept = sizeOf(state.read('released.json', null)); if (kept > 20 && isBlank(released)) throw new Error(`the release file says nothing is released, but the copy of the last run has ${kept} pages. put it back: node catalog/release.mjs --restore ${state.file('released.json')}`);
-    const hosts = await openHosts({ dir, siteUrl, root, named, families, log });
+    const hosts = await openHosts({ dir, siteUrl, root, named, families, log }); let person = null;
     try {
     const moved = new Map(); for (const h of hosts) if (h.family.former) for (const x of h.family.list()) for (const old of h.family.former(x.path)) if (released.pages[old]) moved.set(old, x.path);
     const m = await measure({ gsc, state, released, moved, pace, today, siteUrl, mainSpent, dry, log: { log: say } });
@@ -83,6 +83,9 @@ export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = lo
     for (const p of plans) say(`${p.family}: ${p.state}. ${p.why}. ${p.numbers.out} out`);
     if (!stop.length && !hold) {
       for (const p of plans) if (p.back.length) { const r = takeBack(released, p.back, { why: 'google did not take it', today, families }); released = r.state; say(`${p.family}: ${r.n} pages ${dry ? 'would go' : 'went'} back into stock`); }
+      const hush = pace.silent ? silence({ hosts, state: released, today, rule: pace.silent, families }) : { back: [], again: [], trouble: null };
+      if (hush.trouble) { say(hush.trouble); person = hush.trouble; }
+      if (hush.back.length || hush.again.length) { released = hush.state; say(`${hush.back.length} pages ${dry ? 'would go' : 'went'} back because their feeds are silent${hush.back.length ? `: ${hush.back.slice(0, 5).join(', ')}` : ''}; ${hush.again.length} may go out again`); }
       let grow = plans.filter((p) => p.count);
       // no new pages for a site that does not show the ones it has
       const dark = grow.length ? await hidden({ siteUrl, released, fetchImpl }) : null; if (dark) { say(`no page goes out: ${dark}`); grow = []; }
@@ -91,7 +94,7 @@ export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = lo
         for (const p of grow) { const host = hosts.filter((h) => h.id === p.family); if (!host.length) { say(`${p.family}: its folder is not here`); continue; } picked.push(...(await choose({ hosts: host, state: released, count: p.count, siteUrl, log: { log: say } })).paths); }
         if (picked.length) { released = addWave(released, picked, today); const w = released.waves.at(-1); say(`wave ${w.n} ${dry ? 'would go' : 'goes'} out: ${Object.entries(w.families).map(([f, n]) => `${n} ${f}`).join(', ')}`); } else say('nothing left in stock that may go out');
       }
-      if (!dry && (grow.length || plans.some((p) => p.back.length))) {
+      if (!dry && (grow.length || hush.back.length || hush.again.length || plans.some((p) => p.back.length))) {
         writeState(dir, released);
         // the running site reads the new file within seconds
         if (fetchImpl === fetch) await new Promise((r) => { setTimeout(r, 15_000); });
@@ -102,7 +105,7 @@ export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = lo
     state.write('released.json', released);
     state.writeText('report.md', `# pages made from data, ${today}\n\n${lines.map((l) => `- ${l}`).join('\n')}\n\n${statusText(released, dir)}\n`);
     state.writeText(`reports/${today}.md`, state.readText('report.md'));
-    return { state: stop.length || hold ? 'stopped' : 'ok', plans, stop, released };
+    return { state: stop.length || hold ? 'stopped' : 'ok', plans, stop, released, person };
     } finally { await closeHosts(hosts); }
   });
 }
@@ -117,6 +120,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   try {
     const out = await run({ dir, siteUrl: settings.siteUrl, state, gsc: gscClient(), today, mainSpent: main_.spent('inspect'), dry, again: argv.includes('--again') });
     if (out.state === 'stopped' && out.stop) { console.log('NEEDS A PERSON: the pages made from data are on hold, see above'); return 2; }
+    if (out.person) { console.log(`NEEDS A PERSON: ${out.person}`); return 2; }
     return 0;
   } catch (err) { console.log(`NEEDS A PERSON: the catalog job broke: ${err.stack || err}`); return 2; }
 }

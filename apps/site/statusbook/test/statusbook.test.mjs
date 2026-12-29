@@ -221,3 +221,8 @@ test('new data for a running site: nothing seen live is lost, the newer answer c
   const cut = make(); await assert.rejects(cut.takeIn(async () => {}).then(() => { throw new Error('done'); }), /done/); see(cut); fs.renameSync(path.join(dir, 'incoming.done'), In); await cut.stop();
   const b = make(); assert.deepEqual(await b.takeIn(), { fresh: 0, joined: 3, left: 1 }); see(b); assert.ok(!fs.existsSync(In)); await b.stop(); const c = make(); see(c); assert.equal(await c.takeIn(), null); await c.stop();
 });
+
+test('a page about now stands on its feed, a month and a notice do not', async () => {
+  let t = NOW; const { f } = await family(good(), { now: () => t }), month = [...f.list()].find((x) => x.group === 'month')?.path, part = [...f.list()].find((x) => x.group === 'part').path; assert.deepEqual(f.heard('/status/acme'), { at: NOW, fresh: true }); assert.equal(f.heard(part).fresh, true); if (month) assert.equal(f.heard(month), null); assert.equal(f.heard('/status/all'), null); assert.equal(f.heard('/status/nobody'), null);
+  t += 13 * MIN; assert.equal(f.heard('/status/acme').fresh, false); await f.stop();
+});

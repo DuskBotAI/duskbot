@@ -22,6 +22,10 @@
     "_": "a family gives pages back to the stock when google has under this share of its pages that are at least page_days old. only pages google does not have and never showed go back, most of them a day",
     "indexed_share": 0.2, "page_days": 28, "most": 300
   },
+  "silent": {
+    "_": "a status page needs a fresh answer to go out. a released one goes back into stock when its feed has not answered for this many days, most of them a day, and may go out again once it answers. when more than few pages, and more than this share of them, are silent at once, nobody is moved and a person is told",
+    "days": 3, "most": 100, "few": 20, "share": 0.1
+  },
   "stop": {
     "_": "everything stops when the clicks on brand_pages over recent_days are under brand_share of their usual day and under their worst recent_days of the usual_days before, or when the whole site's impressions fall under site_share the same way. under least_* a day there is too little to judge by",
     "brand_pages": ["/", "/download", "/pricing", "/about", "/facts", "/docs"],

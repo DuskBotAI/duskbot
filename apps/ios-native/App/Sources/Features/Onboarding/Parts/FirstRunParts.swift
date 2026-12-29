@@ -332,6 +332,13 @@ struct FirstRunScreen<Art: View, Content: View, Actions: View>: View {
       .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height } action: { _, height in
         viewportHeight = max(0, height)
       }
+      .onChange(of: keyboardUp) { _, up in
+        guard up else { return }
+        // the system brings only the typed line above the keyboard, which leaves its field cut by the buttons
+        DispatchQueue.main.asyncAfter(deadline: .now() + FirstRunMotion.stepDuration) {
+          withAnimation(FirstRunMotion.step) { reader.scrollTo(Self.end, anchor: .bottom) }
+        }
+      }
       .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height } action: { old, new in
         guard old > 0, new > old else { return }
         // a scroll asked for while the line that grew the column is still animating in is dropped (iOS 27.2)

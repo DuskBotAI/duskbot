@@ -173,8 +173,8 @@ private struct PlaceImageView: View {
       }
     }
     .accessibilityLabel(alt ?? "Picture")
-    .task(id: path) {
-      guard path.hasPrefix("/"), !path.hasPrefix("//"), let client = session.client,
+    .task(id: "\(path)|\(session.isLive)") {
+      guard image == nil, path.hasPrefix("/"), !path.hasPrefix("//"), let client = session.client,
             let data = try? await client.data(APIRequest("GET", path, timeout: 30)) else { return }
       image = UIImage(data: data)
     }

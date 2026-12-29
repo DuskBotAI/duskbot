@@ -387,6 +387,8 @@ private struct ChatPictures: View {
             tile(picture, size: CGSize(width: 118, height: 118), natural: nil, fit: false)
           }
         }
+        // a grid takes all the width it is offered, which leaves the bubble wider than its pictures
+        .frame(width: 118 * 2 + 4)
       }
     }
     .fullScreenCover(item: $opened) { picture in
@@ -457,7 +459,10 @@ private struct ChatPicture: View {
       }
     }
     .animation(.easeOut(duration: 0.2), value: image != nil)
-    .task(id: basename) {
+    // a chat reopened from what the phone kept draws before its place answers: a picture that could not be read then is
+    // read once the place is there
+    .task(id: "\(basename)|\(session.isLive)") {
+      guard image == nil else { return }
       image = await ChatPictureCache.shared.image(basename, client: session.client)
     }
   }

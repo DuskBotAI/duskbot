@@ -3762,6 +3762,58 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       await vi.waitFor(() => expect(instance.models.options.map((model) => model.id)).toContain("gpt-6-luna"));
     });
 
+    it("offers a model refused on an older Codex CLI again once the updated CLI lists it, and only then", async () => {
+      const updatedFile = join(scratch, "updated-refused");
+      const modelsFile = join(scratch, "updated-models");
+      const ids = () => instance.models.options.map((model) => model.id);
+      writeFileSync(modelsFile, "gpt-gone");
+      await create({ environment: { ...signedIn(), FAKE_CODEX_VERSION: "codex-cli 0.160.0", FAKE_CODEX_UPDATED_FILE: updatedFile,
+        FAKE_CODEX_MODELS_FILE: modelsFile, FAKE_CODEX_LUNA: "1", FAKE_CODEX_REFUSE_MODELS: "gpt-6-luna,gpt-gone" } });
+      await runTurn("t-refused-old-cli", "gpt-6-luna");
+      await runTurn("t-gone-old-cli", "gpt-gone");
+      expect((await instance.snapshot()).version).toBe("codex-cli 0.160.0");
+      await instance.refreshModels!();
+      await instance.snapshot();
+      expect(instance.refusedModels?.()).toEqual(["gpt-6-luna", "gpt-gone"]);
+      expect(ids()).not.toContain("gpt-6-luna");
+
+      unlinkSync(modelsFile);
+      writeFileSync(updatedFile, "");
+      expect((await instance.snapshot()).version).toBe("codex-cli 0.162.1");
+      expect(ids()).toContain("gpt-6-luna");
+      expect(ids()).not.toContain("gpt-gone");
+      expect(instance.refusedModels?.()).toEqual(["gpt-gone"]);
+
+      // still refused on the updated CLI: hidden again, and the same version never brings it back
+      expect((await threadStartModel("t-refused-new-cli")).model).toBe("gpt-6-luna");
+      await instance.refreshModels!();
+      await instance.snapshot();
+      expect(instance.refusedModels?.()).toEqual(["gpt-gone", "gpt-6-luna"]);
+      expect(ids()).not.toContain("gpt-6-luna");
+    });
+
+    it.skipIf(process.platform === "win32")("keeps a refusal while the updated Codex CLI cannot give its model list, then drops it once it can", async () => {
+      const updatedFile = join(scratch, "updated-broken");
+      const brokenFile = join(scratch, "list-broken");
+      const cli = join(scratch, "codex-wrapper");
+      writeFileSync(cli, `#!/bin/sh\nif [ "$1" = app-server ] && [ -e '${brokenFile}' ]; then exit 1; fi\nexec '${process.execPath}' --experimental-strip-types '${FAKE_CLI}' "$@"\n`, { mode: 0o755 });
+      await create({ cli, environment: { ...signedIn(), FAKE_CODEX_VERSION: "codex-cli 0.160.0", FAKE_CODEX_UPDATED_FILE: updatedFile,
+        FAKE_CODEX_LUNA: "1", FAKE_CODEX_REFUSE_MODELS: "gpt-6-luna" } });
+      await instance.snapshot();
+      await runTurn("t-refused-broken", "gpt-6-luna");
+
+      writeFileSync(brokenFile, "");
+      writeFileSync(updatedFile, "");
+      expect((await instance.snapshot()).version).toBe("codex-cli 0.162.1");
+      expect(instance.refusedModels?.()).toEqual(["gpt-6-luna"]);
+      expect(instance.models.options.map((model) => model.id)).not.toContain("gpt-6-luna");
+
+      unlinkSync(brokenFile);
+      await instance.refreshModels!();
+      expect(instance.refusedModels?.()).toEqual([]);
+      expect(instance.models.options.map((model) => model.id)).toContain("gpt-6-luna");
+    });
+
     it("keeps a model listed when Codex fails it for any other reason", async () => {
       await create({ mode: "usage-limit", environment: { ...signedIn(), FAKE_CODEX_LUNA: "1" } });
       await runTurn("t-own-limit", "gpt-6-luna");

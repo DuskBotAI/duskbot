@@ -43,7 +43,7 @@ import type {
   TextGenerationOptions,
 } from "../contracts.ts";
 import { newEventId, newId } from "../contracts.ts";
-import { codexUsableModel, decodeCodexSelection, OFFICIAL_CODEX_PROVIDER, readCodexModelCatalog, STATIC_CODEX_MODELS } from "./codex-catalog.ts";
+import { codexUsableModel, decodeCodexSelection, OFFICIAL_CODEX_PROVIDER, readCodexAppServerModelCatalog, readCodexModelCatalog, STATIC_CODEX_MODELS } from "./codex-catalog.ts";
 import { codexLocalProviderArgs } from "./local-inject.ts";
 import { codexBackgroundRoute, runCodexBackgroundRoute, runCodexOneShot } from "./codex-background-text.ts";
 import { augmentedPath } from "../env-path.ts";
@@ -364,12 +364,16 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
     let planWarning: string | undefined;
     // Models OpenAI refused for Codex's own ChatGPT sign-in during this run; Codex's model/list still offers them.
     const ownRefused = new Set<string>();
-    let ownRefusedBy: string | null = null;
-    const forgetOwnRefused = (): boolean => {
-      if (!ownRefused.size) return false;
-      ownRefused.clear();
-      ownRefusedBy = null;
-      return true;
+    let ownRefusedBy: string | null = null, ownRefusedOn: string | null = null;
+    const forgetOwnRefused = (): boolean => { const any = ownRefused.size > 0; ownRefused.clear(); return any; };
+    // OpenAI can refuse a model only because the CLI is older than it: a model the updated CLI itself lists gets another try.
+    const retryRefusedOnUpdatedCli = async () => {
+      const version = cliVersionSeen, outdated = [...ownRefused];
+      if (!outdated.length || ownRefusedOn === null || ownRefusedOn === version) return;
+      const listed = (await readCodexAppServerModelCatalog(config.cli, childEnv()))?.options.map(option => option.id);
+      if (!listed || ownRefusedOn === version) return;
+      for (const id of outdated) if (listed.includes(decodeCodexSelection(id).model ?? id)) ownRefused.delete(id);
+      ownRefusedOn = version;
     };
     const withoutOwnRefused = (catalog: ModelCatalog): ModelCatalog => {
       if (!ownRefused.size) return catalog;
@@ -393,6 +397,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         }
       } else {
         try {
+          await retryRefusedOnUpdatedCli();
           const resolved = await readCodexModelCatalog(childEnv(), fetch, config.cli);
           if (resolved.options.length) models = withoutOwnRefused(resolved); else unconfirmedModelCatalog(models);
         } catch { unconfirmedModelCatalog(models); }
@@ -404,6 +409,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       if (!model || config.managed || !codexAccountRefusedModel(raw, route)) return;
       if (!planAuth) {
         ownRefusedBy = codexSignInIdentity(storedCodexLogin(childEnv()));
+        if (!ownRefused.size) ownRefusedOn = cliVersionSeen;
         ownRefused.add(model);
         models = withoutOwnRefused(models);
         return;
@@ -418,7 +424,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       return ownRefused;
     };
     // Codex's model list ships with the CLI: updating 0.155.1 to 0.162.1 in place adds gpt-6.1-sol.
-    let modelsCliVersion: string | null = null, cliVersionSeen: string | null = null;
+    let cliVersionSeen: string | null = null;
     let startupModelRefresh: Promise<void> | null = null;
     if (config.managed) {
       await refreshModels();
@@ -1646,13 +1652,12 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       execCli(config.cli, ["--version"], { timeout: 8000, env }, (err, stdout) => resolve(versionOf(err, stdout)));
     });
     if (!("version" in probe)) return { state: "unavailable", reason: probe.reason, ...(plan ? { chatgptPlan: true } : {}) };
-    const { version } = probe; cliVersionSeen = version;
+    const { version } = probe, updated = cliVersionSeen !== null && cliVersionSeen !== version;
+    cliVersionSeen = version; ownRefusedOn ??= version;
     if (planAuth) return { state: "available", version, chatgptPlan: true, billing: "subscription", ...await planAuth.snapshot(), update: await codexReleaseUpdate(version, config.cli),
       ...(planWarning ? { warning: { title: "Check ChatGPT connection", message: planWarning } } : {}) };
     if (config.managed) return { state: "available", version, authenticated: Boolean(input.environment.DUSK_COMPANY_API_KEY && input.environment.CODEX_HOME), billing: "metered" };
-    const previousCliVersion = modelsCliVersion;
-    modelsCliVersion = version;
-    if (previousCliVersion !== null && previousCliVersion !== version) { await appServers.closeIdle(); await refreshModels(); }
+    if (updated) { await appServers.closeIdle(); await refreshModels(); }
     const authenticated = await codexLoginStatus(config.cli, env) === "signed-in";
     currentOwnRefused();
     if (authenticated && loginRejected()) {
@@ -1660,14 +1665,8 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         update: await codexReleaseUpdate(version, config.cli), billing: "subscription" };
     }
     const email = authenticated ? await codexAccountEmail(config.cli, env) : null;
-    return {
-      state: "available",
-      version,
-      authenticated,
-      ...(email ? { account: { email } } : {}),
-      update: await codexReleaseUpdate(version, config.cli),
-      billing: "subscription",
-    };
+    return { state: "available", version, authenticated, ...(email ? { account: { email } } : {}),
+      update: await codexReleaseUpdate(version, config.cli), billing: "subscription" };
   };
 
   /** The background one-shot: `codex exec` with no tools or session, in an empty folder. Never

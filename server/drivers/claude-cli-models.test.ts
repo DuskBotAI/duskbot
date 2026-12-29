@@ -21,14 +21,14 @@ afterEach(async () => {
 });
 
 /** Answers `initialize` as Claude Code 2.1.358 does, with the models state.json names. */
-function fakeClaude(state: { version: string; models: string[] | null }) {
+function fakeClaude(state: { version: string; models: string[] | null; listDelayMs?: number }) {
   const dir = mkdtempSync(join(tmpdir(), "dusk-claude-list-"));
   dirs.push(dir);
   const set = (next: typeof state) => writeFileSync(join(dir, "state.json"), JSON.stringify(next));
   set(state);
   const script = join(dir, "claude.mjs");
   writeFileSync(script, `
-import { readFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 const state = JSON.parse(readFileSync(${JSON.stringify(join(dir, "state.json"))}, "utf8"));
 const args = process.argv.slice(2);
 if (args.at(-1) === "--version") console.log(state.version + " (Claude Code)");
@@ -36,17 +36,18 @@ else if (args[0] === "auth") console.log(JSON.stringify({ loggedIn: false }));
 else if (args[0] === "--help") console.log("  --autocompact <tokens>\\n  --fallback-model <model>");
 else if (state.models === null) process.exit(1);
 else process.stdin.once("data", (line) => {
+  appendFileSync(${JSON.stringify(join(dir, "lists"))}, state.version + "\\n");
   const { request_id } = JSON.parse(String(line));
   console.log(JSON.stringify({ type: "system", subtype: "status" }));
-  console.log(JSON.stringify({ type: "control_response", response: { subtype: "success", request_id, response: {
-    models: state.models.map((id) => ({ value: id.split("-")[1], resolvedModel: id, displayName: id.split("-")[1] })) } } }));
+  setTimeout(() => console.log(JSON.stringify({ type: "control_response", response: { subtype: "success", request_id, response: {
+    models: state.models.map((id) => ({ value: id.split("-")[1], resolvedModel: id, displayName: id.split("-")[1] })) } } })), state.listDelayMs ?? 0);
 });
 `);
-  return { cli: `${JSON.stringify(process.execPath)} ${JSON.stringify(script)}`, home: dir, set };
+  return { cli: `${JSON.stringify(process.execPath)} ${JSON.stringify(script)}`, home: dir, set, lists: () => existsSync(join(dir, "lists")) ? readFileSync(join(dir, "lists"), "utf8").trim().split("\n") : [] };
 }
 
-async function open(cli: string, home: string, instanceId: string): Promise<ProviderInstance> {
-  const instance = await ClaudeDriver.create({ instanceId, displayName: "Claude", environment: { HOME: home, USERPROFILE: home }, enabled: true, config: ClaudeDriver.decodeConfig({ cli }) });
+async function open(cli: string, home: string, instanceId: string, config: Record<string, unknown> = {}): Promise<ProviderInstance> {
+  const instance = await ClaudeDriver.create({ instanceId, displayName: "Claude", environment: { HOME: home, USERPROFILE: home }, enabled: true, config: ClaudeDriver.decodeConfig({ cli, ...config }) });
   instances.push(instance);
   await instance.startupModelRefresh;
   return instance;
@@ -115,6 +116,59 @@ describe("the installed Claude's own list", () => {
     expect(idsOf(instance)).toContain("claude-opus-6-1");
   });
 
+  describe("when Claude was updated behind an unchanged launcher while dusk bot was closed", () => {
+    const older = { version: "2.1.358", models: ["claude-opus-5-6"] }, newer = { version: "2.1.400", models: ["claude-opus-6-1"] };
+
+    it("is read again once, for every account that runs it", async () => {
+      const fake = fakeClaude(older);
+      const before = await open(fake.cli, fake.home, "claude-list-closed");
+      await before.snapshot();
+      await before.dispose();
+      fake.set(newer);
+      const after = await open(fake.cli, fake.home, "claude-list-closed");
+      const other = await open(fake.cli, fake.home, "claude-list-closed-other");
+      expect(idsOf(after)).not.toContain("claude-opus-6-1");
+      await after.snapshot();
+      expect(idsOf(after)).toContain("claude-opus-6-1");
+      await other.snapshot();
+      expect(idsOf(other)).toContain("claude-opus-6-1");
+      expect(fake.lists()).toEqual(["2.1.358", "2.1.400"]);
+    });
+
+    it("is read again when the first version arrived while the list was still being read", async () => {
+      const fake = fakeClaude({ ...older, listDelayMs: 1_000 });
+      const before = await ClaudeDriver.create({ instanceId: "claude-list-racing", displayName: "Claude", environment: { HOME: fake.home, USERPROFILE: fake.home }, enabled: true, config: ClaudeDriver.decodeConfig({ cli: fake.cli }) });
+      await Promise.all([before.snapshot(), before.startupModelRefresh]);
+      await before.dispose();
+      fake.set(newer);
+      const after = await open(fake.cli, fake.home, "claude-list-racing");
+      await after.snapshot();
+      expect(idsOf(after)).toContain("claude-opus-6-1");
+      expect(fake.lists()).toEqual(["2.1.358", "2.1.400"]);
+    });
+
+    it("is not read again when the version is the same", async () => {
+      const fake = fakeClaude(older);
+      for (let start = 0; start < 3; start++) {
+        const instance = await open(fake.cli, fake.home, "claude-list-same");
+        await instance.snapshot();
+        await instance.dispose();
+      }
+      expect(fake.lists()).toEqual(["2.1.358"]);
+    });
+
+    it.each([["managed", { managed: true }], ["fixed", { managed: true, managedModels: ["claude-opus-5-6"] }]])("adds nothing to a %s list", async (kind, config) => {
+      const fake = fakeClaude(older);
+      await claudeCliModels(fake.cli, { ...process.env, HOME: fake.home, USERPROFILE: fake.home }, older.version);
+      fake.set(newer);
+      const instance = await open(fake.cli, fake.home, `claude-list-${kind}`, config);
+      const ids = idsOf(instance);
+      await instance.snapshot();
+      expect(idsOf(instance)).toEqual(ids);
+      expect(fake.lists()).toEqual(["2.1.358"]);
+    });
+  });
+
   it("falls back to dusk bot's list when the CLI cannot say", async () => {
     const fake = fakeClaude({ version: "2.0.1", models: null });
     await expect(readClaudeCliModels(fake.cli, { ...process.env, HOME: fake.home, USERPROFILE: fake.home })).rejects.toThrow("before listing its models");
@@ -143,6 +197,17 @@ it("asks a copy that could not say again after an hour, not a day", async () => 
   fake.set({ version: "2.1.358", models: ["claude-opus-6-1"] });
   expect(await ask(at + ASK_FAILED_AGAIN_MS - 1)).toEqual([]);
   expect(await ask(at + ASK_FAILED_AGAIN_MS)).toEqual(["claude-opus-6-1"]);
+});
+
+it("does not ask for an answer that is only missing or old when just a changed version counts", async () => {
+  const fake = fakeClaude({ version: "2.1.358", models: ["claude-opus-6-1"] }), env = { ...process.env, HOME: fake.home, USERPROFILE: fake.home }, at = Date.now();
+  const ask = async (version: string, now: number) => (await claudeCliModels(fake.cli, env, version, { now, onlyChanged: true })).ids;
+  expect(await ask("2.1.358", at)).toEqual([]);
+  await claudeCliModels(fake.cli, env, "2.1.358", { now: at });
+  expect(await ask("2.1.358", at + ASK_AGAIN_MS)).toEqual(["claude-opus-6-1"]);
+  expect(fake.lists()).toHaveLength(1);
+  await ask("2.1.400", at + 1);
+  expect(fake.lists()).toHaveLength(2);
 });
 
 describe("asking a copy for its models", () => {

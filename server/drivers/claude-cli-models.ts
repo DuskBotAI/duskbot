@@ -203,12 +203,14 @@ function keepAsked(row: Asked, rows: readonly Asked[]): void {
 }
 
 /** What this copy of Claude Code offers. Every account that runs it shares one answer, kept for a day or until the copy (or
- * the version it answers, `changed`) changes; a copy that could not say is asked again after an hour. */
-export async function claudeCliModels(cli: string, env: NodeJS.ProcessEnv, version: string | null = null, options: { now?: number; changed?: boolean } = {}): Promise<{ ids: string[]; failure?: string }> {
+ * the version it answers, `changed`) changes; a copy that could not say is asked again after an hour. `onlyChanged`: an answer
+ * that is missing or old is no reason to ask, only one another version gave. */
+export async function claudeCliModels(cli: string, env: NodeJS.ProcessEnv, version: string | null = null, options: { now?: number; changed?: boolean; onlyChanged?: boolean } = {}): Promise<{ ids: string[]; failure?: string }> {
   const copy = programStamp(cli), rows = readAsked(), now = options.now ?? Date.now();
   const known = rows.find((row) => row.copy === copy), same = known && (known.version === version || (!options.changed && (version === null || known.version === null)));
   if (same && version !== null && known.version === null) keepAsked({ ...known, version }, rows);
   if (same && now - known.at >= 0 && now - known.at < (known.failure ? ASK_FAILED_AGAIN_MS : ASK_AGAIN_MS)) return known;
+  if (options.onlyChanged && (!known || same)) return known ?? { ids: [] };
   const running = asking.get(copy) ?? claudeFree(cli).then(() => readClaudeCliModels(cli, env))
     .then((ids): Asked => ({ copy, version, at: now, ids }), (error: unknown): Asked => ({ copy, version, at: now, ids: known?.ids ?? [], failure: error instanceof Error ? error.message : String(error) }))
     .then((row) => {

@@ -25,9 +25,12 @@ export async function openClaudeModelList(input: ClaudeModelListInput) {
   const save = () => { try { writeStartupModelCache(instanceId, current()); } catch {} };
 
   /** Adds what the installed CLI offers; the last answer stands while it cannot say. */
-  const askCli = async (changed = false): Promise<void> => {
+  const askCli = async (when: { changed?: boolean; onlyChanged?: boolean } = {}): Promise<void> => {
     if (fixed) return;
-    const said = await claudeCliModels(input.cli, input.environment(), version, { changed });
+    const asked = version;
+    const said = await claudeCliModels(input.cli, input.environment(), asked, when);
+    // The version was learned meanwhile: the answer is kept under it, so an update made while dusk bot is closed shows.
+    if (asked === null && version !== null) await claudeCliModels(input.cli, input.environment(), version, { onlyChanged: true });
     if (said.ids.length) named = said.ids;
     if (said.failure && said.failure !== failure) console.warn(`[engines] ${instanceId}: Claude Code did not list its models (${said.failure}); using dusk bot's own list`);
     failure = said.failure ?? null;
@@ -59,11 +62,12 @@ export async function openClaudeModelList(input: ClaudeModelListInput) {
     startup: opened?.pending ?? (firstStart && !managed ? askCli() : null),
     /** An updated Claude Code can offer other models: its list is read again before the new version is shown. */
     sawVersion: async (seen: string): Promise<void> => {
-      const changed = version !== null && version !== seen;
+      const before = version;
       version = seen;
-      if (!changed) return;
+      if (before === seen) return;
+      if (before === null) return askCli({ onlyChanged: true });
       await readOwn();
-      await askCli(true);
+      await askCli({ changed: true });
     },
   };
 }

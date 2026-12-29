@@ -801,5 +801,7 @@
  "use-cases--agency-client-report": "b98421a7ef731bd1",
  "use-cases--vendor-quote-comparison": "e7f2208815bb9b46",
  "alternatives--carly": "f2dbd8cabfd146fe",
- "alternatives--simular": "0300cdabc79adf3f"
+ "alternatives--simular": "0300cdabc79adf3f",
+ "vs--open-webui-vs-librechat": "c7ee7e48a5ef1d8a",
+ "vs--openclaw-vs-open-webui": "a05cf31d55b5e004"
 }

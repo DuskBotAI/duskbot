@@ -1,0 +1,371 @@
+{
+  "path": "/vs/openclaw-vs-open-webui",
+  "type": "comparison",
+  "title": "OpenClaw vs Open WebUI: what runs with the laptop shut?",
+  "nav": "openclaw vs open webui",
+  "h1": "openclaw vs open webui: what runs with my laptop shut?",
+  "description": "Pick OpenClaw for a Telegram briefing or Open WebUI for a shared report. See what has to stay awake and where to look when a scheduled reply goes missing.",
+  "keyword": "openclaw vs open webui",
+  "keywords": [
+    "open webui vs openclaw",
+    "openclaw with open webui",
+    "open webui scheduled tasks"
+  ],
+  "updated": "2026-12-30",
+  "voice": 2,
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "tags": [
+    "openclaw",
+    "open-webui",
+    "self-hosted",
+    "telegram",
+    "ollama"
+  ],
+  "related": [
+    "/agents-when-laptop-closed",
+    "/guides/openclaw-telegram",
+    "/guides/openclaw-ollama",
+    "/guides/openclaw-architecture",
+    "/alternatives/openclaw-hosting"
+  ],
+  "competitor": {
+    "key": "openclaw",
+    "name": "OpenClaw",
+    "url": "https://openclaw.ai/"
+  },
+  "art": {
+    "label": "OpenClaw / Open WebUI",
+    "props": [
+      "p-laptop",
+      "s-server"
+    ],
+    "bubble": "still awake?"
+  },
+  "og_line": "the server is awake. where is the model?",
+  "answer": "choose openclaw for a personal assistant you text on telegram, or open webui for a self-hosted chat where teammates can read scheduled reports.[^1][^2] both can run those jobs with your laptop closed if another computer runs the schedule and can reach the model and files.[^3][^2] moving the chat app alone won't help if ollama still runs on the sleeping laptop.[^4][^5]",
+  "verdict": {
+    "them_title": "openclaw",
+    "them": [
+      "you want to send a question from whatsapp and get the answer back there.[^1]",
+      "you need a briefing in a particular telegram topic and a separate destination for failure alerts.[^6]"
+    ],
+    "dusk_title": "open webui",
+    "dusk": [
+      "you'd like the weekly report filed beside earlier reports in a folder everyone on the project can read.[^2]",
+      "you want a colleague to tag a different model in the same thread for a second opinion.[^7]"
+    ]
+  },
+  "compare": {
+    "h": "what can each app do on its own?",
+    "intro": "**openclaw already has a browser app. open webui already has a scheduler.**[^8][^2] try one before installing both. these are the self-hosted versions as of 30 december 2026.",
+    "cols": [
+      "OpenClaw",
+      "Open WebUI"
+    ],
+    "rows": [
+      {
+        "label": "software for internal use",
+        "cells": [
+          "$0 under the mit licence",
+          "$0 with the original branding intact"
+        ],
+        "src": [
+          9,
+          10
+        ]
+      },
+      {
+        "label": "where you ask",
+        "cells": [
+          "telegram, whatsapp, slack or the browser control panel[^8]",
+          "personal browser chat or a channel with people and models"
+        ],
+        "src": [
+          1,
+          7
+        ]
+      },
+      {
+        "label": "what stays awake",
+        "cells": [
+          "the gateway, the program that runs your schedule",
+          "the server running the background worker, plus any machine the job needs"
+        ],
+        "src": [
+          3,
+          2
+        ]
+      },
+      {
+        "label": "local ai",
+        "cells": [
+          "choose a downloaded model on a reachable ollama server",
+          "add the ollama server under settings → connections"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "morning report",
+        "cells": [
+          "send the answer to a chat, a particular topic or a webhook",
+          "send a prompt to a model and keep its answer in a chat, folder or channel"
+        ],
+        "src": [
+          6,
+          2
+        ]
+      },
+      {
+        "label": "schedule time zone",
+        "cells": [
+          "cron uses the gateway computer's zone unless you set one with `--tz`",
+          "your account's saved zone. the server's local time if that zone is missing or invalid"
+        ],
+        "src": [
+          11,
+          2
+        ]
+      },
+      {
+        "label": "when the model is unnecessary",
+        "cells": [
+          "schedule a shell command on the gateway computer",
+          "use a python code action. call the model only if the program finds a change"
+        ],
+        "src": [
+          12,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what happens to a 7 am report when i close the lid?",
+      "md": "**a closed browser tab is fine. a sleeping computer can break the job.** openclaw runs schedules inside the gateway. open webui runs them in a background worker.[^3][^2]\n\nsay a bakery saves tomorrow's order sheet at closing time. at 7 am you want a list of pickups before noon, grouped by collection time. where did you save the sheet?\n\n- **on your laptop.** even a rented server with a working model can't read the latest file if the only copy is on a sleeping laptop. put a copy in a folder the job can read before you leave.\n- **on the server, with ollama back on the laptop.** the job can read the sheet but can't ask that model for a summary. move [ollama](/guides/openclaw-ollama) to suitable hardware that stays awake or choose a reachable provider.[^4][^5]\n- **on the server, with a reachable model.** try a run with the laptop asleep. include the sheet's date in the answer so you can spot yesterday's orders.\n\nin open webui, look at **machine** and **working directory**. if the destination folder has a shared machine, that folder's machine and directory take priority.[^2]"
+    },
+    {
+      "h": "should the pickup list go to telegram or a shared folder?",
+      "md": "**send it to your own telegram chat if you open the bakery alone. use a shared folder if someone else covers the shift.**\n\n**openclaw.** [pair telegram](/guides/openclaw-telegram) first. send a message to the bot and approve your pairing request. as of 30 december 2026, the code lasts an hour.[^13] choose the destination on the job itself. a blank field can send the result back to an earlier conversation.[^6]\n\n**open webui.** create a prompt action and choose **destination → folder**. anyone who can open that folder can read the runs. a folder editor can also run the job or change its schedule.[^2]\n\nfor a channel, remember that teammates see the instructions as well as the answer. leave phone numbers out of both. use order numbers for the handover. if you selected an agent from a connected machine, its automation needs a chat destination. it can't post directly to a channel.[^2]"
+    },
+    {
+      "h": "how can i tell whether the job ran?",
+      "md": "**look at the run history before asking for a second copy.** a report can finish and still fail to reach you.[^6]\n\nin openclaw, list the jobs. then use the id from the first command to read that job's recent runs. `cron` and `automations` are names for the same command.[^14][^12]\n\n```sh\nopenclaw cron list\nopenclaw automations runs <job-id>\n```\n\nopenclaw can record `status: ok` alongside `completionStatus: failed` when required delivery fails. an **unknown** delivery status means the message might already be there. look in the exact topic before running it again.[^6]\n\nin open webui, select the automation and look at **run history**. **ran** means a prompt went to the model. **checked** means a code action finished without sending a prompt. open that entry to see what the code returned.[^2]\n\nif the reply arrived hours early, compare the time zones. open webui reads yours from the browser at sign-in or on reload. after changing it, edit and save the schedule to recalculate the next run.[^2] for an openclaw cron schedule, set the zone with `--tz` when the server lives elsewhere.[^11]"
+    },
+    {
+      "h": "can i connect openclaw to open webui?",
+      "md": "**yes. open webui can show an openclaw agent in its model picker.** the gateway then runs the agent with its existing tools.[^15]\n\nthe direct connection uses openclaw's chat completions endpoint, which starts disabled. the **api key** field in open webui takes the [gateway token](/guides/openclaw-gateway-token) for this setup. that's an owner credential with broad control of the gateway.[^15][^16]\n\nkeep that connection private. giving each colleague a separate chat login doesn't turn a common gateway token into separate permissions. openclaw recommends separate gateways for people who don't trust one another.[^1][^16]"
+    },
+    {
+      "h": "do i have to rent a server?",
+      "md": "**no. a spare computer at home works if it stays awake and can reach what you need.** openclaw can run on a home server.[^17] open webui can connect to a separate ollama machine.[^5] if you'd rather rent, compare [hosting costs](/alternatives/openclaw-hosting) and budget for model use separately.\n\nfor a private routine you can read on your phone, we make [dusk bot](/docs/getting-started), a desktop app for running ai bots. personal use on your computer costs $0.[^21] schedules pause when it sleeps.[^18] pair the phone with [a computer we host](/docs/dusk-cloud) to get replies with your laptop off.[^19]\n\nchoose openclaw if you need whatsapp. for a shared browser folder with read-only access to past reports, i'd keep open webui.[^1][^2]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "night",
+      "at": "what happens to a 7 am report when i close the lid?",
+      "h": "the bakery sheet is on the server in both cases",
+      "times": [
+        "10 pm",
+        "7 am",
+        "8 am"
+      ],
+      "rows": [
+        {
+          "pic": "laptop",
+          "name": "ollama on the laptop",
+          "steps": [
+            {
+              "text": "laptop asleep"
+            },
+            {
+              "text": "model unreachable"
+            },
+            {
+              "text": "wake it and inspect the run",
+              "on": true
+            }
+          ]
+        },
+        {
+          "pic": "cloud",
+          "name": "ollama on the server",
+          "steps": [
+            {
+              "text": "model reachable",
+              "on": true
+            },
+            {
+              "text": "job can read the sheet",
+              "on": true
+            },
+            {
+              "text": "look for the pickup list",
+              "on": true
+            }
+          ]
+        }
+      ],
+      "note": "example with no fallback model. the server runs the schedule all night."
+    },
+    {
+      "kind": "lanes",
+      "at": "how can i tell whether the job ran?",
+      "h": "openclaw delivery clues before you retry",
+      "lanes": [
+        {
+          "mood": "go",
+          "h": "delivered",
+          "items": [
+            "open the destination topic",
+            "compare the account and time"
+          ]
+        },
+        {
+          "mood": "ask",
+          "h": "unknown",
+          "items": [
+            "look for a copy in chat",
+            "avoid a duplicate send"
+          ]
+        },
+        {
+          "mood": "stop",
+          "h": "not delivered",
+          "items": [
+            "look for a deliberate skip",
+            "read any delivery error"
+          ]
+        }
+      ],
+      "note": "delivered means openclaw got confirmation. it can't tell you who read the message.[^6]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can open webui alert me when a job fails?",
+      "a": "yes. with user webhooks enabled and permission from the administrator, add a target in settings → notifications. subscribe it to `automation.run_failed`. user webhooks start off.[^2][^20]"
+    },
+    {
+      "q": "will openclaw catch up after the laptop wakes?",
+      "a": "it can run overdue jobs after waking. the gateway can also skip missed recurring jobs if you set `cron.skipMissedJobs`. for a time-sensitive task, [run it elsewhere](/agents-when-laptop-closed).[^11][^3]"
+    },
+    {
+      "q": "will open webui wait for me to approve a tool overnight?",
+      "a": "no. if a scheduled tool call needs your approval, the call is refused and the run fails. give the job only the access it needs and try it with a sample file first.[^2]"
+    }
+  ],
+  "method": "we read both projects' scheduler, delivery and hosting guides on 30 december 2026. the bakery is a planning example. we didn't time a run or send a message.",
+  "sources": [
+    {
+      "label": "openclaw assistant and gateway",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "open webui automations, machines and folders",
+      "url": "https://docs.openwebui.com/features/automations/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "how the gateway runs scheduled jobs",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/how-it-works",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw's ollama connections",
+      "url": "https://docs.openclaw.ai/providers/ollama",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "open webui with a local ollama server",
+      "url": "https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/starting-with-ollama/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw delivery status and alerts",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/delivery",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "open webui shared channels and mentions",
+      "url": "https://docs.openwebui.com/features/channels/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "the openclaw control panel",
+      "url": "https://docs.openclaw.ai/web/control-ui",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw licence",
+      "url": "https://raw.githubusercontent.com/openclaw/openclaw/main/LICENSE",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "open webui internal use",
+      "url": "https://docs.openwebui.com/license/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw schedule timing after sleep",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/schedules",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw commands without a model",
+      "url": "https://docs.openclaw.ai/cli/cron",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "telegram pairing and code expiry",
+      "url": "https://docs.openclaw.ai/channels/telegram/setup",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw jobs and run history commands",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "open webui connection to openclaw",
+      "url": "https://docs.openwebui.com/getting-started/quick-start/connect-an-agent/openclaw/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw chat completions and owner permissions",
+      "url": "https://docs.openclaw.ai/gateway/openai-http-api",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw at home or on a server",
+      "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "routines and missed runs",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "pairing your phone",
+      "url": "/docs/phone"
+    },
+    {
+      "label": "open webui notification targets",
+      "url": "https://docs.openwebui.com/features/administration/webhooks/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "personal use on your computer",
+      "url": "/docs/account-and-billing"
+    }
+  ]
+}

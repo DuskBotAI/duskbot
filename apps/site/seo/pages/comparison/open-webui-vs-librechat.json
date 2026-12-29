@@ -1,0 +1,355 @@
+{
+  "path": "/vs/open-webui-vs-librechat",
+  "type": "comparison",
+  "title": "Open WebUI vs LibreChat: can you use your ChatGPT plan?",
+  "nav": "open webui vs librechat",
+  "h1": "open webui vs librechat: can i use the plan i have?",
+  "description": "Use Codex with ChatGPT Plus in Open WebUI, let each LibreChat user enter a key, or connect Ollama. See which account pays for the same question.",
+  "keyword": "open webui vs librechat",
+  "keywords": [
+    "librechat vs open webui",
+    "open webui chatgpt plus subscription",
+    "librechat use chatgpt subscription"
+  ],
+  "tags": [
+    "open-webui",
+    "librechat",
+    "subscription",
+    "ollama",
+    "self-hosted"
+  ],
+  "related": [
+    "/guides/apps-that-use-your-ai-subscription",
+    "/guides/claude-subscription-vs-api",
+    "/guides/open-source-ai-assistant",
+    "/use-your-ai-subscription"
+  ],
+  "updated": "2026-12-30",
+  "voice": 2,
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "competitor": {
+    "key": "open-webui",
+    "name": "Open WebUI",
+    "url": "https://docs.openwebui.com/"
+  },
+  "art": {
+    "label": "Open WebUI / LibreChat",
+    "props": [
+      "s-key",
+      "p-receipt"
+    ],
+    "bubble": "which bill?"
+  },
+  "og_line": "the login decides who pays.",
+  "answer": "pick open webui to use chatgpt plus through the codex cli in open terminal.[^1][^2] pick librechat to let each person choose how long the app keeps their openai api key.[^3] both apps' regular openai connections use api billing, separate from your chatgpt allowance.[^4][^5] both can run a downloaded model through ollama.[^6][^7]",
+  "verdict": {
+    "them_title": "open webui",
+    "them": [
+      "you want to download ollama models from the chat app's model picker.[^6]",
+      "you want to ask codex about a folder on a computer you control.[^1][^8]",
+      "you need a shared channel where teammates can tag a model and discuss its answer.[^9]"
+    ],
+    "dusk_title": "librechat",
+    "dusk": [
+      "you want each person to bring a key and tell the app when to forget it.[^3]",
+      "you want to offer a different list of openai models to each group.[^3]",
+      "you're customising a staff portal and want the mit licence.[^10]"
+    ]
+  },
+  "compare": {
+    "h": "which app fits my account and my computer?",
+    "intro": "**both chat apps cost $0 in licence fees for an internal server with the original branding.**[^10][^11] you still need a computer and a model. here's what each app connects to as of 30 december 2026.",
+    "cols": [
+      "Open WebUI",
+      "LibreChat"
+    ],
+    "rows": [
+      {
+        "label": "chatgpt plus",
+        "cells": [
+          "select a `codex/` model on a machine where you signed in to codex with chatgpt[^2]",
+          "the built-in openai connection takes an api key. plus doesn't cover those calls[^17]"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "direct openai chat",
+        "cells": [
+          "add an api key in admin settings → connections",
+          "set a server key or use `OPENAI_API_KEY=user_provided` for individual keys"
+        ],
+        "src": [
+          4,
+          3
+        ]
+      },
+      {
+        "label": "claude models",
+        "cells": [
+          "anthropic api key via its openai-compatible connection. anthropic recommends this for testing[^24]",
+          "anthropic api key or google cloud vertex ai"
+        ],
+        "src": [
+          12,
+          13
+        ]
+      },
+      {
+        "label": "local ollama",
+        "cells": [
+          "add the server address under ollama. admins can pull models here",
+          "add a custom connection with the address ending in `/v1/`"
+        ],
+        "src": [
+          6,
+          7
+        ]
+      },
+      {
+        "label": "similar model names",
+        "cells": [
+          "add a prefix to each connection to tell them apart",
+          "pick the provider in the endpoint menu, then choose its model"
+        ],
+        "src": [
+          4,
+          7
+        ]
+      },
+      {
+        "label": "recurring work",
+        "cells": [
+          "schedule a prompt and file the replies in a shared folder",
+          "scheduled chats need a saved agent. off by default, with a default gap of at least 60 minutes"
+        ],
+        "src": [
+          14,
+          15
+        ]
+      },
+      {
+        "label": "rebranding",
+        "cells": [
+          "restrictions above 50 people with direct access in any rolling 30 days",
+          "mit. keep the copyright and permission notices with copies"
+        ],
+        "src": [
+          11,
+          10
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i use chatgpt plus inside open webui?",
+      "md": "**sign in to codex on the machine that holds your files.** open webui gives you a chat window onto that program. the model picker also lists ordinary api connections, so look at the prefix before you send.[^1][^8]\n\n1. start open terminal in a private workspace. install the codex cli there if it isn't already present.[^8]\n2. as the person who runs that terminal, run `codex login` and finish signing in with chatgpt. on a remote machine, use `codex login --device-auth` if your account allows device login.[^1][^2]\n3. run `codex login status`. if it reports an api key, codex uses api rates. for plan usage, look for chatgpt.[^2]\n4. in open webui, an admin adds the terminal under **settings → integrations → machines**. choose **bearer**, enter the open terminal key, then save and enable the connection.[^8]\n5. start a saved chat in open webui. choose the machine, the working folder and a model starting with `codex/`.[^1]\n\ntry a folder with a sample invoice and a packing slip. ask which items appear on only one document. keep private files out of that folder. codex can run commands and edit files there.[^8]\n\nthe open terminal key grants access to the workspace. codex has its own login for answering the question.[^8] [your plan's limits](/use-your-ai-subscription) still apply.[^16]"
+    },
+    {
+      "h": "who pays when two people use the same librechat server?",
+      "md": "**the api organisation behind the key pays.** separate librechat logins can still spend from the same account.[^3][^5]\n\nsay you share a server with a housemate. if the server uses your openai key for both chats, both sets of requests reach your api account. for separate bills, each person needs a key from their own api organisation.[^3][^5]\n\nas the administrator, set `OPENAI_API_KEY=user_provided` in `.env` and restart librechat. each person opens the gear beside openai, chooses **set api key** and picks an expiry. the default is 12 hours. librechat stores the key encrypted on the server. only do this on a server you trust.[^3]\n\nif the endpoint appears but won't answer, make sure that person entered a key. if a new model is missing, look at `OPENAI_MODELS`. with individual keys, librechat uses a list instead of discovering new models automatically.[^3]"
+    },
+    {
+      "h": "can my subscription cover the api bill?",
+      "md": "**chatgpt plus and claude pro don't include these api credits.** some higher plans do. as of 30 december 2026, the credits go to a linked api organisation.[^17][^18]\n\n| plan | credit for a full monthly period | what to look for |\n| --- | --- | --- |\n| chatgpt pro 100 | {{plans.chatgpt.pro_100.api_credit}} | availability depends on country and rollout. the first grant covers the time left in the billing period[^17] |\n| claude max | {{plans.claude.max.api_credit}} | link a claude console organisation. its members draw on the same pool[^18] |\n| claude ultra | {{plans.claude.ultra.api_credit}} | the credit covers the claude api, including messages. vertex ai calls don't qualify[^18] |\n\nnew subscribers need seven days on an eligible plan before claiming with either provider.[^17][^18] openai also offers credits on eligible business plans.[^17] anthropic pools credits on team plans.[^18]\n\nbefore entering a key, confirm which organisation issued it. unused monthly credits expire. if you have a paid balance, calls can start spending it when the grant runs out.[^17][^18]\n\n**a codex exception matters here.** openai excludes codex usage through api keys from this grant. ordinary responses and chat completions calls to the linked organisation can qualify.[^17]"
+    },
+    {
+      "h": "can i use claude pro without an api key?",
+      "md": "**for your own interactive work, open webui can run claude code through open terminal.** sign in through anthropic's own flow in the unmodified cli, then choose a `claude-code/` model.[^8][^19]\n\nanthropic's rules as of 30 december 2026 allow personal sign-in to the unmodified program. developers can't collect claude login tokens to serve other people. the ordinary [claude api](/guides/claude-subscription-vs-api) connections in these apps still need separate credentials.[^19][^18]\n\nif you'd rather keep a job and memory for each bot, we make [dusk bot](/docs/getting-started), a desktop app for running ai bots. it runs the providers' own command-line apps. you sign in yourself. personal use on your computer is free, work needs a licence, and your provider's terms decide what the plan covers.[^20][^21]\n\nkeep open webui if you want your colleagues to discuss one answer together in a browser channel.[^9]"
+    },
+    {
+      "h": "which app is easier with ollama in docker?",
+      "md": "**i'd start with open webui if you want to download models from your browser.** librechat is a good fit if you already have ollama running and prefer to choose a list of models.[^6][^7]\n\nsay the chat app runs in docker and ollama runs directly on the host. where docker resolves `host.docker.internal`, the addresses differ. use the one your app expects.[^6][^7]\n\n| app | connection | address |\n| --- | --- | --- |\n| open webui | ollama | `http://host.docker.internal:11434`[^6] |\n| librechat | custom endpoint in `librechat.yaml` | `http://host.docker.internal:11434/v1/`[^7] |\n\ninside a container, `localhost` points back at that container. librechat also needs a nonempty `apiKey` field for the local example. use `ollama` there. ollama ignores that value.[^7]\n\npicking a local model leaves other services alone. in open webui, a cloud service that extracts text from a file can still receive it. review those connections before attaching anything sensitive.[^22]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "places",
+      "at": "how do i use chatgpt plus inside open webui?",
+      "h": "the same invoice question can reach a different bill",
+      "items": [
+        {
+          "pic": "plan",
+          "name": "signed-in codex",
+          "text": "the terminal uses your chatgpt allowance for the task."
+        },
+        {
+          "pic": "bill",
+          "name": "openai connection",
+          "text": "the api organisation behind the key pays for model use."
+        },
+        {
+          "pic": "computer",
+          "name": "downloaded model",
+          "text": "ollama runs the model on your hardware."
+        }
+      ],
+      "note": "a model name alone can't tell you who pays. look at the connection and login.[^2][^22]"
+    },
+    {
+      "kind": "route",
+      "at": "can my subscription cover the api bill?",
+      "h": "where to find a missing chatgpt pro credit",
+      "items": [
+        {
+          "pic": "plan",
+          "name": "chatgpt billing",
+          "text": "did the subscription owner claim the grant?"
+        },
+        {
+          "pic": "looking",
+          "name": "linked organisation",
+          "text": "does its id match the organisation behind your api key?"
+        },
+        {
+          "pic": "coins",
+          "name": "credit grants",
+          "text": "look for the balance and expiry in api platform billing."
+        }
+      ],
+      "note": "a cost in the usage report can include work that the grant covered.[^17]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is librechat listed for sign in with chatgpt?",
+      "a": "as of 30 december 2026, openai's directory lists neither librechat nor open webui.[^23] running codex inside open webui uses codex's own sign-in.[^1] the regular librechat connection uses an api key.[^3]"
+    },
+    {
+      "q": "does open webui charge when you reach 51 users?",
+      "a": "no. internal use can stay free at that size with the original branding. from version 0.6.6, changing the branding above the threshold needs an exception or a licence allowing it. the threshold counts people with direct access over a rolling 30 days.[^11]"
+    },
+    {
+      "q": "can a librechat schedule run every 15 minutes?",
+      "a": "the default minimum is 60 minutes. ask the administrator about the interval limit before planning a 15-minute job. scheduled chats are experimental and start disabled.[^15]"
+    }
+  ],
+  "method": "we read both projects' connection guides, licences and scheduling instructions on 30 december 2026. we compared ordinary chat requests with running a command-line agent and checked billing with openai and anthropic. we didn't run paid requests or compare model speed.",
+  "sources": [
+    {
+      "label": "open webui with codex cli",
+      "url": "https://docs.openwebui.com/getting-started/quick-start/connect-an-agent/codex-cli/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on codex login and api key billing",
+      "url": "https://learn.chatgpt.com/docs/auth",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "librechat openai keys and model lists",
+      "url": "https://www.librechat.ai/docs/configuration/pre_configured_ai/openai",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "open webui openai connection",
+      "url": "https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/starting-with-openai/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai on separate chatgpt and api billing",
+      "url": "https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "open webui with ollama",
+      "url": "https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/starting-with-ollama/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "librechat ollama settings for docker",
+      "url": "https://www.librechat.ai/docs/configuration/librechat_yaml/ai_endpoints/ollama",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "open terminal agent connections",
+      "url": "https://docs.openwebui.com/getting-started/quick-start/connect-an-agent/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "channels in open webui",
+      "url": "https://docs.openwebui.com/features/channels/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "librechat licence",
+      "url": "https://raw.githubusercontent.com/danny-avila/LibreChat/main/LICENSE",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "open webui branding terms",
+      "url": "https://docs.openwebui.com/license/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "open webui with anthropic",
+      "url": "https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/starting-with-anthropic/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "librechat anthropic and vertex ai setup",
+      "url": "https://www.librechat.ai/docs/configuration/pre_configured_ai/anthropic",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "open webui automations",
+      "url": "https://docs.openwebui.com/features/automations/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "librechat scheduled chats",
+      "url": "https://www.librechat.ai/docs/features/scheduled_chats",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "codex on chatgpt plans",
+      "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai api credit grants and exclusions",
+      "url": "https://help.openai.com/en/articles/20001626-api-credits-benefit-for-eligible-chatgpt-subscriptions",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic monthly api credits and exclusions",
+      "url": "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic rules for running claude code",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "bot setup and sign-in",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "personal and work licences",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "open webui connections and cloud services",
+      "url": "https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openai's list of sign-in partners",
+      "url": "https://learn.chatgpt.com/docs/sign-in-with-chatgpt",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on the limits of openai compatibility",
+      "url": "https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk",
+      "checked": "2026-12-30"
+    }
+  ]
+}

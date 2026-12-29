@@ -4537,6 +4537,8 @@
   "/use-cases/vendor-quote-comparison",
   "/use-cases/agency-client-report",
   "/alternatives/carly",
-  "/alternatives/simular"
+  "/alternatives/simular",
+  "/vs/open-webui-vs-librechat",
+  "/vs/openclaw-vs-open-webui"
  ]
 }

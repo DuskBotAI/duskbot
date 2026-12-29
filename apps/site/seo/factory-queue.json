@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 443,
+ "ready": 445,
  "pages": [
   {
    "order": 1,
@@ -10557,7 +10557,47 @@
    "facts": [],
    "written": true,
    "reviewed": "2026-12-30"
+  },
+  {
+   "order": 445,
+   "page": "/vs/open-webui-vs-librechat",
+   "type": "comparison",
+   "record": "seo/pages/comparison/open-webui-vs-librechat.json",
+   "cluster": "comparisons",
+   "search": "open webui vs librechat",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "librechat vs open webui",
+    "open webui chatgpt plus subscription",
+    "librechat use chatgpt subscription"
+   ],
+   "must_have": "Use Codex with ChatGPT Plus in Open WebUI, let each LibreChat user enter a key, or connect Ollama. See which account pays for the same question.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
+  },
+  {
+   "order": 446,
+   "page": "/vs/openclaw-vs-open-webui",
+   "type": "comparison",
+   "record": "seo/pages/comparison/openclaw-vs-open-webui.json",
+   "cluster": "comparisons",
+   "search": "openclaw vs open webui",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "open webui vs openclaw",
+    "openclaw with open webui",
+    "open webui scheduled tasks"
+   ],
+   "must_have": "Pick OpenClaw for a Telegram briefing or Open WebUI for a shared report. See what has to stay awake and where to look when a scheduled reply goes missing.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
   }
  ],
- "written": 443
+ "written": 445
 }

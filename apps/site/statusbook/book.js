@@ -237,8 +237,8 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
     get since() { return since; }, get movedAt() { return movedAt; },
     start() {
       // a restart goes on where it was: what is late goes out one by one, the most looked for first
-      // one that was never asked waits for its turn among the others, and does not go before the well known
-      for (const id of ids) { const m = meta.get(id); m.next = m.okAt ? Math.max(2, m.okAt + every(id)) : now(); }
+      // nobody starts with a debt: thousands of new or long unasked ones would go before the well known, whose pages people look at
+      for (const id of ids) { const m = meta.get(id); m.next = Math.max(now(), m.okAt ? m.okAt + every(id) : 0); }
       paced = true;
       timer = setInterval(tick, 100); timer.unref();
     },

@@ -252,3 +252,9 @@ test('a host that blocks us with 503 or a cut line keeps its pages and a person 
     assert.equal(r.back.length, stays ? 0 : 6); if (stays) assert.match(r.trouble, /refusing us/); else assert.equal(r.trouble, null); await f.stop();
   }
 });
+test('after a start with much old data the well-known ones are asked first', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), asked = [], old = Array.from({ length: 30 }, (_, i) => `old${i}`), sources = { ...Object.fromEntries(old.map((id) => [id, { k: 'statuspage', h: `${id}.test` }])), top: { k: 'instatus', h: 'top.test', t: 1 } }, t = Date.now();
+  fs.writeFileSync(path.join(dir, 'state.json'), JSON.stringify({ v: 1, since: 1, extra: {}, src: Object.fromEntries([...old.map((id) => [id, [t - 5 * DAY, 1, 1, {}, '', 0, '', 1]]), ['top', [t - 7 * MIN, 1, 1, {}, '', 0, '', 1]]]) }));
+  const b = createBook({ dir, sources, log: quiet, budget: { gap: 20 }, fetch: async (u) => { asked.push(new URL(u).hostname); return new Response('no', { status: 500 }); } }); b.load(); b.start(); await new Promise((r) => { setTimeout(r, 1500); }); await b.stop();
+  const at = asked.indexOf('top.test'); assert.ok(at >= 0 && at <= 2, `asked as number ${at + 1} of ${asked.length}`); assert.ok(asked.length > 5, 'the others get their turn too');
+});

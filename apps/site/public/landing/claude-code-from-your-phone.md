@@ -1,10 +1,10 @@
 ---
-title: "How to use Claude Code from your phone with Remote Control"
+title: "Claude Code Remote Control: how to use it from your phone"
 description: "Connect an iPhone or Android phone to Claude Code, approve commands and fix missed alerts. Use a cloud session for GitHub work with your laptop off."
 url: https://dusk.bot/claude-code-from-your-phone
 ---
 
-# how do i use claude code from my phone?
+# claude code remote control: how to use it from your phone
 
 type `/remote-control` in the claude code session on your computer. in the claude app on iphone or android, tap **code** and open that session. [4]
 
@@ -22,7 +22,7 @@ use remote control if you haven't pushed your new test. a cloud session could pa
 | cloud session [2] [4] | work on a github branch with the laptop off | nothing on your end |
 | channels [3] | send instructions by telegram, discord or imessage | claude code with the channel enabled |
 
-see also: [update claude code](https://dusk.bot/guides/update-claude-code), [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack)
+see also: [claude code channels](https://dusk.bot/guides/claude-code-channels)
 
 **where the work happens while you hold the phone**
 
@@ -92,6 +92,8 @@ if you can't connect in the first place, run `claude doctor` to find the failed 
 | disabled by your organization's policy | ask an owner to enable it. on a personal plan, use `/status` to spot an old work login, then sign out and back in |
 | couldn't verify eligibility | get back online. see whether a proxy or vpn blocks the connection |
 | unexpected server response | exit claude code. run `claude update` and then `claude --continue` in the terminal. type `/remote-control` in the session |
+
+see also: [claude code themes](https://dusk.bot/guides/claude-code-themes)
 
 ## how do i message claude code from telegram or discord?
 
@@ -163,9 +165,9 @@ someone with your account could control the session. turn on **require trusted d
 
 - [**which claude scheduled tasks run with your laptop closed?** a local folder can keep a report waiting.](https://dusk.bot/guides/claude-scheduled-tasks)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
-- [**how do i use claude code for marketing?** does a $50 order qualify?](https://dusk.bot/guides/claude-code-for-marketing)
-- [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
-- [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
-- [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
+- [**which ai agent can i text by sms?** plain sms, even on a flip phone.](https://dusk.bot/guides/ai-agent-you-can-text)
+- [**what's the best ai for real estate agents?** see who sends the first text.](https://dusk.bot/guides/ai-for-real-estate-agents)
+- [**what's the best ai app for android?** what to keep gemini for and what to add.](https://dusk.bot/guides/best-ai-app-for-android)
+- [**what's the best ai app for iphone?** which apps work on the iphone you have.](https://dusk.bot/guides/best-ai-app-for-iphone)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -2,7 +2,7 @@
   "path": "/ai-plans/claude",
   "type": "plan-price",
   "vendor": "claude",
-  "title": "Claude pricing and limits for Pro, Max, Ultra and Team",
+  "title": "Claude pricing ({{asof claude}}): Pro {{claude.pro.month}}, Max {{claude.max.month}}, Ultra {{claude.ultra.month}}",
   "nav": "claude pricing",
   "h1": "how much does claude cost?",
   "description": "Claude Pro costs {{claude.pro.month}} a month, Max {{claude.max.month}} and Ultra {{claude.ultra.month}}. See when annual Pro saves money, what Team seats cost and how to cap extra charges.",
@@ -38,24 +38,42 @@
   "og_line": "when to upgrade and what costs extra.",
   "sections": [
     {
-      "h": "what can i do on claude’s free plan?",
+      "h": "what are the claude plans and prices?",
       "show": {
         "t": "plans",
         "plans": [
           "claude.free",
           "claude.pro",
           "claude.max",
-          "claude.ultra"
+          "claude.ultra",
+          "claude.team",
+          "claude.team_premium",
+          "claude.enterprise"
         ],
         "cols": [
           "month",
           "year",
           "usage",
-          "tool",
+          "seats",
           "read"
         ]
       },
       "md": "**claude’s {{claude.free.month}} plan includes chat, files and connectors.** claude can run code in a chat to plot sales from a spreadsheet.[^claude-pricing]\n\nthe free plan leaves out [claude code](/ai-plans/claude-code), the tool you run in your terminal. pro is the first plan to include it. pro also covers [scheduled tasks in claude cowork](/guides/claude-cowork-pricing).[^claude-pricing]"
+    },
+    {
+      "h": "which claude plan do i need?",
+      "show": {
+        "t": "fit",
+        "plans": [
+          "claude.pro",
+          "claude.max",
+          "claude.ultra"
+        ],
+        "used": 80,
+        "days": 4,
+        "note": "in claude, open settings > usage for your weekly percentage and reset time. nothing leaves your browser."
+      },
+      "md": "**if you use 80% of pro in four days, you’re on pace to run out on day five.**\n\nif you’ve already run out, enter 100% and the day it happened. the estimate uses anthropic’s weekly allowances and assumes the same mix of models. it can’t predict when you’ll hit a five-hour limit. on pro, fable uses paid credits.[^claude-pricing]\n\nif you run out only a day early, waiting or buying a little credit can cost less than upgrading.\n\n{{until 2027-01-04 anthropic counts usage at half rate until january 3, 2027 at 4 pm pacific for accounts created before december 21, 2026. measure a fresh week after that.[^claude-holiday]}}"
     },
     {
       "h": "do claude max and ultra give me more usage per dollar?",
@@ -135,7 +153,7 @@
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
     "at": "2026-12-28"
   },
   "voice": 2

@@ -31,7 +31,8 @@
     "/guides/is-it-safe-to-let-ai-control-your-computer",
     "/guides/self-hosted-ai-agent",
     "/guides/best-model-for-openclaw",
-    "/alternatives/openclaw"
+    "/alternatives/openclaw",
+    "/guides/openclaw-macos-app"
   ],
   "art": {
     "label": "OpenClaw",

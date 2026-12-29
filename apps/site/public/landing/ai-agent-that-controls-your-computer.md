@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-agent-that-controls-your-computer
 
 yes, an ai agent can read your screen, move the mouse and type in your apps. our desktop app, dusk bot, costs $0 for personal use on your computer. [1] [4]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-agent-that-controls-your-computer#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-agent-that-controls-your-computer#how-made)
 
 for web tasks, let the bot use its own browser so you keep your mouse. share your screen only if it needs an app installed there. a separate desktop on dusk cloud plus costs $20 a month and works while your laptop sleeps. [2]
 
@@ -25,7 +25,7 @@ a browser agent works only on web pages. it can download an invoice from a suppl
 | a separate desktop on dusk cloud [1] [2] | you want to download invoices while your laptop sleeps, or keep a mistake away from your own files | plus costs $20 a month for personal use. pro costs $50 a month and includes a work license [4] |
 | a private desktop on your server [1] [7] | you already have a server and want to run the job there | you maintain the server and bring your own ai |
 
-see also: [browser agent](https://dusk.bot/glossary/browser-agent), [computer-use agent](https://dusk.bot/glossary/computer-use-agent), [price monitoring](https://dusk.bot/use-cases/price-monitoring)
+see also: [browser agent](https://dusk.bot/glossary/browser-agent), [price monitoring](https://dusk.bot/use-cases/price-monitoring)
 
 ![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
 
@@ -48,6 +48,14 @@ don’t sign in, follow links or fill in a form.
 ```
 
 compare the phone number and address with the page. for opening hours, the right answer is “not listed”. if the bot found the hours elsewhere, it missed the instruction to stay on one page. point that out and try again.
+
+## which ai agent has its own computer i can watch live?
+
+**a dusk bot can have its own browser, and its own desktop on dusk cloud or your server.** we make dusk bot. you keep your mouse, and open **Screen** to watch it live. [1]
+
+choose **Take control** to click and type yourself, for a sign-in or a captcha. then hand control back. [1] grok bot lets you watch and take over too, on one cloud computer that all your bots share. [15]
+
+you can also point a dusk bot at your own screen on a mac, on windows, or on ubuntu in beta. on windows, look at which computer the bot is set to. on **Auto** with **Full access**, it can use your screen without asking. [1]
 
 ## how do i stop the ai or take back the mouse?
 
@@ -126,14 +134,15 @@ yes. you can text a dusk bot and answer approval requests from your phone. keep 
 12. [hermes agent license](https://hermesagent.com/), checked 28 december 2026
 13. [dusk bot license](https://dusk.bot/license)
 14. [dusk bot docs: the phone app](https://dusk.bot/docs/phone)
+15. [grok bot docs: computer and apps](https://docs.x.ai/grok-bot/computer-and-apps.md), checked 29 december 2026
 
 ## read next
 
+- [**what's the best ai assistant for windows?** which apps do the clicking for you.](https://dusk.bot/guides/ai-assistant-for-windows)
+- [**what's the best computer use agent?** which agents leave your mouse alone.](https://dusk.bot/guides/best-computer-use-agent)
+- [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
+- [**what's the best ai assistant for linux?** match the package to your linux desktop.](https://dusk.bot/guides/ai-assistant-for-linux)
+- [**what's the best ai assistant for my mac?** match your chip and macos version first.](https://dusk.bot/guides/ai-assistant-for-mac)
 - [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
-- [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
-- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
-- [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
-- [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
-- [**how do i set up and manage chatgpt scheduled tasks?** one weekday briefing uses one slot.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

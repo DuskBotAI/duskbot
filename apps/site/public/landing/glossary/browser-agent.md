@@ -16,7 +16,7 @@ this matters when the answer depends on choices a search result can't show, like
 
 a browser agent is an ai that interacts with websites and uses what it finds to choose its next step.
 
-see also: [computer-use agent](https://dusk.bot/glossary/computer-use-agent), [agent memory](https://dusk.bot/glossary/agent-memory), [prompt injection](https://dusk.bot/glossary/prompt-injection)
+see also: [computer-use agent](https://dusk.bot/glossary/computer-use-agent), [agent memory](https://dusk.bot/glossary/agent-memory)
 
 ## an example
 
@@ -56,9 +56,9 @@ no. a dusk bot can use its own browser and desktop, separate from yours. hand it
 
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**is it safe to let ai control your computer?** a signed-in browser can still send mail.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
-- [**can ai fill out a web form from a spreadsheet?** see the answers before the bot types.](https://dusk.bot/use-cases/form-filling)
-- [**a lead research bot that explains why each company fits** a shortlist with reasons, not guesses.](https://dusk.bot/use-cases/lead-research)
-- [**an ai market research bot that shows its sources** get the brief. follow the evidence back.](https://dusk.bot/use-cases/market-research)
-- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
+- [**what's the best computer use agent?** which agents leave your mouse alone.](https://dusk.bot/guides/best-computer-use-agent)
+- [**what's the best ai assistant for linux?** match the package to your linux desktop.](https://dusk.bot/guides/ai-assistant-for-linux)
+- [**what's the best ai assistant for my mac?** match your chip and macos version first.](https://dusk.bot/guides/ai-assistant-for-mac)
+- [**what's the best ai assistant for windows?** which apps do the clicking for you.](https://dusk.bot/guides/ai-assistant-for-windows)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

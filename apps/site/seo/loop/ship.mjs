@@ -123,7 +123,8 @@ export function readBuild(root = path.join(siteDir, 'public', 'landing')) {
 }
 const fetchText = async (url, fetchImpl) => { const r = await fetchImpl(url, { headers: { 'cache-control': 'no-cache' }, signal: AbortSignal.timeout(30_000) }); if (!r.ok) throw new Error(`${url} answered ${r.status}`); return r.text(); };
 export async function readLive(siteUrl, fetchImpl = fetch) {
-  const maps = locs(await fetchText(`${siteUrl}/sitemap.xml`, fetchImpl));
+  // the waves are pages the server makes from data (catalog/); no build has them, so they say nothing about how new it is
+  const maps = locs(await fetchText(`${siteUrl}/sitemap.xml`, fetchImpl)).filter((u) => !/\/sitemaps\/wave-\d+\.xml$/.test(u));
   if (!maps.length) throw new Error('the live sitemap lists nothing');
   const pages = new Map((await Promise.all(maps.map((u) => fetchText(siteUrl + new URL(u).pathname, fetchImpl)))).flatMap(entries));
   const version = topVersion(JSON.parse(await fetchText(`${siteUrl}/releases/changelog.json`, fetchImpl)));

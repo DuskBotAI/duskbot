@@ -36,6 +36,87 @@
   "og_line": "one editor, two ways to pay for claude.",
   "sections": [
     {
+      "h": "what's the difference between claude code and cursor?",
+      "show": {
+        "t": "agents",
+        "rows": [
+          {
+            "fact": "agents.models",
+            "of": [
+              "claude-code",
+              "cursor"
+            ],
+            "label": "models"
+          },
+          {
+            "fact": "agents.runs_on",
+            "of": [
+              "claude-code",
+              "cursor"
+            ],
+            "label": "where you use it"
+          },
+          {
+            "fact": "agents.runs_where",
+            "of": [
+              "claude-code",
+              "cursor"
+            ],
+            "label": "where it runs"
+          },
+          {
+            "fact": "agents.permission_default",
+            "of": [
+              "claude-code",
+              "cursor"
+            ],
+            "label": "what it does without asking"
+          },
+          {
+            "fact": "agents.sandbox",
+            "of": [
+              "claude-code",
+              "cursor"
+            ],
+            "label": "sandbox"
+          },
+          {
+            "fact": "agents.scheduled_runs",
+            "of": [
+              "claude-code",
+              "cursor"
+            ],
+            "label": "scheduled runs"
+          },
+          {
+            "fact": "agents.remote_or_phone",
+            "of": [
+              "claude-code",
+              "cursor"
+            ],
+            "label": "from your phone"
+          },
+          {
+            "fact": "agents.open_source",
+            "of": [
+              "claude-code",
+              "cursor"
+            ],
+            "label": "open source"
+          },
+          {
+            "fact": "agents.known_limit",
+            "of": [
+              "claude-code",
+              "cursor"
+            ],
+            "label": "a limit to know"
+          }
+        ]
+      },
+      "md": "**pick claude code for scheduled tasks that run on your own computer.** they run while its desktop app is open and the computer is awake.[^claude-code-docs]\n\ncursor is now called grok build. its scheduled automations run in the cloud, and the free and plus plans leave cloud agents out. inside an open session, `/loop` repeats a prompt until you stop it."
+    },
+    {
       "h": "can i use claude code in cursor without paying twice?",
       "md": "**yes. pair claude pro with cursor's {{grok.free.month}} plan.** cursor still limits requests to its own agent.[^cursor-pricing]\n\n1. open **Extensions** in cursor and install **Claude Code** by anthropic.\n2. open the command palette, type `Claude Code` and select **Open in New Tab**.[^claude-code-docs]\n3. sign in with your claude account. send your request in that tab to use your claude plan.[^claude-code-plan]\n\nif you also code with grok, claude pro and grok plus together cost {{sum claude.pro.month grok.plus.month}} a month. use cursor's agent for grok and the extension for claude.[^x-pricing]"
     },
@@ -59,7 +140,7 @@
     },
     {
       "h": "what would ten hours of coding with claude opus cost?",
-      "md": "**on claude pro, you pay only the subscription if the work fits your limits.** with the x subscription, each opus request in cursor's agent draws on prepaid credit.[^x-pricing]\n\nsuppose you spend two hours a day on a refactor, monday through friday. it's your only coding job that month.\n\n```text\nmonthly cost including the plan\nclaude code on pro, opus within limits  {{claude.pro.month}}\ncursor on premium, opus                 {{withhours grok.premium.month claude-opus-5-6 10}}\ncursor on premium, grok within limits   {{grok.premium.month}}\n```\n\nour example hour costs about {{job claude-opus-5-6 coding}} at anthropic's standard opus 5.6 rates.[^claude-api] we assume 3 million input tokens per hour, 92% cached, and 40,000 output tokens.\n\nthe total uses unrounded rates and leaves out cache writes and tool fees. [grok build charges more for fast mode](https://docs.grok.com/build/agents-window/models/claude-opus-5-6)."
+      "md": "**on claude pro, you pay only the subscription if the work fits your limits.** with the x subscription, each opus request in cursor's agent draws on prepaid credit.[^x-pricing]\n\nsuppose you spend two hours a day on a refactor, monday through friday. it's your only coding job that month.\n\n```text\nmonthly cost including the plan\nclaude code on pro, opus*    {{claude.pro.month}}\ncursor on premium, opus      {{withhours grok.premium.month claude-opus-5-6 10}}\ncursor on premium, grok*     {{grok.premium.month}}\n\n* if the work fits the limits\n```\n\nour example hour costs about {{job claude-opus-5-6 coding}} at anthropic's standard opus 5.6 rates.[^claude-api] we assume 3 million input tokens per hour, 92% cached, and 40,000 output tokens.\n\nthe total uses unrounded rates and leaves out cache writes and tool fees. [grok build charges more for fast mode](https://docs.grok.com/build/agents-window/models/claude-opus-5-6)."
     },
     {
       "h": "why does cursor ask me to buy credits when i have usage left?",
@@ -95,7 +176,7 @@
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
     "at": "2026-12-28"
   },
   "voice": 2

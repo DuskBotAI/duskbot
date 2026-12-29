@@ -20,7 +20,7 @@ the connected account must belong to the destination channel. for a thread, link
 
 find the thread to answer with [search messages](https://dusk.bot/integrations/slack). for a nudge only to yourself, a [reminder](https://dusk.bot/integrations/slack/create-a-reminder) suits better.
 
-see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest)
+see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest), [openclaw on slack](https://dusk.bot/guides/openclaw-slack)
 
 ## a routine to copy
 
@@ -52,8 +52,6 @@ channel: #larkvale-studio
 delivery: monday, 08:45 europe/london
 preview ready: the booking-list reminder will enter the queue after your agreement.
 ```
-
-see also: [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 
 ## good jobs for it
 
@@ -139,11 +137,11 @@ state the time zone and compare it with the confirmed delivery time.
 
 ## read next
 
+- [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai assistant for product managers with scattered context** bring the evidence to the next decision.](https://dusk.bot/for/product-managers)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
-- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
-- [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
+- [**which apps can i connect to grok bot?** your bots share the apps you connect.](https://dusk.bot/guides/grok-bot-connectors)
+- [**how does grok bot work for teams?** private chats can use a shared login.](https://dusk.bot/guides/grok-bot-for-teams)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

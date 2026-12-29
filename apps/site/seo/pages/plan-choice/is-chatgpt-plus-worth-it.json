@@ -53,8 +53,23 @@
       "md": "**chatgpt plus lets you choose an advanced reasoning model and run more deep research reports.**[^chatgpt-pricing] on free and go, you can already give a tricky question more time. select **Think** in the message box on the web. on mobile, tap **+**, then **Think harder**.[^chatgpt-models]\n\ntry it with supplier quotes you've already compared by hand. ask which offer is cheapest once you include delivery. if free gets the totals right, keep it. if you hit the upload limit before the last pdf, try go. free and go may both show ads.[^chatgpt-ads]"
     },
     {
+      "h": "how many minutes a week would make chatgpt plus worth it?",
+      "show": {
+        "t": "worth",
+        "plans": [
+          "chatgpt.go",
+          "chatgpt.plus",
+          "chatgpt.pro_100"
+        ],
+        "hour": 40,
+        "mins": 15,
+        "note": "use your hourly rate and time the same task on free and plus. nothing leaves your browser."
+      },
+      "md": "**if go saves you five minutes and plus saves you 15, run the numbers twice.**\n\neach row uses the minutes you enter. count only the time that plan saves you over free. include weeks when you save none.\n\nwe spread 52 weeks over 12 months. what’s left is the value of your time after the monthly fee.[^chatgpt-pricing][^chatgpt-pro]"
+    },
+    {
       "h": "how do i know if plus pays for itself?",
-      "md": "**count only the minutes plus saves you over free.** if you type out the last quote by hand every friday, time that step. subtract any time you still spend fixing errors on plus.\n\n```text\nminutes to save = monthly cost ÷ hourly value × 60\n\nexample at $40 an hour\nplus   {{chatgpt.plus.month}} ÷ $40 × 60 = {{mins chatgpt.plus.month 40}} minutes a month\ngo     {{chatgpt.go.month}} ÷ $40 × 60 = {{mins chatgpt.go.month 40}} minutes a month\n```\n\n| value of your time | minutes a month to cover plus | minutes a week (approx.) |\n| --- | --- | --- |\n| $15 an hour | {{mins chatgpt.plus.month 15}} | {{minsweek chatgpt.plus.month 15}} |\n| $25 an hour | {{mins chatgpt.plus.month 25}} | {{minsweek chatgpt.plus.month 25}} |\n| $40 an hour | {{mins chatgpt.plus.month 40}} | {{minsweek chatgpt.plus.month 40}} |\n| $80 an hour | {{mins chatgpt.plus.month 80}} | {{minsweek chatgpt.plus.month 80}} |\n\nif you're already on go, use the {{diff chatgpt.plus.month chatgpt.go.month}} monthly difference in the formula. if go already accepts the last pdf, upgrading to plus won't save you any typing."
+      "md": "**count only the minutes plus saves you over free.** if you type out the last quote by hand every friday, time that step. subtract any time you still spend fixing errors on plus.\n\n```text\nminutes to save each month =\nmonthly cost ÷ hourly value × 60\n\nexample at $40 an hour\nplus   {{chatgpt.plus.month}} ÷ $40 × 60 = {{mins chatgpt.plus.month 40}} minutes\ngo     {{chatgpt.go.month}} ÷ $40 × 60 = {{mins chatgpt.go.month 40}} minutes\n```\n\nif you're already on go, use the {{diff chatgpt.plus.month chatgpt.go.month}} monthly difference in the formula. if go already accepts the last pdf, upgrading to plus won't save you any typing."
     },
     {
       "h": "can i still hit a limit on chatgpt plus?",
@@ -100,7 +115,7 @@
   "updated": "2026-12-28",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
     "at": "2026-12-28"
   },
   "voice": 2

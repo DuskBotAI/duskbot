@@ -8,7 +8,7 @@ url: https://dusk.bot/personal-ai-agent
 
 a personal ai agent remembers your preferences and carries out tasks in your apps. ask it once to compare your train ticket with your calendar every morning.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/personal-ai-agent#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/personal-ai-agent#how-made)
 
 we make dusk bot for people who want separate bots using their existing chatgpt or claude plan. personal use costs $0 on your computer. the bots stop when it sleeps. [9] [10] choose poke for whatsapp or imessage. [1] [2] grok bot includes ai and a cloud computer from $30 a month. [3] [4]
 
@@ -28,7 +28,7 @@ monthly prices as of 28 december 2026.
 | openclaw [7] [14] | a [self-hosted assistant](https://dusk.bot/guides/self-hosted-ai-agent) in your chat apps | $0 for the software. you pay for ai and any server | only if it runs on another computer that stays awake |
 | n8n [8] [15] | mapping out a workflow step by step | $0 for personal use on your server. cloud starter €20, billed yearly | yes on n8n cloud or your server |
 
-see also: [ai agents for business](https://dusk.bot/guides/ai-agents-for-business), [poke vs dusk bot](https://dusk.bot/vs/poke)
+see also: [poke vs dusk bot](https://dusk.bot/vs/poke), [best ai assistant](https://dusk.bot/guides/best-ai-assistant)
 
 ## how is a personal ai agent different from a chatbot?
 
@@ -85,6 +85,14 @@ $20  claude pro
 
 if you don’t need claude, dusk cloud plus comes with free models. [25] grok bot starts at $30 a month and chooses the model for you. [3] [4]
 
+## is there a free ai agent app that needs no api key?
+
+**yes. dusk bot is a desktop app that needs no api key, account or card for personal use on your own computer.** [9] [10] free ai models come with it, so you can make a bot and give it a job right away. [25]
+
+later you can sign in with a chatgpt, claude, gemini or grok plan, add an api key or run a local model. [9] [25]
+
+we make it, for macos, windows and linux (beta). if one daily digest is all you want, chatgpt's $0 plan is simpler. it needs no api key either. [6]
+
 ## questions
 
 ### is there a free personal ai agent?
@@ -134,10 +142,10 @@ openclaw is open source under the mit license. [7] dusk bot is source-available 
 ## read next
 
 - [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
-- [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
-- [**a todoist bot for deciding what gets tomorrow morning** pick a first task without moving every date.](https://dusk.bot/integrations/todoist)
-- [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
-- [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
-- [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
+- [**what's the best ai app for android?** what to keep gemini for and what to add.](https://dusk.bot/guides/best-ai-app-for-android)
+- [**what's the best ai app for iphone?** which apps work on the iphone you have.](https://dusk.bot/guides/best-ai-app-for-iphone)
+- [**which ai agent can i text by sms?** plain sms, even on a flip phone.](https://dusk.bot/guides/ai-agent-you-can-text)
+- [**what's the best ai for real estate agents?** see who sends the first text.](https://dusk.bot/guides/ai-for-real-estate-agents)
+- [**what's the best free ai agent?** what $0 buys and what runs out first.](https://dusk.bot/guides/best-free-ai-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

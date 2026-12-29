@@ -61,7 +61,7 @@ final-final.pdf
 no files changed.
 ```
 
-see also: [dropbox inbox folder sort](https://dusk.bot/routines/dropbox-inbox-folder-sort), [airtable](https://dusk.bot/integrations/airtable)
+see also: [airtable](https://dusk.bot/integrations/airtable), [dropbox inbox folder sort](https://dusk.bot/routines/dropbox-inbox-folder-sort)
 
 ## what if two files get the same name?
 
@@ -177,11 +177,11 @@ dusk cloud gets a read-only copy of a folder you share. it can’t move the orig
 
 ## read next
 
+- [**what's the best ai assistant for windows?** which apps do the clicking for you.](https://dusk.bot/guides/ai-assistant-for-windows)
+- [**what's the best ai app for android?** what to keep gemini for and what to add.](https://dusk.bot/guides/best-ai-app-for-android)
+- [**what's the best ai app for iphone?** which apps work on the iphone you have.](https://dusk.bot/guides/best-ai-app-for-iphone)
+- [**what's the best private ai assistant?** who sees your words before you get a reply.](https://dusk.bot/guides/best-private-ai)
 - [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**a dropbox bot for files that arrive out of order** settle the destination before moving the file.](https://dusk.bot/integrations/dropbox)
-- [**how do i connect google drive to claude?** ask for the current copy in drive.](https://dusk.bot/integrations/google-drive)
-- [**move the exact drive file into its agreed folder** the right file, moved to the agreed folder.](https://dusk.bot/integrations/google-drive/move-file)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
-- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

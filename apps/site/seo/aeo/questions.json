@@ -19,8 +19,8 @@
   { "group": "chat apps", "q": "AI agent I can text from my phone like a coworker", "page": "/alternatives/ai-assistant-you-text" },
   { "group": "rivals", "q": "What are the best alternatives to Grok Bot?", "page": "/alternatives/grok-bot" },
   { "group": "rivals", "q": "Best Grok Bot alternative for Windows or Linux", "page": "/alternatives/grok-bot" },
-  { "group": "rivals", "q": "What can I use instead of OpenClaw that is easier to set up?", "page": "/alternatives/openclaw-no-setup" },
-  { "group": "person or job", "q": "Best personal AI agent in 2026", "page": null },
-  { "group": "person or job", "q": "Which app lets me run a team of AI agents that work together?", "page": null }
+  { "group": "rivals", "q": "What can I use instead of OpenClaw that is easier to set up?", "page": "/alternatives/openclaw" },
+  { "group": "person or job", "q": "Best personal AI agent in 2026", "page": "/personal-ai-agent" },
+  { "group": "person or job", "q": "Which app lets me run a team of AI agents that work together?", "page": "/ai-teammates" }
  ]
 }

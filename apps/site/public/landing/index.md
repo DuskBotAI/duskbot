@@ -186,7 +186,7 @@ a computer we host for your bots. your bots keep working when your laptop is off
 
 **which ai does it use?**
 
-the ones you already have. sign in with claude, chatgpt, gemini, grok and others, or add an api key. replies go straight from your machine to them, on your plan. no ai yet? the desktop app comes with free models.
+the ones you already have. sign in with claude, chatgpt, gemini, grok and others, or add an api key. replies go straight from your machine to them, on your plan. here is what [claude](https://dusk.bot/ai-plans/claude), [chatgpt](https://dusk.bot/ai-plans/chatgpt) and [the other ai plans](https://dusk.bot/ai-plans) cost. no ai yet? the desktop app comes with free models.
 
 **which apps can a bot use?**
 

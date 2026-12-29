@@ -18,4 +18,10 @@ trap 'git -C "$repo" worktree remove --force "$run" 2> /dev/null || true; git -C
 git -C "$repo" worktree add --quiet --detach "$run" "$from"
 [ -f "$run/apps/site/seo/loop/run.mjs" ] || { echo "NEEDS A PERSON: the loop is not on $from yet; merge it into $base first"; exit 2; }
 # not exec: the trap still has to clean up
-node "$run/apps/site/seo/loop/run.mjs" "$@"
+code=0; node "$run/apps/site/seo/loop/run.mjs" "$@" || code=$?
+# then the pages made from data (apps/site/catalog/README.md), whatever became of the day above. it never holds that day up
+job="$run/apps/site/catalog/loop.mjs"
+if [ $# -eq 0 ] && [ -n "${DUSK_CATALOG_DIR:-}" ] && [ -f "$job" ]; then
+  timeout 1800 node "$job" || { [ "$code" -ne 0 ] || code=2; echo "the catalog job did not end well, see above"; }
+fi
+exit "$code"

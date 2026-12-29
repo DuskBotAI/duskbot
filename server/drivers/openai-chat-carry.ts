@@ -6,8 +6,9 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { dataDirFor } from "../../electron/legacy-names.mjs";
 import { writeFileAtomic } from "../atomic.ts";
+import { prefixBytes } from "../context-rebuild.ts";
 import { isLimitResume } from "../limit-resume.ts";
-import type { ChatToolCall } from "./openai-chat-protocol.ts";
+import { object, type ChatToolCall } from "./openai-chat-protocol.ts";
 import { classifyError } from "./retry.ts";
 
 export interface CarriedMessage {
@@ -31,6 +32,21 @@ const CARRY_MAX = 48_000;
 const KEEP_MS = 8 * 24 * 60 * 60_000;
 const THREADS_MAX = 64;
 
+function boundedResult(text: string): string {
+  if (text.length <= RESULT_MAX) return text;
+  let receipt: Record<string, unknown> | undefined;
+  try { receipt = object(JSON.parse(text)); } catch {}
+  if (typeof receipt?.ok !== "boolean" || typeof receipt.result !== "string") return text.slice(0, RESULT_MAX);
+  const note = "\n[earlier result shortened]";
+  const { ok, result } = receipt;
+  let room = RESULT_MAX - JSON.stringify({ ok, result: note }).length;
+  for (;;) {
+    const shortened = JSON.stringify({ ok, result: prefixBytes(result, room) + note });
+    if (shortened.length <= RESULT_MAX) return shortened;
+    room = Math.floor(room / 2);
+  }
+}
+
 /** the tool calls and their results after `from`, whole pairs only, bounded: past the bound the newest pairs stay */
 export function carriedSteps(messages: ReadonlyArray<{ role: string; content?: unknown; tool_calls?: ChatToolCall[]; tool_call_id?: string }>, from: number): CarriedMessage[] {
   const pairs: CarriedMessage[][] = [];
@@ -38,11 +54,15 @@ export function carriedSteps(messages: ReadonlyArray<{ role: string; content?: u
     const message = messages[index]!;
     if (message.role !== "assistant" || !message.tool_calls?.length) continue;
     const ids = new Set(message.tool_calls.map((call) => call.id));
-    const results = messages.slice(index + 1).filter((entry) => entry.role === "tool" && entry.tool_call_id && ids.has(entry.tool_call_id));
-    if (results.length !== ids.size) break;
+    const results: CarriedMessage[] = [];
+    for (const entry of messages.slice(index + 1, index + 1 + ids.size)) {
+      if (entry.role !== "tool" || !entry.tool_call_id || !ids.delete(entry.tool_call_id)) break;
+      results.push({ role: "tool", tool_call_id: entry.tool_call_id, content: boundedResult(String(entry.content ?? "")) });
+    }
+    if (ids.size || results.length !== message.tool_calls.length) break;
     pairs.push([
       { role: "assistant", content: typeof message.content === "string" ? message.content : null, tool_calls: message.tool_calls },
-      ...results.map((entry): CarriedMessage => ({ role: "tool", tool_call_id: entry.tool_call_id!, content: String(entry.content ?? "").slice(0, RESULT_MAX) })),
+      ...results,
     ]);
   }
   let bytes = 0, first = pairs.length;

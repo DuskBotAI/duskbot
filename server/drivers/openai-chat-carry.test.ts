@@ -35,6 +35,18 @@ describe("carriedSteps", () => {
     expect(steps[0]).toMatchObject({ role: "assistant", tool_calls: [{ id: "a" }] });
     expect(steps[1]!.content).toHaveLength(2_000);
   });
+  it("keeps a large receipt readable as a success or a failure even when its text has to shrink", () => {
+    for (const ok of [true, false]) {
+      const messages = [
+        { role: "assistant", content: null, tool_calls: [call("a")] },
+        { role: "tool", tool_call_id: "a", content: JSON.stringify({ ok, result: `start: ${'"\n'.repeat(6_000)}` }) },
+      ];
+      const receipt = carriedSteps(messages, -1)[1]!.content!;
+      expect(receipt.length).toBeLessThanOrEqual(2_000);
+      expect(JSON.parse(receipt)).toMatchObject({ ok, result: expect.stringMatching(/^start: /) });
+    }
+  });
+
   it("past its bound keeps the newest steps, so the latest work is never what is dropped", () => {
     const messages = [{ role: "user", content: "do it" }, ...Array.from({ length: 40 }, (_, index) => [
       { role: "assistant", content: null, tool_calls: [call(`c${index}`)] },
@@ -43,6 +55,14 @@ describe("carriedSteps", () => {
     const steps = carriedSteps(messages, 0);
     expect(steps.length).toBeLessThan(80);
     expect(steps.at(-1)).toMatchObject({ role: "tool", tool_call_id: "c39" });
+  });
+
+  it("does not pair two results for one call with a missing sibling", () => {
+    expect(carriedSteps([
+      { role: "assistant", tool_calls: [call("a"), call("b")] },
+      { role: "tool", tool_call_id: "a", content: "first" },
+      { role: "tool", tool_call_id: "a", content: "repeated" },
+    ], -1)).toEqual([]);
   });
 });
 

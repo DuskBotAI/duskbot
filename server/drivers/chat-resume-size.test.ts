@@ -59,9 +59,10 @@ describe("smallerResend with steps carried before the request", () => {
     expect(resend.messages.at(-1)).toBe(request);
     expect(kept.filter((message) => message.role === "assistant")).toEqual(steps.filter((message) => message.role === "assistant"));
     for (const [id, name] of [["call_a", "receipt a"], ["call_b", "receipt b"], ["call_c", "receipt c"]]) {
-      const content = String(kept.find((message) => message.tool_call_id === id)!.content);
-      expect(content.startsWith(`{"ok":true,"result":"${name} `)).toBe(true);
-      expect(content.endsWith(TOOL_OUTPUT_SHORTENED)).toBe(true);
+      const content = JSON.parse(String(kept.find((message) => message.tool_call_id === id)!.content));
+      expect(content.ok).toBe(true);
+      expect(content.result.startsWith(`${name} `)).toBe(true);
+      expect(content.result.endsWith(TOOL_OUTPUT_SHORTENED)).toBe(true);
     }
     expect(resend.after.bytes).toBeLessThan(resend.before.bytes);
   });

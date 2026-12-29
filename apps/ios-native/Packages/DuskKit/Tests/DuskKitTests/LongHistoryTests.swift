@@ -51,6 +51,28 @@ import Testing
     #expect(chat.messages.map(\.id) == (0..<1190).map { "m\($0)" })
   }
 
+  @Test func `five hundred rows in a row that show nothing are read past, on opening and on the way up`() async throws {
+    let pages = [600..<650, 550..<600, 500..<550, 450..<500, 400..<450, 350..<400, 300..<350, 250..<300, 200..<250, 150..<200, 100..<150, 50..<100, 0..<50]
+    let messages = "GET /api/threads/t1/messages"
+    /// Rows 0 to 49 are talk, everything after them steps.
+    func page(_ range: Range<Int>) -> String {
+      let rows = range.map { i in
+        let parent = i == 0 ? "null" : "\"m\(i - 1)\""
+        return i < 50 ? #"{"id":"m\#(i)","role":"bot","kind":"text","text":"reply \#(i)","at":\#(i),"parentId":\#(parent)}"#
+          : #"{"id":"m\#(i)","role":"bot","kind":"activity","at":\#(i),"parentId":\#(parent),"tool":{"name":"read: \#(i)","ok":true}}"#
+      }
+      return #""messages":[\#(rows.joined(separator: ","))],"hasMore":\#(range.lowerBound > 0),"activeLeafId":"m649""#
+    }
+    var table = ["POST /api/bots/b1/tasks/t1": (200, #"{"bot":{"id":"b1","name":"Nova","threadId":"t1","tasks":[],\#(page(pages[0]))}}"#)]
+    for range in pages.dropFirst() { table["\(messages)?before=m\(range.upperBound)"] = (200, "{\(page(range))}") }
+    StubProtocol.reset(host: host, table)
+    let chat = ChatStore(live: LiveTurnsStore())
+    chat.client = try APIClient(baseURL: URL(string: "https://\(host)")!, token: "dusk_sess_x", session: StubProtocol.session()).gated(by: .open)
+    await chat.open(botId: "b1", threadId: "t1")
+    #expect(texts(chat).count == 50 && texts(chat).first == "reply 0")
+    #expect(StubProtocol.seen(host: host).filter { $0.method == "GET" }.count == 12)
+  }
+
   @Test func `pages that came before a failure are kept, and the rest is asked for again`() async throws {
     let chat = try chat(newest: 1100..<1190, older: [900..<1100])
     StubProtocol.set(host: host, "GET /api/threads/t1/messages?before=m900", (503, #"{"error":"unavailable"}"#))

@@ -72,10 +72,9 @@ struct ChatView: View {
   @State private var applied = AppliedRows()
   @State private var firstPageFill = FirstPageFill()
 
-  /// Rows added to the stack per step back through the history.
   static let rowsPerPage = 30
   /// Rows kept ready above the window; with fewer, the place is asked for more.
-  static let rowsAhead = 8
+  static let rowsAhead = 60
   static let bottomPadding: CGFloat = 24
   static let topPadding: CGFloat = 8
   /// Room the jump disc takes over the end of the transcript (its 32pt disc 14pt up its touch frame, 8pt over the
@@ -109,6 +108,7 @@ struct ChatView: View {
             ChatRowView(row: row, look: look)
               .equatable()
               .modifier(RowLift(row: row.id))
+              .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { scroll.heights[row.id] = $0 }
           }
         }
         .scrollTargetLayout()
@@ -149,6 +149,7 @@ struct ChatView: View {
       })
       .padding(.top, Self.topPadding)
       .padding(.bottom, Self.bottomPadding)
+      .background { ScrollViewReach { scroll.view = $0 } }
     }
     .contentMargins(.bottom, jumpShown ? Self.jumpRoom : 0, for: .scrollContent)
     .readableScrollColumn()
@@ -172,21 +173,27 @@ struct ChatView: View {
     }
     .onScrollGeometryChange(for: ChatScrollGeometry.self) { ChatScrollGeometry($0) } action: { old, now in
       scroll.geometry = now
-      if now.offsetY != old.offsetY { scroll.movedAt = CACurrentMediaTime() }
+      if now.offsetY != old.offsetY, !scroll.joiningAbove { scroll.moved(by: now.offsetY - old.offsetY) }
       if now.overflows != overflowing { overflowing = now.overflows }
       if !measured, now.insetTop > 0, !transcript.rows.isEmpty {
         measured = true
         if navigator.comingBack { putInPlace() }
       }
       if now.width > 0 { flight.columnWidth = now.width }
-      if scroll.joiningAbove, now.contentHeight != old.contentHeight, !following {
-        // rows joining above a reader leave the distance to the end as it was, so nothing on screen moves
-        var quiet = Transaction()
-        quiet.disablesAnimations = true
-        withTransaction(quiet) { position.scrollTo(y: old.offsetY + now.contentHeight - old.contentHeight + now.insetTop) }
-        return
+      if !following {
+        if scroll.resizing {
+          if now.contentHeight != old.contentHeight { putLineBack() }
+          return
+        }
+        if now.contentHeight == old.contentHeight {
+          keepLine()
+        } else if scroll.joiningAbove {
+          // rows joining above a reader leave the distance to the end as it was, so nothing on screen moves
+          moveColumn(by: now.contentHeight - old.contentHeight, from: old.offsetY)
+          return
+        }
       }
-      if now.nearTop { showOlder() }
+      if wantsOlder { showOlder() }
       // the column moved to keep a change in view: the rows are drawn back where they were, then eased up; a reader
       // brought down from far up rises the last screen of the way
       if let from = liftFrom.offsetY {
@@ -289,6 +296,7 @@ struct ChatView: View {
     .background { LongTurnActivity(botId: botId) }
     .background {
       LiveTurnWatch(onReply: apply, onWorking: turnWorking)
+      TextSizeWatch(onChange: keepLineWhileResizing)
     }
     .task(id: "\(botId)|\(threadId ?? "")") {
       opened = false
@@ -306,7 +314,7 @@ struct ChatView: View {
     .onChange(of: session.chat.messages) { apply() }
     .onChange(of: session.chat.activeLeafId) { apply() }
     .onChange(of: session.isLive) { _, live in
-      if live, scroll.geometry.nearTop { showOlder() }
+      if live, wantsOlder { showOlder() }
     }
     .onChange(of: session.chat.threadId) { old, _ in
       saveReadMark(thread: old)
@@ -314,6 +322,7 @@ struct ChatView: View {
       firstShownId = nil
       openPage = 12
       firstPageFill.cancel()
+      scroll.settled = false
       restoredThread = nil
       following = true
       focus.finding = false
@@ -456,6 +465,7 @@ struct ChatView: View {
       try? await Task.sleep(for: .seconds(duration + 0.1))
       guard CACurrentMediaTime() >= scroll.keyboardUntil else { return }
       keyboardMoving = false
+      if wantsOlder, !scroll.keyboardUp { showOlder() }
       // a short chat the keyboard made too tall for the screen shows its last row once the keyboard has settled
       guard following, !userScrolling, scroll.geometry.overflows, scroll.geometry.fromBottom > 4 else { return }
       withAnimation(reduceMotion ? nil : ChatSpring.animation) { position.scrollTo(edge: .bottom) }
@@ -714,13 +724,11 @@ struct ChatView: View {
     return max(0, rows.count - openPage)
   }
 
-  private var firstPageStart: Int { max(0, transcript.rows.count - Self.rowsPerPage) }
-
-  /// The rest of the first page joins once the chat has sat still at its end: the pass that lays those rows out holds
-  /// the main thread, so it stays clear of a tap on the field, a scroll, the keyboard and a send.
+  /// The rows above the first screenful start to join once the chat has sat still at its end: laying one out can hold the
+  /// main thread for a frame or two, so it stays clear of a tap on the field, a scroll, the keyboard and a send.
   private func fillFirstPageWhenStill() {
     firstPageFill.stillTicks = 0
-    guard firstPageFill.task == nil, shownStart > firstPageStart else { return }
+    guard firstPageFill.task == nil, !scroll.settled else { return }
     firstPageFill.task = Task {
       defer { firstPageFill.task = nil }
       while firstPageFill.stillTicks < FirstPageFill.ticksToWait {
@@ -729,62 +737,140 @@ struct ChatView: View {
         let still = following && !userScrolling && !keyboardMoving && scroll.atRest
         firstPageFill.stillTicks = still ? firstPageFill.stillTicks + 1 : 0
       }
-      let start = firstPageStart
-      guard shownStart > start else { return }
-      var quiet = Transaction()
-      quiet.disablesAnimations = true
-      withTransaction(quiet) {
-        openPage = Self.rowsPerPage
-        if firstShownId != nil { firstShownId = transcript.rows[start].id }
-      }
-      DuskPerf.mark("chat.firstPage rows=\(transcript.rows.count - start)")
+      scroll.settled = true
+      DuskPerf.mark("chat.settled rows=\(transcript.rows.count - shownStart)")
+      if wantsOlder { showOlder() }
     }
   }
+
+  /// Less history is joined above the reader than they could fling through: forty screens for one on the way up, half
+  /// that for one who sits at the end and may never go.
+  private var wantsOlder: Bool { scroll.geometry.above < scroll.geometry.visibleHeight * (following ? 20 : 40) }
 
   private func showOlderRoom() {
     let waits = !transcript.rows.isEmpty && (session.chat.hasMore || shownStart > 0)
     if waits != olderWaits { olderWaits = waits }
   }
 
-  /// Shows the next page of held rows, or loads the page before the oldest one, ahead of a reader on the way up. What is
-  /// on screen stays where it is.
+  /// Asks for history and joins what is held, ahead of a reader on the way up. What is on screen stays where it is.
   private func showOlder() {
-    // the first page lands with the top in view for a moment; only a reader who scrolled up, or a column that does
-    // not fill the screen, asks for more
-    guard measured, !scroll.left, readerScrolled || (opened && !scroll.geometry.overflows), !scroll.joiningOlder, let thread = session.chat.threadId else { return }
-    let start = shownStart
-    guard transcript.rows.indices.contains(start), start > 0 || session.chat.hasMore, Date() >= scroll.olderRetryAt else { return }
-    let anchor = transcript.rows[start].id
-    // a page that arrives in the middle of a fling waits above the window until the column rests
-    firstShownId = anchor
+    // the first page lands with the top in view for a moment; only a reader who scrolled up, a column that does not
+    // fill the screen, or a chat that has settled asks for more
+    guard measured, !scroll.left, !scroll.resizing, readerScrolled || scroll.settled || (opened && !scroll.geometry.overflows),
+          transcript.rows.indices.contains(shownStart) else { return }
+    // what arrives waits above the window until it joins
+    firstShownId = transcript.rows[shownStart].id
+    readOlder()
+    joinOlder()
+  }
+
+  /// Keeps `rowsAhead` rows above the window, whatever the column is doing: they are not drawn until they join.
+  private func readOlder() {
+    guard !scroll.readingOlder, session.chat.hasMore, shownStart < Self.rowsAhead, Date() >= scroll.olderRetryAt, let thread = session.chat.threadId else { return }
+    scroll.readingOlder = true
+    Task {
+      let held = session.chat.messages.count
+      await session.chat.loadOlder(limit: 200, showing: Self.rowsPerPage)
+      scroll.readingOlder = false
+      guard !scroll.left, thread == session.chat.threadId else { return }
+      if session.chat.messages.count == held { scroll.olderRetryAt = Date().addingTimeInterval(2) }
+      apply()
+      if wantsOlder { showOlder() }
+    }
+  }
+
+  /// Held rows join the column until there is plenty above the reader. Laying out a long reply holds the main thread for
+  /// two or three frames, so they join one at a time, while the column rests; during a fling only when it would otherwise
+  /// run out of rows.
+  private func joinOlder() {
+    guard !scroll.joiningOlder, olderWaits, let thread = session.chat.threadId else { return }
     scroll.joiningOlder = true
     Task {
-      var joined = false
-      defer { if !joined { scroll.joiningOlder = false } }
-      if start < Self.rowsAhead, session.chat.hasMore {
-        await session.chat.loadOlder(showing: Self.rowsAhead - start)
-        guard thread == session.chat.threadId else { return }
-        apply()
+      defer { scroll.joiningOlder = false }
+      while wantsOlder || shownStart == 0 {
+        // with no hold on the scroll view the column is only moved while it rests
+        while !scroll.left, keyboardMoving || ((userScrolling || !scroll.still) && (scroll.view == nil || !scroll.runsOut)) {
+          try? await Task.sleep(for: .milliseconds(16))
+        }
+        // someone typing at the end is not on the way up
+        guard !scroll.left, !scroll.resizing, !(following && scroll.keyboardUp), thread == session.chat.threadId, let firstShownId,
+              let index = transcript.rows.firstIndex(where: { $0.id == firstShownId }) else { return }
+        let done = index == 0
+        if done, session.chat.hasMore || !olderWaits { return }
+        var quiet = Transaction()
+        quiet.disablesAnimations = true
+        withTransaction(quiet) {
+          scroll.joiningAbove = true
+          self.firstShownId = transcript.rows[max(0, index - 1)].id
+          showOlderRoom()
+        }
+        await FrameSettle.wait()
+        scroll.joiningAbove = false
+        if done { return }
       }
-      // the rows join in one layout pass that holds the main thread: never while the reader drags or flings the
-      // column, nor while the keyboard moves
-      while !scroll.left, userScrolling || !scroll.still || keyboardMoving {
-        try? await Task.sleep(for: .milliseconds(50))
-      }
-      guard !scroll.left, thread == session.chat.threadId, firstShownId == anchor, let index = transcript.rows.firstIndex(where: { $0.id == anchor }) else { return }
-      joined = true
-      if index == 0 { scroll.olderRetryAt = Date().addingTimeInterval(2) }
+    }
+  }
+
+  // MARK: keeping the reader's place
+
+  /// Moves the column without touching a fling or the finger on it.
+  private func moveColumn(by distance: CGFloat, from offsetY: CGFloat) {
+    if let view = scroll.view {
+      view.contentOffset.y += distance
+    } else {
       var quiet = Transaction()
       quiet.disablesAnimations = true
-      withTransaction(quiet) {
-        scroll.joiningAbove = true
-        firstShownId = transcript.rows[max(0, index - Self.rowsPerPage)].id
-        showOlderRoom()
+      withTransaction(quiet) { position.scrollTo(y: offsetY + distance + scroll.geometry.insetTop) }
+    }
+  }
+
+  private var columnTop: CGFloat { Self.topPadding + (olderWaits ? OlderRowsSpinner.height : 0) }
+
+  /// Notes the row a third of the way down the screen and how far into it that is.
+  private func keepLine() {
+    let line = scroll.geometry.lineY
+    var top = columnTop
+    for row in transcript.rows[shownStart...] {
+      guard let height = scroll.heights[row.id] else { return }
+      if top + height > line {
+        scroll.line = (row.id, height > 0 ? max(0, line - top) / height : 0)
+        return
       }
-      await FrameSettle.wait()
-      scroll.joiningAbove = false
-      scroll.joiningOlder = false
-      if scroll.geometry.nearTop { showOlder() }
+      top += height
+    }
+  }
+
+  /// Puts that row's line back where it was, whatever the rows measure now.
+  private func putLineBack() {
+    guard let line = scroll.line, let view = scroll.view else { return }
+    var top = columnTop
+    for row in transcript.rows[shownStart...] {
+      let height = scroll.heights[row.id] ?? 0
+      if row.id == line.row {
+        let inset = view.adjustedContentInset
+        let end = max(-inset.top, view.contentSize.height + inset.bottom - view.bounds.height)
+        let y = top + line.part * height - (scroll.geometry.lineY - scroll.geometry.offsetY)
+        view.contentOffset.y = min(end, max(-inset.top, y))
+        return
+      }
+      top += height
+    }
+  }
+
+  /// The text size or bold text changed: every row takes a new height, over a few layout passes. A following reader's
+  /// column keeps its end; anyone further up keeps the line they were on.
+  private func keepLineWhileResizing() {
+    guard measured, !following, scroll.line != nil else { return }
+    scroll.resizing = true
+    position = ScrollPosition()
+    scroll.resizeEnds?.cancel()
+    scroll.resizeEnds = Task {
+      for _ in 0..<20 {
+        try? await Task.sleep(for: .milliseconds(16))
+        guard !Task.isCancelled else { return }
+        putLineBack()
+      }
+      scroll.resizing = false
     }
   }
 }
@@ -846,9 +932,26 @@ final class ChatScrollBox {
   var keyboardUntil: CFTimeInterval = 0
   /// Where the keyboard's last move ended.
   var keyboardFrame: CGRect?
+  var keyboardUp: Bool {
+    guard let keyboardFrame, let window = view?.window else { return false }
+    return keyboardFrame.minY < window.bounds.height
+  }
+  /// The chat has sat still since it opened.
+  var settled = false
   /// The screen is gone.
   var left = false
-  /// Older rows are being read or are about to join the column.
+  /// The system's scroll view under the column.
+  weak var view: UIScrollView?
+  /// Every drawn row's height, as last laid out.
+  var heights: [String: CGFloat] = [:]
+  /// The row a third of the way down the screen, and how far into it (0 to 1).
+  var line: (row: String, part: CGFloat)?
+  /// The rows are taking a new text size.
+  var resizing = false
+  var resizeEnds: Task<Void, Never>?
+  /// Older rows are being read from the place.
+  var readingOlder = false
+  /// Held rows are joining the column.
   var joiningOlder = false
   /// Older rows are joining the column above the reader.
   var joiningAbove = false
@@ -860,6 +963,27 @@ final class ChatScrollBox {
   /// never reports its end (iOS 27.2).
   var movedAt: CFTimeInterval = 0
   var still: Bool { CACurrentMediaTime() - movedAt > 0.15 }
+  /// Points a second toward the older rows, over the last frame or more.
+  private var speed: CGFloat = 0
+  private var sample: (at: CFTimeInterval, distance: CGFloat) = (0, 0)
+
+  func moved(by distance: CGFloat) {
+    let now = CACurrentMediaTime()
+    if now - movedAt > 0.15 {
+      sample = (now, 0)
+      speed = 0
+    } else {
+      sample.distance -= distance
+      if now - sample.at > 0.012 {
+        speed = max(0, sample.distance / (now - sample.at))
+        sample = (now, 0)
+      }
+    }
+    movedAt = now
+  }
+
+  /// The oldest row is near, or this fling would reach it: the system's flings glide for half their speed.
+  var runsOut: Bool { geometry.above < max(geometry.visibleHeight * 5, speed / 2 + geometry.visibleHeight) }
 }
 
 /// How far the transcript sits from its end.
@@ -872,8 +996,12 @@ struct ChatScrollGeometry: Equatable {
   var width: CGFloat = 0
 
   var overflows: Bool { contentHeight > visibleHeight + 1 }
-  /// Within three screens of the oldest row: older ones are asked for before the reader gets to it.
-  var nearTop: Bool { offsetY + insetTop < visibleHeight * 3 }
+  /// Within three screens of the oldest row.
+  var nearTop: Bool { above < visibleHeight * 3 }
+  /// How much of the column is above the screen.
+  var above: CGFloat { offsetY + insetTop }
+  /// The height in the column a third of the way down the screen, about where one reads.
+  var lineY: CGFloat { offsetY + insetTop + visibleHeight / 3 }
 
   init() {}
 
@@ -907,6 +1035,20 @@ private struct LiveTurnWatch: View {
     Color.clear
       .onChange(of: streaming) { onReply() }
       .onChange(of: working, initial: true) { _, now in onWorking(now) }
+      .accessibilityHidden(true)
+  }
+}
+
+/// Hears the phone's or the app's text size, or bold text, change.
+private struct TextSizeWatch: View {
+  let onChange: () -> Void
+  @Environment(\.dynamicTypeSize) private var size
+  @Environment(\.legibilityWeight) private var weight
+
+  var body: some View {
+    Color.clear
+      .onChange(of: size) { onChange() }
+      .onChange(of: weight) { onChange() }
       .accessibilityHidden(true)
   }
 }
@@ -1010,6 +1152,7 @@ private struct ChatSkeleton: View {
 
 /// Room above the oldest row while more history waits, with a spinner while it is read.
 private struct OlderRowsSpinner: View {
+  static let height: CGFloat = 44
   let loading: Bool
 
   var body: some View {
@@ -1017,7 +1160,33 @@ private struct OlderRowsSpinner: View {
       .controlSize(.small)
       .opacity(loading ? 1 : 0)
       .frame(maxWidth: .infinity)
-      .frame(height: 44)
+      .frame(height: Self.height)
+  }
+}
+
+/// Hands over the `UIScrollView` a SwiftUI column scrolls in: only its own offset can move during a fling without
+/// ending it.
+struct ScrollViewReach: UIViewRepresentable {
+  let found: (UIScrollView) -> Void
+
+  func makeUIView(context: Context) -> Probe {
+    let view = Probe()
+    view.found = found
+    view.isUserInteractionEnabled = false
+    return view
+  }
+
+  func updateUIView(_ view: Probe, context: Context) {}
+
+  final class Probe: UIView {
+    var found: ((UIScrollView) -> Void)?
+
+    override func didMoveToWindow() {
+      super.didMoveToWindow()
+      var above = superview
+      while let view = above, !(view is UIScrollView) { above = view.superview }
+      if window != nil, let scroll = above as? UIScrollView { found?(scroll) }
+    }
   }
 }
 

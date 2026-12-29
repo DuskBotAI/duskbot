@@ -27,7 +27,10 @@ struct ComposerBar: View {
   @State private var dictation = DictationEngine()
   @State private var dictationTarget: ComposerModel?
   @State private var dictationBase = ""
-  @State private var fieldHeight = ComposerTextView.minHeight
+  /// The field's measured height; nil until it has been laid out.
+  @State private var fieldHeight: CGFloat?
+  @Environment(\.dynamicTypeSize) private var typeSize
+  private var metrics: ComposerTextView.Metrics { ComposerTextView.Metrics(typeSize) }
   @State private var isFocused = false
   @State private var keyboardUp = false
   @State private var showsPhotos = false
@@ -325,18 +328,19 @@ struct ComposerBar: View {
       volatile: volatileTail(model),
       isEditable: !dictation.isActive,
       caret: identity,
-      height: $fieldHeight,
+      height: Binding(get: { fieldHeight ?? metrics.minHeight }, set: { fieldHeight = $0 }),
       isFocused: $isFocused,
       accessibilityLabel: placeholder,
+      metrics: metrics,
       onPasteImages: { providers in
         AttachmentIntake.accept(providers.map(PickedAttachment.pasted), into: model) { consent.upload($0, session: session) }
       },
       onCommandReturn: { send(nil) }
     )
     .frame(maxWidth: .infinity)
-    .frame(height: fieldHeight)
+    .frame(height: fieldHeight ?? metrics.minHeight)
     .onGeometryChange(for: CGRect.self) { proxy in
-      proxy.frame(in: .global).insetBy(dx: 0, dy: ComposerTextView.verticalInset)
+      proxy.frame(in: .global).insetBy(dx: 0, dy: metrics.verticalInset)
     } action: { flight?.field = $0 }
     .overlay(alignment: .leading) {
       if model.text.isEmpty, volatileTail(model).isEmpty, flight?.inAir != true {

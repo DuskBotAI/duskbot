@@ -16,13 +16,28 @@ struct ComposerTextView: UIViewRepresentable {
   @Binding var height: CGFloat
   @Binding var isFocused: Bool
   var accessibilityLabel: String
+  var metrics: Metrics
   var onPasteImages: ([NSItemProvider]) -> Void
   var onCommandReturn: () -> Void
 
-  static var lineHeight: CGFloat { UIFontMetrics(forTextStyle: .body).scaledValue(for: ComposerMetric.lineHeight) }
-  static var minHeight: CGFloat { max(ComposerMetric.disc, lineHeight) }
-  static var maxHeight: CGFloat { lineHeight * ComposerMetric.maxLines + 2 * verticalInset }
-  static var verticalInset: CGFloat { max(0, (ComposerMetric.disc - lineHeight) / 2) }
+  /// The field's sizes at one text size: the app's own choice in Settings, else the phone's.
+  struct Metrics: Equatable {
+    let font: UIFont
+    let lineHeight: CGFloat
+
+    init(_ size: DynamicTypeSize) {
+      let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(size))
+      let scale = UIFontMetrics(forTextStyle: .body)
+      let base = UIFont(name: "Geist-Regular", size: DuskFont.bubbleSize) ?? UIFont(name: "Geist", size: DuskFont.bubbleSize) ?? .systemFont(ofSize: DuskFont.bubbleSize)
+      font = scale.scaledFont(for: base, compatibleWith: traits)
+      lineHeight = scale.scaledValue(for: ComposerMetric.lineHeight, compatibleWith: traits)
+    }
+
+    var minHeight: CGFloat { max(ComposerMetric.disc, lineHeight) }
+    var maxHeight: CGFloat { lineHeight * ComposerMetric.maxLines + 2 * verticalInset }
+    var verticalInset: CGFloat { max(0, (ComposerMetric.disc - lineHeight) / 2) }
+    var insets: UIEdgeInsets { UIEdgeInsets(top: verticalInset, left: 0, bottom: verticalInset, right: 0) }
+  }
 
   func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -30,9 +45,8 @@ struct ComposerTextView: UIViewRepresentable {
     let view = FieldView()
     view.delegate = context.coordinator
     view.backgroundColor = .clear
-    view.textContainerInset = UIEdgeInsets(top: Self.verticalInset, left: 0, bottom: Self.verticalInset, right: 0)
+    view.textContainerInset = metrics.insets
     view.textContainer.lineFragmentPadding = 0
-    view.adjustsFontForContentSizeCategory = true
     view.isScrollEnabled = true
     view.showsVerticalScrollIndicator = false
     view.alwaysBounceVertical = false
@@ -42,7 +56,7 @@ struct ComposerTextView: UIViewRepresentable {
     view.returnKeyType = .default
     // an empty content type keeps iOS 27 from floating an "AutoFill" key over the chat
     view.textContentType = UITextContentType(rawValue: "")
-    view.typingAttributes = Self.attributes(ink: UIColor(DuskColor.ink))
+    view.typingAttributes = metrics.attributes(ink: UIColor(DuskColor.ink))
     view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     view.setContentHuggingPriority(.defaultLow, for: .horizontal)
     view.onWidthChange = { [weak coordinator = context.coordinator, weak view] in
@@ -63,42 +77,26 @@ struct ComposerTextView: UIViewRepresentable {
       if !isEditable { Coordinator.outsideUpdate { [weak view] in if view?.isEditable == false { view?.resignFirstResponder() } } }
     }
     let coordinator = context.coordinator
+    if coordinator.styled != metrics {
+      let resized = coordinator.styled != nil
+      coordinator.styled = metrics
+      if resized { coordinator.restyle(view) }
+    }
     if let shown = coordinator.sync.bind(text, tail: volatile, composing: view.markedTextRange != nil) {
-      view.attributedText = Self.styled(text, volatile: volatile)
-      view.typingAttributes = Self.attributes(ink: UIColor(DuskColor.ink))
+      view.attributedText = metrics.styled(text, volatile: volatile)
+      view.typingAttributes = metrics.attributes(ink: UIColor(DuskColor.ink))
       if !volatile.isEmpty { view.scrollRangeToVisible(NSRange(location: (shown as NSString).length, length: 0)) }
       coordinator.measure(view)
     }
     coordinator.follow(isFocused, field: view)
   }
 
-  static func font() -> UIFont {
-    let size = DuskFont.bubbleSize
-    let base = UIFont(name: "Geist-Regular", size: size) ?? UIFont(name: "Geist", size: size) ?? .systemFont(ofSize: size)
-    return UIFontMetrics(forTextStyle: .body).scaledFont(for: base)
-  }
-
-  static func attributes(ink: UIColor) -> [NSAttributedString.Key: Any] {
-    let font = font()
-    let paragraph = NSMutableParagraphStyle()
-    paragraph.minimumLineHeight = lineHeight
-    paragraph.maximumLineHeight = lineHeight
-    return [.font: font, .foregroundColor: ink, .paragraphStyle: paragraph, .baselineOffset: (lineHeight - font.lineHeight) / 4]
-  }
-
-  static func styled(_ text: String, volatile: String) -> NSAttributedString {
-    let ink = UIColor(DuskColor.ink)
-    let result = NSMutableAttributedString(string: text, attributes: attributes(ink: ink))
-    if !volatile.isEmpty {
-      result.append(NSAttributedString(string: volatile, attributes: attributes(ink: ink.withAlphaComponent(0.4))))
-    }
-    return result
-  }
-
   final class Coordinator: NSObject, UITextViewDelegate {
     var parent: ComposerTextView
     var sync = ComposerFieldSync()
     private var rewriting = false
+    /// The sizes the field's words were last set in.
+    var styled: Metrics?
     /// The focus the binding last asked for. The field moves only when the ask changes: a tap focuses the field before
     /// the binding hears of it, and an update in between still carries the old ask.
     private var asked: Bool?
@@ -162,8 +160,8 @@ struct ComposerTextView: UIViewRepresentable {
       held = nil
       if let shown = sync.bind(parent.draft(), tail: parent.volatile, composing: false) {
         rewriting = true
-        textView.attributedText = ComposerTextView.styled(sync.draft, volatile: sync.tail)
-        textView.typingAttributes = ComposerTextView.attributes(ink: UIColor(DuskColor.ink))
+        textView.attributedText = parent.metrics.styled(sync.draft, volatile: sync.tail)
+        textView.typingAttributes = parent.metrics.attributes(ink: UIColor(DuskColor.ink))
         textView.selectedRange = NSRange(location: (shown as NSString).length, length: 0)
         rewriting = false
       }
@@ -178,8 +176,8 @@ struct ComposerTextView: UIViewRepresentable {
       if let caret = edit.caret {
         rewriting = true
         textView.unmarkText()
-        textView.attributedText = ComposerTextView.styled(edit.draft, volatile: "")
-        textView.typingAttributes = ComposerTextView.attributes(ink: UIColor(DuskColor.ink))
+        textView.attributedText = parent.metrics.styled(edit.draft, volatile: "")
+        textView.typingAttributes = parent.metrics.attributes(ink: UIColor(DuskColor.ink))
         let place = NSRange(location: caret, length: 0)
         textView.selectedRange = place
         rewriting = false
@@ -202,11 +200,25 @@ struct ComposerTextView: UIViewRepresentable {
       if parent.isFocused { parent.isFocused = false }
     }
 
+    /// The text size changed under the field: the same words in the new size, the caret where it was. Words an input
+    /// method is still composing are left alone; they take the size once they settle.
+    func restyle(_ textView: UITextView) {
+      textView.textContainerInset = parent.metrics.insets
+      guard textView.markedTextRange == nil else { return measure(textView) }
+      let caret = textView.selectedRange
+      rewriting = true
+      textView.attributedText = parent.metrics.styled(sync.draft, volatile: sync.tail)
+      textView.typingAttributes = parent.metrics.attributes(ink: UIColor(DuskColor.ink))
+      textView.selectedRange = caret
+      rewriting = false
+      measure(textView)
+    }
+
     func measure(_ textView: UITextView) {
       let width = textView.bounds.width
       guard width > 0 else { return }
       let fitted = textView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
-      let height = min(max(fitted, ComposerTextView.minHeight), ComposerTextView.maxHeight).rounded()
+      let height = min(max(fitted, parent.metrics.minHeight), parent.metrics.maxHeight).rounded()
       guard abs(height - parent.height) > 0.5 else { return }
       // a binding written during a view update is dropped: hand it to the next turn of the run loop
       Task { @MainActor [parent] in
@@ -254,5 +266,23 @@ struct ComposerTextView: UIViewRepresentable {
     @objc private func commandReturn() {
       onCommandReturn?()
     }
+  }
+}
+
+private extension ComposerTextView.Metrics {
+  func attributes(ink: UIColor) -> [NSAttributedString.Key: Any] {
+    let paragraph = NSMutableParagraphStyle()
+    paragraph.minimumLineHeight = lineHeight
+    paragraph.maximumLineHeight = lineHeight
+    return [.font: font, .foregroundColor: ink, .paragraphStyle: paragraph, .baselineOffset: (lineHeight - font.lineHeight) / 4]
+  }
+
+  func styled(_ text: String, volatile: String) -> NSAttributedString {
+    let ink = UIColor(DuskColor.ink)
+    let result = NSMutableAttributedString(string: text, attributes: attributes(ink: ink))
+    if !volatile.isEmpty {
+      result.append(NSAttributedString(string: volatile, attributes: attributes(ink: ink.withAlphaComponent(0.4))))
+    }
+    return result
   }
 }

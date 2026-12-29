@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { installScriptEngine, scriptInstallerOf } from "./engine-script-install.ts";
+import { CodexDriver } from "./drivers/codex.ts";
 import { serverInstallFor } from "./engine-install.ts";
 import { resetPathCacheForTests } from "./env-path.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
@@ -29,6 +30,13 @@ describe("scriptInstallerOf", () => {
     expect(serverInstallFor({ command: { linux: "npm install -g pkg" }, installer: { linux: script } }, true, "linux")).toEqual({ package: "pkg" });
     expect(serverInstallFor({ command: { linux: "npm install -g pkg" }, installer: { linux: script } }, false, "linux")).toEqual({ script: true });
     expect(serverInstallFor({ command: { linux: "npm install -g pkg" } }, false, "linux")).toBeNull();
+  });
+
+  it("installs ChatGPT on every kind of computer, also one without npm", () => {
+    for (const platform of ["darwin", "linux", "win32"] as const) {
+      expect(serverInstallFor(CodexDriver.install, false, platform), platform).toEqual({ script: true });
+      expect(scriptInstallerOf(CodexDriver.install, platform)?.url).toMatch(/^https:\/\/github\.com\/openai\/codex\/releases\/latest\/download\/install\.(?:sh|ps1)$/);
+    }
   });
 });
 
@@ -78,6 +86,19 @@ describe.skipIf(process.platform === "win32")("installScriptEngine", () => {
     expect(readFileSync(started, "utf8").trim()).toBe("--version");
     await installScriptEngine({ url: "https://vendor.test/mac.sh", shell: "sh" }, { cli: "vendorcli", platform: "darwin", fetchImpl: served(script) });
     expect(readFileSync(started, "utf8").trim()).toBe("--version");
+  });
+
+  it("finds Windows' own tools before Git's, whose tar unpacks nothing for OpenAI's installer, and never asks a question", async () => {
+    const seen = join(scratch, "seen"), script = `echo "$PATH" > '${seen}'\necho "asks=\${CODEX_NON_INTERACTIVE:-yes}" >> '${seen}'\n`;
+    const paths = async (platform: NodeJS.Platform, url: string) => {
+      await installScriptEngine({ url, shell: "sh" }, { platform, fetchImpl: served(script), env: { ...process.env, SystemRoot: "D:\\Win" } });
+      return readFileSync(seen, "utf8").trim().split("\n");
+    };
+    const [windows, asks] = await paths("win32", "https://vendor.test/tar.sh");
+    expect(windows!.startsWith(`D:\\Win\\System32:`)).toBe(true);
+    expect(windows).toContain(join(scratch, "bin"));
+    expect(asks).toBe("asks=1");
+    expect((await paths("darwin", "https://vendor.test/tar-mac.sh"))[0]).not.toContain("System32");
   });
 
   it("joins a request made while the same installer runs instead of starting it again", async () => {

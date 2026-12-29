@@ -357,14 +357,15 @@ export class ConnectFlow {
       this.set(this.deps.waking?.() ? { stage: "waking", since: this.now() } : preparing, run);
 
       // a fresh read first: a login that already works is reused, an install that is there is not downloaded again
-      let found = await this.awake(run, signal, preparing, () => this.within("preparing", signal, async (stageSignal) => {
+      const settled = async (stageSignal: AbortSignal) => {
         let now = await read();
         while (!now.reused && now.usable && CHECKING.test(now.usable.snapshot.reason ?? "")) {
           await sleep(1_000, stageSignal);
           now = await read();
         }
         return now;
-      }));
+      };
+      let found = await this.awake(run, signal, preparing, () => this.within("preparing", signal, settled));
       if (this.state.stage === "waking") this.set(preparing, run);
       if (found.reused) {
         this.instanceId = found.reused.instanceId;
@@ -408,7 +409,8 @@ export class ConnectFlow {
             await watching;
           }
         }));
-        found = await read();
+        // its first start can take a while, and until then its status says nothing
+        found = await this.within("preparing", signal, settled).catch((cause) => { throw signal.aborted ? cause : new StageEnded("unavailable"); });
         if (found.reused) return this.set({ stage: "connected", reused: false }, run);
         const now = found.usable ?? found.first;
         if (!now || now.snapshot.state !== "available") {
@@ -482,7 +484,7 @@ export class ConnectFlow {
       const at = (cause instanceof StageEnded && cause.waking ? "waking" : STAGES.includes(current) ? current : "preparing") as ConnectStageName;
       const reason: FailReason = cause instanceof StageEnded ? cause.reason : "error";
       const message = cause instanceof StageEnded ? cause.detail : messageOf(cause);
-      this.set({ stage: "failed", at, reason, message, link, ...(at === "installing" ? { installReason: installReasonOf(cause) } : {}) }, run);
+      this.set({ stage: "failed", at, reason, message, link, ...(at === "installing" ? { installReason: reason === "unavailable" ? "start" : installReasonOf(cause) } : {}) }, run);
       if (at === "waiting") this.cancelServerFlow();
     }
   }

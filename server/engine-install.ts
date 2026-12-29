@@ -411,6 +411,10 @@ async function installOnce(pkg: string, options: InstallOptions): Promise<void> 
   await runInstall(pkg, args, env, prefix, timeoutMs, options.npm);
   failure = await probeCli(installed, env);
   if (failure === null) return;
+  // the app's folder is first on PATH: left there, it would hide a copy that starts
+  rmSync(join(npmModulesDir(prefix), pkg), { recursive: true, force: true });
+  for (const name of [options.cli, `${options.cli}.cmd`, `${options.cli}.ps1`]) rmSync(join(binDir, name), { force: true });
+  resetPathCache();
   throw new Error(doesNotStart(pkg, options.cli, failure));
 }
 

@@ -39,15 +39,17 @@ export function installFailureReason(error: unknown): InstallFailReason {
     if (link instanceof InstallFailure) return link.reason;
   }
   const links = chain(error);
-  const codes = links.map(codeOf).filter((code): code is string => Boolean(code));
   const text = links.map((link) => (link instanceof Error ? link.message : typeof link === "string" ? link : "")).join(" ");
+  // npm and the vendors' scripts only print theirs
+  const codes = [...links.map(codeOf).filter((code): code is string => Boolean(code)), ...(text.match(/\b(?:E[A-Z]{4,}|EAI_AGAIN|[A-Z_]*CERT[A-Z_]*|UNABLE_TO_[A-Z_]+)\b/gu) ?? [])];
   if (codes.includes("ENOSPC") || /no space left|not enough (?:free )?(?:space|disk)|free space to install|disk (?:is )?full/iu.test(text)) return "disk";
   if (/checksum/iu.test(text)) return "checksum";
   if (codes.some((code) => NETWORK_CODES.has(code) || code.startsWith("UND_ERR")) || /fetch failed|network|socket hang up|download failed/iu.test(text)) {
     return "network";
   }
   if (links.some((link) => link instanceof Error && (link.name === "TimeoutError" || link.name === "AbortError"))) return "network";
-  if (codes.some((code) => code === "EACCES" || code === "EPERM" || code === "EROFS")) return "permission";
+  if (/does not start|was not found afterwards/u.test(text)) return "start";
+  if (codes.some((code) => ["EACCES", "EPERM", "EROFS", "EBUSY"].includes(code))) return "permission";
   return "other";
 }
 

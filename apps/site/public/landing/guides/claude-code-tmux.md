@@ -78,7 +78,7 @@ tmux source-file ~/.tmux.conf
 
 let the current task finish. detach, attach again, then [restart claude code](https://dusk.bot/guides/restart-claude-code) for the new keys to take effect. [4]
 
-in vs code, cursor or zed, shift+enter may fail outside tmux too. run this once in claude code **outside tmux** to add the shortcut to your editor's settings. [4]
+in vs code, cursor (now grok build) [12] or zed, shift+enter may fail outside tmux too. run this once in claude code **outside tmux** to add the shortcut to your editor's settings. [4]
 
 ```
 /terminal-setup
@@ -120,7 +120,7 @@ in a regular git checkout, a new background session normally creates a separate 
 
 commit what you want to keep before deleting a session. deleting it in agent view removes the worktree claude created, including **uncommitted changes**. [6]
 
-claude code v2.1.283 and later starts interactive terminal sessions in auto mode by default when available. [12] a model can approve edits and shell commands without asking you. moving a chat to the background keeps its permission mode. [12] [6]
+claude code v2.1.283 and later starts interactive terminal sessions in auto mode by default when available. [13] a model can approve edits and shell commands without asking you. moving a chat to the background keeps its permission mode. [13] [6]
 
 ## what if i reconnect and can't find my tmux session?
 
@@ -162,11 +162,11 @@ a new worktree doesn't include ignored files such as `.env` unless you list them
 
 ### why do i have to press ctrl+b twice in claude code?
 
-tmux uses the first CtrlB to start a shortcut. the second sends CtrlB to claude code to move a running bash command into the background. [5] [1] use `/tasks` to find the command again. [13] the [claude code cheat sheet](https://dusk.bot/guides/claude-code-cheat-sheet) covers the other shortcuts.
+tmux uses the first CtrlB to start a shortcut. the second sends CtrlB to claude code to move a running bash command into the background. [5] [1] use `/tasks` to find the command again. [14] the [claude code cheat sheet](https://dusk.bot/guides/claude-code-cheat-sheet) covers the other shortcuts.
 
 ### how do i put a shell next to claude code in tmux?
 
-press CtrlB then % to open a shell beside claude code. press CtrlB then a left or right arrow to switch panes. [2] for [claude code agent teams](https://dusk.bot/guides/claude-code-agent-teams), teammates share one terminal by default. with teams enabled, set `teammateMode` to `auto` before starting claude code inside tmux for a pane per teammate. [14]
+press CtrlB then % to open a shell beside claude code. press CtrlB then a left or right arrow to switch panes. [2] for [claude code agent teams](https://dusk.bot/guides/claude-code-agent-teams), teammates share one terminal by default. with teams enabled, set `teammateMode` to `auto` before starting claude code inside tmux for a pane per teammate. [15]
 
 ### will claude code keep working if i close my laptop?
 
@@ -185,9 +185,10 @@ yes, if claude code runs in tmux on a server that keeps your session alive. [1] 
 9. [claude code settings for local notifications](https://code.claude.com/docs/en/settings-reference#preferrednotifchannel), checked 28 december 2026
 10. [anthropic's claude code commands and launch flags](https://code.claude.com/docs/en/cli-reference), checked 28 december 2026
 11. [anthropic: worktrees](https://code.claude.com/docs/en/worktrees), checked 28 december 2026
-12. [claude code docs: permission modes](https://code.claude.com/docs/en/permission-modes), checked 28 december 2026
-13. [claude code help: commands](https://code.claude.com/docs/en/commands), checked 28 december 2026
-14. [claude code help: agent teams](https://code.claude.com/docs/en/agent-teams), checked 28 december 2026
+12. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
+13. [claude code docs: permission modes](https://code.claude.com/docs/en/permission-modes), checked 28 december 2026
+14. [claude code help: commands](https://code.claude.com/docs/en/commands), checked 28 december 2026
+15. [claude code help: agent teams](https://code.claude.com/docs/en/agent-teams), checked 28 december 2026
 
 ## read next
 

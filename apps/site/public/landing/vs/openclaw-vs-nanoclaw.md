@@ -35,7 +35,7 @@ pick nanoclaw if you want a smaller codebase you can inspect and change yourself
 | files the agent can change [16] [7] [22] | by default, files your account can write to even outside the workspace | the agent group’s working files and any extra folders you make writable |
 | chat apps [4] [5] [2] | telegram is built in. add whatsapp, slack or discord as plugins | choose telegram, whatsapp, slack or discord during setup |
 | imessage [18] [19] | the native plugin needs a mac signed in to messages | a signed-in mac or a hosted line from photon |
-| what powers the assistant [1] [2] | claude, codex and local models through plugins | claude by default. setup also offers codex, cursor and opencode |
+| what powers the assistant [1] [2] | claude, codex and local models through plugins | claude by default. setup also offers codex, cursor (now grok build) [29] and opencode |
 | runs on windows? [8] [9] | yes, a windows hub app, native cli, or wsl2 | yes, through the windows subsystem for linux (wsl2) with docker |
 | open source? [10] [11] | yes, mit licence | yes, mit licence |
 
@@ -55,7 +55,7 @@ nanoclaw gives an agent less access to your files by default. the container hide
 
 the container can still reach the internet. the setting that blocks direct access is off by default. [7]
 
-openclaw can run commands for a trusted owner without asking first. [29] [14] its tools can reach outside the workspace unless sandboxing is on. [30]
+openclaw can run commands for a trusted owner without asking first. [30] [14] its tools can reach outside the workspace unless sandboxing is on. [31]
 
 to protect the originals, [sandbox openclaw’s tools](https://dusk.bot/guides/is-openclaw-safe) for all sessions and give the docker container read-only access to the workspace. [28] [23] in nanoclaw, keep extra folders read-only. [22] restarting a container won’t undo a deletion in a shared folder. keep a backup outside the agent’s reach.
 
@@ -89,7 +89,7 @@ nanoclaw publishes both line counts without naming the revisions. [3] treat thos
 
 ### does nanoclaw require claude?
 
-no. nanoclaw can use a local model through opencode if the server supports the openai api. [2] openclaw can connect to a [local model server](https://dusk.bot/guides/best-model-for-openclaw) through a custom provider. [31]
+no. nanoclaw can use a local model through opencode if the server supports the openai api. [2] openclaw can connect to a [local model server](https://dusk.bot/guides/best-model-for-openclaw) through a custom provider. [32]
 
 ### can i sell a modified version of openclaw or nanoclaw?
 
@@ -97,7 +97,7 @@ yes. the mit licence in each repository allows commercial use. keep the copyrigh
 
 ### which one works when my laptop is off?
 
-either, if you run the assistant on a server that stays on. openclaw’s gateway runs its scheduled jobs. [32] nanoclaw relies on its host process to wake the agent. [12] if you don’t want to look after a machine, skip both self-hosted versions and choose a hosted assistant.
+either, if you run the assistant on a server that stays on. openclaw’s gateway runs its scheduled jobs. [33] nanoclaw relies on its host process to wake the agent. [12] if you don’t want to look after a machine, skip both self-hosted versions and choose a hosted assistant.
 
 ## sources
 
@@ -129,10 +129,11 @@ either, if you run the assistant on a server that stays on. openclaw’s gateway
 26. [nanoclaw’s top-level package list](https://raw.githubusercontent.com/nanocoai/nanoclaw/main/package.json), checked 28 december 2026
 27. [openclaw telegram setup](https://docs.openclaw.ai/channels/telegram/setup.md), checked 28 december 2026
 28. [openclaw: sandbox modes](https://docs.openclaw.ai/gateway/sandboxing/modes-scope-and-backend.md), checked 28 december 2026
-29. [openclaw docs: security audit](https://docs.openclaw.ai/gateway/security/running-the-audit), checked 28 december 2026
-30. [openclaw docs: agent workspace](https://docs.openclaw.ai/concepts/agent-workspace), checked 28 december 2026
-31. [openclaw docs: model providers](https://docs.openclaw.ai/concepts/model-providers), checked 28 december 2026
-32. [openclaw docs: automations](https://docs.openclaw.ai/automation/cron-jobs/how-it-works), checked 28 december 2026
+29. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
+30. [openclaw docs: security audit](https://docs.openclaw.ai/gateway/security/running-the-audit), checked 28 december 2026
+31. [openclaw docs: agent workspace](https://docs.openclaw.ai/concepts/agent-workspace), checked 28 december 2026
+32. [openclaw docs: model providers](https://docs.openclaw.ai/concepts/model-providers), checked 28 december 2026
+33. [openclaw docs: automations](https://docs.openclaw.ai/automation/cron-jobs/how-it-works), checked 28 december 2026
 
 ## read next
 

@@ -228,8 +228,8 @@
   "lastmod": "2026-12-29"
  },
  "/ai-plans/codex-vs-cursor": {
-  "hash": "ce667d40509561ed",
-  "lastmod": "2026-12-28"
+  "hash": "f457bae9cb8d4e21",
+  "lastmod": "2026-12-29"
  },
  "/ai-plans/codex-vs-opencode": {
   "hash": "defb65d7bfabc355",
@@ -592,7 +592,7 @@
   "lastmod": "2026-12-29"
  },
  "/guides/best-terminal-for-claude-code": {
-  "hash": "d65bca76aeb7e4b2",
+  "hash": "bac2c4b52f4df527",
   "lastmod": "2026-12-29"
  },
  "/guides/can-chatgpt-analyze-videos": {
@@ -820,7 +820,7 @@
   "lastmod": "2026-12-29"
  },
  "/guides/claude-code-tmux": {
-  "hash": "693797d9452228fb",
+  "hash": "3bc3c29fdd1e5d74",
   "lastmod": "2026-12-29"
  },
  "/guides/claude-code-ultracode": {
@@ -836,7 +836,7 @@
   "lastmod": "2026-12-28"
  },
  "/guides/claude-cowork-pricing": {
-  "hash": "83a59bbe0499d14d",
+  "hash": "b9f567a4c3112104",
   "lastmod": "2026-12-29"
  },
  "/guides/claude-cowork-windows": {
@@ -1072,7 +1072,7 @@
   "lastmod": "2026-12-29"
  },
  "/guides/notebooklm-api": {
-  "hash": "7fd39cc313ffe474",
+  "hash": "c4e83dc61ad0c3f1",
   "lastmod": "2026-12-29"
  },
  "/guides/notebooklm-for-studying": {
@@ -1080,7 +1080,7 @@
   "lastmod": "2026-12-29"
  },
  "/guides/notebooklm-mcp": {
-  "hash": "771423f7ad1977e7",
+  "hash": "0e36a6f2631a881d",
   "lastmod": "2026-12-29"
  },
  "/guides/notebooklm-pricing": {
@@ -1252,7 +1252,7 @@
   "lastmod": "2026-12-29"
  },
  "/guides/perplexity-mcp": {
-  "hash": "1ecf7d33d469c1e2",
+  "hash": "5a2c05cf6e66b71d",
   "lastmod": "2026-12-29"
  },
  "/guides/perplexity-review": {
@@ -1832,7 +1832,7 @@
   "lastmod": "2026-12-28"
  },
  "/vs/cursor-vs-claude-code-vs-codex": {
-  "hash": "b6c7bf04e7a43dec",
+  "hash": "2b6a4b5d00ee0ab7",
   "lastmod": "2026-12-29"
  },
  "/vs/deepseek-vs-chatgpt": {
@@ -1988,8 +1988,8 @@
   "lastmod": "2026-12-28"
  },
  "/vs/openclaw-vs-nanoclaw": {
-  "hash": "d9980c8db5bdf150",
-  "lastmod": "2026-12-28"
+  "hash": "2f420b0dcb34ce99",
+  "lastmod": "2026-12-29"
  },
  "/vs/openclaw-vs-nemoclaw": {
   "hash": "a4dcb2f331898db1",
@@ -2248,7 +2248,7 @@
   "lastmod": "2026-12-29"
  },
  "/pt-br/claude-gratis": {
-  "hash": "d140ddfa498ad5ed",
+  "hash": "6883e5c76d82751a",
   "lastmod": "2026-12-29"
  },
  "/pt-br/claude-ou-chatgpt": {

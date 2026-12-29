@@ -128,7 +128,7 @@
     },
     {
       "q": "can i use codex in cursor or windsurf?",
-      "a": "yes. both use the codex extension. choose the codex icon or run `Codex: Open Codex Sidebar` from the command palette.[^1] if you're deciding which subscription to keep, [compare codex and cursor](/ai-plans/codex-vs-cursor)."
+      "a": "yes. cursor is now grok build and windsurf is now devin desktop.[^agents.cursor.what_it_is][^commands.cursor-vs-windsurf.windsurf_date] both use the codex extension. choose the codex icon or run `Codex: Open Codex Sidebar` from the command palette.[^1] if you're deciding which subscription to keep, [compare codex and cursor](/ai-plans/codex-vs-cursor)."
     },
     {
       "q": "where do i find codex in jetbrains?",

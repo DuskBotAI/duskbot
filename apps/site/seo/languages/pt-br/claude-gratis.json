@@ -28,7 +28,7 @@
   },
   {
    "h": "Dá para usar o Claude Code grátis?",
-   "md": "**O Claude Code fica fora do Free, mas você pode escrever e executar código no chat gratuito.**[^claude-pricing]\n\nPara entender uma mensagem de erro ou revisar uma função, comece pelo chat. Cole o trecho de código, diga o que esperava que acontecesse e explique o que deu errado.\n\nSe quiser trabalhar direto no terminal ou em editores como VS Code e Cursor, o Claude Code está incluído nas assinaturas individuais Pro, Max e Ultra. O chat e o Claude Code consomem a mesma cota do plano.[^claude-code-plan]\n\nAo [instalar o Claude Code](/pt-br/instalar-claude-code), entre com a conta da assinatura. Se a variável `ANTHROPIC_API_KEY` estiver configurada no computador, a ferramenta usará a chave e o consumo será cobrado pela API.[^claude-code-plan] Antes de usar uma chave de API, veja [como funciona a cobrança do Claude Code](/pt-br/claude-code-preco)."
+   "md": "**O Claude Code fica fora do Free, mas você pode escrever e executar código no chat gratuito.**[^claude-pricing]\n\nPara entender uma mensagem de erro ou revisar uma função, comece pelo chat. Cole o trecho de código, diga o que esperava que acontecesse e explique o que deu errado.\n\nSe quiser trabalhar direto no terminal ou em editores como VS Code e Cursor (agora Grok Build),[^cursor-grok-build] o Claude Code está incluído nas assinaturas individuais Pro, Max e Ultra. O chat e o Claude Code consomem a mesma cota do plano.[^claude-code-plan]\n\nAo [instalar o Claude Code](/pt-br/instalar-claude-code), entre com a conta da assinatura. Se a variável `ANTHROPIC_API_KEY` estiver configurada no computador, a ferramenta usará a chave e o consumo será cobrado pela API.[^claude-code-plan] Antes de usar uma chave de API, veja [como funciona a cobrança do Claude Code](/pt-br/claude-code-preco)."
   },
   {
    "h": "Como controlar o uso das conversas no treinamento",
@@ -64,6 +64,11 @@
   "at": "2026-12-29"
  },
  "sources": {
+  "cursor-grok-build": {
+   "label": "SpaceXSI, o Cursor agora é Grok Build (em inglês)",
+   "url": "https://grok.com/news/cursor-is-now-grok-build",
+   "checked": "2026-12-29"
+  },
   "claude-pricing": {
    "label": "Anthropic, preços e recursos dos planos do Claude (em inglês)",
    "url": "https://claude.com/pricing",

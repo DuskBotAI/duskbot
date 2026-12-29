@@ -266,6 +266,13 @@
     "Usage examples"
    ]
   },
+  "cursor-renamed": {
+   "url": "https://grok.com/news/cursor-is-now-grok-build",
+   "label": "spacexsi: cursor is now grok build",
+   "must": [
+    "Cursor is now Grok Build"
+   ]
+  },
   "muse-launch": {
    "url": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/",
    "label": "meta: introducing muse",
@@ -2835,6 +2842,12 @@
     "cap": {
      "value": "Leave it unset for no cap.",
      "source": "x-credit",
+     "checked": "2026-12-29",
+     "history": []
+    },
+    "renamed": {
+     "value": "Cursor becomes the Grok Build desktop app",
+     "source": "cursor-renamed",
      "checked": "2026-12-29",
      "history": []
     },

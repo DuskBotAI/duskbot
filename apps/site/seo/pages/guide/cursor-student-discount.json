@@ -34,7 +34,7 @@
     "bubble": "the free year ended"
   },
   "og_line": "the free year closed to new applicants.",
-  "answer": "no. cursor announced in a 9 july 2026 forum post that it was closing the student discount to new sign-ups.[^1] if you already redeemed it, {{commands.cursor-student-discount.redeemed_rate}}.[^commands.cursor-student-discount.redeemed_rate] for new offers, open **questions & answers** on cursor's **students** page and follow the **campus newsletter** link.[^2]",
+  "answer": "no. cursor, which is now grok build,[^agents.cursor.what_it_is] announced in a 9 july 2026 forum post that it was closing the student discount to new sign-ups.[^1] if you already redeemed it, {{commands.cursor-student-discount.redeemed_rate}}.[^commands.cursor-student-discount.redeemed_rate] for new offers, open **questions & answers** on cursor's **students** page and follow the **campus newsletter** link.[^2]",
   "table": {
     "h": "which student offer can i get?",
     "cols": [

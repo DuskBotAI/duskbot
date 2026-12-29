@@ -79,7 +79,7 @@ $100 for max - $20 for pro = $80
 
 if you spend less than $80 a month on credits, monthly pro still costs less. above that, consider max. you get five times pro's allowance, though you can still run out. [1]
 
-if the five-hour limit keeps interrupting long jobs, ultra removes it once you verify your account. the weekly limit still applies. [1]
+if the five-hour limit keeps interrupting long jobs, ultra has none once anthropic verifies your account. that happens automatically, so there's nothing for you to do. until then, a temporary limit applies. [11] the weekly limit still applies. [1]
 
 ## does it cost extra to schedule a cowork task?
 
@@ -129,6 +129,7 @@ $200 a month buys ultra. max costs $100 a month. if you're looking at a $200 ann
 8. [claude help on usage credits and spending limits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 28 december 2026
 9. [anthropic's cowork settings for team and enterprise](https://support.claude.com/en/articles/13455879-use-claude-cowork-on-team-and-enterprise-plans), checked 28 december 2026
 10. [anthropic's rules for signing in to claude code](https://code.claude.com/docs/en/legal-and-compliance), checked 28 december 2026
+11. [claude help: what a verified ultra account is](https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan), checked 29 december 2026
 
 ## read next
 

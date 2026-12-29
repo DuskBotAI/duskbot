@@ -34,7 +34,7 @@
     "bubble": "who is billing you?"
   },
   "og_line": "stop the renewal and trace the last charge.",
-  "answer": "start with the name on your receipt. for cursor pro billed on the web, open `grok.com/dashboard/billing` and choose **manage in stripe > cancel subscription**.[^8][^commands.cursor-subscription.stripe_cancel] for the x subscription billed directly on the web, open **current plan > options**, choose **cancel** and confirm.[^commands.cursor-subscription.web_cancel] if apple, google play or x billed you, cancel there.[^1] don't count on an automatic refund.",
+  "answer": "cursor is now grok build,[^agents.cursor.what_it_is] so start with the name on your receipt. for cursor pro billed on the web, open `grok.com/dashboard/billing` and choose **manage in stripe > cancel subscription**.[^8][^commands.cursor-subscription.stripe_cancel] for the x subscription billed directly on the web, open **current plan > options**, choose **cancel** and confirm.[^commands.cursor-subscription.web_cancel] if apple, google play or x billed you, cancel there.[^1] don't count on an automatic refund.",
   "table": {
     "h": "who bills you for cursor?",
     "cols": [

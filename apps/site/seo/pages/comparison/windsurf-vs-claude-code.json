@@ -166,7 +166,7 @@
     },
     {
       "h": "does choosing claude in windsurf give me claude code?",
-      "md": "**no. you can choose a claude model and still have devin local decide which commands need approval.**[^7][^16]\n\ndevin pro gives you models from several providers.[^2] open the model selector to see which ones your account can use. on devin free, for example, you can select `SWE-2 Flash` at `Medium`. `High` and `Max` require a paid plan.[^7]\n\nanthropic supports claude models in claude code. it doesn't support routing the agent to another model family through a gateway.[^9]\n\nyou can still change models for different jobs. the `opusplan` setting uses opus to plan and sonnet to carry out the plan.[^8] if you prefer cursor, you can [keep cursor and use claude code](/ai-plans/claude-code-vs-cursor) through anthropic's extension.[^3]"
+      "md": "**no. you can choose a claude model and still have devin local decide which commands need approval.**[^7][^16]\n\ndevin pro gives you models from several providers.[^2] open the model selector to see which ones your account can use. on devin free, for example, you can select `SWE-2 Flash` at `Medium`. `High` and `Max` require a paid plan.[^7]\n\nanthropic supports claude models in claude code. it doesn't support routing the agent to another model family through a gateway.[^9]\n\nyou can still change models for different jobs. the `opusplan` setting uses opus to plan and sonnet to carry out the plan.[^8] if you prefer cursor (now grok build),[^agents.cursor.what_it_is] you can [keep cursor and use claude code](/ai-plans/claude-code-vs-cursor) through anthropic's extension.[^3]"
     },
     {
       "h": "which subscription should i pay for?",

@@ -142,7 +142,7 @@
     },
     {
       "h": "why does shift+enter send my prompt over ssh?",
-      "md": "**press [[Ctrl+J]] for a new line without changing any settings.** tmux normally treats [[Shift+Enter]] as submit, even when your laptop’s terminal supports it.[^14]\n\nfor vs code, cursor or zed, run this at a local claude code prompt in the host terminal, outside tmux. it writes the terminal’s key binding.[^14]\n\n```text\n/terminal-setup\n```\n\nif you use tmux on the server, add these lines to the server’s `~/.tmux.conf`.[^14]\n\n```text\nset -s extended-keys on\nset -as terminal-features 'xterm*:extkeys'\n```\n\napply the change from a shell on the server.[^14]\n\n```sh\ntmux source-file ~/.tmux.conf\n```\n\ndetach, attach again and restart claude code for the shortcut to work.[^commands.claude-code-ssh.tmux_keys]"
+      "md": "**press [[Ctrl+J]] for a new line without changing any settings.** tmux normally treats [[Shift+Enter]] as submit, even when your laptop’s terminal supports it.[^14]\n\nfor vs code, cursor (now grok build)[^agents.cursor.what_it_is] or zed, run this at a local claude code prompt in the host terminal, outside tmux. it writes the terminal’s key binding.[^14]\n\n```text\n/terminal-setup\n```\n\nif you use tmux on the server, add these lines to the server’s `~/.tmux.conf`.[^14]\n\n```text\nset -s extended-keys on\nset -as terminal-features 'xterm*:extkeys'\n```\n\napply the change from a shell on the server.[^14]\n\n```sh\ntmux source-file ~/.tmux.conf\n```\n\ndetach, attach again and restart claude code for the shortcut to work.[^commands.claude-code-ssh.tmux_keys]"
     }
   ],
   "faq": [

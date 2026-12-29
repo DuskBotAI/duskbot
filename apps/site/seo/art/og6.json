@@ -1356,6 +1356,12 @@
   "hash": "a477377454984bdb"
  },
  {
+  "id": "guides--claude-code-gui",
+  "seo": "/guides/claude-code-gui",
+  "alt": "does claude code have a gui?: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "ae4fc6ed684c3c8b"
+ },
+ {
   "id": "guides--claude-code-harness",
   "seo": "/guides/claude-code-harness",
   "alt": "what is the claude code harness?: three pixel bots in a line, heading for a magnifying glass, on a hill under a blue pixel sky",
@@ -4384,6 +4390,12 @@
   "seo": "/vs/grok-bot-vs-muse",
   "alt": "grok bot vs muse vs dots: a blue pixel bot beside tiles saying Grok Bot, Muse and dots, on a hill under a blue pixel sky",
   "hash": "fd366419ad70fdee"
+ },
+ {
+  "id": "vs--grok-build-vs-claude-code",
+  "seo": "/vs/grok-build-vs-claude-code",
+  "alt": "grok build cli vs claude code: a coral pixel bot beside tiles saying Grok Build and Claude Code, on a hill under a blue pixel sky",
+  "hash": "bb3cab403c1478fa"
  },
  {
   "id": "vs--grok-vs-chatgpt",

@@ -11,7 +11,7 @@
     "cursor vs codex",
     "openai codex vs cursor"
   ],
-  "answer": "chatgpt plus ({{chatgpt.plus.month}} a month) covers codex in cursor's free editor.[^codex-pricing] on new plans, gpt in cursor's own agent needs premium ({{grok.premium.month}} a month) or higher and prepaid credit.[^x-limits] pick cursor for tab completion as you type. pick codex to hand off a fix and review the changes.",
+  "answer": "chatgpt plus ({{chatgpt.plus.month}} a month) covers codex inside the free editor from cursor, which is now grok build.[^codex-pricing][^cursor-renamed] on new plans, gpt in cursor's own agent needs premium ({{grok.premium.month}} a month) or higher and prepaid credit.[^x-limits] pick cursor for tab completion as you type. pick codex to hand off a fix and review the changes.",
   "tags": [
     "codex",
     "cursor",

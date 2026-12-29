@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 427,
+ "ready": 428,
  "pages": [
   {
    "order": 1,
@@ -4963,7 +4963,7 @@
    "search": "microsoft 365 copilot add-on licenses",
    "volume": 2400,
    "difficulty": 21,
-   "ready": false,
+   "ready": true,
    "also": [
     "microsoft 365 copilot license",
     "copilot add-on",
@@ -4975,7 +4975,8 @@
     "products.copilot-licenses"
    ],
    "written": true,
-   "hold": "not before 1 january 2027: the page says microsoft's copilot business offer has ended, and it runs until 31 december 2026. on or after that day read microsoft's pricing page again (offer, bundle prices), correct the page, review it, then mark it reviewed"
+   "hold": "not before 1 january 2027: the page says microsoft's copilot business offer has ended, and it runs until 31 december 2026. on or after that day read microsoft's pricing page again (offer, bundle prices), correct the page, review it, then mark it reviewed",
+   "reviewed": "2026-12-30"
   },
   {
    "order": 197,

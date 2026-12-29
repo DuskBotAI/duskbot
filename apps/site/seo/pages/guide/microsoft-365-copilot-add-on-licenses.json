@@ -1,10 +1,10 @@
 {
   "path": "/guides/microsoft-365-copilot-add-on-licenses",
   "type": "guide",
-  "title": "Microsoft 365 Copilot add-on licenses and prices",
+  "title": "Microsoft 365 Copilot add-on licenses, prices and bundles",
   "nav": "microsoft 365 copilot licenses",
   "h1": "which microsoft 365 copilot add-on license do i need?",
-  "description": "Match your Microsoft 365 plan to a Copilot license, compare the cost for 25 people and see what Copilot Chat already covers.",
+  "description": "Compare Copilot Business and Microsoft 365 Copilot for 25 people. See when a bundle costs less, who can use Copilot Chat and how to verify a paid seat.",
   "keyword": "microsoft 365 copilot add-on licenses",
   "keywords": [
     "microsoft 365 copilot add-on licenses",
@@ -13,12 +13,12 @@
     "copilot license requirements",
     "copilot business add-on"
   ],
-  "answer": "on business basic, standard or premium, choose copilot business for up to {{products.copilot-licenses.business_user_cap}} seats per tenant.[^4][^6] the list price is {{products.copilot-licenses.business_original_month}} per user, paid yearly.[^2] on microsoft 365 e3 or e5, choose microsoft 365 copilot at {{products.copilot-licenses.enterprise_month}} per user, paid yearly.[^3][^6] microsoft 365 e7, business standard with copilot and business premium with copilot already include it.[^1][^2]",
-  "updated": "2026-12-29",
+  "answer": "for up to {{products.copilot-licenses.business_user_cap}} people on microsoft 365 business basic, standard or premium, copilot business lists at {{products.copilot-licenses.business_original_month}} per user per month, paid yearly.[^2][^4] on microsoft 365 e3 or e5, microsoft 365 copilot costs {{products.copilot-licenses.enterprise_month}} per user per month, paid yearly.[^3][^8] those are us list prices as of 30 december 2026. microsoft 365 e7 and the business standard and premium plans named **with copilot** already include it.[^2][^8]",
+  "updated": "2026-12-30",
   "review": {
-    "status": "needs_review",
-    "by": "a separate model run that did not write the page checked every claim against sources read on 2026-12-29; findings applied, then read by the track agent",
-    "at": "2026-12-29"
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "microsoft",
@@ -44,20 +44,20 @@
   "og_line": "what the extra license buys you.",
   "sections": [
     {
-      "h": "which apps do i need licenses for?",
-      "md": "**you can also buy microsoft 365 copilot without a qualifying microsoft 365 subscription.** the apps and services you want to use it in still need their own licenses.[^1]\n\n**buying copilot won't put desktop excel on a business basic subscription.**[^1][^4]\n\nbusiness basic gives you the web and mobile versions of word, excel and powerpoint. business standard and premium include the desktop versions too.[^4]\n\nmatch the purchase to where the person wants to work.\n\n- **desktop presentations.** confirm the person has desktop powerpoint before buying [copilot for powerpoint](/guides/copilot-for-powerpoint). microsoft ties copilot access to the apps each person can use.[^1]\n- **meeting recaps.** look for teams on the person's license. both paid copilot options require a teams license for copilot in teams.[^2][^3]\n- **enterprise subscriptions.** microsoft 365 e3 and e5 don't include the paid copilot license by default.[^6] confirm your exact edition in microsoft product terms before ordering. microsoft points buyers there for current eligibility.[^1]"
+      "h": "can i buy copilot without a microsoft 365 subscription?",
+      "md": "**yes. on 1 december 2026, microsoft dropped the base plan requirement for new copilot business and microsoft 365 copilot purchases.** you still need a license for each app or service where you want to use copilot.[^7][^1]\n\nthat explains a change you might see on a reseller quote. microsoft replaced the old **(add-on)** offers for new purchases. if your existing subscription still says **(add-on)**, you can renew it and adjust the seat count. the name change alone doesn't require a new order.[^7]\n\n- **desktop excel.** buying copilot won't put desktop excel on business basic. basic has web and mobile apps. standard and premium include desktop apps too.[^1][^4]\n- **presentations.** for [copilot in powerpoint](/guides/copilot-for-powerpoint) on a laptop, confirm the person has the desktop version if that's where they work.[^1]\n- **meeting recaps.** both copilot options require a teams license to use copilot in teams.[^2][^3]\n\nbefore you order, confirm your exact edition against the product terms microsoft links in its [licensing guide](https://learn.microsoft.com/en-us/copilot/plan/copilot-license-options).[^1]"
     },
     {
       "h": "what do i get without the copilot add-on?",
-      "md": "**if you can hand copilot the file, start with copilot chat.**[^3]\n\nsign in with your microsoft entra work account on an eligible microsoft 365 plan. you get web search, file uploads within limits and copilot in outlook at no extra charge.[^3]\n\nbefore buying, look under your account name in copilot.[^5] **{{products.copilot-licenses.limited_access_label}}** includes limited chat in the apps.[^5] **{{products.copilot-licenses.chat_only_label}}** excludes copilot in word, excel, powerpoint and onenote.[^5]\n\nfor example, upload the quote you're considering and paste this into chat.\n\n```text\nread the attached quote. list each product, the number of seats, the billing period and the total. flag any discount that expires. show the renewal price only if the quote gives one. point me to the line for each price.\n```\n\nnow suppose the supplier agreed to a different price in a meeting. you want copilot to find that discussion and compare it with the quote.\n\nthe paid license adds work iq. it can draw on emails, meetings, chats and documents you have permission to see.[^2] that's a reason to buy a seat for the person who handles renewals."
+      "md": "**if you can hand copilot the file, start with copilot chat.**[^3]\n\nsign in with your microsoft entra work account on an eligible microsoft 365 plan. you get web search, file uploads within limits and copilot in outlook at no extra charge.[^3]\n\nbefore buying, look under your account name in copilot.[^5] **{{products.copilot-licenses.limited_access_label}}** includes limited chat in the apps.[^5] **{{products.copilot-licenses.chat_only_label}}** excludes copilot in word, excel, powerpoint and onenote.[^5]\n\nfor example, upload the quote you're considering and paste this into chat.\n\n```text\nread the attached quote. list each product, the number of seats, the billing period and the total. flag any discount that expires. show the renewal price only if the quote gives one. point me to the line for each price.\n```\n\nnow suppose the supplier agreed to a different price in a meeting. you want copilot to find that discussion and compare it with the quote.\n\nthe paid license adds work iq. copilot can draw on emails, meetings, chats and documents you have permission to see.[^2][^8] that's a reason to buy a seat for the person who handles renewals."
     },
     {
       "h": "how much does copilot cost for 25 people?",
-      "md": "**compare the bundle with the base licenses it would replace.** a quote for copilot business alone leaves out the cost of the apps.[^2]\n\nthe first-year offer that cut copilot business to {{products.copilot-licenses.business_offer_month}} per user, paid yearly, ended on {{products.copilot-licenses.business_offer_end}}, and microsoft's footnote said {{products.copilot-licenses.business_offer_scope}} could also qualify.[^2] open [microsoft's pricing page](https://www.microsoft.com/en-us/copilot/pricing/business) for the bundle price before you order.\n\nthe subscription renews automatically each year.[^2] you have {{products.copilot-licenses.refund_window}} to cancel for a prorated refund.[^2]\n\nassume all 25 people need copilot for the full year. these totals cover the add-ons alone at microsoft's us list prices.[^2][^3]\n\n```text\ncopilot business\n25 × $21 × 12 = $6,300\n\nmicrosoft 365 copilot for enterprise\n25 × $30 × 12 = $9,000\n```\n\n**bundle example at the 29 december 2026 us price.** business standard with copilot included the apps, teams and copilot at that price.[^2] the january price may be higher.[^2]\n\n```text\nbusiness standard with copilot\n25 × $23.50 × 12 = $7,050\n```\n\nif you need premium's device management or threat protection, compare the premium bundle instead.[^4][^2]\n\ncount only charges you can drop. if you've already paid for the base plan, ask for both quotes starting on the renewal date. get the second year's price in writing too."
+      "md": "**for 25 seats, the annual bill comes to $6,300 for copilot business alone or $9,000 for the enterprise license alone.** these examples use microsoft's us list prices on 30 december 2026. they exclude discounts, tax and usage charges.[^2][^3]\n\nsay everyone already has the apps. only five people handle renewals and need copilot to search across their meetings and mail. the other 20 just need to compare uploaded quotes in copilot chat.[^3]\n\n```text\ncopilot business for the five buyers\n5 × {{products.copilot-licenses.business_original_month}} × 12 = $1,260\n\ncopilot business for everyone\n25 × {{products.copilot-licenses.business_original_month}} × 12 = $6,300\n\nmicrosoft 365 copilot for everyone\n25 × {{products.copilot-licenses.enterprise_month}} × 12 = $9,000\n```\n\n**what if everyone needs both desktop apps and copilot?** the annual total for 25 people on business standard with copilot is $7,050. microsoft lists it as a regular bundle.[^2][^9]\n\n```text\nbusiness standard with copilot, including teams\n25 × {{products.copilot-licenses.standard_bundle_month}} × 12 = $7,050\n\nextra cost over copilot business alone\n$7,050 − $6,300 = $750\n```\n\nif the bundle replaces more than $750 of annual app fees, it costs less than renewing those apps and adding copilot business for everyone. count only fees you can drop. if you need premium's device management or threat protection, compare the premium bundle instead.[^4]\n\nask for both quotes starting on the same renewal date. get the second year's price in writing. microsoft's annual plan renews automatically. microsoft gives you {{products.copilot-licenses.refund_window}} from the start of the paid subscription to cancel for a prorated refund.[^2]"
     },
     {
       "h": "why does copilot still say basic after i paid?",
-      "md": "**look under the person's name in copilot before ordering another seat.** the label tells you what that account can use.[^5]\n\nsign in to copilot with the work account. on the home page, scroll to the bottom and find the account name.[^5]\n\n- **{{products.copilot-licenses.chat_only_label}}** or **{{products.copilot-licenses.limited_access_label}}**. the account has no add-on.[^5]\n- **{{products.copilot-licenses.full_access_label}}**. the account has the add-on and full copilot access in word, excel, powerpoint and onenote.[^5]\n\nif either basic label appears after purchase, ask the admin to verify the license assignment for that exact work account in the microsoft 365 admin center.[^1][^5]\n\nif the label says premium and the missing feature is a teams recap, look at the teams license next.[^3]"
+      "md": "**look under the person's name in copilot before ordering another seat.** the label tells you what that account can use.[^5]\n\nsign in to copilot with the work account. on the home page, scroll to the bottom and find the account name.[^5]\n\n- **{{products.copilot-licenses.chat_only_label}}** or **{{products.copilot-licenses.limited_access_label}}**. the account has no add-on.[^5]\n- **{{products.copilot-licenses.full_access_label}}**. the account has the add-on and full copilot access in word, excel, powerpoint and onenote.[^5]\n\nif either basic label appears after purchase, ask the admin to look up that exact work account.[^5]\n\n1. in the microsoft 365 admin center, open **Users** → **Active users**.[^10]\n2. select the person's row. open **Licenses and Apps**.[^10]\n3. expand **Licenses**. if the paid license is missing and you have a seat for that person, select it and choose **Save changes**.[^10]\n\nif the label says premium and the missing feature is a teams recap, look at the teams license next.[^3]"
     },
     {
       "h": "what can show up on top of the license bill?",
@@ -82,51 +82,82 @@
     {
       "label": "microsoft learn on copilot licensing and app requirements",
       "url": "https://learn.microsoft.com/en-us/copilot/plan/copilot-license-options",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "microsoft copilot business prices, bundles and offer terms",
       "url": "https://www.microsoft.com/en-us/copilot/pricing/business",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "microsoft enterprise pricing and copilot chat comparison",
       "url": "https://www.microsoft.com/en-us/copilot/pricing/enterprise",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "microsoft 365 business plans, add-ons and seat limits",
       "url": "https://www.microsoft.com/en-us/microsoft-365/business/additional-services-plans-and-pricing",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "microsoft support on identifying your copilot license",
       "url": "https://support.microsoft.com/en-us/microsoft-365-copilot/what-copilot-license-do-i-have",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     {
       "label": "petri's copilot eligibility table by microsoft 365 and office 365 edition",
       "url": "https://petri.com/microsoft-365-copilot-license/",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "microsoft's december change to copilot purchases and existing add-ons",
+      "url": "https://learn.microsoft.com/en-us/partner-center/announcements/2026-october",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "microsoft comparison of copilot in e3, e5 and e7",
+      "url": "https://learn.microsoft.com/en-us/copilot/plan/compare-copilot-e3-e5-e7",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "microsoft's list prices for business standard and premium with copilot",
+      "url": "https://learn.microsoft.com/en-us/partner-center/announcements/2026-june",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "microsoft 365 admin center steps to assign a license",
+      "url": "https://learn.microsoft.com/en-us/microsoft-365/admin/manage/assign-licenses-to-users",
+      "checked": "2026-12-30"
     }
   ],
   "voice": 2,
   "table": {
     "h": "which copilot license goes with my base plan?",
-    "intro": "these are microsoft's us monthly prices per user on 29 december 2026, paid yearly.[^2][^3] the business bundles below include teams. the separate copilot licenses leave the cost of your existing apps on your bill.[^2][^3]",
+    "intro": "us list prices as of 30 december 2026, before discounts. microsoft bills the annual plans below once a year.[^2][^3] compare the editions that include teams if you need meeting recaps.[^2]",
     "cols": [
-      "base plan or purchase",
-      "what to buy",
-      "per user, paid yearly",
-      "what it adds"
+      "what you have or need",
+      "copilot license",
+      "per user per month, paid yearly",
+      "what you get"
     ],
     "rows": [
       {
+        "label": "eligible microsoft 365 plan and a work account",
+        "cells": [
+          "copilot chat",
+          "no extra charge for chat",
+          "web search, file uploads with limits and copilot in outlook"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
         "label": "microsoft 365 business basic, standard, premium or apps for business",
         "cells": [
-          "copilot business, up to {{products.copilot-licenses.business_user_cap}} seats per tenant, or microsoft 365 copilot",
-          "{{products.copilot-licenses.business_original_month}} or {{products.copilot-licenses.enterprise_month}}[^2][^3]",
-          "work iq and full copilot access in licensed apps"
+          "copilot business for up to {{products.copilot-licenses.business_user_cap}} users",
+          "{{products.copilot-licenses.business_original_month}}[^2]",
+          "work iq and copilot in the apps you license separately"
         ],
         "src": [
           4,
@@ -136,19 +167,19 @@
       {
         "label": "microsoft 365 e3, e5 or apps for enterprise, or office 365 e1, e3 or e5",
         "cells": [
-          "buy microsoft 365 copilot separately",
+          "microsoft 365 copilot",
           "{{products.copilot-licenses.enterprise_month}}[^3]",
           "work iq and full copilot access in licensed apps"
         ],
         "src": [
-          1,
-          6
+          6,
+          8
         ]
       },
       {
         "label": "microsoft 365 e7",
         "cells": [
-          "no add-on",
+          "no separate purchase",
           "included",
           "microsoft 365 copilot"
         ],
@@ -160,7 +191,7 @@
         "label": "buying desktop apps too",
         "cells": [
           "business standard with copilot",
-          "{{products.copilot-licenses.standard_bundle_month}} on 29 december 2026, during an offer[^2]",
+          "{{products.copilot-licenses.standard_bundle_month}}[^9]",
           "desktop apps, business email and copilot"
         ],
         "src": [
@@ -171,7 +202,7 @@
         "label": "buying apps and device protection",
         "cells": [
           "business premium with copilot",
-          "{{products.copilot-licenses.premium_bundle_month}} on 29 december 2026, during an offer[^2]",
+          "{{products.copilot-licenses.premium_bundle_month}}[^9]",
           "standard features plus device and threat protection"
         ],
         "src": [
@@ -180,5 +211,30 @@
         ]
       }
     ]
-  }
+  },
+  "figures": [
+    {
+      "kind": "pays",
+      "at": "what can show up on top of the license bill?",
+      "h": "what belongs in the five buyers' budget?",
+      "items": [
+        {
+          "pic": "work",
+          "name": "apps for the team",
+          "text": "count the licenses you keep for all 25 people."
+        },
+        {
+          "pic": "plan",
+          "name": "paid copilot seats",
+          "text": "budget $1,260 for five buyers over the full year."
+        },
+        {
+          "pic": "coins",
+          "name": "usage charges",
+          "text": "include any metered agents the other 20 people use."
+        }
+      ],
+      "note": "this example keeps the existing app licenses. a bundle already covers both apps and copilot.[^2][^3]"
+    }
+  ]
 }

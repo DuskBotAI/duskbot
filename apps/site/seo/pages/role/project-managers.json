@@ -1,0 +1,174 @@
+{
+  "path": "/for/project-managers",
+  "type": "role",
+  "title": "AI for project managers to catch schedule changes early",
+  "nav": "project managers",
+  "h1": "how can ai help a project manager spot a slipping deadline?",
+  "description": "Compare a project plan with the latest forecast, trace a delayed handoff and draft a decision for the project lead. Copy three prompts and a sample schedule.",
+  "keyword": "ai for project schedule tracking",
+  "keywords": [
+    "ai assistant for project managers",
+    "project schedule variance prompt",
+    "how to track changes to project deadlines"
+  ],
+  "answer": "give an ai assistant the dates you agreed to and the latest dates your team expects to hit. ask it to flag any task likely to finish after the next team needs it, even if neither task is overdue. dusk bot, a desktop app for running ai bots, can repeat that review on a schedule. a work license costs $12 monthly on your computer, plus any ai charges.[^1]",
+  "updated": "2026-12-30",
+  "voice": 2,
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "tags": [
+    "project management",
+    "scheduling",
+    "deadlines",
+    "milestones"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/ai-project-manager",
+    "/for/product-managers",
+    "/use-cases/meeting-notes",
+    "/routines/google-docs-weekly-report-draft"
+  ],
+  "art": {
+    "props": [
+      "s-clock",
+      "s-signpost"
+    ],
+    "bubble": "which date moved?"
+  },
+  "og_line": "a later forecast can put tomorrow at risk.",
+  "day_h": "what should a project manager ask ai to flag?",
+  "day": [
+    {
+      "when": "after the team estimates the work",
+      "what": "tasks with an expected finish but no agreed deadline. leave the deadline blank until someone confirms it."
+    },
+    {
+      "when": "before the morning call",
+      "what": "a forecast that falls after the next team's start date. list the person waiting and what they need."
+    },
+    {
+      "when": "after a change request",
+      "what": "dates that moved without a matching decision in the change log. ask who can approve the change."
+    },
+    {
+      "when": "before the client update",
+      "what": "proposed dates that slipped into the draft as promises. put the latest approved date beside each one."
+    }
+  ],
+  "pack": [
+    {
+      "name": "which handoff is likely to slip?",
+      "message": "every weekday at 8 am, read schedule.csv in the project folder. start by showing the date of the latest update. tell me if it predates the previous weekday.\n\nfor every unfinished task, look up each task that needs it to finish before work can start. match by task code. compare the forecast finish with the next start. flag late arrivals first, same-day handoffs without times second.\n\nshow both codes, both owners, the two dates and the source rows. flag missing dates or broken links separately. if a task has several prerequisites, show which ones still need to finish. reply here. leave the files alone.",
+      "note": "for a single review, attach the file and remove the schedule from the first line. for repeat runs, give the bot a project folder with the latest file.[^2]"
+    },
+    {
+      "name": "who agreed to the new date?",
+      "message": "every thursday at noon, compare schedule.csv with changes.csv in the project folder. match each task code to its latest approved date change. show the decision date, approver and source row. leave proposals and rejected changes out of the approved dates.\n\nflag a deadline if it differs from that decision. list deadlines i should verify because the log is missing a decision or has conflicting entries. ask me about unclear entries. don't edit either file.",
+      "note": "keep an entry for the original agreement too. otherwise a task that never moved will look as if nobody approved it."
+    },
+    {
+      "name": "what decision do we need before friday's update?",
+      "message": "every friday at 10 am, read schedule.csv and changes.csv in the project folder. find the earliest handoff at risk this coming week. give me the agreed date, current forecast and next team's start. cite the rows behind them.\n\nwrite a short question for the project lead. ask whether to change the work or move the date. name specific fixes only if they appear in the log. if nobody proposed a fix, ask for one. leave the draft here and contact nobody. if you find no risk, name any rows you couldn't assess.",
+      "note": "when you have an answer, put it in the change log. use [the weekly report draft](/routines/google-docs-weekly-report-draft) for the wider update."
+    }
+  ],
+  "sections": [
+    {
+      "h": "what should i put in the schedule?",
+      "md": "**keep the promise and the forecast in separate columns.** if you overwrite friday's deadline with monday's estimate, a late task looks on time again.\n\nmake a small copy of your plan with these headings. give every task a stable code. two teams can both have a task called review.\n\n```text\nschedule.csv\ncode,task,owner,start,agreed finish,forecast finish,needs first,status,updated\n\nchanges.csv\ncode,decision date,new finish,decision,approver,options\n```\n\nin `needs first`, list the codes of tasks that must finish before this one starts. use full dates and one time zone. mark a missing estimate as unknown.\n\nfor a different dependency, such as overlapping work, write its rule separately. running this comparison on tasks that can overlap will raise false alarms."
+    },
+    {
+      "h": "how can a project run late before anyone misses a deadline?",
+      "md": "**the next team can lose its slot while the first team still has time on paper.** suppose a studio needs the final audio before it can mix a film. if recording moves beyond the booked session, the producer needs a decision now. waiting for the recording deadline gives the studio less time to rearrange.\n\nask for the recording task and the studio booking together. if they fall on the same day, get the times and allow for delivery. don't announce a new release date until you know what can move."
+    },
+    {
+      "h": "can the bot move the dates in my real plan?",
+      "md": "**keep the original plan outside the folder you give the bot.** choose **Ask for approval** before the first run to review file changes.[^3] give it a copy with only the fields you need. prompts go to your ai provider.[^4]\n\nif the job is to keep everyone's task dates in sync, use the [project tracker your team updates](/guides/ai-project-manager). the copy only reflects what you last exported."
+    },
+    {
+      "h": "will the review run before i open my laptop?",
+      "md": "**a local bot needs your computer awake and dusk bot open.** a missed run starts once when you return less than 12 hours late. older runs get skipped under the usual schedule.[^5]\n\n[dusk cloud](/agents-when-laptop-closed) can start the review with your laptop off. a shared folder there is a read-only copy that updates while your computer is on. confirm the latest file reached the cloud before you shut the lid.[^6]\n\nas of 30 december 2026, dusk cloud pro costs $50 monthly with a work license for one person. the $12 monthly work license alone doesn't include hosting.[^1]"
+    }
+  ],
+  "worked": {
+    "h": "which date needs the producer’s attention?",
+    "intro": "in this example, the studio needs the recording before the mix starts. both tasks are still open.",
+    "before_label": "schedule on monday, 11 january 2027",
+    "before": "r7 · record narration · emi\nagreed finish   tuesday 12 january\nforecast finish thursday 14 january\n\nm4 · studio mix · bas\nstart           wednesday 13 january\nneeds first     r7",
+    "after_label": "question for the producer",
+    "after": "bas needs r7 on wednesday. emi expects to finish on thursday.\n\ncan we get the voice track to bas before the session, or should we ask the studio for a later slot?"
+  },
+  "figures": [
+    {
+      "kind": "route",
+      "at": "how can a project run late before anyone misses a deadline?",
+      "h": "where could the studio lose its booking?",
+      "items": [
+        {
+          "pic": "notes",
+          "name": "recording",
+          "text": "the narrator needs the final script."
+        },
+        {
+          "pic": "file",
+          "name": "delivery",
+          "text": "someone has to get the recording to the engineer."
+        },
+        {
+          "pic": "clock",
+          "name": "studio slot",
+          "text": "the engineer needs the file before mixing can start."
+        }
+      ],
+      "note": "if the schedule ends at recording, add delivery as a task with an owner."
+    }
+  ],
+  "faq": [
+    {
+      "q": "how do i schedule a project review in dusk bot?",
+      "a": "send the routine in chat with the folder name. read the next runs on the schedule card. open the routine in the bot's side panel and choose **Run now**.[^5] try a schedule with a conflict you already know about."
+    },
+    {
+      "q": "can i review the results from my phone?",
+      "a": "yes. pair the phone with the computer running dusk bot and keep that computer awake. for dusk cloud, sign in on your phone with the same email and text the bot with your computer off.[^7]"
+    },
+    {
+      "q": "what if a task disappears from the latest export?",
+      "a": "look up its code in the original plan. ask the owner whether the team cut the work, renamed it or left it out of the export. a missing row tells you nothing about completion."
+    }
+  ],
+  "sources": [
+    {
+      "label": "dusk bot work licenses and hosting",
+      "url": "/pricing"
+    },
+    {
+      "label": "dusk bot attachments and project folders",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "dusk bot approvals for file changes",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "dusk bot privacy and data",
+      "url": "/docs/privacy-and-data"
+    },
+    {
+      "label": "scheduling and missed runs",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "dusk cloud and shared folders",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "dusk bot on your phone",
+      "url": "/docs/phone"
+    }
+  ]
+}

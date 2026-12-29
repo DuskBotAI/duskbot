@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 409,
+ "ready": 412,
  "pages": [
   {
    "order": 1,
@@ -9870,7 +9870,67 @@
    ],
    "written": true,
    "reviewed": "2026-12-29"
+  },
+  {
+   "order": 412,
+   "page": "/for/sales",
+   "type": "role",
+   "record": "seo/pages/role/sales.json",
+   "cluster": "agents by job",
+   "search": "ai sales follow up assistant",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "ai sales follow up email",
+    "ai assistant for sales reps",
+    "sales call follow up template"
+   ],
+   "must_have": "Copy three routines that turn call notes into a buyer recap, catch changes to a quote and flag promises you still owe. Start without connecting your CRM.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
+  },
+  {
+   "order": 413,
+   "page": "/for/project-managers",
+   "type": "role",
+   "record": "seo/pages/role/project-managers.json",
+   "cluster": "agents by job",
+   "search": "ai for project schedule tracking",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "ai assistant for project managers",
+    "project schedule variance prompt",
+    "how to track changes to project deadlines"
+   ],
+   "must_have": "Compare a project plan with the latest forecast, trace a delayed handoff and draft a decision for the project lead. Copy three prompts and a sample schedule.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
+  },
+  {
+   "order": 414,
+   "page": "/use-cases/data-analysis",
+   "type": "use-case",
+   "record": "seo/pages/use-case/data-analysis.json",
+   "cluster": "agents by job",
+   "search": "ai weekly order report in google sheets",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "count unique orders in google sheets",
+    "ai spreadsheet data analysis prompt",
+    "how to avoid double counting orders"
+   ],
+   "must_have": "Copy a Google Sheets routine that separates orders from line items. Try it on a small sample and see which duplicates should stop the report.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
   }
  ],
- "written": 410
+ "written": 413
 }

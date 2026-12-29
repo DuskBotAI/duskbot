@@ -1,0 +1,156 @@
+{
+  "path": "/for/sales",
+  "type": "role",
+  "title": "AI sales assistant for follow-ups after a call",
+  "nav": "sales reps",
+  "h1": "how do i use ai to follow up after a sales call?",
+  "description": "Copy three routines that turn call notes into a buyer recap, catch changes to a quote and flag promises you still owe. Start without connecting your CRM.",
+  "keyword": "ai sales follow up assistant",
+  "keywords": [
+    "ai sales follow up email",
+    "ai assistant for sales reps",
+    "sales call follow up template"
+  ],
+  "answer": "give your ai sales assistant the call notes and the last quote you sent. ask for a buyer email with the agreed next step, then a private list of requests you still need to approve. dusk bot, a desktop app for running ai bots, can do both from a folder. a work license costs $12 monthly on your computer, plus any ai charges.[^1]",
+  "updated": "2026-12-30",
+  "voice": 2,
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "tags": [
+    "sales",
+    "role",
+    "quotes",
+    "follow-up",
+    "meeting notes"
+  ],
+  "connectors": [],
+  "related": [
+    "/use-cases/crm-updates",
+    "/routines/meeting-prep-brief",
+    "/use-cases/meeting-notes",
+    "/guides/ai-sales-agent"
+  ],
+  "art": {
+    "props": [
+      "p-receipt",
+      "s-notebook"
+    ],
+    "bubble": "did we agree to that?"
+  },
+  "og_line": "a request can sound a lot like a deal.",
+  "day_h": "which parts of a sales call belong in the follow-up?",
+  "day": [
+    {
+      "when": "during discovery",
+      "what": "**record the buyer’s words.** if they need delivery before a trade show, keep the show date separate from any date you promised."
+    },
+    {
+      "when": "after the demo",
+      "what": "**name the next person to act.** if you agreed to send samples, put yourself on the hook. the buyer owes you feedback only if they agreed."
+    },
+    {
+      "when": "during negotiation",
+      "what": "**compare the buyer’s request with the sent quote.** mark changes to quantity, freight or payment terms for your own review."
+    },
+    {
+      "when": "before handover",
+      "what": "**bring open promises to the next rep.** include the note and date behind each one, even if the buyer hasn’t chased you."
+    }
+  ],
+  "pack": [
+    {
+      "name": "what can i send the buyer today?",
+      "message": "at 4 pm each weekday, read today’s notes in my sales folder. group by deal reference. if a note lacks a deal or buyer, put it on my questions list. keep separate conversations separate.\n\nfor each call, draft a short email here. open with what the buyer needs. give each agreed next step an owner and a deadline only if the notes name one. finish with the question that would move the deal forward.\n\nunder a separate private heading, show the source line for each commitment and flag anything unclear. keep our costs, internal notes and unapproved terms out of the email. don’t send anything or change files. stay quiet if there are no new notes.",
+      "note": "treat private headings as a writing aid. copy only the email into your mail app and read it there before sending."
+    },
+    {
+      "name": "does the revision match what we offered?",
+      "message": "every weekday at noon, find new quote requests in the sales folder. for each, use the deal reference and the quote version in my sent log. stop if you can’t identify the offer the buyer saw.\n\ncompare quantity, unit price, currency, freight, expiry and payment terms. give me a table here with sent terms, requested terms and evidence from each file. mark missing terms as unknown. flag any change to a condition tied to a discount. don’t issue a quote or edit a file.",
+      "note": "a newer file can be an internal draft. keep a dated log of the version you actually sent."
+    },
+    {
+      "name": "what still needs a handover on friday?",
+      "message": "every friday at 3 pm, read my open deals list, call notes and delivery log. match by deal reference. list promises our team made, earliest due first. beside each one put the owner and the dated note. show missing deadlines separately.\n\nonly mark a promise done when the log records delivery of the exact item. if you can’t read a file, say which one. give me the handover here. don’t contact anyone or update records.",
+      "note": "record completed work in the log, including samples you handed over in person. if your pipeline lives in hubspot, try the [stale deals review](/routines/hubspot-stale-deals)."
+    }
+  ],
+  "sections": [
+    {
+      "h": "how do i keep the bot from offering a discount?",
+      "md": "**give the bot the condition attached to the price.** a discount for a full pallet may make no sense on a sample order. put the quantity beside the rate every time you write it down.\n\n| what your notes say | what the buyer should get | what stays with you |\n| --- | --- | --- |\n| buyer asked for the pallet rate on samples | a promise to ask, if you made one | the price decision |\n| you agreed to ship samples by friday | the dispatch deadline | the carrier’s delivery estimate until you confirm it |\n| buyer needs finance to sign off | a question about what finance needs | your forecast and odds of closing |\n\nkeep your margin sheet out of the folder. you’re the last reader before the message leaves."
+    },
+    {
+      "h": "can i use a sales assistant without giving it my crm login?",
+      "md": "**yes. start with a single deal and leave your apps disconnected.** try a past call where you know the outcome.\n\n1. choose **New bot** and describe the job. use **Attach files** for a redacted note and the offer the buyer saw.[^2][^3]\n2. ask for a draft now. compare each promise with the note. look for a buyer request that slipped into the email as a yes.\n3. for repeat work, give the bot a project folder and paste the routine you want. review the schedule card and try **Run now** in the bot’s side panel.[^4]\n\nset **Ask for approval** before you start so commands and file edits need your okay.[^5] skip screen access. your messages go to the ai provider you choose.[^6] use only material your company allows there."
+    },
+    {
+      "h": "which sales work needs a different tool?",
+      "md": "**for cold outreach, choose a tool that manages contacts and sending.** compare [ai sales agents](/guides/ai-sales-agent) by the cost of a prospect and who approves each email.\n\nfor deals you already have, use the recap to catch mistakes before they reach your pipeline. the [crm update routine](/use-cases/crm-updates) compares proposed edits with an existing hubspot record."
+    },
+    {
+      "h": "will the afternoon recap run if i close my laptop?",
+      "md": "**a routine on your laptop waits while it sleeps.** by default, it runs once on your return if you’re less than 12 hours late. after a missed day, name the call date when you ask for a recap.[^4]\n\n[dusk cloud pro](/pricing) costs $50 monthly and includes a work license for one person. it can run the afternoon routine with your laptop closed. its copy of a folder only updates while your computer is on. make sure the last call note reached the cloud before you leave.[^7]\n\nprices as of 30 december 2026. your ai provider bills any paid usage separately.[^1]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "at": "how do i keep the bot from offering a discount?",
+      "h": "where does a price request go after the call?",
+      "items": [
+        {
+          "pic": "notes",
+          "name": "call note",
+          "text": "the buyer wants a smaller order at the same rate."
+        },
+        {
+          "pic": "bill",
+          "name": "sent quote",
+          "text": "the rate depends on buying a full pallet."
+        },
+        {
+          "pic": "chat",
+          "name": "private question",
+          "text": "who can approve an exception for the sample order?"
+        }
+      ]
+    }
+  ],
+  "worked": {
+    "h": "what does a sales follow-up email look like?",
+    "intro": "**the rep owes a price decision by thursday.** that’s the deadline to put in the email.",
+    "before_label": "notes from the call",
+    "before": "odette needs samples before the show. wants the pallet rate on a single box. i’ll ask the sales lead and reply by thursday. need the show date.\n\ninternal only · freight could wipe out our margin.",
+    "after_label": "email draft",
+    "after": "subject · samples for the show\n\nhi odette,\n\ni’ll find out whether we can offer the pallet rate on a single box and get back to you by thursday.\n\nwhat’s the latest date the samples can reach you before the show?"
+  },
+  "faq": [
+    {
+      "q": "can i use the ai plan i already pay for?",
+      "a": "yes. sign in to your ai from the first screen in dusk bot. your provider’s terms and limits still apply. if you reach a limit, wait for it to reset or switch the bot to another ai. it keeps its files and chats.[^2][^8] the work license is separate."
+    },
+    {
+      "q": "can i text my sales assistant from the road?",
+      "a": "yes. pair the dusk bot phone app with your computer and leave it awake with dusk bot running. if you use dusk cloud, sign in on the phone with the same email. the cloud can answer with your computer off.[^9] include the deal reference in your message and add any new promises to the sales folder for friday’s review."
+    },
+    {
+      "q": "how do i follow up when the buyer gave no deadline?",
+      "a": "ask when they need the decision. keep your own reminder date out of the buyer’s commitments. if you already promised an update, give that date even if you still owe them a final answer."
+    }
+  ],
+  "sources": [
+    { "label": "dusk bot work licenses and ai billing", "url": "/docs/account-and-billing" },
+    { "label": "bots and choosing an ai", "url": "/docs/bots" },
+    { "label": "files and project folders", "url": "/docs/files-and-apps" },
+    { "label": "routines and missed runs", "url": "/docs/routines" },
+    { "label": "approval levels and computer control", "url": "/docs/computer" },
+    { "label": "where your messages go", "url": "/docs/privacy-and-data" },
+    { "label": "dusk cloud and folder copies", "url": "/docs/dusk-cloud" },
+    { "label": "signing in to your ai", "url": "/docs/getting-started" },
+    { "label": "pairing a phone", "url": "/docs/phone" }
+  ],
+  "cta_line": "dusk bot is source-available. sales work requires a work license."
+}

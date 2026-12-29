@@ -1,0 +1,149 @@
+{
+  "path": "/use-cases/data-analysis",
+  "type": "use-case",
+  "title": "How to stop AI from double-counting orders in Google Sheets",
+  "nav": "weekly order counts",
+  "h1": "how do i get an accurate weekly order count with ai?",
+  "description": "Copy a Google Sheets routine that separates orders from line items. Try it on a small sample and see which duplicates should stop the report.",
+  "keyword": "ai weekly order report in google sheets",
+  "keywords": [
+    "count unique orders in google sheets",
+    "ai spreadsheet data analysis prompt",
+    "how to avoid double counting orders"
+  ],
+  "answer": "to count orders with ai, count each unique order reference once, even when the buyer bought several items. ask the agent to flag repeated line numbers within an order before it totals units. in dusk bot, a desktop app for running ai bots, you can schedule that report from google sheets. a work license costs $12 monthly on your computer, plus any ai charges.[^1]",
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2,
+  "tags": [
+    "spreadsheets",
+    "orders",
+    "data analysis",
+    "reporting"
+  ],
+  "connectors": [
+    "googlesheets"
+  ],
+  "related": [
+    "/integrations/google-sheets",
+    "/guides/best-ai-for-data-analysis",
+    "/guides/ai-agents-for-ecommerce",
+    "/integrations/excel"
+  ],
+  "art": {
+    "props": [
+      "p-receipt",
+      "s-parcel"
+    ],
+    "bubble": "same order twice?"
+  },
+  "og_line": "one order can fill several rows.",
+  "routine": {
+    "intro": "**use a fresh export of paid orders for the last full week.** put one line item on each row of the `Orders` tab. use the column names in the prompt. use the store’s unique order key if display numbers can repeat. keep the codes as text so leading zeros survive. leave out names and addresses.\n\nopen **Connect apps** in dusk bot. link [google sheets](/integrations/google-sheets) through your own composio account. allow only **Get Spreadsheet by Data Filter** for this bot.[^2][^3] give it the sheet link and the store's time zone. paste the routine, read the next run time on the card and try **Run now**.[^4]",
+    "message": "every monday at 9 am, read Orders!A:D from the google sheet i named. use Get Spreadsheet by Data Filter with grid data. expect these headings in row 1, in order\norder reference, line number, paid date, units\n\nuse the previous monday through sunday in the store's time zone. expect dates as yyyy-mm-dd and whole positive units. skip fully empty rows. stop if the headings differ, the export is empty or you can't read the whole range.\n\nif order references are ambiguous or reused for different orders, stop and ask me for unique ones. flag any missing fields, invalid dates or units, dates outside the week, repeated order and line pairs, or different dates on the same order. list the row numbers and reasons. if anything fails, give me those rows instead of totals. don't repair the data.\n\notherwise report the dates, line count, distinct order count and sum of units here. show the source rows for each order that has several lines. change nothing and send nothing.",
+    "when": "mondays at 9 am, after you replace last week's export",
+    "needs": "one store, one week of paid orders and the link to the sheet. each order needs a unique reference and each line needs a number unique within that order.",
+    "output": "week of 21 to 27 december 2026\n3 lines · 2 orders · 6 units\norder A7 appears on rows 2 and 3 with different line numbers."
+  },
+  "sections": [
+    {
+      "h": "why are there more rows than orders?",
+      "md": "**each row describes a line on the receipt.** a buyer can order mugs and plates together. counting the rows counts the mug line and the plate line separately. counting the order reference once gives you the sale.\n\n| question | what to count | what can go wrong |\n| --- | --- | --- |\n| how many orders came in? | distinct order references | in shopify, a display name can repeat.[^6] use a unique key from the export |\n| how many lines did we sell? | distinct pairs of order reference and line number | two orders can both have a first line |\n| how many units did we sell? | units across valid lines | one line can cover a set of mugs or several individual mugs. agree on the unit first |"
+    },
+    {
+      "h": "which duplicates should stop the report?",
+      "md": "**stop when the same order reference and line number appear together twice.** deleting either row could hide a correction. look up the pair in the original order before deciding which copy to keep.\n\ntry a deliberate error on a copy of the example below. change A7's second line number to `1`. the bot should point to both rows and withhold the total. if it quietly drops a row, keep the report off your weekly schedule."
+    },
+    {
+      "h": "how do i know the export covers the whole week?",
+      "md": "**compare the count with a total from the store itself.** use the same time zone, payment date and order status. a file that ends on saturday can look perfectly tidy. the agent can't tell a quiet sunday from a missing sunday without another source.\n\nrecord the date range beside the total. a refund issued this week for a sale last month belongs in a separate report. this routine counts paid orders in your export and makes no adjustment for later returns."
+    },
+    {
+      "h": "when should i use a formula instead?",
+      "md": "**use a formula for a clean sheet that always has the same columns.** an agent earns its place when you need a list of rows to investigate before a meeting. for a one-off file, [compare data analysis tools](/guides/best-ai-for-data-analysis) before setting up a schedule."
+    }
+  ],
+  "figures": [
+    {
+      "kind": "places",
+      "at": "why are there more rows than orders?",
+      "h": "what does a single order look like in each count?",
+      "items": [
+        {
+          "pic": "bill",
+          "name": "order",
+          "text": "one reference ties the items on the receipt together."
+        },
+        {
+          "pic": "notes",
+          "name": "line",
+          "text": "mugs and plates each get a separate line."
+        },
+        {
+          "pic": "parcel",
+          "name": "unit",
+          "text": "if the store sells mugs singly, count every mug."
+        }
+      ]
+    }
+  ],
+  "safeguards": [
+    "keep a copy of the original export. paste the next export into an empty tab so old rows can't survive underneath.",
+    "treat a missing order reference as an error. never fill the blank from the row above without reading the original receipt.",
+    "use a sheet with only the columns needed for the count. a range in a prompt doesn't limit what the account can read. your prompts go to your ai provider.[^5]"
+  ],
+  "worked": {
+    "h": "can i try the count on a tiny export?",
+    "intro": "**paste these tab-separated rows into a blank sheet.** for this exercise, ask for the week of 21 december 2026 instead of the previous week. run once before scheduling.",
+    "before_label": "paste into cell a1 of orders",
+    "before": "order reference\tline number\tpaid date\tunits\nA7\t1\t2026-12-22\t2\nA7\t2\t2026-12-22\t3\nB8\t1\t2026-12-24\t1",
+    "after_label": "the count to compare against",
+    "after": "orders       A7, B8 = 2\nlines        A7/1, A7/2, B8/1 = 3\nunits        2 + 3 + 1 = 6"
+  },
+  "faq": [
+    {
+      "q": "what if my export has no line numbers?",
+      "a": "you can still count distinct orders if the order references reliably identify them. ask for that count alone. two purchases of the same item can look identical, so don't remove rows based on the product name."
+    },
+    {
+      "q": "can i try this on a spreadsheet without connecting google sheets?",
+      "a": "yes. attach the spreadsheet in chat and ask for a single report for the dates in your file.[^2] you'll need to attach a new file for the next report."
+    },
+    {
+      "q": "can the monday report run with my laptop closed?",
+      "a": "yes, if the bot runs on dusk cloud and can reach the sheet. upload the export first. as of 30 december 2026, dusk cloud pro costs $50 monthly including a work license for one person. the $12 monthly license alone leaves your computer responsible for the run.[^1][^4]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "dusk bot work license, cloud prices and ai billing",
+      "url": "/pricing"
+    },
+    {
+      "label": "dusk bot file attachments and app access",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "composio google sheets actions",
+      "url": "https://docs.composio.dev/toolkits/googlesheets",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot routine schedules and missed runs",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "where the bot sends prompts",
+      "url": "/docs/privacy-and-data"
+    },
+    {
+      "label": "composio shopify order lookup by name",
+      "url": "https://docs.composio.dev/toolkits/shopify.md",
+      "checked": "2026-12-30"
+    }
+  ]
+}

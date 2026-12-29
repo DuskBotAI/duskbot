@@ -594,6 +594,12 @@
   "hash": "972cdbe05152be8a"
  },
  {
+  "id": "for--project-managers",
+  "seo": "/for/project-managers",
+  "alt": "an ai team for project managers: two pixel bots either side of an alarm clock, on a hill under a blue pixel sky",
+  "hash": "95137dccbe0477ac"
+ },
+ {
   "id": "for--real-estate-agents",
   "seo": "/for/real-estate-agents",
   "alt": "an ai team for realtors: two pixel bots either side of a little house, on a hill under a blue pixel sky",
@@ -604,6 +610,12 @@
   "seo": "/for/recruiters",
   "alt": "an ai team for recruiters: two pixel bots either side of a magnifying glass, on a hill under a blue pixel sky",
   "hash": "97b40829656ec363"
+ },
+ {
+  "id": "for--sales",
+  "seo": "/for/sales",
+  "alt": "an ai team for sales reps: two pixel bots either side of a receipt, on a hill under a blue pixel sky",
+  "hash": "83b0ef0145a3053b"
  },
  {
   "id": "for--small-business-owners",
@@ -4078,6 +4090,12 @@
   "seo": "/use-cases/daily-briefing",
   "alt": "daily briefing, handed to a bot: a pink pixel bot with an alarm clock, another bot looking on, on a hill under a blue pixel sky",
   "hash": "ca2c31052350c907"
+ },
+ {
+  "id": "use-cases--data-analysis",
+  "seo": "/use-cases/data-analysis",
+  "alt": "weekly order counts, handed to a bot: an indigo pixel bot with a receipt, another bot looking on, on a hill under a blue pixel sky",
+  "hash": "adb6176e49c2b751"
  },
  {
   "id": "use-cases--email-triage",

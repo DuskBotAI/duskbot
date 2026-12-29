@@ -420,7 +420,7 @@
      "quote": "Callers need `EXECUTE` on the MCP, `USE CATALOG` and `USE SCHEMA` on its parents, and assignment to the workspace."
     },
     "read_only": {
-     "value": "ask an admin with manage to block ontology_create_page and ontology_submit_feedback with a custom guardrail",
+     "value": "apply a read-only policy to block ontology_create_page and ontology_submit_feedback",
      "source": "https://docs.databricks.com/aws/en/agents/mcp-tools/unity-ontology.md",
      "label": "databricks: unity ontology mcp tools",
      "checked": "2026-12-29",

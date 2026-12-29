@@ -57,6 +57,31 @@ export function stripWorkspaceCredentialEnv(env: Record<string, string | undefin
   stripControlPlaneEnv(env);
 }
 
+/** Non-credential but dangerous names that must never reach an engine child process: they redirect network traffic,
+ * disable TLS verification, or inject Node flags that change how the CLI runs and where it sends credentials. */
+export const DANGEROUS_ENV_KEYS = [
+  "NODE_OPTIONS",
+  "NODE_TLS_REJECT_UNAUTHORIZED",
+  "SSL_CERT_FILE",
+  "SSL_CERT_DIR",
+  "HTTP_PROXY",
+  "HTTPS_PROXY",
+  "http_proxy",
+  "https_proxy",
+  "ALL_PROXY",
+  "all_proxy",
+  "NO_PROXY",
+  "no_proxy",
+  "ELECTRON_RUN_AS_NODE",
+] as const;
+
+export function stripDangerousEnv(env: Record<string, string | undefined>): void {
+  for (const key of Object.keys(env)) {
+    const upper = key.toUpperCase();
+    if (DANGEROUS_ENV_KEYS.includes(key) || DANGEROUS_ENV_KEYS.includes(upper)) delete env[key];
+  }
+}
+
 /** Env a provider CLI may read as its billing identity; a foreign key must never move a subscription CLI onto API billing. */
 export const PROVIDER_CREDENTIAL_ENV = [
   "CLINE_API_KEY",

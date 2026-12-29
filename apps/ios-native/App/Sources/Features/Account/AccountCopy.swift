@@ -28,7 +28,7 @@ extension AccountError {
     case .wrongCode(let left?) where left > 0: return left == 1 ? "That code isn't right. 1 try left." : "That code isn't right. \(left) tries left."
     case .wrongCode, .expired, .used: return "That code can't be used any more. Send a new one."
     case .signupClosed: return "New cloud accounts aren't available yet."
-    case .deviceLimit: return "This account has too many computers signed in. Sign one out on your plan page, then try again."
+    case .deviceLimit: return "This account has too many computers signed in. Sign one out at dusk.bot, then try again."
     case .sso: return "Your organization uses single sign-on."
     case .twoFactor: return "This account uses two-step verification, so it signs in through your browser."
     case .useBrowser: return "dusk cloud signs this app in through your browser."

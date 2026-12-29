@@ -46,7 +46,8 @@ Screenshots are retaken with `node apps/ios-native/scripts/capture-store.mjs <Du
 | Widgets, share extension, watch complications | none | none |
 
 Data types are those in "App Privacy" below, plus one: **Customer Support**. Settings, Give feedback sends the person's
-words, up to three pictures and their account email to us. The manifest declares it (linked, App Functionality, no
+words, up to three pictures and their account email to us, through their computer or straight to dusk.bot when that can't
+pass it on, with the app's version and a random install id. The manifest declares it (linked, App Functionality, no
 tracking); **the published label does not list it yet**, so add it in App Store Connect before submitting.
 
 The watch records speech while the person talks and sends it to the computer running the bots to be turned into text.
@@ -54,23 +55,32 @@ On a dusk cloud that computer is ours. It stays out of the label only while noth
 
 ### Go or no-go
 
-Go only when every line is true:
+For the App Store, go only when every line is true. A public TestFlight beta can go with the lines marked "phone" open:
+they are what its testers try first. Checked on 2026-12-29 on iPhone 17 Pro, iPhone Duo and Apple Watch Series 12
+simulators (iOS and watchOS 27.2) against the test server; "phone" means a simulator can't show it.
 
-- [ ] `feat/native-launch` is merged with the consent and report fixes, and the signed archive is made after that merge.
+- [ ] The signed archive is made from the newest `feat/native-launch`. The consent and report fixes are in it.
       Build 2612260950 is a dry run of the script: **do not upload it**
-- [ ] "Report this reply" is in the iPhone chat (guideline 1.2), and the review notes name the step
-- [ ] "Before you chat" is asked before every way of sending: a chat, a room, Edit message, Regenerate response and
-      Continue in new chat (5.1.2)
-- [ ] On the watch, only a clear yes approves. Today a spoken answer that isn't in a short list of noes counts as Allow
-- [ ] The watch shows a waiting approval at once, not after about 8 seconds of listening
-- [ ] Settings, "Plan and billing" is safe for review (3.1.1): it links to the billing page on dusk.bot, also for
-      people with no plan, and the new bot sheet can say "upgrade your plan"
-- [ ] An approval can be answered in the iPhone chat, or you accept that only notifications and the watch can. Today the
-      chat only says "Thinking" while the list says "Needs you"
-- [ ] Customer Support is added to the App Privacy label
-- [ ] Updating from 1.6 on a real iPhone keeps the pairing, the sign-in and unsent messages
-- [ ] Push, reply from a notification and approve from a notification work on the uploaded build
-- [ ] The watch app connects by itself on a real watch
+- [x] "Report this reply" is in the iPhone chat (guideline 1.2): in the hold menu of a bot's message, in chats and
+      rooms. It opens a mail to us, or copies the report when the phone has no mail app
+- [ ] The review notes name that step, and no longer say Settings has "Plan and billing" (it is gone).
+      `apps/mobile/store/app-store.json` says neither yet
+- [x] "Before you chat" is asked before every way of sending (5.1.2): run for a chat, Edit message, Regenerate response
+      and Continue in new chat, each after "Not now". Rooms ask the same way, and the client itself refuses to send
+      anything to an AI without Allow (`AIGate`, tested)
+- [x] On the watch, only a clear yes approves: "Sounds good I guess, maybe later" left the approval waiting, "Yes, go
+      ahead" allowed it. A purchase or a proposal takes a tap (tested)
+- [x] The watch shows a waiting approval at once: with its keys within 2 seconds of opening the app
+- [x] No plan, price or billing in the app (3.1.1): no such screen or link is left. Deleting an account still says that a
+      paid plan is cancelled with it
+- [x] An approval is answered in the iPhone chat: Deny, Always allow and Allow once on the card, and the list and the
+      chat's bar say the bot waits on you
+- [ ] Customer Support is added to the App Privacy label (App Store Connect)
+- [ ] Phone: updating from 1.6 keeps the pairing, the sign-in and unsent messages. On a simulator it does: data written
+      by 1.6's own code, in its Keychain and preference shapes, then 2.0 installed over it. "Before you chat" is asked
+      again once, and an unsent message waits for it with Try again
+- [ ] Phone: a real push arrives with its preview. Reply, Approve and Deny from a notification work with a simulated push
+- [ ] Phone: the watch app connects by itself on a real watch
 - [ ] The demo account signs in and Sunny answers (`node apps/dashboard/scripts/review-account.mjs production`)
 - [ ] Screenshots are retaken from the final build
 - [ ] Phased release is on (App Store Connect, version 2.0.0, "Release update over a 7-day period"); no script sets it

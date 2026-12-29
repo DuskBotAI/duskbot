@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -43,6 +42,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -60,6 +60,7 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -125,6 +126,7 @@ import bot.dusk.mobile.ui.chat.StepHooks
 import bot.dusk.mobile.ui.computer.ComputerViewer
 import bot.dusk.mobile.ui.chat.ChatRow
 import bot.dusk.mobile.ui.chat.OlderRows
+import bot.dusk.mobile.ui.chat.OnScreen
 import bot.dusk.mobile.ui.chat.ReplyReport
 import bot.dusk.mobile.ui.chat.ChatRowModel
 import bot.dusk.mobile.ui.chat.ChatViewModel
@@ -142,6 +144,7 @@ import bot.dusk.mobile.ui.chat.SessionTime
 import bot.dusk.mobile.ui.chat.WorkingLine
 import bot.dusk.mobile.ui.chat.glassLift
 import bot.dusk.mobile.ui.chat.holdToOpen
+import bot.dusk.mobile.ui.chat.rememberCardTyping
 import bot.dusk.mobile.ui.chat.menuItemColors
 import bot.dusk.mobile.ui.chat.sendingDim
 import bot.dusk.mobile.ui.composer.Composer
@@ -262,7 +265,7 @@ private data class Speaker(val name: String, val bot: WireBot?, val color: Strin
  * A group chat: the room's name over its members' faces, the transcript with each bot's name and face over its run of
  * lines, the composer with an @ list of members, and the members page behind the name.
  */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit) {
     val context = LocalContext.current
@@ -330,7 +333,7 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
         context.startActivity(Intent.createChooser(send, null))
     }
     fun withConsent(action: () -> Unit) { if (consent == AiConsent.Allowed) action() else { focus.clearFocus(); afterConsent = action } }
-    var cardTyping by remember { mutableStateOf(false) }
+    val card = rememberCardTyping()
     var browserOf by rememberSaveable { mutableStateOf<String?>(null) }
     val askHooks = remember(chat, consent) {
         AskHooks(
@@ -342,8 +345,8 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
             },
             onAnswer = { card -> withConsent { focus.clearFocus(); haptics.play(Haptic.Success); chat.answer(card) } },
             onSettled = { chat.refresh() },
-            onTyping = { cardTyping = it },
-            steps = StepHooks(chat, onOpenBrowser = { focus.clearFocus(); browserOf = it.askerId }, onSettled = { chat.refresh() }, onTyping = { cardTyping = it }),
+            typing = card,
+            steps = StepHooks(chat, onOpenBrowser = { focus.clearFocus(); browserOf = it.askerId }, onSettled = { chat.refresh() }, typing = card),
         )
     }
     fun transcript(): String = rows.mapIndexedNotNull { i, r -> if (r.text.isEmpty()) null else (if (r.mine) "**You:** " else "**${speakers[i]?.name ?: name}:** ") + r.text }.joinToString("\n\n")
@@ -376,21 +379,25 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
     // the composer is measured above the navigation bar: three buttons take twice the room of the gesture line
     val navBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val padding = with(density) { PaddingValues(top = topPx.toDp() + 12.dp, bottom = bottomPx.toDp() + navBar + 24.dp) }
+    val onScreen = remember(padding, density) { OnScreen(padding, density) }
+    val inRows = LocalBringIntoViewSpec.current
+    card.top = { topPx + with(density) { 12.dp.toPx() } }
 
     // the oldest row in view asks for the page before it
     val nearTop by remember { derivedStateOf { list.layoutInfo.visibleItemsInfo.lastOrNull()?.index?.let { it >= list.layoutInfo.totalItemsCount - 3 } == true } }
     LaunchedEffect(nearTop, thread.hasMore, thread.loadingOlder, thread.olderFailed) { if (nearTop && thread.hasMore && !thread.loadingOlder && !thread.olderFailed) chat.loadOlder() }
     // a new line at the end follows it while the reader is there
-    LaunchedEffect(rows.lastOrNull()?.key, working) {
-        if (list.firstVisibleItemIndex <= 1) list.requestScrollToItem(0)
+    LaunchedEffect(rows.lastOrNull()?.key, working, card.typing) {
+        if (list.firstVisibleItemIndex <= 1 && !card.typing) list.requestScrollToItem(0)
     }
 
     Box(Modifier.fillMaxSize().background(c.app)) {
         Box(
             Modifier.fillMaxSize()
-                .windowInsetsPadding(WindowInsets.ime.exclude(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom))
+                .windowInsetsPadding(card)
                 .background(c.app).duskGlassSource(),
         ) {
+            CompositionLocalProvider(LocalBringIntoViewSpec provides onScreen) {
             LazyColumn(Modifier.fillMaxSize(), state = list, reverseLayout = true, contentPadding = padding) {
                 item(key = "working", contentType = "working") {
                     AnimatedVisibility(working, enter = fadeIn(DuskMotion.fadeBase()), exit = fadeOut(DuskMotion.fadeFast())) {
@@ -401,13 +408,15 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
                 }
                 items(rows.indices.reversed().toList(), key = { rows[it].key }, contentType = { if (rows[it].mine) "user" else "bot" }) { i ->
                     val row = rows[i]
-                    RoomLine(
-                        row = row, speaker = speakers[i], start = starts[i], fill = fill, hidden = held?.row?.key == row.key, holdable = held == null,
-                        onHold = { bounds -> haptics.play(Haptic.Medium); focus.clearFocus(); held = HeldMessage(row, bounds) },
-                        onRetry = { row.sendId?.let { id -> withConsent { room.retry(id) } } },
-                        askHooks = askHooks,
-                        onCopyCode = { copy(it) },
-                    )
+                    CompositionLocalProvider(LocalBringIntoViewSpec provides inRows) {
+                        RoomLine(
+                            row = row, speaker = speakers[i], start = starts[i], fill = fill, hidden = held?.row?.key == row.key, holdable = held == null,
+                            onHold = { bounds -> haptics.play(Haptic.Medium); focus.clearFocus(); held = HeldMessage(row, bounds) },
+                            onRetry = { row.sendId?.let { id -> withConsent { room.retry(id) } } },
+                            askHooks = askHooks,
+                            onCopyCode = { copy(it) },
+                        )
+                    }
                 }
                 if (thread.loaded && rows.isEmpty()) {
                     item(key = "empty", contentType = "empty") {
@@ -422,6 +431,7 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
                         OlderRows(thread.loadingOlder, thread.olderFailed) { chat.loadOlder() }
                     }
                 }
+            }
             }
         }
 
@@ -552,7 +562,7 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
         onDispose { Presence.left(threadId); ChatNotifications.left(threadId) }
     }
     val imeVisible = WindowInsets.isImeVisible
-    LaunchedEffect(imeVisible) { if (imeVisible && !cardTyping) list.requestScrollToItem(0) }
+    LaunchedEffect(imeVisible) { if (imeVisible && !card.typing) list.requestScrollToItem(0) }
 }
 
 private fun speakerOf(from: MessageFrom?, bots: List<WireBot>): Speaker? {

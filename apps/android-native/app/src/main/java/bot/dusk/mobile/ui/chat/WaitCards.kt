@@ -23,7 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -77,7 +75,7 @@ class StepHooks(
     val onOpenBrowser: ((WaitCard) -> Unit)?,
     /** The place took a step, or its receipt was lost: read the thread again. */
     val onSettled: () -> Unit,
-    val onTyping: (Boolean) -> Unit,
+    val typing: CardTyping,
 )
 
 /**
@@ -149,8 +147,6 @@ private fun SecretStep(card: WaitCard, secret: WaitCard.Secret, busy: Boolean, h
     var totp by remember(card.id) { mutableStateOf("") }
     var address by remember(card.id) { mutableStateOf(mail?.address.orEmpty()) }
     var keep by remember(card.id) { mutableStateOf(true) }
-    val typing by rememberUpdatedState(hooks.onTyping)
-    DisposableEffect(Unit) { onDispose { typing(false) } }
 
     val allowed = !secret.needsAdmin || hooks.chat.admin
     val ready = value.isNotBlank() && (mail == null || '@' in address) && !busy
@@ -166,13 +162,13 @@ private fun SecretStep(card: WaitCard, secret: WaitCard.Secret, busy: Boolean, h
     StepHead(secret.label, if (allowed) secret.sentence else "This phone can't change settings here. Add the key in dusk bot on your computer.")
     if (allowed) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (mail != null) CardField(address, { address = it }, "Email address", !busy, hooks.onTyping, type = KeyboardType.Email)
-            if (secret.isLogin) CardField(username, { username = it }, "Username or email", !busy, hooks.onTyping, type = KeyboardType.Email)
+            if (mail != null) CardField(address, { address = it }, "Email address", !busy, hooks.typing, type = KeyboardType.Email)
+            if (secret.isLogin) CardField(username, { username = it }, "Username or email", !busy, hooks.typing, type = KeyboardType.Email)
             CardField(
-                value, { value = it }, if (secret.isLogin) "Password" else secret.label, !busy, hooks.onTyping, type = KeyboardType.Password, hidden = true,
+                value, { value = it }, if (secret.isLogin) "Password" else secret.label, !busy, hooks.typing, type = KeyboardType.Password, hidden = true,
                 prompt = if (secret.isLogin) "Password" else secret.placeholder.ifEmpty { secret.label }, onDone = ::send,
             )
-            if (secret.isLogin) CardField(totp, { totp = it }, "Authenticator setup key, optional", !busy, hooks.onTyping, type = KeyboardType.Password, prompt = "Setup key (optional)")
+            if (secret.isLogin) CardField(totp, { totp = it }, "Authenticator setup key, optional", !busy, hooks.typing, type = KeyboardType.Password, prompt = "Setup key (optional)")
         }
         if (secret.canBeKept) Row(
             Modifier.fillMaxWidth().heightIn(min = ChatDims.touch).toggleable(keep, enabled = !busy, role = Role.Switch) { keep = it },
@@ -236,7 +232,7 @@ private fun ConnectorStep(card: WaitCard, connector: WaitCard.Connector, state: 
     }
 
     StepHead(connector.title, if (allowed) connector.sentence else "This phone can't connect apps here. Connect it in dusk bot on your computer.")
-    if (needsAlias) CardField(alias, { alias = it }, "Account label", !busy, hooks.onTyping, prompt = "Account label (work, personal…)")
+    if (needsAlias) CardField(alias, { alias = it }, "Account label", !busy, hooks.typing, prompt = "Account label (work, personal…)")
     else if (state == null) connector.error?.let { CardProblem(it) }
     val connected = connector.state == WaitCard.Connector.State.Connected
     if (allowed && !connected) Text("Sign in on the page that opens, never in chat.", style = Caption.copy(color = c.inkSecondary))
@@ -277,7 +273,7 @@ internal fun CardProblem(words: String) {
 /** A field of a card. Keys, addresses and passwords read left to right in any language; [hidden] draws dots. */
 @Composable
 internal fun CardField(
-    text: String, onChange: (String) -> Unit, label: String, enabled: Boolean, onTyping: (Boolean) -> Unit,
+    text: String, onChange: (String) -> Unit, label: String, enabled: Boolean, typing: CardTyping,
     type: KeyboardType = KeyboardType.Text, prompt: String = label, hidden: Boolean = false, tall: Boolean = false, onDone: (() -> Unit)? = null,
 ) {
     val c = chatColors
@@ -286,7 +282,7 @@ internal fun CardField(
         BasicTextField(
             text, onChange,
             Modifier.fillMaxWidth().heightIn(min = ChatDims.touch).clip(RoundedCornerShape(10.dp)).background(c.app)
-                .onFocusChanged { onTyping(it.isFocused) }.semantics { contentDescription = label },
+                .typedIn(typing).semantics { contentDescription = label },
             enabled = enabled,
             textStyle = Body.copy(color = c.ink),
             keyboardOptions = KeyboardOptions(

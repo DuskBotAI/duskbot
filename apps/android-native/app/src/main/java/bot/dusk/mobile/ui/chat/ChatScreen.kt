@@ -49,6 +49,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -155,7 +156,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.exclude
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.unit.Density
@@ -358,7 +358,7 @@ fun ChatScreen(
     }
     // nothing goes out before this phone allows sharing with the AI
     fun withConsent(action: () -> Unit) { if (consent == AiConsent.Allowed) action() else { focus.clearFocus(); afterConsent = action } }
-    var cardTyping by remember { mutableStateOf(false) }
+    val card = rememberCardTyping()
     val askHooks = remember(vm, consent) {
         AskHooks(
             vm.asks, vm.admin,
@@ -370,8 +370,8 @@ fun ChatScreen(
             },
             onAnswer = { card -> withConsent { focus.clearFocus(); haptics.play(Haptic.Success); vm.answer(card) } },
             onSettled = { vm.refresh() },
-            onTyping = { cardTyping = it },
-            steps = StepHooks(vm, onOpenBrowser = { focus.clearFocus(); computerOpen = true }, onSettled = { vm.refresh() }, onTyping = { cardTyping = it }),
+            typing = card,
+            steps = StepHooks(vm, onOpenBrowser = { focus.clearFocus(); computerOpen = true }, onSettled = { vm.refresh() }, typing = card),
         )
     }
     val regenerate: () -> Unit = {
@@ -422,7 +422,7 @@ fun ChatScreen(
             liveLine = WorkingLineState(lineShown, replyTookLine, turnSince ?: now),
             loaded = thread.loaded, cached = thread.cached, hasMore = thread.hasMore, loadingOlder = thread.loadingOlder,
             heldKey = held?.row?.key, reduceMotion = reduceMotion, name = name, motion = motion,
-            reopenAt = reopenAt, landOn = landOn, onLanded = { landOn = null },
+            reopenAt = reopenAt, landOn = landOn, onLanded = { landOn = null }, card = card,
             onHold = { row, bounds -> haptics.play(Haptic.Medium); focus.clearFocus(); heldLink = linkPress.take(); held = HeldMessage(row, bounds) },
             onSwipeReply = { row -> startReply(row) },
             onReplyArmed = { haptics.play(Haptic.Selection) },
@@ -434,7 +434,7 @@ fun ChatScreen(
             onOpenImage = { haptics.play(Haptic.Light); focus.clearFocus(); viewing = it },
             onTapEmpty = { focus.clearFocus() },
             // with the keyboard up the transcript ends at its top; the nav bar part is already in the bottom padding
-            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.ime.exclude(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom)),
+            modifier = Modifier.fillMaxSize().windowInsetsPadding(card),
         )
         }
         EdgeFades(list)
@@ -678,7 +678,7 @@ fun ChatScreen(
 
     // opening the keyboard jumps to the newest row
     val imeVisible = WindowInsets.isImeVisible
-    LaunchedEffect(imeVisible) { if (imeVisible && !cardTyping) list.requestScrollToItem(0) }
+    LaunchedEffect(imeVisible) { if (imeVisible && !card.typing) list.requestScrollToItem(0) }
 }
 
 /** A message carried into a new chat: quoted, with a line left for what to ask next. */
@@ -1059,6 +1059,7 @@ private fun Transcript(
     reopenAt: ChatPositions.At?,
     landOn: String?,
     onLanded: () -> Unit,
+    card: CardTyping,
     onHold: (ChatRow, androidx.compose.ui.geometry.Rect) -> Unit,
     onSwipeReply: (ChatRow) -> Unit,
     onReplyArmed: () -> Unit,
@@ -1097,7 +1098,7 @@ private fun Transcript(
             .distinctUntilChanged()
             .collect { atEnd -> if (atEnd || list.isScrollInProgress) stick = atEnd }
     }
-    LaunchedEffect(rows.lastOrNull()?.key, working) { if (stick) list.requestScrollToItem(0) }
+    LaunchedEffect(rows.lastOrNull()?.key, working, card.typing) { if (stick && !card.typing) list.requestScrollToItem(0) }
     // reopen where the reader left off: the newest row they had in view, at the same height
     LaunchedEffect(primed) {
         if (!primed) return@LaunchedEffect
@@ -1151,6 +1152,9 @@ private fun Transcript(
     val navBars = WindowInsets.navigationBars
     val reachDp = with(density) { extra.toDp() }
     val padding = remember(chrome, density, navBars, reachDp) { ChromePadding(chrome, density, navBars, reachDp) }
+    val onScreen = remember(padding, density) { OnScreen(padding, density) }
+    val inRows = LocalBringIntoViewSpec.current
+    card.top = { chrome.top + with(density) { 12.dp.toPx() } }
 
     // the newest row already on screen: how far it moves without a scroll is what the follow smooths
     val trackKey = rows.lastOrNull { it.key in seen }?.key
@@ -1232,6 +1236,7 @@ private fun Transcript(
 
     // the transcript is what the bar and composer glass blur; its own ground keeps that blur opaque
     Box(modifier.clipToBounds().background(c.app).duskGlassSource().revealTimes(times, reduceMotion)) {
+        CompositionLocalProvider(LocalBringIntoViewSpec provides onScreen) {
         LazyColumn(
             state = list,
             reverseLayout = true,
@@ -1250,7 +1255,9 @@ private fun Transcript(
                 .testTag("transcript"),
         ) {
             item(key = "working", contentType = "working") { workingLine() }
-            items(rows.asReversed(), key = { it.key }, contentType = { if (it.mine) "user" else "bot" }) { row -> rowContent(row) }
+            items(rows.asReversed(), key = { it.key }, contentType = { if (it.mine) "user" else "bot" }) { row ->
+                CompositionLocalProvider(LocalBringIntoViewSpec provides inRows) { rowContent(row) }
+            }
             if (loaded && rows.isEmpty()) {
                 item(key = "empty", contentType = "empty") { EmptyChat(name, fill, body, reduceMotion) }
             }
@@ -1259,6 +1266,7 @@ private fun Transcript(
                     OlderRows(loadingOlder, olderFailed) { vm.loadOlder() }
                 }
             }
+        }
         }
     }
 }

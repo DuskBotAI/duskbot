@@ -42,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.Layout
@@ -96,7 +95,7 @@ class AskHooks(
     /** The place took an answer, or its receipt was lost: read the thread again. */
     val onSettled: () -> Unit,
     /** A field of a card is being typed into, so the chat keeps it in view instead of its newest row. */
-    val onTyping: (Boolean) -> Unit,
+    val typing: CardTyping,
     /** Steps the bot waits on the person for. */
     val steps: StepHooks,
 )
@@ -185,7 +184,7 @@ private fun PermissionBody(card: AskCard, p: AskCard.Permission, busy: Boolean, 
         Text(p.line, style = Title.copy(color = c.ink), modifier = Modifier.semantics { heading() })
         p.summary?.let { Text(it, style = Body.copy(color = c.inkSecondary)) }
     }
-    p.review?.let { ReviewBlock(it, edit, !busy, hooks.onTyping, onEdit = ::edit) }
+    p.review?.let { ReviewBlock(it, edit, !busy, hooks.typing, onEdit = ::edit) }
     p.inline?.let { AskBlock(it, code = p.inlineIsCode) }
     p.held?.let { Text(it, style = Small.copy(color = c.inkSecondary)) }
     p.detail?.let { detail ->
@@ -220,7 +219,7 @@ private fun PermissionBody(card: AskCard, p: AskCard.Permission, busy: Boolean, 
 
 /** A mail, message or purchase as it stands; a mail or message opens for edits in place. */
 @Composable
-private fun ReviewBlock(review: AskCard.Review, edit: AskDesk.Edit?, enabled: Boolean, onTyping: (Boolean) -> Unit, onEdit: (AskDesk.Edit) -> Unit) {
+private fun ReviewBlock(review: AskCard.Review, edit: AskDesk.Edit?, enabled: Boolean, typing: CardTyping, onEdit: (AskDesk.Edit) -> Unit) {
     val c = chatColors
     @Composable fun fact(label: String, value: String) = Column(Modifier.semantics(mergeDescendants = true) {}) {
         Text(label, style = Caption.copy(color = c.inkSecondary))
@@ -230,10 +229,10 @@ private fun ReviewBlock(review: AskCard.Review, edit: AskDesk.Edit?, enabled: Bo
         when (review) {
             is AskCard.Review.Email -> if (edit != null) {
                 if (!review.reply) {
-                    CardField(edit.to, { onEdit(edit.copy(to = it)) }, "To", enabled, onTyping, type = KeyboardType.Email)
-                    CardField(edit.subject, { onEdit(edit.copy(subject = it)) }, "Subject", enabled, onTyping)
+                    CardField(edit.to, { onEdit(edit.copy(to = it)) }, "To", enabled, typing, type = KeyboardType.Email)
+                    CardField(edit.subject, { onEdit(edit.copy(subject = it)) }, "Subject", enabled, typing)
                 }
-                CardField(edit.body, { onEdit(edit.copy(body = it)) }, "Email text", enabled, onTyping, tall = true)
+                CardField(edit.body, { onEdit(edit.copy(body = it)) }, "Email text", enabled, typing, tall = true)
             } else {
                 if (review.to.isNotEmpty()) fact("To", review.to.joinToString(", "))
                 if (review.cc.isNotEmpty()) fact("Cc", review.cc.joinToString(", "))
@@ -243,7 +242,7 @@ private fun ReviewBlock(review: AskCard.Review, edit: AskDesk.Edit?, enabled: Bo
             is AskCard.Review.Message -> {
                 if (review.to.isEmpty()) fact("On", review.app) else fact("To", review.to)
                 if (review.reply) Text("Reply in thread", style = Caption.copy(color = c.inkSecondary))
-                if (edit != null) CardField(edit.body, { onEdit(edit.copy(body = it)) }, "Message text", enabled, onTyping, tall = true)
+                if (edit != null) CardField(edit.body, { onEdit(edit.copy(body = it)) }, "Message text", enabled, typing, tall = true)
                 else Text(review.text, style = Body.copy(color = c.ink))
                 if (review.attachments > 0) Text(if (review.attachments == 1) "1 attachment" else "${review.attachments} attachments", style = Caption.copy(color = c.inkSecondary))
             }
@@ -352,7 +351,7 @@ private fun QuestionBody(card: AskCard, questions: List<AskQuestion>, busy: Bool
                 onChange = { next ->
                     change { d -> d.copy(words = d.words + (index to next.take(AskQuestion.LONGEST_ANSWER)), picked = if (!question.multiSelect && next.isNotEmpty()) d.picked - index else d.picked) }
                 },
-                onTyping = hooks.onTyping,
+                typing = hooks.typing,
                 onSend = if (sends) ({ hooks.onAnswer(card) }) else null,
             )
         }
@@ -363,13 +362,13 @@ private fun QuestionBody(card: AskCard, questions: List<AskQuestion>, busy: Bool
 }
 
 @Composable
-private fun OwnWords(words: String, enabled: Boolean, prompt: String, label: String, onChange: (String) -> Unit, onTyping: (Boolean) -> Unit, onSend: (() -> Unit)?) {
+private fun OwnWords(words: String, enabled: Boolean, prompt: String, label: String, onChange: (String) -> Unit, typing: CardTyping, onSend: (() -> Unit)?) {
     val c = chatColors
     val ready = words.isNotBlank() && enabled
     Row(Modifier.fillMaxWidth().clip(BlockShape).background(c.ink.copy(alpha = 0.05f)), verticalAlignment = Alignment.Bottom) {
         BasicTextField(
             words, onChange,
-            Modifier.weight(1f).heightIn(min = ChatDims.touch).onFocusChanged { onTyping(it.isFocused) }.semantics { contentDescription = label },
+            Modifier.weight(1f).heightIn(min = ChatDims.touch).typedIn(typing).semantics { contentDescription = label },
             enabled = enabled,
             textStyle = Body.copy(color = c.ink),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),

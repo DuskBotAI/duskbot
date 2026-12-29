@@ -180,7 +180,7 @@ function Live({ cloud }: { cloud: CloudDesktop }) {
     <div className="flex flex-col gap-4">
       <DeletionBanner cloud={cloud} />
       <PaymentNotice />
-      <MoveGuide cloud={cloud} rows={bots} cloudBots={detail?.report?.bots ?? null} />
+      {!sub?.trialHold && <MoveGuide cloud={cloud} rows={bots} cloudBots={detail?.report?.bots ?? null} />}
       {cloud.revivedAt && now - cloud.revivedAt < 3 * 86_400_000 && (
         <Card className="!py-4" aria-live="polite">
           <p className="text-15 font-medium text-ink">welcome back</p>
@@ -222,7 +222,7 @@ function Live({ cloud }: { cloud: CloudDesktop }) {
             <KV k="runs on" v={cloud.placement === "shared" ? "its own sandbox" : "its own machine"} />
             {(cloud.status === "running" || cloud.status === "sleeping") && <SlackWakeSetting key={cloud.id} cloud={cloud} />}
             <KV k="created" v={longDate(cloud.createdAt)} />
-            {sub && <KV k={sub.cancelAt ? "ends" : "renews"} v={longDate(sub.cancelAt ?? sub.currentPeriodEnd)} />}
+            {sub && !sub.trialHold && <KV k={sub.cancelAt ? "ends" : "renews"} v={longDate(sub.cancelAt ?? sub.currentPeriodEnd)} />}
           </dl>
           {deleting ? <DeleteDataAction cloud={cloud} /> : <p className="mt-4 text-13 text-ink-3">to remove it, cancel your plan in <Link to="/account#billing" className="text-link">account, plan &amp; billing</Link>.</p>}
         </Card>
@@ -233,7 +233,7 @@ function Live({ cloud }: { cloud: CloudDesktop }) {
 }
 
 export function CloudDesktopPage() {
-  const { clouds, catalog } = useCloud();
+  const { clouds, catalog, billing } = useCloud();
   const cloud = clouds?.[0] ?? null;
   if (clouds === null) return <div aria-busy="true" aria-label="loading"><Skeleton className="h-9 w-64" /><Skeleton className="mt-8 h-[420px] !rounded-card" /></div>;
   if (!cloud) {
@@ -250,7 +250,7 @@ export function CloudDesktopPage() {
       <PageHeader
         title={cloud.name}
         sub={<span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1"><CloudStatus cloud={cloud} /><span className="text-13 font-medium text-ink-3">{regionName(catalog, cloud.region)}</span></span>}
-        action={cloud.status === "provisioning" ? undefined : <div className="flex gap-2"><PowerButton cloud={cloud} size="md" /><Button variant={running ? "primary" : "outline"} onPointerEnter={() => prewarm(cloud)} onFocus={() => prewarm(cloud)} onClick={() => { prewarm(cloud); openApp(appLink.cloud); }}><AppWindow size={16} strokeWidth={1.5} aria-hidden />open in the app</Button></div>}
+        action={cloud.status === "provisioning" || billing?.subscription?.trialHold ? undefined : <div className="flex gap-2"><PowerButton cloud={cloud} size="md" /><Button variant={running ? "primary" : "outline"} onPointerEnter={() => prewarm(cloud)} onFocus={() => prewarm(cloud)} onClick={() => { prewarm(cloud); openApp(appLink.cloud); }}><AppWindow size={16} strokeWidth={1.5} aria-hidden />open in the app</Button></div>}
       />
       {cloud.status === "provisioning" ? <SettingUp cloud={cloud} /> : <Live cloud={cloud} />}
     </div>

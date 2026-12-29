@@ -62,6 +62,11 @@ describe("spawn ENOENT", () => {
     });
   });
 
+  it("reads Windows' refusal of a .cmd without its program as a CLI that is not there", () => {
+    const refused = Object.assign(new Error("spawn EINVAL"), { code: "EINVAL", syscall: "spawn" });
+    expect(describeSpawnFailure(refused, "claude")).toEqual(describeSpawnFailure(enoent(), "claude"));
+  });
+
   it("still reports a missing CLI when the working folder exists", () => {
     const failure = describeSpawnFailure(enoent(), "codex", tmpdir());
     expect(failure).toEqual({ message: "`codex` isn't installed, or isn't on this app's PATH", setup: true });

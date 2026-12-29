@@ -22,6 +22,57 @@ describe("a reaction's own line", () => {
   });
 });
 
+describe("a repeat notice", () => {
+  const notice = () => tool("Same call repeated 5× (tool: cat notes.md), it may be stuck", false);
+  const kinds = (messages: Message[], advanced: boolean) => groupTranscript(messages, { advanced }).map((item) => item.kind === "message" ? item.message.id : item.kind);
+
+  it("shows while the turn runs and goes once it has its answer", () => {
+    const ask: Message = { ...text("go"), role: "user" };
+    const step = { ...tool("Bash"), turnId: "one" };
+    const said = notice();
+    const answer: Message = { ...text("Done."), turnId: "one", turnTerminal: true };
+    for (const advanced of [true, false]) {
+      expect(kinds([ask, step, said], advanced)).toContain(said.id);
+      expect(kinds([ask, step, said, answer], advanced)).not.toContain(said.id);
+    }
+    expect(groupActivityRuns([ask, step, said, answer]).flatMap((item) => item.kind === "message" ? [item.message.id] : item.messages.map((one) => one.id))).not.toContain(said.id);
+  });
+
+  it("stays through a message sent while its turn still runs, and through another bot's answer", () => {
+    const said = { ...notice(), turnId: "one" };
+    const step = { ...tool("Bash"), turnId: "one" };
+    const answer = (turnId: string): Message => ({ ...text("Done."), turnId, turnTerminal: true });
+    const nudge: Message = { ...text("are you ok?"), role: "user" };
+    const go: Message = { ...text("go"), role: "user" };
+    expect(kinds([go, step, said, nudge], true)).toContain(said.id);
+    expect(kinds([go, step, said, answer("other")], true)).toContain(said.id);
+    expect(kinds([go, step, said, nudge, answer("one")], true)).not.toContain(said.id);
+    // a turn that was stopped: the line goes once the person wrote again and was answered
+    expect(kinds([go, step, said, nudge, answer("two")], true)).not.toContain(said.id);
+  });
+
+  it("goes with the next message where it does not name its turn, as older ones don't", () => {
+    const said = notice();
+    expect(kinds([{ ...text("go"), role: "user" }, said, { ...text("still there?"), role: "user" }], true)).not.toContain(said.id);
+  });
+
+  it("is judged by the whole chat, not by the part of it on screen", () => {
+    const said = { ...notice(), turnId: "one" };
+    const step = { ...tool("Bash"), turnId: "one" };
+    const later: Message[] = [{ ...text("again"), role: "user" }, { ...text("Done."), turnId: "two", turnTerminal: true }];
+    const shown = [step, said];
+    expect(groupTranscript(shown, { advanced: true }).length).toBe(2);
+    expect(groupTranscript(shown, { advanced: true, whole: [...shown, ...later] }).length).toBe(1);
+  });
+
+  it("is no step of the turn it is about", () => {
+    const said = { ...notice(), turnId: "one" };
+    const items = groupTranscript([{ ...text("go"), role: "user" }, { ...tool("Bash"), turnId: "one" }, said], { advanced: true });
+    expect(items.map((item) => item.kind)).toEqual(["message", "turn", "message"]);
+    expect(items[1]!.kind === "turn" && items[1]!.messages).toHaveLength(1);
+  });
+});
+
 describe("groupActivityRuns", () => {
   it("folds consecutive tool steps into one run", () => {
     const items = groupActivityRuns([tool("Edit"), tool("Bash"), tool("Edit")]);

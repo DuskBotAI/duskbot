@@ -49,9 +49,13 @@ export class SystemListener {
   private readonly language: string | undefined;
   private readonly vocabulary: string[];
   private readonly onFailed: (reason?: string, service?: string) => void;
+  private readonly onLevel: (level: number) => void;
+  private readonly onWords: (text: string) => void;
 
-  constructor(onSaid: (text: string) => void, language?: string, vocabulary: string[] = [], onFailed: (reason?: string, service?: string) => void = () => {}) {
+  constructor(onSaid: (text: string) => void, language?: string, vocabulary: string[] = [], onFailed: (reason?: string, service?: string) => void = () => {}, onLevel: (level: number) => void = () => {}, onWords: (text: string) => void = () => {}) {
     this.onSaid = onSaid;
+    this.onLevel = onLevel;
+    this.onWords = onWords;
     this.onFailed = onFailed;
     this.language = language;
     this.vocabulary = vocabulary;
@@ -80,8 +84,12 @@ export class SystemListener {
     };
     this.offs = [
       bridge.onSpeechTranscript((line) => {
-        if (!this.running || line.error || typeof line.text !== "string" || line.partial !== false) return;
+        if (!this.running || line.error || typeof line.text !== "string") return;
         const said = line.text.trim();
+        if (line.partial !== false) {
+          if (said) this.onWords(said);
+          return;
+        }
         if (said) this.onSaid(said);
       }),
       bridge.onSpeechEnd(({ code, reason }) => {
@@ -92,15 +100,17 @@ export class SystemListener {
         this.release();
         this.start();
       }),
+      ...(bridge.onSpeechLevel ? [bridge.onSpeechLevel((level) => { if (this.running) this.onLevel(level); })] : []),
     ];
     void bridge.speechStart({ endpointMs: SYSTEM_ENDPOINT_MS, ...(this.language ? { locale: this.language } : {}), ...(this.vocabulary.length ? { vocabulary: this.vocabulary } : {}) }).catch(() => fail());
   }
 
-  stop(): void {
+  /** Resolves once the recognizer has let go of the microphone. */
+  async stop(): Promise<void> {
     if (!this.running) return;
     this.running = false;
     this.release();
-    void this.bridge?.speechStop();
+    await this.bridge?.speechStop();
   }
 
   private release(): void {

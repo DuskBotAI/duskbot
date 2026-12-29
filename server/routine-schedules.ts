@@ -94,7 +94,7 @@ function cleanIntervalWindow(value: unknown, everyMinutes: number): RoutineInter
   return { start, end };
 }
 
-const RFC3339_WITH_OFFSET = /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/i;
+const RFC3339_WITH_OFFSET = /^(\d{4})-(\d{2})-(\d{2})T(?:[01]\d|2[0-3]):\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/i;
 
 /** Epoch milliseconds as given, an RFC3339 date-time with an offset as its instant, anything else as NaN. */
 function instantInput(value: unknown): unknown {

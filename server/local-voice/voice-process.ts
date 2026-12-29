@@ -1,6 +1,7 @@
 import { fork, type ChildProcess } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { serverVersion } from "../environment.ts";
 import { resolveProxy } from "../proxy-paths.ts";
 import type { HearModel } from "./models.ts";
 
@@ -29,7 +30,7 @@ const DEFAULT_VOICE_IDLE_MS = 3 * 60_000;
 
 /** ONNX Runtime 1.31.1 has taken down the whole harness on Windows and Linux while loading the voice's models, so it
  * runs in a child of its own; a crash there ends only the voice. */
-export function createVoiceProcess({ modelDir, entry = resolveProxy("local-voice/voice-worker"), version = process.env.DUSK_APP_VERSION || "dev", idleMs, log = () => {} }: {
+export function createVoiceProcess({ modelDir, entry = resolveProxy("local-voice/voice-worker"), version = serverVersion(), idleMs, log = () => {} }: {
   modelDir: string;
   entry?: string;
   version?: string;
@@ -107,7 +108,7 @@ export function createVoiceProcess({ modelDir, entry = resolveProxy("local-voice
       clearIdle();
       if (stopped.has(proc)) return failAll(new Error("the built-in voice was stopped"));
       crashed = true;
-      log(`built-in voice process crashed (code=${code} signal=${signal}); calls use this computer's own voice until the app updates`);
+      log(`built-in voice process crashed (code=${code} signal=${signal}); built-in voice is unavailable until dusk bot updates`);
       try {
         mkdirSync(modelDir, { recursive: true });
         writeFileSync(marker, JSON.stringify({ version, code, signal }));

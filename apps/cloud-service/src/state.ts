@@ -4,6 +4,7 @@ import type { PowerMemory } from "./power/rails.ts";
 import type { PlannedRun } from "./power/schedule.ts";
 import type { HomeUpdateState } from "./home-update.ts";
 import type { EgressState } from "./egress.ts";
+import type { PoolState } from "./pools.ts";
 import type { ComputerState } from "./computer-health.ts";
 import type { DiskState } from "./disk-upkeep.ts";
 
@@ -38,6 +39,8 @@ export interface HomeLifecycleState {
   controlTryAt?: number | null;
   /** this UTC day's awake time and the part of it a bot worked (a turn or a run), from the power reads; `flagged`: a
    *  finished day awake over half of it without work, until the daily check alerts about it */
+  /** on a free trial: when the home last said something worked, so a job a person asked for explains the machine's use */
+  homeWork?: import("../../dashboard/server/billing/trial-use.ts").HomeWork | null;
   awakeDay?: { day: string; at: number; awakeMs: number; workMs: number } | null;
   flaggedDay?: { day: string; awakeMs: number; workMs: number } | null;
   /** what the current awake stretch began with: the person's routines (scheduled runs and checks), or anything else */
@@ -100,6 +103,8 @@ export interface HomeLifecycleState {
   restoreSnapshot?: string | null;
   /** this month's internet upload and what the egress guard did about it (egress.ts) */
   egress?: EgressState | null;
+  /** the mining guard's last look at this machine (pools.ts) */
+  pools?: PoolState | null;
   recoveries: number;
   hold: boolean;
   /** first setups that failed on their machine */

@@ -3,6 +3,7 @@ import { ArrowLeft, Check, Download, LoaderCircle, Monitor } from "@/icons";
 import meadow from "../art/p-meadow.webp";
 import layers from "../art/wide-layers-plain.webp";
 import { useCloud } from "../data/cloud";
+import { checkoutProblem, problemLook } from "../lib/checkout-problem";
 import type { BillingInterval, PlanCatalog } from "../data/contracts";
 import { bundleOf } from "../data/pricing";
 import { useSession } from "../data/session";
@@ -17,7 +18,7 @@ import { Button, cx, Skeleton } from "../ui/kit";
 import { Mascot, type MascotHandle } from "../ui/Mascot";
 import type { SceneHandle, SceneMood } from "../ui/Scene";
 import { points } from "./Billing";
-import { CHECKOUT_SOON, trialAction } from "./cloud-offer";
+import { CHECKOUT_SOON, askedPaid, trialAction } from "./cloud-offer";
 import { track, trackOnboardingStep } from "../lib/analytics";
 import { per, planSelection, teamSelection, type PaidPlan } from "./plan-sheet";
 import { fromApp } from "../lib/from-app";
@@ -196,6 +197,8 @@ export function Onboarding() {
   const [interval, setInterval] = useState<BillingInterval>(intent?.interval ?? "month");
   const [busy, setBusy] = useState<"name" | "cloud" | "free" | "done" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // what the payment page's opening answered to a plan link: about the plan, so it waits for the plan step
+  const [planSaid, setPlanSaid] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
   const scene = useRef<SceneHandle>(null);
   const leaving = useRef(false);
@@ -257,14 +260,14 @@ export function Onboarding() {
     if (!catalog) return;
     track({ name: "plan_chosen", props: { plan, period: interval } });
     if (catalog.checkoutOpen === false) { setError(CHECKOUT_SOON); setOpened(true); return; }
-    setBusy("cloud"); setError(null);
+    setBusy("cloud"); setError(null); setPlanSaid(null);
     // paid before the name, the first run goes on after checkout; picked on the plan step, it is over once the payment page opens
     if (early) { try { await finishOnboarding("cloud"); } catch { /* the plans page still works; the next visit asks again */ } }
     sessionStorage.removeItem(SAVED);
     sessionStorage.setItem(CHECKOUT_OPENED, "1");
     const selection = plan === "team" ? teamSelection(catalog, interval) : planSelection(catalog, plan, { interval, work: false });
-    const ok = selection ? await checkout({ source: "dash_onboarding", kind: "plan", selection, bundle: null }) : false;
-    if (!ok) { setError("checkout didn't open. try again."); setBusy(null); setOpened(true); return; }
+    const ok = selection ? await checkout({ source: "dash_onboarding", kind: "plan", selection, bundle: null, ...(early ? askedPaid(catalog, selection.desktop) : {}) }) : false;
+    if (!ok) { (early ? setError : setPlanSaid)(checkoutProblem()); setBusy(null); setOpened(true); return; }
     // the live page is on its way to the payment page; fixtures pay at once
     if (FIXTURE) { toast("paid. your dusk cloud is being set up."); leaving.current = true; navigate("/billing", { replace: true }); }
   };
@@ -327,8 +330,8 @@ export function Onboarding() {
         <div key="plan" className="step-in">
           <h1 className="t-title">where should your bots live?</h1>
           <p className="mb-6 mt-3 text-16 text-ink-2">on dusk cloud they keep working, even when your computer is off.</p>
-          {catalog ? <PlanStep catalog={catalog} home={home} setHome={(h) => { setHome(h); setError(null); }} plan={plan === "team" ? "pro" : plan} setPlan={(p) => { setPlan(p); setError(null); }} /> : <div className="flex flex-col gap-2" aria-busy="true"><Skeleton className="h-[300px] !rounded-[22px]" /><Skeleton className="h-[72px] !rounded-[18px]" /></div>}
-          {error && <p role="alert" className="mt-3 text-14 text-bad">{error}</p>}
+          {catalog ? <PlanStep catalog={catalog} home={home} setHome={(h) => { setHome(h); setError(null); setPlanSaid(null); }} plan={plan === "team" ? "pro" : plan} setPlan={(p) => { setPlan(p); setError(null); setPlanSaid(null); }} /> : <div className="flex flex-col gap-2" aria-busy="true"><Skeleton className="h-[300px] !rounded-[22px]" /><Skeleton className="h-[72px] !rounded-[18px]" /></div>}
+          {(error ?? planSaid) && <p role={problemLook(error ?? planSaid).role} className={`mt-3 text-14 ${problemLook(error ?? planSaid).tone}`}>{error ?? planSaid}</p>}
           <Button variant="primary" className={cx("mt-5", big)} onClick={() => void choose(home)} disabled={busy !== null || !catalog}>{busy === "cloud" ? <Busy>opening checkout</Busy> : busy === "done" ? <Busy>opening</Busy> : home === "free" ? "continue with free" : trialAction(catalog) ?? (price ? `continue to checkout, ${price.amount}${price.unit}` : "continue to checkout")}</Button>
           <div className="mt-2 flex items-center justify-between">{back("name")}</div>
         </div>

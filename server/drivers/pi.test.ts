@@ -189,9 +189,14 @@ describe("buildMcpServers", () => {
     });
     expect(servers).toEqual({
       composio: { command: "node", args: ["c"], env: { A: "1" } },
-      agents: { command: "node", args: ["a"], env: { B: "2" } },
+      agents: { command: "node", args: ["a"], env: { B: "2", DUSK_AGENTS_DEFER: "1", DUSK_AGENTS_TOOL_BRIDGE_WIDE: "1" } },
       phone: { command: "node", args: ["p"], env: {} },
     });
+  });
+
+  it("gives a bot with a tool selection the whole agents list, since the selection is enforced on Pi's active tools", () => {
+    const servers = buildMcpServers({ threadId: "t", text: "hi", toolScope: { allow: ["mcp:agents:*"] }, integrations: { agents: { command: "node", args: ["a"], env: { B: "2" } } } });
+    expect(JSON.stringify(servers)).not.toContain("DUSK_AGENTS_DEFER");
   });
 
   it("passes a local computer (Cua/VPS) through as a direct stdio server", () => {
@@ -276,6 +281,21 @@ describe("PiDriver catalog (fake CLI)", () => {
     ]);
     // no ~/.pi/agent/settings.json in the throwaway home → first option wins
     expect(catalog.default).toBe("ollama-cloud/glm-5.2");
+  });
+
+  it("never defaults to a saved model Pi no longer offers, which it would refuse on every turn", async () => {
+    const home = mkdtempSync(join(tmpdir(), "dusk-pi-stale-default-"));
+    mkdirSync(join(home, ".pi", "agent"), { recursive: true });
+    const saved = (defaultProvider: string, defaultModel: string) => writeFileSync(join(home, ".pi", "agent", "settings.json"), JSON.stringify({ defaultProvider, defaultModel }));
+    const listed = () => fetchPiModels(FAKE_CLI, { PATH: process.env.PATH ?? "", HOME: home });
+    try {
+      saved("anthropic", "signed-out");
+      expect((await listed()).default).toBe("ollama-cloud/glm-5.2");
+      saved("openai", "gpt-4o");
+      expect((await listed()).default).toBe("openai/gpt-4o");
+    } finally {
+      await removeTempDir(home);
+    }
   });
 
   it("keeps an empty catalog when the probe reports no models", async () => {

@@ -21,6 +21,15 @@ describe("installFailureReason", () => {
     expect(installFailureReason(new Error("The download failed its SHA-512 checksum check."))).toBe("checksum");
   });
 
+  it("reads the code npm or an installer only printed, and an AI that does not start", () => {
+    expect(installFailureReason(new Error("npm could not install x on this server.\nnpm error code EPERM\nnpm error syscall rename"))).toBe("permission");
+    expect(installFailureReason(new Error("npm could not install x on this server.\nnpm error code EBUSY"))).toBe("permission");
+    expect(installFailureReason(new Error("npm could not install x on this server.\nnpm error code ENOTFOUND"))).toBe("network");
+    expect(installFailureReason(new Error("npm could not install x on this server.\nnpm error code SELF_SIGNED_CERT_IN_CHAIN"))).toBe("network");
+    expect(installFailureReason(new Error("npm installed x, but `codex` does not start: dyld: Symbol not found"))).toBe("start");
+    expect(installFailureReason(new Error("npm could not install x on this server.\nnpm error code E404"))).toBe("other");
+  });
+
   it("leaves the unknown as other", () => {
     expect(installFailureReason(new Error("something odd"))).toBe("other");
     expect(installFailureReason("text")).toBe("other");

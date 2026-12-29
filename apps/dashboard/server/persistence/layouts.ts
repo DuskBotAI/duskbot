@@ -27,6 +27,7 @@ export const STORE_LAYOUTS: Record<string, StoreLayout> = {
     codes: { collection: "auth_codes", key: byId, expireAt: "expiresAt" },
     devices: { collection: "auth_devices", key: byId, expireAt: "expiresAt" },
     phoneCodes: { collection: "auth_phone_codes", key: row => row.codeHash as string, indexes: [{ keys: { accountId: 1 } }], expireAt: "purgeAt" },
+    adminGrants: { collection: "auth_admin_grants", key: byId, indexes: [{ keys: { tokenHash: 1 }, unique: true }, { keys: { accountId: 1 } }], expireAt: "expiresAt" },
   },
   billing: {
     customers: { collection: "billing_customers", key: row => row.accountId as string },
@@ -42,6 +43,7 @@ export const STORE_LAYOUTS: Record<string, StoreLayout> = {
     refunds: { collection: "billing_refunds", key: byId },
     providerCancels: { collection: "billing_provider_cancels", key: byId },
     duplicates: { collection: "billing_duplicates", key: byId, indexes: byAccount },
+    trialChecks: { collection: "billing_trial_checks", key: byId, indexes: byAccount, expireAt: "expiresAt" },
     teamInvites: { collection: "billing_team_invites", key: byId, indexes: [{ keys: { licenseId: 1 } }, { keys: { tokenHash: 1 }, unique: true }] },
     teamLeaves: { collection: "billing_team_leaves", key: byId, indexes: [{ keys: { doneAt: 1 } }] },
     ledger: { collection: "billing_ledger", key: byId, indexes: [{ keys: { accountId: 1, at: -1 } }, { keys: { at: -1 } }, { keys: { key: 1 }, unique: true }] },

@@ -1,6 +1,7 @@
 package bot.dusk.mobile.ui.chat
 
 import androidx.compose.runtime.Immutable
+import bot.dusk.core.cards.ReplyPart
 import bot.dusk.core.chat.AskCard
 import bot.dusk.core.chat.ChatRows
 import bot.dusk.core.links.LocalPaths
@@ -37,6 +38,8 @@ data class ChatRow(
     val wait: WaitCard? = null,
     /** A step this app doesn't know: what it is. */
     val waiting: String? = null,
+    /** A reply that holds a chat card, in the parts to draw; [text] stays its plain lines, for copying, quoting and reading. */
+    val parts: List<ReplyPart>? = null,
     /** The newest turn ended with no reply. */
     val failed: FailedTurn? = null,
 ) {
@@ -81,6 +84,7 @@ object ChatRowModel {
                 reactions = chips(m, reactor),
                 myReaction = m.reactions?.firstOrNull { it.by == reactor }?.emoji,
                 ask = ask,
+                parts = if (mine || ask != null || step) null else parts(m),
                 wait = if (step) WaitCard.of(m, botName) else null,
                 waiting = if (mine) null else ChatRows.waitingElsewhere(m),
                 failed = m.tool?.takeIf { m.kind == "activity" && ChatRows.failedTurnCause(it.name) != null }?.let { FailedTurn(it.limitResetsAt) },
@@ -88,6 +92,17 @@ object ChatRowModel {
             lastMine = mine
             row
         }.filter { it.text.isNotEmpty() || it.attachments.isNotEmpty() || !it.bubble }.let(::markSessions)
+    }
+
+    /** A reply's cards, read once per message as it is. */
+    private val cards = object : LinkedHashMap<String, List<ReplyPart>?>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<ReplyPart>?>) = size > 200
+    }
+
+    private fun parts(m: WireMessage): List<ReplyPart>? {
+        val written = m.written ?: return null
+        synchronized(cards) { if (written in cards) return cards[written] }
+        return ReplyPart.of(written).also { synchronized(cards) { cards[written] = it } }
     }
 
     private data class BodyKey(val id: String, val text: String?, val attachments: Any?, val card: String?, val mine: Boolean, val ownPending: Boolean)

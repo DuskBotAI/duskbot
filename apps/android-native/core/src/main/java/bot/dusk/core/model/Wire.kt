@@ -279,6 +279,8 @@ data class WireMessage(
     val from: MessageFrom? = null,
     val sender: JsonElement? = null,
     val hasImage: Boolean? = null,
+    /** The reply as its bot wrote it, when that holds a chat card; [text] is then the same reply in plain lines. */
+    val written: String? = null,
     val peerAsk: PeerAsk? = null,
     val roomRequest: RoomRequest? = null,
     val compaction: Compaction? = null,

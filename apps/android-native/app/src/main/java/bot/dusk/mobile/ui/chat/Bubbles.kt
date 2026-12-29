@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -49,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import bot.dusk.core.cards.ReplyPart
 import bot.dusk.core.chat.SendStatus
 import bot.dusk.mobile.R
 import bot.dusk.mobile.ui.shell.PlaceFile
@@ -84,21 +86,33 @@ fun MessageBubble(
     } else {
         Column(modifier) {
             if (row.attachments.isNotEmpty()) AttachmentStrip(row.attachments, onOpenImage, mine = false)
-            if (row.text.isNotEmpty()) {
-                Box(
-                    Modifier
-                        .clip(bubbleShape)
-                        .background(c.botBubble)
-                        .gloss(if (c.dark) 0.03f else 0.16f)
-                        .innerRing(c.ink.copy(alpha = if (c.dark) 0.05f else 0.06f))
-                        .padding(horizontal = ChatDims.bubbleX, vertical = ChatDims.bubbleY),
-                ) {
-                    ReplyMarkdown(row.text, onCopy = onCopyCode)
+            if (row.parts != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(ChatDims.inGroupGap)) {
+                    row.parts.forEach { part ->
+                        when (part) {
+                            is ReplyPart.Words -> BotBubble { ReplyMarkdown(part.markdown, onCopy = onCopyCode) }
+                            is ReplyPart.Drawn -> ChatCardView(part.card, fill, onCopyCode)
+                        }
+                    }
                 }
-            }
+            } else if (row.text.isNotEmpty()) BotBubble { ReplyMarkdown(row.text, onCopy = onCopyCode) }
             if (row.reactions.isNotEmpty()) ReactionChips(row.reactions)
         }
     }
+}
+
+/** The ground a bot's words stand on. */
+@Composable
+internal fun BotBubble(modifier: Modifier = Modifier, padding: PaddingValues = PaddingValues(horizontal = ChatDims.bubbleX, vertical = ChatDims.bubbleY), content: @Composable () -> Unit) {
+    val c = chatColors
+    Box(
+        modifier
+            .clip(bubbleShape)
+            .background(c.botBubble)
+            .gloss(if (c.dark) 0.03f else 0.16f)
+            .innerRing(c.ink.copy(alpha = if (c.dark) 0.05f else 0.06f))
+            .padding(padding),
+    ) { content() }
 }
 
 /** The reactions on a message, under its bubble: each emoji once with how many, the person's own on a deeper ground. */

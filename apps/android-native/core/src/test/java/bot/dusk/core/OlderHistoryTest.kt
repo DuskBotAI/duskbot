@@ -126,13 +126,17 @@ class OlderHistoryTest {
         assertNull("a stop is not a failure", ChatRows.unanswered(listOf(asked, row("x", "bot", "activity", tool = "error: context canceled"))))
     }
 
-    @Test fun aStepOnlyThePersonCanTakeIsNamedWhileItWaits() {
-        fun row(json: String) = ChatRows.waitingElsewhere(DuskJson.decodeFromString(WireMessage.serializer(), """{"id":"m","role":"bot","at":1,$json}"""))
-        assertEquals("Stripe key", row(""""kind":"secret","secret":{"label":"Stripe key","target":"customSecret"}"""))
-        assertNull(row(""""kind":"secret","secret":{"label":"Stripe key","provided":true}"""))
-        assertEquals("Sign in to github.com", row(""""kind":"signin","signIn":{"site":"github.com"}"""))
-        assertEquals("Connect Gmail", row(""""kind":"connector","connector":{"label":"Gmail","status":"required"}"""))
-        assertNull(row(""""kind":"connector","connector":{"label":"Gmail","status":"connected"}"""))
+    @Test fun aStepThisAppCannotDrawIsNamedWhileItWaits() {
+        fun row(json: String) = DuskJson.decodeFromString(WireMessage.serializer(), """{"id":"m","role":"bot","at":1,$json}""")
+        fun named(json: String) = ChatRows.waitingElsewhere(row(json))
+        assertEquals("Future key", named(""""kind":"secret","secret":{"label":"Future key","target":"futureKey"}"""))
+        assertNull(named(""""kind":"secret","secret":{"label":"Future key","target":"futureKey","provided":true}"""))
+        // the ones it draws are cards of their own
+        val drawn = listOf(
+            """"kind":"secret","secret":{"label":"Stripe key","target":"customSecret"}""", """"kind":"signin","signIn":{"site":"github.com"}""",
+            """"kind":"connector","connector":{"label":"Gmail","status":"required"}""",
+        )
+        drawn.forEach { assertNull(named(it)); assertTrue(it, ChatRows.draws(row(it), "b1")) }
     }
 
     @Test fun nothingOfThePersonsGoesOutBeforeTheyAllowIt() = runBlocking {

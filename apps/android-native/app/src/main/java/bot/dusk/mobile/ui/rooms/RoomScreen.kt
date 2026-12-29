@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -372,7 +373,9 @@ fun RoomScreen(dusk: Dusk, groupId: String, threadId: String, onBack: () -> Unit
     var topPx by remember { mutableIntStateOf(0) }
     var bottomPx by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
-    val padding = with(density) { PaddingValues(top = topPx.toDp() + 12.dp, bottom = bottomPx.toDp() + 24.dp) }
+    // the composer is measured above the navigation bar: three buttons take twice the room of the gesture line
+    val navBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val padding = with(density) { PaddingValues(top = topPx.toDp() + 12.dp, bottom = bottomPx.toDp() + navBar + 24.dp) }
 
     // the oldest row in view asks for the page before it
     val nearTop by remember { derivedStateOf { list.layoutInfo.visibleItemsInfo.lastOrNull()?.index?.let { it >= list.layoutInfo.totalItemsCount - 3 } == true } }
@@ -600,7 +603,7 @@ private fun RoomLine(
         if (!row.bubble) CardRow(row, speaker?.name ?: "Your bot", askHooks, onAskAgain = null)
         else MessageBubble(
             row, fill, onOpenImage = {}, onCopyCode = onCopyCode,
-            modifier = Modifier.bubbleWidth(if (row.mine) ChatDims.userMaxInset else ChatDims.bubbleMaxInset)
+            modifier = (if (row.parts != null) Modifier.fillMaxWidth() else Modifier.bubbleWidth(if (row.mine) ChatDims.userMaxInset else ChatDims.bubbleMaxInset))
                 .sendingDim(row.status)
                 .alpha(if (hidden) 0f else 1f)
                 .holdToOpen(enabled = holdable, onHold = onHold),

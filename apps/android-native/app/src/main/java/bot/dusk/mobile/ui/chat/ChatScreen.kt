@@ -1204,7 +1204,7 @@ private fun Transcript(
             if (!row.bubble) CardRow(row, name, askHooks, if (row.key == newestKey && !working) onAskAgain else null, Modifier.entrance(entrance))
             else MessageBubble(
                 row, fill, onOpenImage = onOpenImage, onCopyCode = onCopyCode,
-                modifier = (if (row.mine) userWidth else botWidth)
+                modifier = (if (row.mine) userWidth else if (row.parts != null) Modifier.fillMaxWidth() else botWidth)
                     .replyPull(pull, row.mine)
                     .entrance(entrance)
                     .sendTarget(motion, row.key, sent)

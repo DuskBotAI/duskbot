@@ -56,6 +56,7 @@ export function modelPlace(bot: { modelSelection?: { model?: unknown } } | null 
 /** The engine a turn runs on, as far as the decision reads it. */
 export interface BridgeEngine {
   driverKind: string;
+  openingGreeting?: boolean;
   instanceId?: string;
   config?: unknown;
   environment?: Record<string, string | undefined>;
@@ -326,7 +327,7 @@ export function agentsToolBridgeEnv(
   host?: EngineHost,
 ): { [TOOL_BRIDGE_ENV]: "1" | "0"; [TOOL_BRIDGE_WIDE_ENV]?: "1" } {
   if (agentsToolBridgeRefusal(cfg, bot, engine, env, host) !== null) return { [TOOL_BRIDGE_ENV]: "0" };
-  const wide = engine && CHAT_RUNTIME_DRIVERS.has(engine.driverKind) && modelPlace(bot, engine) === "hosted";
+  const wide = engine && !engine.openingGreeting && CHAT_RUNTIME_DRIVERS.has(engine.driverKind) && modelPlace(bot, engine) === "hosted";
   return { [TOOL_BRIDGE_ENV]: "1", ...(wide ? { [TOOL_BRIDGE_WIDE_ENV]: "1" as const } : {}) };
 }
 

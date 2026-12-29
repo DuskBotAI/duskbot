@@ -9,6 +9,7 @@ import { launchSandbox } from "../scripts/memory-eval/sandbox.ts";
 import { AGENTS_DEFER_ENV } from "./drivers/agents-mcp-env.ts";
 import { agentsToolList } from "./drivers/agents-mcp.ts";
 
+const API_GREETING_BYTES = 76_000;
 const API_FIRST_REQUEST_BYTES = 100_000;
 const DEFERRED_AGENTS_TOOLS_BYTES = 31_500;
 
@@ -27,8 +28,20 @@ it("sends a hosted API model's first request inside its budget, once", async () 
     const calls = recorder.captured.filter((call) => declaredTools(call.body).length > 0);
     expect(calls, "a greeting is one request").toHaveLength(1);
     const size = breakdown(calls[0]!);
-    expect(size.tools.agents?.count, "dusk bot's own tools are listed").toBeGreaterThan(10);
-    expect(size.bytes, `a new chat's first request grew past its budget: ${JSON.stringify(size)}`).toBeLessThanOrEqual(API_FIRST_REQUEST_BYTES);
+    const names = (call: typeof calls[number]) => declaredTools(call.body).map((tool) => tool.function?.name ?? tool.name);
+    expect(names(calls[0]!)).toEqual(expect.arrayContaining(["agents_find_tool", "agents_use_tool", "agents_memory_update", "agents_trigger"]));
+    expect(size.bytes, `a greeting grew past its budget: ${JSON.stringify(size)}`).toBeLessThanOrEqual(API_GREETING_BYTES);
+
+    await api.say(bot.id, bot.threadId, "List my documents");
+    const next = await api.newThread(bot.id);
+    await api.say(bot.id, next, "hi, list my documents");
+    const requests = recorder.captured.filter((call) => declaredTools(call.body).length > 0);
+    expect(requests).toHaveLength(3);
+    for (const task of requests.slice(1)) {
+      expect(names(task)).toContain("agents_list_documents");
+      expect(breakdown(task).tools.agents!.count).toBeGreaterThan(size.tools.agents!.count);
+    }
+    expect(breakdown(requests[2]!).bytes).toBeLessThanOrEqual(API_FIRST_REQUEST_BYTES);
   } finally {
     await box.close();
     recorder.close();

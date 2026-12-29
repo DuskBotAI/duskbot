@@ -29,6 +29,22 @@ First request of a new chat, browser on, 2026-12-28 (Claude Code 2.1.314, Codex
 The figure under a reply (Settings > Advanced) adds up every model call of the turn,
 so a question that needs one tool counts this twice.
 
+### Opening greetings
+
+With the same loopback recorder, the same `hi` and the same engine order, the
+hosted API model now starts with 27 directly listed agents tools instead of 56.
+The other tools are still available through search. An opening task, even one
+starting with "hi", uses the full task list.
+
+| Hosted API request | Before (bytes) | After (bytes) |
+|---|---:|---:|
+| First, browser off | 97,913 | 73,550 |
+| First, browser on | 132,546 | 108,183 |
+| Tenth, browser on | 141,996 | 141,996 |
+
+The system instructions stayed the same size. These are request sizes, not
+billed tokens or a test of which tool a live model would choose.
+
 ## Check that every tool is still reachable
 
 ```sh

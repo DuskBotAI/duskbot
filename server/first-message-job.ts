@@ -18,6 +18,12 @@ const SMALL_TALK = [
 /** orientation, not work: Dusk's follow-up answers these better than a turn would */
 const ORIENTATION = /^(?:help|what can you do|what do you do|who are you|what are you|how does this work|what is this|what now|where do i start)$/;
 
+/** Only a greeting, never a short command, confirmation, attachment tag or request for help. */
+export function onlyGreeting(text: string): boolean {
+  const raw = text.trim();
+  return !raw.startsWith("/") && /^(?:hi+|hiya|hello|hey|heya|yo|howdy|hola|bonjour|olá|hallo|good (?:morning|evening|afternoon)|안녕(?:하세요)?|你好|您好|こんにちは|नमस्ते)(?: (?:there|dusk|dusk bot))?$/.test(words(raw).join(" "));
+}
+
 function words(text: string): string[] {
   return text.toLowerCase().normalize("NFKC")
     // oxlint-disable-next-line no-misleading-character-class -- strips zwj and vs16 one code point at a time

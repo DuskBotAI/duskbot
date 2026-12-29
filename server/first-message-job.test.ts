@@ -1,7 +1,12 @@
 // A person's first line: a job, or only hello (first-message-job.ts)
 import { describe, expect, it } from "vitest";
 
-import { isJob } from "./first-message-job.ts";
+import { isJob, onlyGreeting } from "./first-message-job.ts";
+
+it("reserves the greeting catalog for a hello, not agreement, a command or an orientation question", () => {
+  for (const text of ["Hello Dusk!", "hi 👋", "안녕하세요", "नमस्ते", "hEy there"]) expect(onlyGreeting(text), text).toBe(true);
+  for (const text of ["hi, read", "/hi", "what can you do?", "sure!", "hello, 4", "hi, 予約", "thanks", "hello there, yes"]) expect(onlyGreeting(text), text).toBe(false);
+});
 
 describe("isJob", () => {
   it("is not a job: empty, emoji, greetings, pleasantries, thanks, a bare command or a request for orientation", () => {

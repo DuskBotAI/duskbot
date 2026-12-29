@@ -18,6 +18,12 @@ in short, and only the nine in `RARELY_ASKED_TOOL_NAMES`
 not change: the tools behind `use_tool` are exactly the ones the turn would
 have been listed.
 
+For an opening greeting with no attachments, a hosted chat model uses the same
+short list as a local model. `find_tool` and `use_tool` still reach the rest.
+A task, including one starting with "hi", gets the wide list right away. The
+next message after a greeting gets it too. This does not change which bots
+are eligible for the bridge, the selected model or any permission check.
+
 It is on by default for the API models (the chat runtime's engines in the table
 below) and for a bot on a local model: their providers have no tool search, so the
 whole catalog, about 20,000 tokens, would ride every request.

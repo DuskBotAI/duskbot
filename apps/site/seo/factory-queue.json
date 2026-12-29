@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 128,
+ "ready": 129,
  "pages": [
   {
    "order": 1,
@@ -7183,7 +7183,28 @@
    "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table: fin, zendesk ai agents, hubspot customer agent, salesforce agentforce, gorgias or tidio, and a general assistant that only drafts: how it charges (per resolution, conversation, action, seat), the published number, what counts as \"resolved\" in the maker's own words, where a person takes over. a worked sum for 1,000 conversations a month with the share solved written as an assumption the reader can change. which questions to hand over first and which never (refund disputes, legal threats, health, a cancelled account). a two-week trial in draft-only mode with the numbers to write down. the legal line: air canada had to honour what its chatbot said (moffatt v. air canada, cite the decision or a reliable page). phone support is another page.",
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 178,
+   "page": "/guides/best-ai-for-web-design",
+   "type": "guide",
+   "record": "seo/pages/guide/best-ai-for-web-design.json",
+   "cluster": "ai agents and best lists",
+   "search": "best ai for web design",
+   "volume": 590,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "best ai website builder",
+    "ai for web design",
+    "best ai tool for web design",
+    "ai web design tools",
+    "best free ai website builder"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. answer by what they leave with: a finished hosted site (wix, squarespace, framer, hostinger or durable: read pages), a design file (figma make, google stitch), code you own (v0, lovable, claude, codex). table: price to put it on your own domain, can you export, what is really ai in it, edit by hand or only by prompt, free try. how to avoid the generic look: a copyable brief with real words, real photos, one reference and a ban list. what ai leaves undone: accessibility contrast, page speed, seo titles, form that really sends, privacy notice, with a free way to check each (lighthouse, wave). total first year cost sum for one builder using published prices incl. domain if published. when a template beats ai.",
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 128
+ "written": 129
 }

@@ -162,32 +162,28 @@
      "source": "https://support.claude.com/en/articles/11088861-use-research-on-claude",
      "label": "anthropic: research started on a phone",
      "checked": "2026-12-29",
-     "quote": "When you start research in Claude Mobile, Claude only searches the web and doesn’t use your connectors.",
-     "from": "ai-agent-platforms"
+     "quote": "When you start research in Claude Mobile, Claude only searches the web and doesn’t use your connectors."
     },
     "minimum_age": {
      "value": "at least 18",
      "source": "https://www.anthropic.com/legal/consumer-terms",
      "label": "anthropic: minimum age in the consumer terms of service",
      "checked": "2026-12-29",
-     "quote": "You must be at least 18 years old",
-     "from": "ai-agent-platforms"
+     "quote": "You must be at least 18 years old"
     },
     "research_plan": {
      "value": "a paid plan",
      "source": "https://support.claude.com/en/articles/11088861-use-research-on-claude",
      "label": "anthropic: plans that include claude research",
      "checked": "2026-12-29",
-     "quote": "available for users with paid Claude plans",
-     "from": "ai-agent-platforms"
+     "quote": "available for users with paid Claude plans"
     },
     "pro_annual_rate": {
      "value": "$17 a month if you pay yearly",
      "source": "https://claude.com/pricing",
      "label": "anthropic: claude pro monthly and annual billing",
      "checked": "2026-12-29",
-     "quote": "$17\n\nPer month with annual subscription discount ($200 billed up front). $20 if billed monthly.",
-     "from": "ai-agent-platforms"
+     "quote": "$17\n\nPer month with annual subscription discount ($200 billed up front). $20 if billed monthly."
     }
    }
   },
@@ -359,144 +355,126 @@
      "source": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
      "label": "openai on opentable reservation coverage",
      "checked": "2026-12-29",
-     "quote": "OpenTable reservations are available globally",
-     "from": "ai-booking-agent"
+     "quote": "OpenTable reservations are available globally"
     },
     "resy_yelp_regions": {
      "value": "resy in the us and yelp in the us and canada",
      "source": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
      "label": "openai on resy and yelp reservation coverage",
      "checked": "2026-12-29",
-     "quote": "Resy reservations are available in the United States, and Yelp reservations are available in the United States and Canada.",
-     "from": "ai-booking-agent"
+     "quote": "Resy reservations are available in the United States, and Yelp reservations are available in the United States and Canada."
     },
     "dots_personal": {
      "value": "plus or pro, ages 18 and up in supported regions",
      "source": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot",
      "label": "openai on personal plans and age requirements for dots",
      "checked": "2026-12-29",
-     "quote": "ChatGPT Pro and Plus include dots for users aged 18 and older in supported regions",
-     "from": "is-chatgpt-an-ai-agent"
+     "quote": "ChatGPT Pro and Plus include dots for users aged 18 and older in supported regions"
     },
     "event_task_exclusions": {
      "value": "free and go can't start tasks from app events",
      "source": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
      "label": "openai on which plans exclude event triggers",
      "checked": "2026-12-29",
-     "quote": "Free and Go accounts cannot create event-triggered tasks",
-     "from": "is-chatgpt-an-ai-agent"
+     "quote": "Free and Go accounts cannot create event-triggered tasks"
     },
     "free_research": {
      "value": "limited access to deep research",
      "source": "https://chatgpt.com/pricing/",
      "label": "openai: deep research on the free plan",
      "checked": "2026-12-29",
-     "quote": "Limited deep research",
-     "from": "ai-agent-platforms"
+     "quote": "Limited deep research"
     },
     "minimum_age_by_country": {
      "value": "at least 13 or the minimum age your country requires to consent to using the service",
      "source": "https://openai.com/policies/row-terms-of-use/",
      "label": "openai: minimum age for a personal account",
      "checked": "2026-12-29",
-     "quote": "at least 13 years old or the minimum age required in your country to consent to use the Services",
-     "from": "ai-agent-platforms"
+     "quote": "at least 13 years old or the minimum age required in your country to consent to use the Services"
     },
     "parent_permission": {
      "value": "under 18",
      "source": "https://openai.com/policies/terms-of-use/",
      "label": "openai: when a parent or guardian must give permission",
      "checked": "2026-12-29",
-     "quote": "If you are under 18, you must have your parent or legal guardian’s permission",
-     "from": "ai-agent-platforms"
+     "quote": "If you are under 18, you must have your parent or legal guardian’s permission"
     },
     "project_files": {
      "value": "can't read files uploaded to that project",
      "source": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
      "label": "openai: file access for scheduled tasks in projects",
      "checked": "2026-12-29",
-     "quote": "A task you create in a project can’t access files you uploaded or stored in that project.",
-     "from": "ai-marketing-agent"
+     "quote": "A task you create in a project can’t access files you uploaded or stored in that project."
     },
     "free_task_frequency": {
      "value": "at most once a day per recurring task",
      "source": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
      "label": "openai: recurring task frequency on the free plan",
      "checked": "2026-12-29",
-     "quote": "no more than once per day.",
-     "from": "ai-marketing-agent"
+     "quote": "no more than once per day."
     },
     "free_active_tasks": {
      "value": "up to 3 active tasks",
      "source": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
      "label": "openai: active task limit on the free plan",
      "checked": "2026-12-29",
-     "quote": "Active task limits depend on the plan: 3 for Free and Go",
-     "from": "ai-marketing-agent"
+     "quote": "Active task limits depend on the plan: 3 for Free and Go"
     },
     "free_task_windows": {
      "value": "flexible time windows such as morning or night",
      "source": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
      "label": "openai: scheduling windows on the free plan",
      "checked": "2026-12-29",
-     "quote": "Free tasks use flexible scheduling windows, such as morning, afternoon, or night.",
-     "from": "ai-marketing-agent"
+     "quote": "Free tasks use flexible scheduling windows, such as morning, afternoon, or night."
     },
     "research_availability": {
      "value": "availability depends on your plan and country",
      "source": "https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt",
      "label": "openai: deep research availability by plan and location",
      "checked": "2026-12-29",
-     "quote": "Availability depends on your plan and your country or territory.",
-     "from": "ai-marketing-agent"
+     "quote": "Availability depends on your plan and your country or territory."
     },
     "spreadsheet_upload": {
      "value": "about 50 mb per file",
      "source": "https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",
      "label": "openai: spreadsheet and csv upload size",
      "checked": "2026-12-29",
-     "quote": "CSV files and spreadsheets have a size limit of approximately 50 MB",
-     "from": "best-ai-for-excel"
+     "quote": "CSV files and spreadsheets have a size limit of approximately 50 MB"
     },
     "free_uploads": {
      "value": "3 file uploads a day",
      "source": "https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",
      "label": "openai: file uploads on the free plan",
      "checked": "2026-12-29",
-     "quote": "Free users are limited to 3 file uploads per day.",
-     "from": "best-ai-for-excel"
+     "quote": "Free users are limited to 3 file uploads per day."
     },
     "free_images": {
      "value": "limited image creation",
      "source": "https://chatgpt.com/pricing/",
      "label": "openai on image creation with chatgpt free",
      "checked": "2026-12-29",
-     "quote": "Limited image creation",
-     "from": "ai-design-agent"
+     "quote": "Limited image creation"
     },
     "student_codex_credit": {
      "value": "$100 in credits for codex",
      "source": "https://developers.openai.com/community/students",
      "label": "openai: codex credits for university students",
      "checked": "2026-12-29",
-     "quote": "$100 in ChatGPT credits to use in Codex",
-     "from": "best-ai-for-students"
+     "quote": "$100 in ChatGPT credits to use in Codex"
     },
     "student_credit_expiry": {
      "value": "12 months after the grant date",
      "source": "https://developers.openai.com/community/students",
      "label": "openai: when student credits expire",
      "checked": "2026-12-29",
-     "quote": "expire 12 months after the grant date",
-     "from": "best-ai-for-students"
+     "quote": "expire 12 months after the grant date"
     },
     "student_plus_closed": {
      "value": "31 october 2026",
      "source": "https://help.openai.com/en/articles/20001493-chatgpt-back-to-school-offer-for-students",
      "label": "openai: end of the us back-to-school offer",
      "checked": "2026-12-29",
-     "quote": "The public offer closed on October 31, 2026.",
-     "from": "best-ai-for-students"
+     "quote": "The public offer closed on October 31, 2026."
     }
    }
   },
@@ -655,96 +633,84 @@
      "source": "https://support.google.com/gemini/answer/17094507?hl=en",
      "label": "google on the minimum age for gemini tasks",
      "checked": "2026-12-29",
-     "quote": "Be 18 or over.",
-     "from": "autonomous-ai-agent"
+     "quote": "Be 18 or over."
     },
     "task_exclusions": {
      "value": "the european economic area, nigeria, switzerland and the uk",
      "source": "https://support.google.com/gemini/answer/17094507?hl=en",
      "label": "google on where gemini tasks are unavailable",
      "checked": "2026-12-29",
-     "quote": "Available everywhere Gemini Apps are supported, except in the European Economic Area, Nigeria, Switzerland, and the United Kingdom.",
-     "from": "autonomous-ai-agent"
+     "quote": "Available everywhere Gemini Apps are supported, except in the European Economic Area, Nigeria, Switzerland, and the United Kingdom."
     },
     "opentable_users": {
      "value": "18 or older in the uk or us",
      "source": "https://support.google.com/gemini/answer/17090712?hl=en",
      "label": "google on who can connect opentable to gemini",
      "checked": "2026-12-29",
-     "quote": "Be 18 or over and in the UK or US.",
-     "from": "ai-booking-agent"
+     "quote": "Be 18 or over and in the UK or US."
     },
     "purchase_users": {
      "value": "18 or older in the us",
      "source": "https://support.google.com/gemini/answer/18891937?hl=en",
      "label": "google on who can give gemini a purchase task",
      "checked": "2026-12-29",
-     "quote": "Be 18 or over and in the US.",
-     "from": "ai-booking-agent"
+     "quote": "Be 18 or over and in the US."
     },
     "purchase_budget": {
      "value": "$1,000",
      "source": "https://support.google.com/gemini/answer/18891937?hl=en",
      "label": "google on the maximum budget for a gemini purchase task",
      "checked": "2026-12-29",
-     "quote": "Your max budget, up to $1000.",
-     "from": "ai-booking-agent"
+     "quote": "Your max budget, up to $1000."
     },
     "us_account_age": {
      "value": "13",
      "source": "https://support.google.com/gemini/answer/13278668?hl=en",
      "label": "google: minimum age for a personal account on the gemini web app",
      "checked": "2026-12-29",
-     "quote": "You must be 13 (or the applicable age in your country) or over to use Gemini with a personal or school Google Account",
-     "from": "best-ai-for-students"
+     "quote": "You must be 13 (or the applicable age in your country) or over to use Gemini with a personal or school Google Account"
     },
     "student_age": {
      "value": "18 or older",
      "source": "https://one.google.com/offer/studentoffer8?g1_landing_page=0&hl=en",
      "label": "google one: minimum age for the student offer",
      "checked": "2026-12-29",
-     "quote": "Be 18 years of age or older",
-     "from": "best-ai-for-students"
+     "quote": "Be 18 years of age or older"
     },
     "student_us_offer": {
      "value": "1 year of google ai pro at no charge",
      "source": "https://gemini.google/us/students/?hl=en",
      "label": "google: us college student plan",
      "checked": "2026-12-29",
-     "quote": "Claim your free 1-year Google AI Pro student plan today.",
-     "from": "best-ai-for-students"
+     "quote": "Claim your free 1-year Google AI Pro student plan today."
     },
     "student_deadline": {
      "value": "31 december 2026",
      "source": "https://one.google.com/offer/studentoffer8?g1_landing_page=0&hl=en",
      "label": "google one: student offer redemption deadline",
      "checked": "2026-12-29",
-     "quote": "Offer expires and must be redeemed by December 31, 2026.",
-     "from": "best-ai-for-students"
+     "quote": "Offer expires and must be redeemed by December 31, 2026."
     },
     "student_us_renewal": {
      "value": "$19.99 a month",
      "source": "https://gemini.google/us/students/?hl=en",
      "label": "google: us student plan renewal price",
      "checked": "2026-12-29",
-     "quote": "automatically charge $19.99/month after the trial ends.",
-     "from": "best-ai-for-students"
+     "quote": "automatically charge $19.99/month after the trial ends."
     },
     "student_plus_offer": {
      "value": "1 year of google ai plus at no charge",
      "source": "https://blog.google/innovation-and-ai/products/gemini-app/student-offer-google-ai/",
      "label": "google: student plans outside the us",
      "checked": "2026-12-29",
-     "quote": "one year of Google AI Plus, free of charge.",
-     "from": "best-ai-for-students"
+     "quote": "one year of Google AI Plus, free of charge."
     },
     "student_plus_renewal": {
      "value": "$4.99 a month or the local equivalent",
      "source": "https://blog.google/innovation-and-ai/products/gemini-app/student-offer-google-ai/",
      "label": "google: international student plus renewal price",
      "checked": "2026-12-29",
-     "quote": "$4.99/month or local currency equivalent after the trial ends.",
-     "from": "best-ai-for-students"
+     "quote": "$4.99/month or local currency equivalent after the trial ends."
     }
    }
   },
@@ -1199,32 +1165,28 @@
      "source": "https://www.perplexity.ai/help-center/en/articles/12590157-what-is-education-pro",
      "label": "perplexity: education pro monthly price",
      "checked": "2026-12-29",
-     "quote": "Education Pro costs $10/month",
-     "from": "best-ai-for-students"
+     "quote": "Education Pro costs $10/month"
     },
     "minimum_age_december": {
      "value": "13, with a parent or guardian agreeing for minors",
      "source": "https://www.perplexity.ai/it/hub/legal/terms-of-service-prior-2026-01-23",
      "label": "perplexity: age rule in the terms in force in december, section 1.2",
      "checked": "2026-12-29",
-     "quote": "abbiano almeno 13 anni, possono utilizzare i Servizi solo se il genitore o il tutore del minore accetta i presenti Termini",
-     "from": "best-ai-for-students"
+     "quote": "abbiano almeno 13 anni, possono utilizzare i Servizi solo se il genitore o il tutore del minore accetta i presenti Termini"
     },
     "age_change": {
      "value": "1 january 2027",
      "source": "https://www.perplexity.ai/en-GB/hub/legal/terms-of-service",
      "label": "perplexity: effective date of the new terms",
      "checked": "2026-12-29",
-     "quote": "Effective: January 1, 2027",
-     "from": "best-ai-for-students"
+     "quote": "Effective: January 1, 2027"
     },
     "minimum_age_january": {
      "value": "at least 18 and legally an adult where you live",
      "source": "https://www.perplexity.ai/en-GB/hub/legal/terms-of-service",
      "label": "perplexity: new eligibility rule, section 1.1",
      "checked": "2026-12-29",
-     "quote": "You must be at least 18 years old and legally an adult under the laws where you live",
-     "from": "best-ai-for-students"
+     "quote": "You must be at least 18 years old and legally an adult under the laws where you live"
     }
    }
   },
@@ -1534,16 +1496,14 @@
      "source": "https://www.kimi.ai/resources/kimi-k3-2-flash-pricing",
      "label": "kimi's international plan limits for simultaneous swarm subtasks",
      "checked": "2026-12-29",
-     "quote": "Swarm (concurrent subtasks)  | /  | 2  | 4  | 8  | 8",
-     "from": "ai-agent-swarms"
+     "quote": "Swarm (concurrent subtasks)  | /  | 2  | 4  | 8  | 8"
     },
     "swarm_capacity": {
      "value": "300",
      "source": "https://www.kimi.ai/help/agent/agent-swarm",
      "label": "kimi's published maximum subagent count for the swarm architecture",
      "checked": "2026-12-29",
-     "quote": "Up to 300 sub-agents working simultaneously",
-     "from": "ai-agent-swarms"
+     "quote": "Up to 300 sub-agents working simultaneously"
     }
    }
   },
@@ -2283,48 +2243,42 @@
      "source": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
      "label": "google: gemini notebook without an ai plan",
      "checked": "2026-12-29",
-     "quote": "Sign up at no charge by using your gmail account.",
-     "from": "best-ai-for-powerpoint"
+     "quote": "Sign up at no charge by using your gmail account."
     },
     "slide_age": {
      "value": "over 18",
      "source": "https://support.google.com/gemininotebook/answer/16757456?hl=en",
      "label": "google: age requirement for notebook slide decks",
      "checked": "2026-12-29",
-     "quote": "this feature is only available to over 18 users.",
-     "from": "best-ai-for-powerpoint"
+     "quote": "this feature is only available to over 18 users."
     },
     "usage_window": {
      "value": "5-hour and weekly limits",
      "source": "https://support.google.com/gemininotebook/answer/17670842",
      "label": "google: gemini notebook usage and resets",
      "checked": "2026-12-29",
-     "quote": "the quota refreshes every 5 hours until you reach your weekly limit",
-     "from": "best-ai-for-powerpoint"
+     "quote": "the quota refreshes every 5 hours until you reach your weekly limit"
     },
     "free_sources": {
      "value": "up to 50 sources per notebook, excluding notes",
      "source": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
      "label": "gemini notebook: source allowance on the free plan",
      "checked": "2026-12-29",
-     "quote": "All sources except notes 50/notebook",
-     "from": "best-ai-for-students"
+     "quote": "All sources except notes 50/notebook"
     },
     "plus_sources": {
      "value": "100 sources per notebook",
      "source": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
      "label": "gemini notebook: google ai plus source allowance excluding notes",
      "checked": "2026-12-29",
-     "quote": "100/notebook",
-     "from": "best-ai-for-students"
+     "quote": "100/notebook"
     },
     "pro_sources": {
      "value": "300 sources per notebook",
      "source": "https://support.google.com/gemininotebook/answer/16213268?hl=en",
      "label": "gemini notebook: google ai pro source allowance excluding notes",
      "checked": "2026-12-29",
-     "quote": "300/notebook",
-     "from": "best-ai-for-students"
+     "quote": "300/notebook"
     }
    },
    "note": "notebooklm was renamed gemini notebook in july 2026; same product, existing notebooks kept"
@@ -2484,56 +2438,49 @@
      "source": "https://www.microsoft.com/licensing/guidance/Microsoft-Copilot-Studio",
      "label": "microsoft copilot studio pay-as-you-go pricing",
      "checked": "2026-12-29",
-     "quote": "Pricing: $0.01/Copilot Credit",
-     "from": "enterprise-ai-agent"
+     "quote": "Pricing: $0.01/Copilot Credit"
     },
     "trial": {
      "value": "build and test only",
      "source": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions",
      "label": "copilot studio trial publishing restriction",
      "checked": "2026-12-29",
-     "quote": "you can't publish the agent.",
-     "from": "no-code-ai-agent-builder"
+     "quote": "you can't publish the agent."
     },
     "teams_connectors": {
      "value": "no power platform connectors",
      "source": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions",
      "label": "copilot studio for teams connector restriction",
      "checked": "2026-12-29",
-     "quote": "Power Platform connectors  | Not available",
-     "from": "no-code-ai-agent-builder"
+     "quote": "Power Platform connectors  | Not available"
     },
     "payg": {
      "value": "$0.01 per credit",
      "source": "https://learn.microsoft.com/en-us/power-platform/admin/pay-as-you-go-meters",
      "label": "microsoft copilot studio pay-as-you-go rate",
      "checked": "2026-12-29",
-     "quote": "$0.01 per credit",
-     "from": "no-code-ai-agent-builder"
+     "quote": "$0.01 per credit"
     },
     "answer": {
      "value": "2 copilot credits",
      "source": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-messages-management",
      "label": "copilot studio metered generative answer",
      "checked": "2026-12-29",
-     "quote": "2 Copilot Credits",
-     "from": "no-code-ai-agent-builder"
+     "quote": "2 Copilot Credits"
     },
     "action": {
      "value": "5 copilot credits",
      "source": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-messages-management",
      "label": "copilot studio metered agent action",
      "checked": "2026-12-29",
-     "quote": "5 Copilot Credits",
-     "from": "no-code-ai-agent-builder"
+     "quote": "5 Copilot Credits"
     },
     "external_plan": {
      "value": "a standalone copilot studio plan",
      "source": "https://www.microsoft.com/en-us/copilot/pricing/copilot-studio",
      "label": "microsoft: publishing agents outside your organization",
      "checked": "2026-12-29",
-     "quote": "To publish or share agents to outside channels, choose a standalone Copilot Studio plan.",
-     "from": "ai-agent-platforms"
+     "quote": "To publish or share agents to outside channels, choose a standalone Copilot Studio plan."
     }
    }
   },
@@ -2547,48 +2494,42 @@
      "source": "https://www.salesforce.com/agentforce/pricing/",
      "label": "salesforce flex credit list price",
      "checked": "2026-12-29",
-     "quote": "Flex Credits $ 500 per 100k Credits",
-     "from": "enterprise-ai-agent"
+     "quote": "Flex Credits $ 500 per 100k Credits"
     },
     "action_credits": {
      "value": "20 flex credits",
      "source": "https://www.salesforce.com/agentforce/pricing/",
      "label": "salesforce standard agentforce action",
      "checked": "2026-12-29",
-     "quote": "Agentforce actions are 20 Flex Credits",
-     "from": "enterprise-ai-agent"
+     "quote": "Agentforce actions are 20 Flex Credits"
     },
     "conversation_price": {
      "value": "$2 per conversation",
      "source": "https://www.salesforce.com/agentforce/pricing/",
      "label": "salesforce customer-facing conversation pricing",
      "checked": "2026-12-29",
-     "quote": "Conversations $ 2 per conversation",
-     "from": "enterprise-ai-agent"
+     "quote": "Conversations $ 2 per conversation"
     },
     "user_license": {
      "value": "$5 per user per month",
      "source": "https://www.salesforce.com/agentforce/pricing/",
      "label": "salesforce agentforce user licence with metered flex credits",
      "checked": "2026-12-29",
-     "quote": "Agentforce User License $ 5 user/month",
-     "from": "enterprise-ai-agent"
+     "quote": "Agentforce User License $ 5 user/month"
     },
     "employee_addon": {
      "value": "$150 per user per month",
      "source": "https://www.salesforce.com/agentforce/pricing/",
      "label": "salesforce agentforce add-ons for unmetered employee use",
      "checked": "2026-12-29",
-     "quote": "Agentforce add-ons $ 150 user/month",
-     "from": "enterprise-ai-agent"
+     "quote": "Agentforce add-ons $ 150 user/month"
     },
     "billing_mix": {
      "value": "you can't combine conversations and flex credits in the same salesforce organization",
      "source": "https://www.salesforce.com/agentforce/pricing/",
      "label": "salesforce: choosing between conversations and flex credits",
      "checked": "2026-12-29",
-     "quote": "Flex Credits and Conversations will not be supported in the same org.",
-     "from": "ai-agent-platforms"
+     "quote": "Flex Credits and Conversations will not be supported in the same org."
     }
    }
   },
@@ -2602,56 +2543,49 @@
      "source": "https://help.make.com/cancel-your-subscription",
      "label": "make free monthly credit allowance",
      "checked": "2026-12-29",
-     "quote": "the standard free subscription (i.e., 1,000 credits per month)",
-     "from": "no-code-ai-agent-builder"
+     "quote": "the standard free subscription (i.e., 1,000 credits per month)"
     },
     "free_interval": {
      "value": "15 minutes",
      "source": "https://academy-content.make.com/courses/make-foundation-operations-credits/05-using-credits-effectively-in-scenarios/",
      "label": "make free minimum scheduling interval",
      "checked": "2026-12-29",
-     "quote": "The minimum interval a scenario can be scheduled for on a free plan is 15 minutes",
-     "from": "no-code-ai-agent-builder"
+     "quote": "The minimum interval a scenario can be scheduled for on a free plan is 15 minutes"
     },
     "operation": {
      "value": "1 credit per operation",
      "source": "https://help.make.com/credit-usage-for-ai-agents",
      "label": "make agent operation charge before tokens",
      "checked": "2026-12-29",
-     "quote": "1 credit per operation",
-     "from": "no-code-ai-agent-builder"
+     "quote": "1 credit per operation"
     },
     "core": {
      "value": "$11 a month for 10,000 credits, billed yearly",
      "source": "https://www.make.com/blog/best-ai-agent-platforms",
      "label": "make core monthly price and credit allowance with annual billing",
      "checked": "2026-12-29",
-     "quote": "Core costs $11 per month, Pro $20, and Teams $36 for 10,000 credits on annual billing",
-     "from": "no-code-ai-agent-builder"
+     "quote": "Core costs $11 per month, Pro $20, and Teams $36 for 10,000 credits on annual billing"
     },
     "free_plan": {
      "value": "1,000 credits a month for $0",
      "source": "https://www.make.com/pricing",
      "label": "make: free plan price and monthly credits",
      "checked": "2026-12-29",
-     "quote": "1,000 credits/month",
-     "from": "ai-agent-platforms"
+     "quote": "1,000 credits/month"
     },
     "free_active_scenarios": {
      "value": "2 active scenarios",
      "source": "https://www.make.com/pricing",
      "label": "make: active scenario limit on the free plan",
      "checked": "2026-12-29",
-     "quote": "Maximum number of scenarios that can be active and running at one time.\n\n2",
-     "from": "ai-agent-platforms"
+     "quote": "Maximum number of scenarios that can be active and running at one time.\n\n2"
     },
     "empty_poll": {
      "value": "1 credit per empty poll",
      "source": "https://academy-content.make.com/courses/make-foundation-operations-credits/05-using-credits-effectively-in-scenarios/",
      "label": "make academy: credit use in its empty polling example",
      "checked": "2026-12-29",
-     "quote": "There were no forms to process, but the scenario still consumes one credit.",
-     "from": "ai-agent-platforms"
+     "quote": "There were no forms to process, but the scenario still consumes one credit."
     }
    }
   },
@@ -2665,40 +2599,35 @@
      "source": "https://developers.openai.com/api/docs/models/gpt-5.4-mini.md",
      "label": "openai's standard price per million uncached input tokens for gpt-5.4 mini",
      "checked": "2026-12-29",
-     "quote": "| Input | $0.75 | 1M tokens |",
-     "from": "ai-agent-swarms"
+     "quote": "| Input | $0.75 | 1M tokens |"
     },
     "mini_output": {
      "value": "$4.50",
      "source": "https://developers.openai.com/api/docs/models/gpt-5.4-mini.md",
      "label": "openai's standard price per million output tokens for gpt-5.4 mini",
      "checked": "2026-12-29",
-     "quote": "| Output | $4.5 | 1M tokens |",
-     "from": "ai-agent-swarms"
+     "quote": "| Output | $4.5 | 1M tokens |"
     },
     "reader_model": {
      "value": "gpt-5.4-mini",
      "source": "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
      "label": "openai: model id and function calling support",
      "checked": "2026-12-29",
-     "quote": "gpt-5.4-mini",
-     "from": "how-to-build-an-ai-agent"
+     "quote": "gpt-5.4-mini"
     },
     "python_min": {
      "value": "python 3.10 or later",
      "source": "https://github.com/openai/openai-python",
      "label": "openai: python sdk requirements",
      "checked": "2026-12-29",
-     "quote": "from any Python 3.10+ application",
-     "from": "how-to-build-an-ai-agent"
+     "quote": "from any Python 3.10+ application"
     },
     "reader_free_tier": {
      "value": "not supported on the free api tier",
      "source": "https://developers.openai.com/api/docs/models/gpt-5.4-mini.md",
      "label": "openai: free api tier availability for gpt-5.4-mini",
      "checked": "2026-12-29",
-     "quote": "Free | Not supported",
-     "from": "how-to-build-an-ai-agent"
+     "quote": "Free | Not supported"
     }
    }
   },
@@ -2712,24 +2641,21 @@
      "source": "https://docs.grok.com/grok-bot/approvals-security-and-privacy",
      "label": "grok bot approvals for background work",
      "checked": "2026-12-29",
-     "quote": "When a routine, an incoming message, or other background work raised the card, it expires after 30 minutes.",
-     "from": "autonomous-ai-agent"
+     "quote": "When a routine, an incoming message, or other background work raised the card, it expires after 30 minutes."
     },
     "subscription_plans": {
      "value": "premium, super and ultra",
      "source": "https://docs.grok.com/grok-bot/faq",
      "label": "grok bot access on the x subscription",
      "checked": "2026-12-29",
-     "quote": "Grok Bot is included on Premium, Super, and Ultra",
-     "from": "ai-booking-agent"
+     "quote": "Grok Bot is included on Premium, Super, and Ultra"
     },
     "calling_availability": {
      "value": "some countries",
      "source": "https://docs.grok.com/grok-bot/chat-and-collaboration",
      "label": "grok bot availability for calls to businesses",
      "checked": "2026-12-29",
-     "quote": "Phone calls are available in some countries",
-     "from": "ai-booking-agent"
+     "quote": "Phone calls are available in some countries"
     }
    }
   },
@@ -2743,32 +2669,28 @@
      "source": "https://github.com/anomalyco/opencode/releases/tag/v2.6.7",
      "label": "opencode release on github",
      "checked": "2026-12-29",
-     "quote": "released this 22 Dec 10:06",
-     "from": "open-source-ai-coding-agent"
+     "quote": "released this 22 Dec 10:06"
     },
     "free_example": {
      "value": "big pickle, for a limited time",
      "source": "https://opencode.ai/docs/console/models/",
      "label": "opencode on the availability of big pickle",
      "checked": "2026-12-29",
-     "quote": "Big Pickle is a stealth model that’s free on OpenCode for a limited time.",
-     "from": "best-free-ai-for-coding"
+     "quote": "Big Pickle is a stealth model that’s free on OpenCode for a limited time."
     },
     "go_price": {
      "value": "$10 a month",
      "source": "https://opencode.ai/docs/console/go/",
      "label": "opencode go monthly subscription",
      "checked": "2026-12-29",
-     "quote": "Go  | $10/month  | Lower-cost access to the models below",
-     "from": "best-ai-for-programming"
+     "quote": "Go  | $10/month  | Lower-cost access to the models below"
     },
     "go_windows": {
      "value": "5-hour, weekly and monthly limits",
      "source": "https://opencode.ai/docs/console/go/",
      "label": "opencode go usage periods",
      "checked": "2026-12-29",
-     "quote": "`rolling` for the 5-hour limit, `weekly`, and `monthly`",
-     "from": "best-ai-for-programming"
+     "quote": "`rolling` for the 5-hour limit, `weekly`, and `monthly`"
     }
    }
   },
@@ -2782,24 +2704,21 @@
      "source": "https://github.com/openai/codex/releases/tag/rust-v0.180.0",
      "label": "openai codex cli release on github",
      "checked": "2026-12-29",
-     "quote": "released this 23 Dec 01:47",
-     "from": "open-source-ai-coding-agent"
+     "quote": "released this 23 Dec 01:47"
     },
     "free_model": {
      "value": "gpt-6 luna at standard speed, subject to rollout",
      "source": "https://learn.chatgpt.com/docs/pricing",
      "label": "openai on the desktop model for chatgpt free",
      "checked": "2026-12-29",
-     "quote": "GPT-6 Luna at Standard speed in the desktop app, subject to rollout",
-     "from": "best-free-ai-for-coding"
+     "quote": "GPT-6 Luna at Standard speed in the desktop app, subject to rollout"
     },
     "plus_windows": {
      "value": "5-hour and weekly limits",
      "source": "https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-chatgpt-and-codex",
      "label": "openai on the usage periods that apply to codex on plus",
      "checked": "2026-12-29",
-     "quote": "On Plus and Business Standard, you need usage left in both the five-hour and weekly periods.",
-     "from": "best-ai-for-programming"
+     "quote": "On Plus and Business Standard, you need usage left in both the five-hour and weekly periods."
     }
    }
   },
@@ -2813,32 +2732,28 @@
      "source": "https://github.com/Kilo-Org/kilocode/releases/tag/v7.11.3",
      "label": "kilo code vs code and cli release",
      "checked": "2026-12-29",
-     "quote": "released this 23 Dec 19:23",
-     "from": "open-source-ai-coding-agent"
+     "quote": "released this 23 Dec 19:23"
     },
     "jetbrains_release": {
      "value": "v7.2.1, 28 dec 2026",
      "source": "https://github.com/Kilo-Org/kilocode/releases/tag/jetbrains/v7.2.1",
      "label": "kilo code jetbrains plugin release",
      "checked": "2026-12-29",
-     "quote": "released this 28 Dec 14:39",
-     "from": "open-source-ai-coding-agent"
+     "quote": "released this 28 Dec 14:39"
     },
     "free_limits": {
      "value": "limits vary by provider",
      "source": "https://kilo.ai/docs/getting-started/using-kilo-for-free",
      "label": "kilo on rate limits for free models",
      "checked": "2026-12-29",
-     "quote": "Some free models may be rate limited by the upstream provider.",
-     "from": "best-free-ai-for-coding"
+     "quote": "Some free models may be rate limited by the upstream provider."
     },
     "minimum_age": {
      "value": "18 or the age of majority where you live, whichever is higher",
      "source": "https://kilo.ai/terms",
      "label": "kilo on account eligibility",
      "checked": "2026-12-29",
-     "quote": "at least 18 years old or the age of majority in your jurisdiction, whichever is higher",
-     "from": "best-free-ai-for-coding"
+     "quote": "at least 18 years old or the age of majority in your jurisdiction, whichever is higher"
     }
    }
   },
@@ -2852,40 +2767,35 @@
      "source": "https://docs.ollama.com/context-length",
      "label": "ollama's recommended context length for coding",
      "checked": "2026-12-29",
-     "quote": "Tasks which require large context like web search, agents, and coding tools should be set to at least 64000 tokens.",
-     "from": "open-source-ai-coding-agent"
+     "quote": "Tasks which require large context like web search, agents, and coding tools should be set to at least 64000 tokens."
     },
     "codegemma_download": {
      "value": "5.0 gb",
      "source": "https://ollama.com/library/codegemma",
      "label": "ollama on the default codegemma download size",
      "checked": "2026-12-29",
-     "quote": "codegemma:latest 5.0GB",
-     "from": "best-free-ai-for-coding"
+     "quote": "codegemma:latest 5.0GB"
     },
     "codegemma_context": {
      "value": "8k context window",
      "source": "https://ollama.com/library/codegemma",
      "label": "ollama on codegemma's context window",
      "checked": "2026-12-29",
-     "quote": "8K context window",
-     "from": "best-free-ai-for-coding"
+     "quote": "8K context window"
     },
     "codegemma_updated": {
      "value": "two years ago",
      "source": "https://ollama.com/library/codegemma",
      "label": "ollama on when it last updated codegemma",
      "checked": "2026-12-29",
-     "quote": "8K context window · Text · 2 years ago",
-     "from": "best-free-ai-for-coding"
+     "quote": "8K context window · Text · 2 years ago"
     },
     "minimum_age": {
      "value": "18 or older",
      "source": "https://ollama.com/terms",
      "label": "ollama on eligibility to use its services",
      "checked": "2026-12-29",
-     "quote": "You must be at least 18 years old to use our services.",
-     "from": "best-free-ai-for-coding"
+     "quote": "You must be at least 18 years old to use our services."
     }
    }
   },
@@ -2899,120 +2809,105 @@
      "source": "https://www.retellai.com/pricing",
      "label": "retell voice agent price range",
      "checked": "2026-12-29",
-     "quote": "$0.07 to $0.44 per minute",
-     "from": "retell-ai-voice-agent"
+     "quote": "$0.07 to $0.44 per minute"
     },
     "us_example": {
      "value": "$0.125",
      "source": "https://www.retellai.com/learn/how-to-calculate-the-monthly-cost-of-running-an-ai-voice-agent",
      "label": "retell's tell-1 example with us telephony and a knowledge base",
      "checked": "2026-12-29",
-     "quote": "lowers the per-minute rate to $0.125",
-     "from": "retell-ai-voice-agent"
+     "quote": "lowers the per-minute rate to $0.125"
     },
     "voice_infra": {
      "value": "$0.055",
      "source": "https://www.retellai.com/pricing-calculator",
      "label": "retell voice infrastructure per minute",
      "checked": "2026-12-29",
-     "quote": "Retell Voice Infra$0.055/min",
-     "from": "retell-ai-voice-agent"
+     "quote": "Retell Voice Infra$0.055/min"
     },
     "tell_1": {
      "value": "$0.035",
      "source": "https://www.retellai.com/pricing-calculator",
      "label": "retell tell-1 model per minute",
      "checked": "2026-12-29",
-     "quote": "Tell-1$0.035/min",
-     "from": "retell-ai-voice-agent"
+     "quote": "Tell-1$0.035/min"
     },
     "platform_voice": {
      "value": "$0.015",
      "source": "https://www.retellai.com/pricing-calculator",
      "label": "retell platform voice per minute",
      "checked": "2026-12-29",
-     "quote": "Text to speech (Retell Platform)$0.015/min",
-     "from": "retell-ai-voice-agent"
+     "quote": "Text to speech (Retell Platform)$0.015/min"
     },
     "us_telephony": {
      "value": "$0.015",
      "source": "https://www.retellai.com/pricing-calculator",
      "label": "retell standard us telephony per minute",
      "checked": "2026-12-29",
-     "quote": "Retell Twilio/Telnyx (US)$0.015/min",
-     "from": "retell-ai-voice-agent"
+     "quote": "Retell Twilio/Telnyx (US)$0.015/min"
     },
     "knowledge_usage": {
      "value": "$0.005",
      "source": "https://www.retellai.com/pricing-calculator",
      "label": "retell knowledge base usage per minute",
      "checked": "2026-12-29",
-     "quote": "Knowledge Base (usage)+$0.005/min",
-     "from": "retell-ai-voice-agent"
+     "quote": "Knowledge Base (usage)+$0.005/min"
     },
     "number_month": {
      "value": "$2",
      "source": "https://docs.retellai.com/deploy/purchase-number",
      "label": "retell standard us phone number rental",
      "checked": "2026-12-29",
-     "quote": "US numbers: $2/month",
-     "from": "retell-ai-voice-agent"
+     "quote": "US numbers: $2/month"
     },
     "trial_credit": {
      "value": "$10 in free trial credits",
      "source": "https://docs.retellai.com/accounts/billing",
      "label": "retell signup credit",
      "checked": "2026-12-29",
-     "quote": "New accounts start with $10 in free trial credits",
-     "from": "retell-ai-voice-agent"
+     "quote": "New accounts start with $10 in free trial credits"
     },
     "concurrency": {
      "value": "20 simultaneous calls",
      "source": "https://docs.retellai.com/deploy/concurrency",
      "label": "retell default pay-as-you-go workspace capacity",
      "checked": "2026-12-29",
-     "quote": "Pay-As-You-Go workspaces are allocated a quota of 20 concurrent calls by default.",
-     "from": "retell-ai-voice-agent"
+     "quote": "Pay-As-You-Go workspaces are allocated a quota of 20 concurrent calls by default."
     },
     "extra_concurrency": {
      "value": "$8 a month per extra slot",
      "source": "https://www.retellai.com/pricing",
      "label": "retell additional concurrent call capacity",
      "checked": "2026-12-29",
-     "quote": "Additional capacity is $8 per concurrent call per month.",
-     "from": "retell-ai-voice-agent"
+     "quote": "Additional capacity is $8 per concurrent call per month."
     },
     "prompt_threshold": {
      "value": "4,000 tokens",
      "source": "https://docs.retellai.com/accounts/billing-exceptions",
      "label": "retell prompt length threshold for higher charges",
      "checked": "2026-12-29",
-     "quote": "more than 4,000 LLM tokens in its prompt",
-     "from": "retell-ai-voice-agent"
+     "quote": "more than 4,000 LLM tokens in its prompt"
     },
     "short_call_minimum": {
      "value": "10 seconds",
      "source": "https://docs.retellai.com/accounts/billing-exceptions",
      "label": "retell minimum duration for dynamic opening messages",
      "checked": "2026-12-29",
-     "quote": "Retell bills a minimum duration of 10 seconds.",
-     "from": "retell-ai-voice-agent"
+     "quote": "Retell bills a minimum duration of 10 seconds."
     },
     "number_countries": {
      "value": "the us and canada",
      "source": "https://docs.retellai.com/get-started/quick-start",
      "label": "countries where retell sells managed numbers",
      "checked": "2026-12-29",
-     "quote": "Retell-managed numbers are US and Canada only",
-     "from": "retell-ai-voice-agent"
+     "quote": "Retell-managed numbers are US and Canada only"
     },
     "chat_mini": {
      "value": "$0.0075 per reply with gpt 5.4 mini",
      "source": "https://www.retellai.com/pricing",
      "label": "retell chat model rate before add-ons",
      "checked": "2026-12-29",
-     "quote": "GPT 5.4 mini$0.024/min, $0.0075/msg chat",
-     "from": "ai-booking-agent"
+     "quote": "GPT 5.4 mini$0.024/min, $0.0075/msg chat"
     }
    }
   },
@@ -3026,8 +2921,7 @@
      "source": "https://vapi.ai/pricing",
      "label": "vapi prepaid hosting rate",
      "checked": "2026-12-29",
-     "quote": "Pre-paid, $0.05/min Vapi hosting.",
-     "from": "retell-ai-voice-agent"
+     "quote": "Pre-paid, $0.05/min Vapi hosting."
     }
    }
   },
@@ -3041,8 +2935,7 @@
      "source": "https://www.bland.ai/pricing",
      "label": "bland start talk time rate",
      "checked": "2026-12-29",
-     "quote": "$0.14 a minute on Start",
-     "from": "retell-ai-voice-agent"
+     "quote": "$0.14 a minute on Start"
     }
    }
   },
@@ -3056,16 +2949,14 @@
      "source": "https://elevenlabs.io/pricing/agents",
      "label": "elevenagents starter regular monthly price",
      "checked": "2026-12-29",
-     "quote": "Then $6 per month",
-     "from": "retell-ai-voice-agent"
+     "quote": "Then $6 per month"
     },
     "starter_minutes": {
      "value": "75 call minutes",
      "source": "https://elevenlabs.io/pricing/agents",
      "label": "elevenagents starter included call allowance",
      "checked": "2026-12-29",
-     "quote": "75 minutes of calls included",
-     "from": "retell-ai-voice-agent"
+     "quote": "75 minutes of calls included"
     }
    }
   },
@@ -3079,8 +2970,7 @@
      "source": "https://synthflow.ai/pricing",
      "label": "synthflow core enterprise pricing",
      "checked": "2026-12-29",
-     "quote": "Core Enterprise is sold on a custom annual agreement",
-     "from": "retell-ai-voice-agent"
+     "quote": "Core Enterprise is sold on a custom annual agreement"
     }
    }
   },
@@ -3094,72 +2984,63 @@
      "source": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
      "label": "github on the student completion allowance",
      "checked": "2026-12-29",
-     "quote": "Copilot Student includes unlimited code completions.",
-     "from": "best-free-ai-for-coding"
+     "quote": "Copilot Student includes unlimited code completions."
     },
     "minimum_age": {
      "value": "13 or older",
      "source": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
      "label": "github account age requirements",
      "checked": "2026-12-29",
-     "quote": "You must be age 13 or older.",
-     "from": "best-free-ai-for-coding"
+     "quote": "You must be age 13 or older."
     },
     "zero_budget": {
      "value": "$0",
      "source": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
      "label": "github on reducing the additional usage budget",
      "checked": "2026-12-29",
-     "quote": "reduced your additional usage budget to $0",
-     "from": "best-free-ai-for-coding"
+     "quote": "reduced your additional usage budget to $0"
     },
     "snooze_step": {
      "value": "five minutes",
      "source": "https://code.visualstudio.com/docs/editing/ai-powered-suggestions",
      "label": "microsoft on how long each press of snooze pauses suggestions",
      "checked": "2026-12-29",
-     "quote": "select the Snooze button to increment the snooze time by five minutes.",
-     "from": "best-free-ai-for-coding"
+     "quote": "select the Snooze button to increment the snooze time by five minutes."
     },
     "credit_reset": {
      "value": "midnight utc on the 1st of each month",
      "source": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
      "label": "github on when the monthly ai credit allowance resets",
      "checked": "2026-12-29",
-     "quote": "your allowance resets to the full monthly amount at 00:00:00 UTC on the first day of each calendar month.",
-     "from": "best-free-ai-for-coding"
+     "quote": "your allowance resets to the full monthly amount at 00:00:00 UTC on the first day of each calendar month."
     },
     "free_completions": {
      "value": "2,000 code completions a month",
      "source": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
      "label": "github: code completions on copilot free",
      "checked": "2026-12-29",
-     "quote": "Copilot Free includes 2000 code completions per month",
-     "from": "best-ai-for-students"
+     "quote": "Copilot Free includes 2000 code completions per month"
     },
     "balanced_review": {
      "value": "$1.50 in ai credits per review",
      "source": "https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review",
      "label": "github's estimated average for a balanced code review",
      "checked": "2026-12-29",
-     "quote": "$1.50 USD with Balanced",
-     "from": "best-ai-for-programming"
+     "quote": "$1.50 USD with Balanced"
     },
     "pro_flex": {
      "value": "500 flex credits",
      "source": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
      "label": "github on copilot pro's base credits and variable monthly flex allotment",
      "checked": "2026-12-29",
-     "quote": "Copilot Pro  | $10 USD  | 1,000  | 500  | 1,500",
-     "from": "best-ai-for-programming"
+     "quote": "Copilot Pro  | $10 USD  | 1,000  | 500  | 1,500"
     },
     "pro_flex_value": {
      "value": "$5",
      "source": "https://github.com/features/copilot/plans",
      "label": "github on the current monthly value of copilot pro's flex allotment",
      "checked": "2026-12-29",
-     "quote": "$5 per month",
-     "from": "best-ai-for-programming"
+     "quote": "$5 per month"
     }
    }
   },
@@ -3173,56 +3054,49 @@
      "source": "https://antigravity.google/pricing/",
      "label": "google on the individual antigravity allowance",
      "checked": "2026-12-29",
-     "quote": "Baseline agent quota refreshed weekly",
-     "from": "best-free-ai-for-coding"
+     "quote": "Baseline agent quota refreshed weekly"
     },
     "free_tab": {
      "value": "uncapped tab completions",
      "source": "https://antigravity.google/docs/plans/",
      "label": "google on tab completions in the standalone antigravity ide for personal plans",
      "checked": "2026-12-29",
-     "quote": "unlimited Tab completions in the standalone Antigravity IDE",
-     "from": "best-free-ai-for-coding"
+     "quote": "unlimited Tab completions in the standalone Antigravity IDE"
     },
     "free_models": {
      "value": "gemini helium and gemini hydrogen",
      "source": "https://antigravity.google/docs/plans/",
      "label": "google on models included with antigravity free",
      "checked": "2026-12-29",
-     "quote": "Gemini Helium and Gemini Hydrogen",
-     "from": "best-free-ai-for-coding"
+     "quote": "Gemini Helium and Gemini Hydrogen"
     },
     "minimum_age": {
      "value": "18 or older",
      "source": "https://antigravity.google/docs/faq/",
      "label": "google on age eligibility for antigravity",
      "checked": "2026-12-29",
-     "quote": "Antigravity is unavailable to users under 18.",
-     "from": "best-free-ai-for-coding"
+     "quote": "Antigravity is unavailable to users under 18."
     },
     "paid_pro_limits": {
      "value": "5-hour resets with a weekly cap",
      "source": "https://antigravity.google/docs/plans/",
      "label": "google on antigravity quotas for paid google ai pro accounts",
      "checked": "2026-12-29",
-     "quote": "Every 5 hours (up to a higher weekly limit)",
-     "from": "best-ai-for-programming"
+     "quote": "Every 5 hours (up to a higher weekly limit)"
     },
     "windows_sandbox": {
      "value": "windows 11 24h2 or later with the august 2026 update or later",
      "source": "https://antigravity.google/docs/cli/modes/",
      "label": "google on the windows version and update required for antigravity cli sandboxing",
      "checked": "2026-12-29",
-     "quote": "On Windows, the sandbox requires Windows 11 24H2 or later with the August 2026 update or later.",
-     "from": "best-ai-for-programming"
+     "quote": "On Windows, the sandbox requires Windows 11 24H2 or later with the August 2026 update or later."
     },
     "telemetry_models": {
      "value": "fable 5 and 5.1",
      "source": "https://antigravity.google/terms/",
      "label": "google on third-party models that require telemetry in consumer antigravity",
      "checked": "2026-12-29",
-     "quote": "Anthropic Fable 5 and 5.1 under the consumer version of Antigravity",
-     "from": "best-ai-for-programming"
+     "quote": "Anthropic Fable 5 and 5.1 under the consumer version of Antigravity"
     }
    }
   },
@@ -3236,48 +3110,42 @@
      "source": "https://devin.ai/pricing",
      "label": "devin on what the free plan includes",
      "checked": "2026-12-29",
-     "quote": "light quota to code with agents, limited model availability, unlimited inline edits, and unlimited Tab completions.",
-     "from": "best-free-ai-for-coding"
+     "quote": "light quota to code with agents, limited model availability, unlimited inline edits, and unlimited Tab completions."
     },
     "free_reset": {
      "value": "daily and weekly resets",
      "source": "https://docs.devin.ai/desktop/accounts/quota",
      "label": "devin desktop on when free usage returns",
      "checked": "2026-12-29",
-     "quote": "Free: Wait until your next daily or weekly reset.",
-     "from": "best-free-ai-for-coding"
+     "quote": "Free: Wait until your next daily or weekly reset."
     },
     "free_swe": {
      "value": "swe-2 flash at medium, metered",
      "source": "https://docs.devin.ai/desktop/models",
      "label": "devin on the free plan's access to swe-2 flash",
      "checked": "2026-12-29",
-     "quote": "On Free (Medium only) and trial plans, it costs",
-     "from": "best-free-ai-for-coding"
+     "quote": "On Free (Medium only) and trial plans, it costs"
     },
     "minimum_age": {
      "value": "18 or older",
      "source": "https://cognition.com/legal/privacy-policy",
      "label": "cognition privacy policy on the minimum age for devin",
      "checked": "2026-12-29",
-     "quote": "Users must be at least 18 years old in order to access the Services.",
-     "from": "best-free-ai-for-coding"
+     "quote": "Users must be at least 18 years old in order to access the Services."
     },
     "terms_minimum_age": {
      "value": "13 or older",
      "source": "https://cognition.com/legal/platform-terms-of-service",
      "label": "cognition platform terms on the minimum age for devin",
      "checked": "2026-12-29",
-     "quote": "You must be at least 13 years old to use the Services.",
-     "from": "best-free-ai-for-coding"
+     "quote": "You must be at least 13 years old to use the Services."
     },
     "pro_reset": {
      "value": "daily and weekly limits",
      "source": "https://devin.ai/pricing",
      "label": "cognition on when devin pro restores usage",
      "checked": "2026-12-29",
-     "quote": "daily and weekly on Pro, weekly on Max",
-     "from": "best-ai-for-programming"
+     "quote": "daily and weekly on Pro, weekly on Max"
     }
    }
   },
@@ -3291,48 +3159,42 @@
      "source": "https://www.goodcall.com/faq",
      "label": "goodcall starter pricing and included customers",
      "checked": "2026-12-29",
-     "quote": "Starter is $79 a month for 100 customers",
-     "from": "ai-booking-agent"
+     "quote": "Starter is $79 a month for 100 customers"
     },
     "starter_extra": {
      "value": "$0.79 per extra customer",
      "source": "https://www.goodcall.com/pricing",
      "label": "goodcall starter charges above the monthly allowance",
      "checked": "2026-12-29",
-     "quote": "100 unique customers a month then 79¢ each.",
-     "from": "ai-booking-agent"
+     "quote": "100 unique customers a month then 79¢ each."
     },
     "number_country": {
      "value": "local us numbers",
      "source": "https://www.goodcall.com/faq",
      "label": "goodcall phone number availability",
      "checked": "2026-12-29",
-     "quote": "Goodcall numbers are local US numbers today.",
-     "from": "ai-booking-agent"
+     "quote": "Goodcall numbers are local US numbers today."
     },
     "baa_plans": {
      "value": "scale at $299 a month or enterprise",
      "source": "https://www.goodcall.com/faq",
      "label": "goodcall plans that include a business associate agreement",
      "checked": "2026-12-29",
-     "quote": "on the Scale plan ($299 a month) and on Enterprise.",
-     "from": "ai-booking-agent"
+     "quote": "on the Scale plan ($299 a month) and on Enterprise."
     },
     "growth": {
      "value": "$129 a month for 500 customers",
      "source": "https://www.goodcall.com/faq",
      "label": "goodcall monthly growth plan",
      "checked": "2026-12-29",
-     "quote": "Growth is $129 a month for 500 customers",
-     "from": "ai-voice-agent-for-business"
+     "quote": "Growth is $129 a month for 500 customers"
     },
     "growth_extra": {
      "value": "$0.26 per extra customer",
      "source": "https://www.goodcall.com/pricing",
      "label": "goodcall growth overage rate",
      "checked": "2026-12-29",
-     "quote": "then 26¢ each",
-     "from": "ai-voice-agent-for-business"
+     "quote": "then 26¢ each"
     }
    }
   },
@@ -3346,32 +3208,28 @@
      "source": "https://cal.com/pricing",
      "label": "cal.com individual scheduling plan",
      "checked": "2026-12-29",
-     "quote": "Individuals: Free",
-     "from": "ai-booking-agent"
+     "quote": "Individuals: Free"
     },
     "slot_hold": {
      "value": "5 minutes",
      "source": "https://cal.com/docs/api-reference/v2/slots/reserve-a-slot",
      "label": "cal.com default duration for a temporary slot reservation",
      "checked": "2026-12-29",
-     "quote": "If not provided, defaults to 5 minutes.",
-     "from": "ai-booking-agent"
+     "quote": "If not provided, defaults to 5 minutes."
     },
     "minimum_age": {
      "value": "18 or the local age of majority, whichever is higher",
      "source": "https://cal.com/terms",
      "label": "cal.com minimum age, including scheduling pages",
      "checked": "2026-12-29",
-     "quote": "at least 18 years old, or the age of majority where you live if higher",
-     "from": "ai-booking-agent"
+     "quote": "at least 18 years old, or the age of majority where you live if higher"
     },
     "teams_baa": {
      "value": "$300 a month",
      "source": "https://cal.com/hipaa",
      "label": "cal.com business associate agreement add-on for teams",
      "checked": "2026-12-29",
-     "quote": "A BAA can be added for $300 per month.",
-     "from": "ai-booking-agent"
+     "quote": "A BAA can be added for $300 per month."
     }
    }
   },
@@ -3385,8 +3243,7 @@
      "source": "https://squareup.com/us/en/appointments/pricing",
      "label": "square free subscription price in the us",
      "checked": "2026-12-29",
-     "quote": "$0/mo. per location",
-     "from": "ai-booking-agent"
+     "quote": "$0/mo. per location"
     }
    }
   },
@@ -3400,64 +3257,56 @@
      "source": "https://docs.lovable.dev/introduction/faq",
      "label": "lovable on building and publishing on free",
      "checked": "2026-12-29",
-     "quote": "On the Free plan you can build and publish without paying.",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "On the Free plan you can build and publish without paying."
     },
     "free_build": {
      "value": "5 build credits a day, up to 30 a month",
      "source": "https://docs.lovable.dev/introduction/credits-and-usage",
      "label": "lovable daily and monthly build credits",
      "checked": "2026-12-29",
-     "quote": "5 per day, up to 30 per month",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "5 per day, up to 30 per month"
     },
     "free_cloud": {
      "value": "20 cloud credits a month",
      "source": "https://docs.lovable.dev/introduction/credits-and-usage",
      "label": "lovable monthly cloud allowance",
      "checked": "2026-12-29",
-     "quote": "20 credits per month",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "20 credits per month"
     },
     "free_fixes": {
      "value": "10 free fixes",
      "source": "https://docs.lovable.dev/features/projects/chat",
      "label": "lovable on the shared allowance for build and security fixes",
      "checked": "2026-12-29",
-     "quote": "Your account includes 10 free fixes",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "Your account includes 10 free fixes"
     },
     "fix_reset": {
      "value": "24 hours after you use it",
      "source": "https://docs.lovable.dev/features/projects/chat",
      "label": "lovable on when each free fix returns",
      "checked": "2026-12-29",
-     "quote": "Each free fix becomes available again 24 hours after you use it.",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "Each free fix becomes available again 24 hours after you use it."
     },
     "login_example": {
      "value": "1.20 credits",
      "source": "https://docs.lovable.dev/introduction/credits-and-usage",
      "label": "lovable illustrative cost of adding sign-in",
      "checked": "2026-12-29",
-     "quote": "Add authentication  | Adds login and authentication logic  | 1.20",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "Add authentication  | Adds login and authentication logic  | 1.20"
     },
     "backup_retention": {
      "value": "up to roughly 14 days",
      "source": "https://docs.lovable.dev/features/database-backups",
      "label": "lovable on how long it keeps daily database backups",
      "checked": "2026-12-29",
-     "quote": "Lovable takes one backup per day and keeps up to roughly 14 days of them.",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "Lovable takes one backup per day and keeps up to roughly 14 days of them."
     },
     "pro_month": {
      "value": "$25 a month",
      "source": "https://docs.lovable.dev/introduction/subscription-plans",
      "label": "lovable entry pro tier with monthly billing",
      "checked": "2026-12-29",
-     "quote": "100  | $25  | $250 ($21/month)",
-     "from": "best-ai-for-web-design"
+     "quote": "100  | $25  | $250 ($21/month)"
     }
    }
   },
@@ -3471,8 +3320,7 @@
      "source": "https://www.anthropic.com/research/building-c-compiler",
      "label": "anthropic's total api spend on the c compiler",
      "checked": "2026-12-29",
-     "quote": "a total cost just under $20,000.",
-     "from": "ai-agent-swarms"
+     "quote": "a total cost just under $20,000."
     }
    }
   },
@@ -3486,8 +3334,7 @@
      "source": "https://bun.com/blog/bun-in-rust",
      "label": "bun's estimate for the work before merging the rust rewrite",
      "checked": "2026-12-29",
-     "quote": "around $165,000 at API pricing.",
-     "from": "ai-agent-swarms"
+     "quote": "around $165,000 at API pricing."
     }
    }
   },
@@ -3501,8 +3348,7 @@
      "source": "https://sakana.ai/dgm/",
      "label": "sakana ai's report on the darwin gödel machine",
      "checked": "2026-12-29",
-     "quote": "May 30, 2025",
-     "from": "self-improving-ai-agent"
+     "quote": "May 30, 2025"
     }
    }
   },
@@ -3516,8 +3362,7 @@
      "source": "https://arxiv.org/abs/2506.10943",
      "label": "mit's revision of the self-adapting language models paper",
      "checked": "2026-12-29",
-     "quote": "last revised 18 Sep 2025",
-     "from": "self-improving-ai-agent"
+     "quote": "last revised 18 Sep 2025"
     }
    }
   },
@@ -3531,8 +3376,7 @@
      "source": "https://www.microsoft.com/en-us/microsoft-agent-365",
      "label": "microsoft agent 365 standalone licence",
      "checked": "2026-12-29",
-     "quote": "$15.00 user/month, paid yearly",
-     "from": "enterprise-ai-agent"
+     "quote": "$15.00 user/month, paid yearly"
     }
    }
   },
@@ -3546,8 +3390,7 @@
      "source": "https://cloud.google.com/gemini/agent",
      "label": "google enterprise starting seat price",
      "checked": "2026-12-29",
-     "quote": "Starting at $30 USD per seat per month",
-     "from": "enterprise-ai-agent"
+     "quote": "Starting at $30 USD per seat per month"
     }
    }
   },
@@ -3561,8 +3404,7 @@
      "source": "https://www.servicenow.com/community/itsm-articles/l1-it-service-desk-ai-specialist-faq/ta-p/3612816",
      "label": "servicenow l1 specialist assist consumption",
      "checked": "2026-12-29",
-     "quote": "15 assists per assigned incident or invocation that it is supposed to attempt",
-     "from": "enterprise-ai-agent"
+     "quote": "15 assists per assigned incident or invocation that it is supposed to attempt"
     }
    }
   },
@@ -3576,24 +3418,21 @@
      "source": "https://aws.amazon.com/bedrock/agentcore/pricing/",
      "label": "aws agentcore runtime processor and version",
      "checked": "2026-12-29",
-     "quote": "v2 CPU (arm)",
-     "from": "enterprise-ai-agent"
+     "quote": "v2 CPU (arm)"
     },
     "cpu_hour": {
      "value": "$0.1276 per vcpu-hour",
      "source": "https://aws.amazon.com/bedrock/agentcore/pricing/",
      "label": "aws agentcore arm cpu consumption rate",
      "checked": "2026-12-29",
-     "quote": "$0.1276 per vCPU-hour (consumption)",
-     "from": "enterprise-ai-agent"
+     "quote": "$0.1276 per vCPU-hour (consumption)"
     },
     "memory_hour": {
      "value": "$0.0169 per gb-hour",
      "source": "https://aws.amazon.com/bedrock/agentcore/pricing/",
      "label": "aws agentcore arm memory consumption rate",
      "checked": "2026-12-29",
-     "quote": "$0.0169 per GB-hour (consumption)",
-     "from": "enterprise-ai-agent"
+     "quote": "$0.0169 per GB-hour (consumption)"
     }
    }
   },
@@ -3607,16 +3446,14 @@
      "source": "https://help.openai.com/en/articles/11481834-chatgpt-rate-card-for-enterprise-and-edu-credit-based-pricing",
      "label": "openai estimate for a workspace agent run on credit-based pricing",
      "checked": "2026-12-29",
-     "quote": "A typical end-to-end Workspace Agent run using GPT-5.6 may consume between 5 and 25 credits.",
-     "from": "enterprise-ai-agent"
+     "quote": "A typical end-to-end Workspace Agent run using GPT-5.6 may consume between 5 and 25 credits."
     },
     "workspace_usd": {
      "value": "gpt-5.6 sol at $5 for input, $0.50 for cached input and $30 for output per million tokens",
      "source": "https://help.openai.com/en/articles/20001415-chatgpt-rate-card-for-enterprise-usd-pricing",
      "label": "openai workspace agent rates for enterprise dollar agreements",
      "checked": "2026-12-29",
-     "quote": "GPT-5.6 Sol  | $5.00  | $0.50  | $30.00",
-     "from": "enterprise-ai-agent"
+     "quote": "GPT-5.6 Sol  | $5.00  | $0.50  | $30.00"
     }
    }
   },
@@ -3630,8 +3467,7 @@
      "source": "https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan",
      "label": "anthropic minimum seats for sales-assisted enterprise purchases",
      "checked": "2026-12-29",
-     "quote": "Minimum number of seats  | 20  | 50",
-     "from": "enterprise-ai-agent"
+     "quote": "Minimum number of seats  | 20  | 50"
     }
    }
   },
@@ -3645,16 +3481,14 @@
      "source": "https://github.com/cline/cline/releases/tag/v4.1.30",
      "label": "cline release on github",
      "checked": "2026-12-29",
-     "quote": "released this 16 Dec 20:55",
-     "from": "open-source-ai-coding-agent"
+     "quote": "released this 16 Dec 20:55"
     },
     "credits_end": {
      "value": "15 january 2027",
      "source": "https://docs.cline.bot/joining-replit",
      "label": "cline on when credits and clinepass end",
      "checked": "2026-12-29",
-     "quote": "your Cline credits and ClinePass keep working until January 15, 2027.",
-     "from": "open-source-ai-coding-agent"
+     "quote": "your Cline credits and ClinePass keep working until January 15, 2027."
     }
    }
   },
@@ -3668,8 +3502,7 @@
      "source": "https://pypi.org/project/aider-chat/0.86.2/",
      "label": "aider-chat package release on pypi",
      "checked": "2026-12-29",
-     "quote": "Released: Feb 12, 2026",
-     "from": "open-source-ai-coding-agent"
+     "quote": "Released: Feb 12, 2026"
     }
    }
   },
@@ -3683,8 +3516,7 @@
      "source": "https://github.com/aaif-goose/goose/releases/tag/v1.64.0",
      "label": "goose release on github",
      "checked": "2026-12-29",
-     "quote": "released this 17 Dec 17:58",
-     "from": "open-source-ai-coding-agent"
+     "quote": "released this 17 Dec 17:58"
     }
    }
   },
@@ -3698,8 +3530,7 @@
      "source": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/CHANGELOG.md",
      "label": "pi coding agent changelog",
      "checked": "2026-12-29",
-     "quote": "[1.12.0] - 2026-12-25",
-     "from": "open-source-ai-coding-agent"
+     "quote": "[1.12.0] - 2026-12-25"
     }
    }
   },
@@ -3713,16 +3544,14 @@
      "source": "https://github.com/QwenLM/qwen-code/releases/tag/v0.33.1",
      "label": "qwen code cli release",
      "checked": "2026-12-29",
-     "quote": "released this 28 Dec 03:28",
-     "from": "open-source-ai-coding-agent"
+     "quote": "released this 28 Dec 03:28"
     },
     "sdk_release": {
      "value": "v0.1.63, 28 dec 2026",
      "source": "https://github.com/QwenLM/qwen-code/releases/tag/sdk-typescript-v0.1.63",
      "label": "qwen code typescript sdk release",
      "checked": "2026-12-29",
-     "quote": "released this 28 Dec 04:10",
-     "from": "open-source-ai-coding-agent"
+     "quote": "released this 28 Dec 04:10"
     }
    }
   },
@@ -3736,8 +3565,7 @@
      "source": "https://github.com/OpenHands/OpenHands/releases/tag/v1.60.0",
      "label": "openhands agent canvas release",
      "checked": "2026-12-29",
-     "quote": "1.60.0 (2026-12-24)",
-     "from": "open-source-ai-coding-agent"
+     "quote": "1.60.0 (2026-12-24)"
     }
    }
   },
@@ -3751,8 +3579,7 @@
      "source": "https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/",
      "label": "google on when individual gemini cli access moved to antigravity cli",
      "checked": "2026-12-29",
-     "quote": "On June 18, 2026, Gemini CLI and Gemini Code Assist IDE extensions will stop serving requests for Google AI Pro and Ultra",
-     "from": "open-source-ai-coding-agent"
+     "quote": "On June 18, 2026, Gemini CLI and Gemini Code Assist IDE extensions will stop serving requests for Google AI Pro and Ultra"
     }
    }
   },
@@ -3766,16 +3593,14 @@
      "source": "https://www.activepieces.com/product/workflow-builder",
      "label": "activepieces on polling without new data",
      "checked": "2026-12-29",
-     "quote": "A polling trigger that finds nothing is free",
-     "from": "no-code-ai-agent-builder"
+     "quote": "A polling trigger that finds nothing is free"
     },
     "run": {
      "value": "1 credit per workflow run plus ai usage",
      "source": "https://www.activepieces.com/pricing",
      "label": "activepieces on whole workflow runs and separate ai costs",
      "checked": "2026-12-29",
-     "quote": "A run is one credit however many steps it has, and AI sits on top",
-     "from": "no-code-ai-agent-builder"
+     "quote": "A run is one credit however many steps it has, and AI sits on top"
     }
    }
   },
@@ -3789,32 +3614,28 @@
      "source": "https://www.lindy.ai/pricing",
      "label": "lindy introductory credits",
      "checked": "2026-12-29",
-     "quote": "$50 in credits for free",
-     "from": "no-code-ai-agent-builder"
+     "quote": "$50 in credits for free"
     },
     "free_days": {
      "value": "7 days",
      "source": "https://www.lindy.ai/pricing",
      "label": "lindy introductory credit expiry",
      "checked": "2026-12-29",
-     "quote": "Free credits last 7 days",
-     "from": "no-code-ai-agent-builder"
+     "quote": "Free credits last 7 days"
     },
     "team": {
      "value": "$49.99 a month per active user for 5,000 credits",
      "source": "https://www.lindy.ai/pricing",
      "label": "lindy team starting price and credits",
      "checked": "2026-12-29",
-     "quote": "from $49.99 a month for 5,000 credits each.",
-     "from": "no-code-ai-agent-builder"
+     "quote": "from $49.99 a month for 5,000 credits each."
     },
     "everyday": {
      "value": "2 to 250 credits",
      "source": "https://www.lindy.ai/pricing",
      "label": "lindy's range for everyday requests",
      "checked": "2026-12-29",
-     "quote": "2-250 Credits",
-     "from": "no-code-ai-agent-builder"
+     "quote": "2-250 Credits"
     }
    }
   },
@@ -3828,48 +3649,42 @@
      "source": "https://botpress.com/pricing",
      "label": "botpress free conversation allowance",
      "checked": "2026-12-29",
-     "quote": "100 conversations",
-     "from": "no-code-ai-agent-builder"
+     "quote": "100 conversations"
     },
     "plus": {
      "value": "$150",
      "source": "https://botpress.com/pricing",
      "label": "botpress plus monthly price with annual billing",
      "checked": "2026-12-29",
-     "quote": "$150/mo\n\nbilled annually",
-     "from": "no-code-ai-agent-builder"
+     "quote": "$150/mo\n\nbilled annually"
     },
     "plus_chats": {
      "value": "250 conversations a month",
      "source": "https://botpress.com/pricing",
      "label": "botpress plus included conversations",
      "checked": "2026-12-29",
-     "quote": "250 conversations/mo included",
-     "from": "no-code-ai-agent-builder"
+     "quote": "250 conversations/mo included"
     },
     "threshold": {
      "value": "two messages from the visitor",
      "source": "https://botpress.com/blog/pricing-update-may-2026",
      "label": "botpress definition of a conversation",
      "checked": "2026-12-29",
-     "quote": "at least two end user messages",
-     "from": "no-code-ai-agent-builder"
+     "quote": "at least two end user messages"
     },
     "pack": {
      "value": "$65 per 100 conversations",
      "source": "https://botpress.com/pricing",
      "label": "botpress plus extra conversation packs",
      "checked": "2026-12-29",
-     "quote": "packs of 100 for $65",
-     "from": "no-code-ai-agent-builder"
+     "quote": "packs of 100 for $65"
     },
     "recharge": {
      "value": "95% of your allowance",
      "source": "https://botpress.com/pricing",
      "label": "botpress automatic conversation pack threshold",
      "checked": "2026-12-29",
-     "quote": "95% of your quota",
-     "from": "no-code-ai-agent-builder"
+     "quote": "95% of your quota"
     }
    }
   },
@@ -3883,16 +3698,14 @@
      "source": "https://support.n8n.io/article/can-i-get-n-8-n-for-free",
      "label": "n8n cloud trial duration",
      "checked": "2026-12-29",
-     "quote": "for free for 14 days",
-     "from": "no-code-ai-agent-builder"
+     "quote": "for free for 14 days"
     },
     "trial_runs": {
      "value": "1,000 runs",
      "source": "https://n8n.io/pricing/",
      "label": "n8n cloud trial execution allowance",
      "checked": "2026-12-29",
-     "quote": "Trial limits: 1,000 executions",
-     "from": "no-code-ai-agent-builder"
+     "quote": "Trial limits: 1,000 executions"
     }
    }
   },
@@ -3906,8 +3719,7 @@
      "source": "https://help.zapier.com/hc/en-us/articles/26559132765325-How-is-Zapier-Agents-usage-measured",
      "label": "zapier agents free allowance before migration",
      "checked": "2026-12-29",
-     "quote": "Free  | 400  | Yes",
-     "from": "no-code-ai-agent-builder"
+     "quote": "Free  | 400  | Yes"
     }
    }
   },
@@ -3921,24 +3733,21 @@
      "source": "https://help.zapier.com/hc/en-us/articles/46425475442829-AI-by-Zapier-model-tier-pricing",
      "label": "ai by zapier on the free plan",
      "checked": "2026-12-29",
-     "quote": "only lets you preview results with the Standard tier",
-     "from": "no-code-ai-agent-builder"
+     "quote": "only lets you preview results with the Standard tier"
     },
     "standard": {
      "value": "1 task",
      "source": "https://help.zapier.com/hc/en-us/articles/46425475442829-AI-by-Zapier-model-tier-pricing",
      "label": "ai by zapier standard step rate",
      "checked": "2026-12-29",
-     "quote": "Standard (1 task)",
-     "from": "no-code-ai-agent-builder"
+     "quote": "Standard (1 task)"
     },
     "premium": {
      "value": "5 tasks",
      "source": "https://help.zapier.com/hc/en-us/articles/46425475442829-AI-by-Zapier-model-tier-pricing",
      "label": "ai by zapier premium step and tool rate",
      "checked": "2026-12-29",
-     "quote": "Premium (5 tasks)",
-     "from": "no-code-ai-agent-builder"
+     "quote": "Premium (5 tasks)"
     }
    }
   },
@@ -3952,40 +3761,35 @@
      "source": "https://docs.gumloop.com/core-concepts/credits",
      "label": "gumloop pro trial duration and eligibility",
      "checked": "2026-12-29",
-     "quote": "Eligible first-time subscribers can start a 14-day Pro trial.",
-     "from": "no-code-ai-agent-builder"
+     "quote": "Eligible first-time subscribers can start a 14-day Pro trial."
     },
     "pro": {
      "value": "$37 a month for 20,000 credits",
      "source": "https://docs.gumloop.com/core-concepts/credits",
      "label": "gumloop standard pro price and allowance",
      "checked": "2026-12-29",
-     "quote": "Standard Pro  | $37 / month  | 20,000 credits / month",
-     "from": "no-code-ai-agent-builder"
+     "quote": "Standard Pro  | $37 / month  | 20,000 credits / month"
     },
     "connector": {
      "value": "1 credit per successful connector call",
      "source": "https://docs.gumloop.com/core-concepts/credits",
      "label": "gumloop base charge for a connector call",
      "checked": "2026-12-29",
-     "quote": "1 credit per successful connector call",
-     "from": "no-code-ai-agent-builder"
+     "quote": "1 credit per successful connector call"
     },
     "compute": {
      "value": "5 credits per active minute",
      "source": "https://docs.gumloop.com/core-concepts/credits",
      "label": "gumloop active processing time",
      "checked": "2026-12-29",
-     "quote": "5 credits per session-minute",
-     "from": "no-code-ai-agent-builder"
+     "quote": "5 credits per session-minute"
     },
     "fee": {
      "value": "8%",
      "source": "https://docs.gumloop.com/core-concepts/credits",
      "label": "gumloop standard orchestration fee",
      "checked": "2026-12-29",
-     "quote": "Orchestration Fee: 8%",
-     "from": "no-code-ai-agent-builder"
+     "quote": "Orchestration Fee: 8%"
     }
    }
   },
@@ -3999,24 +3803,21 @@
      "source": "https://relevanceai.com/docs/admin/subscriptions/new-pricing",
      "label": "relevance ai free plan status",
      "checked": "2026-12-29",
-     "quote": "The Free plan has since been retired for new signups and existing accounts.",
-     "from": "no-code-ai-agent-builder"
+     "quote": "The Free plan has since been retired for new signups and existing accounts."
     },
     "pro": {
      "value": "$19 a month billed yearly",
      "source": "https://relevanceai.com/docs/get-started/pricing.md",
      "label": "relevance ai pro price in the plan guide",
      "checked": "2026-12-29",
-     "quote": "$19 / month annual",
-     "from": "no-code-ai-agent-builder"
+     "quote": "$19 / month annual"
     },
     "actions": {
      "value": "30,000 actions a year",
      "source": "https://relevanceai.com/docs/get-started/pricing.md",
      "label": "relevance ai pro annual action allowance",
      "checked": "2026-12-29",
-     "quote": "30,000 Actions / year",
-     "from": "no-code-ai-agent-builder"
+     "quote": "30,000 Actions / year"
     }
    }
   },
@@ -4030,32 +3831,28 @@
      "source": "https://www.mindstudio.ai/pricing",
      "label": "remy trial on mindstudio's pricing page",
      "checked": "2026-12-29",
-     "quote": "30-day free trial",
-     "from": "no-code-ai-agent-builder"
+     "quote": "30-day free trial"
     },
     "price": {
      "value": "$99 a month",
      "source": "https://www.mindstudio.ai/pricing",
      "label": "remy platform price after the trial",
      "checked": "2026-12-29",
-     "quote": "then $99/month",
-     "from": "no-code-ai-agent-builder"
+     "quote": "then $99/month"
     },
     "annual": {
      "value": "$79 a month billed yearly",
      "source": "https://goremy.ai/pricing",
      "label": "remy monthly price with annual billing",
      "checked": "2026-12-29",
-     "quote": "$79 a month, billed once a year",
-     "from": "no-code-ai-agent-builder"
+     "quote": "$79 a month, billed once a year"
     },
     "build_tokens": {
      "value": "$100 to $500 in tokens",
      "source": "https://goremy.ai/pricing",
      "label": "remy's estimated token cost from idea to deployed app",
      "checked": "2026-12-29",
-     "quote": "tends to run somewhere between $100 and $500 in tokens",
-     "from": "no-code-ai-agent-builder"
+     "quote": "tends to run somewhere between $100 and $500 in tokens"
     }
    }
   },
@@ -4069,24 +3866,21 @@
      "source": "https://composio.dev/pricing/platform",
      "label": "composio platform hobby pricing",
      "checked": "2026-12-29",
-     "quote": "Hobby costs $0",
-     "from": "ai-agent-integration"
+     "quote": "Hobby costs $0"
     },
     "hobby_calls": {
      "value": "100,000 tool calls a month, including up to 20,000 on composio-managed apps",
      "source": "https://composio.dev/pricing/platform",
      "label": "composio platform hobby tool allowances",
      "checked": "2026-12-29",
-     "quote": "100K tool calls a month (up to 20K on Composio-managed apps)",
-     "from": "ai-agent-integration"
+     "quote": "100K tool calls a month (up to 20K on Composio-managed apps)"
     },
     "pro_price": {
      "value": "$29 a month",
      "source": "https://composio.dev/pricing/platform",
      "label": "composio platform pro pricing",
      "checked": "2026-12-29",
-     "quote": "Pro is $29 a month and includes usage credit",
-     "from": "ai-agent-integration"
+     "quote": "Pro is $29 a month and includes usage credit"
     }
    }
   },
@@ -4100,16 +3894,14 @@
      "source": "https://developers.google.com/workspace/calendar/api/guides/quotas",
      "label": "google calendar api standard tier pricing",
      "checked": "2026-12-29",
-     "quote": "Standard Tier: Enabled by default at no cost for all new and existing Cloud projects",
-     "from": "ai-agent-integration"
+     "quote": "Standard Tier: Enabled by default at no cost for all new and existing Cloud projects"
     },
     "external_mcp_date": {
      "value": "1 february 2027",
      "source": "https://developers.google.com/workspace/calendar/api/guides/quotas",
      "label": "google workspace enforcement date for external ai tools",
      "checked": "2026-12-29",
-     "quote": "MCP requirement enforcement starts February 1, 2027.",
-     "from": "ai-agent-integration"
+     "quote": "MCP requirement enforcement starts February 1, 2027."
     }
    }
   },
@@ -4123,8 +3915,7 @@
      "source": "https://docs.langchain.com/langsmith/deploy-overview",
      "label": "langchain: plans for managed agent server hosting",
      "checked": "2026-12-29",
-     "quote": "Plus plan or above",
-     "from": "ai-agent-platforms"
+     "quote": "Plus plan or above"
     }
    }
   },
@@ -4138,8 +3929,7 @@
      "source": "https://claude.com/docs/office-agents/powerpoint",
      "label": "anthropic: unsupported powerpoint editions",
      "checked": "2026-12-29",
-     "quote": "PowerPoint 2016 and 2019 perpetual or volume license.",
-     "from": "best-ai-for-powerpoint"
+     "quote": "PowerPoint 2016 and 2019 perpetual or volume license."
     }
    }
   },
@@ -4153,32 +3943,28 @@
      "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
      "label": "microsoft: copilot business standard annual price",
      "checked": "2026-12-29",
-     "quote": "Originally starting from $21.00 now starting from $18.00",
-     "from": "best-ai-for-powerpoint"
+     "quote": "Originally starting from $21.00 now starting from $18.00"
     },
     "intro_price": {
      "value": "from $18 per user a month, paid yearly for the first year",
      "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
      "label": "microsoft: copilot business annual offer",
      "checked": "2026-12-29",
-     "quote": "Originally starting from $21.00 now starting from $18.00",
-     "from": "best-ai-for-powerpoint"
+     "quote": "Originally starting from $21.00 now starting from $18.00"
     },
     "offer_end": {
      "value": "31 december 2026",
      "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
      "label": "microsoft: copilot business offer end date",
      "checked": "2026-12-29",
-     "quote": "and December 31, 2026.",
-     "from": "best-ai-for-powerpoint"
+     "quote": "and December 31, 2026."
     },
     "trial": {
      "value": "one-month trial",
      "source": "https://www.microsoft.com/en-us/copilot/pricing/business",
      "label": "microsoft: copilot business trial terms",
      "checked": "2026-12-29",
-     "quote": "one-month free trial",
-     "from": "best-ai-for-powerpoint"
+     "quote": "one-month free trial"
     }
    }
   },
@@ -4192,8 +3978,7 @@
      "source": "https://help.openai.com/en/articles/20001242-chatgpt-for-powerpoint",
      "label": "openai: powerpoint add-in access by plan",
      "checked": "2026-12-29",
-     "quote": "Free and Go include limited usage access.",
-     "from": "best-ai-for-powerpoint"
+     "quote": "Free and Go include limited usage access."
     }
    }
   },
@@ -4207,16 +3992,14 @@
      "source": "https://help.openai.com/en/articles/20001605-creating-and-collaborating-on-slides-in-chatgpt",
      "label": "openai: eligible plans and space access for slides",
      "checked": "2026-12-29",
-     "quote": "Plus, Pro, Business, or Enterprise if your account has Space access.",
-     "from": "best-ai-for-powerpoint"
+     "quote": "Plus, Pro, Business, or Enterprise if your account has Space access."
     },
     "minimum_age": {
      "value": "18 or older",
      "source": "https://help.openai.com/en/articles/20001605-creating-and-collaborating-on-slides-in-chatgpt",
      "label": "openai: minimum age for space",
      "checked": "2026-12-29",
-     "quote": "You must be 18 or older to start using Space.",
-     "from": "best-ai-for-powerpoint"
+     "quote": "You must be 18 or older to start using Space."
     }
    }
   },
@@ -4230,8 +4013,7 @@
      "source": "https://gemini.google/us/about/?hl=en",
      "label": "google: gemini free plan with a google account",
      "checked": "2026-12-29",
-     "quote": "$0 per month with a Google Account",
-     "from": "best-ai-for-powerpoint"
+     "quote": "$0 per month with a Google Account"
     }
    }
   },
@@ -4245,24 +4027,21 @@
      "source": "https://help.gamma.app/en/articles/7834324-how-do-credits-work-in-gamma",
      "label": "gamma: starting credits on the free plan",
      "checked": "2026-12-29",
-     "quote": "Each new Free user receives 400 credits when initially signing up.",
-     "from": "best-ai-for-powerpoint"
+     "quote": "Each new Free user receives 400 credits when initially signing up."
     },
     "free_slides": {
      "value": "up to 10 slides per prompt",
      "source": "https://gamma.app/pricing",
      "label": "gamma: slides per prompt on the free plan",
      "checked": "2026-12-29",
-     "quote": "Create up to 10 slides per prompt",
-     "from": "best-ai-for-powerpoint"
+     "quote": "Create up to 10 slides per prompt"
     },
     "free_refill": {
      "value": "no automatic refill",
      "source": "https://help.gamma.app/en/articles/7834324-how-do-credits-work-in-gamma",
      "label": "gamma: free credit renewal",
      "checked": "2026-12-29",
-     "quote": "all AI actions use credits, and credits do not refresh.",
-     "from": "best-ai-for-powerpoint"
+     "quote": "all AI actions use credits, and credits do not refresh."
     }
    }
   },
@@ -4276,32 +4055,28 @@
      "source": "https://www.beautiful.ai/pricing",
      "label": "beautiful.ai: pro features on monthly billing",
      "checked": "2026-12-29",
-     "quote": "Everything in Pro plan (billed monthly)\n\n$45",
-     "from": "best-ai-for-powerpoint"
+     "quote": "Everything in Pro plan (billed monthly)\n\n$45"
     },
     "pro_annual": {
      "value": "$14.50 a month billed yearly",
      "source": "https://www.beautiful.ai/pricing",
      "label": "beautiful.ai: pro on annual billing",
      "checked": "2026-12-29",
-     "quote": "$14.50\n\n/mo\n\nBilled annually",
-     "from": "best-ai-for-powerpoint"
+     "quote": "$14.50\n\n/mo\n\nBilled annually"
     },
     "trial": {
      "value": "14-day pro trial",
      "source": "https://www.beautiful.ai/pricing",
      "label": "beautiful.ai: pro trial and card requirement",
      "checked": "2026-12-29",
-     "quote": "A credit card is required for the 14-day Pro trial.",
-     "from": "best-ai-for-powerpoint"
+     "quote": "A credit card is required for the 14-day Pro trial."
     },
     "editable_plans": {
      "value": "pro, team or enterprise",
      "source": "https://support.beautiful.ai/hc/en-us/articles/30629528652685-Exporting-your-slides-and-presentations",
      "label": "beautiful.ai: plans with editable powerpoint export",
      "checked": "2026-12-29",
-     "quote": "Exporting as an editable PowerPoint is a feature available only on Pro, Team, and Enterprise subscriptions.",
-     "from": "best-ai-for-powerpoint"
+     "quote": "Exporting as an editable PowerPoint is a feature available only on Pro, Team, and Enterprise subscriptions."
     }
    }
   },
@@ -4315,40 +4090,35 @@
      "source": "https://plusai.com/pricing",
      "label": "plus ai: basic on monthly billing",
      "checked": "2026-12-29",
-     "quote": "$15/user billed monthly.",
-     "from": "best-ai-for-powerpoint"
+     "quote": "$15/user billed monthly."
     },
     "pro_monthly": {
      "value": "$25 per user a month",
      "source": "https://plusai.com/pricing",
      "label": "plus ai: pro on monthly billing",
      "checked": "2026-12-29",
-     "quote": "$25/user billed monthly.",
-     "from": "best-ai-for-powerpoint"
+     "quote": "$25/user billed monthly."
     },
     "trial": {
      "value": "7-day trial with 1,000 credits",
      "source": "https://plusai.com/pricing",
      "label": "plus ai: trial length and credits",
      "checked": "2026-12-29",
-     "quote": "7-day free trial with 1,000 AI credits.",
-     "from": "best-ai-for-powerpoint"
+     "quote": "7-day free trial with 1,000 AI credits."
     },
     "team_template_limit": {
      "value": "up to 25 slides per template",
      "source": "https://plusai.com/contact-enterprise",
      "label": "plus ai: team template import limit in google slides only",
      "checked": "2026-12-29",
-     "quote": "up to 25 slides per template",
-     "from": "best-ai-for-powerpoint"
+     "quote": "up to 25 slides per template"
     },
     "template_setup": {
      "value": "two to four weeks",
      "source": "https://plusai.com/contact-enterprise",
      "label": "plus ai: typical enterprise template setup time",
      "checked": "2026-12-29",
-     "quote": "two to four weeks to set up an Enterprise customer",
-     "from": "best-ai-for-powerpoint"
+     "quote": "two to four weeks to set up an Enterprise customer"
     }
    }
   },
@@ -4362,56 +4132,49 @@
      "source": "https://sintra.ai/pricing",
      "label": "sintra: promotional monthly price",
      "checked": "2026-12-29",
-     "quote": "$48.50 /mo\n\n$97",
-     "from": "ai-marketing-agent"
+     "quote": "$48.50 /mo\n\n$97"
     },
     "quarterly": {
      "value": "$23.60 a month billed quarterly",
      "source": "https://sintra.ai/pricing",
      "label": "sintra: promotional quarterly rate",
      "checked": "2026-12-29",
-     "quote": "$23.60 /mo\n\n$59",
-     "from": "ai-marketing-agent"
+     "quote": "$23.60 /mo\n\n$59"
     },
     "yearly": {
      "value": "$15.60 a month billed yearly",
      "source": "https://sintra.ai/pricing",
      "label": "sintra: promotional yearly rate",
      "checked": "2026-12-29",
-     "quote": "$15.60 /mo\n\n$52",
-     "from": "ai-marketing-agent"
+     "quote": "$15.60 /mo\n\n$52"
     },
     "credits": {
      "value": "250 credits a month",
      "source": "https://sintra.ai/pricing",
      "label": "sintra: included monthly credits",
      "checked": "2026-12-29",
-     "quote": "250 Credits /mo",
-     "from": "ai-marketing-agent"
+     "quote": "250 Credits /mo"
     },
     "employees": {
      "value": "12 ai employees",
      "source": "https://sintra.ai/pricing",
      "label": "sintra: specialists included in one plan",
      "checked": "2026-12-29",
-     "quote": "Your plan includes all 12 AI Employees",
-     "from": "ai-marketing-agent"
+     "quote": "Your plan includes all 12 AI Employees"
     },
     "guarantee": {
      "value": "14-day money-back guarantee and no free trial",
      "source": "https://sintra.ai/pricing",
      "label": "sintra: refund period and free trial policy",
      "checked": "2026-12-29",
-     "quote": "There’s a 14-day money back guarantee (but no free trial).",
-     "from": "ai-marketing-agent"
+     "quote": "There’s a 14-day money back guarantee (but no free trial)."
     },
     "approval_window": {
      "value": "24 hours",
      "source": "https://help.sintra.ai/en/articles/12913572-how-to-build-custom-automations-with-no-technical-knowledge-using-sintra-ai",
      "label": "sintra: approval expiry for an automated action",
      "checked": "2026-12-29",
-     "quote": "If nobody responds within 24 hours, the waiting action is canceled",
-     "from": "ai-marketing-agent"
+     "quote": "If nobody responds within 24 hours, the waiting action is canceled"
     }
    }
   },
@@ -4425,32 +4188,28 @@
      "source": "https://help.brevo.com/hc/en-us/articles/208589409-About-Brevo-s-pricing-plans",
      "label": "brevo: free plan price",
      "checked": "2026-12-29",
-     "quote": "Starting from $0 per month",
-     "from": "ai-marketing-agent"
+     "quote": "Starting from $0 per month"
     },
     "sends": {
      "value": "300 emails a day",
      "source": "https://help.brevo.com/hc/en-us/articles/208589409-About-Brevo-s-pricing-plans",
      "label": "brevo: daily sends on the free plan",
      "checked": "2026-12-29",
-     "quote": "The Free plan includes 300 daily email sends",
-     "from": "ai-marketing-agent"
+     "quote": "The Free plan includes 300 daily email sends"
     },
     "standard": {
      "value": "from $18 a month",
      "source": "https://help.brevo.com/hc/en-us/articles/208589409-About-Brevo-s-pricing-plans",
      "label": "brevo: standard starting price",
      "checked": "2026-12-29",
-     "quote": "Starting from $18 per month",
-     "from": "ai-marketing-agent"
+     "quote": "Starting from $18 per month"
     },
     "window": {
      "value": "within 24 hours",
      "source": "https://help.brevo.com/hc/en-us/articles/4887607089810-Send-at-best-time-Optimize-your-email-sending-time",
      "label": "brevo: delivery window for send at best time",
      "checked": "2026-12-29",
-     "quote": "All recipients will get the email within 24 hours.",
-     "from": "ai-marketing-agent"
+     "quote": "All recipients will get the email within 24 hours."
     }
    }
   },
@@ -4464,16 +4223,14 @@
      "source": "https://support.google.com/google-ads/answer/10486637?hl=en",
      "label": "google ads: daily spending limit for most campaigns",
      "checked": "2026-12-29",
-     "quote": "2 times your average daily budget for most campaigns",
-     "from": "ai-marketing-agent"
+     "quote": "2 times your average daily budget for most campaigns"
     },
     "per_lead": {
      "value": "no daily spending limit",
      "source": "https://support.google.com/google-ads/answer/10486637?hl=en",
      "label": "google ads: performance max with pay-per-lead goals",
      "checked": "2026-12-29",
-     "quote": "Performance Max campaign with pay-per-lead goals, there's no daily spending limit",
-     "from": "ai-marketing-agent"
+     "quote": "Performance Max campaign with pay-per-lead goals, there's no daily spending limit"
     }
    }
   },
@@ -4487,24 +4244,21 @@
      "source": "https://support.google.com/webmasters/answer/9128668?hl=en",
      "label": "google: search console price",
      "checked": "2026-12-29",
-     "quote": "Google Search Console is a free service",
-     "from": "ai-marketing-agent"
+     "quote": "Google Search Console is a free service"
     },
     "access": {
      "value": "a small share of search console users",
      "source": "https://support.google.com/webmasters/answer/17011165?hl=en",
      "label": "google: availability of experimental ai report filters",
      "checked": "2026-12-29",
-     "quote": "This feature is currently only visible to a small percentage of Search Console users",
-     "from": "ai-marketing-agent"
+     "quote": "This feature is currently only visible to a small percentage of Search Console users"
     },
     "requests": {
      "value": "20 requests a day per user",
      "source": "https://support.google.com/webmasters/answer/17011165?hl=en",
      "label": "google: daily allowance for ai report configuration",
      "checked": "2026-12-29",
-     "quote": "Each user is currently limited to 20 requests per day.",
-     "from": "ai-marketing-agent"
+     "quote": "Each user is currently limited to 20 requests per day."
     }
    }
   },
@@ -4518,8 +4272,7 @@
      "source": "https://crtc.gc.ca/eng/com500/faq500.htm",
      "label": "crtc: implied consent for purchases and abandoned carts",
      "checked": "2026-12-29",
-     "quote": "An abandoned online shopping cart is not a purchase and does not trigger the two-year implied consent period",
-     "from": "ai-marketing-agent"
+     "quote": "An abandoned online shopping cart is not a purchase and does not trigger the two-year implied consent period"
     }
    }
   },
@@ -4533,16 +4286,14 @@
      "source": "https://www.aboutamazon.com/news/retail/amazon-rufus-ai-assistant-personalized-shopping-features",
      "label": "amazon: auto buy eligibility in november 2025",
      "checked": "2026-12-29",
-     "quote": "for Prime Members, if you want to be sure to lock in that price",
-     "from": "ai-agent-examples"
+     "quote": "for Prime Members, if you want to be sure to lock in that price"
     },
     "auto_buy_cancellation": {
      "value": "24 hours",
      "source": "https://www.aboutamazon.com/news/retail/amazon-rufus-ai-assistant-personalized-shopping-features",
      "label": "amazon: auto buy cancellation window",
      "checked": "2026-12-29",
-     "quote": "free 24-hour cancellation",
-     "from": "ai-agent-examples"
+     "quote": "free 24-hour cancellation"
     }
    }
   },
@@ -4556,32 +4307,28 @@
      "source": "https://www.microsoft.com/en-us/microsoft-365/buy/compare-all-microsoft-365-products",
      "label": "microsoft: us personal subscription pricing",
      "checked": "2026-12-29",
-     "quote": "$9.99 $6.99/first month",
-     "from": "best-ai-for-excel"
+     "quote": "$9.99 $6.99/first month"
     },
     "worksheet_rows": {
      "value": "1,048,576 rows",
      "source": "https://support.microsoft.com/en-us/excel/excel-specifications-and-limits",
      "label": "microsoft: rows per excel worksheet",
      "checked": "2026-12-29",
-     "quote": "1,048,576 rows by 16,384 columns",
-     "from": "best-ai-for-excel"
+     "quote": "1,048,576 rows by 16,384 columns"
     },
     "copilot_cells": {
      "value": "2 million cells",
      "source": "https://support.microsoft.com/en-us/accessibility/copilot/copilot-with-excel-tutorial-for-screen-reader-users",
      "label": "microsoft: copilot in excel table size limit for work licences",
      "checked": "2026-12-29",
-     "quote": "Copilot works with Excel tables of up to 2 million cells.",
-     "from": "best-ai-for-excel"
+     "quote": "Copilot works with Excel tables of up to 2 million cells."
     },
     "analyze_cells": {
      "value": "1.5 million cells",
      "source": "https://support.microsoft.com/en-us/excel/analyze-data-in-excel",
      "label": "microsoft: analyze data size limit",
      "checked": "2026-12-29",
-     "quote": "Analyze Data doesn't currently support analyzing datasets over 1.5 million cells.",
-     "from": "best-ai-for-excel"
+     "quote": "Analyze Data doesn't currently support analyzing datasets over 1.5 million cells."
     }
    }
   },
@@ -4595,24 +4342,21 @@
      "source": "https://gptexcel.uk/pricing",
      "label": "gptexcel: free plan",
      "checked": "2026-12-29",
-     "quote": "Get started with essential features at no cost.",
-     "from": "best-ai-for-excel"
+     "quote": "Get started with essential features at no cost."
     },
     "daily_runs": {
      "value": "5 tool runs a day, then 1 credit per run",
      "source": "https://gptexcel.uk/pricing",
      "label": "gptexcel: daily tool allowance and credit cost",
      "checked": "2026-12-29",
-     "quote": "5 free tool runs every day, then 1 credit each",
-     "from": "best-ai-for-excel"
+     "quote": "5 free tool runs every day, then 1 credit each"
     },
     "free_credits": {
      "value": "50 credits a month",
      "source": "https://gptexcel.uk/pricing",
      "label": "gptexcel: monthly credit allowance",
      "checked": "2026-12-29",
-     "quote": "50 credits a month",
-     "from": "best-ai-for-excel"
+     "quote": "50 credits a month"
     }
    }
   },
@@ -4626,8 +4370,7 @@
      "source": "https://help.openai.com/en/articles/20001063-chatgpt-for-excel-and-google-sheets",
      "label": "openai: spreadsheet add-in access by plan",
      "checked": "2026-12-29",
-     "quote": "Free and Go include limited usage access.",
-     "from": "best-ai-for-excel"
+     "quote": "Free and Go include limited usage access."
     }
    }
   },
@@ -4641,8 +4384,7 @@
      "source": "https://claude.com/docs/office-agents/excel",
      "label": "anthropic: mac requirements for claude for excel",
      "checked": "2026-12-29",
-     "quote": "Claude for Excel on Mac also needs macOS 13.3 or later.",
-     "from": "best-ai-for-excel"
+     "quote": "Claude for Excel on Mac also needs macOS 13.3 or later."
     }
    }
   },
@@ -4656,16 +4398,14 @@
      "source": "https://support.google.com/drive/answer/37603?hl=en",
      "label": "google: size limits when converting a workbook to sheets",
      "checked": "2026-12-29",
-     "quote": "Up to 20 million cells or 100MB for spreadsheets that are created in or converted to Google Sheets.",
-     "from": "best-ai-for-excel"
+     "quote": "Up to 20 million cells or 100MB for spreadsheets that are created in or converted to Google Sheets."
     },
     "gemini_age": {
      "value": "18 or older",
      "source": "https://support.google.com/docs/answer/13952129",
      "label": "google: minimum age for gemini in workspace apps",
      "checked": "2026-12-29",
-     "quote": "Be 18 or over.",
-     "from": "best-ai-for-excel"
+     "quote": "Be 18 or over."
     }
    }
   },
@@ -4679,8 +4419,7 @@
      "source": "https://code.claude.com/docs/en/agent-teams",
      "label": "anthropic on teammate permission modes at launch",
      "checked": "2026-12-29",
-     "quote": "You can’t set per-teammate permission modes at spawn time.",
-     "from": "ai-agent-orchestration"
+     "quote": "You can’t set per-teammate permission modes at spawn time."
     }
    }
   },
@@ -4694,8 +4433,7 @@
      "source": "https://docs.temporal.io/develop/python/best-practices/error-handling",
      "label": "temporal on the default activity retry policy",
      "checked": "2026-12-29",
-     "quote": "Activities have a default Retry Policy with unlimited attempts and exponential backoff.",
-     "from": "ai-agent-orchestration"
+     "quote": "Activities have a default Retry Policy with unlimited attempts and exponential backoff."
     }
    }
   },
@@ -4709,16 +4447,14 @@
      "source": "https://www.canva.com/canva-cora/",
      "label": "canva on cora availability with canva free",
      "checked": "2026-12-29",
-     "quote": "Cora is currently available on Canva Free, Pro, and Business plans.",
-     "from": "ai-design-agent"
+     "quote": "Cora is currently available on Canva Free, Pro, and Business plans."
     },
     "free_allowance": {
      "value": "limited monthly use, shared across tools",
      "source": "https://www.canva.com/help/ai-access/",
      "label": "canva on the shared ai allowance",
      "checked": "2026-12-29",
-     "quote": "Your AI tools share a single monthly allowance, with some tools using more of it than others.",
-     "from": "ai-design-agent"
+     "quote": "Your AI tools share a single monthly allowance, with some tools using more of it than others."
     }
    }
   },
@@ -4732,24 +4468,21 @@
      "source": "https://helpx.adobe.com/express/mobile/ai-assistant-mobile/ai-assistant-mobile-faq.html",
      "label": "adobe express mobile assistant availability",
      "checked": "2026-12-29",
-     "quote": "It’s available on Android for individual accounts on Free and Premium plans.",
-     "from": "ai-design-agent"
+     "quote": "It’s available on Android for individual accounts on Free and Premium plans."
     },
     "design_prompts": {
      "value": "up to 10 design prompts a day",
      "source": "https://helpx.adobe.com/express/mobile/ai-assistant-mobile/ai-assistant-mobile-faq.html",
      "label": "adobe express daily design prompts on android",
      "checked": "2026-12-29",
-     "quote": "Generate designs: up to 10 prompts",
-     "from": "ai-design-agent"
+     "quote": "Generate designs: up to 10 prompts"
     },
     "image_prompts": {
      "value": "up to 5 image prompts a day",
      "source": "https://helpx.adobe.com/express/mobile/ai-assistant-mobile/ai-assistant-mobile-faq.html",
      "label": "adobe express daily image prompts on android",
      "checked": "2026-12-29",
-     "quote": "Generate images: up to 5 prompts",
-     "from": "ai-design-agent"
+     "quote": "Generate images: up to 5 prompts"
     }
    }
   },
@@ -4763,16 +4496,14 @@
      "source": "https://www.lovart.ai/marketers",
      "label": "lovart on getting started for free",
      "checked": "2026-12-29",
-     "quote": "Get started for free",
-     "from": "ai-design-agent"
+     "quote": "Get started for free"
     },
     "starter_credits": {
      "value": "2,000 credits a month",
      "source": "https://www.lovart.ai/statement/lovart-subscribe-faq",
      "label": "lovart subscription faq on monthly starter credits",
      "checked": "2026-12-29",
-     "quote": "Starter  | 2 000",
-     "from": "ai-design-agent"
+     "quote": "Starter  | 2 000"
     }
    }
   },
@@ -4786,40 +4517,35 @@
      "source": "https://www.figma.com/pricing/",
      "label": "figma starter pricing",
      "checked": "2026-12-29",
-     "quote": "Free limited access to Figma products",
-     "from": "ai-design-agent"
+     "quote": "Free limited access to Figma products"
     },
     "starter_credits": {
      "value": "150 credits a day, up to 500 a month",
      "source": "https://www.figma.com/pricing/",
      "label": "figma starter ai credits",
      "checked": "2026-12-29",
-     "quote": "150 AI credits/day, up to 500 AI credits/mo",
-     "from": "ai-design-agent"
+     "quote": "150 AI credits/day, up to 500 AI credits/mo"
     },
     "checkout_example": {
      "value": "about 300 credits or more",
      "source": "https://help.figma.com/hc/en-us/articles/33459875669015-How-Figma-AI-credits-work",
      "label": "figma's estimate for a five-screen mobile checkout",
      "checked": "2026-12-29",
-     "quote": "Approximate credit consumption: 300+",
-     "from": "ai-design-agent"
+     "quote": "Approximate credit consumption: 300+"
     },
     "make_copy_plans": {
      "value": "professional, education (except k-12), organization, government or enterprise",
      "source": "https://help.figma.com/hc/en-us/articles/40826832449303-Turn-coded-screens-into-editable-design-layers",
      "label": "figma plans that can copy a make preview as layers",
      "checked": "2026-12-29",
-     "quote": "Copying a Figma Make preview as design layers requires a Professional, Education (not K-12), Organization, Government, or Enterprise plan.",
-     "from": "ai-design-agent"
+     "quote": "Copying a Figma Make preview as design layers requires a Professional, Education (not K-12), Organization, Government, or Enterprise plan."
     },
     "professional_full": {
      "value": "$20 a month or $16 a month billed yearly",
      "source": "https://forum.figma.com/report-a-problem-6/full-seat-offers-at-16-but-i-am-being-charged-20-57530",
      "label": "figma staff on monthly and annual full seat prices",
      "checked": "2026-12-29",
-     "quote": "a Full seat is $16/month billed annually and $20/month billed monthly",
-     "from": "ai-design-agent"
+     "quote": "a Full seat is $16/month billed annually and $20/month billed monthly"
     }
    }
   },
@@ -4833,24 +4559,21 @@
      "source": "https://discuss.ai.google.dev/t/request-for-a-higher-stitch-daily-credit-limit/210687",
      "label": "google ai developers forum reply on stitch pricing during development",
      "checked": "2026-12-29",
-     "quote": "Stitch is free while in active development",
-     "from": "ai-design-agent"
+     "quote": "Stitch is free while in active development"
     },
     "daily_credits": {
      "value": "400 credits a day",
      "source": "https://discuss.ai.google.dev/t/request-for-a-higher-stitch-daily-credit-limit/210687",
      "label": "google ai developers forum reply on the stitch daily credit allowance",
      "checked": "2026-12-29",
-     "quote": "Stitch has a 400 daily credit cap",
-     "from": "ai-design-agent"
+     "quote": "Stitch has a 400 daily credit cap"
     },
     "account_age": {
      "value": "a google account verified as 18 or older",
      "source": "https://discuss.ai.google.dev/t/title-urgent-my-previously-working-google-stitch-account-suddenly-became-unavailable/210202",
      "label": "google ai developers forum reply on stitch account age verification",
      "checked": "2026-12-29",
-     "quote": "Stitch requires a verified 18+ Google Account status.",
-     "from": "ai-design-agent"
+     "quote": "Stitch requires a verified 18+ Google Account status."
     }
    }
   },
@@ -4864,32 +4587,28 @@
      "source": "https://kiro.dev/docs/billing/",
      "label": "kiro on the recurring free allowance",
      "checked": "2026-12-29",
-     "quote": "Free  | 50  | Not available",
-     "from": "best-free-ai-for-coding"
+     "quote": "Free  | 50  | Not available"
     },
     "free_models": {
      "value": "sonnet 4.5, haiku 4.5 and open models",
      "source": "https://kiro.dev/faq/",
      "label": "kiro on models available to free accounts",
      "checked": "2026-12-29",
-     "quote": "The Free Tier includes access to open weight models, Claude Sonnet 4.5, and Claude Haiku 4.5, with limits.",
-     "from": "best-free-ai-for-coding"
+     "quote": "The Free Tier includes access to open weight models, Claude Sonnet 4.5, and Claude Haiku 4.5, with limits."
     },
     "student_credits": {
      "value": "1,000 credits a month for a year",
      "source": "https://kiro.dev/students/",
      "label": "kiro on the student allowance and duration",
      "checked": "2026-12-29",
-     "quote": "1,000 credits per month for one full year.",
-     "from": "best-free-ai-for-coding"
+     "quote": "1,000 credits per month for one full year."
     },
     "student_age": {
      "value": "18 or older",
      "source": "https://kiro.dev/students/",
      "label": "kiro on the minimum age for student access",
      "checked": "2026-12-29",
-     "quote": "you must be at least 18 years old to sign up for the Kiro Students tier.",
-     "from": "best-free-ai-for-coding"
+     "quote": "you must be at least 18 years old to sign up for the Kiro Students tier."
     }
    }
   },
@@ -4903,24 +4622,21 @@
      "source": "https://junie.jetbrains.com/docs/junie-lite.html",
      "label": "jetbrains on the current junie lite model",
      "checked": "2026-12-29",
-     "quote": "Junie Lite currently runs on OpenAI GPT-6 Luna.",
-     "from": "best-free-ai-for-coding"
+     "quote": "Junie Lite currently runs on OpenAI GPT-6 Luna."
     },
     "lite_quota": {
      "value": "no published request count",
      "source": "https://junie.jetbrains.com/docs/junie-lite.html",
      "label": "jetbrains on the junie lite quota",
      "checked": "2026-12-29",
-     "quote": "Junie Lite does not publish a quota number",
-     "from": "best-free-ai-for-coding"
+     "quote": "Junie Lite does not publish a quota number"
     },
     "lite_normal_use": {
      "value": "virtually unlimited",
      "source": "https://junie.jetbrains.com/docs/junie-lite.html",
      "label": "jetbrains on normal junie lite use and model capacity",
      "checked": "2026-12-29",
-     "quote": "virtually unlimited for normal use",
-     "from": "best-free-ai-for-coding"
+     "quote": "virtually unlimited for normal use"
     }
    }
   },
@@ -4934,8 +4650,7 @@
      "source": "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing",
      "label": "grok build on free plan features and usage limits",
      "checked": "2026-12-29",
-     "quote": "core features with limited usage. You can use Agent, Chat, and Tab completions with first-party models (Grok and Composer)",
-     "from": "best-free-ai-for-coding"
+     "quote": "core features with limited usage. You can use Agent, Chat, and Tab completions with first-party models (Grok and Composer)"
     }
    }
   },
@@ -4949,16 +4664,14 @@
      "source": "https://zed.dev/docs/ai/use-a-local-model.md",
      "label": "zed on the default context length sent to ollama",
      "checked": "2026-12-29",
-     "quote": "By default, Zed uses `4096` tokens.",
-     "from": "best-free-ai-for-coding"
+     "quote": "By default, Zed uses `4096` tokens."
     },
     "ollama_context_setting": {
      "value": "8192",
      "source": "https://zed.dev/docs/ai/use-a-local-model.md",
      "label": "zed on configuring an 8k context window for ollama models",
      "checked": "2026-12-29",
-     "quote": "\"context_window\": 8192",
-     "from": "best-free-ai-for-coding"
+     "quote": "\"context_window\": 8192"
     }
    }
   },
@@ -4972,80 +4685,70 @@
      "source": "https://www.apple.com/newsroom/2026/09/the-new-mac-mini-and-mac-studio-are-available-today/",
      "label": "apple us: announced starting price for the m6 mac mini",
      "checked": "2026-12-29",
-     "quote": "Mac mini with M6 starts at $899 (U.S.)",
-     "from": "best-computer-for-local-ai"
+     "quote": "Mac mini with M6 starts at $899 (U.S.)"
     },
     "mini_m5_pro_start": {
      "value": "$1,699",
      "source": "https://www.apple.com/newsroom/2026/09/the-new-mac-mini-and-mac-studio-are-available-today/",
      "label": "apple us: announced starting price for the m5 pro mac mini",
      "checked": "2026-12-29",
-     "quote": "Mac mini with M5 Pro starts at $1,699 (U.S.)",
-     "from": "best-computer-for-local-ai"
+     "quote": "Mac mini with M5 Pro starts at $1,699 (U.S.)"
     },
     "air_start": {
      "value": "$1,299",
      "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf",
      "label": "apple us: september 2026 naspo contract consumer msrp for the 13-inch m5 macbook air, 16 gb and 512 gb, mdh74ll/a",
      "checked": "2026-12-29",
-     "quote": "8-core GPU, 16GB, 512GB SSD - Silver 1299.00",
-     "from": "best-computer-for-local-ai"
+     "quote": "8-core GPU, 16GB, 512GB SSD - Silver 1299.00"
     },
     "pro_start": {
      "value": "$1,999",
      "source": "https://www.apple.com/newsroom/2026/10/apple-introduces-the-new-14-inch-macbook-pro-with-m6/",
      "label": "apple us: announced starting price for the 14-inch m6 macbook pro",
      "checked": "2026-12-29",
-     "quote": "The 14-inch MacBook Pro with M6 starts at $1,999 (U.S.)",
-     "from": "best-computer-for-local-ai"
+     "quote": "The 14-inch MacBook Pro with M6 starts at $1,999 (U.S.)"
     },
     "studio_start": {
      "value": "$2,499",
      "source": "https://www.apple.com/newsroom/2026/09/the-new-mac-mini-and-mac-studio-are-available-today/",
      "label": "apple us: announced starting price for the m5 max mac studio",
      "checked": "2026-12-29",
-     "quote": "Mac Studio with M5 Max starts at $2,499 (U.S.)",
-     "from": "best-computer-for-local-ai"
+     "quote": "Mac Studio with M5 Max starts at $2,499 (U.S.)"
     },
     "studio_m5_ultra_start": {
      "value": "$5,499",
      "source": "https://www.apple.com/newsroom/2026/09/the-new-mac-mini-and-mac-studio-are-available-today/",
      "label": "apple us: announced starting price for the m5 ultra mac studio",
      "checked": "2026-12-29",
-     "quote": "Mac Studio with M5 Ultra starts at $5,499 (U.S.)",
-     "from": "best-computer-for-local-ai"
+     "quote": "Mac Studio with M5 Ultra starts at $5,499 (U.S.)"
     },
     "air_24gb_1tb": {
      "value": "$1,799",
      "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf",
      "label": "apple us: september 2026 naspo contract consumer msrp for the 13-inch m5 macbook air, 24 gb and 1 tb, mdh94ll/a",
      "checked": "2026-12-29",
-     "quote": "10-core GPU, 24GB, 1TB SSD - Silver 1,799.00",
-     "from": "best-computer-for-local-ai"
+     "quote": "10-core GPU, 24GB, 1TB SSD - Silver 1,799.00"
     },
     "m5_pro_24gb_1tb": {
      "value": "$2,499",
      "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf",
      "label": "apple us: september 2026 naspo contract consumer msrp for the 14-inch m5 pro macbook pro, 24 gb and 1 tb, mgdn4ll/a",
      "checked": "2026-12-29",
-     "quote": "16-core GPU, 24GB, 1TB SSD - Silver 2499.00",
-     "from": "best-computer-for-local-ai"
+     "quote": "16-core GPU, 24GB, 1TB SSD - Silver 2499.00"
     },
     "m5_pro_16in_24gb_1tb": {
      "value": "$2,999",
      "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf",
      "label": "apple us: september 2026 naspo contract consumer msrp for the 16-inch m5 pro macbook pro, 24 gb and 1 tb, mge44ll/a",
      "checked": "2026-12-29",
-     "quote": "20-core GPU, 24GB, 1TB SSD - Silver 2999.00",
-     "from": "best-computer-for-local-ai"
+     "quote": "20-core GPU, 24GB, 1TB SSD - Silver 2999.00"
     },
     "m5_pro_48gb_1tb": {
      "value": "$3,599",
      "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf",
      "label": "apple us: september 2026 naspo contract consumer msrp for the 16-inch m5 pro macbook pro, 48 gb and 1 tb, mge64ll/a",
      "checked": "2026-12-29",
-     "quote": "20-core GPU, 48GB, 1TB SSD - Silver 3599.00",
-     "from": "best-computer-for-local-ai"
+     "quote": "20-core GPU, 48GB, 1TB SSD - Silver 3599.00"
     }
    }
   },
@@ -5059,8 +4762,7 @@
      "source": "https://www.dell.com/en-us/shop/laptop-computers/spd/alienware16xauroraac16251/ac16251_so_4",
      "label": "dell us: alienware 16x aurora with rtx 5060",
      "checked": "2026-12-29",
-     "quote": "Alienware 16X Aurora Gaming Laptop\n\n$2,079.99",
-     "from": "best-computer-for-local-ai"
+     "quote": "Alienware 16X Aurora Gaming Laptop\n\n$2,079.99"
     }
    }
   },
@@ -5074,16 +4776,14 @@
      "source": "https://store.minisforum.com/products/minisforum-ms-s1-max-mini-pc",
      "label": "minisforum us: christmas sale price for the ms-s1 max with 128 gb and 2 tb storage",
      "checked": "2026-12-29",
-     "quote": "$3,959.00 $4,949.00",
-     "from": "best-computer-for-local-ai"
+     "quote": "$3,959.00 $4,949.00"
     },
     "regular_price_128gb": {
      "value": "$4,949",
      "source": "https://store.minisforum.com/products/minisforum-ms-s1-max-mini-pc",
      "label": "minisforum us: regular price for the ms-s1 max with 128 gb and 2 tb storage",
      "checked": "2026-12-29",
-     "quote": "$3,959.00$4,949.00 Save $990.00",
-     "from": "best-computer-for-local-ai"
+     "quote": "$3,959.00$4,949.00 Save $990.00"
     }
    }
   },
@@ -5097,8 +4797,7 @@
      "source": "https://blogs.nvidia.com/blog/local-ai-dgx-spark-64GB-sync/",
      "label": "nvidia: announced starting price for partner dgx spark systems with 64 gb",
      "checked": "2026-12-29",
-     "quote": "starting at $4,999",
-     "from": "best-computer-for-local-ai"
+     "quote": "starting at $4,999"
     }
    }
   },
@@ -5112,8 +4811,7 @@
      "source": "https://us-store.msi.com/EdgeXpert-014US",
      "label": "msi us: edgexpert-014us with 64 gb and 2 tb storage",
      "checked": "2026-12-29",
-     "quote": "$5,799.99\nIn Stock",
-     "from": "best-computer-for-local-ai"
+     "quote": "$5,799.99\nIn Stock"
     }
    }
   },
@@ -5127,8 +4825,7 @@
      "source": "https://us-store.msi.com/EdgeXpert-13SUS",
      "label": "msi us: edgexpert-13sus with 128 gb and 4 tb storage",
      "checked": "2026-12-29",
-     "quote": "$8,499.99\nIn Stock",
-     "from": "best-computer-for-local-ai"
+     "quote": "$8,499.99\nIn Stock"
     }
    }
   },
@@ -5142,8 +4839,7 @@
      "source": "https://us-store.msi.com/Raider-18-HX-AI-A2XWJG-452US",
      "label": "msi us: raider 18 hx ai a2xwjg-452us with rtx 5090 laptop gpu and 64 gb ram",
      "checked": "2026-12-29",
-     "quote": "$4,699.99\nIn Stock",
-     "from": "best-computer-for-local-ai"
+     "quote": "$4,699.99\nIn Stock"
     }
    }
   },
@@ -5157,8 +4853,7 @@
      "source": "https://us-store.msi.com/Stealth-A18-AI-A3XWJG-006US",
      "label": "msi us: stealth a18 ai+ a3xwjg-006us with rtx 5090 laptop gpu and 64 gb ram",
      "checked": "2026-12-29",
-     "quote": "$4,299.99 $3,999.00",
-     "from": "best-computer-for-local-ai"
+     "quote": "$4,299.99 $3,999.00"
     }
    }
   },
@@ -5172,8 +4867,7 @@
      "source": "https://frame.work/desktop?tab=specs",
      "label": "framework us: ready-to-use desktop with ryzen ai max+ pro 495 and 192 gb",
      "checked": "2026-12-29",
-     "quote": "Starting at $7,449",
-     "from": "best-computer-for-local-ai"
+     "quote": "Starting at $7,449"
     }
    }
   },
@@ -5187,8 +4881,7 @@
      "source": "https://maingear.com/products/new-mg-1-amethyst",
      "label": "maingear us: complete mg-1 amethyst desktop with rtx 5090",
      "checked": "2026-12-29",
-     "quote": "2TB Gen4 NVMe SSD\n\n$8,299",
-     "from": "best-computer-for-local-ai"
+     "quote": "2TB Gen4 NVMe SSD\n\n$8,299"
     }
    }
   },
@@ -5202,56 +4895,49 @@
      "source": "https://ollama.com/library/qwen3:4b",
      "label": "ollama: qwen3 4b q4_k_m download",
      "checked": "2026-12-29",
-     "quote": "359d7dd4bcda · 2.5GB",
-     "from": "best-computer-for-local-ai"
+     "quote": "359d7dd4bcda · 2.5GB"
     },
     "qwen3_8b_download": {
      "value": "5.2 gb",
      "source": "https://ollama.com/library/qwen3:8b",
      "label": "ollama: qwen3 8b q4_k_m download",
      "checked": "2026-12-29",
-     "quote": "500a1f067a9f · 5.2GB",
-     "from": "best-computer-for-local-ai"
+     "quote": "500a1f067a9f · 5.2GB"
     },
     "gemma4_12b_download": {
      "value": "7.7 to 8.0 gb",
      "source": "https://ollama.com/library/gemma4",
      "label": "ollama: gemma 4 12b download sizes",
      "checked": "2026-12-29",
-     "quote": "gemma4:12b 7.7GB - 8.0GB",
-     "from": "best-computer-for-local-ai"
+     "quote": "gemma4:12b 7.7GB - 8.0GB"
     },
     "gpt_oss_20b_download": {
      "value": "14 gb",
      "source": "https://ollama.com/library/gpt-oss:20b",
      "label": "ollama: gpt-oss 20b mxfp4 download",
      "checked": "2026-12-29",
-     "quote": "f38aa0c53da5 · 14GB",
-     "from": "best-computer-for-local-ai"
+     "quote": "f38aa0c53da5 · 14GB"
     },
     "qwen35_27b_download": {
      "value": "17 to 20 gb",
      "source": "https://ollama.com/library/qwen3.5",
      "label": "ollama: qwen3.5 27b download sizes",
      "checked": "2026-12-29",
-     "quote": "qwen3.5:27b 17GB - 20GB",
-     "from": "best-computer-for-local-ai"
+     "quote": "qwen3.5:27b 17GB - 20GB"
     },
     "llama33_70b_download": {
      "value": "43 gb",
      "source": "https://ollama.com/library/llama3.3:70b",
      "label": "ollama: llama 3.3 70b q4_k_m download",
      "checked": "2026-12-29",
-     "quote": "a6eb4748fd29 · 43GB",
-     "from": "best-computer-for-local-ai"
+     "quote": "a6eb4748fd29 · 43GB"
     },
     "gpt_oss_120b_download": {
      "value": "65 gb",
      "source": "https://ollama.com/library/gpt-oss:120b",
      "label": "ollama: gpt-oss 120b mxfp4 download",
      "checked": "2026-12-29",
-     "quote": "714d86958b6e · 65GB",
-     "from": "best-computer-for-local-ai"
+     "quote": "714d86958b6e · 65GB"
     }
    }
   },
@@ -5265,24 +4951,21 @@
      "source": "https://www.wolframalpha.com/pro/pricing/students",
      "label": "wolfram alpha: annual student pro price",
      "checked": "2026-12-29",
-     "quote": "billed $60.00 annually",
-     "from": "best-ai-for-students"
+     "quote": "billed $60.00 annually"
     },
     "basic_steps": {
      "value": "no step-by-step solutions",
      "source": "https://www.wolframalpha.com/pro/pricing/students",
      "label": "wolfram alpha: basic plan exclusions",
      "checked": "2026-12-29",
-     "quote": "Does not include step-by-step solutions",
-     "from": "best-ai-for-students"
+     "quote": "Does not include step-by-step solutions"
     },
     "minor_permission": {
      "value": "under 18 with permission from a parent, guardian or teacher",
      "source": "https://www.wolframalpha.com/termsofuse",
      "label": "wolfram alpha: permission for students under age",
      "checked": "2026-12-29",
-     "quote": "If you are under age 18 you may use Wolfram|Alpha only if you have permission from a parent, legal guardian, or teacher.",
-     "from": "best-ai-for-students"
+     "quote": "If you are under age 18 you may use Wolfram|Alpha only if you have permission from a parent, legal guardian, or teacher."
     }
    }
   },
@@ -5296,24 +4979,21 @@
      "source": "https://support.grammarly.com/hc/en-us/articles/39623389691021-Grammarly-promo-offers-on-SheerID",
      "label": "grammarly: verified student discount through sheerid",
      "checked": "2026-12-29",
-     "quote": "Eligible users can save up to $72 (50% off) on Grammarly Pro through SheerID.",
-     "from": "best-ai-for-students"
+     "quote": "Eligible users can save up to $72 (50% off) on Grammarly Pro through SheerID."
     },
     "discount_term": {
      "value": "one subscription period",
      "source": "https://support.grammarly.com/hc/en-us/articles/39623389691021-Grammarly-promo-offers-on-SheerID",
      "label": "grammarly: how long the discount lasts",
      "checked": "2026-12-29",
-     "quote": "valid for one subscription period only.",
-     "from": "best-ai-for-students"
+     "quote": "valid for one subscription period only."
     },
     "consent_age": {
      "value": "usually 13 in the us, 16 in the eu",
      "source": "https://www.grammarly.com/terms",
      "label": "grammarly: age for independent consent",
      "checked": "2026-12-29",
-     "quote": "at least 13 years old under most United States law, or 16 years old under European Union law.",
-     "from": "best-ai-for-students"
+     "quote": "at least 13 years old under most United States law, or 16 years old under European Union law."
     }
    }
   },
@@ -5327,24 +5007,21 @@
      "source": "https://bolt.new/pricing",
      "label": "bolt free plan",
      "checked": "2026-12-29",
-     "quote": "Build for free with usage and hosting limits.",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "Build for free with usage and hosting limits."
     },
     "free_tokens": {
      "value": "300,000 tokens a day, up to 1 million a month",
      "source": "https://support.bolt.new/account/tokens",
      "label": "bolt daily and monthly token limits",
      "checked": "2026-12-29",
-     "quote": "up to 300K tokens a day and up to 1 million tokens a month",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "up to 300K tokens a day and up to 1 million tokens a month"
     },
     "restore_cost": {
      "value": "no tokens",
      "source": "https://support.bolt.new/prompting/maximizing-token-efficiency",
      "label": "bolt on restoring an earlier version without spending tokens",
      "checked": "2026-12-29",
-     "quote": "restore your project to a previous state without consuming tokens",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "restore your project to a previous state without consuming tokens"
     }
    }
   },
@@ -5358,40 +5035,35 @@
      "source": "https://base44.com/pricing",
      "label": "base44 free plan",
      "checked": "2026-12-29",
-     "quote": "All of Base44's core features, for free.",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "All of Base44's core features, for free."
     },
     "free_month": {
      "value": "25 message credits a month",
      "source": "https://docs.base44.com/Account-and-billing/Billing-and-plans",
      "label": "base44 personal workspace monthly message allowance",
      "checked": "2026-12-29",
-     "quote": "25 message credits / month",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "25 message credits / month"
     },
     "free_day": {
      "value": "up to 5 a day",
      "source": "https://docs.base44.com/Account-and-billing/Billing-and-plans",
      "label": "base44 daily message credit limit within the monthly allowance",
      "checked": "2026-12-29",
-     "quote": "Up to 5 message credits a day, within your monthly total",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "Up to 5 message credits a day, within your monthly total"
     },
     "export_plan": {
      "value": "builder or higher",
      "source": "https://docs.base44.com/Getting-Started/Quick-start-guide",
      "label": "base44 plan required for zip downloads and github sync",
      "checked": "2026-12-29",
-     "quote": "Builder plan or higher",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "Builder plan or higher"
     },
     "builder_year_month": {
      "value": "$40 a month billed yearly",
      "source": "https://base44.com/pricing",
      "label": "base44 builder price with annual billing",
      "checked": "2026-12-29",
-     "quote": "$40/mo\n\nBilled annually",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "$40/mo\n\nBilled annually"
     }
    }
   },
@@ -5405,24 +5077,21 @@
      "source": "https://v0.app/docs/pricing",
      "label": "vercel on the cost of v0 free",
      "checked": "2026-12-29",
-     "quote": "Free: No cost.",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "Free: No cost."
     },
     "free_messages": {
      "value": "7 messages a day",
      "source": "https://v0.app/pricing",
      "label": "v0 daily message limit on free",
      "checked": "2026-12-29",
-     "quote": "7 message/day limit",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "7 message/day limit"
     },
     "plus": {
      "value": "$30 a month per user",
      "source": "https://v0.app/pricing",
      "label": "v0: plus plan price",
      "checked": "2026-12-29",
-     "quote": "$30 of included monthly credits per user",
-     "from": "best-ai-for-web-design"
+     "quote": "$30 of included monthly credits per user"
     }
    }
   },
@@ -5436,24 +5105,21 @@
      "source": "https://replit.com/blog/pro-plan",
      "label": "replit on the monthly price of core",
      "checked": "2026-12-29",
-     "quote": "Core: more features, lower price ($20/month).",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "Core: more features, lower price ($20/month)."
     },
     "core_trial": {
      "value": "3-day free trial",
      "source": "https://docs.replit.com/billing/plans/starter-plan",
      "label": "replit core trial for eligible new customers",
      "checked": "2026-12-29",
-     "quote": "3-day free trial",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "3-day free trial"
     },
     "free_mode_reset": {
      "value": "every 5 hours",
      "source": "https://docs.replit.com/chat/agent-modes.md",
      "label": "replit free mode allowance on core and pro",
      "checked": "2026-12-29",
-     "quote": "an allowance that refreshes every five hours",
-     "from": "best-ai-for-vibe-coding"
+     "quote": "an allowance that refreshes every five hours"
     }
    }
   },
@@ -5467,40 +5133,35 @@
      "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
      "label": "anthropic's publication date for its coding comparison",
      "checked": "2026-12-29",
-     "quote": "Dec 21, 2026",
-     "from": "best-ai-for-programming"
+     "quote": "Dec 21, 2026"
     },
     "terminal_version": {
      "value": "terminal-bench 4.1",
      "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
      "label": "the terminal-bench edition in anthropic's comparison",
      "checked": "2026-12-29",
-     "quote": "Agentic coding Terminal-Bench 4.1",
-     "from": "best-ai-for-programming"
+     "quote": "Agentic coding Terminal-Bench 4.1"
     },
     "opus": {
      "value": "claude opus 5.6",
      "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
      "label": "opus version in anthropic's coding comparison",
      "checked": "2026-12-29",
-     "quote": "Claude Opus 5.6",
-     "from": "best-ai-for-programming"
+     "quote": "Claude Opus 5.6"
     },
     "sonnet": {
      "value": "claude sonnet 5.6",
      "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
      "label": "sonnet version in anthropic's coding comparison",
      "checked": "2026-12-29",
-     "quote": "Claude Sonnet 5.6",
-     "from": "best-ai-for-programming"
+     "quote": "Claude Sonnet 5.6"
     },
     "astra": {
      "value": "gpt-6.3 astra",
      "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
      "label": "openai model in anthropic's coding comparison",
      "checked": "2026-12-29",
-     "quote": "GPT-6.3 Astra",
-     "from": "best-ai-for-programming"
+     "quote": "GPT-6.3 Astra"
     }
    }
   },
@@ -5514,48 +5175,42 @@
      "source": "https://heyrosie.com/pricing",
      "label": "rosie on the monthly price and minutes included with scale",
      "checked": "2026-12-29",
-     "quote": "1,000 minutes per month",
-     "from": "ai-voice-agent-for-business"
+     "quote": "1,000 minutes per month"
     },
     "rounding": {
      "value": "the next whole minute",
      "source": "https://heyrosie.com/legal/terms",
      "label": "rosie on how it rounds call duration",
      "checked": "2026-12-29",
-     "quote": "next 60-second mark",
-     "from": "ai-voice-agent-for-business"
+     "quote": "next 60-second mark"
     },
     "upgrade_period": {
      "value": "at least the next two billing periods",
      "source": "https://heyrosie.com/legal/terms",
      "label": "rosie on how long higher subscription fees apply",
      "checked": "2026-12-29",
-     "quote": "at least the subsequent two consecutive billing periods",
-     "from": "ai-voice-agent-for-business"
+     "quote": "at least the subsequent two consecutive billing periods"
     },
     "minimum_age": {
      "value": "18 or older",
      "source": "https://heyrosie.com/legal/terms",
      "label": "rosie subscriber eligibility",
      "checked": "2026-12-29",
-     "quote": "18 years of age",
-     "from": "ai-voice-agent-for-business"
+     "quote": "18 years of age"
     },
     "caller_minimum_age": {
      "value": "16 or older",
      "source": "https://heyrosie.com/legal/terms",
      "label": "rosie minimum age for callers who interact with the receptionist",
      "checked": "2026-12-29",
-     "quote": "Callers who are at least 16 years old",
-     "from": "ai-voice-agent-for-business"
+     "quote": "Callers who are at least 16 years old"
     },
     "countries": {
      "value": "the us and canada",
      "source": "https://heyrosie.com/legal/terms",
      "label": "rosie geographic restrictions for subscribers and callers",
      "checked": "2026-12-29",
-     "quote": "United States and Canada only",
-     "from": "ai-voice-agent-for-business"
+     "quote": "United States and Canada only"
     }
    }
   },
@@ -5569,64 +5224,56 @@
      "source": "https://www.quo.com/pricing",
      "label": "quo starter with monthly billing",
      "checked": "2026-12-29",
-     "quote": "$19 per user per month",
-     "from": "ai-voice-agent-for-business"
+     "quote": "$19 per user per month"
     },
     "business": {
      "value": "$33 per user per month",
      "source": "https://www.quo.com/pricing",
      "label": "quo business with monthly billing",
      "checked": "2026-12-29",
-     "quote": "$33 per user per month",
-     "from": "ai-voice-agent-for-business"
+     "quote": "$33 per user per month"
     },
     "sona_tier_4": {
      "value": "$99 a month for 25,000 credits",
      "source": "https://support.quo.com/core-concepts/ai-automations/sona/sona-pricing",
      "label": "quo sona tier 4 monthly credit bundle",
      "checked": "2026-12-29",
-     "quote": "Tier 4 ($99/month): 25,000 credits → ~250 calls",
-     "from": "ai-voice-agent-for-business"
+     "quote": "Tier 4 ($99/month): 25,000 credits → ~250 calls"
     },
     "sona_inbound": {
      "value": "100 credits per answered call",
      "source": "https://support.quo.com/core-concepts/ai-automations/sona/sona-pricing",
      "label": "quo sona inbound call usage",
      "checked": "2026-12-29",
-     "quote": "Sona uses 100 credits per call.",
-     "from": "ai-voice-agent-for-business"
+     "quote": "Sona uses 100 credits per call."
     },
     "sona_extra": {
      "value": "$0.55 per extra call",
      "source": "https://support.quo.com/core-concepts/ai-automations/sona/sona-pricing",
      "label": "quo sona tier 4 inbound overage rate",
      "checked": "2026-12-29",
-     "quote": "Tier 4  | $0.55",
-     "from": "ai-voice-agent-for-business"
+     "quote": "Tier 4  | $0.55"
     },
     "registration": {
      "value": "$19.50 upfront",
      "source": "https://support.quo.com/getting-started/carrier-registration/carrier-registration",
      "label": "quo us local number messaging registration fee",
      "checked": "2026-12-29",
-     "quote": "One-time fee: $19.50",
-     "from": "ai-voice-agent-for-business"
+     "quote": "One-time fee: $19.50"
     },
     "sole_proprietor": {
      "value": "$2 a month",
      "source": "https://support.quo.com/getting-started/carrier-registration/carrier-registration",
      "label": "quo monthly messaging registration fee for a sole proprietor without an ein",
      "checked": "2026-12-29",
-     "quote": "Monthly fee: $2 per month",
-     "from": "ai-voice-agent-for-business"
+     "quote": "Monthly fee: $2 per month"
     },
     "baa_plans": {
      "value": "business or scale",
      "source": "https://support.quo.com/getting-started/introduction",
      "label": "quo plans eligible for a business associate agreement",
      "checked": "2026-12-29",
-     "quote": "Customers on our Business and Scale plans get:",
-     "from": "ai-voice-agent-for-business"
+     "quote": "Customers on our Business and Scale plans get:"
     }
    }
   },
@@ -5640,8 +5287,7 @@
      "source": "https://smith.ai/ai-receptionist",
      "label": "smith.ai: ai receptionist basic plan",
      "checked": "2026-12-29",
-     "quote": "25 calls/mo ($3.00/call after that)",
-     "from": "ai-voice-agent-for-business"
+     "quote": "25 calls/mo ($3.00/call after that)"
     }
    }
   },
@@ -5655,32 +5301,28 @@
      "source": "https://fin.ai/pricing",
      "label": "fin pricing for chat and email",
      "checked": "2026-12-29",
-     "quote": "$0.99 per outcome",
-     "from": "ai-customer-service-agent"
+     "quote": "$0.99 per outcome"
     },
     "minimum": {
      "value": "a $49 monthly minimum covering 50 outcomes",
      "source": "https://fin.ai/pricing",
      "label": "fin minimum with an existing help desk",
      "checked": "2026-12-29",
-     "quote": "$49/month minimum, which includes 50 outcomes",
-     "from": "ai-customer-service-agent"
+     "quote": "$49/month minimum, which includes 50 outcomes"
     },
     "window": {
      "value": "48 hours after fin’s first answer",
      "source": "https://www.intercom.com/help/en/articles/8205718-fin-ai-agent-outcomes",
      "label": "intercom on when a fin resolution becomes final",
      "checked": "2026-12-29",
-     "quote": "within 48 hours of Fin’s first answer",
-     "from": "ai-customer-service-agent"
+     "quote": "within 48 hours of Fin’s first answer"
     },
     "intended_age": {
      "value": "people aged 16 and over",
      "source": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
      "label": "intercom on who fin is intended for",
      "checked": "2026-12-29",
-     "quote": "Fin is intended for users aged 16 and above",
-     "from": "ai-customer-service-agent"
+     "quote": "Fin is intended for users aged 16 and above"
     }
    }
   },
@@ -5694,40 +5336,35 @@
      "source": "https://www.hubspot.com/products/artificial-intelligence/ai-customer-service-agent",
      "label": "hubspot customer agent messaging price",
      "checked": "2026-12-29",
-     "quote": "$0.50 per resolution",
-     "from": "ai-customer-service-agent"
+     "quote": "$0.50 per resolution"
     },
     "editions": {
      "value": "starter, professional or enterprise",
      "source": "https://www.hubspot.com/products/artificial-intelligence/ai-customer-service-agent",
      "label": "hubspot editions that include access to customer agent",
      "checked": "2026-12-29",
-     "quote": "Starter, Professional, or Enterprise editions of HubSpot are required",
-     "from": "ai-customer-service-agent"
+     "quote": "Starter, Professional, or Enterprise editions of HubSpot are required"
     },
     "window": {
      "value": "72 hours after the customer's last reply",
      "source": "https://knowledge.hubspot.com/customer-agent/understand-the-customer-agent",
      "label": "hubspot on when it counts a support resolution",
      "checked": "2026-12-29",
-     "quote": "72 hours after the last visitor response",
-     "from": "ai-customer-service-agent"
+     "quote": "72 hours after the last visitor response"
     },
     "draft_seat": {
      "value": "a service seat in service hub professional or enterprise",
      "source": "https://knowledge.hubspot.com/help-desk/use-reply-recommendations-in-help-desk",
      "label": "hubspot plan and assigned seat requirement for all reply recommendations",
      "checked": "2026-12-29",
-     "quote": "An assigned Service Seat is required to use reply recommendations.",
-     "from": "ai-customer-service-agent"
+     "quote": "An assigned Service Seat is required to use reply recommendations."
     },
     "draft_credits": {
      "value": "no hubspot credits",
      "source": "https://knowledge.hubspot.com/help-desk/use-reply-recommendations-in-help-desk",
      "label": "hubspot credit use for reply recommendations",
      "checked": "2026-12-29",
-     "quote": "Using reply recommendations does not consume HubSpot credits.",
-     "from": "ai-customer-service-agent"
+     "quote": "Using reply recommendations does not consume HubSpot credits."
     }
    }
   },
@@ -5741,8 +5378,7 @@
      "source": "https://www.helpscout.com/pricing/",
      "label": "help scout envoy pay-as-you-go resolution price",
      "checked": "2026-12-29",
-     "quote": "$0.75 per resolution",
-     "from": "ai-customer-service-agent"
+     "quote": "$0.75 per resolution"
     }
    }
   },
@@ -5756,24 +5392,21 @@
      "source": "https://www.zendesk.com/pricing/",
      "label": "zendesk pricing table for pay-as-you-go resolutions",
      "checked": "2026-12-29",
-     "quote": "US$ 2.00 US$ 2.00 US$ 2.00",
-     "from": "ai-customer-service-agent"
+     "quote": "US$ 2.00 US$ 2.00 US$ 2.00"
     },
     "window": {
      "value": "72 hours after the first message",
      "source": "https://support.zendesk.com/hc/en-us/articles/9570369117338-About-automated-resolution-tiers",
      "label": "zendesk's review window for messaging and email",
      "checked": "2026-12-29",
-     "quote": "72 hours after the first message or email in the conversation",
-     "from": "ai-customer-service-agent"
+     "quote": "72 hours after the first message or email in the conversation"
     },
     "included": {
      "value": "5 or 10 included resolutions per agent a month, depending on plan",
      "source": "https://www.zendesk.com/pricing/",
      "label": "zendesk pricing table for included automated resolutions by plan",
      "checked": "2026-12-29",
-     "quote": "5 ARs per agent/month 5 ARs per agent/month 10 ARs per agent/month",
-     "from": "ai-customer-service-agent"
+     "quote": "5 ARs per agent/month 5 ARs per agent/month 10 ARs per agent/month"
     }
    }
   },
@@ -5787,32 +5420,28 @@
      "source": "https://www.gorgias.com/llm-info",
      "label": "gorgias monthly and annual automated interaction rates",
      "checked": "2026-12-29",
-     "quote": "$1.00 per automated interaction with monthly billing, or $0.90 with annual billing",
-     "from": "ai-customer-service-agent"
+     "quote": "$1.00 per automated interaction with monthly billing, or $0.90 with annual billing"
     },
     "overage": {
      "value": "$1.50 per interaction beyond the allowance",
      "source": "https://www.gorgias.com/llm-info",
      "label": "gorgias automated interaction overage price",
      "checked": "2026-12-29",
-     "quote": "Automated interactions beyond the plan's limit cost $1.50 each",
-     "from": "ai-customer-service-agent"
+     "quote": "Automated interactions beyond the plan's limit cost $1.50 each"
     },
     "platform": {
      "value": "shopify stores only",
      "source": "https://docs.gorgias.com/en-US/connect-shopify-to-gorgias-81814",
      "label": "gorgias ai agent store platform requirement",
      "checked": "2026-12-29",
-     "quote": "Connecting a Shopify store is required to use AI Agent in your helpdesk.",
-     "from": "ai-customer-service-agent"
+     "quote": "Connecting a Shopify store is required to use AI Agent in your helpdesk."
     },
     "window": {
      "value": "72 hours of the ai interaction",
      "source": "https://docs.gorgias.com/en-US/how-youre-billed-for-using-gorgias-199385",
      "label": "gorgias on when human involvement prevents an automation charge",
      "checked": "2026-12-29",
-     "quote": "within 72 hours of the interaction",
-     "from": "ai-customer-service-agent"
+     "quote": "within 72 hours of the interaction"
     }
    }
   },
@@ -5826,24 +5455,21 @@
      "source": "https://www.tidio.com/pricing/",
      "label": "tidio starter with lyro on annual billing",
      "checked": "2026-12-29",
-     "quote": "Billed annually: $390/yr.",
-     "from": "ai-customer-service-agent"
+     "quote": "Billed annually: $390/yr."
     },
     "starter_conversations": {
      "value": "50 conversations a month",
      "source": "https://www.tidio.com/pricing/",
      "label": "tidio starter conversation allowance shared by lyro and staff",
      "checked": "2026-12-29",
-     "quote": "50 AI + human conversations",
-     "from": "ai-customer-service-agent"
+     "quote": "50 AI + human conversations"
     },
     "growth_conversations": {
      "value": "up to 1,000 conversations a month",
      "source": "https://www.tidio.com/pricing/",
      "label": "tidio growth maximum monthly conversation quota shared by lyro and staff",
      "checked": "2026-12-29",
-     "quote": "Up to 1,000 conversations for Lyro and your team",
-     "from": "ai-customer-service-agent"
+     "quote": "Up to 1,000 conversations for Lyro and your team"
     }
    }
   },
@@ -5857,8 +5483,7 @@
      "source": "https://www.salesforce.com/agentforce/pricing/",
      "label": "salesforce: help agent price per resolution",
      "checked": "2026-12-29",
-     "quote": "Help Agent Resolutions $ 2",
-     "from": "ai-customer-service-agent"
+     "quote": "Help Agent Resolutions $ 2"
     }
    }
   },
@@ -5872,64 +5497,56 @@
      "source": "https://www.wix.com/blog/wix-premium-plans",
      "label": "wix light monthly rate with annual billing",
      "checked": "2026-12-29",
-     "quote": "Light costs $17 per month",
-     "from": "best-ai-for-web-design"
+     "quote": "Light costs $17 per month"
     },
     "light_year": {
      "value": "$204",
      "source": "https://www.wix.com/blog/how-much-is-a-wix-website",
      "label": "wix light annual plan cost",
      "checked": "2026-12-29",
-     "quote": "Personal portfolio  | Light  | $204",
-     "from": "best-ai-for-web-design"
+     "quote": "Personal portfolio  | Light  | $204"
     },
     "core_month": {
      "value": "$29 a month billed yearly",
      "source": "https://www.wix.com/blog/wix-premium-plans",
      "label": "wix core with annual billing",
      "checked": "2026-12-29",
-     "quote": "Core costs $29",
-     "from": "best-ai-for-web-design"
+     "quote": "Core costs $29"
     },
     "first_domain": {
      "value": "$0",
      "source": "https://support.wix.com/en/article/about-your-free-domain-voucher",
      "label": "wix first-year domain voucher",
      "checked": "2026-12-29",
-     "quote": "free domain for one year",
-     "from": "best-ai-for-web-design"
+     "quote": "free domain for one year"
     },
     "voucher_window": {
      "value": "two months",
      "source": "https://support.wix.com/en/article/about-your-free-domain-voucher",
      "label": "wix domain voucher expiry",
      "checked": "2026-12-29",
-     "quote": "The voucher is valid for two months",
-     "from": "best-ai-for-web-design"
+     "quote": "The voucher is valid for two months"
     },
     "com_renewal": {
      "value": "$21.35 a year",
      "source": "https://www.wix.com/blog/how-much-is-a-wix-website",
      "label": "wix published .com renewal rate",
      "checked": "2026-12-29",
-     "quote": ".com at $21.35 per year",
-     "from": "best-ai-for-web-design"
+     "quote": ".com at $21.35 per year"
     },
     "free_site": {
      "value": "a wix address and ads",
      "source": "https://www.wix.com/blog/wix-premium-plans",
      "label": "wix free site address and advertising",
      "checked": "2026-12-29",
-     "quote": "Wix ads and a Wix-branded URL",
-     "from": "best-ai-for-web-design"
+     "quote": "Wix ads and a Wix-branded URL"
     },
     "hosting": {
      "value": "wix hosting only",
      "source": "https://support.wix.com/en/article/exporting-or-embedding-your-wix-site-elsewhere",
      "label": "wix site hosting requirement",
      "checked": "2026-12-29",
-     "quote": "your site must run on Wix’s servers",
-     "from": "best-ai-for-web-design"
+     "quote": "your site must run on Wix’s servers"
     }
    }
   },
@@ -5943,16 +5560,14 @@
      "source": "https://www.framer.com/pricing",
      "label": "framer basic with yearly billing",
      "checked": "2026-12-29",
-     "quote": "Creative personal sites\n\n$10",
-     "from": "best-ai-for-web-design"
+     "quote": "Creative personal sites\n\n$10"
     },
     "free_credits": {
      "value": "500 ai credits a month",
      "source": "https://www.framer.com/pricing",
      "label": "framer free plan ai allowance",
      "checked": "2026-12-29",
-     "quote": "500 AI credits / month",
-     "from": "best-ai-for-web-design"
+     "quote": "500 AI credits / month"
     }
    }
   },
@@ -5966,40 +5581,35 @@
      "source": "https://www.hostinger.com/ai-builder/pricing",
      "label": "hostinger premium introductory payment",
      "checked": "2026-12-29",
-     "quote": "Today you pay $143.52 for 48 months.",
-     "from": "best-ai-for-web-design"
+     "quote": "Today you pay $143.52 for 48 months."
     },
     "premium_renewal": {
      "value": "$10.99 a month for 12 months",
      "source": "https://www.hostinger.com/ai-builder/pricing",
      "label": "hostinger premium renewal after the introductory term",
      "checked": "2026-12-29",
-     "quote": "Renews at $10.99/mo for 12 months.",
-     "from": "best-ai-for-web-design"
+     "quote": "Renews at $10.99/mo for 12 months."
     },
     "trial": {
      "value": "7-day preview",
      "source": "https://www.hostinger.com/support/11131062-hostinger-ai-builder-how-to-try-it-for-free/",
      "label": "hostinger ai builder trial duration",
      "checked": "2026-12-29",
-     "quote": "The trial lasts 7 days.",
-     "from": "best-ai-for-web-design"
+     "quote": "The trial lasts 7 days."
     },
     "download": {
      "value": "the site owner",
      "source": "https://www.hostinger.com/support/10771345-hostinger-ai-builder-agentic-mode-how-to-export-code/",
      "label": "hostinger project download permission",
      "checked": "2026-12-29",
-     "quote": "Only the website owner can download the project.",
-     "from": "best-ai-for-web-design"
+     "quote": "Only the website owner can download the project."
     },
     "mode_copy": {
      "value": "another website on your plan",
      "source": "https://www.hostinger.com/support/hostinger-ai-builder-how-to-switch-to-agentic-mode/",
      "label": "hostinger site allowance when switching editing modes",
      "checked": "2026-12-29",
-     "quote": "counted as an additional website on your plan",
-     "from": "best-ai-for-web-design"
+     "quote": "counted as an additional website on your plan"
     }
    }
   },
@@ -6013,16 +5623,14 @@
      "source": "https://vercel.com/docs/plans/pro-plan",
      "label": "vercel pro hosting platform fee",
      "checked": "2026-12-29",
-     "quote": "$20/month Pro platform fee",
-     "from": "best-ai-for-web-design"
+     "quote": "$20/month Pro platform fee"
     },
     "hobby_use": {
      "value": "personal or non-commercial use",
      "source": "https://vercel.com/legal/terms",
      "label": "vercel hobby permitted use",
      "checked": "2026-12-29",
-     "quote": "under a Hobby plan for your personal or non-commercial use",
-     "from": "best-ai-for-web-design"
+     "quote": "under a Hobby plan for your personal or non-commercial use"
     }
    }
   }

@@ -76,6 +76,30 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
     sizes.clear(); used = 0; try { for (const f of fs.readdirSync(folder)) { const size = fs.statSync(path.join(folder, f), { throwIfNoEntry: false })?.size || 0; used += size; if (f.endsWith('.json')) sizes.set(f.slice(0, -5), size); } } catch { used = 0; }
     for (const id of ids) movedAt = Math.max(movedAt, meta.get(id).listAt);
   }
+  // new data for a site that is running: it is put into <data>/incoming (the same files as a first copy), and the next start takes it
+  // in here, where the only one that writes is. what was seen live is never lost: the newer answer says how things are, and notices,
+  // older addresses and counts of both are kept. a start that is cut off halfway does it again, with the same end
+  async function takeIn(breathe = async () => {}) {
+    const from = path.join(dir, 'incoming'); let theirs; try { theirs = JSON.parse(fs.readFileSync(path.join(from, 'state.json'), 'utf8')); } catch (err) { if (err.code !== 'ENOENT') once(`incoming data was left alone, its state.json cannot be read (${err.code || err.message})`); return null; }
+    const out = { fresh: 0, joined: 0, left: 0 }; let n = 0;
+    for (const id of ids) {
+      if (++n % 40 === 0) await breathe();
+      const s = theirs.src?.[id], m = meta.get(id); let b; try { b = JSON.parse(fs.readFileSync(path.join(from, 's', `${id}.json`), 'utf8')); if (!sound(b)) throw new Error('not in shape'); } catch (err) { if (err.code !== 'ENOENT') { out.left++; once(`${id}: its incoming file was left alone (${err.code || err.message})`); } continue; }
+      const mine = fs.existsSync(fileOf(id)), newer = (s?.[0] || 0) > m.okAt, a = mine ? get(id) : blank();
+      const [now_, was] = newer || !mine ? [b, a] : [a, b], d = { ...was, ...now_, parts: now_.parts || was.parts, names: now_.names || was.names ? [...new Map([...(was.names || []), ...(now_.names || [])])] : null, inc: [...was.inc], full: Boolean(a.full || b.full), from: a.from && b.from ? Math.min(a.from, b.from) : a.from || b.from, made: a.made || b.made, past: a.past || b.past, moved: { ...b.moved, ...a.moved } };
+      for (const k of ['made', 'past']) if (d[k] === undefined) delete d[k]; if (!Object.keys(d.moved).length) delete d.moved;
+      // the open notices of the older one were settled by the newer one, if that knows them
+      merge(d, now_.inc); if (!d.inc.length) d.inc = now_.inc; const open = new Set(now_.inc.filter((i) => i.end === null).map((i) => i.id)); if (mine) for (const i of d.inc) if (i.end === null && !open.has(i.id)) { i.end = Math.max(i.at, Math.min(m.okAt, s?.[0] || 0) || i.at); i.stage = 'resolved'; i.guess = true; }
+      if (newer) Object.assign(m, { okAt: s[0] || 0, tags: {}, sig: '', fails: 0, error: '', triedAt: s[7] || s[0] || 0 }); m.since = Math.min(m.since || Infinity, s?.[1] || Infinity); if (m.since === Infinity) m.since = 0; m.listAt = Math.max(m.listAt, s?.[2] || 0);
+      put(id, d); if (mine) out.joined++; else out.fresh++;
+    }
+    for (const [id, c] of Object.entries(theirs.extra || {})) extra[id] ||= c;
+    since = Math.min(since || Infinity, Number(theirs.since) || Infinity); if (since === Infinity) since = 0;
+    dirty = true; await save(true); await saving;
+    // last, once all of it is on disk. only the newest is kept
+    const done = path.join(dir, 'incoming.done'); fs.rmSync(done, { recursive: true, force: true }); fs.renameSync(from, done);
+    log.log(`statusbook: took in new data: ${out.fresh} new feeds, ${out.joined} joined with what was here${out.left ? `, ${out.left} left alone` : ''}`); return out;
+  }
   function save(force = false) {
     if (!force && now() - savedAt < SAVE) return saving;
     if (!dirty || saving) return saving;
@@ -203,11 +227,12 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
   // everybody who rents from this provider is left alone for a while
   function rest(key, ms, why) { for (const id of ids) { const p = providerOf(id); if (p.key !== key) continue; if (p.until < clock() + ms / 2) log.warn(`statusbook: ${key} is left alone for ${Math.round(ms / MIN)} minutes: ${why}`); p.until = Math.max(p.until, clock() + ms); p.strikes = Math.max(1, p.strikes); p.gap = Math.max(2000, p.gap); return; } }
   return {
-    take, rest, every, limitOf, want, load, check, get, put, save, merge, meta, reader, load_: () => ({ ...load_, sources: ids.length }), usual, slowed: () => [...providers.values()].filter((p) => p.strikes).map((p) => p.key),
+    take, takeIn, rest, every, limitOf, want, load, check, get, put, save, merge, meta, reader, load_: () => ({ ...load_, sources: ids.length }), usual, slowed: () => [...providers.values()].filter((p) => p.strikes).map((p) => p.key),
     get since() { return since; }, get movedAt() { return movedAt; },
     start() {
       // a restart goes on where it was: what is late goes out one by one, the most looked for first
-      for (const id of ids) { const m = meta.get(id); m.next = Math.max(2, m.okAt + every(id)); }
+      // one that was never asked waits for its turn among the others, and does not go before the well known
+      for (const id of ids) { const m = meta.get(id); m.next = m.okAt ? Math.max(2, m.okAt + every(id)) : now(); }
       paced = true;
       timer = setInterval(tick, 100); timer.unref();
     },

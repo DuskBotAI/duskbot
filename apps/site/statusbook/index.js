@@ -165,7 +165,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
     // the addresses this page had before: what was released under one of them stays released
     former: (p) => former.get(p) || [],
     async start({ poll = true } = {}) {
-      book.load(); let n = 0;
+      book.load(); let n = 0; if (poll) await book.takeIn(breathe);
       for (const s of services) { try { work(s); } catch (err) { log.warn(`statusbook: ${s.id} could not be summed up (${err.message})`); } if (++n % 25 === 0) await breathe(); }
       for (const id of bySource.keys()) heat(id);
       ready = true; polling = poll; if (poll) { mirror(); mirroring = setInterval(mirror, 30_000); mirroring.unref?.(); book.start(); }

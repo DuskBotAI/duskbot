@@ -58,7 +58,7 @@ Never on the production server.
 node statusbook/tools/build.mjs <folder>/status        # about 25 minutes; can be stopped and started again
 node statusbook/tools/deepen.mjs <folder>/status       # older notices in full, from each company's own page for them; an hour or more
 DUSK_CATALOG_DIR=<folder> node catalog/audit.mjs status
-rsync -a --chmod=D755,F644 <folder>/status/ contabo:/var/lib/dusk-catalog/status/   # step 2 of the catalog's runbook; needs the owner's yes
+rsync -rlpt <folder>/status/ contabo:/var/lib/dusk-catalog/status/incoming/   # step 8 of the catalog's runbook (the very first copy: step 2)
 ```
 
 `<folder>/status` holds `s/<feed>.json` (parts and notices of each feed) and `state.json` (when each was asked). Data older than a few hours is fine:

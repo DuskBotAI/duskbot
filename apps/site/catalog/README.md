@@ -98,9 +98,12 @@ Hold each against the site with `DUSK_CATALOG_DIR=<data> node catalog/audit.mjs 
 first deploy, or with a `STOP` file in place. Copy models once only: a second copy puts the price history kept on the server back to the old one.
 
 ```sh
-rsync -a --chmod=D755,F644 <data>/status/ contabo:/var/lib/dusk-catalog/status/
-rsync -a --chmod=D755,F644 <data>/models/ contabo:/var/lib/dusk-catalog/models/
+rsync -rlpt <data>/status/ contabo:/var/lib/dusk-catalog/status/
+rsync -rlpt <data>/models/ contabo:/var/lib/dusk-catalog/models/
 ```
+
+The Mac's own `rsync` knows no `--chmod`, so files must be 644 and folders 755 before they go (`find <data> -type f ! -perm 644`). `-rlpt` and not `-a`, or the Mac's
+user number goes along.
 
 **3. Deploy.** The code must be on `main` too, or the seo loop refuses to push. Preview first: `apps/site/deploy.sh preview`. It reads the same folder and asks nobody.
 Then `apps/site/deploy.sh landing`. Look at `https://dusk.bot/catalog/health.json` and one page of each family. All of them say `noindex` now.
@@ -128,6 +131,16 @@ a month or a notice that is over. Purge it then (Cloudflare, dusk.bot, Caching, 
 **6. Switch off.** The `STOP` file (see switches) is for an hour or a day. The same goes for copies at
 the edge; Purge everything ends that. `/status/claude` and the other old pages go on working. Search engines drop pages that answer 503 for long. For good: `--back` the families, then `DUSK_CATALOG=0` in
 the site's environment and a deploy.
+
+**8. More data for a site that is running.** Never copy over the live folders: they hold what was seen since the first day.
+
+- status: `rsync -rlpt <data>/status/ contabo:/var/lib/dusk-catalog/status/incoming/`, then deploy (or restart). The server takes it in at its next start, in a few seconds:
+  the newer answer says how things are now, and notices, old addresses and counts of both are kept. It says so in its log and moves the folder to `incoming.done`. Cut off halfway, it
+  does it again. `release/` is never touched.
+- models: nothing to copy, the server reads the list itself.
+- mcp: `rsync -rlpt <data>/mcp/ contabo:/var/lib/dusk-catalog/mcp/`, both files together. What was seen on the server is in `changes.json`, which a build does not have.
+
+After a restart the saved answers are used with their true age. Only what is older than twice its rhythm says it cannot tell, and the most asked for are read first.
 
 ## the live status pages share the address
 

@@ -64,7 +64,7 @@ node mcpbook/tools/build.mjs $W <data>/mcp                  # keeps the addresse
 DUSK_CATALOG_DIR=<data> node catalog/audit.mjs mcp
 ```
 
-Copy it up as in the catalog's runbook, both files together: `rsync -a --chmod=D755,F644 <data>/mcp/ contabo:/var/lib/dusk-catalog/mcp/`.
+Copy it up as in the catalog's runbook, both files together: `rsync -rlpt <data>/mcp/ contabo:/var/lib/dusk-catalog/mcp/`.
 A running site takes new files by itself and never uses two that do not belong together.
 
 ## where the data is from

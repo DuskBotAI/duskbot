@@ -212,7 +212,7 @@ ${minor.length ? `<h3>a smaller part has trouble</h3><ul class="sb-rows is-short
   }
   // other words people may type for it: its address when that is not its name, and what it was called before
   // one group: what is broken in it, which ones broke most and least in 90 days, and all of them by name
-  function group(c, { rows, now, checkedAt }) {
+  function group(c, { rows, checkedAt }) {
     const name = CATS[c], l = rows.filter((r) => r.s.cat === c).sort((a, b) => b.demand - a.demand), bad = l.filter((r) => ['down', 'degraded'].includes(state(r.v))), minor = l.filter((r) => state(r.v) === 'mostly'), lost = l.filter((r) => state(r.v) === 'unknown').length;
     const known = l.filter((r) => r.r?.known >= 60), days = (r) => r.r.touched, worst = [...known].sort((a, b) => days(b) - days(a) || b.demand - a.demand).slice(0, 12), calm = known.filter((r) => r.r.count === 0).sort((a, b) => b.demand - a.demand).slice(0, 12), mid = known.length ? [...known].map(days).sort((a, b) => a - b)[known.length >> 1] : 0;
     const row = (r, what) => `<li><a href="${api.href(r.s)}"><span class="sb-who">${bot(r.s, state(r.v))}<b>${esc(r.s.low)}</b></span><span class="sb-is">${D.mark(state(r.v))}${SHORT[state(r.v)]}</span>${r.strip ? D.strip(r.strip) : '<span></span>'}<span class="sb-since">${what}</span></a></li>`;

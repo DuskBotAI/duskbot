@@ -1,6 +1,6 @@
 // which pages a service has earned. a part, a month or a notice gets one only when it has something of its own to say
 import { typed, fullName, noticeTitle } from './words.js';
-import { DAY, MIN, dayStart, monthOf, monthStart, monthEnd, partsOf, noticesOf, nameMap, knownFrom, lengthOf, clean } from './facts.js';
+import { DAY, MIN, dayStart, monthOf, monthStart, monthEnd, partsOf, noticesOf, nameMap, knownFrom, lengthOf } from './facts.js';
 
 export const RULES = {
   part: { notices: 3, most: 40 },       // named in at least this many notices, and not simply in all of them

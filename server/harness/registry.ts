@@ -5,6 +5,7 @@ import { botBox } from "../bot-box/box.ts";
 import { engineProgramNames, engineProgramRefusal, offeredPrograms } from "../host-programs.ts";
 import { installNpmEngine, npmAvailable, serverInstallFor, standaloneLookupPath } from "../engine-install.ts";
 import { installStandaloneEngine, isAppStandaloneCopy, type StandaloneInstalled } from "../engine-standalone.ts";
+import { installFailureLog, installFailureReason } from "../install-failure.ts";
 import type { ProgressSink } from "../install-progress.ts";
 import { installScriptEngine, scriptInstallerOf, type ScriptInstaller } from "../engine-script-install.ts";
 import { withEngineMemory } from "../engine-memory.ts";
@@ -483,11 +484,18 @@ export class ProviderRegistry {
         const installed = await this.installStandalone(driver.install.standalone, { baseDir: this.enginesBaseDir, onProgress });
         return (await this.appCopyAdvice(instanceId, driver, installed)) ?? true;
       }
+      const script = server?.package || server?.script ? scriptInstallerOf(driver?.install) : null;
       if (server?.package) {
-        await installNpmEngine(server.package, { baseDir: this.enginesBaseDir, cli: cliDefaultOf(driver), onProgress });
-        return true;
+        try {
+          await installNpmEngine(server.package, { baseDir: this.enginesBaseDir, cli: cliDefaultOf(driver), onProgress });
+          return true;
+        } catch (error) {
+          // the vendor's own installer needs no npm, but a full disk or no network stops it too
+          const reason = installFailureReason(error);
+          if (!script || reason === "disk" || reason === "network") throw error;
+          console.warn(installFailureLog(`${instanceId} with npm, trying the vendor's installer`, reason, error));
+        }
       }
-      const script = server?.script ? scriptInstallerOf(driver?.install) : null;
       if (!script) return false;
       await this.installScript(script, { cli: cliDefaultOf(driver) });
       return true;

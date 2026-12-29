@@ -586,6 +586,24 @@ process.exit(0);
     expect(await registry.installRuntime("missing")).toBe(false);
   });
 
+  it.skipIf(process.platform === "win32")("goes on with the vendor's installer when npm cannot install it, unless that would fail the same way", async () => {
+    const binDir = withFakeNpm(true), script = "curl -fsSL https://vendor.test/install.sh | sh";
+    const fake = makeFakeDriver();
+    fake.driver.defaultConfig = () => ({ cli: "fakebin" });
+    Object.assign(fake.driver, { install: { command: { linux: "npm install -g fake-engine", darwin: "npm install -g fake-engine" }, installer: { linux: script, darwin: script }, needsNode: true } });
+    const ran: unknown[][] = [], warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const registry = new ProviderRegistry([fake.driver], { enginesBaseDir: join(scratch, "data"), installScript: async (...args) => { ran.push(args); } });
+    await registry.load({ a: { driver: "fake" } });
+    const npmSays = (code: string) => { writeFileSync(join(binDir, "npm"), `#!/bin/sh\necho "npm error code ${code}" >&2\nexit 1\n`, { mode: 0o755 }); };
+    npmSays("EPERM");
+    expect(await registry.installRuntime("a")).toBe(true);
+    expect(ran).toEqual([[{ url: "https://vendor.test/install.sh", shell: "sh" }, { cli: "fakebin" }]]);
+    expect(warned.mock.calls.flat().join("\n")).toContain("trying the vendor's installer");
+    for (const code of ["ENOTFOUND", "ENOSPC"]) { npmSays(code); await expect(registry.installRuntime("a")).rejects.toThrow(code); }
+    expect(ran).toHaveLength(1);
+    warned.mockRestore();
+  });
+
   function standaloneRelease(platform: string): StandaloneRelease {
     return {
       name: "Fake Engine",

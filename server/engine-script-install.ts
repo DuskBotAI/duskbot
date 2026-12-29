@@ -3,7 +3,7 @@
 // process's user, without sudo or a terminal, with stdin closed so a prompt ends the run instead of hanging it.
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join, win32 } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 import type { EngineInstall } from "./contracts.ts";
 import { stripWorkspaceCredentialEnv } from "./config.ts";
@@ -82,16 +82,24 @@ async function fetchScript(url: string, fetchImpl: typeof fetch): Promise<string
   return new TextDecoder().decode(body);
 }
 
+/** Windows' own tools first: with another set's tar ahead of them (Git, MSYS2, Cygwin) OpenAI's installer unpacks nothing
+ * (openai/codex#46738). */
+function installerPath(platform: NodeJS.Platform, env: NodeJS.ProcessEnv): string {
+  const path = augmentedPath();
+  return platform === "win32" ? [win32.join(env.SystemRoot ?? env.windir ?? "C:\\Windows", "System32"), path].join(delimiter) : path;
+}
+
 async function installOnce(installer: ScriptInstaller, options: ScriptInstallOptions): Promise<void> {
   const script = await fetchScript(installer.url, options.fetchImpl ?? fetch);
   const dir = mkdtempSync(join(tmpdir(), "dusk-install-"));
   const file = join(dir, installer.shell === "powershell" ? "install.ps1" : "install.sh");
   const env: NodeJS.ProcessEnv = {
     ...(options.env ?? process.env),
-    PATH: augmentedPath(),
+    PATH: installerPath(options.platform ?? process.platform, options.env ?? process.env),
     NO_COLOR: "1",
     CI: "1",
     NONINTERACTIVE: "1",
+    CODEX_NON_INTERACTIVE: "1",
   };
   stripWorkspaceCredentialEnv(env as Record<string, string | undefined>);
   try {

@@ -79,6 +79,23 @@ describe("connect flow stages", () => {
     expect(calls.filter((call) => call.includes("/install"))).toHaveLength(1);
   });
 
+  it("waits for an AI's slow first start after its install, and says it did not start when it never does", async () => {
+    const missing = [codex({ state: "unavailable", reason: "codex CLI not found" })], checking = [codex({ state: "unavailable", reason: "Checking engine status" })];
+    const install = { "POST /api/instances/codex/install": () => ({ instances: [] }) };
+    const slow = harness([missing, checking, checking, checking, [codex({ state: "available", authenticated: true })]], install);
+    slow.flow.start({ tile: "chatgpt", candidates: ["codex"] });
+    await vi.advanceTimersByTimeAsync(2_500);
+    expect(slow.flow.state).toMatchObject({ stage: "installing" });
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(slow.flow.state).toEqual({ stage: "connected", reused: false });
+    for (const after of [checking, [codex({ state: "unavailable", reason: "codex exited 1" })]]) {
+      const dead = harness([missing, after], install);
+      dead.flow.start({ tile: "chatgpt", candidates: ["codex"] });
+      await vi.advanceTimersByTimeAsync(CONNECT_TIMEOUTS.preparing * 2);
+      expect(dead.flow.state).toMatchObject({ stage: "failed", at: "installing", installReason: "start" });
+    }
+  });
+
   it("reads the install's measured progress while it runs and stops asking once it ends", async () => {
     let finish!: () => void;
     const readings = [null, { phase: "download", received: 100, total: 400 }, { phase: "setup", received: 400, total: 400 }];

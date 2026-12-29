@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { chmodSync, linkSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -115,6 +115,8 @@ describe("checking the installed command starts", () => {
     process.env.FAKE_NPM_MODE = "broken";
     const failure = await installNpmEngine("fake-engine", { baseDir: ctx.base, cli: "fakebin" }).catch((error: Error) => error.message);
     expect(failure).toContain("`fakebin` does not start: Error: Missing optional dependency fake-engine-platform.");
+    // left behind, it would hide a copy that starts
+    expect(existsSync(join(enginesBinDir(ctx.base), process.platform === "win32" ? "fakebin.cmd" : "fakebin"))).toBe(false);
     expect(failure).toContain("install again from Settings");
     expect(calls()).toHaveLength(2);
   });

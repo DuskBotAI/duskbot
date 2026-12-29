@@ -4524,6 +4524,8 @@
   "/guides/codex-api-key",
   "/guides/codex-exec",
   "/guides/openclaw-backup",
-  "/guides/openclaw-cron-jobs"
+  "/guides/openclaw-cron-jobs",
+  "/guides/openclaw-tailscale",
+  "/guides/move-a-telegram-or-discord-bot"
  ]
 }

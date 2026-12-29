@@ -1,0 +1,173 @@
+{
+  "path": "/guides/openclaw-tailscale",
+  "type": "guide",
+  "title": "OpenClaw with Tailscale: private access from your phone",
+  "nav": "openclaw tailscale",
+  "h1": "how do i reach openclaw over tailscale?",
+  "description": "Use Tailscale Serve to reach the OpenClaw dashboard from your phone. Check who can sign in and find the cause of a timeout before changing your token.",
+  "keyword": "openclaw tailscale",
+  "keywords": [
+    "openclaw tailscale serve",
+    "openclaw remote access",
+    "openclaw tailscale timeout",
+    "openclaw gateway https"
+  ],
+  "tags": [
+    "openclaw",
+    "tailscale",
+    "remote access",
+    "self-hosting"
+  ],
+  "related": [
+    "/guides/openclaw-ios",
+    "/guides/openclaw-pairing-required",
+    "/guides/openclaw-mission-control",
+    "/guides/openclaw-gateway-token"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-server",
+      "s-mobile"
+    ],
+    "bubble": "away from home"
+  },
+  "og_line": "the dashboard stays private on the road.",
+  "answer": "use tailscale serve to reach openclaw from your phone while the gateway listens only on its own computer.[^1] connect both devices to the same private tailscale network, then open the full `https://` address from `tailscale serve status` in your phone’s browser.[^1] avoid funnel for this job. it makes the address public.[^2]",
+  "table": {
+    "h": "which tailscale setting keeps openclaw private?",
+    "intro": "**choose serve for a private dashboard with https.** the choices below assume openclaw manages the route. review any routes you set up yourself too.[^2]",
+    "cols": [
+      "setting",
+      "who can reach it",
+      "what the browser gets"
+    ],
+    "rows": [
+      {
+        "label": "serve with loopback",
+        "cells": [
+          "devices your tailscale policy allows",
+          "a private https address ending in `.ts.net`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "bind to the tailnet ip",
+        "cells": [
+          "permitted devices on the tailnet, plus the gateway computer",
+          "plain http inside the encrypted tailscale connection"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "funnel",
+        "cells": [
+          "anyone on the internet can reach the sign-in screen",
+          "public https. openclaw requires a password"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "off with loopback",
+        "cells": [
+          "the gateway computer, unless you’ve added another way in",
+          "a local address. openclaw leaves tailscale alone"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what do i need before switching on serve?",
+      "md": "**check the name of your computer.** the dashboard stays private, but a public certificate log records the full name on its https certificate. if the name includes a client or project you need to keep private, change it first.[^3]\n\nsay you want to read a report from the train. your phone and the computer at home both need tailscale. sign in to the same network, called a tailnet. leave the home computer awake.[^1]\n\nin the tailscale admin console, open **dns**. enable **magicdns** and, under **https certificates**, select **enable https**. review who can reach the home computer on tcp port `443`. limit access to the people or devices you trust with openclaw.[^1][^3]\n\nhave your [gateway token](/guides/openclaw-gateway-token) or password handy. serve won’t start with authentication set to `none`. this example assumes a working token or password and no existing proxy.[^1][^2]"
+    },
+    {
+      "h": "how do i set up tailscale serve for openclaw?",
+      "md": "**make the change on the computer running the gateway.** use a local terminal if you currently connect over your home network. changing the address to loopback can cut off that connection.[^1]\n\nwith token access, openclaw normally lets a browser with a device identity sign in through serve using tailscale alone. that also means trusting every process on the computer. the first line below turns off that shortcut.[^2]\n\nsave a private copy of your settings first. run these lines one at a time. the restart briefly interrupts access.[^1][^2]\n\n```sh\nopenclaw config set gateway.auth.allowTailscale false\nopenclaw config set gateway.bind loopback\nopenclaw config set gateway.tailscale.mode serve\nopenclaw gateway restart\ntailscale serve status\n```\n\nlook for an https address pointing to a local port. that port can differ from the gateway port. `openclaw status` alone tells you which setting you chose, even if tailscale has stopped.[^1][^2]\n\nas of 30 december 2026, the default gateway port is `18789`. on a mac, run `lsof -nP -iTCP:18789 -sTCP:LISTEN` to see where openclaw listens. expect `127.0.0.1:18789`. if you see `0.0.0.0:18789`, stop and return to the loopback setting.[^1]"
+    },
+    {
+      "h": "which address goes on my phone?",
+      "md": "**use `https://` in the browser and `wss://` in the companion app.** both use the same full name. skip the local gateway port.[^1]\n\nturn off wi-fi for a minute. leave tailscale connected and open the address from serve over mobile data. give the first request time to finish while tailscale gets a certificate. sign in and look for a task you recognize.[^1]\n\nwhen pairing the [iphone app](/guides/openclaw-ios) or android app, use the secure websocket address. if the address in the browser reads `https://desk.tail1234.ts.net`, the app gets `wss://desk.tail1234.ts.net`. substitute the name from your own computer.[^1]"
+    },
+    {
+      "h": "why does the dashboard load at home but time out on my phone?",
+      "md": "**try the same full https address on the gateway computer first.** opening localhost skips the route you’re trying to test.[^1]\n\n| what you see | where to look |\n| --- | --- |\n| the phone can’t find the name | connect tailscale on the phone and enable **use tailscale dns**. confirm magicdns is on. |\n| the name works, but only the phone times out | check that your tailnet policy lets the phone reach tcp port `443` on the gateway computer. |\n| neither device can open the address | run `openclaw doctor` to look for a stopped or signed-out tailscale client. run `tailscale serve status` again. |\n| the dashboard opens but asks for approval | the route works. review the [pairing request](/guides/openclaw-pairing-required) for this device. |\n\nchanging a token won’t fix a phone that can’t find the computer.[^1][^2]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "at": "which address goes on my phone?",
+      "h": "how does a request reach the gateway?",
+      "items": [
+        {
+          "pic": "phone",
+          "name": "phone on mobile data",
+          "text": "tailscale looks up the full name you entered."
+        },
+        {
+          "pic": "shield",
+          "name": "private https",
+          "text": "your tailnet policy decides who can reach port 443."
+        },
+        {
+          "pic": "server",
+          "name": "computer at home",
+          "text": "serve passes the request on locally. openclaw checks sign-in."
+        }
+      ],
+      "note": "the phone never needs a direct connection to port 18789.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does android say operator offline after i sign in elsewhere?",
+      "a": "android uses separate connections for the node and chat. open **settings → gateway** in the app and read the chat connection error. approving the node leaves the operator connection to approve separately.[^1]"
+    },
+    {
+      "q": "why do widgets fail when the rest of the page loads?",
+      "a": "serve uses a second https port for isolated widgets. by default it’s one above the gateway port. check for another service on that port and review your tailnet policy for the same trusted devices.[^2]"
+    },
+    {
+      "q": "does tailscale sign-in cover api calls too?",
+      "a": "no. even if you allow tailscale sign-in for the dashboard, http api requests and node connections still need their own credentials.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw setup, ports and phone connection checks",
+      "url": "https://docs.openclaw.ai/gateway/stable-https-url.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw on serve, funnel and who can sign in",
+      "url": "https://docs.openclaw.ai/gateway/tailscale.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "tailscale on https and names in public certificate logs",
+      "url": "https://tailscale.com/docs/how-to/set-up-https-certificates",
+      "checked": "2026-12-30"
+    }
+  ],
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2
+}

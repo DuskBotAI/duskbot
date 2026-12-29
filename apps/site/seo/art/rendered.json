@@ -788,5 +788,7 @@
  "guides--codex-exec": "8f55106aa73469d3",
  "guides--codex-worktrees": "4f5855929c25658e",
  "guides--openclaw-backup": "f60b689c7c8fc9de",
- "guides--openclaw-cron-jobs": "3b3f840a9c18d3d0"
+ "guides--openclaw-cron-jobs": "3b3f840a9c18d3d0",
+ "guides--move-a-telegram-or-discord-bot": "5e5bc48a4e3dcdd0",
+ "guides--openclaw-tailscale": "d6d2c034410f2d22"
 }

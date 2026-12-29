@@ -2400,6 +2400,12 @@
   "hash": "4fb54cb3eaee4422"
  },
  {
+  "id": "guides--move-a-telegram-or-discord-bot",
+  "seo": "/guides/move-a-telegram-or-discord-bot",
+  "alt": "move a chat bot: a blue bot and its phone ride a red cable car from the OpenClaw and Hermes Agent signs to a house marked dusk bot. a bubble says \"who answers now?\"",
+  "hash": "cc21b2d0a07ce116"
+ },
+ {
   "id": "guides--move-from-grok-bot",
   "seo": "/guides/move-from-grok-bot",
   "alt": "move from grok bot: three pixel bots in a line, heading for a folder, on a hill under a blue pixel sky",
@@ -2668,6 +2674,12 @@
   "seo": "/guides/openclaw-system-requirements",
   "alt": "openclaw requirements: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
   "hash": "3554404ea0a6144e"
+ },
+ {
+  "id": "guides--openclaw-tailscale",
+  "seo": "/guides/openclaw-tailscale",
+  "alt": "openclaw on tailscale: a cable with a gold lock runs beneath the water from a server at home to a phone on the far shore with a pink cat bot. a bubble says \"away from home\"",
+  "hash": "e9914762417cbdcd"
  },
  {
   "id": "guides--openclaw-telegram",

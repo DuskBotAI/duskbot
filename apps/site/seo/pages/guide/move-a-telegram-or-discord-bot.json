@@ -1,0 +1,197 @@
+{
+  "path": "/guides/move-a-telegram-or-discord-bot",
+  "type": "guide",
+  "title": "Move a Telegram or Discord bot from OpenClaw or Hermes Agent",
+  "nav": "move a telegram or discord bot",
+  "h1": "can i move my telegram or discord bot and keep the same chat?",
+  "description": "Keep the same Telegram or Discord bot when you move from OpenClaw or Hermes Agent to dusk bot. Stop the old connection and check who can still get a reply.",
+  "keyword": "move a telegram or discord bot",
+  "keywords": [
+    "migrate openclaw telegram bot",
+    "move hermes agent discord bot",
+    "keep telegram bot when switching ai agents"
+  ],
+  "tags": [
+    "openclaw",
+    "hermes",
+    "telegram",
+    "discord",
+    "migration"
+  ],
+  "related": [
+    "/guides/openclaw-telegram",
+    "/guides/openclaw-discord",
+    "/guides/hermes-agent-discord",
+    "/alternatives/openclaw",
+    "/alternatives/hermes-agent"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "s-signpost",
+      "p-bubbles"
+    ],
+    "bubble": "who answers now?"
+  },
+  "og_line": "keep the bot. change which app answers.",
+  "answer": "you can move a telegram or discord bot from openclaw or hermes agent to dusk bot, the desktop app we make, and keep the people it already allowed. stop the old connection, then import the bot on the same computer. your chat history stays out of the import.",
+  "table": {
+    "h": "how do i stop the old app from answering?",
+    "intro": "**pause the jobs you're moving first, then stop the gateway that handles incoming messages.** if the only copy of the old setup lives on a server, running the importer on your laptop won't find it. keep the original running until you have a plan for moving that setup.\n\npick a quiet time. write down the last message each job sent, who got it and when it's due again. use the commands for your setup below, checked on 30 december 2026. replace `job-id` with the actual id.",
+    "cols": [
+      "old setup",
+      "pause a job",
+      "stop the connection"
+    ],
+    "rows": [
+      {
+        "label": "openclaw with a gateway service",
+        "cells": [
+          "find it with `openclaw cron list`, then run `openclaw cron disable job-id`",
+          "`openclaw gateway stop` stops the whole service. confirm it's down with `openclaw gateway status`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "hermes agent with one bot on its default gateway",
+        "cells": [
+          "use `hermes cron list` and then `hermes cron pause job-id`. let any run in progress finish",
+          "`hermes gateway stop` takes every agent on that host gateway offline. see `hermes gateway status`"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "a named hermes agent on a shared gateway",
+        "cells": [
+          "in that agent's profile, use `hermes cron list` and `hermes cron pause job-id`",
+          "`hermes -p coder gateway stop` parks just the agent named `coder`. substitute your agent's name"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what if the gateway runs other bots too?",
+      "md": "**find out who else will lose service before you stop anything.** for a named hermes agent on a shared gateway, look for `parked` in `hermes -p coder gateway status`. replace `coder` with your profile name. this keeps the other agents running.[^4]\n\nfor openclaw, `openclaw channels list` shows saved accounts. `openclaw channels status --probe` checks the live connections.[^5] plan a break for the whole gateway if you use the stop command above.\n\non a mac, the openclaw service can start again at the next login. a successful stop command alone proves little, since it also succeeds without an installed service.[^2] keep the old connection off after the move."
+    },
+    {
+      "h": "what comes over when i import the bot?",
+      "md": "**on the computer where you set up openclaw or hermes agent, open Settings → General → Start import.** choose the old app under **Bring in from other apps**.\n\nour importer reads specific local files for the bot's settings, persona, memory, skills and routine list. it leaves the old app's folder alone. logins, keys, sessions and chat transcripts stay out. save any decision buried in an old chat as a separate note.\n\nan imported bot starts on **Full access**. it can change files and run commands without asking. choose **Ask for approval** for the first few days. check which computer the bot can control and leave sensitive apps disconnected while you try it.[^6][^7]"
+    },
+    {
+      "h": "how do i tell which app answered?",
+      "md": "**give only the new copy a temporary instruction, then ask a question in the old chat.** save the original wording of the bot's job before editing it.[^8]\n\nsay your bot helps a chess club. add this line to its job in the new app.\n\n```text\nwhen i ask where the spare chess clock is,\nreply with just the words blue biscuit tin.\n```\n\nin the existing telegram or discord chat, ask “where's the spare chess clock?” keep the answer out of the question. a single reply saying “blue biscuit tin” is a useful clue. check the old gateway's status too.[^2][^4]\n\nask a club member the old bot already allowed to try the same question. if they get no answer, compare the account and chat they used with the original ones before letting anyone else in. an answer to you alone tells you little about the rest of the club. restore the original job when you're done.[^8]"
+    },
+    {
+      "h": "how do i keep the weekly reminder from going out twice?",
+      "md": "**find the last reminder in the chat before you switch on the new schedule.** suppose the club gets a reminder every friday at noon. if you move the bot at 12:05 and the reminder is already there, the next one should be a week away.\n\nopen the bot's side panel. find the routine, read the next run on its card and ask the bot which time zone it uses. choose **Pause** if the date looks wrong. use **Edit** to correct the schedule. tell the bot where to send the reminder.[^9][^10]\n\nleave the old job off. after the next friday reminder, compare the bot's recent runs with the club chat. one run with two messages is a reason to look for a second sender before you change the schedule again.[^9]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does telegram show a 409 polling conflict?",
+      "a": "another connection may still be asking telegram for updates with the same bot token. telegram rejects simultaneous polling. look for an old gateway first. even the previous request from the same gateway can briefly cause this error.[^11]"
+    },
+    {
+      "q": "can i turn openclaw back on for my other bots?",
+      "a": "yes. after the import, disable the account you moved before you restart the service. for the default telegram account, `openclaw channels remove --channel telegram` turns it off and keeps its settings. for discord, use `--channel discord`.[^5]\n\nadd `--account id` for a named account, replacing `id` with its saved name. leave out `--delete`, which erases settings without asking.[^5] look for the disabled account in `openclaw channels list`.[^5]"
+    },
+    {
+      "q": "will a telegram bot still answer if i shut the laptop?",
+      "a": "a bot running on that laptop needs it awake with the app open. if the old bot ran on an always-on server, decide [where to run your bot](/docs/your-own-server) before you move it. by default, a local routine missed by less than 12 hours runs once when you return. older runs get skipped.[^9]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw on listing and disabling scheduled jobs",
+      "url": "https://docs.openclaw.ai/cli/cron",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw on stopping a gateway service and checking status",
+      "url": "https://docs.openclaw.ai/cli/gateway/service",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "hermes agent on pausing a job and checking for active runs",
+      "url": "https://hermesagent.com/docs/user-guide/features/cron",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "hermes agent on stopping one profile or its whole gateway",
+      "url": "https://hermesagent.com/docs/user-guide/multi-profile-gateways",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw on checking and disabling a channel account",
+      "url": "https://docs.openclaw.ai/cli/channels",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "computer access and approval levels",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "approval settings for a new bot",
+      "url": "/docs/tips"
+    },
+    {
+      "label": "changing a bot's job",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "upcoming runs and missed routines",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "checking a routine's time zone",
+      "url": "/docs/troubleshooting"
+    },
+    {
+      "label": "hermes agent on competing telegram connections",
+      "url": "https://hermesagent.com/docs/user-guide/messaging/telegram",
+      "checked": "2026-12-30"
+    }
+  ],
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "route",
+      "at": "how do i tell which app answered?",
+      "h": "who knew where the chess clock was?",
+      "items": [
+        {
+          "pic": "notes",
+          "name": "new copy only",
+          "text": "add “blue biscuit tin” to the job."
+        },
+        {
+          "pic": "chat",
+          "name": "same old chat",
+          "text": "ask where the spare chess clock is."
+        },
+        {
+          "pic": "looking",
+          "name": "one answer",
+          "text": "look for the phrase. is the old gateway still off?"
+        }
+      ]
+    }
+  ]
+}

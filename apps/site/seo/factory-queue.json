@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 430,
+ "ready": 432,
  "pages": [
   {
    "order": 1,
@@ -10286,7 +10286,48 @@
    "facts": [],
    "written": true,
    "reviewed": "2026-12-30"
+  },
+  {
+   "order": 432,
+   "page": "/guides/openclaw-tailscale",
+   "type": "guide",
+   "record": "seo/pages/guide/openclaw-tailscale.json",
+   "cluster": "product help",
+   "search": "openclaw tailscale",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "openclaw tailscale serve",
+    "openclaw remote access",
+    "openclaw tailscale timeout",
+    "openclaw gateway https"
+   ],
+   "must_have": "Use Tailscale Serve to reach the OpenClaw dashboard from your phone. Check who can sign in and find the cause of a timeout before changing your token.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
+  },
+  {
+   "order": 433,
+   "page": "/guides/move-a-telegram-or-discord-bot",
+   "type": "guide",
+   "record": "seo/pages/guide/move-a-telegram-or-discord-bot.json",
+   "cluster": "product help",
+   "search": "move a telegram or discord bot",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "migrate openclaw telegram bot",
+    "move hermes agent discord bot",
+    "keep telegram bot when switching ai agents"
+   ],
+   "must_have": "Keep the same Telegram or Discord bot when you move from OpenClaw or Hermes Agent to dusk bot. Stop the old connection and check who can still get a reply.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
   }
  ],
- "written": 430
+ "written": 432
 }

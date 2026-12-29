@@ -2770,5 +2770,19 @@
   "look": 8,
   "frame": 1,
   "cast": 5
+ },
+ "/guides/openclaw-backup": {
+  "group": "thing",
+  "v": 0,
+  "look": 4,
+  "frame": 4,
+  "cast": 11
+ },
+ "/guides/openclaw-cron-jobs": {
+  "group": "thing",
+  "v": 0,
+  "look": 2,
+  "frame": 3,
+  "cast": 13
  }
 }

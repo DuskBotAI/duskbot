@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 428,
+ "ready": 430,
  "pages": [
   {
    "order": 1,
@@ -10244,7 +10244,49 @@
    "facts": [],
    "written": true,
    "reviewed": "2026-12-30"
+  },
+  {
+   "order": 430,
+   "page": "/guides/openclaw-backup",
+   "type": "guide",
+   "record": "seo/pages/guide/openclaw-backup.json",
+   "cluster": "product help",
+   "search": "openclaw backup",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "openclaw backup restore",
+    "move openclaw to a new computer",
+    "openclaw backup location",
+    "openclaw restore chat history"
+   ],
+   "must_have": "Make a verified OpenClaw backup, find missing transcripts and recover your workspace on a new computer without overwriting your live setup.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
+  },
+  {
+   "order": 431,
+   "page": "/guides/openclaw-cron-jobs",
+   "type": "guide",
+   "record": "seo/pages/guide/openclaw-cron-jobs.json",
+   "cluster": "product help",
+   "search": "openclaw cron jobs",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "openclaw scheduled tasks",
+    "openclaw automations",
+    "openclaw cron job not working",
+    "openclaw cron timezone"
+   ],
+   "must_have": "Schedule a Monday reminder in OpenClaw, pick a time zone and trace a missing message from its start time to the delivery record.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
   }
  ],
- "written": 428
+ "written": 430
 }

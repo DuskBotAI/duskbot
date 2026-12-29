@@ -1,0 +1,185 @@
+{
+  "path": "/guides/openclaw-backup",
+  "type": "guide",
+  "title": "How to back up OpenClaw and restore it on another computer",
+  "nav": "openclaw backup",
+  "h1": "how do i back up and restore openclaw?",
+  "description": "Make a verified OpenClaw backup, find missing transcripts and recover your workspace on a new computer without overwriting your live setup.",
+  "keyword": "openclaw backup",
+  "keywords": [
+    "openclaw backup restore",
+    "move openclaw to a new computer",
+    "openclaw backup location",
+    "openclaw restore chat history"
+  ],
+  "tags": [
+    "openclaw",
+    "migration",
+    "backup",
+    "self-hosting"
+  ],
+  "related": [
+    "/guides/openclaw-memory",
+    "/guides/uninstall-openclaw",
+    "/guides/restart-openclaw",
+    "/guides/openclaw-plugins"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-parcel",
+      "p-folder"
+    ],
+    "bubble": "what made the trip?"
+  },
+  "og_line": "verify the archive before you move.",
+  "answer": "on the machine running openclaw, use `openclaw backup create --verify` in a private folder to save a full archive, including sign-ins.[^commands.openclaw-heartbeat.verified_backup][^1] to recover it, run `openclaw backup restore backup.tar.gz --target ./restored` with your archive’s filename and a fresh folder.[^commands.openclaw-heartbeat.restore_backup] your live setup stays in place until you switch to the restored files.[^2]",
+  "table": {
+    "h": "which backup do i need?",
+    "intro": "**for a new computer, take the full archive.** a copy of `openclaw.json` alone leaves your chats and sign-ins behind.[^3] these are the choices in openclaw’s backup guide as of 30 december 2026.[^1][^2]",
+    "cols": [
+      "what you need",
+      "what to use",
+      "what you could miss"
+    ],
+    "rows": [
+      {
+        "label": "move the whole setup",
+        "cells": [
+          "`openclaw backup create --verify`",
+          "managed chat worktrees and some transcript files. save these separately"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "save one agent database",
+        "cells": [
+          "`openclaw backup sqlite create` with the agent and repository options",
+          "a custom session store can keep current chats in a different database"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "keep database versions",
+        "cells": [
+          "`openclaw backup git create` with `--repository <dir>` and `--all`",
+          "the workspace and configuration files. keep the repository private. credentials go in by default"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "save the main settings file",
+        "cells": [
+          "`openclaw backup create --only-config`",
+          "even files named in `$include` stay out. the main file can still hold secrets"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "shrink the archive",
+        "cells": [
+          "`openclaw backup create --no-include-workspace`",
+          "workspace files such as `MEMORY.md`. the archive still contains credentials"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where does openclaw put the backup?",
+      "md": "**look in the folder where you ran the command.** by default, openclaw creates a timestamped `.tar.gz` file there. if the backup includes that folder, look in your home directory instead.[^1]\n\nfirst, find the computer that holds your data. if you open a remote dashboard from your laptop, run the commands on the gateway host. `openclaw status` tells you which state directory to expect. the usual one is `~/.openclaw`. back up each profile separately.[^3]\n\nchoose a private, encrypted location outside the state directory and your workspace. a full archive includes provider and channel credentials. anyone who gets the archive could get those too.[^1][^2]\n\nfor a routine backup, openclaw can capture its databases while the gateway runs. for a move, let work finish and run `openclaw gateway stop` before creating the archive. keep the old gateway stopped after the move. using the same sign-ins on both hosts can break them.[^2][^3]\n\nrun these lines separately. the first shows the plan without writing a backup. look for the expected workspace before you run the second.[^1]\n\n```sh\nopenclaw backup create --dry-run --json\nopenclaw backup create --verify\n```"
+    },
+    {
+      "h": "does a verified backup include every chat?",
+      "md": "**you get the agent databases, but you can lose individual transcript files.** openclaw even skips completed `.jsonl` transcripts in the session folders. collect any you need separately, along with logs you want to keep.[^1]\n\n- **chat history.** a full archive includes cold transcripts the database points to. a missing or corrupt reference can stop the backup.[^2]\n- **projects.** save uncommitted edits from managed chat worktrees separately. openclaw leaves those worktrees out.[^1]\n- **linked files.** a symbolic link is a shortcut. the archive keeps that shortcut without following it to copy the file. review `externalSymbolicLinks` for targets outside the state directory.[^1]\n\nsay your agent keeps research notes in its workspace and links to a folder of interview recordings on a separate drive. you could open the notes on your new computer and still have no recordings. before retiring the drive, open a recording from the new computer."
+    },
+    {
+      "h": "how do i check the copy without changing my running setup?",
+      "md": "**restore a trusted archive to a fresh folder and inspect it there.** verification checks the archive’s structure. it can’t tell you who made it.[^2]\n\nthese steps cover the usual sqlite setup. if you use postgresql, stop the gateway first and follow openclaw’s separate database recovery instructions.[^2]\n\ntransfer the archive over an encrypted connection. leave enough space for the unpacked files alongside your live data. from the folder holding the copy, replace `backup.tar.gz` with its filename. choose a new or empty target outside the live state and agent directories.[^2][^3]\n\n```sh\nopenclaw backup verify backup.tar.gz\nopenclaw backup restore backup.tar.gz --target ./restored\n```\n\nopen `manifest.json` in the restored folder. under `assets`, match `sourcePath` on the old computer to `archivePath` in the copy. find a recent note in the [workspace](/guides/openclaw-memory) and read it. its contents tell you which version you recovered.[^2]"
+    },
+    {
+      "h": "how do i make openclaw use the restored files?",
+      "md": "**preserve the current installation before you switch.** activating the old state rolls back approvals and message delivery records. review pending approvals before starting the gateway. whatsapp might need linking again.[^2]\n\n1. install openclaw on the destination if needed. stop its gateway and any nodes using these files. back up the current data or move it aside.[^2][^3]\n2. use the manifest to put the state, config, credentials and workspaces in their recorded locations. restore custom agent folders too. the account running the gateway needs to own the files. inspect any absolute links that point to the old computer.[^2][^3]\n3. run `openclaw doctor`. the archive leaves out plugin dependencies. for each trusted [plugin](/guides/openclaw-plugins), replace `PLUGIN_ID` in `openclaw plugins update PLUGIN_ID` with its id. run `openclaw skills list` to rebuild the index.[^2]\n4. [restart the gateway](/guides/restart-openclaw) with `openclaw gateway restart` and run `openclaw status`. confirm the channels you use are connected. open the dashboard and find a conversation you remember.[^3]"
+    }
+  ],
+  "figures": [
+    {
+      "at": "how do i check the copy without changing my running setup?",
+      "kind": "route",
+      "h": "what would prove you can recover yesterday’s work?",
+      "items": [
+        {
+          "pic": "notes",
+          "name": "on the old computer",
+          "text": "choose a note with a change you remember making."
+        },
+        {
+          "pic": "parcel",
+          "name": "in the archive",
+          "text": "use the manifest to find its workspace in the restored copy."
+        },
+        {
+          "pic": "looking",
+          "name": "in the restored note",
+          "text": "look for the change itself. a matching filename proves little."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "why do my sessions look empty after the move?",
+      "a": "start with the profile and `OPENCLAW_STATE_DIR`. if the gateway reads a fresh directory, the dashboard can look empty even when your chats survived. use the same profile as before and run `openclaw doctor` again.[^3]"
+    },
+    {
+      "q": "what does opaque mean during backup verification?",
+      "a": "openclaw copied that database without verifying it. this can happen to a sqlite file another app writes in your workspace. use that app’s own backup method too.[^1]"
+    },
+    {
+      "q": "can i share a full backup without my keys?",
+      "a": "no. `--exclude-secrets` applies to git backups only. start a fresh installation to avoid handing over your sign-ins. if an archive leaks, rotate the credentials.[^1][^2]"
+    },
+    {
+      "q": "why does verification run out of disk space?",
+      "a": "as of 30 december 2026, verification needs temporary space for the databases plus 256 mib. on macos or linux, set `TMPDIR` to a private folder on a drive with enough space.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw backup commands, excluded files and verification limits",
+      "url": "https://docs.openclaw.ai/cli/backup.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw on sqlite snapshots and restoring a full archive",
+      "url": "https://docs.openclaw.ai/install/backups.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw on moving to another machine and confirming the move",
+      "url": "https://docs.openclaw.ai/install/migrating.md",
+      "checked": "2026-12-30"
+    }
+  ],
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2
+}

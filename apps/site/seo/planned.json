@@ -4522,6 +4522,8 @@
   "/guides/codex-automations",
   "/guides/codex-worktrees",
   "/guides/codex-api-key",
-  "/guides/codex-exec"
+  "/guides/codex-exec",
+  "/guides/openclaw-backup",
+  "/guides/openclaw-cron-jobs"
  ]
 }

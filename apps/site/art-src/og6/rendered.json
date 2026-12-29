@@ -829,5 +829,7 @@
  "guides--codex-api-key": "cc86058d52932b0b",
  "guides--codex-automations": "328638d6d5b4509d",
  "guides--codex-exec": "c8ca94b3465c7a4b",
- "guides--codex-worktrees": "b06e7d465e6c9c51"
+ "guides--codex-worktrees": "b06e7d465e6c9c51",
+ "guides--openclaw-backup": "9928ced863f966a4",
+ "guides--openclaw-cron-jobs": "c5b513526fd45043"
 }

@@ -2460,6 +2460,12 @@
   "hash": "84b349ffcc9b5c5d"
  },
  {
+  "id": "guides--openclaw-backup",
+  "seo": "/guides/openclaw-backup",
+  "alt": "openclaw backup: three pixel bots in a line, heading for a parcel, on a hill under a blue pixel sky",
+  "hash": "9928ced863f966a4"
+ },
+ {
   "id": "guides--openclaw-browser-relay",
   "seo": "/guides/openclaw-browser-relay",
   "alt": "openclaw browser relay: three pixel bots in a line, heading for a plug, on a hill under a blue pixel sky",
@@ -2494,6 +2500,12 @@
   "seo": "/guides/openclaw-commands",
   "alt": "openclaw commands: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
   "hash": "4683cfe20eade95b"
+ },
+ {
+  "id": "guides--openclaw-cron-jobs",
+  "seo": "/guides/openclaw-cron-jobs",
+  "alt": "openclaw cron jobs: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "c5b513526fd45043"
  },
  {
   "id": "guides--openclaw-discord",

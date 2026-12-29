@@ -786,5 +786,7 @@
  "guides--codex-api-key": "131f56f24e76e3dd",
  "guides--codex-automations": "bc39c2fca1d8ab7f",
  "guides--codex-exec": "e3ad0cc4c3d6a85f",
- "guides--codex-worktrees": "e811f594d6595e15"
+ "guides--codex-worktrees": "e811f594d6595e15",
+ "guides--openclaw-backup": "b3ee64cc306bdf20",
+ "guides--openclaw-cron-jobs": "2f207452818cc983"
 }

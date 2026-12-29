@@ -1,0 +1,196 @@
+{
+  "path": "/guides/openclaw-cron-jobs",
+  "type": "guide",
+  "title": "OpenClaw cron jobs: schedule a task and find missing replies",
+  "nav": "openclaw cron jobs",
+  "h1": "how do i set up cron jobs in openclaw?",
+  "description": "Schedule a Monday reminder in OpenClaw, pick a time zone and trace a missing message from its start time to the delivery record.",
+  "keyword": "openclaw cron jobs",
+  "keywords": [
+    "openclaw scheduled tasks",
+    "openclaw automations",
+    "openclaw cron job not working",
+    "openclaw cron timezone"
+  ],
+  "tags": [
+    "openclaw",
+    "scheduling",
+    "automations",
+    "telegram"
+  ],
+  "related": [
+    "/guides/openclaw-heartbeat",
+    "/guides/openclaw-telegram",
+    "/guides/openclaw-mac-mini",
+    "/guides/restart-openclaw"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-clock",
+      "s-mailbox"
+    ],
+    "bubble": "did it arrive?"
+  },
+  "og_line": "the job ran. where did the message go?",
+  "answer": "to schedule a cron job in openclaw, choose **automations** or run `openclaw cron create` with a schedule, prompt and destination.[^1][^2] leave the gateway running on a computer that stays awake when the job is due.[^3] `openclaw cron` and `openclaw automations` are names for the same command.[^1]",
+  "table": {
+    "h": "which schedule should i use?",
+    "intro": "**use a cron expression for a time on the clock, an interval for a gap between runs.** these examples use openclaw’s terminal syntax as of 30 december 2026.[^1][^4]",
+    "cols": [
+      "when you need it",
+      "schedule argument",
+      "what to watch"
+    ],
+    "rows": [
+      {
+        "label": "once, in twenty minutes",
+        "cells": [
+          "`--at 20m`",
+          "openclaw deletes a successful one-time job by default"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "every two hours",
+        "cells": [
+          "`--every 2h`",
+          "leave off `--tz`. intervals don’t take a time zone"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "every morning at nine in london",
+        "cells": [
+          "`--cron \"0 9 * * *\" --tz Europe/London`",
+          "without a zone, the gateway computer’s clock decides"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "mondays at nine in london",
+        "cells": [
+          "`--cron \"0 9 * * 1\" --tz Europe/London`",
+          "leave the day of the month as `*` for every monday"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "at the start of every hour",
+        "cells": [
+          "`--cron \"0 * * * *\" --exact`",
+          "without `--exact`, openclaw can spread these starts over five minutes"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i send a reminder to myself every monday?",
+      "md": "**give the job a destination you can verify before you leave it running.** a terminal has no chat to reply to. choose a chat, a webhook or `--no-deliver`.[^1]\n\nsay you run a print shop. every monday you want a nudge to count the label rolls before ordering more. the reminder needs no inventory access. keep the order itself in your hands.\n\nin the dashboard, choose **automations**. new jobs start active. under **advanced**, turn off **turn on after creating** to save a paused draft. read the schedule and destination before enabling it.[^2]\n\nfor the terminal version, use an administrator account with `operator.admin`. the example assumes you have a default agent and a private chat for the owner. if openclaw can’t find an owner conversation, delivery fails.[^1][^5]\n\nthis example creates a recurring job. it can start on schedule without another prompt. run it once in bash or zsh, changing the time zone first if needed.[^1][^2]\n\n```sh\nopenclaw cron create \"0 9 * * 1\" \\\n  \"Remind me to count the label rolls before ordering. Use no tools.\" \\\n  --name \"Label rolls\" \\\n  --tz Europe/London \\\n  --session isolated \\\n  --announce \\\n  --delivery-target owner\n```\n\n`isolated` starts a fresh session each time. the words “use no tools” are a request. even `--no-deliver` only turns off automatic delivery. an agent with the message tool can still send messages.[^1]"
+    },
+    {
+      "h": "how do i test an openclaw cron job now?",
+      "md": "**a manual run can send a real message, even on a paused schedule.** first inspect the job. look for the agent, schedule and destination you expected.[^1]\n\n```sh\nopenclaw cron list --all\nopenclaw cron show \"Label rolls\"\n```\n\ncopy the job id from the list. replace `JOB_ID` in the commands below. use the id if several jobs have the same name.[^1]\n\nif you’re ready to receive the reminder, start the job and wait for its result. closing the terminal won’t cancel the run. a manual start leaves a paused schedule paused.[^1]\n\n```sh\nopenclaw cron run JOB_ID --wait\nopenclaw cron runs JOB_ID --limit 20\n```\n\nfind the message in your private chat. if you used the terminal example and only wanted a trial, run `openclaw cron disable JOB_ID` to pause future runs.[^1]"
+    },
+    {
+      "h": "why did the job run on the wrong day?",
+      "md": "**a date and a weekday in the same expression can give you extra runs.** openclaw normally fires when either matches.[^4]\n\nsay the supplier wants a count on the first of the month only when that date falls on monday. `0 9 1 * 1` also runs on other mondays and on the first of the month when it falls on another day. use `0 9 1 * +1` to require both.[^4]\n\nfor a shift of an hour, look at `--tz` and the gateway computer’s time zone. a daily job skips a time the clocks jump over. when a time happens twice, the first occurrence wins. active hours also have their own time zone.[^4]"
+    },
+    {
+      "h": "why did openclaw run the job but send nothing?",
+      "md": "**look at delivery before you run it again.** the job can finish successfully without a message reaching you. read `openclaw cron show JOB_ID` alongside the run history.[^1][^5]\n\n| status | next step |\n| --- | --- |\n| `ok (suppressed)` | look for `deliverySuppressionReason`. a reply of exactly `NO_REPLY` stays silent. |\n| `ok (not delivered)` | inspect the destination and `lastDeliveryError`. for the example, confirm the owner has a private chat. |\n| `delivery unknown` | look in the destination first. a second attempt could send the reminder twice. |\n| `skipped` | read `state.lastError`. for a local model, make sure the model server is reachable. |\n\nif there’s no run at all, use `openclaw gateway status` and `openclaw cron status`. look for the job in `openclaw cron list --all` too. that includes disabled jobs.[^5]\n\nfor a missing [telegram message](/guides/openclaw-telegram), try a private chat with the bot first. if that works, inspect the channel and recipient on the scheduled job.[^5]"
+    },
+    {
+      "h": "what happens if the laptop sleeps through the reminder?",
+      "md": "**the gateway can catch up after it comes back.** don’t count on an overdue report arriving the moment you [restart openclaw](/guides/restart-openclaw). openclaw reschedules late agent jobs at startup.[^3]\n\nset `cron.skipMissedJobs` to `true` if late recurring jobs would be a nuisance. missed one-time jobs can still run.[^commands.openclaw-automations.skip_missed]\n\na crash is different. a scheduled agent turn that crashes before delivery gets one automatic retry. an action like placing an order could happen twice. that’s why the shop example stops at a reminder.[^commands.openclaw-automations.crash_retry]"
+    }
+  ],
+  "figures": [
+    {
+      "at": "why did the job run on the wrong day?",
+      "kind": "lanes",
+      "h": "which dates pass the first-monday test?",
+      "lanes": [
+        {
+          "mood": "go",
+          "h": "run the count",
+          "items": [
+            "monday, the first of the month"
+          ]
+        },
+        {
+          "mood": "stop",
+          "h": "skip the count",
+          "items": [
+            "a monday later in the month",
+            "the first of the month on a friday"
+          ]
+        }
+      ],
+      "note": "example for `0 9 1 * +1`. the plus sign makes both conditions necessary.[^4]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need a separate heartbeat for scheduled tasks?",
+      "a": "no. openclaw moved [heartbeat tasks](/guides/openclaw-heartbeat) into automations. look for the earlier job with `openclaw cron list --all` before creating a replacement.[^4][^1]"
+    },
+    {
+      "q": "does deleting the chat stop a cron job?",
+      "a": "deleting a conversation leaves its automations in place. openclaw disables a linked agent job at its next run, but command jobs can keep running. pause the job itself.[^commands.openclaw-automations.chat_deletion][^commands.openclaw-automations.linked_chat_removed]"
+    },
+    {
+      "q": "how long can i see previous runs?",
+      "a": "as of 30 december 2026, openclaw keeps seven days of run history, up to 2,000 runs per job. isolated sessions have a separate retention setting that defaults to 24 hours.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw automation commands, access, delivery and history",
+      "url": "https://docs.openclaw.ai/cli/cron.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw on creating, pausing and editing jobs",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/managing-jobs.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "how the gateway starts work and recovers interrupted runs",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/how-it-works.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw schedule syntax, time zones and day matching",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/schedules.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw on missed runs and missing messages",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/troubleshooting.md",
+      "checked": "2026-12-30"
+    }
+  ],
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2
+}

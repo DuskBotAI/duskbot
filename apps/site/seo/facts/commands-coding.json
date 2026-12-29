@@ -7040,7 +7040,7 @@
      "risk": "choosing claude directly spends prepaid credit even with included grok usage left"
     },
     "claude_plan_limits": {
-     "value": "pro, max and ultra have five-hour and weekly usage limits",
+     "value": "pro and max have five-hour and weekly limits. verified ultra accounts have only a weekly limit",
      "source": "https://claude.com/pricing",
      "label": "claude plans and usage limits",
      "checked": "2026-12-29"

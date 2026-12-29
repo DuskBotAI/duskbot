@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 406,
+ "ready": 408,
  "pages": [
   {
    "order": 1,
@@ -9874,7 +9874,51 @@
    ],
    "written": true,
    "reviewed": "2026-12-29"
+  },
+  {
+   "order": 194,
+   "page": "/guides/claude-code-gui",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-gui.json",
+   "cluster": "claude code help",
+   "search": "claude code gui",
+   "volume": 880,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "claude code desktop app",
+    "gui for claude code",
+    "claude code ui",
+    "claude code web ui"
+   ],
+   "must_have": "yes, there is one.",
+   "facts": [
+    "commands.claude-code-gui"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 195,
+   "page": "/vs/grok-build-vs-claude-code",
+   "type": "comparison",
+   "record": "seo/pages/comparison/grok-build-vs-claude-code.json",
+   "cluster": "claude code help",
+   "search": "grok build vs claude code",
+   "volume": 320,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "grok build cli vs claude code",
+    "claude code vs grok build"
+   ],
+   "must_have": "grok build is xai's coding agent: what it is today, how you get it and on which plans, from xai's own docs.",
+   "facts": [
+    "commands.grok-build-vs-claude-code"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 407
+ "written": 409
 }

@@ -592,9 +592,12 @@ export function loadSsh2() {
   return ssh2;
 }
 
-/** a new key for the direct link: { privateKey (openssh), publicKey ("ssh-ed25519 AAAA...") } */
+/** a new key for the direct link: { privateKey (openssh), publicKey ("ssh-ed25519 AAAA...") }. about one in 270 keys
+ * ssh2 makes it cannot read back, and this one is kept for as long as the link, so it is read once before it is used */
 export function newDirectKey() {
-  const pair = loadSsh2().utils.generateKeyPairSync("ed25519");
+  const { utils } = loadSsh2();
+  let pair = utils.generateKeyPairSync("ed25519");
+  for (let again = 0; again < 20 && utils.parseKey(pair.private) instanceof Error; again += 1) pair = utils.generateKeyPairSync("ed25519");
   return { privateKey: pair.private, publicKey: pair.public.trim().split(/\s+/).slice(0, 2).join(" ") };
 }
 
@@ -607,7 +610,9 @@ export function sshConnector({ host, port = 22, user, privateKey, hostKeys, time
   // an rsa host key signs with sha-2 on any recent sshd
   const types = [...new Set(hostKeys.flatMap((entry) => { const type = String(entry).split(/\s+/)[0]; return type === "ssh-rsa" ? ["rsa-sha2-512", "rsa-sha2-256", "ssh-rsa"] : [type]; }))];
   return () => new Promise((resolve, reject) => {
-    const { Client } = loadSsh2();
+    const { Client, utils } = loadSsh2();
+    // a kept key that cannot be read is as good as one the server dropped: the link asks for a new one
+    if (utils.parseKey(privateKey) instanceof Error) return reject(Object.assign(new Error("the direct link's key cannot be read"), { level: "client-authentication" }));
     const client = new Client();
     const sock = netConnect({ host, port });
     sock.setNoDelay(true);

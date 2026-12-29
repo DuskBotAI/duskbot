@@ -935,3 +935,15 @@ interface ComposerInputNode {
   ownerDocument: { body: FocusNode | null; documentElement: FocusNode | null };
   closest(selector: string): { contains(node: FocusNode | null): boolean } | null;
 }
+
+/** The files a sent message names, as the composer holds them. The message does not say how large they are, so size is 0. */
+export function attachmentsInMessage(text: string): Attachment[] {
+  const { images, files } = splitTranscriptAttachments(text);
+  return [
+    ...images.map(({ path, name }): ImageAttachment => {
+      const extension = path.split(".").at(-1)!.toLowerCase();
+      return { kind: "image", id: newId(), path, name, size: 0, mime: `image/${extension === "jpg" ? "jpeg" : extension}` };
+    }),
+    ...files.map(({ path, name }) => fileAttachment(name, path, 0)),
+  ];
+}

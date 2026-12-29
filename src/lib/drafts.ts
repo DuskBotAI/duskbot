@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, useSyncExternalStore, type SetStateAction } from "react";
 import { attachmentUnsent, isAttachment, type Attachment } from "./composer-attachments.js";
+import { isMessageRef, type MessageRef } from "../../shared/references.ts";
 
 const KEY = "dusk-drafts";
 const ATTACHMENTS_KEY = "dusk-draft-attachments";
@@ -27,7 +28,7 @@ export interface FailedComposerSend {
   /** Bot ids picked from the @ list. */
   mentions?: string[];
   /** Chats, documents, artifacts and files picked from the @ list. */
-  refs?: import("../../shared/references.ts").MessageRef[];
+  refs?: MessageRef[];
   /** The files it carried, so Edit can hand them back to the composer. */
   attachments?: Attachment[];
 }
@@ -200,6 +201,7 @@ function storedFailedSend(value: unknown): FailedComposerSend | null {
     ...(send.replyToId !== undefined ? { replyToId: send.replyToId as string } : {}),
     ...(send.channelMode !== undefined ? { channelMode: send.channelMode as ChannelMode } : {}),
     ...(send.mentions !== undefined ? { mentions: send.mentions as string[] } : {}),
+    ...(Array.isArray(send.refs) ? { refs: send.refs.filter(isMessageRef) } : {}),
     ...(Array.isArray(send.attachments) ? { attachments: send.attachments.filter(isAttachment) } : {}),
   };
 }
@@ -263,7 +265,11 @@ export function useReplyDraft<T extends { id: string }>(
       if (current.threadId === threadId && current.message) return current;
       return { threadId, message: resolveReplyMessage(threadId, messages) };
     });
-  }, [messages, threadId]);
+    return subscribeToDraftRestores(draftId, () => setReplyState((current) =>
+      current.threadId === threadId && current.message?.id === replyDraft(threadId)
+        ? current
+        : { threadId, message: resolveReplyMessage(threadId, messages) }));
+  }, [draftId, messages, threadId]);
 
   const selectReply = useCallback((message: T) => {
     selectReplyDraft(draftId, threadId, message.id);
@@ -509,14 +515,16 @@ export function recoverFailedComposerSend(sent: ComposerSendSnapshot): "restored
   return "restored";
 }
 
-/** Edit on a failed send: it leaves the list and its words and files go back in the composer, ahead of anything typed
- * since. Into an empty composer it goes whole, so Send without a change still reuses its identity. Returns the
+/** Edit on a failed send: it leaves the list and its words, files and reply go back in the composer, ahead of anything
+ * typed since. Into an empty composer it goes whole, so Send without a change still reuses its identity. Returns the
  * composer's text. */
 export function editFailedComposerSend(id: string, failed: FailedComposerSend): string {
   forgetFailedComposerSend(id, failed.id);
   const store = getStore();
   const attachments = failed.attachments ?? [];
-  if (!getDraft(store, id).trim() && getDraftAttachments(store, id).length === 0) {
+  const empty = !getDraft(store, id).trim() && getDraftAttachments(store, id).length === 0;
+  if (failed.replyToId && (empty || !replyDraft(failed.threadId))) rememberReplyDraft(failed.threadId, failed.replyToId);
+  if (empty) {
     markDraftEdited(id);
     restoreComposerDraft(id, { text: failed.text, attachments, channelMode: failed.channelMode });
     const retry = { sendId: failed.sendId, requestText: failed.requestText };

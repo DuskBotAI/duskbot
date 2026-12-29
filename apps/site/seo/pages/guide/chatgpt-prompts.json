@@ -91,7 +91,7 @@
     },
     {
       "q": "how do i run a prompt every week without pasting it again?",
-      "a": "for a weekly planning reminder, open **Scheduled** → **New task** in chatgpt on the web if available.[^11] for a handover from files in a project folder, dusk bot, a desktop app for running ai bots, can run a [weekly routine](/scheduled-ai-tasks). local runs need the app open and your computer awake.[^12][^13]"
+      "a": "for a weekly planning reminder, open **Scheduled** → **New task** in chatgpt on the web if available.[^11] for a handover from files in a project folder, dusk bot, the desktop app we make, can run a [weekly routine](/scheduled-ai-tasks). local runs need the app open and your computer awake.[^12][^13]"
     }
   ],
   "sources": [
@@ -190,5 +190,5 @@
       ]
     }
   ],
-  "cta_line": "dusk bot is source-available. personal use on your own computer is free. work requires a license."
+  "cta_line": "our desktop app is source-available. personal use on your own computer is free. work requires a license."
 }

@@ -138,7 +138,7 @@
     },
     {
       "h": "what should go in friday’s newsletter?",
-      "md": "**give readers a useful note they can find again.** for the studio, the subject line should make sense weeks after class.\n\n```\nwrite a short newsletter for people who\nhave taken our pottery class. give it a\nsearchable subject line. explain how a\nfriend can collect a mug. make it clear\nwhich email to forward. don’t suggest\nthe mug is ready yet.\n```\n\n**newsletter draft**\n\n**subject · how a friend can pick up your mug**\n\nheading home before your mug is ready? we’ll send a separate pickup email once we’ve glazed and fired it. that usually takes about three weeks.\n\nsave this note for later. when the pickup email arrives, forward that one to the friend collecting your mug.\n\n**editor’s note.** keep the version you send as a style sample. for a recurring [newsletter draft](/use-cases/newsletter), dusk bot, a desktop app for running ai bots, can read a folder of approved material on a schedule. keep your computer awake and the app open for local runs.[^10][^11]"
+      "md": "**give readers a useful note they can find again.** for the studio, the subject line should make sense weeks after class.\n\n```\nwrite a short newsletter for people who\nhave taken our pottery class. give it a\nsearchable subject line. explain how a\nfriend can collect a mug. make it clear\nwhich email to forward. don’t suggest\nthe mug is ready yet.\n```\n\n**newsletter draft**\n\n**subject · how a friend can pick up your mug**\n\nheading home before your mug is ready? we’ll send a separate pickup email once we’ve glazed and fired it. that usually takes about three weeks.\n\nsave this note for later. when the pickup email arrives, forward that one to the friend collecting your mug.\n\n**editor’s note.** keep the version you send as a style sample. for a recurring [newsletter draft](/use-cases/newsletter), dusk bot, the desktop app we make, can read a folder of approved material on a schedule. keep your computer awake and the app open for local runs.[^10][^11]"
     },
     {
       "h": "how do i fact-check the drafts before publishing?",
@@ -270,5 +270,5 @@
       "note": "under the original policy in the pottery example."
     }
   ],
-  "cta_line": "writing drafts for work in dusk bot requires a work license. your ai provider bills any paid usage separately."
+  "cta_line": "drafting newsletters for work in our desktop app requires a work license. your ai provider bills any paid usage separately."
 }

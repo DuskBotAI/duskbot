@@ -1,16 +1,21 @@
 // No sudo, no shell, no terminal: the package name comes from the driver's own install descriptor, never a request, and
 // npm runs with a fixed argument list as this process's user into an app-owned prefix.
-import { mkdirSync } from "node:fs";
-import { delimiter, join } from "node:path";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, delimiter, dirname, join, relative, resolve } from "node:path";
 import { stripVTControlCharacters } from "node:util";
+import { quietClaude } from "./claude-in-use.ts";
+import { CLAUDE_CODE_PACKAGE, KEPT_COPY } from "./claude-install.ts";
 import type { EngineInstall, StandaloneRelease } from "./contracts.ts";
 import { DATA_DIR, stripWorkspaceCredentialEnv } from "./config.ts";
+import { claudeStartFailure } from "./drivers/claude-cli-models.ts";
 import { npmEnginesPrefix } from "./engine-roots.ts";
 import { registerStandaloneBinDirs, standaloneAssetFor, standaloneRunEnv } from "./engine-standalone.ts";
 import { STANDALONE_RELEASES } from "./standalone-releases.ts";
 import { scriptInstallerOf } from "./engine-script-install.ts";
 import { augmentedPath, findCliCandidates, registerPathDir, resetPathCache } from "./env-path.ts";
 import { execCli, killCliTree, spawnCli } from "./procs.ts";
+import { fixtureServer, inTemporaryFolder } from "./real-engines.ts";
 import { emptyPrefix, parseDryRun, treeBytes, unpackedTotal, watchFolder, type ProgressSink } from "./install-progress.ts";
 
 const MAX_OUTPUT = 64 * 1024;
@@ -109,12 +114,10 @@ export function installNpmEngine(pkg: string, options: InstallOptions = {}): Pro
   return run;
 }
 
-async function installOnce(pkg: string, options: InstallOptions): Promise<void> {
-  const prefix = enginesPrefix(options.baseDir);
-  mkdirSync(prefix, { recursive: true });
+function npmInstallEnv(base: NodeJS.ProcessEnv = process.env, path: string = augmentedPath()): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
-    ...(options.env ?? process.env),
-    PATH: options.path ?? augmentedPath(),
+    ...base,
+    PATH: path,
     NO_COLOR: "1",
     npm_config_update_notifier: "false",
     npm_config_fund: "false",
@@ -122,9 +125,276 @@ async function installOnce(pkg: string, options: InstallOptions): Promise<void> 
   };
   // Workspace credentials (xai/box/voice keys) are not npm's to see.
   stripWorkspaceCredentialEnv(env as Record<string, string | undefined>);
-  // npm 11 skips a dependency's install script unless the package is named here (Claude Code needs one), and Codex ships
-  // its native binary as a platform optional dependency, which a user-level `omit=optional` must not drop.
-  const args = ["install", "-g", "--prefix", prefix, "--loglevel=error", "--include=optional", `--allow-scripts=${pkg}`, `${pkg}@${options.version ?? "latest"}`];
+  return env;
+}
+
+// npm 11 skips a dependency's install script unless the package is named here (Claude Code needs one), and Codex ships
+// its native binary as a platform optional dependency, which a user-level `omit=optional` must not drop.
+const npmInstallArgs = (prefix: string, pkg: string, version = "latest"): string[] =>
+  ["install", "-g", "--prefix", prefix, "--loglevel=error", "--include=optional", `--allow-scripts=${pkg}`, `${pkg}@${version}`];
+
+/** npm's name for the newest release, or null when it cannot say. */
+export async function npmLatest(pkg: string, base?: NodeJS.ProcessEnv): Promise<string | null> {
+  const asked = await runNpm(["view", `${pkg}@latest`, "version", "--loglevel=error"], npmInstallEnv(base), tmpdir(), PROBE_TIMEOUT_MS).catch(() => null);
+  return asked?.code === 0 ? /^\d+\.\d+\.\d+$/m.exec(stripVTControlCharacters(asked.output))?.[0] ?? null : null;
+}
+
+/** npm works in the first; the second holds what was in use until its successor has proved itself in its place. */
+const STAGE = ".dusk-stage-", BEFORE = KEPT_COPY, RECORD = "parts.json";
+const replacing = new Map<string, Promise<void>>(), recovering = new Map<string, Promise<boolean>>();
+/** The names of the folders above that a swap of this process works with right now. */
+const working = new Set<string>();
+
+interface SwapFiles { rename(from: string, to: string): void; remove(path: string): void }
+const diskFiles: SwapFiles = { rename: renameSync, remove: (path) => rmSync(path, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }) };
+
+interface ReplaceOptions extends Pick<InstallOptions, "env" | "path" | "timeoutMs" | "onProgress" | "npm" | "version"> {
+  /** The command the package provides. */
+  cli: string;
+  /** Says no to a proven copy before it goes in; the folder then stays as it was. */
+  accept?: (version: string) => boolean;
+  /** Tests only: a disk that refuses. */
+  files?: SwapFiles;
+}
+
+/** Puts the newest `pkg` in the npm folder `prefix`, whatever npm's own default folder is. npm works in a folder beside the
+ * one in use, and only a copy that proves it starts there is moved in. The one before is kept whole until its successor has
+ * proved itself in its place too, and comes back when it does not, also after the server stopped half way. Windows refuses to
+ * move a folder whose program is running, and then nothing has changed. */
+export function replaceNpmPackage(prefix: string, pkg: string, options: ReplaceOptions): Promise<void> {
+  const key = `${prefix} ${pkg}`;
+  const run = replacing.get(key) ?? replaceOnce(prefix, pkg, options).finally(() => replacing.delete(key));
+  replacing.set(key, run);
+  return run;
+}
+
+const windows = process.platform === "win32";
+const binDirOf = (prefix: string) => windows ? prefix : join(prefix, "bin");
+const shimsOf = (cli: string) => windows ? [cli, `${cli}.cmd`, `${cli}.ps1`] : [cli];
+const programOf = (prefix: string, cli: string) => join(binDirOf(prefix), windows ? `${cli}.cmd` : cli);
+
+/** A part of an install: the package's folder or one of its commands, `at` relative to the prefix. */
+interface Part { name: string; at: string; had: boolean }
+/** What a swap notes before its first move: `put` tells the package it puts in from one a person installs later. */
+interface SwapRecord { put: string | null; parts: Part[] }
+
+async function replaceOnce(prefix: string, pkg: string, options: ReplaceOptions): Promise<void> {
+  const files = options.files ?? diskFiles, modules = npmModulesDir(prefix);
+  mkdirSync(dirname(join(modules, pkg)), { recursive: true });
+  mkdirSync(binDirOf(prefix), { recursive: true });
+  const env = npmInstallEnv(options.env, options.path);
+  await recovering.get(`${prefix} ${pkg}`);
+  await recoverOnce(prefix, pkg, options.cli, env, files);
+  const stage = workFolder(modules, STAGE);
+  try {
+    const args = npmInstallArgs(stage, pkg, options.version), timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS, fresh = programOf(stage, options.cli);
+    await measuredInstall(pkg, args, env, stage, timeoutMs, options);
+    if (!existsSync(fresh)) throw new Error(`${pkg} installed, but it did not provide a \`${options.cli}\` command. Check the package name in this engine's install descriptor.`);
+    // npm exits 0 even after dropping an optional dependency it failed to download; a second run fetches it.
+    let proof = await provePackage(pkg, fresh, env);
+    if ("failure" in proof) {
+      await runInstall(pkg, args, env, stage, timeoutMs, options.npm);
+      proof = await provePackage(pkg, fresh, env);
+    }
+    if ("failure" in proof) throw new Error(doesNotStart(pkg, options.cli, proof.failure));
+    if (options.accept && !options.accept(proof.version)) return;
+    const release = await quietClaude(programOf(prefix, options.cli));
+    try { await swapIn(prefix, stage, pkg, options.cli, env, files); } finally { release(); }
+  } finally {
+    discard(stage, files);
+    working.delete(basename(stage));
+    resetPathCache();
+  }
+}
+
+async function swapIn(prefix: string, stage: string, pkg: string, cli: string, env: NodeJS.ProcessEnv, files: SwapFiles): Promise<void> {
+  const modules = npmModulesDir(prefix), before = workFolder(modules, BEFORE);
+  const parts: Part[] = [["package", join(modules, pkg)], ...shimsOf(cli).map((shim) => [`bin-${shim}`, join(binDirOf(prefix), shim)])]
+    .map(([name, path]) => ({ name: name!, at: relative(prefix, path!), had: present(path!) }))
+    .filter(({ at }) => present(join(stage, at)));
+  try {
+    writeFileSync(join(before, RECORD), JSON.stringify({ put: folderId(join(stage, relative(prefix, join(modules, pkg)))), parts } satisfies SwapRecord));
+    for (const { name, at, had } of parts) {
+      if (had) await renameWhenFree(join(prefix, at), join(before, name), files);
+      await renameWhenFree(join(stage, at), join(prefix, at), files);
+    }
+    const proof = await provePackage(pkg, programOf(prefix, cli), env);
+    if ("failure" in proof) throw new Error(doesNotStart(pkg, cli, proof.failure));
+    discard(before, files);
+  } catch (error) {
+    await putBack(prefix, pkg, before, files);
+    throw error;
+  } finally {
+    working.delete(basename(before));
+  }
+}
+
+/** The parts `before` holds go back to their places; what stands there is moved, never deleted, first. A part that cannot go
+ * back yet stays in `before`, and the commands start the kept copy from there until it can. */
+async function putBack(prefix: string, pkg: string, before: string, files: SwapFiles): Promise<void> {
+  const parts = recordOf(before)?.parts;
+  if (!parts) return discard(before, files);
+  let whole = true;
+  for (const { name, at, had } of parts) {
+    const place = join(prefix, at), kept = join(before, name);
+    if (had && !present(kept)) continue;
+    try {
+      if (present(place)) await renameWhenFree(place, join(before, `rejected-${Date.now()}-${name}`), files);
+      if (had) await renameWhenFree(kept, place, files);
+    } catch {
+      whole = false;
+      if (name === "package" && had) break;
+    }
+  }
+  if (whole) return discard(before, files);
+  const folder = present(join(before, "package")) ? `${basename(before)}/package` : null;
+  for (const { name, at } of parts) if (name !== "package") commandFor(folder, pkg, join(before, name), join(prefix, at));
+}
+
+/** Writes a command again from its kept copy, for a package in `folder` when it is not in its own: npm's commands name their
+ * package's folder, in a link or in a script. */
+function commandFor(folder: string | null, pkg: string, kept: string, place: string): void {
+  try {
+    const source = present(kept) ? kept : folder && place;
+    if (!source) return;
+    const text = (said: string) => folder ? said.replaceAll(pkg, folder).replaceAll(pkg.replaceAll("/", "\\"), folder.replaceAll("/", "\\")) : said;
+    const link = lstatSync(source).isSymbolicLink(), own = text(link ? readlinkSync(source) : readFileSync(source, "utf8"));
+    rmSync(place, { force: true });
+    if (link) symlinkSync(own, place); else writeFileSync(place, own, { mode: 0o755 });
+  } catch {}
+}
+
+/** Finishes what a stopped server, or a disk that refused, left in this npm folder. The one before comes back only over a
+ * command that is missing or cannot run, and never over a package somebody installed since; it is kept until the one in place
+ * has fully proved itself. True when it put one back. */
+async function recoverOnce(prefix: string, pkg: string, cli: string, env: NodeJS.ProcessEnv, files: SwapFiles = diskFiles): Promise<boolean> {
+  let restored = false;
+  const program = programOf(prefix, cli), home = join(npmModulesDir(prefix), pkg);
+  for (const folder of leftovers(npmModulesDir(prefix))) {
+    const record = basename(folder).startsWith(BEFORE) ? recordOf(folder) : null;
+    if (record) {
+      // with the kept package gone from here, the one in place is that one
+      const returned = record.parts.some(({ name, had }) => name === "package" && had) && !present(join(folder, "package"));
+      const theirs = !returned && present(home) && folderId(home) !== record.put;
+      const answer = await proveCli(program, env);
+      if (!theirs && (startsFrom(folder, program) || ("failure" in answer && !answer.unsure))) {
+        await putBack(prefix, pkg, folder, files);
+        restored = true;
+        continue;
+      }
+      if ("failure" in answer || "failure" in await provePackage(pkg, program, env)) continue;
+    }
+    discard(folder, files);
+  }
+  if (restored) resetPathCache();
+  return restored;
+}
+
+function startsFrom(before: string, program: string): boolean {
+  try { return (lstatSync(program).isSymbolicLink() ? readlinkSync(program) : readFileSync(program, "utf8")).includes(basename(before)); } catch { return false; }
+}
+
+/** Looks beside every place `cli` could be for a swap that did not finish, and finishes it. */
+export async function recoverClaude(cli: string, env?: NodeJS.ProcessEnv): Promise<boolean> {
+  const dirs = /[/\\]/.test(cli) ? [dirname(cli)] : augmentedPath().split(delimiter);
+  try { if (/[/\\]/.test(cli)) dirs.push(dirname(resolve(dirname(cli), readlinkSync(cli)))); } catch {}
+  let restored = false;
+  for (const prefix of new Set(dirs.filter((dir) => windows || basename(dir) === "bin").map((dir) => windows ? dir : dirname(dir)))) {
+    const key = `${prefix} ${CLAUDE_CODE_PACKAGE}`;
+    if (replacing.has(key) || !leftovers(npmModulesDir(prefix)).length || (fixtureServer() && !inTemporaryFolder(prefix))) continue;
+    const run = recovering.get(key) ?? recoverOnce(prefix, CLAUDE_CODE_PACKAGE, "claude", npmInstallEnv(env)).catch(() => false).finally(() => recovering.delete(key));
+    recovering.set(key, run);
+    if (await run) restored = true;
+  }
+  return restored;
+}
+
+const looked = new Set<string>();
+/** `read` with that done first: once after a start, as another copy further down PATH can hide that one is missing, and
+ * whenever nothing answers. */
+export async function readRecovered<T extends object>(cli: string, read: () => Promise<T>): Promise<T> {
+  const place = `${cli}\n${augmentedPath()}`;
+  if (!looked.has(place)) {
+    looked.add(place);
+    await recoverClaude(cli);
+  }
+  const first = await read();
+  return "version" in first || !(await recoverClaude(cli)) ? first : read();
+}
+
+function workFolder(modules: string, kind: string): string {
+  const folder = mkdtempSync(join(modules, `${kind}${process.pid}-`));
+  working.add(basename(folder));
+  return folder;
+}
+
+/** Ours, and no swap's that runs now, in this process or another: a swap takes seconds, npm's part minutes. */
+function leftovers(modules: string): string[] {
+  let names: string[];
+  try { names = readdirSync(modules); } catch { return []; }
+  return names.filter((name) => {
+    const folder = join(modules, name), kind = [STAGE, BEFORE].find((prefix) => name.startsWith(prefix));
+    if (!kind || working.has(name)) return false;
+    const pid = Number(name.slice(kind.length).split("-")[0]);
+    try { return pid === process.pid || !processAlive(pid) || Date.now() - statSync(folder).mtimeMs > (kind === BEFORE ? 3 : 60) * 60_000; } catch { return false; }
+  }).map((name) => join(modules, name));
+}
+
+function recordOf(before: string): SwapRecord | null {
+  try { return JSON.parse(readFileSync(join(before, RECORD), "utf8")) as SwapRecord; } catch { return null; }
+}
+
+/** A folder keeps this when it is moved; a new one in its place has another. */
+function folderId(path: string): string | null {
+  try { const { ino, birthtimeMs } = statSync(path); return `${ino}:${birthtimeMs}`; } catch { return null; }
+}
+
+/** What cannot be deleted now is deleted at a later update; without its record it is no backup any more. */
+function discard(folder: string, files: SwapFiles): void {
+  try {
+    files.remove(join(folder, RECORD));
+    files.remove(folder);
+  } catch {}
+}
+
+const present = (path: string): boolean => { try { lstatSync(path); return true; } catch { return false; } };
+
+function processAlive(pid: number): boolean {
+  try { process.kill(pid, 0); return true; } catch (error) { return (error as NodeJS.ErrnoException).code === "EPERM"; }
+}
+
+/** Windows keeps a folder in place for a moment after the program in it ended, or while a scanner reads it. */
+async function renameWhenFree(from: string, to: string, files: SwapFiles): Promise<void> {
+  for (let tries = 0; ; tries += 1) {
+    try { return files.rename(from, to); } catch (error) {
+      if (!windows || tries >= 14) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  }
+}
+
+/** `--version` alone also answers from a Claude that cannot start a session, so that one is asked a question as well. */
+async function provePackage(pkg: string, cli: string, env: NodeJS.ProcessEnv): Promise<{ version: string } | { failure: string }> {
+  const proof = await proveCli(cli, env);
+  if ("failure" in proof || pkg !== CLAUDE_CODE_PACKAGE) return proof;
+  const failure = await claudeStartFailure(cli, env, proof.version);
+  return failure === null ? proof : { failure };
+}
+
+const doesNotStart = (pkg: string, cli: string, failure: string) =>
+  `npm installed ${pkg}, but \`${cli}\` does not start: ${failure}\nnpm can leave out a platform package when its download fails, even after a retry. Check this server's network connection, then install again from Settings.`;
+
+async function installOnce(pkg: string, options: InstallOptions): Promise<void> {
+  const prefix = enginesPrefix(options.baseDir);
+  mkdirSync(prefix, { recursive: true });
+  // The app's folder is first on PATH, so a Claude that does not start there would hide a working one.
+  if (pkg === CLAUDE_CODE_PACKAGE && options.cli) {
+    await replaceNpmPackage(prefix, pkg, { ...options, cli: options.cli });
+    registerPathDir(enginesBinDir(options.baseDir));
+    return;
+  }
+  const env = npmInstallEnv(options.env, options.path);
+  const args = npmInstallArgs(prefix, pkg, options.version);
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   await measuredInstall(pkg, args, env, prefix, timeoutMs, options);
   const binDir = enginesBinDir(options.baseDir);
@@ -141,7 +411,7 @@ async function installOnce(pkg: string, options: InstallOptions): Promise<void> 
   await runInstall(pkg, args, env, prefix, timeoutMs, options.npm);
   failure = await probeCli(installed, env);
   if (failure === null) return;
-  throw new Error(`npm installed ${pkg}, but \`${options.cli}\` does not start: ${failure}\nnpm can leave out a platform package when its download fails, even after a retry. Check this server's network connection, then install again from Settings.`);
+  throw new Error(doesNotStart(pkg, options.cli, failure));
 }
 
 export function npmModulesDir(prefix: string, platform: NodeJS.Platform = process.platform): string {
@@ -186,13 +456,22 @@ async function runInstall(pkg: string, args: string[], env: NodeJS.ProcessEnv, p
 }
 
 /** A throwing Node launcher prints its source line first, so its `Error:` line is the one worth showing. */
-function probeCli(cli: string, env: NodeJS.ProcessEnv): Promise<string | null> {
+const probeCli = async (cli: string, env: NodeJS.ProcessEnv): Promise<string | null> => {
+  const proof = await proveCli(cli, env);
+  return "failure" in proof ? proof.failure : null;
+};
+
+/** `unsure`: this computer could not run or finish it just now, which says nothing about the copy. EINVAL is no such code:
+ * Windows gives it for a `.cmd` that is missing or whose program is. */
+function proveCli(cli: string, env: NodeJS.ProcessEnv): Promise<{ version: string } | { failure: string; unsure?: boolean }> {
   return new Promise((resolveProbe) => {
     execCli(cli, ["--version"], { env: { ...env, PATH: augmentedPath() }, timeout: PROBE_TIMEOUT_MS, killSignal: "SIGKILL", maxBuffer: MAX_OUTPUT }, (error, stdout, stderr) => {
-      if (!error) return resolveProbe(null);
+      if (!error) return resolveProbe({ version: stdout.trim() });
       const lines = stripVTControlCharacters(`${stderr ?? ""}\n${stdout}`).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
       const said = lines.find((line) => /^\w*Error: /.test(line)) ?? lines[0] ?? error.message;
-      resolveProbe(said.slice(0, 400));
+      const { code, killed, signal } = error as { code?: unknown; killed?: boolean; signal?: string };
+      const unsure = killed === true || signal === "SIGKILL" || (typeof code === "string" && !["ENOENT", "EACCES", "ENOEXEC", "EINVAL"].includes(code));
+      resolveProbe({ failure: said.slice(0, 400), ...(unsure ? { unsure } : {}) });
     });
   });
 }

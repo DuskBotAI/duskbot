@@ -121,7 +121,7 @@ describe("each install type", () => {
     const home = scratch();
     mkdirSync(join(home, ".claude"));
     expect(claudeRenewalSource({ HOME: home })?.due(Date.now())).toBe(false);
-    await expect(enterClaudeRenewal({ HOME: home })).resolves.toBeDefined();
+    await expect(enterClaudeRenewal("claude", { HOME: home })).resolves.toBeDefined();
   });
 
   it("a VPS service on a Claude token from its environment has no file to renew", () => {
@@ -146,8 +146,8 @@ describe("each install type", () => {
     const save = (token: string, expiresAt: number) => writeFileSync(file, JSON.stringify({ claudeAiOauth: { accessToken: token, refreshToken: "r", expiresAt } }));
     save("a1", Date.now() + 60_000);
     const lockDir = join(home, "locks");
-    const first = await enterClaudeRenewal({ HOME: home }, { lockDir });
-    const waiting = enterClaudeRenewal({ HOME: home }, { lockDir, waitMs: 5_000 });
+    const first = await enterClaudeRenewal("claude", { HOME: home }, { lockDir });
+    const waiting = enterClaudeRenewal("claude", { HOME: home }, { lockDir, waitMs: 5_000 });
     let entered = false;
     void waiting.then(() => { entered = true; });
     await idle(300);

@@ -3,6 +3,7 @@ import { Check, Copy, Download, Loader2, RefreshCw, X } from "../icons";
 
 import { t } from "@/lib/i18n";
 import { useCopyFeedback } from "@/lib/copy-text";
+import { ApiError } from "@/state/api";
 import { api, useStore, type InstanceInfo } from "@/state/store";
 import { friendlyError } from "@/lib/plain-error";
 
@@ -13,7 +14,13 @@ type Phase =
   | { kind: "updating" }
   | { kind: "updated"; version: string }
   | { kind: "manual" }
-  | { kind: "failed"; error: string };
+  | { kind: "failed"; error: string; command: string | null };
+
+/** The command the server sent with a failed update: it names the copy dusk bot runs and the account that owns it. */
+export function claudeUpdateCommandIn(error: unknown): string | null {
+  const command = error instanceof ApiError ? error.body?.command : undefined;
+  return typeof command === "string" && command ? command : null;
+}
 
 export function ClaudeUpdatePrompt({
   instance,
@@ -24,7 +31,8 @@ export function ClaudeUpdatePrompt({
 }) {
   const { refreshInstances } = useStore();
   const [phase, setPhase] = useState<Phase>({ kind: "ask" });
-  const { state: copyState, copy: copyCommand } = useCopyFeedback(UPDATE_COMMAND);
+  const command = (phase.kind === "failed" && phase.command) || instance.snapshot.update?.command || UPDATE_COMMAND;
+  const { state: copyState, copy: copyCommand } = useCopyFeedback(command);
   const copyLabel = t(copyState === "failed" ? "common.copyFailed" : "chat.claudeUpdate.copy");
 
   const update = () => {
@@ -39,7 +47,7 @@ export function ClaudeUpdatePrompt({
         await Promise.resolve(refreshInstances()).catch(() => {});
       })
       .catch((error: unknown) =>
-        setPhase({ kind: "failed", error: friendlyError(error) }),
+        setPhase({ kind: "failed", error: friendlyError(error), command: claudeUpdateCommandIn(error) }),
       );
   };
 
@@ -92,9 +100,9 @@ export function ClaudeUpdatePrompt({
       {(phase.kind === "manual" || phase.kind === "failed") && (
         <>
           {phase.kind === "failed" && <p className="mb-1.5 break-words text-danger">{phase.error}</p>}
-          <p className="leading-relaxed text-ink-secondary">{t("chat.claudeUpdate.manual")}</p>
+          {!(phase.kind === "failed" && phase.command) && <p className="leading-relaxed text-ink-secondary">{t("chat.claudeUpdate.manual")}</p>}
           <div className="mt-1.5 flex items-center gap-1 rounded-md bg-inset/60 px-2 py-1 font-mono text-[12px]">
-            <span className="flex-1 select-all">{UPDATE_COMMAND}</span>
+            <span className="min-w-0 flex-1 select-all break-words">{command}</span>
             <button
               type="button"
               onClick={copyCommand}

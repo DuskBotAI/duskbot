@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/perplexity-finance
 
 perplexity finance is a research tool that combines company filings, earnings calls and price charts with cited answers. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/perplexity-finance#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/guides/perplexity-finance#how-made)
 
 find my moat says you can browse [market and company pages](https://www.perplexity.ai/finance) without signing in. [1] paid plans raise search limits. [2] the agent api charges separately for finance searches and model tokens. [2] [3]
 
@@ -139,8 +139,8 @@ no. `finance_results` includes source urls when available. [3] perplexity's exam
 11. [perplexity help on overnight stock prices and extended hours](https://www.perplexity.ai/help-center/en/articles/2026122801-overnight-stock-prices-on-perplexity-finance), checked 29 december 2026
 12. [perplexity help on internal knowledge search and choosing sources](https://www.perplexity.ai/help-center/en/articles/10352914-what-is-internal-knowledge-search), checked 29 december 2026
 13. [perplexity changelog on overnight stock coverage](https://www.perplexity.ai/changelog), checked 29 december 2026
-14. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 28 december 2026
-15. [perplexity help: perplexity max](https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max), checked 28 december 2026
+14. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 29 december 2026
+15. [perplexity help: perplexity max](https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max), checked 29 december 2026
 
 ## read next
 

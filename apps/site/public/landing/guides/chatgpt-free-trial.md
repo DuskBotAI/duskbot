@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/chatgpt-free-trial
 
 **there’s no chatgpt free trial everyone can get.**
 
-by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/chatgpt-free-trial#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/guides/chatgpt-free-trial#how-made)
 
 openai offers trials to selected accounts through invites, partner codes and campaigns, with details in the app or by email [1] [2]. look for **$0.00** due today at checkout. [2] if the trial renews, cancel at least 24 hours before renewal to avoid paying. [1]
 
@@ -144,7 +144,7 @@ for an apple purchase, request the refund from apple. canceling alone doesn’t 
 13. [chatgpt free plan and study mode](https://chatgpt.com/plans/free), checked 29 december 2026
 14. [openai on the three chatgpt pro subscription tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
 15. [openai’s free referral campaign rewards and closing date](https://help.openai.com/en/articles/20001479-chatgpt-free-referral-campaign), checked 29 december 2026
-16. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
+16. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
 
 ## read next
 

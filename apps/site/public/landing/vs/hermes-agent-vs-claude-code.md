@@ -180,7 +180,7 @@ partly. with the official `agent-importers` plugin installed, use `hermes import
 5. [hermes kanban tasks, workspaces and review](https://hermesagent.com/docs/user-guide/features/kanban), checked 29 december 2026
 6. [hermes command approvals, repository writes and borrowed logins](https://hermesagent.com/docs/user-guide/security), checked 29 december 2026
 7. [how hermes selects and stores credentials](https://hermesagent.com/docs/user-guide/features/credential-pools), checked 29 december 2026
-8. [hermes web hosting and nous portal plans](https://hermesagent.com/), checked 28 december 2026
+8. [hermes web hosting and nous portal plans](https://hermesagent.com/), checked 29 december 2026
 9. [hermes telegram setup and cloud account linking](https://hermesagent.com/docs/user-guide/messaging/telegram), checked 29 december 2026
 10. [openclaw's guide to claude account status and usage credits](https://docs.openclaw.ai/providers/anthropic), checked 29 december 2026
 11. [hermes slash commands and installed skills](https://hermesagent.com/docs/reference/slash-commands), checked 29 december 2026
@@ -193,10 +193,10 @@ partly. with the official `agent-importers` plugin installed, use `hermes import
 18. [hermes git worktrees and parallel coding sessions](https://hermesagent.com/docs/user-guide/git-worktrees), checked 29 december 2026
 19. [hermes acp setup for vs code, zed and jetbrains](https://hermesagent.com/docs/user-guide/features/acp), checked 29 december 2026
 20. [claude code docs: cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web), checked 28 december 2026
-21. [claude pricing](https://claude.com/pricing), checked 28 december 2026
+21. [claude pricing](https://claude.com/pricing), checked 29 december 2026
 22. [hermes: claude max billing](https://hermesagent.com/docs/integrations/providers.md), checked 29 december 2026
 23. [hermes: local models](https://hermesagent.com/docs/user-guide/local-models.md), checked 28 december 2026
-24. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 28 december 2026
+24. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
 25. [claude code docs: scheduled tasks](https://code.claude.com/docs/en/routines), checked 28 december 2026
 26. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 28 december 2026
 27. [claude code docs: worktrees](https://code.claude.com/docs/en/worktrees), checked 28 december 2026
@@ -206,8 +206,8 @@ partly. with the official `agent-importers` plugin installed, use `hermes import
 31. [hermes: mobile](https://hermesagent.com/docs/user-guide/mobile.md), checked 28 december 2026
 32. [claude code docs: remote control](https://code.claude.com/docs/en/remote-control), checked 28 december 2026
 33. [hermes: bundled claude code skill](https://hermesagent.com/docs/reference/skills-catalog.md), checked 29 december 2026
-34. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 28 december 2026
-35. [claude code docs: legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), checked 28 december 2026
+34. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 29 december 2026
+35. [claude code docs: legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), checked 29 december 2026
 36. [hermes: selected credential](https://hermesagent.com/docs/user-guide/features/credential-pools.md), checked 29 december 2026
 37. [hermes: borrowed command-line logins](https://hermesagent.com/docs/user-guide/security.md), checked 29 december 2026
 38. [hermes: scheduled task context](https://hermesagent.com/docs/user-guide/features/cron.md), checked 29 december 2026

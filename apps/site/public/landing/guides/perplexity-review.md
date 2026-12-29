@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/perplexity-review
 
 perplexity is worth using for web research, even on the free plan. [2] [4] you get direct links to the sources behind its answers. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/perplexity-review#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/guides/perplexity-review#how-made)
 
 we'd pay for pro if search or upload limits keep interrupting work. [2] for stories or marketing copy where voice matters, we'd pick chatgpt. [3]
 
@@ -124,10 +124,10 @@ you must be at least 18 and a legal adult where you live. [21]
 14. [perplexity help on search and computer merging, instant and weekly usage](https://www.perplexity.ai/help-center/en/articles/2026121508-search-and-computer-are-now-one-in-perplexity), checked 29 december 2026
 15. [perplexity help on credits and weekly computer usage](https://www.perplexity.ai/help-center/en/articles/13838041-how-credits-work-on-perplexity), checked 29 december 2026
 16. [perplexity privacy policy, processing and storage in other countries](https://www.perplexity.ai/hub/legal/privacy-policy), checked 29 december 2026
-17. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 28 december 2026
+17. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 29 december 2026
 18. [perplexity help on free file size limits](https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads), checked 29 december 2026
 19. [perplexity help on computer task credit usage](https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer), checked 29 december 2026
-20. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 28 december 2026
+20. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 29 december 2026
 21. [perplexity terms on minimum age and legal adulthood](https://www.perplexity.ai/hub/legal/terms-of-service), checked 29 december 2026
 
 ## read next

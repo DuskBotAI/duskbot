@@ -8,7 +8,7 @@ url: https://dusk.bot/guides/chatgpt-student-discount
 
 **chatgpt has no standing student price, and its us back-to-school offer closed to new applicants on 31 october 2026.** [1] [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/chatgpt-student-discount#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/guides/chatgpt-student-discount#how-made)
 
 if sheerid verified you by then, you can still claim four free months of plus on the same chatgpt account. eligible university students in the us and canada can still claim $100 in codex credits. [3]
 
@@ -145,7 +145,7 @@ yes. college planner is designed for grades 10 to 12 and four-year us college ap
 6. [openai help on the chatgpt free plan and tool limits](https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq), checked 29 december 2026
 7. [openai help on college planner in chatgpt](https://help.openai.com/en/articles/20001603-using-college-planner-in-chatgpt), checked 29 december 2026
 8. [openai help on promotional subscriptions, trial invitations and renewal dates](https://help.openai.com/en/articles/8381046-chatgpt-promotional-subscriptionsfree-trial-invites-faq), checked 29 december 2026
-9. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
+9. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
 
 ## read next
 

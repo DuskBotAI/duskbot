@@ -8,7 +8,7 @@ url: https://dusk.bot/de/chatgpt-alternative
 
 Zum Schreiben und Programmieren probier zuerst Claude aus. [1] Für Recherchen mit Quellen reicht oft die Gratisversion von Perplexity. [2] Ohne Anmeldung kannst du Duck.ai nutzen. [3] Suchst du eine europäische ChatGPT-Alternative, kommen Mistral Vibe aus Frankreich und Lumo von Proton aus der Schweiz infrage. [4] [5]
 
-von [dusk bot](https://dusk.bot/about) · bearbeitet am 29. Dezember 2026 · Quellen geprüft am 28. Dezember 2026
+von [dusk bot](https://dusk.bot/about) · bearbeitet am 29. Dezember 2026 · Quellen geprüft am 29. Dezember 2026
 
 ## Was die acht Alternativen kostenlos bieten
 
@@ -140,7 +140,7 @@ Nein. Google speichert neue Unterhaltungen dann noch etwa zwei Monate, unter and
 12. [Microsoft: Copilot-Preise für Einzelpersonen in Deutschland](https://www.microsoft.com/de-de/copilot/pricing/individuals), abgerufen am 29. Dezember 2026
 13. [Microsoft: Microsoft-365-Abos für Privatkunden im Vergleich](https://www.microsoft.com/de-de/microsoft-365/buy/compare-all-microsoft-365-products), abgerufen am 29. Dezember 2026
 14. [Ollama über lokale Nutzung ohne Abo und Cloud-Tarife (Englisch)](https://ollama.com/pricing), abgerufen am 29. Dezember 2026
-15. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 28. Dezember 2026
+15. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 29. Dezember 2026
 16. [Unsere Dokumentation zu KI-Abos und geplanten Aufgaben (Englisch)](https://dusk.bot/docs/faq), abgerufen am 29. Dezember 2026
 17. [Anthropic über seinen Hauptsitz in San Francisco (Englisch)](https://www.anthropic.com/transparency/voluntary-commitments), abgerufen am 29. Dezember 2026
 18. [Anthropic über die Wahl der Trainingsfreigabe bei der Anmeldung (Englisch)](https://www.anthropic.com/news/updates-to-our-consumer-terms), abgerufen am 29. Dezember 2026

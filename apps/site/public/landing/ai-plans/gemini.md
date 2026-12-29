@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/gemini
 
 in the us, gemini costs $0 a month with a google account. google ai plus costs $4.99 a month, pro $19.99 and ultra $99.99 or $199.99. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/gemini#how-made) · [Deutsch](https://dusk.bot/de/gemini-kosten) · [Português](https://dusk.bot/pt-br/gemini-preco) · [日本語](https://dusk.bot/ja/google-ai-pro-ryokin)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/gemini#how-made) · [Deutsch](https://dusk.bot/de/gemini-kosten) · [Português](https://dusk.bot/pt-br/gemini-preco) · [日本語](https://dusk.bot/ja/google-ai-pro-ryokin)
 
 move to plus if you keep hitting the free plan's chat limit. choose pro if you need gemini neon or 5 tb of storage. [1]
 
@@ -16,11 +16,11 @@ move to plus if you keep hitting the free plan's chat limit. choose pro if you n
 
 | plan | a month | usage | coding tool | last read |
 | --- | --- | --- | --- | --- |
-| free [1] [2] [3] | free | standard limits | antigravity, weekly quota | 28 dec 2026 |
-| google ai plus [1] [2] [3] | $4.99 | 2x the standard limits | antigravity, weekly quota | 28 dec 2026 |
-| google ai pro [1] [2] [10] [11] | $19.99 | 4x the standard limits | antigravity, refreshed every 5 hours | 28 dec 2026 |
-| google ai ultra 5x [1] [2] [11] | $99.99 | 5x ai pro | antigravity, highest quota | 28 dec 2026 |
-| google ai ultra 20x [1] [2] [11] | $199.99 | 20x ai pro | antigravity, highest quota | 28 dec 2026 |
+| free [1] [2] [3] | free | standard limits | antigravity, weekly quota | 29 dec 2026 |
+| google ai plus [1] [2] [3] | $4.99 | 2x the standard limits | antigravity, weekly quota | 29 dec 2026 |
+| google ai pro [1] [2] [10] [11] | $19.99 | 4x the standard limits | antigravity, refreshed every 5 hours | 29 dec 2026 |
+| google ai ultra 5x [1] [2] [11] | $99.99 | 5x ai pro | antigravity, highest quota | 29 dec 2026 |
+| google ai ultra 20x [1] [2] [11] | $199.99 | 20x ai pro | antigravity, highest quota | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -67,8 +67,8 @@ say you use up your weekly allowance researching suppliers on tuesday. even if t
 
 | plan | a month | paid yearly | seats | usage | last read |
 | --- | --- | --- | --- | --- | --- |
-| team standard [1] | $25 | $240 a year ($20 a month) | up to 200 | "generous usage limits" | 28 dec 2026 |
-| team premium [1] | $125 | $1,200 a year ($100 a month) | up to 200 | 5x team standard | 28 dec 2026 |
+| team standard [1] | $25 | $240 a year ($20 a month) | up to 200 | "generous usage limits" | 29 dec 2026 |
+| team premium [1] | $125 | $1,200 a year ($100 a month) | up to 200 | 5x team standard | 29 dec 2026 |
 
 **gemini team standard costs $25 per person each month or $240 a year.** google advertises the annual plan as $20 a month. for a six-month project, paying monthly costs $150 per person. [1]
 
@@ -121,17 +121,17 @@ google's help page says [plus has a yearly option too](https://support.google.co
 
 ## sources
 
-1. [google ai plans](https://gemini.google/subscriptions/), checked 28 december 2026
-2. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 28 december 2026
-3. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 28 december 2026
-4. [claude pricing](https://claude.com/pricing), checked 28 december 2026
-5. [openai help: chatgpt business overview](https://help.openai.com/en/articles/8792828-chatgpt-business-overview), checked 28 december 2026
-6. [gemini cli readme](https://github.com/google-gemini/gemini-cli), checked 28 december 2026
-7. [gemini api pricing](https://aistudio.google.com/docs/pricing.md), checked 28 december 2026
+1. [google ai plans](https://gemini.google/subscriptions/), checked 29 december 2026
+2. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 29 december 2026
+3. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 29 december 2026
+4. [claude pricing](https://claude.com/pricing), checked 29 december 2026
+5. [openai help: chatgpt business overview](https://help.openai.com/en/articles/8792828-chatgpt-business-overview), checked 29 december 2026
+6. [gemini cli readme](https://github.com/google-gemini/gemini-cli), checked 29 december 2026
+7. [gemini api pricing](https://aistudio.google.com/docs/pricing.md), checked 29 december 2026
 8. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 9. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
-10. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 28 december 2026
-11. [antigravity pricing](https://antigravity.google/pricing), checked 28 december 2026
+10. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 29 december 2026
+11. [antigravity pricing](https://antigravity.google/pricing), checked 29 december 2026
 
 ## read next
 

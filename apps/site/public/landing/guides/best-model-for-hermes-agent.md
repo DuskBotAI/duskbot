@@ -226,7 +226,7 @@ deepseek stores data in china. its privacy policy lets it train on your chats un
 35. [hermes: model requirements](https://hermesagent.com/docs/getting-started/quickstart.md), checked 29 december 2026
 36. [hermes: matching ollama context length](https://hermesagent.com/docs/reference/faq.md), checked 29 december 2026
 37. [hermes: prompt caching after a fallback](https://hermesagent.com/docs/user-guide/features/fallback-providers.md), checked 29 december 2026
-38. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
+38. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 29 december 2026
 39. [kimi help: data usage](https://www.kimi.com/en/help/others/data-usage), checked 28 december 2026
 
 ## read next

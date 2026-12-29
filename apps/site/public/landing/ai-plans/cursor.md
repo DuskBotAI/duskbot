@@ -16,11 +16,11 @@ new subscribers need premium or higher to use claude or gpt. both cost extra fro
 
 | plan | a month | paid yearly | usage | last read |
 | --- | --- | --- | --- | --- |
-| free [2] [4] | free | - | limited | 28 dec 2026 |
-| plus [2] [4] | $8 | $80 a year ($6.67 a month) | the base weekly pool | 28 dec 2026 |
-| premium [2] [4] | $30 | $300 a year ($25 a month) | 4x plus, per week | 28 dec 2026 |
-| super [2] [4] | $100 | $1,000 a year ($83.33 a month) | 15x plus, per week | 28 dec 2026 |
-| ultra [2] [4] | $200 | $2,000 a year ($166.67 a month) | 50x plus, per week | 28 dec 2026 |
+| free [2] [4] | free | - | limited | 29 dec 2026 |
+| plus [2] [4] | $8 | $80 a year ($6.67 a month) | the base weekly pool | 29 dec 2026 |
+| premium [2] [4] | $30 | $300 a year ($25 a month) | 4x plus, per week | 29 dec 2026 |
+| super [2] [4] | $100 | $1,000 a year ($83.33 a month) | 15x plus, per week | 29 dec 2026 |
+| ultra [2] [4] | $200 | $2,000 a year ($166.67 a month) | 50x plus, per week | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -70,11 +70,11 @@ we assume 3 million input tokens per hour, 92% from cache, and 40,000 output tok
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| cursor's pricing page today [1] | "One subscription. Access to everything. Grok Chat, Grok Build, Grok Bot and your X benefits on one plan." | 28 dec 2026 |
-| your current plan [2] | "Existing Grok Build, SuperGrok, and X Premium plans continue unless you change or cancel them." | 28 dec 2026 |
-| if you switch [2] | "When you switch, eligible monthly and annual plans are cancelled, and you get a prorated refund for unused time." | 28 dec 2026 |
-| if apple bills you [2] | "If you pay for Grok Build through the Apple App Store, switching doesn't cancel that subscription, and we can't refund it." | 28 dec 2026 |
-| where usage shows up [3] | "Unified Grok Build terminal and desktop usage is recorded on the Cursor product line in the usage breakdown." | 28 dec 2026 |
+| cursor's pricing page today [1] | "One subscription. Access to everything. Grok Chat, Grok Build, Grok Bot and your X benefits on one plan." | 29 dec 2026 |
+| your current plan [2] | "Existing Grok Build, SuperGrok, and X Premium plans continue unless you change or cancel them." | 29 dec 2026 |
+| if you switch [2] | "When you switch, eligible monthly and annual plans are cancelled, and you get a prorated refund for unused time." | 29 dec 2026 |
+| if apple bills you [2] | "If you pay for Grok Build through the Apple App Store, switching doesn't cancel that subscription, and we can't refund it." | 29 dec 2026 |
+| where usage shows up [3] | "Unified Grok Build terminal and desktop usage is recorded on the Cursor product line in the usage breakdown." | 29 dec 2026 |
 
 **keep cursor pro if you rely on its included claude usage.** look under **Other Models** in your editor settings. [legacy cursor pro, pro+ and ultra](https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans) include that allowance. if you switch to the x subscription, you lose it permanently.
 
@@ -118,16 +118,16 @@ a premium seat costs $30 a month. teams can mix premium, super and ultra seats. 
 
 ## sources
 
-1. [cursor pricing (opens grok pricing)](https://cursor.com/pricing), checked 28 december 2026
-2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 28 december 2026
-3. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 28 december 2026
-4. [grok plans and pricing](https://grok.com/pricing), checked 28 december 2026
-5. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 28 december 2026
+1. [cursor pricing (opens grok pricing)](https://cursor.com/pricing), checked 29 december 2026
+2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 29 december 2026
+3. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 29 december 2026
+4. [grok plans and pricing](https://grok.com/pricing), checked 29 december 2026
+5. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 29 december 2026
 6. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 28 december 2026
-7. [claude pricing](https://claude.com/pricing), checked 28 december 2026
+7. [claude pricing](https://claude.com/pricing), checked 29 december 2026
 8. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 9. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-10. [the x subscription: grok build token rate](https://docs.x.ai/x-subscription/cursor-token-rate), checked 28 december 2026
+10. [the x subscription: grok build token rate](https://docs.x.ai/x-subscription/cursor-token-rate), checked 29 december 2026
 
 ## read next
 

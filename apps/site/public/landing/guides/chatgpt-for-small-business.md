@@ -167,7 +167,7 @@ sign in on the web and open **Business Hub** in the sidebar. search for your sho
 
 ## sources
 
-1. [openai on chatgpt plans, text chats and file uploads](https://chatgpt.com/pricing/), checked 28 december 2026
+1. [openai on chatgpt plans, text chats and file uploads](https://chatgpt.com/pricing/), checked 29 december 2026
 2. [openai on chatgpt business seats, workspace controls and pricing](https://chatgpt.com/business), checked 29 december 2026
 3. [openai’s announcement of the chatgpt small business program](https://openai.com/index/introducing-chatgpt-small-business-program/), checked 29 december 2026
 4. [openai help on teams, shared pages and recurring team tasks](https://help.openai.com/en/articles/20001541-teams-in-chatgpt), checked 29 december 2026
@@ -176,7 +176,7 @@ sign in on the web and open **Business Hub** in the sidebar. search for your sho
 7. [desktop app licensing for business use](https://dusk.bot/docs/faq)
 8. [openai help on claiming and verifying a business profile](https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt), checked 29 december 2026
 9. [openai help on file uploads and daily limits for the free plan](https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt), checked 28 december 2026
-10. [openai help: chatgpt business overview](https://help.openai.com/en/articles/8792828-chatgpt-business-overview), checked 28 december 2026
+10. [openai help: chatgpt business overview](https://help.openai.com/en/articles/8792828-chatgpt-business-overview), checked 29 december 2026
 11. [chatgpt help: data controls](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt), checked 28 december 2026
 12. [openai: us privacy policy](https://openai.com/policies/us-privacy-policy/), checked 28 december 2026
 13. [chatgpt help: does chatgpt tell the truth](https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth), checked 28 december 2026

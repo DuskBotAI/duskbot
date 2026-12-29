@@ -138,7 +138,7 @@ after your web subscription ends, open **your subscription → previous subscrip
 6. [perplexity help on refund windows by country and store](https://www.perplexity.ai/help-center/en/articles/10354288-refunds), checked 29 december 2026
 7. [perplexity help on deleting an account and what is removed](https://www.perplexity.ai/help-center/en/articles/10354879-account-deletion), checked 29 december 2026
 8. [perplexity help on unrecognized charges](https://www.perplexity.ai/help-center/en/articles/2026120101-unrecognized-charges-or-finding-which-account-is-billed), checked 29 december 2026
-9. [perplexity help on basic searches with the free plan](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you), checked 28 december 2026
+9. [perplexity help on basic searches with the free plan](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you), checked 29 december 2026
 10. [perplexity help on free file size limits](https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads), checked 29 december 2026
 11. [perplexity help: memory](https://www.perplexity.ai/help-center/en/articles/10968016-memory), checked 28 december 2026
 12. [perplexity help on project file and storage limits across plans](https://www.perplexity.ai/help-center/en/articles/10352961-what-are-projects), checked 29 december 2026

@@ -16,8 +16,8 @@ peak rates are double for both models. weekends are off-peak in utc. in new york
 
 | model | input | cached input | output | last read |
 | --- | --- | --- | --- | --- |
-| deepseek flash, off-peak [1] | $0.15 | $0.003 | $0.60 | 28 dec 2026 |
-| deepseek v4 pro, off-peak [1] | $0.66 | $0.022 | $1.98 | 28 dec 2026 |
+| deepseek flash, off-peak [1] | $0.15 | $0.003 | $0.60 | 29 dec 2026 |
+| deepseek v4 pro, off-peak [1] | $0.66 | $0.022 | $1.98 | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -115,10 +115,10 @@ deepseek currently routes `deepseek-flash` to `DeepSeek-V4.1-Flash-1214`. the ve
 
 ## sources
 
-1. [deepseek api: models and pricing](https://api-docs.deepseek.com/quick_start/pricing), checked 28 december 2026
+1. [deepseek api: models and pricing](https://api-docs.deepseek.com/quick_start/pricing), checked 29 december 2026
 2. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 3. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-4. [claude pricing](https://claude.com/pricing), checked 28 december 2026
+4. [claude pricing](https://claude.com/pricing), checked 29 december 2026
 5. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 28 december 2026
 
 ## read next

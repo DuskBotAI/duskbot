@@ -276,6 +276,9 @@ test('new data mends the days of what is over, and never says whether something 
     const b = createBook({ dir, sources: { one: { k: 'statuspage', h: 'one.test' } }, now: () => NOW, log: quiet, fetch: async () => { throw new Error('nobody'); } }); b.load(); await b.takeIn(); const { inc } = b.get('one'); await b.stop(); return inc; };
   const [open] = await go([n('a', T, null)], [n('a', T, T + DAY, { whole: 1 })]); assert.equal(open.end, null, 'open here, over there: it began again, and the live answer is newer');
   const [over] = await go([n('a', T, T, { unsure: true })], [n('a', T, null, { whole: 1 })]); assert.deepEqual([over.end, over.guess], [T, undefined], 'no end is made up');
+  // over here with the wrong year, still open there: the start is mended. an end nobody knew stays with the start, a known one stays
+  const Y = 365 * DAY, B = T - 200 * DAY, there = n('a', B, null, { whole: 1 }), [vague] = await go([n('a', B + Y, B + Y, { unsure: true })], [there]); assert.deepEqual([vague.at, vague.end, vague.up[0][0], vague.unsure, vague.stage, vague.guess], [B, B, B, true, 'resolved', undefined]);
+  const [known] = await go([n('a', B + Y, T, { up: [[T, 'resolved', 'x']] })], [there]); assert.deepEqual([known.at, known.end, known.up[0][0]], [B, T, T]); const [early] = await go([n('a', B - Y, B - Y + DAY)], [there]); assert.deepEqual([early.at, early.end], [B, B]);
   // the right days are over 400 days ago: nothing younger is left, and the wrong ones do not come back
   const old = NOW - 500 * DAY, [last] = await go([n('a', old + 365 * DAY, old + 366 * DAY, { impact: 'major' })], [n('a', old, old + DAY, { whole: 1 })]); assert.equal(last.at, old);
 });

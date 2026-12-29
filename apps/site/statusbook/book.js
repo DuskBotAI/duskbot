@@ -90,9 +90,11 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
       const [now_, was] = newer || !mine ? [b, a] : [a, b], d = { ...was, ...now_, parts: now_.parts || was.parts, names: now_.names || was.names ? [...new Map([...(was.names || []), ...(now_.names || [])])] : null, inc: [...was.inc], full: Boolean(a.full || b.full), from: a.from && b.from ? Math.min(a.from, b.from) : a.from || b.from, made: a.made || b.made, past: a.past || b.past, moved: { ...b.moved, ...a.moved } };
       for (const k of ['made', 'past']) if (d[k] === undefined) delete d[k]; if (!Object.keys(d.moved).length) delete d.moved;
       // the open notices of the older one were settled by the newer one, if that knows them
-      // one that is only a line of the company's history here, and was read from its own page there, has its true days there. only when it is over on both sides:
-      // whether something is still going on is for the newer answer to say
-      const told = new Map(b.inc.filter((i) => i.whole).map((i) => [i.id, i])), days = (i) => { const t = now_ === a && i.end !== null && !i.whole && !i.p && (i.up || []).length <= 1 && told.get(i.id); return t && t.end !== null ? { ...i, at: t.at, end: t.end, up: t.up } : i; };
+      // one that is only a line of the company's history here, and was read from its own page there, has its true days there. one that is
+      // open here is left alone: whether something is still going on is for the newer answer to say
+      const told = new Map(b.inc.filter((i) => i.whole).map((i) => [i.id, i])), days = (i) => { const t = now_ === a && i.end !== null && !i.whole && !i.p && (i.up || []).length <= 1 && told.get(i.id); if (!t) return i; if (t.end !== null) return { ...i, at: t.at, end: t.end, up: t.up };
+        // still open there: only the start is known better. an end nobody knew is written as the start itself, and goes with it
+        const end = i.unsure ? t.at : Math.max(i.end, t.at); return { ...i, at: t.at, end, up: (i.up || []).map(([when, ...rest]) => [when === i.end ? end : when, ...rest]) }; };
       const mended = now_.inc.map(days); merge(d, mended); if (!d.inc.length) d.inc = mended; const open = new Set(now_.inc.filter((i) => i.end === null).map((i) => i.id)); if (mine) for (const i of d.inc) if (i.end === null && !open.has(i.id)) { i.end = Math.max(i.at, Math.min(m.okAt, s?.[0] || 0) || i.at); i.stage = 'resolved'; i.guess = true; }
       if (!put(id, d)) { unwritten++; files.delete(id); continue; }
       if (newer) Object.assign(m, { okAt: s[0] || 0, tags: {}, sig: '', fails: 0, error: '', triedAt: s[7] || s[0] || 0 }); m.since = Math.min(m.since || Infinity, s?.[1] || Infinity); if (m.since === Infinity) m.since = 0; m.listAt = Math.max(m.listAt, s?.[2] || 0);

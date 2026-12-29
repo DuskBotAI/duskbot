@@ -5120,254 +5120,6 @@
     }
    }
   },
-  "apple-mac": {
-   "name": "Mac",
-   "maker": "Apple",
-   "url": "https://www.apple.com/mac/",
-   "facts": {
-    "mini_start": {
-     "value": "$899",
-     "source": "https://www.apple.com/newsroom/2026/09/the-new-mac-mini-and-mac-studio-are-available-today/",
-     "label": "apple us: announced starting price for the m6 mac mini",
-     "checked": "2026-12-29",
-     "quote": "Mac mini with M6 starts at $899 (U.S.)",
-     "from": "best-computer-for-local-ai"
-    },
-    "mini_m5_pro_start": {
-     "value": "$1,699",
-     "source": "https://www.apple.com/newsroom/2026/09/the-new-mac-mini-and-mac-studio-are-available-today/",
-     "label": "apple us: announced starting price for the m5 pro mac mini",
-     "checked": "2026-12-29",
-     "quote": "Mac mini with M5 Pro starts at $1,699 (U.S.)",
-     "from": "best-computer-for-local-ai"
-    },
-    "mini_m5_pro_64gb_1tb_bh": {
-     "value": "$3,199",
-     "source": "https://www.bhphotovideo.com/c/product/1997763-REG/apple_mm_m5p_51_mac_mini_m5_pro.html",
-     "label": "b&h us: listed price for the m5 pro mac mini with 64 gb and 1 tb, z1ud00080",
-     "checked": "2026-12-29",
-     "quote": "64GB $3,199.00",
-     "from": "best-computer-for-local-ai"
-    },
-    "air_start": {
-     "value": "$1,299",
-     "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf",
-     "label": "apple us: september 2026 naspo contract consumer msrp for the 13-inch m5 macbook air, 16 gb and 512 gb, mdh74ll/a",
-     "checked": "2026-12-29",
-     "quote": "8-core GPU, 16GB, 512GB SSD - Silver 1299.00",
-     "from": "best-computer-for-local-ai"
-    },
-    "pro_start": {
-     "value": "$1,999",
-     "source": "https://www.apple.com/newsroom/2026/10/apple-introduces-the-new-14-inch-macbook-pro-with-m6/",
-     "label": "apple us: announced starting price for the 14-inch m6 macbook pro",
-     "checked": "2026-12-29",
-     "quote": "The 14-inch MacBook Pro with M6 starts at $1,999 (U.S.)",
-     "from": "best-computer-for-local-ai"
-    },
-    "studio_start": {
-     "value": "$2,499",
-     "source": "https://www.apple.com/newsroom/2026/09/the-new-mac-mini-and-mac-studio-are-available-today/",
-     "label": "apple us: announced starting price for the m5 max mac studio",
-     "checked": "2026-12-29",
-     "quote": "Mac Studio with M5 Max starts at $2,499 (U.S.)",
-     "from": "best-computer-for-local-ai"
-    },
-    "air_24gb_1tb": {
-     "value": "$1,799",
-     "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf",
-     "label": "apple us: september 2026 naspo contract consumer msrp for the 13-inch m5 macbook air, 24 gb and 1 tb, mdh94ll/a",
-     "checked": "2026-12-29",
-     "quote": "10-core GPU, 24GB, 1TB SSD - Silver 1,799.00",
-     "from": "best-computer-for-local-ai"
-    },
-    "m5_pro_24gb_1tb": {
-     "value": "$2,499",
-     "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf",
-     "label": "apple us: september 2026 naspo contract consumer msrp for the 14-inch m5 pro macbook pro, 24 gb and 1 tb, mgdn4ll/a",
-     "checked": "2026-12-29",
-     "quote": "16-core GPU, 24GB, 1TB SSD - Silver 2499.00",
-     "from": "best-computer-for-local-ai"
-    },
-    "m5_pro_16in_24gb_1tb": {
-     "value": "$2,999",
-     "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf",
-     "label": "apple us: september 2026 naspo contract consumer msrp for the 16-inch m5 pro macbook pro, 24 gb and 1 tb, mge44ll/a",
-     "checked": "2026-12-29",
-     "quote": "20-core GPU, 24GB, 1TB SSD - Silver 2999.00",
-     "from": "best-computer-for-local-ai"
-    },
-    "m5_pro_48gb_1tb": {
-     "value": "$3,599",
-     "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf",
-     "label": "apple us: september 2026 naspo contract consumer msrp for the 16-inch m5 pro macbook pro, 48 gb and 1 tb, mge64ll/a",
-     "checked": "2026-12-29",
-     "quote": "20-core GPU, 48GB, 1TB SSD - Silver 3599.00",
-     "from": "best-computer-for-local-ai"
-    }
-   }
-  },
-  "alienware-16x-aurora": {
-   "name": "Alienware 16X Aurora",
-   "maker": "Dell",
-   "url": "https://www.dell.com/en-us/shop/laptop-computers/spd/alienware16xauroraac16251/ac16251_so_4",
-   "facts": {
-    "rtx5060_price": {
-     "value": "$2,079.99",
-     "source": "https://www.dell.com/en-us/shop/laptop-computers/spd/alienware16xauroraac16251/ac16251_so_4",
-     "label": "dell us: alienware 16x aurora with rtx 5060",
-     "checked": "2026-12-29",
-     "quote": "Alienware 16X Aurora Gaming Laptop\n\n$2,079.99",
-     "from": "best-computer-for-local-ai"
-    }
-   }
-  },
-  "minisforum-ms-s1-max": {
-   "name": "MS-S1 MAX",
-   "maker": "Minisforum",
-   "url": "https://store.minisforum.com",
-   "facts": {
-    "price_128gb": {
-     "value": "$3,959",
-     "source": "https://store.minisforum.com/products/minisforum-ms-s1-max-mini-pc",
-     "label": "minisforum us: christmas sale price for the ms-s1 max with 128 gb and 2 tb storage",
-     "checked": "2026-12-29",
-     "quote": "$3,959.00 $4,949.00",
-     "from": "best-computer-for-local-ai"
-    },
-    "regular_price_128gb": {
-     "value": "$4,949",
-     "source": "https://store.minisforum.com/products/minisforum-ms-s1-max-mini-pc",
-     "label": "minisforum us: regular price for the ms-s1 max with 128 gb and 2 tb storage",
-     "checked": "2026-12-29",
-     "quote": "$3,959.00$4,949.00 Save $990.00",
-     "from": "best-computer-for-local-ai"
-    }
-   }
-  },
-  "dgx-spark": {
-   "name": "DGX Spark",
-   "maker": "NVIDIA",
-   "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
-   "facts": {
-    "partner_start_64gb": {
-     "value": "$4,999",
-     "source": "https://blogs.nvidia.com/blog/local-ai-dgx-spark-64GB-sync/",
-     "label": "nvidia: announced starting price for partner dgx spark systems with 64 gb",
-     "checked": "2026-12-29",
-     "quote": "starting at $4,999",
-     "from": "best-computer-for-local-ai"
-    }
-   }
-  },
-  "msi-edgexpert": {
-   "name": "EdgeXpert-014US",
-   "maker": "MSI",
-   "url": "https://us-store.msi.com/EdgeXpert-014US",
-   "facts": {
-    "price_64gb": {
-     "value": "$5,799.99",
-     "source": "https://us-store.msi.com/EdgeXpert-014US",
-     "label": "msi us: edgexpert-014us with 64 gb and 2 tb storage",
-     "checked": "2026-12-29",
-     "quote": "$5,799.99\nIn Stock",
-     "from": "best-computer-for-local-ai"
-    }
-   }
-  },
-  "msi-raider-18-hx-ai": {
-   "name": "Raider 18 HX AI A2XWJG-452US",
-   "maker": "MSI",
-   "url": "https://us-store.msi.com/Raider-18-HX-AI-A2XWJG-452US",
-   "facts": {
-    "rtx5090_price": {
-     "value": "$4,699.99",
-     "source": "https://us-store.msi.com/Raider-18-HX-AI-A2XWJG-452US",
-     "label": "msi us: raider 18 hx ai a2xwjg-452us with rtx 5090 laptop gpu and 64 gb ram",
-     "checked": "2026-12-29",
-     "quote": "$4,699.99\nIn Stock",
-     "from": "best-computer-for-local-ai"
-    }
-   }
-  },
-  "maingear-mg-1": {
-   "name": "MG-1 Amethyst",
-   "maker": "MAINGEAR",
-   "url": "https://maingear.com/products/new-mg-1-amethyst",
-   "facts": {
-    "rtx5090_price": {
-     "value": "$8,299",
-     "source": "https://maingear.com/products/new-mg-1-amethyst",
-     "label": "maingear us: complete mg-1 amethyst desktop with rtx 5090",
-     "checked": "2026-12-29",
-     "quote": "2TB Gen4 NVMe SSD\n\n$8,299",
-     "from": "best-computer-for-local-ai"
-    }
-   }
-  },
-  "ollama-library": {
-   "name": "Ollama model library",
-   "maker": "Ollama",
-   "url": "https://ollama.com/library",
-   "facts": {
-    "qwen3_4b_download": {
-     "value": "2.5 gb",
-     "source": "https://ollama.com/library/qwen3:4b",
-     "label": "ollama: qwen3 4b q4_k_m download",
-     "checked": "2026-12-29",
-     "quote": "359d7dd4bcda · 2.5GB",
-     "from": "best-computer-for-local-ai"
-    },
-    "qwen3_8b_download": {
-     "value": "5.2 gb",
-     "source": "https://ollama.com/library/qwen3:8b",
-     "label": "ollama: qwen3 8b q4_k_m download",
-     "checked": "2026-12-29",
-     "quote": "500a1f067a9f · 5.2GB",
-     "from": "best-computer-for-local-ai"
-    },
-    "gemma4_12b_download": {
-     "value": "7.7 to 8.0 gb",
-     "source": "https://ollama.com/library/gemma4",
-     "label": "ollama: gemma 4 12b download sizes",
-     "checked": "2026-12-29",
-     "quote": "gemma4:12b 7.7GB - 8.0GB",
-     "from": "best-computer-for-local-ai"
-    },
-    "gpt_oss_20b_download": {
-     "value": "14 gb",
-     "source": "https://ollama.com/library/gpt-oss:20b",
-     "label": "ollama: gpt-oss 20b mxfp4 download",
-     "checked": "2026-12-29",
-     "quote": "f38aa0c53da5 · 14GB",
-     "from": "best-computer-for-local-ai"
-    },
-    "qwen35_27b_download": {
-     "value": "17 to 20 gb",
-     "source": "https://ollama.com/library/qwen3.5",
-     "label": "ollama: qwen3.5 27b download sizes",
-     "checked": "2026-12-29",
-     "quote": "qwen3.5:27b 17GB - 20GB",
-     "from": "best-computer-for-local-ai"
-    },
-    "llama33_70b_download": {
-     "value": "43 gb",
-     "source": "https://ollama.com/library/llama3.3:70b",
-     "label": "ollama: llama 3.3 70b q4_k_m download",
-     "checked": "2026-12-29",
-     "quote": "a6eb4748fd29 · 43GB",
-     "from": "best-computer-for-local-ai"
-    },
-    "gpt_oss_120b_download": {
-     "value": "65 gb",
-     "source": "https://ollama.com/library/gpt-oss:120b",
-     "label": "ollama: gpt-oss 120b mxfp4 download",
-     "checked": "2026-12-29",
-     "quote": "714d86958b6e · 65GB",
-     "from": "best-computer-for-local-ai"
-    }
-   }
-  },
   "canva": {
    "name": "Canva",
    "maker": "Canva",
@@ -5520,6 +5272,469 @@
      "checked": "2026-12-29",
      "quote": "Stitch requires a verified 18+ Google Account status.",
      "from": "ai-design-agent"
+    }
+   }
+  },
+  "kiro": {
+   "name": "Kiro",
+   "maker": "Amazon Web Services",
+   "url": "https://kiro.dev/",
+   "facts": {
+    "free_credits": {
+     "value": "50 credits a month",
+     "source": "https://kiro.dev/docs/billing/",
+     "label": "kiro on the recurring free allowance",
+     "checked": "2026-12-29",
+     "quote": "Free  | 50  | Not available",
+     "from": "best-free-ai-for-coding"
+    },
+    "free_models": {
+     "value": "sonnet 4.5, haiku 4.5 and open models",
+     "source": "https://kiro.dev/faq/",
+     "label": "kiro on models available to free accounts",
+     "checked": "2026-12-29",
+     "quote": "The Free Tier includes access to open weight models, Claude Sonnet 4.5, and Claude Haiku 4.5, with limits.",
+     "from": "best-free-ai-for-coding"
+    },
+    "student_credits": {
+     "value": "1,000 credits a month for a year",
+     "source": "https://kiro.dev/students/",
+     "label": "kiro on the student allowance and duration",
+     "checked": "2026-12-29",
+     "quote": "1,000 credits per month for one full year.",
+     "from": "best-free-ai-for-coding"
+    },
+    "student_age": {
+     "value": "18 or older",
+     "source": "https://kiro.dev/students/",
+     "label": "kiro on the minimum age for student access",
+     "checked": "2026-12-29",
+     "quote": "you must be at least 18 years old to sign up for the Kiro Students tier.",
+     "from": "best-free-ai-for-coding"
+    }
+   }
+  },
+  "junie": {
+   "name": "Junie",
+   "maker": "JetBrains",
+   "url": "https://junie.jetbrains.com/",
+   "facts": {
+    "lite_model": {
+     "value": "gpt-6 luna",
+     "source": "https://junie.jetbrains.com/docs/junie-lite.html",
+     "label": "jetbrains on the current junie lite model",
+     "checked": "2026-12-29",
+     "quote": "Junie Lite currently runs on OpenAI GPT-6 Luna.",
+     "from": "best-free-ai-for-coding"
+    },
+    "lite_quota": {
+     "value": "no published request count",
+     "source": "https://junie.jetbrains.com/docs/junie-lite.html",
+     "label": "jetbrains on the junie lite quota",
+     "checked": "2026-12-29",
+     "quote": "Junie Lite does not publish a quota number",
+     "from": "best-free-ai-for-coding"
+    },
+    "lite_normal_use": {
+     "value": "virtually unlimited",
+     "source": "https://junie.jetbrains.com/docs/junie-lite.html",
+     "label": "jetbrains on normal junie lite use and model capacity",
+     "checked": "2026-12-29",
+     "quote": "virtually unlimited for normal use",
+     "from": "best-free-ai-for-coding"
+    }
+   }
+  },
+  "grok-build": {
+   "name": "Grok Build",
+   "maker": "SpaceXSI",
+   "url": "https://grok.com/product/build",
+   "facts": {
+    "free_usage": {
+     "value": "limited use of agent, chat and tab completions with grok and composer",
+     "source": "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing",
+     "label": "grok build on free plan features and usage limits",
+     "checked": "2026-12-29",
+     "quote": "core features with limited usage. You can use Agent, Chat, and Tab completions with first-party models (Grok and Composer)",
+     "from": "best-free-ai-for-coding"
+    }
+   }
+  },
+  "zed": {
+   "name": "Zed",
+   "maker": "Zed Industries",
+   "url": "https://zed.dev/",
+   "facts": {
+    "ollama_default_context": {
+     "value": "4,096 tokens",
+     "source": "https://zed.dev/docs/ai/use-a-local-model.md",
+     "label": "zed on the default context length sent to ollama",
+     "checked": "2026-12-29",
+     "quote": "By default, Zed uses `4096` tokens.",
+     "from": "best-free-ai-for-coding"
+    },
+    "ollama_context_setting": {
+     "value": "8192",
+     "source": "https://zed.dev/docs/ai/use-a-local-model.md",
+     "label": "zed on configuring an 8k context window for ollama models",
+     "checked": "2026-12-29",
+     "quote": "\"context_window\": 8192",
+     "from": "best-free-ai-for-coding"
+    }
+   }
+  },
+  "apple-mac": {
+   "name": "Mac",
+   "maker": "Apple",
+   "url": "https://www.apple.com/mac/",
+   "facts": {
+    "mini_start": {
+     "value": "$899",
+     "source": "https://www.apple.com/newsroom/2026/09/the-new-mac-mini-and-mac-studio-are-available-today/",
+     "label": "apple us: announced starting price for the m6 mac mini",
+     "checked": "2026-12-29",
+     "quote": "Mac mini with M6 starts at $899 (U.S.)",
+     "from": "best-computer-for-local-ai"
+    },
+    "mini_m5_pro_start": {
+     "value": "$1,699",
+     "source": "https://www.apple.com/newsroom/2026/09/the-new-mac-mini-and-mac-studio-are-available-today/",
+     "label": "apple us: announced starting price for the m5 pro mac mini",
+     "checked": "2026-12-29",
+     "quote": "Mac mini with M5 Pro starts at $1,699 (U.S.)",
+     "from": "best-computer-for-local-ai"
+    },
+    "air_start": {
+     "value": "$1,299",
+     "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf",
+     "label": "apple us: september 2026 naspo contract consumer msrp for the 13-inch m5 macbook air, 16 gb and 512 gb, mdh74ll/a",
+     "checked": "2026-12-29",
+     "quote": "8-core GPU, 16GB, 512GB SSD - Silver 1299.00",
+     "from": "best-computer-for-local-ai"
+    },
+    "pro_start": {
+     "value": "$1,999",
+     "source": "https://www.apple.com/newsroom/2026/10/apple-introduces-the-new-14-inch-macbook-pro-with-m6/",
+     "label": "apple us: announced starting price for the 14-inch m6 macbook pro",
+     "checked": "2026-12-29",
+     "quote": "The 14-inch MacBook Pro with M6 starts at $1,999 (U.S.)",
+     "from": "best-computer-for-local-ai"
+    },
+    "studio_start": {
+     "value": "$2,499",
+     "source": "https://www.apple.com/newsroom/2026/09/the-new-mac-mini-and-mac-studio-are-available-today/",
+     "label": "apple us: announced starting price for the m5 max mac studio",
+     "checked": "2026-12-29",
+     "quote": "Mac Studio with M5 Max starts at $2,499 (U.S.)",
+     "from": "best-computer-for-local-ai"
+    },
+    "studio_m5_ultra_start": {
+     "value": "$5,499",
+     "source": "https://www.apple.com/newsroom/2026/09/the-new-mac-mini-and-mac-studio-are-available-today/",
+     "label": "apple us: announced starting price for the m5 ultra mac studio",
+     "checked": "2026-12-29",
+     "quote": "Mac Studio with M5 Ultra starts at $5,499 (U.S.)",
+     "from": "best-computer-for-local-ai"
+    },
+    "air_24gb_1tb": {
+     "value": "$1,799",
+     "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf",
+     "label": "apple us: september 2026 naspo contract consumer msrp for the 13-inch m5 macbook air, 24 gb and 1 tb, mdh94ll/a",
+     "checked": "2026-12-29",
+     "quote": "10-core GPU, 24GB, 1TB SSD - Silver 1,799.00",
+     "from": "best-computer-for-local-ai"
+    },
+    "m5_pro_24gb_1tb": {
+     "value": "$2,499",
+     "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf",
+     "label": "apple us: september 2026 naspo contract consumer msrp for the 14-inch m5 pro macbook pro, 24 gb and 1 tb, mgdn4ll/a",
+     "checked": "2026-12-29",
+     "quote": "16-core GPU, 24GB, 1TB SSD - Silver 2499.00",
+     "from": "best-computer-for-local-ai"
+    },
+    "m5_pro_16in_24gb_1tb": {
+     "value": "$2,999",
+     "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf",
+     "label": "apple us: september 2026 naspo contract consumer msrp for the 16-inch m5 pro macbook pro, 24 gb and 1 tb, mge44ll/a",
+     "checked": "2026-12-29",
+     "quote": "20-core GPU, 24GB, 1TB SSD - Silver 2999.00",
+     "from": "best-computer-for-local-ai"
+    },
+    "m5_pro_48gb_1tb": {
+     "value": "$3,599",
+     "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf",
+     "label": "apple us: september 2026 naspo contract consumer msrp for the 16-inch m5 pro macbook pro, 48 gb and 1 tb, mge64ll/a",
+     "checked": "2026-12-29",
+     "quote": "20-core GPU, 48GB, 1TB SSD - Silver 3599.00",
+     "from": "best-computer-for-local-ai"
+    }
+   }
+  },
+  "alienware-16x-aurora": {
+   "name": "Alienware 16X Aurora",
+   "maker": "Dell",
+   "url": "https://www.dell.com/en-us/shop/laptop-computers/spd/alienware16xauroraac16251/ac16251_so_4",
+   "facts": {
+    "rtx5060_price": {
+     "value": "$2,079.99",
+     "source": "https://www.dell.com/en-us/shop/laptop-computers/spd/alienware16xauroraac16251/ac16251_so_4",
+     "label": "dell us: alienware 16x aurora with rtx 5060",
+     "checked": "2026-12-29",
+     "quote": "Alienware 16X Aurora Gaming Laptop\n\n$2,079.99",
+     "from": "best-computer-for-local-ai"
+    }
+   }
+  },
+  "minisforum-ms-s1-max": {
+   "name": "MS-S1 MAX",
+   "maker": "Minisforum",
+   "url": "https://store.minisforum.com",
+   "facts": {
+    "price_128gb": {
+     "value": "$3,959",
+     "source": "https://store.minisforum.com/products/minisforum-ms-s1-max-mini-pc",
+     "label": "minisforum us: christmas sale price for the ms-s1 max with 128 gb and 2 tb storage",
+     "checked": "2026-12-29",
+     "quote": "$3,959.00 $4,949.00",
+     "from": "best-computer-for-local-ai"
+    },
+    "regular_price_128gb": {
+     "value": "$4,949",
+     "source": "https://store.minisforum.com/products/minisforum-ms-s1-max-mini-pc",
+     "label": "minisforum us: regular price for the ms-s1 max with 128 gb and 2 tb storage",
+     "checked": "2026-12-29",
+     "quote": "$3,959.00$4,949.00 Save $990.00",
+     "from": "best-computer-for-local-ai"
+    }
+   }
+  },
+  "dgx-spark": {
+   "name": "DGX Spark",
+   "maker": "NVIDIA",
+   "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+   "facts": {
+    "partner_start_64gb": {
+     "value": "$4,999",
+     "source": "https://blogs.nvidia.com/blog/local-ai-dgx-spark-64GB-sync/",
+     "label": "nvidia: announced starting price for partner dgx spark systems with 64 gb",
+     "checked": "2026-12-29",
+     "quote": "starting at $4,999",
+     "from": "best-computer-for-local-ai"
+    }
+   }
+  },
+  "msi-edgexpert": {
+   "name": "EdgeXpert-014US",
+   "maker": "MSI",
+   "url": "https://us-store.msi.com/EdgeXpert-014US",
+   "facts": {
+    "price_64gb": {
+     "value": "$5,799.99",
+     "source": "https://us-store.msi.com/EdgeXpert-014US",
+     "label": "msi us: edgexpert-014us with 64 gb and 2 tb storage",
+     "checked": "2026-12-29",
+     "quote": "$5,799.99\nIn Stock",
+     "from": "best-computer-for-local-ai"
+    }
+   }
+  },
+  "msi-edgexpert-13sus": {
+   "name": "EdgeXpert-13SUS",
+   "maker": "MSI",
+   "url": "https://us-store.msi.com/EdgeXpert-13SUS",
+   "facts": {
+    "price_128gb": {
+     "value": "$8,499.99",
+     "source": "https://us-store.msi.com/EdgeXpert-13SUS",
+     "label": "msi us: edgexpert-13sus with 128 gb and 4 tb storage",
+     "checked": "2026-12-29",
+     "quote": "$8,499.99\nIn Stock",
+     "from": "best-computer-for-local-ai"
+    }
+   }
+  },
+  "msi-raider-18-hx-ai": {
+   "name": "Raider 18 HX AI A2XWJG-452US",
+   "maker": "MSI",
+   "url": "https://us-store.msi.com/Raider-18-HX-AI-A2XWJG-452US",
+   "facts": {
+    "rtx5090_price": {
+     "value": "$4,699.99",
+     "source": "https://us-store.msi.com/Raider-18-HX-AI-A2XWJG-452US",
+     "label": "msi us: raider 18 hx ai a2xwjg-452us with rtx 5090 laptop gpu and 64 gb ram",
+     "checked": "2026-12-29",
+     "quote": "$4,699.99\nIn Stock",
+     "from": "best-computer-for-local-ai"
+    }
+   }
+  },
+  "msi-stealth-a18-ai": {
+   "name": "Stealth A18 AI+ A3XWJG-006US",
+   "maker": "MSI",
+   "url": "https://us-store.msi.com/Stealth-A18-AI-A3XWJG-006US",
+   "facts": {
+    "rtx5090_price": {
+     "value": "$3,999",
+     "source": "https://us-store.msi.com/Stealth-A18-AI-A3XWJG-006US",
+     "label": "msi us: stealth a18 ai+ a3xwjg-006us with rtx 5090 laptop gpu and 64 gb ram",
+     "checked": "2026-12-29",
+     "quote": "$4,299.99 $3,999.00",
+     "from": "best-computer-for-local-ai"
+    }
+   }
+  },
+  "framework-desktop": {
+   "name": "Framework Desktop",
+   "maker": "Framework",
+   "url": "https://frame.work/desktop",
+   "facts": {
+    "ready_192gb_start": {
+     "value": "$7,449",
+     "source": "https://frame.work/desktop?tab=specs",
+     "label": "framework us: ready-to-use desktop with ryzen ai max+ pro 495 and 192 gb",
+     "checked": "2026-12-29",
+     "quote": "Starting at $7,449",
+     "from": "best-computer-for-local-ai"
+    }
+   }
+  },
+  "maingear-mg-1": {
+   "name": "MG-1 Amethyst",
+   "maker": "MAINGEAR",
+   "url": "https://maingear.com/products/new-mg-1-amethyst",
+   "facts": {
+    "rtx5090_price": {
+     "value": "$8,299",
+     "source": "https://maingear.com/products/new-mg-1-amethyst",
+     "label": "maingear us: complete mg-1 amethyst desktop with rtx 5090",
+     "checked": "2026-12-29",
+     "quote": "2TB Gen4 NVMe SSD\n\n$8,299",
+     "from": "best-computer-for-local-ai"
+    }
+   }
+  },
+  "ollama-library": {
+   "name": "Ollama model library",
+   "maker": "Ollama",
+   "url": "https://ollama.com/library",
+   "facts": {
+    "qwen3_4b_download": {
+     "value": "2.5 gb",
+     "source": "https://ollama.com/library/qwen3:4b",
+     "label": "ollama: qwen3 4b q4_k_m download",
+     "checked": "2026-12-29",
+     "quote": "359d7dd4bcda · 2.5GB",
+     "from": "best-computer-for-local-ai"
+    },
+    "qwen3_8b_download": {
+     "value": "5.2 gb",
+     "source": "https://ollama.com/library/qwen3:8b",
+     "label": "ollama: qwen3 8b q4_k_m download",
+     "checked": "2026-12-29",
+     "quote": "500a1f067a9f · 5.2GB",
+     "from": "best-computer-for-local-ai"
+    },
+    "gemma4_12b_download": {
+     "value": "7.7 to 8.0 gb",
+     "source": "https://ollama.com/library/gemma4",
+     "label": "ollama: gemma 4 12b download sizes",
+     "checked": "2026-12-29",
+     "quote": "gemma4:12b 7.7GB - 8.0GB",
+     "from": "best-computer-for-local-ai"
+    },
+    "gpt_oss_20b_download": {
+     "value": "14 gb",
+     "source": "https://ollama.com/library/gpt-oss:20b",
+     "label": "ollama: gpt-oss 20b mxfp4 download",
+     "checked": "2026-12-29",
+     "quote": "f38aa0c53da5 · 14GB",
+     "from": "best-computer-for-local-ai"
+    },
+    "qwen35_27b_download": {
+     "value": "17 to 20 gb",
+     "source": "https://ollama.com/library/qwen3.5",
+     "label": "ollama: qwen3.5 27b download sizes",
+     "checked": "2026-12-29",
+     "quote": "qwen3.5:27b 17GB - 20GB",
+     "from": "best-computer-for-local-ai"
+    },
+    "llama33_70b_download": {
+     "value": "43 gb",
+     "source": "https://ollama.com/library/llama3.3:70b",
+     "label": "ollama: llama 3.3 70b q4_k_m download",
+     "checked": "2026-12-29",
+     "quote": "a6eb4748fd29 · 43GB",
+     "from": "best-computer-for-local-ai"
+    },
+    "gpt_oss_120b_download": {
+     "value": "65 gb",
+     "source": "https://ollama.com/library/gpt-oss:120b",
+     "label": "ollama: gpt-oss 120b mxfp4 download",
+     "checked": "2026-12-29",
+     "quote": "714d86958b6e · 65GB",
+     "from": "best-computer-for-local-ai"
+    }
+   }
+  },
+  "wolfram-alpha": {
+   "name": "Wolfram Alpha",
+   "maker": "Wolfram Alpha",
+   "url": "https://www.wolframalpha.com",
+   "facts": {
+    "student_pro_year": {
+     "value": "$60 a year",
+     "source": "https://www.wolframalpha.com/pro/pricing/students",
+     "label": "wolfram alpha: annual student pro price",
+     "checked": "2026-12-29",
+     "quote": "billed $60.00 annually",
+     "from": "best-ai-for-students"
+    },
+    "basic_steps": {
+     "value": "no step-by-step solutions",
+     "source": "https://www.wolframalpha.com/pro/pricing/students",
+     "label": "wolfram alpha: basic plan exclusions",
+     "checked": "2026-12-29",
+     "quote": "Does not include step-by-step solutions",
+     "from": "best-ai-for-students"
+    },
+    "minor_permission": {
+     "value": "under 18 with permission from a parent, guardian or teacher",
+     "source": "https://www.wolframalpha.com/termsofuse",
+     "label": "wolfram alpha: permission for students under age",
+     "checked": "2026-12-29",
+     "quote": "If you are under age 18 you may use Wolfram|Alpha only if you have permission from a parent, legal guardian, or teacher.",
+     "from": "best-ai-for-students"
+    }
+   }
+  },
+  "grammarly": {
+   "name": "Grammarly",
+   "maker": "Superhuman",
+   "url": "https://www.grammarly.com",
+   "facts": {
+    "student_discount": {
+     "value": "up to 50% off pro",
+     "source": "https://support.grammarly.com/hc/en-us/articles/39623389691021-Grammarly-promo-offers-on-SheerID",
+     "label": "grammarly: verified student discount through sheerid",
+     "checked": "2026-12-29",
+     "quote": "Eligible users can save up to $72 (50% off) on Grammarly Pro through SheerID.",
+     "from": "best-ai-for-students"
+    },
+    "discount_term": {
+     "value": "one subscription period",
+     "source": "https://support.grammarly.com/hc/en-us/articles/39623389691021-Grammarly-promo-offers-on-SheerID",
+     "label": "grammarly: how long the discount lasts",
+     "checked": "2026-12-29",
+     "quote": "valid for one subscription period only.",
+     "from": "best-ai-for-students"
+    },
+    "consent_age": {
+     "value": "usually 13 in the us, 16 in the eu",
+     "source": "https://www.grammarly.com/terms",
+     "label": "grammarly: age for independent consent",
+     "checked": "2026-12-29",
+     "quote": "at least 13 years old under most United States law, or 16 years old under European Union law.",
+     "from": "best-ai-for-students"
     }
    }
   },
@@ -5699,176 +5914,6 @@
      "checked": "2026-12-29",
      "quote": "50 AI + human conversations",
      "from": "ai-customer-service-agent"
-    }
-   }
-  },
-  "kiro": {
-   "name": "Kiro",
-   "maker": "Amazon Web Services",
-   "url": "https://kiro.dev/",
-   "facts": {
-    "free_credits": {
-     "value": "50 credits a month",
-     "source": "https://kiro.dev/docs/billing/",
-     "label": "kiro on the recurring free allowance",
-     "checked": "2026-12-29",
-     "quote": "Free  | 50  | Not available",
-     "from": "best-free-ai-for-coding"
-    },
-    "free_models": {
-     "value": "sonnet 4.5, haiku 4.5 and open models",
-     "source": "https://kiro.dev/faq/",
-     "label": "kiro on models available to free accounts",
-     "checked": "2026-12-29",
-     "quote": "The Free Tier includes access to open weight models, Claude Sonnet 4.5, and Claude Haiku 4.5, with limits.",
-     "from": "best-free-ai-for-coding"
-    },
-    "student_credits": {
-     "value": "1,000 credits a month for a year",
-     "source": "https://kiro.dev/students/",
-     "label": "kiro on the student allowance and duration",
-     "checked": "2026-12-29",
-     "quote": "1,000 credits per month for one full year.",
-     "from": "best-free-ai-for-coding"
-    },
-    "student_age": {
-     "value": "18 or older",
-     "source": "https://kiro.dev/students/",
-     "label": "kiro on the minimum age for student access",
-     "checked": "2026-12-29",
-     "quote": "you must be at least 18 years old to sign up for the Kiro Students tier.",
-     "from": "best-free-ai-for-coding"
-    }
-   }
-  },
-  "junie": {
-   "name": "Junie",
-   "maker": "JetBrains",
-   "url": "https://junie.jetbrains.com/",
-   "facts": {
-    "lite_model": {
-     "value": "gpt-6 luna",
-     "source": "https://junie.jetbrains.com/docs/junie-lite.html",
-     "label": "jetbrains on the current junie lite model",
-     "checked": "2026-12-29",
-     "quote": "Junie Lite currently runs on OpenAI GPT-6 Luna.",
-     "from": "best-free-ai-for-coding"
-    },
-    "lite_quota": {
-     "value": "no published request count",
-     "source": "https://junie.jetbrains.com/docs/junie-lite.html",
-     "label": "jetbrains on the junie lite quota",
-     "checked": "2026-12-29",
-     "quote": "Junie Lite does not publish a quota number",
-     "from": "best-free-ai-for-coding"
-    },
-    "lite_normal_use": {
-     "value": "virtually unlimited",
-     "source": "https://junie.jetbrains.com/docs/junie-lite.html",
-     "label": "jetbrains on normal junie lite use and model capacity",
-     "checked": "2026-12-29",
-     "quote": "virtually unlimited for normal use",
-     "from": "best-free-ai-for-coding"
-    }
-   }
-  },
-  "grok-build": {
-   "name": "Grok Build",
-   "maker": "SpaceXSI",
-   "url": "https://grok.com/product/build",
-   "facts": {
-    "free_usage": {
-     "value": "limited use of agent, chat and tab completions with grok and composer",
-     "source": "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing",
-     "label": "grok build on free plan features and usage limits",
-     "checked": "2026-12-29",
-     "quote": "core features with limited usage. You can use Agent, Chat, and Tab completions with first-party models (Grok and Composer)",
-     "from": "best-free-ai-for-coding"
-    }
-   }
-  },
-  "zed": {
-   "name": "Zed",
-   "maker": "Zed Industries",
-   "url": "https://zed.dev/",
-   "facts": {
-    "ollama_default_context": {
-     "value": "4,096 tokens",
-     "source": "https://zed.dev/docs/ai/use-a-local-model.md",
-     "label": "zed on the default context length sent to ollama",
-     "checked": "2026-12-29",
-     "quote": "By default, Zed uses `4096` tokens.",
-     "from": "best-free-ai-for-coding"
-    },
-    "ollama_context_setting": {
-     "value": "8192",
-     "source": "https://zed.dev/docs/ai/use-a-local-model.md",
-     "label": "zed on configuring an 8k context window for ollama models",
-     "checked": "2026-12-29",
-     "quote": "\"context_window\": 8192",
-     "from": "best-free-ai-for-coding"
-    }
-   }
-  },
-  "wolfram-alpha": {
-   "name": "Wolfram Alpha",
-   "maker": "Wolfram Alpha",
-   "url": "https://www.wolframalpha.com",
-   "facts": {
-    "student_pro_year": {
-     "value": "$60 a year",
-     "source": "https://www.wolframalpha.com/pro/pricing/students",
-     "label": "wolfram alpha: annual student pro price",
-     "checked": "2026-12-29",
-     "quote": "billed $60.00 annually",
-     "from": "best-ai-for-students"
-    },
-    "basic_steps": {
-     "value": "no step-by-step solutions",
-     "source": "https://www.wolframalpha.com/pro/pricing/students",
-     "label": "wolfram alpha: basic plan exclusions",
-     "checked": "2026-12-29",
-     "quote": "Does not include step-by-step solutions",
-     "from": "best-ai-for-students"
-    },
-    "minor_permission": {
-     "value": "under 18 with permission from a parent, guardian or teacher",
-     "source": "https://www.wolframalpha.com/termsofuse",
-     "label": "wolfram alpha: permission for students under age",
-     "checked": "2026-12-29",
-     "quote": "If you are under age 18 you may use Wolfram|Alpha only if you have permission from a parent, legal guardian, or teacher.",
-     "from": "best-ai-for-students"
-    }
-   }
-  },
-  "grammarly": {
-   "name": "Grammarly",
-   "maker": "Superhuman",
-   "url": "https://www.grammarly.com",
-   "facts": {
-    "student_discount": {
-     "value": "up to 50% off pro",
-     "source": "https://support.grammarly.com/hc/en-us/articles/39623389691021-Grammarly-promo-offers-on-SheerID",
-     "label": "grammarly: verified student discount through sheerid",
-     "checked": "2026-12-29",
-     "quote": "Eligible users can save up to $72 (50% off) on Grammarly Pro through SheerID.",
-     "from": "best-ai-for-students"
-    },
-    "discount_term": {
-     "value": "one subscription period",
-     "source": "https://support.grammarly.com/hc/en-us/articles/39623389691021-Grammarly-promo-offers-on-SheerID",
-     "label": "grammarly: how long the discount lasts",
-     "checked": "2026-12-29",
-     "quote": "valid for one subscription period only.",
-     "from": "best-ai-for-students"
-    },
-    "consent_age": {
-     "value": "usually 13 in the us, 16 in the eu",
-     "source": "https://www.grammarly.com/terms",
-     "label": "grammarly: age for independent consent",
-     "checked": "2026-12-29",
-     "quote": "at least 13 years old under most United States law, or 16 years old under European Union law.",
-     "from": "best-ai-for-students"
     }
    }
   }

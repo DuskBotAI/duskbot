@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 121,
+ "ready": 124,
  "pages": [
   {
    "order": 1,
@@ -6856,7 +6856,7 @@
    "search": "best free ai for coding",
    "volume": 880,
    "difficulty": 11,
-   "ready": false,
+   "ready": true,
    "also": [
     "free ai for coding",
     "free ai coding tools",
@@ -6865,7 +6865,8 @@
     "best free ai for programming"
    ],
    "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. order by how far $0 gets you, with the published limit: github copilot free, google antigravity free, codex on chatgpt free, kiro free, devin free, junie lite, opencode free models, kilo free models, zed with your own key, and a local model at no charge. table: what is free, the number, when it resets, which model you get, card needed or not, is your code used for training on the free tier. picks for: absolute beginner learning python, vs code user, terminal user, offline or private code, student with a school email (github education: read its page). what is not free though people say so (claude code). how to stretch it. how to avoid a surprise bill (no card, spending limit).",
-   "written": true
+   "written": true,
+   "reviewed": "2026-12-29"
   },
   {
    "order": 163,
@@ -7055,7 +7056,50 @@
    "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. answer by job: inside the workbook (copilot in excel, claude for excel add-in, chatgpt for excel add-in), quick formula help for free, big files and analysis, google sheets. a table: where it works (desktop, web, mac), plan needed and price, can it edit cells and show changes, limits (rows, file size) as published, what happens to your data. one formula task written out with the exact prompt and the formula it should give, which must be correct excel (for example sumifs or xlookup with a not-found value), plus a way to verify it. what ai gets wrong in excel (hardcoded results instead of formulas, hidden rows, dates as text) and the check for each. what the free options really give.",
    "reviewed": "2026-12-29",
    "written": true
+  },
+  {
+   "order": 172,
+   "page": "/guides/best-ai-for-students",
+   "type": "guide",
+   "record": "seo/pages/guide/best-ai-for-students.json",
+   "cluster": "ai agents and best lists",
+   "search": "best ai tool for students",
+   "volume": 720,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "best ai for students",
+    "best ai tools for students",
+    "best free ai for students",
+    "best ai for studying",
+    "ai tools for college students"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. answer by job: understanding a topic, studying your own notes, essays without cheating, maths and science, code, research with real citations. table: tool, best at, what $0 gives, student offer if the maker has one today and its end date or country limit, minimum age, shows sources or not. include notebooklm (now gemini notebook), chatgpt study mode, claude learning features, gemini for students, perplexity, wolfram alpha, github education, grammar tools if their page is read. a study routine with exact prompts that make you do the thinking (quiz me, find the hole in my argument). how schools look at it: ask the course rule, keep drafts, disclose; ai detectors make mistakes (cite openai or a university page). invented references: how to verify a citation in a minute. privacy and age limits.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 173,
+   "page": "/guides/best-computer-for-local-ai",
+   "type": "guide",
+   "record": "seo/pages/guide/best-computer-for-local-ai.json",
+   "cluster": "ai agents and best lists",
+   "search": "best computer for running ai locally",
+   "volume": 720,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "best laptop for running ai locally",
+    "best laptop for local ai",
+    "best laptop for local llm",
+    "best pc for local ai",
+    "best mac for local ai",
+    "how much ram to run ai locally"
+   ],
+   "must_have": "no affiliate links, say so in plain words. answer first with the rule: memory the model can sit in (unified memory or graphics memory) decides which model runs; memory bandwidth decides how fast. a sizing table: model size, download size as listed on ollama or hugging face pages you open today (qwen, gemma, gpt-oss, llama and similar current ones), memory needed, what kind of machine. a machine table from maker spec pages only: macbook air and pro, mac mini, mac studio, a windows laptop with an rtx 50 series gpu, a desktop with rtx 5090, amd ryzen ai max boxes, nvidia dgx spark: memory, bandwidth as published, starting price as published today in us dollars. a small sum that estimates top speed (bandwidth divided by model size), labelled as an upper estimate and not a benchmark. picks by budget. how to try first on the computer you own (exact ollama or lm studio steps). when a cloud plan is the cheaper answer, with a small worked sum using a plan price fact. what copilot+ pc npu does and does not do for local chat models.",
+   "reviewed": "2026-12-29",
+   "written": true
   }
  ],
- "written": 122
+ "written": 124
 }

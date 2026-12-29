@@ -126,9 +126,9 @@ the machine still needs to stay awake. include hosting and upkeep in your choice
 ## read next
 
 - [**openclaw vs n8n for automation** a fixed path or a judgement call.](https://dusk.bot/vs/openclaw-vs-n8n)
-- [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
+- [**which ai assistants can i text, and which text me first?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
-- [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
+- [**which chatgpt agent alternative can use a website for me?** the day rate missed the weekend.](https://dusk.bot/alternatives/chatgpt-agent)
 - [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
 

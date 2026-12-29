@@ -1,123 +1,156 @@
 ---
-title: "Review proposed CRM updates against your sales notes"
-description: "Compare a call note with the current HubSpot deal. Get a field-by-field proposal with the old value, new value and words that justify the change."
+title: "How to turn sales call notes into accurate HubSpot updates"
+description: "Copy a HubSpot prompt that pairs each proposed edit with the buyer’s words. See when to change the next step and when to leave the forecast alone."
 url: https://dusk.bot/use-cases/crm-updates
 ---
 
-# turn sales notes into crm updates you can verify
+# how can ai update my crm from sales call notes?
 
-**a buyer can move the demo without moving the close date.** give a bot the call note and the hubspot deal id.
+match the call notes to the hubspot deal by its record id. ask ai for a table with each current value, proposed edit and the words that support it.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/use-cases/crm-updates#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 30 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/use-cases/crm-updates#how-made)
 
-have it compare the note with the current fields, then return just the changes you can back up. the rep who owns the forecast decides what goes into the record.
+a new demo date can change the next step while the close date stays put. [4] dusk bot, a desktop app for running ai bots, can draft that table using a read-only hubspot connection through composio. [1] [2]
 
 ## the routine
 
-**pair every call note with its deal id.** add the pair to the call log after a call.
+**start with a call where you know which field should change.** open **Connect apps** in dusk bot. link [hubspot](https://dusk.bot/integrations/hubspot) through your own composio account. allow only **Get deal** for this bot. it can request current and previous values for the fields you name. [1] [5]
+
+put the call date, time, time zone and deal’s **Record ID** above each note in `sales-call-log.md`. add the buyer’s request and the rep’s reply on separate lines. give the bot the project folder with that file. [2] send this message in chat.
 
 paste this into a chat with your bot
 
 ```
-every weekday at 5 pm, review today's deal ids and dated call notes in sales-call-log.md in your project folder. for each pair, get the current hubspot deal. compare the next step, close date and amount with the buyer's words. show a proposed change only where the note supports that exact field. include deal id, field, old value, proposed value and evidence.
+every weekday at 5 pm, read today's entries in sales-call-log.md in the project folder. group the notes by hubspot deal record id and put calls in time order. if the call time or time zone is missing, ask the rep before comparing. flag missing or conflicting references. never guess from the company name.
 
-put tentative language under 'ask the rep'. skip deals without a matching id. leave every field alone. if no pairs came in today, stay quiet.
+use Get deal to read each matched deal's next step, close date and amount. include currency. for a field where the note and the record disagree, ask for its history. flag any change made after the call.
+
+show a table here with the deal reference, field, old value, proposed value and the exact words behind the proposal. keep dates and currencies as written. skip values that already match. if the buyer only asked a question or the field changed after the call, ask the rep instead of proposing an edit.
+
+leave all records and files alone. never send a message. report missing data and failed lookups. if the log is readable and there are no entries today, stay quiet.
 ```
 
 **when**
 
-weekdays at 5 pm after reps add their notes
+weekdays at 5 pm, after the team adds its call notes
 
 **needs**
 
-hubspot read only, a deal id and a dated note for each call. use your call log’s filename and give the bot access to its folder.
+the dated call log, deal references and a composio connection limited to Get deal
 
 what comes back looks like this (an example, not a real inbox)
 
 ```
-example proposal
-deal 804 | next step | send samples → book a fitting | bernadette asked for a fitting after the samples arrived.
-close date | keep current value | tuesday refers to the fitting.
-amount | no proposal | buyer asked for a quote on a larger order.
+deal 804 · next step
+current · send samples
+proposed · arrange a fitting
+evidence · bernadette received the samples and asked for a tuesday fitting.
+
+ask the rep · does the quote for the second order belong on a separate deal?
 ```
 
-see also: [hubspot stale deals](https://dusk.bot/routines/hubspot-stale-deals), [hubspot](https://dusk.bot/integrations/hubspot)
+see also: [hubspot stale deals](https://dusk.bot/routines/hubspot-stale-deals), [ai sales agent](https://dusk.bot/guides/ai-sales-agent)
 
-## start with the right opportunity
+## which hubspot fields should change after a call?
 
-**match on deal id before reading fields.** one customer can have a renewal and a new order open. a company name won't tell you which pipeline entry the buyer meant. get the id from the deal the rep had open during the call.
+**put the next action in Next step.** hubspot uses **Close date** for the expected or actual close and **Amount** for the value in the deal’s currency. [4] a request for a new quote gives you a task. the buyer may never accept it.
 
-## compare what the rep heard with what is on file
+| what happened on the call | proposed next step | leave alone until confirmed |
+| --- | --- | --- |
+| the buyer asks for a fitting on tuesday | offer a time for tuesday | close date |
+| the buyer requests a price for a larger order | prepare a separate quote | amount and currency |
+| the buyer says finance must review the quote | find the finance contact | stage and probability |
 
-**ask for the smallest edit the evidence supports.**
+ask the rep to resolve amounts that appear as ranges. a blank in the call notes gives you no reason to clear a field.
 
-1. use hubspot to read the named deal and its current properties. [1]
-2. extract what changed from the call note. preserve dates and currencies as written.
-3. show the old and proposed values on one line. if the current value already says the same thing, omit the edit.
+## what if a customer has several deals open?
 
-## let the forecast owner apply the edit
+**use the unique Record ID on the deal.** hubspot assigns it to that record. [4] a company name can match a renewal and a new order. read the deal name back to the rep before accepting a proposal.
 
-**reopen the deal before changing the forecast.** a colleague may have updated it since the bot read it. if the old value in chat differs from the live value, stop and ask the rep which is current.
+if the conversation moved between both deals, split the [meeting notes](https://dusk.bot/use-cases/meeting-notes) before you run the review. put a reference on each part. park anything you can't assign under questions for the rep.
 
-use a regular field mapping for a fixed transfer between systems. dusk bot earns its place when someone's words need interpretation.
+## what if a teammate changed the deal after the call?
+
+**look at the field history before replacing anyone's work.** composio's **Get deal** can return current and past values for selected fields. [5] ask for the next step’s history if the old value looks wrong.
+
+reopen the live deal before applying a proposal. if the value in chat differs from the one on screen, leave the field alone until the owner resolves it. a clean comparison at 5 pm can be stale by the time you read it.
+
+**which version of the next step should the rep keep?**
+
+1. **the call** the buyer asks to move the fitting.
+2. **a later update** a teammate enters the agreed time in hubspot.
+3. **your review** keep the confirmed time. the call note came first.
+
+example of a proposal that would undo a later correction.
+
+## when is a scheduled crm review worth setting up?
+
+**use a schedule when the team keeps writing notes in different words.** if a form already collects a confirmed amount in the right currency, map that field directly.
+
+as of 30 december 2026, a dusk bot work license for one person costs $12 monthly on your computer, plus any ai charges. [6] read the next run time on the schedule card and choose **Run now** in the bot's side panel. keep your computer awake with the app open for the scheduled review. [3]
 
 ## the guard rails
 
-- keep hubspot read only for the comparison. the rep enters accepted edits in the live deal.
-- leave stage and probability to the deal owner. enthusiasm alone gives you no basis for a forecast.
-- strip personal details from call notes before pasting them. include only the evidence for the proposed fields.
+- keep this comparison on a read-only composio connection. a pasted hubspot token goes straight to hubspot. the same restrictions don't cover that route. leave browser access out of the job.
+- omit personal details you don't need. your prompts go to the ai provider you choose. [7]
+- give the forecast owner the last word on stage, probability and amount. a buyer's interest alone doesn't settle any of them.
 
-## what it looks like
+## how do i keep a second order out of the forecast?
 
-an invented call about a uniform order
+**give the new request its own question.** the first order below is for uniforms. the buyer has asked for another price.
 
-before
-
-```
-the next step still says “send samples”. bernadette confirms delivery and asks for a tuesday fitting. the rep also mentions a possible second order.
-```
-
-after the bot
+call note for deal 804
 
 ```
-the rep updates the next step and books the fitting separately. the forecast keeps its amount and close date until the buyer confirms an order.
+bernadette received the samples and asked for a tuesday fitting. she also wants a price for outfitting another store.
+
+current next step · send samples
+```
+
+what the rep can update
+
+```
+next step · arrange a fitting
+close date · unchanged. tuesday is the requested fitting day.
+amount · unchanged. no second order confirmed.
+
+ask the rep whether to open a separate deal for the new store.
 ```
 
 an illustration with made-up names and numbers.
 
-## mistakes people make
-
-**overwriting an amount with a range**
-
-keep the range in the evidence. ask which value your forecasting rules accept.
-
-**treating a blank as an instruction to clear a field**
-
-absence of a new value means leave the existing value alone.
-
 ## questions
 
-### can the bot change a hubspot deal itself?
+### can the agent update hubspot directly?
 
-hubspot has an update action. [1] keep this routine read only. for a separate editing routine, limit the allowed actions and write “ask me before you change anything” into the message.
+yes. composio offers **Update deal**. [1] leave it off for this routine. if you later allow edits, choose **Ask for approval** before granting write access. a new bot defaults to **Full access**, so edits can otherwise go through without asking. [8]
 
-### what if several calls mention the same deal?
+### what if the buyer calls back with a correction?
 
-sort the notes by call date and look for a buyer correction. ask the rep about conflicts before entering either value.
+keep both notes with their times and the same deal reference. mark the correction and ask the rep to confirm it. don't merge two different amounts into an average.
+
+### what if a call comes in after the 5 pm review?
+
+run a separate comparison for that date. tomorrow's routine reads only tomorrow's entries. if calls routinely run late, move the review or ask for all entries since the previous weekday’s cutoff.
 
 ## sources
 
-1. [composio: hubspot actions](https://docs.composio.dev/toolkits/hubspot), checked 12 november 2026
+1. [composio: hubspot actions](https://docs.composio.dev/toolkits/hubspot), checked 30 december 2026
 2. [dusk bot docs: files and connected apps](https://dusk.bot/docs/files-and-apps)
 3. [dusk bot docs: routines](https://dusk.bot/docs/routines)
+4. [hubspot's definitions of deal fields](https://knowledge.hubspot.com/properties/hubspots-default-deal-properties), checked 30 december 2026
+5. [composio Get deal and property history](https://docs.composio.dev/toolkits/hubspot.md), checked 30 december 2026
+6. [work license and ai billing](https://dusk.bot/pricing)
+7. [where prompts go](https://dusk.bot/docs/privacy-and-data)
+8. [dusk bot permissions](https://dusk.bot/docs/computer)
 
 ## read next
 
-- [**how do i get ai meeting notes without recording?** who agreed to what, in their own words.](https://dusk.bot/use-cases/meeting-notes)
-- [**which ai sales agent should i use?** which emails wait for your approval?](https://dusk.bot/guides/ai-sales-agent)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**a salesforce assistant that checks the record first** deal reviews with the record beside them.](https://dusk.bot/integrations/salesforce)
 - [**a lead research bot that explains why each company fits** a shortlist with reasons, not guesses.](https://dusk.bot/use-cases/lead-research)
-- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
+- [**how can i use an ai agent for shopify order questions?** same order number. different customer.](https://dusk.bot/for/ecommerce)
+- [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
+- [**how can product managers use ai to decide what to ship?** a closed ticket can still mean a pilot.](https://dusk.bot/for/product-managers)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

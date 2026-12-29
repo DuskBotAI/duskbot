@@ -84,8 +84,6 @@ read the follow-up page, including completed tasks. compare the action, owner an
 
 the name on a checkbox is plain text. it doesn’t assign the task to a person in a notion database. [1]
 
-see also: [crm updates](https://dusk.bot/use-cases/crm-updates)
-
 ![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 
 in dusk bot, choose **Ask for approval** to review new notion checkboxes. **Ask every time** covers sends through connected apps.
@@ -144,11 +142,11 @@ a desktop routine pauses while your computer sleeps or dusk bot is closed. if yo
 
 ## read next
 
+- [**how can ai update my crm from sales call notes?** see the old value beside the new one.](https://dusk.bot/use-cases/crm-updates)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**can i use dusk bot for free as a student?** quiz me on my notes, one question at a time.](https://dusk.bot/for/students)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**add a batch of notes to an existing notion page** add the notes where they belong.](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
 - [**how do i get ai to read a notion page as markdown?** see the line behind each decision.](https://dusk.bot/integrations/notion/get-page-markdown)
-- [**find a notion page or database by asking for its title** find the title before reading the page.](https://dusk.bot/integrations/notion/search-notion-pages-and-databases)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

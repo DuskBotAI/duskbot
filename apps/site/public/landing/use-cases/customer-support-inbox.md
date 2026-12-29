@@ -124,7 +124,7 @@ a dusk bot team license costs $30 a month and includes two seats. [5] your ai pr
 - [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
 - [**a figma bot that gathers the handoff details** comments and components, ready for review.](https://dusk.bot/integrations/figma)
 - [**a hubspot assistant for the customer handover** know the account before the kickoff call.](https://dusk.bot/integrations/hubspot)
-- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
+- [**how can i use an ai agent for shopify order questions?** same order number. different customer.](https://dusk.bot/for/ecommerce)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

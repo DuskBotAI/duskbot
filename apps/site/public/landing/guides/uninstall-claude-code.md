@@ -244,7 +244,7 @@ no. the vs code chat panel uses its own copy of claude code. the terminal comman
 ## read next
 
 - [**how do i change claude code themes?** pick a theme you can read.](https://dusk.bot/guides/claude-code-themes)
-- [**how to install claude code on mac, windows and linux** one command for your terminal. five fixes.](https://dusk.bot/guides/install-claude-code)
+- [**how do i install claude code on mac, windows or linux?** a version number tells you only part of the story.](https://dusk.bot/guides/install-claude-code)
 - [**how do i uninstall openclaw completely?** remove the gateway before the command.](https://dusk.bot/guides/uninstall-openclaw)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)

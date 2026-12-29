@@ -31,6 +31,8 @@ type this where you'd normally ask claude code a question. commands are from the
 | your own colors [1] | **new custom theme** | choose colors in the picker or save a json file in `~/.claude/themes/` and select it by name |
 | a darker window [1] | a dark profile in your terminal app | claude code leaves the window background alone |
 
+see also: [best terminal for claude code](https://dusk.bot/guides/best-terminal-for-claude-code)
+
 ## how do i make a custom claude code theme?
 
 paste this example into a text editor and save `~/.claude/themes/blue-amber.json` as plain text. if the `themes` folder is missing, create it inside the `.claude` folder in your home directory. [1] [10]
@@ -70,8 +72,6 @@ highlight a custom theme in the claude code picker and press CtrlE to preview ea
 in the file, put only the colors you want to change under `overrides`. `base` fills in the rest. choose any of the six presets for `base`. [1] you can't use `auto` here. without a `base`, claude code uses `dark`. [1]
 
 if one change doesn't show up, compare the spelling with the picker. claude code skips unknown names and invalid colors. [1]
-
-see also: [claude code settings](https://dusk.bot/guides/claude-code-settings)
 
 ## why do claude code colors look wrong in my terminal?
 
@@ -135,11 +135,11 @@ no. claude code can't draw animated backdrops in the terminal. those come from m
 
 ## read next
 
-- [**what's the best terminal for claude code?** start a new line without sending the prompt.](https://dusk.bot/guides/best-terminal-for-claude-code)
 - [**claude code cheat sheet** find the command by what you want to do.](https://dusk.bot/guides/claude-code-cheat-sheet)
-- [**how to install claude code on mac, windows and linux** one command for your terminal. five fixes.](https://dusk.bot/guides/install-claude-code)
+- [**how do i install claude code on mac, windows or linux?** a version number tells you only part of the story.](https://dusk.bot/guides/install-claude-code)
 - [**how do i uninstall claude code?** remove the command and keep your chats.](https://dusk.bot/guides/uninstall-claude-code)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
+- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

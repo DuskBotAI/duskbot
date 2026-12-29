@@ -135,7 +135,7 @@ a premium seat costs $30 a month. teams can mix premium, super and ultra seats. 
 - [**how much does github copilot cost?** when extra credits cost less than pro+.](https://dusk.bot/ai-plans/github-copilot)
 - [**how much does grok cost?** when to pay for a year of grok.](https://dusk.bot/ai-plans/grok)
 - [**what are the best cursor alternatives after the move to grok build?** which plan pays for the next edit?](https://dusk.bot/alternatives/cursor)
-- [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
+- [**how much does grok bot cost?** what you pay after the weekly limit.](https://dusk.bot/guides/grok-bot-pricing)
 - [**which grok cli is official and how do i install it?** two tools answer to the same command.](https://dusk.bot/guides/grok-cli)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

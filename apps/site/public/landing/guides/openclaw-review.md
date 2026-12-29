@@ -24,7 +24,7 @@ pick a job you do every week. think about what that job needs and what you’d b
 | file access [4] [6] | shell commands can change files without asking | you can set aside a machine and limit access | you expect a prompt before every edit from day one |
 | sharing [4] | an agent without a sandbox can read other agents’ chats by default | everyone sharing the gateway trusts each other | you need to keep unrelated clients’ work private on one gateway |
 
-see also: [openclaw vs manus](https://dusk.bot/vs/openclaw-vs-manus)
+see also: [openclaw vs manus](https://dusk.bot/vs/openclaw-vs-manus), [hermes agent review](https://dusk.bot/guides/hermes-agent-review)
 
 ## what can i ask openclaw to do from my phone?
 
@@ -84,8 +84,6 @@ a rented server needs at least 1 vcpu, 1 gb of ram and about 500 mb of disk spac
 - **background work.** the built-in **Proactive check** starts off. [35] on a personal install, private chat recall is on by default unless you isolate direct messages. openai, the default embedding provider, can charge for indexing eligible chats before your first search. [36] [37]
 
 open **Usage** in the dashboard. it starts with the last 30 calendar days. set the dates to match your bill and filter by provider. [12] **Unpriced** means openclaw lacks a price. [38] compare the local estimate with your provider’s invoice. [5] if totals are partial, narrow the dates and select **Refresh**. [12]
-
-see also: [openclaw requirements](https://dusk.bot/guides/openclaw-system-requirements)
 
 ## do my conversations stay on my computer?
 
@@ -179,10 +177,10 @@ the daily update request includes version and platform details. the foundation r
 ## read next
 
 - [**do you need a mac mini for openclaw?** a sleeping mac can miss a job.](https://dusk.bot/guides/openclaw-mac-mini)
+- [**how much ram and disk space does openclaw need?** with a cloud model, 1 gb of ram can work.](https://dusk.bot/guides/openclaw-system-requirements)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
 - [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
 - [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
-- [**openclaw vs gemini spark** a file in drive or a file back home.](https://dusk.bot/vs/openclaw-vs-gemini-spark)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

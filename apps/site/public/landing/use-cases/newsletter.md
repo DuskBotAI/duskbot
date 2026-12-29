@@ -145,6 +145,6 @@ compare against past issues, including the original announcement date.
 - [**how do i write a cover letter with chatgpt that sounds like me?** one good story fits on half a page.](https://dusk.bot/guides/chatgpt-cover-letter)
 - [**how do i use chatgpt for content creation?** one customer question, six useful drafts.](https://dusk.bot/guides/chatgpt-for-content-creation)
 - [**how do i get chatgpt to fix my grammar without rewriting me?** fix the grammar. keep the voice.](https://dusk.bot/guides/chatgpt-grammar-check)
-- [**what are the best chatgpt prompts for work?** give it the job and the finish line.](https://dusk.bot/guides/chatgpt-prompts)
+- [**what are the best chatgpt prompts for work?** a due date nobody agreed to stays blank.](https://dusk.bot/guides/chatgpt-prompts)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

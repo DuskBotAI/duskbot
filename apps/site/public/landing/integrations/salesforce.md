@@ -164,7 +164,7 @@ use the exact search and get actions listed above.
 ## read next
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**find open hubspot deals nobody has updated in two weeks** take a specific question to pipeline review.](https://dusk.bot/routines/hubspot-stale-deals)
+- [**how do i find hubspot deals nobody has updated in two weeks?** take a specific question to pipeline review.](https://dusk.bot/routines/hubspot-stale-deals)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
 - [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)

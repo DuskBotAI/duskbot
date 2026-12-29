@@ -45,8 +45,6 @@ expect fewer messages when codex traces a bug across a project. small edits can 
 
 before upgrading for more messages, type `/model` in the codex cli and try luna. at the low end of both ranges, openai estimates about 19.4 times as many messages on luna as on astra. [1]
 
-see also: [install codex cli](https://dusk.bot/guides/install-codex-cli)
-
 ## codex cost calculator: api vs chatgpt plus and pro
 
 | model | one hour by api | your month by api | next to a plan |

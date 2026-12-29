@@ -70,7 +70,7 @@ claude pro costs $20 a month. our example coding session costs $1.16 an hour on 
 
 our [cost calculator](https://dusk.bot/ai-plans/api-or-plan) assumes the model reads most of the input from cache. enter your own token counts to compare. pro doesn't guarantee a fixed number of coding hours. [3]
 
-see also: [claude code with openrouter](https://dusk.bot/guides/claude-code-openrouter), [claude code router](https://dusk.bot/guides/claude-code-router)
+see also: [claude code router](https://dusk.bot/guides/claude-code-router)
 
 ## how do i cap what a bot spends on openrouter?
 

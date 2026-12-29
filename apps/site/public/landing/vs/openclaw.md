@@ -77,8 +77,6 @@ a workspace alone doesn’t keep an agent inside that folder. openclaw leaves sa
 
 in dusk bot, use separate bots for home and work. different threads with the same bot share its job and memory. [6] keep client details out of **settings → about me**. every bot sees what you put there. [21]
 
-see also: [openclaw sandbox](https://dusk.bot/guides/openclaw-sandbox)
-
 ## what can i bring over from openclaw?
 
 **you can keep the same telegram or discord bot.** anyone you’ve already let in can still talk to it. [18]
@@ -168,10 +166,10 @@ yes, if the bots run elsewhere. openclaw’s phone apps need a gateway running o
 ## read next
 
 - [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+- [**is openclaw sandboxed by default?** a chat reply can hide a missing sandbox image.](https://dusk.bot/guides/openclaw-sandbox)
 - [**how do i connect gmail to openclaw?** let the reader read. you press send.](https://dusk.bot/guides/openclaw-gmail)
 - [**should i install the openclaw macos app or use terminal?** your mac can run it without the app.](https://dusk.bot/guides/openclaw-macos-app)
 - [**how do i use openclaw mcp as a client or a server?** test the connection without sending a message.](https://dusk.bot/guides/openclaw-mcp)
 - [**how do i get started with openclaw?** a note to summarize, no files to open.](https://dusk.bot/guides/openclaw-tutorial)
-- [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

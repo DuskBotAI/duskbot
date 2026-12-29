@@ -22,8 +22,6 @@ for the first week, choose only **Device control** and turn on **Read-only** for
 | http webhook [7] [8] | another service sends `POST /hooks/agent` | set a dedicated `hooks.token` and restrict `hooks.allowedAgentIds` | match the `runId` to `hook agent run completed` in the log |
 | internal gateway hook [9] | an openclaw event such as `message:received` | review the code before enabling it in `hooks.internal`. it runs without a sandbox | look for the change the code should make. `ready` alone can't tell you if it ran |
 
-see also: [openclaw heartbeat](https://dusk.bot/guides/openclaw-heartbeat)
-
 ## which home assistant url should i copy?
 
 **use the main address ending in `/api/mcp` for read-only access.** home assistant added mcp in 2025.2. these steps follow its 2026.12.3 menus. [1]
@@ -191,11 +189,11 @@ look at the light first. openclaw reports the failed call and doesn't repeat it 
 
 ## read next
 
+- [**what happened to openclaw heartbeat?** a quiet run can still cost tokens.](https://dusk.bot/guides/openclaw-heartbeat)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 - [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
 - [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
-- [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

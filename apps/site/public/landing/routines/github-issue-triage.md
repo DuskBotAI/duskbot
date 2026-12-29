@@ -73,8 +73,6 @@ thanks, espen. if you start the app with preview closed and change the theme, do
 - **the wrong project appears.** compare the owner and repository with a known issue link. test that issue before resuming.
 - **a related report is missing.** try opening it with the connected account. ask whether the search failed or found no match.
 
-see also: [bug triage](https://dusk.bot/use-cases/bug-triage)
-
 ## how can i tell if two github issues are duplicates?
 
 **repeat the same steps on the same app version and compare the results.** to find earlier reports for #42, try `repo:inkdesk/editor is:issue theme closed` in github search. [9] then change the theme twice, once with preview open and once with it closed.
@@ -86,6 +84,8 @@ see also: [bug triage](https://dusk.bot/use-cases/bug-triage)
 | neither window closes | ask for the version, operating system and steps from launch. |
 
 the read-only [github connector](https://dusk.bot/integrations/github) can’t close either issue. [2] the maintainer decides whether to close one. a [product manager](https://dusk.bot/for/product-managers) can use the confirmed impact to set priority.
+
+see also: [bug triage](https://dusk.bot/use-cases/bug-triage)
 
 ## how do i add a label without removing the others?
 
@@ -141,7 +141,7 @@ open the routine in the bot’s side panel for [run history](https://dusk.bot/sc
 
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
 - [**how do i search github issues and pull requests with ai?** from a bug report to the proposed fix.](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
-- [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
+- [**how do i get reminders for github pull requests waiting on me?** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
 - [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)

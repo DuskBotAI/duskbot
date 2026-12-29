@@ -55,7 +55,7 @@ receipts · 9
 review · a new address asked for the quote. i can’t tell if it’s rohan.
 ```
 
-see also: [ecommerce](https://dusk.bot/for/ecommerce), [openclaw and gmail](https://dusk.bot/guides/openclaw-gmail), [create an email draft in outlook](https://dusk.bot/integrations/outlook/create-email-draft)
+see also: [openclaw and gmail](https://dusk.bot/guides/openclaw-gmail), [create an email draft in outlook](https://dusk.bot/integrations/outlook/create-email-draft)
 
 ![A dusk bot chat where a bot called Echo sums up five new emails, says two need a reply, and lists all five in a table by priority, sender and subject.](https://dusk.bot/art/shots/inbox.webp?v=036f12df)
 
@@ -137,6 +137,6 @@ give the bot a specific correction in your own chat. try “skip the greeting on
 - [**can ai draft gmail replies without sending them?** one draft per unanswered thread.](https://dusk.bot/integrations/gmail/create-email-draft)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**which ai executive assistant is best for my workday?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

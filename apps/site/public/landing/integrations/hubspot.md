@@ -74,7 +74,7 @@ every friday at 3, review handover notes i added to this chat during the week. f
 
 fridays at 15:00 · your reviewed handover text saved to the chosen company records
 
-see also: [crm updates](https://dusk.bot/use-cases/crm-updates), [hubspot stale deals](https://dusk.bot/routines/hubspot-stale-deals)
+see also: [crm updates](https://dusk.bot/use-cases/crm-updates), [whatsapp](https://dusk.bot/integrations/whatsapp), [hubspot stale deals](https://dusk.bot/routines/hubspot-stale-deals)
 
 ## what it asks you first
 

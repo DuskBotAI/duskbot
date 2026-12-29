@@ -130,7 +130,7 @@ have the bot list the real tabs before choosing the destination.
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**how do i use ai to prepare an expense report?** two slips can still mean one train fare.](https://dusk.bot/use-cases/expense-reports)
-- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
+- [**how do i track supplier prices when the pack size changes?** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 

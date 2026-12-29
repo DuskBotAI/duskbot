@@ -171,7 +171,7 @@ on windows and linux AppImage, choose **Settings → Updates → Check for Updat
 ## read next
 
 - [**what's the best ai assistant for windows?** which apps do the clicking for you.](https://dusk.bot/guides/ai-assistant-for-windows)
-- [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
+- [**how do i use claude cowork on windows or linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 - [**what's the difference between grok bot and grok?** grok bot can sign in and fetch the invoice.](https://dusk.bot/vs/grok-bot-vs-grok)

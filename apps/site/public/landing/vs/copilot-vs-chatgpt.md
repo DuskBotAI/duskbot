@@ -1,16 +1,16 @@
 ---
-title: "Microsoft Copilot vs ChatGPT for work and personal files"
-description: "Choose by where your files live. See which Copilot can search work email, when ChatGPT can read OneDrive files and where GitHub Copilot fits."
+title: "Microsoft Copilot vs ChatGPT for Word, email and files"
+description: "Choose between Copilot and ChatGPT for a proposal that changed by email. Compare personal OneDrive, work files, Slack and Google Drive access."
 url: https://dusk.bot/vs/copilot-vs-chatgpt
 ---
 
-# microsoft copilot vs chatgpt
+# copilot vs chatgpt for work and personal files
 
-pick microsoft copilot for personal onedrive files or the microsoft 365 copilot add-on for decisions buried in outlook and teams. [1] [2]
+choose microsoft 365 copilot with the work add-on if you need to find decisions in outlook or teams. [2] [5]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/vs/copilot-vs-chatgpt#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 30 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/vs/copilot-vs-chatgpt#how-made)
 
-pick chatgpt for writing and research with pdfs, google drive folders or slack channels in one project. [3] github copilot is a separate assistant for writing and reviewing code. [12]
+choose chatgpt if your research spans uploaded pdfs, google drive folders and slack channels in one project. [3] for personal onedrive files, microsoft copilot has the edge. chatgpt's sharepoint app can't open them. [1] [4]
 
 ## the short version
 
@@ -22,7 +22,7 @@ pick chatgpt for writing and research with pdfs, google drive folders or slack c
 ### pick chatgpt if
 
 - you want to set a different writing style for each project without changing how chatgpt writes everywhere else. [3]
-- you want to turn a spreadsheet into a chart on the free plan, which allows three file uploads a day. [15] [16]
+- you want a chart from one spreadsheet. chatgpt free allows three file uploads a day, sometimes fewer at peak times. [15] [16]
 
 ## which assistant can use your files?
 
@@ -40,7 +40,7 @@ start with where your files live. if the document and the conversation disagree,
 | can you see web sources? [19] [20] | yes, a sources button under answers that used the web | yes, search answers can carry citations and a sources list |
 | where answers go wrong [14] [21] | can misstate what even good web sources say | can sound confident when wrong, and can make up quotes or citations |
 
-see also: [copilot for powerpoint](https://dusk.bot/guides/copilot-for-powerpoint), [does copilot use chatgpt?](https://dusk.bot/guides/does-copilot-use-chatgpt), [github copilot vs microsoft copilot](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot), [cancel copilot](https://dusk.bot/guides/cancel-copilot-subscription), [claude vs copilot](https://dusk.bot/vs/claude-vs-copilot)
+see also: [copilot for powerpoint](https://dusk.bot/guides/copilot-for-powerpoint), [github copilot vs microsoft copilot](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot), [cancel copilot](https://dusk.bot/guides/cancel-copilot-subscription)
 
 ## which copilot do i have?
 
@@ -50,17 +50,35 @@ microsoft copilot shows **personal** or **work** beside your profile. [18] at wo
 - **m365 copilot (basic)** adds help inside word and excel. chat can use an open email in outlook, but you still have to find the message. [2]
 - **m365 copilot (premium)** includes the add-on. with work iq on, copilot can find emails and meeting notes you already have permission to read. [5] [6]
 
-## what if i use word but keep my notes somewhere else?
+if you buy licenses for a team, see which microsoft 365 plans qualify for the copilot add-on.
 
-choose the assistant that can find the latest change.
+see also: [claude vs copilot](https://dusk.bot/vs/claude-vs-copilot)
 
-say the proposal in word promises delivery on friday. the client moved it to monday in an email. give either assistant the proposal alone and friday still looks right.
+## which assistant can find the change i need to make in word?
 
-with the work add-on, copilot in word can use an outlook message while you draft. [7] ask for a link so you can read the original before you promise anything.
+use copilot if the change came by outlook. use a chatgpt project if your team agreed to it in slack and keeps the draft in google drive. [7] [3]
 
-if your team makes decisions in slack, a chatgpt project can keep the channel alongside your draft. [3] you can link a google drive folder, too. chatgpt can search that folder when you ask, though it won't sync the contents in advance. [3]
+say you're revising a proposal. both design approval and delivery fall on friday. the client moved delivery to monday. a search for **friday** finds two lines, but only one should change.
 
-for a rewrite that needs only the paragraph in front of you, either works. chatgpt can edit selected text inside word. at work, your administrator has to allow the add-in. [8]
+**in word with the copilot add-on**, open the proposal. type `/` in copilot chat, start typing the email subject and select the client's message. [7] if you don't remember the subject, ask copilot chat to find the email with work iq on. [5]
+
+**in a private chatgpt project**, choose **add sources** and select **slack**. connect the app if asked. paste the channel link and select **add**. repeat with **google drive** and the proposal link. [3] ask chatgpt to search the folder if you linked one. drive doesn't sync in advance inside a project. [3]
+
+**ask either assistant**
+
+list each deadline in the proposal. next to each one, quote the sentence from the client that changed it. flag any deadline the client didn't mention. show me the smallest edit you would make. leave the file alone.
+
+open the message yourself. if the client only mentions monday without naming a deadline, ask which one moved.
+
+for a simple rewrite, skip the connections. select the paragraph in word and paste the client's instruction into the chatgpt sidebar if you're allowed to share it. your administrator has to allow the add-in at work. [8]
+
+**which friday moves to monday?**
+
+1. **proposal** design approval and delivery both fall on friday.
+2. **client's change** the client moves delivery to monday.
+3. **revised schedule** approval stays on friday. delivery moves to monday.
+
+if both dates move, reject the edit. the proposal still needs a friday approval.
 
 ## can chatgpt read onedrive and sharepoint without an upload?
 
@@ -68,15 +86,38 @@ yes for supported work or school accounts. openai's sharepoint app can find file
 
 your personal onedrive is the exception. the sharepoint app won't connect to it. [4] for an occasional question, you can still attach a copy in chatgpt. [16] if you go back to the same files every week, i'd use microsoft copilot with that personal account. [1]
 
+**what if chatgpt finds the right filename but can't read it?**
+
+open the file with the same microsoft account first. start a fresh chat with sharepoint available. paste the link to the file itself and ask chatgpt to read it through sharepoint. microsoft permissions and your workspace's restrictions still apply. [4]
+
+**did chatgpt find the revision you saved?**
+
+**delivery on monday**
+
+- open the linked document
+- compare the delivery line with the reply
+
+**delivery on friday**
+
+- look for an older upload
+- ask for the line from the current file
+
+**only a filename**
+
+- hold the edit
+- confirm the account can open the file
+
+after you save the new date, ask for the delivery line. chatgpt can find a filename in sharepoint and still fail to read the text. [4]
+
 ## is copilot the same as chatgpt?
 
-no. the assistants share some openai models. microsoft lists gpt-6.2 sol in copilot cowork and openai lists it in chatgpt. [9] [10] microsoft also uses its own models and those of other developers. [14]
+no. [copilot and chatgpt share some openai models](https://dusk.bot/guides/does-copilot-use-chatgpt). microsoft lists gpt-6.2 sol in copilot cowork and openai lists it in chatgpt. [9] [10] microsoft also uses its own models and those of other developers. [14]
 
 choosing the same model won't give the assistants the same files. with work iq off, copilot skips the search across your work email and files. [5] in chatgpt, each connected app can only use the access your account and workspace allow. [17]
 
 ## how we checked
 
-we read the guides from microsoft, github and openai on 28 december 2026. we compared what each account can find on its own, what you have to attach and where you can edit the result.
+we read the guides from microsoft, github and openai on 30 december 2026. we compared what each account can find on its own, what you have to attach and where you can edit the result.
 
 ## questions
 
@@ -100,17 +141,17 @@ microsoft doesn't train its foundation models on copilot chat prompts, attachmen
 
 ## sources
 
-1. [microsoft support on personal and work accounts in copilot chat](https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-microsoft-365-copilot-chat), checked 28 december 2026
-2. [microsoft learn on what each copilot license includes](https://learn.microsoft.com/en-us/copilot/plan/copilot-overview), checked 28 december 2026
+1. [microsoft support on personal and work accounts in copilot chat](https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-microsoft-365-copilot-chat), checked 30 december 2026
+2. [microsoft learn on what each copilot license includes](https://learn.microsoft.com/en-us/copilot/plan/copilot-overview), checked 30 december 2026
 3. [openai on projects in chatgpt](https://help.openai.com/en/articles/10169521-projects-in-chatgpt), checked 28 december 2026
-4. [openai on sharepoint and onedrive access in chatgpt](https://help.openai.com/en/articles/12143177-sharepoint-app-and-setup-in-chatgpt), checked 28 december 2026
-5. [microsoft support on work iq and file permissions](https://support.microsoft.com/en-us/microsoft-365-copilot/what-information-does-copilot-use-to-answer-my-prompt), checked 28 december 2026
-6. [microsoft support on finding your copilot license](https://support.microsoft.com/en-us/microsoft-365-copilot/what-copilot-license-do-i-have), checked 28 december 2026
-7. [microsoft support on copilot in word](https://support.microsoft.com/en-us/word/welcome-to-copilot-in-word), checked 28 december 2026
-8. [openai on chatgpt for word](https://help.openai.com/en/articles/20001526-chatgpt-for-word), checked 28 december 2026
-9. [microsoft learn on model choices in copilot cowork](https://learn.microsoft.com/en-us/copilot/cowork/cowork-models), checked 28 december 2026
+4. [openai on sharepoint and onedrive access in chatgpt](https://help.openai.com/en/articles/12143177-sharepoint-app-and-setup-in-chatgpt), checked 30 december 2026
+5. [microsoft support on work iq and file permissions](https://support.microsoft.com/en-us/microsoft-365-copilot/what-information-does-copilot-use-to-answer-my-prompt), checked 30 december 2026
+6. [microsoft support on finding your copilot license](https://support.microsoft.com/en-us/microsoft-365-copilot/what-copilot-license-do-i-have), checked 30 december 2026
+7. [microsoft support on copilot in word](https://support.microsoft.com/en-us/word/welcome-to-copilot-in-word), checked 30 december 2026
+8. [openai on chatgpt for word](https://help.openai.com/en/articles/20001526-chatgpt-for-word), checked 30 december 2026
+9. [microsoft learn on model choices in copilot cowork](https://learn.microsoft.com/en-us/copilot/cowork/cowork-models), checked 30 december 2026
 10. [openai on model choices in chatgpt](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 28 december 2026
-11. [microsoft support on data protection in copilot chat at work or school](https://support.microsoft.com/en-us/privacy/data-protection-when-using-microsoft-365-copilot-chat-for-work-or-school), checked 28 december 2026
+11. [microsoft support on data protection in copilot chat at work or school](https://support.microsoft.com/en-us/privacy/data-protection-when-using-microsoft-365-copilot-chat-for-work-or-school), checked 30 december 2026
 12. [github on code suggestions and reviews in github copilot](https://docs.github.com/en/copilot/get-started/what-is-github-copilot), checked 28 december 2026
 13. [openai on using codex in chatgpt](https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt), checked 28 december 2026
 14. [microsoft: copilot transparency note](https://support.microsoft.com/en-us/privacy/microsoft-copilot/transparency-note), checked 28 december 2026

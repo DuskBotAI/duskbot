@@ -6,11 +6,11 @@ url: https://dusk.bot/vs/claude-vs-chatgpt
 
 # claude vs chatgpt: which should you use?
 
-pick claude if you write reports from a stack of documents. pick chatgpt if you need original illustrations or want to share a whole project with a coauthor. [7] [2]
+choose claude for a long report when you want an explanation beside each edit. [5]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/vs/claude-vs-chatgpt#how-made) · [Deutsch](https://dusk.bot/de/claude-oder-chatgpt) · [Português](https://dusk.bot/pt-br/claude-ou-chatgpt)
+by [the dusk bot team](https://dusk.bot/about) · edited 30 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/vs/claude-vs-chatgpt#how-made) · [Deutsch](https://dusk.bot/de/claude-oder-chatgpt) · [Português](https://dusk.bot/pt-br/claude-ou-chatgpt)
 
-both have a free plan, and claude pro and chatgpt plus each cost $20 a month. [15] [23] claude free holds up to five projects. [1] chatgpt free sets no project cap, but each holds only five files. [2]
+choose chatgpt for original illustrations or a project you can share with a coauthor on the free plan. [7] [2] both offer free plans. claude pro and chatgpt plus each cost $20 a month in the us. [15] [23] claude free holds up to five projects. [1] chatgpt free has no project cap but limits each to five files. [2]
 
 ## the short version
 
@@ -22,7 +22,7 @@ both have a free plan, and claude pro and chatgpt plus each cost $20 a month. [1
 
 ### pick chatgpt if
 
-- your interviews are still audio recordings. eligible paid plans can transcribe them, up to 6 minutes each in an ordinary chat. [4]
+- your interviews are audio recordings. on eligible paid plans, instant can transcribe up to 6 minutes per recording. [4]
 - you want an editor to try a different opening in a copy of your chat while you keep the original. [2]
 - you want to touch up a photo, even on the free plan. [7]
 
@@ -37,7 +37,7 @@ both can talk to you, remember details and search the web. if you need realistic
 | share a whole project [1] [2] | only classic projects on team and enterprise | yes, even on the free plan, with up to 5 collaborators. everyone in the project can see its chats and files |
 | edit a passage [5] [6] | tag claude in a comment in claude docs to get an edit and an explanation | select the passage in a writing block on the web and ask for changes |
 | make images [8] [7] | charts and diagrams, including interactive ones. no photos or illustrations | create and edit images on every plan, with usage limits |
-| analyze recordings [3] [4] | claude chat lists no support for audio or video uploads | audio transcription on eligible paid plans, up to 6 minutes per recording in an ordinary chat. video analysis needs plus or higher |
+| analyze recordings [3] [4] | claude chat lists no support for audio or video uploads | up to 6 minutes per recording on instant in eligible paid chats. video analysis needs plus or higher and a supported model |
 | generate video footage [9] [10] [7] | no realistic footage. claude motion exports animations on team and enterprise | no, openai closed its sora video app in april 2026. chatgpt images can make looping gifs |
 | talk out loud [24] [25] | yes, spoken conversations on phone, desktop and web, all plans | yes, live voice on web, desktop and phone, free plan included |
 | search the web [26] [27] | yes, searches the live web when it helps, free plan included | yes, on every plan and even when signed out |
@@ -51,13 +51,22 @@ see also: [perplexity vs chatgpt](https://dusk.bot/vs/perplexity-vs-chatgpt)
 
 ## is claude better than chatgpt for writing?
 
-i'd pick claude for a report that needs several rounds of edits. in claude docs, tag claude in a comment on a sentence you want to tighten. claude edits the sentence and explains the change in the same thread. [5]
+**i'd pick claude for a report that needs several rounds of edits.** in claude docs, tag claude in a comment on a sentence you want to tighten. claude edits the sentence and explains the change in the same thread. [5]
 
-for a quick email, i'd use chatgpt. you can fix a line yourself in a writing block, then ask for a shorter draft. chatgpt can work from your edit. [6]
+for a [quick email](https://dusk.bot/guides/chatgpt-email), i'd use chatgpt. you can fix a line yourself in a writing block, then ask for a shorter draft. chatgpt can work from your edit. [6]
 
 to find out which sounds more like you, give both the same rough paragraph and a sample of your writing. ask each to shorten the paragraph. keep the draft that preserves your meaning and leaves you fewer phrases to put back in your own words.
 
-suppose your notes say the board discussed a hiring freeze. if the shorter draft says the board approved it, the edit changed the story.
+try these sample meeting notes. in claude docs, tag claude in a comment. in chatgpt, ask for a writing block. [5] [6]
+
+```
+turn these notes into a one-sentence update for staff.
+keep the decision, the exception and the next step.
+board discussed a hiring freeze. vote next friday.
+already signed offers would be exempt.
+```
+
+a good edit says the board will vote next friday on a hiring freeze that would exclude signed offers. a draft announcing a freeze changes the story. a draft promising to honor every offer goes further than the notes.
 
 both can invent quotes. [29] [30] before you publish an interview, find each quote in the original transcript.
 
@@ -65,11 +74,49 @@ see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
 
 ## which is better for research with lots of pdfs?
 
-choose claude for a collection of short papers. keep them together in a classic project, if your account still has them: some pro, max and ultra accounts are moving to a new version with different limits. once the collection gets too big for a single chat, paid plans search it for relevant passages. [1]
+**choose claude for a stack of short papers you want to read today.** for example, you can attach six small pdfs to one claude chat. the limit is 20 files per chat. [3] chatgpt free allows three uploads a day. openai can lower that limit at busy times. [4]
 
-if the evidence is in a chart, the length of the pdf matters. claude reads charts in pdfs up to 100 pages long. in longer pdfs, claude reads only the text. [3] give claude the chart as a separate image.
+for a longer project, claude free lets you start up to five projects. [1] the classic version can keep up to 2,000 files in their original format, subject to size and content limits. [3] some paid accounts have a new version with different limits. paid plans can search large collections for relevant passages. [1]
+
+**if the evidence is in a chart, the length of the pdf matters.** claude reads charts in pdfs of up to 100 pages. from 101 to 1,000 pages it reads only text. it won't take a pdf over 1,000 pages. [3]
 
 in chatgpt, attach the pdf directly to the chat when you need a chart. if you save the same pdf as a project file, chatgpt can miss the images inside. [4]
+
+**how to read a chart on page 12 of a 120-page pdf**
+
+1. **check the whole file** claude reads it as text, even though the chart is near the front.
+2. **send the chart** include the axis labels, legend and any footnotes in the image.
+3. **verify one value** ask for the units and one data point. compare with the original.
+
+the 100-page cutoff applies to the whole pdf in claude. in chatgpt you can attach the pdf to the chat directly. [3] [4]
+
+## can i share a draft without sharing my research?
+
+**yes. share one claude doc or one chat from a private chatgpt project.** suppose an editor needs to review your article. your interview transcripts include private phone numbers. keep the raw notes out of the draft and the conversation you share.
+
+- **claude docs** lets you choose who can view, comment or edit. free accounts can't send email invitations. people who open a link without signing in won't see comments or charts. [5]
+- **chatgpt** can share one chat by link. anyone with the link can see that conversation. they don't get access to the project's other chats or files. [2]
+
+if your editor needs to work from the transcripts, make a new project with redacted copies. in a shared chatgpt project, every member can download the files. members can branch a chat to try a new opening without changing the original. [2]
+
+**what should the editor see?**
+
+**the article**
+
+- send the draft alone
+- remove private details first
+
+**how you wrote it**
+
+- share one chat
+- read the entire thread before sharing
+
+**private notes**
+
+- keep them outside shared projects
+- give editors redacted copies
+
+a link to one chat in a private chatgpt project shows less than a project invitation. [2]
 
 ## what happens to your chats by default?
 
@@ -83,13 +130,13 @@ both companies can still use flagged chats to improve safety systems. [17] [14] 
 
 ## when is it worth paying?
 
-if you only need more files in a chatgpt project, [chatgpt go](https://dusk.bot/ai-plans/chatgpt) is enough. go and plus both allow 25 files per project. [2]
+**if you only need more files in a chatgpt project, [chatgpt go](https://dusk.bot/ai-plans/chatgpt) is enough.** go costs $8 a month in the us. [16] go and plus both allow 25 files per project. [2]
 
-[claude pro](https://dusk.bot/ai-plans/claude) makes sense if you need claude code or recurring tasks. [15] [19] a long coding session eats into the allowance you have left for writing. [32] compare [claude pro and chatgpt plus](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus) if you use both chat and coding tools every day.
+[claude pro](https://dusk.bot/ai-plans/claude) makes sense if you need claude code or [scheduled reports](https://dusk.bot/guides/claude-scheduled-tasks) from files in your account. [15] [19] a long coding session eats into the allowance you have left for writing. [32] compare [claude pro and chatgpt plus](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus) if you use both chat and coding tools every day.
 
 ## how we checked
 
-we read anthropic's and openai's product, pricing and help pages on 28 december 2026. we based the writing picks on what you can bring into a draft, how you can revise it and who can work on it with you.
+we read anthropic's and openai's product, pricing and help pages on 30 december 2026. we based the writing picks on what you can bring into a draft, how you can revise it and who can work on it with you.
 
 ## questions
 
@@ -115,24 +162,24 @@ for a coding agent on a free plan, start with codex. chatgpt includes limited co
 2. [openai on project limits and collaboration](https://help.openai.com/en/articles/10169521-projects-in-chatgpt), checked 28 december 2026
 3. [claude file types, project capacity and pdf limits](https://support.claude.com/en/articles/8241126-upload-files-to-claude), checked 28 december 2026
 4. [chatgpt file uploads, recordings and pdfs](https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt), checked 28 december 2026
-5. [anthropic on editing and comments in claude docs](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs), checked 28 december 2026
-6. [openai on editing drafts in writing blocks](https://help.openai.com/en/articles/20001246-working-with-writing-blocks-and-code-blocks-in-chatgpt), checked 28 december 2026
+5. [anthropic on editing and comments in claude docs](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs), checked 30 december 2026
+6. [openai on editing drafts in writing blocks](https://help.openai.com/en/articles/20001246-working-with-writing-blocks-and-code-blocks-in-chatgpt), checked 30 december 2026
 7. [chatgpt images and animated gifs](https://help.openai.com/en/articles/11084440-images-in-chatgpt), checked 28 december 2026
-8. [anthropic on the images claude can make](https://support.claude.com/en/articles/9002504-can-claude-produce-images), checked 28 december 2026
-9. [anthropic on claude motion and video exports](https://support.claude.com/en/articles/17454997-get-started-with-claude-motion), checked 28 december 2026
-10. [openai on closing sora](https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation), checked 28 december 2026
+8. [anthropic on the images claude can make](https://support.claude.com/en/articles/9002504-can-claude-produce-images), checked 30 december 2026
+9. [anthropic on claude motion and video exports](https://support.claude.com/en/articles/17454997-get-started-with-claude-motion), checked 30 december 2026
+10. [openai on closing sora](https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation), checked 30 december 2026
 11. [anthropic on memory and past chats](https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context), checked 28 december 2026
 12. [openai on chatgpt memory](https://help.openai.com/en/articles/8590148-memory-in-chatgpt), checked 28 december 2026
-13. [anthropic on the training choice at signup](https://www.anthropic.com/news/updates-to-our-consumer-terms), checked 28 december 2026
+13. [anthropic on the training choice at signup](https://www.anthropic.com/news/updates-to-our-consumer-terms), checked 30 december 2026
 14. [openai on training, history and temporary chats](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt), checked 28 december 2026
 15. [claude plans and pricing](https://claude.com/pricing), checked 28 december 2026
-16. [openai on us prices for go and plus](https://openai.com/index/introducing-chatgpt-go/), checked 28 december 2026
-17. [anthropic on the model improvement setting](https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings), checked 28 december 2026
-18. [openai on image generation and video analysis](https://help.openai.com/en/articles/9260256-chatgpt-capabilities-overview), checked 28 december 2026
+16. [openai on us prices for go and plus](https://openai.com/index/introducing-chatgpt-go/), checked 30 december 2026
+17. [anthropic on the model improvement setting](https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings), checked 30 december 2026
+18. [openai on image generation and video analysis](https://help.openai.com/en/articles/9260256-chatgpt-capabilities-overview), checked 30 december 2026
 19. [anthropic on scheduling tasks with files](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork), checked 28 december 2026
 20. [openai on scheduled tasks and project files](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt), checked 28 december 2026
-21. [openai on approvals in chatgpt voice](https://help.openai.com/en/articles/20001274-chatgpt-voice), checked 28 december 2026
-22. [anthropic on keeping claude free of ads](https://www.anthropic.com/news/claude-is-a-space-to-think), checked 28 december 2026
+21. [openai on approvals in chatgpt voice](https://help.openai.com/en/articles/20001274-chatgpt-voice), checked 30 december 2026
+22. [anthropic on keeping claude free of ads](https://www.anthropic.com/news/claude-is-a-space-to-think), checked 30 december 2026
 23. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
 24. [claude help: voice mode](https://support.claude.com/en/articles/11101966-use-voice-mode), checked 28 december 2026
 25. [chatgpt help: release notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes), checked 28 december 2026

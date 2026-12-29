@@ -1,59 +1,101 @@
 ---
-title: "What is agent memory, and how do you correct it?"
-description: "Learn which facts an AI agent should carry into a new chat, when a note needs an end date, and where to correct a stale preference in dusk bot."
+title: "What is agent memory? How to fix a stale AI preference"
+description: "Compare what an AI agent remembers in one chat and across chats. Find a stale note, correct it and see whether the next packing list changes."
 url: https://dusk.bot/glossary/agent-memory
 ---
 
 # what is agent memory?
 
-**agent memory is information an ai keeps for later tasks, even after you start a new conversation.**
+**agent memory is information an ai agent keeps from earlier interactions to use later.**
 
-by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · [how we made this](https://dusk.bot/glossary/agent-memory#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 30 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/glossary/agent-memory#how-made)
 
-a packing preference can save you from repeating yourself on every trip. a detail from a single journey can also become a bad habit if the agent treats it as permanent.
+short-term memory follows the current conversation, while long-term memory can carry your preferences into a new chat. [3] a fact can be true for one trip and wrong for the next.
 
 ## in one line
 
-agent memory carries selected facts or preferences from an earlier exchange into a later one.
+a saved preference lets an agent apply a decision you made earlier to a new task.
 
 ## an example
 
-**daphne usually packs walking shoes but needs dress shoes for a wedding trip.** imagine her next packing list includes dress shoes for a muddy campsite. the agent remembered a true detail and used it in the wrong place. a better note ties the shoes to the wedding and expires after the trip.
+**daphne usually packs walking shoes.** in this example, she needs dress shoes for a wedding. a week later, dress shoes turn up on a packing list for a muddy campsite.
 
-see also: [what is an ai agent](https://dusk.bot/guides/what-is-an-ai-agent)
+the agent got the shoes right and the occasion wrong. daphne needs a way to keep her usual preference while putting an end date on the exception.
 
-## separate a habit from an exception
+## what should an ai agent remember between chats?
 
-**ask whether the detail will still help on an ordinary day next month.** a preference for a short packing list probably will. the dress code for a particular dinner belongs with that dinner.
+**save a detail if you’d still want it on an ordinary trip next month.** short lists might be a lasting preference. a dress code belongs with the invitation.
 
-to test the distinction, start a fresh chat and ask for a campsite list. if the dress shoes turn up, inspect the saved preference.
+| what you tell the agent | where it belongs | what to do next time |
+| --- | --- | --- |
+| keep my packing lists short | a lasting preference | reuse it for another trip |
+| take dress shoes to the wedding | a note that ends with this trip | leave them off the camping list |
+| the campsite is muddy today | the current request | look up conditions again before you pack |
+| i’m borrowing a tent | the plan for this trip | confirm you’ll have a tent before leaving it off a future list |
 
-## where dusk bot keeps the note
+if you need a single packing list, put everything in the request. setting up [an agent](https://dusk.bot/guides/what-is-an-ai-agent) for that alone is more work than it saves.
 
-**open the bot's memory settings to read or edit its notes.** each bot has its own memory. its threads share that memory, and a note can have an end date. [1] [2]
+see also: [openclaw memory](https://dusk.bot/guides/openclaw-memory)
 
-a bot can pick up facts from your own messages. look in settings under about me for facts added by your bots. every bot gets the about me details, so reserve that space for preferences that travel well. [1]
+## where can i find and correct a saved preference?
 
-## when a saved note is the wrong tool
+**start in the bot’s settings under Memory.** in dusk bot, the desktop app we make, each bot has its own notes. the same notes apply across that bot’s threads. [1] [2]
 
-**keep a one-off detail in the task if it would confuse the next one.** dusk bot is more setup than you need for a single packing list. if you already use it and want to stop using saved notes, switch off let this bot use memory. the files stay on disk. turning memory off doesn't erase them. [1]
+1. open **Memory** in the bot’s side panel to see what it just saved. use **Undo** on a recent mistake. [4]
+2. in the bot’s **Memory** settings, edit a lasting preference or add an end date to a temporary note. [1]
+3. look under **Settings** → **About me** → **added by your bots**. a bot can pick up facts from your own messages. every bot gets your **About me** details. [1]
+
+save your time zone there. [1] the bot that drafts your emails has little use for a note about wedding shoes.
+
+**which instruction belongs where?**
+
+- **in the trip request** the campsite gate closes early. put the pass in my day bag.
+- **in the bot’s notes** put anything i need on the trail near the top of my list.
+- **in about me** use short sentences when you write to me.
+
+the bot’s notes carry across its threads. every bot gets the preferences in About me. [1] [2]
+
+## how do i know if the correction worked?
+
+**start a fresh thread with the same bot.** give it a different destination and see what it packs. leave the disputed item out of your question so you don’t put the idea back into the chat.
+
+```
+make me a short packing list for a muddy campsite. i’ll be walking on wet trails. for each item, tell me which detail about this trip or my preferences made you include it.
+```
+
+compare the answer with the notes yourself. the bot can also search past chats by topic. [4] the appearance of dress shoes alone can’t tell you which detail prompted the suggestion.
+
+## does turning off memory delete the files?
+
+**no. the files stay on disk.** to stop the bot using saved notes, turn off **Let this bot use memory**. [1]
+
+memory lives where the bot runs. that can be your computer, your cloud computer or your server. [5] the notes are markdown files. open the bot’s folder under `.duskbot/workspaces/` to edit them in a text editor. old notes move into an archive automatically. [1]
+
+if you ask a bot to forget something, your other bots forget it too. [4] to correct a packing preference for one bot, edit that bot’s note directly. [1]
 
 see also: [ai routine](https://dusk.bot/glossary/ai-routine)
 
 ## questions
 
-### will switching the bot's ai clear its memory?
+### does switching the ai model clear an agent’s memory?
 
-no. the bot keeps its chats, files and memory when you change its model. edit the note itself to correct a mistake. [2]
+in our app, no. when you change a bot’s model, the bot keeps its chats, files and memory. edit the note itself to correct a mistake. [2]
 
 ### does my bot learn preferences from group chat?
 
-dusk bots learn from your own messages to them. they don't learn from group chats. tell the bot directly when a detail should carry forward. [1]
+no. the bots in our app learn from your own messages to them. they don’t learn from group chats. tell the bot directly if a detail should carry forward. [1]
+
+### does a new thread give me a blank slate?
+
+the same bot uses its memory across threads. if you’re starting a new thread to avoid a stale preference, correct the note first. [1] [2]
 
 ## sources
 
 1. [dusk bot docs: memory](https://dusk.bot/docs/memory)
 2. [dusk bot docs: bots and threads](https://dusk.bot/docs/bots)
+3. [langchain on short-term and long-term agent memory](https://docs.langchain.com/oss/python/concepts/memory), checked 30 december 2026
+4. [dusk bot release notes on undo, chat search and forgetting](https://dusk.bot/changelog)
+5. [dusk bot docs: privacy and your data](https://dusk.bot/docs/privacy-and-data)
 
 ## read next
 

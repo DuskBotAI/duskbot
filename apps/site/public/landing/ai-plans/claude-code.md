@@ -28,7 +28,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 on [claude enterprise](https://dusk.bot/ai-plans/claude-team-and-enterprise), the seat fee covers access only. anthropic bills usage separately at api rates. [4]
 
-see also: [claude code on ubuntu](https://dusk.bot/guides/install-claude-code-ubuntu), [lovable vs claude code](https://dusk.bot/vs/lovable-vs-claude-code)
+see also: [lovable vs claude code](https://dusk.bot/vs/lovable-vs-claude-code)
 
 ## claude code cost calculator: api or subscription?
 
@@ -90,7 +90,7 @@ to stay within your plan, turn credits off and decline any offer to switch to ap
 
 in this example, the monthly price of pro ($20) buys 8 full hours on opus or 17 on sonnet. if you code occasionally, [estimate your monthly api bill](https://dusk.bot/ai-plans/api-or-plan) first. choose pro if it covers the same work for less.
 
-see also: [cline vs claude code](https://dusk.bot/vs/cline-vs-claude-code), [replit vs claude code](https://dusk.bot/vs/replit-vs-claude-code), [devin vs claude code](https://dusk.bot/vs/devin-vs-claude-code), [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code)
+see also: [cline vs claude code](https://dusk.bot/vs/cline-vs-claude-code), [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code), [replit vs claude code](https://dusk.bot/vs/replit-vs-claude-code), [devin vs claude code](https://dusk.bot/vs/devin-vs-claude-code)
 
 ## does it cost extra to run two sessions at once?
 

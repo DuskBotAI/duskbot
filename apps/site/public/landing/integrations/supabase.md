@@ -123,7 +123,7 @@ an illustration with made-up names and numbers.
 
 ## read next
 
-- [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
+- [**how can ai tell two similar bug reports apart?** what did the reporter mean by empty?](https://dusk.bot/use-cases/bug-triage)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
 - [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)

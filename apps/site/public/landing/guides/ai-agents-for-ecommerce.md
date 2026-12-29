@@ -27,7 +27,7 @@ we based our picks on the makers' own pages, checked 28 december 2026. these are
 | prediko [10] [11] | planning shopify restocks | below $100,000 in annual sales, $49/month or $42/month on annual plans | forecasting raw materials costs extra |
 | triple whale's moby [12] [13] | pausing ads and adjusting budgets | depends on annual sales and plan | these actions need automate or enterprise. both require 12 months |
 
-see also: [shopify](https://dusk.bot/integrations/shopify)
+see also: [ecommerce](https://dusk.bot/for/ecommerce), [shopify](https://dusk.bot/integrations/shopify)
 
 ## how much does ai support cost for 300 tickets a month?
 

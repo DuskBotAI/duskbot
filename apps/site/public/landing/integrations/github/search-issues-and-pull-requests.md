@@ -56,7 +56,7 @@ repo:larchstone-dev/atlas is:pr is:open "export timeout"
 #52 doesn’t mention scheduled exports. i can’t tell whether it fixes #47.
 ```
 
-see also: [github issue triage](https://dusk.bot/routines/github-issue-triage), [github review reminder](https://dusk.bot/routines/github-pr-review-reminder)
+see also: [github review reminder](https://dusk.bot/routines/github-pr-review-reminder), [github issue triage](https://dusk.bot/routines/github-issue-triage)
 
 ## good jobs for it
 
@@ -136,7 +136,7 @@ yes, with a $12 monthly work license. [4] dusk bot is source-available under the
 ## read next
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
+- [**how can ai tell two similar bug reports apart?** what did the reporter mean by empty?](https://dusk.bot/use-cases/bug-triage)
 - [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
 - [**lovable vs claude code for building an app** one app, one github repository.](https://dusk.bot/vs/lovable-vs-claude-code)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)

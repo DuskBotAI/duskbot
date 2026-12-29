@@ -166,6 +166,6 @@ this is not legal advice.
 - [**what's the best ai app for iphone?** which apps work on the iphone you have.](https://dusk.bot/guides/best-ai-app-for-iphone)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
-- [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
+- [**which ai assistants can i text, and which text me first?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

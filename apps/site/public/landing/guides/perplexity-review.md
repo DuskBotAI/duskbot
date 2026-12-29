@@ -136,7 +136,7 @@ you must be at least 18 and a legal adult where you live. [21]
 - [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
 - [**what are the best notebooklm alternatives?** keep your files local and still get citations.](https://dusk.bot/alternatives/notebooklm)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
-- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**how can recruiters use ai to prepare for interviews?** is there time for the whole interview?](https://dusk.bot/for/recruiters)
 - [**find gmail messages from a half-remembered detail** the message behind the detail you remember.](https://dusk.bot/integrations/gmail/fetch-emails)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

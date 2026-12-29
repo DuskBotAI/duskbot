@@ -56,8 +56,6 @@ your first message starts the five-hour window. open **settings** > **usage** an
 
 claude code draws on the same allowance. [6] a morning of coding can leave less for that report.
 
-see also: [claude cowork alternatives](https://dusk.bot/alternatives/claude-cowork)
-
 ## can cowork cost more than $20 a month on pro?
 
 **yes, if you turn on usage credits.** once you reach a limit, claude can spend those credits at standard api rates. [8]
@@ -134,7 +132,7 @@ $200 a month buys ultra. max costs $100 a month. if you're looking at a $200 ann
 ## read next
 
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
-- [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
+- [**how do i use claude cowork on windows or linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)

@@ -133,7 +133,7 @@ no. meta makes a separate terminal tool called muse code, currently in beta. [25
 
 ## read next
 
-- [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
+- [**when is grok bot worth paying more for than claude pro?** what happens after a payment fails.](https://dusk.bot/vs/grok-bot-vs-claude)
 - [**what can i use instead of claude duet?** the meeting was cancelled at 7:05.](https://dusk.bot/alternatives/claude-duet)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)

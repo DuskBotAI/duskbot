@@ -37,7 +37,7 @@ for code suggestions in your editor, sign in with the github account that has ac
 | what a work license adds [3] [1] | central access controls and policies on business and enterprise | full copilot in office apps with the premium license |
 | data it can use [2] [1] | code, repository history, issues and pull requests | web, files and permitted work data, depending on license |
 
-see also: [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt), [does copilot use chatgpt?](https://dusk.bot/guides/does-copilot-use-chatgpt)
+see also: [does copilot use chatgpt?](https://dusk.bot/guides/does-copilot-use-chatgpt), [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt)
 
 ## why does copilot work in outlook but not in my editor?
 
@@ -56,8 +56,6 @@ first, look beside your profile in the navigation pane. the label says **work or
 both basic licenses let you attach a file or ask about open content in outlook and teams. [1] neither gives chat automatic access to your organization's files through microsoft graph. [1]
 
 with **m365 copilot (premium)**, copilot can find work content automatically, within your permissions. [1] if word itself is missing copilot, compare the microsoft 365 license labels. copilot chat (basic) leaves word out, while m365 copilot (basic) includes limited access. [1]
-
-see also: [claude vs copilot](https://dusk.bot/vs/claude-vs-copilot)
 
 ## is the code tab in microsoft copilot github copilot?
 
@@ -149,10 +147,10 @@ no. only the subscription owner gets the plan's copilot features in word, excel,
 ## read next
 
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
+- [**claude vs copilot for word and excel** copilot can use claude in word and excel.](https://dusk.bot/vs/claude-vs-copilot)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 - [**codex vs cursor: do i need to pay for both?** chatgpt plus covers codex inside cursor.](https://dusk.bot/ai-plans/codex-vs-cursor)
-- [**should i use codex or opencode with chatgpt plus?** switching tools won't reset your limit.](https://dusk.bot/ai-plans/codex-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

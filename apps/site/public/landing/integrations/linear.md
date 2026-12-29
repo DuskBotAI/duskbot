@@ -33,8 +33,6 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [bug triage](https://dusk.bot/use-cases/bug-triage)
-
 ## connect Linear
 
 1. open **Connected apps** in the sidebar.
@@ -47,6 +45,8 @@ see also: [bug triage](https://dusk.bot/use-cases/bug-triage)
 add linear in **connected apps**, sign in through linear and allow your planning bot to use it. name the team and give it a few issues to define the scope.
 
 explain your states instead of asking the bot to guess from their names.
+
+see also: [jira](https://dusk.bot/integrations/jira)
 
 ## routines to copy
 
@@ -155,8 +155,8 @@ look at the description and comments. a label can hide the question that matters
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**how do i triage github issues with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
+- [**how can ai tell two similar bug reports apart?** what did the reporter mean by empty?](https://dusk.bot/use-cases/bug-triage)
 - [**how do i use claude as a google calendar bot?** find 90 minutes without moving a meeting.](https://dusk.bot/integrations/google-calendar)
-- [**a jira bot that shows what changed in your sprint** read the issue history before the verdict.](https://dusk.bot/integrations/jira)
 - [**a todoist bot for deciding what gets tomorrow morning** pick a first task without moving every date.](https://dusk.bot/integrations/todoist)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

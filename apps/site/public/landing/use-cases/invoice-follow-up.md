@@ -157,7 +157,7 @@ compare the amount due with the new charges. the difference could be an earlier 
 - [**how can real estate agents use ai between showings?** see which buyers still need an answer.](https://dusk.bot/for/real-estate-agents)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
-- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
-- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**how can i use an ai agent for shopify order questions?** same order number. different customer.](https://dusk.bot/for/ecommerce)
+- [**how can recruiters use ai to prepare for interviews?** is there time for the whole interview?](https://dusk.bot/for/recruiters)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

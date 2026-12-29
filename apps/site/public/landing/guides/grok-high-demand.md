@@ -49,6 +49,8 @@ for a breakdown of what used your allowance, see [grok’s weekly limits](https:
 
 grok rounds the countdown up to whole days. [6] “it resets in 1 day” can mean less than 24 hours remain. [6] use the date and time in **usage** to decide when to return. [4]
 
+see also: [claude usage limits](https://dusk.bot/ai-plans/claude-limits)
+
 ## will paying for grok stop the high demand error?
 
 **ultra is the only personal plan that lists priority access at peak times.** [7] the [pricing table](https://grok.com/pricing) gives no plan a maximum wait or a guarantee that every request will go through. [7]
@@ -59,7 +61,7 @@ grok rounds the countdown up to whole days. [6] “it resets in 1 day” can mea
 
 if you regularly run out before your reset, compare [grok’s weekly limits](https://dusk.bot/ai-plans/grok-limits). extra credits pay for usage beyond your included allowance. [6] spacexsi makes no promise that buying credits will get a waiting chat moving. [6] [7]
 
-see also: [is grok free?](https://dusk.bot/guides/is-grok-free), [grok bot pricing](https://dusk.bot/guides/grok-bot-pricing)
+see also: [is grok free?](https://dusk.bot/guides/is-grok-free)
 
 ## where did the 24-hour wait come from?
 
@@ -116,8 +118,8 @@ yes. on 12 june 2026, roboin reported seeing the warning in the android app whil
 - [**what is the grok video limit?** how many clips can you still make this week.](https://dusk.bot/guides/grok-video-limit)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
-- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 - [**what are gemini's usage limits and when do they reset?** find your reset time before buying credits.](https://dusk.bot/ai-plans/gemini-limits)
 - [**how much does grok cost?** when to pay for a year of grok.](https://dusk.bot/ai-plans/grok)
+- [**is supergrok worth it?** your old plan may already cover grok bot.](https://dusk.bot/ai-plans/is-supergrok-worth-it)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -85,8 +85,6 @@ if you use up premium by wednesday, the same work at the same rates would take a
 | [chatgpt plus](https://dusk.bot/ai-plans/chatgpt-limits) | a 5-hour limit and a weekly limit, shared with codex (rolling out) [6] |
 | [gemini on google ai pro](https://dusk.bot/ai-plans/gemini-limits) | Your limit refreshes every 5 hours until you reach your weekly limit. [7] |
 
-see also: [claude alternatives](https://dusk.bot/alternatives/claude)
-
 ## can i keep a bot from using up my grok allowance?
 
 **grok bot has no separate allowance on the x subscription.** if your bot spends the morning researching a report, you'll have less left for chat. [1]
@@ -129,7 +127,7 @@ no. on a self-serve team, each paid seat has its own weekly allowance. the team 
 - [**how much does cursor cost now?** what you give up when you leave cursor pro.](https://dusk.bot/ai-plans/cursor)
 - [**why is grok not working?** save your prompt before you reload.](https://dusk.bot/guides/grok-not-working)
 - [**is grok free?** chat and images have limits. video costs extra.](https://dusk.bot/guides/is-grok-free)
-- [**how do i log in to grok?** get back to your chats and paid plan.](https://dusk.bot/guides/grok-login)
+- [**how do i log in to grok?** did you use apple or your email?](https://dusk.bot/guides/grok-login)
 - [**how do i use grok for the first time?** four prompts for your first ten minutes.](https://dusk.bot/guides/how-to-use-grok)
 - [**is grok better than gemini?** pick the one closest to your information.](https://dusk.bot/vs/grok-vs-gemini)
 

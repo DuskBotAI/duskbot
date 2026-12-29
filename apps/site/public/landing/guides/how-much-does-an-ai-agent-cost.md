@@ -28,7 +28,7 @@ agentmelt charges $2,000 to build an agent for one business workflow. [14] ra di
 
 prices as of 28 december 2026, except for manus (12 november 2026).
 
-see also: [openclaw cost](https://dusk.bot/ai-plans/openclaw)
+see also: [genspark alternatives](https://dusk.bot/alternatives/genspark), [openclaw cost](https://dusk.bot/ai-plans/openclaw)
 
 ## how much does it cost to have a custom ai agent built?
 
@@ -118,8 +118,6 @@ claude prices exclude tax. subtract only the credits anthropic applies to [your 
 the x subscription replaced standalone supergrok for new customers on 12 october 2026. existing supergrok subscribers can keep their plan. [10]
 
 before you connect a paid account, look up your local price and your provider’s current terms for automation.
-
-see also: [zapier pricing](https://dusk.bot/ai-plans/zapier)
 
 ## when is it worth paying for hosting?
 

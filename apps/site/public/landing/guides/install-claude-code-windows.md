@@ -29,7 +29,7 @@ commands from the docs, read 28 december 2026. [1] [3]
 | a linux prompt in ubuntu [1] [3] | linux in wsl. use wsl 2 for the bash sandbox | `curl -fsSL https://claude.ai/install.sh \| bash` |
 | the installer has finished [1] [5] | a fresh window in the same shell | run `claude --version` first. if you see a version number, run `claude` in your project folder and sign in |
 
-see also: [install codex cli](https://dusk.bot/guides/install-codex-cli), [install claude code](https://dusk.bot/guides/install-claude-code)
+see also: [install claude code](https://dusk.bot/guides/install-claude-code), [install codex cli](https://dusk.bot/guides/install-codex-cli)
 
 ## how do i install claude code in powershell?
 

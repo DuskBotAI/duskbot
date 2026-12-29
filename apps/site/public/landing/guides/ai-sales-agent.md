@@ -30,7 +30,7 @@ we compared approval settings and prices on 28 december 2026. these are picks on
 | 11x alice [16] [17] | outsourcing prospecting and meeting booking | each message if you enable approval | growth starts at $36,000 annually. bring your own crm licence | up to 5 users and 2,000 new prospects monthly |
 | artisan ava [18] [19] [20] | email and linkedin outreach | ava sends automatically by default. you can require approval | ask for a quote | artisan requires review and approval before sending where possible |
 
-see also: [ai agents for business](https://dusk.bot/guides/ai-agents-for-business), [ai for real estate agents](https://dusk.bot/guides/ai-for-real-estate-agents), [hubspot stale deals](https://dusk.bot/routines/hubspot-stale-deals), [salesforce](https://dusk.bot/integrations/salesforce)
+see also: [ai agents for business](https://dusk.bot/guides/ai-agents-for-business), [ai for real estate agents](https://dusk.bot/guides/ai-for-real-estate-agents), [hubspot stale deals](https://dusk.bot/routines/hubspot-stale-deals), [crm updates](https://dusk.bot/use-cases/crm-updates)
 
 ## what is an ai sdr and can it replace a rep?
 
@@ -177,10 +177,10 @@ aisdr bans scraped or harvested addresses. [35] artisan requires a lawful basis 
 ## read next
 
 - [**a lead research bot that explains why each company fits** a shortlist with reasons, not guesses.](https://dusk.bot/use-cases/lead-research)
-- [**turn sales notes into crm updates you can verify** see the old value beside the new one.](https://dusk.bot/use-cases/crm-updates)
 - [**what are the best ai agents for ecommerce?** what 300 support tickets cost.](https://dusk.bot/guides/ai-agents-for-ecommerce)
 - [**what are the best ai agents for small business?** start with the software you already pay for.](https://dusk.bot/guides/ai-agents-for-small-business)
 - [**what's the best ai assistant for my mac?** match your chip and macos version first.](https://dusk.bot/guides/ai-assistant-for-mac)
 - [**which ai project manager should you use?** the seat price is only part of the bill.](https://dusk.bot/guides/ai-project-manager)
+- [**which ai assistant is best for you?** what each does for $0 and where it stops.](https://dusk.bot/guides/best-ai-assistant)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

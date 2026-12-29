@@ -26,7 +26,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 if you also sign up for chatgpt plus today, budget $139.76 for both payments. only the first month of plus is in that total. [2]
 
-see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
+see also: [zapier pricing](https://dusk.bot/ai-plans/zapier), [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
 
 ## what if i already pay for chatgpt plus?
 

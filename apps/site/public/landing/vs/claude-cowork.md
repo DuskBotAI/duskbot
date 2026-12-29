@@ -39,6 +39,8 @@ cloud tasks in claude cowork and claude code can keep running. [2] [12] for a sc
 | dusk bot on your computer [6] [11] | bots with separate jobs and memories | routines need the computer awake and the app open [8] | $0 for personal use. a work license costs $12 |
 | dusk cloud plus [9] [11] | running those bots while your computer is off | dusk cloud wakes up to run the routine | $20 for personal use. ai charges are separate |
 
+see also: [claude cowork alternatives](https://dusk.bot/alternatives/claude-cowork)
+
 ## can i use claude code for non-coding work?
 
 **yes. claude code can write release notes from changes in a project.** [14] for a report based on documents, start in cowork. cowork uses the same technology as claude code to work through a task without a terminal. [3]
@@ -93,7 +95,7 @@ the reviewer can pass the changed terms to the planner with an @mention in a [gr
 
 dusk bot is source-available. work use on your computer costs $12 a month plus any ai charges. [19] [11] check your provider’s current sign-in terms before using your plan.
 
-see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent), [find file in google drive](https://dusk.bot/integrations/google-drive/find-file)
+see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent)
 
 ![Dusk bot settings showing Claude and ChatGPT connected, with an option to add a local model.](https://dusk.bot/art/shots/models.webp?v=bb23963d)
 

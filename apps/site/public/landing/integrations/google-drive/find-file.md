@@ -71,6 +71,8 @@ two candidates to open for a validity review.
 - **want full-text matches in date order?** the bot has to sort them after the search.
 - **more matches can follow.** finish reading them before saying a file is missing.
 
+see also: [grok bot vs claude](https://dusk.bot/vs/grok-bot-vs-claude)
+
 ## permissions and asking first
 
 dusk bot counts **Find file** as a read: it looks and changes nothing. a bot you allow only to read can use it.

@@ -132,7 +132,7 @@ yes. symlinks let projects share one set of rules. [1] if the link points outsid
 
 ## read next
 
-- [**claude code --dangerously-skip-permissions: what it does, and safer ways** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
+- [**what does --dangerously-skip-permissions do in claude code?** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 - [**what is the claude code harness?** how claude knew which line to change.](https://dusk.bot/guides/claude-code-harness)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)

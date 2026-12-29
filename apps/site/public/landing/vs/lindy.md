@@ -135,8 +135,8 @@ yes with lindy, which hosts the routine. [1] [15] openclaw needs its gateway run
 
 ## read next
 
-- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
-- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
+- [**which ai executive assistant is best for my workday?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**what can an ai assistant do for a small business owner?** did we count the deposit twice?](https://dusk.bot/for/small-business-owners)
 - [**should i use manus or dusk bot?** what the two $20 plans cover.](https://dusk.bot/vs/manus)
 - [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
 - [**openclaw vs gemini spark** a file in drive or a file back home.](https://dusk.bot/vs/openclaw-vs-gemini-spark)

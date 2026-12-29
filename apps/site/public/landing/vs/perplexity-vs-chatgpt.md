@@ -1,22 +1,22 @@
 ---
 title: "Perplexity vs ChatGPT for research and writing"
-description: "Use three questions to choose between Perplexity and ChatGPT. See which links support a claim and where Perplexity has merged Search and Computer."
+description: "Choose Perplexity or ChatGPT with three questions. Use a National Park Service report to spot a misleading statistic, then compare free limits and paid plans."
 url: https://dusk.bot/vs/perplexity-vs-chatgpt
 ---
 
 # perplexity vs chatgpt for research and writing
 
-pick perplexity if you need to show where a fact came from. pick chatgpt if you want to turn your notes into a draft and try different versions. [1]
+choose perplexity to trace a claim to its source through numbered citations. [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/vs/perplexity-vs-chatgpt#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 30 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/vs/perplexity-vs-chatgpt#how-made)
 
-perplexity’s ai search links claims to numbered sources. [2] chatgpt can search the web too. its sources list can include both the pages it cites and other links. [3]
+choose chatgpt to limit deep research to sites you name or to write different drafts from the same notes. [6] [1] both offer web search for free. [11] [3] if all you need is the original report, try that before paying for a research plan.
 
 ## the short version
 
 ### pick perplexity if
 
-- you want to go straight to academic papers on a subject. [4]
+- you want to start with papers. on the web, open **More**, then **Academic** in the sidebar. [4]
 - you’d like to spot government sources among the results. perplexity puts a shield beside some of them. [5]
 
 ### pick chatgpt if
@@ -24,9 +24,11 @@ perplexity’s ai search links claims to numbered sources. [2] chatgpt can searc
 - you want to edit the plan for a deep research report before chatgpt starts looking for sources. [6]
 - you want to branch a chat from one message and keep both drafts. [1]
 
-see also: [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude)
+see also: [perplexity vs gemini](https://dusk.bot/vs/perplexity-vs-gemini)
 
 ## what’s the difference between perplexity and chatgpt?
+
+us prices are for individuals on 30 december 2026. for a one-month project, compare the monthly charges. the lower price on perplexity’s annual offer requires a year up front. [15] [19]
 
 |  | Perplexity | ChatGPT |
 | --- | --- | --- |
@@ -34,72 +36,113 @@ see also: [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude)
 | can you see the sources? [2] [3] | yes, numbered citations on answers that search the web | yes, search answers can carry citations and a sources list |
 | choosing sources [4] [6] | academic search for scholarly sources | in deep research, the sites option lets you restrict a report to websites you name |
 | revising a draft [8] [1] | perplexity pro keeps earlier versions of documents you create | on the web, signed-in users can branch a chat from a message and keep both drafts |
-| from search to a document [9] [10] | search and computer now share one chat for some free and pro users on the web outside the us | chat and work share a conversation on pro and business. openai is bringing this to plus |
-| on the free plan [11] [12] | web search and limited uploads. perplexity picks the model | web search, file uploads and image creation. uploads and images have separate limits |
+| from search to a document [9] [10] [21] | search and computer now share one chat for some free and pro users on the web outside the us | chat and work can share a conversation on plus, pro and eligible self-serve business accounts |
+| on the free plan [11] [12] [3] [18] | web search and limited uploads. perplexity picks the model | web search, file uploads and image creation. uploads and images have separate limits |
 | pdf size in a free chat [13] [14] | up to 25 mb per file | up to 512 mb and 2 million tokens per file. both limits apply |
-| what you pay for pro or plus [15] [16] | perplexity pro starts at $17 a month if you pay for a year | chatgpt plus costs $20 a month. you pay one month at a time |
+| what you pay for pro or plus [19] [16] | pro $20 monthly or $200 yearly | plus $20 monthly. no annual billing |
+| what to look for before a long report [9] [6] | in the merged version, look at weekly instant usage for deep research | with shared usage on plus, look at both the five-hour and weekly limits |
 | before you quote a report [13] [17] | perplexity pulls out selected parts of a long file and can skip the passage you need | chatgpt can invent a quotation or a reference |
 
-see also: [perplexity vs chatgpt vs claude](https://dusk.bot/vs/perplexity-vs-chatgpt-vs-claude)
+## which app should i try first?
 
-## which should i use? a three-question test
+**answer three questions about the report you owe someone.** use the first yes to pick the app.
 
-go with the first question you answer yes to. if none fits, use whichever app you already have open.
+1. **must the report stick to approved websites?** try chatgpt deep research if your plan and country support it. you can choose sites and edit the research plan before it runs. [6]
+2. **would the original source finish the job?** try perplexity. follow the number beside the claim. if it opens a news story, find the report that story quotes. [2]
+3. **do you need two drafts that argue different sides?** sign in to chatgpt on the web. open **More actions** on the message with your notes. choose **Branch in new chat** to explore another angle without losing the first draft. [1]
 
-1. **must your report stick to a list of approved sites?** choose chatgpt deep research if your plan and country support it. if you see the sites option, limit the report to your list. giving those sites priority still lets chatgpt search elsewhere. [6]
-2. **would finding the original report finish the job?** start with perplexity. follow the number beside the claim. [2] if you land on a news story, look for the report it quotes.
-3. **want to try a different argument and keep the first draft?** pick chatgpt. on the web, sign in and branch from the message with your notes. each draft gets its own conversation. [1]
+if you just need a quick web search, keep whichever app you already use. [11] [3]
 
-see also: [claude vs chatgpt](https://dusk.bot/vs/claude-vs-chatgpt)
+## can a citation be right while the headline is wrong?
 
-## how do i tell which source backs a claim?
+**yes. visits and overnight stays fell by different amounts.** the us national park service gives both figures and a third one for time spent in the parks. all three appear in its 2025 visitation summary. [20]
 
-open the citation beside the sentence you want to use. for a statistic, find the original table and read the column heading and footnote together.
+| what the park service counted | change from 2024 to 2025 |
+| --- | --- |
+| recreation visits | down 2.7% |
+| recreation visitor hours | down 0.7% |
+| overnight stays | down 2.4% |
 
-in perplexity, follow the numbered link. [2] a shield means perplexity has given the website a government, academic or trusted label. the label covers the whole site. you still need to see whether the article backs that sentence. [5]
+try this prompt in either app.
 
-in chatgpt, click a citation to open the page. in a desktop browser, hover over the citation for a preview. the **view sources** list can mix cited pages with other relevant links. [3] if chatgpt skipped the web, ask for a search in the same chat. [3]
+**find the national park service’s 2025 visitation summary. report the change from 2024 in recreation visits, visitor hours and overnight stays. name the unit beside each percentage and link the exact source. did any parks set a record?**
+
+the source reports 323 million recreation visits in 2025. a headline saying visits fell 2.4% would give readers the overnight figure. and a national decline can hide local records. 26 parks set annual records for recreation visits. [20]
+
+in perplexity, open the numbered citation. a shield can mark a government, academic or trusted website. it describes the whole site. read the line next to the figure yourself. [2] [5]
+
+in chatgpt, click the citation or hover over it in a desktop browser. **View sources** can include other relevant pages alongside cited ones. [3] if chatgpt skipped the web, ask it to search in the same chat. [3]
+
+**which headlines can the park report support?**
+
+**ready to use**
+
+- us recreation visits fell in 2025
+- some parks still set records
+
+**needs another source**
+
+- why visits fell
+- which visitors stayed home
+
+**contradicts the figures**
+
+- visits fell at every park
+- overnight stays rose
+
+the national total gives the direction. the parks that set records show why you need local figures too. [20]
+
+## how do i make chatgpt use only the sites i trust?
+
+**leave full-web search off when you choose sites for deep research.** that setting makes the difference between a list of approved sites and a list of suggestions. [6]
+
+1. select **Deep research**. if **Sites** appears in the message box, open it and choose **Manage sites**. [6]
+2. for the park example, add `nps.gov`. leave **Prioritize these sites, but allow full-web search** off. [6]
+3. review the plan. ask for the national change and the local records separately. review any connected apps too. permissions can make them available automatically. you can interrupt the report to adjust its sources. [6]
+
+in a project chat, open the menu on the reply you verified and choose **Add to project sources**. keep the park service link with the figures so the next writer can verify them too. [7]
 
 ## what did perplexity merge, and why do i still see search?
 
-perplexity merged search with computer, its agent for working across files and apps. [9] [19] if you’re in the us, the key detail is in the note below perplexity’s headline. as of 28 december 2026, the rollout covers free and pro accounts on the web outside the us. [9]
+**perplexity merged search with computer, its agent for files and apps.** as of 30 december 2026, the web rollout covers free and pro accounts outside the us. [9] [28]
 
-look for **instant** in the effort menu on perplexity’s home screen. if you don’t see it, search and computer still have separate controls. [9]
+open the effort menu on the perplexity home screen. if you see **Instant**, you can turn a cited answer into a document in the same conversation. you keep your files and chat history. without instant, search and computer still have separate controls. [9]
 
-where instant replaces search, you can turn a cited answer into a document in the same conversation. you keep your files and chat history. deep research draws on your weekly instant allowance there and has no separate monthly cap. [9]
+in the merged version, deep research draws on weekly instant usage. it has no separate monthly cap. on paid pro, instant and higher effort each get a separate seven-day clock starting with first use. see **Settings**, **Usage and credits** for reset times. [9]
 
-openai has combined chat and work on chatgpt pro and business. the change is rolling out to plus. in the combined chat, chatgpt can turn research into slides at medium reasoning or higher. [10]
+chatgpt can combine chat and work on plus, pro and eligible self-serve business accounts. if you still see separate tabs, start a slide request in **Work**. in the combined chat, choose medium reasoning or higher for slides. [10] [21]
 
-## is it worth paying for either one?
+## should i pay for perplexity pro, chatgpt go or chatgpt plus?
 
-for occasional web searches, no. both free plans cover that. [11] [3]
+**buy more of the thing you actually ran out of.** a rejected upload can mean the file is too big or you’ve hit a daily limit. those call for different fixes.
 
-[perplexity pro](https://dusk.bot/ai-plans/perplexity) makes sense if you want to choose which model answers a search. [18] in the merged version, choosing a model counts as higher effort. paid pro includes a separate weekly allowance for that, then draws on credits. auto-refill can buy more credits if you turn it on. [9]
+- **one large pdf.** perplexity free accepts up to 25 mb per file. pro and max allow 50 mb, or 200 mb in computer. [13] chatgpt free allows documents up to 512 mb and 2 million tokens each. a pdf has to fit both. [14]
+- **too many files.** chatgpt free normally allows three uploads a day. openai can lower that at busy times. [14] [chatgpt go](https://dusk.bot/ai-plans/chatgpt) costs $8 monthly in the us and expands uploads. [22] [23]
+- **more deep research.** plus expands deep research where available. [24] with [shared usage on plus](https://dusk.bot/ai-plans/chatgpt-limits), an instant text reply that searches the web leaves your allowance intact. a deep research report can draw on it, even if you start on instant. [6]
+- **a choice of models.** in search, [perplexity pro](https://dusk.bot/ai-plans/perplexity) lets you pick an advanced model. [18] in the merged app, **Custom** uses your higher effort allowance, then credits. auto-refill can buy more credits if you enable it. [9]
 
-if uploads are the problem, [chatgpt go](https://dusk.bot/ai-plans/chatgpt) gives you more than the free plan. chatgpt plus adds more deep research where available. [20]
+perplexity’s $17 monthly figure assumes annual billing. [15] a single month of pro costs $20. chatgpt plus costs $20 monthly. [19] [16] if you also need spreadsheets, compare [perplexity and claude](https://dusk.bot/vs/perplexity-vs-claude) before paying.
 
-on chatgpt plus with [shared usage limits](https://dusk.bot/ai-plans/chatgpt-limits), a web search in an instant text reply leaves your allowance intact. a deep research report can use that allowance even on instant. [6]
-
-see also: [perplexity vs gemini](https://dusk.bot/vs/perplexity-vs-gemini)
+see also: [claude vs chatgpt](https://dusk.bot/vs/claude-vs-chatgpt), [perplexity vs chatgpt vs claude](https://dusk.bot/vs/perplexity-vs-chatgpt-vs-claude)
 
 ## do perplexity and chatgpt train on my searches?
 
-yes, unless you opt out. it starts switched on for perplexity free, pro and max, and for personal chatgpt free, plus and pro. perplexity never trains on enterprise data. chatgpt leaves out business, enterprise and edu by default.
+**personal plans can use your searches for training unless you opt out.** both companies can store personal data in the us and other countries. [25] [26]
 
-- **perplexity.** open settings, then preferences, and turn off **ai data retention**. [21] that only covers data collected after you opt out.
-- **chatgpt.** open settings, then data controls, and turn off **improve the model for everyone**. you keep your chat history. [22]
+- **perplexity free, pro and max.** open **Settings**, then **Preferences**, and turn off **AI data retention**. this applies to data collected after you opt out. perplexity excludes enterprise data from training. [27]
+- **personal chatgpt free, plus and pro.** open **Settings**, then **Data controls**, and turn off **Improve the model for everyone**. you keep your chat history. openai excludes business, enterprise and edu content from training by default. [29]
 
-do this before you paste in a draft that isn't yours to share.
+for the park report, share the public figures. leave unpublished interviews out of the prompt unless you have permission to share them.
 
 ## how we checked
 
-we compared the makers’ help articles and pricing on 28 december 2026. for features rolling out in stages, we used the plan and region in each announcement. our picks reflect how you find a source or revise a draft. we didn’t score accuracy.
+we compared the makers’ help and pricing pages on 30 december 2026. for the example, we used the national park service’s 2025 totals and its comparisons with 2024. [20] the exercise shows how to verify an answer. we didn’t score either app’s accuracy.
 
 ## questions
 
 ### is perplexity better than chatgpt for a report with citations?
 
-both can produce a report with sources. [8] [6] the format matters if you plan to share it. perplexity pro adds citations automatically to documents only, so keep the document if you make slides. [8] chatgpt deep research reports include source links and download as word files or pdfs. [6]
+both can produce a report with sources. [8] [6] choose perplexity pro if you want automatic citations in the document. keep that file alongside any slides, which don’t get automatic citations. [8] chatgpt deep research reports include source links and download as word files or pdfs. [6]
 
 ### is perplexity more accurate than chatgpt?
 
@@ -115,28 +158,35 @@ no. perplexity applies its own search tools, instructions and limits when you ch
 
 ## sources
 
-1. [openai release notes on branching a chat on the web](https://help.openai.com/en/articles/6825453-chatgpt-release-notes), checked 28 december 2026
+1. [openai release notes on branching a chat on the web](https://help.openai.com/en/articles/6825453-chatgpt-release-notes), checked 30 december 2026
 2. [perplexity on numbered citations in web answers](https://www.perplexity.ai/help-center/en/articles/10352895-how-does-perplexity-work), checked 28 december 2026
 3. [openai on chatgpt search, citations and related links](https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt), checked 28 december 2026
-4. [perplexity on academic search and answers without web search](https://www.perplexity.ai/help-center/en/articles/10354775-technical-capabilities-of-threads), checked 28 december 2026
-5. [perplexity on what the shield beside a source means](https://www.perplexity.ai/help-center/en/articles/20260806-understanding-source-labels), checked 28 december 2026
-6. [openai on choosing sites and reviewing a deep research plan](https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt), checked 28 december 2026
-7. [openai on saving a reply to a project](https://help.openai.com/en/articles/10169521-projects-in-chatgpt), checked 28 december 2026
-8. [perplexity on document citations and version history](https://www.perplexity.ai/help-center/en/articles/12528830-creating-assets-with-perplexity-overview), checked 28 december 2026
-9. [perplexity on the search and computer rollout and weekly limits](https://www.perplexity.ai/help-center/en/articles/2026121508-search-and-computer-are-now-one-in-perplexity), checked 28 december 2026
-10. [openai on bringing chat and work together](https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt), checked 28 december 2026
-11. [perplexity’s individual plans and search limits](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you), checked 28 december 2026
-12. [openai on the chatgpt free plan and tool limits](https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq), checked 28 december 2026
-13. [perplexity on file sizes and how it reads long documents](https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads), checked 28 december 2026
-14. [openai on file sizes and upload limits by plan](https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt), checked 28 december 2026
-15. [perplexity pricing in us dollars with annual billing](https://www.perplexity.ai/en-GB/hub/pricing), checked 28 december 2026
-16. [openai on chatgpt plus pricing and usage](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
+4. [perplexity on academic search and answers without web search](https://www.perplexity.ai/help-center/en/articles/10354775-technical-capabilities-of-threads), checked 30 december 2026
+5. [perplexity on what the shield beside a source means](https://www.perplexity.ai/help-center/en/articles/20260806-understanding-source-labels), checked 30 december 2026
+6. [openai on choosing sites and reviewing a deep research plan](https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt), checked 30 december 2026
+7. [openai on saving a reply to a project](https://help.openai.com/en/articles/10169521-projects-in-chatgpt), checked 30 december 2026
+8. [perplexity on document citations and version history](https://www.perplexity.ai/help-center/en/articles/12528830-creating-assets-with-perplexity-overview), checked 30 december 2026
+9. [perplexity on the search and computer rollout and weekly limits](https://www.perplexity.ai/help-center/en/articles/2026121508-search-and-computer-are-now-one-in-perplexity), checked 30 december 2026
+10. [openai on bringing chat and work together](https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt), checked 30 december 2026
+11. [perplexity’s individual plans and search limits](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you), checked 30 december 2026
+12. [openai on the chatgpt free plan and tool limits](https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq), checked 30 december 2026
+13. [perplexity on file sizes and how it reads long documents](https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads), checked 30 december 2026
+14. [openai on file sizes and upload limits by plan](https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt), checked 30 december 2026
+15. [perplexity pricing in us dollars with annual billing](https://www.perplexity.ai/en-GB/hub/pricing), checked 30 december 2026
+16. [openai on chatgpt plus pricing and usage](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
 17. [openai on invented quotes and references](https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth), checked 28 december 2026
-18. [perplexity on choosing a model and how it differs from the maker’s app](https://www.perplexity.ai/help-center/en/articles/10354919-what-advanced-ai-models-are-included-in-my-subscription), checked 28 december 2026
-19. [perplexity help: computer](https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer), checked 28 december 2026
-20. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
-21. [perplexity help: data collection](https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity), checked 28 december 2026
-22. [chatgpt help: data controls](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt), checked 28 december 2026
+18. [perplexity on choosing a model and how it differs from the maker’s app](https://www.perplexity.ai/help-center/en/articles/10354919-what-advanced-ai-models-are-included-in-my-subscription), checked 30 december 2026
+19. [perplexity monthly and yearly pro charges](https://www.perplexity.ai/hub), checked 30 december 2026
+20. [national park service, 2025 visits, visitor hours and overnight stays](https://www.nps.gov/subjects/socialscience/visitor-use-statistics-dashboard.htm), checked 30 december 2026
+21. [openai on chat and work availability by account](https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt), checked 30 december 2026
+22. [openai monthly plan prices in us dollars](https://learn.chatgpt.com/docs/pricing), checked 30 december 2026
+23. [chatgpt go upload allowances](https://help.openai.com/en/articles/11989085-what-is-chatgpt-go), checked 30 december 2026
+24. [chatgpt plan comparison for deep research](https://chatgpt.com/pricing/), checked 30 december 2026
+25. [perplexity privacy notice on international storage](https://www.perplexity.ai/en-GB/hub/legal/privacy-notice), checked 30 december 2026
+26. [openai privacy and data locations](https://openai.com/policies/privacy-policy/), checked 30 december 2026
+27. [perplexity training choices and enterprise privacy](https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity), checked 30 december 2026
+28. [perplexity help: computer](https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer), checked 28 december 2026
+29. [chatgpt help: data controls](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt), checked 28 december 2026
 
 ## read next
 

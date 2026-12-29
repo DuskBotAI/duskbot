@@ -41,7 +41,7 @@ see also: [grok bot for windows](https://dusk.bot/guides/grok-bot-for-windows)
 | if you cancel [3] [2] | local bots keep running. dusk keeps your cloud computer for 30 days, then deletes it | you need a qualifying plan for continued access. deleting your account is a separate step |
 | what you can save [6] [15] | a full backup with a password, excluding sign-ins and keys | download a file or all the items in a message. a bot template omits conversations [11] |
 
-see also: [the ai you already sign in to](https://dusk.bot/use-your-ai-subscription)
+see also: [clickup](https://dusk.bot/integrations/clickup)
 
 ## how much extra will i pay each month?
 
@@ -168,10 +168,10 @@ in grok bot, add an **Ask first** rule for the messages you want to review. [9]
 ## read next
 
 - [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
-- [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
-- [**should i use grok bot, meta's muse or openai's dots?** grok bot and muse can both call to book.](https://dusk.bot/vs/grok-bot-vs-muse)
+- [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
+- [**when is grok bot worth paying more for than claude pro?** what happens after a payment fails.](https://dusk.bot/vs/grok-bot-vs-claude)
+- [**should i use grok bot, meta's muse or openai's dots?** who can call the restaurant?](https://dusk.bot/vs/grok-bot-vs-muse)
 - [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
 - [**should i use poke or dusk bot to chat on my phone?** poke works in whatsapp. both work in telegram.](https://dusk.bot/vs/poke)
-- [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

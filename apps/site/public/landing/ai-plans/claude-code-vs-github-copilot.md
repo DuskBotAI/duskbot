@@ -25,7 +25,7 @@ on github, the agent uses [actions minutes as well as ai credits](https://docs.g
 
 if the bug only appears in your local changes, open claude code in your project folder. sign in with claude pro to use your claude allowance. [2]
 
-see also: [codex vs copilot](https://dusk.bot/vs/codex-vs-copilot), [lovable vs claude code](https://dusk.bot/vs/lovable-vs-claude-code)
+see also: [claude vs copilot](https://dusk.bot/vs/claude-vs-copilot), [codex vs copilot](https://dusk.bot/vs/codex-vs-copilot), [lovable vs claude code](https://dusk.bot/vs/lovable-vs-claude-code)
 
 ## is it cheaper to buy both pro plans or copilot pro+?
 

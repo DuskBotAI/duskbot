@@ -144,10 +144,10 @@ that depends on your course's rules. if they allow practice questions, ask for a
 ## read next
 
 - [**how can real estate agents use ai between showings?** see which buyers still need an answer.](https://dusk.bot/for/real-estate-agents)
-- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
-- [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
+- [**how can recruiters use ai to prepare for interviews?** is there time for the whole interview?](https://dusk.bot/for/recruiters)
+- [**what can an ai assistant do for a small business owner?** did we count the deposit twice?](https://dusk.bot/for/small-business-owners)
 - [**what’s in my daily brief from gmail and google calendar?** what needs a reply before your first meeting.](https://dusk.bot/use-cases/daily-briefing)
-- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**which ai executive assistant is best for my workday?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

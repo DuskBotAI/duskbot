@@ -152,7 +152,7 @@ group the repeats and look for the original source.
 - [**can chatgpt, claude and gemini talk to each other in one group chat?** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
 - [**what are the best notebooklm alternatives?** keep your files local and still get citations.](https://dusk.bot/alternatives/notebooklm)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
-- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**how can recruiters use ai to prepare for interviews?** is there time for the whole interview?](https://dusk.bot/for/recruiters)
 - [**how accurate is chatgpt?** one wrong date can spoil a good answer.](https://dusk.bot/guides/how-accurate-is-chatgpt)
 - [**is perplexity free?** what you get before you pay for pro.](https://dusk.bot/guides/is-perplexity-free)
 

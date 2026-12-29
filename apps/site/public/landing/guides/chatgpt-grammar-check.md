@@ -171,7 +171,7 @@ the upgraded word add-in saves new conversations in your chatgpt history. the up
 
 - [**how do i use chatgpt to write and send emails?** write the reply before connecting your inbox.](https://dusk.bot/guides/chatgpt-email)
 - [**how do i use chatgpt for content creation?** one customer question, six useful drafts.](https://dusk.bot/guides/chatgpt-for-content-creation)
-- [**what are the best chatgpt prompts for work?** give it the job and the finish line.](https://dusk.bot/guides/chatgpt-prompts)
+- [**what are the best chatgpt prompts for work?** a due date nobody agreed to stays blank.](https://dusk.bot/guides/chatgpt-prompts)
 - [**how do i use chatgpt to write a resume for a specific job?** get the facts before you paste the ad.](https://dusk.bot/guides/chatgpt-resume-prompts)
 - [**claude vs chatgpt: which should you use?** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
 - [**what are the best chatgpt apps to connect?** which apps can read, edit or send?](https://dusk.bot/guides/best-chatgpt-apps)

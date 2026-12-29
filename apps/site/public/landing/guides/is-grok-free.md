@@ -27,7 +27,7 @@ these are individual plans under the x subscription. [2] monthly prices exclude 
 | cloud agents and automations [1] | no | no | included |
 | grok api access [1] | no | yes, see usage pricing | yes, see usage pricing |
 
-see also: [grok not working](https://dusk.bot/guides/grok-not-working), [grok video limit](https://dusk.bot/guides/grok-video-limit)
+see also: [grok video limit](https://dusk.bot/guides/grok-video-limit), [claude alternatives](https://dusk.bot/alternatives/claude)
 
 ## how do i use grok on x without paying?
 
@@ -120,10 +120,10 @@ no. existing supergrok and x premium plans continue until you change or cancel t
 ## read next
 
 - [**how much does grok cost?** when to pay for a year of grok.](https://dusk.bot/ai-plans/grok)
+- [**why is grok not working?** save your prompt before you reload.](https://dusk.bot/guides/grok-not-working)
 - [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
 - [**is grok better than gemini?** pick the one closest to your information.](https://dusk.bot/vs/grok-vs-gemini)
-- [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
+- [**how much does grok bot cost?** what you pay after the weekly limit.](https://dusk.bot/guides/grok-bot-pricing)
 - [**what was grok heavy, and can i still buy it?** you can keep heavy. switching is permanent.](https://dusk.bot/guides/grok-heavy)
-- [**how do i log in to grok?** get back to your chats and paid plan.](https://dusk.bot/guides/grok-login)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

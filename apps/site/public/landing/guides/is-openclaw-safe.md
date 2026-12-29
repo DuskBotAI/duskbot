@@ -49,7 +49,7 @@ openclaw published 723 advisories from january to 28 december 2026. all but one 
 
 use `openclaw update --dry-run` to preview the changes. make a backup, then run `openclaw update` and follow the instructions for your installation. use `openclaw update status` to confirm the new gateway version. [4]
 
-see also: [openclaw on mac](https://dusk.bot/guides/openclaw-macos-app), [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained)
+see also: [openclaw, clawdbot and moltbot](https://dusk.bot/guides/openclaw-clawdbot-moltbot-explained), [openclaw on mac](https://dusk.bot/guides/openclaw-macos-app)
 
 ## what does the openclaw security audit fix?
 
@@ -140,7 +140,7 @@ no. an advisory tells you which versions have a flaw and which fix it. the malic
 - [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
 - [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
-- [**claude code --dangerously-skip-permissions: what it does, and safer ways** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
+- [**what does --dangerously-skip-permissions do in claude code?** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 - [**what does the claude code sandbox block?** a read-only file can still give away a key.](https://dusk.bot/guides/claude-code-sandbox)
 - [**where do i find my openclaw gateway token?** share the chat link. keep the token private.](https://dusk.bot/guides/openclaw-gateway-token)
 

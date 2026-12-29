@@ -58,7 +58,7 @@ the reply confirms receipt of the new file.
 can we deliver by friday? i left this one for you.
 ```
 
-see also: [email triage](https://dusk.bot/use-cases/email-triage)
+see also: [email triage](https://dusk.bot/use-cases/email-triage), [chatgpt email](https://dusk.bot/guides/chatgpt-email)
 
 ## good jobs for it
 
@@ -77,8 +77,6 @@ the permissions Gmail asks for to run it: `https://mail.google.com/`, `gmail.com
 **yes, if you choose Allow a daily amount or the bot clicks Send on a web page.** the sending rule only covers connected apps. [3]
 
 a new bot starts on **Full access**. with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.
-
-see also: [openclaw and gmail](https://dusk.bot/guides/openclaw-gmail)
 
 ![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 
@@ -173,8 +171,8 @@ yes, if the connection can read the signature under **Send mail as** in gmail. a
 - [**what is a meeting brief and how do i write one?** one meeting brief in six lines.](https://dusk.bot/routines/meeting-prep-brief)
 - [**what’s in my daily brief from gmail and google calendar?** what needs a reply before your first meeting.](https://dusk.bot/use-cases/daily-briefing)
 - [**how can i use ai to follow up on overdue invoices?** two £480 invoices and one bank transfer.](https://dusk.bot/use-cases/invoice-follow-up)
-- [**how do i use chatgpt to write and send emails?** write the reply before connecting your inbox.](https://dusk.bot/guides/chatgpt-email)
-- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
-- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
+- [**how do i connect gmail to openclaw?** let the reader read. you press send.](https://dusk.bot/guides/openclaw-gmail)
+- [**which ai executive assistant is best for my workday?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
+- [**how can i use an ai agent for shopify order questions?** same order number. different customer.](https://dusk.bot/for/ecommerce)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -175,7 +175,7 @@ on an individual plan, open **Billing & invoices** at `grok.com/dashboard/billin
 
 - [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
 - [**which apps can i connect to grok bot?** your bots share the apps you connect.](https://dusk.bot/guides/grok-bot-connectors)
-- [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
+- [**how much does grok bot cost?** what you pay after the weekly limit.](https://dusk.bot/guides/grok-bot-pricing)
 - [**five grok bot prompts for everyday work** you get the draft. you decide what goes out.](https://dusk.bot/guides/grok-bot-prompts)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 - [**grok bot vs chatgpt** both can work with your laptop shut.](https://dusk.bot/vs/grok-bot-vs-chatgpt)

@@ -82,6 +82,6 @@ if the decision is whether to merge right now, open gitlab and inspect the curre
 
 ## read next
 
-- [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
+- [**how can ai tell two similar bug reports apart?** what did the reporter mean by empty?](https://dusk.bot/use-cases/bug-triage)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

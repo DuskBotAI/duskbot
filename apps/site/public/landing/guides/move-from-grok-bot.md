@@ -181,10 +181,10 @@ personal use on your own computer costs $0 and includes every feature. a work li
 ## read next
 
 - [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
-- [**is grok bot worth $10 more a month than claude pro?** what the extra $10 a month buys.](https://dusk.bot/vs/grok-bot-vs-claude)
-- [**should i use grok bot, meta's muse or openai's dots?** grok bot and muse can both call to book.](https://dusk.bot/vs/grok-bot-vs-muse)
+- [**when is grok bot worth paying more for than claude pro?** what happens after a payment fails.](https://dusk.bot/vs/grok-bot-vs-claude)
+- [**should i use grok bot, meta's muse or openai's dots?** who can call the restaurant?](https://dusk.bot/vs/grok-bot-vs-muse)
 - [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
 - [**how do i use claude code for marketing?** does a $50 order qualify?](https://dusk.bot/guides/claude-code-for-marketing)
-- [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
+- [**how do i schedule a claude code routine?** what runs while the laptop sleeps?](https://dusk.bot/guides/claude-code-routines)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

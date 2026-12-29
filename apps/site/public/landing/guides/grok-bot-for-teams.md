@@ -24,6 +24,8 @@ your chats stay private, but you share the bot's apps, secrets, skills and files
 | grok team admin [3] | change who can use the bot | **Shared Bots** > **Manage Bots** > **Access** on the dashboard |
 | slack workspace admin [2] | approve a pending installation | the owner sees **Awaiting admin approval** |
 
+see also: [grok bot vs chatgpt](https://dusk.bot/vs/grok-bot-vs-chatgpt)
+
 ## which plan do we need?
 
 **you need a team or enterprise plan and at least one other person on your team.** [20]
@@ -77,7 +79,7 @@ grok's guides disagree here. the user guide says only the requester can approve 
 
 for the launch calendar in google sheets, give the connected account **Viewer** access. that account can look up a deadline without being able to move it. [14]
 
-see also: [grok bot connectors](https://dusk.bot/guides/grok-bot-connectors), [grok bot safety](https://dusk.bot/guides/is-grok-bot-safe)
+see also: [grok bot connectors](https://dusk.bot/guides/grok-bot-connectors)
 
 ## how do i get a reply in slack?
 
@@ -169,8 +171,8 @@ everyone loses their chats with it. the owner can delete it from the sidebar and
 
 ## read next
 
-- [**grok bot vs chatgpt** both can work with your laptop shut.](https://dusk.bot/vs/grok-bot-vs-chatgpt)
-- [**let a bot acknowledge a slack message with a reaction** an acknowledgement with an agreed meaning.](https://dusk.bot/integrations/slack/add-reaction-to-message)
+- [**is grok bot safe to use with my accounts?** deleting a bot can leave you signed in.](https://dusk.bot/guides/is-grok-bot-safe)
+- [**how do i get ai to react to a slack message?** an acknowledgement with an agreed meaning.](https://dusk.bot/integrations/slack/add-reaction-to-message)
 - [**turn a request into a slack reminder** a reminder with a clear recipient.](https://dusk.bot/integrations/slack/create-a-reminder)
 - [**how do i create a to-do list in slack?** turn a slack message into a task.](https://dusk.bot/integrations/slack/create-slack-list-item)
 - [**queue a slack message for later** choose the time before it is queued.](https://dusk.bot/integrations/slack/schedule-message)

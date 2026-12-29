@@ -1,25 +1,26 @@
 ---
 title: "Why is ChatGPT so slow? Fix lag and slow replies"
-description: "Find out why ChatGPT lags while typing, takes ages to reply or freezes. Get the fix for each and a prompt to move a long conversation."
+description: "Find out why ChatGPT lags while typing, waits before replying or freezes mid-answer. Try one short question and move a slow chat without losing key details."
 url: https://dusk.bot/guides/why-is-chatgpt-so-slow
 ---
 
 # why is chatgpt so slow?
 
-**a long chat can make chatgpt lag or freeze, so start a new chat with a short summary.** [1]
+**if typing lags in one long chatgpt conversation, start a new chat with a short summary**. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/guides/why-is-chatgpt-so-slow#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 30 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/guides/why-is-chatgpt-so-slow#how-made)
 
-for slow replies, reduce thinking time with **Instant** where available, [2] or check for an outage if every chat stalls. if the service looks fine, try a private browser window with extensions off.
+if you can type normally but replies start late, try **Instant** where available and check for an outage. [2] [3] when every chat stalls, compare the same short question in a private window with extensions off. [1]
 
 ## which part of chatgpt is slow?
 
-**type a few words before you hit send.** then open **New chat** in the sidebar and try the same thing without any files attached. [1] [4]
+**type a few words before you hit send.** compare the same short question in **New chat** without files, pasted history or connected apps. [1] [4]
 
-| what you notice | likely cause | first thing to try |
+| what you notice | possible cause | first thing to try |
 | --- | --- | --- |
 | letters appear late or scrolling jumps in one chat [1] | a long conversation | move a summary into a new chat |
 | typing feels fine, but the first word takes ages [2] [3] [6] | extra thinking, deep research or peak hours | send a short question in ordinary chat |
+| the reply starts, then stops updating at work [1] [9] | the connection that carries conversation updates | retry a harmless question on a permitted hotspot, using the same device |
 | even a new chat freezes or stays blank [1] [3] | an outage, extension, vpn or network problem | look for an incident, then try a private window |
 
 ## why is chatgpt lagging when i type or scroll?
@@ -42,9 +43,41 @@ list any files i need to bring over. finish with the next task i should ask for.
 2. select **New chat** in the sidebar. paste the summary and add your next request. [4]
 3. if you're editing a draft, copy the latest version across separately. attach only the files you still need. [1]
 
-if the old chat won't answer at all, copy the last useful reply yourself. add what you've decided since then and what you want done next. [4]
+if the old chat won’t answer at all, copy the last useful reply yourself. add what you’ve decided since then and what you want done next. [4]
+
+**if you’re already in a project**, open the menu on a finished reply. choose **Add to project sources** if you see it. find the reply in **Sources**, then ask a fresh chat in that project to use the saved reply. you need editing access. members of a shared project can see the source too. [1]
 
 see also: [chatgpt archived chats](https://dusk.bot/guides/chatgpt-archived-chats)
+
+**example handover for a bakery order**
+
+1. **bring the latest draft** two sourdough loaves and one rye. pickup at noon.
+2. **keep the correction** move pickup to 4 pm. the quantities stay the same.
+3. **example pickup text** pickup at 4 pm for two sourdough loaves and one rye.
+
+compare the new draft with the last confirmed order before sending it.
+
+## how do i tell if chatgpt is slow or my browser is lagging?
+
+**keep the device and account the same. change one thing at a time.** openai recommends a fresh chat for long conversations and a private window to isolate browser issues. [1] [3]
+
+try this short request in a new chat, with no files or apps attached. [4]
+
+```
+put these words in alphabetical order. give only the list.
+pear, apple, lemon
+```
+
+watch when the letters appear, when the first word arrives and whether the reply finishes. if typing lags before you send, extra thinking on that request can’t explain the delay.
+
+| where the delay goes away | what to do next |
+| --- | --- |
+| a new chat in the same window | move a summary across. bring back one small excerpt or file at a time. [1] [4] |
+| a private window with extensions off | try your usual window with a personal content blocker off. a private window alone can’t tell you which setting mattered. [3] |
+| another network on the same device | give your it team the comparison before changing any work settings. [9] |
+| nowhere | look for an incident. if the problem continues, keep the time and the exact symptom for support. [3] [10] |
+
+one quick reply tells you a short request worked. repeat the comparison with a small part of the task that stalled.
 
 ## why is chatgpt taking so long to start an answer?
 
@@ -54,7 +87,7 @@ see also: [chatgpt archived chats](https://dusk.bot/guides/chatgpt-archived-chat
 
 **on plus and pro**, select the model name in the message box. move the slider to **Instant** for a quick reply. chatgpt can still choose higher reasoning automatically. [2]
 
-if **Chat** and **Work** are combined, open **Settings** → **General**. turn off **Higher Intelligence** if available to stop automatic switching. [2]
+if **Chat** and **Work** share one window, open **Settings** → **General** and turn off **Higher Intelligence**. chatgpt can still suggest more thinking. you decide when to start it. [12]
 
 if you have separate **Chat** and **Work** tabs, open **Chat** first. on the web, select the current thinking level in the message box and choose **Instant** if available. your plan and workspace settings affect the choices. [2]
 
@@ -82,7 +115,7 @@ if you get an error message instead of a slow reply, use the [chatgpt troublesho
 
 ## what should i send my it team if chatgpt is slow at work?
 
-**tell them whether the same device works on a phone hotspot and whether colleagues see the same delay.** those comparisons help narrow down a company network problem. [9]
+**tell them whether the same device works on a phone hotspot your employer allows and whether colleagues see the same delay.** those comparisons help narrow down a company network problem. [9]
 
 a conversation can open and then stop updating. chatgpt uses a connection called a websocket for conversation updates. a company proxy or firewall can interrupt it. [9]
 
@@ -105,7 +138,7 @@ if uploads alone hang, mention that separately. openai asks network teams to rev
 
 ## what if chatgpt is still slow on every device?
 
-**contact openai support with the results of your comparisons.** open the chat bubble at the bottom right of the openai help center. [10]
+**contact openai support with the results of your comparisons.** open the chat bubble at the bottom right of the [openai help center](https://help.openai.com/). [10]
 
 include your account email, plan, browser version and operating system. give the date, time and time zone of a recent slowdown. say whether it affected a fresh chat and which networks you tried. [10]
 
@@ -117,7 +150,7 @@ see also: [chatgpt unusual activity](https://dusk.bot/guides/chatgpt-unusual-act
 
 ### will upgrading from chatgpt free to go make replies faster?
 
-openai lists the same restriction for both. as of 29 december 2026, its us pricing page says bandwidth and availability limit response times on free and go. it lists plus as fast and pro as ultrafast, without giving wait times in seconds. [7] [compare go and plus](https://dusk.bot/ai-plans/chatgpt-go-vs-plus) if speed is why you're considering a change.
+openai lists the same restriction for both. as of 30 december 2026, its us pricing page says bandwidth and availability limit response times on free and go. it lists plus as fast and pro as ultrafast, without giving wait times in seconds. [7] [compare go and plus](https://dusk.bot/ai-plans/chatgpt-go-vs-plus) if speed is why you're considering a change.
 
 ### can i branch a long chat instead of writing a summary?
 
@@ -135,17 +168,18 @@ a delay alone doesn't tell you how much usage you have left. on plus, pro and bu
 
 ## sources
 
-1. [openai help on slow chats, frozen pages and stuck replies](https://help.openai.com/en/articles/7996703-troubleshooting-chatgpt-error-messages), checked 29 december 2026
-2. [openai help on choosing a model and thinking level by plan](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 29 december 2026
-3. [openai help on slow responses, peak hours and browser fixes](https://help.openai.com/en/articles/9047779-why-is-my-chatgpt-taking-so-long-to-respond), checked 29 december 2026
-4. [openai help on full conversations, summaries and branches](https://help.openai.com/en/articles/20001639-why-does-chatgpt-say-context-window-full-or-chat-memory-full), checked 29 december 2026
-5. [openai help on automatic and manual web searches](https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt), checked 29 december 2026
-6. [openai help on deep research and when to use search instead](https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt), checked 29 december 2026
-7. [chatgpt us pricing and response times by plan](https://chatgpt.com/pricing/), checked 29 december 2026
-8. [openai service status and how availability is measured](https://status.openai.com/), checked 29 december 2026
-9. [openai network recommendations for chatgpt on the web and in apps](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps), checked 29 december 2026
-10. [openai help on contacting support and reporting technical problems](https://help.openai.com/en/articles/6614161-how-can-i-contact-support), checked 29 december 2026
-11. [openai help on shared chatgpt and codex usage limits](https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits), checked 29 december 2026
+1. [openai help on slow chats, frozen pages and stuck replies](https://help.openai.com/en/articles/7996703-troubleshooting-chatgpt-error-messages), checked 30 december 2026
+2. [openai help on choosing a model and thinking level by plan](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 30 december 2026
+3. [openai help on slow responses, peak hours and browser fixes](https://help.openai.com/en/articles/9047779-why-is-my-chatgpt-taking-so-long-to-respond), checked 30 december 2026
+4. [openai help on full conversations, summaries and branches](https://help.openai.com/en/articles/20001639-why-does-chatgpt-say-context-window-full-or-chat-memory-full), checked 30 december 2026
+5. [openai help on automatic and manual web searches](https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt), checked 30 december 2026
+6. [openai help on deep research and when to use search instead](https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt), checked 30 december 2026
+7. [chatgpt us pricing and response times by plan](https://chatgpt.com/pricing/), checked 30 december 2026
+8. [openai service status and how availability is measured](https://status.openai.com/), checked 30 december 2026
+9. [openai network recommendations for chatgpt on the web and in apps](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps), checked 30 december 2026
+10. [openai help on contacting support and reporting technical problems](https://help.openai.com/en/articles/6614161-how-can-i-contact-support), checked 30 december 2026
+11. [openai help on shared chatgpt and codex usage limits](https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits), checked 30 december 2026
+12. [openai on automatic reasoning and the higher intelligence switch](https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt), checked 30 december 2026
 
 ## read next
 

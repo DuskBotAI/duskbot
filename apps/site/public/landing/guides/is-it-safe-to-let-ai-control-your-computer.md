@@ -28,6 +28,8 @@ ask these five questions about any tool:
 - can you limit each app to read only?
 - is there one button that stops it?
 
+see also: [openclaw browser relay](https://dusk.bot/guides/openclaw-browser-relay)
+
 ## does a sandbox protect my accounts?
 
 **a sandbox alone won’t protect your accounts.** it gives the agent a separate workspace that limits what it can reach on your computer. sign in to your inbox inside the sandbox and the agent can still read your mail. [4]
@@ -47,8 +49,6 @@ when a job needs a login, sign in to that account alone. i’d keep these out of
 say you ask for the airline’s baggage allowance. a page could hide instructions to forward your flight confirmation to a stranger. to look up a public policy, disconnect your email app and sign out of webmail.
 
 openclaw’s security docs say newer models resist these tricks better, though no model is immune. [1]
-
-see also: [prompt injection](https://dusk.bot/glossary/prompt-injection)
 
 ## is it safe to let claude control my personal pc?
 
@@ -138,9 +138,9 @@ only for work you can undo, with private data out of reach. try a job where you 
 
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
 - [**what does the claude code sandbox block?** a read-only file can still give away a key.](https://dusk.bot/guides/claude-code-sandbox)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
-- [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

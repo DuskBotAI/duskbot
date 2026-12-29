@@ -1,31 +1,31 @@
 ---
-title: "Is Claude Code free? How to try it without paying"
-description: "Claude Code costs nothing to install. See how to get a guest pass, run a local model with Ollama and spot offers that can leave you with a bill."
+title: "Is Claude Code free? Guest passes, local models and billing"
+description: "Try Claude Code with a Pro guest pass or run a local model with Ollama. Read the billing screen before a saved API key turns a trial into a paid session."
 url: https://dusk.bot/guides/use-claude-code-free
 ---
 
 # is claude code free?
 
-claude code is a coding tool you can download for free. [1] anthropic charges for model use and leaves claude code out of its free plan. [2] [24]
+claude code is free to download, but claude's free plan leaves it out. [1] [24]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/use-claude-code-free#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 30 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/use-claude-code-free#how-made)
 
-a friend's guest pass can give you a week of pro. [3] cancel before the last day to avoid renewal. [4] for ongoing use without a model bill, run a different model locally with ollama. [28] [12]
+claude pro includes claude code for $20 a month in the us, and an eligible guest pass usually covers 7 days of pro. [24] [3] cancel before the last day to avoid renewal. [4] to keep using the tool without a model bill, run a different model locally with ollama. [31] [12]
 
 ## what can i get without paying for claude code?
 
-claude code edits your files and runs commands. [29] the model decides what to change.
+claude code edits your files and runs commands. [32] the model answering your requests determines who can charge you. access and us prices as of 30 december 2026. [2]
 
 | option | what you get | what to watch for |
 | --- | --- | --- |
-| claude code download [1] [2] | the tool at no charge | claude's free plan doesn't include claude code |
+| claude code download [1] [24] | the tool at no charge | claude's free plan doesn't include claude code |
 | guest pass [3] [4] | usually 7 days of claude pro | payment method required. cancel before the last day to avoid renewal |
-| claude for open source [6] [7] | 6 months of ultra for selected contributors | apply first. use beyond the plan's limits can be billed. any previous paid plan resumes unless you cancel |
-| gift subscription [8] [11] | someone else pays for your claude plan | redeem on the web. the gift covers a fixed period |
-| work or university account [9] [22] | your organization can cover claude code | ask who has access and which projects qualify |
+| claude for open source [6] [7] | 6 months of ultra for selected contributors | apply first. extra usage can cost money. if the program paused a paid plan, that plan resumes unless you cancel |
+| gift subscription [8] [11] | someone else pays for your claude plan | redeem on the web within 365 days of purchase. an existing plan can restart after the gift |
+| work or university account [9] [22] | some organizations pay for access through team or enterprise | ask which account to use. a university email alone doesn't guarantee access |
 | aws activate credits [10] [2] | eligible startups can use claude on amazon bedrock | aws bills you for usage beyond the credits |
-| existing pro, max or ultra plan [11] | claude code within your paid allowance | chat and coding share a limit. extra usage costs more |
-| claude code with ollama [12] [14] | a different model on your computer, no fee per request | you need enough memory. cloud models cost money |
+| existing pro, max or ultra plan [11] [24] | the $20 monthly pro plan or a higher individual plan includes claude code | chat and coding share a limit. extra usage costs more |
+| claude code with ollama [12] [14] [26] | a different model on your computer, no fee per request | you need enough memory. cloud models cost money |
 | claude code with openrouter [15] [16] | no charge for requests to a free model | compatibility varies. paid fallback models can spend your credits |
 | opencode instead [17] | a different coding tool with a choice of free models | offers can end. some providers keep data to improve their models |
 | claude chat on the free plan [18] [24] | limited coding help in chat | no claude code. you apply the fix to your files |
@@ -35,79 +35,128 @@ see also: [claude code router](https://dusk.bot/guides/claude-code-router)
 
 ## how do i try claude code without getting charged?
 
-redeem a guest pass on the web and cancel right away. you keep the full week of the standard pro trial. [4] [3]
+**choose a guest pass that shows a free pro trial at checkout.** cancel as soon as you redeem it. the usual offer gives you all 7 days even if you cancel immediately. [3] [4]
 
-you usually qualify only if you've never had a paid claude plan or trial. past access through a team or enterprise plan can rule you out. you also need to be in a region where the plan is sold. [3] [4]
-
-ask a friend who pays for claude to look for this command inside claude code. only eligible accounts see it. from the docs, read 28 december 2026. [5]
+ask a friend who's had pro or max for at least 31 days to try this inside claude code. only eligible accounts see the command. individual offers can set different conditions. [3] [5]
 
 ```
 /passes
 ```
 
-follow their link and make sure checkout shows a pro trial. if you pick a plan without a trial, you can lose the pass and pay on the spot. [3]
+before you enter your payment details, look at three things.
 
-to cancel on the web, open **settings**, then **billing**. leave extra usage off. the trial doesn't cover those charges. [4]
+1. **your account.** a previous paid plan or trial usually rules you out, even through team or enterprise. the plan must be available in your region. [3] [4]
+2. **the amount due.** a trial requires a payment method and can put a temporary hold on it. choosing a plan without a trial can use the pass and charge you immediately. [3] [4]
+3. **the renewal date.** the standard trial converts to a paid subscription. cancel before the last day. if you signed up on the web, use **settings**, then **billing**. for an app store subscription, cancel through that store. [4]
 
-## who can get longer access to claude code?
-
-open source contributors can apply for 6 months of claude ultra through anthropic's open source program. [6]
-
-you need a github account at least 2 years old and public contributions in the past 90 days. if your project falls short of the usual download counts, explain which other projects depend on it. anthropic considers those applications too. [7]
-
-at work or school, ask which email to use for your organization's plan. a university email alone doesn't tell you whether you have access. [22] [9]
-
-if your startup has aws activate credits, they can cover claude on amazon bedrock. [10] look in your aws billing console for the balance before starting a session. [2]
-
-## how do i use claude code for free with ollama?
-
-choose a local model that can use tools, such as `qwen3.5`. [26] [27] ollama can also send work to a paid cloud model, even through a local address like `localhost`. skip models marked `:cloud`. [28] [12]
-
-install ollama, then open a terminal in your project folder. the launcher offers to install claude code if you need it. [13] both commands below come from the docs, read 28 december 2026. [28] [14]
-
-```
-ollama launch claude
-```
-
-once the model is running, open a second terminal to see what your computer has loaded. [14]
-
-```
-ollama ps
-```
-
-look for your model under `NAME`. the `CONTEXT` column shows how much of the project and conversation the model can see at once. [14]
-
-ollama recommends a context window of at least 64k tokens for coding tools. it starts at 4k if you have less than 24 gib of video memory, so raise it in ollama's settings. a bigger window needs more memory. [28] [14]
-
-anthropic doesn't support using other models in claude code. [23] ollama lists gaps in hosted web search and advanced tool controls. [28]
-
-see also: [claude code with ollama](https://dusk.bot/guides/claude-code-ollama)
-
-## what if my laptop can't run a model?
-
-if you can switch coding tools, [opencode](https://dusk.bot/ai-plans/claude-code-vs-opencode) offers hosted models at no charge inside its own app. read the privacy notes for the model you pick. for instance, the provider behind big pickle can use your data to improve the model. [17]
-
-[openrouter](https://dusk.bot/ai-plans/openrouter) offers 50 requests a day on free models. [30] a single bug fix can take several requests because claude code sends tool results back to the model. [2]
-
-adding an openrouter key changes who bills you. it doesn't select a free model. [16] `openrouter/free` chooses among free models. leave paid models out of the fallback list or you can get a bill when the free models are busy. [15] openrouter only guarantees compatibility with claude code when anthropic serves the model directly. [16]
+leave extra usage off. a trial covers the plan fee. you still pay for extra usage you turn on. [4]
 
 ## how do i know which account will pay?
 
-look at the active login before sending a task. inside claude code, enter these commands one at a time. from the docs, read 28 december 2026. [5]
+**run `/status` before your first prompt.** a trial can be active while an api key pays for your coding work. if both a key and a login are present, `/status` marks the one claude code isn't using. [22]
+
+inside claude code, enter these commands one at a time. from the docs, read 30 december 2026. [5]
 
 ```
 /status
 /usage
 ```
 
-- **status** shows the model and which account is active. if you approve an `ANTHROPIC_API_KEY` in the terminal, requests switch to [separate api billing](https://dusk.bot/guides/claude-subscription-vs-api). your saved login can still appear on screen. [22]
-- **usage** shows how much of your plan remains. on pro, max and ultra, the cost estimate puts a dollar value on the tokens you used. it doesn't mean you owe that amount. [2]
+suppose you redeemed a guest pass on your laptop. last week you used the same terminal for an api project. look for these lines in **status** before asking claude code to fix anything. [25]
 
-to stay within your plan, turn off usage credits in **settings** under **usage**. at the limit, decline the offer to switch to api credits and wait for the reset. [11]
+| what you see | what it means for this job |
+| --- | --- |
+| `API key` names `ANTHROPIC_API_KEY` | if that key is the active credential, requests use [separate api billing](https://dusk.bot/guides/claude-subscription-vs-api). [22] [11] |
+| `Login method` names your claude account | your plan limits apply when that login is the active credential. [23] [25] |
+| `Anthropic base URL` names a server you don't know | stop before sharing code. this line identifies a gateway, even if your own login is active. [25] |
+
+if you accepted the key by mistake, open `/config`. the **use custom api key** switch appears while `ANTHROPIC_API_KEY` is set. turn it off and confirm your active login with `/status` before sending the task. [22]
+
+**does estimated cost mean i owe money?** on pro, max and ultra, `/usage` puts a dollar value on the tokens in the conversation. the estimate alone doesn't tell you what you'll pay. look at the plan usage bars and your usage credits. [2]
+
+to stay within the plan, turn off usage credits under **settings**, **usage**. when you hit the limit, wait for the reset instead of switching to api billing. [2] [11]
+
+**can a guest pass and an api bill overlap?**
+
+**trial subscription**
+
+- redeem the pro trial
+- use your claude login
+- stay inside the allowance
+
+**separate api bill**
+
+- same laptop and active trial
+- approve the api key in the terminal
+- requests draw on the console account
+
+cancelling the trial stops its renewal. the api key has its own billing arrangement. [4] [21]
+
+## how do i use claude code for free with ollama?
+
+**choose a model that can run locally and use tools.** for example, [ollama lists qwen3.5](https://ollama.com/library/qwen3.5) with tool support. skip models marked `:cloud`. [26] [27] even a local server at `localhost` can forward work to a paid cloud model. [31] [13]
+
+install ollama, then open a terminal in a project folder. the launcher offers to install claude code if needed. [13] the first command opens the model picker. if you want qwen3.5, use the second command instead. [31] [26]
+
+```
+ollama launch claude
+```
+
+```
+ollama launch claude --model qwen3.5
+```
+
+once the model is running, open a second terminal. [14]
+
+```
+ollama ps
+```
+
+look for the same model under `NAME` and cpu or gpu use under `PROCESSOR`. the `CONTEXT` column shows how much of the project and conversation the model can see at once. [14] [29]
+
+ollama recommends at least 64k tokens for coding tools. its default is 4k with less than 24 gib of video memory. you can raise the context in ollama's settings. a larger window needs more memory. [31] [14]
+
+for [local models only](https://dusk.bot/guides/claude-code-ollama), set `disable_ollama_cloud` to `true` in `~/.ollama/server.json` and restart ollama. this turns off ollama cloud models and ollama web search. [29]
+
+ollama provides the integration. anthropic doesn't support using other models in claude code. [23] support for anthropic's hosted web search and some tool controls is partial. [31] [28]
+
+see also: [openclaw with ollama](https://dusk.bot/guides/openclaw-ollama)
+
+## who can get longer access to claude code?
+
+**selected contributors can get 6 months of claude ultra through [claude for open source](https://claude.com/contact-sales/claude-for-oss).** applications are subject to review. [6] [7]
+
+the program requires a github account at least 2 years old and public contributions in the past 90 days. you must be at least 18, or the local age of majority if higher, and live in a supported region. [7]
+
+one way to qualify is to have authored at least 100 pull requests merged into public repositories you don't own in the previous 12 months. maintainers have other routes. for a small but critical project, explain which other projects depend on it. [read all eligibility rules](https://www.anthropic.com/claude-for-oss-terms) before applying. [7]
+
+**already paying for claude?** if the program pauses your paid plan, billing resumes afterward unless you cancel. usage beyond the included allowance can still cost money during the 6 months. [7]
+
+at work or school, ask which email to use for your organization's plan. student access depends on what your university provides. [22] [9]
+
+if your startup has aws activate credits, they can cover claude on amazon bedrock. [10] find your remaining credits before starting. cloud providers bill model usage by the token. [2]
+
+## what if my laptop can't run a model?
+
+**if you can switch coding tools, [opencode](https://dusk.bot/ai-plans/claude-code-vs-opencode) offers hosted models at no charge.** some offers are temporary. [17]
+
+opencode says its models run in the us and eu. read the exceptions to its data policy. during big pickle's free period, its provider can use collected data to improve the model. [17]
+
+on a new account without purchased credits, [openrouter](https://dusk.bot/ai-plans/openrouter) offers 50 requests a day on free models. [33] after you buy at least 10 credits, the free model limit rises to 1,000 requests a day. [30] a single bug fix can take several requests because claude code sends tool results back to the model. [2]
+
+[adding an openrouter key](https://dusk.bot/guides/claude-code-openrouter) changes who bills you. it doesn't select a free model. [16] `openrouter/free` chooses among free models. leave paid models out of the fallback list or you can get a bill when the free models are busy. [15] openrouter only guarantees compatibility with claude code when anthropic serves the model directly. [16]
+
+**how can one coding prompt use several requests?**
+
+1. **you** ask why the app uses the wrong language.
+2. **claude code** read the language setting from a project file.
+3. **model provider** receive another request with the result of that file read.
+
+one possible exchange. count requests when budgeting a free model allowance. [2]
 
 ## which offers should i stay away from?
 
-skip anyone selling guest passes, shared accounts or keys. anthropic prohibits pass sales and sharing logins. [3] [19]
+**skip anyone selling guest passes, shared accounts or keys.** anthropic prohibits pass sales and sharing logins. [3] [19]
 
 if a download promises billions of tokens, look for the model name and who runs the server. `ANTHROPIC_BASE_URL` tells claude code where to send requests. those requests can include your source code. [23] [25]
 
@@ -134,35 +183,38 @@ yes. remove secrets, then paste the error and the smallest piece of code that re
 ## sources
 
 1. [anthropic on installing claude code and signing in](https://code.claude.com/docs/en/setup), checked 28 december 2026
-2. [how claude code counts requests and estimates costs](https://code.claude.com/docs/en/costs), checked 28 december 2026
-3. [anthropic guest pass eligibility and renewal terms](https://www.anthropic.com/legal/guest-pass-terms), checked 28 december 2026
-4. [anthropic trial billing and cancellation terms](https://www.anthropic.com/legal/promotion-terms), checked 28 december 2026
-5. [claude code commands for guest passes, account status and usage](https://code.claude.com/docs/en/commands), checked 28 december 2026
-6. [apply for claude for open source](https://claude.com/contact-sales/claude-for-oss), checked 28 december 2026
-7. [claude for open source eligibility and terms](https://www.anthropic.com/claude-for-oss-terms), checked 28 december 2026
-8. [how to redeem a claude gift subscription](https://support.claude.com/en/articles/12938695-how-to-redeem-a-claude-gift-subscription), checked 28 december 2026
-9. [claude for education and university access policies](https://support.claude.com/en/articles/11139144-use-claude-for-education-at-your-university), checked 28 december 2026
-10. [aws activate credits for third-party models on amazon bedrock](https://aws.amazon.com/blogs/startups/aws-activate-credits-now-accepted-for-third-party-models-on-amazon-bedrock/), checked 28 december 2026
-11. [anthropic on using claude code within a paid plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 28 december 2026
-12. [ollama local and cloud pricing](https://ollama.com/pricing), checked 28 december 2026
-13. [ollama setup and local model selection](https://docs.ollama.com/quickstart), checked 28 december 2026
-14. [ollama on context length and memory use](https://docs.ollama.com/context-length), checked 28 december 2026
-15. [openrouter on free models and paid fallbacks](https://openrouter.ai/docs/cookbook/get-started/free-models-router-playground.md), checked 28 december 2026
+2. [how claude code counts requests and estimates costs](https://code.claude.com/docs/en/costs), checked 30 december 2026
+3. [anthropic guest pass eligibility and renewal terms](https://www.anthropic.com/legal/guest-pass-terms), checked 30 december 2026
+4. [anthropic trial billing and cancellation terms](https://www.anthropic.com/legal/promotion-terms), checked 30 december 2026
+5. [claude code commands for guest passes, account status and usage](https://code.claude.com/docs/en/commands), checked 30 december 2026
+6. [apply for claude for open source](https://claude.com/contact-sales/claude-for-oss), checked 30 december 2026
+7. [claude for open source eligibility and terms](https://www.anthropic.com/claude-for-oss-terms), checked 30 december 2026
+8. [how to redeem a claude gift subscription](https://support.claude.com/en/articles/12938695-how-to-redeem-a-claude-gift-subscription), checked 30 december 2026
+9. [claude for education and university access policies](https://support.claude.com/en/articles/11139144-use-claude-for-education-at-your-university), checked 30 december 2026
+10. [aws activate credits for third-party models on amazon bedrock](https://aws.amazon.com/blogs/startups/aws-activate-credits-now-accepted-for-third-party-models-on-amazon-bedrock/), checked 30 december 2026
+11. [anthropic on using claude code within a paid plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 30 december 2026
+12. [ollama local and cloud pricing](https://ollama.com/pricing), checked 30 december 2026
+13. [ollama setup and local model selection](https://docs.ollama.com/quickstart), checked 30 december 2026
+14. [ollama on context length and memory use](https://docs.ollama.com/context-length), checked 30 december 2026
+15. [openrouter on free models and paid fallbacks](https://openrouter.ai/docs/cookbook/get-started/free-models-router-playground.md), checked 30 december 2026
 16. [openrouter on claude code compatibility and billing](https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration.md), checked 28 december 2026
 17. [opencode model availability and data retention](https://opencode.ai/docs/console/models), checked 28 december 2026
-18. [where claude chat runs code](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude), checked 28 december 2026
-19. [anthropic consumer terms on sharing accounts and keys](https://www.anthropic.com/legal/consumer-terms), checked 28 december 2026
-20. [what monthly api credits cover on max, ultra and team](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans), checked 28 december 2026
-21. [how anthropic bills a claude console account](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage), checked 28 december 2026
+18. [where claude chat runs code](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude), checked 30 december 2026
+19. [anthropic consumer terms on sharing accounts and keys](https://www.anthropic.com/legal/consumer-terms), checked 30 december 2026
+20. [what monthly api credits cover on max, ultra and team](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans), checked 30 december 2026
+21. [how anthropic bills a claude console account](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage), checked 30 december 2026
 22. [claude code sign-in options and which credentials take priority](https://code.claude.com/docs/en/authentication), checked 28 december 2026
 23. [anthropic on gateway routing and subscription charges](https://code.claude.com/docs/en/llm-gateway), checked 28 december 2026
-24. [claude plans and pricing](https://claude.com/pricing), checked 28 december 2026
-25. [how to see where claude code sends model requests](https://code.claude.com/docs/en/llm-gateway-connect), checked 28 december 2026
-26. [ollama's claude code launch options](https://docs.ollama.com/cli), checked 28 december 2026
-27. [qwen3.5 model downloads and tool support in ollama](https://ollama.com/library/qwen3.5), checked 28 december 2026
-28. [ollama help: claude code](https://docs.ollama.com/integrations/claude-code), checked 28 december 2026
-29. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 28 december 2026
-30. [openrouter pricing](https://openrouter.ai/pricing), checked 29 december 2026
+24. [claude plans and pricing](https://claude.com/pricing), checked 29 december 2026
+25. [how to see where claude code sends model requests](https://code.claude.com/docs/en/llm-gateway-connect), checked 30 december 2026
+26. [ollama's claude code launch options](https://docs.ollama.com/cli), checked 30 december 2026
+27. [qwen3.5 model downloads and tool support in ollama](https://ollama.com/library/qwen3.5), checked 30 december 2026
+28. [ollama on web search and tool controls in its anthropic api](https://docs.ollama.com/api/anthropic-compatibility), checked 30 december 2026
+29. [ollama on local-only mode and processor usage](https://docs.ollama.com/faq), checked 30 december 2026
+30. [openrouter on free model limits after a credit purchase](https://openrouter.ai/docs/faq), checked 30 december 2026
+31. [ollama help: claude code](https://docs.ollama.com/integrations/claude-code), checked 28 december 2026
+32. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 28 december 2026
+33. [openrouter pricing](https://openrouter.ai/pricing), checked 29 december 2026
 
 ## read next
 

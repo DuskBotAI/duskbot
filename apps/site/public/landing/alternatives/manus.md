@@ -24,6 +24,8 @@ dusk bot fits if you want bots that keep a job and a memory, on the ai you choos
 - **you want bots you keep.** give each one a job, chats, memory and its own ai.
 - **you want a separate ai bill.** start with personal desktop use and pay your provider for usage.
 
+see also: [manus vs claude](https://dusk.bot/vs/manus-vs-claude)
+
 ## a task allowance or a team you keep
 
 **the same $20 buys credits here and hosting there.** prices and ownership are as of 12 november 2026. compare what you need delivered before comparing the allowances.
@@ -37,8 +39,6 @@ dusk bot fits if you want bots that keep a job and a memory, on the ai you choos
 | larger monthly option [1] [6] | cloud pro: $50 monthly, including a work license for one person | max: $200 monthly, 40,000 credits, then pay as you go |
 | recurring work [1] [7] [8] | routines made by asking; local app must stay awake, cloud runs on time | automations by tier; scheduled summaries can arrive in telegram |
 | getting into chat [7] [3] [9] | desktop app; iphone or android app paired to your computer or cloud | web without installing; desktop and phone apps, slack, telegram |
-
-see also: [poke alternatives](https://dusk.bot/alternatives/poke)
 
 ## daily credits and monthly credits are different
 
@@ -126,8 +126,8 @@ read the september 2026 independence report alongside the original announcement.
 - [**where can i buy a chatgpt gift card?** give them the balance to choose a plan.](https://dusk.bot/guides/chatgpt-gift-card)
 - [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
-- [**manus vs claude** task credits or a weekly allowance.](https://dusk.bot/vs/manus-vs-claude)
 - [**openclaw vs manus for a week of small jobs** your machine or a cloud computer on credits.](https://dusk.bot/vs/openclaw-vs-manus)
 - [**how much does genspark cost?** free lets you share a deck by link.](https://dusk.bot/ai-plans/genspark)
+- [**how do i cancel my chatgpt subscription?** your receipt tells you where to cancel.](https://dusk.bot/guides/cancel-chatgpt-subscription)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

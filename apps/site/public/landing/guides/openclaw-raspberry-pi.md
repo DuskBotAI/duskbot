@@ -115,8 +115,6 @@ run `free -h` to see the swap total and `swapon --show` to confirm that `/swapfi
 
 **pi running slowly?** run `vcgencmd get_throttled` to look for cpu throttling. expect `0x0`. [23]
 
-see also: [openclaw requirements](https://dusk.bot/guides/openclaw-system-requirements)
-
 ## how do i install openclaw and keep it running after logout?
 
 **use the default npm package and install the gateway as a background service.** [10] building from source needs more than 4 gb of memory. [29]
@@ -146,6 +144,8 @@ the wizard tries to enable lingering so the service survives logout. [13] if clo
 ```
 sudo loginctl enable-linger "$(whoami)"
 ```
+
+see also: [pi vs claude code](https://dusk.bot/vs/pi-vs-claude-code)
 
 ## how do i get a first reply on my laptop?
 
@@ -252,11 +252,11 @@ by default, the openclaw foundation receives daily update requests and can recei
 
 ## read next
 
+- [**how much ram and disk space does openclaw need?** with a cloud model, 1 gb of ram can work.](https://dusk.bot/guides/openclaw-system-requirements)
 - [**how do i restart openclaw?** let the reply finish first.](https://dusk.bot/guides/restart-openclaw)
 - [**do you need a mac mini for openclaw?** a sleeping mac can miss a job.](https://dusk.bot/guides/openclaw-mac-mini)
 - [**how do i use codex in openclaw?** same model, different bill.](https://dusk.bot/guides/openclaw-codex)
 - [**how do i set up an openclaw discord bot?** a working dm doesn't mean server access.](https://dusk.bot/guides/openclaw-discord)
 - [**how do i run openclaw with docker compose?** the agent sandbox has its own switch.](https://dusk.bot/guides/openclaw-docker)
-- [**how do i use gemini in openclaw?** ultra can cover chat while search bills a key.](https://dusk.bot/guides/openclaw-gemini)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

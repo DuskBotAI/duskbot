@@ -124,7 +124,7 @@ at standard global rates, grok 4.7 costs $2 per million input tokens and $6 per 
 
 - [**is grok free?** chat and images have limits. video costs extra.](https://dusk.bot/guides/is-grok-free)
 - [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
-- [**how do i log in to grok?** get back to your chats and paid plan.](https://dusk.bot/guides/grok-login)
+- [**how do i log in to grok?** did you use apple or your email?](https://dusk.bot/guides/grok-login)
 - [**why is grok not working?** save your prompt before you reload.](https://dusk.bot/guides/grok-not-working)
 - [**how do i use grok for the first time?** four prompts for your first ten minutes.](https://dusk.bot/guides/how-to-use-grok)
 - [**is grok better than gemini?** pick the one closest to your information.](https://dusk.bot/vs/grok-vs-gemini)

@@ -49,7 +49,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [ai for data analysis](https://dusk.bot/guides/best-ai-for-data-analysis), [mailchimp](https://dusk.bot/integrations/mailchimp), [price monitoring](https://dusk.bot/use-cases/price-monitoring)
+see also: [ai for data analysis](https://dusk.bot/guides/best-ai-for-data-analysis), [mailchimp](https://dusk.bot/integrations/mailchimp)
 
 ## more things a bot can do in Google Sheets
 
@@ -96,6 +96,8 @@ every friday at 2 pm, read the weekly totals table in my sales sheet. report the
 
 fridays at 14:00 · a date range, missing weeks and a proposed chart
 
+see also: [typeform](https://dusk.bot/integrations/typeform)
+
 ## what it asks you first
 
 **choose Ask for approval to review cell edits.** a new bot starts on **Full access**. [3] with write access, it can change cells, sort rows and create charts without asking. add “ask me before you change anything” to editing routines too.
@@ -103,8 +105,6 @@ fridays at 14:00 · a date range, missing weeks and a proposed chart
 on **Full access** with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each one first. [3]
 
 that rule doesn't cover a **Send** button the bot clicks on a web page.
-
-see also: [clickup](https://dusk.bot/integrations/clickup)
 
 ![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 
@@ -137,6 +137,8 @@ closing the sidebar stops the task. google limits each operation to 6 minutes, s
 **to edit from claude chat**, click **+**, open **Connectors** and turn on **Google Sheets**. paste your sheet link. google drive finds the file. the separate sheets connector edits it. [8]
 
 in dusk bot, claude runs through claude code. [5] individual plans that include claude code start at pro. [9]
+
+see also: [price monitoring](https://dusk.bot/use-cases/price-monitoring)
 
 ## can google sheets flag low stock without a bot?
 

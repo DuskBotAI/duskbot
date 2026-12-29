@@ -163,6 +163,6 @@ yes. device assistance, phone, messages and whatsapp still work on android. [6] 
 - [**is gemini replacing google assistant on all my devices?** same wake words, different answers.](https://dusk.bot/vs/google-assistant-vs-gemini)
 - [**what are grok's usage limits?** your reset date is in the grok dashboard.](https://dusk.bot/ai-plans/grok-limits)
 - [**how do i use gemini in google messages?** who gets the message when you tap send.](https://dusk.bot/guides/gemini-in-google-messages)
-- [**how do i log in to grok?** get back to your chats and paid plan.](https://dusk.bot/guides/grok-login)
+- [**how do i log in to grok?** did you use apple or your email?](https://dusk.bot/guides/grok-login)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

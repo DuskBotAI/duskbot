@@ -94,7 +94,7 @@ salesforce stores einstein audit data and session traces in data 360. both need 
 
 people in a connected slack channel can invoke the agent, so limit channel access when its shared connections reach private data. [16]
 
-see also: [ai project manager](https://dusk.bot/guides/ai-project-manager), [ai sales agent](https://dusk.bot/guides/ai-sales-agent), [ai for data analysis](https://dusk.bot/guides/best-ai-for-data-analysis)
+see also: [ai project manager](https://dusk.bot/guides/ai-project-manager), [ai for data analysis](https://dusk.bot/guides/best-ai-for-data-analysis), [ai sales agent](https://dusk.bot/guides/ai-sales-agent)
 
 ## when does dusk bot fit a business?
 

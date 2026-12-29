@@ -38,7 +38,7 @@ careful with **Full access**: a bot there with no sending rule can send up to 25
 
 **read the original yourself if you need to rule out a misleading summary.** dusk bot's send controls give you a decision about an outgoing action. they cannot tell you whether the delivery time in a reply is true.
 
-see also: [human in the loop](https://dusk.bot/glossary/human-in-the-loop), [browser agent](https://dusk.bot/glossary/browser-agent)
+see also: [browser agent](https://dusk.bot/glossary/browser-agent), [human in the loop](https://dusk.bot/glossary/human-in-the-loop)
 
 ## questions
 
@@ -58,7 +58,7 @@ the instruction reaches the agent through something it reads, such as a web page
 ## read next
 
 - [**is it safe to let ai control your computer?** a signed-in browser can still send mail.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
-- [**claude code --dangerously-skip-permissions: what it does, and safer ways** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
+- [**what does --dangerously-skip-permissions do in claude code?** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 - [**what does the claude code sandbox block?** a read-only file can still give away a key.](https://dusk.bot/guides/claude-code-sandbox)
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)

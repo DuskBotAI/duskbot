@@ -28,7 +28,7 @@ openrouter is an api gateway. claude code can send requests straight to it, so y
 | model support [1] [3] | claude models | openrouter guarantees compatibility only when anthropic serves the request |
 | unavailable features [2] | remote control and voice dictation | to restore both, remove the gateway key and url, then sign in to claude.ai |
 
-see also: [openclaw openrouter](https://dusk.bot/guides/openclaw-openrouter), [grok vs claude](https://dusk.bot/vs/grok-vs-claude)
+see also: [claude code router](https://dusk.bot/guides/claude-code-router), [openclaw openrouter](https://dusk.bot/guides/openclaw-openrouter)
 
 ## what do i paste into the terminal?
 
@@ -192,11 +192,11 @@ a new terminal starts without the values you set in the previous one. to keep th
 
 ## read next
 
-- [**what is claude code router and do i need it?** see which provider got your request.](https://dusk.bot/guides/claude-code-router)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
+- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

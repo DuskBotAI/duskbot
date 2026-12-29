@@ -32,7 +32,7 @@ use the owner, repository and issue number together. "acessibility" becomes a re
 3. **try one report.** ask for the issue and proposed label before it changes anything.
 4. **open the issue.** confirm the saved labels match your choice, then set the routine. pause it when label rules change.
 
-see also: [github issue triage](https://dusk.bot/routines/github-issue-triage), [bug triage](https://dusk.bot/use-cases/bug-triage)
+see also: [github issue triage](https://dusk.bot/routines/github-issue-triage)
 
 ## send this to your bot
 
@@ -66,6 +66,8 @@ proposed addition: access-check. current labels will stay.
 - **your allowed list is the spelling guide.** missing names become labels. keep the routine to the names you gave it.
 - **use the full issue reference.** the same number can belong to a different repository.
 - **keep triage running overnight.** github events arrive at once. dusk cloud keeps the bot working while your computer sleeps.
+
+see also: [bug triage](https://dusk.bot/use-cases/bug-triage)
 
 ## permissions and asking first
 
@@ -125,7 +127,7 @@ match the owner, repository and issue number.
 
 ## read next
 
-- [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
+- [**how do i get reminders for github pull requests waiting on me?** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
 - [**lovable vs claude code for building an app** one app, one github repository.](https://dusk.bot/vs/lovable-vs-claude-code)

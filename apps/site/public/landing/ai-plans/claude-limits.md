@@ -43,7 +43,7 @@ on claude team, the multiples in the table apply per session. some teams also sh
 
 **a holiday offer runs until january 3, 2027 at 4 pm pacific time.** until then, what you use on pro, max, ultra, team or seat-based enterprise counts half as much toward your limits. your account, or your organization, must have been created before december 21, 2026. free plans and usage credits aren't included. [6]
 
-see also: [claude code /goal](https://dusk.bot/guides/claude-code-goal), [lovable vs claude code](https://dusk.bot/vs/lovable-vs-claude-code)
+see also: [lovable vs claude code](https://dusk.bot/vs/lovable-vs-claude-code), [claude code /goal](https://dusk.bot/guides/claude-code-goal)
 
 ## how many messages can i send on claude pro?
 
@@ -95,7 +95,7 @@ if you pay monthly, [moving from pro to max](https://dusk.bot/ai-plans/claude-pr
 
 max includes $100 in api credits each month. those credits can't pay for extra usage in claude, claude code or cowork. [1] [4]
 
-see also: [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code), [claude alternatives](https://dusk.bot/alternatives/claude)
+see also: [claude alternatives](https://dusk.bot/alternatives/claude)
 
 ## questions
 
@@ -133,7 +133,7 @@ yes, if a bot runs claude code under your plan. we make dusk bot, a desktop app 
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
 - [**how can i cut my claude code token cost?** a short prompt can carry a long log.](https://dusk.bot/guides/reduce-claude-code-token-usage)
-- [**is claude code free?** the download is free. model access costs money.](https://dusk.bot/guides/use-claude-code-free)
+- [**is claude code free?** who pays for the first request?](https://dusk.bot/guides/use-claude-code-free)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 

@@ -1,20 +1,22 @@
 ---
 title: "What does human in the loop mean for an AI agent?"
-description: "See where to put a human decision in an AI task, what the reviewer needs to see, and how to keep control when an agent proposes a change."
+description: "See where a person can stop a bad deletion, what an approval request should show and which AI settings let file changes go ahead without you."
 url: https://dusk.bot/glossary/human-in-the-loop
 ---
 
 # what does human in the loop mean?
 
-**human in the loop means a person makes a decision that can change what the ai does next.** the agent can gather the evidence and propose an action.
+**human in the loop (hitl) means a person can change what an ai agent does before it acts.**
 
-by [the dusk bot team](https://dusk.bot/about) · edited 20 nov 2026 · [how we made this](https://dusk.bot/glossary/human-in-the-loop#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 30 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/glossary/human-in-the-loop#how-made)
 
-you can accept it, correct it or stop there. put that decision before a mistake would become someone else's problem.
+the agent might flag two files as duplicates and wait for you to approve or reject the deletion. [4] a report sent after the files disappear comes too late.
 
 ## in one line
 
-a human is in the loop when their judgment helps decide the outcome of an ai task.
+a human decision sits between the agent’s proposal and its effect on your files.
+
+see also: [browser agent](https://dusk.bot/glossary/browser-agent)
 
 ![A bot called Quill in dusk bot shows a drafted holiday email and asks which of three subject lines should go out.](https://dusk.bot/art/shots/question.webp?v=06bc03a4)
 
@@ -22,51 +24,101 @@ a bot stops and asks when the choice is yours. demo data.
 
 ## an example
 
-**dennis finds two recordings with the same concert title.** in this example, an agent proposes removing the shorter one. dennis asks for the running times and the recording dates. the short one is a rehearsal he wants to keep. he rejects the deletion while both recordings still exist.
+**would you delete the shorter recording of a concert?** imagine dennis finds the same title twice in his archive. an agent suggests keeping the longer recording.
 
-see also: [computer-use agent](https://dusk.bot/glossary/computer-use-agent)
+dennis asks for the recording dates and running times. the shorter file comes from the previous evening. he listens to the opening and hears the conductor stop the orchestra. it’s the rehearsal. he keeps both.
 
-## give the reviewer a real decision
+## what should an ai agent show me before i approve a change?
 
-**a useful request shows exactly what a yes would change.** for the recordings, show both filenames, the dates and the reason for choosing one. “tidy the archive?” gives dennis too little to decide.
+**ask for the exact change and the evidence against it.** “tidy the archive?” gives dennis no way to spot a mistake. here’s a request he can reuse.
 
-put the decision with someone who knows why a rehearsal might matter. watching a progress bar gives them no chance to save it.
+```
+list possible duplicates. for each pair, show both full filenames, recording dates and running times. flag any missing details.
 
-## where to put the pause in dusk bot
+say which file you would keep and why. tell me what suggests these are different recordings. leave every file where it is and wait for my decision.
+```
 
-**choose ask for approval for a bot handling risky file operations.** when an approval card arrives, use allow or deny. you can steer a working bot with another message. [1] [2]
+let the person who knows the collection decide. if they can’t listen to a doubtful pair, leave both recordings in place.
 
-connected apps have their own permissions. for a review of records, give the bot read only access. it can propose a change in chat while you make the edit yourself. [3]
+**who handles each part of the archive review?**
+
+**agent compares**
+
+- list matching titles
+- flag different dates
+
+**person decides**
+
+- listen to the openings
+- identify the rehearsal
+
+**leave both alone**
+
+- missing evidence
+- no answer from the reviewer
+
+use this as an archive policy. set the bot’s permissions before giving it access.
+
+## how do i make the agent ask before changing a file?
+
+**select Ask for approval before handing over the folder.** in dusk bot, the desktop app we make for running ai bots, a new bot starts on **Full access**. [1] [5] it can change a file without your approval. [1]
+
+| approval level | who decides about a file change? |
+| --- | --- |
+| **Ask for approval** | you. the bot also asks before running commands. reading alone needs no approval. [1] |
+| **Auto-accept edits** | the bot can change files without asking you. [1] |
+| **Approve for me** | the ai reviews routine actions. other decisions come to you. [1] |
+| **Full access** | the bot can act on its own. it still comes to you for missing sign-ins or questions. [1] |
+
+choose **Allow** or **Deny** on the approval card. [1] if you can’t tell which file would change, deny the request. send another message to steer the bot. [2]
 
 see also: [prompt injection](https://dusk.bot/glossary/prompt-injection)
 
-## when personal review breaks down
+## what if i only want the agent to suggest changes?
 
-**keep the job with a person if a reviewer cannot judge the evidence.** dusk bot is a poor fit for discarding original recordings on title alone. even a careful reviewer needs a way to listen to the doubtful pair.
+**give it a copy of the file list and keep the originals out of reach.** for this archive, a list with filenames, recording dates and running times is enough for a first pass. review the recordings yourself.
+
+for a catalogue connected through composio, give the bot read-only access. [3] [7] it can propose edits in chat while you update the catalogue. [3]
+
+that permission covers the connection. a bot using [your screen](https://dusk.bot/glossary/computer-use-agent) can still click a button on the site. keep the site out of its reach if you need the final say. [1] [3]
+
+## how do i stop work that’s already underway?
+
+**press `Cmd + .` on a mac or `Ctrl + .` on windows or linux to stop the bot.** [2] look at what changed before you restart. compare the folder with a backup if a file is missing.
+
+before a new job, [review what the bot can reach](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer). give it a disposable copy until you’re comfortable with its decisions.
 
 ## questions
 
-### does reading the report afterward count as an approval?
+### does reading the report afterward count as approval?
 
-a later review can improve the next run. if you need to prevent a deletion today, put your decision before the file disappears.
+no. a later review can help you correct the next run. to prevent a deletion today, put the decision before the file disappears.
 
 ### does a human have to do every step?
 
-no. the agent can gather filenames and dates on its own. reserve your attention for choices where the same evidence could reasonably lead to different outcomes.
+no. an agent can collect filenames and flag possible matches. save your attention for choices where the same evidence could lead to different outcomes.
+
+### can i approve an action from my phone?
+
+yes. you can answer an approval card in the phone app. if you paired the phone with your own computer, that computer must stay awake with the desktop app running. [1] [6]
 
 ## sources
 
 1. [dusk bot docs: approval levels](https://dusk.bot/docs/computer)
 2. [dusk bot docs: steering a bot](https://dusk.bot/docs/bots)
 3. [dusk bot docs: app permissions](https://dusk.bot/docs/files-and-apps)
+4. [langchain on human decisions before an agent acts](https://docs.langchain.com/oss/python/langchain/human-in-the-loop), checked 30 december 2026
+5. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
+6. [dusk bot docs: the phone app](https://dusk.bot/docs/phone)
+7. [dusk bot docs: how connected apps work](https://dusk.bot/docs/privacy-and-data)
 
 ## read next
 
-- [**is it safe to let ai control your computer?** a signed-in browser can still send mail.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 - [**what are the best chatgpt apps to connect?** which apps can read, edit or send?](https://dusk.bot/guides/best-chatgpt-apps)
-- [**claude code --dangerously-skip-permissions: what it does, and safer ways** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
+- [**what does --dangerously-skip-permissions do in claude code?** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 - [**what is the claude code harness?** how claude knew which line to change.](https://dusk.bot/guides/claude-code-harness)
+- [**which claude code rules can stop an edit?** a deny rule can stop a direct edit.](https://dusk.bot/guides/claude-code-rules)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -36,8 +36,6 @@ the table compares every paid plan with plus. google uses pro as the starting po
 
 look at the date as well as the time. once you reach the weekly limit, the shorter resets stop until your new week begins.
 
-see also: [codex usage reset](https://dusk.bot/guides/codex-usage-reset)
-
 ## what can i still do when i hit my gemini limit?
 
 | the rule | in their words | last read |
@@ -84,7 +82,7 @@ if you subscribed through apple billing, pixel pass or another third party, [goo
 
 antigravity can still spend your ai credits automatically when you run out of coding quota. to wait for a reset instead, open **settings**, then **usage** in antigravity. under **model credits**, turn off **enable ai credit overages**. [3]
 
-see also: [claude usage limits](https://dusk.bot/ai-plans/claude-limits)
+see also: [claude usage limits](https://dusk.bot/ai-plans/claude-limits), [chatgpt and codex limits](https://dusk.bot/ai-plans/chatgpt-limits)
 
 ## what if a bot runs out of gemini usage?
 
@@ -118,11 +116,11 @@ google can temporarily restrict deep research on the free plan when demand is hi
 
 ## read next
 
-- [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**what are google gemini gems and where did mine go?** find your gems and switch to skills.](https://dusk.bot/guides/gemini-gems)
 - [**how do gemini scheduled actions work?** 10 in chat, up to 50 in task mode.](https://dusk.bot/guides/gemini-scheduled-actions)
 - [**does notebooklm have an api?** create a notebook from your terminal.](https://dusk.bot/guides/notebooklm-api)
 - [**how do i use notebooklm for studying?** turn wrong answers into flashcards.](https://dusk.bot/guides/notebooklm-for-studying)
 - [**how do i set up notebooklm mcp in claude code?** add sources straight from claude code.](https://dusk.bot/guides/notebooklm-mcp)
+- [**how much does notebooklm cost?** which limit is worth paying for.](https://dusk.bot/guides/notebooklm-pricing)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

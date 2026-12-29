@@ -25,7 +25,7 @@ we compared jobs and prices on 28 december 2026 using the makers' own pages. the
 | hubspot starter, professional or enterprise [6] | customer agent | answer questions about returns | $0.50 in credits per chat resolution. some plans include monthly credits |
 | microsoft 365 [7] | copilot chat | draft a supplier email | included on eligible plans. consider copilot business for word or excel |
 
-see also: [ai agents for ecommerce](https://dusk.bot/guides/ai-agents-for-ecommerce), [chatgpt for small business](https://dusk.bot/guides/chatgpt-for-small-business), [ai for real estate agents](https://dusk.bot/guides/ai-for-real-estate-agents)
+see also: [chatgpt for small business](https://dusk.bot/guides/chatgpt-for-small-business), [ai agents for ecommerce](https://dusk.bot/guides/ai-agents-for-ecommerce), [ai for real estate agents](https://dusk.bot/guides/ai-for-real-estate-agents)
 
 ## what should i try first this week?
 

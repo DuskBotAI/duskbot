@@ -6,17 +6,17 @@ url: https://dusk.bot/guides/openclaw-telegram
 
 # how do i set up an openclaw telegram bot?
 
-an openclaw telegram bot lets you text your ai agent. [13] create a bot with `@BotFather`, paste its token into openclaw and confirm your telegram account in setup. [2]
+to text your openclaw agent on telegram, create a bot with `@BotFather` and run `openclaw channels add --channel telegram`. [2] [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/openclaw-telegram#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 30 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/openclaw-telegram#how-made)
 
-if you skip confirmation, your first private message gets a pairing code. approve that code in the terminal, then ask again. [2] for a group, allow both the chat and the people who can use the bot. [4]
+paste the bot token at the prompt and confirm your own telegram account in setup. [2] if you skip confirmation, send your bot a private message and approve the pairing code in openclaw. [2] group access has separate rules. [4]
 
 ## how do i get my first reply on telegram?
 
 first, send a short question in the openclaw dashboard. if you get no answer there, check your [chat model](https://dusk.bot/guides/best-model-for-openclaw) before adding telegram. [6]
 
-commands are from the docs, read 28 december 2026. [2] [3]
+commands are from the docs, read 30 december 2026. [2] [3]
 
 | where you are | what to do | what comes next |
 | --- | --- | --- |
@@ -29,7 +29,9 @@ commands are from the docs, read 28 december 2026. [2] [3]
 
 ## how do i get a telegram bot token into openclaw?
 
-open a chat with `@BotFather`, telegram's tool for creating bots. check the handle carefully, then send this in the chat. [1] [2]
+**paste the token in the openclaw setup prompt. keep it out of telegram group chats.** [2]
+
+first, open a private chat with telegram’s bot creation tool. confirm the handle is exactly `@BotFather`, then send this command. [1] [2]
 
 ```
 /newbot
@@ -45,15 +47,15 @@ openclaw channels add --channel telegram
 
 if setup offers to connect your account, open the link or scan the qr code. tap **start** in telegram. back in openclaw, confirm only your own account. this option appears on new accounts using pairing, before you add senders or chat rules. [2]
 
-now leave the botfather chat. find your new bot by the username you chose. if you confirmed your account, ask a question. if you skipped that step, send a greeting to get a pairing code. [2]
-
-see also: [openclaw browser relay](https://dusk.bot/guides/openclaw-browser-relay)
+now leave the botfather chat. find your new bot by the username you chose. if you confirmed your account, setup puts just that account on the private chat list. ask the bot a question. [2] if you skipped that step, send a greeting to get a pairing code. [2]
 
 ## why did my telegram bot send a code and then go quiet?
 
-openclaw is waiting for you to approve the sender. the code means your message got through. while the request is pending, openclaw doesn't answer more messages from that account. [3]
+**openclaw is waiting for you to approve the sender.** the code means your message got through. while the request is pending, openclaw doesn't answer more messages from that account. [3]
 
-an openclaw pairing code expires after 1 hour. [3] if yours expired, message the bot again for a new one.
+as of 30 december 2026, pairing codes expire after 1 hour. if yours expired, message the bot again. openclaw takes up to 3 pending requests per channel account. [3]
+
+if you see `queue-full`, open **settings → channels → dm access requests**. choose **dismiss** on unfamiliar requests. this frees a spot without giving a stranger access. it doesn’t block them from asking again. [3]
 
 list pending requests in your terminal. if the openclaw gateway is running, both pairing commands need `operator.admin` access. [10]
 
@@ -73,17 +75,17 @@ see also: [openclaw pairing required](https://dusk.bot/guides/openclaw-pairing-r
 
 ## why is my telegram bot silent even in a private chat?
 
-check the telegram connection from the computer running your gateway. that's the part of openclaw that handles messages. [2] [12]
+**run the connection test on the computer running your gateway.** that's the part of openclaw that handles messages. [2] [12]
 
 ```
 openclaw channels status --probe
 ```
 
-**telegram connected.** if `dmPolicy` is `allowlist`, openclaw ignores accounts outside `allowFrom` without sending a code. switch to the telegram account you confirmed in setup. [3] [4]
+**telegram connected.** if `dmPolicy` is `allowlist`, openclaw ignores accounts outside `allowFrom` without sending a code. an empty `allowFrom` in that mode blocks every private message. switch to the account you confirmed in setup and make sure its numeric user id is on the list. [3] [4]
 
 **token error.** a `401` from `getMe` means telegram rejected the token. [7] copy the token again from botfather and update it in openclaw.
 
-**gateway offline.** if you installed the gateway as a background service, start it from the terminal. [2]
+**gateway offline.** if you installed the gateway as a background service, [start it from the terminal](https://dusk.bot/guides/restart-openclaw). [2]
 
 ```
 openclaw gateway start
@@ -97,7 +99,7 @@ openclaw gateway
 
 ## how do i let openclaw reply in a telegram group?
 
-openclaw needs the group's chat id and your own telegram user id. approving a pairing code covers private messages only. [3] [4]
+**give openclaw the group’s chat id and your own telegram user id.** approving a pairing code covers private messages only. [3] [4]
 
 add the bot to your group. on the computer running openclaw, start watching the log. [2] [4]
 
@@ -126,19 +128,41 @@ for your first group, keep [access limited to you](https://dusk.bot/guides/is-op
 }
 ```
 
-if `groups` already contains a `*` entry, that allows other groups too. keep only the chat ids you want. [4] [5]
+under the default `allowlist` group policy, leaving out `groups` blocks all groups. if `groups` already contains a `*` entry, that allows other groups too. keep only the chat ids you want. [4] [5]
 
-`groupAllowFrom` sets who can talk to the bot across those groups. if you leave it out, openclaw uses `allowFrom` for group senders. private pairing approvals don't carry over. [4]
+**leaving out a list and saving an empty one have different effects.** say you’re the only person in `allowFrom`. you’ve listed your group by id, with the settings above and no extra rules for that group. [4]
 
-keep at least one id in the list. if both lists are empty, everyone in a group you listed by id can write to the bot. [4]
+| what’s in `groupAllowFrom`? | who can ask the agent a question in that group? |
+| --- | --- |
+| your numeric user id only | you |
+| the setting is missing | you, because openclaw uses `allowFrom` as a fallback |
+| an empty list (`[]`) | any member, even if `allowFrom` still lists only you |
+
+keep your id in `groupAllowFrom`. private pairing approvals don’t carry over. once you’ve allowed the group, send `/whoami@<bot_username>` there to confirm both ids. [4] [2]
 
 ## why does the bot answer a command but miss my @mention?
 
-telegram's privacy mode can hide a plain mention from the bot. telegram still delivers commands addressed to the bot and replies to its messages. [2] [7]
+**telegram’s privacy mode can hide a plain mention from the bot.** telegram still delivers commands addressed to the bot and replies to its messages. [2] [7]
 
 send the status command again in the group. when the bot answers, tap **reply** on that message and ask your question. openclaw counts a direct reply as a mention by default. [5] you can leave privacy mode on.
 
 if the status command gets no answer, look for a reason in the log. confirm the bot belongs to the group and compare the ids with your settings. [7]
+
+**where did the group question stop?**
+
+1. **telegram delivery** reply to the bot’s own message so telegram passes it on.
+2. **openclaw access** match the group id first, then the sender’s user id.
+3. **a reason to reply** by default, replying to the bot counts as a mention.
+
+if a private chat works, keep the same token. look at the group settings first. [2] [5]
+
+## what can the bot remember if i never mention it?
+
+**a silent bot can still keep group history.** say the bot receives an allowed message about a surprise party. nobody tags the bot. later, someone asks it to recap the conversation. openclaw can include the earlier message in the answer. [8]
+
+`requireMention` affects when the agent responds. telegram’s privacy mode affects what reaches it. leave the bot as a regular member with privacy mode on to limit what it receives. [2] [4]
+
+setting `historyLimit` to 0 stops openclaw from adding recent messages to the next request automatically. the agent can still read recorded messages. `/new` and `/reset` clear the conversation context and leave that history intact. [8]
 
 ## questions
 
@@ -156,22 +180,22 @@ repeated `409` errors from telegram's `getUpdates` mean another gateway or scrip
 
 ### can openclaw read group messages without replying?
 
-yes. openclaw can save messages the bot receives from allowed senders even with `requireMention` on. the agent can use them as context later. [8] keep privacy mode on and leave the bot as a regular member to limit what telegram delivers. an admin bot receives all group messages. [1] [2]
+yes. openclaw can record group messages it receives from allowed senders, even with `requireMention` on. the agent can use those messages as context later. [8] an admin bot receives all group messages. keep privacy mode on and leave the bot as a regular member to limit what arrives. [1] [2]
 
 ## sources
 
-1. [telegram on botfather, bot usernames and privacy mode](https://core.telegram.org/bots/features), checked 28 december 2026
+1. [telegram on botfather, bot usernames and privacy mode](https://core.telegram.org/bots/features), checked 30 december 2026
 2. [openclaw telegram setup and account confirmation](https://docs.openclaw.ai/channels/telegram/setup.md), checked 28 december 2026
-3. [openclaw pairing codes and direct message approvals](https://docs.openclaw.ai/channels/pairing), checked 28 december 2026
-4. [openclaw telegram user ids and group access](https://docs.openclaw.ai/channels/telegram/access-control), checked 28 december 2026
-5. [openclaw on replies that count as mentions](https://docs.openclaw.ai/channels/groups), checked 28 december 2026
-6. [openclaw model setup and dashboard chat](https://docs.openclaw.ai/start/getting-started), checked 28 december 2026
-7. [openclaw fixes for silent telegram groups and token errors](https://docs.openclaw.ai/channels/troubleshooting-teams-slack-telegram), checked 28 december 2026
-8. [openclaw telegram polling conflicts and group history](https://docs.openclaw.ai/channels/telegram/messaging), checked 28 december 2026
-9. [openclaw telegram polling and webhooks](https://docs.openclaw.ai/channels/telegram/transports), checked 28 december 2026
-10. [openclaw pairing commands and permissions](https://docs.openclaw.ai/cli/pairing), checked 28 december 2026
-11. [openclaw configuration file and how to edit it](https://docs.openclaw.ai/gateway/configuration), checked 28 december 2026
-12. [how the openclaw gateway connects chat channels](https://docs.openclaw.ai/concepts/architecture), checked 28 december 2026
+3. [openclaw pairing codes and direct message approvals](https://docs.openclaw.ai/channels/pairing), checked 30 december 2026
+4. [openclaw telegram user ids and group access](https://docs.openclaw.ai/channels/telegram/access-control), checked 30 december 2026
+5. [openclaw on replies that count as mentions](https://docs.openclaw.ai/channels/groups), checked 30 december 2026
+6. [openclaw model setup and dashboard chat](https://docs.openclaw.ai/start/getting-started), checked 30 december 2026
+7. [openclaw fixes for silent telegram groups and token errors](https://docs.openclaw.ai/channels/troubleshooting-teams-slack-telegram), checked 30 december 2026
+8. [openclaw telegram polling conflicts and group history](https://docs.openclaw.ai/channels/telegram/messaging), checked 30 december 2026
+9. [openclaw telegram polling and webhooks](https://docs.openclaw.ai/channels/telegram/transports), checked 30 december 2026
+10. [openclaw pairing commands and permissions](https://docs.openclaw.ai/cli/pairing), checked 30 december 2026
+11. [openclaw configuration file and how to edit it](https://docs.openclaw.ai/gateway/configuration), checked 30 december 2026
+12. [how the openclaw gateway connects chat channels](https://docs.openclaw.ai/concepts/architecture), checked 30 december 2026
 13. [openclaw: telegram](https://docs.openclaw.ai/channels/telegram.md), checked 28 december 2026
 
 ## read next

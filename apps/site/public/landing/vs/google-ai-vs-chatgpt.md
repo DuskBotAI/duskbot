@@ -37,7 +37,7 @@ if you're choosing a chat app, compare gemini with chatgpt. [4] google ai plus, 
 | how plans affect search [1] [2] [5] | google ai plus, pro and ultra raise gemini app limits. pro and ultra also add models in ai mode | you can search on any plan or without signing in. usage limits vary by plan |
 | what can go wrong [1] [2] | ai mode can miss context on a page it links to | a search citation can be out of date or wrong |
 
-see also: [notebooklm vs chatgpt](https://dusk.bot/vs/notebooklm-vs-chatgpt)
+see also: [chatgpt water use](https://dusk.bot/guides/how-much-water-does-chatgpt-use)
 
 ## is google ai mode the same as the gemini app?
 
@@ -132,6 +132,6 @@ both can. ai mode can alert you to price drops in the google app. you must be 18
 - [**is perplexity better than gemini for research?** find the source or work inside google docs.](https://dusk.bot/vs/perplexity-vs-gemini)
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**how much water does chatgpt use?** cooling is only part of the water bill.](https://dusk.bot/guides/how-much-water-does-chatgpt-use)
+- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -38,7 +38,7 @@ chatgpt plus and dusk cloud plus each cost $20 a month. chatgpt plus includes ac
 | usage limits [4] [11] | your ai provider sets the limits. the bot tells you when your plan runs out | work and codex share usage, pricing and credits on eligible plans. [19] |
 | scheduled work [5] [9] | set a routine in chat. on your computer, it needs the app open and the computer awake | up to 5 active tasks on plus. free allows 3 and uses flexible time windows |
 
-see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent), [claude code ultraplan](https://dusk.bot/guides/claude-code-ultraplan)
+see also: [claude code ultraplan](https://dusk.bot/guides/claude-code-ultraplan)
 
 ## how do i start a task if there’s no work tab?
 
@@ -64,6 +64,8 @@ ask for slides in the same chat. chatgpt can switch to higher reasoning on its o
 use a regular chat on the web or your phone. chatgpt won’t open the cloud browser automatically in a temporary chat. [16]
 
 try asking it to compare delivery charges on the stores’ own websites. give it your postcode and ask for links to the shipping policies.
+
+see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent)
 
 ## how many agent tasks do i get with chatgpt plus?
 

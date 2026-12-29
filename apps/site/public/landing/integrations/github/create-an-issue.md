@@ -33,7 +33,7 @@ put questions for me below the draft. don't invent missing steps.
 
 once you've [ruled out a duplicate](https://dusk.bot/integrations/github/create-an-issue#how-do-i-avoid-filing-the-same-bug-twice), say “file this draft in the same repository and give me the issue link.”
 
-see also: [bug triage](https://dusk.bot/use-cases/bug-triage), [github issue triage](https://dusk.bot/routines/github-issue-triage)
+see also: [github issue triage](https://dusk.bot/routines/github-issue-triage)
 
 ## a routine to copy
 
@@ -104,6 +104,8 @@ for github issues, choose **Ask for approval** under **Before it acts**. the sen
 - **the repository must exist and have issues enabled.** if issues are off, github returns `410 Gone`. [5] the bot can't create a repository or turn issues on with this action.
 - **filing a report doesn't reproduce the bug or fix it.** if the note skips a step, ask the reporter what they did between the last two screens.
 
+see also: [bug triage](https://dusk.bot/use-cases/bug-triage)
+
 ## how do i avoid filing the same bug twice?
 
 **[search github](https://dusk.bot/integrations/github/search-issues-and-pull-requests) for the symptom, then compare the steps.** for the booking example, try `repo:copperfinch/booking-desk is:issue "room name"`. this includes closed issues and excludes pull requests. [6]
@@ -157,7 +159,7 @@ for github issues, choose **Ask for approval** under **Before it acts**. the sen
 ## read next
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
+- [**how do i get reminders for github pull requests waiting on me?** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 - [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)

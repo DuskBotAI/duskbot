@@ -37,7 +37,7 @@ you can run separate bots on your existing chatgpt or claude plan within its lim
 | repeat a report every week [3] [8] | dusk bot | set the schedule in chat. for a local run, leave the app open and your computer awake. |
 | work with agents in a team chat [18] | genspark genteam | cloud agents spend their creator’s credits, even when a colleague asks for the work. |
 
-see also: [ai you text alternatives](https://dusk.bot/alternatives/ai-assistant-you-text)
+see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents)
 
 ## how much does genspark plus cost with claw?
 
@@ -165,6 +165,6 @@ a local dusk bot routine runs once when you return if it’s less than 12 hours 
 - [**where can i buy a chatgpt gift card?** give them the balance to choose a plan.](https://dusk.bot/guides/chatgpt-gift-card)
 - [**lindy ai alternatives for a smaller team of bots** fit the team before comparing the bill.](https://dusk.bot/alternatives/lindy)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
-- [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
+- [**which poke ai alternative works where i text?** keep the conversation or move the job?](https://dusk.bot/alternatives/poke)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

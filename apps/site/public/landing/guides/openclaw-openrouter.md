@@ -78,7 +78,7 @@ if setup asks **Keep OpenClaw running in the background?**, the default is yes. 
 openclaw models auth login --provider openrouter --method api-key
 ```
 
-see also: [claude code with openrouter](https://dusk.bot/guides/claude-code-openrouter), [openclaw requirements](https://dusk.bot/guides/openclaw-system-requirements)
+see also: [claude code with openrouter](https://dusk.bot/guides/claude-code-openrouter), [openclaw gateway token](https://dusk.bot/guides/openclaw-gateway-token)
 
 ## should i use oauth or my api key?
 
@@ -205,7 +205,7 @@ openclaw sends update checks, install counts and update results to its telemetry
 ## read next
 
 - [**openclaw architecture explained through one telegram message** follow a telegram message there and back.](https://dusk.bot/guides/openclaw-architecture)
-- [**where do i find my openclaw gateway token?** share the chat link. keep the token private.](https://dusk.bot/guides/openclaw-gateway-token)
+- [**how much ram and disk space does openclaw need?** with a cloud model, 1 gb of ram can work.](https://dusk.bot/guides/openclaw-system-requirements)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**how much does openrouter cost?** each standard card top-up has a minimum fee.](https://dusk.bot/ai-plans/openrouter)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)

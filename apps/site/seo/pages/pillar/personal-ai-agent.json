@@ -158,7 +158,7 @@
     },
     {
       "h": "can a personal ai agent send messages without asking?",
-      "md": "**yes. a bot can move an appointment without asking.** for changes to a connected calendar, choose **Ask for approval**. for a travel bot that only reads dates, use a read-only connection through composio.[^26][^20]\n\nfor sends through that connection, a new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^26]\n\noutlook’s send draft, reply all and forward skip the email card. the rule doesn’t cover pasted app tokens or a click on **Send** in a browser. on a website only the [last step of a purchase](/guides/is-it-safe-to-let-ai-control-your-computer) always waits for you."
+      "md": "**yes, if the bot can write through a connected app.** for example, a bot with calendar access can move an appointment. choose **Ask for approval** to review changes. for a travel bot that only reads dates, use a read-only connection through composio.[^26][^20]\n\non a composio connection that allows writes, a new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^26]\n\noutlook’s send draft, reply all and forward skip the email card. the rule doesn’t cover pasted app tokens or a click on **Send** in a browser. on a website only the [last step of a purchase](/guides/is-it-safe-to-let-ai-control-your-computer) always waits for you."
     },
     {
       "h": "do i need another subscription if i have claude pro?",

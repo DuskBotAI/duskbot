@@ -1,0 +1,154 @@
+{
+  "path": "/routines/google-calendar-rsvp-check",
+  "type": "routine",
+  "title": "Who hasn’t replied to my Google Calendar invite?",
+  "nav": "google calendar rsvps",
+  "h1": "who hasn’t replied to my google calendar invite?",
+  "description": "Find required guests who have yet to answer, keep maybes separate and draft a private reminder for the right occurrence of a recurring meeting.",
+  "keyword": "google calendar rsvp reminder",
+  "keywords": [
+    "google calendar who has not responded",
+    "remind guests who have not responded",
+    "google calendar pending invitations"
+  ],
+  "answer": "in google calendar’s event data, `needsAction` marks guests who haven’t answered the invitation.[^1] keep tentative replies separate and leave out optional guests if you only need the decision makers.[^1] use the routine below to review the meetings you organize and draft a reminder without sending it.",
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2,
+  "tags": [
+    "routine",
+    "calendar",
+    "meetings",
+    "guest list"
+  ],
+  "connectors": [
+    "googlecalendar"
+  ],
+  "related": [
+    "/integrations/google-calendar",
+    "/routines/meeting-prep-brief",
+    "/routines/weekly-calendar-preview"
+  ],
+  "art": {
+    "props": [
+      "s-clock",
+      "p-bubbles"
+    ],
+    "bubble": "who hasn’t replied?",
+    "logo": "calendar"
+  },
+  "og_line": "a maybe is still a reply.",
+  "routine": {
+    "message": "every day at 3 pm london time, read tomorrow’s meetings on my work calendar. use london time for the event dates too. read every results page and expand recurring events. include only meetings i organize that start tomorrow. skip cancellations and all-day entries.\n\nuse the guest list for that occurrence. exclude me, rooms and optional guests. group the required people by response. list needsAction as waiting and tentative as maybe. put declines in a separate line. leave out accepted guests.\n\nif the guest list is partial or a reply is missing from the data, flag the gap and skip the draft for that meeting. otherwise draft a short reminder here only for guests who haven’t replied. give the meeting name, date, time and time zone. never send, edit the event or respond for me. stay quiet if everyone accepted and every read succeeded.",
+    "when": "daily at 3 pm london time, for meetings starting the following calendar day",
+    "needs": "the calendar you organize meetings from, with read access to events and guest replies",
+    "output": "thursday · 10 am london · sample approval\nwaiting    packaging lead\nmaybe      buyer\ndeclined   studio manager\n\ndraft for the packaging lead\ncan you make thursday’s sample approval at 10 am london time?\nplease reply on the invite so i can confirm the room."
+  },
+  "knobs": [
+    "**change the lead time.** for a monday review, ask on friday afternoon. have the bot use monday’s date instead of looking at saturday.",
+    "**choose a shorter list.** if you only need the person signing off a proof, name that guest. a required guest list can include observers.",
+    "**ask for a private count.** if you want to plan lunch, request separate totals for accepted, maybe and waiting. leave names out."
+  ],
+  "fails": [
+    "**the series looks fully booked.** open tomorrow’s occurrence. one guest may have declined only that date. google can return the series or its individual meetings.[^2]",
+    "**an all-day event appears in the list.** open the meeting and look for a start time. skip date-only entries instead of treating midnight as a real appointment.",
+    "**the routine missed the afternoon.** a sleeping laptop can’t run it. by default a local run catches up once if less than 12 hours late. set the routine to skip late starts so “tomorrow” won’t move overnight.[^5][^6]"
+  ],
+  "sections": [
+    {
+      "h": "does “maybe” mean someone hasn’t answered?",
+      "md": "**no. a tentative reply means the guest has answered.** a buyer who might attend needs a different question from a designer who hasn’t replied.\n\n| google’s response value[^1] | what to do |\n| --- | --- |\n| `needsAction` | look for a pending invitation before drafting a reminder |\n| `tentative` | ask when they’ll know if their attendance matters |\n| `declined` | decide whether to move the meeting or ask for notes |\n| `accepted` | leave them out of the reminder |\n\nif someone says they already answered, ask them to look at the invitation first. google warns that some invitation settings can reset a response to `needsAction`.[^1]"
+    },
+    {
+      "h": "how do i stop the bot from emailing guests?",
+      "md": "**give it only the actions that read events.** in dusk bot, the desktop app we make, choose **Connect apps** and connect [google calendar](/integrations/google-calendar) through your own composio account.[^4] allow **List Events** and **Get Event** for this bot.[^3]\n\nleave email disconnected and keep calendar signed out of the bot’s browser. a read-only setting on a composio connection doesn’t prevent a click on a website or cover a pasted app token.[^7]\n\npaste the message into chat. review the next runs on the schedule card. open the routine in the bot’s side panel and choose **Run now** to compare the result with tomorrow’s guest list.[^5]"
+    },
+    {
+      "h": "why are some responses missing?",
+      "md": "**the calendar may have returned only part of the guest list.** google marks this with `attendeesOmitted`.[^1] if you see a warning, open the event on the organizing calendar before contacting anyone.\n\na room can also appear as a guest. if nobody is waiting except the room, confirm the reservation separately. you don’t need to remind the whole team."
+    }
+  ],
+  "figures": [
+    {
+      "kind": "lanes",
+      "at": "does “maybe” mean someone hasn’t answered?",
+      "h": "who needs a message before the sample review?",
+      "lanes": [
+        {
+          "mood": "go",
+          "h": "draft here",
+          "items": [
+            "packaging lead, required and waiting"
+          ]
+        },
+        {
+          "mood": "ask",
+          "h": "make a decision",
+          "items": [
+            "buyer, tentative",
+            "studio manager, declined"
+          ]
+        },
+        {
+          "mood": "stop",
+          "h": "leave out",
+          "items": [
+            "optional guests",
+            "meeting room"
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "can this accept a meeting for me?",
+      "a": "no. the suggested access allows the bot to read events. this routine looks at meetings you organize, so invitations you received from others fall outside the list.[^3][^4]"
+    },
+    {
+      "q": "what if everyone accepted but the meeting time changed?",
+      "a": "open the updated occurrence before you rely on those replies. this report tells you which status appears now. it can’t tell you whether someone read the change."
+    },
+    {
+      "q": "does the bot send the reminder automatically?",
+      "a": "no. the prompt asks for a draft in chat. give the bot only the calendar reads above and keep it out of other signed-in accounts. read the current replies once more before sending the draft yourself."
+    }
+  ],
+  "sources": [
+    {
+      "label": "google calendar on attendee replies, optional guests and partial guest lists",
+      "url": "https://developers.google.com/workspace/calendar/api/v3/reference/events",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google calendar on listing occurrences and cancellations",
+      "url": "https://developers.google.com/workspace/calendar/api/v3/reference/events/list",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "composio’s google calendar actions",
+      "url": "https://docs.composio.dev/toolkits/googlecalendar",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "choosing the calendar actions a bot can use",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "scheduling a routine and running it now",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "dusk bot release notes on skipping late starts",
+      "url": "/changelog"
+    },
+    {
+      "label": "what browser access allows",
+      "url": "/docs/computer"
+    }
+  ]
+}

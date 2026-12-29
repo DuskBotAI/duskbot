@@ -1,0 +1,133 @@
+{
+  "path": "/routines/monthly-customer-churn",
+  "type": "routine",
+  "title": "Monthly customer churn rate from two subscriber lists",
+  "nav": "monthly customer churn",
+  "h1": "how do i calculate monthly customer churn?",
+  "description": "Compare paying customers at the start and end of the month. Count each account once and spot the churn a rising subscriber count can hide.",
+  "keyword": "monthly customer churn rate",
+  "keywords": [
+    "customer churn report template",
+    "how to calculate customer churn",
+    "monthly customer churn formula"
+  ],
+  "answer": "monthly customer churn is the percentage of your starting customers who stopped paying during the month. divide the number you lost from that group by the starting count and multiply by 100.[^1] with two subscriber lists, count starting customers missing at month end. this method misses people who left and returned between snapshots.",
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2,
+  "tags": [
+    "routine",
+    "customer retention",
+    "subscriptions",
+    "data analysis"
+  ],
+  "connectors": [],
+  "related": [
+    "/for/customer-success-managers",
+    "/use-cases/data-analysis",
+    "/routines/stripe-failed-payments-check"
+  ],
+  "art": {
+    "props": [
+      "p-chart",
+      "s-notebook"
+    ],
+    "bubble": "count who left"
+  },
+  "og_line": "the customer count grew. who left?",
+  "routine": {
+    "message": "on the second day of every month at 10 am utc, open the customer counts folder. compare the paying account lists at midnight utc on the first day of last month and the first day of this month.\n\nconfirm both snapshot times and the same inclusion rules. stop if a file is incomplete, an account key is blank or a key changed without a mapping. use account keys, never names or email. count each paying account once even if it has multiple plans.\n\nshow the starting count, retained accounts, lost accounts, additions and ending count. divide lost by starting and show a percentage to one decimal place. if starting is zero, say undefined. show both totals as retained plus the relevant group.\n\nlist lost account keys for review here. don’t send messages or change any records.",
+    "when": "the second of the month at 10 am utc, after both snapshots are available",
+    "needs": "two complete lists of paying accounts with stable account keys and snapshot times",
+    "output": "april · paying accounts at midnight utc\nstarting   40 = 35 retained + 5 lost\nending     43 = 35 retained + 8 additions\nchurn      5 of 40, or 12.5%\nlost keys  B83, C32, H09, K44, T28"
+  },
+  "knobs": [
+    "**choose a customer unit.** for a company with several paid workspaces, count the company once if that’s who renews. use the same unit next month.",
+    "**split plans by where people started.** if a customer upgrades, keep them in their original group for that month’s retention report.",
+    "**keep new accounts separate.** an account that appears only at the end can be a returning customer. call it an addition until you have its history."
+  ],
+  "fails": [
+    "**churn jumped after a migration.** ask for the old and new account keys side by side. rerun with a verified mapping. similar company names are poor evidence.",
+    "**a cancellation shows up as a retained account.** compare the request date with the last paid day. decide which one belongs in your report before you change the list.",
+    "**the totals disagree.** a starting account must appear in exactly one group, retained or lost. rebuild both lists from the original files before rounding percentages."
+  ],
+  "sections": [
+    {
+      "h": "how can my customer count grow while people leave?",
+      "md": "**new customers can cover up departures.** imagine a studio with 40 paying accounts at the start of april. by may, five of those accounts are gone and eight others have appeared.\n\n```text\nretained                  40 − 5 = 35\nending count              35 + 8 = 43\nnet change                43 − 40 = 3\nmonthly customer churn    5 ÷ 40 × 100 = 12.5%\n```\n\nthe studio gained three accounts overall. the five departures are the ones its [customer success manager](/for/customer-success-managers) should investigate."
+    },
+    {
+      "h": "which customers belong in the calculation?",
+      "md": "**start with everyone paying at the first cutoff.** chartmogul’s customer churn formula excludes customers who joined and left within the period.[^1] keep that group in a separate early cancellation report if you collect event history.\n\n| what happened in april | count as lost here? |\n| --- | --- |\n| closed one plan, kept another | no. the account still pays |\n| switched to a free plan before may | yes, if paying on april 1 |\n| joined april 3 and left april 18 | no. absent from the starting list |\n| left april 4 and came back april 26 | no. present at both cutoffs |\n| requested cancellation, paid through may | no. still paying on may 1 |\n\nif a customer cancels and returns between snapshots, the lists look exactly as if they never left. use a dated [activity export](/use-cases/data-analysis) to count those events."
+    },
+    {
+      "h": "how do i repeat the report without sharing customer names?",
+      "md": "**save a copy with account keys and snapshot times only.** keep the file that links each key to a person outside the project folder. record which accounts qualify in a short note beside the lists.\n\nin dusk bot, the desktop app we make, give the bot that folder.[^2] set **Ask for approval** before pasting the routine.[^5] read the next run on the schedule card.[^3]\n\nan online model receives what you send it. follow your company’s data policy even with the names removed.[^4]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "places",
+      "at": "how can my customer count grow while people leave?",
+      "h": "which accounts explain the change from 40 to 43?",
+      "items": [
+        {
+          "pic": "file",
+          "name": "35 retained",
+          "text": "in both lists, even if the plan changed."
+        },
+        {
+          "pic": "looking",
+          "name": "5 lost",
+          "text": "only in the starting list. these go into the churn rate."
+        },
+        {
+          "pic": "plan",
+          "name": "8 additions",
+          "text": "only in the ending list. new or returning."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "what is the churn rate if i started with no customers?",
+      "a": "it’s undefined. you can report how many customers joined, but dividing by zero gives no churn rate. leave a gap in the chart for that month."
+    },
+    {
+      "q": "does a failed payment count as churn?",
+      "a": "a decline alone can’t tell you. look up the [latest payment status](/routines/stripe-failed-payments-check) and decide whether the account still qualifies at the cutoff."
+    },
+    {
+      "q": "can i use these lists to calculate revenue churn?",
+      "a": "no. the lists give every paying account the same weight. for revenue churn you need the recurring amounts and a rule for upgrades, downgrades and cancellations."
+    }
+  ],
+  "sources": [
+    {
+      "label": "chartmogul on customer churn and same-period signups, page 41",
+      "url": "https://chartmogul.com/reports/saas-benchmarks-report/saas-benchmarks-report-2023.pdf#page=41",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "project folders for a bot",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "creating and reviewing a routine",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "where prompts go",
+      "url": "/docs/privacy-and-data"
+    },
+    {
+      "label": "choosing an approval level",
+      "url": "/docs/computer"
+    }
+  ]
+}

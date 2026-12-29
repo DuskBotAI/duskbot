@@ -790,5 +790,9 @@
  "guides--openclaw-backup": "f60b689c7c8fc9de",
  "guides--openclaw-cron-jobs": "3b3f840a9c18d3d0",
  "guides--move-a-telegram-or-discord-bot": "5e5bc48a4e3dcdd0",
- "guides--openclaw-tailscale": "d6d2c034410f2d22"
+ "guides--openclaw-tailscale": "d6d2c034410f2d22",
+ "routines--google-calendar-rsvp-check": "275bacec77dac97c",
+ "routines--missing-job-runs": "46da5ece8bca6820",
+ "routines--monthly-customer-churn": "cd81247bb28b282c",
+ "routines--shipping-labels-without-scans": "b31bf56fe9f323db"
 }

@@ -4014,6 +4014,12 @@
   "hash": "d50a8e5fda6f90e6"
  },
  {
+  "id": "routines--google-calendar-rsvp-check",
+  "seo": "/routines/google-calendar-rsvp-check",
+  "alt": "who hasn’t replied?: a pink bot checks a date on a calendar beside two empty chairs marked required and optional, with a question mark on the required seat. a bubble says \"who hasn’t replied?\"",
+  "hash": "7a7a8c8c34e84663"
+ },
+ {
   "id": "routines--google-docs-weekly-report-draft",
   "seo": "/routines/google-docs-weekly-report-draft",
   "alt": "weekly google docs report, on repeat: a pink pixel bot at work beside a newspaper, another bot asleep, on a hill under a blue pixel sky",
@@ -4050,6 +4056,18 @@
   "hash": "c2788c708112d869"
  },
  {
+  "id": "routines--missing-job-runs",
+  "seo": "/routines/missing-job-runs",
+  "alt": "did the job run?: a purple owl spots an empty slot beside three printed run logs on a time clock as the moon gives way to the sun. a bubble says \"no run logged\"",
+  "hash": "569d6c268837985a"
+ },
+ {
+  "id": "routines--monthly-customer-churn",
+  "seo": "/routines/monthly-customer-churn",
+  "alt": "customer churn: three people come through the green entrance as a green bear bot turns its magnifier toward the one customer at the red exit. a bubble says \"count who left\"",
+  "hash": "2a2626ad73308f23"
+ },
+ {
   "id": "routines--notion-meeting-notes-to-tasks",
   "seo": "/routines/notion-meeting-notes-to-tasks",
   "alt": "meeting notes to notion tasks, on repeat: a blue pixel bot at work beside an open notebook, another bot asleep, on a hill under a blue pixel sky",
@@ -4066,6 +4084,12 @@
   "seo": "/routines/sentry-error-digest",
   "alt": "sentry error digest, on repeat: a pink pixel bot at work beside a newspaper, another bot asleep, on a hill under a blue pixel sky",
   "hash": "450936011e81df33"
+ },
+ {
+  "id": "routines--shipping-labels-without-scans",
+  "seo": "/routines/shipping-labels-without-scans",
+  "alt": "where’s the first scan?: a parcel with a printed barcode waits on a conveyor belt before an empty pickup scanner and a yellow delivery van. a bubble says \"where’s the scan?\"",
+  "hash": "13ecb74270f65745"
  },
  {
   "id": "routines--shopify-low-stock-alert",

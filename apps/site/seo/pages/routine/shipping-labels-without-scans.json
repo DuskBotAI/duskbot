@@ -1,0 +1,128 @@
+{
+  "path": "/routines/shipping-labels-without-scans",
+  "type": "routine",
+  "title": "Shipping labels with no carrier scan, a daily report",
+  "nav": "missing pickup scans",
+  "h1": "which shipping labels still have no carrier scan?",
+  "description": "Find active shipping labels with no carrier scan after the pickup deadline. Check which boxes appear on a signed pickup sheet, even in a split order.",
+  "keyword": "shipping label created but not shipped",
+  "keywords": [
+    "shipping labels without a first scan",
+    "daily shipping exception report",
+    "ups label created no update"
+  ],
+  "answer": "a printed shipping label doesn’t prove the carrier collected your parcel.[^1] to find parcels that still need a pickup scan, match each active tracking number to its collection deadline and the carrier’s latest events. this daily report separates parcels on a signed pickup sheet from those with no matching record. neither result alone proves a parcel is lost.",
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2,
+  "tags": [
+    "routine",
+    "ecommerce",
+    "shipping",
+    "order fulfillment"
+  ],
+  "connectors": [],
+  "related": [
+    "/for/ecommerce",
+    "/for/operations-managers",
+    "/scheduled-ai-tasks"
+  ],
+  "art": {
+    "props": [
+      "s-parcel",
+      "p-magnifier"
+    ],
+    "bubble": "where’s the scan?"
+  },
+  "og_line": "one order, two boxes, one pickup scan.",
+  "routine": {
+    "message": "every weekday at 5 pm london time, read today’s dispatch folder. use the labels, handovers and carrier events exports, including older open shipments. first read the export times. if a file is missing, a time is unclear or coverage ends before 4:30 pm, report that gap and stop.\n\nuse 4:30 pm london time as the cutoff. select active labels due for collection by then. ignore voids. use the carrier and tracking number together. don’t merge parcels by order number.\n\nskip a parcel with a carrier acceptance, transit or delivery scan by the cutoff. electronic label creation alone doesn’t count. show conflicting or unclear records separately.\n\nfor each remaining parcel, give the order, box, tracking suffix and pickup deadline. split the list into signed handover found by the cutoff and no signed handover found by then. a sheet with only a total doesn’t identify a parcel. omit names and addresses. report here only. don’t buy labels, edit orders or contact anyone.",
+    "when": "weekdays at 5 pm in london, after the afternoon pickup",
+    "needs": "a project folder with complete exports through 4:30 pm and a pickup deadline for each label",
+    "output": "dispatch review · cutoff 4:30 pm\nsigned handover, no carrier scan\norder 61 · box B · ending 3816 · due 4 pm\npickup sheet 7, line 12\n\nno signed handover or scan\norder 74 · box A · ending 4409 · due 3 pm\n\norder 61 box A had a transit scan."
+  },
+  "knobs": [
+    "**set the cutoff to your collection window.** for a friday label booked for monday pickup, enter monday’s deadline. count from the pickup window, even if you printed the label on friday.",
+    "**give each depot its own folder** if their carriers collect at different times. put the depot and time zone in the report.",
+    "**ask for a control total.** have the bot show how many distinct active parcels were due and how many it put in each bucket. compare the sum with your dispatch list."
+  ],
+  "fails": [
+    "**one parcel keeps coming back.** a reprint can leave the earlier tracking number in your export. confirm which label the packing team used before marking a record void.",
+    "**yesterday’s list looks clean.** look at the export times first. a read-only folder copy on dusk cloud only updates while the computer sharing it is on.[^4]",
+    "**the number changed when you opened the sheet.** keep tracking numbers as text. if the sheet dropped a leading zero, go back to the export before matching anything."
+  ],
+  "sections": [
+    {
+      "h": "what does “label created” mean on ups tracking?",
+      "md": "**ups has the shipping details and billing information.** ups says it updates the status once it has the package moving through its network.[^1] a label by itself won’t tell you which side of the loading bay the box is on.\n\nuse a different list for parcels already in transit. ups says a long trip may have no further scan until the destination hub.[^1]"
+    },
+    {
+      "h": "how do i handle a split order?",
+      "md": "**look at the box number before the order total.** suppose an order includes a lamp and a shade. the lamp has a transit scan. the shade still shows only a label.\n\n| record for the shade | next step |\n| --- | --- |\n| signed sheet lists its tracking number | find the pickup receipt before asking the carrier to trace it |\n| sheet gives only a total box count | look for a parcel list. a total cannot identify this box |\n| parcel still on the packing bench | arrange collection using the active label if it’s still valid |\n| shipment has a replacement number | look up both numbers before printing anything else |\n\na second label can get expensive if the first box is already on the road."
+    },
+    {
+      "h": "what goes in each file?",
+      "md": "**keep one row per label and one row per event.** use the full tracking number when matching. shorten it only in the report.\n\n- **labels** need the order, box, carrier, tracking number, active or void status and collection deadline.\n- **handovers** need the carrier, tracking number, time and signed sheet reference for each parcel.\n- **carrier events** need the same tracking key, event type and time. include a coverage time even on an empty export.\n\nin dusk bot, the desktop app we make, give the bot the project folder. choose **Ask for approval** before scheduling the review. use copies without customer details.[^2][^3]"
+    }
+  ],
+  "figures": [
+    {
+      "kind": "places",
+      "at": "how do i handle a split order?",
+      "h": "one order needs two tracking histories",
+      "items": [
+        {
+          "pic": "parcel",
+          "name": "box A, the lamp",
+          "text": "a transit scan puts this box outside the pickup list."
+        },
+        {
+          "pic": "file",
+          "name": "box B, the shade",
+          "text": "the signed sheet names it. the carrier feed has only a label."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "how long should i wait before flagging a shipping label?",
+      "a": "use the agreed pickup deadline and allow time for your tracking export to update. 4:30 pm is the cutoff in this example. your carrier’s collection schedule decides yours."
+    },
+    {
+      "q": "can this routine replace live tracking?",
+      "a": "no. it reads a set of files at a scheduled time. look up the current tracking number before sending a replacement or promising a delivery date."
+    },
+    {
+      "q": "can i run this before the driver leaves?",
+      "a": "yes, with an earlier cutoff. refresh the files and change the cutoff in the prompt first. open the routine in the bot’s side panel and choose **Run now**.[^5] the regular prompt stops if the afternoon data isn’t ready."
+    }
+  ],
+  "sources": [
+    {
+      "label": "ups on label creation and shipment movement",
+      "url": "https://www.ups.com/us/en/support/tracking-support/where-is-my-package/understanding-tracking-status",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "project folders and attachments",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "choosing an approval level",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "how shared folders update on dusk cloud",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "running a routine on demand",
+      "url": "/docs/routines"
+    }
+  ]
+}

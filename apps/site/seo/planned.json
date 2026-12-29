@@ -4526,6 +4526,10 @@
   "/guides/openclaw-backup",
   "/guides/openclaw-cron-jobs",
   "/guides/openclaw-tailscale",
-  "/guides/move-a-telegram-or-discord-bot"
+  "/guides/move-a-telegram-or-discord-bot",
+  "/routines/shipping-labels-without-scans",
+  "/routines/monthly-customer-churn",
+  "/routines/google-calendar-rsvp-check",
+  "/routines/missing-job-runs"
  ]
 }

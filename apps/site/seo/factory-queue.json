@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 432,
+ "ready": 436,
  "pages": [
   {
    "order": 1,
@@ -10327,7 +10327,87 @@
    "facts": [],
    "written": true,
    "reviewed": "2026-12-30"
+  },
+  {
+   "order": 434,
+   "page": "/routines/shipping-labels-without-scans",
+   "type": "routine",
+   "record": "seo/pages/routine/shipping-labels-without-scans.json",
+   "cluster": "scheduled jobs",
+   "search": "shipping label created but not shipped",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "shipping labels without a first scan",
+    "daily shipping exception report",
+    "ups label created no update"
+   ],
+   "must_have": "Find active shipping labels with no carrier scan after the pickup deadline. Check which boxes appear on a signed pickup sheet, even in a split order.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
+  },
+  {
+   "order": 435,
+   "page": "/routines/monthly-customer-churn",
+   "type": "routine",
+   "record": "seo/pages/routine/monthly-customer-churn.json",
+   "cluster": "scheduled jobs",
+   "search": "monthly customer churn rate",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "customer churn report template",
+    "how to calculate customer churn",
+    "monthly customer churn formula"
+   ],
+   "must_have": "Compare paying customers at the start and end of the month. Count each account once and spot the churn a rising subscriber count can hide.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
+  },
+  {
+   "order": 436,
+   "page": "/routines/google-calendar-rsvp-check",
+   "type": "routine",
+   "record": "seo/pages/routine/google-calendar-rsvp-check.json",
+   "cluster": "scheduled jobs",
+   "search": "google calendar rsvp reminder",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "google calendar who has not responded",
+    "remind guests who have not responded",
+    "google calendar pending invitations"
+   ],
+   "must_have": "Find required guests who have yet to answer, keep maybes separate and draft a private reminder for the right occurrence of a recurring meeting.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
+  },
+  {
+   "order": 437,
+   "page": "/routines/missing-job-runs",
+   "type": "routine",
+   "record": "seo/pages/routine/missing-job-runs.json",
+   "cluster": "scheduled jobs",
+   "search": "cron job monitoring",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "detect missing cron jobs",
+    "daily job failure report",
+    "missed scheduled job alert"
+   ],
+   "must_have": "Compare scheduled jobs with a run log. Separate a missing start from a failed attempt, a late success and a report that covers only part of the night.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
   }
  ],
- "written": 432
+ "written": 436
 }

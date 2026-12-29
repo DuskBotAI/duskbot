@@ -1,0 +1,138 @@
+{
+  "path": "/routines/missing-job-runs",
+  "type": "routine",
+  "title": "How to spot a missed cron job in a daily run log",
+  "nav": "missing job runs",
+  "h1": "how can i tell if a cron job never ran?",
+  "description": "Compare scheduled jobs with a run log. Separate a missing start from a failed attempt, a late success and a report that covers only part of the night.",
+  "keyword": "cron job monitoring",
+  "keywords": [
+    "detect missing cron jobs",
+    "daily job failure report",
+    "missed scheduled job alert"
+  ],
+  "answer": "compare the jobs you expected with the starts and finishes you recorded. a missing start tells you to inspect the scheduler and the log collection process. a start without a finish points to a different problem. for alerts when a job misses its deadline and the grace period expires, use a monitor such as healthchecks.io.[^1]",
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2,
+  "tags": [
+    "routine",
+    "operations",
+    "cron",
+    "daily report"
+  ],
+  "connectors": [],
+  "related": [
+    "/routines/sentry-error-digest",
+    "/scheduled-ai-tasks",
+    "/agents-when-laptop-closed"
+  ],
+  "art": {
+    "props": [
+      "s-server",
+      "s-clock"
+    ],
+    "bubble": "no run logged"
+  },
+  "og_line": "a missing run leaves no error to count.",
+  "routine": {
+    "message": "every morning at 8 am utc, open the overnight jobs folder. compare expected.csv with attempts.csv for the scheduled runs due to finish since yesterday at 7:45 am through today at 7:45 am utc. exclude the opening boundary. include the closing one.\n\nconfirm the schedule covers that window and the attempts export includes all retries through today’s cutoff, even for jobs that started before yesterday’s cutoff. if either file is stale or incomplete, report the coverage gap first. stop the report there.\n\nmatch by job name and scheduled start in utc. use the finish deadline in the schedule. flag conflicting outcomes for review. use the latest outcome for each slot and group the rest as follows.\n- no recorded start\n- started but no final result by the cutoff\n- failed with no later success\n- succeeded after a retry or after its deadline\n\nshow the last attempt time, the owner and any missing fields. leave out on-time first attempts that succeeded. put the summary here. don’t run commands, restart jobs or send messages.",
+    "when": "daily at 8 am utc for deadlines in the 24 hours ending at 7:45 am",
+    "needs": "an expected schedule and a separate attempt log with timestamps, outcomes and coverage information",
+    "output": "through 7:45 am utc · exceptions\ncatalog · 1 am slot · no start recorded · merchandising\nstock · 3 am slot · last start 3:02 am, no finish · warehouse\nreceipts · 5 am slot · failed 5:12 am · billing\norders · 6 am slot · recovered 6:24 am on retry · dispatch"
+  },
+  "knobs": [
+    "**report by deadline.** a job can start before midnight and finish after it. keep the original scheduled start as its key so yesterday’s job doesn’t appear twice.",
+    "**give long jobs more room.** put a separate finish deadline beside each job. a weekly rebuild and a price refresh need different allowances.",
+    "**group the review by owner.** if no one owns a job, flag that gap alongside the incident. leave contact details out of the log."
+  ],
+  "fails": [
+    "**the report says every job is missing.** read the export timestamp and look at one known success in the scheduler. a broken export can make a healthy night look empty.",
+    "**a successful retry hid another failure.** compare the scheduled starts. the 2 am run can’t clear an error for the 1 am slot.",
+    "**the bot reports yesterday’s numbers.** shared folder copies on dusk cloud update only while the source computer is on.[^4] use the date inside the file to verify coverage."
+  ],
+  "sections": [
+    {
+      "h": "what should i record for each job?",
+      "md": "**keep the list of expected jobs separate from the log of attempts.** a job that never started can’t add its own row. build the first file from the schedule, leaving out planned days off.\n\n| file | one row per | fields |\n| --- | --- | --- |\n| `expected.csv` | scheduled run | job, scheduled start, finish deadline, owner |\n| `attempts.csv` | attempt | job, scheduled start, actual start, finish, outcome |\n\nadd a note beside each export with the period it covers and any gaps. use utc throughout. remove secrets, command arguments and raw error messages before handing over the files.\n\nin dusk bot, the desktop app we make, give the bot copies in a project folder and choose **Ask for approval**. it only needs the reports.[^2][^3]"
+    },
+    {
+      "h": "how do i tell a failed job from a missed one?",
+      "md": "**follow one scheduled start across every attempt.** imagine a catalog export due to start at 1 am and finish by 1:20 am.\n\n| what the log shows | what to investigate |\n| --- | --- |\n| no start for 1 am | look for a disabled schedule or missing log entries |\n| started at 1:03, no finish | see if the process is still running before you retry |\n| failed at 1:08, succeeded at 1:26 | the export finished late. inspect the file the next job used |\n| failed at 1:08, 2 am slot succeeded | the earlier slot still needs an explanation |\n\nif the first attempt sent invoices before it failed, running the whole job again could send them twice. confirm what changed before restarting."
+    },
+    {
+      "h": "when do i need a live alert instead of a morning report?",
+      "md": "**if somebody needs to act at 1:20 am, use a dedicated monitor.** healthchecks.io waits for a success signal. after the grace time you set, it can alert the services you connect. a start signal also lets it catch jobs that start but never report success.[^1]\n\na [scheduled review](/scheduled-ai-tasks) helps the next shift see patterns across jobs. local routines stop when your computer sleeps or the app closes.[^5] a quiet inbox doesn’t tell you the monitor ran."
+    }
+  ],
+  "figures": [
+    {
+      "kind": "route",
+      "at": "how do i tell a failed job from a missed one?",
+      "h": "a successful retry can still miss a deadline",
+      "items": [
+        {
+          "pic": "clock",
+          "name": "1:08 am",
+          "text": "the first attempt fails."
+        },
+        {
+          "pic": "work",
+          "name": "1:20 am",
+          "text": "the next job reads the previous catalog."
+        },
+        {
+          "pic": "file",
+          "name": "1:26 am",
+          "text": "the retry finishes six minutes late."
+        }
+      ],
+      "note": "example for a catalog that feeds another job at 1:20 am."
+    }
+  ],
+  "faq": [
+    {
+      "q": "is a missing log entry proof the cron job didn’t run?",
+      "a": "no. the job may have run while the log collector was offline. compare the scheduler history with the output file and its timestamp before trying again."
+    },
+    {
+      "q": "what happens if the report itself fails?",
+      "a": "open the routine in the bot’s side panel to see recent runs. after three consecutive failures, a dusk bot routine pauses and tells you once.[^5][^6] keep urgent monitoring independent of this report."
+    },
+    {
+      "q": "can i start with a list of errors?",
+      "a": "yes, for jobs that reported a failure. an [error digest](/routines/sentry-error-digest) can help sort them. to catch a job that never started, you also need a record of what was due."
+    }
+  ],
+  "sources": [
+    {
+      "label": "healthchecks.io on success signals, grace time and alerts",
+      "url": "https://healthchecks.io/docs/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "project folders and attachments",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "what requires approval",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "how folder copies stay up to date",
+      "url": "/docs/dusk-cloud"
+    },
+    {
+      "label": "schedules and recent runs",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "release notes on repeated routine failures",
+      "url": "/changelog"
+    }
+  ]
+}

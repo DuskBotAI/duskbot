@@ -12,11 +12,11 @@
     "claude fetch slack history"
   ],
   "answer": "**come back from holiday knowing what the team announced.** name a slack channel or direct conversation and the dates you missed. a bot reads the main timeline your account can access and brings back a recap. thread replies need their own read, so ask it to flag those. read only access keeps the catch-up from changing slack.",
-  "updated": "2026-11-27",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after two independent reviewer passes, against dusk bot docs and the composio catalog",
-    "at": "2026-11-12"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "slack",
@@ -62,7 +62,7 @@
     "connect slack as **read only** for this bot.",
     "name the channel or conversation. confirm the account can open it.",
     "give the time window. decide whether to allow a separate thread read too.",
-    "try a dated extract. schedule it when the coverage looks right; find later runs in **automations**."
+    "try a dated extract. when the dates and channels look right, schedule it. open the routine in the bot’s side panel to see recent runs.[^2]"
   ],
   "watch": [
     "**history leaves thread replies out.** the bot reads those separately.",

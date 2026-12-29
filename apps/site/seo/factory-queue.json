@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 441,
+ "ready": 442,
  "pages": [
   {
    "order": 1,
@@ -10513,7 +10513,29 @@
    "facts": [],
    "written": true,
    "reviewed": "2026-12-30"
+  },
+  {
+   "order": 443,
+   "page": "/alternatives/carly",
+   "type": "alternative",
+   "record": "seo/pages/alternative/carly.json",
+   "cluster": "alternative",
+   "search": "carly ai alternatives",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "carly assistant alternative",
+    "carly ai pricing",
+    "carly vs calendly",
+    "ai scheduling assistant by text",
+    "carly sms"
+   ],
+   "must_have": "Compare Carly, Calendly and dusk bot for a group lunch. See who collects votes, when invites go out and which plan includes a phone number.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
   }
  ],
- "written": 441
+ "written": 442
 }

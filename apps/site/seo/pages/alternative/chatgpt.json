@@ -139,7 +139,7 @@
         "label": "Perplexity",
         "cells": [
           "answers with links to the original sources",
-          "$0 includes basic searches and very few pro searches",
+          "$0 includes 3 pro searches a day",
           "the $0 plan can't create images"
         ],
         "src": [
@@ -209,7 +209,7 @@
     },
     {
       "h": "what's the best alternative to chatgpt for $0?",
-      "md": "**for looking things up, pick perplexity.** it links to its sources.[^18] the $0 plan includes basic searches and very few pro searches. perplexity doesn't give a daily count on its plan comparison.[^19]\n\nsay you're taking a bike on the last train home. ask for the operator's rules for that departure, with a link to the booking page. give the date, time, stations and kind of bike.\n\nopen the operator's page. a rule that says the train carries bikes won't tell you whether there's still a space on it."
+      "md": "**for looking things up, pick perplexity.** it links to its sources.[^18] the $0 plan includes 3 pro searches a day and 1 research query a month. you can still use basic searches after that.[^19]\n\nsay you're taking a bike on the last train home. ask for the operator's rules for that departure, with a link to the booking page. give the date, time, stations and kind of bike.\n\nopen the operator's page. a rule that says the train carries bikes won't tell you whether there's still a space on it."
     },
     {
       "h": "can i keep chatgpt plus and run a bot with my laptop closed?",

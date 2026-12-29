@@ -1,0 +1,244 @@
+{
+  "path": "/alternatives/carly",
+  "type": "alternative",
+  "title": "Carly alternatives for group scheduling and texting an AI",
+  "nav": "carly",
+  "h1": "which carly alternative can find a time for everyone?",
+  "description": "Compare Carly, Calendly and dusk bot for a group lunch. See who collects votes, when invites go out and which plan includes a phone number.",
+  "keyword": "carly ai alternatives",
+  "keywords": [
+    "carly assistant alternative",
+    "carly ai pricing",
+    "carly vs calendly",
+    "ai scheduling assistant by text",
+    "carly sms"
+  ],
+  "answer": "**use calendly meeting polls if you want guests to vote and you want the final say on invitations**.[^1] for a private assistant you can text on telegram, try dusk bot, a desktop app we make.[^2][^3] stay with carly if you want an assistant to contact guests and coordinate by email.[^4] carly also has a free poll if you just need a link.[^4][^5]",
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
+  },
+  "voice": 2,
+  "tags": [
+    "scheduling",
+    "texting",
+    "calendar",
+    "phone"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/ai-agent-you-can-text",
+    "/alternatives/poke",
+    "/guides/telegram-ai-agent"
+  ],
+  "competitor": {
+    "key": "carly",
+    "name": "Carly",
+    "url": "https://www.usecarly.com/"
+  },
+  "art": {
+    "props": [
+      "s-clock",
+      "p-bubbles"
+    ],
+    "label": "Carly",
+    "bubble": "who’s free?"
+  },
+  "og_line": "the guest of honor hasn’t voted yet.",
+  "verdict": {
+    "them_title": "carly",
+    "them": [
+      "you want to copy an assistant on an email thread and let it follow up with guests[^4]",
+      "you juggle google and microsoft calendars and want the assistant to respect breaks between meetings[^4]"
+    ],
+    "dusk_title": "calendly",
+    "dusk": [
+      "you want to hold several possible times on your calendar while people vote[^6]",
+      "you want to review the guest list yourself before anyone gets an invitation[^1]"
+    ]
+  },
+  "compare": {
+    "h": "what can i do for free, and who sends the invite?",
+    "intro": "prices in us dollars and features checked on 30 december 2026. the last column assumes you keep the guest list and share only the times with your assistant.",
+    "cols": [
+      "carly",
+      "calendly meeting polls",
+      "our app"
+    ],
+    "rows": [
+      {
+        "label": "what you start with",
+        "cells": [
+          "a poll or a thread you forward to an agent",
+          "possible times on your calendar",
+          "a private chat with a bot"
+        ],
+        "src": [4, 5, 1, 2]
+      },
+      {
+        "label": "what guests get",
+        "cells": [
+          "a link you share or a message from the assistant",
+          "a link with times in each guest’s time zone",
+          "the options you send them yourself"
+        ],
+        "src": [4, 5, 1, 2]
+      },
+      {
+        "label": "how replies come in",
+        "cells": [
+          "poll votes or the email thread",
+          "the results appear under meeting polls",
+          "you paste the replies into chat"
+        ],
+        "src": [4, 5, 1, 2]
+      },
+      {
+        "label": "who books",
+        "cells": [
+          "the paid agent can create the event with guests",
+          "you confirm, then calendly sends the invites",
+          "you book in your own calendar"
+        ],
+        "src": [4, 1, 2]
+      },
+      {
+        "label": "free option",
+        "cells": [
+          "group scheduling link",
+          "polls on the free plan",
+          "personal use on your own computer"
+        ],
+        "src": [4, 5, 6, 7]
+      },
+      {
+        "label": "where a bill can start",
+        "cells": [
+          "personal costs $35 monthly with 200 credits",
+          "no paid upgrade needed for a poll",
+          "your ai provider bills for paid ai. twilio bills for sms"
+        ],
+        "src": [4, 6, 7, 3]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what if the most popular time leaves someone out?",
+      "md": "**start with the people who have to be there.** take a farewell lunch. the guest of honor can only come on thursday. the colleague with the restaurant voucher has ticked wednesday and left thursday blank. everyone else prefers wednesday.\n\nwednesday is out. thursday is still a question. ask the colleague whether they can come on thursday. if they can’t, ask who could bring the voucher instead. you might be able to keep thursday without polling everyone again.\n\nto sort the replies in chat, label the guests by role and leave out their contact details. ask the bot to list each possible day, who ruled it out and whose answer you still need. have it keep a blank separate from a no. compare the result with the votes before you book."
+    },
+    {
+      "h": "how do i keep control of the last invitation?",
+      "md": "**in calendly, use a meeting poll and review the names at booking.** under **+ Create**, choose **More ways to meet** and then **Meeting poll**. set the time zone and duration. add the possible times and share the poll link.[^1]\n\nyou can hold those times on your calendar while you wait. calendly releases the other holds when you book.[^6] a hold on your calendar tells you nothing about the restaurant. confirm the table is still available before you send the invitation.\n\nopen the poll results, choose the time and select **Book**. in the window that opens, look for guests who replied by phone and might be missing from the list. use **+ Add Invite** for anyone missing. **Book Meeting** sends the invitations.[^1]"
+    },
+    {
+      "h": "does carly personal include sms?",
+      "md": "**confirm how you’ll text carly before paying for personal.** carly lists texting your agent by sms under personal. its rates table puts ai texts, calls and whatsapp under organization. that plan includes a business number for each seat.[^4][^8]\n\nas of 30 december 2026, organization starts at $35 monthly for one seat. it includes 200 credits per seat in a shared pool. ai texts draw on that pool.[^8]\n\nask which number you would text from your phone on personal. separately, ask which number a guest would see if the agent contacted them. if all you need is a link to drop into an existing group chat, [carly’s free poll](https://carlyassistant.com/group-scheduling) lets you supply dates, hours and a time zone.[^4][^5]"
+    },
+    {
+      "h": "can i text the assistant without adding it to the group?",
+      "md": "**yes. keep the conversation with the bot separate.** in our app, only the person who claims a telegram bot can talk to it until they allow someone else in.[^3] keep your guests in the chat they already use. you can ask the bot to draft a follow-up using just the missing votes.\n\nfor this lunch, leave the calendar and mailbox disconnected. give the bot no signed-in browser to work in. a bot that can click send on a website can send a message without a second check.[^9]\n\nif you prefer ordinary sms, you need a twilio number of your own. you pay twilio, and a text reply can’t approve an action.[^3] compare [other assistants you can text](/guides/ai-agent-you-can-text) if you want a number that comes with the service."
+    }
+  ],
+  "figures": [
+    {
+      "kind": "lanes",
+      "at": "what if the most popular time leaves someone out?",
+      "h": "which lunch date can you book?",
+      "lanes": [
+        {
+          "mood": "stop",
+          "h": "wednesday",
+          "items": [
+            "most votes",
+            "guest of honor can’t come"
+          ]
+        },
+        {
+          "mood": "ask",
+          "h": "thursday",
+          "items": [
+            "guest of honor can come",
+            "who can bring the voucher?"
+          ]
+        },
+        {
+          "mood": "go",
+          "h": "book when",
+          "items": [
+            "someone can bring it",
+            "the restaurant confirms a table"
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i use carly with the ai plan i already have?",
+      "a": "yes. carly lists access from chatgpt and claude on its free plan. it charges credits for some actions, including reading attachments and sending texts. phone numbers require organization.[^4][^8]"
+    },
+    {
+      "q": "how many times can i offer in a calendly poll?",
+      "a": "calendly allows up to 40 choices, including times that overlap, as of 30 december 2026.[^1] for lunch, remove any slot that ends after the first guest has to leave."
+    },
+    {
+      "q": "can i use your phone app when my laptop is asleep?",
+      "a": "yes, if you pair the phone with our cloud service. when you pair it with your own computer, keep that machine awake and the desktop app open.[^10][^11]"
+    }
+  ],
+  "method": "we checked carly’s plan list against its phone rates and read calendly’s guide to see which step sends invites. we used our own help pages and release notes for the private chat option. the lunch is a worked example. we didn’t contact guests or place a booking.",
+  "sources": [
+    {
+      "label": "calendly on setting up a meeting poll and booking",
+      "url": "https://calendly.com/help/how-to-set-up-a-meeting-poll",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot desktop app and chats",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot messaging channels and twilio",
+      "url": "/changelog"
+    },
+    {
+      "label": "carly plans, free group scheduling and credits",
+      "url": "https://www.usecarly.com/pricing/",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "carly group scheduling form",
+      "url": "https://carlyassistant.com/group-scheduling",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "calendly on holding slots and free polls",
+      "url": "https://calendly.com/scheduling/meeting-polls",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot personal use and ai charges",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "carly phone numbers and rates by plan",
+      "url": "https://carlyassistant.com/rates",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "dusk bot browser and screen control",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "pairing the dusk bot phone app",
+      "url": "/docs/phone"
+    },
+    {
+      "label": "where dusk bot runs when the computer is asleep",
+      "url": "/docs/routines"
+    }
+  ]
+}

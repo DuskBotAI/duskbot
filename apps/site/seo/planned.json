@@ -4533,6 +4533,8 @@
   "/routines/missing-job-runs",
   "/vs/rakazo-vs-mausbot",
   "/guides/claude-code-to-codex",
-  "/guides/codex-computer-use"
+  "/guides/codex-computer-use",
+  "/use-cases/vendor-quote-comparison",
+  "/use-cases/agency-client-report"
  ]
 }

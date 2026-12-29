@@ -797,5 +797,7 @@
  "routines--shipping-labels-without-scans": "b31bf56fe9f323db",
  "vs--rakazo-vs-mausbot": "700f76ef67063e9f",
  "guides--claude-code-to-codex": "f7247558d36f03c7",
- "guides--codex-computer-use": "a05a32c5e61f94fb"
+ "guides--codex-computer-use": "a05a32c5e61f94fb",
+ "use-cases--agency-client-report": "b98421a7ef731bd1",
+ "use-cases--vendor-quote-comparison": "e7f2208815bb9b46"
 }

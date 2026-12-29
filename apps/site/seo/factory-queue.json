@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 439,
+ "ready": 441,
  "pages": [
   {
    "order": 1,
@@ -10471,7 +10471,49 @@
    "facts": [],
    "written": true,
    "reviewed": "2026-12-30"
+  },
+  {
+   "order": 441,
+   "page": "/use-cases/vendor-quote-comparison",
+   "type": "use-case",
+   "record": "seo/pages/use-case/vendor-quote-comparison.json",
+   "cluster": "agents by job",
+   "search": "vendor quote comparison template",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "how to compare supplier quotes",
+    "bid comparison spreadsheet",
+    "compare vendor proposals with ai",
+    "quote comparison template excel"
+   ],
+   "must_have": "Copy an Excel formula and an AI prompt to compare three coffee cart bids. See when a £5 rate costs more than £6.50 and what to ask about a missing fee.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
+  },
+  {
+   "order": 442,
+   "page": "/use-cases/agency-client-report",
+   "type": "use-case",
+   "record": "seo/pages/use-case/agency-client-report.json",
+   "cluster": "agents by job",
+   "search": "monthly agency client report template",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "google ads client report template",
+    "agency lead quality report",
+    "monthly marketing report for clients",
+    "cost per qualified lead report"
+   ],
+   "must_have": "Turn ad spend and sales feedback into a client report. See how cheaper enquiries can hide fewer qualified leads and what open reviews can change.",
+   "facts": [],
+   "written": true,
+   "reviewed": "2026-12-30"
   }
  ],
- "written": 439
+ "written": 441
 }

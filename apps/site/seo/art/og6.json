@@ -4170,6 +4170,12 @@
   "hash": "c509faab0718b4e6"
  },
  {
+  "id": "use-cases--agency-client-report",
+  "seo": "/use-cases/agency-client-report",
+  "alt": "agency client reports: a purple cat bot watches lead cards enter a funnel beside a report showing steady spend, more enquiries and fewer qualified leads so far. a bubble says \"how many qualified?\"",
+  "hash": "32e847e14d5f1f3a"
+ },
+ {
   "id": "use-cases--bug-triage",
   "seo": "/use-cases/bug-triage",
   "alt": "bug triage, handed to a bot: a mint pixel bot with a magnifying glass, another bot looking on, on a hill under a blue pixel sky",
@@ -4294,6 +4300,12 @@
   "seo": "/use-cases/social-media-posting",
   "alt": "social media posting, handed to a bot: a green pixel bot with a megaphone, another bot looking on, on a hill under a blue pixel sky",
   "hash": "be689a67b1e2f7a6"
+ },
+ {
+  "id": "use-cases--vendor-quote-comparison",
+  "seo": "/use-cases/vendor-quote-comparison",
+  "alt": "compare vendor quotes: a blue rabbit bot compares three clipped quotes with different lines highlighted on a coffee cart under a red striped awning. a bubble says \"is delivery extra?\"",
+  "hash": "79de3868f1711f5e"
  },
  {
   "id": "use-cases--web-scraping",

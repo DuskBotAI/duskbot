@@ -20,7 +20,8 @@
     "/guides/claude-connectors",
     "/ai-plans/gemini",
     "/ai-plans/claude-code",
-    "/ai-plans/api-or-plan"
+    "/ai-plans/api-or-plan",
+    "/guides/claude-slides"
   ],
   "connectors": [],
   "competitor": {

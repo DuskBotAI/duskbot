@@ -21,7 +21,8 @@
     "/ai-plans/claude",
     "/guides/claude-connectors",
     "/guides/claude-scheduled-tasks",
-    "/ai-plans/claude-limits"
+    "/ai-plans/claude-limits",
+    "/guides/claude-desktop-download"
   ],
   "connectors": [],
   "competitor": {

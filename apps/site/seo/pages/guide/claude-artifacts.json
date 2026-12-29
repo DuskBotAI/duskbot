@@ -1,0 +1,296 @@
+{
+  "path": "/guides/claude-artifacts",
+  "type": "guide",
+  "title": "Claude Artifacts | How to save, edit and share them",
+  "nav": "claude artifacts",
+  "h1": "what are claude artifacts and how do i share them?",
+  "description": "Find your saved Claude Artifacts and see which edits you can undo. Learn what a public link reveals, compare exports and try three prompts.",
+  "keyword": "claude artifacts",
+  "keywords": [
+    "claude artifacts",
+    "what are claude artifacts",
+    "how to share claude artifacts",
+    "claude artifacts examples"
+  ],
+  "tags": [
+    "claude",
+    "artifacts",
+    "prompts",
+    "sharing"
+  ],
+  "related": [
+    "/guides/can-claude-generate-images",
+    "/guides/claude-slides",
+    "/guides/claude-prompts",
+    "/ai-plans/claude-limits",
+    "/guides/claude-motion"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "p-folder",
+      "s-palette"
+    ],
+    "bubble": "keep both drafts"
+  },
+  "og_line": "share the work without a public chat link.",
+  "answer": "**claude artifacts are editable documents, slide decks, designs and tools that open beside your chat.**[^commands.claude-artifacts.definition] claude saves them automatically at `claude.ai/artifacts` so you can reopen them later.[^commands.claude-artifacts.find_saved_artifacts] each artifact starts private.[^commands.claude-artifacts.share_artifact] use **share** to show the finished work without the chat.[^15] on team and enterprise, legacy **share & copy link** also exposes the chat's files and attachments.[^commands.claude-artifacts.legacy_organization_privacy]",
+  "table": {
+    "h": "what can i make and export on my claude plan?",
+    "intro": "for a template, open **share** → **export** or **artifact options** → **export**.[^commands.claude-artifacts.docs_exports] as of 29 december 2026, sheets and whiteboards are still rolling out.[^commands.claude-artifacts.all_plan_templates] team and enterprise owners can switch individual templates off in **organization settings** → **artifacts**.[^1]",
+    "cols": [
+      "kind",
+      "example",
+      "plans",
+      "export or send to"
+    ],
+    "rows": [
+      {
+        "label": "docs",
+        "cells": [
+          "a project brief",
+          "all, including free[^commands.claude-artifacts.all_plan_templates]",
+          "word, pdf, markdown, html, plain text or google docs[^commands.claude-artifacts.docs_exports]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "slides",
+        "cells": [
+          "a presentation from meeting notes",
+          "all[^commands.claude-artifacts.all_plan_templates]",
+          "powerpoint, pdf or editable google slides[^commands.claude-artifacts.slides_exports]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "design",
+        "cells": [
+          "a clickable website mockup",
+          "all[^commands.claude-artifacts.all_plan_templates]",
+          "zip, pdf, png or standalone html[^commands.claude-artifacts.design_exports]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "sheets",
+        "cells": [
+          "a budget with formulas",
+          "all[^commands.claude-artifacts.all_plan_templates]",
+          "excel (.xlsx) or csv. you can also send it to google sheets.[^7]"
+        ],
+        "src": [
+          7
+        ]
+      },
+      {
+        "label": "whiteboards",
+        "cells": [
+          "a launch plan",
+          "all. boards stay private on free.[^8]",
+          "png, or send to miro, lucid or zoho vani[^8]"
+        ],
+        "src": [
+          8
+        ]
+      },
+      {
+        "label": "custom tools",
+        "cells": [
+          "a calculator or timer",
+          "all for creation (beta).[^1][^5] saving entries needs a paid plan.[^12]",
+          "html from the title menu. the exported copy loses its ability to save entries, call claude or use connected apps.[^12]"
+        ],
+        "src": [
+          1,
+          5,
+          12
+        ]
+      },
+      {
+        "label": "data",
+        "cells": [
+          "a sales dashboard",
+          "all paid plans (dashboards in beta)[^commands.claude-artifacts.paid_templates][^10]",
+          "send dashboards to tools including grafana, hex and mixpanel. anthropic doesn't list a download format.[^9][^10]"
+        ],
+        "src": [
+          9,
+          10
+        ]
+      },
+      {
+        "label": "motion",
+        "cells": [
+          "an animated product walkthrough",
+          "team and enterprise[^commands.claude-artifacts.paid_templates]",
+          "mp4 or gif[^commands.claude-artifacts.motion_exports]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "3d builds",
+        "cells": [
+          "a printable desk organiser",
+          "pro, max and ultra in beta[^commands.claude-artifacts.paid_templates]",
+          "stl, 3mf or step. meshes can't export as step.[^11]"
+        ],
+        "src": [
+          11
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where are my saved artifacts and how do i make another one?",
+      "md": "**open your library on the web or desktop if you have an individual plan.** select **artifacts** if you see tabs.[^commands.claude-artifacts.find_saved_artifacts] on team and enterprise, it's the **artifacts** page at `claude.ai/artifacts`.[^commands.claude-artifacts.find_saved_artifacts] you don't need to remember which conversation you started in.\n\nask for an artifact in any chat, choose a template under **output** in the message box or start in **artifacts**.[^commands.claude-artifacts.create_artifact] claude requires you to be at least 18 and in a supported location.[^14]\n\nif chat won't create or edit one, look for **create and edit files** in the updated settings layout or **cloud code execution and file creation** in the older one.[^commands.claude-artifacts.create_artifact]\n\non free, pro, max and ultra, turn it on in **settings** → **capabilities**.[^1] on team and enterprise, ask an owner to turn it on in **organization settings** → **capabilities**.[^1]\n\nbefore adding confidential notes, review your privacy settings. anthropic lists model training as opt-out on free, pro, max and ultra. it's off by default on team and enterprise.[^13]"
+    },
+    {
+      "h": "how do i edit an artifact or restore an earlier version?",
+      "md": "**ask for a change in chat or edit the template directly.** you can type in a doc, revise a slide or move elements around a design.[^commands.claude-artifacts.edit_artifact] for a single paragraph, highlight it in a doc and select **edit with claude**.[^1]\n\n**editing an earlier chat message can cost you everything that came after it.** send a new message asking for a separate artifact if you want to keep both drafts.[^commands.claude-artifacts.preserve_original]\n\nhow you get an older version back depends on what you made.\n\n- **docs**. docs have version history, but anthropic's guide doesn't say how to restore an earlier version.[^17]\n- **slides**. press `cmd+z` on mac or `ctrl+z` on windows to undo an edit or bring back a deleted slide.[^1] anthropic's guides don't mention version history for slides.[^1][^5]\n- **design**. claude design has no version history yet.[^16] press `cmd+z` on mac or `ctrl+z` on windows to undo an edit.[^16] to keep a copy, ask claude to save the current design before trying a different approach.[^16]\n- **sheets**. use **undo** on claude's update card right away. it disappears a few seconds after you return to the sheet or once you edit a cell.[^7] restoring an older sheet removes later edits.[^7] export a copy first to be safe. then open **version history** to restore it.[^7]\n- **data dashboards**. a restore changes the dashboard for everyone. open **version history**, preview a revision and select **restore**.[^9]\n- **3d builds**. select the version number at the top, pick a revision and click **restore this version**.[^11]\n\nin the editing beta on some pro, max and ultra accounts, requests count toward your own usage limits as soon as you start typing.[^1] the beta isn't available in docs, sheets, whiteboards, motion or data.[^1]\n\nselect the claude icon inside an artifact to request an edit.[^1] each such edit saves a new version. select **undo** to reverse it.[^commands.claude-artifacts.version_and_undo]"
+    },
+    {
+      "h": "how do i share a claude artifact and take the link back?",
+      "md": "**a shared tracker can look empty when you're signed out and reveal every shared entry once you sign in.** outsiders with the public link can read those entries but can't change them.[^commands.claude-artifacts.public_link_saved_data] remove sensitive figures that claude copied into the artifact from another app, too.[^12]\n\nmost public artifact links open without signing in. that includes most docs created after 4 pm pacific time on 14 december 2026. older docs and all sheets require sign-in. public links give view access to docs and sheets.[^commands.claude-artifacts.public_link_sign_in]\n\non the web or desktop, open the artifact's **share** menu, choose who can open it and copy the link.[^commands.claude-artifacts.share_artifact]\n\n- free accounts must be at least 30 days old to share by link. only docs, slides and sheets qualify.[^commands.claude-artifacts.free_link_sharing]\n- pro, max and ultra let you choose **anyone with the link** or invite people by email. email invitations are in beta on all three plans as well as team and enterprise. anyone you forward the invitation to can accept it, and each invitation works for one person only.[^2]\n- team and enterprise let you restrict access to signed-in coworkers. an owner controls external sharing.[^2]\n\n**to stop link access**, open **shared** → the menu beside **copy link** → **only people invited**.[^commands.claude-artifacts.stop_link_sharing] open each remaining guest's access level and choose **remove**. deleting the original chat can leave the artifact shared. to be sure, delete the artifact itself.[^2]\n\nsigned-in people who open a public link and editors you invite can make their own copies of most artifacts.[^4] each copy is private. taking away their access doesn't delete those copies.[^2][^4]\n\npublic chat links are available only on free, pro, max and ultra.[^3] a public **chat** link exposes a snapshot of the conversation without attachments. anyone can read it without an account.[^3]\n\nif claude used your linked accounts in personal finance, anyone with the link can see financial figures in your messages, replies, charts and artifacts.[^commands.claude-artifacts.public_chat_privacy] turn the link off under **settings** → **privacy** → **shared chats**. copies and screenshots survive.[^3]"
+    },
+    {
+      "h": "do people using my artifact use up my claude allowance?",
+      "md": "**no. when people use claude in your artifact, their requests count toward their own [claude usage limits](/ai-plans/claude-limits).**[^commands.claude-artifacts.viewer_usage]\n\non pro, max and ultra, nobody else can use claude or connected apps through an artifact's “anyone with the link” setting. on team and enterprise, the same restriction applies to outsiders and signed-out visitors.[^commands.claude-artifacts.public_link_saved_data]\n\nsigned-in visitors using claude in a published legacy artifact use their own allowance.[^2] on team and enterprise, coworkers using your artifact add no cost for you.[^commands.claude-artifacts.viewer_usage] sharing a claude-powered artifact costs you nothing extra and needs no api key.[^commands.claude-artifacts.viewer_usage] the app runs on anthropic's infrastructure.[^1]\n\non pro, max, ultra, team and enterprise, artifacts on the web and desktop can read and change data through [connected apps](/guides/claude-connectors).[^1] claude asks for approval the first time and remembers your choices. your organization can require approval each time. turn off tools the artifact doesn't need.[^1]\n\npeople normally use their own connections.[^2] live sharing on a data dashboard lets coworkers see everything a shared query returns, even if it isn't on the page.[^9] they can also change the query's parameters and run it again with your access.[^9] on team and enterprise, an owner can turn off live sharing for the whole organization.[^1]"
+    },
+    {
+      "h": "what can't a claude artifact do?",
+      "md": "- the mobile apps can't change sharing settings.[^commands.claude-artifacts.share_artifact]\n- you can't install template artifacts or legacy artifacts as desktop apps.[^6]\n- you can't open an installed artifact offline.[^6]\n- you can't share home screen widgets.[^commands.claude-artifacts.share_artifact]\n- outsiders and signed-out visitors can't use claude or connected apps through an **anyone with the link** artifact.[^commands.claude-artifacts.public_link_saved_data]\n- once you unpublish a legacy artifact, you can't publish it again.[^commands.claude-artifacts.legacy_unpublish]"
+    },
+    {
+      "h": "how much data can a claude artifact save?",
+      "md": "**the default limit is 100 mb or 25,000 saved records per artifact, whichever comes first.**[^commands.claude-artifacts.storage_limits] keeping entries between visits requires pro, max, ultra, team or enterprise on the web or desktop.[^commands.claude-artifacts.persistent_storage]\n\nsaving the artifact and saving what you type into it are separate. for a reading tracker, ask claude to keep each title and your progress between visits.\n\nshared storage gives people the same entries. personal storage separates them, but the owner or an editor could change the tool to read yours.[^commands.claude-artifacts.persistent_storage]\n\nfile uploads have separate limits. each file can be up to 20 mb, or 2 mb for an svg. an artifact can hold up to 5,000 files and 1 gb in total across everyone who uploads.[^1]\n\nlegacy storage only works after publication. it holds up to 20 mb of text and can't store images or files.[^commands.claude-artifacts.legacy_storage_limits]"
+    },
+    {
+      "h": "what are three useful claude artifacts to make first?",
+      "md": "**try a workshop budget, an opening [slide deck](/guides/claude-slides) or a timer for the exercises.** these [prompts](/guides/claude-prompts) need no private files.\n\n**a budget you can adjust.** headcount is the input you'll vary. room hire is a fixed cost.\n\n```\nmake a claude sheet for a workshop. give me inputs for room hire, headcount and supplies per person. show the formulas for total cost and cost per seat. leave cost per seat blank until headcount is positive.\n```\n\n**opening slides that give the room time to think.**\n\n```\nmake a claude slides deck for a workshop on giving useful feedback. open with a vague comment on a draft. ask the group to rewrite it. reveal a specific rewrite on the next slide and explain what the writer can do with it.\n```\n\n**a timer that keeps the whole session on track.**\n\n```\nbuild a custom timer artifact. let me name each exercise and set its length. show time left for this exercise and for the whole workshop. add pause, resume and skip. when i skip an exercise, update the finishing time. use no connected apps or ai calls.\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does my artifact say publish instead of share?",
+      "a": "**publish means you're looking at a legacy artifact made in chat before 16 september 2026.**[^1]\n\non free, pro, max and ultra, anyone with the published link can open and use it without an account. features that call claude require sign-in.[^2] select **publish** and copy the link.[^commands.claude-artifacts.legacy_publication]\n\nsave any entries you need before taking it down. **unpublish** permanently erases personal and shared storage, revokes access and prevents you from publishing that artifact again.[^commands.claude-artifacts.legacy_unpublish]\n\non team and enterprise, **share & copy link** also exposes the original chat's attachments and files. only signed-in members of your organization can open it. project artifacts require project access too. revoke access through **share** → **unshare**.[^commands.claude-artifacts.legacy_organization_privacy]"
+    },
+    {
+      "q": "can i make my own copy of someone else's claude artifact?",
+      "a": "yes, though you can't copy docs, sheets, whiteboards, data or motion from outside your organization.[^4] sign in and choose **make your own** in **explore** or **duplicate** on the artifact's page.[^commands.claude-artifacts.reuse_from_explore]\n\nyour copy is private. comments stay behind. saved entries carry over only from organization artifacts where you could see them.[^4] the public collection isn't available in the eu or uk.[^5]"
+    },
+    {
+      "q": "can i install a claude artifact and use it offline?",
+      "a": "you can install one in claude desktop (beta), but not use it offline.[^6] installed artifacts need an internet connection and a signed-in claude desktop account. the web and mobile apps don't support installed artifacts.[^6] the installation beta excludes template artifacts, legacy artifacts and live cowork artifacts. on enterprise, it's off until an owner turns it on.[^6]\n\nbe careful with **full access to this computer**. it lets an installed app run programs and change or delete files without asking each time.[^6]"
+    },
+    {
+      "q": "what do i do if a claude artifact shows an error?",
+      "a": "look beside the error for **try fixing with claude**. select it to put the error details into a new message, then send it. describe what you clicked and what you expected to happen. claude can attempt a repair, though some errors need more troubleshooting.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on creating, editing and storing claude artifacts",
+      "url": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on sharing artifacts and revoking access",
+      "url": "https://support.claude.com/en/articles/9547008-share-artifacts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on what public chat links expose",
+      "url": "https://support.claude.com/en/articles/16762437-public-links-for-shared-chats",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on copying artifacts from explore",
+      "url": "https://support.claude.com/en/articles/18944521-use-explore-to-find-and-make-your-own-artifacts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on artifact examples and regional availability",
+      "url": "https://claude.com/features/artifacts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on installing artifacts and computer permissions",
+      "url": "https://support.claude.com/en/articles/18516354-install-an-artifact-as-an-app",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude sheets exports and version history",
+      "url": "https://support.claude.com/en/articles/18324300-get-started-with-claude-sheets",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on exporting and sharing claude whiteboards",
+      "url": "https://support.claude.com/en/articles/18324319-get-started-with-claude-whiteboards",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on restoring dashboards and sharing live data",
+      "url": "https://support.claude.com/en/articles/17454700-get-started-with-claude-data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on sending dashboards to analytics tools",
+      "url": "https://claude.com/resources/articles/dashboards-and-motion",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude 3d builds exports and restoring versions",
+      "url": "https://support.claude.com/en/articles/19151300-get-started-with-claude-3d-builds",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude academy on custom tools, saved entries and html exports",
+      "url": "https://academy.claude.com/tutorials/build-custom-artifacts-with-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on model training defaults by plan",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on age and location requirements",
+      "url": "https://support.claude.com/en/articles/8114491-get-started-with-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude academy on sharing work without the conversation",
+      "url": "https://academy.claude.com/tutorials/collaborate-with-your-team-in-claude-artifacts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on undoing edits and keeping copies in claude design",
+      "url": "https://support.claude.com/en/articles/14604416-get-started-with-claude-design",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude docs and version history",
+      "url": "https://support.claude.com/en/articles/16923645-get-started-with-claude-docs",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (6 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

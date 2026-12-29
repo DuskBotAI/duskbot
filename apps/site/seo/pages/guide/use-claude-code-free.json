@@ -20,7 +20,8 @@
     "/ai-plans/claude",
     "/ai-plans/openrouter",
     "/ai-plans/claude-code-vs-opencode",
-    "/guides/claude-subscription-vs-api"
+    "/guides/claude-subscription-vs-api",
+    "/guides/claude-free-plan"
   ],
   "connectors": [],
   "art": {

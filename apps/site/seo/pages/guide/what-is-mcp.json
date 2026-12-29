@@ -28,7 +28,9 @@
   "related": [
     "/guides/claude-connectors",
     "/guides/claude-skills",
-    "/guides/is-it-safe-to-let-ai-control-your-computer"
+    "/guides/is-it-safe-to-let-ai-control-your-computer",
+    "/guides/claude-mcp",
+    "/guides/claude-roblox-studio"
   ],
   "art": {
     "props": [

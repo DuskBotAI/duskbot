@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { fact, resolveFacts, UNSAID } from '../facts.mjs';
 import { lint } from '../factory/gate.mjs';
 
-const files = ['products', 'models', 'agents', 'commands-coding', 'commands-assistants'];
+const files = ['products', 'models', 'agents', 'commands-coding', 'commands-assistants', 'commands-claude'];
 const read = (f) => JSON.parse(fs.readFileSync(new URL(`../facts/${f}.json`, import.meta.url), 'utf8'));
 
 test('every fact has a value with a source and a day, or says where it was looked for', () => {

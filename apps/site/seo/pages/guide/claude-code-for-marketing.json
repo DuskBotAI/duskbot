@@ -28,7 +28,8 @@
     "/use-cases/market-research",
     "/use-cases/newsletter",
     "/use-cases/social-media-posting",
-    "/guides/claude-scheduled-tasks"
+    "/guides/claude-scheduled-tasks",
+    "/guides/claude-for-small-business"
   ],
   "art": {
     "label": "Claude Code",

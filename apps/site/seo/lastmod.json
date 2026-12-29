@@ -180,8 +180,8 @@
   "lastmod": "2026-12-29"
  },
  "/ai-plans/claude": {
-  "hash": "631a0298a829aecf",
-  "lastmod": "2026-12-28"
+  "hash": "eef123d7ad9b926e",
+  "lastmod": "2026-12-29"
  },
  "/ai-plans/claude-code": {
   "hash": "06e9b2a536573a00",
@@ -208,19 +208,19 @@
   "lastmod": "2026-12-29"
  },
  "/ai-plans/claude-limits": {
-  "hash": "7b45f1afc504b8aa",
-  "lastmod": "2026-12-28"
+  "hash": "af80dc780419ae9a",
+  "lastmod": "2026-12-29"
  },
  "/ai-plans/claude-pro-vs-chatgpt-plus": {
-  "hash": "16f493fb7dbe4cc8",
-  "lastmod": "2026-12-28"
+  "hash": "dfe51f9e046cffc3",
+  "lastmod": "2026-12-29"
  },
  "/ai-plans/claude-pro-vs-max": {
-  "hash": "3ab029d02a6ae18f",
-  "lastmod": "2026-12-28"
+  "hash": "8ce62586bf8fc3ba",
+  "lastmod": "2026-12-29"
  },
  "/ai-plans/claude-team-and-enterprise": {
-  "hash": "b170f1672a5591d2",
+  "hash": "f3f5acedfa35a64a",
   "lastmod": "2026-12-29"
  },
  "/ai-plans/codex": {
@@ -284,12 +284,12 @@
   "lastmod": "2026-12-29"
  },
  "/ai-plans/is-claude-max-worth-it": {
-  "hash": "6f3662fa2a3c438b",
-  "lastmod": "2026-12-28"
+  "hash": "e3a2c039583b1e95",
+  "lastmod": "2026-12-29"
  },
  "/ai-plans/is-claude-pro-worth-it": {
-  "hash": "db69949a936a9a50",
-  "lastmod": "2026-12-28"
+  "hash": "2cda0911783fcce0",
+  "lastmod": "2026-12-29"
  },
  "/ai-plans/is-supergrok-worth-it": {
   "hash": "08983b51effd9535",
@@ -352,7 +352,7 @@
   "lastmod": "2026-12-28"
  },
  "/alternatives/claude-cowork": {
-  "hash": "0c75c4aece76f32d",
+  "hash": "57aa30c8aa8b7a80",
   "lastmod": "2026-12-29"
  },
  "/alternatives/claude-duet": {
@@ -436,7 +436,7 @@
   "lastmod": "2026-12-28"
  },
  "/claude-code-from-your-phone": {
-  "hash": "8489936bfb4e51b3",
+  "hash": "89b4aeb77ee677c9",
   "lastmod": "2026-12-29"
  },
  "/for/ecommerce": {
@@ -444,8 +444,8 @@
   "lastmod": "2026-11-12"
  },
  "/for/founders": {
-  "hash": "2b399deb5f1fcf94",
-  "lastmod": "2026-12-28"
+  "hash": "69b727e5a0b9de23",
+  "lastmod": "2026-12-29"
  },
  "/for/product-managers": {
   "hash": "5271676133ac5349",
@@ -724,8 +724,8 @@
   "lastmod": "2026-12-29"
  },
  "/guides/claude-api-pricing": {
-  "hash": "32f3f3bb16e4a6cb",
-  "lastmod": "2026-12-28"
+  "hash": "8b3de730256f07a9",
+  "lastmod": "2026-12-29"
  },
  "/guides/claude-code-agent-teams": {
   "hash": "175d657298515440",
@@ -752,12 +752,12 @@
   "lastmod": "2026-12-29"
  },
  "/guides/claude-code-for-marketing": {
-  "hash": "fe30c56dcd7d87fb",
-  "lastmod": "2026-12-28"
+  "hash": "7dc978ee5252ba10",
+  "lastmod": "2026-12-29"
  },
  "/guides/claude-code-for-non-developers": {
-  "hash": "4d879e31f4de8cff",
-  "lastmod": "2026-12-28"
+  "hash": "327b51e805a28ec1",
+  "lastmod": "2026-12-29"
  },
  "/guides/claude-code-goal": {
   "hash": "b68c2f053287856c",
@@ -772,8 +772,8 @@
   "lastmod": "2026-12-29"
  },
  "/guides/claude-code-memory": {
-  "hash": "fcbee20004d3f5d0",
-  "lastmod": "2026-12-28"
+  "hash": "b3ae1a7db5d5861b",
+  "lastmod": "2026-12-29"
  },
  "/guides/claude-code-ollama": {
   "hash": "aaf129a0c0c7603b",
@@ -836,28 +836,28 @@
   "lastmod": "2026-12-28"
  },
  "/guides/claude-cowork-pricing": {
-  "hash": "10740f5b3870ed17",
-  "lastmod": "2026-12-28"
+  "hash": "83a59bbe0499d14d",
+  "lastmod": "2026-12-29"
  },
  "/guides/claude-cowork-windows": {
-  "hash": "56d3d0a2ae7811ef",
-  "lastmod": "2026-11-12"
+  "hash": "5f5e11d043324c6b",
+  "lastmod": "2026-12-29"
  },
  "/guides/claude-md-vs-agents-md": {
   "hash": "bf769026a56e4b7c",
   "lastmod": "2026-12-29"
  },
  "/guides/claude-scheduled-tasks": {
-  "hash": "77ffb686cf9ca7a0",
+  "hash": "137495357bb61b2f",
   "lastmod": "2026-12-29"
  },
  "/guides/claude-skills": {
-  "hash": "b5ffebc923f46cf9",
-  "lastmod": "2026-11-12"
+  "hash": "76956af027ffb000",
+  "lastmod": "2026-12-29"
  },
  "/guides/claude-subscription-vs-api": {
-  "hash": "54e7344ea46c1a98",
-  "lastmod": "2026-11-12"
+  "hash": "a8aa5ab127cea310",
+  "lastmod": "2026-12-29"
  },
  "/guides/codex-mobile": {
   "hash": "f279e563a64685aa",
@@ -1056,7 +1056,7 @@
   "lastmod": "2026-12-29"
  },
  "/guides/is-it-safe-to-let-ai-control-your-computer": {
-  "hash": "f37f8278ad0163e9",
+  "hash": "f69e89584a6d7e3a",
   "lastmod": "2026-12-29"
  },
  "/guides/is-openclaw-safe": {
@@ -1308,7 +1308,7 @@
   "lastmod": "2026-12-28"
  },
  "/guides/use-claude-code-free": {
-  "hash": "fca0121428aa3574",
+  "hash": "eeaf98ea2917f8d3",
   "lastmod": "2026-12-29"
  },
  "/guides/what-is-an-ai-agent": {
@@ -1316,8 +1316,8 @@
   "lastmod": "2026-12-28"
  },
  "/guides/what-is-mcp": {
-  "hash": "86718aa6881e8975",
-  "lastmod": "2026-11-12"
+  "hash": "1ef8aafd9ccf7324",
+  "lastmod": "2026-12-29"
  },
  "/guides/why-is-chatgpt-so-slow": {
   "hash": "2a6f9b42c074f42c",
@@ -1516,8 +1516,8 @@
   "lastmod": "2026-11-12"
  },
  "/integrations/outlook": {
-  "hash": "54827c85cdf7c72f",
-  "lastmod": "2026-12-28"
+  "hash": "5997dab193f102b5",
+  "lastmod": "2026-12-29"
  },
  "/integrations/outlook/create-email-draft": {
   "hash": "9136d0acc9add20a",
@@ -1780,31 +1780,31 @@
   "lastmod": "2026-12-29"
  },
  "/vs/claude-chat-vs-cowork": {
-  "hash": "04924661c2ef38b3",
-  "lastmod": "2026-12-28"
+  "hash": "27ac7a3853ab18b6",
+  "lastmod": "2026-12-29"
  },
  "/vs/claude-chatgpt-gemini-grok": {
-  "hash": "66a1331cfbbd7079",
-  "lastmod": "2026-12-28"
+  "hash": "c1e2160f2ff4284e",
+  "lastmod": "2026-12-29"
  },
  "/vs/claude-cowork": {
   "hash": "51c73e53fcd47320",
   "lastmod": "2026-12-28"
  },
  "/vs/claude-fable-vs-opus": {
-  "hash": "2f684dc45f965102",
-  "lastmod": "2026-12-28"
+  "hash": "494cfc975aa2cfe0",
+  "lastmod": "2026-12-29"
  },
  "/vs/claude-opus-5-vs-opus-4-8": {
-  "hash": "db949e81052e8827",
-  "lastmod": "2026-12-28"
+  "hash": "b3d5f500e834dd4d",
+  "lastmod": "2026-12-29"
  },
  "/vs/claude-sonnet-vs-opus": {
-  "hash": "88cb68054a59374c",
+  "hash": "d1019029c5f4c094",
   "lastmod": "2026-12-29"
  },
  "/vs/claude-vs-chatgpt": {
-  "hash": "6e46fee92a7406bc",
+  "hash": "61e5c013d93710b2",
   "lastmod": "2026-12-29"
  },
  "/vs/claude-vs-claude-code": {
@@ -1812,12 +1812,12 @@
   "lastmod": "2026-12-29"
  },
  "/vs/claude-vs-copilot": {
-  "hash": "58f60aad18489cf2",
-  "lastmod": "2026-12-28"
+  "hash": "e36d4e34b64b6851",
+  "lastmod": "2026-12-29"
  },
  "/vs/claude-vs-gemini": {
-  "hash": "e3235f364ea7a0ac",
-  "lastmod": "2026-12-28"
+  "hash": "e5bd7c93e9cdad57",
+  "lastmod": "2026-12-29"
  },
  "/vs/cline-vs-claude-code": {
   "hash": "33037d91433b4962",

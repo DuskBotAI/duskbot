@@ -1,21 +1,21 @@
 {
   "path": "/guides/claude-cowork-windows",
   "type": "guide",
-  "title": "Claude Cowork on Windows and Linux: current options",
+  "title": "Claude Cowork on Windows: requirements and missing tab fixes",
   "nav": "cowork on windows and linux",
-  "h1": "does claude cowork work on windows and linux?",
-  "description": "Use Claude Cowork on Windows or Linux beta, understand where new tasks run, and compare dusk bot's Windows and Ubuntu requirements.",
+  "h1": "how do i use claude cowork on windows or linux?",
+  "description": "Find Cowork in Claude Desktop for Windows, resolve admin and virtual machine requirements, and see which files Claude can reach when your PC sleeps.",
   "keyword": "claude cowork windows",
   "keywords": [
     "claude cowork for windows",
     "claude cowork pricing"
   ],
-  "answer": "**yes, cowork works on windows. the mac-only guides are old.** as of 12 november 2026, anthropic lists claude desktop for windows, macos and linux beta on all paid plans. cowork and chat are also coming together under claude. you can try it on your current machine. read where new tasks run before handing over files that must stay local.[^1][^2]",
-  "updated": "2026-11-12",
+  "answer": "yes, claude cowork works on windows 10 or later and on linux in beta with any paid claude plan.[^10] on windows, the full desktop installation needs administrator approval and virtual machine platform.[^11] if you see no cowork tab, try describing a task in a normal conversation. claude now combines chat and cowork on pro, max and ultra.[^1]",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
-    "at": "2026-11-12"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "windows",
@@ -42,64 +42,68 @@
   "og_line": "try the computer you already have.",
   "sections": [
     {
-      "h": "windows needs no workaround",
-      "md": "**you don't need a mac for cowork.** anthropic made it generally available on macos and windows on 9 april 2026.[^3] its support page checked on 12 november 2026 lists windows on paid plans.[^1]\n\ntry your existing machine first. anthropic's page doesn't list hardware needs, so find those before spending money on a replacement."
+      "h": "why is there no cowork tab in claude for windows?",
+      "md": "**if both the chat and cowork buttons disappeared, try the message box first.** claude now brings in cowork for file tasks on pro, max and ultra. some organisations still have separate modes. if you see **Cowork** at the bottom left, select it.[^1][^2]\n\ntry a folder containing copies of a few event flyers. leave the originals elsewhere. connect that folder and give claude a job you can verify.[^4]\n\n```text\nmake a table of event dates, venues and last entry times. give the filename beside each date. if the flyer only says when doors open, leave last entry blank. don’t rename or edit any flyer.\n```\n\nlook at a flyer that lists a door time but no last entry. if the table fills in that blank, you’ve caught a mistake before it reaches the event calendar."
     },
     {
-      "h": "linux users can try the beta",
-      "md": "**ubuntu and debian users have a linux beta to try.** claude desktop lists linux alongside macos and windows on all paid plans.[^1] the download page names ubuntu and debian.[^8]\n\nweb and mobile support lists pro, max, ultra and team, with team in beta there. the support page also lists a claude in chrome side panel.[^1]\n\nmatch your distribution and plan to those options before installing."
+      "h": "why did chat install without cowork?",
+      "md": "**windows can install a version of claude without desktop cowork.** if you couldn’t approve the administrator prompt, the installer can offer that option. the full installation registers a background service and needs **Virtual Machine Platform**.[^11]\n\n1. confirm you’re on a [paid plan that includes cowork](/guides/claude-cowork-pricing). chat also works on the free plan.[^10]\n2. in claude for windows, choose **Help**, then **Check for Updates**. save local work before considering a reinstall. anthropic warns that a reinstall can put local data at risk.[^10]\n3. on a managed pc, ask your IT team whether the install included cowork and whether virtual machine platform is active. include the error code if windows showed `0x80073D28`.[^11]\n\nif you don’t need local files, try [claude on the web](https://claude.ai/). pro, max and ultra include web and mobile access. team has it in beta. on enterprise, an owner must enable it.[^1]"
     },
     {
-      "h": "the desktop window doesn't keep new tasks local",
-      "md": "**new cowork tasks keep running in the cloud.** since 6 october 2026, new cowork tasks on pro, max and ultra run in the cloud. anthropic removed **only on your computer**. you can't switch it back.[^1]\n\nfor files that must stay local, this is the decision to make before starting. where the agent runs and where its ai processes prompts are separate questions.\n\nthe [laptop-closed guide](/agents-when-laptop-closed) explains which computer has to stay awake."
+      "h": "does cowork keep running when i close my laptop?",
+      "md": "**yes for new pro, max and ultra sessions. access to your windows folders stops when the pc sleeps.** since 6 october 2026, new cowork tasks on these plans run on anthropic’s servers, even from desktop. the **Only on your computer** switch is gone.[^1][^4]\n\na cloud task can keep working with a file it already fetched. if you add a new flyer while the app is closed, claude can’t fetch the revision until you open the app again.[^1]\n\nbefore leaving, ask which filenames claude used. if the revision is missing, leave the pc awake and the desktop app open. a [scheduled task](/guides/claude-scheduled-tasks) can start without your pc, but that doesn’t give it access to a sleeping computer.[^1]"
     },
     {
-      "h": "cowork is becoming part of claude",
-      "md": "**look for claude when the cowork label disappears.** as of 12 november 2026, anthropic says cowork is now just claude. the change reaches pro, max and ultra first. claude brings in cowork when a task needs files.[^2]\n\ncowork comes with paid pro, max, ultra, team and enterprise plans at no extra price.[^9] compare tiers in the [pricing guide](/guides/claude-cowork-pricing).\n\nmatch the feature you need to your plan and platform, then download the app.[^4]"
+      "h": "what happens to my local files?",
+      "md": "**your folders stay on the pc. claude takes a copy of each file it needs in the cloud.** deleting the session also removes those copies under anthropic’s retention rules. on individual plans, look under **Settings**, then **Privacy**, for **Help improve our AI models**.[^1]\n\nby default, cowork asks before permanently deleting files in connected folders. it can delete its own task files without asking. [computer use](/guides/is-it-safe-to-let-ai-control-your-computer) is a separate risk. through an app you approve, claude can change or delete files outside the folder, without that deletion protection.[^4][^12]\n\nfor a new task that runs on the pc, anthropic suggests claude code in the desktop app. local execution alone doesn’t mean the ai model runs offline.[^1]"
     },
     {
-      "h": "dusk bot has its own system requirements",
-      "md": "**dusk gives windows and ubuntu users another way to text their bots.** it's a separate app with its own requirements:[^5]\n\n- macos 12 or later\n- windows 10 or 11, 64-bit; installer needs no admin rights\n- ubuntu 24.04 beta, as .deb or appimage\n\ndusk runs vendors' official command-line apps where your bots live. you sign in yourself to the ai you use.[^5][^6] the [non-developer guide](/guides/claude-code-for-non-developers) explains the text-a-bot setup."
+      "h": "can i use cowork on linux?",
+      "md": "**yes, you can compare documents in the linux beta. computer use isn’t available there.** start at [claude’s download site](https://claude.com/download), choose **Linux** and follow **See docs**. the [desktop installation guide](/guides/claude-desktop-download) covers the package commands.[^8][^10]\n\nthe download site says dictation is unavailable. anthropic’s installation guide is more specific. you can dictate inside a chat, but the **Dictate a new chat message** shortcut won’t work.[^8][^10]\n\nfor work that needs claude to click through a windows application, use windows. computer use on team and enterprise is in beta and requires an owner to turn it on.[^12]"
     },
     {
-      "h": "choose where the work should live",
-      "md": "**keep the bot available while you travel.** local dusk routines stop when the computer sleeps or the app closes. dusk cloud keeps them running. your own server is another option, with upkeep on you.[^7]\n\nmoving bots changes which computer stays awake. ai usage still belongs on your provider's bill.[^7]\n\nfor occasional file work, try your existing machine first. for work while travelling, look at hosting. both linux options remain beta; we haven't tested either app on every system."
+      "h": "what if i want to text a bot from my phone?",
+      "md": "**use claude mobile to follow a cloud session you already started.** you don’t need a separate app for that.[^1]\n\nwe make dusk bot, a desktop app for running ai bots. it works on 64-bit windows 10 and 11 without admin rights for installation. the ubuntu 24.04 beta comes as a .deb or appimage. mac users need macos 12 or later.[^5]\n\nyou sign in to the ai you use.[^6] a local routine stops when your computer sleeps.[^14] to keep it available, use a [hosted computer](/docs/dusk-cloud) or [your own server](/docs/your-own-server). you maintain your own server. ai charges still come from your provider.[^7][^16]"
     }
   ],
   "faq": [
     {
       "q": "is claude cowork still mac only?",
-      "a": "**no. windows is supported too.** general availability on macos and windows began on 9 april 2026. the current support page also lists linux beta.[^1][^3]"
+      "a": "no. anthropic made cowork generally available on windows and mac on 9 april 2026. it now offers a linux beta too.[^13][^8]"
     },
     {
-      "q": "can i use claude cowork on linux?",
-      "a": "**yes, as a beta.** as of 12 november 2026, claude desktop lists linux beta on all paid plans. downloads name ubuntu and debian.[^1][^8]"
+      "q": "can i finish an old local cowork task?",
+      "a": "yes. on pro, max and ultra, local tasks you started before 6 october 2026 stay on that computer. look for a banner saying the task runs only there. scheduled tasks moved to the cloud.[^1]"
     },
     {
-      "q": "does dusk bot need administrator rights on windows?",
-      "a": "**no. its windows installer needs no admin rights.** dusk supports windows 10 or 11, 64-bit.[^5]"
+      "q": "how do i move a cowork task into claude code?",
+      "a": "open the task and choose **Download task data**. unzip the download and open that folder in claude code. run `/port-task-data` to bring in the context.[^1]"
+    },
+    {
+      "q": "can i start cowork from chrome on windows?",
+      "a": "yes. [claude in chrome](/guides/claude-chrome-extension) opens cowork straight from its side panel. on enterprise, an owner must enable both chrome access and cloud cowork.[^1]"
     }
   ],
   "sources": [
     {
       "label": "anthropic: cowork across platforms",
       "url": "https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile",
-      "checked": "2026-11-12"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic: cowork and claude",
       "url": "https://claude.com/product/cowork",
-      "checked": "2026-11-12"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic: release notes",
       "url": "https://support.claude.com/en/articles/12138966-release-notes",
-      "checked": "2026-11-12"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic: get started with cowork",
       "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
-      "checked": "2026-11-12"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot docs: getting started",
@@ -116,47 +120,109 @@
     {
       "label": "anthropic: claude downloads",
       "url": "https://claude.com/download",
-      "checked": "2026-11-12"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic: claude pricing",
       "url": "https://claude.com/pricing",
-      "checked": "2026-11-12"
-    }
-  ],
-  "quick": {
-    "steps": [
-      "find your operating system and version",
-      "match your claude plan to its supported platforms",
-      "read where new tasks run",
-      "try a small file task before buying different hardware"
-    ]
-  },
-  "mistakes": [
-    {
-      "mistake": "buying a mac because an old guide says mac-only",
-      "fix": "read the current windows support and hardware needs first."
+      "checked": "2026-12-30"
     },
     {
-      "mistake": "assuming desktop means local",
-      "fix": "new pro, max and ultra cowork tasks run in the cloud."
+      "label": "anthropic’s installation requirements and update instructions",
+      "url": "https://support.claude.com/en/articles/10065433-install-claude-desktop",
+      "checked": "2026-12-30"
     },
     {
-      "mistake": "dropping beta from a linux recommendation",
-      "fix": "match the named distribution and keep the beta label visible."
+      "label": "anthropic on windows administrator access and virtual machine platform",
+      "url": "https://support.claude.com/en/articles/12622703-deploy-claude-desktop-for-windows",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on computer use and files outside a connected folder",
+      "url": "https://support.claude.com/en/articles/14128542-let-claude-use-your-computer-in-cowork",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic’s april announcement for windows and mac",
+      "url": "https://claude.com/resources/articles/cowork-for-enterprise",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "where local routines run",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "anthropic on windows processor options and installers",
+      "url": "https://code.claude.com/docs/en/desktop",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "provider billing for ai usage",
+      "url": "/docs/account-and-billing"
     }
   ],
-  "checklist": {
-    "h": "before choosing a machine",
-    "items": [
-      "the operating system and distribution match support",
-      "the plan includes the feature you need",
-      "task location fits your file requirements",
-      "you found the hardware needs separately"
+  "voice": 2,
+  "table": {
+    "h": "what do i need on my computer?",
+    "intro": "as of 30 december 2026, cowork comes with pro, max, ultra, team and enterprise. pro starts at {{plans.claude.pro.month}} billed monthly in the us.[^4][^9]",
+    "cols": [
+      "computer",
+      "desktop app",
+      "what to watch for"
+    ],
+    "rows": [
+      {
+        "label": "windows 10 or 11",
+        "cells": [
+          "{{commands.claude-desktop-app.windows_installer}}",
+          "{{commands.claude-desktop-app.windows_arm_installer}}"
+        ],
+        "src": [
+          10,
+          15
+        ]
+      },
+      {
+        "label": "linux beta",
+        "cells": [
+          "{{commands.claude-desktop-app.linux_requirement}}",
+          "no computer use. dictation works in chat, without the new message shortcut"
+        ],
+        "src": [
+          8,
+          10
+        ]
+      },
+      {
+        "label": "a managed windows pc",
+        "cells": [
+          "your it team can install the app for the whole machine",
+          "an individual install without admin approval leaves out desktop cowork"
+        ],
+        "src": [
+          11
+        ]
+      }
     ]
   },
-  "tip": {
-    "text": "don't buy hardware to fix a limitation that an old tutorial invented for you."
-  },
-  "voice": 2
+  "figures": [
+    {
+      "kind": "places",
+      "at": "does cowork keep running when i close my laptop?",
+      "h": "the same flyer, two places to look for it",
+      "items": [
+        {
+          "pic": "cloud",
+          "name": "copy in the session",
+          "text": "claude can still read the copy while your pc sleeps."
+        },
+        {
+          "pic": "laptop",
+          "name": "revision on the pc",
+          "text": "claude needs the desktop app online to fetch the revision."
+        }
+      ],
+      "note": "ask for the source filename before you rely on the answer."
+    }
+  ]
 }

@@ -1,21 +1,21 @@
 {
   "path": "/guides/claude-code-telegram-discord-slack",
   "type": "guide",
-  "title": "How to use Claude Code from Telegram, Discord or Slack",
+  "title": "Claude Code in Telegram, Discord and Slack: which works?",
   "nav": "claude code in chat apps",
-  "h1": "how to connect claude code to telegram, discord or slack",
-  "description": "Claude Code has an official Telegram, Discord and iMessage channel. The setup, what has to stay on, what replaced Slack, and when a bot app fits better.",
+  "h1": "can i text claude code from telegram, discord or slack?",
+  "description": "Text a running Claude Code session in Telegram or Discord. See what happens when the laptop sleeps, who can approve commands and who pays in Slack.",
   "keyword": "claude code telegram",
   "keywords": [
     "claude code discord",
     "claude code slack"
   ],
-  "answer": "**claude code has its own telegram route: a channel.** you make a bot with botfather, install anthropic's telegram plugin and start claude with `--channels`. discord and imessage work the same way. it's a research preview, and it answers only while that session is open on a computer that's on. for slack, team and enterprise plans have claude tag. to text a bot with a memory and a schedule instead, use dusk bot, the desktop app we make.",
-  "updated": "2026-12-29",
+  "answer": "text claude code in telegram or discord through a channel while your session stays open on an awake computer.[^1] in slack, claude tag replaces the old integration on team and enterprise.[^3] we make dusk bot, a desktop app for running ai bots with their own jobs, memories and schedules. local jobs stop when your computer sleeps.[^7][^9]",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "claude-code",
@@ -29,10 +29,11 @@
     "discord"
   ],
   "related": [
+    "/guides/claude-code-channels",
     "/claude-code-from-your-phone",
     "/integrations/slack",
     "/integrations/discord",
-    "/guides/is-it-safe-to-let-ai-control-your-computer"
+    "/guides/telegram-ai-agent"
   ],
   "art": {
     "label": "Claude Code",
@@ -45,64 +46,64 @@
   "og_line": "three different reasons to connect a chat.",
   "sections": [
     {
-      "h": "how do you connect claude code to telegram?",
-      "md": "you need [bun](https://bun.sh) installed and a claude sign-in or a console api key. channels don't work on bedrock or google cloud.[^1]\n\n1. in telegram, message **@botfather**, send `/newbot` and copy the token.\n2. in claude code, run `/plugin install telegram@claude-plugins-official`.\n3. run `/telegram:configure` followed by the token.\n4. close claude code and start it again with the channel on:\n\n```text\nclaude --channels plugin:telegram@claude-plugins-official\n```\n\n5. send your bot any message. it replies with a pairing code. run `/telegram:access pair` with that code.\n6. run `/telegram:access policy allowlist`, so only you can text it.[^1][^2]\n\ndon't skip step 6. until you do, strangers who message the bot get a pairing code back."
+      "h": "how do i connect claude code to telegram?",
+      "md": "**make a telegram bot with BotFather and connect it to the project session you want to reach.** channels are in {{commands.claude-code-channels.status}}. install [bun](https://bun.sh) first. use a claude.ai sign-in or an anthropic console api key.[^1]\n\non team or enterprise an owner must enable channels. leave feature flag fetching on. channels are {{commands.claude-code-channels.providers}}.[^1]\n\n1. message `@BotFather` in telegram. send `/newbot`, name the bot and choose a unique username ending in `bot`. keep the token private.[^1]\n2. in claude code, run `/plugin install telegram@claude-plugins-official`. choose **Install for you**.[^1]\n3. run `/telegram:configure` followed by the token. the plugin saves it in `~/.claude/channels/telegram/.env`. keep that file out of support requests.[^2]\n4. exit claude code. run the following in a terminal in your project folder.[^1]\n\n```sh\nclaude --channels plugin:telegram@claude-plugins-official\n```\n\nback at the claude code prompt, enter `/mcp reconnect plugin:telegram:telegram`. send a greeting to the bot. the greeting gets you a pairing code. it won’t reach the coding session.[^1][^11]\n\nenter `/telegram:access pair` followed by your code. run `/telegram:access policy allowlist` so strangers stop getting pairing codes. send your first request as a new message.[^2][^11]"
     },
     {
-      "h": "does it work in discord and slack too?",
-      "md": "**discord: yes.** the same steps, with anthropic's discord plugin and a bot from discord's developer page. turn on message content intent there and invite the bot to your server first.[^1]\n\n**imessage: yes, on a mac.** it's the third channel in the preview.[^1]\n\n**slack: not the old way.** anthropic retired the earlier claude code app for slack. team and enterprise plans have claude tag. on pro, max and ultra, anthropic points you to cloud sessions instead.[^3]"
+      "h": "can i use the same setup on discord or imessage?",
+      "md": "**discord needs a bot and a server invitation. imessage needs a mac.** for discord, enable **Message Content Intent** in the developer portal. follow the [discord setup steps](/guides/claude-code-channels) to install and pair the plugin.[^1]\n\nafter starting the discord channel, enter `/mcp reconnect plugin:discord:discord` in claude code before sending a direct message. read the answer in discord. the terminal can show delivery without displaying the reply.[^1]\n\nthe imessage plugin reads your messages database. the app that starts bun needs full disk access. messages to yourself bypass the sender list. if you’d rather keep that database private, choose a different channel.[^1]"
     },
     {
-      "h": "why does the bot stop answering?",
-      "md": "- **the session closed.** messages arrive only while claude code is open with `--channels`. for all day, keep it in tmux on a machine that stays on.[^1]\n- **the laptop slept.** same cure. [ways to keep claude code running](/run-claude-code-24-7) has the commands.\n- **it's waiting for a yes.** a permission question can stop the work until you answer it.\n- **you hit a plan limit.** texting uses the same allowance as typing."
+      "h": "why does @claude say my slack workspace isn’t set up?",
+      "md": "**the old claude code integration in slack has retired.** on team or enterprise, an owner can pair the workspace with claude tag. pro, max and ultra subscribers can start a [cloud session](/run-claude-code-24-7) instead.[^3][^10]\n\na slack request runs in a temporary sandbox. if the job depends on a local change you haven’t pushed, use a channel or [remote control](/claude-code-from-your-phone) to reach that computer.[^4][^10]\n\nin a shared channel, ask for a small first step. the channel can see the exchange. work there draws on the organisation’s usage balance.[^10]\n\n```text\n@Claude read this thread and list the steps to reproduce the missing receipt. separate what the customer saw from what we guessed. don’t open a ticket.\n```\n\nby default, anyone in the paired workspace can tag claude in a channel where it’s present. an owner can narrow access. confirm who’s in the channel before sharing a customer report.[^10]"
     },
     {
-      "h": "when dusk bot fits better",
-      "md": "a channel steers one coding session. dusk bot is a desktop app that keeps bots with a job, a memory and a schedule, and each one can have its own telegram bot.\n\nask the bot to set it up, paste the botfather token, then claim it with a pairing link. only you can talk to it until you let someone in by name. discord, sms through your own twilio number and email work too. whatsapp, signal and imessage don't.[^5]\n\nit runs anthropic's own claude code app, and you sign in yourself. it answers while the computer or server running it is on. on [dusk cloud](/docs/dusk-cloud), $20 a month, a message wakes it.\n\nfor one repo and one session, use anthropic's channel. it's free with your plan and made for that."
+      "h": "what happens if i close my laptop?",
+      "md": "**your telegram bot can’t wake a closed claude code session.** keep the session open on a machine that stays awake. a [persistent terminal](/guides/claude-code-tmux) can keep the session open after you disconnect. it can’t keep a sleeping computer working.[^1][^4]\n\ntry asking for the filenames that changed in the project, without edits. look for the incoming request in the terminal before you leave. if claude stops at a permission question, answer it there or through a channel that relays approvals.[^1]\n\nfor a job that should outlast the coding session, you can give a bot in [our desktop app](/docs/getting-started) its own telegram bot. ask it to connect, paste the botfather token and claim it with the pairing link or code. only you can talk to it until you allow someone else.[^5][^17]\n\nyour own computer or server needs to stay on. on the [hosted plus plan](/docs/dusk-cloud), a telegram message wakes the bot. personal use costs $20 billed monthly. your ai provider’s limits and charges still apply.[^16][^17]"
     },
     {
-      "h": "who should be allowed to text it?",
-      "md": "**treat the chat like a key to the computer.** a stranger in the channel can ask for anything the session can reach.\n\n- keep the list to people you'd hand your laptop to.\n- keep it off machines with private work you haven't backed up.\n- in dusk bot, a new bot starts on **Full access**. set it to **Ask for approval** before you let anyone else in.[^8]\n\nthe [computer safety guide](/guides/is-it-safe-to-let-ai-control-your-computer) covers the rest."
+      "h": "who can approve a command from chat?",
+      "md": "**any allowed sender can approve or deny tool use when the channel relays permission requests.** keep that list as short as the list of people you’d trust with your terminal.[^1]\n\nin telegram and discord, an empty direct-message allowlist lets nobody through. pairing mode sends a code to unknown senders. allowlist mode stays silent. group access has [separate rules](/guides/claude-code-channels).[^11][^12]\n\neligible interactive terminal sessions start in auto mode by default from claude code 2.1.283. claude can run commands and edit files without asking you. use [[Shift Tab]] to switch to manual mode for more control.[^15]\n\nin our app, a new bot starts on **Full access**. set it to **Ask for approval** before inviting anyone else. that makes commands and file changes wait for your decision.[^8]"
     }
   ],
   "faq": [
     {
-      "q": "is there an official telegram bot for claude code?",
-      "a": "yes. anthropic publishes a telegram plugin for claude code, as part of channels, a research preview. you bring your own bot token from botfather.[^1][^2]"
+      "q": "does claude code on telegram use my existing plan?",
+      "a": "yes, if the session uses your pro, max or ultra subscription. usage draws on the same limits as other claude work. if you set `ANTHROPIC_API_KEY`, claude code uses api billing instead. use `/usage` to see what the session consumes.[^13][^14]"
     },
     {
-      "q": "does claude code on telegram work with my computer off?",
-      "a": "no. messages arrive only while the claude code session is open. run it on a server or another machine that stays on.[^1]"
+      "q": "can i use claude code remote control with an api key?",
+      "a": "no. remote control requires pro, max, ultra, team or enterprise. team and enterprise owners must turn it on. channels accept an anthropic console key.[^4][^1]"
     },
     {
-      "q": "can i run a discord bot on my claude or chatgpt plan?",
-      "a": "**yes, with dusk bot, which we make.** a bot in the app can answer in discord and telegram while it thinks with the claude or chatgpt plan you signed in to.[^5][^7]\n\npaste the bot's token, then claim it with a pairing link or code. only you can talk to it until you let in a person or a group.\n\nit answers while the computer or server running dusk bot is on. on dusk cloud, a message wakes it. for one claude code session, anthropic's own discord channel is simpler.[^1]"
+      "q": "can a discord bot use my chatgpt plan instead?",
+      "a": "yes, in our desktop app. choose chatgpt for the bot and sign in. connect discord with the bot token and claim it with a link or code. that gives you a separate bot, not access to a claude code session.[^5][^17]"
     },
     {
-      "q": "can i use claude code in slack?",
-      "a": "the earlier slack app is retired. team and enterprise plans can use claude tag. it isn't available on pro, max or ultra.[^3]"
+      "q": "can i text a bot by sms?",
+      "a": "our app supports sms through your own twilio number. twilio bills you. sms can’t approve an action because someone can fake a sender number. our app also supports email, but doesn’t support whatsapp, signal or imessage.[^5]"
     }
   ],
   "sources": [
     {
       "label": "claude code docs: channels",
       "url": "https://code.claude.com/docs/en/channels",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic's telegram plugin for claude code",
       "url": "https://github.com/anthropics/claude-plugins-official/blob/main/external_plugins/telegram/README.md",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude code docs: slack",
       "url": "https://code.claude.com/docs/en/slack",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude code docs: remote control",
       "url": "https://code.claude.com/docs/en/remote-control",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot changelog",
@@ -119,25 +120,67 @@
     {
       "label": "dusk bot docs: a bot's computer",
       "url": "/docs/computer"
+    },
+    {
+      "label": "running a routine on your computer",
+      "url": "/docs/routines"
+    },
+    {
+      "label": "anthropic on claude tag access, usage charges and slack threads",
+      "url": "https://claude.com/docs/claude-tag/overview",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "telegram plugin rules for pairing and direct messages",
+      "url": "https://raw.githubusercontent.com/anthropics/claude-plugins-official/main/external_plugins/telegram/ACCESS.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "discord plugin rules for pairing and direct messages",
+      "url": "https://raw.githubusercontent.com/anthropics/claude-plugins-official/main/external_plugins/discord/ACCESS.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "claude code and subscription limits",
+      "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on api billing and the usage screen",
+      "url": "https://code.claude.com/docs/en/costs",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on automatic and manual approval in claude code",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "hosted plan prices and billing",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "using your ai sign-in in the desktop app",
+      "url": "/docs/getting-started"
     }
   ],
   "voice": 2,
   "table": {
-    "h": "every route, side by side",
-    "intro": "read from anthropic's docs on 28 december 2026.",
+    "h": "where does the work run when i text claude?",
+    "intro": "choose by what the job needs to reach. a slack thread and an unsaved local change live in different places. options as of 30 december 2026.",
     "cols": [
-      "",
+      "route",
       "where you text",
-      "what has to stay on",
-      "good for"
+      "where it runs",
+      "what to use it for"
     ],
     "rows": [
       {
         "label": "claude code channel",
         "cells": [
           "telegram, discord or imessage",
-          "a computer with that session open",
-          "steering one coding session"
+          "the computer with the session open",
+          "ask about a change in that working folder"
         ],
         "src": [
           1,
@@ -148,46 +191,63 @@
         "label": "claude code remote control",
         "cells": [
           "the claude app or claude.ai/code",
-          "a computer with claude running",
-          "watching and answering a local session"
+          "your computer with claude running",
+          "follow the full conversation on your phone"
         ],
         "src": [
           4
         ]
       },
       {
-        "label": "claude tag in slack",
+        "label": "claude tag",
         "cells": [
-          "slack, by tagging claude",
-          "nothing of yours",
-          "team and enterprise plans only"
+          "a slack channel where you can tag claude",
+          "a temporary sandbox away from your computer",
+          "turn a team discussion into a task"
         ],
         "src": [
-          3
+          3,
+          10
         ]
       },
       {
-        "label": "a bot in dusk bot",
+        "label": "a bot in our desktop app",
         "cells": [
-          "telegram, discord, sms, email or its phone app",
-          "your computer or server; on dusk cloud a message wakes it",
-          "ongoing jobs with a memory and a schedule"
+          "telegram, discord, sms, email or the phone app",
+          "your computer or server, or a hosted computer",
+          "repeat a job on a schedule and keep notes between chats"
         ],
         "src": [
           5,
-          6
+          6,
+          7,
+          9
         ]
       }
     ]
   },
-  "mistakes": [
+  "figures": [
     {
-      "mistake": "leaving the bot open after pairing",
-      "fix": "switch its access policy to the allowlist, so only paired people get through."
-    },
-    {
-      "mistake": "expecting replies with the laptop shut",
-      "fix": "a channel lives inside an open session. move the session to a computer that stays on."
+      "kind": "places",
+      "at": "why does @claude say my slack workspace isn’t set up?",
+      "h": "where to ask about a missing receipt",
+      "items": [
+        {
+          "pic": "laptop",
+          "name": "local change",
+          "text": "ask the telegram channel to inspect your edited file."
+        },
+        {
+          "pic": "chat",
+          "name": "support thread",
+          "text": "tag claude in slack to pull out the steps to reproduce it."
+        },
+        {
+          "pic": "phone",
+          "name": "full conversation",
+          "text": "use remote control to see the local session on your phone."
+        }
+      ]
     }
   ]
 }

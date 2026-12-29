@@ -175,6 +175,49 @@ printf 'done\\n' >> "$calls"
   });
 });
 
+describe.skipIf(process.platform === "win32")("Bubblewrap AppArmor setup", () => {
+  it.each([["replaces the default profile", false], ["keeps local overrides", true]])("%s", async (_name, customized) => {
+    const dir = await mkdtemp(join(tmpdir(), "dusk-bwrap-"));
+    try {
+      const file = join(dir, "fixture.sh");
+      const fixture = script
+        .replace('[ -x /usr/bin/bwrap ]', '[ -x /bin/sh ]')
+        .replaceAll('/sys/kernel/security/apparmor', `${dir}/kernel`)
+        .replaceAll('/proc/sys/kernel/apparmor_restrict_unprivileged_userns', `${dir}/userns`)
+        .replaceAll('/etc/apparmor.d', `${dir}/profiles`);
+      await writeFile(file, `${fixture}
+TMP=$1
+mkdir -p "$TMP/kernel" "$TMP/profiles"
+printf '1\\n' > "$TMP/userns"
+printf 'duskbot-bwrap (unconfined)\\n' > "$TMP/kernel/profiles"
+new_file() { :; }
+apparmor_parser() { printf '%s %s\\n' "$1" "\${2##*/}"; }
+bwrap_userns >/dev/null
+test -f "$TMP/profiles/duskbot-bwrap"
+touch "$TMP/profiles/bwrap-userns-restrict"
+if [ "$2" = true ]; then
+  mkdir "$TMP/profiles/local"
+  touch "$TMP/profiles/local/duskbot-bwrap"
+fi
+bwrap_userns
+if [ "$2" = true ]; then
+  test -f "$TMP/profiles/duskbot-bwrap"
+  test ! -e "$TMP/bwrap-profile-changed"
+else
+  test ! -e "$TMP/profiles/duskbot-bwrap"
+  test -f "$TMP/bwrap-profile-changed"
+fi
+`);
+      const { stdout } = await run("sh", [file, dir, String(customized)]);
+      const parserCalls = stdout.split("\n").filter((line) => line.startsWith("-"));
+      expect(parserCalls).toEqual(customized ? ["-r bwrap-userns-restrict"] : ["-r bwrap-userns-restrict", "-R duskbot-bwrap"]);
+      if (customized) expect(stdout).toContain("review the customized");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("webrtc beside the agent", () => {
   it("installs the node-datachannel the app and server pin, best effort", async () => {
     const pinned = JSON.parse(await readFile(new URL("../../../package.json", import.meta.url), "utf8")).dependencies["node-datachannel"];

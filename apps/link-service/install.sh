@@ -781,11 +781,12 @@ do_basics() {
   bwrap_userns
 }
 
-# ubuntu 24.04 gives unprivileged user namespaces no capabilities (kernel.apparmor_restrict_unprivileged_userns=1), and
-# the bot box is one: bubblewrap alone gets a profile that lets it make them
-bwrap_userns() {
+# Ubuntu restricts capabilities in unprivileged user namespaces unless AppArmor allows them for Bubblewrap.
+bwrap_userns() (
   [ -x /usr/bin/bwrap ] && [ -d /sys/kernel/security/apparmor ] && command -v apparmor_parser >/dev/null 2>&1 || return 0
   [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null || echo 0)" = 1 ] || return 0
+  packaged=/etc/apparmor.d/bwrap-userns-restrict
+  managed=/etc/apparmor.d/duskbot-bwrap
   cat > "$TMP/new" <<'EOF'
 # managed by duskbot-link: bubblewrap may make the user namespaces each bot's turn runs in
 abi <abi/4.0>,
@@ -797,11 +798,28 @@ profile duskbot-bwrap /usr/bin/bwrap flags=(unconfined) {
   include if exists <local/duskbot-bwrap>
 }
 EOF
-  new_file /etc/apparmor.d/duskbot-bwrap
+  if [ -f "$packaged" ]; then
+    [ ! -e /etc/apparmor.d/disable/bwrap-userns-restrict ] || return 0
+    x apparmor_parser -r "$packaged" || return $?
+    # Competing attachments for /usr/bin/bwrap can leave it unconfined at exec.
+    if [ -f "$managed" ]; then
+      if [ -e /etc/apparmor.d/local/duskbot-bwrap ] || ! cmp -s "$TMP/new" "$managed"; then
+        echo "both Bubblewrap profiles are present; review the customized $managed before removing it"
+        return 0
+      fi
+      if grep -q '^duskbot-bwrap ' /sys/kernel/security/apparmor/profiles; then
+        x apparmor_parser -R "$managed" || return $?
+      fi
+      rm -f "$managed" || return $?
+      touch "$TMP/bwrap-profile-changed"
+    fi
+    return 0
+  fi
+  new_file "$managed"
   install -d -m 0755 /etc/apparmor.d
-  put_file /etc/apparmor.d/duskbot-bwrap 0644 || true
-  x apparmor_parser -r /etc/apparmor.d/duskbot-bwrap
-}
+  put_file "$managed" 0644 || true
+  x apparmor_parser -r "$managed"
+)
 
 # what the server's box check does: a user namespace with its own pid, network and mounts, as maus
 box_works() {
@@ -1571,8 +1589,12 @@ do_service() {
   if get_updater; then systemctl enable --now duskbot-server-update.timer >/dev/null 2>&1 || true; fi
   gate_up
   if box_works >/dev/null 2>&1; then echo "bot box: bubblewrap works for $SVC_USER"; else echo "bot box: bubblewrap cannot make a user namespace here; bots' turns are refused until it can"; fi
-  # `start` leaves a running server on the build it started with: a new build needs a restart even when no unit changed
-  if [ "$reload" = 0 ] || [ "$(state_get running-package)" != "$(state_get package)" ]; then x systemctl restart duskbot.service; else x systemctl start duskbot.service; fi
+  # The server probes the bot box at startup.
+  if [ "$reload" = 0 ] || [ -f "$TMP/bwrap-profile-changed" ] || [ "$(state_get running-package)" != "$(state_get package)" ]; then
+    x systemctl restart duskbot.service
+  else
+    x systemctl start duskbot.service
+  fi
   show curl "http://127.0.0.1:$PORT/api/health"
   if wait_health "http://127.0.0.1:$PORT/api/health" 120; then
     if foreign_server; then journalctl -u duskbot.service -n 30 --no-pager 2>/dev/null || true; return 1; fi

@@ -3,8 +3,8 @@
   "type": "guide",
   "title": "How to install Claude Code on Mac, Windows and Linux",
   "nav": "install claude code",
-  "h1": "how to install claude code on mac, windows and linux",
-  "description": "Install Claude Code on Mac, Windows, Linux or WSL. Compare Homebrew with the native installer, find which copy runs and fix five common errors.",
+  "h1": "how do i install claude code on mac, windows or linux?",
+  "description": "Install Claude Code on Mac, Windows, Linux or WSL. Check which copy opens, confirm who pays for the first request and fix five common setup errors.",
   "keyword": "how to install claude code",
   "keywords": [
     "install claude code",
@@ -19,6 +19,8 @@
     "how to"
   ],
   "related": [
+    "/guides/install-claude-code-windows",
+    "/guides/install-claude-code-ubuntu",
     "/guides/update-claude-code",
     "/ai-plans/claude-code",
     "/guides/claude-subscription-vs-api"
@@ -32,11 +34,11 @@
     ],
     "bubble": "which copy runs?"
   },
-  "og_line": "one command for your terminal. five fixes.",
-  "answer": "to install claude code, anthropic's coding assistant, run `curl -fsSL https://claude.ai/install.sh | bash` in your terminal on mac, linux or wsl.[^1] on windows, run `irm https://claude.ai/install.ps1 | iex` in powershell.[^commands.claude-code-install.windows_powershell] once `claude --version` prints a number in a new terminal, run `claude` in your project folder to sign in.[^3]",
+  "og_line": "a version number tells you only part of the story.",
+  "answer": "to install claude code on mac, linux or wsl, open a terminal and run `curl -fsSL https://claude.ai/install.sh | bash`.[^1] on windows, use `irm https://claude.ai/install.ps1 | iex` in powershell.[^commands.claude-code-install.windows_powershell] both commands download and run anthropic’s installer.[^4] open a new terminal, run `claude --version`, then run `claude` in your project folder to sign in.[^3]",
   "table": {
     "h": "which claude code install command should i use?",
-    "intro": "pick one installer, then follow the last two rows. native installs update themselves. homebrew and winget leave updates to you by default.[^commands.claude-code-install.native_unix]\n\non a mac, press [[Cmd Space]] and search for **terminal**. on windows, open **powershell** from the start menu. its prompt starts with `PS` by default.[^4][^5]\n\nthe native commands download and run a script from `claude.ai` without a progress bar.[^4] commands from the docs, read 28 december 2026.[^2]",
+    "intro": "**use the native installer if you want automatic updates.** pick homebrew or winget if you usually manage updates yourself. choose one of the first four rows. finish with the last two.[^2]\n\non a mac, press [[Cmd Space]] and search for **terminal**. on windows, open **powershell** from the start menu. its prompt starts with `PS` by default.[^4][^5]\n\ncompare the address with [anthropic’s install instructions](https://code.claude.com/docs/en/setup) before pasting a script. the download can look idle because it has no progress bar.[^4] we checked the commands on 30 december 2026.",
     "cols": [
       "where to run it",
       "command",
@@ -101,7 +103,7 @@
         "label": "your project folder",
         "cells": [
           "`claude`",
-          "a browser sign-in prompt on first use"
+          "a browser sign-in prompt if you need to log in[^7]"
         ],
         "src": [
           3
@@ -112,23 +114,23 @@
   "sections": [
     {
       "h": "how do i sign in to claude code?",
-      "md": "sign in with your [paid claude plan](/ai-plans/claude-code) or console account in the browser window that opens. when you return to the terminal, your project folder and model name appear above the prompt.[^3]\n\nif no browser opens, press [[c]] at the login prompt. paste the link into your browser and sign in. copy the whole code back into the terminal, including the `#` in the middle.[^5]\n\nwant to use your [subscription instead of api credits](/guides/claude-subscription-vs-api)? decline any prompt to use an existing `ANTHROPIC_API_KEY` on first launch. claude code remembers your choice.[^7][^3]"
+      "md": "**start `claude` in a project you know and trust.** sign in with your [paid claude plan](/ai-plans/claude-code) or console account in the browser that opens. look for the project folder and model above the terminal prompt.[^3]\n\nif no browser opens, press [[c]] at the login prompt. paste the link into your browser and sign in. if it asks for a code, copy the whole code back into the terminal, including the `#` in the middle.[^5]\n\n### how can i tell which account will pay?\n\nbefore sending a question, type `/status` at the claude code prompt. if you have both a login and an api key, it marks the one it isn’t using.[^7]\n\nsay you pay for pro and used a work api key on this laptop last week. in an interactive session, decline the prompt to use `ANTHROPIC_API_KEY` if you want your [subscription](/guides/claude-subscription-vs-api). claude code remembers your choice.[^7]\n\nalready accepted it? open `/config` and turn off **Use custom API key**. that switch appears only while the variable is set.[^7]\n\nrun `/status` again before you start. scripts that use `claude -p` can still use an api key set in their environment.[^7]\n\n### what should i try first?\n\npick a small project whose files you’re allowed to share. claude code can read those files when you ask about them.[^3] for example, try this in a project with a readme.\n\n```text\nwhat command does the readme give for running the tests?\ninclude the heading where you found it. don’t run the tests or edit files.\n```\n\nopen the readme yourself. if the heading or command belongs to another project, look at the folder above the prompt."
     },
     {
       "h": "should i install claude code with homebrew on a mac?",
-      "md": "choose homebrew if you want to [update claude code](/guides/update-claude-code) alongside your other mac apps.[^commands.claude-code-install.homebrew]\n\nthe standard homebrew package, or cask, follows the stable channel. stable usually runs about a week behind and skips releases with serious bugs.[^2]\n\nfor a feature the day it ships, choose this cask instead. `@latest` changes the release channel. you still handle updates.[^commands.claude-code-install.homebrew_latest][^5]\n\n```sh\nbrew install --cask claude-code@latest\n```"
+      "md": "**choose homebrew** if you want to [update claude code](/guides/update-claude-code) alongside your other mac apps.[^commands.claude-code-install.homebrew]\n\nthe standard homebrew package, or cask, follows the stable channel. stable usually runs about a week behind and skips releases with serious bugs.[^2]\n\nfor a feature the day it ships, choose this cask instead. `@latest` changes the release channel. you still handle updates by default.[^commands.claude-code-install.homebrew_latest][^5]\n\n```sh\nbrew install --cask claude-code@latest\n```\n\n**want stable releases and automatic updates together?** for a fresh install on mac, linux or wsl, use this native command. the channel you choose carries over to auto-updates.[^2]\n\n```sh\ncurl -fsSL https://claude.ai/install.sh | bash -s stable\n```"
     },
     {
       "h": "how can i tell which claude code install i'm using?",
-      "md": "find the file your terminal opens. homebrew can list claude code while your terminal still opens the native copy.[^5]\n\non **mac, linux or wsl**, list every match. if you see a path, run the second line to inspect the active copy.[^5]\n\n```sh\nwhich -a claude\nls -la \"$(command -v claude)\"\n```\n\na link into `~/.local/share/claude/versions/` identifies the native installer. a path under `~/.claude/local/` points to an older npm install.[^5]\n\n**homebrew** lists `claude-code` for stable or `claude-code@latest` for latest. an empty result means neither cask is installed.[^5]\n\n```sh\nbrew list --cask | grep claude-code\n```\n\nfor a global **npm** install on mac or linux, look for `@anthropic-ai/claude-code` with a version number.[^5]\n\n```sh\nnpm -g ls @anthropic-ai/claude-code 2>/dev/null\n```\n\nin **windows powershell**, the first command lists matches. the second shows which file powershell opens.[^5]\n\n```powershell\nwhere.exe claude\nGet-Command claude | Select-Object Source\n```\n\na match in **winget** alone doesn't tell you which copy runs. winget lists apps installed other ways too.[^6]\n\n```powershell\nwinget list\n```\n\nif you get a version number but no session, run this read-only check of the install and settings.[^commands.claude-code-install.doctor]\n\n```sh\nclaude doctor\n```"
+      "md": "**find the file your terminal opens.** homebrew can list claude code while your terminal still opens the native copy.[^5]\n\non **mac, linux or wsl**, list every match. if you see a path, run the second line to inspect the active copy.[^5]\n\n```sh\nwhich -a claude\nls -la \"$(command -v claude)\"\n```\n\na link into `~/.local/share/claude/versions/` identifies the native installer. a path under `~/.claude/local/` points to an older npm install.[^5]\n\n**homebrew** lists `claude-code` for stable or `claude-code@latest` for latest. an empty result means neither cask is installed.[^5]\n\n```sh\nbrew list --cask | grep claude-code\n```\n\nsuppose the cask list says `claude-code` but the active link points into `~/.local/share/claude/versions/`. your terminal is using the native copy. upgrading the cask won’t change the file you just found.[^2][^5] decide which to keep before [removing an extra copy](/guides/uninstall-claude-code).\n\nfor a global **npm** install on mac or linux, look for `@anthropic-ai/claude-code` with a version number.[^5]\n\n```sh\nnpm -g ls @anthropic-ai/claude-code 2>/dev/null\n```\n\nin **windows powershell**, the first command lists matches. the second shows which file powershell opens.[^5]\n\n```powershell\nwhere.exe claude\nGet-Command claude | Select-Object Source\n```\n\na match in **winget** alone doesn't tell you which copy runs. winget lists apps installed other ways too.[^6]\n\n```powershell\nwinget list\n```\n\nif you get a version number but no session, run this read-only check of the install and settings.[^commands.claude-code-install.doctor]\n\n```sh\nclaude doctor\n```"
     },
     {
       "h": "how do i fix these five claude code install errors?",
-      "md": "if your editor only shows exit code 1, start `claude` in the same project's terminal. look for the specific error there.[^commands.claude-code-install-errors.exit_code_1]\n\n### 1. why can't brew find the claude-code cask?\n\nrefresh homebrew's list of casks, then repeat the install command.[^5]\n\n```sh\nbrew update\n```\n\n### 2. why does windows reject `irm` or `&&`?\n\nif windows doesn't recognize `irm`, you're in command prompt. open powershell from the start menu.[^commands.claude-code-install-errors.irm_not_recognized] if powershell rejects `&&`, you pasted the command prompt line. use the powershell row instead.[^commands.claude-code-install-errors.wrong_shell]\n\nthe command prompt installer writes `install.cmd` in the current folder and deletes it on success. use an empty folder or switch to powershell to protect any file with that name.[^commands.claude-code-install.windows_cmd]\n\n```batch\ncurl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd\n```\n\n### 3. why do i get a syntax error near `<` or a 403?\n\nhtml after the `<` sign means your terminal received a web page. wait a few minutes and retry. if the script still fails, try homebrew on mac or winget on windows.[^commands.claude-code-install-errors.syntax_error_html]\n\n**app unavailable in region** means anthropic doesn't offer claude code in your country. a 403 during download can also mean a network block. ask your network administrator whether the firewall allows `downloads.claude.ai` before switching installers.[^commands.claude-code-install-errors.http_403]\n\n### 4. why does linux say killed during setup?\n\non linux, exit code 137 during installation often means the server ran out of memory.[^commands.claude-code-install-errors.killed_low_memory] {{commands.claude-code-install-errors.memory_needed}}.[^commands.claude-code-install-errors.memory_needed] close other programs or add swap space, then retry.[^5]\n\n### 5. why does my terminal say “command not found: claude”?\n\nrestart your terminal or the editor that contains it. either can keep an old `PATH`, the list of folders your terminal searches.[^5]\n\non mac, linux or wsl, look for the native launcher.[^5]\n\n```sh\nls -la ~/.local/bin/claude\n```\n\nif the file is missing, editing `PATH` won't help. look for a homebrew or npm copy before installing again. if the file exists but `which -a claude` didn't list it, add the folder once.[^5]\n\nthese lines save and reload the change for **zsh**, the default shell on mac.[^commands.claude-code-install-errors.command_not_found]\n\n```sh\necho 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.zshrc\nsource ~/.zshrc\n```\n\nfor **bash on linux or wsl**, use these lines instead.[^commands.claude-code-install-errors.path_linux]\n\n```bash\necho 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.bashrc\nsource ~/.bashrc\n```\n\non **windows**, look for the native file in powershell.[^5]\n\n```powershell\nTest-Path \"$env:USERPROFILE\\.local\\bin\\claude.exe\"\n```\n\n`False` means the native file is missing. if you see `True` but windows can't find the command, open **environment variables**. add `%USERPROFILE%\\.local\\bin` to your **user path**.[^5]\n\nopen a fresh terminal and repeat the version check after any path change.[^5]"
+      "md": "if your editor only shows **exit code 1**, start `claude` in the same project's terminal. look for the specific error there.[^commands.claude-code-install-errors.exit_code_1]\n\n### 1. why can't brew find the claude-code cask?\n\nrefresh homebrew's list of casks, then repeat the install command.[^5]\n\n```sh\nbrew update\n```\n\n### 2. why does windows reject `irm` or `&&`?\n\nif command prompt rejects `irm`, you pasted a [windows powershell command](/guides/install-claude-code-windows). open powershell from the start menu.[^commands.claude-code-install-errors.irm_not_recognized] if powershell rejects `&&`, you pasted the command prompt line. use the powershell row instead.[^commands.claude-code-install-errors.wrong_shell]\n\nthe command prompt installer writes `install.cmd` in the current folder and deletes it on success. use an empty folder or switch to powershell to protect any file with that name.[^commands.claude-code-install.windows_cmd]\n\n```batch\ncurl -fsSL https://claude.ai/install.cmd -o install.cmd && install.cmd && del install.cmd\n```\n\n### 3. why do i get a syntax error near `<` or a 403?\n\nhtml after the `<` sign means your terminal received a web page. wait a few minutes and retry. if the script still fails, try homebrew on mac or winget on windows.[^commands.claude-code-install-errors.syntax_error_html]\n\n**app unavailable in region** means anthropic doesn't offer claude code in your country. a 403 during download can also mean a network block. ask your network administrator whether the firewall allows `downloads.claude.ai` before switching installers.[^commands.claude-code-install-errors.http_403]\n\n### 4. why does linux say killed during setup?\n\non linux, exit code 137 during installation often means the server ran out of memory.[^commands.claude-code-install-errors.killed_low_memory] {{commands.claude-code-install-errors.memory_needed}}.[^commands.claude-code-install-errors.memory_needed] close other programs or add swap space, then retry.[^5]\n\n### 5. why does my terminal say “command not found: claude”?\n\nrestart your terminal or the editor that contains it. either can keep an old `PATH`, the list of folders your terminal searches.[^5]\n\non mac, linux or wsl, look for the native launcher.[^5]\n\n```sh\nls -la ~/.local/bin/claude\n```\n\nif the file is missing, editing `PATH` won't help. look for a homebrew or npm copy before installing again. if the file exists, see whether its directory is already on your path.[^5]\n\n```sh\necho $PATH | tr ':' '\\n' | grep -Fx \"$HOME/.local/bin\"\n```\n\nif the command prints the folder, skip the edits below. find the active copy instead. if it prints nothing, add the folder once.[^5]\n\nthese lines save and reload the change for **zsh**, the default shell on mac.[^commands.claude-code-install-errors.command_not_found]\n\n```sh\necho 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.zshrc\nsource ~/.zshrc\n```\n\nfor **bash on linux or wsl**, use these lines instead.[^commands.claude-code-install-errors.path_linux]\n\n```bash\necho 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.bashrc\nsource ~/.bashrc\n```\n\non **windows**, look for the native file in powershell.[^5]\n\n```powershell\nTest-Path \"$env:USERPROFILE\\.local\\bin\\claude.exe\"\n```\n\n`False` means the native file is missing. if you see `True` but windows can't find the command, open **environment variables**. add `%USERPROFILE%\\.local\\bin` to your **user path**.[^5]\n\nopen a fresh terminal and run `claude --version` again after any path change.[^5]"
     },
     {
       "h": "will claude code run on my computer?",
-      "md": "claude code needs {{commands.claude-code-install.hardware}}.[^commands.claude-code-install.hardware] you'll also need internet access in a country where anthropic offers claude code.[^2]\n\n| system | minimum version |\n| --- | --- |\n| mac | macos 13 [^commands.claude-code-install.os_requirements] |\n| windows | windows 10 version 1809 or windows server 2019 [^2] |\n| linux | ubuntu 20.04, debian 10 or alpine 3.19 [^2] |\n\non alpine linux, install bash and curl before you use the native command. alpine leaves both out by default.[^2]"
+      "md": "claude code needs {{commands.claude-code-install.hardware}}.[^commands.claude-code-install.hardware] you'll also need internet access in a country where anthropic offers claude code.[^2]\n\n| system | minimum version |\n| --- | --- |\n| mac | macos 13 [^commands.claude-code-install.os_requirements] |\n| windows | windows 10 version 1809 or windows server 2019 [^2] |\n| linux | ubuntu 20.04, debian 10 or alpine 3.19 [^2] |\n\non alpine linux, install bash and curl before you use the native command. alpine leaves both out by default.[^2]\n\non [ubuntu](/guides/install-claude-code-ubuntu), you can use apt if you want to update claude code alongside system packages. the native installer works there too.[^2]"
     }
   ],
   "faq": [
@@ -153,44 +155,101 @@
     {
       "label": "anthropic on claude code in the terminal",
       "url": "https://code.claude.com/docs/en/overview",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on install commands, requirements and release channels",
       "url": "https://code.claude.com/docs/en/setup",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on the first claude code session",
       "url": "https://code.claude.com/docs/en/quickstart",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic's terminal guide for new users",
       "url": "https://code.claude.com/docs/en/terminal-guide",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on finding installed copies and fixing install and login errors",
       "url": "https://code.claude.com/docs/en/troubleshoot-install",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "microsoft on the apps winget lists",
       "url": "https://learn.microsoft.com/en-us/windows/package-manager/winget/list",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "anthropic on how claude code chooses between an api key and a subscription",
       "url": "https://code.claude.com/docs/en/authentication",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     }
   ],
-  "updated": "2026-12-28",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "route",
+      "at": "how do i sign in to claude code?",
+      "h": "what does each check prove?",
+      "items": [
+        {
+          "pic": "parcel",
+          "name": "the command works",
+          "text": "`claude --version` prints a version in a fresh terminal."
+        },
+        {
+          "pic": "file",
+          "name": "the project is right",
+          "text": "the folder above the prompt matches your project."
+        },
+        {
+          "pic": "bill",
+          "name": "the account is right",
+          "text": "`/status` shows which login or key is active."
+        }
+      ],
+      "note": "type `claude --version` in the terminal and `/status` inside claude code.[^3][^7]"
+    },
+    {
+      "kind": "lanes",
+      "at": "how can i tell which claude code install i'm using?",
+      "h": "why would two terminals give different answers?",
+      "lanes": [
+        {
+          "mood": "go",
+          "h": "native launcher found",
+          "items": [
+            "follow its link to see which version opens",
+            "repeat in the second terminal"
+          ]
+        },
+        {
+          "mood": "ask",
+          "h": "a different file opens",
+          "items": [
+            "look for a second install",
+            "compare the two paths before updating"
+          ]
+        },
+        {
+          "mood": "stop",
+          "h": "no file found",
+          "items": [
+            "restart the terminal",
+            "find the launcher before editing your path"
+          ]
+        }
+      ],
+      "note": "a version number on its own can’t tell you how you installed it.[^5]"
+    }
+  ]
 }

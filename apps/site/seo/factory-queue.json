@@ -1241,7 +1241,7 @@
     "commands.claude-code-install-errors"
    ],
    "written": true,
-   "reviewed": "2026-12-28"
+   "reviewed": "2026-12-30"
   },
   {
    "order": 55,
@@ -1287,7 +1287,7 @@
     "commands.claude-code-openrouter"
    ],
    "written": true,
-   "reviewed": "2026-12-28"
+   "reviewed": "2026-12-30"
   },
   {
    "order": 57,

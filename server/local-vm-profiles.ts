@@ -9,6 +9,7 @@ import { promisify } from "node:util";
 
 import type { ContainerComputerStatus, LocalVmTarget } from "./container-computer.ts";
 import { augmentedPath, resolveCliSpawn } from "./env-path.ts";
+import { hostEnvironment } from "./host-programs.ts";
 
 const run = promisify(execFile);
 const PROFILE_IN_CONTAINER = "/home/cua/.mozilla";
@@ -36,7 +37,7 @@ export async function rescueFirefoxProfile(runtime: string, target: LocalVmTarge
   try {
     const { command, args } = resolveCliSpawn(runtime, ["cp", `${target.containerName}:${PROFILE_IN_CONTAINER}`, staging]);
     try {
-      await run(command, args, { timeout: 5 * 60_000, maxBuffer: 1024 * 1024, env: { ...process.env, PATH: augmentedPath() }, windowsHide: true });
+      await run(command, args, { timeout: 5 * 60_000, maxBuffer: 1024 * 1024, env: hostEnvironment({ ...process.env, PATH: augmentedPath() }), windowsHide: true });
     } catch (error) {
       const failure = error as { stderr?: string; message?: string };
       if (NOT_IN_CONTAINER.test(`${failure.stderr ?? ""} ${failure.message ?? ""}`)) return "none";
@@ -76,7 +77,7 @@ export async function rescueInstalledApps(runtime: string, target: LocalVmTarget
   try {
     const { command, args } = resolveCliSpawn(runtime, ["cp", `${target.containerName}:${APPS_IN_CONTAINER}`, staging]);
     try {
-      await run(command, args, { timeout: 5 * 60_000, maxBuffer: 1024 * 1024, env: { ...process.env, PATH: augmentedPath() }, windowsHide: true });
+      await run(command, args, { timeout: 5 * 60_000, maxBuffer: 1024 * 1024, env: hostEnvironment({ ...process.env, PATH: augmentedPath() }), windowsHide: true });
     } catch (error) {
       const failure = error as { stderr?: string; message?: string };
       if (NOT_IN_CONTAINER.test(`${failure.stderr ?? ""} ${failure.message ?? ""}`)) return "none";

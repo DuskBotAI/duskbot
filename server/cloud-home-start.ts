@@ -3,7 +3,7 @@
 // loopback trust. Secrets never ride a child's environment (/proc/<pid>/environ stays readable by the same user): the
 // server reads them from an inherited pipe. Root runs and trusts only the image's code, never the volume's.
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { chmodSync, chownSync, closeSync, existsSync, openSync, readFileSync, realpathSync, statSync, type Stats } from "node:fs";
+import { chmodSync, chownSync, closeSync, existsSync, openSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
@@ -11,10 +11,13 @@ import {
   withoutCloudSecrets, type CloudHomeConfig,
 } from "./cloud-home.ts";
 import { boxMemory, heapSizeArgs } from "./box-memory.ts";
+import { codeTrustProblem } from "./code-trust.ts";
 import { startBotTools } from "./bot-tools.ts";
 import { clearRecordsFromOtherMachines } from "./data-dir-lease.ts";
 import { OOM_SCORE, protectSupervisor, spawnWithOomScore } from "./oom-score.ts";
 import { restartPolicy } from "./restart.ts";
+
+export { codeTrustProblem };
 
 const SERVICE_USER = "maus";
 const SECRETS_FD = 3;
@@ -169,24 +172,6 @@ export function hardenHost(env: NodeJS.ProcessEnv, run: { exec: (command: string
     try { run.chmod("/.fly", 0o700); notes.push("/.fly: root only"); } catch (error) { notes.push(`/.fly: left as is (${error instanceof Error ? error.message : String(error)})`); }
   }
   return notes;
-}
-
-/** Each file and every folder above it must be root's and not writable by others, and never on the `maus`-owned volume:
- * otherwise `maus` could rewrite what runs as root at the next start. */
-export function codeTrustProblem(files: readonly string[], home: string, stat: (path: string) => Pick<Stats, "uid" | "mode"> = statSync): string | null {
-  const volume = posix.join(home, "/");
-  for (const file of files) {
-    if (file === home || file.startsWith(volume)) return `${file} is on the volume`;
-    for (let path = file; ; path = dirname(path)) {
-      let owner: Pick<Stats, "uid" | "mode">;
-      try { owner = stat(path); } catch { return `${path} cannot be checked`; }
-      if (owner.uid !== 0) return `${path} is not root's`;
-      // A folder with the sticky bit (/tmp) lets nobody replace root's files.
-      if (owner.mode & 0o022 && !(path !== file && owner.mode & 0o1000)) return `${path} is writable by others than root`;
-      if (dirname(path) === path) break;
-    }
-  }
-  return null;
 }
 
 /** Secrets go over an inherited pipe, never the environment; it is written and closed at once. */

@@ -161,6 +161,16 @@ describe("push test", () => {
     expect(JSON.stringify(answer.body).includes(previewKey)).toBe(false);
   });
 
+  it("reports whether an FCM registration draws its own notifications", async () => {
+    const mobile = link();
+    const phone = signedIn();
+    await call(mobile, phone, "POST", "/api/mobile/device", { platform: "android" });
+    await call(mobile, phone, "PUT", "/api/mobile/push", { service: "fcm", token: "fcm-token-0123456789" });
+    expect((await call(mobile, phone, "GET", "/api/mobile/device")).body.draws).toBe(false);
+    await call(mobile, phone, "PUT", "/api/mobile/push", { service: "fcm", token: "fcm-token-0123456789", draws: true });
+    expect((await call(link(), phone, "GET", "/api/mobile/device")).body.draws).toBe(true);
+  });
+
   it("is refused to a session that is not a phone and not an admin", async () => {
     const client = signedIn({ scopes: ["client"] });
     expect(await call(link(), { ...client, scopes: ["client"] } as RequestAuth, "POST", "/api/mobile/push/test")).toMatchObject({ status: 404, body: { code: "not_paired" } });

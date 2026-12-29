@@ -165,6 +165,8 @@ export interface Overview {
 export interface UserRow {
   id: string; email: string; name: string | null; createdAt: number; methods: string[]; plan: { plan: string | null; status: string; trial?: boolean } | null;
   clouds: number; devices: number; platforms: string[]; lastSeenAt: number | null; optOut: boolean;
+  /** the trial rules' line: its risk, why, and any blocked account it shares something with */
+  trialRisk?: string | null;
 }
 export interface CloudRow {
   id: string; name: string; accountId: string; owner: string | null; kind: string; plan: string; placement: string; region: string; regionLabel: string; status: string;
@@ -175,6 +177,8 @@ export interface CloudRow {
   reopenedUntil?: number | null;
   /** the home release "update now" installs, when one is pending on a running managed cloud */
   updateTo?: string | null;
+  /** its owner's, as on UserRow */
+  trialRisk?: string | null;
   /** internet upload this month and what the egress guard did (managed clouds) */
   egress: { bytes: number; state: "ok" | "slowed" | "paused" } | null;
 }

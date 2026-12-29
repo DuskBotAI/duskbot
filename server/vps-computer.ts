@@ -37,6 +37,7 @@ import {
 } from "./bot-desktop.ts";
 import { DATA_DIR, isValidSshAlias, vpsSshAlias, type AppConfig } from "./config.ts";
 import { augmentedPath } from "./env-path.ts";
+import { hostEnvironment } from "./host-programs.ts";
 import { killCliTree, spawnCli } from "./procs.ts";
 import { prepareVpsSsh } from "./vps-ssh.ts";
 import { boxChromeExecArgs, boxChromeRelay, forwardViewer, isThisServerVps } from "./vps-local.ts";
@@ -300,9 +301,8 @@ export function defaultRunner(args: string[], options: VpsCommandOptions = {}): 
     // Docker's SSH transport runs the first `ssh` on PATH: the app's shim, which shares one connection.
     const ssh = prepareVpsSsh(DATA_DIR, augmentedPath());
     const child = spawnCli("docker", args, {
-      shell: false,
+      shell: false, host: true, stdio: ["pipe", "pipe", "pipe"],
       env: { ...process.env, PATH: ssh.path, ...(process.env.DOCKER_HOST ? { DOCKER_HOST: gateDockerHost(process.env.DOCKER_HOST) } : {}) },
-      stdio: ["pipe", "pipe", "pipe"],
     });
     const stdout = tailCollector();
     const stderr = tailCollector();
@@ -1341,7 +1341,7 @@ export async function vpsBoxChrome(cfg: AppConfig, botId: string, expectedContai
   if (screen) await ensureVpsScreenBrowser(runner, alias, containerId, screen.target, { requireLive: () => requireLiveScreen(botId, screen) });
   const relayEnv = isThisServerVps(alias) ? process.env : { ...process.env, PATH: prepareVpsSsh(DATA_DIR, augmentedPath()).path };
   const relay = await boxChromeRelay(() => spawn("docker", vpsDockerArgs(alias, boxChromeExecArgs(containerId, screen?.target)), {
-    shell: false, stdio: ["pipe", "pipe", "ignore"], windowsHide: true, env: relayEnv,
+    shell: false, stdio: ["pipe", "pipe", "ignore"], windowsHide: true, env: hostEnvironment(relayEnv),
   }), () => {
     invalidateVpsStatus(`${alias}:${vpsContainerName(botId)}`);
     evictVpsBoxChrome(cacheKey, relay.url);

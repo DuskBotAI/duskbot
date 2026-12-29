@@ -91,8 +91,9 @@ export function selectDefaultModelSelection(
       return { instanceId: "", model: "" };
     }
     if (instance.models.default !== preferred.model && !instance.models.options.some((model) => model.id === preferred.model)) {
-      // OpenCode's free models come and go: a pick it no longer lists runs on the free model there is now, not setup.
-      const now = freeFallback(instance) ? defaultModel(instance) : "";
+      // Models come and go: a pick this AI no longer lists runs on its own default, never on another AI. OpenCode's free ones
+      // have no default of their own, so there it is the first.
+      const now = freeFallback(instance) ? defaultModel(instance) : instance.models.default.trim();
       return now ? { instanceId: instance.instanceId, model: now } : { instanceId: "", model: "" };
     }
     const selection = { ...preferred };

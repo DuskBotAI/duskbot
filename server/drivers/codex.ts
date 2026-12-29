@@ -65,7 +65,7 @@ import { classifyResumeFailure, mayReplay, rebuiltSessionNotice, recoveryPromptF
 import { codexImageInputs, withoutInlineImages } from "./codex-images.ts";
 import { parseProtocolAskQuestions, questionChoices } from "../../shared/ask-question.ts";
 import { codexQuestionReply, openAsyncQuestion, type CodexAsk } from "./codex-questions.ts";
-import { codexReleaseUpdate, codexUpdateCommand } from "./codex-update.ts";
+import { CODEX_INSTALLER, codexReleaseUpdate, codexUpdateCommand } from "./codex-update.ts";
 export { codexUpdateCommand };
 import { effectiveApprovalPolicy, effectiveApprovalsReviewer } from "./codex-approval-config.ts"; import { AGENTS_TOOL_TIMEOUT_SECONDS } from "./agents-tool-limit.ts"; import { COMPUTER_TOOL_TIMEOUT_SECONDS, DEVICE_TOOL_TIMEOUT_SECONDS } from "../harness-budget.ts";
 import { canUseMcpServer } from "../../shared/tool-scope.ts";
@@ -327,7 +327,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       darwin: "npm install -g @openai/codex", linux: "npm install -g @openai/codex",
       win32: "npm install -g @openai/codex",
     },
-    installer: { win32: "irm https://github.com/openai/codex/releases/latest/download/install.ps1 | iex" },
+    installer: CODEX_INSTALLER,
     needsNode: true,
     docsUrl: "https://github.com/openai/codex",
     signInCommand: "codex login",

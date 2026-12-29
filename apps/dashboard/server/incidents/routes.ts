@@ -21,8 +21,9 @@ export interface IncidentRouteOptions {
   readBody(req: IncomingMessage): Promise<Buffer>;
   bodyObject(body: Buffer): Record<string, unknown>;
   rate(req: IncomingMessage, kind: string, max: number): void;
-  /** throws unless the request is an admin's signed-in web session (with the CSRF check on changes) */
-  admin(req: IncomingMessage, mutation: boolean): void;
+  /** throws unless the request is a full admin's; the admin's account id */
+  admin(req: IncomingMessage, mutation: boolean): string;
+  audit?(actor: string, action: string, target: string, detail: Record<string, string | number | boolean | null>): void;
   /** also told of every client error: the sentry-compatible reporter when DUSK_ERROR_DSN is set */
   onClientError?(error: Error, page: string): void;
 }
@@ -81,17 +82,19 @@ export function createIncidentRoutes(options: IncidentRouteOptions) {
       return true;
     }
     if (method === "POST" && path === "/v1/admin/incidents/test") {
-      options.admin(req, true);
+      const actor = options.admin(req, true);
       const id = await incidents.test("test");
+      options.audit?.(actor, "incident.test", id ?? "test", { ok: id !== null });
       json(res, 200, { ok: id !== null, id });
       return true;
     }
     const mute = /^\/v1\/admin\/incidents\/([0-9a-f]{20})\/mute$/.exec(path);
     if (method === "POST" && mute) {
-      options.admin(req, true);
+      const actor = options.admin(req, true);
       const hours = options.bodyObject(await options.readBody(req)).hours;
       if (typeof hours !== "number" || !Number.isInteger(hours) || hours < 0 || hours > 24 * 90) throw new IncidentRouteError(400, "invalid_request", "hours must be 0 to 2160.");
       if (!await incidents.mute(mute[1]!, hours === 0 ? null : Date.now() + hours * 3_600_000)) throw new IncidentRouteError(404, "not_found", "Not found.");
+      options.audit?.(actor, "incident.mute", mute[1]!, { hours });
       json(res, 200, { ok: true });
       return true;
     }

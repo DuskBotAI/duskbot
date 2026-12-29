@@ -6,7 +6,7 @@ export function client(base: string) {
       headers: { "content-type": "application/json", origin: base },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
-    const parsed = await res.json().catch(() => ({}));
+    const parsed: any = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(`${method} ${path} -> ${res.status}: ${parsed.error ?? "?"}`);
     return parsed;
   };
@@ -37,7 +37,7 @@ export function client(base: string) {
     async upload(name: string, mime: string, bytes: Uint8Array): Promise<{ path: string; name: string }> {
       const q = new URLSearchParams({ name, uploadId: crypto.randomUUID() });
       const res = await fetch(`${base}/api/files?${q}`, { method: "POST", headers: { "content-type": mime, origin: base }, body: bytes });
-      const parsed = await res.json().catch(() => ({}));
+      const parsed: any = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(`POST /api/files -> ${res.status}: ${parsed.error ?? "?"}`);
       return { path: parsed.path, name: parsed.name ?? name };
     },

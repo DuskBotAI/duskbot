@@ -76,6 +76,7 @@ function thirdPartyNotices(): Plugin {
 
 const include = [
   "apps/dashboard/server/**/*.test.ts",
+  "apps/dashboard/admin-mcp/**/*.test.ts",
   "apps/dashboard/tracker/**/*.test.ts",
   "apps/dashboard/src/admin/**/*.test.ts",
   // the dashboard's pages and pieces in a happy-dom page

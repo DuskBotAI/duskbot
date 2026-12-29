@@ -9,6 +9,8 @@ import type { HomeWork, MachineUse, UseLook } from "./trial-use.ts";
 
 export interface TrialGuardOptions {
   mode: TrialMode; rules: TrialRules;
+  /** what the score of a running trial's use does; `watch` when left out */
+  useMode?: TrialMode;
   /** keys every stored hash; without the service's secret nothing stored matches anything */
   secret: Buffer;
   mail: MailLookup;
@@ -77,7 +79,7 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
   const { rules, secret, mail } = options, { state, now } = deps;
   const checks = () => state.trialChecks ??= [];
   const rowOf = (accountId: string) => checks().find(row => row.accountId === accountId);
-  const enforced = options.mode === "on";
+  const enforced = options.mode === "on", pauses = enforced && options.useMode === "on";
   /** the plans each account was already shown without a trial, so its next click on one buys it */
   const told = new Map<string, Map<"small" | "large", number>>();
   const emailKeys = new Map<string, string>();
@@ -281,19 +283,19 @@ export function createTrialGuard(options: TrialGuardOptions, deps: { state: Bill
      *  worth storing */
     look(sub: StoredSubscription, email: string, cloud: Pick<StoredCloud, "id" | "powerSince" | "createdAt">, use: MachineUse, work: HomeWork | null | undefined): { look: UseLook; due: boolean; changed: boolean } | null {
       const account = { id: sub.accountId, email };
-      if (skip(account)) return null;
+      if (options.useMode === "off" || skip(account)) return null;
       // read again behind this look, for the next one
       void options.client?.ready(account.id);
       const stored = rowOf(account.id), signup = levelOf(trialVerdict(heldSignals(stored?.signals ?? []), rules, { attack: true, known: isKnown(account.id, options.person(account.id)?.identities ?? []) }).score, rules), client = facts(account.id);
       const card = state.checkouts.find(row => row.id === sub.checkoutId)?.card ?? null;
-      const look = nextLook(stored?.use, cloud.id, { use, work, at: now(), upSince: cloud.powerSince, createdAt: cloud.createdAt, client: stored?.quiet ? { ...NO_FACTS, bots: client.bots } : client, desktop: hasDesktop(account.id), signup, caught: caughtOf(account, card).length > 0 }, rules);
+      const look = nextLook(stored?.use, cloud.id, { use, work, at: now(), upSince: cloud.powerSince, createdAt: cloud.createdAt, client: stored?.quiet ? { ...NO_FACTS, bots: client.bots } : client, desktop: hasDesktop(account.id), signup, caught: caughtOf(account, card).length > 0 }, rules, pauses);
       if (!look) return null;
       const before = stored?.use, over = look.over >= rules.use.looks;
-      const would = over && !enforced && look.wouldAt === undefined;
-      if (would) { look.wouldAt = now(); options.onDecision?.({ action: "trial.would_pause", accountId: account.id, cloudId: cloud.id, score: look.score, signals: look.signals.join(" ") }); }
+      const would = over && !pauses && look.wouldAt === undefined;
+      if (would) { look.wouldAt = now(); look.would = { score: look.score, signals: look.signals, percent: look.percent }; console.log(`billing: the free trial on cloud ${cloud.id} would be paused (${look.score} points, ${look.percent}% of the machine: ${look.signals.join(", ")}); only recorded`); options.onDecision?.({ action: "trial.would_pause", accountId: account.id, cloudId: cloud.id, score: look.score, signals: look.signals.join(" ") }); }
       const changed = would || before?.cloudId !== look.cloudId || before.over !== look.over || before.score !== look.score;
       const row = touch(account.id); row.use = look; row.expiresAt = Math.max(row.expiresAt, now() + 30 * DAY);
-      return { look, due: over && enforced, changed };
+      return { look, due: over && pauses, changed };
     },
     blockedIds: () => safely("so nobody reads as blocked", blockedAccounts, new Set<string>()),
     attack: () => safely("so no attack is seen", attack, null),

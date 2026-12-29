@@ -17,6 +17,7 @@ import { memoryIncidentStore } from "../../dashboard/server/incidents/store.ts";
 import { emailConfig } from "../../dashboard/server/email/templates.ts";
 import type { StoredCloud } from "../../dashboard/server/clouds/types.ts";
 import { startFakeInstaboxApi } from "./fake-instabox-api.ts";
+import { watchPackage } from "./watch.ts";
 import type { HomeWork, MachineUse } from "../../dashboard/server/billing/trial-use.ts";
 
 vi.mock("../../dashboard/server/billing/index.ts", async importOriginal => {
@@ -29,6 +30,9 @@ const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR, TOKEN = "o".repeat(4
 /** each domain's mail server; any other domain does not resolve in time */
 const MX: Record<string, string[]> = { "wikinime.com": ["mail.wikinime.com"], "extraku.com": ["mail.extraku.com"], "delot.dev": ["mail.delot.dev"], "nvmrkt.xyz": ["mail.nvmrkt.xyz"], "verve.family": ["mx.verve.family"] };
 
+/** what every home says it is busy with */
+let homeBusy = ["turn"];
+afterEach(() => { homeBusy = ["turn"]; });
 async function fixture(env: Record<string, string> = {}, mailHosts = MX) {
   vi.spyOn(console, "warn").mockImplementation(() => {}); vi.spyOn(console, "log").mockImplementation(() => {});
   const dir = mkdtempSync(join(tmpdir(), "dusk-trials-")); cleanup.push(() => rmSync(dir, { recursive: true, force: true }));
@@ -40,14 +44,14 @@ async function fixture(env: Record<string, string> = {}, mailHosts = MX) {
     if (cmd.includes("omb-home start")) machine.volume.set(`data/${CLOUD_HOME.dataName}/config.json`, Buffer.from("{}"));
     return null;
   });
-  for (const key of ["DUSK_BILLING_PROVIDER", "DUSK_CLOUD_PROVIDER", "DUSK_POOL_DRIVER", "DUSK_CLOUD_SEAL_KEY", "DUSK_DODO_PRODUCTS", "DUSK_TRIAL_RISK", "DUSK_TRIAL_RULES", "DUSK_TRIAL_DEVICE"]) vi.stubEnv(key, undefined);
+  for (const key of ["DUSK_BILLING_PROVIDER", "DUSK_CLOUD_PROVIDER", "DUSK_POOL_DRIVER", "DUSK_CLOUD_SEAL_KEY", "DUSK_DODO_PRODUCTS", "DUSK_TRIAL_RISK", "DUSK_TRIAL_RULES", "DUSK_TRIAL_DEVICE", "DUSK_MINING_WATCH"]) vi.stubEnv(key, undefined);
   const set = { DUSK_MANAGED: "1", INSTABOX_API_KEY: api.key, INSTABOX_BASE_URL: api.baseUrl, DUSK_MANAGED_HOME_PACKAGE_URL: "https://packages.example.test/home.tgz", DUSK_MANAGED_HOME_PACKAGE_SHA256: "b".repeat(64),
-    DUSK_MANAGED_BACKUP_MIN_FREE_GB: "1", DUSK_ADMIN_EMAILS: "admin@example.test", DUSK_TRIAL_DAYS: "3", DUSK_OPS_TOKEN: TOKEN, DUSK_REVIEW_EMAIL: "review@wikinime.com", DUSK_REVIEW_CODE: "1".repeat(8), ...env };
+    DUSK_MANAGED_BACKUP_MIN_FREE_GB: "1", DUSK_ADMIN_EMAILS: "admin@example.test", DUSK_TRIAL_DAYS: "3", DUSK_TRIAL_USE: "on", DUSK_OPS_TOKEN: TOKEN, DUSK_REVIEW_EMAIL: "review@wikinime.com", DUSK_REVIEW_CODE: "1".repeat(8), ...env };
   for (const [key, value] of Object.entries(set)) vi.stubEnv(key, value);
   const fetcher: typeof fetch = async (input, init) => {
     const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
     if (!url.hostname.endsWith(".instabox.tech")) return fetch(input, init);
-    const body = url.pathname === "/api/cloud/health" ? { v: 1 } : url.pathname === "/api/cloud/power" ? { v: 1, idle: false, busy: ["turn"], nextDueAt: null }
+    const body = url.pathname === "/api/cloud/health" ? { v: 1 } : url.pathname === "/api/cloud/power" ? { v: 1, idle: false, busy: homeBusy, nextDueAt: null }
       : url.pathname === "/api/cloud/entitlement" ? { ok: true, expiresAt: now() + DAY } : { ok: true };
     return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
   };
@@ -794,6 +798,52 @@ describe("a running trial that works for nobody", () => {
     expect(await looks(w, m.cloud, 3)).toEqual([false, false]);
     expect(subOf(w, m.sub.id)).toMatchObject({ status: "active" }); expect((await w.sink.auditLog(50)).filter(row => row.action === "trial.would_pause")).toHaveLength(1); expect(w.alerts(/TrialPaused/)).toEqual([]);
     const o = await fixture({ DUSK_TRIAL_RISK: "off" }), n = await miner(o); expect(await looks(o, n.cloud, 2)).toEqual([false, false]);
+  });
+
+  it("by default only keeps when it would have been paused and why: one line per cloud, no mail, no alert, nothing stopped", async () => {
+    const said = vi.spyOn(console, "log").mockImplementation(() => {}), lines = () => said.mock.calls.filter(call => String(call[0]).includes("would be paused"));
+    for (const mode of ["", "watch"]) {
+      said.mockClear(); const f = await fixture({ DUSK_TRIAL_USE: mode }), t = await miner(f), mails = f.mailer.outbox.length, plan = structuredClone(subOf(f, t.sub.id));
+      expect(await looks(f, t.cloud, 5)).toEqual([false, false]);
+      const use = checkOf(f, "hello@wikinime.com").use!; expect(use).toMatchObject({ wouldAt: expect.any(Number), would: { score: expect.any(Number), signals: expect.arrayContaining(["unexplained_use", "no_bot_turn"]), percent: 50 } });
+      // the reasons stay the ones of that look, also when its bots work later
+      expect(await looks(f, t.cloud, 1, g => ({ readAt: g.now(), workAt: g.now(), upkeepAt: null }))).toEqual([false, false]); expect(checkOf(f, "hello@wikinime.com").use).toMatchObject({ score: 0, wouldAt: use.wouldAt, would: use.would });
+      expect(lines()).toHaveLength(1); expect(String(lines()[0]![0])).toMatch(new RegExp(`cloud ${t.cloud.id} would be paused .*no_bot_turn.*only recorded`));
+      expect(subOf(f, t.sub.id)).toEqual(plan); expect(f.mailer.outbox).toHaveLength(mails); expect(f.alerts(/TrialPaused/)).toEqual([]); expect(f.billing.fake!.cancelCalls).toEqual([]);
+    }
+    const off = await fixture({ DUSK_TRIAL_USE: "off" }), n = await miner(off); expect(await looks(off, n.cloud, 3)).toEqual([false, false]); expect(checkOf(off, "hello@wikinime.com").use).toBeUndefined();
+    for (const risk of ["off", "watch"]) { const f = await fixture({ DUSK_TRIAL_RISK: risk }), t = await miner(f); expect(await looks(f, t.cloud, 3)).toEqual([false, false]); expect(subOf(f, t.sub.id).status).toBe("active"); }
+  });
+
+  it("looks counted while only recording count for nothing once it may pause: the first look after switching on pauses nobody", async () => {
+    const f = await fixture({ DUSK_TRIAL_USE: "watch" }), t = await miner(f); expect(await looks(f, t.cloud, 5)).toEqual([false, false]); expect(checkOf(f, "hello@wikinime.com").use!.over).toBeGreaterThanOrEqual(5);
+    vi.stubEnv("DUSK_TRIAL_USE", "on"); await f.restart(); const cloud = f.billing.clouds.get(t.cloud.id)!, answers: boolean[] = [];
+    for (let n = 0; n < 6 && !answers.at(-1); n++) { f.advance(MINUTE); await seesPeople(f); await new Promise(resolve => setTimeout(resolve, 10)); answers.push(f.billing.service.trialUse(cloud, busy(f, cloud), idleHome(f))); if (n === 0) expect(checkOf(f, "hello@wikinime.com").use!.over).toBeLessThanOrEqual(1); }
+    expect(answers[0]).toBe(false); expect(answers.at(-1)).toBe(true);
+  });
+
+  it.each([["DUSK_TRIAL_USE", "yes"], ["DUSK_MINING_WATCH", "some"]])("a wrong %s refuses to start", async (name, value) => {
+    await expect(fixture({ [name]: value })).rejects.toThrow(`Invalid ${name}.`);
+    // the account store's delayed write is still due: its folder goes when the test ends
+    await new Promise(resolve => setTimeout(resolve, 1200));
+  });
+
+  it("the watch's own readings pause a trial once billing may, and a paying customer's reach no score", async () => {
+    homeBusy = [];
+    for (const [mode, ended] of [["on", "stopped"], ["watch", "running"]] as const) {
+      const f = await fixture({ DUSK_TRIAL_USE: mode, DUSK_MINING_WATCH: "all" }), version = watchPackage().version, installed = new Set<string>();
+      const window = (minutes: number) => ({ minutes, home: 5, turns: 0, computers: 0, browsers: 0, other: minutes * 60, top: { name: null, seconds: minutes * 60, cores: 1, memoryMb: 2100, orphan: true, outside: true, steady: true } });
+      const report = JSON.stringify({ v: version, id: "a".repeat(16), ended: 0, sure: 0, cpu: [1, 2], cores: 2, traced: false, unjudged: false, spared: 0, held: 0, ten: window(10), hour: window(60) });
+      f.api.onExec(({ machine, cmd }) => {
+        if (cmd === watchPackage().install) { installed.add(machine.id); return { exitCode: 0, stdout: "watch installed\n" }; }
+        return cmd.includes("inet dusk_pools") ? { exitCode: 0, stdout: `pools 0 0 0\n${installed.has(machine.id) ? `watch ${report}` : "miners 0 cpu 1 2 sure 0"}\n` } : null;
+      });
+      const t = await miner(f), payer = await f.trial("maria.lopez@gmail.com"); await f.up(payer.cloud); const paid = subOf(f, payer.sub.id); delete (paid as { trialEndsAt?: number }).trialEndsAt; delete (paid as { trialDays?: number }).trialDays;
+      for (let n = 0; n < 40 && t.cloud.status === "running" && !(mode === "watch" && checkOf(f, "hello@wikinime.com").use?.wouldAt); n++) { f.advance(MINUTE); await seesPeople(f); await f.billing.clouds.reconcile(); await new Promise(resolve => setTimeout(resolve, 15)); }
+      expect(installed).toContain(t.cloud.serverId ?? [...installed][0]); expect(installed.size).toBe(2);
+      if (ended === "stopped") await f.run(t.cloud, () => t.cloud.status === "stopped", 10);
+      expect(t.cloud.status).toBe(ended); expect(subOf(f, t.sub.id).status).toBe(ended === "stopped" ? "payment_problem" : "active"); expect(payer.cloud.managed!.pools!.use).toBeTruthy(); expect(checkOf(f, "maria.lopez@gmail.com").use).toBeUndefined(); expect(subOf(f, payer.sub.id).status).toBe("active");
+    }
   });
 
   it("goes through the managed backend: the home's own work is noted at each power read, and a pause stops the machine at the next step", async () => {

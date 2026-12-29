@@ -32,6 +32,7 @@ import type { ComputerHealthChecks } from "./computer-health.ts";
 import type { DiskUpkeeps } from "./disk-upkeep.ts";
 import { createEgressGuard } from "./egress.ts";
 import { createPoolGuard, createPoolNames } from "./pools.ts";
+import type { WatchScope } from "./watch.ts";
 
 /** how long open apps have between the owner's pause notice and the machine stopping (the reconciler's next pass or so) */
 export const OWNER_SLEEP_GRACE_MS = 10_000;
@@ -144,6 +145,8 @@ export interface LifecycleDeps {
   poolNames?: () => Promise<string[]>;
   /** false turns the mining guard off everywhere */
   miningGuard?: boolean;
+  /** the clouds the mining watch looks after */
+  miningWatch?: WatchScope;
   provider: MachineProvider;
   image: MachineImage;
   backups: BackupStore;
@@ -257,9 +260,11 @@ export function createLifecycle(deps: LifecycleDeps) {
       return true;
     } });
   const pools = createPoolGuard({ provider, now, save: c => deps.save(c), log: (c, action, reason, detail) => log(c, action, "reconciler", reason, detail),
-    on: deps.miningGuard !== false, trial: c => deps.freeTrial?.(c) === true, names: deps.poolNames ?? createPoolNames(undefined, now),
+    on: deps.miningGuard !== false, trial: c => deps.freeTrial?.(c) === true, names: deps.poolNames ?? createPoolNames(undefined, now), watch: deps.miningWatch, clouds: deps.clouds, use: trialUse,
     mining: (c, since) => blockedForLock(c, { reason: "abuse_pool_tries", since }),
-    alert: (c, since, found, blocked, count) => deps.alert?.(blocked
+    alert: (c, since, found, blocked, count) => deps.alert?.(found === "brake"
+      ? outageEntry(true, now(), c.id, `mining-brake-${dayOf(now())}`, "mining programs are no longer ended on paid clouds", `the watch found miners at ${count} paying customers at once, which is more likely our mistake. It ends nothing on paid clouds for now and only reports; trials go on as before. Look at the clouds with a mining note in admin. DUSK_MINING_WATCH=off takes the watch away.`)
+      : blocked
       // one that was dealt with by itself needs nobody: one mail a day says so, however many try
       ? outageEntry(true, now(), c.id, `mining-trials-${dayOf(now())}`, "free trials tried to mine and were blocked", `free trials tried to mine today. Each was blocked by itself and its plan cancelled before any charge, so there is nothing to do. This is the only mail about it today; the health page counts the rest. The latest is cloud ${c.id}. If one is wrong, unblock it in admin.`)
       : outageEntry(true, now(), c.id, `mining-${c.id}-${since}`, `cloud ${c.id.slice(0, 8)}: ${found === "flat" ? "flat out for two hours" : found === "rules" ? "mining rules keep failing" : "tried to mine"}`,

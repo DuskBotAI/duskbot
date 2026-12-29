@@ -31,7 +31,7 @@ import { createAdminRoutes } from "./admin-routes.ts";
 import { createTeams } from "./team.ts";
 import type { TeamMail } from "./team.ts";
 import type { LedgerEntry } from "./ledger.ts";
-import { createMailLookup, systemResolver, trialMode, trialRules } from "./trial-risk.ts";
+import { createMailLookup, systemResolver, trialMode, trialUseMode, trialRules } from "./trial-risk.ts";
 import type { MailResolver } from "./trial-risk.ts";
 import type { TrialGuardOptions } from "./trial-guard.ts";
 
@@ -161,8 +161,8 @@ export function createBilling(options: BillingOptions) {
   const mode = billingProvider === "dodo" && dodoMode === "live" ? "live" as const : "test" as const;
   const retry = env.DUSK_BILLING_RETRY || "off";
   if (retry !== "off" && retry !== "paid" && retry !== "all") throw new Error("Invalid DUSK_BILLING_RETRY.");
-  const trialChecks = trialMode(env.DUSK_TRIAL_RISK), rules = trialRules(env.DUSK_TRIAL_RULES);
-  const service = createBillingService({ ...(options.trials ? { trials: { ...options.trials, mode: trialChecks, rules, mail: createMailLookup(options.trials.resolver ?? (loopback ? null : systemResolver), now) } } : {}),
+  const trialChecks = trialMode(env.DUSK_TRIAL_RISK), rules = trialRules(env.DUSK_TRIAL_RULES), useMode = trialUseMode(env.DUSK_TRIAL_USE);
+  const service = createBillingService({ ...(options.trials ? { trials: { ...options.trials, mode: trialChecks, useMode, rules, mail: createMailLookup(options.trials.resolver ?? (loopback ? null : systemResolver), now) } } : {}),
     store, provider, clouds, config, publicUrl: url.origin, now, notify: options.notify, onLedger: options.onLedger, onRetention: options.onRetention, mode, retry });
   abuseLocked = service.abuseLocked; freeTrial = service.freeTrial; trialUse = service.trialUse;
   if (options.accountExists) { service.scrubDeleted(options.accountExists); service.withdrawStalled(options.accountExists); }

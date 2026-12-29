@@ -20,7 +20,7 @@ import { ALIVE_ACCOUNTS, ALIVE_MS, APP_EVENTS, PAIRED_EVENTS, PERSON_EVENTS } fr
 import { paidFor } from "../server/billing/store.ts";
 import { countTraits } from "../server/billing/trial-guard.ts";
 import { ADDRESS_SIGNALS, isCaught, keyUntil, knownMail, domainOf, personKeys, SILENT_SIGNALS, TRAIT_SIGNALS, traitKeys, trialRules, trialSignals, trialVerdict } from "../server/billing/trial-risk.ts";
-import { useScore, useSignals } from "../server/billing/trial-use.ts";
+import { overLine, useSignals } from "../server/billing/trial-use.ts";
 
 const DAY = 86_400_000, HOUR = 3_600_000;
 export const LABELS = ["miner", "paid", "used", "idle"];
@@ -98,8 +98,7 @@ export function replay(data, { rules, now, days = 14, cardAnyNetwork = false }) 
     const score = top => {
       const input = { use: { serverId: "", at, cores: 1, tenMinutes: window(10), hour: window(60), top }, work: { readAt: at, workAt: null, upkeepAt: null }, at, upSince: at - 2 * HOUR, createdAt: sub.createdAt,
         client: factsAt(sub.accountId, at), desktop: desktops.has(sub.accountId), signup: start?.level ?? "low", caught: start?.caught || caughtAt(sub.accountId, checkout?.email ?? "", cardOf(checkout?.card), at).length > 0 };
-      const signals = useSignals(input, rules);
-      return signals.includes("unexplained_use") && useScore(signals, rules) >= rules.use.line;
+      return overLine(useSignals(input, rules), rules);
     };
     // a paying customer, a comp and a vouched-for account are never looked at
     const spared = label === "paid" || checks.get(sub.accountId)?.allowedAt !== undefined || ["admin_comp", "ops_grant"].includes(sub.source);

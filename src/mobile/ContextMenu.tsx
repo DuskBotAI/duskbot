@@ -148,7 +148,7 @@ export interface ContextReaction {
   selected?: boolean;
 }
 
-type Layout = { top: number; left: number; height: number; menuTop: number; menuLeft: number; barTop: number; barLeft: number; barW: number; above: boolean; end: boolean };
+type Layout = { top: number; left: number; height: number; menuTop: number; menuLeft: number; barTop: number; barLeft: number; barW: number; above: boolean; end: boolean; origin: "left center" | "center" | "right center" };
 
 /** Where the held item, its reactions and its actions sit: the item where it was, the reactions over it and the actions
  * under it (or over it near the bottom). If they would run off screen the three move together, and an item taller than
@@ -173,7 +173,9 @@ export function placeContextMenu(anchor: { top: number; left: number; width: num
   const clampX = (x: number, w: number) => Math.min(Math.max(MARGIN, x), view.width - w - MARGIN);
   const menuLeft = clampX(end ? anchor.left + anchor.width - MENU_W : anchor.left + (anchor.width > MENU_W * 1.4 ? 16 : 0), MENU_W);
   const barLeft = clampX(end ? anchor.left + anchor.width - barW : anchor.left, barW);
-  return { top, left: anchor.left, height, menuTop: above ? top - GAP - menuH : top + height + GAP, menuLeft, barTop: top - bar, barLeft, barW, above, end };
+  const fitsLifted = anchor.left + anchor.width * feel.lift.scale <= view.width;
+  const origin = end ? "right center" : fitsLifted ? "left center" : "center";
+  return { top, left: anchor.left, height, menuTop: above ? top - GAP - menuH : top + height + GAP, menuLeft, barTop: top - bar, barLeft, barW, above, end, origin };
 }
 
 /** iOS's context menu, in the phone's feel: the page dims and blurs, the held item lifts out of it on a soft spring,
@@ -247,7 +249,7 @@ export function ContextMenu({ open, anchor, preview, actions, label, onClose, re
           <motion.div
             aria-hidden
             className="pointer-events-none absolute"
-            style={{ left: layout.left, top: anchor.top, width: anchor.width, height: layout.height, transformOrigin: layout.end ? "right center" : "left center" }}
+            style={{ left: layout.left, top: anchor.top, width: anchor.width, height: layout.height, transformOrigin: layout.origin }}
             initial={{ scale: reduced ? 1 : Math.max(0, anchor.width - holdPress.inset) / Math.max(holdPress.inset * 2, anchor.width), y: 0 }}
             animate={{ scale: reduced ? 1 : layout.height > 240 ? 1.01 : feel.lift.scale, y: layout.top - anchor.top }}
             exit={{ scale: 1, y: 0, transition: reduced ? { duration: 0 } : feel.soft }}

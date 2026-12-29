@@ -67,9 +67,10 @@ export function historyPage(text, host) {
     const t = String(i.timestamp || '').replace(/<[^>]*>/g, ''), z = /([A-Z]{3,4}|[+-]\d{2}(?::?\d{2})?)\s*$/.exec(t)?.[1], off = z === undefined ? null : ZONE[z] ?? (/^[+-]\d/.test(z) ? Number(z.slice(0, 3)) : null);
     const a = /^([A-Z][a-z]{2})\w*\s+(\d{1,2}),\s*(\d{1,2}):(\d{2})/.exec(t), b = /-\s*(?:([A-Z][a-z]{2})\w*\s+(\d{1,2}),\s*)?(\d{1,2}):(\d{2})/.exec(t);
     if (!a || off === null || !key(i.code) || !cut(i.name, MAX.title)) continue;
-    const mo = MON.indexOf(a[1].toLowerCase()), at = Date.UTC(m.year, mo, a[2], a[3], a[4]) - off * 3.6e6;
-    let end = null;
-    if (b) { const mb = b[1] ? MON.indexOf(b[1].toLowerCase()) : mo; end = Date.UTC(m.year + (mb < mo ? 1 : 0), mb, b[2] || a[2], b[3], b[4]) - off * 3.6e6; }
+    const mo = MON.indexOf(a[1].toLowerCase()), mb = b?.[1] ? MON.indexOf(b[1].toLowerCase()) : mo, here = MON.indexOf(String(m.name).slice(0, 3).toLowerCase()), on = (year, x, month, day) => Date.UTC(year, month, day, x[3], x[4]) - off * 3.6e6;
+    // no year is given with the days, only with the month a notice is filed under, which is the one it ended in
+    const began = m.year - (mb === here && mo > mb ? 1 : 0); let at = on(began, a, mo, a[2]), end = b ? on(began + (mb < mo ? 1 : 0), b, mb, b[2] || a[2]) : null;
+    if (end !== null && end < at && b[1]) at = on(began - 1, a, mo, a[2]);
     if (i.impact === 'maintenance') continue;
     out.push({ id: key(i.code), title: cut(i.name, MAX.title), url: `https://${host}/incidents/${key(i.code)}`, at, end: end ?? at, unsure: end === null || undefined, impact: IMPACT[i.impact] || 'minor', stage: 'resolved', p: null, up: cut(i.message, 20) ? [[end ?? at, 'resolved', cut(i.message, MAX.text)]] : [] });
   }

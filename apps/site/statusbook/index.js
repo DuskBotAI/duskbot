@@ -108,7 +108,10 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
       let best = null; for (const f of MIRRORED.size ? OLD_FILES : []) { const full = path.join(siteData, f), st = fs.statSync(full, { throwIfNoEntry: false }); if (st && (!best || st.mtimeMs > best.t)) best = { full, t: st.mtimeMs }; }
       if (!best || `${best.full}:${best.t}` === mirrorMark) return; const kept = JSON.parse(fs.readFileSync(best.full, 'utf8')); mirrorMark = `${best.full}:${best.t}`;
       for (const id of MIRRORED) {
-        const o = kept.sources?.[id]; if (!o?.checkedAt) continue;
+        const o = kept.sources?.[id]; if (!o) continue;
+        // the older reader goes on writing its file while this one says nothing: it asks and is not answered
+        if (o.error && best.t - (o.checkedAt || 0) > 20 * MIN) book.miss(id, Math.round(best.t), o.error);
+        if (!o.checkedAt) continue;
         const parts = Array.isArray(o.parts) && o.parts.every((p) => p.id) ? o.parts : null, d = book.get(id), have = new Map(d.inc.map((i) => [i.id, i])), byName = new Map((parts || d.parts || []).map((p) => [p.name, p.id]));
         const inc = (o.incidents || []).filter((i) => i?.id && i.title && i.at).map((i) => { const p = (i.parts || []).map((n) => byName.get(n)).filter(Boolean); return { id: i.id, title: i.title, url: have.get(i.id)?.url || i.url, at: i.at, end: i.end ?? null, impact: i.impact || null, stage: STAGE[i.stage] || i.stage || '', p: p.length ? p : null, up: (i.updates || []).map((u) => [u.at, STAGE[u.stage] || u.stage || '', u.text || '']), ...(i.unsure ? { unsure: true } : {}), ...(i.kind === 'maintenance' ? { m: 1 } : {}) }; });
         book.take(id, { parts, inc }, o.checkedAt);
@@ -167,10 +170,11 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
     former: (p) => former.get(p) || [],
     // a page about how something is now stands on its feed: when that last answered, and whether the page can say something today. a
     // month or a notice is about the past and needs no fresh answer. a job that only reads the files judges by the moment it read them,
-    // however long it runs. failed: it was asked in the last day and did not answer, which is not the same as nobody asked
+    // however long it runs. failed: it was asked in the last day and did not answer, which is not the same as nobody asked.
+    // refused: it may be us it does not answer, unlike a page that is gone
     heard(p) {
       const m = AT.exec(p); if (!m) return null; const s = byId.get(m[1]), q = s ? null : !m[2] && pairOf(m[1]), of = s ? (m[2] && /^\d{4}-/.test(m[2]) ? [] : [s]) : q ? [q.a, q.b] : []; if (!of.length) return null;
-      const t = polling ? now() : readAt, feeds = [...new Set(of.map((x) => x.src))].map((id) => { const f = book.meta.get(id), limit = FIVE.has(id) ? Math.max(20 * MIN, book.limitOf(id)) : book.limitOf(id); return { id, by: book.providerOf(id), at: f.okAt, fresh: Boolean(f.okAt) && t - f.okAt <= limit, failed: f.fails > 0 && t - f.triedAt < DAY }; });
+      const t = polling ? now() : readAt, feeds = [...new Set(of.map((x) => x.src))].map((id) => { const f = book.meta.get(id), limit = FIVE.has(id) ? Math.max(20 * MIN, book.limitOf(id)) : book.limitOf(id); return { id, by: book.providerOf(id), at: f.okAt, fresh: Boolean(f.okAt) && t - f.okAt <= limit, failed: f.fails > 0 && t - f.triedAt < DAY, refused: /answered (?:403|429)|no answer in time|TIMEOUT|TIMEDOUT/i.test(f.error) }; });
       return { at: Math.min(...feeds.map((x) => x.at)), fresh: feeds.every((x) => x.fresh), feeds };
     },
     async start({ poll = true, alive = () => {} } = {}) {

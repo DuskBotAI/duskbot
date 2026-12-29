@@ -103,25 +103,30 @@ export async function chooseListed({ hosts, state, wanted, siteUrl, log = consol
 
 // released pages whose feed has said nothing for some days cannot answer their own question: they go back into stock, and out again, into
 // the wave they came from, once the feed answers. only a feed that was asked and did not answer counts. when many are silent at once, all
-// in all or at one company that hosts status pages, the fault is more likely ours: those are not moved and a person is told
-export function silence({ hosts, state, today, rule, now = Date.now(), families = FAMILIES }) {
+// in all or at one company that hosts status pages, the fault is more likely ours: those are not moved and a person is told. a feed that is gone (404, no such name) says nothing about its
+// host. a page only comes back as it went out the first time: still listed, whole, and held by nobody under any name it has had
+export async function silence({ hosts, state, siteUrl, today, rule, now = Date.now(), families = FAMILIES }) {
   const old = (f) => now - f.at > rule.days * 864e5, pages = [], feeds = new Map(), trouble = []; let asked = 0, unasked = 0;
   for (const h of hosts) if (h.family.heard) for (const x of h.family.list()) for (const p of [x.path, ...(h.family.former?.(x.path) || [])]) {
     const heard = state.pages[p] && h.family.heard(x.path); if (!heard) continue;
     asked++; for (const f of heard.feeds) feeds.set(f.id, f); const quiet = heard.feeds.filter(old); if (quiet.some((f) => f.failed)) pages.push([p, quiet.filter((f) => f.failed)]); else if (quiet.length) unasked++;
   }
-  const by = new Map(); for (const f of feeds.values()) { const b = by.get(f.by) || { all: 0, silent: 0 }; b.all++; if (old(f) && f.failed) b.silent++; by.set(f.by, b); }
+  const by = new Map(); for (const f of feeds.values()) { const b = by.get(f.by) || { all: 0, silent: 0 }; b.all++; if (old(f) && f.failed && f.refused) b.silent++; by.set(f.by, b); }
   const refused = new Set([...by].filter(([, b]) => b.silent > Math.max(rule.few_feeds, b.all * rule.share)).map(([k]) => k));
   for (const k of refused) trouble.push(`${by.get(k).silent} of ${by.get(k).all} feeds at ${k} have not answered for ${rule.days} days; it may be refusing us, so their pages stay`);
   if (unasked > rule.few) trouble.push(`${unasked} released status pages have had no answer for ${rule.days} days because nobody asked; they stay`);
-  let out = pages.filter(([, f]) => !f.some((x) => refused.has(x.by))).map(([p]) => p);
+  let out = pages.filter(([, f]) => !f.some((x) => x.refused && refused.has(x.by))).map(([p]) => p);
   if (out.length > Math.max(rule.few, asked * rule.share)) { trouble.push(`${out.length} of ${asked} released status pages have had no answer for ${rule.days} days; that looks like our own fault, so none was moved`); out = []; }
   out = out.slice(0, rule.most);
   const again = state.held.filter((x) => x.silent && hosts.some((h) => h.family.owns(x.what) && h.family.heard?.(x.what)?.fresh)), free = new Set(again), kept = state.held.filter((x) => !free.has(x)), back = holds(kept);
   const next = takeBack({ ...state, held: kept }, out, { why: `its feed has not answered for ${rule.days} days`, today, families }).state, gone = new Set(out);
-  // somebody may have taken the whole family back in the meantime, and that counts
-  for (const x of again) if (x.was && !back(x.what, familyOf(x.what, families))) next.pages[x.what] = x.was;
-  return { state: { ...next, held: next.held.map((h) => (gone.has(h.what) ? { ...h, silent: true, was: state.pages[h.what] } : h)) }, back: out, again: again.map((x) => x.what), trouble: trouble.join('; ') || null };
+  const listed = new Map(), returned = [], stay = []; if (again.length) for (const h of hosts) if (h.family.heard) for (const x of h.family.list()) { const names = [x.path, ...(h.family.former?.(x.path) || [])]; for (const n of names) if (free.size && !listed.has(n)) listed.set(n, { h, at: x.path, names }); }
+  for (const x of again) {
+    const here = listed.get(x.what); let ok = Boolean(here && x.was) && !here.names.some((n) => back(n, here.h.id));
+    if (ok) try { const out = await here.h.answer(here.at); ok = Boolean(out?.body) && !out.location && !faults(here.at, out, siteUrl).length; } catch { ok = false; }
+    if (ok) { next.pages[x.what] = x.was; returned.push(x.what); } else stay.push(x.what);
+  }
+  return { state: { ...next, held: next.held.map((h) => (gone.has(h.what) ? { ...h, silent: true, was: state.pages[h.what] } : h)) }, back: out, again: returned, stay, trouble: trouble.join('; ') || null };
 }
 
 export function addWave(state, picked, today) {
@@ -132,14 +137,17 @@ export function addWave(state, picked, today) {
 // former: the addresses a page had before, for an address that is not in the file because the page was released under an older one
 export function takeBack(state, what, { why = '', today, families = FAMILIES, former = () => [] }) {
   // a person's word replaces what the silence rule wrote, which would be let go again by itself
-  const hold = (h) => { const i = held.findIndex((x) => x.what === h.what); if (i < 0) held.push(h); else if (held[i].silent) held[i] = h; };
+  const hold = (h) => { const i = held.findIndex((x) => x.what === h.what); if (i < 0) held.push(h); else if (held[i].silent || (held[i].for && !h.for)) held[i] = h; };
+  // for: what a person said when that was more than this address, so --free takes the same words
   const list = [what].flat(), wave = (w) => /^wave-(\d+)$/.exec(w)?.[1], pages = { ...state.pages }, held = [...state.held]; let n = 0;
   for (const w of list) {
     if (!w.startsWith('/') && !wave(w) && !families[w]) throw new Error(`${w} is not an address, a family or a wave`);
     const hit = wave(w) ? (p, x) => x[0] === Number(wave(w)) : holds([{ what: w }]), out = [];
     for (const [p, x] of Object.entries(pages)) if (wave(w) ? hit(p, x) : hit(p, familyOf(p, families))) { delete pages[p]; out.push(p); n++; }
-    if (wave(w)) for (const x of held) if (x.silent && x.was?.[0] === Number(wave(w))) out.push(x.what);
-    for (const h of wave(w) ? out : [w]) hold({ what: h, at: today, why });
+    if (wave(w)) { for (const x of held) if (x.silent && x.was?.[0] === Number(wave(w))) out.push(x.what); }
+    // the silent ones under it are the person's now, and do not come out by themselves when it is freed
+    else if (!w.startsWith('/') || w.endsWith('/*')) { const under = holds([{ what: w }]); for (let i = held.length; i--;) if (held[i].silent && under(held[i].what, familyOf(held[i].what, families))) held.splice(i, 1); }
+    for (const h of wave(w) ? out : [w]) hold({ what: h, at: today, why, ...(wave(w) ? { for: w } : {}) });
     if (w.startsWith('/') && !w.endsWith('/*')) for (const old of former(w)) { if (pages[old]) { delete pages[old]; n++; } hold({ what: old, at: today, why, for: w }); }
   }
   return { state: { ...state, pages, held }, n };

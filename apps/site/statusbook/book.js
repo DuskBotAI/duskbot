@@ -228,10 +228,12 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
     merge(d, fresh.inc); m.okAt = at; m.triedAt = at; m.since ||= at; since ||= at; m.fails = 0; m.error = ''; dirty = true;
     const moved = JSON.stringify([d.parts, d.inc]) !== before; if (moved) put(id, d); onChange(id, moved); return moved;
   }
+  // the other reader asked and got no answer
+  function miss(id, at, why) { const m = meta.get(id); if (!m || at <= m.okAt || at <= m.triedAt) return; m.triedAt = at; m.fails++; m.error = String(why).slice(0, 80); dirty = true; }
   // everybody who rents from this provider is left alone for a while
   function rest(key, ms, why) { for (const id of ids) { const p = providerOf(id); if (p.key !== key) continue; if (p.until < clock() + ms / 2) log.warn(`statusbook: ${key} is left alone for ${Math.round(ms / MIN)} minutes: ${why}`); p.until = Math.max(p.until, clock() + ms); p.strikes = Math.max(1, p.strikes); p.gap = Math.max(2000, p.gap); return; } }
   return {
-    take, takeIn, rest, every, limitOf, providerOf: (id) => providerOf(id).key, want, load, check, get, put, save, merge, meta, reader, load_: () => ({ ...load_, sources: ids.length }), usual, slowed: () => [...providers.values()].filter((p) => p.strikes).map((p) => p.key),
+    take, miss, takeIn, rest, every, limitOf, providerOf: (id) => providerOf(id).key, want, load, check, get, put, save, merge, meta, reader, load_: () => ({ ...load_, sources: ids.length }), usual, slowed: () => [...providers.values()].filter((p) => p.strikes).map((p) => p.key),
     get since() { return since; }, get movedAt() { return movedAt; },
     start() {
       // a restart goes on where it was: what is late goes out one by one, the most looked for first

@@ -85,9 +85,9 @@ export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = lo
     for (const p of plans) say(`${p.family}: ${p.state}. ${p.why}. ${p.numbers.out} out`);
     if (!stop.length && !hold) {
       for (const p of plans) if (p.back.length) { const r = takeBack(released, p.back, { why: 'google did not take it', today, families }); released = r.state; say(`${p.family}: ${r.n} pages ${dry ? 'would go' : 'went'} back into stock`); }
-      const hush = pace.silent ? silence({ hosts, state: released, today, rule: pace.silent, families }) : { back: [], again: [], trouble: null };
+      const hush = pace.silent ? await silence({ hosts, state: released, siteUrl, today, rule: pace.silent, families }) : { back: [], again: [], stay: [], trouble: null };
       if (hush.trouble) { say(hush.trouble); person = hush.trouble; }
-      if (hush.back.length || hush.again.length) { released = hush.state; say(`${hush.back.length} pages ${dry ? 'would go' : 'went'} back because their feeds are silent${hush.back.length ? `: ${hush.back.slice(0, 5).join(', ')}` : ''}; ${hush.again.length} ${dry ? 'would go' : 'went'} out again because theirs answer`); }
+      if (hush.back.length || hush.again.length || hush.stay.length) { released = hush.state; say(`${hush.back.length} pages ${dry ? 'would go' : 'went'} back because their feeds are silent${hush.back.length ? `: ${hush.back.slice(0, 5).join(', ')}` : ''}; ${hush.again.length} ${dry ? 'would go' : 'went'} out again because theirs answer${hush.stay.length ? `; ${hush.stay.length} answer but stay in stock: gone, not whole, or taken back by a person` : ''}`); }
       let grow = plans.filter((p) => p.count);
       // no new pages for a site that does not show the ones it has
       const dark = grow.length ? await hidden({ siteUrl, released, fetchImpl, pace }) : null; if (dark) { say(`no page goes out: ${dark}`); grow = []; }
@@ -96,7 +96,7 @@ export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = lo
         for (const p of grow) { const host = hosts.filter((h) => h.id === p.family); if (!host.length) { say(`${p.family}: its folder is not here`); continue; } picked.push(...(await choose({ hosts: host, state: released, count: p.count, siteUrl, log: { log: say } })).paths); }
         if (picked.length) { released = addWave(released, picked, today); const w = released.waves.at(-1); say(`wave ${w.n} ${dry ? 'would go' : 'goes'} out: ${Object.entries(w.families).map(([f, n]) => `${n} ${f}`).join(', ')}`); } else say('nothing left in stock that may go out');
       }
-      if (!dry && (grow.length || hush.back.length || hush.again.length || plans.some((p) => p.back.length))) {
+      if (!dry && (grow.length || hush.back.length || hush.again.length || hush.stay.length || plans.some((p) => p.back.length))) {
         writeState(dir, released);
         // the running site reads the new file within seconds
         if (fetchImpl === fetch) await new Promise((r) => { setTimeout(r, 15_000); });

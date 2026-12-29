@@ -137,10 +137,10 @@ the site's environment and a deploy.
 
 **8. More data for a site that is running.** Never copy over the live folders: they hold what was seen since the first day.
 
-- status: `rsync -rlpt <data>/status/ contabo:/var/lib/dusk-catalog/status/incoming.part/`, then `mv` that folder to `incoming`, so half a copy is never seen, then deploy (or restart). The server takes it in at its next start, in a few seconds:
+- status: `rsync -rlpt <data>/status/ contabo:/var/lib/dusk-catalog/status/incoming.part/`, then on the server `cd /var/lib/dusk-catalog/status && mv -T incoming.part incoming`, so half a copy is never seen, then deploy (or restart). `-T` matters: when an older `incoming` is still there it refuses instead of putting one folder into the other. Move the older one away first (`mv -T incoming incoming.old`). The server takes it in at its next start, in a few seconds:
   the newer answer says how things are now, and notices, old addresses and counts of both are kept. It says so in its log and moves the folder to `incoming.done`. Cut off halfway, it
   does it again. When a file is missing or could not be written the log says so and the folder stays for the next start. `release/` is never touched.
-  After a deploy back to older code, which forgets the feeds it does not know, `mv incoming.done incoming` before going forward again.
+  After a deploy back to older code, which forgets the feeds it does not know, `mv -T incoming.done incoming` before going forward again.
 - models: nothing to copy, the server reads the list itself.
 - mcp: `rsync -rlpt <data>/mcp/ contabo:/var/lib/dusk-catalog/mcp/`, both files together. What was seen on the server is in `changes.json`, which a build does not have.
 

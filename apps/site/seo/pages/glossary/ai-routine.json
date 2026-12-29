@@ -1,21 +1,21 @@
 {
   "path": "/glossary/ai-routine",
   "type": "glossary",
-  "title": "What is an AI routine? Give a repeat job a clear finish",
+  "title": "What is an AI routine? A weekly stock check you can copy",
   "nav": "ai routine",
   "h1": "what is an ai routine?",
-  "description": "Turn a recurring question into an AI routine. Choose when it starts, what a useful answer looks like, and what silence should mean.",
+  "description": "Set up a weekly stock check that flags shortages and stale figures. Learn how to tell a quiet result from a routine that missed its slot.",
   "keyword": "ai routine",
   "keywords": [
     "what is an ai routine",
     "scheduled ai routine"
   ],
-  "answer": "**an ai routine is a job you describe once and have a bot repeat.** a time or an event starts it. the useful part is the judgment you want each time, like spotting a shortage before a class. tell the bot what deserves your attention and when it can stay quiet.",
-  "updated": "2026-11-20",
+  "answer": "**an ai routine is a job a bot repeats on a schedule or when something happens, without another prompt.**[^1] for example, every thursday it can compare clay stocks with friday’s class list and tell you how many bags to order.",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after four independent reviewers read every page against seo/facts (2026-11-20); every finding applied",
-    "at": "2026-11-20"
+    "by": "independent editorial review against maker sources and dusk facts",
+    "at": "2026-12-30"
   },
   "tags": [
     "routine",
@@ -35,31 +35,35 @@
     ],
     "bubble": "enough clay for friday?"
   },
-  "og_line": "give the repeat job a finish line.",
-  "definition": "an ai routine pairs a repeatable task with a time or event that tells the bot when to do it.",
-  "example": "**florence counts bags of clay on thursdays.** here's a sample routine for her studio.\n\n“every thursday at four, compare the clay count in the stock tab of the studio sheet with friday's class list in the same sheet. tell me here if we're short. if the count is over a week old, ask for a fresh count. otherwise, stay quiet if we have enough.”",
+  "og_line": "a blank cell tells you to count again.",
+  "definition": "a routine needs a starting signal, a source to read and a rule for when to tell you what it found.",
+  "example": "**will there be enough clay for friday’s class?** in this example, florence keeps the stock count and the class list in the same spreadsheet. she sets aside a bag per student. here’s the message she could send.\n\n```\nevery thursday at 4 pm, open the studio spreadsheet in the project folder. use the stock tab for bags of clay and the class list for this friday’s confirmed students.\n\nif a tab is missing or unreadable, tell me which one and stop. if the count or its date is missing, or the count is over a week old, ask for a fresh count and stop.\n\nallow one bag per student. if we’re short, tell me here how many more bags we need. otherwise stay quiet. leave the sheet alone.\n```",
   "sections": [
     {
-      "h": "what makes silence useful?",
-      "md": "**missing information deserves its own answer.** an empty shelf and a blank entry mean different things. give the routine an old count on purpose for its first run. it should flag the date. if it reports plenty of clay, fix that instruction before relying on it."
+      "h": "what should the routine do with a blank stock count?",
+      "md": "**ask for a count. a blank cell tells you nothing about the shelf.** a zero means someone counted and found the shelf empty.\n\ntry these cases on a copy of the sheet with a class booked for friday.\n\n| what’s in the stock tab | what you want back |\n| --- | --- |\n| enough bags, counted today | no alert |\n| fewer bags than students, counted today | how many bags to order |\n| zero bags, counted today | a bag for each confirmed student |\n| a blank count or a missing date | a request for a fresh count |\n| enough bags, counted over a week ago | the same request, even if the number looks reassuring |\n\ntry the last row first. if the bot says there’s plenty of clay, fix the date rule before you trust a quiet run."
     },
     {
-      "h": "set the rhythm in dusk bot",
-      "md": "**text the job to your bot and read the next run on its card.** the card lets you edit, pause or undo the routine. ask which time zone it uses if the hour looks odd.[^1][^2]\n\nopen the routine in the bot's side panel to see its recent runs. if you expected a shortage report and got silence, first look for a run at the right time.[^1]"
+      "h": "how do i set up a scheduled ai routine?",
+      "md": "**give the bot a spreadsheet it can read, then text it the job.** in dusk bot, the desktop app we make for running ai bots, start with a test copy of the sheet in the bot’s project folder.[^3][^4]\n\n1. send the message above. read the schedule and next runs on the reply card. use **Edit** or **Undo** if needed.[^1]\n2. if the hour looks wrong, ask which time zone the routine uses.[^2]\n3. open the routine in the bot’s side panel. choose **Run now** to try it with your sample sheet before thursday.[^1]\n\nreplace the test copy with the current sheet before the next run. watch the first few results.[^1] if nobody updates the count, a reminder to count the clay is the better [scheduled task](/scheduled-ai-tasks)."
     },
     {
-      "h": "when a reminder is enough",
-      "md": "**use a calendar reminder if all you need is a nudge to count the clay.** dusk bot earns its place when someone needs to compare the count with another piece of information. if nobody records stock, a routine has nothing reliable to compare."
+      "h": "why didn’t i get a message?",
+      "md": "**look for the run in the bot’s side panel.** quiet replies stay out of the starred chat and send no notification. after three failed runs in a row, the routine pauses itself and tells you once.[^2][^5]\n\nlocal routines stop when your computer sleeps or you close the app.[^1] as of 30 december 2026, a run less than 12 hours late normally starts once when you return. older runs get skipped.[^1]\n\nyou can set how late a run may start, or skip late runs entirely.[^5] if the clay supplier closes before you get back, a late alert might be useless."
+    },
+    {
+      "h": "can the routine run with my laptop closed?",
+      "md": "**yes, if the bot runs on another computer that can reach the sheet.** [our cloud computer](/docs/dusk-cloud) wakes for scheduled jobs. if you share a folder, the cloud gets a read-only copy. it updates only while your computer is on.[^6]\n\nsave the latest count and confirm the cloud copy has it before closing the laptop. [compare ways to run a bot while your laptop sleeps](/agents-when-laptop-closed)."
     }
   ],
   "faq": [
     {
-      "q": "does a routine need a clock?",
-      "a": "no. an event in a connected app can start a dusk bot routine too. choose the event when the work has to follow a change.[^1]"
+      "q": "can an event start an ai routine?",
+      "a": "yes. an app that can send a webhook can start a routine at its own address. on your computer that needs **Remote access** on. another option is to tell the bot how often to look for changes in a connected app.[^1]"
     },
     {
-      "q": "what do i do when the class takes a break?",
-      "a": "pause the routine on its card. when term starts again, review the next run and update the stock and class lists before you rely on another report.[^1]"
+      "q": "how do i stop the routine between terms?",
+      "a": "choose **Pause** on the routine card. when classes resume, update the sheet and review the next run before relying on another report.[^1]"
     }
   ],
   "sources": [
@@ -70,7 +74,77 @@
     {
       "label": "dusk bot docs: troubleshooting",
       "url": "/docs/troubleshooting"
+    },
+    {
+      "label": "dusk bot docs: files and project folders",
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "dusk bot docs: getting started",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot release notes on quiet replies, failed runs and late starts",
+      "url": "/changelog"
+    },
+    {
+      "label": "dusk bot docs: cloud routines and shared folders",
+      "url": "/docs/dusk-cloud"
     }
   ],
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {
+      "kind": "night",
+      "at": "can the routine run with my laptop closed?",
+      "h": "thursday’s clay check, with the sheet ready before lunch",
+      "times": [
+        "lunchtime",
+        "4 pm",
+        "after dinner"
+      ],
+      "light": [
+        "day",
+        "day",
+        "night"
+      ],
+      "rows": [
+        {
+          "pic": "laptop",
+          "name": "the bot runs on your laptop",
+          "steps": [
+            {
+              "text": "save the count",
+              "on": true
+            },
+            {
+              "text": "laptop asleep, no run"
+            },
+            {
+              "text": "open the app for a late run",
+              "on": true
+            }
+          ]
+        },
+        {
+          "pic": "cloud",
+          "name": "the bot runs in the cloud",
+          "steps": [
+            {
+              "text": "confirm the copy is current",
+              "on": true
+            },
+            {
+              "text": "compare stock and bookings",
+              "on": true
+            },
+            {
+              "text": "idle again"
+            }
+          ]
+        }
+      ],
+      "note": "the local example assumes you return within 12 hours and allow late runs.[^1][^5]"
+    }
+  ]
 }

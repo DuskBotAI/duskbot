@@ -19,7 +19,7 @@ every line checked against the app, the docs and the pricing page on 28 december
 | **price** | $0 for personal use, with every feature. no account, no card |
 | **desktop** | macos 12 or later, windows 10 and 11 (64-bit), ubuntu 24.04 (beta) |
 | **phone** | iphone, from the app store. android, as an .apk from [the download page](https://dusk.bot/download), not on google play yet |
-| **latest version** | 0.2.50, 26 december 2026 ([what's new](https://dusk.bot/changelog)) |
+| **latest version** | 0.2.51, 29 december 2026 ([what's new](https://dusk.bot/changelog)) |
 | **license** | source-available, polyform noncommercial 1.0.0. not open source |
 | **code** | [github.com/DuskBotAI/duskbot](https://github.com/DuskBotAI/duskbot) |
 | **contact** | [hello@dusk.bot](mailto:hello@dusk.bot) |

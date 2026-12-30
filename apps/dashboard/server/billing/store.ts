@@ -4,6 +4,7 @@ import type { DesktopPlan, OrderInput } from "../clouds/types.ts";
 import { createJsonStore } from "./json-store.ts";
 import { validLedgerEntry } from "./ledger.ts";
 import type { LedgerEntry } from "./ledger.ts";
+import type { UseLook } from "./trial-use.ts";
 
 export interface PendingChange { cart: Cart; totalCents: number; lines: CartLine[]; products: { productId: string; addons: Array<{ addonId: string; quantity: number }> }; cloudId: string | null;
   /** when it was sent to the provider; absent on older rows */
@@ -41,11 +42,64 @@ export interface StoredCheckout {
   /** the free trial this checkout's page offered */
   trialDays?: number;
   /** the card its first payment used: `key` hashes network, last four, issuing country and expiry, so one card is one trial */
-  card?: { key: string; type: "credit" | "debit" | "prepaid" | null; country: string | null };
+  card?: { key: string; type: "credit" | "debit" | "prepaid" | null; country: string | null;
+    /** absent on older rows, whose card group is then not known */
+    network?: string | null };
   /** why its trial was ended before it ran: the card already had a trial on another account, or is prepaid */
   trialRefused?: TrialRefusal;
+  /** with `card_used`: refused for the card's kind, not for an earlier trial. Its own field, so a build that does not know it still reads the store */
+  trialCardRegion?: true;
+  /** with `card_used`: refused because most trials on this kind of card were just blocked */
+  trialCardGroup?: true;
+  /** its trial covers the small size only: moving to the largest one ends the trial and is paid */
+  trialSmall?: true;
+  /** its trial is a paid one: the charge today before tax, and the provider product it was opened with. that product is the cart's
+   *  plan, so it stays bound to it here whatever the environment says later */
+  trialFee?: { cents: number; productId: string };
+  /** the unpaid pages this one stands in for, when either is a paid trial's: one of them runs, never two */
+  replaces?: string[];
+  /** its page can't be paid at the provider any more */
+  pageClosed?: true;
+  /** the operator was told it was charged and never started */
+  unstartedTold?: true;
+  /** when it was first found paid beside a plan this person has, while its charge is looked for */
+  secondSince?: number;
   createdAt: number; openUntil: number; subscriptionId: string | null; amountCents: number; lines: CartLine[];
 }
+/** a keyed hash (trial-risk.ts trialKey) and when it is dropped */
+export interface TrialKey { k: string; until: number }
+/** what the trial rules keep of one account: hashes, never an address or a name, and what they decided. `signals` and `level`
+ *  are read loosely, so a newer build's words never stop an older one loading */
+export interface TrialCheck {
+  id: string; accountId: string; at: number; expiresAt: number; score: number; signals: string[]; level?: string; keys: TrialKey[];
+  /** its trial ran */
+  ranAt?: number;
+  /** its trial cloud was blocked for abuse */
+  blockedAt?: number;
+  /** the operator vouched for it */
+  allowedAt?: number;
+  /** the newest look at its running trial's machine (trial-use.ts): points, facts by name and one percentage */
+  use?: UseLook;
+  /** when the decision that stands was made; a later checkout that only repeats it does not move it */
+  heldAt?: number;
+  /** the facts of `signals` that were only recorded */
+  uncounted?: string[];
+  /** its last checkout came from the web with nobody ever seen on the account */
+  unseen?: true;
+  /** a browser of theirs asked not to be tracked, so nobody seen says nothing */
+  quiet?: true;
+  /** its last checkout was told there is no trial: it counts as one more account of its traits that was never blocked */
+  refusedAt?: number;
+  /** provider locks already answered, `cloudId:since` */
+  locks?: string[];
+}
+export interface TrialHold { since: number; score: number; signals: string[]; percent: number;
+  /** its owner had already turned renewal off */
+  cancelled?: true;
+  /** the operator heard of it */
+  told?: true }
+/** paused right now: a plan that ended since, or was bought, keeps its hold only as history */
+export const isPaused = (sub: Pick<StoredSubscription, "status" | "trialHold">) => sub.trialHold !== undefined && sub.status === "payment_problem";
 export const DUNNING_STEPS = ["first", "day_14", "final"] as const;
 export type DunningStep = (typeof DUNNING_STEPS)[number];
 /** `trial`: the charge that failed was a trial's first, so its cloud's data goes `fixBy`, 7 days after the trial's end */
@@ -68,6 +122,22 @@ export interface StoredSubscription {
   trialFlags?: TrialFlag[];
   /** its trial was ended before it ran, and why (its checkout's `trialRefused`) */
   trialRefused?: TrialRefusal;
+  /** with `card_used`: refused for the card's kind, not for an earlier trial. Its own field, so a build that does not know it still reads the store */
+  trialCardRegion?: true;
+  /** as on its checkout */
+  trialCardGroup?: true;
+  /** as on its checkout */
+  trialSmall?: true;
+  /** its free trial was paused for what its machine did (status payment_problem, with a trial's `paymentProblem`): nothing was
+   *  charged, the provider is told not to renew, and a new checkout or the operator's allow brings the cloud back */
+  trialHold?: TrialHold;
+  /** the operator lifted a pause at `at` and gave `lostMs` back; `pending` until the provider renews it again from the new date, or
+   *  proved that it can't */
+  trialResumed?: { at: number; lostMs: number; pending?: true };
+  /** its trial was paid for, for this much before tax: that is not a payment for the plan (paidFor) */
+  trialFeeCents?: number;
+  /** the provider started it before its trial's charge was seen: nothing runs until the payment comes, which plays this again */
+  feeWait?: { since: number; at: number; nextBillingAt: number | null; customerId: string | null; productId: string | null; addons: Array<{ addonId: string; quantity: number }>; lookedAt?: number };
   /** when the provider ended its subscription while the trial still ran: the plan runs here to the trial's end, then ends */
   providerEndedAt?: number;
   /** App Review's demo plan (POST /v1/billing/ops/review): never counted as revenue */
@@ -89,7 +159,11 @@ export interface StoredInvoice {
   currency: string; status: "paid" | "failed" | "refunded"; description: string; createdAt: number;
   /** as on StoredSubscription */
   mode?: BillingMode;
+  /** a paid trial's own charge: the money is real, but nobody became a customer by it */
+  trialFee?: true;
 }
+/** money paid for a plan. whoever asks whether somebody ever paid, or a plan was, asks this: a paid trial's charge is not it */
+export const paidFor = (row: Pick<StoredInvoice, "status" | "amountCents" | "trialFee">) => row.status !== "failed" && row.amountCents > 0 && !row.trialFee;
 export type BillingMode = "test" | "live";
 /** where a paying customer first came from, copied from analytics at their first payment so it outlives the raw events */
 export interface Attribution { source: string; channel: string; campaign: string | null; referrer: string | null; country: string | null; firstSeen: number | null }
@@ -108,6 +182,7 @@ export interface TeamLeave { id: string; cloudId: string; email: string; at: num
 export const WINBACK_SKIPS = ["resumed", "new_plan", "closed", "gone", "late"] as const;
 export interface StoredWinback { id: string; accountId: string; subscriptionId: string; cancelledAt: number; sentAt: number | null; skipped: (typeof WINBACK_SKIPS)[number] | null }
 export interface BillingState {
+  trialChecks?: TrialCheck[];
   teamInvites?: TeamInvite[];
   teamLeaves?: TeamLeave[];
   closures?: AccountClosure[];
@@ -116,7 +191,9 @@ export interface BillingState {
   providerCancels?: Array<{ id: string; completedAt: number | null; immediately?: true }>;
   /** a second subscription for a plan the account already has (a stale checkout page paid late, say): ended at the
    *  provider at once and every payment on it refunded */
-  duplicates?: Array<{ id: string; accountId: string; checkoutId: string; cancelledAt: number | null; payments: Array<{ id: string; refundedAt: number | null }> }>;
+  duplicates?: Array<{ id: string; accountId: string; checkoutId: string; cancelledAt: number | null; payments: Array<{ id: string; refundedAt: number | null }>;
+    /** the paid trial's charge the operator was told of */ feeTold?: string;
+    /** cancelled before its charge could be read: still looked for, to be refunded */ chargeOwed?: true }>;
   cloudActions?: CloudAction[];
   refunds?: Array<{ id: string; paymentId: string; amountCents: number; currency: string }>;
   customers: Array<{ accountId: string; email: string; providerCustomerId: string | null; attribution?: Attribution }>;
@@ -151,6 +228,7 @@ const line = shape({ kind: one("license", "members", "desktop", "discount"), lab
 const plan = shape({ kind: one("shared_s", "shared_m", "dedicated"), placement: one("pool", "dedicated"), spec: shape({ vcpu: int, ramGb: int, diskGb: int }), botComputers: nullable(int) });
 const change = shape({ cart, totalCents: int, lines: array(line), products: shape({ productId: str, addons: array(shape({ addonId: str, quantity: int })) }), cloudId: nullable(str), at: optional(int), newCycle: optional(bool), endsTrial: optional(bool), resizeNow: optional(bool) });
 const valid = shape({
+  trialChecks: optional(array(shape({ id: str, accountId: str, at: int, expiresAt: int, score: int, signals: array(str), level: optional(str), keys: array(shape({ k: str, until: int })), ranAt: optional(int), blockedAt: optional(int), allowedAt: optional(int), locks: optional(array(str)) }))),
   teamInvites: optional(array(shape({ id: str, licenseId: str, email: str, tokenHash: str, invitedBy: str, createdAt: int, expiresAt: int, status: one("pending", "accepted", "cancelled"), closedAt: nullable(int), refusedAt: nullable(int) }))),
   teamLeaves: optional(array(shape({ id: str, cloudId: str, email: str, at: int, doneAt: nullable(int), tries: int, nextAt: int }))),
   closures: optional(array(shape({ id: str, accountId: str, anonId: str, startedAt: int, completedAt: nullable(int), destroyDesktopsNow: bool, steps: array(str) }))),

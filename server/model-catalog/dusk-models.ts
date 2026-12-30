@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 
 import { writeFileAtomic } from "../atomic.ts";
 import type { ModelCatalog } from "../contracts.ts";
+import { parseVersionTriple, versionAtLeast } from "../drivers/acp/version-probe.ts";
 import { CATALOG_DISABLE_ENV } from "./catalog.ts";
 import bundledCatalog from "./dusk-models.json" with { type: "json" };
 
@@ -26,6 +27,8 @@ export interface CuratedModel {
   /** Offered even when the engine's own list leaves it out, e.g. an engine CLI older than the model. */
   add?: true;
   contextWindow?: number;
+  /** The engine CLI release the vendor names as the first for this model; an older one is offered it with an update notice. */
+  minVersion?: string;
 }
 
 export interface CuratedEngine {
@@ -82,7 +85,7 @@ export function parseDuskModels(raw: unknown): DuskModelsDocument | null {
     const seen = new Set<string>();
     for (const row of entry.models.slice(0, MAX_MODELS)) {
       if (!row || typeof row !== "object") continue;
-      const model = row as { id?: unknown; label?: unknown; add?: unknown; contextWindow?: unknown };
+      const model = row as { id?: unknown; label?: unknown; add?: unknown; contextWindow?: unknown; minVersion?: unknown };
       if (typeof model.id !== "string" || !MODEL_ID.test(model.id) || seen.has(model.id)) continue;
       if (typeof model.label !== "string" || !model.label.trim() || model.label.length > 80 || CONTROL.test(model.label)) continue;
       seen.add(model.id);
@@ -91,6 +94,7 @@ export function parseDuskModels(raw: unknown): DuskModelsDocument | null {
         label: model.label.trim(),
         ...(model.add === true ? { add: true as const } : {}),
         ...(Number.isSafeInteger(model.contextWindow) && (model.contextWindow as number) > 0 ? { contextWindow: model.contextWindow as number } : {}),
+        ...(typeof model.minVersion === "string" && RELEASE.test(model.minVersion) ? { minVersion: model.minVersion } : {}),
       });
     }
     engines[key] = {
@@ -146,12 +150,14 @@ export function curateModelCatalog(catalog: ModelCatalog, curated: CuratedEngine
     };
   });
   const listed = new Set(options.map((option) => option.id));
+  // A custom-access engine's picker lists only custom rows.
+  const custom = options.length > 0 && options.every((option) => option.custom) ? { custom: true } : {};
   curated.models.forEach((model, index) => {
     if (!additions || !model.add || listed.has(model.id) || refused.includes(model.id)) return;
     const next = curated.models.slice(index + 1).find((later) => listed.has(later.id));
     const firstCustom = options.findIndex((option) => option.custom);
     const at = next ? options.findIndex((option) => option.id === next.id) : firstCustom === -1 ? options.length : firstCustom;
-    options.splice(at, 0, { id: model.id, label: model.label, ...(model.contextWindow ? { contextWindow: model.contextWindow } : {}) });
+    options.splice(at, 0, { id: model.id, label: model.label, ...(model.contextWindow ? { contextWindow: model.contextWindow } : {}), ...custom });
     listed.add(model.id);
   });
   const fallback = curated.default && listed.has(curated.default) ? curated.default : options[0]?.id ?? "";
@@ -248,6 +254,20 @@ export class DuskModelCatalog {
     const out = curateModelCatalog(catalog, doc.engines[key], refused, additions);
     this.curatedMemo.set(catalog, { doc, key, refused: refusedKey, out });
     return out;
+  }
+
+  /** The newest engine release a model offered here names when the installed one is older, and the models that name it. */
+  newerThan(key: string, version: string | null | undefined, offered: ModelCatalog): { labels: string[]; needs: string } | null {
+    const installed = parseVersionTriple(version ?? "");
+    if (!installed) return null;
+    const ids = new Set(offered.options.map((option) => option.id));
+    const ahead = (this.get().engines[key]?.models ?? []).flatMap((model) => {
+      const floor = model.minVersion && ids.has(model.id) ? parseVersionTriple(model.minVersion) : null;
+      return floor && !versionAtLeast(installed, floor) ? [{ label: model.label, floor }] : [];
+    });
+    if (!ahead.length) return null;
+    const newest = ahead.reduce((top, { floor }) => versionAtLeast(floor, top) ? floor : top, ahead[0]!.floor);
+    return { labels: ahead.filter(({ floor }) => versionAtLeast(floor, newest)).map(({ label }) => label), needs: newest.join(".") };
   }
 
   /** Skipped while the last fetch is under `maxAgeMs` (DUSK_MODELS_REFRESH_MS) old, unless `force`; one at a time. Never throws. */

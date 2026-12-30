@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { formatDuration, type CallKind, type CallView } from "@/lib/tool-call-view";
 import { placeLabelKey, type Place } from "@/lib/place";
+import { isRepeatNotice } from "../../../shared/repeat-notice";
 import type { MessageAttachmentContext } from "../AttachmentPreview";
 import { PlaceIcon } from "../PlaceIcon";
 import { Collapse } from "./Collapse";
@@ -81,9 +82,9 @@ export function ToolCallRow({ view, source, clipped, place, liveTail, onCancel }
         {(view.kind === "fetch" || view.kind === "browser") && view.sources?.length === 1 ? <SiteIcon url={view.sources[0]!.url} /> : <KindIcon kind={view.kind} />}
         <span className="adv-main">
           {place && <PlaceIcon place={place} size={13} className="shrink-0 opacity-70" role="img" aria-label={t(placeLabelKey(place))} data-testid="tool-place" />}
-          <span className={cn("adv-verb", view.state === "running" && "adv-shimmer")}>{view.verb}</span>
+          <span className={cn("adv-verb", !view.target && "adv-verb-alone", view.state === "running" && "adv-shimmer")}>{view.verb}</span>
           {view.target && <span dir="auto" className={cn("adv-target", view.code && "adv-target-code")}>{view.target}</span>}
-          <StatusWord view={view} />
+          {!isRepeatNotice(view.name) && <StatusWord view={view} />}
         </span>
         {view.kind === "web" && view.sources?.length ? <span className="adv-stats"><SiteStack sources={view.sources} /></span> : <LineStats added={view.added} removed={view.removed} />}
         <span className="adv-duration">{formatDuration(view.ms) ?? ""}</span>

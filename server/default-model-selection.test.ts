@@ -76,7 +76,6 @@ describe("new bot default model selection", () => {
     { label: "unavailable provider", instances: [claude, { ...codex, snapshot: { state: "unavailable" as const } }] },
     { label: "signed-out provider", instances: [claude, { ...codex, snapshot: { state: "available" as const, authenticated: false } }] },
     { label: "disabled provider", instances: [claude, { ...codex, enabled: false }] },
-    { label: "removed model", instances: [claude, { ...codex, models: { default: "new-model", options: [] } }] },
   ])("returns setup for a saved $label without changing provider", ({ instances }) => {
     expect(selectDefaultModelSelection(instances, { instanceId: "codex", model: "selected-model" }))
       .toEqual({ instanceId: "", model: "" });
@@ -180,9 +179,15 @@ describe("new bot default: one ranking with the welcome, tested AIs first", () =
     // nothing else is ready, so a pick it no longer lists runs on the free model there is now
 expect(selectDefaultModelSelection([openCodeFree], { instanceId: "opencodeGo", model: "opencode/hy4-flash-free" }))
       .toEqual({ instanceId: "opencodeGo", model: "opencode/big-pickle" });
-    // any other AI with a model that vanished still sends the person to setup, never to another model
+  });
+
+  it("runs new bots on the same AI's own default when the saved model left its list, never on another AI", () => {
     expect(selectDefaultModelSelection([openCodeFree, claude], { instanceId: "claude", model: "claude-gone" }))
-      .toEqual({ instanceId: "", model: "" });
+      .toEqual({ instanceId: "claude", model: claude.models.default });
+    const noDefault = { ...claude, models: { default: "", options: claude.models.options } };
+    expect(selectDefaultModelSelection([openCodeFree, noDefault], { instanceId: "claude", model: "claude-gone" })).toEqual({ instanceId: "", model: "" });
+    const signedOut = { ...claude, snapshot: { ...claude.snapshot, authenticated: false } };
+    expect(selectDefaultModelSelection([openCodeFree, signedOut], { instanceId: "claude", model: "claude-gone" })).toEqual({ instanceId: "", model: "" });
   });
 
   it("keeps the free model while an added server only has a key saved, and gives way once it answers", () => {

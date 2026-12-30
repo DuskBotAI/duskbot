@@ -202,14 +202,14 @@ describe("choosing a source", () => {
 });
 
 describe("refresh", () => {
-  it("does not fetch while the cache is under 24 hours old", async () => {
+  it("does not fetch while the cache is under an hour old", async () => {
     const { store, dataDir, fetch } = harness();
-    writeCache(dataDir, doc(rawCatalog("cached", "c1"), NOW - 23 * HOUR));
+    writeCache(dataDir, doc(rawCatalog("cached", "c1"), NOW - 0.9 * HOUR));
     await expect(store.refresh()).resolves.toBe("fresh");
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("fetches once the cache is over 24 hours old, or when forced", async () => {
+  it("fetches once the cache is over an hour old, or when forced", async () => {
     const stale = harness();
     writeCache(stale.dataDir, doc(rawCatalog("cached", "c1"), NOW - 25 * HOUR));
     await stale.store.refresh();

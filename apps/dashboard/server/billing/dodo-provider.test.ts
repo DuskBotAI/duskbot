@@ -24,6 +24,11 @@ const provider = () => createDodoProvider({ apiKey, webhookSecret: "whsec_Zml4dH
 const input = { checkoutId: "chk_1", accountId: "a1", email: "owner@example.com", customerId: null, cart: [{ productId: "solo", quantity: 1, addons: [{ addonId: "desktop", quantity: 1 }] }], returnUrl: "https://dashboard.test/billing" };
 
 describe("dodo HTTP provider fixture", () => {
+  it("lists one subscription's payments, and never reads a broken answer as none", async () => {
+    const dodo = createDodoProvider({ apiKey, webhookSecret: "whsec_AA==", mode: "test", baseUrl });
+    reply = { items: [{ payment_id: "pay_1" }] }; expect(await dodo.paymentsOf!("sub/1")).toEqual([{ payment_id: "pay_1" }]); expect(requests.at(-1)!.url).toBe("/payments?subscription_id=sub%2F1&page_size=50");
+    reply = {}; await expect(dodo.paymentsOf!("sub_1")).rejects.toThrow();
+  });
   it("puts a one-use retention discount on a live subscription's next renewals without billing now", async () => {
     reply = { code: "KEEP1234", discount_id: "dsc_1" };
     expect(await provider().applyDiscount({ subscriptionId: "sub/1", productId: "desk", addons: [{ addonId: "cpu", quantity: 2 }], percent: 30, cycles: 3, accountId: "a1" })).toEqual({ code: "KEEP1234" });

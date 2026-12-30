@@ -23,6 +23,8 @@ import { writeFileAtomic } from "../atomic.ts";
 import { DATA_DIR } from "../config.ts";
 import { antigravityRuntimesRoot } from "../engine-roots.ts";
 import { augmentedPath } from "../env-path.ts";
+import { guardsPrograms } from "../host-programs.ts";
+import { execCli } from "../procs.ts";
 import { InstallFailure, installFailureReason } from "../install-failure.ts";
 import { downloadMeter, type ProgressSink } from "../install-progress.ts";
 import {
@@ -250,12 +252,10 @@ const probeVersion: AntigravityVersionProbe = async (executablePath, env) => {
   const running = new Promise<string | null>((resolveProbe) => {
     // Node throws from spawn itself, not through the callback, for some failures (a file Windows cannot run as a program)
     try {
-      execFile(executablePath, ["--version"], {
-        env: { ...env, AGY_CLI_DISABLE_AUTO_UPDATE: "1" },
-        timeout: VERSION_PROBE_MS,
-        windowsHide: true,
-        maxBuffer: 64 * 1024,
-      }, (error, stdout) => resolveProbe(error ? null : parseAntigravityVersion(String(stdout))));
+      const options = { env: { ...env, AGY_CLI_DISABLE_AUTO_UPDATE: "1" }, timeout: VERSION_PROBE_MS, maxBuffer: 64 * 1024 };
+      const read = (error: Error | null, stdout: unknown) => resolveProbe(error ? null : parseAntigravityVersion(String(stdout)));
+      if (guardsPrograms()) execCli(executablePath, ["--version"], options, read);
+      else execFile(executablePath, ["--version"], { ...options, windowsHide: true }, read);
     } catch {
       resolveProbe(null);
     }

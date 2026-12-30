@@ -74,6 +74,8 @@ export interface OpsOptions {
   fixture?: () => OpsAnswer;
   /** the host sampler reads this box; off in tests */
   host?: boolean;
+  /** the model list job (model-feed/index.ts); null where it does not run */
+  modelFeed?: () => { bad: boolean; value: string; detail: string; at: number | null } | null;
   /** this service's sends per mail provider against its caps (auth/mail-router.ts); null with console mail */
   mailUsage?: (() => Promise<MailUsage>) | null;
 }
@@ -565,6 +567,8 @@ export function createOps(options: OpsOptions) {
     for (const p of (probes?.data as ProbeResult[] | null) ?? []) add(`probe-${p.id}`, p.group, p.name, p.ok ? (p.latencyMs ?? 0) > 2000 ? "watch" : "ok" : "bad", p.ok ? "up" : p.status ? `http ${p.status}` : "no answer", p.url, probes!.at, p.latencyMs);
     const errors = options.errors.counts();
     add("errors", "services", "server errors", levelOf(errors.service.hour, 1, 20), `${errors.service.hour} in the last hour`, `${errors.service.day} today, ${errors.page.day} page errors today`, snap.time);
+    const feed = options.modelFeed?.();
+    if (feed) add("model-feed", "services", "model list", feed.bad ? "bad" : "ok", feed.value, feed.detail, feed.at);
     if (spend.composio?.queue) add("broker-queue", "services", "app event queue", levelOf(spend.composio.queue.events, 1000, 10_000), `${spend.composio.queue.events} waiting`, null, snap.latest.get("composio")?.at ?? null);
     const mongo = snap.latest.get("mongo");
     if (mongo) {

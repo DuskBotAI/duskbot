@@ -37,7 +37,7 @@ export function detailsOf(data: Record<string, unknown>): ProviderDetails {
     settlementCurrency: softText(data.settlement_currency, 3), country: country && /^[A-Za-z]{2}$/.test(country) ? country.toUpperCase() : null,
     errorCode: softText(data.error_code), reason: softText(data.reason) ?? softText(data.cancellation_reason),
     recurringCents: softInt(data.recurring_pre_tax_amount), interval: interval && Number(data.payment_frequency_count ?? 1) === 1 ? interval : null, cancelledAt: softDate(data.cancelled_at),
-    card: cardOf(data) };
+    card: cardOf(data), payerName: softText(softRecord(data.customer).name, 120) };
 }
 const CARD_TYPES = new Set(["credit", "debit", "prepaid"]);
 function cardOf(data: Record<string, unknown>): ProviderCard | null {

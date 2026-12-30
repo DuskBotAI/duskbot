@@ -1005,6 +1005,18 @@ describe("free trial", () => {
       expect(paid.checkout.trialDays).toBeUndefined(); expect(paid.sub).toMatchObject({ status: "active" }); expect(paid.sub.trialEndsAt).toBeUndefined();
       expect(store.state.subscriptions.find(row => row.accountId === stranger.id)).toMatchObject({ status: "active", trialEndsAt: expect.any(Number) });
     });
+    it("a UnionPay card issued in China runs no trial, nothing is charged, and the same card then buys the plan normally; UnionPay from elsewhere keeps its trial", async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      provider.card = { ...visa, network: "UnionPay", type: "debit", country: "CN" };
+      const { checkout, sub } = await buy(desktopOnly());
+      expect(checkout).toMatchObject({ trialRefused: "card_used", trialCardRegion: true }); expect(sub.status).toBe("ended");
+      expect(store.state.invoices.filter(row => row.amountCents > 0)).toEqual([]);
+      expect(service.trialRefusal(owner)).toBe("card_region"); expect(service.trialDays(owner)).toBeNull();
+      const paid = await buy(desktopOnly());
+      expect(paid.checkout.trialDays).toBeUndefined(); expect(paid.checkout.trialRefused).toBeUndefined(); expect(paid.sub).toMatchObject({ status: "active" });
+      provider.card = { ...visa, network: "unionpay", type: "debit", country: "SG" };
+      expect((await buy(desktopOnly(), stranger)).sub).toMatchObject({ status: "active", trialEndsAt: time + 3 * day });
+    });
     it("the same last four on another card (another expiry) is another card", async () => {
       provider.card = visa; await buy(desktopOnly(), stranger);
       provider.card = { ...visa, expYear: "2031" };
@@ -1503,6 +1515,17 @@ describe("payment problems", () => {
     expect(sub.status).toBe("payment_problem");
   });
 
+  it.each([["month", 2], ["month", 26], ["year", 26]] as const)("a %sly plan without a trial: a renewed as it starts, %s hours past its end, is no new period; on time and early ones are", async (interval, hours) => {
+    let n = 0;
+    for (const early of [0, 30, 60, 120]) {
+      const { sub } = await buy(preset(1, interval)), start = sub.currentPeriodStart!, end = sub.currentPeriodEnd!, renewals = () => (store.state.ledger ?? []).filter(row => row.subscriptionId === sub.id && row.type === "subscription.renewed").length;
+      const say = (next: number) => deliver([signed("subscription.renewed", { subscription_id: sub.providerSubscriptionId, customer: { customer_id: provider.subscriptions.get(sub.providerSubscriptionId!)!.customerId }, metadata: { checkoutId: sub.checkoutId, accountId: sub.accountId }, status: "active", cancel_at_next_billing_date: false, addons: [], product_id: provider.subscriptions.get(sub.providerSubscriptionId!)!.input.cart[0].productId, next_billing_date: new Date(next).toISOString() }, `renewed_${n++}`)]);
+      say(end + hours * 3_600_000); expect(sub).toMatchObject({ status: "active", currentPeriodStart: start, currentPeriodEnd: end + hours * 3_600_000 }); expect(renewals()).toBe(0);
+      time = end + hours * 3_600_000 - early * 60_000; const next = new Date(time); if (interval === "year") next.setUTCFullYear(next.getUTCFullYear() + 1); else next.setUTCMonth(next.getUTCMonth() + 1);
+      say(next.getTime()); say(next.getTime()); expect(sub).toMatchObject({ currentPeriodStart: end + hours * 3_600_000, currentPeriodEnd: next.getTime() }); expect(renewals()).toBe(1);
+      sub.status = "ended"; time += day;
+    }
+  });
   it("a card fixed in time keeps everything: one thank-you, the clock cleared, the cloud kept", async () => {
     const { sub } = await buy(); time += day;
     deliver(provider.fail(sub.providerSubscriptionId!)); const notices = withNotices();

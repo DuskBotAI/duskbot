@@ -6,7 +6,8 @@ import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
-export const HEAP_MB = 4096;
+// the referenced projects alone take about 3.7 GB, so 4 GB ran out by chance on CI
+export const HEAP_MB = 6144;
 /** The two passes `pnpm typecheck` has always meant: the referenced projects, then the server's own. */
 export const STEPS = [["-b"], ["-p", "server/tsconfig.json"]];
 

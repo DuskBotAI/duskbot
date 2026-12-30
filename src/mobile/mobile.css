@@ -144,7 +144,7 @@ html[data-mobile-app] [data-selectable] :is(button, [role="button"]) { -webkit-u
   @media (pointer: coarse) {
     .dusk-mobile :where(button, a[href], [role="button"], [role="switch"]):not([class*="after:"]) { position: relative; }
     .dusk-mobile :where(button, a[href], [role="button"], [role="switch"]):not([class*="after:"])::after {
-      content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%);
+      content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%;
     }
   }
 }

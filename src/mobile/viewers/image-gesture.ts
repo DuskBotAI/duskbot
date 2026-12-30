@@ -49,12 +49,13 @@ export function dragAxis(dx: number, dy: number, pages: number): "page" | "dismi
   return pages > 1 && Math.abs(dx) > Math.abs(dy) ? "page" : "dismiss";
 }
 
-/** A swipe turns the page when it travelled a quarter of the width or was flicked. */
+/** A swipe turns the page when it travelled a quarter of the width or was flicked the way it went; a flick back stays. */
 export function pageStep(dx: number, vx: number, width: number): -1 | 0 | 1 {
   if (Math.abs(dx) < 12) return 0;
-  if (dx < -width * 0.25 || vx < -500) return 1;
-  if (dx > width * 0.25 || vx > 500) return -1;
-  return 0;
+  const flicked = Math.abs(vx) > 500;
+  if (flicked && Math.sign(vx) !== Math.sign(dx)) return 0;
+  if (!flicked && Math.abs(dx) <= width * 0.25) return 0;
+  return dx < 0 ? 1 : -1;
 }
 
 /** A pull away from the picture closes it past 120pt or with a flick that way. */

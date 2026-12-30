@@ -31,18 +31,20 @@ export function PhoneChatMenu({ bot }: { bot: Bot }) {
     void platform.share!({ title: bot.name, text: formatTranscriptMarkdown({ title: bot.name, messages: visibleMessages(thread), botName: bot.name, isGroup: false }) });
   } : null;
   return (
-    <SidebarPopoverMenu
-      items={phoneChatItems(items, share)}
-      ariaLabel={t("mobile.chat.more")}
-      placement="below"
-      align="end"
-      triggerClassName="pointer-events-auto rounded-full"
-      triggerTitle={t("mobile.chat.more")}
-      renderTrigger={() => (
-        <span data-phone-chat-more="" className="mobile-press m-glass relative inline-flex size-11 items-center justify-center rounded-full text-ink">
-          <MoreHorizontal size={20} strokeWidth={1.8} />
-        </span>
-      )}
-    />
+    <div className="contents pointer-events-auto">
+      <SidebarPopoverMenu
+        items={phoneChatItems(items, share)}
+        ariaLabel={t("mobile.chat.more")}
+        placement="below"
+        align="end"
+        triggerClassName="rounded-full"
+        triggerTitle={t("mobile.chat.more")}
+        renderTrigger={() => (
+          <span data-phone-chat-more="" className="mobile-press m-glass relative inline-flex size-11 items-center justify-center rounded-full text-ink">
+            <MoreHorizontal size={20} strokeWidth={1.8} />
+          </span>
+        )}
+      />
+    </div>
   );
 }

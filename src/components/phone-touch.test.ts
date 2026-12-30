@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 const here = dirname(fileURLToPath(import.meta.url));
 const styles = readFileSync(join(here, "..", "styles.css"), "utf8");
 const chat = readFileSync(join(here, "chat.css"), "utf8");
+const mobile = readFileSync(join(here, "..", "mobile", "mobile.css"), "utf8");
 
 describe("on a touch screen", () => {
   it("every small chat and composer control takes a 44px press around it without changing its look", () => {
@@ -16,6 +17,15 @@ describe("on a touch screen", () => {
     }
     expect(rule![2]).toMatch(/width: max\(100%, 44px\);\s*height: max\(100%, 44px\);/);
     expect(styles).toMatch(/@layer base \{\s*@media \(hover: none\), \(pointer: coarse\) \{\s*:is\([^{]*\) \{\s*position: relative;/);
+  });
+
+  it("the phone's own 44px press centres the way the shared one does, so a control under both is centred once", () => {
+    const shared = /button\)::after \{([^}]*height: max\(100%, 44px\);[^}]*)\}/.exec(styles)?.[1];
+    const phone = /::after \{([^}]*height: max\(100%, 44px\);[^}]*)\}/.exec(mobile)?.[1];
+    for (const rule of [shared, phone]) {
+      expect(rule).toContain("translate: -50% -50%;");
+      expect(rule).not.toContain("transform:");
+    }
   });
 
   it("the timestamp waiting past a row's edge is clipped by the row, so the chat never scrolls sideways", () => {

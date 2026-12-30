@@ -55,14 +55,14 @@ export function releasePressed() {
 }
 
 type Entry =
-  | { kind: "bot"; id: string; bot: Bot; at: number; preview: string; unread: boolean }
-  | { kind: "group"; id: string; group: Group; members: Bot[]; at: number; preview: string; unread: boolean };
+  | { kind: "bot"; id: string; bot: Bot; at: number; preview: string; unread: boolean; waiting: boolean }
+  | { kind: "group"; id: string; group: Group; members: Bot[]; at: number; preview: string; unread: boolean; waiting: boolean };
 type BotEntry = Extract<Entry, { kind: "bot" }>;
 
 /** Nothing the row shows differs: its memoised row can keep last render's output (a reply streaming into one chat
  * rebuilds the store's lists, and every row with them). */
 function sameEntry(a: Entry, b: Entry): boolean {
-  if (a.kind !== b.kind || a.id !== b.id || a.at !== b.at || a.preview !== b.preview || a.unread !== b.unread) return false;
+  if (a.kind !== b.kind || a.id !== b.id || a.at !== b.at || a.preview !== b.preview || a.unread !== b.unread || a.waiting !== b.waiting) return false;
   if (a.kind === "bot") return a.bot === (b as BotEntry).bot;
   const other = b as Extract<Entry, { kind: "group" }>;
   return a.group === other.group && a.members.length === other.members.length && a.members.every((member, i) => member === other.members[i]);
@@ -151,10 +151,11 @@ export function HomeScreen({ onOpenChat, onOpenSheet, activeId = null }: { onOpe
     const topIds = new Set(top.map((bot) => bot.id));
     const visible = state.bots.filter((bot) => !bot.hidden && !topIds.has(bot.id) && (parts.unsectionedBots.includes(bot) || parts.sectionedBots.includes(bot) || parts.sectionChiefs.includes(bot)));
     const rows: Entry[] = [
-      ...visible.map((bot): Entry => ({ kind: "bot", id: bot.id, bot, at: lastAt(bot), preview: botPreview(bot, sidebarPreviewMessages(bot), state.instances), unread: botShowsUnread(bot) })),
+      ...visible.map((bot): Entry => botEntry(bot, state.instances)),
       ...state.groups.map((group): Entry => {
         const members = state.bots.filter((bot) => group.memberIds.includes(bot.id));
-        return { kind: "group", id: group.id, group, members, at: lastAt(group), preview: groupPreview(group, state.bots, state.instances), unread: Boolean(group.unread) };
+        const waiting = groupWaitsOnPerson(group);
+        return { kind: "group", id: group.id, group, members, at: lastAt(group), preview: waiting ? t("sidebar.preview.waiting") : groupPreview(group, state.bots, state.instances), unread: Boolean(group.unread), waiting };
       }),
     ];
     // bots keep the saved order the desktop's sidebar uses; group chats, which have none, follow by their newest message
@@ -300,7 +301,10 @@ export function HomeScreen({ onOpenChat, onOpenSheet, activeId = null }: { onOpe
                           className="flex min-h-11 w-full items-center gap-1.5 px-5 pt-2 text-left text-[15px] text-ink-secondary">
                           <span className="min-w-0 truncate">{folder.name}</span>
                           <ChevronDown aria-hidden size={14} className={cn("shrink-0 transition-transform duration-150 ease-[ease] motion-reduce:transition-none", !open && "-rotate-90")} />
-                          {!open && folder.unread > 0 && <span className="ms-auto rounded-full bg-ink px-2 text-[12px] leading-5 text-app">{t("mobile.home.folderUnread", { count: folder.unread })}</span>}
+                          {!open && <span className="ms-auto flex shrink-0 items-center gap-2">
+                            {folder.entries.some((entry) => entry.waiting) && <span role="img" data-waiting="" aria-label={t("sidebar.preview.waiting")} className="size-2.5 rounded-full bg-warning" />}
+                            {folder.unread > 0 && <span className="rounded-full bg-ink px-2 text-[12px] leading-5 text-app">{t("mobile.home.folderUnread", { count: folder.unread })}</span>}
+                          </span>}
                         </button>
                         )}
                         {open && (
@@ -371,7 +375,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet, activeId = null }: { onOpe
         open={Boolean(menu)}
         anchor={menu?.rect ?? null}
         label={menu ? t("sidebar.bot.actions", { name: menu.entry.kind === "bot" ? menu.entry.bot.name : menu.entry.group.name }) : ""}
-        preview={menu ? (menu.pinnedTile && menu.entry.kind === "bot" ? <PinnedTileFace bot={menu.entry.bot} /> : <RowFace entry={menu.entry} />) : null}
+        preview={menu ? (menu.pinnedTile && menu.entry.kind === "bot" ? <PinnedTileFace entry={menu.entry} /> : <RowFace entry={menu.entry} />) : null}
         actions={menu ? actionsFor(menu.entry) : []}
         source={menu?.source}
         onClose={() => setMenu(null)}
@@ -394,7 +398,11 @@ function heldChatMenu(entry: Entry, actions: ContextAction[]): HeldMenu {
 }
 
 function botEntry(bot: Bot, instances: ReturnType<typeof useStore>["state"]["instances"]): BotEntry {
-  return { kind: "bot", id: bot.id, bot, at: lastAt(bot), preview: botPreview(bot, sidebarPreviewMessages(bot), instances), unread: botShowsUnread(bot) };
+  return { kind: "bot", id: bot.id, bot, at: lastAt(bot), preview: botPreview(bot, sidebarPreviewMessages(bot), instances), unread: botShowsUnread(bot), waiting: bot.activity === "waiting-on-you" };
+}
+
+function groupWaitsOnPerson(group: Group): boolean {
+  return Boolean(group.tasks?.some((task) => task.activity === "waiting-on-you"));
 }
 
 function RefreshMark({ bot, progress, refreshing }: { bot?: Bot; progress: MotionValue<number>; refreshing: boolean }) {
@@ -414,14 +422,14 @@ const PinnedTile = memo(function PinnedTile({ entry, onOpen, onMenu, native }: {
   const bot = entry.bot;
   useLongPress(ref, (rect) => onMenu(entry, rect, ref.current, true), true, native?.(entry));
   return (
-    <button ref={ref} type="button" onClick={(event) => { holdPressed(event.currentTarget); onOpen(bot.id); }} className="mobile-press flex w-[84px] shrink-0 flex-col items-center gap-1.5 rounded-[20px] py-1" aria-label={botShowsUnread(bot) ? t("mobile.home.unreadChat", { name: bot.name }) : bot.name}>
-      <PinnedTileFace bot={bot} />
+    <button ref={ref} type="button" onClick={(event) => { holdPressed(event.currentTarget); onOpen(bot.id); }} className="mobile-press flex w-[84px] shrink-0 flex-col items-center gap-1.5 rounded-[20px] py-1" aria-label={[entry.unread ? t("mobile.home.unreadChat", { name: bot.name }) : bot.name, entry.waiting ? t("sidebar.preview.waiting") : ""].filter(Boolean).join(", ")}>
+      <PinnedTileFace entry={entry} />
     </button>
   );
 });
 
-function PinnedTileFace({ bot }: { bot: Bot }) {
-  const unread = botShowsUnread(bot);
+function PinnedTileFace({ entry }: { entry: BotEntry }) {
+  const { bot, unread, waiting } = entry;
   return (
     <span className="flex w-[84px] flex-col items-center gap-1.5 py-1">
       <span className="relative">
@@ -431,17 +439,20 @@ function PinnedTileFace({ bot }: { bot: Bot }) {
             <Star size={12} fill="currentColor" strokeWidth={0} />
           </span>
         )}
-        {unread && <span aria-hidden className="absolute right-0.5 top-0.5 size-3 rounded-full bg-ink ring-[3px] ring-app" />}
+        {waiting ? <span aria-hidden data-waiting="" className="absolute right-0 top-0 flex size-4 items-center justify-center rounded-full bg-warning text-[11px] font-black leading-none text-panel ring-[3px] ring-app">!</span>
+          : unread && <span aria-hidden className="absolute right-0.5 top-0.5 size-3 rounded-full bg-ink ring-[3px] ring-app" />}
       </span>
       <span className={cn("line-clamp-2 w-full break-words text-center text-[13px] leading-4", unread ? "font-semibold text-ink" : "font-medium text-ink-secondary")}>{bot.name}</span>
     </span>
   );
 }
 
-/** An unread chat's row says so to a screen reader, and still reads its time and newest line as a read row does. */
-export function unreadRowLabel(name: string, entry: Pick<Entry, "unread" | "at" | "preview">): string | undefined {
-  if (!entry.unread) return undefined;
-  return [t("mobile.home.unreadChat", { name }), entry.at > 0 ? listTime(entry.at) : "", entry.preview.trim()].filter(Boolean).join(", ");
+/** An unread or waiting chat's row says so to a screen reader, and still reads its time and newest line as any row does. */
+export function homeRowLabel(name: string, entry: Pick<Entry, "unread" | "waiting" | "at" | "preview">): string | undefined {
+  if (!entry.unread && !entry.waiting) return undefined;
+  const chat = entry.unread ? t("mobile.home.unreadChat", { name }) : name;
+  if (entry.waiting) return [chat, t("sidebar.preview.waiting"), entry.at > 0 ? listTime(entry.at) : ""].filter(Boolean).join(", ");
+  return [chat, entry.at > 0 ? listTime(entry.at) : "", entry.preview.trim()].filter(Boolean).join(", ");
 }
 
 const HomeRow = memo(function HomeRow({ entry, onOpen, onMenu, native, reordering = false, active = false }: { entry: Entry; onOpen: (id: string) => void; onMenu: (entry: Entry, rect: DOMRect, source: HTMLElement | null) => void; native?: (entry: Entry) => NativePress; reordering?: boolean; active?: boolean }) {
@@ -461,7 +472,7 @@ const HomeRow = memo(function HomeRow({ entry, onOpen, onMenu, native, reorderin
       ref={ref}
       type="button"
       onClick={(event) => { holdPressed(event.currentTarget); onOpen(entry.id); }}
-      aria-label={unreadRowLabel(name, entry)}
+      aria-label={homeRowLabel(name, entry)}
       aria-current={active ? "page" : undefined}
       className="mobile-row block w-full rounded-[18px] text-left"
     >
@@ -483,11 +494,11 @@ function RowFace({ entry }: { entry: Entry }) {
         <span className="flex items-baseline gap-2">
           <span className={cn("min-w-0 flex-1 truncate text-[17px] leading-[22px] text-ink", entry.unread ? "font-semibold" : "font-normal")}>{name}</span>
           {entry.at > 0 && <span className={cn("shrink-0 text-[13px] tabular-nums leading-[22px]", entry.unread ? "font-semibold text-ink" : "text-ink-tertiary")}>{listTime(entry.at)}</span>}
-          {entry.unread && <span aria-hidden className="size-2.5 shrink-0 self-center rounded-full bg-ink" />}
+          {(entry.waiting || entry.unread) && <span aria-hidden data-waiting={entry.waiting ? "" : undefined} className={cn("size-2.5 shrink-0 self-center rounded-full", entry.waiting ? "bg-warning" : "bg-ink")} />}
         </span>
         <span className="mt-0.5 flex items-center gap-2">
-          <span className={cn("min-w-0 flex-1 truncate text-[15px] leading-5", entry.unread ? "text-ink" : "text-ink-secondary")}>
-            {entry.kind === "bot" && working && !entry.bot.waitingForTeammates && entry.bot.activity !== "waiting-on-you"
+          <span dir="auto" className={cn("min-w-0 flex-1 truncate text-[15px] leading-5", entry.unread || entry.waiting ? "text-ink" : "text-ink-secondary")}>
+            {entry.kind === "bot" && working && !entry.bot.waitingForTeammates && !entry.waiting
               ? <SidebarWorkingWord bot={entry.bot} last={lastPreviewable(sidebarPreviewMessages(entry.bot))} />
               : entry.preview || " "}
           </span>

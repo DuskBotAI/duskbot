@@ -341,7 +341,7 @@ export function withDirect(relay: RelayChannel, { channel, key, guard, Peer = pe
     return new Promise<Response>((resolve, reject) => {
       let controller: ReadableStreamDefaultController<Uint8Array>;
       // reached: the request's first frame went into the channel; before that the server cannot have seen it
-      let headed = false, finished = false, empty = false, reached = false, got = 0;
+      let headed = false, finished = false, empty = false, reached = false, streaming = false, got = 0;
       let timer: ReturnType<typeof setTimeout> | undefined;
       const cleanup = () => { finished = true; clearTimeout(timer); entries.delete(r); signal?.removeEventListener("abort", onAbort); };
       const fail = (error: unknown) => { if (finished) return; cleanup(); controller.error(error); reject(error); };
@@ -351,6 +351,7 @@ export function withDirect(relay: RelayChannel, { channel, key, guard, Peer = pe
        * is lost, a send with its sendId too): over the relay */
       const again = (why: unknown, lostLink = false) => {
         if (finished) return;
+        if (streaming && lostLink && link.state() !== "closed") { fail(new StreamMovedError()); return; }
         if (headed || (reached && !idempotent && !(lostLink && resendable))) { fail(why); return; }
         cleanup();
         controller.error(why);
@@ -386,6 +387,7 @@ export function withDirect(relay: RelayChannel, { channel, key, guard, Peer = pe
             try {
               empty = method === "HEAD" || [204, 205, 304].includes(frame.status ?? 0);
               const response = new Response(empty ? null : stream, { status: frame.status, headers: frame.headers });
+              streaming = method === "GET" && /text\/event-stream/i.test(response.headers.get("content-type") ?? "");
               headed = true;
               clearTimeout(timer);
               resolve(response);

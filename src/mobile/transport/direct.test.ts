@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { DirectRefusedError, resendableSend, withDirect } from "./direct";
 import type { DirectConn } from "./direct-rtc";
 import { frameGuard, type RelayChannel, type RelayFrame } from "./relay";
+import { BearerEventSource, relayFetch, RESUME_MS } from "./transport";
 
 const agentPath = "../../../apps/link-service/agent.mjs";
 const agent = await import(agentPath);
@@ -29,15 +30,18 @@ afterEach(async () => {
 
 /** the dusk bot server behind the agent: /slow answers after 2 s */
 async function app() {
-  const seen: Array<{ method: string; url: string; body: number }> = [];
+  const seen: Array<{ method: string; url: string; body: number; lastEventId?: string }> = [];
   server = createServer((req, res) => {
     let body = 0;
     req.on("data", (chunk: Buffer) => { body += chunk.length; });
     req.on("end", () => {
-      seen.push({ method: req.method!, url: req.url!, body });
+      const lastEventId = req.headers["last-event-id"];
+      seen.push({ method: req.method!, url: req.url!, body, ...(typeof lastEventId === "string" ? { lastEventId } : {}) });
       const answer = () => {
         if (req.url === "/big") { res.writeHead(200, { "content-type": "application/octet-stream" }); res.end(big); return; }
         if (req.url === "/events-direct") { res.writeHead(200, { "content-type": "text/event-stream" }); res.write("data: direct\n\n"); return; }
+        if (req.url === "/events-numbered") { res.writeHead(200, { "content-type": "text/event-stream" }); res.write("id: s:4\ndata: one\n\nid: s:5\ndata: half"); return; }
+        if (req.url === "/partial") { res.writeHead(200, { "content-type": "text/plain" }); res.write("part"); return; }
         res.writeHead(200, { "content-type": "text/plain" });
         res.end(`direct ${req.method} ${req.url} ${body}`);
       };
@@ -178,6 +182,125 @@ describe("the phone's direct link", () => {
     expect(await (await phone.request("GET", "/during")).text()).toBe("relay GET /during");
     await new Promise((resolve) => setTimeout(resolve, 3000));
     expect(connect).toHaveBeenCalledTimes(1);
+  });
+
+  describe("cut after the answer began", () => {
+    const text = (value: string) => new TextEncoder().encode(value);
+    async function cuttable(relay = fakeRelay()) {
+      const { seen, port } = await app();
+      let current: ReturnType<typeof pipe> | null = null;
+      const connect = vi.fn(async () => {
+        if (current) throw new Error("no direct path");
+        return (current = pipe(port)).conn;
+      });
+      const phone = linked(relay, connect);
+      await until(() => phone.direct!.ready());
+      return { seen, relay, phone, cut: () => current!.cut() };
+    }
+    function listen(phone: RelayChannel) {
+      const source = new BearerEventSource("/events-numbered", undefined, { url: "https://mobile-relay.invalid/events-numbered", token: "t", fetch: relayFetch(phone, "t") });
+      cleanups.push(() => source.close());
+      const open = vi.fn(), error = vi.fn(), heard: string[] = [];
+      source.onopen = open;
+      source.onerror = error;
+      source.onmessage = (event) => heard.push(event.data);
+      return { source, open, error, heard };
+    }
+    const resumedFrom = (relay: ReturnType<typeof fakeRelay>) => relay.request.mock.calls.map(([, , headers]) => new Headers(headers).get("last-event-id"));
+
+    it("an event stream opens again over the relay from its last whole event, with no error or second open", async () => {
+      const { seen, relay, phone, cut } = await cuttable();
+      relay.request.mockImplementation(async () => new Response(new ReadableStream({ start(controller) { controller.enqueue(text("id: s:5\ndata: two\n\n")); } }), { headers: { "content-type": "text/event-stream" } }));
+      const { source, open, error, heard } = listen(phone);
+      await until(() => heard.length === 1);
+      cut();
+      await until(() => heard.length === 2 || error.mock.calls.length > 0);
+      expect(error).not.toHaveBeenCalled();
+      expect(heard).toEqual(["one", "two"]);
+      expect(open).toHaveBeenCalledOnce();
+      expect(source.readyState).toBe(source.OPEN);
+      expect(resumedFrom(relay)).toEqual(["s:4"]);
+      expect(seen).toHaveLength(1);
+    });
+
+    it("an event stream with no way left shows as lost after one try", async () => {
+      const { relay, phone, cut } = await cuttable();
+      relay.request.mockRejectedValue(new Error("offline"));
+      const { source, error, heard } = listen(phone);
+      await until(() => heard.length === 1);
+      cut();
+      await until(() => error.mock.calls.length > 0);
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      expect(error).toHaveBeenCalledOnce();
+      expect(source.readyState).toBe(source.CLOSED);
+      expect(resumedFrom(relay)).toEqual(["s:4"]);
+    });
+
+    it("an event stream whose relay never answers shows as lost once RESUME_MS is over", async () => {
+      const { relay, phone, cut } = await cuttable();
+      relay.request.mockImplementation((_method, _path, _headers, _body, signal) => new Promise((_resolve, reject) => signal?.addEventListener("abort", () => reject(signal.reason), { once: true })));
+      const { error, heard } = listen(phone);
+      await until(() => heard.length === 1);
+      cut();
+      await until(() => error.mock.calls.length > 0, RESUME_MS + 2000);
+      expect(error).toHaveBeenCalledOnce();
+      expect(relay.request).toHaveBeenCalledOnce();
+    });
+
+    it("an event stream cut again and again with nothing new stops trying", async () => {
+      const { port } = await app();
+      const relay = fakeRelay();
+      const pipes: Array<ReturnType<typeof pipe>> = [];
+      const phone = linked(relay, async () => { const next = pipe(port); pipes.push(next); return next.conn; });
+      await until(() => phone.direct!.ready());
+      let opens = 0;
+      const source = new BearerEventSource("/events-direct", undefined, { url: "https://mobile-relay.invalid/events-direct", token: "t", fetch: async (input, init) => {
+        await until(() => phone.direct!.ready());
+        opens += 1;
+        const response = await relayFetch(phone, "t")(input, init);
+        setTimeout(() => pipes.at(-1)!.cut(), 20);
+        return response;
+      } });
+      cleanups.push(() => source.close());
+      const error = vi.fn();
+      source.onerror = error;
+      await until(() => error.mock.calls.length > 0);
+      expect(error).toHaveBeenCalledOnce();
+      expect(opens).toBe(4);
+    });
+
+    it.each([
+      ["GET", "text/plain", null],
+      // asking for a stream is not getting one
+      ["GET", "text/event-stream", null],
+      ["POST", "text/plain", "once"],
+    ])("an ordinary %s answer (accept %s) fails, and is not asked for again", async (method, accept, body) => {
+      const { seen, relay, phone, cut } = await cuttable();
+      const reader = (await phone.request(method, "/partial", { accept }, body ? text(body) : null)).body!.getReader();
+      expect(new TextDecoder().decode((await reader.read()).value)).toBe("part");
+      cut();
+      await expect(reader.read()).rejects.toMatchObject({ name: "Error", message: "The connection to your server changed. Try again." });
+      expect(seen).toHaveLength(1);
+      expect(relay.request).not.toHaveBeenCalled();
+    });
+
+    it("a POST answered with an event stream is never marked safe to open again", async () => {
+      const { seen, relay, phone, cut } = await cuttable();
+      const reader = (await phone.request("POST", "/events-direct", { accept: "text/event-stream" }, text("once"))).body!.getReader();
+      await reader.read();
+      cut();
+      await expect(reader.read()).rejects.toMatchObject({ name: "Error" });
+      expect(seen).toHaveLength(1);
+      expect(relay.request).not.toHaveBeenCalled();
+    });
+
+    it("an event stream ended by closing the phone's own channel is not a moved one", async () => {
+      const { phone } = await cuttable();
+      const reader = (await phone.request("GET", "/events-direct", { accept: "text/event-stream" })).body!.getReader();
+      await reader.read();
+      phone.close();
+      await expect(reader.read()).rejects.toMatchObject({ name: "Error" });
+    });
   });
 
   it("sends a chat send that carries its sendId again over the relay when the link is cut", async () => {

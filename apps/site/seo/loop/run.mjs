@@ -281,11 +281,13 @@ async function day(ctx) {
     if (older.length) { ctx.sources.settle(); ctx.person.push(`nothing deployed, the live site may have work that ${settings.base} does not: ${older.join('; ')}`); return { snapshot, plan, ledger, results }; }
     const touched = ledger.filter((e) => shipped.includes(e) || missing.includes(e.path) || e.reverted_at === today).map(spotOf).concat([...repricedPages, ...relinked.slice(0, 10)].filter((p) => readBuild().pages.has(p)).map((p) => ({ path: p }))), others = sample(live).map((p) => ({ path: p }));
     const checks = [...new Map([{ path: '/' }, ...others, ...touched].map((c) => [c.path, c])).values()];
+    // a page that was broken before the deploy is broken after the way back too, and then release() throws: what was wrong is written down first
+    const remember = (wrong) => { const after = afterFailure({ waiting: relinked, wrong, broken, today }); state.write('relinked.json', after.waiting); state.write('relinked-broken.json', after.broken); return after.bad.length ? `${after.bad.join(', ')} did not answer rightly with changed links or words and is no reason to deploy for four weeks. look at it` : ''; };
     const out = await release({ log, live,
       deploy: () => sh('bash', ['-c', settings.deploy], { cwd: repoDir, minutes: 20, env: { ...process.env, DUSK_REPO: repoDir, DUSK_INDEXNOW: '0' } }),
       checks: () => waitLive(checks, settings.liveUrl),
       undo: async () => { await clean(); await git('restore', `--source=${settled}`, '--staged', '--worktree', '--', 'apps/site', ':(exclude,glob)apps/site/seo/loop/**/*.mjs'); await commit(`seo loop: ${today}'s changes put back, the live site did not answer rightly`); await push(); await asDeployed(); },
-      baseline: () => waitLive(checks.filter((c) => !c.to && readBuild().pages.has(c.path)), settings.liveUrl) });
+      baseline: () => waitLive(checks.filter((c) => !c.to && readBuild().pages.has(c.path)), settings.liveUrl) }).catch((err) => { const more = err.wrong && remember(err.wrong); if (more) err.message += `. ${more}`; throw err; });
     if (out.ok) {
       ledger = readLedger(); for (const e of ledger) if (!e.live_at) e.live_at = today; saveLedger(ledger);
       state.write('undeployed.json', []); state.write('relinked.json', []);
@@ -297,8 +299,7 @@ async function day(ctx) {
       // only the pages that answered wrongly rest; the others may go again tomorrow
       for (const e of shipped) if (out.why.includes(spotOf(e).path)) giveUp(e, ['put back after the deploy']);
       ledger = readLedger(); shipped.length = 0; state.write('undeployed.json', waiting);
-      const after = afterFailure({ waiting: relinked, wrong: out.why, broken, today }); state.write('relinked.json', after.waiting); state.write('relinked-broken.json', after.broken);
-      if (after.bad.length) ctx.person.push(`${after.bad.join(', ')} did not answer rightly with changed links or words and is no reason to deploy for four weeks. look at it`);
+      const more = remember(out.why); if (more) ctx.person.push(more);
       ctx.person.push(`today's deploy was put back: ${out.why.slice(0, 3).join('; ').slice(0, 300)}`);
     }
   }

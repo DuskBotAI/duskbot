@@ -720,3 +720,8 @@ test('a rehearsal and a dry run have no key for a paid service', () => {
   assert.equal(settingsOf({ HOME: dir }).paid, true); assert.equal(settingsOf({ HOME: dir, DUSK_PAID: '0' }).paid, false); assert.equal(settingsOf({ HOME: dir, DUSK_SEO_LIVE_URL: 'http://127.0.0.1:4000' }).paid, false); assert.equal(settingsOf({ HOME: dir, DUSK_SEO_LIVE_URL: 'https://dusk.bot/' }).paid, true);
   const out = execFileSync(process.execPath, [new URL('../../plans/refresh.mjs', import.meta.url).pathname, '--dry-run'], { encoding: 'utf8', env: { PATH: process.env.PATH, HOME: dir, DUSK_PAID: '0' } }); assert.match(out, /would read \d+ pages with nimble/);
 });
+
+test('a deploy whose way back fails too still says which pages were wrong', async () => {
+  const none = { pages: new Map() }, err = await release({ log() {}, live: none, build: () => none, deploy: async () => {}, undo: async () => {}, checks: async () => ['/b'], baseline: async () => ['/b'] }).then(() => null, (e) => e);
+  assert.ok(err instanceof NeedsPerson); assert.deepEqual(err.wrong, ['/b']);
+});

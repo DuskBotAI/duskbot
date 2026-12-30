@@ -234,6 +234,6 @@ export async function release({ deploy, undo, checks, baseline, live, log, build
     await deploy();
     const still = await baseline();
     if (still.length) throw new Error(`still wrong: ${still.join(', ')}`);
-  } catch (err) { throw new NeedsPerson(`the deploy went wrong (${wrong[0]}) and putting the old site back failed too: ${err.message}`); }
+  } catch (err) { throw Object.assign(new NeedsPerson(`the deploy went wrong (${wrong[0]}) and putting the old site back failed too: ${err.message}`), { wrong }); }
   return { ok: false, why: wrong };
 }

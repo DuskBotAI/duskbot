@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyEntry, areaOf, buildEntry, curatedFor, draftLine, inRange, releaseBody, settleRefs, type Gathered } from "./release-notes.ts";
+import { applyEntry, areaOf, buildEntry, curatedFor, draftLine, emptied, inRange, releaseBody, settleRefs, type Gathered } from "./release-notes.ts";
 import { checkAssets, parseBadging, releaseAssets } from "./release-assets.ts";
 
 const commit = (subject: string, files: string[]) => ({ sha: "x", subject, files });
@@ -88,5 +88,8 @@ describe("curatedFor", () => {
   });
   it("has no lines for a version nobody wrote up", () => {
     expect(curatedFor("0.2.33", { items: [] }, log).items).toEqual([]);
+  });
+  it("leaves no headline of the last release for the next one", () => {
+    expect(emptied({ v: 1, note: "n", title: "Fresh chats", items: [line] })).toEqual({ v: 1, note: "n", items: [] });
   });
 });

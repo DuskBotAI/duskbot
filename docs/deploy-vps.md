@@ -432,14 +432,26 @@ new version and update both the AppArmor profile and service environment; the
 root-owned copy is not updated by the browser installer. Keep
 `kernel.apparmor_restrict_unprivileged_userns=1`.
 
-### Ubuntu 24.04 script check sandbox
+<a name="ubuntu-2404-script-check-sandbox"></a>
 
-On Ubuntu 24.04, read-only script checks fail with "bubblewrap is installed but
-this computer will not let it make the namespaces a script check runs in" until
-AppArmor lets `bwrap` make user namespaces. `install.sh` writes this profile for
-you. On a manual install, save it as the root-owned
-`/etc/apparmor.d/duskbot-bwrap`. Checks with `access: "full"` run outside the
-sandbox and do not need it.
+### Ubuntu Bubblewrap sandbox
+
+If the bot box reports `userns-refused`, check the server's AppArmor policy for
+`/usr/bin/bwrap`. The same policy affects read-only script checks.
+
+If Ubuntu ships `/etc/apparmor.d/bwrap-userns-restrict`, use that profile. A
+second profile attached to `/usr/bin/bwrap` can prevent Bubblewrap from getting
+the permissions it needs inside its namespace. The installer uses Ubuntu's
+profile when enabled. The installer removes its own unmodified duplicate on
+reinstall or repair. Once the server has an updater with this fix, the update
+timer can also remove the duplicate and restart the service when it is idle.
+If you added local overrides for Dusk's profile, review them before retiring
+that profile. For a manual setup with Ubuntu's profile, keep that profile as
+the only attachment for `/usr/bin/bwrap`.
+
+On Ubuntu hosts without the packaged profile, the installer supplies the
+fallback below. For a manual install on such a host, save it as the root-owned
+`/etc/apparmor.d/duskbot-bwrap`.
 
 ```text
 abi <abi/4.0>,

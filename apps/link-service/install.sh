@@ -60,6 +60,8 @@ GATE_SOCK=/run/duskbot-docker/docker.sock
 LIB=/usr/local/lib/duskbot
 GATE=$LIB/docker-gate.mjs
 ETC=/etc/duskbot
+BWRAP_PACKAGED=/etc/apparmor.d/bwrap-userns-restrict
+BWRAP_MANAGED=/etc/apparmor.d/duskbot-bwrap
 CLAUDE_TOKEN_LINE='^CLAUDE_CODE_OAUTH_TOKEN=[A-Za-z0-9._~+/=-]{20,}$'
 STATE=/var/lib/duskbot-link
 LOGS=/var/log/duskbot-link
@@ -781,8 +783,7 @@ do_basics() {
   bwrap_userns
 }
 
-# ubuntu 24.04 gives unprivileged user namespaces no capabilities (kernel.apparmor_restrict_unprivileged_userns=1), and
-# the bot box is one: bubblewrap alone gets a profile that lets it make them
+# Ubuntu restricts capabilities in unprivileged user namespaces unless AppArmor allows them for Bubblewrap.
 bwrap_userns() {
   [ -x /usr/bin/bwrap ] && [ -d /sys/kernel/security/apparmor ] && command -v apparmor_parser >/dev/null 2>&1 || return 0
   [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null || echo 0)" = 1 ] || return 0
@@ -797,10 +798,29 @@ profile duskbot-bwrap /usr/bin/bwrap flags=(unconfined) {
   include if exists <local/duskbot-bwrap>
 }
 EOF
-  new_file /etc/apparmor.d/duskbot-bwrap
-  install -d -m 0755 /etc/apparmor.d
-  put_file /etc/apparmor.d/duskbot-bwrap 0644 || true
-  x apparmor_parser -r /etc/apparmor.d/duskbot-bwrap
+  if [ -f "$BWRAP_PACKAGED" ]; then
+    [ ! -e /etc/apparmor.d/disable/bwrap-userns-restrict ] || return 0
+    if [ -f "$BWRAP_MANAGED" ] && { [ -e /etc/apparmor.d/local/duskbot-bwrap ] || ! cmp -s "$TMP/new" "$BWRAP_MANAGED"; }; then
+      echo "both Bubblewrap profiles are present; review the customized $BWRAP_MANAGED before removing it"
+      return 0
+    fi
+    x apparmor_parser -r "$BWRAP_PACKAGED" || return $?
+    # Competing attachments for /usr/bin/bwrap can leave it unconfined at exec.
+    if [ -f "$BWRAP_MANAGED" ]; then
+      state_set bwrap-restart yes || return $?
+      if grep -q '^duskbot-bwrap ' /sys/kernel/security/apparmor/profiles 2>/dev/null; then
+        x apparmor_parser -R "$BWRAP_MANAGED" || return $?
+      fi
+      rm -f "$BWRAP_MANAGED" || return $?
+    fi
+    return 0
+  fi
+  if [ ! -f "$BWRAP_MANAGED" ]; then
+    new_file "$BWRAP_MANAGED"
+    install -d -m 0755 /etc/apparmor.d
+    put_file "$BWRAP_MANAGED" 0644 || return $?
+  fi
+  x apparmor_parser -r "$BWRAP_MANAGED"
 }
 
 # what the server's box check does: a user namespace with its own pid, network and mounts, as maus
@@ -1579,14 +1599,19 @@ do_service() {
   if get_updater; then systemctl enable --now duskbot-server-update.timer >/dev/null 2>&1 || true; fi
   gate_up
   if box_works >/dev/null 2>&1; then echo "bot box: bubblewrap works for $SVC_USER"; else echo "bot box: bubblewrap cannot make a user namespace here; bots' turns are refused until it can"; fi
-  # `start` leaves a running server on the build it started with: a new build needs a restart even when no unit changed
-  if [ "$reload" = 0 ] || [ "$(state_get running-package)" != "$(state_get package)" ]; then x systemctl restart duskbot.service; else x systemctl start duskbot.service; fi
+  # The server probes the bot box at startup.
+  if [ "$reload" = 0 ] || [ -f "$STATE/bwrap-restart" ] || [ "$(state_get running-package)" != "$(state_get package)" ]; then
+    x systemctl restart duskbot.service
+  else
+    x systemctl start duskbot.service
+  fi
   show curl "http://127.0.0.1:$PORT/api/health"
   if wait_health "http://127.0.0.1:$PORT/api/health" 120; then
     if foreign_server; then journalctl -u duskbot.service -n 30 --no-pager 2>/dev/null || true; return 1; fi
     echo "server answers on 127.0.0.1:$PORT"
     update_settle 1 || return 1
     state_set running-package "$(state_get package)"
+    rm -f "$STATE/bwrap-restart"
     return 0
   fi
   echo "the server did not answer on 127.0.0.1:$PORT within two minutes"
@@ -2246,6 +2271,13 @@ update_server() {
     restart_wait || return 0
     restart_settle; return
   fi
+  if [ -f "$BWRAP_PACKAGED" ] && [ -f "$BWRAP_MANAGED" ] && [ "$(restart_allowed)" = go ]; then
+    bwrap_userns || echo "could not reconcile Bubblewrap profiles; see the VPS deployment guide"
+  fi
+  if [ -f "$STATE/bwrap-restart" ] && [ ! -f "$BWRAP_MANAGED" ] && box_works >/dev/null 2>&1; then
+    restart_wait || return 0
+    restart_settle; return
+  fi
   # the gate the running build carries, once per build and while idle: an updater from before refresh_gate installed it
   _running=$(state_get running-package | sed 's/^sha256://')
   if [ -n "$_running" ] && [ "$(state_get gate-from)" != "$_running" ] && [ -f "$PKGS/duskbot-$_running.tgz" ] && [ "$(restart_allowed)" = go ]; then
@@ -2287,7 +2319,11 @@ restart_settle() {
   fi
   x systemctl restart duskbot.service
   if wait_health "http://127.0.0.1:$PORT/api/health" 120; then
-    if update_settle 1; then state_set running-package "$(state_get package)"; return 0; fi
+    if update_settle 1; then
+      state_set running-package "$(state_get package)"
+      rm -f "$STATE/bwrap-restart"
+      return 0
+    fi
     return 1
   fi
   echo "the server did not answer on 127.0.0.1:$PORT within two minutes"

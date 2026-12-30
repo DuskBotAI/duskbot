@@ -359,8 +359,8 @@ Bots run shell commands, so the server is split so that no bot can reach what wo
   namespaces, HOME an engine home inside the data folder (`engine-home`) with only the engines' sign-ins bound in
   (settings read-only), its workspace, and the internet through the box's egress gate. The server's HOME, data folder,
   `~/.ssh`, `~/.config` and `~/.local` are never in a box, and a working folder that would contain them is refused. If
-  bubblewrap cannot run, bots' turns are refused rather than run unboxed. Ubuntu 24.04 needs the AppArmor profile
-  install.sh writes (`/etc/apparmor.d/duskbot-bwrap`) for bubblewrap to make user namespaces.
+  bubblewrap cannot run, bots' turns are refused rather than run unboxed. On Ubuntu, the installer uses
+  [the packaged AppArmor profile or Dusk's fallback](../../docs/deploy-vps.md#ubuntu-bubblewrap-sandbox).
 - The docker gate (`docker-gate.mjs`, served at `/docker-gate.mjs` like the agent) forwards only what the server's bot
   computers need, on containers labelled as ours, with the flags it sets (gVisor, no privileged mode, no host mounts,
   devices or namespaces, dropped capabilities). The two host probes are allowed only in their exact shape.

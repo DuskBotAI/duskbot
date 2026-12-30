@@ -55,7 +55,7 @@ family by the numbers in `pace.json`:
 
 | what it does | when |
 | --- | --- |
-| wait | the pages or the last wave are younger than 7 days |
+| wait | the pages or the last wave are younger than 7 days. A wave of under 10 pages, like a few made by hand, does not count |
 | hold | too few pages looked at, or between the lines |
 | grow | Google has 60% of those looked at and has shown 10%: a new wave of 30% of what is out, 50 to 1,000 pages |
 | shrink | under 20% of the pages 28 days and older: the ones Google does not have and never showed go back |
@@ -67,6 +67,11 @@ No status page about how something is now goes out without a fresh answer of its
 The rules for a page (how many notices, how many days on record, how new its models are) decide only what may go out. Once it is out it keeps its address, answers 200 and stays in its
 wave's sitemap, and says what is true by then ("too few notices to tell"). The notices a released month or notice page is about are kept past the 400 days, in `kept` of the feed's
 file. Only when what it was about is gone does it lead elsewhere, with a 302, as it may come back.
+
+**What a later wave is made of** (`batch` in `pace.json`): never a list, always these rules. No page under the floor of expected visits a month goes out; the floor goes 3, 1, 0.5, 0.2, 0.1, 0, one step
+with each batch of a family, a week apart. Weak kinds (single months, single notices, model sellers) wait until Google has 60% and has shown 10% of the ones of that kind that are out, of at least 10 looked
+at. A weak kind with none out sends 10 ahead, or it could never show anything. When the floor leaves less than the wave may hold, the wave is smaller. How many batches a family has had is in `batches.json` in
+the private state folder; when that is lost it starts at the top again.
 
 A family's first wave is always made by hand. A stop writes `release/HOLD` and stays until a person runs `--go`. It does not take pages back.
 **Google's manual actions cannot be read through its API.** A person who sees one puts its words in `~/.local/state/dusk-seo-loop/catalog/MANUAL_ACTION`.

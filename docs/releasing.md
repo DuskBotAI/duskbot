@@ -41,14 +41,16 @@ copy `duskbot.tgz` (the npm package `scripts/build-npm-package.mjs` assembles; `
 24+ on any OS), a block map `<file>.blocks` beside each file the apps update from, `SHA256SUMS` and the signed
 `latest.json`. The Docker image is `ghcr.io/duskbotai/duskbot:v<version>`
 (server-image.yml). release.yml's assemble job, `publish-downloads.sh` and `release-all.ts` all refuse a release that
-lacks one. For a release assembled by hand:
+lacks one. When GitHub has no Mac for the Release run, cancel the run once its Linux and Windows jobs are done, sign the
+Mac apps here, and put the draft together from a clean checkout of the release commit:
 
 ```sh
-node scripts/release-assets.ts 0.2.32 --dir release/gh --pack-cli --carry-apk   # or --apk ~/Desktop/dusk-android/dusk-bot-1.2.13.apk
-gh release upload v0.2.32 release/gh/* --repo DuskBotAI/duskbot --clobber
+scripts/release-mac-local.sh
+scripts/release-by-hand.sh 0.2.51 --run <Release run id> --apk ~/Desktop/dusk-android/dusk-bot-1.2.18.apk   # no --apk: the last one is carried on
 ```
 
-It reads the APK's version with aapt2 (Android build-tools), writes `SHA256SUMS` and `latest.json` (signed with
+`release-by-hand.sh` checks the Mac files against their sums, runs `release-assets.ts` over the whole set, uploads four
+files at a time and compares each with the one here; a rerun sends only what is missing. `release-assets.ts` reads the APK's version with aapt2 (Android build-tools), writes `SHA256SUMS` and `latest.json` (signed with
 `DUSK_RELEASE_SIGNING_KEY`, else marked unsigned) and prints every file as ok or MISSING.
 
 ### What latest.json says

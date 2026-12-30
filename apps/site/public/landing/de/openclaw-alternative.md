@@ -69,17 +69,17 @@ Läuft dusk bot auf deinem Laptop, pausieren die Routinen im Ruhezustand. Ist ei
 
 ## Quellen
 
-1. [hermes agent plans](https://hermesagent.com/), abgerufen am 29. Dezember 2026
+1. [hermes agent plans](https://hermesagent.com/), abgerufen am 30. Dezember 2026
 2. [Hermes Agent zum Umzug von OpenClaw (Englisch)](https://hermesagent.com/docs/guides/migrate-from-openclaw), abgerufen am 28. Dezember 2026
 3. [Agenten in Rakazo importieren (Englisch)](https://rakazo.com/docs/import-an-agent), abgerufen am 28. Dezember 2026
 4. [Messenger in Rakazo (Englisch)](https://rakazo.com/docs/messaging-apps), abgerufen am 28. Dezember 2026
 5. [OpenClaw in WhatsApp-Gruppen (Englisch)](https://docs.openclaw.ai/channels/group-messages), abgerufen am 29. Dezember 2026
 6. [Hermes Agent in WhatsApp (Englisch)](https://hermesagent.com/docs/user-guide/messaging/whatsapp), abgerufen am 29. Dezember 2026
 7. [NanoClaw in WhatsApp (Englisch)](https://docs.nanoclaw.dev/channels/whatsapp), abgerufen am 29. Dezember 2026
-8. [Claude-Preisseite (Englisch)](https://claude.com/pricing), abgerufen am 29. Dezember 2026
+8. [Claude-Preisseite (Englisch)](https://claude.com/pricing), abgerufen am 30. Dezember 2026
 9. [Wiederkehrende Aufgaben in Claude Cowork planen (Englisch)](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork), abgerufen am 28. Dezember 2026
-10. [Hostinger: OpenClaw-Hosting (Englisch)](https://www.hostinger.com/managed-openclaw), abgerufen am 29. Dezember 2026
-11. [OpenClaw-Doku: Anbieter und Hosting (Englisch)](https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting), abgerufen am 29. Dezember 2026
+10. [Hostinger: OpenClaw-Hosting (Englisch)](https://www.hostinger.com/managed-openclaw), abgerufen am 30. Dezember 2026
+11. [OpenClaw-Doku: Anbieter und Hosting (Englisch)](https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting), abgerufen am 30. Dezember 2026
 12. [Von OpenClaw unterstützte Messenger (Englisch)](https://docs.openclaw.ai/channels), abgerufen am 28. Dezember 2026
 13. [OpenClaw für den Desktop (Englisch)](https://openclaw.ai/), abgerufen am 28. Dezember 2026
 14. [Was dusk bot aus OpenClaw übernimmt (Englisch)](https://dusk.bot/alternatives/openclaw), abgerufen am 28. Dezember 2026
@@ -91,7 +91,7 @@ Läuft dusk bot auf deinem Laptop, pausieren die Routinen im Ruhezustand. Ist ei
 20. [Was ein importierter Bot in dusk bot ohne Rückfrage darf (Englisch)](https://dusk.bot/alternatives/openclaw), abgerufen am 28. Dezember 2026
 21. [Tarife von Rakazo (Englisch)](https://rakazo.com/pricing), abgerufen am 28. Dezember 2026
 22. [Anmeldung bei Modellanbietern in OpenClaw (Englisch)](https://docs.openclaw.ai/concepts/oauth), abgerufen am 28. Dezember 2026
-23. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), abgerufen am 29. Dezember 2026
+23. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), abgerufen am 30. Dezember 2026
 24. [Sandbox in OpenClaw (Englisch)](https://docs.openclaw.ai/gateway/sandboxing), abgerufen am 28. Dezember 2026
 25. [Routinen in dusk bot (Englisch)](https://dusk.bot/docs/routines), abgerufen am 28. Dezember 2026
 

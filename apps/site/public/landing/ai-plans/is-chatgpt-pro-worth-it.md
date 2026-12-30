@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it
 
 skip chatgpt pro for everyday text chats or the occasional five-hour limit on plus. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it#how-made)
 
 try pro 100 if you hit the weekly limit most weeks and can bill enough extra hours to cover the $80 monthly upgrade. [2] [3] pro still has a weekly limit shared with codex. [3]
 
@@ -155,12 +155,12 @@ no. openai lists an option to opt out of training on both plus and pro. [2] don'
 
 ## sources
 
-1. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
-2. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
+1. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
+2. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
 3. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
-4. [openai help: using skydive on mac and windows](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows), checked 29 december 2026
-5. [openai docs: api credits for chatgpt plans](https://developers.openai.com/api/docs/guides/chatgpt-api-credits), checked 29 december 2026
-6. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
+4. [openai help: using skydive on mac and windows](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows), checked 30 december 2026
+5. [openai docs: api credits for chatgpt plans](https://developers.openai.com/api/docs/guides/chatgpt-api-credits), checked 30 december 2026
+6. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 30 december 2026
 7. [openai help: choosing a model](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 29 december 2026
 
 ## read next

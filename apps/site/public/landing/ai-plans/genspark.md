@@ -16,10 +16,10 @@ genspark free gives you 100 credits a day up to a lifetime cap. you can present 
 
 | plan | a month | paid yearly | credits a month | last read |
 | --- | --- | --- | --- | --- |
-| free [1] [2] | free | - | daily credits, up to a lifetime cap | 29 dec 2026 |
-| plus [1] [2] | $24.99 | $239.99 a year ($20 a month) | 10,000 | 29 dec 2026 |
-| pro [1] [2] | $249.99 | $2,399.99 a year ($200 a month) | 125,000 | 29 dec 2026 |
-| team [1] [2] [4] | $40 | $420 a year ($35 a month) | 10,000 | 29 dec 2026 |
+| free [1] [2] | free | - | daily credits, up to a lifetime cap | 30 dec 2026 |
+| plus [1] [2] | $24.99 | $239.99 a year ($20 a month) | 10,000 | 30 dec 2026 |
+| pro [1] [2] | $249.99 | $2,399.99 a year ($200 a month) | 125,000 | 30 dec 2026 |
+| team [1] [2] [4] | $40 | $420 a year ($35 a month) | 10,000 | 30 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -106,10 +106,10 @@ genspark charges for a full year of plus at checkout if you select annual billin
 
 ## sources
 
-1. [genspark pricing](https://www.genspark.ai/business/pricing), checked 29 december 2026
-2. [genspark help: membership plans](https://www.genspark.ai/helpcenter/membership-plans), checked 29 december 2026
+1. [genspark pricing](https://www.genspark.ai/business/pricing), checked 30 december 2026
+2. [genspark help: membership plans](https://www.genspark.ai/helpcenter/membership-plans), checked 30 december 2026
 3. [genspark help: super agent](https://www.genspark.ai/helpcenter/super-agent), checked 29 december 2026
-4. [genspark help: team and enterprise plans](https://www.genspark.ai/helpcenter/team-enterprise-plans), checked 29 december 2026
+4. [genspark help: team and enterprise plans](https://www.genspark.ai/helpcenter/team-enterprise-plans), checked 30 december 2026
 5. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 6. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 

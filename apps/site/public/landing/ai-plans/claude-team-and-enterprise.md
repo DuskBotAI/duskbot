@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/claude-team-and-enterprise
 
 claude team costs $25 a month per standard seat and $125 per premium seat. with annual billing, the monthly rates are $20 for standard and $100 for premium. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/claude-team-and-enterprise#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/ai-plans/claude-team-and-enterprise#how-made)
 
 team includes usage for 2 to 150 people. claude enterprise costs $20 per seat per month, billed annually for at least 20 seats. [2] all enterprise usage costs extra at api rates. [3]
 
@@ -16,9 +16,9 @@ team includes usage for 2 to 150 people. claude enterprise costs $20 per seat pe
 
 | plan | a month | paid yearly | seats | usage | last read |
 | --- | --- | --- | --- | --- | --- |
-| team, standard seat [1] [2] [8] | $25 | $240 a year ($20 a month) | 2 to 150 | 1.25x pro per session | 29 dec 2026 |
-| team, premium seat [1] [2] [8] | $125 | $1,200 a year ($100 a month) | 2 to 150 | 6.25x pro per session | 29 dec 2026 |
-| enterprise [2] [3] | billed annually only | $240 a year ($20 a month) | 20 or more | none included: all usage is billed on top at api rates | 29 dec 2026 |
+| team, standard seat [1] [2] [8] | $25 | $240 a year ($20 a month) | 2 to 150 | 1.25x pro per session | 30 dec 2026 |
+| team, premium seat [1] [2] [8] | $125 | $1,200 a year ($100 a month) | 2 to 150 | 6.25x pro per session | 30 dec 2026 |
+| enterprise [2] [3] | billed annually only | $240 a year ($20 a month) | 20 or more | none included: all usage is billed on top at api rates | 30 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -84,9 +84,9 @@ choose claude team premium if that workload fits within its limits. on enterpris
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| a limit on the whole team [6] | "Some Team plans also have shared daily and weekly limits on the whole team's total usage." | 29 dec 2026 |
-| what an enterprise seat holds [3] | "The seat fee only covers access to the platform and doesn't include any usage." | 29 dec 2026 |
-| when the week starts over [6] | "Weekly limits reset at a fixed time each week that is assigned to your account." | 29 dec 2026 |
+| a limit on the whole team [6] | "Some Team plans also have shared daily and weekly limits on the whole team's total usage." | 30 dec 2026 |
+| what an enterprise seat holds [3] | "The seat fee only covers access to the platform and doesn't include any usage." | 30 dec 2026 |
+| when the week starts over [6] | "Weekly limits reset at a fixed time each week that is assigned to your account." | 30 dec 2026 |
 
 **your team may have hit a shared limit.** on some claude team plans, your colleagues can use up the week's allowance while you're away. come back on thursday and your first message could draw on paid usage credits. if credits are off, you wait for the shared limit to reset. [6]
 
@@ -118,14 +118,14 @@ no. we make dusk bot, a desktop app for running ai bots. the [team license](http
 
 ## sources
 
-1. [claude help: what is the team plan](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), checked 29 december 2026
-2. [claude pricing](https://claude.com/pricing), checked 29 december 2026
-3. [claude help: what is the enterprise plan](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan), checked 29 december 2026
-4. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 29 december 2026
-5. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 29 december 2026
-6. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
+1. [claude help: what is the team plan](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), checked 30 december 2026
+2. [claude pricing](https://claude.com/pricing), checked 30 december 2026
+3. [claude help: what is the enterprise plan](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan), checked 30 december 2026
+4. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 30 december 2026
+5. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 30 december 2026
+6. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 30 december 2026
 7. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-8. [claude code](https://claude.com/product/claude-code), checked 29 december 2026
+8. [claude code](https://claude.com/product/claude-code), checked 30 december 2026
 
 ## read next
 

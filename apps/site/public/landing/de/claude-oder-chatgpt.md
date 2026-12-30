@@ -79,12 +79,12 @@ Ja. Starte bei Claude außerhalb eines Projekts einen Inkognito-Chat. Er erschei
 6. [OpenAI über das Bearbeiten von Textblöcken (Englisch)](https://help.openai.com/en/articles/20001246-working-with-writing-blocks-and-code-blocks-in-chatgpt), abgerufen am 28. Dezember 2026
 7. [Anthropic über Bilder und Diagramme in Claude (Englisch)](https://support.claude.com/en/articles/9002504-can-claude-produce-images), abgerufen am 28. Dezember 2026
 8. [Anthropic über Projekte und Freigaben (Englisch)](https://support.claude.com/en/articles/9517075-what-are-projects), abgerufen am 28. Dezember 2026
-9. [Claude-Preisseite auf Deutsch](https://claude.com/de/pricing), abgerufen am 29. Dezember 2026
-10. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 29. Dezember 2026
+9. [Claude-Preisseite auf Deutsch](https://claude.com/de/pricing), abgerufen am 30. Dezember 2026
+10. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 30. Dezember 2026
 11. [OpenAI über Uploads und PDF-Dateien (Englisch)](https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt), abgerufen am 28. Dezember 2026
-12. [OpenAI-Hilfe: Werbung in ChatGPT (Englisch)](https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt), abgerufen am 29. Dezember 2026
+12. [OpenAI-Hilfe: Werbung in ChatGPT (Englisch)](https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt), abgerufen am 30. Dezember 2026
 13. [Anthropic über Projektdateien und die Grenzen bei PDFs (Englisch)](https://support.claude.com/en/articles/8241126-upload-files-to-claude), abgerufen am 28. Dezember 2026
-14. [gradually.ai: Claude-Preise in Deutschland mit Mehrwertsteuer (nicht von Anthropic)](https://www.gradually.ai/claude-preise/), abgerufen am 29. Dezember 2026
+14. [gradually.ai: Claude-Preise in Deutschland mit Mehrwertsteuer (nicht von Anthropic)](https://www.gradually.ai/claude-preise/), abgerufen am 30. Dezember 2026
 15. [Anthropic über die Wahl beim Anlegen eines Kontos (Englisch)](https://www.anthropic.com/news/updates-to-our-consumer-terms), abgerufen am 28. Dezember 2026
 16. [Anthropic über die Datenschutzeinstellungen für das Modelltraining (Englisch)](https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings), abgerufen am 28. Dezember 2026
 17. [OpenAI über Modelltraining, Chatverlauf und temporäre Chats (Englisch)](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt), abgerufen am 28. Dezember 2026

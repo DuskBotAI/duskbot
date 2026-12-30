@@ -66,15 +66,15 @@ No Brasil, duas licenças Standard custam R$ 260 por mês no plano mensal ou o e
 
 ## Fontes
 
-1. [Página de preços do ChatGPT no Brasil](https://chatgpt.com/pt-BR/pricing/), acesso em 29 de dezembro de 2026
-2. [Ajuda da OpenAI: anúncios no ChatGPT (em inglês)](https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt), acesso em 29 de dezembro de 2026
+1. [Página de preços do ChatGPT no Brasil](https://chatgpt.com/pt-BR/pricing/), acesso em 30 de dezembro de 2026
+2. [Ajuda da OpenAI: anúncios no ChatGPT (em inglês)](https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt), acesso em 30 de dezembro de 2026
 3. [Ajuda da OpenAI: os três níveis do Pro (em inglês)](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), acesso em 29 de dezembro de 2026
-4. [Página de preços do ChatGPT para equipes no Brasil](https://chatgpt.com/pt-BR/pricing/?type=team), acesso em 29 de dezembro de 2026
+4. [Página de preços do ChatGPT para equipes no Brasil](https://chatgpt.com/pt-BR/pricing/?type=team), acesso em 30 de dezembro de 2026
 5. [Ajuda da OpenAI: ChatGPT Business (em inglês)](https://help.openai.com/en/articles/8792828-chatgpt-business-overview), acesso em 29 de dezembro de 2026
-6. [Página de preços do ChatGPT nos EUA (em inglês)](https://chatgpt.com/pricing/), acesso em 29 de dezembro de 2026
-7. [Página de preços do Codex (em inglês)](https://chatgpt.com/codex/pricing/), acesso em 29 de dezembro de 2026
-8. [Documentação da OpenAI: preços do ChatGPT e do Codex (em inglês)](https://learn.chatgpt.com/docs/pricing.md), acesso em 28 de dezembro de 2026
+6. [Página de preços do ChatGPT nos EUA (em inglês)](https://chatgpt.com/pricing/), acesso em 30 de dezembro de 2026
+7. [Página de preços do Codex (em inglês)](https://chatgpt.com/codex/pricing/), acesso em 30 de dezembro de 2026
+8. [Documentação da OpenAI: preços do ChatGPT e do Codex (em inglês)](https://learn.chatgpt.com/docs/pricing.md), acesso em 30 de dezembro de 2026
 9. [Ajuda da OpenAI: busca na web com o ChatGPT (em inglês)](https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt), acesso em 28 de dezembro de 2026
-10. [Ajuda da OpenAI: o que é o ChatGPT Plus (em inglês)](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), acesso em 29 de dezembro de 2026
+10. [Ajuda da OpenAI: o que é o ChatGPT Plus (em inglês)](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), acesso em 30 de dezembro de 2026
 
 Os preços são lidos automaticamente todos os dias nas páginas citadas em Fontes. Se um deles muda lá, muda aqui também. Os preços do Claude em reais vêm de um site independente, não da Anthropic, e podem demorar mais para mudar. O texto foi escrito por uma IA, e outras duas revisaram o português e os fatos. Encontrou um erro? Escreva para hello@dusk.bot

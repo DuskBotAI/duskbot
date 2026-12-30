@@ -142,7 +142,7 @@ no. the api has separate pay-as-you-go billing. [1] perplexity says some new api
 12. [perplexity help on credits and weekly computer usage](https://www.perplexity.ai/help-center/en/articles/13838041-how-credits-work-on-perplexity), checked 29 december 2026
 13. [perplexity help on api credits and automatic top-ups](https://www.perplexity.ai/help-center/en/articles/10354847-api-payment-and-billing), checked 29 december 2026
 14. [perplexity terms on minimum age and legal adulthood](https://www.perplexity.ai/hub/legal/terms-of-service), checked 29 december 2026
-15. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 29 december 2026
+15. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 30 december 2026
 16. [perplexity help: generating videos](https://www.perplexity.ai/help-center/en/articles/11985060-generating-videos-with-perplexity), checked 28 december 2026
 17. [perplexity help: voice mode](https://www.perplexity.ai/help-center/en/articles/2026110501-how-to-use-voice-mode-on-the-web-and-mac-app), checked 28 december 2026
 

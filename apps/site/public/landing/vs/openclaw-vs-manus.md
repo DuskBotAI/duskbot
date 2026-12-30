@@ -158,7 +158,7 @@ manus requires you to be at least 18 and a legal adult where you live. [19] its 
 20. [openclaw with a chatgpt sign-in or openai api key](https://docs.openclaw.ai/providers/openai/authentication), checked 28 december 2026
 21. [openclaw workspace boundaries](https://docs.openclaw.ai/concepts/agent-workspace), checked 28 december 2026
 22. [openai docs: pricing](https://developers.openai.com/api/docs/pricing), checked 28 december 2026
-23. [manus help: membership pricing](https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus), checked 29 december 2026
+23. [manus help: membership pricing](https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus), checked 30 december 2026
 24. [manus docs: projects](https://manus.im/docs/features/projects), checked 28 december 2026
 25. [manus: privacy policy](https://manus.im/privacy), checked 28 december 2026
 26. [openclaw docs: security audit](https://docs.openclaw.ai/gateway/security/running-the-audit), checked 28 december 2026

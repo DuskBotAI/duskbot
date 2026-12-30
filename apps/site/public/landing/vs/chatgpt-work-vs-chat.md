@@ -123,7 +123,7 @@ no. even the free plan supports one-time reminders and daily [scheduled tasks](h
 10. [chatgpt help: file uploads](https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt), checked 28 december 2026
 11. [chatgpt help: what is chatgpt](https://help.openai.com/en/articles/12677804-what-is-chatgpt-faq), checked 28 december 2026
 12. [chatgpt docs: chat and work](https://learn.chatgpt.com/docs/whats-new/chat-and-work), checked 28 december 2026
-13. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
+13. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
 14. [chatgpt help: does chatgpt tell the truth](https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth), checked 28 december 2026
 15. [chatgpt help: scheduled tasks](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt), checked 28 december 2026
 

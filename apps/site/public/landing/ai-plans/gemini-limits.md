@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/gemini-limits
 
 gemini measures the computing power you use. google says, "Your limit refreshes every 5 hours until you reach your weekly limit." [1] there's no fixed daily prompt count.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/gemini-limits#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/ai-plans/gemini-limits#how-made)
 
 on personal accounts, google ai plus gives you 2x the free plan's allowance. pro gives you 4x for $19.99 a month. [2] ultra gives you 5x or 20x the pro allowance. paid subscribers can keep chatting with flash-lite after they hit the limit. [1]
 
@@ -42,11 +42,11 @@ see also: [codex usage reset](https://dusk.bot/guides/codex-usage-reset)
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| the two clocks [1] | "Your limit refreshes every 5 hours until you reach your weekly limit." | 29 dec 2026 |
-| what counts [1] | "These limits factor in the complexity of your prompt, the models and features you use, and the length of your chat." | 29 dec 2026 |
-| after the limit [1] | "If you have a Google AI subscription and reach your limit, you can continue your conversation with Flash-Lite." | 29 dec 2026 |
-| buying more [1] | "If you have a Google AI Pro or Ultra plan, you can purchase AI credits." | 29 dec 2026 |
-| who gets cut first [1] | "If capacity changes, limits for users without a Google AI plan may be limited before users with a plan." | 29 dec 2026 |
+| the two clocks [1] | "Your limit refreshes every 5 hours until you reach your weekly limit." | 30 dec 2026 |
+| what counts [1] | "These limits factor in the complexity of your prompt, the models and features you use, and the length of your chat." | 30 dec 2026 |
+| after the limit [1] | "If you have a Google AI subscription and reach your limit, you can continue your conversation with Flash-Lite." | 30 dec 2026 |
+| buying more [1] | "If you have a Google AI Pro or Ultra plan, you can purchase AI credits." | 30 dec 2026 |
+| who gets cut first [1] | "If capacity changes, limits for users without a Google AI plan may be limited before users with a plan." | 30 dec 2026 |
 
 **on a paid plan, you can switch to flash-lite in the same conversation.** on the free plan, wait for the reset or upgrade. [1]
 
@@ -108,13 +108,13 @@ google can temporarily restrict deep research on the free plan when demand is hi
 
 ## sources
 
-1. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 29 december 2026
-2. [google ai plans](https://gemini.google/subscriptions/), checked 29 december 2026
-3. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 29 december 2026
+1. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 30 december 2026
+2. [google ai plans](https://gemini.google/subscriptions/), checked 30 december 2026
+3. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 30 december 2026
 4. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 5. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-6. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 29 december 2026
-7. [antigravity pricing](https://antigravity.google/pricing), checked 29 december 2026
+6. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 30 december 2026
+7. [antigravity pricing](https://antigravity.google/pricing), checked 30 december 2026
 
 ## read next
 

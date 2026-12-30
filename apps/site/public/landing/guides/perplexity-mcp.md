@@ -190,7 +190,7 @@ no. computer can keep working after the mcp call stops waiting. call `read_threa
 8. [perplexity subscription comparison and api credits](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you), checked 29 december 2026
 9. [perplexity help on api credits and automatic top-ups](https://www.perplexity.ai/help-center/en/articles/10354847-api-payment-and-billing), checked 29 december 2026
 10. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
-11. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 29 december 2026
+11. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 30 december 2026
 12. [perplexity help on computer task credit usage](https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer), checked 29 december 2026
 
 ## read next

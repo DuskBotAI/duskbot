@@ -80,6 +80,41 @@ export const PROVIDER_CREDENTIAL_ENV = [
   "CURSOR_AUTH_TOKEN",
 ] as const;
 
+/** Environment names a user-supplied instance environment must never set: they redirect engines, disable TLS,
+ * inject Node flags, or otherwise hijack how a driver child process runs and where it sends credentials. */
+export const DANGEROUS_ENV_KEYS = [
+  "NODE_OPTIONS",
+  "NODE_TLS_REJECT_UNAUTHORIZED",
+  "SSL_CERT_FILE",
+  "SSL_CERT_DIR",
+  "HTTP_PROXY",
+  "HTTPS_PROXY",
+  "http_proxy",
+  "https_proxy",
+  "ALL_PROXY",
+  "all_proxy",
+  "NO_PROXY",
+  "no_proxy",
+  "ELECTRON_RUN_AS_NODE",
+] as const;
+
+const DANGEROUS_ENV_PREFIXES = ["ANTHROPIC_", "OPENAI_", "GROQ_", "MISTRAL_", "COHERE_", "GOOGLE_", "XAI_", "DUSK_"];
+
+export function isDangerousEnvironmentKey(key: string): boolean {
+  if (DANGEROUS_ENV_KEYS.includes(key)) return true;
+  return DANGEROUS_ENV_PREFIXES.some((prefix) => key.startsWith(prefix));
+}
+
+<<<<<<< Updated upstream
+=======
+export function stripDangerousEnv(env: Record<string, string | undefined>): void {
+  for (const key of Object.keys(env)) {
+    const upper = key.toUpperCase() as typeof DANGEROUS_ENV_KEYS[number];
+    if (DANGEROUS_ENV_KEYS.includes(key) || DANGEROUS_ENV_KEYS.includes(upper)) delete env[key];
+  }
+}
+
+>>>>>>> Stashed changes
 /** Provider keys OpenCode reads from its environment (with ANTHROPIC_API_KEY set it lists Anthropic's models). */
 export const OPENCODE_PROVIDER_ENV = [
   "CLINE_API_KEY",

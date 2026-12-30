@@ -157,6 +157,11 @@ export function incidentText(s, i, { names, longer, sized, sameDay, now }) {
 // lower case copy as a sentence for a search result, whole sentences only
 export function describe(sentences, most = 160) { let out = ''; for (const s of sentences) { const t = plain(s).trim(); if (!t) continue; const next = `${out}${out ? ' ' : ''}${cap(t)}`; if (next.length > most) { if (!out) return cutTitle(cap(t), most); break; } out = next; } return out; }
 // november in a title is a name
+// a title may be read hours later, in a list of results: with the time in it, it stays true
+export function loudTitle(ask, i) {
+  const d = `${new Date(i.at).getUTCDate()} ${MONTHS[new Date(i.at).getUTCMonth()].slice(0, 3).replace(/^./, (c) => c.toUpperCase())}`;
+  return [` ${i.impact === 'critical' ? 'Critical' : 'Major'} incident open since ${d}, ${hm(i.at)} UTC`, ` Incident open since ${d}, ${hm(i.at)} UTC`, ` Incident open since ${d}`, ' Incident open'].map((x) => ask + x).find((x) => x.length <= 65) || null;
+}
 export const titleDay = (t) => dayName(t).replace(/[a-z]+/, cap);
 export const cutTitle = (t, n) => { const s = plain(t).replace(/\s+/g, ' ').trim(); return s.length <= n ? s : `${s.slice(0, n - 3).replace(/\s+\S*$/, '').replace(/[\s,;:.-]+$/, '')}...`; };
 // a notice in a search result: whose, what, when

@@ -85,7 +85,7 @@ export async function createHost({ id, dir, root, siteUrl, siteData = null, log 
       if (++n % 1000 === 0) await breathe();
       const w = waveOf(x.path); if (w === null) continue;
       if (!waves.has(w)) waves.set(w, { rows: [], last: '' });
-      const at = waves.get(w), when = day(x.updatedAt);
+      const at = waves.get(w), when = x.exact ? new Date(x.updatedAt).toISOString().replace(/\.\d+Z$/, 'Z') : day(x.updatedAt);
       at.rows.push(`  <url><loc>${xml(siteUrl + encodeURI(x.path))}</loc>${when ? `<lastmod>${when}</lastmod>` : ''}</url>`);
       if (when > at.last) at.last = when;
     }

@@ -115,7 +115,7 @@ if (`${statusDir}${path.sep}`.startsWith(path.join(here, 'public') + path.sep)) 
 const catalogMode = process.env.DUSK_CATALOG_DIR ? process.env.DUSK_CATALOG || '1' : '0', catalogDir = path.resolve(here, process.env.DUSK_CATALOG_DIR || 'data/catalog');
 if (`${catalogDir}${path.sep}`.startsWith(path.join(here, 'public') + path.sep)) throw new Error('DUSK_CATALOG_DIR must not be inside public/');
 let catalog = null;
-if (site === 'landing' && !HOME_ONLY && catalogMode !== '0') try { catalog = createCatalog({ dir: catalogDir, root, siteData: statusDir, poll: catalogMode !== 'still', named: process.env.DUSK_CATALOG_FAMILIES?.split(',') || null }); } catch (err) { console.error(`catalog: could not be set up (${err.message}); the site goes on without it`); }
+if (site === 'landing' && !HOME_ONLY && catalogMode !== '0') try { catalog = createCatalog({ dir: catalogDir, root, siteData: statusDir, poll: catalogMode !== 'still', news: process.env.DUSK_CATALOG_NEWS === '1' && !NO_INDEX, named: process.env.DUSK_CATALOG_FAMILIES?.split(',') || null }); } catch (err) { console.error(`catalog: could not be set up (${err.message}); the site goes on without it`); }
 const isItDown = site !== 'landing' || HOME_ONLY || statusMode === '0' ? null : createStatus({ root, dir: statusDir, file: NO_INDEX ? 'ai-status-preview.json' : 'ai-status.json', sitemapIndex: (xml) => catalog?.sitemapIndex(xml) ?? xml, more: () => Boolean(catalog?.has('status')) });
 const EMAIL = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
 const JUNK = new Set(['mailinator.com', 'guerrillamail.com', 'guerrillamail.net', 'sharklasers.com', 'grr.la', '10minutemail.com', 'temp-mail.org',

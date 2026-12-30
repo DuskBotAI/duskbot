@@ -1,7 +1,7 @@
 // the pages themselves. pure: data in, html, json, rss or a calendar out. every word from a feed goes through esc()
 import { MIN, DAY, DAYS } from './facts.js';
 import { wholeFrom } from './plan.js';
-import { dayStart, monthOf, monthStart, monthEnd, noticesOf, isWork, partsOf, knownFrom, record, sums, byPart, whens, quietRun, lengthOf, dayFacts, daysOf, depth, asCounted } from './facts.js';
+import { dayStart, monthOf, monthStart, monthEnd, noticesOf, loudest, isWork, partsOf, knownFrom, record, sums, byPart, whens, quietRun, lengthOf, dayFacts, daysOf, depth, asCounted } from './facts.js';
 import * as W from './words.js';
 import * as D from './draw.js';
 
@@ -59,7 +59,7 @@ export function createPages({ siteUrl, bot, api }) {
     const months = lastMonths(s, mine, from, now), w = mine.length >= 30 ? whens(mine) : null, link = quoted(s, p), text = W.recordText(s, r, { parts: tops, run, months, link, now });
     const last = mine.find((i) => i.end !== null), planned = (d.planned || []).filter((i) => (!s.only || i.p?.some((x) => partsOf(s, d)?.some((q) => q.id === x))) && (i.until || i.at) > now - 6 * 3.6e6).sort((a, b) => a.at - b.at).slice(0, 5);
     const label = r.known ? `the last ${r.known} days, one block a day. ${r.touched ? `${plural(r.touched, 'day')} had a notice` : 'no day had a notice'}` : 'no record of past days yet';
-    const ask = `${s.many ? 'Are' : 'Is'} ${s.name} down?`, title = [' Live status and outage history', ' Live status and history', ' Live status', ''].map((x) => ask + x).find((x) => x.length <= 65) || ask, desc = descOf(s, r, now);
+    const ask = `${s.many ? 'Are' : 'Is'} ${s.name} down?`, i0 = v.stale ? null : loudest(v.open, now), title = (i0 && W.loudTitle(ask, i0)) || [' Live status and outage history', ' Live status and history', ' Live status', ''].map((x) => ask + x).find((x) => x.length <= 65) || ask, desc = i0 ? W.describe([`${s.officialName || s.name} rates it ${i0.impact}: "${W.cutTitle(i0.title, 80)}", open since ${W.hm(i0.at)} UTC on ${dayName(i0.at, false)}.`, 'See each part live, and past outages.'], 160) : descOf(s, r, now);
     const body = `<div class="sb" data-status="${s.id}" data-state="${state(v)}" data-rev="${api.rev(v)}" data-at="${v.checkedAt || 0}"${asked ? ' data-asked' : ''}>
 <header class="sb-top wrap">${crumb(['status', FRONT], [name])}
 <h1>${be} ${esc(name)} down?</h1>
@@ -189,12 +189,13 @@ ${source(s, d, m)}</div>`;
 
   // ---- all of them ----
   function front({ rows, now, checkedAt }) {
-    const bad = rows.filter((r) => ['down', 'degraded'].includes(state(r.v))), minor = rows.filter((r) => state(r.v) === 'mostly'), lost = rows.filter((r) => state(r.v) === 'unknown').length, top = [...rows].sort((a, b) => b.demand - a.demand), by = (l) => [...l].sort((a, b) => b.demand - a.demand);
+    // what a company rates major or critical itself is real trouble, however few of its parts are marked, and stands on top
+    const loud = (r) => !r.v.stale && Boolean(loudest(r.v.open || [], now)), bad = rows.filter((r) => ['down', 'degraded'].includes(state(r.v)) || loud(r)), minor = rows.filter((r) => state(r.v) === 'mostly' && !loud(r)), lost = rows.filter((r) => state(r.v) === 'unknown').length, top = [...rows].sort((a, b) => b.demand - a.demand), by = (l) => [...l].sort((a, b) => b.demand - a.demand);
     const crowd = [...by(bad).slice(0, 7), ...top.filter((r) => !bad.includes(r))].slice(0, 15).sort((a, b) => a.s.id.localeCompare(b.s.id)), cats = Object.keys(CATS).filter((c) => rows.some((r) => r.s.cat === c));
     const since = (r) => { const i = r.v.open?.find((x) => x.stage !== 'watching the fix') || r.v.open?.[0]; return i; };
     const row = (r) => { const i = since(r); return `<li data-c="${r.s.cat}"><a href="${api.href(r.s)}"><span class="sb-who">${bot(r.s, state(r.v))}<b>${esc(r.s.low)}</b></span><span class="sb-is">${D.mark(state(r.v))}${SHORT[state(r.v)]}</span><span class="sb-what">${i ? esc(small(W.cutTitle(i.title, 84))) : esc(String(r.v.say || '').replace(/\.$/, ''))}</span><span class="sb-since">${i ? `since ${stamp(i.at)}` : ''}</span></a></li>`; };
     const known = (r) => `<li data-c="${r.s.cat}"><a href="${api.href(r.s)}"><span class="sb-who">${bot(r.s, state(r.v))}<b>${esc(r.s.low)}</b></span><span class="sb-is">${D.mark(state(r.v))}${SHORT[state(r.v)]}</span>${r.strip ? D.strip(r.strip) : '<span></span>'}<span class="sb-since">${r.last ? `last notice ${date(r.last, new Date(r.last).getUTCFullYear() !== new Date(now).getUTCFullYear())}` : 'no notice on record'}</span></a></li>`;
-    const up = rows.length - bad.length - minor.length - lost, title = `Is it down? Live status of ${num(Math.floor(rows.length / 50) * 50)}+ apps and services`, desc = `What is broken right now, read from ${num(rows.length)} companies' own status pages: GitHub, Discord, Reddit, Cloudflare, Zoom, Fortnite and more. Search one, or see its past outages.`;
+    const up = rows.filter((r) => !bad.includes(r) && !minor.includes(r) && state(r.v) !== 'unknown').length, title = `Is it down? Live status of ${num(Math.floor(rows.length / 50) * 50)}+ apps and services`, desc = `What is broken right now, read from ${num(rows.length)} companies' own status pages: GitHub, Discord, Reddit, Cloudflare, Zoom, Fortnite and more. Search one, or see its past outages.`;
     const body = `<div class="sb sb-front" data-status="all" data-rev="${api.revAll()}" data-at="${checkedAt || 0}">
 <header class="sb-top wrap">${crumb(['status'])}
 <h1>is it down?</h1>
@@ -203,7 +204,7 @@ ${source(s, d, m)}</div>`;
 <form class="sb-find" role="search" data-find><label for="q" class="vh">find a service</label><input id="q" type="search" placeholder="type a name, like github or zoom" autocomplete="off" spellcheck="false" enterkeyhint="search"><p data-hits aria-live="polite"></p><ul data-found></ul></form></header>
 <div data-slot="scene">${D.crowd(bot, crowd.map((r) => ({ s: r.s, state: state(r.v), href: api.href(r.s), label: `${r.s.low}: ${SHORT[state(r.v)]}` })))}</div>
 <section class="wrap sb-broken" aria-labelledby="broken"><h2 id="broken">broken right now</h2><div class="sb-chips" data-chips hidden><button type="button" aria-pressed="true" data-cat="">everything</button>${cats.map((c) => `<button type="button" aria-pressed="false" data-cat="${c}">${CHIP[c] || CATS[c]}</button>`).join('')}</div>
-<ul class="sb-rows" data-slot="broken">${bad.length ? by(bad).map(row).join('') : '<li class="is-empty">no company reports real trouble at the moment.</li>'}</ul><p class="sb-fine" data-none hidden>nothing big in this group.</p>
+<ul class="sb-rows" data-slot="broken">${bad.length ? [...by(bad.filter(loud)), ...by(bad.filter((r) => !loud(r)))].map(row).join('') : '<li class="is-empty">no company reports real trouble at the moment.</li>'}</ul><p class="sb-fine" data-none hidden>nothing big in this group.</p>
 ${minor.length ? `<h3>a smaller part has trouble</h3><ul class="sb-rows is-short" data-slot="minor">${by(minor).map(row).join('')}</ul>${minor.length > 12 ? `<p><button type="button" class="sb-btn" data-more hidden>show all ${num(minor.length)}</button></p>` : ''}` : ''}</section>
 <section class="wrap sb-asked" aria-labelledby="asked"><h2 id="asked">the ones people ask about most</h2><p class="sb-text">the strip is the last 90 days. a dip is a day with a notice.</p><ul class="sb-rows is-known" data-slot="asked">${top.slice(0, 40).map(known).join('')}</ul></section>
 <section class="wrap sb-beside" aria-labelledby="beside"><h2 id="beside">put two side by side</h2><p class="sb-text">same 90 days, same rules: how often each one broke and how fast it was fixed.</p><p>${api.topPairs().map((q) => button(q.href, `${esc(q.a.low)} or ${esc(q.b.low)}`)).join(' ')} ${button('/status/compare', 'any two')}</p></section>

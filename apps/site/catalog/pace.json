@@ -31,5 +31,8 @@
     "brand_pages": ["/", "/download", "/pricing", "/about", "/facts", "/docs"],
     "recent_days": 3, "usual_days": 28, "brand_share": 0.6, "least_clicks": 8, "site_share": 0.4, "least_impressions": 200
   },
-  "indexnow": { "per_day": 500, "per_request": 100 }
+  "indexnow": {
+    "_": "500 a day in all: per_day is what the daily job may send. news is the site's own share, for a released status page whose company opened a notice it rates major or critical (hours: how old it may be when we first see it; quiet_minutes: how long it must stay closed before we say it is over)",
+    "per_day": 400, "per_request": 100, "news": { "per_day": 100, "per_page": 4, "hours": 6, "quiet_minutes": 30 }
+  }
 }

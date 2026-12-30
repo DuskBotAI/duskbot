@@ -1,11 +1,14 @@
 // one family in a thread of its own (index.js starts it, limits its memory and ends it when it hangs)
 import { parentPort, workerData } from 'node:worker_threads';
+import fs from 'node:fs';
+import path from 'node:path';
 import zlib from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { createHost } from './host.js';
 import { LIMITS } from './config.js';
+import { createNews } from './news.js';
 
-const { id, dir, root, siteUrl, poll, siteData } = workerData;
+const { id, dir, root, siteUrl, poll, siteData, news: tells } = workerData;
 const say = (level) => (...words) => parentPort.postMessage({ log: level, text: words.map(String).join(' ').slice(0, 500) });
 const log = { log: say('log'), info: say('log'), warn: say('warn'), error: say('error') };
 const host = await createHost({ id, dir, root, siteUrl, siteData, log });
@@ -41,3 +44,9 @@ async function look(first = false) {
 parentPort.postMessage({ ready: true });
 await look(true);
 setInterval(look, LIMITS.watchMs);
+// only where the site is the real one and asks the companies itself (deploy.sh says so). a hold on the releases holds this too
+if (tells && poll && host.family.news) try {
+  const rule = JSON.parse(fs.readFileSync(new URL('./pace.json', import.meta.url), 'utf8')).indexnow.news;
+  const news = createNews({ file: path.join(host.dataDir, 'news.json'), held: () => ['HOLD', '../STOP'].some((f) => fs.existsSync(path.join(dir, 'release', f))), siteUrl, key: fs.readFileSync(new URL('../seo/indexnow-key.txt', import.meta.url), 'utf8').trim(), rule, log });
+  setInterval(() => { try { news.look(host.family.news()); } catch (err) { log.warn(`news: ${err.message}`); } }, 60_000);
+} catch (err) { log.warn(`news: could not be set up (${err.message}); the pages go on without it`); }

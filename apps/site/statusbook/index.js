@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BUDGET, createBook, MIN, DAY } from './book.js';
-import { stateOf, noticesOf, knownFrom, daysOf, depth, record, dayStart, monthOf, monthStart, monthEnd } from './facts.js';
+import { stateOf, loudest, loudAt, noticesOf, knownFrom, daysOf, depth, record, dayStart, monthOf, monthStart, monthEnd } from './facts.js';
 import { planOf, scoreOf } from './plan.js';
 import { createPages, worthComparing, serviceJson, serviceRss, serviceIcs, code, FRONT, CATS, SITE } from './render.js';
 import { createBots, badge } from './draw.js';
@@ -64,8 +64,8 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
     const d = book.get(s.src), t = now(), at = okAt(s), v = stateOf(s, d, { okAt: at, now: at || t, staleAfter: Infinity }), p = planOf(s, d, t, bySource.get(s.src), keepOf(s, d)), mine = noticesOf(s, d), from = knownFrom(d), ids = remember(s, d, p), stay = still(s, d, p);
     for (const x of stay) if (x.slug !== x.was) { const to = `/status/${s.id}/${x.slug}`; former.set(to, [...new Set([...(former.get(to) || []), `/status/${s.id}/${x.was}`])]); }
     const bad = (v.parts || []).filter((x) => x.state === 'down' || x.state === 'degraded').map((x) => [x.id, x.state]);
-    sum.set(s.id, { ids, state: v.last, open: v.open.slice(0, 3).map((i) => ({ id: i.id, title: i.title, at: i.at, stage: i.stage, up: [[i.up[0]?.[0] || i.at]] })), say: bad.length ? (bad.length === v.parts.length ? 'every part is marked as broken' : v.last === 'mostly' ? answer(s.low, { ...v, state: v.last })[1] : `${bad.length} of ${v.parts.length} parts have trouble`) : answer(s.low, { ...v, state: v.last })[1], strip: daysOf(mine, from, t).map(depth), day: Math.floor(t / DAY), last: mine[0]?.at || null, n: mine.length, from, r: ((x) => ({ known: x.known, count: x.count, touched: x.touched }))(record(mine, from, t)), starts: isWatched.has(s.id) ? mine.map((i) => { const x = p.incidents.get(i.id); return [i.at, x && !x.owner ? x.slug : '']; }) : null,
-      rev: hash(JSON.stringify([v.last, bad, v.parts?.length, v.open.map((i) => [i.id, i.stage, i.up[0]?.[0]]), mine[0]?.id, mine[0]?.end, d.planned?.length])),
+    sum.set(s.id, { ids, state: v.last, loudAt: loudAt(mine, t), open: v.open.toSorted((a, b) => loudFirst(b) - loudFirst(a)).slice(0, 3).map((i) => ({ id: i.id, title: i.title, at: i.at, end: null, impact: i.impact, stage: i.stage, up: [[i.up[0]?.[0] || i.at]] })), say: bad.length ? (bad.length === v.parts.length ? 'every part is marked as broken' : v.last === 'mostly' ? answer(s.low, { ...v, state: v.last })[1] : `${bad.length} of ${v.parts.length} parts have trouble`) : answer(s.low, { ...v, state: v.last })[1], strip: daysOf(mine, from, t).map(depth), day: Math.floor(t / DAY), last: mine[0]?.at || null, n: mine.length, from, r: ((x) => ({ known: x.known, count: x.count, touched: x.touched }))(record(mine, from, t)), starts: isWatched.has(s.id) ? mine.map((i) => { const x = p.incidents.get(i.id); return [i.at, x && !x.owner ? x.slug : '']; }) : null,
+      rev: hash(JSON.stringify([v.last, bad, v.parts?.length, v.open.map((i) => [i.id, i.stage, i.impact, i.up[0]?.[0]]), mine[0]?.id, mine[0]?.end, d.planned?.length])),
       pages: { still: stay.map((x) => [x.slug, x.at, x.group]), parts: [...p.parts.values()].map((x) => [x.slug, x.n / Math.max(1, p.named), x.at, x.typed]), months: [...p.months.values()].map((x) => [x.month, x.n, x.at]), incidents: [...p.incidents.values()].filter((x) => !x.owner).map((x) => [x.slug, x.began, x.at, x.grave]) } });
   }
   // the released pages of a service that its lists would no longer give one, each at the address it has today: a page may have got another
@@ -99,7 +99,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
   }
   // a strip is of the day it was made; on the next ones it moves along
   function stripOf(x) { const late = Math.floor(now() / DAY) - x.day; return late > 0 ? [...x.strip.slice(Math.min(90, late)), ...Array(Math.min(90, late)).fill(x.open.length ? 1 : 0)] : x.strip; }
-  const light = (s) => { const x = sum.get(s.id), at = okAt(s), stale = !at || now() - at > staleAfter(s); return { state: x && !stale ? x.state : 'unknown', last: x?.state || 'unknown', stale: Boolean(at) && stale, checkedAt: at || null, open: x?.open || [], say: x?.say }; };
+  const loudFirst = (i) => (loudest([i], now()) ? 1 : 0), light = (s) => { const x = sum.get(s.id), at = okAt(s), stale = !at || now() - at > staleAfter(s); return { state: x && !stale ? x.state : 'unknown', last: x?.state || 'unknown', stale: Boolean(at) && stale, checkedAt: at || null, open: x?.open || [], say: x?.say }; };
 
   // ---- the pages the site had before (/is-claude-down and its kind) are watched by status/, once a minute. its file says how
   // they are, so both never disagree and nobody is asked twice ----
@@ -227,6 +227,8 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
     stop() { clearInterval(mirroring); return polling ? book.stop() : book.reader.stop(); },
     mirror,
     health() { const t = now(), asked = Object.keys(registry.sources), quiet = asked.filter((id) => { const m = book.meta.get(id); return !m.okAt || t - m.okAt > book.limitOf(id); }).length; return { ok: ready && (!polling || quiet < asked.length / 2), updatedAt: book.movedAt || null, note: `${services.length} services, ${asked.length} feeds, ${quiet} without a fresh answer` }; },
+    // the released services with what is open and rated major or critical, for the search engines that listen (catalog/news.js)
+    news: () => (ready ? services.filter((s) => !s.path && out(`/status/${s.id}`)).map((s) => { const v = light(s); return { path: `/status/${s.id}`, fresh: Boolean(v.checkedAt) && !v.stale, open: v.open.filter((i) => loudest([i], now())).map((i) => ({ id: i.id, at: i.up[0][0] })) }; }) : []),
     owns: (p) => { const m = AT.exec(p); return Boolean(m) && (byId.has(m[1]) || (!m[2] && Boolean(pairOf(m[1]))) || (!m[2] && m[1].includes('-vs-') && out(p)) || (!m[2] && (m[1] === 'all' || m[1] === 'compare')) || (m[1] === 'all' && Boolean(CATS[m[2]]))); },
     render(p, { query = {} } = {}) {
       if (p === FRONT) { const l = rows(), at = l.map((r) => r.v.checkedAt).filter(Boolean); return wear(pages.front({ rows: l, now: now(), checkedAt: at.length ? Math.max(...at) : null })); }
@@ -247,7 +249,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
       for (const q of [...[...pairs.values()].map(turned), ...[...kept().keys()].filter((id) => !byId.has(id) && !rival(id)).map(made).filter(Boolean)]) if (okAt(q.a) && okAt(q.b) && shown(q)) yield { path: q.href, score: scoreOf('pair', weight(q), {}, t), family: 'status', updatedAt: Math.max(sum.get(q.a.id).last, sum.get(q.b.id).last), group: 'pair' };
       for (const s of services) {
         const x = sum.get(s.id); if (!x || !okAt(s)) continue; const base = `/status/${s.id}`;
-        if (!s.path) yield { path: base, score: scoreOf('service', s.vol, x, t), family: 'status', updatedAt: x.last || okAt(s), group: 'service' };
+        if (!s.path) yield { path: base, score: scoreOf('service', s.vol, x, t), family: 'status', updatedAt: Math.max(x.last || 0, x.loudAt || 0) || okAt(s), group: 'service', ...(x.loudAt && t - x.loudAt < 2 * DAY && { exact: true }) };
         const own = new Set([...x.pages.parts, ...x.pages.months, ...x.pages.incidents].map(([slug]) => slug));
         for (const [slug, share, at, typed] of x.pages.parts) yield { path: `${base}/${slug}`, score: scoreOf('part', s.vol, { share, typed }, t), family: 'status', updatedAt: at, group: 'part' };
         for (const [slug, at, group] of x.pages.still) if (!own.has(slug) && own.add(slug) && out(`${base}/${slug}`)) yield { path: `${base}/${slug}`, score: 0.01, family: 'status', updatedAt: at, group };

@@ -28,6 +28,8 @@ use crate::{
 
 const OUTPUT_LIMIT: usize = 1024 * 1024;
 const LOGIN_LIMIT: Duration = Duration::from_secs(15);
+/// How long the person has to finish signing in.
+const SIGN_IN_LIMIT: Duration = Duration::from_secs(10 * 60);
 /// The oldest Codex CLI and Claude Code that Silas's tools were tried with.
 const TOOLS_SINCE: [(Provider, Version); 2] = [(Provider::ChatGptPlan, (0, 150, 0)), (Provider::ClaudePlan, (2, 1, 248))];
 /// How long a program's version is trusted; an update may keep the file's size and date.
@@ -45,16 +47,22 @@ fn cli_name(provider: Provider) -> Result<&'static str> {
     }
 }
 
+/// What the program behind a plan calls itself.
+pub fn program_name(provider: Provider) -> &'static str {
+    if provider == Provider::ChatGptPlan { "Codex CLI" } else { "Claude Code" }
+}
+
 struct SearchEnv {
     path: Option<OsString>,
     home: Option<OsString>,
     appdata: Option<OsString>,
+    local_appdata: Option<OsString>,
 }
 
 impl SearchEnv {
     fn current() -> Self {
         let home = if cfg!(windows) { env::var_os("USERPROFILE") } else { env::var_os("HOME") };
-        Self { path: env::var_os("PATH"), home, appdata: env::var_os("APPDATA") }
+        Self { path: env::var_os("PATH"), home, appdata: env::var_os("APPDATA"), local_appdata: env::var_os("LOCALAPPDATA") }
     }
 }
 
@@ -63,15 +71,27 @@ fn candidates(name: &str, search: &SearchEnv) -> Vec<PathBuf> {
     let mut dirs: Vec<PathBuf> =
         search.path.iter().flat_map(env::split_paths).filter(|p| p.is_absolute()).collect();
     let home = search.home.as_ref().map(Path::new);
+    let roaming = search.appdata.as_ref().map(PathBuf::from);
     if cfg!(windows) {
+        if name == "claude" {
+            // Older versions of the Claude desktop app put their own claude.exe there:
+            // https://code.claude.com/docs/en/troubleshoot-install
+            dirs.retain(|dir| !dir.file_name().is_some_and(|folder| folder.eq_ignore_ascii_case("WindowsApps")));
+        }
         dirs.extend(home.map(|home| home.join(".local/bin")));
+        dirs.extend(search.local_appdata.iter().map(|local| Path::new(local).join("Microsoft/WinGet/Links")));
+        dirs.extend(roaming.iter().map(|roaming| roaming.join("npm")));
     } else {
         dirs.extend(programs::install_folders(home));
     }
-    let mut paths: Vec<_> = dirs.into_iter().map(|dir| dir.join(&executable)).collect();
+    let mut paths: Vec<_> = dirs.iter().map(|dir| dir.join(&executable)).collect();
+    if cfg!(windows) && name == "claude" {
+        // npm puts only claude.cmd on the PATH, next to the package that holds the program.
+        paths.extend(dirs.iter().map(|dir| dir.join("node_modules/@anthropic-ai/claude-code/bin/claude.exe")));
+    }
     if cfg!(windows) && name == "codex" {
-        if let Some(roaming) = &search.appdata {
-            let base = PathBuf::from(roaming).join("npm/node_modules/@openai/codex");
+        if let Some(roaming) = &roaming {
+            let base = roaming.join("npm/node_modules/@openai/codex");
             let (package, target) = if cfg!(target_arch = "aarch64") { ("arm64", "aarch64") } else { ("x64", "x86_64") };
             for vendor in [base.join(format!("node_modules/@openai/codex-win32-{package}/vendor")), base.join("vendor")] {
                 let root = vendor.join(format!("{target}-pc-windows-msvc"));
@@ -172,8 +192,10 @@ pub fn has_tools(provider: Provider) -> bool {
 }
 
 pub(crate) fn client(provider: Provider) -> Result<Command> {
-    let name = cli_name(provider)?;
-    let path = cli_path(provider)?.with_context(|| format!("Install the official {name} CLI, then reopen Silas."))?;
+    let path = cli_path(provider)?.with_context(|| {
+        let program = program_name(provider);
+        format!("{program} is not installed on this computer. Install it, then try again. {} runs through it.", provider.label())
+    })?;
     Ok(plan_command(&path))
 }
 
@@ -201,7 +223,7 @@ fn plan_command(program: &Path) -> Command {
     command
 }
 
-/// Opens the CLI's own interactive sign-in; it opens the browser and finishes on its own.
+/// Opens the CLI's own interactive sign-in, which opens the browser, and confirms the plan once it ends.
 pub async fn sign_in(provider: Provider) -> Result<()> {
     forget_login(provider);
     let mut command = client(provider)?;
@@ -214,10 +236,11 @@ pub async fn sign_in(provider: Provider) -> Result<()> {
     #[cfg(not(windows))]
     command.stdin(Stdio::null());
     let mut child = command.current_dir(env::temp_dir()).spawn().context("Could not open sign-in.")?;
-    tokio::spawn(async move {
-        let _ = child.wait().await;
-    });
-    Ok(())
+    match tokio::time::timeout(SIGN_IN_LIMIT, child.wait()).await {
+        Ok(ended) => ended.context("Sign-in stopped unexpectedly.")?,
+        Err(_) => bail!("Sign-in was not finished in time. Try again."),
+    };
+    check_login(provider).await
 }
 
 struct Output {
@@ -293,6 +316,22 @@ fn is_plan_login(provider: Provider, stdout: &str, stderr: &str) -> bool {
     }
 }
 
+fn login_problem(provider: Provider, stdout: &str, stderr: &str) -> String {
+    let (label, program) = (provider.label(), program_name(provider));
+    let api_key = match provider {
+        Provider::ChatGptPlan => stdout.lines().chain(stderr.lines()).any(|line| line.trim().starts_with("Logged in using an API key")),
+        _ => serde_json::from_str::<Value>(stdout)
+            .is_ok_and(|status| status["loggedIn"] == true && matches!(status["authMethod"].as_str(), Some("api_key" | "api_key_helper"))),
+    };
+    if api_key && provider == Provider::ClaudePlan {
+        format!("{program} uses an API key instead of your {label}. Remove ANTHROPIC_API_KEY or apiKeyHelper from .claude/settings.json in your user folder, or sign in again.")
+    } else if api_key {
+        format!("{program} uses an API key instead of your {label}. Sign in again and choose your ChatGPT account.")
+    } else {
+        format!("{program} is not signed in to your {label}. Choose Sign in under Settings > Providers.")
+    }
+}
+
 /// The files where a program keeps its sign-in, the sign-in itself first. The first is missing when
 /// the program uses the system keychain, whose changes cannot be seen from here.
 fn login_files(provider: Provider) -> Vec<PathBuf> {
@@ -347,8 +386,7 @@ pub async fn check_login(provider: Provider) -> Result<()> {
     let output = run(command, dir.path(), &[], LOGIN_LIMIT, |_| Ok(())).await?;
     ensure!(
         output.status.success() && is_plan_login(provider, &output.stdout, &output.stderr),
-        "Sign in with your {} account in Providers, then retry.",
-        provider.label()
+        login_problem(provider, &output.stdout, &output.stderr)
     );
     if let Some(path) = cli_path(provider)? {
         let seen = SignedIn { files, at: Instant::now() };
@@ -450,6 +488,8 @@ pub(crate) fn failure(provider: Provider, stdout: &str, stderr: &str) -> anyhow:
         anyhow::anyhow!("{label} reported a usage limit. Check usage in the official client and retry.")
     } else if diagnostics.contains("unexpected argument") || diagnostics.contains("unknown option") || diagnostics.contains("unknown feature flag") {
         anyhow::anyhow!("Update the official CLI to use subscription chat.")
+    } else if ["failed to authenticate", "authentication_error", "oauth session expired", "oauth token has expired", "please run /login"].iter().any(|term| diagnostics.contains(term)) {
+        anyhow::anyhow!("Your {label} sign-in has expired. Sign in again under Settings > Providers.")
     } else if diagnostics.contains("access is denied") || diagnostics.contains("permission denied") {
         anyhow::anyhow!("The provider CLI could not access its local configuration. Open its official client as your own user and retry.")
     } else {
@@ -602,6 +642,7 @@ mod tests {
             path: Some(env::join_paths([root, "relative"]).unwrap()),
             home: Some(if cfg!(windows) { "C:\\Users\\me" } else { "/home/me" }.into()),
             appdata: Some("C:\\Users\\me\\AppData\\Roaming".into()),
+            local_appdata: Some("C:\\Users\\me\\AppData\\Local".into()),
         };
         let found = candidates("claude", &search);
         let exe = format!("claude{}", env::consts::EXE_SUFFIX);
@@ -613,6 +654,46 @@ mod tests {
         }
     }
 
+    #[cfg(windows)]
+    #[test]
+    fn finds_every_official_claude_install_but_not_the_desktop_app() {
+        let root = tempfile::tempdir().unwrap();
+        let at = |path: &str| root.path().join(path);
+        let search = |path: &[&str]| SearchEnv {
+            path: Some(env::join_paths(path.iter().map(|folder| at(folder))).unwrap()),
+            home: Some(at("home").into()),
+            appdata: Some(at("roaming").into()),
+            local_appdata: Some(at("local").into()),
+        };
+        let found = |search: &SearchEnv| candidates("claude", search).into_iter().find(|path| path.is_file());
+        let install = |file: &str| {
+            std::fs::create_dir_all(at(file).parent().unwrap()).unwrap();
+            std::fs::write(at(file), "").unwrap();
+        };
+        install("local/Microsoft/WindowsApps/claude.exe");
+        let desktop_only = search(&["local/Microsoft/WindowsApps", "prefix"]);
+        assert_eq!(found(&desktop_only), None);
+        for (path, file) in [
+            (&["prefix"][..], "prefix/node_modules/@anthropic-ai/claude-code/bin/claude.exe"),
+            (&[][..], "roaming/npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe"),
+            (&[][..], "local/Microsoft/WinGet/Links/claude.exe"),
+            (&[][..], "home/.local/bin/claude.exe"),
+        ] {
+            install(file);
+            assert_eq!(found(&search(path)), Some(at(file)), "{file}");
+        }
+    }
+
+    #[test]
+    fn a_missing_sign_in_says_what_to_do() {
+        let problem = |stdout| login_problem(Provider::ClaudePlan, stdout, "");
+        assert!(problem(r#"{"loggedIn":false,"authMethod":"none"}"#).contains("not signed in"));
+        assert!(problem(r#"{"loggedIn":true,"authMethod":"api_key","apiKeySource":"ANTHROPIC_API_KEY"}"#).contains("API key"));
+        assert!(login_problem(Provider::ChatGptPlan, "", "Logged in using an API key - sk-1").contains("API key"));
+        let expired = "Failed to authenticate: OAuth session expired and could not be refreshed";
+        assert!(failure(Provider::ClaudePlan, expired, "").to_string().contains("expired"));
+    }
+
     #[cfg(unix)]
     #[test]
     fn finds_npm_installs_under_nvm_and_runs_them_with_the_search_path() {
@@ -620,7 +701,7 @@ mod tests {
         let bin = home.path().join(".nvm/versions/node/v22.10.0/bin");
         std::fs::create_dir_all(&bin).unwrap();
         std::fs::write(bin.join("node"), "").unwrap();
-        let search = SearchEnv { path: Some("/usr/bin:/bin".into()), home: Some(home.path().into()), appdata: None };
+        let search = SearchEnv { path: Some("/usr/bin:/bin".into()), home: Some(home.path().into()), appdata: None, local_appdata: None };
         assert!(candidates("codex", &search).contains(&bin.join("codex")));
 
         let command = plan_command(&bin.join("codex"));

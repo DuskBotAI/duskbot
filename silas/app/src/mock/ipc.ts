@@ -1080,7 +1080,7 @@ mockIPC(
       case "subscription_check":
         return { ok: true, message: "Signed in to Codex CLI as avery@example.com." };
       case "subscription_sign_in":
-        return { ok: true, message: "Sign-in opened in a terminal. Finish there, then check the connection." };
+        return { ok: true, message: "Connected through Claude Code." };
       case "google_disconnect":
         return null;
       case "google_client_source":

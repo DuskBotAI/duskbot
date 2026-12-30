@@ -11,8 +11,8 @@ import { useChrome } from "../chrome";
 import { isGlassDark, safeInsetPx, useGlassPill } from "../native-glass";
 import { PlatformContext } from "../platform";
 import { RoundButton } from "../RoundButton";
-import { Sheet } from "../Sheet";
 import { ViewerNote } from "./ViewerNote";
+import { ViewerSheet } from "./ViewerSheet";
 
 /** Arrows as text after a no-break space, so one never wraps onto a line of its own: a browser may break before an icon. */
 const SORT_MARK = { ascending: "\u00A0↑", descending: "\u00A0↓", none: "\u00A0↑" } as const;
@@ -85,7 +85,7 @@ export function TableViewer({ columns, rows, name, direction = "ltr", open, onCl
   );
 
   return (
-    <Sheet open={open} onClose={onClose} full label={name}
+    <ViewerSheet open={open} onClose={onClose} label={name}
       title={systemBar ? name : <span className="flex min-w-0 items-baseline gap-2"><span className="truncate">{name}</span><span className="shrink-0 text-[13px] font-normal text-ink-tertiary tabular-nums">{rowCount(rows.length)}</span></span>}
       actions={[
         { key: "download", label: t("table.download"), symbol: "square.and.arrow.down", onPress: download },
@@ -139,6 +139,6 @@ export function TableViewer({ columns, rows, name, direction = "ltr", open, onCl
         </div>}
       </div>
       <ViewerNote show={copied !== "idle"} text={copied === "failed" ? t("table.copyFailed") : t("mobile.viewer.copied")} failed={copied === "failed"} />
-    </Sheet>
+    </ViewerSheet>
   );
 }

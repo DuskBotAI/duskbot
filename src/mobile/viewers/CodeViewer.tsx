@@ -7,9 +7,9 @@ import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { useChrome } from "../chrome";
 import { RoundButton } from "../RoundButton";
-import { Sheet } from "../Sheet";
 import { usePlatform } from "../platform";
 import { ViewerNote } from "./ViewerNote";
+import { ViewerSheet } from "./ViewerSheet";
 
 /** A fence full screen: its language over the code, line numbers, wrap on or off, copy and share. Unwrapped lines scroll
  * sideways inside the code alone; the sheet still follows a finger pulling down from the top. */
@@ -25,7 +25,7 @@ export function CodeViewer({ code, lang, open, onClose }: { code: string; lang: 
   const lines = code.split("\n");
   const title = label || t("mobile.code.title");
   return (
-    <Sheet open={open} onClose={onClose} full label={title}
+    <ViewerSheet open={open} onClose={onClose} label={title}
       title={systemBar ? title : <span className="flex items-baseline gap-2">{title}<span className="text-[13px] font-normal text-ink-tertiary tabular-nums">{t(lines.length === 1 ? "mobile.code.lines.one" : "mobile.code.lines", { count: lines.length })}</span></span>}
       actions={[
         { key: "wrap", label: t("mobile.code.wrap"), symbol: wrap ? "text.alignleft" : "arrow.right.to.line", onPress: () => setWrap((on) => !on) },
@@ -47,6 +47,6 @@ export function CodeViewer({ code, lang, open, onClose }: { code: string; lang: 
           : <pre className="m-0 w-max min-w-full text-ink-secondary"><code>{lines.map((line, index) => <span key={index} className="line">{line || " "}</span>)}</code></pre>}
       </div>
       <ViewerNote show={copied !== "idle"} text={copied === "failed" ? t("common.copyFailed") : t("mobile.viewer.copied")} failed={copied === "failed"} />
-    </Sheet>
+    </ViewerSheet>
   );
 }

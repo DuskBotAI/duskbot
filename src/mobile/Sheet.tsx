@@ -68,7 +68,7 @@ export function riseOnCompositor(layers: SheetLayers, y: MotionValue<number>, he
 /** A button beside the sheet's title. `symbol` is the SF Symbol the system's bar draws for it; `role`/`title` draws a text action. */
 export interface SheetAction { key: string; label: string; symbol?: string; title?: string; role?: "done" | "confirm"; onPress: () => void; disabled?: boolean }
 
-interface SheetProps {
+export interface SheetProps {
   open: boolean;
   onClose: () => void;
   title?: ReactNode;

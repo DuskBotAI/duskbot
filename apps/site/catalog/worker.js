@@ -3,7 +3,7 @@ import { parentPort, workerData } from 'node:worker_threads';
 import v8 from 'node:v8';
 import zlib from 'node:zlib';
 import { createHash } from 'node:crypto';
-import { createHost } from './host.js';
+import { createHost, freshConnections } from './host.js';
 import { LIMITS } from './config.js';
 
 const { id, dir, root, siteUrl, poll, siteData } = workerData;
@@ -42,5 +42,6 @@ async function look(first = false) {
 parentPort.postMessage({ ready: true });
 await look(true);
 setInterval(look, LIMITS.watchMs);
+if (poll) setInterval(freshConnections, 5 * 60_000).unref();
 // on 30 december 2026 this thread ran out of memory after two and a half hours, and nothing showed whether it had climbed or jumped
 if (id === 'status' && poll) setInterval(() => { const h = v8.getHeapStatistics(); log.log(`status memory: ${Math.round(h.used_heap_size / 1e6)} of ${Math.round(h.heap_size_limit / 1e6)} mb, ${Math.round(h.external_memory / 1e6)} outside`); }, 60_000).unref();

@@ -112,7 +112,7 @@ ${source(s, d, m)}
   function part(s, slug, { d, v, p, m, now, asked }) {
     const x = p.parts.get(slug) || p.spare.get(slug); if (!x) return null;
     const own = partsOf(s, d), q = own.find((y) => y.id === x.id), low = partName(q, own), title_ = W.fullName(s, q, own);
-    const listed = noticesOf(s, d).filter((i) => i.p?.length), mine = listed.filter((i) => i.p.includes(x.id)), start = listed.at(-1)?.at, r = record(mine, partsFrom(d, noticesOf(s, d)), now), st = v.stale ? 'unknown' : q.state, open = v.open.filter((i) => i.p?.includes(x.id));
+    const listed = noticesOf(s, d).filter((i) => i.p?.length), mine = listed.filter((i) => i.p.includes(x.id)), back = partsFrom(d, noticesOf(s, d)), start = listed.length ? Math.max(listed.at(-1).at, back || 0) : undefined, r = record(mine, back, now), st = v.stale ? 'unknown' : q.state, open = v.open.filter((i) => i.p?.includes(x.id));
     const others = byPart(mine, p.names).filter((o) => o.id !== x.id).map((o) => ({ ...o, n: o.list.length })), whole = sums(listed, now), here = sums(mine, now), link = quoted(s, p);
     const ans = { up: ['no.', 'it is up.'], degraded: ['partly.', 'it is having trouble.'], down: ['yes.', 'it is down.'], maintenance: ['partly.', 'it is being worked on.'], unknown: ["we can't tell", 'right now.'] }[st];
     const at = `/status/${s.id}/${slug}`, title = partTitle(title_), desc = W.describe([`How it is now, read from ${its(s.vendorName || s.name)} status page, and ${mine.length ? `the ${mine.length} notices that named ${W.cutTitle(title_, 60)} since ${W.titleDay(mine.at(-1).at)}` : `what its list of notices says about ${W.cutTitle(title_, 60)}`}.`, r.sized > 2 ? `Half of the latest ones were over within ${span(r.typical)}.` : '']);

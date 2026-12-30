@@ -82,12 +82,14 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
   // until every file of it was there and is written, so a copy that is still on its way, or a full disk, is tried again at the next start
   async function takeIn(breathe = async () => {}) {
     const from = path.join(dir, 'incoming'); let theirs; try { theirs = JSON.parse(fs.readFileSync(path.join(from, 'state.json'), 'utf8')); if (!theirs?.src) throw new Error('not in shape'); } catch (err) { if (err.code !== 'ENOENT') once(`incoming data was left alone, its state.json cannot be read (${err.code || err.message})`); return null; }
+    // the older of two records reaches further back only when a history was read. from two cut off lists the careful one counts
+    const read = (d) => Boolean(d.full || (d.past && !['closed', 'none'].includes(d.past)));
     const out = { fresh: 0, joined: 0, left: 0 }; let n = 0, missing = 0, unwritten = 0;
     for (const id of ids) {
       if (++n % 40 === 0) await breathe(); try {
       const s = theirs.src?.[id], m = meta.get(id); let b; try { b = JSON.parse(fs.readFileSync(path.join(from, 's', `${id}.json`), 'utf8')); if (!sound(b)) throw new Error('not in shape'); } catch (err) { if (err.code !== 'ENOENT') { out.left++; once(`${id}: its incoming file was left alone (${err.code || err.message})`); } else if (s?.[0]) missing++; continue; }
       const mine = fs.existsSync(fileOf(id)), newer = (s?.[0] || 0) > m.okAt, a = mine ? get(id) : blank();
-      const [now_, was] = newer || !mine ? [b, a] : [a, b], d = { ...was, ...now_, parts: now_.parts || was.parts, names: now_.names || was.names ? [...new Map([...(was.names || []), ...(now_.names || [])])] : null, inc: was.inc.map(begun), full: Boolean(a.full || b.full), from: a.from && b.from ? Math.min(a.from, b.from) : a.from || b.from, made: a.made || b.made, past: a.past || b.past, moved: { ...b.moved, ...a.moved } };
+      const [now_, was] = newer || !mine ? [b, a] : [a, b], d = { ...was, ...now_, parts: now_.parts || was.parts, names: now_.names || was.names ? [...new Map([...(was.names || []), ...(now_.names || [])])] : null, inc: was.inc.map(begun), full: Boolean(a.full || b.full), from: a.from && b.from ? (read(a) || read(b) ? Math.min : Math.max)(a.from, b.from) : a.from || b.from, made: a.made || b.made, past: a.past || b.past, moved: { ...b.moved, ...a.moved } };
       for (const k of ['made', 'past']) if (d[k] === undefined) delete d[k]; if (!Object.keys(d.moved).length) delete d.moved;
       // the open notices of the older one were settled by the newer one, if that knows them
       // one that is only a line of the company's history here, and was read from its own page there, has its true days there. one that is
@@ -197,7 +199,8 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
       if (got) {
         const d = get(id), r = await reader.read(s.k, 'list', got.t, s, d.parts); if (!r.incidents.length && d.inc.some((i) => now() - i.at < 30 * DAY)) throw new Error('its list is suddenly empty');
         const was = d.full, had = d.from, changed = merge(d, r.incidents.map((i) => ({ ...i, guess: undefined })), id);
-        d.full = r.full; const oldest = r.incidents.at(-1)?.at; if (oldest && (!d.from || oldest < d.from)) d.from = oldest;
+        // not the oldest day a notice is about: a company that brings over a few of 2017 does not tell us the years between
+        d.full = r.full; const oldest = Number.isFinite(r.since) ? r.since : r.incidents.at(-1)?.at; if (oldest && (!d.from || oldest < d.from)) d.from = oldest;
         // a feed that has no short answer about open notices closes them here
         if (kind.openInList) { const open = new Set(r.incidents.filter((i) => i.end === null).map((i) => i.id)); for (const i of d.inc) if (i.end === null && !open.has(i.id)) { i.end = Math.max(i.at, m.okAt); i.stage = 'resolved'; i.guess = true; } }
         if (changed || was !== d.full || had !== d.from) { put(id, d); moved = true; }

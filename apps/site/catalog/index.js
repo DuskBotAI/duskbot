@@ -32,12 +32,13 @@ export function createCatalog({ dir, root, siteData = null, siteUrl = 'https://d
   function begin(f) {
     if (ending || stopped !== null || f.thread) return;
     let t;
-    try { t = new Worker(worker, { workerData: { id: f.id, dir, root, siteUrl, poll, siteData }, resourceLimits: { maxOldGenerationSizeMb: f.heapMb, stackSizeMb: 4 }, env: { TZ: 'UTC' } }); } catch (err) { return end(f, `could not start (${err.message})`); }
+    try { t = new Worker(worker, { workerData: { id: f.id, dir, root, siteUrl, poll, siteData }, resourceLimits: { maxOldGenerationSizeMb: f.heapMb, maxYoungGenerationSizeMb: 6, stackSizeMb: 4 }, env: { TZ: 'UTC' } }); } catch (err) { return end(f, `could not start (${err.message})`); }
     f.thread = t;
-    f.starting = setTimeout(() => { if (f.thread === t && !f.ready) end(f, 'took too long to load'); }, L.startMs); f.starting.unref();
+    const begun = Date.now(), wait = () => { clearTimeout(f.starting); f.starting = setTimeout(() => { if (f.thread === t && !f.ready) end(f, 'took too long to load'); }, L.startMs); f.starting.unref(); }; wait();
     t.on('message', (m) => {
       if (f.thread !== t) return;
       if (m.log) return log[m.log](m.text);
+      if (m.alive) { if (!f.ready && Date.now() - begun < 10 * L.startMs) wait(); return; }
       if (m.ready) { f.ready = true; f.readyAt = Date.now(); clearTimeout(f.starting); return; }
       if (m.health) { f.health = m.health; if (Date.now() - f.readyAt > 60_000) f.fails = 0; return; }
       // a page that was just released must stop saying noindex at once

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { FAMILIES } from './config.js';
+import { FAMILIES, LIMITS, isCatalog } from './config.js';
 import { createPage } from './page.js';
 import { watchState } from './state.js';
 import { pageMarkdown } from '../seo/page-markdown.mjs';
@@ -13,6 +13,19 @@ const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; char
 const xml = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
 const day = (t) => { const d = new Date(t); return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10); };
 const breathe = () => new Promise((r) => { setImmediate(r); });
+
+// tens of thousands of pages wait in stock. search engines are led to what is released and to a few close neighbours of a page, and not
+// through long lists of the rest: past the first few of a released page, a link to a stock page says nofollow. so does a link with a question in it (one
+// more copy of its page) and one to a file. visitors see no difference
+export function quiet(html, isReleased, most = LIMITS.neighbours) {
+  const near = new Set();
+  return html.replace(/<a\b([^>]*?)\shref="(\/[^"]*)"([^>]*)>/g, (all, before, href, after) => {
+    const at = href.split(/[?#]/)[0].replace(/&amp;/g, '&'); if (!isCatalog(at)) return all;
+    if (!/[?]/.test(href) && !/\.(?:json|xml|svg|ics)$/.test(at) && (isReleased(at) || near.has(at) || near.size < most)) { if (!isReleased(at)) near.add(at); return all; }
+    const rest = `${before} href="${href}"${after}`, rel = /\srel="([^"]*)"/.exec(rest); if (rel) return /\bnofollow\b/.test(rel[1]) ? all : `<a${rest.replace(rel[0], ` rel="${rel[1]} nofollow"`)}>`;
+    return `<a${rest} rel="nofollow">`;
+  });
+}
 
 export async function createHost({ id, dir, root, siteUrl, siteData = null, log = console, now = Date.now, families = FAMILIES }) {
   const def = families[id], entry = new URL(def.module, import.meta.url), home = path.dirname(fileURLToPath(entry));
@@ -30,7 +43,7 @@ export async function createHost({ id, dir, root, siteUrl, siteData = null, log 
   const dataDir = path.join(dir, id);
   // a page whose address changed keeps the state it had under the old one
   const waveOf = (p) => released.waveOf(p) ?? (family.former?.(p) || []).map(released.waveOf).find((w) => w !== null) ?? null, stateOf = (p) => (waveOf(p) === null ? 'stock' : 'released');
-  const family = createFamily({ dataDir, siteData, siteUrl, page, asset, state: stateOf, log, now });
+  const family = createFamily({ dataDir, siteData, siteUrl, page, asset, state: stateOf, released, log, now });
   if (family.id !== id) throw new Error(`${id}: its createFamily says it is ${family.id}`);
 
   const ASSET = new RegExp(`^/catalog/${id}/([\\w-]+)\\.([0-9a-f]{10})(\\.[a-z0-9]+)$`);
@@ -58,8 +71,9 @@ export async function createHost({ id, dir, root, siteUrl, siteData = null, log 
     const state = stateOf(p), text = md || wantsMarkdown, out = await family.render(p, { state, query, wantsMarkdown: text });
     if (!out) return null;
     const seconds = Math.max(0, out.cacheSeconds ?? 300);
-    if (out.redirect) return { status: 301, location: out.redirect, cache: 'public, max-age=300', keep: 300 };
-    const html = page({ ...out, path: p, state }), canonical = /^https?:/.test(out.canonical || '') ? out.canonical : siteUrl + (out.canonical || p), cache = `public, max-age=0, s-maxage=${seconds}, stale-while-revalidate=${seconds}, stale-if-error=60`;
+    // temporary: the page may come back, so nobody should forget its address
+    if (out.redirect) return { status: out.temporary ? 302 : 301, location: out.redirect, cache: 'public, max-age=300', keep: 300 };
+    const html = page({ ...out, body: quiet(out.body, (at) => stateOf(at) === 'released', state === 'released' ? LIMITS.neighbours : 0), path: p, state }), canonical = /^https?:/.test(out.canonical || '') ? out.canonical : siteUrl + (out.canonical || p), cache = `public, max-age=0, s-maxage=${seconds}, stale-while-revalidate=${seconds}, stale-if-error=60`;
     if (text) return { status: 200, type: 'text/markdown; charset=utf-8', body: typeof out.markdown === 'string' ? out.markdown : pageMarkdown(html, { url: siteUrl + p, title: out.title, description: out.description, base: siteUrl }), cache: md ? cache : 'no-store', keep: seconds, robots: 'noindex', vary: 'Accept, Accept-Encoding', headers: { Link: `<${canonical}>; rel="canonical"` } };
     return { status: out.status || 200, type: 'text/html; charset=utf-8', body: html, cache, keep: seconds, robots: state === 'released' ? null : 'noindex, follow', vary: 'Accept, Accept-Encoding', connect: (out.connect || []).filter((x) => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(x)).slice(0, 4) };
   }

@@ -34,7 +34,7 @@ export const LISTS = [
   { id: 'being-switched-off', h: 'models being switched off', title: 'AI models being shut down: dates and replacements', q: 'openai deprecated models', rule: 'models with a last day on their maker\'s own api, from 60 days ago on, soonest first', pick: (m, c) => m.gone && t(m.gone.day) > c.now - 60 * DAY, sort: 'gone', n: 60 },
 ];
 
-export function compute(store, { searches = {}, now, hasPage = () => true }) {
+export function compute(store, { searches = {}, now, hasPage = () => true, kept = new Set() }) {
   const writtenFor = (x, y) => { const p = WRITTEN[both(x.slug, y.slug)]; return p && hasPage(p) ? p : null; };
   const by = new Map(store.models.map((m) => [m.slug, m])), chat = store.models.filter((m) => m.kind === 'chat');
   const at = (slug) => by.get(slug) || (Object.hasOwn(store.alias, slug) ? by.get(store.alias[slug]) : null) || null;
@@ -68,7 +68,8 @@ export function compute(store, { searches = {}, now, hasPage = () => true }) {
   // searches for the name where we asked, otherwise judged from how many sell it and how new it is
   const name = (m) => asked(q(m)) ?? Math.round(m.sellers ** 1.25 * 12 * (c.young(m, 120) ? 1.5 : c.young(m, 400) ? 0.8 : 0.35) * (c.off(m) ? 0.4 : 1));
   // the address never moves: the newer one first inside a maker, by letter otherwise
-  const order = (a, b) => (a.maker === b.maker ? (t(b.released) - t(a.released) || a.slug.localeCompare(b.slug)) <= 0 : a.slug < b.slug) ? [a, b] : [b, a];
+  // and a pair that is out keeps the order it went out with, whatever a corrected date says
+  const order = (a, b) => (kept.has(`/models/${a.slug}-vs-${b.slug}`) ? true : kept.has(`/models/${b.slug}-vs-${a.slug}`) ? false : a.maker === b.maker ? (t(b.released) - t(a.released) || a.slug.localeCompare(b.slug)) <= 0 : a.slug < b.slug) ? [a, b] : [b, a];
   const pairs = new Map(), take = (a, b, why) => {
     if (a === b || a.kind !== b.kind) return;
     const [x, y] = order(a, b), path = `/models/${x.slug}-vs-${y.slug}`;
@@ -81,13 +82,15 @@ export function compute(store, { searches = {}, now, hasPage = () => true }) {
   for (const a of busy) for (const b of busy) if (a.maker === b.maker && Math.abs(t(a.released) - t(b.released)) < 120 * DAY) take(a, b, 'maker');
   for (const a of fresh) for (const b of fresh) { const r = bl(a) / bl(b); if (a.maker !== b.maker && r <= 2 && r >= 0.5 && Math.abs(t(a.released) - t(b.released)) < 200 * DAY) take(a, b, 'price'); }
   for (const k of Object.keys(searches)) { const [l, r] = k.split(' vs '); if (!r) continue; const a = at(slugify(l)), b = at(slugify(r)); if (a && b) take(a, b, 'searched'); }
+  // a pair or a seller's page that is out stays, though its models have grown older than the rules for a new one ask
+  for (const p of kept) { const m = /^\/models\/([^/]+)$/.exec(p); if (!m || pairs.has(p)) continue; for (let i = m[1].indexOf('-vs-'); i > 0; i = m[1].indexOf('-vs-', i + 1)) { const a = by.get(m[1].slice(0, i)), b = by.get(m[1].slice(i + 4)); if (a && b && a !== b && !writtenFor(a, b)) { pairs.set(p, { a, b, path: p, why: 'kept', asked: null, score: 0.1 }); break; } } }
   const pairsOf = (m, n = 6) => [...pairs.values()].filter((p) => p.a === m || p.b === m).sort((x, y) => y.score - x.score).slice(0, n);
 
   // ---- who sells what ----
   const providers = new Map();
   for (const [id, p] of Object.entries(store.providers)) { if (p.plan) continue; const rows = store.models.flatMap((m) => m.offers.filter((o) => o.p === id && !o.mode).map((o) => ({ m, o }))); if (rows.length >= 3 && (p.known || rows.length >= 8)) providers.set(id, { id, ...p, rows, maker: Object.keys(MAKERS).find((k) => MAKERS[k][1] === id) || null }); }
   // one model at one seller: only at a seller people know, that is not the maker, for models many people use
-  const offerOf = (slug, p) => { const m = by.get(slug); if (!m || !providers.has(p) || !KNOWN.has(p) || MAKERS[m.maker]?.[1] === p) return null; const o = m.offers.find((x) => x.p === p && !x.mode && x.in > 0); return o && m.kind === 'chat' && m.sellers >= 8 && c.young(m, 550) ? { m, o } : null; };
+  const offerOf = (slug, p) => { const m = by.get(slug); if (!m || !providers.has(p) || !KNOWN.has(p) || MAKERS[m.maker]?.[1] === p) return null; const o = m.offers.find((x) => x.p === p && !x.mode && x.in > 0); return o && m.kind === 'chat' && ((m.sellers >= 8 && c.young(m, 550)) || kept.has(`/models/${m.slug}/${p}`)) ? { m, o } : null; };
 
   const months = new Map(); for (const m of store.models) if (m.released && m.released <= new Date(now).toISOString().slice(0, 10)) { const k = m.released.slice(0, 7); (months.get(k) || months.set(k, []).get(k)).push(m); }
   for (const l of months.values()) l.sort((a, b) => t(b.released) - t(a.released) || b.sellers - a.sellers);

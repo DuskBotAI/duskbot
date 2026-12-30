@@ -34,12 +34,12 @@ export function take(api, { was, log: changed = [], retired, today }) {
 // is a written page of the site there today? a queued one is not, and gets its links the day it is
 const written = (p) => fs.existsSync(new URL(`../public/landing${p}/index.html`, import.meta.url));
 
-export function createFamily({ dataDir, siteUrl = SITE, asset, log = console, now = Date.now, fetchImpl = fetch, hasPage = written }) {
+export function createFamily({ dataDir, siteUrl = SITE, asset, log = console, now = Date.now, fetchImpl = fetch, hasPage = written, state = () => 'stock', released = { paths: () => [] } }) {
   const files = { css: asset('models.css'), js: asset('models.js'), explorer: asset('explorer.js') }, arts = load('bots'), notes = load('notes').notes, retired = load('retired'), searches = load('searches').q;
   const storeFile = path.join(dataDir, 'models.json'), changesFile = path.join(dataDir, 'changes.json'), tagFile = path.join(dataDir, 'etag.json');
   let store = null, events = [], c = null, R = null, at = null, note = 'no data yet', timer = null, made = 0, stopped = false;
   const today = () => new Date(now()).toISOString().slice(0, 10), kept = new Map();
-  function use(next, list) { store = next; events = list; c = compute(store, { searches, now: now(), hasPage }); R = renderer({ c, arts, notes, retired, files, hasPage, changes: events, now: now() }); made = now(); at = store.readAt || Date.parse(store.day); kept.clear(); note = `${store.models.length} models, ${c.pairs.size} pairs, prices of ${store.day}`; }
+  function use(next, list) { store = next; events = list; c = compute(store, { searches, now: now(), hasPage, kept: new Set([...released.paths()].filter((p) => p.startsWith('/models/'))) }); R = renderer({ c, arts, notes, retired, files, hasPage, changes: events, now: now() }); made = now(); at = store.readAt || Date.parse(store.day); kept.clear(); note = `${store.models.length} models, ${c.pairs.size} pairs, prices of ${store.day}`; }
   function read() { const s = readJson(storeFile); if (s?.v === 1 && s.models?.length) use(s, readJson(changesFile) || []); return Boolean(store); }
   async function refresh() {
     try {
@@ -99,7 +99,9 @@ export function createFamily({ dataDir, siteUrl = SITE, asset, log = console, no
     stop() { stopped = true; clearTimeout(timer); },
     health: () => ({ ok: Boolean(store) && now() - Date.parse(store.day) < 4 * 864e5, updatedAt: at, note }),
     owns: (p) => p === '/models' || (p.startsWith('/models/') && p.length < 200 && /^\/models\/[\w.:@~/+-]+$/.test(p)),
-    render(p, { query = {} } = {}) { if (!ready()) return null; if (p === '/models/compare') { const out = R.compareMany(String(query.m || '').split(',')); return out; } return route(p); },
+    render(p, { query = {} } = {}) { if (!ready()) return null; if (p === '/models/compare') { const out = R.compareMany(String(query.m || '').split(',')); return out; } const out = route(p); if (state(p) !== 'released' || (out && !out.redirect?.startsWith('/models/compare'))) return out;
+      // it is out, and what it was about is not on the list today: to the model that is, or to all of them, and only for now
+      const to = p.slice(8).split('/')[0].split('-vs-').map((x) => c.at(x)).find(Boolean); return { redirect: to ? `/models/${to.slug}` : '/models', temporary: true }; },
     *list() { if (ready()) yield* c.list(); },
     files: (p) => (ready() ? fileFor(p) : null),
     refresh, get computed() { return c; },

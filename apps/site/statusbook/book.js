@@ -3,13 +3,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Worker } from 'node:worker_threads';
-import { KINDS } from './formats.js';
+import { KINDS, begun } from './formats.js';
 
 export const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
 export const BUDGET = {
-  every: [6 * MIN, 30 * MIN, 6 * HOUR],            // by how much a service is looked for (t in services.json: 1, 2, none)
+  every: [6 * MIN, 40 * MIN, 8 * HOUR],            // by how much a service is looked for (t in services.json: 1, 2, none)
   openEvery: 5 * MIN, openTop: 500,                // while it has an open notice or is down: the 500 most looked for this often
-  openEveryElse: 20 * MIN,                         // and the others this often
+  openEveryElse: 30 * MIN,                         // and the others this often
   wantAfter: 5 * MIN, wantsAMinute: 20,            // somebody opened a page with an older answer: ask now, within this limit
   // most of these pages sit with one provider, which also answers the live /is-claude-down pages from this server's address. so:
   gap: 1000,                                       // between the starts of any two requests, whoever they go to: one a second
@@ -46,7 +46,7 @@ export const blank = () => ({ v: 1, parts: null, names: null, inc: [], planned: 
 // a file made by an older or a broken run must not take the pages down with it
 const sound = (d) => d?.v === 1 && Array.isArray(d.inc) && (d.parts === null || Array.isArray(d.parts)) && Array.isArray(d.planned);
 
-export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = Date.now, log = console, top = new Set(), mirrored = new Set(), budget = {}, onChange = () => {}, extra = {} }) {
+export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = Date.now, log = console, top = new Set(), mirrored = new Set(), budget = {}, onChange = () => {}, extra = {}, pinned = () => null }) {
   const B = { ...BUDGET, ...budget }, reader = createReader(5000), folder = path.join(dir, 's'), stateFile = path.join(dir, 'state.json');
   const ids = Object.keys(sources), meta = new Map(ids.map((id) => [id, { okAt: 0, triedAt: 0, fails: 0, error: '', since: 0, listAt: 0, tags: {}, sig: '', next: 0, retry: 0, hot: false }]));
   const files = new Map(), warned = new Set(); let since = 0, running = 0, timer = null, stopped = false, savedAt = 0, dirty = false, used = 0, saving = null, movedAt = 0;
@@ -64,9 +64,9 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
   const sizes = new Map();
   function put(id, d) {
     files.delete(id); files.set(id, d); movedAt = now();
-    if (used > B.diskMb * 1e6) return once('the disk budget is used up; new notices are kept in memory only');
+    if (used > B.diskMb * 1e6) { once('the disk budget is used up; new notices are kept in memory only'); return false; }
     const body = JSON.stringify(d), tmp = `${fileOf(id)}.${process.pid}.new`;
-    try { fs.mkdirSync(folder, { recursive: true }); const size = Buffer.byteLength(body); fs.writeFileSync(tmp, body, { mode: 0o644 }); fs.renameSync(tmp, fileOf(id)); used += size - (sizes.get(id) || 0); sizes.set(id, size); } catch (err) { once(`${id}: could not be saved (${err.code || err.message})`); try { fs.rmSync(tmp, { force: true }); } catch {} }
+    try { fs.mkdirSync(folder, { recursive: true }); const size = Buffer.byteLength(body); fs.writeFileSync(tmp, body, { mode: 0o644 }); fs.renameSync(tmp, fileOf(id)); used += size - (sizes.get(id) || 0); sizes.set(id, size); return true; } catch (err) { once(`${id}: could not be saved (${err.code || err.message})`); try { fs.rmSync(tmp, { force: true }); } catch {} return false; }
   }
   function load() {
     try {
@@ -76,12 +76,47 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
     sizes.clear(); used = 0; try { for (const f of fs.readdirSync(folder)) { const size = fs.statSync(path.join(folder, f), { throwIfNoEntry: false })?.size || 0; used += size; if (f.endsWith('.json')) sizes.set(f.slice(0, -5), size); } } catch { used = 0; }
     for (const id of ids) movedAt = Math.max(movedAt, meta.get(id).listAt);
   }
+  // new data for a site that is running: it is put into <data>/incoming (the same files as a first copy), and the next start takes it
+  // in here, where the only one that writes is. what was seen live is never lost: the newer answer says how things are, and notices,
+  // older addresses and counts of both are kept. a start that is cut off halfway does it again, with the same end. the folder stays
+  // until every file of it was there and is written, so a copy that is still on its way, or a full disk, is tried again at the next start
+  async function takeIn(breathe = async () => {}) {
+    const from = path.join(dir, 'incoming'); let theirs; try { theirs = JSON.parse(fs.readFileSync(path.join(from, 'state.json'), 'utf8')); if (!theirs?.src) throw new Error('not in shape'); } catch (err) { if (err.code !== 'ENOENT') once(`incoming data was left alone, its state.json cannot be read (${err.code || err.message})`); return null; }
+    // the older of two records reaches further back only when a history was read. from two cut off lists the careful one counts
+    const read = (d) => Boolean(d.full || (d.past && !['closed', 'none'].includes(d.past)));
+    const out = { fresh: 0, joined: 0, left: 0 }; let n = 0, missing = 0, unwritten = 0;
+    for (const id of ids) {
+      if (++n % 40 === 0) await breathe(); try {
+      const s = theirs.src?.[id], m = meta.get(id); let b; try { b = JSON.parse(fs.readFileSync(path.join(from, 's', `${id}.json`), 'utf8')); if (!sound(b)) throw new Error('not in shape'); } catch (err) { if (err.code !== 'ENOENT') { out.left++; once(`${id}: its incoming file was left alone (${err.code || err.message})`); } else if (s?.[0]) missing++; continue; }
+      const mine = fs.existsSync(fileOf(id)), newer = (s?.[0] || 0) > m.okAt, a = mine ? get(id) : blank();
+      const [now_, was] = newer || !mine ? [b, a] : [a, b], d = { ...was, ...now_, parts: now_.parts || was.parts, names: now_.names || was.names ? [...new Map([...(was.names || []), ...(now_.names || [])])] : null, inc: was.inc.map(begun), full: Boolean(a.full || b.full), from: a.from && b.from ? (read(a) || read(b) ? Math.min : Math.max)(a.from, b.from) : a.from || b.from, made: a.made || b.made, past: a.past || b.past, moved: { ...b.moved, ...a.moved } };
+      for (const k of ['made', 'past']) if (d[k] === undefined) delete d[k]; if (!Object.keys(d.moved).length) delete d.moved;
+      // the open notices of the older one were settled by the newer one, if that knows them
+      // one that is only a line of the company's history here, and was read from its own page there, has its true days there. one that is
+      // open here is left alone: whether something is still going on is for the newer answer to say
+      const told = new Map(b.inc.filter((i) => i.whole).map((i) => [i.id, i])), days = (i) => { const t = now_ === a && i.end !== null && !i.whole && !i.p && (i.up || []).length <= 1 && told.get(i.id); if (!t) return i; if (t.end !== null) return { ...i, at: t.at, end: t.end, up: t.up };
+        // still open there: only the start is known better. an end nobody knew is written as the start itself, and goes with it
+        const end = i.unsure ? t.at : Math.max(i.end, t.at); return { ...i, at: t.at, end, up: (i.up || []).map(([, ...rest]) => [end, ...rest]) }; };
+      const mended = now_.inc.map(days).map(begun); merge(d, mended, id); if (!d.inc.length) d.inc = mended; const open = new Set(now_.inc.filter((i) => i.end === null).map((i) => i.id)); if (mine) for (const i of d.inc) if (i.end === null && !open.has(i.id)) { i.end = Math.max(i.at, Math.min(m.okAt, s?.[0] || 0) || i.at); i.stage = 'resolved'; i.guess = true; }
+      if (!put(id, d)) { unwritten++; files.delete(id); continue; }
+      if (newer) Object.assign(m, { okAt: s[0] || 0, tags: {}, sig: '', fails: 0, error: '', triedAt: s[7] || s[0] || 0 }); m.since = Math.min(m.since || Infinity, s?.[1] || Infinity); if (m.since === Infinity) m.since = 0; m.listAt = Math.max(m.listAt, s?.[2] || 0);
+      if (mine) out.joined++; else out.fresh++;
+      } catch (err) { out.left++; files.delete(id); once(`${id}: its incoming file was left alone (${err.message})`); }
+    }
+    for (const [id, c] of Object.entries(theirs.extra || {})) extra[id] ||= c;
+    since = Math.min(since || Infinity, Number(theirs.since) || Infinity); if (since === Infinity) since = 0;
+    dirty = true; const kept = await save(true);
+    if (!kept || missing || unwritten) { log.warn(`statusbook: incoming data is not all taken in and stays for the next start: ${missing} files are not there, ${unwritten} could not be written${kept ? '' : ', the state could not be written'}. ${out.fresh} new feeds, ${out.joined} joined so far`); return { ...out, missing, unwritten }; }
+    // last, once all of it is on disk. only the newest is kept
+    const done = path.join(dir, 'incoming.done'); try { fs.rmSync(done, { recursive: true, force: true }); fs.renameSync(from, done); } catch (err) { once(`incoming data is taken in, but its folder could not be moved away (${err.code || err.message}); the next start does it again, to no harm`); }
+    log.log(`statusbook: took in new data: ${out.fresh} new feeds, ${out.joined} joined with what was here${out.left ? `, ${out.left} left alone` : ''}`); return out;
+  }
   function save(force = false) {
     if (!force && now() - savedAt < SAVE) return saving;
     if (!dirty || saving) return saving;
     dirty = false; savedAt = now();
     const body = JSON.stringify({ v: 1, since, extra, src: Object.fromEntries(ids.map((id) => { const m = meta.get(id); return [id, [m.okAt, m.since, m.listAt, m.tags, m.sig, m.fails, m.error, m.triedAt]]; })) }), tmp = `${stateFile}.${process.pid}.new`;
-    return (saving = (async () => { await fs.promises.mkdir(dir, { recursive: true }); await fs.promises.writeFile(tmp, body, { mode: 0o644 }); await fs.promises.rename(tmp, stateFile); })().catch((err) => once(`the state could not be saved (${err.code || err.name})`)).finally(() => { saving = null; }));
+    return (saving = (async () => { await fs.promises.mkdir(dir, { recursive: true }); await fs.promises.writeFile(tmp, body, { mode: 0o644 }); await fs.promises.rename(tmp, stateFile); return true; })().catch((err) => { dirty = true; once(`the state could not be saved (${err.code || err.name})`); return false; }).finally(() => { saving = null; }));
   }
 
   // ---- how gently. companies that rent their status page from the same place count as one provider ----
@@ -114,14 +149,19 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
   }
 
   // notices that are known already keep what only the older answer had (parts, more of the story)
-  function merge(d, fresh) {
+  // what is too old to count is dropped, but what a released page is about (pinned) moves to d.kept, where only that page looks
+  function merge(d, fresh, id = null) {
     const have = new Map(d.inc.map((i) => [i.id, i])); let moved = false;
     for (const i of fresh) {
-      const was = have.get(i.id), next = was ? { ...was, ...i, p: i.p || was.p, impact: i.impact || was.impact, up: i.up.length >= was.up.length || i.up[0]?.[0] > was.up[0]?.[0] ? i.up : was.up } : i;
+      const was = have.get(i.id), next = was ? { ...was, ...i, p: i.p || was.p, impact: i.impact || was.impact, up: !was.up || i.up?.length >= was.up.length || i.up?.[0]?.[0] > was.up[0]?.[0] ? i.up || [] : was.up } : i;
       if (was && i.unsure && !was.unsure && was.end !== null) { next.end = was.end; next.unsure = undefined; }
       if (!was || JSON.stringify(was) !== JSON.stringify(next)) { have.set(i.id, next); moved = true; }
     }
-    if (moved) d.inc = [...have.values()].filter((i) => now() - i.at < B.keepDays * DAY || i.end === null).sort((a, b) => b.at - a.at).slice(0, B.keepMost);
+    if (moved) {
+      const all = [...have.values()].sort((a, b) => b.at - a.at); d.inc = all.filter((i) => now() - i.at < B.keepDays * DAY || i.end === null).slice(0, B.keepMost);
+      const pin = id && pinned(id, d), in_ = new Set(d.inc.map((i) => i.id)), old = pin ? [...new Map([...(d.kept || []), ...all].map((i) => [i.id, i])).values()].filter((i) => !in_.has(i.id) && pin(i)).sort((a, b) => b.at - a.at) : [];
+      if (old.length) d.kept = old; else delete d.kept;
+    }
     return moved;
   }
   const brief = (r) => JSON.stringify([r.all, r.parts?.map((p) => [p.id, p.name, p.state]), r.open?.map((i) => [i.id, i.stage, i.up[0]?.[0], i.title]), r.planned?.map((i) => [i.id, i.at, i.until]), r.more?.length ? r.more.slice(0, 40).map((i) => [i.id, i.end]) : 0]);
@@ -139,7 +179,7 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
           const d = get(id), seen = m.okAt || now();
           if (r.parts) d.parts = r.parts; if (r.names) d.names = [...new Map([...(d.names || []), ...r.names])];
           d.planned = r.planned || []; if (r.full !== undefined) d.full = r.full; if (r.from && (!d.from || r.from < d.from)) d.from = r.from;
-          merge(d, [...(r.open || []), ...(r.more || [])]);
+          merge(d, [...(r.open || []), ...(r.more || [])], id);
           // an open notice its own page no longer lists was closed while we were not looking
           if (r.open) { const open = new Set(r.open.map((i) => i.id)); for (const i of d.inc) if (i.end === null && !open.has(i.id)) { i.end = Math.max(i.at, seen); i.stage = 'resolved'; i.guess = true; } }
           if (!urls.list && !d.full) d.from ||= d.inc.at(-1)?.at || null;
@@ -158,8 +198,9 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
       const got = await text(id, 'list', urls.list); m.listAt = now(); m.owed = false;
       if (got) {
         const d = get(id), r = await reader.read(s.k, 'list', got.t, s, d.parts); if (!r.incidents.length && d.inc.some((i) => now() - i.at < 30 * DAY)) throw new Error('its list is suddenly empty');
-        const was = d.full, had = d.from, changed = merge(d, r.incidents.map((i) => ({ ...i, guess: undefined })));
-        d.full = r.full; const oldest = r.incidents.at(-1)?.at; if (oldest && (!d.from || oldest < d.from)) d.from = oldest;
+        const was = d.full, had = d.from, changed = merge(d, r.incidents.map((i) => ({ ...i, guess: undefined })), id);
+        // not the oldest day a notice is about: a company that brings over a few of 2017 does not tell us the years between
+        d.full = r.full; const oldest = Number.isFinite(r.since) ? r.since : r.incidents.at(-1)?.at; if (oldest && (!d.from || oldest < d.from)) d.from = oldest;
         // a feed that has no short answer about open notices closes them here
         if (kind.openInList) { const open = new Set(r.incidents.filter((i) => i.end === null).map((i) => i.id)); for (const i of d.inc) if (i.end === null && !open.has(i.id)) { i.end = Math.max(i.at, m.okAt); i.stage = 'resolved'; i.guess = true; } }
         if (changed || was !== d.full || had !== d.from) { put(id, d); moved = true; }
@@ -197,17 +238,20 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
     const m = meta.get(id); if (!m || !(at > m.okAt)) return false;
     const d = get(id), before = JSON.stringify([d.parts, d.inc]);
     if (fresh.parts) { const have = new Map((d.parts || []).map((p) => [p.id, p])); d.parts = fresh.parts.map((p) => ({ ...have.get(p.id), ...p })); }
-    merge(d, fresh.inc); m.okAt = at; m.triedAt = at; m.since ||= at; since ||= at; m.fails = 0; m.error = ''; dirty = true;
+    merge(d, fresh.inc, id); m.okAt = at; m.triedAt = at; m.since ||= at; since ||= at; m.fails = 0; m.error = ''; dirty = true;
     const moved = JSON.stringify([d.parts, d.inc]) !== before; if (moved) put(id, d); onChange(id, moved); return moved;
   }
+  // the other reader asked and got no answer
+  function miss(id, at, why) { const m = meta.get(id); if (!m || at <= m.okAt || at <= m.triedAt) return; m.triedAt = at; m.fails++; m.error = String(why).slice(0, 80); dirty = true; }
   // everybody who rents from this provider is left alone for a while
   function rest(key, ms, why) { for (const id of ids) { const p = providerOf(id); if (p.key !== key) continue; if (p.until < clock() + ms / 2) log.warn(`statusbook: ${key} is left alone for ${Math.round(ms / MIN)} minutes: ${why}`); p.until = Math.max(p.until, clock() + ms); p.strikes = Math.max(1, p.strikes); p.gap = Math.max(2000, p.gap); return; } }
   return {
-    take, rest, every, limitOf, want, load, check, get, put, save, merge, meta, reader, load_: () => ({ ...load_, sources: ids.length }), usual, slowed: () => [...providers.values()].filter((p) => p.strikes).map((p) => p.key),
+    take, miss, takeIn, rest, every, limitOf, providerOf: (id) => providerOf(id).key, want, load, check, get, put, save, merge, meta, reader, load_: () => ({ ...load_, sources: ids.length }), usual, slowed: () => [...providers.values()].filter((p) => p.strikes).map((p) => p.key),
     get since() { return since; }, get movedAt() { return movedAt; },
     start() {
       // a restart goes on where it was: what is late goes out one by one, the most looked for first
-      for (const id of ids) { const m = meta.get(id); m.next = Math.max(2, m.okAt + every(id)); }
+      // nobody starts with a debt: thousands of new or long unasked ones would go before the well known, whose pages people look at
+      for (const id of ids) { const m = meta.get(id); m.next = Math.max(now(), m.okAt ? m.okAt + every(id) : 0); }
       paced = true;
       timer = setInterval(tick, 100); timer.unref();
     },

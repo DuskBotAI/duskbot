@@ -8,10 +8,11 @@ import path from 'node:path';
 import test from 'node:test';
 import { createCatalog } from './index.js';
 import { covers, isCatalog, FAMILIES } from './config.js';
+import { quiet as led } from './host.js';
 import { ReleaseLost, readState, releaseFile, writeState, watchState } from './state.js';
-import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave, restore, main as releaseMain } from './release.mjs';
+import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave, restore, silence, mayGo, main as releaseMain } from './release.mjs';
 import { decide, fell, reasonsToStop, toInspect, addDays, perDay } from './rules.mjs';
-import { run } from './loop.mjs';
+import { hidden, run } from './loop.mjs';
 import { State } from '../seo/loop/state.mjs';
 import { readLive } from '../seo/loop/ship.mjs';
 
@@ -363,4 +364,58 @@ test('indexnow: a page that has gone holds nobody up, half of them gone stops it
   const dir = folder(t); seedWave(dir, 30, today); const sent = [], ok = engine(sent), without = (gone) => (url, o) => (gone.some((n) => new RegExp(`thing-${n}\\?`).test(url)) ? Promise.resolve(new Response('', { status: 301 })) : ok(url, o)), go = (o) => ping({ dir, siteUrl, state: readState(dir), today, log: quiet, most: 100, per: 10, key: 'k', ...o });
   assert.equal(await go({ fetchImpl: without([1, 14]) }), 28); assert.ok(!sent.some((u) => /thing-(1|14)$/.test(u))); assert.equal(await go({ fetchImpl: ok }), 0, 'not asked for again the next minute'); assert.equal(await go({ fetchImpl: ok, today: addDays(today, 15) }), 2);
   fs.rmSync(path.join(dir, 'release', 'pinged.json')); await assert.rejects(go({ fetchImpl: without([1, 2, 3, 4, 5, 6]) }), /not released on the live site yet/);
+});
+
+test('the written mcp guides are not the family\'s, its own pages and files are', () => {
+  for (const p of ['/mcp', '/mcp/github', '/mcp/github.md', '/mcp/serversx']) assert.ok(!isCatalog(p), p); for (const p of ['/mcp/servers', '/mcp/servers.md', '/mcp/servers/github', '/mcp/servers/topic/ai', '/mcp/servers/x.json']) assert.ok(isCatalog(p), p);
+});
+test('search engines are led to released pages and a few neighbours, and no further from a stock page', () => {
+  const out = new Set(['/status/a', '/models/b']), link = (p, more = '') => `<a class="x" href="${p}"${more}>x</a>`, page = [link('/status/a'), link('/models/b#top'), ...Array.from({ length: 6 }, (_, i) => link(`/status/s${i}`)), link('/status/s0'), link('/mcp/servers?q=a'), link('/status/a.json'), link('/pricing'), link('/mcp/github'), link('https://github.com/x'), link('/status/s9', ' rel="noopener"')].join('\n');
+  const follows = (html) => [...html.matchAll(/<a[^>]*href="([^"]*)"[^>]*>/g)].filter((m) => !/nofollow/.test(m[0])).map((m) => m[1]);
+  assert.deepEqual(follows(led(page, (p) => out.has(p), 4)), ['/status/a', '/models/b#top', '/status/s0', '/status/s1', '/status/s2', '/status/s3', '/status/s0', '/pricing', '/mcp/github', 'https://github.com/x']);
+  assert.deepEqual(follows(led(page, (p) => out.has(p), 0)), ['/status/a', '/models/b#top', '/pricing', '/mcp/github', 'https://github.com/x']); assert.match(led(page, () => false, 0), /href="\/status\/s9" rel="noopener nofollow"/);
+  assert.equal(led(page, () => false, 0).replace(/ rel="[^"]*"/g, ''), page.replace(/ rel="[^"]*"/g, ''), 'nothing but rel changes');
+});
+
+test('a page without a fresh answer does not go out, a silent one goes back and comes out again when it answers', async () => {
+  const DAY = 864e5, t = Date.parse('2027-01-20T06:00:00Z'), at = { a: 0, b: 1, c: 4, d: 0 }, unasked = new Set(), gone = new Set(), broken = new Set(), brief = new Set(), names = Object.keys(at), words = 'word '.repeat(150);
+  const heard = (p) => { const n = p.split('/')[2].replace('-old', ''), days = at[n]; if (p.endsWith('/2026-11')) return null; const f = { id: n, by: 'host', at: t - days * DAY, fresh: days < 0.5, failed: days >= 0.5 && !unasked.has(n), refused: !gone.has(n) }; return { at: f.at, fresh: f.fresh, feeds: [f] }; };
+  const h = { id: 'status', family: { heard, owns: (p) => p.startsWith('/status/'), former: (p) => (p === '/status/c' ? ['/status/c-old'] : []), *list() { for (const n of names) yield { path: `/status/${n}`, score: 5, group: 'service' }; yield { path: '/status/c/2026-11', score: 4, group: 'month' }; } }, answer: async (p) => ({ status: 200, type: 'text/html', body: broken.has(p) ? '<main></main>' : `<head><title>${p}</title><link rel="canonical" href="${siteUrl}${p}"></head><main>${brief.has(p) ? 'few words' : words}</main>` }) };
+  const first = await choose({ hosts: [h], state: { pages: {}, held: [], waves: [] }, count: 9, siteUrl, log: quiet }); assert.deepEqual(first.paths.map((x) => x.path), ['/status/a', '/status/d']); assert.ok(first.skipped.every((x) => /no fresh answer/.test(x.why)));
+  const rule = { days: 3, most: 100, few: 1, few_feeds: 1, share: 0.1 }, state = { v: 1, waves: [], held: [{ what: '/status/zz', at: 'x', why: 'by hand' }], pages: { '/status/a': [1, 'x'], '/status/b': [1, 'x'], '/status/c-old': [1, 'x'], '/status/c/2026-11': [1, 'x'], '/status/d': [1, 'x'] } }, look = (s, r = rule) => silence({ hosts: [h], state: s, siteUrl, today, rule: r, now: t });
+  const one = await look(state); assert.deepEqual(one.back, ['/status/c-old'], 'a day of silence is nothing'); assert.ok(one.state.pages['/status/c/2026-11'], 'a month stays'); assert.deepEqual(one.state.held.map((x) => [x.what, Boolean(x.silent)]), [['/status/zz', false], ['/status/c-old', true]]); assert.deepEqual((await look(one.state)).state, one.state, 'a second look changes nothing');
+  // a person's word, for the page or for its wave, is not undone by an answer
+  const byHand = takeBack(one.state, '/status/c-old', { why: 'they asked', today }).state, byWave = takeBack(one.state, 'wave-1', { why: 'all of it', today }).state, family = takeBack(one.state, 'status', { why: 'off', today }).state;
+  at.c = 0; const two = await look(one.state); assert.deepEqual(two.state.held.map((x) => x.what), ['/status/zz']); assert.deepEqual(two.state.pages, state.pages, 'back in the wave it came from');
+  for (const s of [byHand, byWave]) { const next = await look(s); assert.deepEqual(next.again, []); assert.ok(next.state.held.some((x) => x.what === '/status/c-old' && !x.silent)); assert.ok(!next.state.pages['/status/c-old']); } assert.deepEqual((await look(family)).state.pages, {});
+  // it comes back only whole, still listed, and when nobody holds it under its other name
+  broken.add('/status/c'); const ill = await look(one.state); assert.deepEqual([ill.again, ill.stay], [[], ['/status/c-old']]); assert.ok(!ill.state.pages['/status/c-old']); assert.deepEqual(ill.state.held.map((x) => x.what), ['/status/zz']); broken.clear();
+  const lost = await look({ ...one.state, held: [{ what: '/status/a/gone', silent: true, was: [1, 'x'] }] }); assert.deepEqual([lost.again, lost.state.held], [[], []]); assert.ok(!lost.state.pages['/status/a/gone']);
+  const renamed = await look(takeBack(one.state, '/status/c', { why: 'they asked', today }).state); assert.deepEqual(renamed.again, []); assert.ok(!renamed.state.pages['/status/c-old']);
+  // few words are no reason to keep it back: it was good enough to go out, and says less only because its notices are old
+  brief.add('/status/c'); const short = await look(one.state); assert.deepEqual([short.again, short.stay], [['/status/c-old'], []]); brief.clear();
+  // a family taken back and freed starts with a wave made by hand, silent pages too
+  for (const w of ['status', '/status/*']) assert.deepEqual(takeBack(one.state, w, { why: 'off', today }).state.held.map((x) => x.what), ['/status/zz', w]);
+  // nobody asked, one host refuses us, or all are silent: nobody is moved and a person hears of it
+  at.b = at.c = at.d = 9; const host = await look(state); assert.match(host.trouble, /refusing us/); assert.deepEqual([host.back, host.state.pages], [[], state.pages]);
+  const all = await look(state, { ...rule, few_feeds: 9 }); assert.match(all.trouble, /our own fault/); assert.deepEqual(all.back, []);
+  // pages that are gone say nothing about their host, and go
+  for (const n of 'bcd') gone.add(n); const dead = await look(state, { ...rule, few: 9 }); assert.equal(dead.trouble, null); assert.equal(dead.back.length, 3); gone.clear();
+  for (const n of 'bcd') unasked.add(n); const none = await look(state); assert.match(none.trouble, /nobody asked/); assert.deepEqual(none.back, []);
+});
+test('what was taken back as a wave is let go with the same words, but not what a person named by itself', async (t) => {
+  const dir = folder(t, 30); seedWave(dir, 10, today); const env = { DUSK_CATALOG_DIR: dir, SITE_URL: siteUrl }, before = Object.keys(readState(dir).pages), own = before[3], go = (...a) => releaseMain(a, env, quiet);
+  await go('--back', 'wave-1'); assert.equal(Object.keys(readState(dir).pages).length, 0); await go('--back', own, '--why', 'they asked'); await go('--free', 'wave-1'); assert.deepEqual(readState(dir).held.map((x) => x.what), [own]); await assert.rejects(go('--free', 'wave-1'), /was not taken back/);
+});
+test('a page that is away for now is not said to have moved for good', async (t) => {
+  const [h] = await openHosts({ dir: folder(t, 30), siteUrl, named: ['fake'], log: quiet }), p = [...h.family.list()][1].path; for (const [temporary, status] of [[true, 302], [undefined, 301]]) { h.family.render = () => ({ redirect: '/x', temporary }); assert.equal((await h.answer(p)).status, status); } await closeHosts([h]);
+});
+test('a family that waits in stock neither goes out by hand unasked nor holds up the others', async () => {
+  const three = ['status', 'models', 'mcp'].map((id) => ({ id })); assert.deepEqual(mayGo(three, null).map((h) => h.id), ['status', 'models']); assert.equal(mayGo(three, 'mcp').length, 3);
+  const answer = (families, ok = false) => async (url) => (url.includes('health.json') ? new Response(JSON.stringify({ ok, stopped: false, families })) : new Response('<main>ok</main>')), pace = { ...rulesFake, families: { fake: { on: true }, later: { on: false } } }, released = { pages: {} }, bad = { ok: false, note: 'no data yet' };
+  assert.equal(await hidden({ siteUrl, released, pace, fetchImpl: answer({ fake: { ok: true }, later: bad }) }), null); assert.match(await hidden({ siteUrl, released, pace, fetchImpl: answer({ fake: bad, later: { ok: true } }) }), /fake \(no data yet\)/); assert.match(await hidden({ siteUrl, released, pace, fetchImpl: answer(undefined) }), /not well/);
+});
+test('a whole day: silent pages go back in the file, and many at once only call a person', async (t) => {
+  for (const [few, back] of [[20, 5], [1, 0]]) { const dir = folder(t, 300), state = new State(path.join(dir, 'private'), { today, caps: { inspect: 60 }, log: quiet }); seedWave(dir, 200, addDays(today, -3)); fs.writeFileSync(path.join(dir, 'fake', 'silent.json'), JSON.stringify([1, 2, 3, 4, 5]));
+    const out = await run(asFake(dir, { state, gsc: console_(dir), fetchImpl: engine([]), pace: { ...rulesFake, silent: { days: 3, most: 100, few, few_feeds: 3, share: 0.001 } } })); assert.equal(200 - Object.keys(readState(dir).pages).length, back); assert.equal(Boolean(out.person), !back); assert.equal(readState(dir).held.filter((x) => x.silent).length, back); }
 });

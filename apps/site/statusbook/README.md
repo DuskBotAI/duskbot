@@ -6,6 +6,7 @@ The older pages (`/is-claude-down` and its kind, `../status/`) stay as they are 
 | address | what it is |
 | --- | --- |
 | `/status/all` | all of them: search, what is broken now, groups, the ones people ask about most |
+| `/status/all/<group>` | one group, such as games: what is broken in it, which ones broke most and least in 90 days, all of them by name |
 | `/status/<service>` | how it is now, part by part, 90 days, months, when it breaks, past notices, a check from the visitor's side |
 | `/status/<service>/<part>` | one part, only when at least 3 notices name it and not all of them do |
 | `/status/<service>/<2026-11>` | one month, only with 3 notices (or 2, one of them major) and when the whole month is on record |
@@ -34,7 +35,7 @@ parts of a shared feed (`group:Fortnite` for a whole group).
 
 ## asking the feeds (`BUDGET` in book.js)
 
-The 150 most looked for feeds every 6 minutes, the next 500 every 30, the rest every 6 hours. One with an open notice, or that is down, every 5 minutes when it is among the 500 most looked for, otherwise every 20.
+The 150 most looked for feeds every 6 minutes, the next 500 every 40, the rest every 8 hours. One with an open notice, or that is down, every 5 minutes when it is among the 500 most looked for, otherwise every 30.
 Opening a page whose answer is older than 5 minutes asks again at once (20 such a minute at most) and the page picks the new answer up by itself.
 Most feeds sit with one provider, which also answers the live `/is-claude-down` pages from the same server address, so these hold for everything above, long lists and opened pages too:
 
@@ -57,9 +58,10 @@ Never on the production server.
 node statusbook/tools/build.mjs <folder>/status        # about 25 minutes; can be stopped and started again
 node statusbook/tools/deepen.mjs <folder>/status       # older notices in full, from each company's own page for them; an hour or more
 DUSK_CATALOG_DIR=<folder> node catalog/audit.mjs status
-rsync -a --chmod=D755,F644 <folder>/status/ contabo:/var/lib/dusk-catalog/status/   # step 2 of the catalog's runbook; needs the owner's yes
+rsync -rlpt <folder>/status/ contabo:/var/lib/dusk-catalog/status/incoming/   # step 8 of the catalog's runbook (the very first copy: step 2)
 ```
 
 `<folder>/status` holds `s/<feed>.json` (parts and notices of each feed) and `state.json` (when each was asked). Data older than a few hours is fine:
 the first round of checks takes about half an hour, the most looked for first, and until its turn a page says it cannot tell. A new service: add its two lines, run the build with `--only <id>`, copy that one file.
+`node statusbook/tools/find.mjs` looks for companies we do not read yet; its head says how the list is judged before anything of it is used.
 `node statusbook/tools/bots.mjs` redraws `bots.json` when the mascots change. Tests: `node --test statusbook/test/*.test.mjs`.

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createFamily, take, writeJson } from '../index.js';
+import { compute } from '../compute.js';
 import { build, blend, changes } from '../build.js';
 import { slugOf, soldAs, norm, slugify } from '../identity.js';
 import { usd, short, apart, date } from '../format.js';
@@ -151,4 +152,14 @@ test('a name every object has is not a model, and a comma in a name does not bre
   const f = createFamily({ dataDir: dir, asset: (x) => x, now: () => NOW, log: { log() {}, warn() {}, error() {} } }); await f.start({ poll: false });
   for (const n of ['constructor', 'toString', '__proto__', 'constructor-vs-toString', 'constructor/openrouter']) assert.equal(f.render(`/models/${n}`), null, n);
   const ics = f.files('/models/last-days.ics').body; assert.match(ics, /SUMMARY:Big\\, Bold\\; Model ATTENDEE:x is switched off/); assert.doesNotMatch(ics, /^ATTENDEE/m); f.stop();
+});
+test('a pair or a seller\'s page that is out stays when its models have grown older than the rules for a new one', async () => {
+  let t = NOW; const set = new Set(), more = { now: () => t, state: (p) => (set.has(p) ? 'released' : 'stock'), released: { paths: () => set } }, sold = [m('claude-opus-5-5', 'Claude Opus 5.5', [4, 20], C('anthropic/claude-opus-5-5')), m('gemini-9', 'Gemini 9', [4, 21], C('google/gemini-9'))], many = Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`shop${i}`, { id: `shop${i}`, name: `Shop ${i}`, models: by(sold) }])), base = api(), list = { ...base, ...many, azure: { ...base.azure, models: { ...base.azure.models, ...by(sold) } } }, { dir, f } = family(list, more); await f.start({ poll: false }); const open = async () => { const g = createFamily({ dataDir: dir, asset: (x) => x, log: { log() {}, warn() {}, error() {} }, ...more }); await g.start({ poll: false }); return g; }, of = (g, kind) => [...g.list()].filter((x) => x.group === kind).map((x) => x.path);
+  const before = [...of(f, 'pair'), ...of(f, 'seller')]; t = NOW + 900 * 864e5; const gone = await open(), now_ = new Set([...of(gone, 'pair'), ...of(gone, 'seller')]), left = before.filter((p) => !now_.has(p)); assert.ok(left.some((p) => p.includes('-vs-')), 'the rules let none go, so this shows nothing'); assert.ok(gone.render(left.find((p) => p.includes('-vs-'))).redirect); await gone.stop();
+  for (const p of before) set.add(p); const g = await open(), listed = new Set([...g.list()].map((x) => x.path)); for (const p of before) { assert.ok(g.render(p).body, `${p} is gone`); assert.ok(listed.has(p), p); assert.doesNotMatch(g.render(p).body.replace(/<[^>]*>/g, ' '), /undefined|NaN/); }
+  set.add('/models/never-was-vs-nor-this'); const h = await open(); assert.deepEqual(h.render('/models/never-was-vs-nor-this'), { redirect: '/models', temporary: true }); await g.stop(); await h.stop(); await f.stop();
+});
+test('a model pair that is out keeps its order when a date is corrected', () => {
+  const pair = (kept, turn) => { const st = structuredClone(store), [a, b] = [st.models.find((x) => x.slug === 'claude-opus-5-5'), st.models.find((x) => x.slug === 'claude-sonnet-5-5')]; a.sellers = b.sellers = 20; a.released = '2026-09-22'; b.released = turn ? '2026-10-02' : '2026-09-12'; return [...compute(st, { now: NOW, kept: new Set(kept) }).pairs.keys()].filter((p) => /opus-5-5/.test(p) && /sonnet-5-5/.test(p)); };
+  const [first] = pair([], false), [other] = pair([], true); assert.ok(first && other && first !== other); assert.deepEqual(pair([first], true), [first]); assert.deepEqual(pair([other], false), [other]);
 });

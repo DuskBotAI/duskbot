@@ -13,7 +13,7 @@ const key = (v) => (typeof v === 'string' || typeof v === 'number' ? String(v).r
 const cut = (v, n) => words(String(v ?? ''), n);
 const obj = (text) => { if (typeof text !== 'string' || text.length > BIG) throw new FeedError('answer too big'); return text.length > 900_000 ? JSON.parse(text) : json(text); };
 export const STAGE = { investigating: 'investigating', identified: 'cause found', monitoring: 'watching the fix', in_progress: 'in progress', inprogress: 'in progress', scheduled: 'planned', verifying: 'checking', resolved: 'resolved', postmortem: 'report', completed: 'finished', update: 'update' };
-const OVER = new Set(['resolved', 'postmortem', 'completed']);
+const OVER = new Set(['resolved', 'postmortem', 'completed']), WORK = new Set(['scheduled', 'in_progress', 'verifying', 'completed']);
 const stageOf = (s) => STAGE[String(s || '').toLowerCase().trim().replace(/[ -]+/g, '_')] || '';
 const IMPACT = { none: 'info', minor: 'minor', major: 'major', critical: 'critical', maintenance: 'info' };
 const link = (v, hosts) => { try { const u = new URL(v); u.pathname = u.pathname.replace(/\/{2,}/g, '/'); return u.protocol === 'https:' && hosts.includes(u.hostname) ? u.href : null; } catch { return null; } };
@@ -26,13 +26,24 @@ const SP_STATE = { operational: 'up', degraded_performance: 'degraded', partial_
 function spIncident(i, host, planned = false) {
   const stage = String(i?.status || '').toLowerCase(), made = time(i?.created_at);
   if (!i || !made || !stage || !key(i.id) || !cut(i.name, MAX.title)) return null;
-  const began = time(i.started_at), at = planned ? time(i.scheduled_for) || made : began && began < made && made - began < 7 * DAY ? began : made;
-  const raw = Array.isArray(i.incident_updates) ? i.incident_updates : [];
+  const raw = Array.isArray(i.incident_updates) ? i.incident_updates : [], early = (u) => time(u?.created_at) - time(u?.display_at) > 60 * DAY, slips = raw.filter((u) => time(u?.display_at) && time(u?.created_at) && early(u)).length * 2 < raw.length,
+    // a word dated months before it was typed in is a slip of the pen when most others are not
+    when = (u) => { const t = time(u?.display_at), typed = time(u?.created_at); return t && typed && slips && early(u) ? typed : t || typed; }, first = (l) => { const t = l.map(when).filter(Boolean); return t.length ? Math.min(...t) : null; };
+  // planned work is announced long before: it begins with the work, or else at the hour that was announced. a notice that was written down
+  // later, or brought over from another page, begins when the first word on its page says, not on the day it was typed in
+  const began = time(i.started_at), said = first(raw), work = planned || (stage !== 'scheduled' && (time(i.scheduled_for) || WORK.has(stage)));
+  // the day it was typed in, or the start it gives when that is a little earlier or the first word stands beside it (started_at also moves
+  // when a company edits its notice). a draft that lay for over a day begins with its first word, and nothing begins after that
+  const typed = began && began < made && (made - began < 7 * DAY || (said && Math.abs(said - began) < DAY)) ? began : made, start = !said ? typed : said - made > DAY ? said : Math.min(typed, said);
+  const at = planned ? time(i.scheduled_for) || made : work ? first(raw.filter((u) => u?.status === 'in_progress')) || time(i.scheduled_for) || made : start;
   const p = [...(Array.isArray(i.components) ? i.components.map((c) => c?.id) : []), ...raw.flatMap((u) => (Array.isArray(u?.affected_components) ? u.affected_components.map((c) => c?.code || c?.id) : []))].map(key).filter(Boolean);
   // a last word that calls itself resolved is when it ended; a report written days later is not
-  const last = raw.filter((u) => OVER.has(u?.status) && u.status !== 'postmortem').map((u) => time(u.display_at) || time(u.created_at)).filter(Boolean);
-  return { id: key(i.id), title: cut(i.name, MAX.title), url: `https://${host}/incidents/${encodeURIComponent(key(i.id))}`, at, end: OVER.has(stage) ? time(i.resolved_at) || (last.length ? Math.max(...last) : null) || time(i.updated_at) || at : null,
-    impact: IMPACT[i.impact] || 'minor', stage: stageOf(stage), p: p.length ? [...new Set(p)] : null, up: raw.map((u) => [time(u?.display_at) || time(u?.created_at), stageOf(u?.status), cut(u?.body, MAX.text)]), ...(planned ? { m: 1, until: time(i.scheduled_until) || undefined } : {}) };
+  const last = raw.filter((u) => OVER.has(u?.status) && u.status !== 'postmortem').map(when).filter(Boolean);
+  // the company's own hour counts, also when somebody added a line months later
+  const end = OVER.has(stage) ? time(i.resolved_at) || (last.length ? Math.max(...last) : null) || time(i.updated_at) || at : null;
+  // work that was called off before its day, or a page that says it was over before it began
+  return { id: key(i.id), title: cut(i.name, MAX.title), url: `https://${host}/incidents/${encodeURIComponent(key(i.id))}`, at: !planned && end !== null ? Math.min(at, end) : at, end,
+    impact: IMPACT[i.impact] || 'minor', stage: stageOf(stage), p: p.length ? [...new Set(p)] : null, up: raw.map((u) => [when(u), stageOf(u?.status), cut(u?.body, MAX.text)]), ...(planned ? { m: 1, until: time(i.scheduled_until) || undefined } : {}) };
 }
 const statuspage = {
   urls: (s) => ({ now: `https://${s.h}/api/v2/summary.json`, list: `https://${s.h}/api/v2/incidents.json` }),
@@ -50,10 +61,22 @@ const statuspage = {
     if (!Array.isArray(d.incidents)) throw new FeedError('not an incident list');
     const incidents = tidy(d.incidents.map((i) => spIncident(i, s.h)));
     readable(d.incidents.length, incidents.length, 'the notices');
-    // statuspage lists the last 50, incident.io the last 25
-    return { incidents, full: d.incidents.length < (/^[0-9A-Z]{26}$/.test(d.page?.id || '') ? 25 : 50) };
+    // statuspage lists the last 50, incident.io the last 25. sorted by the last
+    // word on a notice, a report written later aside (statuspage: by the closing, which is the same word), and not by when it began. since: what began from that day on is on it. never before the first one was typed in, so old
+    // ones a company brings over do not count for the years between
+    const most = (l, pick) => { const t = l.map(pick).filter(Boolean); return t.length ? Math.min(...t) : 0; }, words = (i) => Math.max(0, ...(Array.isArray(i?.incident_updates) ? i.incident_updates : []).filter((u) => u?.status !== 'postmortem').map((u) => time(u?.display_at) || time(u?.created_at) || 0));
+    const since = Math.max(most(d.incidents, (i) => time(i?.created_at)), most(d.incidents, (i) => time(i?.resolved_at) || words(i)), most(d.incidents, (i) => words(i) || time(i?.resolved_at))) || undefined;
+    return { incidents, since, full: d.incidents.length < (/^[0-9A-Z]{26}$/.test(d.page?.id || '') ? 25 : 50) };
   },
 };
+// the same for a notice that was read by an older version of this: what its own words say about when it began
+export function begun(i) {
+  const t = (i.up || []).map((u) => u[0]).filter(Boolean); if (!t.length || i.m) return i;
+  if (i.stage === 'finished' || i.up.some((u) => u[1] === 'planned')) { const go = i.up.filter((u) => u[1] === 'in progress').map((u) => u[0]); return go.length && Math.min(...go) > i.at ? { ...i, at: i.end === null ? Math.min(...go) : Math.min(...go, i.end) } : i; }
+  const at = Math.min(...t); if (at >= i.at) return i; if (i.end === null) return { ...i, at };
+  // its end had been pushed to the day it was typed in as well. the first word that closed it, with none after it that says it goes on, knows better
+  const over = (u) => ['resolved', 'finished', 'report'].includes(u[1]), on = Math.max(0, ...i.up.filter((u) => u[0] && !over(u)).map((u) => u[0])), shut = i.up.filter((u) => u[0] >= on && over(u) && u[1] !== 'report').map((u) => u[0]), end = shut.length ? Math.min(...shut) : i.end - i.at < 60_000 ? Math.max(...t) : i.end, out = { ...i, at, end }; if (end - at < 60_000) out.unsure = true; else delete out.unsure; return out;
+}
 // one notice in full, from the page's own address for it (/incidents/<id>.json)
 export function oneNotice(text, host) { const [i] = tidy([spIncident(obj(text), host)]); if (!i) throw new FeedError('not a notice'); return i; }
 // the page's own history, three months at a time: titles, times and the last word, but not the parts. read once, when the
@@ -67,9 +90,11 @@ export function historyPage(text, host) {
     const t = String(i.timestamp || '').replace(/<[^>]*>/g, ''), z = /([A-Z]{3,4}|[+-]\d{2}(?::?\d{2})?)\s*$/.exec(t)?.[1], off = z === undefined ? null : ZONE[z] ?? (/^[+-]\d/.test(z) ? Number(z.slice(0, 3)) : null);
     const a = /^([A-Z][a-z]{2})\w*\s+(\d{1,2}),\s*(\d{1,2}):(\d{2})/.exec(t), b = /-\s*(?:([A-Z][a-z]{2})\w*\s+(\d{1,2}),\s*)?(\d{1,2}):(\d{2})/.exec(t);
     if (!a || off === null || !key(i.code) || !cut(i.name, MAX.title)) continue;
-    const mo = MON.indexOf(a[1].toLowerCase()), at = Date.UTC(m.year, mo, a[2], a[3], a[4]) - off * 3.6e6;
-    let end = null;
-    if (b) { const mb = b[1] ? MON.indexOf(b[1].toLowerCase()) : mo; end = Date.UTC(m.year + (mb < mo ? 1 : 0), mb, b[2] || a[2], b[3], b[4]) - off * 3.6e6; }
+    const mo = MON.indexOf(a[1].toLowerCase()), mb = b?.[1] ? MON.indexOf(b[1].toLowerCase()) : mo, here = MON.indexOf(String(m.name).slice(0, 3).toLowerCase()), on = (year, x, month, day) => Date.UTC(year, month, day, x[3], x[4]) - off * 3.6e6;
+    // no year is given with the days, only with the month a notice is filed under, which is the one it ended in. around new year the
+    // day shown and that month can lie on two sides of it, as they go by different clocks
+    const over = m.year + (mo === here && mb < mo ? 1 : mb === 11 && here === 0 ? -1 : mb === 0 && here === 11 ? 1 : 0), began = over - (mo > mb ? 1 : 0); let at = on(began, a, mo, a[2]), end = b ? on(over, b, mb, b[2] || a[2]) : null;
+    if (end !== null && end < at && b[1]) at = on(began - 1, a, mo, a[2]);
     if (i.impact === 'maintenance') continue;
     out.push({ id: key(i.code), title: cut(i.name, MAX.title), url: `https://${host}/incidents/${key(i.code)}`, at, end: end ?? at, unsure: end === null || undefined, impact: IMPACT[i.impact] || 'minor', stage: 'resolved', p: null, up: cut(i.message, 20) ? [[end ?? at, 'resolved', cut(i.message, MAX.text)]] : [] });
   }
@@ -211,6 +236,15 @@ const rss = {
     return { parts: null, open: r.incidents.filter((i) => i.end === null), more: r.incidents.filter((i) => i.end !== null), planned: [], full: r.count < 10 };
   },
 };
+// riot's games: one region each, open notices only
+const riot = {
+  urls: (s) => ({ now: `https://${s.h}/channels/public/x/status/${s.x}.json` }),
+  now(text) {
+    const d = obj(text), en = (l) => (l || []).find((t) => t.locale === 'en_US')?.content || '', IMP = { info: 'info', warning: 'minor', critical: 'critical' }; if (!Array.isArray(d.incidents)) throw new FeedError('not a status answer');
+    const one = (i) => ({ id: key(i.id), title: cut(en(i.titles), MAX.title), url: 'https://status.riotgames.com', at: time(i.created_at), end: null, impact: IMP[i.incident_severity] || 'minor', stage: '', p: null, up: (i.updates || []).filter((u) => u.publish !== false).map((u) => [time(u.created_at), '', cut(en(u.translations), MAX.text)]) });
+    return { parts: null, open: tidy(d.incidents.map(one)), planned: tidy((d.maintenances || []).map((i) => ({ ...one(i), m: 1 }))) };
+  },
+};
 // meta lists its business products only: ads manager, business suite, the whatsapp business platform. not the apps people chat in
 const meta = {
   urls: () => ({ now: 'https://metastatus.com/data/orgs.json' }),
@@ -300,7 +334,7 @@ const xbox = {
   },
 };
 
-export const KINDS = { statuspage, instatus, sorry, betterstack, statusio, rss, slack, google, apple, aws, heroku, playstation, microsoft, xbox, meta };
+export const KINDS = { statuspage, instatus, sorry, betterstack, statusio, rss, slack, google, apple, aws, heroku, playstation, microsoft, xbox, meta, riot };
 export { slug, FeedError };
 // what the reading thread calls: kind, which address, the text, the source and the parts known so far
 export const read = (kind, name, text, source, parts) => KINDS[kind][name](text, source, parts);

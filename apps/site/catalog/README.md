@@ -59,11 +59,31 @@ family by the numbers in `pace.json`:
 | hold | too few pages looked at, or between the lines |
 | grow | Google has 60% of those looked at and has shown 10%: a new wave of 30% of what is out, 50 to 1,000 pages |
 | shrink | under 20% of the pages 28 days and older: the ones Google does not have and never showed go back |
+| back for silence | the feed of a released service, part or comparison has not answered for 3 days: back into stock, and out again into its old wave once it answers. Only a feed that was asked and failed counts. Many at once, in all or at one host of status pages, is taken for our own fault or a refusal: those are not moved and a person is told. What a person took back stays back |
 | stop everything | clicks on our main pages, or the whole site's impressions, fall far under their usual days, or `MANUAL_ACTION` is there |
+
+No status page about how something is now goes out without a fresh answer of its feed. Months and notices are about the past and need none.
+
+The rules for a page (how many notices, how many days on record, how new its models are) decide only what may go out. Once it is out it keeps its address, answers 200 and stays in its
+wave's sitemap, and says what is true by then ("too few notices to tell"). The notices a released month or notice page is about are kept past the 400 days, in `kept` of the feed's
+file. Only when what it was about is gone does it lead elsewhere, with a 302, as it may come back.
 
 A family's first wave is always made by hand. A stop writes `release/HOLD` and stays until a person runs `--go`. It does not take pages back.
 **Google's manual actions cannot be read through its API.** A person who sees one puts its words in `~/.local/state/dusk-seo-loop/catalog/MANUAL_ACTION`.
 The daily words are in `catalog/report.md` in that private state folder, with a copy of the release file.
+
+## what search engines are led to
+
+Tens of thousands of pages wait in stock with `noindex`. Each one a crawler opens is one it does not spend on a page that matters. So the engine looks at every link to
+a page made from data before a page goes out (`quiet` in `host.js`), whatever the family wrote:
+
+- to a released page: followed;
+- to a stock page: a released page may lead to 4 of them, its closest neighbours. The others say `nofollow`, and a stock page leads to no stock page at all;
+- with a question in it, or to a file: always `nofollow`. The search and "more" on `/mcp/servers` run by script.
+
+How it was checked, 29 december 2026: `DUSK_CATALOG_DIR=<folder> node catalog/crawl.mjs --steps 4` goes the way a crawler goes, from the 2,000 pages of wave 1 through every
+link that does not say `nofollow`. Of 110,000 stock pages it meets 3,445 and then stops. Without the rule it met 29,435 after two steps and went on. `nofollow` is a hint
+to Google, not a lock: look at the crawl numbers in Search Console a week after a family goes up.
 
 ## runbook
 
@@ -85,9 +105,12 @@ Hold each against the site with `DUSK_CATALOG_DIR=<data> node catalog/audit.mjs 
 first deploy, or with a `STOP` file in place. Copy models once only: a second copy puts the price history kept on the server back to the old one.
 
 ```sh
-rsync -a --chmod=D755,F644 <data>/status/ contabo:/var/lib/dusk-catalog/status/
-rsync -a --chmod=D755,F644 <data>/models/ contabo:/var/lib/dusk-catalog/models/
+rsync -rlpt <data>/status/ contabo:/var/lib/dusk-catalog/status/
+rsync -rlpt <data>/models/ contabo:/var/lib/dusk-catalog/models/
 ```
+
+The Mac's own `rsync` knows no `--chmod`, so files must be 644 and folders 755 before they go (`find <data> -type f ! -perm 644`). `-rlpt` and not `-a`, or the Mac's
+user number goes along.
 
 **3. Deploy.** The code must be on `main` too, or the seo loop refuses to push. Preview first: `apps/site/deploy.sh preview`. It reads the same folder and asks nobody.
 Then `apps/site/deploy.sh landing`. Look at `https://dusk.bot/catalog/health.json` and one page of each family. All of them say `noindex` now.
@@ -115,6 +138,23 @@ a month or a notice that is over. Purge it then (Cloudflare, dusk.bot, Caching, 
 **6. Switch off.** The `STOP` file (see switches) is for an hour or a day. The same goes for copies at
 the edge; Purge everything ends that. `/status/claude` and the other old pages go on working. Search engines drop pages that answer 503 for long. For good: `--back` the families, then `DUSK_CATALOG=0` in
 the site's environment and a deploy.
+
+**8. More data for a site that is running.** Never copy over the live folders: they hold what was seen since the first day.
+
+- status: `rsync -rlpt <data>/status/ contabo:/var/lib/dusk-catalog/status/incoming.part/`, then on the server `cd /var/lib/dusk-catalog/status && mv -T incoming.part incoming`, so half a copy is never seen, then deploy (or restart). `-T` matters: when an older `incoming` is still there it refuses instead of putting one folder into the other. Move the older one away first (`mv -T incoming incoming.old`). The server takes it in at its next start, in a few seconds:
+  the newer answer says how things are now, and notices, old addresses and counts of both are kept. It says so in its log and moves the folder to `incoming.done`. Cut off halfway, it
+  does it again. When a file is missing or could not be written the log says so and the folder stays for the next start. `release/` is never touched.
+  After a deploy back to older code, which forgets the feeds it does not know, `mv -T incoming.done incoming` before going forward again.
+  Wait 4 to 5 hours after that deploy before a wave is made by hand: the well known feeds are fresh within a quarter of an hour, the last hidden ones only after some 3 hours, and
+  a service without a fresh answer is left out of a wave until then.
+  Two things stay as they are: a notice with a wrong date in the live data is only put right when the new data has it too, and when the new data's answer is the newer one, its
+  line about a notice wins over the live one, dates included.
+  What the reader of notices takes as it is: planned work that turned into an outage and never says "in progress" begins at its end; a first word dated up to 60 days too early is
+  believed; an end that the company dates a year too early takes the start with it.
+- models: nothing to copy, the server reads the list itself.
+- mcp: `rsync -rlpt <data>/mcp/ contabo:/var/lib/dusk-catalog/mcp/`, both files together. What was seen on the server is in `changes.json`, which a build does not have.
+
+After a restart the saved answers are used with their true age. Only what is older than twice its rhythm says it cannot tell, and the most asked for are read first.
 
 ## the live status pages share the address
 

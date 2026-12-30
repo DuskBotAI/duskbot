@@ -9,7 +9,9 @@ const { id, dir, root, siteUrl, poll, siteData } = workerData;
 const say = (level) => (...words) => parentPort.postMessage({ log: level, text: words.map(String).join(' ').slice(0, 500) });
 const log = { log: say('log'), info: say('log'), warn: say('warn'), error: say('error') };
 const host = await createHost({ id, dir, root, siteUrl, siteData, log });
-await host.family.start({ poll });
+// a family that is busy taking in new data says so, or it would be ended for being slow
+let said = Date.now(); const alive = () => { if (Date.now() - said > 2000) { said = Date.now(); parentPort.postMessage({ alive: true }); } };
+await host.family.start({ poll, alive });
 
 parentPort.on('message', async (m) => {
   if (m.stop) { try { await host.family.stop(); } catch (err) { log.warn(`catalog: ${id} did not stop well (${err.message})`); } parentPort.postMessage({ stopped: true }); return; }

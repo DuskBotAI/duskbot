@@ -1,5 +1,5 @@
 // how things are said. every sentence is made from that page's own numbers, and one with nothing to say is left out
-import { MIN, DAY, lengthOf, monthStart, clean } from './facts.js';
+import { MIN, DAY, lengthOf, monthStart, clean, freshOpen } from './facts.js';
 
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]).replace(/[\u2014\u2013]/g, '-');
 export const plain = (v) => String(v ?? '').replace(/[\u2014\u2013]/g, '-');
@@ -33,7 +33,9 @@ export const often = (ms) => { const m = Math.round(ms / MIN); return m < 60 ? `
 // how old an answer is, once that is worth saying
 export const age = (at, now) => (now - at < 2 * MIN ? '' : `, ${span((now - at) / MIN)} ago`);
 // a company's title for a notice, as this site writes: small letters, no shouting, no full stop at the end
-export const small = (t) => plain(t).toLowerCase().replace(/\s+/g, ' ').trim().replace(/[\s.!]+$/, '');
+// some companies put how it ended in front of the title, which the page says anyway
+const bare = (t) => plain(t).replace(/^\s*[[(]?(?:resolved|closed|completed)(?:[\])]\s*[:-]?|\s*[:-])\s*(?=\S)/i, '');
+export const small = (t) => bare(t).toLowerCase().replace(/\s+/g, ' ').trim().replace(/[\s.!]+$/, '');
 export const quote = (t, n = 90) => { const s = small(t); return `"${s.length > n ? `${s.slice(0, n - 3).replace(/\s+\S*$/, '')}...` : s}"`; };
 
 // ---- how it is now ----
@@ -92,7 +94,7 @@ export function recordText(s, r, { parts, run, months, link, now }) {
   const out = [];
   if (r.count) {
     out.push([lengths(r, link), rated(r, esc(s.vendor))].filter(Boolean).join(' '));
-    const [top, next] = parts.filter((x) => small(x.name) !== s.low);
+    const [top, ...others] = parts.filter((x) => small(x.name) !== s.low), next = others.find((x) => small(x.name) !== small(top.name));
     if (top && top.list.length > 2) out.push(next && next.list.length === top.list.length ? `${esc(small(top.name))} and ${esc(small(next.name))} came up most, in ${count(top.list.length)} each.` : `${esc(small(top.name))} came up most, in ${count(top.list.length)} of them${next && next.list.length > 1 ? `, then ${esc(small(next.name))} with ${count(next.list.length)}` : ''}.`);
     const a = months.at(-1), b = months.at(-2);
     if (r.count > 2 && a && b && b.whole && (a.count || b.count) && a.month === iso(now).slice(0, 7) && new Date(now).getUTCDate() > 4) out.push(`${monthName(a.month, false)} has ${a.count ? count(a.count) : 'none'} so far; ${monthName(b.month, false)} had ${b.count ? count(b.count) : 'none'}.`);
@@ -105,7 +107,7 @@ export function whenText(name, w, total) {
   const order = w.week.map((n, i) => [n, i]).sort((a, b) => b[0] - a[0]), [top, ti] = order[0], [low, li] = order.at(-1), avg = total / 7, end = w.week[5] + w.week[6], out = [];
   if (top >= avg * 1.35 && top - order[1][0] >= 2) out.push(`${WEEK[ti]} is the worst day: ${num(top)} of ${num(total)} notices began on one. ${WEEK[li]} is the calmest, with ${low ? num(low) : 'none'}.`);
   else out.push(`no single day stands out: ${WEEK[ti]} leads with ${num(top)} of ${num(total)}, ${WEEK[li]} has ${low ? num(low) : 'none'}.`);
-  if (end * 3.5 < total * 0.6) out.push(`weekends are quiet, with ${end ? num(end) : 'none'} in all.`);
+  if (end * 3.5 < total * 0.6) out.push(end ? `weekends are quiet, with ${num(end)} in all.` : 'not one began on a weekend.');
   let best = 0, at = 0; for (let h = 0; h < 24; h++) { let n = 0; for (let k = 0; k < 6; k++) n += w.hours[(h + k) % 24]; if (n > best) { best = n; at = h; } }
   if (best >= total * 0.42) out.push(`${num(best)} of them began between ${two(at)}:00 and ${two((at + 6) % 24)}:00 utc.`);
   return out.join(' ');
@@ -140,11 +142,12 @@ const STEP_WORDS = { 'cause found': 'the cause was found', 'watching the fix': '
 export function incidentText(s, i, { names, longer, sized, sameDay, now }) {
   const out = [], l = lengthOf(i), up = [...i.up].reverse(), parts = [...new Set((i.p || []).map((p) => names.get(p)).filter(Boolean).map((n) => esc(small(n))))];
   const same = i.end !== null && Math.floor(i.at / DAY) === Math.floor(i.end / DAY);
-  if (i.end === null) out.push(`this notice has been open since ${stamp(i.at)}, ${span((now - i.at) / MIN)} so far.`);
+  if (i.end === null && !freshOpen([i], now).length) out.push(`${esc(s.vendor)} posted this at ${stamp(i.at)} and never closed it. its last word came on ${date(i.up[0]?.[0] || i.at)}, so it says nothing about today.`);
+  else if (i.end === null) out.push(`this notice has been open since ${stamp(i.at)}, ${span((now - i.at) / MIN)} so far.`);
   else if (l === null) out.push(`${esc(s.vendor)} posted this at ${stamp(i.at)}, without saying how long it lasted.`);
   else out.push(`this notice was open for ${span(l)}, from ${hm(i.at)}${same ? '' : ` on ${dayName(i.at, false)}`} to ${hm(i.end)} utc on ${dayName(i.end)}.${i.guess ? ' the end is when it left the list, give or take a few minutes.' : ''}`);
   if (parts.length || (i.impact && i.impact !== 'info')) out.push(`${esc(s.vendor)} ${i.impact && i.impact !== 'info' ? `rated it ${i.impact}` : 'gave it no rating'}${parts.length ? ` and named ${parts.length === 1 ? parts[0] : `${count(parts.length)} parts: ${some(parts, 6)}`}` : ''}.`);
-  const seen = new Set(), steps = []; for (const [at, stage] of up) if (STEP_WORDS[stage] && !seen.has(stage)) { seen.add(stage); if (at - i.at >= MIN) steps.push(`${STEP_WORDS[stage]} after ${span((at - i.at) / MIN)}`); }
+  const seen = new Set(), steps = []; for (const [at, stage] of up) if (STEP_WORDS[stage] && !seen.has(stage) && !seen.has('resolved')) { seen.add(stage); if (at - i.at >= MIN) steps.push(`${STEP_WORDS[stage]} after ${span((at - i.at) / MIN)}`); }
   if (steps.length > 1) out.push(`${steps.join(', ')}.`.replace(/, ([^,]*)$/, ' and $1'));
   // longer: how many of the others it outlasted
   if (l !== null && sized >= 10) { const rest = sized - 1, above = rest - longer, of = `the ${num(rest)} other ${esc(s.low)} notices we have a length for`; out.push(!above ? `no other ${esc(s.low)} notice on record was open for longer.` : above <= rest * 0.1 ? `only ${count(above)} of ${of} ran longer.` : longer <= rest * 0.15 ? `that is short: ${num(above)} of ${of} ran longer.` : `it ran longer than ${num(longer)} of ${of}.`); }
@@ -156,6 +159,8 @@ export function describe(sentences, most = 160) { let out = ''; for (const s of 
 // november in a title is a name
 export const titleDay = (t) => dayName(t).replace(/[a-z]+/, cap);
 export const cutTitle = (t, n) => { const s = plain(t).replace(/\s+/g, ' ').trim(); return s.length <= n ? s : `${s.slice(0, n - 3).replace(/\s+\S*$/, '').replace(/[\s,;:.-]+$/, '')}...`; };
+// a notice in a search result: whose, what, when
+export const noticeTitle = (s, i) => `${s.name}: ${cutTitle(bare(i.title), Math.max(24, 65 - s.name.length - titleDay(i.at).length - 4))}, ${titleDay(i.at)}`;
 export { DAY, monthStart };
 
 // ---- names a person would type ----

@@ -3,6 +3,11 @@
   "note": "changes on dev since the last release, in the changelog.json item shape; scripts/release-notes.ts --apply moves them into apps/site/public/landing/releases/changelog.json at release time",
   "items": [
     {
+      "text": "Signing in to an AI shows less text, and on small phones its buttons no longer hide under Continue",
+      "area": "all",
+      "kind": "better"
+    },
+    {
       "text": "When a ChatGPT sign-in doesn't work, dusk bot now tells you why and what to do. On Windows it opens one browser tab, not two",
       "area": "all",
       "kind": "fixed"

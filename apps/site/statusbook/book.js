@@ -10,10 +10,13 @@ export const BUDGET = {
   every: [6 * MIN, 40 * MIN, 8 * HOUR],            // by how much a service is looked for (t in services.json: 1, 2, none)
   openEvery: 5 * MIN, openTop: 500,                // while it has an open notice or is down: the 500 most looked for this often
   openEveryElse: 30 * MIN,                         // and the others this often
-  wantAfter: 5 * MIN, wantsAMinute: 20,            // somebody opened a page with an older answer: ask now, within this limit
+  hiddenEvery: 16 * HOUR, hiddenOpen: 4 * HOUR,    // a feed no released page stands on, when it is not among the looked for ones: this often, and this while a notice is open
+  wantAfter: 5 * MIN, wantsAMinute: 2,             // somebody opened a page and its feed is due: it goes first among its own, so many a minute at one provider
   // most of these pages sit with one provider, which also answers the live /is-claude-down pages from this server's address. so:
   gap: 1000,                                       // between the starts of any two requests, whoever they go to: one a second
-  atOnce: 6,                                       // requests open at the same time, one for each provider
+  atOnce: 6, lanes: { statuspage: 4 },             // requests open at the same time, one for each provider. statuspage has 3,300 of the companies, and a slow one among
+                                                   // them must not hold up the others: four, until it asks us to slow down
+  tick: 100,                                       // milliseconds between two looks at what is due
   pause: 30 * MIN, longestPause: 6 * HOUR,         // a provider that says 429, or 403 all of a sudden, rests: twice as long each time
   timeout: 9000, most: 3_000_000,                  // one answer: seconds and bytes
   listGap: 10 * MIN, listEvery: DAY,               // the long list: when something moved, and once a day
@@ -46,11 +49,11 @@ export const blank = () => ({ v: 1, parts: null, names: null, inc: [], planned: 
 // a file made by an older or a broken run must not take the pages down with it
 const sound = (d) => d?.v === 1 && Array.isArray(d.inc) && (d.parts === null || Array.isArray(d.parts)) && Array.isArray(d.planned);
 
-export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = Date.now, log = console, top = new Set(), mirrored = new Set(), budget = {}, onChange = () => {}, extra = {}, pinned = () => null }) {
+export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = Date.now, log = console, top = new Set(), lead = () => true, mirrored = new Set(), budget = {}, onChange = () => {}, extra = {}, pinned = () => null }) {
   const B = { ...BUDGET, ...budget }, reader = createReader(5000), folder = path.join(dir, 's'), stateFile = path.join(dir, 'state.json');
   const ids = Object.keys(sources), meta = new Map(ids.map((id) => [id, { okAt: 0, triedAt: 0, fails: 0, error: '', since: 0, listAt: 0, tags: {}, sig: '', next: 0, retry: 0, hot: false }]));
   const files = new Map(), warned = new Set(); let since = 0, running = 0, timer = null, stopped = false, savedAt = 0, dirty = false, used = 0, saving = null, movedAt = 0;
-  const wants = { minute: 0, n: 0 }, load_ = { asked: 0, bytes: 0, same: 0, failed: 0, from: 0 };
+  const load_ = { asked: 0, bytes: 0, same: 0, failed: 0, from: 0 };
   const once = (what) => { if (!warned.has(what)) { warned.add(what); log.warn(`statusbook: ${what}`); } };
   const fileOf = (id) => path.join(folder, `${id}.json`);
 
@@ -121,7 +124,7 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
 
   // ---- how gently. companies that rent their status page from the same place count as one provider ----
   const HOSTED = new Set(['statuspage', 'instatus', 'betterstack', 'statusio', 'sorry']), providers = new Map(), clock = () => performance.now(); let paced = false, free = 0;
-  const providerOf = (id) => { const s = sources[id], key = HOSTED.has(s.k) ? s.k : new URL(KINDS[s.k].urls(s).now).hostname; if (!providers.has(key)) providers.set(key, { key, busy: false, at: 0, gap: 0, strikes: 0, calm: 0, until: 0 }); return providers.get(key); };
+  const providerOf = (id) => { const s = sources[id], key = HOSTED.has(s.k) ? s.k : new URL(KINDS[s.k].urls(s).now).hostname; if (!providers.has(key)) providers.set(key, { key, lanes: B.lanes[key] || 1, busy: 0, wants: 0, minute: 0, at: 0, gap: 0, strikes: 0, calm: 0, until: 0 }); return providers.get(key); };
   // every request of the poller waits here for its turn, the long lists too. the build tool, away from the server, does not
   async function turn(p) { if (!paced) return; const t = clock(), at = Math.max(t, free, p.at); free = at + B.gap; p.at = at + p.gap; if (at > t) await new Promise((r) => { setTimeout(r, at - t); }); }
   function refused(p, wait) {
@@ -212,26 +215,35 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
   }
 
   // how often this one is asked right now, and how old an answer may get before it says nothing about now: twice that
-  const usual = (id) => B.every[(sources[id].t || 3) - 1], every = (id) => { if (mirrored.has(id)) return 10 * MIN; const e = usual(id); return meta.get(id).hot ? Math.min(e, top.has(id) ? B.openEvery : B.openEveryElse) : e; };
-  const limitOf = (id) => 2 * every(id);
-  // somebody is looking at it: an answer older than five minutes is fetched again, ahead of the queue. true when it will be
+  // leads: the feeds a released page stands on, looked up once a minute, as a release changes them. the others take what is left
+  let leads = new Set(), ledAt = -Infinity; const leading = (id) => { if (now() - ledAt >= MIN) { ledAt = now(); leads = new Set(ids.filter((x) => lead(x))); } return leads.has(id); };
+  const quiet = (id) => (sources[id].t || 3) === 3 && !leading(id), usual = (id) => (quiet(id) ? B.hiddenEvery : B.every[(sources[id].t || 3) - 1]);
+  const every = (id) => { if (mirrored.has(id)) return 10 * MIN; const e = usual(id); return meta.get(id).hot ? Math.min(e, quiet(id) ? B.hiddenOpen : top.has(id) ? B.openEvery : B.openEveryElse) : e; };
+  // a hidden feed says nothing about now after a day
+  const limitOf = (id) => (quiet(id) && !meta.get(id).hot ? 1.5 : 2) * every(id);
+  // somebody is looking at it. most who do are crawlers, thousands of pages an hour, so a visit never brings a feed forward that is not due, and one that is
+  // goes ahead of its own kind only: a hidden one never ahead of a released one. true when it will be asked now
   function want(id) {
     const m = meta.get(id), t = now(), minute = Math.floor(t / MIN); if (!timer || stopped || mirrored.has(id) || t - m.okAt < B.wantAfter || t - m.triedAt < B.wantAfter * 2 ** Math.min(m.fails, 5)) return false;
-    if (wants.minute !== minute) { wants.minute = minute; wants.n = 0; } if (m.next <= 1) return true; if (++wants.n > B.wantsAMinute) return false;
-    m.next = 1; return true;
+    if (m.next <= 1) return true; if (m.next > t) return false;
+    const p = providerOf(id); if (p.minute !== minute) { p.minute = minute; p.wants = 0; } if (p.wants >= B.wantsAMinute) return false;
+    p.wants++; m.next = 1; return true;
   }
   const waitFor = (id) => { const m = meta.get(id), e = every(id); return (m.fails ? Math.min(B.longest, Math.max(e * 2 ** Math.min(m.fails, 6), m.retry)) : e) * (0.92 + Math.random() * 0.16); };
   function tick() {
     if (stopped) return;
     save();
     const t = now(), c = clock(); if (c < free || running >= B.atOnce) return;
-    // the pages somebody opened first, then the one that is late by the most of its own rhythm, so when there is too much to
-    // do everything slows down alike. one request starts here at a time
-    let pick = null, worst = -1;
-    for (const id of ids) { const m = meta.get(id); if (m.next > t || mirrored.has(id)) continue; const x = m.next <= 1 ? Infinity : (t - m.next) / every(id); if (x <= worst) continue; const p = providerOf(id); if (p.busy || p.until > c || p.at > c) continue; worst = x; pick = id; }
+    // the feeds of released pages first, always. within them, and then within the others, the pages somebody opened and then the one that is late by the
+    // most of its own rhythm, so when there is too much to do everything slows down alike. one request starts here at a time
+    let pick = null, worst = -1, first = false;
+    for (const id of ids) {
+      const m = meta.get(id); if (m.next > t || mirrored.has(id)) continue; const led = leading(id); if (first && !led) continue; const x = m.next <= 1 ? Infinity : (t - m.next) / every(id); if (led === first && x <= worst) continue;
+      const p = providerOf(id); if (p.busy >= (p.strikes ? 1 : p.lanes) || p.until > c || p.at > c) continue; first = led; worst = x; pick = id;
+    }
     if (!pick) return;
-    const p = providerOf(pick), m = meta.get(pick); p.busy = true; running++; m.next = Infinity;
-    check(pick).catch((err) => { m.fails++; once(`${pick} ${err.message}`); }).finally(() => { p.busy = false; running--; m.next = now() + waitFor(pick); });
+    const p = providerOf(pick), m = meta.get(pick); p.busy++; running++; m.next = Infinity;
+    check(pick).catch((err) => { m.fails++; once(`${pick} ${err.message}`); }).finally(() => { p.busy--; running--; m.next = now() + waitFor(pick); });
   }
   // what another reader of the same feed knows, taken over without asking the company again
   function take(id, fresh, at) {
@@ -253,7 +265,7 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
       // nobody starts with a debt: thousands of new or long unasked ones would go before the well known, whose pages people look at
       for (const id of ids) { const m = meta.get(id); m.next = Math.max(now(), m.okAt ? m.okAt + every(id) : 0); }
       paced = true;
-      timer = setInterval(tick, 100); timer.unref();
+      timer = setInterval(tick, B.tick); timer.unref();
     },
     async stop() { stopped = true; clearInterval(timer); await reader.stop(); dirty = dirty || false; await save(true); await saving; },
   };

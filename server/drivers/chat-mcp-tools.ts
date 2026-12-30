@@ -513,17 +513,19 @@ function agentOperation(server: string, source: string, name: string, args: Json
   return { server, source, name, args, repeatable, ...(name === "vm_exec" ? { command: true } : {}) };
 }
 
-export interface ConnectorOperationIdentity { receipt: ConnectorReceiptSource; nonce: string }
+export interface ConnectorOperationIdentity { receipt: ConnectorReceiptSource; nonce: string; pinned?: Record<string, string> }
 
 /** The receipt scope of one connected-apps operation: the installation backend plus the account each called app
- * resolves to. An app whose account is not known now is never one known to be unchanged, so its scope mixes the
- * mount's nonce and no receipt from another mount can speak for it. */
+ * resolves to, an account pinned in the bridge's environment before the one the host last read. An app whose
+ * account is not known now is never one known to be unchanged, so its scope mixes the mount's nonce and no receipt
+ * from another mount can speak for it while a same-mount retry still reads consistently. */
 export function connectorOperationScope(source: string, identity: ConnectorOperationIdentity, name: string, calls: ReadonlyArray<{ slug: string }>): string {
-  const known = Object.keys(identity.receipt.accounts);
+  const known = [...new Set([...Object.keys(identity.pinned ?? {}), ...Object.keys(identity.receipt.accounts)])];
   const apps = calls.map(({ slug }) => serviceSlugForCandidates(slug, known));
   const unsure = apps.some((app) => !app) || (name === "COMPOSIO_MANAGE_CONNECTIONS" && !calls.length);
+  const accountOf = (app: string) => identity.pinned?.[app] ?? identity.receipt.accounts[app] ?? identity.nonce;
   return mcpReceiptDigest([source, identity.receipt.backend,
-    unsure ? identity.nonce : apps.map((app) => identity.receipt.accounts[app!] ?? identity.nonce)]);
+    unsure ? identity.nonce : apps.map((app) => accountOf(app!))]);
 }
 
 function connectorOperation(tool: RegisteredTool, input: Json): ChatToolOperation {
@@ -723,7 +725,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       const connector = (descriptor === integrations?.composio || descriptor === integrations?.composioOwn)
         && descriptor.command === process.execPath && descriptor.args[0] === SPAWNED_PROXIES.connectors;
       const accounts = connector ? parseConnectorAccountsEnv(descriptor.env[CONNECTOR_ACCOUNTS_ENV]) : undefined;
-      const connectorIdentity = connector ? { receipt: connectorReceiptSource(descriptor) ?? { backend: "unknown", accounts: {} }, nonce: randomUUID() } : undefined;
+      const connectorIdentity = connector ? { receipt: connectorReceiptSource(descriptor) ?? { backend: "unknown", accounts: {} }, nonce: randomUUID(), pinned: accounts } : undefined;
       const custom = index >= builtIns ? integrations?.custom?.[name] : undefined;
       const source = custom ? mcpReceiptSource(custom) ?? mcpReceiptDigest(custom)
         : connector ? mcpReceiptDigest(["connector", name, name === OWN_APPS_SERVER ? integrations?.connectorOwner : undefined])

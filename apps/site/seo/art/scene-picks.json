@@ -121,6 +121,7 @@
  "/guides/claude-code-lsp": {"group":"thing","v":0,"look":5,"frame":2,"cast":12},
  "/guides/claude-code-mcp-servers": {"group":"plugs","v":1,"look":3,"frame":0,"cast":15},
  "/guides/claude-code-memory": {"group":"memory","v":1,"look":1,"frame":1,"cast":8},
+ "/guides/claude-code-modes": {"group":"dials","v":0,"look":9,"frame":3,"cast":6},
  "/guides/claude-code-new-line": {"group":"thing","v":0,"look":6,"frame":1,"cast":14},
  "/guides/claude-code-notifications": {"group":"thing","v":0,"look":4,"frame":1,"cast":1},
  "/guides/claude-code-ollama": {"group":"local","v":0,"look":7,"frame":4,"cast":12},

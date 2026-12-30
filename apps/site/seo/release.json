@@ -3102,6 +3102,11 @@
       "status": "queued",
       "stock": "loop",
       "score": 4.22
+    },
+    "/guides/claude-code-modes": {
+      "status": "queued",
+      "stock": "loop",
+      "score": 3.96
     }
   }
 }

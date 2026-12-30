@@ -193,17 +193,20 @@ function NativePlusButton({ items, native, children }: {
   children: ReactNode;
 }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
   return (
     <button
       ref={buttonRef}
       type="button"
       aria-haspopup="menu"
+      aria-expanded={open}
       aria-label={t("composer.add")}
       title={t("composer.add")}
       className="flex shrink-0 rounded-full"
       onClick={() => {
         const anchor = buttonRef.current?.getBoundingClientRect();
         if (!anchor) return;
+        setOpen(true);
         void native(anchor, items.map((item) => ({
           key: item.key,
           label: item.label,
@@ -211,7 +214,7 @@ function NativePlusButton({ items, native, children }: {
           disabled: item.disabled,
         }))).then((key) => {
           if (key !== null) items.find((item) => item.key === key)?.onSelect();
-        });
+        }).finally(() => setOpen(false));
       }}
     >
       {children}

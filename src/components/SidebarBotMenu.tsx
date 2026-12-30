@@ -36,9 +36,12 @@ export interface MenuState {
   button?: true;
 }
 
+export const buttonMenuOpen = (open: MenuState | null, botId: string): boolean =>
+  open?.button === true && open.botId === botId;
+
 /** The menu after a press: the ⋯ button that opened it closes it, anything else opens it where it was asked for. */
 export const nextMenu = (open: MenuState | null, asked: MenuState): MenuState | null =>
-  open?.button && asked.button && open.botId === asked.botId ? null : asked;
+  asked.button && buttonMenuOpen(open, asked.botId) ? null : asked;
 
 export function openBotContextMenu(onMenu: (menu: MenuState) => void, botId: string, event: React.MouseEvent) {
   event.preventDefault();

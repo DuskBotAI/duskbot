@@ -1,4 +1,8 @@
 {
+  "jsPlugins": ["./scripts/lint/popup-trigger-toggles.mjs"],
+  "rules": {
+    "dusk/popup-trigger-toggles": "error"
+  },
   "ignorePatterns": [
     ".agent/**",
     ".agents/**",

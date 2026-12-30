@@ -272,7 +272,8 @@ describe.skipIf(process.platform === "win32")("the watch on a machine", { timeou
   });
 
   it("a look that runs out of time goes on with those it left, says so when that lasts, and forgets it when it is over", () => {
-    const slow = WATCH_SCRIPT.replace("LOOK_TIME, ONE_TIME = 1.5, 1", "LOOK_TIME, ONE_TIME = 0.09, 1").replace("    def claim(self, pid, left):\n", "    def claim(self, pid, left):\n        time.sleep(0.015)\n        if pid < 100 and self.t < 60: self.cut = True\n"); expect(slow.length).toBeGreaterThan(WATCH_SCRIPT.length + 40);
+    // its clock counts the programs looked at, so a slow computer gets as far in one look as a fast one
+    const slow = WATCH_SCRIPT.replace("LOOK_TIME, ONE_TIME = 1.5, 1", "LOOK_TIME, ONE_TIME, CLOCK = 0.09, 1, [0.0]").replaceAll("time.perf_counter()", "CLOCK[0]").replace("    def claim(self, pid, left):\n", "    def claim(self, pid, left):\n        CLOCK[0] += 0.015\n        if pid < 100 and self.t < 60: self.cut = True\n"); expect(["CLOCK = 0.09", "CLOCK[0] += 0.015", "perf_counter"].map((part) => slow.includes(part))).toEqual([true, true, false]);
     const files = { "/data/a/m": MINER, "/data/a/decoy": "decoy" }, decoys = Array.from({ length: 8 }, (_, n): Program => ({ pid: 20 + n, exe: "/data/a/decoy", args: ["d", String(n)], cores: 2, to: 60 }));
     const scene = { script: slow, files, cores: 32, programs: [...decoys, { pid: 200, exe: "/data/a/m", cores: 0.3, links: POOL }] };
     const m = live({ ...scene, until: 40 }); expect(m.ended).toEqual([200]); expect(m.took[0]).toBeLessThanOrEqual(15); expect(m.report.unjudged).toBe(true);

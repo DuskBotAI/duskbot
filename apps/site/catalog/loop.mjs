@@ -13,8 +13,8 @@ import { State } from '../seo/loop/state.mjs';
 import { gscClient, gscConfigured } from '../seo/jobs/gsc.mjs';
 import { FAMILIES } from './config.js';
 import { isBlank, readState, sizeOf, writeState } from './state.js';
-import { addDays, decide, localDay, perDay, reasonsToStop, toInspect } from './rules.mjs';
-import { addWave, choose, closeHosts, familyOf, heldBack, holdFile, locked, openHosts, pace as numbers, silence, ping, statusText, takeBack } from './release.mjs';
+import { addDays, daysBetween, decide, localDay, perDay, reasonsToStop, toInspect, weakKinds } from './rules.mjs';
+import { addWave, choose, closeHosts, familyOf, heldBack, holdFile, laterWave, locked, openHosts, pace as numbers, silence, ping, statusText, takeBack } from './release.mjs';
 
 const pathOf = (url) => { try { return decodeURIComponent(new URL(url).pathname); } catch { return url; } };
 const quote = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -88,16 +88,24 @@ export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = lo
       const hush = pace.silent ? await silence({ hosts, state: released, siteUrl, today, rule: pace.silent, families }) : { back: [], again: [], stay: [], trouble: null };
       if (hush.trouble) { say(hush.trouble); person = hush.trouble; }
       if (hush.back.length || hush.again.length || hush.stay.length) { released = hush.state; say(`${hush.back.length} pages ${dry ? 'would go' : 'went'} back because their feeds are silent${hush.back.length ? `: ${hush.back.slice(0, 5).join(', ')}` : ''}; ${hush.again.length} ${dry ? 'would go' : 'went'} out again because theirs answer${hush.stay.length ? `; ${hush.stay.length} answer but stay in stock: gone, not whole, or taken back by a person` : ''}`); }
-      let grow = plans.filter((p) => p.count);
+      let grow = plans.filter((p) => p.count), made = null;
       // no new pages for a site that does not show the ones it has
       const dark = grow.length ? await hidden({ siteUrl, released, fetchImpl, pace }) : null; if (dark) { say(`no page goes out: ${dark}`); grow = []; }
       if (grow.length) {
-        const picked = [];
-        for (const p of grow) { const host = hosts.filter((h) => h.id === p.family); if (!host.length) { say(`${p.family}: its folder is not here`); continue; } picked.push(...(await choose({ hosts: host, state: released, count: p.count, siteUrl, log: { log: say } })).paths); }
-        if (picked.length) { released = addWave(released, picked, today); const w = released.waves.at(-1); say(`wave ${w.n} ${dry ? 'would go' : 'goes'} out: ${Object.entries(w.families).map(([f, n]) => `${n} ${f}`).join(', ')}`); } else say('nothing left in stock that may go out');
+        const picked = [], batches = state.read('batches.json', {});
+        for (const p of grow) { const host = hosts.filter((h) => h.id === p.family); if (!host.length) { say(`${p.family}: its folder is not here`); continue; } 
+          // batches.json: how many this family has had, and when the last one was
+          const past = batches[p.family] || { n: 0, day: null }; if (past.day && daysBetween(past.day, today) < pace.grow.rest_days) { say(`${p.family}: its last batch was made ${daysBetween(past.day, today)} days ago`); continue; }
+          const floor = pace.batch.floors[Math.min(past.n, pace.batch.floors.length - 1)], groups = new Map(); for (const h of host) for (const x of h.family.list()) for (const at of [x.path, ...(h.family.former?.(x.path) || [])]) groups.set(at, x.group);
+          const weak = weakKinds({ family: p.family, pages: m.byFamily[p.family] || [], groupOf: (at) => groups.get(at), index: m.index, seen: m.seen, pace, today }); for (const w of weak.why) say(`${p.family}, ${w}`);
+          const { paths } = await choose({ hosts: host, state: released, count: p.count, siteUrl, limits: laterWave({ floor, ...weak }), log: { log: say } }), kinds = {}; for (const x of paths) kinds[x.group] = (kinds[x.group] || 0) + 1;
+          say(`${p.family}: batch ${past.n + 1}, pages of ${floor} expected visits a month and more: ${paths.length ? Object.entries(kinds).map(([k, n]) => `${n} ${k}`).join(', ') : 'none is left'}`); picked.push(...paths); batches[p.family] = { n: past.n + 1, day: today };
+        }
+        if (picked.length) { released = addWave(released, picked, today); const w = released.waves.at(-1); say(`wave ${w.n} ${dry ? 'would go' : 'goes'} out: ${Object.entries(w.families).map(([f, n]) => `${n} ${f}`).join(', ')}`); } else say('nothing in stock may go out today');
+        made = batches;
       }
       if (!dry && (grow.length || hush.back.length || hush.again.length || hush.stay.length || plans.some((p) => p.back.length))) {
-        writeState(dir, released);
+        writeState(dir, released); if (made) state.write('batches.json', made);
         // the running site reads the new file within seconds
         if (fetchImpl === fetch) await new Promise((r) => { setTimeout(r, 15_000); });
       }

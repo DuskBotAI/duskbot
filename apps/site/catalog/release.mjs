@@ -61,6 +61,11 @@ export function firstWave(f) {
     took(x) { const k = key(x); if (k) n[k] = (n[k] || 0) + 1; },
   };
 }
+// a later batch's limits (pace.json, batch): nothing under the floor, and of a weak kind that has not proven itself only the examples it has room for
+export function laterWave({ floor, open, room }) {
+  const left = new Map(room);
+  return { fits: (x) => (left.has(x.group) && !open.has(x.group) ? left.get(x.group) > 0 : x.score >= floor), took(x) { if (left.has(x.group)) left.set(x.group, left.get(x.group) - 1); } };
+}
 // "is claude down" already has its page. a page made from data never asks the same question as one the build wrote
 export function questions(root = landing) {
   const out = new Set(); for (const d of fs.readdirSync(root)) if (/^is-.*-down$/.test(d)) { const t = /<title>([^<]*)/.exec(fs.readFileSync(path.join(root, d, 'index.html'), 'utf8'))?.[1], a = asks(t); if (a) out.add(a); out.add(d.slice(3, -5).replace(/-/g, ' ')); }

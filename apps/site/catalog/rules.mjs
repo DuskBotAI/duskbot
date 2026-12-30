@@ -14,7 +14,8 @@ export function decide({ family, pages, index, seen, pace, today, clicksPerPage 
   const say = (state, why, more = {}) => ({ family, state, count: 0, back: [], why, numbers, ...more });
   if (!on) return say('off', `switched off in pace.json${pace.families[family]?.why ? `: ${pace.families[family].why}` : ''}`);
   if (!pages.length) return say('new', 'nothing of it is out yet; its first wave is made by hand');
-  const settled = pages.filter((p) => age(p) >= look.settled_days), youngest = Math.min(...pages.map(age));
+  const settled = pages.filter((p) => age(p) >= look.settled_days), size = new Map(); for (const p of pages) size.set(p.wave, (size.get(p.wave) || 0) + 1);
+  const counted = pages.filter((p) => size.get(p.wave) >= (pace.batch?.small || 0)), youngest = Math.min(...(counted.length ? counted : pages).map(age));
   const fresh = (p) => index[p.path] && daysBetween(index[p.path].checked, today) <= look.fresh_days;
   const looked = settled.filter(fresh), has = looked.filter((p) => index[p.path].indexed);
   const shown = settled.filter((p) => seen[p.path]?.impressions > 0), clicks = settled.reduce((n, p) => n + (seen[p.path]?.clicks || 0), 0);
@@ -33,6 +34,18 @@ export function decide({ family, pages, index, seen, pace, today, clicksPerPage 
   const mine = clicks / settled.length, earns = clicksPerPage > 0 && mine > clicksPerPage ? 2 : !clicks && old.length ? 0.5 : 1;
   const count = Math.max(grow.least, Math.min(grow.most, Math.round(pages.length * grow.step_share * earns)));
   return say('grow', `${got}${earns === 2 ? ', and it earns more clicks a page than the others' : earns < 1 ? ', but nobody has clicked one yet' : ''}`, { count });
+}
+
+// which weak kinds of a family google has taken and shown, and how many examples of the others may still go. groupOf: the kind of a released address
+export function weakKinds({ family, pages, groupOf, index, seen, pace, today }) {
+  const { look, grow, batch } = pace, open = new Set(), room = new Map(), why = [];
+  for (const kind of batch.weak[family] || []) {
+    const mine = pages.filter((p) => groupOf(p.path) === kind), settled = mine.filter((p) => daysBetween(p.day, today) >= look.settled_days), looked = settled.filter((p) => index[p.path] && daysBetween(index[p.path].checked, today) <= look.fresh_days);
+    const has = share(looked.filter((p) => index[p.path].indexed).length, looked.length), shown = share(settled.filter((p) => seen[p.path]?.impressions > 0).length, settled.length);
+    if (looked.length >= batch.proof && has >= grow.indexed_share && shown >= grow.seen_share) { open.add(kind); why.push(`${kind}: google has ${pct(has)} and showed ${pct(shown)}, so they may go`); continue; }
+    room.set(kind, Math.max(0, batch.examples - mine.length)); why.push(`${kind}: ${mine.length} out, ${looked.length} looked at${looked.length ? `, google has ${pct(has)} and showed ${pct(shown)}` : ''}; ${room.get(kind) ? `${room.get(kind)} go ahead as examples` : 'the rest waits'}`);
+  }
+  return { open, room, why };
 }
 
 // days: [{ day, value }] of days search console has numbers for, oldest first. null, or why everything has to stop

@@ -146,7 +146,7 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
     const res = await ask(url, { headers, redirect: 'error', signal: AbortSignal.timeout(B.timeout) });
     // a page closed to us for good says 403 each time. a new one is mostly one company that closes its page, and that is asked less and less by itself. only
     // when several do so within minutes can it be the host that means all of us
-    const shut = res.status === 403 && m.error !== 'answered 403' && turnedAway(p, id);
+    const shut = res.status === 403 && (name === 'list' ? m.listError : m.error) !== 'answered 403' && turnedAway(p, id);
     if (res.status !== 429 && res.status !== 403) answered(p); else if (paced && (res.status === 429 || shut)) refused(p, (Number(res.headers.get('retry-after')) || 0) * 1000);
     if (res.status === 304) { load_.same++; return null; }
     if (!res.ok) { res.body?.cancel().catch(() => {}); throw Object.assign(new Error(`answered ${res.status}`), { wait: (Number(res.headers.get('retry-after')) || 0) * 1000 }); }
@@ -204,7 +204,7 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
     const age = now() - m.listAt, live = urls.list && (list || age > B.listEvery || (moved && age > B.listGap) || (m.owed && age > B.listGap) || (kind.openInList && age > Math.max(30 * MIN, every(id) * 0.9)));
     if (moved && !live) m.owed = true;
     if (live) try {
-      const got = await text(id, 'list', urls.list); m.listAt = now(); m.owed = false;
+      const got = await text(id, 'list', urls.list); m.listAt = now(); m.owed = false; m.listError = '';
       if (got) {
         const d = get(id), r = await reader.read(s.k, 'list', got.t, s, d.parts); if (!r.incidents.length && d.inc.some((i) => now() - i.at < 30 * DAY)) throw new Error('its list is suddenly empty');
         const was = d.full, had = d.from, changed = merge(d, r.incidents.map((i) => ({ ...i, guess: undefined })), id);
@@ -242,8 +242,9 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
     p.wants++; m.next = 1; return true;
   }
   // an answer that did not come is asked for again after a minute: some pages take ten seconds when nobody asked for a while, and then have it ready for a
-  // moment. after that a quarter of its time, half, its time, and then less and less. an answer may get twice its time old before its page has nothing to say
-  const waitFor = (id) => { const m = meta.get(id), e = every(id), again = m.fails === 1 ? Math.min(MIN, e) : e * 2 ** (Math.min(m.fails, 10) - 4); return (m.fails ? Math.min(Math.max(B.longest, m.fails > 4 ? e : 0), Math.max(again, m.retry)) : e) * (0.92 + Math.random() * 0.16); };
+  // moment. after that a quarter of its time, half, its time, and then less and less. a company that
+  // refuses us does not get the quick second question. an answer may get twice its time old before its page has nothing to say
+  const waitFor = (id) => { const m = meta.get(id), e = every(id), again = m.fails === 1 && m.error !== 'answered 403' ? Math.min(MIN, e) : e * 2 ** (Math.max(2, Math.min(m.fails, 10)) - 4); return (m.fails ? Math.min(Math.max(B.longest, m.fails > 4 ? e : 0), Math.max(again, m.retry)) : e) * (0.92 + Math.random() * 0.16); };
   function tick() {
     if (stopped) return;
     save();

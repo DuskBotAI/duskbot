@@ -13,7 +13,7 @@ const key = (v) => (typeof v === 'string' || typeof v === 'number' ? String(v).r
 const cut = (v, n) => words(String(v ?? ''), n);
 const obj = (text) => { if (typeof text !== 'string' || text.length > BIG) throw new FeedError('answer too big'); return text.length > 900_000 ? JSON.parse(text) : json(text); };
 export const STAGE = { investigating: 'investigating', identified: 'cause found', monitoring: 'watching the fix', in_progress: 'in progress', inprogress: 'in progress', scheduled: 'planned', verifying: 'checking', resolved: 'resolved', postmortem: 'report', completed: 'finished', update: 'update' };
-const OVER = new Set(['resolved', 'postmortem', 'completed']);
+const OVER = new Set(['resolved', 'postmortem', 'completed']), WORK = new Set(['scheduled', 'in_progress', 'verifying', 'completed']);
 const stageOf = (s) => STAGE[String(s || '').toLowerCase().trim().replace(/[ -]+/g, '_')] || '';
 const IMPACT = { none: 'info', minor: 'minor', major: 'major', critical: 'critical', maintenance: 'info' };
 const link = (v, hosts) => { try { const u = new URL(v); u.pathname = u.pathname.replace(/\/{2,}/g, '/'); return u.protocol === 'https:' && hosts.includes(u.hostname) ? u.href : null; } catch { return null; } };
@@ -26,12 +26,17 @@ const SP_STATE = { operational: 'up', degraded_performance: 'degraded', partial_
 function spIncident(i, host, planned = false) {
   const stage = String(i?.status || '').toLowerCase(), made = time(i?.created_at);
   if (!i || !made || !stage || !key(i.id) || !cut(i.name, MAX.title)) return null;
-  const began = time(i.started_at), at = planned ? time(i.scheduled_for) || made : began && began < made && made - began < 7 * DAY ? began : made;
-  const raw = Array.isArray(i.incident_updates) ? i.incident_updates : [];
+  const raw = Array.isArray(i.incident_updates) ? i.incident_updates : [], when = (u) => time(u?.display_at) || time(u?.created_at), first = (l) => { const t = l.map(when).filter(Boolean); return t.length ? Math.min(...t) : null; };
+  // planned work is announced long before: it begins with the work, or else at the hour that was announced. a notice that was written down
+  // later, or brought over from another page, begins when the first word on its page says, not on the day it was typed in
+  const began = time(i.started_at), said = first(raw), work = planned || (stage !== 'scheduled' && (time(i.scheduled_for) || WORK.has(stage)));
+  const at = planned ? time(i.scheduled_for) || made : work ? first(raw.filter((u) => u?.status === 'in_progress')) || time(i.scheduled_for) || made : began && ((began < made && made - began < 7 * DAY) || (said && Math.abs(said - began) < DAY)) ? began : said && said < made ? said : made;
   const p = [...(Array.isArray(i.components) ? i.components.map((c) => c?.id) : []), ...raw.flatMap((u) => (Array.isArray(u?.affected_components) ? u.affected_components.map((c) => c?.code || c?.id) : []))].map(key).filter(Boolean);
   // a last word that calls itself resolved is when it ended; a report written days later is not
   const last = raw.filter((u) => OVER.has(u?.status) && u.status !== 'postmortem').map((u) => time(u.display_at) || time(u.created_at)).filter(Boolean);
-  return { id: key(i.id), title: cut(i.name, MAX.title), url: `https://${host}/incidents/${encodeURIComponent(key(i.id))}`, at, end: OVER.has(stage) ? time(i.resolved_at) || (last.length ? Math.max(...last) : null) || time(i.updated_at) || at : null,
+  const end = OVER.has(stage) ? time(i.resolved_at) || (last.length ? Math.max(...last) : null) || time(i.updated_at) || at : null;
+  // work that was called off before its day
+  return { id: key(i.id), title: cut(i.name, MAX.title), url: `https://${host}/incidents/${encodeURIComponent(key(i.id))}`, at: work && !planned && end !== null ? Math.min(at, end) : at, end,
     impact: IMPACT[i.impact] || 'minor', stage: stageOf(stage), p: p.length ? [...new Set(p)] : null, up: raw.map((u) => [time(u?.display_at) || time(u?.created_at), stageOf(u?.status), cut(u?.body, MAX.text)]), ...(planned ? { m: 1, until: time(i.scheduled_until) || undefined } : {}) };
 }
 const statuspage = {
@@ -54,6 +59,14 @@ const statuspage = {
     return { incidents, full: d.incidents.length < (/^[0-9A-Z]{26}$/.test(d.page?.id || '') ? 25 : 50) };
   },
 };
+// the same for a notice that was read by an older version of this: what its own words say about when it began
+export function begun(i) {
+  const t = (i.up || []).map((u) => u[0]).filter(Boolean); if (!t.length || i.m) return i;
+  if (i.stage === 'finished' || i.up.some((u) => u[1] === 'planned')) { const go = i.up.filter((u) => u[1] === 'in progress').map((u) => u[0]); return go.length && Math.min(...go) > i.at ? { ...i, at: i.end === null ? Math.min(...go) : Math.min(...go, i.end) } : i; }
+  const at = Math.min(...t); if (at >= i.at) return i; if (i.end === null) return { ...i, at };
+  // its end had been pushed to the day it was typed in as well. the first word that closed it, with none after it that says it goes on, knows better
+  const over = (u) => ['resolved', 'finished', 'report'].includes(u[1]), on = Math.max(0, ...i.up.filter((u) => u[0] && !over(u)).map((u) => u[0])), shut = i.up.filter((u) => u[0] >= on && over(u) && u[1] !== 'report').map((u) => u[0]), end = shut.length ? Math.min(...shut) : i.end - i.at < 60_000 ? Math.max(...t) : i.end, out = { ...i, at, end }; if (end - at < 60_000) out.unsure = true; else delete out.unsure; return out;
+}
 // one notice in full, from the page's own address for it (/incidents/<id>.json)
 export function oneNotice(text, host) { const [i] = tidy([spIncident(obj(text), host)]); if (!i) throw new FeedError('not a notice'); return i; }
 // the page's own history, three months at a time: titles, times and the last word, but not the parts. read once, when the

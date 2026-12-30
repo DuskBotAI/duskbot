@@ -28,7 +28,7 @@ a [computer use agent](https://dusk.bot/glossary/computer-use-agent) reads a scr
 | copilot studio [17] [18] [31] | your windows pc or, in preview, a cloud pc pool or hosted browser | desktop apps and websites. the hosted browser can't run custom desktop apps | 5 copilot credits per step, 15 with the experimental premium model | one screen only |
 | dusk bot on dusk cloud [19] [20] [21] | a cloud computer | a desktop and browser per bot, with your choice of model | plus $20/month for personal use. models included, [paid ai usage](https://dusk.bot/docs/account-and-billing) billed separately | plus limits how many desktops can run at the same time |
 
-see also: [ai assistant for windows](https://dusk.bot/guides/ai-assistant-for-windows), [ai assistant for linux](https://dusk.bot/guides/ai-assistant-for-linux), [ai assistant for mac](https://dusk.bot/guides/ai-assistant-for-mac)
+see also: [ai assistant for linux](https://dusk.bot/guides/ai-assistant-for-linux), [ai assistant for windows](https://dusk.bot/guides/ai-assistant-for-windows), [ai assistant for mac](https://dusk.bot/guides/ai-assistant-for-mac)
 
 ## do i need a browser agent or a desktop ai agent?
 

@@ -39,7 +39,7 @@ claude --version
 | pin one release [1] [6] | you'll need to install security fixes yourself | set `DISABLE_AUTOUPDATER` to `1` for native or npm |
 | go back one native release [3] [4] | the entry below yours in anthropic's changelog | `claude install <version>` using the previous release number |
 
-see also: [claude code themes](https://dusk.bot/guides/claude-code-themes), [add task comment in asana](https://dusk.bot/integrations/asana/create-task-comment), [best terminal for claude code](https://dusk.bot/guides/best-terminal-for-claude-code)
+see also: [add task comment in asana](https://dusk.bot/integrations/asana/create-task-comment)
 
 ## how can i tell which copy of claude code i'm using?
 
@@ -64,6 +64,8 @@ Get-Command claude | Select-Object Source
 
 if you use [claude code from your phone](https://dusk.bot/claude-code-from-your-phone) through remote control, run the update on the computer where you started the session. [13]
 
+see also: [claude code on windows](https://dusk.bot/guides/install-claude-code-windows)
+
 ## how do i update a native install?
 
 native installs update themselves in the background. [1] to get an update now, run this in your terminal, outside the conversation. [1]
@@ -75,8 +77,6 @@ claude update
 restart claude code when you're ready to switch versions. [1]
 
 if you see **auto-update failed**, `claude doctor` gives you the date of the failed attempt. running the update by hand can show you what went wrong. [2]
-
-see also: [claude code exit code 1](https://dusk.bot/guides/claude-code-exited-with-code-1)
 
 ## how do i update claude code with homebrew or winget?
 
@@ -281,9 +281,9 @@ claude respawn --all
 
 - [**how to restart claude code without losing your conversation** keep the chat, undo the edit.](https://dusk.bot/guides/restart-claude-code)
 - [**hermes agent vs claude code** claude pro includes claude code.](https://dusk.bot/vs/hermes-agent-vs-claude-code)
+- [**what are the best claude skills to install?** four of these are already in claude.](https://dusk.bot/guides/best-claude-skills)
 - [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
+- [**claude code exited with code 1. what went wrong?** find the error behind the number.](https://dusk.bot/guides/claude-code-exited-with-code-1)
 - [**how do i use claude code for marketing?** does a $50 order qualify?](https://dusk.bot/guides/claude-code-for-marketing)
-- [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
-- [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

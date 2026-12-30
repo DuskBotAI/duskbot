@@ -24,8 +24,6 @@ think of the last exam question you got wrong. pick the row that describes where
 | mind map (create on the web) [2] [8] | you lose track of how topics connect | you need the exact wording of a definition |
 | audio overview [4] | you lose the thread of an explanation | you need to read a graph |
 
-see also: [students](https://dusk.bot/for/students)
-
 ## monday: what's missing from your notebooklm sources?
 
 **find the gaps in your notes while you still have time to fill them.**
@@ -48,7 +46,7 @@ if the answer is missing from your sources, notebooklm can leave your question u
 
 chat can also pull in the web. to keep it on your own notes, choose **configure chat** in a browser and turn the **web** app off for this notebook. [9]
 
-see also: [notebooklm vs chatgpt](https://dusk.bot/vs/notebooklm-vs-chatgpt)
+see also: [ai for students](https://dusk.bot/guides/best-ai-for-students), [notebooklm vs chatgpt](https://dusk.bot/vs/notebooklm-vs-chatgpt)
 
 ## tuesday: take a quiz before you reread anything
 

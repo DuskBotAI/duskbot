@@ -24,8 +24,6 @@ if sheerid verified you by then, you can still claim four free months of plus on
 | study mode [2] [5] | all chatgpt plans, including free | guided explanations, quizzes and flashcards | yes, on the web, ios and android |
 | college planner [7] | us users on personal free, go, plus or pro plans. designed for high school students (grades 10-12) | application checklists and scholarship deadlines | yes, on the web and the latest ios and android apps |
 
-see also: [chatgpt pricing](https://dusk.bot/ai-plans/chatgpt)
-
 ## how do i finish claiming my four free months of plus?
 
 **sign in to the chatgpt account you used when you started the offer.** your sheerid email can be different from your chatgpt email. openai can’t move the offer to another account once you claim it. [1]
@@ -51,6 +49,8 @@ when the offer starts depends on who bills you. [1]
 each free renewal covers a full month, including the fourth. afterward, plus renews at $20 per month unless you cancel. [1] [9]
 
 find your first paid renewal date and set a reminder for the start of your fourth free month. [cancel your subscription](https://dusk.bot/guides/cancel-chatgpt-subscription) at least 24 hours before that paid renewal if you don’t want the charge. [8]
+
+see also: [chatgpt gift cards](https://dusk.bot/guides/chatgpt-gift-card)
 
 ## can i still get the $100 in codex credits?
 
@@ -87,8 +87,6 @@ already have access but missing a feature? make sure you’re in your school’s
 
 your university owns and controls the data in its edu workspace. by default, openai doesn’t use that data to train its models. [4]
 
-see also: [chatgpt family plan](https://dusk.bot/guides/chatgpt-family-plan)
-
 ## can i make flashcards on chatgpt free?
 
 **yes. study mode works on the free plan on the web, ios and android.** you can ask it to quiz you from your own lecture notes. [5]
@@ -116,6 +114,8 @@ skip discount sites advertising student codes that openai doesn’t offer. opena
 a [chatgpt free trial invitation](https://dusk.bot/guides/chatgpt-free-trial) has its own eligibility rules. openai can show you an offer before it decides whether your account qualifies. [8]
 
 if checkout shows the regular price, stop unless you want to pay it. support can’t manually add a discount when your account doesn’t qualify. [8]
+
+see also: [claude student discount](https://dusk.bot/guides/claude-student-discount)
 
 ## questions
 
@@ -145,15 +145,15 @@ yes. college planner is designed for grades 10 to 12 and four-year us college ap
 6. [openai help on the chatgpt free plan and tool limits](https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq), checked 29 december 2026
 7. [openai help on college planner in chatgpt](https://help.openai.com/en/articles/20001603-using-college-planner-in-chatgpt), checked 29 december 2026
 8. [openai help on promotional subscriptions, trial invitations and renewal dates](https://help.openai.com/en/articles/8381046-chatgpt-promotional-subscriptionsfree-trial-invites-faq), checked 29 december 2026
-9. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
+9. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
 
 ## read next
 
-- [**where can i buy a chatgpt gift card?** give them the balance to choose a plan.](https://dusk.bot/guides/chatgpt-gift-card)
+- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
+- [**does chatgpt have a family plan?** one plus subscription covers one person.](https://dusk.bot/guides/chatgpt-family-plan)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
-- [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

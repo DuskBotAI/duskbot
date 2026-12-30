@@ -130,7 +130,7 @@ make that claim. Never invent features, numbers, integrations, users, ratings or
 - Backups: Export full backup with a password of 12+ characters; Import replaces everything; routines arrive paused; sign-ins and keys aren't included. (/docs/privacy-and-data)
 - Bots move between your computer, a cloud and a server with chats, memory and routines. (/docs/faq)
 
-## from the release notes (read up to 0.2.50)
+## from the release notes (read up to 0.2.51)
 - One routine can follow another: it can read the other routine's latest report, or run as soon as that routine finishes. (/changelog, 0.2.30)
 - A routine can be script only: it runs a command on its schedule and posts what the command prints, with no AI turn. (/changelog, 0.2.30)
 - Each routine can set how late a missed run may still start, including never. (/changelog, 0.2.30)
@@ -189,6 +189,11 @@ make that claim. Never invent features, numbers, integrations, users, ratings or
 - Settings can hide the Connect apps button in the sidebar. (/changelog, 0.2.50)
 - Settings can hide This Mac, or This computer, from the server menu. (/changelog, 0.2.50)
 - You can raise how many one-time routines a bot may have waiting. (/changelog, 0.2.50)
+- When Claude turns down the chosen model or is overloaded, the bot carries on with the next model that costs no more and says so. (/changelog, 0.2.51)
+- On Android, each bot has its own notifications with its icon and colour, and you can answer or approve from the notification. (/changelog, 0.2.51)
+- Claude and Pi bots ask before they click, type or act on your computer or phone, unless they have Full access. (/changelog, 0.2.51)
+- The built-in voice works on Linux servers with ARM processors. (/changelog, 0.2.51)
+- On Dusk Cloud, tools inside a chat app can reach the web but cannot connect straight to a database. (/changelog, 0.2.51)
 
 ## things never to claim
 - Ratings, reviews, user counts, customer logos, testimonials, "trusted by", awards.

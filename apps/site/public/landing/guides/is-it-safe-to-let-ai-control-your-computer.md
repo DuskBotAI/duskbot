@@ -48,13 +48,13 @@ say you ask for the airline’s baggage allowance. a page could hide instruction
 
 openclaw’s security docs say newer models resist these tricks better, though no model is immune. [1]
 
-see also: [prompt injection](https://dusk.bot/glossary/prompt-injection)
-
 ## is it safe to let claude control my personal pc?
 
 **don’t let claude cowork control your screen if you need it to stay inside one folder.** through an approved app, claude can change or delete files outside the folders you connected. cowork’s usual protection against permanent deletion doesn’t cover computer use. [5]
 
 one app approval can last up to 24 hours in the same session. it expires after 2 hours without use. close private documents first, since claude saves screenshots with the session. [5]
+
+see also: [claude in chrome](https://dusk.bot/guides/claude-chrome-extension), [grok bot safety](https://dusk.bot/guides/is-grok-bot-safe)
 
 ## which ai agent apps ask before sending an email?
 
@@ -90,8 +90,6 @@ on a web page, only the last step of a purchase always stops for approval. [2]
 
 keeping a **human in the loop** means you can refuse the action before it happens. read the recipient’s address and the message before choosing **Allow**. if you asked for a draft and see a request to send, choose **Deny**. [2]
 
-see also: [human in the loop](https://dusk.bot/glossary/human-in-the-loop)
-
 ![The dusk bot permissions panel shows Ask for approval under Before it acts and Ask every time under Sending on your behalf.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 
 dusk bot’s permissions after you change both settings. the sending rule covers connected apps only.
@@ -103,8 +101,6 @@ dusk bot’s permissions after you change both settings. the sending rule covers
 on windows, look at which computer the bot will use. if it’s set to **Auto**, a bot on **Full access** can use your screen without a separate permission prompt. [2]
 
 on a mac, you must first allow **Accessibility** and **Screen Recording** in system settings. ubuntu screen control is in beta on xorg. [2]
-
-see also: [skip permissions in claude code](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 
 ## questions
 
@@ -138,9 +134,9 @@ only for work you can undo, with private data out of reach. try a job where you 
 
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
+- [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
+- [**claude code --dangerously-skip-permissions: what it does, and safer ways** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 - [**what does the claude code sandbox block?** a read-only file can still give away a key.](https://dusk.bot/guides/claude-code-sandbox)
-- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
-- [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
-- [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

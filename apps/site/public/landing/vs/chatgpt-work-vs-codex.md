@@ -24,8 +24,6 @@ for research or a draft, stay in the chat that already has your sources. [1] bot
 - you want to leave a comment on the exact line that needs fixing. [4]
 - you want codex to work in a separate copy of the repo while you keep editing yours. [6]
 
-see also: [openclaw and codex](https://dusk.bot/guides/openclaw-codex)
-
 ## what changes when you switch to codex?
 
 |  | ChatGPT Work | Codex |
@@ -38,6 +36,8 @@ see also: [openclaw and codex](https://dusk.bot/guides/openclaw-codex)
 | where to find the chat [3] | recents or the original chatgpt project | codex has its own history |
 | who shares one allowance [2] [3] | pro, plus accounts with shared usage, and standard or premium seats in eligible self-serve business workspaces | the same accounts when you sign in with chatgpt. openai bills api keys separately |
 | what uses that allowance [2] [3] | higher reasoning, image generation and voice, including voice in the desktop app. instant text replies don't count | codex tasks draw on the same allowance. codex chats don't offer instant |
+
+see also: [codex vs chatgpt](https://dusk.bot/vs/codex-vs-chatgpt)
 
 ## when should i switch from chatgpt work to codex?
 
@@ -106,7 +106,7 @@ no separate subscription is necessary. sign in with chatgpt to use [codex on you
 7. [chatgpt docs: work cloud security](https://learn.chatgpt.com/docs/enterprise/chatgpt-work-cloud-security), checked 28 december 2026
 8. [codex docs: codex on mobile](https://learn.chatgpt.com/docs/mobile), checked 28 december 2026
 9. [chatgpt docs: chat and work](https://learn.chatgpt.com/docs/whats-new/chat-and-work), checked 28 december 2026
-10. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
+10. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
 11. [chatgpt docs: projects](https://learn.chatgpt.com/docs/projects), checked 28 december 2026
 12. [chatgpt docs: use chatgpt for work](https://learn.chatgpt.com/docs/use-chatgpt-for-work), checked 28 december 2026
 13. [codex docs: authentication](https://learn.chatgpt.com/docs/auth), checked 28 december 2026

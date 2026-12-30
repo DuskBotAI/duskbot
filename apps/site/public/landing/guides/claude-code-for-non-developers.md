@@ -22,8 +22,6 @@ put copies of your meeting notes and a draft invitation in one folder. open it i
 
 **Manual** lets you review edits before claude changes your notes. claude code can read files in the folder without asking, even ones you didn’t name. [11] [12]
 
-see also: [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
-
 ## what should i type for my first non-coding task?
 
 **ask claude code to separate decisions from suggestions.** try it with these two sample files.
@@ -104,6 +102,8 @@ you can steer the bot as the reply comes in. each tool gets a line in chat. answ
 new bots start on **Full access**. with no sending rule, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day. [6]
 
 set **Sending on your behalf** to **Ask every time** to review each one. this setting covers connected apps only. it won’t stop a bot clicking **Send** on a web page. [6]
+
+see also: [claude prompts](https://dusk.bot/guides/claude-prompts)
 
 ![The dusk bot permissions panel shows Ask for approval under Before it acts and Ask every time for emails, messages and posts.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 

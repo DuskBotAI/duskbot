@@ -91,7 +91,7 @@ set a reminder before the cancellation deadline if you want to keep using the tr
 
 confirm that renewal is off with your billing provider. uninstalling the app won’t cancel the subscription. [11] if you can’t find it, follow the [chatgpt cancellation guide](https://dusk.bot/guides/cancel-chatgpt-subscription).
 
-see also: [grok free trial](https://dusk.bot/guides/grok-free-trial)
+see also: [claude free trial](https://dusk.bot/guides/claude-free-trial)
 
 ## what can i do on the free plan without a trial?
 
@@ -144,7 +144,7 @@ for an apple purchase, request the refund from apple. canceling alone doesn’t 
 13. [chatgpt free plan and study mode](https://chatgpt.com/plans/free), checked 29 december 2026
 14. [openai on the three chatgpt pro subscription tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
 15. [openai’s free referral campaign rewards and closing date](https://help.openai.com/en/articles/20001479-chatgpt-free-referral-campaign), checked 29 december 2026
-16. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
+16. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
 
 ## read next
 

@@ -27,7 +27,7 @@ commands from the docs, read 28 december 2026.
 | both jobs open at once [2] [8] | `claude` in another terminal | the chats are separate. give each session its own git worktree if both will edit files |
 | automatic summaries earlier or later [1] [9] | `/autocompact` | claude code summarizes as the window fills. add a size to change the window for this model |
 
-see also: [grok bot for windows](https://dusk.bot/guides/grok-bot-for-windows)
+see also: [claude code best practices](https://dusk.bot/guides/claude-code-best-practices)
 
 ## how do i tell claude code what to keep?
 
@@ -51,8 +51,6 @@ claude code keeps your requests and key pieces of code in the summary. [5] an ea
 - **background work.** commands and [subagents](https://dusk.bot/guides/claude-code-subagents) running in the background keep going. wait for their results before starting the same work again. [4]
 
 if you see `Referenced file` next to a filename, claude has only the path. ask claude to read the file again before relying on a particular line. [4]
-
-see also: [openclaw memory](https://dusk.bot/guides/openclaw-memory)
 
 ## can i compact just part of the conversation?
 
@@ -111,6 +109,8 @@ claude --autocompact 500k
 ```
 
 if the size won’t change, look for `CLAUDE_CODE_AUTO_COMPACT_WINDOW` in your environment. a valid value overrides both the flag and the saved preference. [9]
+
+see also: [claude code status line](https://dusk.bot/guides/claude-code-status)
 
 ## why did claude code compact while i was away?
 

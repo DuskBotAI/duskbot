@@ -27,7 +27,7 @@ start with what runs on its own. even at local scope, a plugin's scripts can rea
 | team install [2] [5] | **project** | commit `.claude/settings.json` to share the setting. each teammate still installs the plugin |
 | removal [1] [4] | **installed** in `/plugin` | back up saved data before uninstalling at each scope. restart open sessions, then look for unused dependencies and cached files |
 
-see also: [oh my claude code](https://dusk.bot/guides/oh-my-claude-code), [hermes plugins](https://dusk.bot/guides/hermes-agent-plugins)
+see also: [claude code lsp](https://dusk.bot/guides/claude-code-lsp), [claude code superpowers](https://dusk.bot/guides/claude-code-superpowers), [frontend design skill](https://dusk.bot/guides/claude-code-frontend-design-skill), [claude code templates](https://dusk.bot/guides/claude-code-templates)
 
 ## what can a claude code plugin change without asking?
 
@@ -69,6 +69,8 @@ for a copy already on disk, this shell command lists components without starting
 ```
 claude --plugin-dir <plugin directory> plugin details <plugin name>
 ```
+
+see also: [codex in claude code](https://dusk.bot/guides/codex-plugin-for-claude-code)
 
 ## how do i install a claude code plugin and choose a scope?
 
@@ -176,10 +178,10 @@ no. removing the catalog from its last scope uninstalls all its plugins and can 
 ## read next
 
 - [**how do i set up claude code mcp servers?** one project, every project or the team.](https://dusk.bot/guides/claude-code-mcp-servers)
+- [**how to build an mcp server in node.js** one tool, one file, no build step.](https://dusk.bot/guides/how-to-build-an-mcp-server)
 - [**how do i set up notebooklm mcp in claude code?** add sources straight from claude code.](https://dusk.bot/guides/notebooklm-mcp)
+- [**what is oh my claude code, and do i need it?** keep your own project instructions.](https://dusk.bot/guides/oh-my-claude-code)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

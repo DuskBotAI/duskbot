@@ -38,7 +38,7 @@ careful with **Full access**: a bot there with no sending rule can send up to 25
 
 **read the original yourself if you need to rule out a misleading summary.** dusk bot's send controls give you a decision about an outgoing action. they cannot tell you whether the delivery time in a reply is true.
 
-see also: [human in the loop](https://dusk.bot/glossary/human-in-the-loop), [browser agent](https://dusk.bot/glossary/browser-agent)
+see also: [browser agent](https://dusk.bot/glossary/browser-agent), [human in the loop](https://dusk.bot/glossary/human-in-the-loop)
 
 ## questions
 
@@ -62,6 +62,6 @@ the instruction reaches the agent through something it reads, such as a web page
 - [**what does the claude code sandbox block?** a read-only file can still give away a key.](https://dusk.bot/guides/claude-code-sandbox)
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
-- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
+- [**how do i connect an ai agent to my apps?** find a free slot before you book it.](https://dusk.bot/guides/ai-agent-integration)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

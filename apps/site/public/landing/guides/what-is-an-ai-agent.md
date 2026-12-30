@@ -26,6 +26,8 @@ even with 200 files to rename, a simple rule might be enough. [4]
 
 if two names clash, an agent can look inside the files for dates to tell them apart. a script needs a rule for that case.
 
+see also: [agent vs agentic ai](https://dusk.bot/vs/ai-agent-vs-agentic-ai)
+
 ## how does an ai agent work?
 
 **an ai agent works in a loop.** the ai model picks an action. a tool carries it out. the model reads the result and decides what to do next. it can keep going, ask for help or stop. [4]
@@ -60,8 +62,6 @@ look for both filenames in the index. compare the quote with the original.
 
 now repeat the request in a new chat with **only the proposal attached**. the agent should say it can’t confirm a date. even if it remembers the decision, the note you gave it this time can’t prove it.
 
-see also: [ai group chat](https://dusk.bot/ai-group-chat)
-
 ## which ai agent can i use for my files?
 
 **if you already pay for claude, try claude cowork first.** every paid claude plan includes it. keep claude desktop open and connected for work on local files. [5]
@@ -69,8 +69,6 @@ see also: [ai group chat](https://dusk.bot/ai-group-chat)
 we make dusk bot, a desktop app for running ai bots. for projects you want to keep separate, give each bot its own job. you choose its name and ai. each bot keeps its own chats and memory. [1]
 
 dusk bot has no model of its own. it runs each provider’s official command-line app on the computer where your bots live. [1] [6]
-
-see also: [claude code for non-developers](https://dusk.bot/guides/claude-code-for-non-developers)
 
 ## can an ai agent change my files without asking?
 
@@ -116,6 +114,8 @@ i couldn’t open friday.pdf to see how the team voted.
 
 an illustration with made-up names and numbers.
 
+see also: [ai agent examples](https://dusk.bot/guides/ai-agent-examples)
+
 ## questions
 
 ### what is agentic ai?
@@ -149,9 +149,9 @@ an illustration with made-up names and numbers.
 
 - [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
 - [**grok bot vs chatgpt** both can work with your laptop shut.](https://dusk.bot/vs/grok-bot-vs-chatgpt)
+- [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**how to connect claude code to telegram, discord or slack** three different reasons to connect a chat.](https://dusk.bot/guides/claude-code-telegram-discord-slack)
 - [**what's the best ai bot for discord?** who pays for a reply and who can ask.](https://dusk.bot/guides/discord-ai-bot)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
-- [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

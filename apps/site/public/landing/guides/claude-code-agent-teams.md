@@ -21,7 +21,7 @@ use a team when one teammate's findings could change what another investigates n
 | unrelated jobs you can return to separately [4] | background sessions. open each conversation in agent view | all sessions share one subscription quota. ten at once use it roughly ten times as fast as one |
 | several edits to the same file [1] [2] | one regular session | teammates can overwrite each other's edits because they share a working copy |
 
-see also: [oh my claude code](https://dusk.bot/guides/oh-my-claude-code)
+see also: [oh my claude code](https://dusk.bot/guides/oh-my-claude-code), [ai talking to ai](https://dusk.bot/guides/ai-agents-talking-to-each-other)
 
 ## how do i enable claude code agent teams?
 
@@ -81,7 +81,7 @@ to see how close you are to your [claude usage limits](https://dusk.bot/ai-plans
 
 the bars show how much of your plan you've used. look under **session** for the current conversation's token counts. claude code calculates **estimated cost** locally. use your billing statement for the actual charge. [3]
 
-see also: [claude code token cost](https://dusk.bot/guides/reduce-claude-code-token-usage)
+see also: [codex subagents](https://dusk.bot/guides/codex-subagents)
 
 ## how can i tell if claude started a team or subagents?
 

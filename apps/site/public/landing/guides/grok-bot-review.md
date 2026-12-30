@@ -120,14 +120,14 @@ yes. ask for public posts on x mentioning your product, with links you can open.
 16. [grok bot referral trial eligibility and billing](https://docs.grok.com/x-subscription/referral-program), checked 29 december 2026
 17. [grok bot routine triggers and scheduling limits](https://docs.grok.com/grok-bot/routine-triggers), checked 29 december 2026
 18. [grok docs: faq](https://docs.grok.com/grok-bot/faq.md), checked 28 december 2026
-19. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 29 december 2026
+19. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 30 december 2026
 20. [grok bot: computer and apps](https://docs.grok.com/grok-bot/computer-and-apps.md), checked 29 december 2026
 21. [grok bot: initiative](https://docs.grok.com/grok-bot/initiative.md), checked 29 december 2026
 22. [grok docs: auto-review](https://docs.grok.com/grok-bot/security/approvals-and-auto-review.md), checked 28 december 2026
 23. [grok docs: data and privacy](https://docs.grok.com/grok-bot/security/data-and-privacy.md), checked 28 december 2026
 24. [grok bot: routines and usage](https://docs.grok.com/grok-bot/skills-routines-and-automations.md), checked 29 december 2026
 25. [grok bot: settings and notifications](https://docs.grok.com/grok-bot/settings-and-notifications.md), checked 29 december 2026
-26. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 29 december 2026
+26. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 30 december 2026
 27. [the x subscription: prepaid balance](https://docs.grok.com/x-subscription/prepaid-balance.md), checked 29 december 2026
 28. [grok docs: mobile](https://docs.grok.com/grok-bot/mobile.md), checked 28 december 2026
 29. [grok bot: hiding bots](https://docs.grok.com/grok-bot/bots.md), checked 29 december 2026
@@ -136,9 +136,9 @@ yes. ask for public posts on x mentioning your product, with links you can open.
 
 - [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
+- [**how to connect splunk mcp with an encrypted token** see what fired without opening the logs.](https://dusk.bot/mcp/splunk)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
 - [**grok bot vs chatgpt** both can work with your laptop shut.](https://dusk.bot/vs/grok-bot-vs-chatgpt)
 - [**grok bot vs hermes agent** both can run while your laptop sleeps.](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
-- [**claude code --dangerously-skip-permissions: what it does, and safer ways** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

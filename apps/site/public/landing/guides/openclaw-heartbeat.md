@@ -23,7 +23,7 @@ openclaw moved heartbeat to **Automations** in `v2026.11.5`. [3] managed updates
 | valid `tasks:` entries in the file [5] [10] | separate automation jobs | each keeps its own schedule |
 | a fresh install [1] [2] | one disabled **Proactive check** job | once enabled, every 30 minutes by default. hourly with anthropic oauth or token sign-in |
 
-see also: [openclaw hooks](https://dusk.bot/guides/openclaw-hooks), [openclaw and codex](https://dusk.bot/guides/openclaw-codex)
+see also: [openclaw and codex](https://dusk.bot/guides/openclaw-codex), [openclaw hooks](https://dusk.bot/guides/openclaw-hooks)
 
 ## how do i migrate my heartbeat, and can i undo it?
 

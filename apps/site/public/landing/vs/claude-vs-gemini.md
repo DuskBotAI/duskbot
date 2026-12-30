@@ -41,8 +41,6 @@ see also: [grok vs gemini](https://dusk.bot/vs/grok-vs-gemini), [claude vs chatg
 | standard api price per million tokens [15] [16] | opus 5.6 costs $4 for input and $20 for output | gemini 4 carbon costs $4 for input and $20 for output |
 | example job, 20,000 uncached input tokens and 4,000 billed output tokens [15] [16] | $0.16 on opus 5.6 | $0.16 on gemini 4 carbon |
 
-see also: [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
-
 ## should i pick gemini if i use gmail and google docs?
 
 yes, if the details you need for a first draft are scattered across your inbox. in google docs on desktop, gemini can pull those details from gmail and match the style of an earlier document. [3] [google ai pro and ultra](https://dusk.bot/ai-plans/gemini) include gemini in both apps. [10]
@@ -145,11 +143,11 @@ neither is a substitute for the original. anthropic warns that claude can invent
 
 ## read next
 
+- [**how do i make slides with claude?** pick the app that keeps your charts editable.](https://dusk.bot/guides/claude-slides)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 - [**claude opus 5 vs opus 4.8** same rates, different ways to spend tokens.](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
-- [**deepseek vs claude for coding and chat** one bug fix, down to the last cache read.](https://dusk.bot/vs/deepseek-vs-claude)
-- [**gpt-5.6 sol vs claude fable 5** one code review, four api bills.](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
+- [**claude vs claude code** one account, shared limits, different access.](https://dusk.bot/vs/claude-vs-claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

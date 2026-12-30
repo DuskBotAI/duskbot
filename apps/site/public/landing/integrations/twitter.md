@@ -153,7 +153,7 @@ group the repeats and look for the original source.
 - [**what are the best notebooklm alternatives?** keep your files local and still get citations.](https://dusk.bot/alternatives/notebooklm)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
+- [**what's the best ai tool for students?** pick a tool for the work due this week.](https://dusk.bot/guides/best-ai-for-students)
 - [**how accurate is chatgpt?** one wrong date can spoil a good answer.](https://dusk.bot/guides/how-accurate-is-chatgpt)
-- [**is perplexity free?** what you get before you pay for pro.](https://dusk.bot/guides/is-perplexity-free)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

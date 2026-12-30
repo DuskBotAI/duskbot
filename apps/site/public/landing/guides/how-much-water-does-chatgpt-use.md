@@ -24,7 +24,7 @@ generating electricity for us sites consumed a separate median of 0.91 ml per re
 | sam altman, june 2025 [2] [3] | average about 0.3 ml, roughly one fifteenth of a teaspoon | a chatgpt query. altman didn’t say which sources of water he counted or how he calculated it |
 | pengfei li, jianyi yang, mohammad a. islam and shaolei ren, april 2023, revised 26 march 2025 [4] [5] | about 10 to 50 ml, or a 500 ml bottle across roughly 10 to 50 replies | one modelled request in a gpt-3 conversation task with medium-length replies, including cooling and electricity generation |
 
-see also: [chatgpt accuracy](https://dusk.bot/guides/how-accurate-is-chatgpt), [chatgpt wrapped](https://dusk.bot/guides/chatgpt-wrapped)
+see also: [chatgpt accuracy](https://dusk.bot/guides/how-accurate-is-chatgpt), [is chatgpt safe?](https://dusk.bot/guides/is-chatgpt-safe)
 
 ## should i use the median or the average?
 
@@ -151,7 +151,7 @@ openai doesn’t give a rate per minute. half an hour reading one answer and hal
 
 ## read next
 
-- [**is chatgpt safe to use?** turning off training keeps your chats.](https://dusk.bot/guides/is-chatgpt-safe)
+- [**how do i get chatgpt wrapped for 2026?** your highlights and your real chat counts.](https://dusk.bot/guides/chatgpt-wrapped)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)

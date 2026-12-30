@@ -56,7 +56,7 @@ hermes logs gateway -n 100
 
 for the token use and activity you looked up in **Analytics**, run `hermes insights` in the terminal. it covers the last 30 days by default. [4]
 
-see also: [hermes on mobile](https://dusk.bot/guides/hermes-agent-mobile)
+see also: [hermes on mobile](https://dusk.bot/guides/hermes-agent-mobile), [uninstall hermes](https://dusk.bot/guides/uninstall-hermes-agent)
 
 ## how do i preview the move without stopping my dashboard?
 
@@ -205,11 +205,11 @@ shared usage metrics are opt-in. choose **No thanks** to leave collection and se
 
 ## read next
 
-- [**how to uninstall hermes agent** the app can go and your chats can stay.](https://dusk.bot/guides/uninstall-hermes-agent)
 - [**how do i set up hermes agent on discord?** a mention can bring earlier messages along.](https://dusk.bot/guides/hermes-agent-discord)
 - [**how do i use kanban in hermes agent?** give the reviewer the brief and the draft.](https://dusk.bot/guides/hermes-agent-kanban)
 - [**why does openclaw say “pairing required”?** read the words after 1008.](https://dusk.bot/guides/openclaw-pairing-required)
 - [**how do i restart openclaw?** let the reply finish first.](https://dusk.bot/guides/restart-openclaw)
 - [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)
+- [**grok bot vs hermes agent** both can run while your laptop sleeps.](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

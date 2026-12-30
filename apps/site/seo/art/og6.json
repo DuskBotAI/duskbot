@@ -1404,6 +1404,12 @@
   "hash": "d40fba692de1c4cf"
  },
  {
+  "id": "guides--claude-code-modes",
+  "seo": "/guides/claude-code-modes",
+  "alt": "claude code modes: three pixel bots in a line, heading for a closed laptop, on a hill under a blue pixel sky",
+  "hash": "68b60ce473f7a578"
+ },
+ {
   "id": "guides--claude-code-new-line",
   "seo": "/guides/claude-code-new-line",
   "alt": "claude code new line: three pixel bots in a line, heading for a key, on a hill under a blue pixel sky",
@@ -1504,6 +1510,12 @@
   "seo": "/guides/claude-code-ssh",
   "alt": "claude code over ssh: three pixel bots in a line, heading for a server box, on a hill under a blue pixel sky",
   "hash": "9003796b1463bb84"
+ },
+ {
+  "id": "guides--claude-code-status",
+  "seo": "/guides/claude-code-status",
+  "alt": "claude code status line: three pixel bots in a line, heading for a computer, on a hill under a blue pixel sky",
+  "hash": "9b8de96e175689ed"
  },
  {
   "id": "guides--claude-code-student-discount",
@@ -2030,8 +2042,8 @@
  {
   "id": "guides--gemini-scheduled-actions",
   "seo": "/guides/gemini-scheduled-actions",
-  "alt": "how do gemini scheduled actions work?: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
-  "hash": "27fbb807e8c33351"
+  "alt": "gemini scheduled actions: three pixel bots in a line, heading for an alarm clock, on a hill under a blue pixel sky",
+  "hash": "8e16452f88554a87"
  },
  {
   "id": "guides--grok-5-release-date",

@@ -40,7 +40,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [gmail](https://dusk.bot/integrations/gmail)
+see also: [gmail](https://dusk.bot/integrations/gmail), [google docs](https://dusk.bot/integrations/google-docs)
 
 ## more things a bot can do in Google Drive
 
@@ -124,8 +124,6 @@ these sending rules don't cover a bot clicking **Send** or **Post** on a web pag
 to edit a google file from a claude chat, click **+** and open **Connectors**. turn on google docs, sheets or slides, then paste the file link. [4]
 
 dusk bot runs claude through claude code. [15] individual plans with claude code start at $20 a month for pro. [5]
-
-see also: [canva](https://dusk.bot/integrations/canva)
 
 ## why can't claude find my google drive file?
 
@@ -214,8 +212,8 @@ claude creates a local file if you ask for a document without naming google. ask
 - [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 - [**how much does gemini cost per month?** when to pay for more than plus.](https://dusk.bot/ai-plans/gemini)
 - [**what are gemini's usage limits and when do they reset?** find your reset time before buying credits.](https://dusk.bot/ai-plans/gemini-limits)
+- [**what are claude artifacts and how do i share them?** share the work without a public chat link.](https://dusk.bot/guides/claude-artifacts)
+- [**how do i create and share a claude code artifact?** the page changes. the link stays the same.](https://dusk.bot/guides/claude-code-artifacts)
 - [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
-- [**what are google gemini gems and where did mine go?** find your gems and switch to skills.](https://dusk.bot/guides/gemini-gems)
-- [**how do gemini scheduled actions work?** 10 in chat, up to 50 in task mode.](https://dusk.bot/guides/gemini-scheduled-actions)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

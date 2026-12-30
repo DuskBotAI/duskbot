@@ -36,7 +36,7 @@ in gemini notebook, you choose which files count for each question. [1] a chatgp
 | without a paid plan [8] [3] | up to 50 sources per notebook, excluding notes | up to 5 files per project on chatgpt free. up to 3 uploads per day, sometimes fewer at peak times |
 | when a google drive file changes [9] [2] | imported drive sources update automatically | a project can look up a linked drive file, but doesn't sync it in advance |
 
-see also: [youtube to notebooklm](https://dusk.bot/guides/youtube-to-notebooklm), [notebooklm vs gemini](https://dusk.bot/vs/notebooklm-vs-gemini)
+see also: [ai for students](https://dusk.bot/guides/best-ai-for-students), [youtube to notebooklm](https://dusk.bot/guides/youtube-to-notebooklm), [notebooklm vs gemini](https://dusk.bot/vs/notebooklm-vs-gemini)
 
 ## how can i test both on my files in five minutes?
 

@@ -41,7 +41,7 @@ an edit to `.git/config` changes settings for your repository. because claude co
 | `plan` [1] | reads and some shell commands to explore the code | you or the reviewing model decide. if bypass is available, the edit can go through during planning |
 | `dontAsk` [1] [3] | project reads, some read-only commands and tools you approved in advance | claude code blocks the edit. by default it denies calls that would prompt |
 
-see also: [claude code sandbox](https://dusk.bot/guides/claude-code-sandbox), [restart claude code](https://dusk.bot/guides/restart-claude-code)
+see also: [codex permissions](https://dusk.bot/guides/codex-dangerously-skip-permissions), [claude code sandbox](https://dusk.bot/guides/claude-code-sandbox)
 
 ## why does claude code still ask in bypass mode?
 
@@ -159,9 +159,9 @@ if you [leave claude code running overnight](https://dusk.bot/run-claude-code-24
 
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
 - [**what is the claude code harness?** how claude knew which line to change.](https://dusk.bot/guides/claude-code-harness)
+- [**how do i use claude code plan mode?** leave without approving the plan.](https://dusk.bot/guides/claude-code-plan-mode)
 - [**which claude code rules can stop an edit?** a deny rule can stop a direct edit.](https://dusk.bot/guides/claude-code-rules)
 - [**which claude code settings file should i edit?** trace a setting back to its file.](https://dusk.bot/guides/claude-code-settings)
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

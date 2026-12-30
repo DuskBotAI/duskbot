@@ -32,6 +32,8 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
+see also: [asana](https://dusk.bot/integrations/asana)
+
 ## connect monday.com
 
 1. open **Connected apps** in the sidebar.
@@ -68,8 +70,6 @@ each friday at 1, read items marked ready for production in our delivery group. 
 ```
 
 fridays at 1 pm · packing notes with conflicts for the production lead
-
-see also: [client onboarding](https://dusk.bot/use-cases/client-onboarding)
 
 ## what it asks you first
 
@@ -123,7 +123,7 @@ see also: [miro](https://dusk.bot/integrations/miro)
 
 ## read next
 
-- [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
+- [**prepare a client onboarding brief before kickoff** bring the scope and the gaps to kickoff.](https://dusk.bot/use-cases/client-onboarding)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
 - [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)

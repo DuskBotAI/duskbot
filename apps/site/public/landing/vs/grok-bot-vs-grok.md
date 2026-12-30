@@ -81,6 +81,8 @@ your primary bot can switch its active reporting routines to event triggers with
 
 the first run waits until the scheduled time. [32] **Test** can change files and uses your allowance. [32] [10] if the button is missing, ask for a single run in chat. [10]
 
+see also: [agent vs agentic ai](https://dusk.bot/vs/ai-agent-vs-agentic-ai)
+
 ## what keeps running when i close my laptop?
 
 **grok bot keeps working in the cloud, including on jobs you started in chat.** [27] for commands on your mac or windows computer, the default is **Ask every time**. [13]

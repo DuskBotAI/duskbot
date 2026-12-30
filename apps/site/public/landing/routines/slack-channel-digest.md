@@ -41,7 +41,7 @@ weekdays at 5:30 pm in your time zone. a reply at 5:31 pm on friday goes into mo
 
 choose [slack](https://dusk.bot/integrations/slack) under **Connect apps**, link your own composio account and sign in to the right workspace. set this bot’s slack access to read only. [2] allow channel history, message search, thread replies and message links. [4]
 
-see also: [weekly google docs report](https://dusk.bot/routines/google-docs-weekly-report-draft)
+see also: [weekly google docs report](https://dusk.bot/routines/google-docs-weekly-report-draft), [create slack canvas in slack](https://dusk.bot/integrations/slack/create-slack-canvas)
 
 ![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
 
@@ -86,8 +86,6 @@ i read both channels and the relevant threads in full.
 | yesterday’s updates each morning | open **Recap** in slack. choose **More details** to see the sources. [5] |
 | a one-time summary on slack pro or above | open the channel’s three-dot menu. choose **Summarize channel** for unread messages, the last 7 days or a date range. [5] |
 | an end-of-day digest in dusk chat | paste the prompt into dusk bot. use **Edit** on the schedule card if the next run looks wrong. [1] on the first run, follow a link to verify a decision. |
-
-see also: [gitlab merge request digest](https://dusk.bot/routines/gitlab-merge-request-digest)
 
 ## why did my slack digest miss a thread reply?
 

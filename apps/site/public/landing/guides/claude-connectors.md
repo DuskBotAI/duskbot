@@ -20,6 +20,8 @@ open the directory entry for its actual read and write abilities and availabilit
 
 anthropic also supports custom connections for services using mcp. the [mcp guide](https://dusk.bot/guides/what-is-mcp) explains that standard.
 
+see also: [linkedin](https://dusk.bot/mcp/linkedin)
+
 ## dusk has its own connection screen
 
 **sign in once where you'll do the work.** in dusk, open **connected apps** and sign in on the app's own page. choose which bots may use it. [3]

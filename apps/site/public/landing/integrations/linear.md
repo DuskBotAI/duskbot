@@ -80,8 +80,6 @@ every other tuesday at 4, read updates for the linear projects listed in your me
 
 alternate tuesdays at 16:00 · a project communication checklist with gaps left visible
 
-see also: [figma](https://dusk.bot/integrations/figma)
-
 ## what it asks you first
 
 **keep the planning bot read only so the review leaves your plan intact.** creating issues and changing priority, owner or state are writes that can happen without asking. creating a project update works the same way.
@@ -105,6 +103,8 @@ a new bot starts on **Full access**, where comments can go out without asking, u
 linear's word search cannot filter by team, owner, state, project or label. the bot uses a separate team-list action for team scope. typing a team name into search only searches for those words.
 
 if code discussion lives in [github](https://dusk.bot/integrations/github), connect it separately and bring that context into the review.
+
+see also: [linear](https://dusk.bot/mcp/linear)
 
 ## write the rule before allowing the update
 
@@ -153,10 +153,10 @@ look at the description and comments. a label can hide the question that matters
 ## read next
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**how do i use claude code plan mode?** leave without approving the plan.](https://dusk.bot/guides/claude-code-plan-mode)
+- [**how to use plan mode in codex** spot the risky step before codex edits.](https://dusk.bot/guides/codex-plan-mode)
 - [**how do i triage github issues with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
 - [**how do i use claude as a google calendar bot?** find 90 minutes without moving a meeting.](https://dusk.bot/integrations/google-calendar)
-- [**a jira bot that shows what changed in your sprint** read the issue history before the verdict.](https://dusk.bot/integrations/jira)
-- [**a todoist bot for deciding what gets tomorrow morning** pick a first task without moving every date.](https://dusk.bot/integrations/todoist)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

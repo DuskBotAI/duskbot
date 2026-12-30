@@ -31,6 +31,8 @@ type this where you'd normally ask claude code a question. commands are from the
 | your own colors [1] | **new custom theme** | choose colors in the picker or save a json file in `~/.claude/themes/` and select it by name |
 | a darker window [1] | a dark profile in your terminal app | claude code leaves the window background alone |
 
+see also: [claude code /buddy](https://dusk.bot/guides/claude-code-buddy)
+
 ## how do i make a custom claude code theme?
 
 paste this example into a text editor and save `~/.claude/themes/blue-amber.json` as plain text. if the `themes` folder is missing, create it inside the `.claude` folder in your home directory. [1] [10]
@@ -71,8 +73,6 @@ in the file, put only the colors you want to change under `overrides`. `base` fi
 
 if one change doesn't show up, compare the spelling with the picker. claude code skips unknown names and invalid colors. [1]
 
-see also: [claude code settings](https://dusk.bot/guides/claude-code-settings)
-
 ## why do claude code colors look wrong in my terminal?
 
 if the background looks wrong even at a regular shell prompt, change your terminal profile. if only the ansi colors clash, try `dark` in place of `dark-ansi` or `light` in place of `light-ansi`. that takes your terminal's palette out of the picture. [1] [3]
@@ -95,7 +95,7 @@ set -ga terminal-overrides ',*:Tc'
 
 once tmux has loaded the setting, set `CLAUDE_CODE_TMUX_TRUECOLOR` to `1` in the shell that starts claude code. [8] unset the variable to restore the default. even `0` and `false` turn truecolor on. [8]
 
-see also: [claude code in tmux](https://dusk.bot/guides/claude-code-tmux)
+see also: [claude code status line](https://dusk.bot/guides/claude-code-status)
 
 ## questions
 
@@ -136,10 +136,10 @@ no. claude code can't draw animated backdrops in the terminal. those come from m
 ## read next
 
 - [**what's the best terminal for claude code?** start a new line without sending the prompt.](https://dusk.bot/guides/best-terminal-for-claude-code)
+- [**how do i use agent view in claude code?** one terminal for every background session.](https://dusk.bot/guides/claude-code-agent-view)
 - [**claude code cheat sheet** find the command by what you want to do.](https://dusk.bot/guides/claude-code-cheat-sheet)
+- [**how do i run claude code in tmux?** get the same terminal back after ssh drops.](https://dusk.bot/guides/claude-code-tmux)
+- [**how do i install and use claude code in vs code?** one chat, from the sidebar to the terminal.](https://dusk.bot/guides/claude-code-vs-code)
 - [**how to install claude code on mac, windows and linux** one command for your terminal. five fixes.](https://dusk.bot/guides/install-claude-code)
-- [**how do i uninstall claude code?** remove the command and keep your chats.](https://dusk.bot/guides/uninstall-claude-code)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

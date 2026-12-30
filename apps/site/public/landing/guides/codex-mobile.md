@@ -24,7 +24,7 @@ you can start or continue a task without a separate codex download. [1] on iphon
 | decide whether a command can run [1] | open the request from your connected computer | read the command and choose **approve** or **deny** |
 | review the fix [1] [3] | open the changed files and test results | the diff shows the lines codex added or removed |
 
-see also: [hermes on mobile](https://dusk.bot/guides/hermes-agent-mobile), [openclaw on iphone](https://dusk.bot/guides/openclaw-ios)
+see also: [hermes on mobile](https://dusk.bot/guides/hermes-agent-mobile)
 
 ## how do i pair my phone with my mac or windows pc?
 
@@ -61,6 +61,8 @@ yes, if you started the task in codex cloud. [3] for a local task, your phone lo
 on a macbook, plug in the power cable. to keep working with the lid shut, connect an external display too. look under **connections** for **keep this mac awake**. choosing **sleep** still cuts the connection. [2]
 
 decide [where the work will run with the laptop closed](https://dusk.bot/agents-when-laptop-closed) before you leave. the desktop app's **hand off** option can't move a local chat to codex cloud. [2]
+
+see also: [codex cloud](https://dusk.bot/guides/codex-cloud)
 
 ## how do i start a codex task without pairing a computer?
 
@@ -111,6 +113,6 @@ no. openai lists mobile remote control and codex cloud for chatgpt plus, pro, bu
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
 - [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
-- [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
+- [**codex vs chatgpt** codex keeps its own chat history.](https://dusk.bot/vs/codex-vs-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

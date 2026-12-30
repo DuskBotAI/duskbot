@@ -24,6 +24,8 @@ a general plugin can read messages and add tools. verify the owner and repositor
 | turn it on [1] [4] | `hermes plugins enable <name>` | the installed version. hooks can start now, tools appear next session |
 | turn it off [4] [5] | `hermes plugins disable <name>` | files stay on disk. loaded commands, hooks and platform callbacks can still run until the gateway restarts |
 
+see also: [claude code lsp](https://dusk.bot/guides/claude-code-lsp)
+
 ## where can i find hermes plugins?
 
 **use `hermes plugins search <term>` to search names, descriptions and tools.** [16]

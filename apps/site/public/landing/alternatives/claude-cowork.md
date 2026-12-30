@@ -38,7 +38,7 @@ dusk bot keeps several bots in one desktop app, each on claude, chatgpt, gemini,
 | recurring tasks [1] [9] | ask a bot for a routine; local runs depend on an awake app | schedule daily, weekly, monthly or another cadence |
 | separate jobs [1] [7] [10] | named bots with separate chats and memory, also able to share a group thread | agent mode works across chosen folders, apps and connectors |
 
-see also: [claude alternatives](https://dusk.bot/alternatives/claude), [manus vs claude](https://dusk.bot/vs/manus-vs-claude)
+see also: [claude dispatch](https://dusk.bot/guides/claude-dispatch), [claude alternatives](https://dusk.bot/alternatives/claude)
 
 ## the name changed; the paid features still cost money
 
@@ -123,10 +123,10 @@ match your distribution and version to the supported systems.
 ## read next
 
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
+- [**which claude model should i use?** sonnet on free, opus on pro and max.](https://dusk.bot/guides/best-claude-model)
+- [**what is claude for small business and what do pro and team cost?** start with one overdue invoice.](https://dusk.bot/guides/claude-for-small-business)
 - [**which claude scheduled tasks run with your laptop closed?** a local folder can keep a report waiting.](https://dusk.bot/guides/claude-scheduled-tasks)
 - [**claude chat vs cowork** from a question to a report in the same chat.](https://dusk.bot/vs/claude-chat-vs-cowork)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
-- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
-- [**claude opus 5 vs opus 4.8** same rates, different ways to spend tokens.](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

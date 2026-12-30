@@ -41,7 +41,7 @@ we have not read xai's status page yet, so there is nothing to count. come back 
 
 ## why some notices name two products
 
-**xai has posted notices that name grok bot and cloud agents together.** cloud agents is the service cursor uses too. that is why it has a row on this page.
+**xai has posted notices that name grok bot and cloud agents together.** cloud agents is the service cursor (now grok build) uses too. that is why it has a row on this page.
 
 ## questions
 

@@ -47,8 +47,6 @@ if setup offers to connect your account, open the link or scan the qr code. tap 
 
 now leave the botfather chat. find your new bot by the username you chose. if you confirmed your account, ask a question. if you skipped that step, send a greeting to get a pairing code. [2]
 
-see also: [openclaw browser relay](https://dusk.bot/guides/openclaw-browser-relay)
-
 ## why did my telegram bot send a code and then go quiet?
 
 openclaw is waiting for you to approve the sender. the code means your message got through. while the request is pending, openclaw doesn't answer more messages from that account. [3]
@@ -131,6 +129,8 @@ if `groups` already contains a `*` entry, that allows other groups too. keep onl
 `groupAllowFrom` sets who can talk to the bot across those groups. if you leave it out, openclaw uses `allowFrom` for group senders. private pairing approvals don't carry over. [4]
 
 keep at least one id in the list. if both lists are empty, everyone in a group you listed by id can write to the bot. [4]
+
+see also: [ai talking to ai](https://dusk.bot/guides/ai-agents-talking-to-each-other)
 
 ## why does the bot answer a command but miss my @mention?
 

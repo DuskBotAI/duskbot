@@ -8,6 +8,42 @@ url: https://dusk.bot/changelog
 
 every release of dusk bot, newest first.
 
+## 0.2.51
+
+29 december 2026
+
+New AI models show up by themselves, safer Claude updates, and Android notifications you can answer
+
+#### everywhere
+
+- New AI models show up in your picker by themselves soon after they come out, without an app update. [#822](https://github.com/DuskBotAI/duskbot/pull/822)
+- Updating Claude from the app changes the copy your bots really use, on your own server too. If something goes wrong, the old one comes back. [#827](https://github.com/DuskBotAI/duskbot/pull/827)
+- When Claude turns down the model you picked or is overloaded, your bot goes on with the next one that costs no more, and says so. [#827](https://github.com/DuskBotAI/duskbot/pull/827)
+- ChatGPT connects on computers where installing it kept failing: on Windows with Git's tools, and on a Mac or Linux computer without npm. [#835](https://github.com/DuskBotAI/duskbot/pull/835)
+- Scrolling back through a long chat keeps your place. It no longer jumps or lands on an almost empty screen. [#845](https://github.com/DuskBotAI/duskbot/pull/845)
+- New chats start lighter: bots load the tools they rarely need only when they need them, which uses less of your plan. [#812](https://github.com/DuskBotAI/duskbot/pull/812)
+- Voice calls work on phones, and a pasted image is attached once. [#782](https://github.com/DuskBotAI/duskbot/pull/782)
+- Claude and Pi bots ask before they click, type or act on your computer or phone, unless you gave them full access.
+- Gemini CLI bots can use their computer and your team's tools. [#810](https://github.com/DuskBotAI/duskbot/pull/810)
+- A bot's browser on a shared computer that is asleep says so, and wakes it when you open it. [#810](https://github.com/DuskBotAI/duskbot/pull/810)
+- Bots you move from your computer to a server or a cloud keep working: they switch to Auto by themselves. [#810](https://github.com/DuskBotAI/duskbot/pull/810)
+- New bots stay on the same AI when the model they were set to is gone. [#827](https://github.com/DuskBotAI/duskbot/pull/827)
+- Long chats stay quick when you switch between versions of an answer or open the Library. [#810](https://github.com/DuskBotAI/duskbot/pull/810)
+- A one-time routine that has passed no longer shows up as needing you. [#810](https://github.com/DuskBotAI/duskbot/pull/810)
+- The settings pages are in Japanese. [#810](https://github.com/DuskBotAI/duskbot/pull/810)
+- dusk cloud is locked down further. Tools inside a chat app still reach the web, but can no longer connect straight to a database.
+
+#### phone app
+
+- On Android, each bot has its own notifications with its icon and color, and you can answer or approve right there. [#810](https://github.com/DuskBotAI/duskbot/pull/810)
+
+#### your own server
+
+- The built-in voice works on Linux servers with ARM processors. [#810](https://github.com/DuskBotAI/duskbot/pull/810)
+- Setting up your own server works next to a Cloudflare tunnel you already have. [#810](https://github.com/DuskBotAI/duskbot/pull/810)
+
+get it: [download page](https://dusk.bot/download) · [github release](https://github.com/DuskBotAI/duskbot/releases/tag/v0.2.51)
+
 ## 0.2.50
 
 26 december 2026
@@ -49,7 +85,7 @@ Windows starts reliably, messages never vanish, and fixes from your reports
 - Backups work while your phone is linked, and no longer stop on Codex's temporary files. [#738](https://github.com/DuskBotAI/duskbot/issues/738) [#769](https://github.com/DuskBotAI/duskbot/pull/769)
 - You can raise how many one-time routines a bot may have waiting. [#535](https://github.com/DuskBotAI/duskbot/issues/535) [#770](https://github.com/DuskBotAI/duskbot/pull/770)
 
-get it: [download page](https://dusk.bot/download) · [github release](https://github.com/DuskBotAI/duskbot/releases/tag/v0.2.50)
+get it: [github release](https://github.com/DuskBotAI/duskbot/releases/tag/v0.2.50)
 
 ## 0.2.49
 

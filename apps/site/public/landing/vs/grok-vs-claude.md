@@ -42,7 +42,7 @@ pick claude to revise a report in word or trace a bug across files with claude c
 | large api requests [5] [7] | rates double for the whole request when the prompt reaches 200,000 tokens | same price across the whole 1 million token window |
 | coding hour with 50,000 tokens in and 15,000 out [5] [7] | $0.19 without caching | $0.50 without caching |
 
-see also: [opus 5 vs opus 4.8](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8), [claude code with openrouter](https://dusk.bot/guides/claude-code-openrouter)
+see also: [claude code with openrouter](https://dusk.bot/guides/claude-code-openrouter), [opus 5 vs opus 4.8](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 
 ## what does an hour of coding cost on each api?
 
@@ -133,7 +133,7 @@ no. grok is the chat assistant. grok bot works on a cloud computer that keeps go
 14. [spacexsi docs: models](https://docs.grok.com/developers/models), checked 28 december 2026
 15. [grok: product page](https://grok.com/product/grok), checked 28 december 2026
 16. [claude help: upload files](https://support.claude.com/en/articles/8241126-upload-files-to-claude), checked 28 december 2026
-17. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 29 december 2026
+17. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 30 december 2026
 18. [grok docs: overview](https://docs.grok.com/grok/overview), checked 28 december 2026
 19. [claude help: get started](https://support.claude.com/en/articles/8114491-get-started-with-claude), checked 28 december 2026
 20. [grok: changelog](https://grok.com/product/grok/changelog), checked 28 december 2026

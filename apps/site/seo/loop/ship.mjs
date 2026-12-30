@@ -11,7 +11,7 @@ const execute = promisify(execFile);
 export async function sh(cmd, args, { cwd = repoDir, minutes = 10, env = process.env } = {}) {
   try { return (await execute(cmd, args, { cwd, env, maxBuffer: 64 * 1024 * 1024, timeout: minutes * 60_000 })).stdout; } catch (err) {
     const said = `${err.stdout || ''}\n${err.stderr || err.message}`.trim().split('\n').slice(-12).join('\n');
-    throw Object.assign(new Error(`${cmd} ${args.slice(0, 3).join(' ')} failed: ${said}`), { stdout: String(err.stdout || ''), code: err.code });
+    throw Object.assign(new Error(`${cmd} ${args.slice(0, 3).join(' ')} failed: ${said}`), { stdout: String(err.stdout || ''), stderr: String(err.stderr || ''), code: err.code });
   }
 }
 export const gitIn = (cwd) => (...args) => sh('git', args, { cwd });
@@ -108,6 +108,44 @@ export async function checkRecord(file) {
     const lines = err.stdout.split('\n').filter((l) => l.startsWith('problem: ')).map((l) => l.slice(9));
     return lines.length ? lines : [err.message.slice(0, 500)];
   }
+}
+
+// ── can a deploy start ──
+// deploy.sh begins with scripts/site-release-files.ts, which reads the app's own code, and a run's copy has no packages. so
+// that step is tried first: a package it lacks is fetched, only in the version the repo's package.json names, and a copy
+// that still cannot start deploys nothing, instead of failing halfway and taking the day's pages back
+export async function canDeploy({ repo = repoDir, run = sh } = {}) {
+  const wants = JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8')).dependencies || {}, own = path.join(repo, '.seo-packages'), got = new Set();
+  for (;;) try { return await run(process.execPath, ['scripts/site-release-files.ts', 'apps/site'], { cwd: repo }); } catch (err) {
+    const name = /Cannot find package '([^']+)'/.exec(`${err.stderr || ''}${err.message}`)?.[1], version = wants[name];
+    if (!name || got.has(name) || !/^\d+\.\d+\.\d+$/.test(version || '') || (!got.size && fs.existsSync(path.join(repo, 'node_modules')))) throw err;
+    got.add(name); fs.mkdirSync(own, { recursive: true });
+    if (!fs.existsSync(path.join(own, 'package.json'))) fs.writeFileSync(path.join(own, 'package.json'), '{"private":true}\n');
+    await run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', `${name}@${version}`], { cwd: own });
+    if (!fs.existsSync(path.join(repo, 'node_modules'))) fs.symlinkSync(path.join(own, 'node_modules'), path.join(repo, 'node_modules'), 'dir');
+  }
+}
+
+// the copy as deploy.sh would send it: the newest signed release's files, and the pages built from them. an app release writes
+// those files where it is published and not in main, so a build without this step is older than a site that is right
+export async function asDeployed({ repo = repoDir, run = sh } = {}) {
+  await canDeploy({ repo, run });
+  await run(process.execPath, ['build-pages.mjs', repo], { cwd: path.join(repo, 'apps', 'site') });
+}
+// what that step and a deploy wrote is the release's to commit, not the loop's: the copy goes back to its last commit, except
+// for the files named here
+export async function putBack({ repo = repoDir, keep = [] } = {}) {
+  const git = gitIn(repo), kept = keep.map((f) => path.join(repo, 'apps', 'site', f)).map((f) => [f, fs.readFileSync(f)]);
+  await git('restore', '--source=HEAD', '--staged', '--worktree', '--', 'apps/site'); await git('clean', '-fdq', '--', 'apps/site');
+  for (const [f, text] of kept) fs.writeFileSync(f, text);
+}
+
+// the commit a bad deploy goes back to: where the day began. a second run finishes what the first could not deploy, so it keeps
+// the first one's, until a deploy went well
+export async function settledAt({ state, git, today, now = false }) {
+  const head = (await git('rev-parse', 'HEAD')).trim(), was = state.read('settled.json', {});
+  const same = !now && was.day === today && await git('merge-base', '--is-ancestor', was.commit, 'HEAD').then(() => true, () => false);
+  const commit = same ? was.commit : head; state.write('settled.json', { day: today, commit }); return commit;
 }
 
 // ── never older than live ──

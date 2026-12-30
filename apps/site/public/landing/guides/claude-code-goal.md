@@ -58,7 +58,7 @@ claude code normally evaluates each completed turn. if a [subagent](https://dusk
 
 press CtrlO in the terminal to see why the evaluator reached its verdict. [1] the evaluator's tokens count toward your usage on top of the main turn. [1]
 
-see also: [openclaw commands](https://dusk.bot/guides/openclaw-commands), [claude code cheat sheet](https://dusk.bot/guides/claude-code-cheat-sheet)
+see also: [claude code /buddy](https://dusk.bot/guides/claude-code-buddy), [openclaw commands](https://dusk.bot/guides/openclaw-commands)
 
 ## how do i set a turn limit or stop a goal early?
 
@@ -135,11 +135,11 @@ check your version first. `/goal` arrived in claude code v2.1.139. [7] it runs o
 
 ## read next
 
+- [**claude code cheat sheet** find the command by what you want to do.](https://dusk.bot/guides/claude-code-cheat-sheet)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -36,7 +36,7 @@ pick claude code if you want a coding agent to fix bugs and run tests in an exis
 | standard monthly billing [8] [6] | lovable pro starts with 100 monthly credits per workspace and costs more than claude pro | claude pro costs $20 a month per person and includes claude code |
 | extra edits [5] [6] [9] | a 50-credit top-up on lovable pro costs less than one month of claude pro. a 100-credit top-up costs more | claude code and chat share claude pro's 5-hour and weekly limits. you can wait or pay for extra usage |
 
-see also: [claude code vs github copilot](https://dusk.bot/ai-plans/claude-code-vs-github-copilot), [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
+see also: [claude code websites](https://dusk.bot/guides/claude-code-websites), [claude code vs github copilot](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 
 ## how do i go from lovable to claude code through github?
 

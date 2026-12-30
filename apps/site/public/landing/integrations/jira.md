@@ -46,6 +46,8 @@ see also: [confluence](https://dusk.bot/integrations/confluence)
 
 have a saved jql filter for bugs or releases? use it, then compare the first returned issues with the team's queue.
 
+see also: [jira](https://dusk.bot/mcp/jira)
+
 ## routines to copy
 
 **give each review one question to answer.** use the same issue selection your team uses. these routines read evidence and return questions without moving work or promising a release.
@@ -73,8 +75,6 @@ every thursday at 2, read issues from our saved release filter and the relevant 
 ```
 
 thursdays at 14:00 · questions for the release owner, without changing the candidate
-
-see also: [asana](https://dusk.bot/integrations/asana)
 
 ## what it asks you first
 

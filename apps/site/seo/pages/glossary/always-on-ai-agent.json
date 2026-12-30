@@ -13,12 +13,12 @@
     "always on ai assistant",
     "background ai agent"
   ],
-  "answer": "an always-on ai agent waits for a scheduled time or an event, then starts work without another prompt. chatgpt free supports 3 active tasks, each limited to one run a day in a flexible time window.[^3] for a report that runs while your laptop sleeps, use a cloud service or a computer that stays awake. make sure the agent can read its source files there, too.",
-  "updated": "2026-12-28",
+  "answer": "an always-on ai agent waits for a scheduled time or an event, then starts work without another prompt. for a monthly trend digest while your laptop sleeps, self-host an open-source agent like openclaw or hermes agent on a cloud server.[^5][^6][^12] keep its gateway running there so it can start the job and send the report to your team's chat.[^13][^14][^25]",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "the seo loop: written by codex, then checked claim by claim by a separate claude that did not see how it was written",
+    "at": "2026-12-30"
   },
   "tags": [
     "always-on",
@@ -44,16 +44,20 @@
   "example": "you want a daily trend report **by 7 am**.\n\n| app | what 7 am means | what to expect |\n| --- | --- | --- |\n| gemini | delivery time | gemini prepares the report during the hour before 7 am.[^4] |\n| chatgpt on eligible paid plans | target start time | chatgpt can schedule a start between 6:55 and 7:05 am. the result can arrive later.[^3] |\n\nif new figures come out at 6:45 am, gemini could miss them. if those figures matter more than the 7 am deadline, move delivery to 8 am.[^4]",
   "sections": [
     {
-      "h": "which ai agent can run a report while my laptop is closed?",
-      "md": "**for a monthly web digest with a delivery deadline, choose gemini.** gemini allows up to 10 active schedules, including daily and weekly reports. you need an eligible account with history on.[^4]\n\n| where the job runs | monthly cost | who keeps it running |\n| --- | --- | --- |\n| [scheduled tasks](/scheduled-ai-tasks) in chatgpt, gemini or claude | included on eligible plans, such as chatgpt free ($0) and claude pro ($20).[^3][^10] | the provider, unless the task needs your computer |\n| dusk bot on a spare computer | $0 for personal use, plus electricity[^1] | you keep the computer awake and the app open[^7] |\n| openclaw, hermes agent or dusk bot on your server | server rental, plus any model or license fees | you maintain the server |\n| dusk bot on [dusk cloud](/docs/dusk-cloud) | $20 for plus. $50 for pro with a work license.[^1] | dusk handles upkeep and daily backups[^8] |\n| grok bot, xai's agent app | from $30 on the x subscription's premium plan, including ai usage[^2] | xai runs the cloud computer[^11] |\n\nclaude cowork runs scheduled reports in the cloud. if the task uses a folder on your laptop, leave the laptop awake with claude desktop open.[^9]\n\n[compare plans and prices](/agents-when-laptop-closed) as of 28 december 2026."
+      "h": "which open-source ai agents can i run on a schedule in the cloud?",
+      "md": "**openclaw and hermes agent can both send a monthly trend digest from a cloud server you manage.** keep the gateway running on that server so it starts the job even when your laptop is closed.[^12][^13][^25]\n\nboth projects use the mit license.[^5][^6] for an 8:30 am start on the first of every month, use `30 8 1 * *`. choose your team's time zone when you set up the job.[^13][^22]\n\n| agent | where to send the digest | how to see what happened |\n| --- | --- | --- |\n| openclaw | for slack, set `--announce`, `--channel slack` and `--to` with the channel id.[^22] | find the job with `openclaw cron list`. see past runs with `openclaw cron runs <job-id>`.[^14] |\n| hermes agent | schedule it in your team's discord channel and the reply goes there by default. jobs created in the terminal default to a file on the server.[^13] | `hermes cron status` shows whether the scheduler is running. `hermes cron list` shows delivery failures.[^13] |\n\nbefore you wait a month, schedule a one-off digest for a few minutes from now. close your laptop. open the team's chat on your phone and follow a source link in the report.\n\nif your team requires an open-source license, skip dusk bot. it's [self-hostable](/guides/self-hosted-ai-agent) under the polyform noncommercial license. personal use is free. work requires a license, starting at $12 a month as of 28 december 2026.[^1][^15]"
     },
     {
-      "h": "which open-source ai agents can i run on a schedule in the cloud?",
-      "md": "**openclaw and hermes agent can both run a monthly digest on a small cloud server.** both use the mit license.[^5][^6] keep the gateway running on the server. it's the part that starts the job while your laptop sleeps.[^12][^13]\n\n- **openclaw** can send the report to a chat channel. find the job id with `openclaw cron list` and view past runs with `openclaw cron runs <job-id>`[^14]\n- **hermes agent** accepts schedules in plain language or as a cron expression. `30 8 1 * *` means 8:30 am on the first of each month in the agent's time zone. use `hermes cron status` to see if the scheduler is running.[^13]\n\ndusk bot, a desktop app for running ai bots, is [another self-hosted option](/guides/self-hosted-ai-agent). its code is source-available under the polyform noncommercial license. personal use is free. work requires a license, starting at $12 a month.[^1][^15]"
+      "h": "which ai agent can run a report while my laptop is closed?",
+      "md": "**for scheduled research summaries with a delivery deadline, i'd pick gemini.** tell it when you want to read the report. gemini prepares it during the preceding hour and sends a notification to your phone.[^4]\n\ngemini allows up to 10 active schedules, including monthly reports. you need a personal google account or a qualifying workspace account with history on.[^4]\n\n| where the job runs | monthly cost | who keeps it running |\n| --- | --- | --- |\n| [scheduled tasks](/scheduled-ai-tasks) in chatgpt, gemini or claude | included on eligible plans, such as chatgpt free ($0) and claude pro ($20).[^3][^10] | the provider, unless the task needs your computer |\n| dusk bot on a spare computer | $0 for personal use, plus electricity[^1] | you keep the computer awake and the app open[^7] |\n| openclaw, hermes agent or dusk bot on your server | server rental, plus any model or license fees | you maintain the server |\n| dusk bot on [dusk cloud](/docs/dusk-cloud) | $20 for plus. $50 for pro with a work license.[^1] | dusk handles upkeep and daily backups[^8] |\n| grok bot, xai's agent app | from $30 on the x subscription's premium plan, including ai usage[^2] | xai runs the cloud computer[^11] |\n\nclaude cowork runs scheduled reports in the cloud. if the task uses a folder on your laptop, leave the laptop awake with claude desktop open.[^9]\n\n[compare plans and prices](/agents-when-laptop-closed) as of 28 december 2026."
+    },
+    {
+      "h": "how do i get an ai agent to work overnight while i sleep?",
+      "md": "**schedule the job on a computer that stays awake or use a cloud service.** give the agent access to the files it needs overnight and tell it where to leave the result.\n\nfor a research summary, send the agent the links you follow and a request like this one.\n\n“every weekday at 6 am london time, read the updates published at these links since the last report. group the changes by topic. include the date and source for each change. leave a draft here. tell me if a source wouldn't open.”\n\nas of 30 december 2026, chatgpt free supports 3 active tasks, each limited to one run a day in a flexible time window. a specific start time needs an eligible paid plan.[^3]\n\nfor coding, start a [claude code cloud session](/run-claude-code-24-7) with `claude --cloud` on an eligible plan.[^19] remote control lets you steer a local session from your phone. the computer running that session has to stay awake.[^20]"
     },
     {
       "h": "why did my overnight report never arrive?",
-      "md": "**the agent may have finished the report and failed to deliver it.** in hermes agent, `hermes cron list` shows `delivery_failed` and tells you why.[^13]\n\nin dusk bot, open the routine in the bot's side panel and look at recent runs.[^7]\n\n- **the run started late.** local routines stop while your computer sleeps or the app is closed. a routine less than 12 hours late runs once when you return. dusk bot skips older runs.[^7]\n- **the figures are out of date.** dusk cloud sleeps when idle and wakes in seconds for a job or message. if you share a folder, its cloud copy only updates while your laptop is on.[^8]\n- **the email is waiting.** new bots start on **Full access**. through connected apps, emails wait for your yes by default. messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to review each one. a bot can still click send on a website.[^16][^21]\n\nfor overnight research, ask the agent to leave a draft in chat. have it include the date of the newest figures it could read."
+      "md": "**the agent may have finished the report and failed to deliver it.** in hermes agent, `hermes cron list` shows `delivery_failed` and tells you why.[^13]\n\nin dusk bot, open the routine in the bot's side panel and look at recent runs.[^7]\n\n- **the run started late.** local routines stop while your computer sleeps or the app is closed. a routine less than 12 hours late runs once when you return. dusk bot skips older runs.[^7]\n- **the figures are out of date.** dusk cloud sleeps when idle and wakes in seconds for a job or message. if you share a folder, its cloud copy only updates while your laptop is on.[^8]\n- **the email is waiting.** if the routine sends through gmail via composio, look for an approval card.[^21]\n\na new bot starts on **Full access**. emails still wait for your yes there, but messages, comments and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^16][^21]\n\nthese sending rules don't cover pasted app tokens or buttons a bot clicks on a website. some outlook actions, including forwarding, can also bypass the email card.[^21]\n\nfor overnight research, ask the agent to leave a draft in chat. have it include the date of the newest figures it could read."
     }
   ],
   "sources": [
@@ -64,27 +68,27 @@
     {
       "label": "x subscription prices",
       "url": "https://docs.x.ai/x-subscription/pricing.md",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help: scheduled tasks",
       "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "google help: schedules in gemini apps",
       "url": "https://support.google.com/gemini/answer/16316416?hl=en",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw on github",
       "url": "https://github.com/openclaw/openclaw",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "hermes agent on github",
       "url": "https://github.com/NousResearch/hermes-agent",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot docs: routines",
@@ -97,32 +101,32 @@
     {
       "label": "anthropic on scheduling tasks in claude cowork",
       "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude plans and prices",
       "url": "https://claude.com/pricing",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot and cloud work",
       "url": "https://docs.x.ai/grok-bot/faq.md",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw on choosing a server",
       "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "hermes agent scheduled tasks and delivery",
       "url": "https://hermesagent.com/docs/user-guide/features/cron",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openclaw automations",
       "url": "https://docs.openclaw.ai/automation/cron-jobs",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot licensing and models",
@@ -143,36 +147,55 @@
     {
       "label": "claude code cloud sessions",
       "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "claude code remote control",
       "url": "https://code.claude.com/docs/en/remote-control",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "dusk bot: app access and sending",
-      "url": "/docs/files-and-apps",
-      "checked": "2026-12-28"
+      "url": "/docs/files-and-apps"
+    },
+    {
+      "label": "openclaw: scheduling, delivery and run history",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/managing-jobs",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "hermes agent: discord chat and access",
+      "url": "https://hermesagent.com/docs/user-guide/messaging/discord",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "hermes agent: kanban tasks and automatic assignment",
+      "url": "https://hermesagent.com/docs/user-guide/features/kanban",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "openclaw: how the gateway starts scheduled jobs",
+      "url": "https://docs.openclaw.ai/automation/cron-jobs/how-it-works",
+      "checked": "2026-12-30"
     }
   ],
   "voice": 2,
   "faq": [
     {
-      "q": "how do i give an idle agent work without prompting it each time?",
-      "a": "give it a recurring job. in dusk bot, send a message like “every 15 minutes, look for new issues. tell me here if any mention a failed payment. otherwise stay quiet.” the routine card shows the next runs.[^7]"
+      "q": "which ai agent runs on its own computer when i close my laptop?",
+      "a": "grok bot runs on a cloud computer that keeps working when you close your laptop or quit the app. your bots share its files, browser sessions and logins.[^11] as of 30 december 2026, grok bot starts at $30 a month on the x subscription's premium plan.[^2]"
     },
     {
-      "q": "does an always-on agent cost money while it waits?",
-      "a": "you still pay for the server between jobs. the agent can wait without using the model. frequent runs use more of your ai allowance. dusk bot comes with free models on desktop and dusk cloud. you can use your own plan or api key. on your server you bring the ai.[^15][^17] [estimate monthly costs](/tools/always-on-cost)."
+      "q": "can ai bots work 24/7, and do i pay while they wait?",
+      "a": "yes. ai bots can take jobs around the clock if their host stays available. a rented server still costs money between jobs. the scheduler can wait without using the model. frequent runs use more of your ai allowance. on your own server with dusk bot, you bring the ai.[^15][^17] [estimate monthly costs](/tools/always-on-cost)."
     },
     {
-      "q": "can my team still reach the agent from a phone after i close my laptop?",
-      "a": "yes, if the agent runs elsewhere. hermes agent on a server can deliver a digest to your team's discord channel.[^13] to reach your own bots with the laptop off, sign in on your phone with your dusk cloud email. a phone paired with the laptop still needs it awake and running dusk bot.[^18]"
+      "q": "can my team still use an ai coworker from a phone after i close my laptop?",
+      "a": "yes. run hermes agent on a server and connect it to discord. authorized teammates can mention the bot in a channel from their phones and ask follow-up questions.[^13][^23] grant access only to people you trust with the agent's tools and files. a phone paired directly with a laptop running dusk bot still needs that laptop awake.[^18]"
     },
     {
-      "q": "how do i keep a coding agent running when my laptop sleeps?",
-      "a": "start a [claude code cloud session](/run-claude-code-24-7) with `claude --cloud` on an eligible plan.[^19] remote control lets you steer a local session from your phone. the computer running that session has to stay awake.[^20]"
+      "q": "how do i give idle agents work without prompting them each time?",
+      "a": "use [hermes agent kanban](/guides/hermes-agent-kanban) for a queue of different jobs. assign each task to an agent and keep the gateway running. it picks up ready tasks automatically.[^24] for a repeating job in dusk bot, say “every 15 minutes, look for new issues. tell me here if any mention a failed payment. otherwise stay quiet.”[^7]"
     }
   ],
   "shot": {

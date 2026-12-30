@@ -16,7 +16,7 @@ the useful part is the judgment you want each time, like spotting a shortage bef
 
 an ai routine pairs a repeatable task with a time or event that tells the bot when to do it.
 
-see also: [always-on ai agent](https://dusk.bot/glossary/always-on-ai-agent), [background agent](https://dusk.bot/glossary/background-agent)
+see also: [background agent](https://dusk.bot/glossary/background-agent), [always-on ai agent](https://dusk.bot/glossary/always-on-ai-agent)
 
 ![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
 

@@ -147,6 +147,8 @@ the wizard tries to enable lingering so the service survives logout. [13] if clo
 sudo loginctl enable-linger "$(whoami)"
 ```
 
+see also: [pi vs claude code](https://dusk.bot/vs/pi-vs-claude-code)
+
 ## how do i get a first reply on my laptop?
 
 **use an ssh tunnel to reach the pi, then pair your browser with a one-time link.** [1] on the pi, run `openclaw gateway status` and look for a listener on port `18789` in the output. [14] if the installed service is stopped, run `openclaw gateway start` and wait for it to be ready. [32]

@@ -40,7 +40,7 @@ we have not read xai's status page yet, so there is nothing to count. come back 
 
 **xai lists every notice once for each part it touches.** one bad evening can show up four times in its feed: web, iphone, android and imagine. we count it once.
 
-the same feed carries cursor and grok bot. they have pages of their own: [cursor](https://dusk.bot/is-cursor-down) and [grok bot](https://dusk.bot/is-grok-bot-down).
+the same feed carries cursor (now grok build) and grok bot. they have pages of their own: [cursor](https://dusk.bot/is-cursor-down) and [grok bot](https://dusk.bot/is-grok-bot-down).
 
 ## what we can and cannot see
 

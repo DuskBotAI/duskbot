@@ -24,6 +24,8 @@ a work license costs $12 a month plus any ai charges. [6] keep gumloop if you ne
 - you already pay for chatgpt or claude and want several bots. each has its own name, job, chats and memory. [3] [11]
 - you want to choose a model for each bot. sign in, add an api key or use a local model. [3] [11]
 
+see also: [no-code ai agent builders](https://dusk.bot/guides/no-code-ai-agent-builder)
+
 ## how much do gumloop and its alternatives cost?
 
 **a $12 dusk bot work license leaves you $25 a month for ai usage before you match gumloop pro’s $37 price.** that assumes you use your own computer and the job fits within gumloop’s included credits. [6] [13]
@@ -37,7 +39,7 @@ a work license costs $12 a month plus any ai charges. [6] keep gumloop if you ne
 | Zapier Free [17] [19] | $0 | 100 tasks a month. each classic zap has one trigger and one action |
 | Zapier Professional [17] | from $19.99 a month, billed annually | 750 tasks a month at this price, with multi-step zaps |
 
-see also: [relevance ai alternatives](https://dusk.bot/alternatives/relevance-ai), [sintra alternatives](https://dusk.bot/alternatives/sintra)
+see also: [relevance ai alternatives](https://dusk.bot/alternatives/relevance-ai)
 
 ## how many runs do 20,000 gumloop credits buy?
 

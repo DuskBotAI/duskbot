@@ -56,7 +56,7 @@ draft the update here in under 250 words. lead with what shipped. show each figu
 
 prefer a document? allow **Create a document** in google docs or **Create a File from Text** in google drive. [14] [15] ask for the link in chat and choose a private folder.
 
-see also: [read an invoice in stripe](https://dusk.bot/integrations/stripe/retrieve-invoice), [daily briefing](https://dusk.bot/use-cases/daily-briefing)
+see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
 
 ## can dusk bot send a message without asking me?
 
@@ -83,6 +83,8 @@ how the permissions look after you change both settings. each bot has its own.
 | claude pro | $20 | scheduled tasks in claude cowork. tasks using files on your computer still need it awake. [16] [17] |
 
 [dusk bot prices](https://dusk.bot/pricing) and claude prices as of 28 december 2026.
+
+see also: [claude startups](https://dusk.bot/guides/claude-startup-program)
 
 ## what happens if my laptop is asleep at 7:30?
 

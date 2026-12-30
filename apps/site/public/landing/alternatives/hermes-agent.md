@@ -24,7 +24,7 @@ for whatsapp groups or signal, openclaw is the closest open-source alternative. 
 - you want several bots in one chat. in **dusk bot**, each keeps its own job, memory and permissions. bots hand work to each other by @mention. [15] [8]
 - you want to choose which skills to bring over. **openclaw** and **rakazo** both let you pick them individually. [19] [17]
 
-see also: [hermes kanban](https://dusk.bot/guides/hermes-agent-kanban), [hermes plugins](https://dusk.bot/guides/hermes-agent-plugins)
+see also: [hermes plugins](https://dusk.bot/guides/hermes-agent-plugins), [hermes kanban](https://dusk.bot/guides/hermes-agent-kanban)
 
 ## what moves over from hermes agent?
 

@@ -37,7 +37,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [ai sales agent](https://dusk.bot/guides/ai-sales-agent), [crm updates](https://dusk.bot/use-cases/crm-updates)
+see also: [ai sales agent](https://dusk.bot/guides/ai-sales-agent)
 
 ## connect Salesforce
 
@@ -51,6 +51,8 @@ see also: [ai sales agent](https://dusk.bot/guides/ai-sales-agent), [crm updates
 allow salesforce for your sales bot in **connected apps**. start with the read actions needed for an opportunity and task review. name the team, records and fields.
 
 if your crm uses terms in a special way, explain them before scheduling.
+
+see also: [salesforce](https://dusk.bot/mcp/salesforce)
 
 ## routines to copy
 
@@ -165,9 +167,9 @@ use the exact search and get actions listed above.
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**find open hubspot deals nobody has updated in two weeks** take a specific question to pipeline review.](https://dusk.bot/routines/hubspot-stale-deals)
+- [**turn sales notes into crm updates you can verify** see the old value beside the new one.](https://dusk.bot/use-cases/crm-updates)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
 - [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
-- [**how do i search github issues and pull requests with ai?** from a bug report to the proposed fix.](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

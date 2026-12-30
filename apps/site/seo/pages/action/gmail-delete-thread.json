@@ -29,7 +29,8 @@
   "related": [
     "/integrations/gmail",
     "/integrations/gmail/create-email-draft",
-    "/use-cases/email-triage"
+    "/use-cases/email-triage",
+    "/integrations/gmail/batch-modify-gmail-messages"
   ],
   "art": {
     "logo": "gmail",

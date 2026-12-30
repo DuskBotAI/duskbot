@@ -29,6 +29,8 @@ we compared vendor prices and help pages on 28 december 2026. each example cover
 | glean [27] [29] [30] | search across company tools | ask for a quote | no price listed | sso and admin logs for scheduled runs that individual users activate |
 | dusk bot team [31] [32] [33] [34] | using your own computer and ai plan | $30 monthly for 2 seats, plus $20 monthly per extra seat | $490 for seats, plus any ai and hosting costs | confirm both before buying |
 
+see also: [discord ai bot](https://dusk.bot/guides/discord-ai-bot)
+
 ## what are ai agents for business good at?
 
 **“send our next order to the leeds office.”** ask the agent to find the open order and draft new delivery instructions. does it leave the customer's usual address alone? can it see delivery details without seeing payment history?
@@ -187,6 +189,6 @@ google workspace business plans take up to 300 users. [2] claude team covers 2 t
 - [**what's the best ai assistant for my mac?** match your chip and macos version first.](https://dusk.bot/guides/ai-assistant-for-mac)
 - [**which ai assistant is best for you?** what each does for $0 and where it stops.](https://dusk.bot/guides/best-ai-assistant)
 - [**what's the best free ai agent?** what $0 buys and what runs out first.](https://dusk.bot/guides/best-free-ai-agent)
-- [**what's the best ai bot for discord?** who pays for a reply and who can ask.](https://dusk.bot/guides/discord-ai-bot)
+- [**what is a personal ai agent, and which app should i use?** what runs before you open your laptop.](https://dusk.bot/personal-ai-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

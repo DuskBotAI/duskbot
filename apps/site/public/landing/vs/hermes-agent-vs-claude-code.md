@@ -193,10 +193,10 @@ partly. with the official `agent-importers` plugin installed, use `hermes import
 18. [hermes git worktrees and parallel coding sessions](https://hermesagent.com/docs/user-guide/git-worktrees), checked 29 december 2026
 19. [hermes acp setup for vs code, zed and jetbrains](https://hermesagent.com/docs/user-guide/features/acp), checked 29 december 2026
 20. [claude code docs: cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web), checked 28 december 2026
-21. [claude pricing](https://claude.com/pricing), checked 29 december 2026
+21. [claude pricing](https://claude.com/pricing), checked 30 december 2026
 22. [hermes: claude max billing](https://hermesagent.com/docs/integrations/providers.md), checked 29 december 2026
 23. [hermes: local models](https://hermesagent.com/docs/user-guide/local-models.md), checked 28 december 2026
-24. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
+24. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 30 december 2026
 25. [claude code docs: scheduled tasks](https://code.claude.com/docs/en/routines), checked 28 december 2026
 26. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 28 december 2026
 27. [claude code docs: worktrees](https://code.claude.com/docs/en/worktrees), checked 28 december 2026
@@ -206,8 +206,8 @@ partly. with the official `agent-importers` plugin installed, use `hermes import
 31. [hermes: mobile](https://hermesagent.com/docs/user-guide/mobile.md), checked 28 december 2026
 32. [claude code docs: remote control](https://code.claude.com/docs/en/remote-control), checked 28 december 2026
 33. [hermes: bundled claude code skill](https://hermesagent.com/docs/reference/skills-catalog.md), checked 29 december 2026
-34. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 29 december 2026
-35. [claude code docs: legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), checked 29 december 2026
+34. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 30 december 2026
+35. [claude code docs: legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), checked 30 december 2026
 36. [hermes: selected credential](https://hermesagent.com/docs/user-guide/features/credential-pools.md), checked 29 december 2026
 37. [hermes: borrowed command-line logins](https://hermesagent.com/docs/user-guide/security.md), checked 29 december 2026
 38. [hermes: scheduled task context](https://hermesagent.com/docs/user-guide/features/cron.md), checked 29 december 2026
@@ -218,9 +218,9 @@ partly. with the official `agent-importers` plugin installed, use `hermes import
 
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**how much does hermes agent cost per month?** what the server price leaves out.](https://dusk.bot/ai-plans/hermes-agent)
+- [**what’s the difference between an ai agent and agentic ai?** a single agent can be agentic.](https://dusk.bot/vs/ai-agent-vs-agentic-ai)
 - [**what's the difference between grok bot and grok?** grok bot can sign in and fetch the invoice.](https://dusk.bot/vs/grok-bot-vs-grok)
 - [**grok bot vs hermes agent** both can run while your laptop sleeps.](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
 - [**hermes agent vs opencode** choose who starts the work.](https://dusk.bot/vs/hermes-agent-vs-opencode)
-- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -59,7 +59,7 @@ read incomplete · orinthdesk.example/studio/changelog
 the page wouldn’t load. kept the 21 dec note.
 ```
 
-see also: [price monitoring](https://dusk.bot/use-cases/price-monitoring)
+see also: [price monitoring](https://dusk.bot/use-cases/price-monitoring), [ai marketing agents](https://dusk.bot/guides/ai-marketing-agent)
 
 ## how do i tell if a competitor’s price increase matters?
 
@@ -105,8 +105,6 @@ the routines panel sits beside the bot’s chat. the demo shows an inbox sweep a
 - use the bot’s own browser and keep it signed out. a bot can click send on a website without asking you. [3]
 - verify the wording before quoting it on a sales call or in a [newsletter](https://dusk.bot/use-cases/newsletter). the date you first saw a change may differ from the day it took effect.
 - once you confirm a change, ask the bot to compare against the new note next week. otherwise you’ll get the same alert again. keep the original for reference.
-
-see also: [x (twitter)](https://dusk.bot/integrations/twitter)
 
 ## questions
 

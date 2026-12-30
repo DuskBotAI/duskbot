@@ -40,7 +40,7 @@ open the tab inside the terminal session where you noticed the change. commands 
 
 say only your user file and the shared file set `spinnerTipsEnabled`. the team's `true` beats your `false`, even if `Project local settings` appears because you saved a permission there. to hide the tips in this project, set `spinnerTipsEnabled` to `false` in the local file. [1] [3]
 
-see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork)
+see also: [claude code status line](https://dusk.bot/guides/claude-code-status)
 
 ## what should i put in my first settings.json?
 
@@ -68,7 +68,7 @@ save this starter in `~/.claude/settings.json` for your own terminal sessions. i
 
 start a new terminal session and look for **manual mode on** below the claude code prompt. [9]
 
-see also: [claude code rules](https://dusk.bot/guides/claude-code-rules)
+see also: [claude code templates](https://dusk.bot/guides/claude-code-templates), [codex hooks](https://dusk.bot/guides/codex-hooks)
 
 ## which file did a permission rule come from?
 
@@ -162,9 +162,9 @@ set `DISABLE_ERROR_REPORTING` the same way to stop separate reports to an error 
 
 - [**claude code --dangerously-skip-permissions: what it does, and safer ways** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 - [**what is the claude code harness?** how claude knew which line to change.](https://dusk.bot/guides/claude-code-harness)
+- [**how do i use claude code plan mode?** leave without approving the plan.](https://dusk.bot/guides/claude-code-plan-mode)
+- [**which claude code rules can stop an edit?** a deny rule can stop a direct edit.](https://dusk.bot/guides/claude-code-rules)
 - [**what does the claude code sandbox block?** a read-only file can still give away a key.](https://dusk.bot/guides/claude-code-sandbox)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

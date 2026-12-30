@@ -152,7 +152,7 @@ if a monitoring task ran successfully, it may have found no change that matched 
 4. when a pull request opens in [repository], flag changes to payments or permissions. name the files to review first.
 5. when a pull request labelled [release] merges in [repository], draft a release note here. leave out internal changes.
 
-see also: [chatgpt agent alternatives](https://dusk.bot/alternatives/chatgpt-agent)
+see also: [ai agent examples](https://dusk.bot/guides/ai-agent-examples)
 
 ## when should i use another scheduler?
 

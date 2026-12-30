@@ -56,7 +56,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [supabase](https://dusk.bot/integrations/supabase)
+see also: [github](https://dusk.bot/mcp/github), [supabase](https://dusk.bot/integrations/supabase), [gitlab merge request digest](https://dusk.bot/routines/gitlab-merge-request-digest)
 
 ## more things a bot can do in GitHub
 
@@ -102,8 +102,6 @@ every thursday at 3 pm, read commits on the default branch of owner/repo since m
 ```
 
 thursdays at 15:00 · an unpublished draft in chat
-
-see also: [sentry](https://dusk.bot/integrations/sentry)
 
 ## what it asks you first
 

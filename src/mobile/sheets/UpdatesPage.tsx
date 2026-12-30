@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { RELEASES_URL } from "@/lib/app-links";
 import { productName } from "@/lib/brand";
+import { cn } from "@/lib/cn";
 import { copyText } from "@/lib/copy-text";
 import { t } from "@/lib/i18n";
 import { PHONE_AREAS, loadLatestFeed, useReleases, type LatestFeed, type Release } from "@/lib/release-notes";
@@ -107,6 +108,14 @@ export function WhatsNewPage({ onClose, notes, updatedTo }: { onClose: () => voi
   return (
     <Sheet open onClose={onClose} title={t("whatsNew.title")}>
       <div data-whats-new="" data-whats-new-updated={updatedTo ? "" : undefined} className="pb-6">
+        {!releases && (
+          <div role="status" aria-label={t("common.checking")} className="mx-4">
+            <UpdateArt updated={Boolean(updatedTo)} className="rounded-[16px]" />
+            <div aria-hidden className="space-y-3 px-1 pt-5">
+              {["w-2/5", "w-full", "w-4/5", "w-full", "w-3/5"].map((width, index) => <span key={index} className={cn("block h-4 rounded-full bg-ink/[0.06]", width)} />)}
+            </div>
+          </div>
+        )}
         {releases && version && (
           <div className="mx-4">
             <UpdateArt updated={Boolean(updatedTo)} className="rounded-[16px]" />

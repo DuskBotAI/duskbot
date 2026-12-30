@@ -2202,5 +2202,16 @@
   "file": "seo/pages/guide/gemini-scheduled-actions.json",
   "after": "51ddcc2355037274f0f10e4a42d151812359d62c",
   "note": "Moved setup first, added phone instructions and clarified free access, schedule limits and missed alerts so readers can get started without guessing."
+ },
+ {
+  "id": "2026-12-30-answer-glossary--always-on-ai-agent",
+  "path": "/glossary/always-on-ai-agent",
+  "kind": "answer",
+  "at": "2026-12-30",
+  "live_at": null,
+  "before": "6cd43275d117e30fc285f84b95d50c64bb0bf9f8",
+  "file": "seo/pages/glossary/always-on-ai-agent.json",
+  "after": "771508d3bce18dcc410bce283b949f7a5ed6c8df",
+  "note": "Added cloud scheduling and delivery steps for monthly digests, plus answers about overnight work, phone access and keeping idle agents busy."
  }
 ]

@@ -64,7 +64,8 @@ struct SendMessageIntent: AppIntent {
     func perform() async throws -> some IntentResult {
         let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { throw $message.needsValueError("What's the message?") }
-        ShortcutInbox.shared.post(kind: "send", bot: bot.bot, text: String(text.prefix(8000)))
+        let tooLong = text.utf8.count > ShareHandoff.maxTextBytes
+        ShortcutInbox.shared.post(kind: "send", bot: bot.bot, text: tooLong ? nil : text, tooLong: tooLong)
         return .result()
     }
 }

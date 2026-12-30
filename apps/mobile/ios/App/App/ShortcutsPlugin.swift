@@ -50,21 +50,30 @@ final class ShortcutInbox {
     nonisolated static let arrived = Notification.Name("DuskShortcutArrived")
     private var waiting: [JSObject] = []
 
-    func post(kind: String, bot: ShortcutBot, text: String? = nil) {
+    func post(kind: String, bot: ShortcutBot, text: String? = nil, tooLong: Bool = false) {
         var action: JSObject = ["kind": kind, "place": bot.place, "botId": bot.id]
         if let text { action["text"] = text }
+        if tooLong { action["tooLong"] = true }
         waiting.append(action)
         NotificationCenter.default.post(name: Self.arrived, object: nil)
     }
 
     /// what the share extension left, for its bot or (none picked) the one the page chooses
-    func postShare() {
-        guard let (pending, images) = ShareHandoff.take() else { return }
-        var action: JSObject = ["kind": "share", "text": pending.text, "images": images.map { $0.base64EncodedString() }]
-        if let place = pending.place { action["place"] = place }
-        if let botId = pending.botId { action["botId"] = botId }
+    func postShare(notify: Bool = true) {
+        if !notify, waiting.contains(where: { $0["handoffFailed"] as? Bool == true }) { return }
+        var action: JSObject = ["kind": "share"]
+        do {
+            guard let (pending, images) = try ShareHandoff.inbox.take() else { return }
+            action["text"] = pending.text
+            action["images"] = images.map { $0.base64EncodedString() }
+            if pending.tooLong == true { action["tooLong"] = true }
+            if let place = pending.place { action["place"] = place }
+            if let botId = pending.botId { action["botId"] = botId }
+        } catch {
+            action["handoffFailed"] = true
+        }
         waiting.append(action)
-        NotificationCenter.default.post(name: Self.arrived, object: nil)
+        if notify { NotificationCenter.default.post(name: Self.arrived, object: nil) }
     }
 
     func take() -> [JSObject] {
@@ -118,7 +127,7 @@ public class ShortcutsPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func take(_ call: CAPPluginCall) {
         Task { @MainActor in
-            ShortcutInbox.shared.postShare()
+            ShortcutInbox.shared.postShare(notify: false)
             call.resolve(["actions": ShortcutInbox.shared.take()])
         }
     }

@@ -71,8 +71,29 @@ export function messageClipboard(markdown: string): { html: string; text: string
   }
 }
 
-export function copyMessage(markdown: string): Promise<CopyResult> {
-  if (!markdown.trim()) return Promise.resolve("empty");
+export type ReportCopy = (result: CopyResult) => void;
+
+let pressReport: ReportCopy | null = null;
+
+/** Presses a message's own Copy, sending that press's result to `report` in place of the control's own. */
+export function pressMessageCopy(control: HTMLElement, report: ReportCopy): void {
+  pressReport = report;
+  try {
+    control.click();
+  } finally {
+    pressReport = null;
+  }
+}
+
+export async function copyMessage(markdown: string, report?: ReportCopy): Promise<CopyResult> {
+  const tell = pressReport ?? report;
+  const result = await writeMessage(markdown).catch((): CopyResult => "failed");
+  tell?.(result);
+  return result;
+}
+
+async function writeMessage(markdown: string): Promise<CopyResult> {
+  if (!markdown.trim()) return "empty";
   const { text, html } = messageClipboard(markdown);
   return copyRichText(text || markdown, html);
 }

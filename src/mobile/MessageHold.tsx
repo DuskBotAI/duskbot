@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Copy, ExternalLink, Scan, Share } from "../icons";
+import { showCopyToast } from "@/components/message-menu";
 import { copyText } from "@/lib/copy-text";
 import { t } from "@/lib/i18n";
+import { pressMessageCopy, type ReportCopy } from "@/lib/message-copy";
 import { phoneBridge } from "@/lib/phone-bridge";
 import { inAppLink } from "./viewers/ViewerHost";
 import { ContextMenu, HOLD_MS, holdSink, type ContextAction, type ContextReaction } from "./ContextMenu";
@@ -40,7 +42,7 @@ function Icon({ node }: { node: Node | null }) {
 /** What a message offers, read from its own action bar (reply, the "..." menu, the reaction picker) so the phone's
  * menu always matches it; choosing one presses that same control. The bar is hidden while it is read, so nothing
  * flashes behind the menu. */
-export async function readMessageActions(row: HTMLElement): Promise<{ actions: ContextAction[]; reactions: ContextReaction[] }> {
+export async function readMessageActions(row: HTMLElement, onCopy?: ReportCopy): Promise<{ actions: ContextAction[]; reactions: ContextReaction[] }> {
   const bar = row.querySelector<HTMLElement>("[data-testid='message-actions']");
   if (!bar) return { actions: [], reactions: [] };
   const hide = <R,>(run: () => Promise<R>) => async () => {
@@ -58,6 +60,10 @@ export async function readMessageActions(row: HTMLElement): Promise<{ actions: C
   const buttons = [...bar.querySelectorAll<HTMLButtonElement>(":scope > button, :scope > div > button")];
   const react = buttons.find((button) => button.getAttribute("aria-label") === t("chat.react"));
   const more = buttons.find((button) => button.getAttribute("aria-label") === t("chat.messageActions"));
+  const press = (control: HTMLElement, label: string) => {
+    if (onCopy && label === t("chat.copyMessage")) pressMessageCopy(control, onCopy);
+    else control.click();
+  };
   const actions: ContextAction[] = [];
   const reactions: ContextReaction[] = [];
   for (const button of buttons) {
@@ -65,7 +71,7 @@ export async function readMessageActions(row: HTMLElement): Promise<{ actions: C
     const label = button.getAttribute("aria-label");
     if (!label) continue;
     const icon = iconOf(button);
-    actions.push({ key: `bar:${label}`, label, icon: <Icon node={icon} />, onSelect: () => button.click() });
+    actions.push({ key: `bar:${label}`, label, icon: <Icon node={icon} />, onSelect: () => press(button, label) });
   }
   await hide(async () => {
     if (more) {
@@ -83,7 +89,7 @@ export async function readMessageActions(row: HTMLElement): Promise<{ actions: C
           onSelect: () => void hide(async () => {
             more.click();
             const again = await settle(() => [...bar.querySelectorAll<HTMLButtonElement>("[role='menuitem']")].find((one) => one.textContent?.trim() === label) ?? null);
-            again?.click();
+            if (again) press(again, label);
           })(),
         });
       }
@@ -124,11 +130,11 @@ function textActions(row: HTMLElement): ContextAction[] {
 }
 
 /** A link held in a message: open it, copy its address or share it, as a held link does in Safari. */
-export function linkActions(url: string): ContextAction[] {
+export function linkActions(url: string, onCopy?: ReportCopy): ContextAction[] {
   const phone = phoneBridge();
   const actions: ContextAction[] = [
     { key: "link:open", label: t("mobile.link.open"), icon: <ExternalLink size={18} />, onSelect: () => phone?.openLink(url) },
-    { key: "link:copy", label: t("mobile.link.copy"), icon: <Copy size={18} />, onSelect: () => void copyText(url) },
+    { key: "link:copy", label: t("mobile.link.copy"), icon: <Copy size={18} />, onSelect: () => void copyText(url).then(onCopy) },
   ];
   if (phone?.share) actions.push({ key: "link:share", label: t("mobile.link.share"), icon: <Share size={18} />, onSelect: () => void phone.share!({ url }).catch(() => {}) });
   return actions;
@@ -167,8 +173,8 @@ function symbolFor(label: string): string | undefined {
 }
 
 /** A message's actions and reactions for the system menu: the same ones its own bar offers, each pressing that control. */
-export async function nativeMessageMenu(row: HTMLElement, link?: string | null): Promise<HeldMenu | null> {
-  const { actions, reactions } = link ? { actions: linkActions(link), reactions: [] } : await readMessageActions(row);
+export async function nativeMessageMenu(row: HTMLElement, link?: string | null, onCopy?: ReportCopy): Promise<HeldMenu | null> {
+  const { actions, reactions } = link ? { actions: linkActions(link, onCopy), reactions: [] } : await readMessageActions(row, onCopy);
   if (!actions.length && !reactions.length) return null;
   return {
     content: {
@@ -195,7 +201,7 @@ export function heldBubble(target: EventTarget | null): { bubble: HTMLElement; r
 }
 
 /** iOS 26: the system's context menu lifts the message and shows its actions; the page only says what is under the finger. */
-function useNativeMessageHold(rootRef: RefObject<HTMLElement | null>, hold: NativeHold | undefined) {
+function useNativeMessageHold(rootRef: RefObject<HTMLElement | null>, hold: NativeHold | undefined, onCopy: ReportCopy) {
   useEffect(() => {
     const root = rootRef.current;
     if (!root || !hold) return;
@@ -209,7 +215,7 @@ function useNativeMessageHold(rootRef: RefObject<HTMLElement | null>, hold: Nati
       if (!held) { hold.cancel(); return; }
       start = { x: event.touches[0].clientX, y: event.touches[0].clientY };
       const link = inAppLink(event.target);
-      hold.press(held.bubble, () => nativeMessageMenu(held.row, link), {
+      hold.press(held.bubble, () => nativeMessageMenu(held.row, link, onCopy), {
         prefetchMs: NATIVE_PREFETCH_MS,
         point: start,
         // the bar's own long press would also bring up its pill
@@ -236,7 +242,7 @@ function useNativeMessageHold(rootRef: RefObject<HTMLElement | null>, hold: Nati
       root.removeEventListener("touchend", onTouchEnd);
       root.removeEventListener("touchcancel", onTouchEnd);
     };
-  }, [rootRef, hold]);
+  }, [rootRef, hold, onCopy]);
 }
 
 function Preview({ bubble, width }: { bubble: HTMLElement; width: number }) {
@@ -261,8 +267,10 @@ function Preview({ bubble, width }: { bubble: HTMLElement; width: number }) {
 export function MessageHold({ rootRef }: { rootRef: RefObject<HTMLElement | null> }) {
   const [held, setHeld] = useState<Held | null>(null);
   const [open, setOpen] = useState(false);
-  const native = useNativeHold(usePlatform().menu, "message");
-  useNativeMessageHold(rootRef, native);
+  const platform = usePlatform();
+  const native = useNativeHold(platform.menu, "message");
+  const onCopy = useCallback<ReportCopy>((result) => showCopyToast(result, platform), [platform]);
+  useNativeMessageHold(rootRef, native, onCopy);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -291,7 +299,7 @@ export function MessageHold({ rootRef }: { rootRef: RefObject<HTMLElement | null
         row.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerType: "touch" }));
         haptic("hold");
         const rect = bubble.getBoundingClientRect();
-        const { actions, reactions } = link ? { actions: linkActions(link), reactions: [] } : await readMessageActions(row);
+        const { actions, reactions } = link ? { actions: linkActions(link, onCopy), reactions: [] } : await readMessageActions(row, onCopy);
         if (!actions.length && !reactions.length) return;
         setHeld({ bubble, rect, radius: getComputedStyle(bubble).borderRadius, end: row.classList.contains("items-end"), actions, reactions });
         setOpen(true);
@@ -317,7 +325,7 @@ export function MessageHold({ rootRef }: { rootRef: RefObject<HTMLElement | null
       root.removeEventListener("touchend", onTouchEnd);
       root.removeEventListener("touchcancel", cancel);
     };
-  }, [rootRef, native]);
+  }, [rootRef, native, onCopy]);
 
   const close = useCallback(() => setOpen(false), []);
   const row = held?.bubble.closest<HTMLElement>("[data-message-row]") ?? null;

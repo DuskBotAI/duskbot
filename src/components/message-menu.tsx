@@ -1,17 +1,36 @@
+import { createRoot, type Root } from "react-dom/client";
 import { BellOff, Copy, Pencil, Pin, PinOff, RefreshCw, ShieldAlert, Square, Trash2, Volume2 } from "../icons";
 import { aiReportHandler } from "@/lib/ai-report";
+import type { CopyResult } from "@/lib/copy-text";
 import { t } from "@/lib/i18n";
 import { copyMessage } from "@/lib/message-copy";
 import type { ConfigStatus, Group, Message, useStore } from "@/state/store";
 import { ACTION_ICON, type MessageMenuItem } from "@/components/MessageActions";
 import { useSpeakAction } from "@/components/SpeakButton";
+import { PlatformContext, type MobilePlatform } from "@/mobile/platform";
 import { askConfirm } from "./ConfirmDialog";
+import { Toast } from "./ui/Toast";
 
 export type PinAction = { pinned: boolean; onToggle: () => void; hint?: string };
 
+let toastRoot: Root | null = null;
+let toastKey = 0;
+
+/** Says how a copy ended once its menu is gone. One line at a time, in its own root so it outlives the message. */
+export function showCopyToast(result: CopyResult, platform: MobilePlatform | null = null): void {
+  if (result === "empty") return;
+  const failed = result === "failed";
+  const root = (toastRoot ??= createRoot(document.createElement("div")));
+  root.render(
+    <PlatformContext value={platform}>
+      <Toast key={++toastKey} text={t(failed ? "common.copyFailed" : "mobile.viewer.copied")} tone={failed ? "error" : "done"} onDone={() => root.render(null)} />
+    </PlatformContext>,
+  );
+}
+
 /** A message keeps its Copy in its "…" menu, after the reaction and Reply buttons. */
 export function copyItem(text: string): MessageMenuItem[] {
-  return text.trim() ? [{ key: "copy", icon: <Copy {...ACTION_ICON} />, label: t("chat.copyMessage"), onSelect: () => { void copyMessage(text); } }] : [];
+  return text.trim() ? [{ key: "copy", icon: <Copy {...ACTION_ICON} />, label: t("chat.copyMessage"), onSelect: () => { void copyMessage(text, showCopyToast); } }] : [];
 }
 
 export function roomPin(group: Group, message: Message, dispatch: ReturnType<typeof useStore>["dispatch"]): PinAction | undefined {

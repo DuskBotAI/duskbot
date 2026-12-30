@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Audience } from "../audience.ts";
 import type { AppConfig } from "../config.ts";
@@ -11,6 +11,8 @@ import { personKey } from "../person-key.ts";
 import { excludedWorkspaceAuthPath } from "../workspace-backup-policy.ts";
 import { appsFromCreator } from "../inherited-apps.ts";
 import { APP_TOOLS_ENV } from "../connector-app-tools.ts";
+import { setManagedBrokerAccess } from "../composio-broker-access.ts";
+import { connectorReceiptSource } from "../connector-receipt-source.ts";
 import { createTeamConnectionsHost } from "./team-connections-host.ts";
 
 const ADA = personKey({ id: "", email: "ada@acme.test" });
@@ -68,7 +70,7 @@ function setup(options: { team?: boolean; requester?: Record<string, string>; se
     ...(options.appSignInOpen ? { appSignInOpen: options.appSignInOpen } : {}),
     composio: composio as never,
   });
-  return { host, dataDir, minted, composio };
+  return { host, dataDir, minted, composio, cfg };
 }
 
 /** Ada has her own installation, and her own key for the mail server; Gmail and mail are each person's. With `cleo`, Cleo
@@ -431,6 +433,159 @@ describe("an app connected during a chat", () => {
     open = false;
     await host.appsIntegrations(bot, "main-chat", "g3");
     expect(composio.connectedServices, "once the sign-in closed, the fresh answer serves").toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("whose account finished app work belongs to", () => {
+  const bot = { id: "scout", name: "Scout" };
+  const TEAM = { url: "https://broker.test", token: "1".repeat(64) }, OTHER = { url: "https://broker.test", token: "2".repeat(64) };
+  const DIGEST = /^[0-9a-f]{64}$/;
+  const app = (...ids: string[]) => ({ connected: true, pending: false, status: "ACTIVE", accounts: ids.map((id) => ({ id, status: "ACTIVE" })) });
+  beforeEach(() => { setManagedBrokerAccess(TEAM); });
+  afterEach(() => { vi.useRealTimers(); setManagedBrokerAccess(null); });
+
+  function connected(services: Record<string, unknown>) {
+    const made = setup({ team: false });
+    made.composio.connectedServices.mockResolvedValue(services as never);
+    const bridge = async (generation = "g") => (await made.host.appsIntegrations(bot, "main-chat", generation)).composio!;
+    return { ...made, bridge, source: async (generation?: string) => connectorReceiptSource(await bridge(generation))! };
+  }
+
+  it("changes only the app whose account was replaced", async () => {
+    const { host, composio, source } = connected({ gmail: app("ca_old"), slack: app("ca_slack") });
+    const before = await source();
+    expect(before.accounts).toEqual({ gmail: expect.stringMatching(DIGEST), slack: expect.stringMatching(DIGEST) });
+    composio.connectedServices.mockResolvedValue({ GMAIL: app("ca_new"), slack: app("ca_slack") } as never);
+    host.appsChanged();
+    const after = await source();
+    expect(after.backend).toBe(before.backend);
+    expect(after.accounts.gmail).toMatch(DIGEST);
+    expect(after.accounts.gmail).not.toBe(before.accounts.gmail);
+    expect(after.accounts.slack).toBe(before.accounts.slack);
+    composio.connectedServices.mockResolvedValue({ gmail: app("ca_new"), notion: app("ca_notion") } as never);
+    host.appsChanged();
+    expect((await source()).accounts.gmail, "other apps came and went").toBe(after.accounts.gmail);
+  });
+
+  it("stays the same across turns, each with its own bridge token, with no read of its own", async () => {
+    const { minted, composio, bridge } = connected({ gmail: app("ca_1") });
+    composio.mcpIntegration.mockImplementation(async () => ({ command: "node", args: ["bridge"], env: { TOKEN: `turn-${minted.length}`, AS: "team" } }));
+    const first = await bridge("g1"), next = await bridge("g2");
+    expect(next.env.TOKEN).not.toBe(first.env.TOKEN);
+    expect(connectorReceiptSource(next)).toEqual(connectorReceiptSource(first));
+    expect(composio.connectedServices).toHaveBeenCalledTimes(1);
+    expect(connectorReceiptSource({ ...first }), "a copy proves nothing").toBeUndefined();
+  });
+
+  it("keeps ids and credentials out of the source, and the source out of the bridge", async () => {
+    const { bridge, cfg } = connected({ gmail: app("ca_secret") });
+    cfg.composio = { apiKey: "ak_secret", userId: "user_secret" };
+    const mounted = await bridge();
+    expect(connectorReceiptSource(mounted)!.accounts.gmail).toMatch(DIGEST);
+    expect(JSON.stringify(connectorReceiptSource(mounted))).not.toMatch(/secret|1111/);
+    expect(Object.keys(mounted).sort()).toEqual(["args", "command", "env"]);
+    expect(JSON.stringify(mounted)).not.toMatch(/secret/);
+  });
+
+  it("is another backend for another installation, project or project user, and never carries the last one's accounts over", async () => {
+    const { source, composio, cfg } = connected({ gmail: app("ca_1") });
+    const managed = await source();
+    composio.connectedServices.mockRejectedValue(new Error("down"));
+    setManagedBrokerAccess(OTHER);
+    const other = await source();
+    expect(other.accounts, "not read yet").toEqual({});
+    cfg.composio = { apiKey: "ak_1", userId: "default" };
+    const project = await source();
+    cfg.composio = { apiKey: "ak_2", userId: "default" };
+    const second = await source();
+    cfg.composio = { apiKey: "ak_2", userId: "someone" };
+    const user = await source();
+    expect(new Set([managed, other, project, second, user].map(({ backend }) => backend)).size).toBe(5);
+    delete cfg.composio;
+    setManagedBrokerAccess(TEAM);
+    expect(await source(), "back on the first").toEqual(managed);
+  });
+
+  it("never files an answer from an installation the server has since left under the new one", async () => {
+    const { source, composio, bridge } = connected({});
+    let answer: (services: never) => void = () => {};
+    composio.connectedServices.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve; }));
+    vi.useFakeTimers();
+    const waiting = bridge();
+    await vi.advanceTimersByTimeAsync(3_000);
+    const first = await waiting;
+    setManagedBrokerAccess(OTHER);
+    composio.connectedServices.mockResolvedValue({ gmail: app("ca_other") } as never);
+    const now = await source();
+    answer({ gmail: app("ca_unsure") } as never);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(connectorReceiptSource(first)!.accounts).toEqual({});
+    expect((await source()).accounts).toEqual(now.accounts);
+  });
+
+  it("keeps the last known accounts through an outage, but not once an app changed", async () => {
+    vi.useFakeTimers();
+    const { host, composio, source } = connected({ gmail: app("ca_1") });
+    const known = await source();
+    composio.connectedServices.mockRejectedValue(new Error("down"));
+    vi.setSystemTime(Date.now() + 61_000);
+    await source();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(await source(), "nothing says it changed").toEqual(known);
+    host.appsChanged();
+    expect(await source(), "it changed and what to is not known").toEqual({ backend: known.backend, accounts: {} });
+    composio.connectedServices.mockResolvedValue({ gmail: app("ca_1") } as never);
+    vi.setSystemTime(Date.now() + 61_000);
+    const bridge = await source();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(bridge, "read again: it was another app that changed").toEqual(known);
+  });
+
+  it("drops an answer asked for before a change", async () => {
+    vi.useFakeTimers();
+    const { host, composio, bridge } = connected({ gmail: app("ca_old") });
+    await bridge();
+    vi.setSystemTime(Date.now() + 61_000);
+    let answer: (services: never) => void = () => {};
+    composio.connectedServices.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve; })).mockRejectedValue(new Error("down"));
+    await bridge();
+    host.appsChanged();
+    const next = bridge();
+    answer({ gmail: app("ca_old") } as never);
+    expect(connectorReceiptSource(await next)!.accounts).toEqual({});
+  });
+
+  it("follows a background read that lands after the turn mounted its bridge", async () => {
+    vi.useFakeTimers();
+    const { composio, bridge } = connected({ gmail: app("ca_old") });
+    const before = connectorReceiptSource(await bridge())!;
+    vi.setSystemTime(Date.now() + 61_000);
+    composio.connectedServices.mockResolvedValue({ gmail: app("ca_new") } as never);
+    const mounted = await bridge();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(connectorReceiptSource(mounted)!.accounts.gmail).not.toBe(before.accounts.gmail);
+  });
+
+  it("counts only active accounts, in any order, and names none when it can't tell", async () => {
+    const { host, composio, source } = connected({ gmail: app("ca_1", "ca_2") });
+    const both = (await source()).accounts.gmail;
+    const read = async (services: unknown) => { composio.connectedServices.mockResolvedValue(services as never); host.appsChanged(); return (await source()).accounts; };
+    expect((await read({ gmail: app("ca_2", "ca_1") })).gmail).toBe(both);
+    const one = (await read({ gmail: app("ca_1") })).gmail;
+    expect(one).not.toBe(both);
+    expect((await read({ gmail: { ...app("ca_1"), accounts: [{ id: "ca_1", status: "ACTIVE", alias: "Work" }, { id: "ca_2", status: "EXPIRED" }] } })).gmail).toBe(one);
+    expect(await read({ gmail: app() })).toEqual({});
+  });
+
+  it("gives a member's own bridge their installation's source, apart from the team's and other members'", async () => {
+    const { host, dataDir, composio } = setup();
+    adaConnected(host, dataDir, { cleo: true });
+    composio.connectedServices.mockImplementation(async (_cfg, as) => ({ gmail: app(as?.token === ADA_ACCESS.token ? "ca_ada" : as ? "ca_cleo" : "ca_team") }) as never);
+    const ada = await host.appsIntegrations(bot, "ada-chat", "g"), cleo = await host.appsIntegrations(bot, "cleo-chat", "g");
+    const all = [ada.composio!, ada.composioOwn!, cleo.composioOwn!].map((bridge) => connectorReceiptSource(bridge)!);
+    expect(new Set(all.map(({ backend }) => backend)).size).toBe(3);
+    expect(new Set(all.map(({ accounts }) => accounts.gmail)).size).toBe(3);
+    expect(connectorReceiptSource(cleo.composio!)).toEqual(all[0]);
   });
 });
 

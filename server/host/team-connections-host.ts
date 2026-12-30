@@ -12,6 +12,10 @@ import { join } from "node:path";
 import { audienceMember, type Audience } from "../audience.ts";
 import type { CloudTeam, TeamRole } from "../cloud-team.ts";
 import type * as Composio from "../composio.ts";
+import { brokerAccess } from "../composio-broker-access.ts";
+import { apiBase } from "../composio-project.ts";
+import { projectApiKey } from "../composio-session.ts";
+import { connectorDigest, implicitAccounts, setConnectorReceiptSource } from "../connector-receipt-source.ts";
 import type { AppConfig } from "../config.ts";
 import type { McpServerSpec } from "../contracts.ts";
 import { serviceSlugFor } from "../connector-verdict.ts";
@@ -62,6 +66,25 @@ const list = (names: readonly string[]) => names.length <= 1 ? names.join("") : 
  * turn waits for an installation's first answer. */
 const APPS_FRESH_MS = 60_000, APPS_RETRY_MS = 10_000, FIRST_APPS_WAIT_MS = 3_000;
 
+interface ConnectedApps {
+  installation: string;
+  at: number;
+  apps: string[] | null;
+  /** Each app's account as a digest; null once an app changed, until it is read again. */
+  accounts: Record<string, string> | null;
+  reading: Promise<void> | null;
+  changed: boolean;
+  changes: number;
+}
+
+/** The installation a request goes to, by its credential: the connected-apps service issues one token per installation. */
+function installationOf(cfg: AppConfig, as?: BrokerAccess): string {
+  const apiKey = as ? null : projectApiKey(cfg);
+  if (apiKey) return connectorDigest("project", apiBase(), apiKey);
+  const broker = as ?? brokerAccess();
+  return broker ? connectorDigest("managed", broker.url, broker.token) : connectorDigest("none");
+}
+
 export function createTeamConnectionsHost(deps: TeamConnectionsHostDeps) {
   const team = deps.team;
   const scopes = new ConnectionScopes(join(deps.dataDir, SCOPES_FILE));
@@ -83,28 +106,38 @@ export function createTeamConnectionsHost(deps: TeamConnectionsHostDeps) {
    * in the background once it is a minute old. A turn waits, at most a few seconds, only for an installation's first answer
    * and for a read after an app changed or while its sign-in is open; a failed first read is tried again soon; `primeApps`
    * reads the team's at start. */
-  const connectedApps = new Map<string, { at: number; apps: string[] | null; reading: Promise<void> | null; changed: boolean }>();
-  const appsConnected = async (as?: BrokerAccess): Promise<string[]> => {
-    const key = as ? createHash("sha256").update(as.url).update("\u0000").update(as.token).digest("hex") : "";
-    const entry = connectedApps.get(key) ?? { at: -Infinity, apps: null, reading: null, changed: false };
+  const connectedApps = new Map<string, ConnectedApps>();
+  const appsConnected = async (as?: BrokerAccess): Promise<ConnectedApps> => {
+    const key = installationOf(deps.cfg(), as);
+    const entry: ConnectedApps = connectedApps.get(key) ?? { installation: key, at: -Infinity, apps: null, accounts: null, reading: null, changed: false, changes: 0 };
     connectedApps.set(key, entry);
     const changing = entry.changed || deps.appSignInOpen?.() === true;
+    if (entry.changed) { entry.accounts = null; entry.changes += 1; }
+    const changes = entry.changes;
     const read = () => deps.composio.connectedServices(deps.cfg(), as).then((services) => {
+      if (installationOf(deps.cfg(), as) !== key) return;
       entry.apps = Object.entries(services).filter(([, state]) => state.connected).map(([slug]) => slug);
+      if (entry.changes === changes) entry.accounts = implicitAccounts(services);
     }, () => {}).finally(() => { entry.at = Date.now(); });
     if (changing || (!entry.reading && Date.now() - entry.at >= (entry.apps ? APPS_FRESH_MS : APPS_RETRY_MS))) {
       entry.changed = false;
       const reading: Promise<void> = (entry.reading ? entry.reading.then(read) : read()).finally(() => { if (entry.reading === reading) entry.reading = null; });
       entry.reading = reading;
     }
-    if ((!entry.apps || changing) && entry.reading) {
+    if ((!entry.apps || !entry.accounts || changing) && entry.reading) {
       await Promise.race([entry.reading, new Promise<void>((resolve) => { setTimeout(resolve, FIRST_APPS_WAIT_MS).unref?.(); })]);
     }
-    return entry.apps ?? [];
+    return entry;
   };
   const withAppTools = async (bridge: Integration, bot: Bot, names: "dotted" | "plain", as?: BrokerAccess): Promise<Integration> => {
-    const tools = appToolsFor(bot, await appsConnected(as));
-    return tools.length ? { ...bridge, env: { ...bridge.env, [APP_TOOLS_ENV]: JSON.stringify(tools), [APP_TOOL_NAMES_ENV]: names } } : bridge;
+    const connected = await appsConnected(as);
+    const tools = appToolsFor(bot, connected.apps ?? []);
+    const mounted = tools.length ? { ...bridge, env: { ...bridge.env, [APP_TOOLS_ENV]: JSON.stringify(tools), [APP_TOOL_NAMES_ENV]: names } } : bridge;
+    // One project key can act as several Composio users, each with accounts of its own.
+    const cfg = deps.cfg(), user = !as && projectApiKey(cfg) ? cfg.composio?.userId ?? "" : "";
+    const backend = connectorDigest("backend", connected.installation, user);
+    setConnectorReceiptSource(mounted, () => ({ backend, accounts: { ...connected.accounts } }));
+    return mounted;
   };
   const personMcp = () => (team ? scopes.person("mcp") : []);
   const link = () => (team && deps.adminOrigin ? `${deps.adminOrigin}/cloud/team/${encodeURIComponent(team.id)}` : null);

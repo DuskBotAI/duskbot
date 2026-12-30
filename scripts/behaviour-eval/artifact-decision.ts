@@ -17,8 +17,10 @@ export interface Observation {
   head: number;
   /** other big-output tools called in the scored turns (create_document, show_html, data_show, ...) */
   other: string[];
-  /** why the row says nothing about the decision (gateway dropped a turn, timeout, crash), or "" */
+  /** why the row says nothing about the decision (gateway dropped a turn, timeout, broken case), or "" */
   error: string;
+  /** the server under test died: a scored failure that shows no decision */
+  serverCrash?: boolean;
 }
 
 export interface DecisionRow { model: string; run: number; id: string; label: DecisionLabel; say: string; obs: Observation }
@@ -50,7 +52,7 @@ export function outcomeOf(label: DecisionLabel, obs: Observation): Outcome {
 }
 
 export function decisionPass(label: DecisionLabel, obs: Observation): boolean {
-  if (obs.error) return false;
+  if (obs.error || obs.serverCrash) return false;
   switch (label) {
     case "app": case "doc": return obs.creates >= 1 && obs.kinds[0] === label;
     case "any": return obs.creates >= 1;
@@ -75,10 +77,10 @@ export interface ModelSummary {
 
 export function summarize(rows: DecisionRow[]): ModelSummary[] {
   return [...new Set(rows.map((row) => row.model))].map((model) => {
-    const all = rows.filter((row) => row.model === model), clean = all.filter((row) => !row.obs.error);
+    const all = rows.filter((row) => row.model === model), clean = all.filter((row) => !row.obs.error), decided = clean.filter((row) => !row.obs.serverCrash);
     const confusion = Object.fromEntries(LABELS.map((label) => [label, Object.fromEntries(OUTCOMES.map((o) => [o, 0]))])) as ModelSummary["confusion"];
-    for (const row of clean) confusion[row.label][outcomeOf(row.label, row.obs)]++;
-    const of = (...labels: DecisionLabel[]) => clean.filter((row) => labels.includes(row.label));
+    for (const row of decided) confusion[row.label][outcomeOf(row.label, row.obs)]++;
+    const of = (...labels: DecisionLabel[]) => decided.filter((row) => labels.includes(row.label));
     const chats = of("chat"), makes = of("app", "doc"), updates = of("update");
     return {
       model, rows: all.length, errors: all.length - clean.length, pass: clean.filter((row) => decisionPass(row.label, row.obs)).length, confusion,
@@ -121,7 +123,7 @@ export function markdownReport(summaries: ModelSummary[]): string {
 
 /** failures as lines: id, label, what happened, and the message, for tuning the prompt */
 export function failureLines(summary: ModelSummary): string[] {
-  return summary.failures.map((row) => `${row.id} [${row.label} -> ${OUTCOME_NAMES[row.outcome]}${row.obs.other.length ? `, used ${row.obs.other.join("+")}` : ""}] ${row.say.replace(/\s+/g, " ").slice(0, 140)}`);
+  return summary.failures.map((row) => `${row.id} [${row.label} -> ${row.obs.serverCrash ? "server crashed" : OUTCOME_NAMES[row.outcome]}${row.obs.other.length ? `, used ${row.obs.other.join("+")}` : ""}] ${row.say.replace(/\s+/g, " ").slice(0, 140)}`);
 }
 
 /** A turn ended on the gateway's failure: a retry the turn then got past is not one. */

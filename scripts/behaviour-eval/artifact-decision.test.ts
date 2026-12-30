@@ -107,6 +107,15 @@ describe("summarize", () => {
   });
 });
 
+it("counts a server crash as one scored failure, apart from an outage and from what the bot decided", () => {
+  const [s] = summarize([row("ok", "chat", obs()), row("crash", "chat", obs({ serverCrash: true })), row("app-crash", "app", obs({ serverCrash: true })), row("outage", "chat", obs({ error: "outage" }))]);
+  expect(decisionPass("chat", obs({ serverCrash: true }))).toBe(false);
+  expect(s).toMatchObject({ rows: 4, errors: 1, pass: 1, falseCreate: { n: 0, of: 1 }, miss: { n: 0, of: 0 } });
+  expect(s!.confusion.chat.none).toBe(1);
+  expect(ratesRow(s!)).toMatchObject({ pass: "33% (1/3)", errors: "1/4" });
+  expect(failureLines(s!)).toEqual(["crash [chat -> server crashed] say crash", "app-crash [app -> server crashed] say app-crash"]);
+});
+
 describe("the artdecide suite", () => {
   it("has at least 64 cases with unique ids and a label each", () => {
     expect(ARTDECIDE_CASES.length).toBeGreaterThanOrEqual(64);

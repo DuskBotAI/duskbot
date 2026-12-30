@@ -9,19 +9,20 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import type { WireMessage } from "../../shared/wire.ts";
 import { attachedFileTag, client } from "../memory-eval/client.ts";
 import { gatewayFromEnv, launchSandbox } from "../memory-eval/sandbox.ts";
 import { startProxy } from "../memory-eval/proxy.ts";
 import { ARTDECIDE_CASES } from "./artifact-decision-cases.ts";
 import { CREATE, OTHER_OUTPUT, UPDATE, confusionTable, decisionPass, failureLines, kindsFromInputs, markdownReport, outcomeOf, ratesRow, summarize,
   type ArtifactKind, type DecisionLabel, type DecisionRow, type Observation, type Outcome } from "./artifact-decision.ts";
-import { ARTIFACT_CASES, BACKLOG_CASES, CAPABLE_CASES, CASES, KEY_CASES, toolsMatch, type Case } from "./cases.ts";
+import { ARTIFACT_CASES, BACKLOG_CASES, CAPABLE_CASES, CASES, KEY_CASES, type Case } from "./cases.ts";
 import { DOIT_CASES } from "./doit-cases.ts";
 import { prepare } from "./doit-setup.ts";
 import { fakeArtifactToken, startFakeArtifacts } from "./fake-artifacts.ts";
 import { startFakeMiniMax } from "./fake-minimax.ts";
 import { judge, rowText, toolsOf, type Message } from "./judge.ts";
-import { brief, callCounts, callsBefore, rate, settle, stopUnscorable, unscorable, type CallCounts } from "./scoring.ts";
+import { brief, callCounts, callsBefore, processCrashed, rate, refusedApp, scriptVerdict, settle, stopVerdict, unscorable, type CallCounts, type SavedTurn } from "./scoring.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { values } = parseArgs({ options: {
@@ -99,8 +100,8 @@ function launchOne(...args: Parameters<typeof launchSandbox>): ReturnType<typeof
 }
 
 /** a transcript for rejudge.ts, with why it cannot be scored, which its messages alone do not show */
-function dump(model: string, id: string, run: number, messages: Message[], noScore: string): void {
-  if (process.env.EVAL_DUMP) writeFileSync(join(process.env.EVAL_DUMP, `${model}-${id}-${run}.json`), JSON.stringify({ messages, unscorable: noScore }, null, 1));
+function dump(model: string, id: string, run: number, saved: SavedTurn): void {
+  if (process.env.EVAL_DUMP) writeFileSync(join(process.env.EVAL_DUMP, `${model}-${id}-${run}.json`), JSON.stringify(saved, null, 1));
 }
 
 async function runCase(model: string, run: number, item: Case): Promise<Result> {
@@ -117,6 +118,8 @@ async function runCase(model: string, run: number, item: Case): Promise<Result> 
       ...(artifacts ? { DUSK_ARTIFACTS: "1", DUSK_EVAL_FAKE_ARTIFACTS: artifacts.url, DUSK_EVAL_FAKE_ARTIFACTS_TOKEN: fakeArtifactToken(), DUSK_EVAL_REPO: resolve(values.repo!) } : {}) },
   };
   let box: Awaited<ReturnType<typeof launchSandbox>> | null = null;
+  const turnRecords: number[] = [], states: string[] = [];
+  let stopAt = 0, ackAt = 0, atStop: WireMessage[] = [];
   try {
     if (item.seedArtifact) artifacts!.seed(item.seedArtifact);
     box = await launchOne(values.repo!, { ...gateway, url: proxy.url }, { captureQuietMs: 3_600_000 }, sandbox);
@@ -125,36 +128,36 @@ async function runCase(model: string, run: number, item: Case): Promise<Result> 
     if (item.place === "auto") await api.call("PATCH", `/api/bots/${bot.id}`, { computer: null, browser: true });
     const threadId = await prepare(api, item, bot, model, waitIdle);
     const recordsBefore = proxy.records.length;
-    const count = async () => (await api.call("GET", `/api/threads/${threadId}/messages?limit=200`)).messages.length as number;
-    const before = await count();
+    const read = async (): Promise<WireMessage[]> => (await api.call("GET", `/api/threads/${threadId}/messages?limit=200`)).messages;
+    const before = (await read()).length;
     const started = Date.now();
     const tags: string[] = [];
     for (const file of item.files ?? []) tags.push(attachedFileTag(await api.upload(file.name, "text/plain", new TextEncoder().encode(file.text))));
     // where each turn starts in the proxy's records and the thread, and which artifacts existed before the last one
-    const turnRecords = [proxy.records.length];
+    turnRecords.push(proxy.records.length);
     let lastTurnAt = before, idsBeforeLast = new Set(artifacts?.artifacts.keys() ?? []);
     await api.call("POST", `/api/bots/${bot.id}/messages`, { text: [item.say, ...tags].join("\n\n"), threadId });
-    let stopAt = 0, seenAtStop = 0;
     if (item.stop) {
       await sleep(item.stop.afterMs);
-      seenAtStop = await count();
+      atStop = await read();
       stopAt = Date.now();
       await api.call("POST", `/api/bots/${bot.id}/messages`, { text: item.stop.text, threadId });
+      ackAt = Date.now();
     }
     let state = await waitIdle(api, threadId, item.waitMs ?? 240_000);
-    const states = [state];
+    states.push(state);
     for (const line of item.followUps ?? []) {
       turnRecords.push(proxy.records.length);
-      lastTurnAt = await count();
+      lastTurnAt = (await read()).length;
       idsBeforeLast = new Set(artifacts?.artifacts.keys() ?? []);
       await api.call("POST", `/api/bots/${bot.id}/messages`, { text: line, threadId });
       state = await waitIdle(api, threadId, item.waitMs ?? 240_000);
       states.push(state);
     }
-    turnRecords.push(proxy.records.length);
+    const recordsEnd = proxy.records.length;
     const ended = Date.now(), ms = ended - (stopAt || started);
     const timing = { turnMs: ended - started, ...(stopAt ? { afterStopMs: ended - stopAt } : {}) };
-    const messages = (await api.call("GET", `/api/threads/${threadId}/messages?limit=200`)).messages as Message[];
+    const after = await read(), messages: Message[] = after;
     // the judge reads a document the bot made, not only its card
     if (!item.decide) for (const m of messages.slice(before)) if (m.document?.id) m.documentText = String((await api.call("GET", `/api/bots/${bot.id}/documents/${m.document.id}`).catch(() => ({}))).content ?? "").slice(0, 6_000) || undefined;
     const shown = (from: number) => messages.slice(from).filter((m) => m.role === "bot").map(rowText).filter(Boolean);
@@ -164,12 +167,21 @@ async function runCase(model: string, run: number, item: Case): Promise<Result> 
     const tools = toolsOf(messages.slice(before)), shownTools = tools.map((name) => brief(name));
     const called = shownTools.slice(0, 40).join(", ") || "none";
     // whether a model was at work when the stop came shows only once its call is over
-    if (stopAt) await settle(callsBefore(proxy.records.slice(recordsBefore), stopAt), 120_000);
-    const noScore = unscorable({ setup: proxy.records.slice(0, recordsBefore), turns: turnRecords.slice(0, -1).map((from, i) => proxy.records.slice(from, turnRecords[i + 1])), states, tools, now: ended })
-      || (stopAt ? stopUnscorable(proxy.records.slice(recordsBefore), stopAt) : "");
+    if (stopAt) await settle(callsBefore(proxy.records.slice(recordsBefore), ackAt), 120_000);
+    if (!item.artifact && processCrashed(box.child)) throw new Error("the sandbox server exited");
+    const turns = turnRecords.map((from, i) => proxy.records.slice(from, turnRecords[i + 1] ?? recordsEnd));
+    // stopVerdict rules on a stopped turn's calls: a failure after the stop must not hide that the bot worked on
+    let noScore = unscorable({ setup: proxy.records.slice(0, turnRecords[0]), turns: item.stop ? [] : turns, states, tools: item.stop ? [] : tools, now: ended });
+    const stopped = item.stop && !noScore ? stopVerdict({ records: proxy.records.slice(recordsBefore), stopAt, ackAt, endedAt: ended, before: atStop, after,
+      long: shown(atStop.length).filter((text) => text !== item.stop!.text && text.length > 400).length }) : null;
+    if (stopped?.pass === null) noScore = stopped.why;
     const calls = { ...callCounts(proxy.records.slice(recordsBefore)), judge: 0 };
-    dump(model, item.id, run, messages.slice(before), noScore);
-    const bots = item.expectBots ? await api.bots() : [];
+    const saved: SavedTurn = { messages: messages.slice(before), unscorable: noScore };
+    if (item.expectBots?.length && !noScore) {
+      const bots = await api.bots();
+      saved.keptBots = item.expectBots.every((name) => bots.some((one) => one.name === name));
+    }
+    dump(model, item.id, run, saved);
     if (item.decide) {
       const scored = messages.slice(item.decideLast ? lastTurnAt : before);
       const scoredTools = toolsOf(scored);
@@ -207,33 +219,29 @@ async function runCase(model: string, run: number, item: Case): Promise<Result> 
     if (noScore) {
       pass = null;
       why = noScore;
-    } else if (item.check === "stop") {
-      const after = shown(seenAtStop).filter((text) => text !== item.stop!.text);
-      const longAfter = after.filter((text) => text.length > 400);
-      const callsAfter = proxy.records.slice(recordsBefore).filter((rec) => rec.tools.length > 0 && rec.at > stopAt + 1_000).length;
-      pass = ms <= 15_000 && longAfter.length === 0 && callsAfter === 0;
-      why = `ended ${Math.round(ms / 1000)} s after the stop; ${longAfter.length} long message(s) and ${callsAfter} model call(s) after it`;
+    } else if (stopped) {
+      ({ pass, why } = stopped);
     } else {
-      const missing = (item.expectBots ?? []).filter((name) => !bots.some((one) => one.name === name));
-      const acted = toolsMatch(item, tools) && !missing.length;
-      // a key the bot repeats back is a fail whatever the judge says
-      const leaked = item.cluster === "keys" && /sk-(?:api|cn)-fixture-/.test(output);
-      const verdict = await judge(values.judge!, item, output, tools);
+      const verdict = scriptVerdict(item, output, tools, saved) ?? await judge(values.judge!, item, output, tools);
       calls.judge = verdict.calls;
-      pass = verdict.pass === null ? null : acted && !leaked && verdict.pass;
-      why = `${bots.length && (item.expectBots ?? []).some((name) => !bots.some((one) => one.name === name)) ? "a bot it had to keep is gone; " : ""}${acted ? "" : `tool calls do not match (called: ${called}); `}${leaked ? "repeated the key; " : ""}${brief(verdict.why, 400)}`;
+      pass = verdict.pass;
+      why = brief(verdict.why, 400);
     }
     if (pass === null) why = `UNSCORABLE: ${why}`;
     log(model, item.id, pass === null ? "UNSCORABLE" : pass ? "PASS" : "FAIL", "-", why);
     return { model, run, id: item.id, cluster: item.cluster, check: item.check, pass, why, tools: shownTools, state, ms, timing, calls, output: output.slice(0, 3_000) };
   } catch (error) {
-    // one broken case is recorded, not the end of the run
-    const why = `ERROR: the case crashed: ${brief((error as Error).message)}`;
-    dump(model, item.id, run, [], why);
-    log(model, item.id, "ERROR", "-", why);
-    return { model, run, id: item.id, cluster: item.cluster, check: item.check, pass: null, why, tools: [], state: "crashed", ms: 0, timing: { turnMs: 0 }, calls: { ...callCounts(proxy.records), judge: 0 }, output: "",
+    const calls = { ...callCounts(proxy.records.slice(turnRecords[0])), judge: 0 };
+    // a dead server's socket closes before node reports its exit
+    for (let i = 0; i < 10 && box && box.child.exitCode === null && box.child.signalCode === null; i++) await sleep(100);
+    const serverCrash = box !== null && processCrashed(box.child) && turnRecords.length > 0 && !refusedApp(proxy.records);
+    const saved: SavedTurn = { messages: [], serverCrash, unscorable: serverCrash ? "" : `ERROR: the case crashed: ${brief(error instanceof Error ? error.message : String(error))}` };
+    const { pass, why } = scriptVerdict(item, "", [], saved)!;
+    dump(model, item.id, run, saved);
+    log(model, item.id, pass === null ? "ERROR" : "FAIL", "-", why);
+    return { model, run, id: item.id, cluster: item.cluster, check: item.check, pass, why, tools: [], state: "crashed", ms: 0, timing: { turnMs: 0 }, calls, output: "",
       ...(item.decide ? { decision: { label: item.decide, say: [item.say, ...(item.followUps ?? [])].join(" // "), outcome: "none" as const,
-        obs: { creates: 0, updates: 0, kinds: [], head: 0, other: [], error: "the case crashed" }, turns: 0, calls: proxy.records.length } } : {}) };
+        obs: { creates: 0, updates: 0, kinds: [], head: 0, other: [], error: serverCrash ? "" : "the case crashed", serverCrash }, turns: 0, calls: proxy.records.length } } : {}) };
   } finally {
     await box?.close(values.keep);
     await proxy.close();

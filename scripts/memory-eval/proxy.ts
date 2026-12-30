@@ -27,9 +27,13 @@ export interface Recorded {
   toolCall?: { name: string; args: unknown };
   /** forward mode: the tools the real model called in this reply, a bridged call as use_tool:<name> */
   toolCalls?: string[];
+  /** forward mode: the ids of those calls, which the app's tool rows carry as itemId */
+  toolCallIds?: string[];
   /** forward mode: each try at the gateway, and whether the call is over */
   attempts?: Attempt[];
   settled?: boolean;
+  /** when the app hung up before its answer was written; the gateway's reply is still waited for and recorded */
+  closedAt?: number;
 }
 
 /** One try at the gateway; status 0 is a gateway that could not be reached. */
@@ -140,7 +144,7 @@ export async function startProxy(opts: { mode: ProxyMode; gateway?: Gateway; por
         tried(0);
         continue;
       }
-      const json = await res.json().catch(() => null);
+      const json: any = await res.json().catch(() => null);
       const answered = res.ok && Boolean(json?.choices?.length);
       tried(res.status, answered);
       // the engine would retry a 503 too; the provider's words can name the account
@@ -207,11 +211,14 @@ export async function startProxy(opts: { mode: ProxyMode; gateway?: Gateway; por
       toolResults: messages.slice(lastUserAt + 1).filter((m) => m.role === "tool").map((m) => text(m.content)),
     };
     records.push(rec);
+    res.once("close", () => { if (!res.writableEnded) rec.closedAt = Date.now(); });
     if (mode === "forward") {
       const { status, json } = await forward(body as Record<string, unknown>, (rec.attempts = []));
       rec.usage = { prompt: json?.usage?.prompt_tokens, completion: json?.usage?.completion_tokens };
       rec.reply = text(json?.choices?.[0]?.message?.content);
-      rec.toolCalls = forwardedCalls(json?.choices?.[0]?.message?.tool_calls);
+      const calls = json?.choices?.[0]?.message?.tool_calls;
+      rec.toolCalls = forwardedCalls(calls);
+      rec.toolCallIds = Array.isArray(calls) ? calls.map((call) => String(call?.id ?? "")).filter(Boolean) : [];
       rec.settled = true;
       send(status, json);
       return;

@@ -80,8 +80,8 @@ see also: [file organizer](https://dusk.bot/use-cases/file-organizer)
 
 ## more a bot can do in Gmail
 
-- [draft a reply](https://dusk.bot/integrations/gmail/create-email-draft)
 - [label and archive emails in bulk](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
+- [draft a reply](https://dusk.bot/integrations/gmail/create-email-draft)
 - [delete thread](https://dusk.bot/integrations/gmail/delete-thread)
 - [fetch emails](https://dusk.bot/integrations/gmail/fetch-emails)
 

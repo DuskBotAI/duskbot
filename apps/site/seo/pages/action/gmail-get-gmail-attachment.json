@@ -29,7 +29,8 @@
   "related": [
     "/integrations/gmail",
     "/use-cases/file-organizer",
-    "/integrations/gmail/create-email-draft"
+    "/integrations/gmail/create-email-draft",
+    "/integrations/gmail/batch-modify-gmail-messages"
   ],
   "art": {
     "logo": "gmail",

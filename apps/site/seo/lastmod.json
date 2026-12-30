@@ -1400,20 +1400,20 @@
   "lastmod": "2026-12-28"
  },
  "/integrations/gmail/create-email-draft": {
-  "hash": "cca04446f2a55df7",
-  "lastmod": "2026-12-28"
+  "hash": "df14e9052dbe5658",
+  "lastmod": "2026-12-30"
  },
  "/integrations/gmail/delete-thread": {
-  "hash": "e9ff6295f19fe471",
-  "lastmod": "2026-12-28"
+  "hash": "0097b9b6e1a7db5f",
+  "lastmod": "2026-12-30"
  },
  "/integrations/gmail/fetch-emails": {
   "hash": "2c6a731ce5d1d462",
   "lastmod": "2026-12-28"
  },
  "/integrations/gmail/get-gmail-attachment": {
-  "hash": "1e68f5245cd6464e",
-  "lastmod": "2026-12-28"
+  "hash": "4224d092bc53d225",
+  "lastmod": "2026-12-30"
  },
  "/integrations/google-calendar": {
   "hash": "a3482ffb6fee0963",

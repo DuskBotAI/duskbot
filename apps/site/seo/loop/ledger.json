@@ -2213,5 +2213,18 @@
   "file": "seo/pages/glossary/always-on-ai-agent.json",
   "after": "771508d3bce18dcc410bce283b949f7a5ed6c8df",
   "note": "Added cloud scheduling and delivery steps for monthly digests, plus answers about overnight work, phone access and keeping idle agents busy."
+ },
+ {
+  "id": "2026-12-30-link-integrations--gmail--batch-modify-gmail-messages",
+  "path": "/integrations/gmail/batch-modify-gmail-messages",
+  "kind": "link",
+  "at": "2026-12-30",
+  "live_at": null,
+  "from": [
+   "/integrations/gmail/get-gmail-attachment",
+   "/integrations/gmail/create-email-draft",
+   "/integrations/gmail/delete-thread"
+  ],
+  "note": "linked from 3 related pages"
  }
 ]

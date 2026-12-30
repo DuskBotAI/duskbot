@@ -30,7 +30,8 @@
   ],
   "related": [
     "/integrations/gmail",
-    "/use-cases/email-triage"
+    "/use-cases/email-triage",
+    "/integrations/gmail/batch-modify-gmail-messages"
   ],
   "art": {
     "logo": "gmail",

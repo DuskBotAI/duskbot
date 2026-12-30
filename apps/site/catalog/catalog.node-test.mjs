@@ -10,6 +10,7 @@ import { createCatalog } from './index.js';
 import { covers, isCatalog, FAMILIES } from './config.js';
 import { freshConnections, quiet as led } from './host.js';
 import { ReleaseLost, readState, releaseFile, writeState, watchState } from './state.js';
+import { createNews } from './news.js';
 import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave, laterWave, restore, silence, mayGo, main as releaseMain } from './release.mjs';
 import { decide, fell, reasonsToStop, toInspect, addDays, perDay, weakKinds } from './rules.mjs';
 import { cannotTell, hidden, run } from './loop.mjs';
@@ -420,6 +421,44 @@ test('a family that waits in stock neither goes out by hand unasked nor holds up
 test('a whole day: silent pages go back in the file, and many at once only call a person', async (t) => {
   for (const [few, back] of [[20, 5], [1, 0]]) { const dir = folder(t, 300), state = new State(path.join(dir, 'private'), { today, caps: { inspect: 60 }, log: quiet }); seedWave(dir, 200, addDays(today, -3)); fs.writeFileSync(path.join(dir, 'fake', 'silent.json'), JSON.stringify([1, 2, 3, 4, 5]));
     const out = await run(asFake(dir, { state, gsc: console_(dir), fetchImpl: engine([]), pace: { ...rulesFake, silent: { days: 3, most: 100, few, few_feeds: 3, share: 0.001 } } })); assert.equal(200 - Object.keys(readState(dir).pages).length, back); assert.equal(Boolean(out.person), !back); assert.equal(readState(dir).held.filter((x) => x.silent).length, back); }
+});
+
+// ---- news: a big outage, told to the search engines that listen ----
+function newsroom(t, { rule = {}, live = null } = {}) {
+  const file = path.join(folder(t), 'news.json'), sent = [], w = { t: Date.parse('2027-01-20T10:00:00Z'), open: [], fresh: true, title: null, status: 202, held: false };
+  const fetchImpl = async (url, o) => { if (o?.method === 'POST') { sent.push(...JSON.parse(o.body).urlList.map((u) => new URL(u).pathname)); assert.ok(fs.existsSync(file), 'written down before it is sent'); return new Response('', { status: w.status }); } return new Response(live?.(w) ?? `<title>Is Acme down? ${(w.title ?? w.open.length) ? 'Major incident open since 20 Jan' : 'Live status'}</title>`); };
+  const make = () => createNews({ file, held: () => w.held, siteUrl, key: 'k', rule: { ...pace.indexnow.news, ...rule }, fetchImpl, now: () => w.t, log: quiet }); let news = make();
+  const look = async (minutes = 1, path_ = '/status/acme') => { w.t += minutes * 60_000; return news.look([{ path: path_, fresh: w.fresh, open: w.open }]); };
+  return { w, sent, look, file, again: () => { news = make(); } };
+}
+test('news: one message when a big notice opens and one when it is over, however it flaps and however often the site starts again', async (t) => {
+  const { w, sent, look, again } = newsroom(t); await look(); assert.equal(sent.length, 0);
+  w.open = [{ id: 'i1', at: w.t }]; await look(); assert.deepEqual(sent, ['/status/acme']); await look(); again(); await look(); assert.equal(sent.length, 1);
+  for (let k = 0; k < 6; k++) { w.open = []; await look(20); w.open = [{ id: 'i1', at: w.t }]; await look(5); } assert.equal(sent.length, 1, 'never closed for long');
+  w.open = []; await look(); await look(29); assert.equal(sent.length, 1); again(); await look(2); assert.equal(sent.length, 2, 'over'); await look(60); w.open = [{ id: 'i1', at: w.t }]; await look(); w.open = []; await look(); await look(40); assert.equal(sent.length, 2, 'the same notice once more says nothing new');
+});
+test('news: nothing without a fresh answer, for an old notice, on hold, over the limits, or while the live page says something else', async (t) => {
+  const a = newsroom(t); a.w.open = [{ id: 'x', at: a.w.t }]; a.w.fresh = false; await a.look(); a.w.fresh = true; a.w.held = true; await a.look(); assert.equal(a.sent.length, 0); a.w.held = false; a.w.title = 0; await a.look(); assert.equal(a.sent.length, 0); a.w.title = null; await a.look(); assert.equal(a.sent.length, 1);
+  a.w.fresh = false; a.w.open = []; await a.look(300); await a.look(300); assert.equal(a.sent.length, 1, 'silence is not the end of it');
+  const b = newsroom(t); b.w.open = [{ id: 'x', at: b.w.t - 7 * 3.6e6 }]; await b.look(); assert.equal(b.sent.length, 0);
+  const c = newsroom(t, { rule: { per_day: 2, keep_for_over: 0 } }); c.w.open = [{ id: 'x', at: c.w.t }]; for (const p of ['/s/a', '/s/b', '/s/c']) await c.look(1, p); assert.equal(c.sent.length, 2); const d = newsroom(t, { rule: { per_page: 2 } }); for (const id of 'abcd') { d.w.open = [{ id, at: d.w.t }]; await d.look(); } assert.equal(d.sent.length, 2);
+  const e = newsroom(t, { live: () => '<title>Major incident</title><meta name="robots" content="noindex, follow">' }); e.w.open = [{ id: 'x', at: e.w.t }]; for (let k = 0; k < 20; k++) await e.look(); assert.equal(e.sent.length, 0);
+  const f = newsroom(t); f.w.status = 500; f.w.open = [{ id: 'x', at: f.w.t }]; await f.look(); f.w.status = 202; await f.look(); assert.equal(f.sent.length, 1, 'a failed one is not sent again');
+});
+test('news: on a day with too many the most looked for go first, and room is kept to say that something is over', async (t) => {
+  const { w, sent, again } = newsroom(t), file = path.join(folder(t), 'n.json'), out = []; let open = true; w.open = [1];
+  const news = createNews({ file, siteUrl, key: 'k', rule: { ...pace.indexnow.news, per_day: 10, keep_for_over: 3 }, now: () => w.t, log: quiet, fetchImpl: async (u, o) => { if (o?.method === 'POST') { out.push(...JSON.parse(o.body).urlList.map((x) => new URL(x).pathname)); return new Response('', { status: 200 }); } return new Response(`<title>${open ? 'Major incident open' : 'Live status'}</title>`); } });
+  const pages = (list) => Array.from({ length: 40 }, (_, i) => ({ path: `/s/${i}`, fresh: true, vol: i, open: list && i ? [{ id: 'x', at: w.t }] : [] })); await news.look(pages(true)); assert.deepEqual(out, [39, 38, 37, 36, 35, 34, 33].map((i) => `/s/${i}`)); await news.look(pages(true)); assert.equal(out.length, 7);
+  open = false; w.t += 60_000; await news.look(pages(false)); w.t += 31 * 60_000; await news.look(pages(false)); assert.deepEqual(out.slice(7), ['/s/39', '/s/38', '/s/37']); assert.ok(sent.length === 0 && again);
+});
+test('the two shares of indexnow stay under 500 a day, and what the site needs for news is deployed with it, for dusk.bot only', () => {
+  assert.ok(pace.indexnow.per_day + pace.indexnow.news.per_day <= 500); const sh = fs.readFileSync(new URL('../deploy.sh', import.meta.url), 'utf8'), copied = /cp "\$HERE"\/catalog\/\{([^}]*)\}\.js "\$HERE\/catalog\/pace\.json"/.exec(sh)[1].split(',');
+  for (const file of ['index', 'worker', 'host', 'news', 'state', 'page']) for (const [, name] of fs.readFileSync(new URL(`./${file}.js`, import.meta.url), 'utf8').matchAll(/from '\.\/([a-z]+)\.js'/g)) assert.ok(copied.includes(name), `${file}.js needs ${name}.js`);
+  assert.match(sh, /cp "\$HERE\/seo\/indexnow-key\.txt" "\$dir\/seo\/"/); assert.match(sh, /\[ "\$which" = landing \] && \[ "\$waitlist" = 0 \] && vars="\$vars DUSK_CATALOG_NEWS=1"/); assert.equal(sh.match(/DUSK_CATALOG_NEWS/g).length, 1);
+});
+test('news: only a family that lists its outages is asked for them, and another one\'s own words are left alone', async (t) => {
+  const worker = fs.readFileSync(new URL('./worker.js', import.meta.url), 'utf8'); assert.match(worker, /tells && poll && host\.family\.outages/); assert.doesNotMatch(worker, /family\.news\b/);
+  for (const [id, f] of Object.entries(FAMILIES)) { if (f.only) continue; const { createFamily } = await import(new URL(f.module, import.meta.url).href), made = createFamily({ dataDir: folder(t), asset: (x) => x, log: quiet }); assert.equal(typeof made.outages, id === 'status' ? 'function' : 'undefined', id); }
 });
 
 test('a weak kind waits until google has taken and shown its own first pages, and one with none out sends a few ahead', () => {

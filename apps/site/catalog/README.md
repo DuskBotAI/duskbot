@@ -78,6 +78,17 @@ A family's first wave is always made by hand. A stop writes `release/HOLD` and s
 **Google's manual actions cannot be read through its API.** A person who sees one puts its words in `~/.local/state/dusk-seo-loop/catalog/MANUAL_ACTION`.
 The daily words are in `catalog/report.md` in that private state folder, with a copy of the release file.
 
+## when something big breaks
+
+A released service whose company has an open notice it rates major or critical itself, begun in the last 3 days and moved in the last one (`loudest` in `statusbook/facts.js`):
+
+- its page says so in the title and the description, with the time it began, so that both stay true when they are read later. Closed, old or without a fresh answer: the usual ones are back.
+- it stands on top of `/status/all`, and its line in the wave's sitemap has the exact time of the last word instead of the day, for 2 days.
+- IndexNow hears of it from the site itself within minutes (`news.js`): once when it opens and once when it has stayed closed for 30 minutes, never more for one notice. At most 4 a day for a page and 100
+  in all, 30 of them kept for what is over, the most looked for first; the daily job has the other 400 of the 500 a day for pages made from data. Written pages that a deploy changed are told of by `seo/jobs/indexnow.mjs` and do not count here. What was told is in `status/news.json`, written before it is sent.
+
+Only dusk.bot does the last one: `deploy.sh` sets `DUSK_CATALOG_NEWS=1` for it, never for the preview. `release/HOLD` and `STOP` hold it too. To switch it off for good, set `news.per_day` to 0 in `pace.json`.
+
 ## what search engines are led to
 
 Tens of thousands of pages wait in stock with `noindex`. Each one a crawler opens is one it does not spend on a page that matters. So the engine looks at every link to

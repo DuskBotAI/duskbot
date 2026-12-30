@@ -88,7 +88,7 @@ test('the budget: conditional requests, the long list only when something moved,
 });
 test('the rhythm: said as it is, faster with trouble, and an answer older than twice its time says nothing', async () => {
   let t = NOW; const answers = good(), { f } = await family(answers, { now: () => t }), see = (p) => text(f.render(p));
-  assert.match(see('/status/acme'), /every 6 minutes/); assert.match(see('/status/calm'), /every 16 hours, more often while a notice is open\. we do not test/, 'hidden, and hardly looked for'); assert.doesNotMatch(see('/status/calm'), /every minute/);
+  assert.match(see('/status/acme'), /every 6 minutes/); assert.match(see('/status/all'), /with an open notice, or that is down, is read every 5 minutes, every 30 minutes, or every 4 hours when hardly anybody looks for it/); assert.match(see('/status/calm'), /every 16 hours, more often while a notice is open\. we do not test/, 'hidden, and hardly looked for'); assert.doesNotMatch(see('/status/calm'), /every minute/);
   t += 15 * 60 * MIN; assert.match(see('/status/calm'), /no\. calm is up/); assert.match(see('/status/calm'), /, 15 h ago/); assert.match(see('/status/acme'), /we can't tell right now/);
   t += 61 * MIN; assert.match(see('/status/calm'), /no\. calm is up/); t += 8 * 60 * MIN; assert.match(see('/status/calm'), /we can't tell right now/, 'after a day');
   answers['https://status.calm.test/api/v2/summary.json'] = summary({ p1: 'major_outage' }, [inc('c1', 1, null)]); await f.book.check('calm'); assert.equal(f.book.every('calm'), 240 * MIN); assert.match(see('/status/calm'), /every 4 hours/); assert.equal(JSON.parse(f.files('/status/calm.json').body).read_every_minutes, 240); await f.stop();
@@ -242,6 +242,15 @@ test('one answer that does not come is asked for again soon, so the page still k
   const b = createBook({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), sources, now: at_, log: quiet, budget: { gap: 1, tick: 1 }, fetch: async (u) => { const id = new URL(u).hostname.split('.')[0]; tries.set(id, (tries.get(id) || 0) + 1); if (id === 's9' || (k++ % 7) === 6) throw Object.assign(new Error('x'), { name: 'TimeoutError' }); return new Response(summary()); } });
   for (const m of b.meta.values()) Object.assign(m, { okAt: NOW, triedAt: NOW, listAt: NOW }); b.start(); while (at_() < NOW + 3 * H) { await new Promise((r) => { setTimeout(r, 5); }); for (let i = 0; i < 9; i++) old = Math.max(old, at_() - b.meta.get(`s${i}`).okAt); } await b.stop();
   assert.ok(old < 2 * 6 * MIN, `${(old / MIN).toFixed(1)} minutes`); assert.ok(tries.get('s9') < 9, `${tries.get('s9')} tries at the one that never answers`);
+});
+test('a hidden feed whose page is released gets its new pace at once, not after the long wait of a hidden one', async () => {
+  let t = NOW; const led = new Set(), sources = { a: { k: 'statuspage', h: 'a.test' }, b: { k: 'statuspage', h: 'b.test' }, c: { k: 'statuspage', h: 'c.test' } }, b = createBook({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), sources, lead: (id) => led.has(id), now: () => t, log: quiet, budget: { tick: 5, gap: 1 }, fetch: async () => new Response(summary()) });
+  for (const m of b.meta.values()) Object.assign(m, { okAt: t - 9 * H, triedAt: t - 9 * H, listAt: t }); b.meta.get('b').okAt = t - H; b.meta.get('c').okAt = t - 2 * H; b.start(); const wait = () => new Promise((r) => { setTimeout(r, 120); }), asked = (id) => b.meta.get(id).okAt === t; await wait(); assert.ok(!asked('a') && !asked('b'), 'hidden ones: every 16 hours');
+  led.add('a'); led.add('b'); t += MIN; await wait(); assert.ok(asked('a'), 'nine hours old, eight is its pace now'); assert.ok(!asked('b'), 'an hour old, so not due yet'); assert.ok(!asked('c'), 'still hidden'); t += 7 * H + MIN; await wait(); assert.ok(asked('b')); assert.ok(!asked('c')); await b.stop();
+});
+test('a hidden feed that never answers is not asked more often than one that does', async () => {
+  let t = NOW, n = 0; const b = createBook({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), sources: { dead: { k: 'statuspage', h: 'dead.test' } }, lead: () => false, now: () => t, log: quiet, budget: { tick: 1, gap: 1 }, fetch: async () => { n++; throw new Error('gone'); } }); Object.assign(b.meta.get('dead'), { okAt: t - 17 * H, triedAt: t - 17 * H, fails: 5 }); b.start();
+  for (let h = 0; h < 48; h++) { await new Promise((r) => { setTimeout(r, 6); }); t += H; } await b.stop(); assert.ok(n <= 4, `${n} times in two days`);
 });
 test('the disk limit counts what is written while it runs', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), b = createBook({ dir, sources: Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`s${i}`, { k: 'statuspage', h: `s${i}.test` }])), budget: { diskMb: 1 }, log: quiet }), big = (n) => ({ v: 1, parts: null, planned: [], inc: [{ id: 'a', at: NOW, end: NOW, up: [], title: 'x'.repeat(n) }] }); b.load();

@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ChevronLeft, CircleAlert, X } from "../../icons";
+import { CircleAlert, X } from "../../icons";
 import { t } from "@/lib/i18n";
 import { dur, ease } from "../motion";
 import { BAR_RANK, useNativeBar } from "../chrome";
 import { usePlatform } from "../platform";
+import { BackGlyph } from "../RoundButton";
+import { cn } from "@/lib/cn";
 
 /** one filled action per screen; disabled reads as disabled in both looks */
 export const PRIMARY = "mobile-press flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-ink text-[17px] font-semibold text-app disabled:bg-ink/[0.08] disabled:text-ink-tertiary";
@@ -45,14 +47,17 @@ export function Screen({ top, art, children, actions, align = "center" }: { top?
 /** Back or close at the top of a covering screen: a button in the system's bar where there is one. */
 export function BackButton({ onClick, close = false }: { onClick: () => void; close?: boolean }) {
   const label = t(close ? "mobile.sheet.close" : "mobile.sheet.back");
-  const system = useNativeBar(BAR_RANK.screen, usePlatform().chrome ? {
+  const platform = usePlatform();
+  const android = platform.kind === "android";
+  const system = useNativeBar(BAR_RANK.screen, platform.chrome ? {
     leading: [close ? { id: "leave", role: "close", label } : { id: "leave", symbol: "chevron.backward", label }],
     trailing: [],
   } : null, { leave: onClick });
   if (system) return null;
   return (
-    <button type="button" onClick={onClick} aria-label={t(close ? "mobile.sheet.close" : "mobile.sheet.back")} className="mobile-press flex size-11 items-center justify-center rounded-full bg-ink/[0.06] text-ink">
-      {close ? <X size={20} /> : <ChevronLeft size={21} />}
+    <button type="button" onClick={onClick} aria-label={t(close ? "mobile.sheet.close" : "mobile.sheet.back")}
+      className={cn("mobile-press flex items-center justify-center rounded-full text-ink", android ? "-ms-3 size-12" : "size-11 bg-ink/[0.06]")}>
+      {close ? <X size={android ? 22 : 20} /> : <BackGlyph size={android ? 22 : 21} />}
     </button>
   );
 }

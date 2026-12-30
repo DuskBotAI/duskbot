@@ -18,6 +18,20 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version: 24
+      - name: Claude Code the way the app installs it
+        shell: powershell
+        run: irm https://claude.ai/install.ps1 | iex
+      - name: the CLIs from npm
+        run: npm i -g @openai/codex @anthropic-ai/claude-code 2>&1 | tail -1
+      - name: Claude with user folders like people have
+        run: |
+          mv package.json p.json; echo '{"type":"module"}' > package.json; npm i --silent --ignore-scripts zod@4 2>&1 | tail -1
+          N="$(cygpath -w "$USERPROFILE/.local/bin/claude.exe")"; M="$(cygpath -w "$(npm prefix -g)/claude.cmd")"
+          for d in 'plain' 'John Smith' 'José Núñez' '王伟' "O'Neil & Co" 'Anna (work)' '100% me'; do
+            mkdir -p "/c/T/$d"; export TEMP="C:\\T\\$d" TMP="C:\\T\\$d"
+            echo "[$d] program: $(node --no-warnings --experimental-strip-types tmp-signin/try.mjs "$N" | sed 's/.*own browser link/own link/')"
+            echo "[$d] npm:     $(node --no-warnings --experimental-strip-types tmp-signin/try.mjs "$M" | sed 's/.*own browser link/own link/')"
+          done
       - name: the ChatGPT tool
         run: |
           npm i -g @openai/codex 2>&1 | tail -1; codex --version

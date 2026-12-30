@@ -126,7 +126,7 @@ pub struct AgentOutcome {
     pub text: String,
     pub steps: Vec<ToolStep>,
     pub connected_task: Option<ConnectedTask>,
-    /// Without items when the turn changed something that was never checked; `None` when nothing needed it.
+    /// Without items when the turn changed something and reported no check; `None` when nothing needed it.
     pub check: Option<Check>,
 }
 

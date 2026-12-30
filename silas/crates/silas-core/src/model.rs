@@ -184,7 +184,7 @@ pub struct Message {
     pub check: Option<Check>,
 }
 
-/// What a bot looked at before it called a task done. Without items, it changed something and never checked.
+/// What a bot looked at before it called a task done. Without items, it changed something and reported no check.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Check {
     pub items: Vec<CheckItem>,

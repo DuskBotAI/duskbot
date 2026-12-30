@@ -392,7 +392,7 @@ New code goes in new files you own.
   refused while a changed place has not been read since, unless the bot says that it can't be checked. A bot that ends its
   turn without a report is reminded once for each message of the person, and then the reply is kept as it is.
 - The report is kept with the message (`Message::check`, store v11) and drawn by `CheckRow.svelte`. No items means that the
-  bot changed something and never looked. `Bot::skips_checks` turns all of this off; check-ins never use it.
+  bot changed something and reported no check. `Bot::skips_checks` turns all of this off; check-ins never use it.
 - The proof is the bot's own account of what it saw. Silas enforces that it looked, not that it is right.
 
 # Playbooks

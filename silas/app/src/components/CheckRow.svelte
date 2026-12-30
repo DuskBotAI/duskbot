@@ -37,7 +37,7 @@
         {/each}
       </ul>
     {:else}
-      <p class="note">The bot changed something and didn’t look at the result. Have a look yourself, or ask it to check.</p>
+      <p class="note">The bot changed something and didn’t say how it checked it. Have a look yourself, or ask it to check.</p>
     {/if}
   {/if}
 </div>

@@ -77,7 +77,7 @@ pub struct MessageView {
     pub attachments: Vec<AttachmentView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reply_to: Option<QuoteView>,
-    /// How the bot checked its work; no items when it never did.
+    /// How the bot checked its work; no items when it reported no check.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub check: Option<Check>,
     /// Sent while a reply was running, which has not read it yet.

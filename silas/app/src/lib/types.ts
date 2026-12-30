@@ -65,7 +65,7 @@ export interface Quote {
 
 export type CheckResult = "passed" | "failed" | "cant_check";
 
-/** How a bot checked the work behind a message; no items when it changed something and never looked. */
+/** How a bot checked the work behind a message; no items when it changed something and reported no check. */
 export interface Check {
   items: { what: string; result: CheckResult; proof: string }[];
 }

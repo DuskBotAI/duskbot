@@ -10,7 +10,9 @@ fn build(direct: bool, connect: Duration, read: Duration) -> Client {
         .read_timeout(read)
         .user_agent(concat!("Silas/", env!("CARGO_PKG_VERSION")));
     if direct {
-        builder = builder.no_proxy();
+        // llama.cpp's server (b12359) announces keep-alive on a streamed answer and closes the connection right after it,
+        // so a request sent on that connection is lost.
+        builder = builder.no_proxy().pool_max_idle_per_host(0);
     }
     builder.build().expect("the HTTP client configuration is static")
 }
@@ -147,6 +149,27 @@ pub(crate) mod mock {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn every_request_to_a_local_server_gets_a_new_connection() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let server = tokio::spawn(async move {
+            let mut open = Vec::new();
+            for _ in 0..2 {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                assert!(socket.read(&mut [0_u8; 4096]).await.unwrap() > 0);
+                socket.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok").await.unwrap();
+                open.push(socket);
+            }
+        });
+        for _ in 0..2 {
+            let request = client(&url).get(&url).timeout(Duration::from_secs(5)).send();
+            assert_eq!(request.await.unwrap().text().await.unwrap(), "ok");
+        }
+        server.await.unwrap();
+    }
 
     #[test]
     fn only_local_hosts_bypass_the_proxy() {

@@ -448,3 +448,7 @@ test('the two shares of indexnow stay under 500 a day, and what the site needs f
   for (const file of ['index', 'worker', 'host', 'news', 'state', 'page']) for (const [, name] of fs.readFileSync(new URL(`./${file}.js`, import.meta.url), 'utf8').matchAll(/from '\.\/([a-z]+)\.js'/g)) assert.ok(copied.includes(name), `${file}.js needs ${name}.js`);
   assert.match(sh, /cp "\$HERE\/seo\/indexnow-key\.txt" "\$dir\/seo\/"/); assert.match(sh, /\[ "\$which" = landing \] && \[ "\$waitlist" = 0 \] && vars="\$vars DUSK_CATALOG_NEWS=1"/); assert.equal(sh.match(/DUSK_CATALOG_NEWS/g).length, 1);
 });
+test('news: only a family that lists its outages is asked for them, and another one\'s own words are left alone', async (t) => {
+  const worker = fs.readFileSync(new URL('./worker.js', import.meta.url), 'utf8'); assert.match(worker, /tells && poll && host\.family\.outages/); assert.doesNotMatch(worker, /family\.news\b/);
+  for (const [id, f] of Object.entries(FAMILIES)) { if (f.only) continue; const { createFamily } = await import(new URL(f.module, import.meta.url).href), made = createFamily({ dataDir: folder(t), asset: (x) => x, log: quiet }); assert.equal(typeof made.outages, id === 'status' ? 'function' : 'undefined', id); }
+});

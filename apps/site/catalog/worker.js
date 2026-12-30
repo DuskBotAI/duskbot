@@ -45,8 +45,8 @@ parentPort.postMessage({ ready: true });
 await look(true);
 setInterval(look, LIMITS.watchMs);
 // only where the site is the real one and asks the companies itself (deploy.sh says so). a hold on the releases holds this too
-if (tells && poll && host.family.news) try {
+if (tells && poll && host.family.outages) try {
   const rule = JSON.parse(fs.readFileSync(new URL('./pace.json', import.meta.url), 'utf8')).indexnow.news;
   const news = createNews({ file: path.join(host.dataDir, 'news.json'), held: () => ['HOLD', '../STOP'].some((f) => fs.existsSync(path.join(dir, 'release', f))), siteUrl, key: fs.readFileSync(new URL('../seo/indexnow-key.txt', import.meta.url), 'utf8').trim(), rule, log });
-  setInterval(() => { try { news.look(host.family.news()); } catch (err) { log.warn(`news: ${err.message}`); } }, 60_000);
+  setInterval(() => { try { news.look(host.family.outages()); } catch (err) { log.warn(`news: ${err.message}`); } }, 60_000);
 } catch (err) { log.warn(`news: could not be set up (${err.message}); the pages go on without it`); }

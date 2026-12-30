@@ -228,7 +228,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
     mirror,
     health() { const t = now(), asked = Object.keys(registry.sources), quiet = asked.filter((id) => { const m = book.meta.get(id); return !m.okAt || t - m.okAt > book.limitOf(id); }).length; return { ok: ready && (!polling || quiet < asked.length / 2), updatedAt: book.movedAt || null, note: `${services.length} services, ${asked.length} feeds, ${quiet} without a fresh answer` }; },
     // the released services with what is open and rated major or critical, for the search engines that listen (catalog/news.js)
-    news: () => (ready ? services.filter((s) => !s.path && out(`/status/${s.id}`)).map((s) => { const v = light(s); return { path: `/status/${s.id}`, fresh: Boolean(v.checkedAt) && !v.stale, open: v.open.filter((i) => loudest([i], now())).map((i) => ({ id: i.id, at: i.up[0][0] })) }; }) : []),
+    outages: () => (ready ? services.filter((s) => !s.path && out(`/status/${s.id}`)).map((s) => { const v = light(s); return { path: `/status/${s.id}`, fresh: Boolean(v.checkedAt) && !v.stale, open: v.open.filter((i) => loudest([i], now())).map((i) => ({ id: i.id, at: i.up[0][0] })) }; }) : []),
     owns: (p) => { const m = AT.exec(p); return Boolean(m) && (byId.has(m[1]) || (!m[2] && Boolean(pairOf(m[1]))) || (!m[2] && m[1].includes('-vs-') && out(p)) || (!m[2] && (m[1] === 'all' || m[1] === 'compare')) || (m[1] === 'all' && Boolean(CATS[m[2]]))); },
     render(p, { query = {} } = {}) {
       if (p === FRONT) { const l = rows(), at = l.map((r) => r.v.checkedAt).filter(Boolean); return wear(pages.front({ rows: l, now: now(), checkedAt: at.length ? Math.max(...at) : null })); }

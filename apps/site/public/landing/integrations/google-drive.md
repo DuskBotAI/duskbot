@@ -40,7 +40,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [gmail](https://dusk.bot/integrations/gmail), [google docs](https://dusk.bot/integrations/google-docs)
+see also: [gmail](https://dusk.bot/integrations/gmail), [google docs](https://dusk.bot/integrations/google-docs), [google drive outages, day by day](https://dusk.bot/status/google-drive)
 
 ## more things a bot can do in Google Drive
 

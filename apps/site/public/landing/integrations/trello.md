@@ -39,7 +39,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [dropbox](https://dusk.bot/integrations/dropbox)
+see also: [dropbox](https://dusk.bot/integrations/dropbox), [trello outages, day by day](https://dusk.bot/status/trello)
 
 ## connect Trello
 

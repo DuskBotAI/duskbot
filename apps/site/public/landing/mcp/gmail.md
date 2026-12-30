@@ -190,6 +190,8 @@ with claude’s built-in gmail connector, choose **Manual** to approve each send
 | `redirect_uri_mismatch` [12] [20] | your app’s callback differs from google’s entry. | match the host, port and entire path under **Authorized redirect URIs**. in codex, use the same port for `callback_url` and `callback_port`. |
 | `MissingRequiredClientCapability` [3] [10] [14] [16] | google needs approval and your app hasn’t declared support for approval forms. | claude code supports google’s `2026-07-28` approval flow. grok build lists elicitation without naming that revision. if the error persists, use `https://gmailmcp.googleapis.com/mcp/v1self` with the same read-only scope. it skips results that need approval and omits `send_message`. |
 
+see also: [when gmail last had trouble](https://dusk.bot/status/gmail)
+
 ## when a plain integration is simpler
 
 rewriting one reply? paste the relevant lines into chat and send the result from gmail. for regular searches, claude’s built-in [gmail connector](https://dusk.bot/guides/claude-connectors) saves you the google cloud setup. open **Connectors** → **+** → **Gmail** → **Connect**. [4] [6]

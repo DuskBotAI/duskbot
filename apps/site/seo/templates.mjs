@@ -11,6 +11,7 @@ import { ownScene } from './art/own-scenes.mjs';
 import { composed } from './art/picks.mjs';
 import { figures } from './figures.mjs';
 import { linkPlan, bodyLinks, closestSection } from './links.mjs';
+import { dataLinks } from './data-links.mjs';
 import { setups, KINDS } from './mcp.mjs';
 import { planBlocks } from './plans/template.mjs';
 
@@ -305,6 +306,11 @@ export function templates(ctx) {
     for (const o of spots.length ? seeAlso(r) : []) {
       const at = spots[closestSection(spots.map((i) => blocks[i].replace(/<[^>]+>/g, ' ')), o)];
       under.set(at, [...(under.get(at) || []), o]);
+    }
+    // the live pages about the same app or model. they are not part of the record, so they never give a page a new date
+    for (const o of spots.length && r.indexable ? dataLinks(r, { app: r.app || r.parent?.app }) : []) {
+      const at = spots[closestSection(spots.map((i) => blocks[i].replace(/<[^>]+>/g, ' ')), { path: o.path, keyword: `${o.words} error not working fails` })];
+      under.set(at, [...(under.get(at) || []), { path: o.path, nav: o.words }]);
     }
     return blocks.map((b, i) => (under.has(i) ? b.replace('</section>', () => `<p class="seo-see seo-boiler">see also: ${under.get(i).map((o) => `<a href="${o.path}">${esc(linkName(o))}</a>`).join(', ')}</p>\n</section>`) : b));
   }

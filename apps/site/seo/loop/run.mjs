@@ -21,6 +21,7 @@ import { nimbleClient } from './nimble.mjs';
 import { findOpenings } from './openings.mjs';
 import { buildPlan, gateSnapshot, isOurs } from './plan.mjs';
 import { pagesWith, refreshPrices, runJson } from './prices.mjs';
+import { refresh as refreshDataPages } from '../jobs/data-pages.mjs';
 import { weeklyReport } from './report.mjs';
 import { asDeployed, buildAndCheck, checkRecord, draw, gitIn, fileOf, isLive, mergeMain, olderThanLive, putBack, readBuild, readLive, release, sample, settledAt, sh, Undo, waitLive } from './ship.mjs';
 import { BudgetSpent, State } from './state.mjs';
@@ -174,6 +175,12 @@ async function day(ctx) {
     const fresh = await refreshFacts({ text: fs.readFileSync(facts, 'utf8'), changelog: readJson(path.join(siteDir, 'public', 'landing', 'releases', 'changelog.json')), claude: ctx.claude, folder: state.file('work/facts'), log });
     if (fresh) { fs.writeFileSync(facts, fresh.text); await buildAndCheck(); await commit(`seo loop: facts from the release notes up to ${fresh.version}`); state.write('notes.json', [...notes, ...fresh.outdated.map((l) => ({ at: today, text: `a release may have made this fact out of date: ${l}` }))].slice(-40)); }
   } catch (err) { if (err instanceof Stopped) throw err; await clean(); log(`facts: ${err.message}`); if (err instanceof ClaudeDown) { ctx.claudeDown = true; ctx.person.push(`claude is not available: ${err.message}`); } }
+
+  // the pages made from data that written pages may link to: one that was taken back loses its links today
+  try {
+    const { changed, more, gone } = await refreshDataPages({ siteUrl: settings.liveUrl });
+    if (changed) { await buildAndCheck(); await commit(`seo loop: data pages that may be linked, ${more.length} new and ${gone.length} gone, ${today}`); log(`data pages: ${more.length} new, ${gone.length} gone`); }
+  } catch (err) { if (err instanceof Stopped) throw err; await clean(); log(`data pages: ${err.message}; the list stays as it is`); }
 
   // 5. what the ai plans cost today, when the plan tracker is there
   let repriced = [], repricedPages = [], moved = '';

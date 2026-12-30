@@ -97,7 +97,7 @@ look for `homeassistant__GetLiveContext` in the tool list. openclaw can add the 
 
 if the probe lists the tool but your chat can't use it, review the [mcp tool settings](https://dusk.bot/guides/openclaw-mcp). the `minimal` profile leaves mcp out. a sandboxed chat also needs the tool allowed in `tools.sandbox.tools`. [5] [12]
 
-see also: [openclaw on imessage](https://dusk.bot/guides/openclaw-imessage)
+see also: [openclaw on imessage](https://dusk.bot/guides/openclaw-imessage), [home assistant outages, day by day](https://dusk.bot/status/home-assistant)
 
 ## how can a door event start an openclaw run?
 

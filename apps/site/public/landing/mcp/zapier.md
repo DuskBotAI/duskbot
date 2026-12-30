@@ -148,6 +148,8 @@ owners, admins and super admins can see mcp totals under **Billing** → **Usage
 | removed tools still appear [5] [9] [13] [14] | your app may have cached the old list. | restart claude desktop or reload the grok build window. in claude code, open `/mcp` → `zapier` → **Reconnect**. in the chatgpt desktop app (codex), open **Settings** → **MCP servers** and select **Restart**. in the codex ide extension, open the gear menu → **MCP servers** → **Restart extension**. in other apps, restart the app first. if tools still look stale and you use oauth, remove the app under **Clients**, then sign in to zapier again from that app. with a token, compare the server url with **Settings**. |
 | one app shows a warning icon [9] | its connection may have expired. | in **Apps**, open the app’s menu → **Update authentication**. |
 
+see also: [zapier status](https://dusk.bot/status/zapier)
+
 ## when a plain integration is simpler
 
 need one subject line? search [gmail](https://dusk.bot/mcp/gmail) for `is:starred` and copy it from the results. [8]

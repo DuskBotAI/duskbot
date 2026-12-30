@@ -31,7 +31,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [supabase](https://dusk.bot/mcp/supabase)
+see also: [supabase](https://dusk.bot/mcp/supabase), [supabase outages, day by day](https://dusk.bot/status/supabase)
 
 ## connect Supabase
 

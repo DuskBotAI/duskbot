@@ -32,7 +32,7 @@ fridays at 3 pm, with moves waiting for your choice in chat
 
 dropbox folder listing and metadata reads. allow the move action only if you want the bot to carry out your choices. [3]
 
-see also: [move a file in google drive](https://dusk.bot/integrations/google-drive/move-file)
+see also: [move a file in google drive](https://dusk.bot/integrations/google-drive/move-file), [dropbox status](https://dusk.bot/status/dropbox)
 
 ## what comes back
 

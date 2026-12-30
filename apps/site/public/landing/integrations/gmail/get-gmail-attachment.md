@@ -20,6 +20,8 @@ give it the sender and rough date as well as the filename. open the returned fil
 
 **it starts from the email, not the filename.** the download needs the message and the attachment's internal id. the bot [searches your mail](https://dusk.bot/integrations/gmail/fetch-emails) to get both. once you've read the file, it can [reply in the same thread](https://dusk.bot/integrations/gmail/create-email-draft).
 
+see also: [gmail outages, day by day](https://dusk.bot/status/gmail)
+
 ## when you would use it
 
 - **bring the signed agreement to the call.** fetch it from the venue booking email.

@@ -54,6 +54,8 @@ let lovable create the github repository, then open it in claude code. you can d
 
 if the fix never shows up in the preview, compare the pull request's target branch with lovable's branch picker. lovable follows one branch at a time. [1]
 
+see also: [lovable status](https://dusk.bot/status/lovable)
+
 ## when do lovable credits cost more than claude code?
 
 on lovable pro, needing more than 50 extra credits at once puts you over the monthly price of claude pro. [5] [6] the next top-up size is 100 credits. [5] on lovable business, even the smallest top-up of 50 credits costs more than a month of claude pro. [5] [6]

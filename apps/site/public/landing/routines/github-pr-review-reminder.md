@@ -30,7 +30,7 @@ weekdays at 10 am, just before your review block
 
 github read only for open pull requests, their details and requested reviewers [3]. enter your repository and reviewer handle in the message.
 
-see also: [gitlab merge request digest](https://dusk.bot/routines/gitlab-merge-request-digest), [github](https://dusk.bot/integrations/github)
+see also: [gitlab merge request digest](https://dusk.bot/routines/gitlab-merge-request-digest), [github](https://dusk.bot/integrations/github), [when github last had trouble](https://dusk.bot/status/github)
 
 ## what comes back
 

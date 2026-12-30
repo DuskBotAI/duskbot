@@ -43,6 +43,8 @@ full year monthly   12 × $30 = $360
 full year up front             $300
 ```
 
+see also: [every grok model and its api price](https://dusk.bot/models/provider/xai)
+
 ## which grok plan gives the most usage per dollar?
 
 | plan | a month | usage, next to plus | usage for each dollar |

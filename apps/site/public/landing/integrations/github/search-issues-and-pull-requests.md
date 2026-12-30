@@ -56,7 +56,7 @@ repo:larchstone-dev/atlas is:pr is:open "export timeout"
 #52 doesn’t mention scheduled exports. i can’t tell whether it fixes #47.
 ```
 
-see also: [github issue triage](https://dusk.bot/routines/github-issue-triage), [github review reminder](https://dusk.bot/routines/github-pr-review-reminder)
+see also: [github issue triage](https://dusk.bot/routines/github-issue-triage), [github review reminder](https://dusk.bot/routines/github-pr-review-reminder), [github status](https://dusk.bot/status/github)
 
 ## good jobs for it
 

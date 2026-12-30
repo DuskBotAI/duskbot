@@ -194,6 +194,8 @@ unity gateway charges no mcp management fee. storing traces in databricks-manage
 | gateway sql returns `400` [21] [28] | the account beta may be off. | ask an account admin to enable **Previews** → **Enhanced Unity Gateway** in the account console. |
 | a working oauth connection stops signing in [18] | an admin may have disabled the default apps. | ask them to review **Previews** → **AI assistant OAuth Apps** in the account console. |
 
+see also: [when databricks last had trouble](https://dusk.bot/status/databricks)
+
 ## when a plain integration is simpler
 
 for one question, open **New chat** in genie one. **Auto** picks a warehouse. you need `CAN USE` on one. [7]

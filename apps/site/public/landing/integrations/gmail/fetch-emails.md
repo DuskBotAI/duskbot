@@ -55,6 +55,8 @@ westmere rail: outbound saturday; reference wr-716.
 searched to the end. every matching message loaded.
 ```
 
+see also: [gmail status](https://dusk.bot/status/gmail)
+
 ## set it up
 
 1. **pick the mailbox.** connect the intended gmail account with read only.

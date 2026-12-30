@@ -58,6 +58,8 @@ see also: [genspark pricing](https://dusk.bot/ai-plans/genspark)
 
 upgrading a few days before the reset won't move that date. manus prorates the extra credits based on how much of the month you have left. [1]
 
+see also: [is manus down right now?](https://dusk.bot/status/manus)
+
 ## will manus pro cover a report every weekday?
 
 **at the rate for manus's nba chart, pro's monthly credits cover four weeks of weekday reports.** [2] [1]

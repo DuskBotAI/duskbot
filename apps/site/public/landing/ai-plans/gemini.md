@@ -28,7 +28,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 plus gives you 2x the standard limits and pro gives you 4x. google doesn't promise a fixed number of messages. a long chat about a spreadsheet uses more of your allowance than asking for an email subject line. [2]
 
-see also: [turn off gemini in google docs](https://dusk.bot/guides/turn-off-gemini-in-google-docs), [gemini gems](https://dusk.bot/guides/gemini-gems), [gemini in google messages](https://dusk.bot/guides/gemini-in-google-messages)
+see also: [turn off gemini in google docs](https://dusk.bot/guides/turn-off-gemini-in-google-docs), [gemini gems](https://dusk.bot/guides/gemini-gems), [gemini in google messages](https://dusk.bot/guides/gemini-in-google-messages), [every google model and its api price](https://dusk.bot/models/provider/google)
 
 ## which google ai plan gives the most usage per dollar?
 

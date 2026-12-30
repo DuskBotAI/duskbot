@@ -32,7 +32,7 @@ mondays at 8:30am before the sales meeting, in your team’s time zone
 
 hubspot read only for pipeline stages and deal searches with deal properties. use the name and id of your sales pipeline.
 
-see also: [crm updates](https://dusk.bot/use-cases/crm-updates), [hubspot](https://dusk.bot/integrations/hubspot)
+see also: [crm updates](https://dusk.bot/use-cases/crm-updates), [hubspot](https://dusk.bot/integrations/hubspot), [is hubspot down right now?](https://dusk.bot/status/hubspot)
 
 ## what comes back
 

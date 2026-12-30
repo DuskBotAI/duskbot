@@ -151,6 +151,8 @@ draft a reply to the sender alone. ask for the missing delivery date and a break
 - **search, attachments and draft edits fail together.** update chrome or edge if it’s version 137 or earlier. on windows, update the edge webview2 runtime too. restart and look for a content blocker if the problem persists. [1]
 - **claude stops when you switch emails.** pin the pane at the top before starting. microsoft says outlook.com doesn’t support pinning add-in panes. [1] pinning the ribbon button does something different. stay on the original email when the request concerns that message alone. [1]
 
+see also: [outlook.com status](https://dusk.bot/status/outlook)
+
 ## questions
 
 ### can claude write outlook replies in my style?

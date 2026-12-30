@@ -30,7 +30,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 the free plan leaves out [claude code](https://dusk.bot/ai-plans/claude-code), the tool you run in your terminal. pro is the first plan to include it. pro also covers [scheduled tasks in claude cowork](https://dusk.bot/guides/claude-cowork-pricing). [1]
 
-see also: [is claude max worth it](https://dusk.bot/ai-plans/is-claude-max-worth-it), [claude pronunciation](https://dusk.bot/guides/how-to-pronounce-claude), [claude code ultraplan](https://dusk.bot/guides/claude-code-ultraplan)
+see also: [is claude max worth it](https://dusk.bot/ai-plans/is-claude-max-worth-it), [claude pronunciation](https://dusk.bot/guides/how-to-pronounce-claude), [claude code ultraplan](https://dusk.bot/guides/claude-code-ultraplan), [every anthropic model and its api price](https://dusk.bot/models/provider/anthropic)
 
 ## which claude plan do i need?
 

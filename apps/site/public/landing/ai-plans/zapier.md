@@ -28,6 +28,8 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 **choose team to share zaps and app connections.** up to 25 people share the monthly task allowance. for enterprise pricing, ask zapier for a quote. [1]
 
+see also: [zapier outages, day by day](https://dusk.bot/status/zapier)
+
 ## how many zapier tasks will i use in a month?
 
 **multiply each zap's monthly runs by the tasks it uses per run.** add the totals for all your zaps. [1]

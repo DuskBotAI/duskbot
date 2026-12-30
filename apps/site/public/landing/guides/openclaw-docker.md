@@ -90,6 +90,8 @@ curl -fsS http://127.0.0.1:18789/readyz
 
 **only `/readyz` fails.** look for `failing` at `http://127.0.0.1:18789/readyz` in a browser on the host. if it names a channel, inspect that account's connection. a database or plugin error can also fail this last step. [8]
 
+see also: [docker outages, day by day](https://dusk.bot/status/docker)
+
 ## where do i paste the gateway token?
 
 **paste the token into the Gateway secret field in the control ui.** [29] open `http://127.0.0.1:18789/` on the docker host. [1] copy the value of `OPENCLAW_GATEWAY_TOKEN` from the compose project's `.env` file. `config get` hides it. [27] [3] keep your [gateway token](https://dusk.bot/guides/openclaw-gateway-token) private. [25]

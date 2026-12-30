@@ -32,7 +32,7 @@ fridays at 3pm in your time zone, after the last work-log update
 
 google docs reads by id, document search and permission to create a document from the approved draft
 
-see also: [google docs](https://dusk.bot/integrations/google-docs)
+see also: [google docs](https://dusk.bot/integrations/google-docs), [when google docs last had trouble](https://dusk.bot/status/google-docs)
 
 ## what comes back
 

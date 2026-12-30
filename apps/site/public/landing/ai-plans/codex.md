@@ -94,7 +94,7 @@ plus and five runs on astra  $43.12
 
 at api rates, $20 buys 17 full hours like that on sol. openai doesn't promise a set number of hours on plus. [1]
 
-see also: [gpt-5.6 sol vs fable 5](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
+see also: [gpt-5.6 sol vs fable 5](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5), [every openai model and its api price](https://dusk.bot/models/provider/openai)
 
 ## how many credits does a codex task use?
 

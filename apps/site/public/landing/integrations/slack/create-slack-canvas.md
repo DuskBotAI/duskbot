@@ -18,6 +18,8 @@ leave out the notes to start blank. naming a channel adds a tab with write permi
 
 title and content are optional: slack names an untitled canvas, and no content gives you a blank document. each run creates a fresh canvas rather than updating last week's.
 
+see also: [when slack last had trouble](https://dusk.bot/status/slack)
+
 ## a routine to copy
 
 paste this into a chat with your bot

@@ -9,6 +9,8 @@ import { evaluateGate, sliceSize, frozen, lastInLane, nextCohort } from '../jobs
 import { answerParts, ctaLink, duskFirst, MAX_EXTRAS, pickExtras, shotOf, sourcesRead } from '../templates.mjs';
 import { bodyLinks, linkPlan, MIN_BODY_LINKS } from '../links.mjs';
 import { dropPast, loadRecords } from '../records.mjs';
+import { dataLinks } from '../data-links.mjs';
+import { look, next } from '../jobs/data-pages.mjs';
 import { trackingLink } from '../../check-index.mjs';
 import { changes } from '../jobs/indexnow.mjs';
 import { decide } from '../jobs/prune-report.mjs';
@@ -352,4 +354,21 @@ test('words with a last day leave the page after it, and words that are not ther
   assert.equal(dropPast(rec, '2027-01-03').sections[0].md, 'stays. stays too.');
   assert.equal(dropPast(rec, '2027-01-03').until, undefined);
   assert.throws(() => dropPast({ ...rec, until: [{ day: '2027-01-02', text: 'not there' }] }, '2026-12-29'), /exactly once/);
+});
+
+test('a written page links to the live pages about its own app or model, and only to those that are out', () => {
+  const pages = { '/status/github': 'GitHub', '/status/slack': 'Slack', '/status/canvas': 'Canvas', '/models/claude-opus-5': 'Claude Opus 5', '/models/claude-opus-5-5': 'Claude Opus 5.5', '/models/claude-opus-4-8': 'Claude Opus 4.8', '/models/provider/anthropic': 'anthropic' }, to = (r, p = pages) => dataLinks(r, { pages: p }).map((x) => x.path);
+  const app = { path: '/integrations/github', type: 'integration', app: { toolkit: 'github' } };
+  assert.deepEqual(to(app), ['/status/github']); assert.deepEqual(to(app, {}), [], 'taken back or hidden: no link');
+  assert.deepEqual(to({ path: '/routines/weekly-report', type: 'routine', connectors: ['slack', 'github'] }), [], 'it only uses them'); assert.deepEqual(to({ path: '/guides/chatgpt-canvas', type: 'guide' }), []);
+  assert.deepEqual(to({ path: '/vs/claude-opus-5-5-vs-opus-4-8', type: 'comparison' }).sort(), ['/models/claude-opus-4-8', '/models/claude-opus-5-5'], 'the longer name wins');
+  assert.deepEqual(to({ path: '/ai-plans/claude', type: 'plan-price' }), ['/models/provider/anthropic']); assert.equal(to({ path: '/guides/github-slack-reddit', type: 'guide' }).length, 2);
+  const words = new Set(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((x) => dataLinks({ path: `/integrations/github/${x}`, type: 'integration', kind: 'action' }, { pages, app: { toolkit: 'github' } })[0].words)); assert.ok(words.size > 1, 'not the same words everywhere');
+});
+test('the list of live pages comes from the wave sitemaps, and a site in trouble does not empty it', async () => {
+  const xml = (l) => l.map((p) => `<loc>https://dusk.bot${p}</loc>`).join(''), site = { '/sitemap.xml': xml(['/sitemaps/core.xml', '/sitemaps/wave-1.xml']), '/sitemaps/wave-1.xml': xml(['/status/acme', '/status/acme/2026-01', '/status/all', '/status/acme-vs-otter', '/status/nobody', '/models/m-1', '/models/provider/deep-seek']), '/models/data.json': JSON.stringify({ fields: ['slug', 'name'], models: [['m-1', 'M 1']] }) };
+  const fetchImpl = async (u) => { const b = site[new URL(u).pathname]; return new Response(b ?? '', { status: b === undefined ? 404 : 200 }); }, services = [{ id: 'acme', name: 'Acme' }];
+  assert.deepEqual(await look({ fetchImpl, services }), { '/models/m-1': 'M 1', '/models/provider/deep-seek': 'deep seek', '/status/acme': 'Acme' });
+  delete site['/sitemaps/wave-1.xml']; await assert.rejects(look({ fetchImpl, services }), /404/);
+  const was = Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`/status/s${i}`, 'S'])), less = (n) => Object.fromEntries(Object.entries(was).slice(n)); assert.equal(next(was, less(3)).gone.length, 3); assert.throws(() => next(was, less(30)), /keeping the old list/);
 });

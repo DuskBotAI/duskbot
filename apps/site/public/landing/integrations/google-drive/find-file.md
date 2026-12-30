@@ -65,6 +65,8 @@ workshop-press-certificate-copy.pdf: changed friday; viewing link
 two candidates to open for a validity review.
 ```
 
+see also: [when google drive last had trouble](https://dusk.bot/status/google-drive)
+
 ## what can go wrong
 
 - **choose a version by what is inside it.** a filename alone cannot tell you which contract is current or approved.

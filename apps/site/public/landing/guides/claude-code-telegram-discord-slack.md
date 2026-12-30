@@ -51,6 +51,8 @@ don't skip step 6. until you do, strangers who message the bot get a pairing cod
 
 **slack: not the old way.** anthropic retired the earlier claude code app for slack. team and enterprise plans have claude tag. on pro, max and ultra, anthropic points you to cloud sessions instead. [3]
 
+see also: [slack outages, day by day](https://dusk.bot/status/slack), [discord outages, day by day](https://dusk.bot/status/discord)
+
 ## why does the bot stop answering?
 
 - **the session closed.** messages arrive only while claude code is open with `--channels`. for all day, keep it in tmux on a machine that stays on. [1]

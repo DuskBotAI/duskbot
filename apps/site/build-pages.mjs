@@ -247,7 +247,7 @@ const NAV = [['/download', 'download'], ['/docs', 'docs'], ['/pricing', 'pricing
 const MENU = [...NAV, ['/changelog', "what's new"], ['/about', 'about'], ['/contact', 'contact']];
 const FOOT = [
   ['product', [['/download', 'download'], ['/pricing', 'pricing'], ['/changelog', "what's new"], [`${APP_URL}/`, 'sign in']]],
-  ['learn', [['/docs', 'docs'], ['/docs/getting-started', 'get started'], ['/docs/your-own-server', 'your own server'], ['/docs/faq', 'questions'], ['/status', 'ai status']]],
+  ['learn', [['/docs', 'docs'], ['/docs/getting-started', 'get started'], ['/docs/your-own-server', 'your own server'], ['/docs/faq', 'questions'], ['/status', 'ai status'], ['/status/all', 'every status']]],
   ['dusk bot', [['/about', 'about'], ['/facts', 'facts'], ['/contact', 'contact'], ['/brand', 'brand'], ['/security', 'security']]],
   ['legal', [['/terms', 'terms'], ['/privacy', 'privacy'], ['/cookies', 'cookies'], ['/refunds', 'refunds'], ['/acceptable-use', 'acceptable use'], ['/subprocessors', 'subprocessors'], ['/license', 'license']]],
 ];

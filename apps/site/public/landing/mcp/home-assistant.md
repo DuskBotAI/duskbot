@@ -157,7 +157,7 @@ already have home assistant link? enable **Remote access** under **Settings** �
 | oauth discovery fails behind a reverse proxy [1] [7] | home assistant may see a different hostname or protocol, or block an untrusted proxy. | under **Settings** → **System** → **Network**, match **Internet** to your external address. under **HTTP server**, turn on **Trust X-Forwarded-For** and add your proxy to **Trusted proxies**. verify the proxy forwards `X-Forwarded-Host` and `X-Forwarded-Proto` correctly. |
 | a non-admin gets `403` [1] [15] | the main url requires an admin by default. | select only **Device control**. disable **Require an administrator account** if you want other users to connect. |
 
-see also: [claude desktop mcp](https://dusk.bot/guides/claude-desktop-mcp-servers)
+see also: [claude desktop mcp](https://dusk.bot/guides/claude-desktop-mcp-servers), [when home assistant last had trouble](https://dusk.bot/status/home-assistant)
 
 ## when a plain integration is simpler
 

@@ -20,7 +20,7 @@ the connected account must belong to the destination channel. for a thread, link
 
 find the thread to answer with [search messages](https://dusk.bot/integrations/slack). for a nudge only to yourself, a [reminder](https://dusk.bot/integrations/slack/create-a-reminder) suits better.
 
-see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest), [openclaw on slack](https://dusk.bot/guides/openclaw-slack)
+see also: [slack channel digest](https://dusk.bot/routines/slack-channel-digest), [openclaw on slack](https://dusk.bot/guides/openclaw-slack), [slack outages, day by day](https://dusk.bot/status/slack)
 
 ## a routine to copy
 

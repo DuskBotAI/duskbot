@@ -212,6 +212,8 @@ rovo credits count separately. enriched calls typically use 1 to 10 credits. for
 | the ticket key matches but the summary belongs to another team [13] | two connected sites can use the same key. | paste the full jira ticket link or name the site. |
 | only a few tools appear [2] | v2 finds less common tools on demand. | ask for the action by name. gateways needing the full list can use `https://mcp.atlassian.com/v2/mcp?tools=all` |
 
+see also: [when jira last had trouble](https://dusk.bot/status/jira)
+
 ## when a plain integration is simpler
 
 writing a one-off sprint report? run your jira filter and keep only the columns you need. choose **•••** → **Export** → **Export Excel CSV (current fields)**. review the rows before sharing. [20]

@@ -156,7 +156,9 @@ test('the switches leave the older pages alone: /status/claude goes to its page 
     const port = 20000 + Math.floor(Math.random() * 20000), child = spawn(process.execPath, ['server.js', 'landing'], { cwd: new URL('..', import.meta.url), env: { ...process.env, PORT: String(port), MONGODB_URI: '', DUSK_STATUS: 'still', DUSK_STATUS_DIR: dir, ...env }, stdio: ['ignore', 'pipe', 'pipe'] }); t.after(() => child.kill());
     const get = (at) => fetch(`http://127.0.0.1:${port}${at}`, { redirect: 'manual' }).catch(() => null); await until(async () => (await get('/healthz'))?.ok);
     for (const [from, to] of [['/status/claude?ref=x', '/is-claude-down?ref=x'], ['/status/chatgpt', '/is-chatgpt-down']]) { const r = await get(from); assert.equal(r.status, 308, name); assert.equal(r.headers.get('location'), to); }
-    assert.equal((await get('/status/github')).status, want); assert.ok(!(await (await get('/status')).text()).includes('href="/status/all"'), 'no link to a page that is not there');
+    assert.equal((await get('/status/github')).status, want); const page = await (await get('/status')).text(), all = await get('/status/all'); assert.ok(!/<main[\s\S]*<\/main>/.exec(page)[0].includes('href="/status/all"'), 'no link to a page that is not there');
+    // the footer is in the built pages, so its link must lead somewhere: not now while stopped, to /status when switched off
+    assert.ok(page.includes('href="/status/all"')); if (name === 'off') { assert.equal(all.status, 302); assert.equal(all.headers.get('location'), '/status'); } else assert.equal(all.status, 503);
   }
 });
 test('the data folder is never taken from the shell that deploys', () => { assert.doesNotMatch(fs.readFileSync(new URL('../deploy.sh', import.meta.url), 'utf8'), /\$\{?DUSK_CATALOG_DIR/); });

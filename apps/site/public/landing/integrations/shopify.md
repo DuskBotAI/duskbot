@@ -37,6 +37,8 @@ on a new bot an email or a payment waits for your **Allow**. other sends go out,
 
 composio has no ready-made sign-in for Shopify. connecting it needs your own composio project key and an auth config of your own, added under **Settings**, **API keys**. on dusk cloud, ask us first.
 
+see also: [shopify outages, day by day](https://dusk.bot/status/shopify)
+
 ## connect Shopify
 
 1. open **Connected apps** in the sidebar.

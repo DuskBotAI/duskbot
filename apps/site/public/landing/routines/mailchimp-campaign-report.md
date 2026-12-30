@@ -37,7 +37,7 @@ write "unavailable" for a missing figure. use 0 only when the report gives 0. fl
 
 in dusk bot, use **connect apps** to [connect mailchimp](https://dusk.bot/integrations/mailchimp) through your own composio account. [2] give the bot read access to the campaign list and reports. [3] replace “winter glaze list” with your audience name.
 
-see also: [todoist](https://dusk.bot/integrations/todoist)
+see also: [todoist](https://dusk.bot/integrations/todoist), [mailchimp outages, day by day](https://dusk.bot/status/mailchimp)
 
 ## what comes back
 

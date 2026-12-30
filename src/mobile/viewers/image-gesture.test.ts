@@ -44,6 +44,9 @@ describe("picture viewer gestures", () => {
     expect(pageStep(-150, 0, 400)).toBe(1);
     expect(pageStep(40, 900, 400)).toBe(-1);
     expect(pageStep(-40, -100, 400)).toBe(0);
+    expect(pageStep(12, -501, 400)).toBe(0);
+    expect(pageStep(150, -900, 400)).toBe(0);
+    expect(pageStep(-150, 900, 400)).toBe(0);
     expect(dismisses(140, 0)).toBe(true);
     expect(dismisses(40, 1200)).toBe(true);
     expect(dismisses(40, -1200)).toBe(false);

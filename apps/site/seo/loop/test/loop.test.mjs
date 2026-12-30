@@ -21,7 +21,7 @@ import { addLesson, dueLook, judge, reverts, untouched, windows } from '../judge
 import { acceptRecord } from '../record.mjs';
 import { refreshFacts, verdictOf, withFacts, writeAndReview } from '../write.mjs';
 import { CodexDown, codexArgs, packet, readAnswer, writerFor } from '../writer.mjs';
-import { canDeploy, isLive, merge3, mergeFacts, mergeMain, olderThanLive, readLive, release, sample, Undo } from '../ship.mjs';
+import { asDeployed, canDeploy, isLive, merge3, mergeFacts, mergeMain, olderThanLive, putBack, readBuild, readLive, release, sample, Undo } from '../ship.mjs';
 
 const today = '2027-02-01', siteUrl = 'https://dusk.bot';
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'seo-loop-test-'));
@@ -465,6 +465,26 @@ test('a deploy whose first step lacks a package gets the one the repo names, and
   assert.deepEqual(await go(['zod']), { did: ['zod@4.6.7'], ok: true, linked: true });
   for (const name of ['unknown', 'loose']) { const out = await go([name]); assert.equal(out.ok, false); assert.deepEqual(out.did, []); assert.match(out.why, /Cannot find package/); }
   const again = await go(['zod', 'zod']); assert.equal(again.ok, false); assert.deepEqual(again.did, ['zod@4.6.7'], 'asked for once');
+});
+test('after an app release the guard compares what a deploy would send, and none of the release is committed', async () => {
+  const repo = temp(), site = path.join(repo, 'apps/site'), landing = path.join(site, 'public/landing'), git = (...a) => execFileSync('git', a, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const put = (f, v) => { fs.mkdirSync(path.dirname(path.join(repo, f)), { recursive: true }); fs.writeFileSync(path.join(repo, f), v); };
+  // the release step and the build, as small as they can be: the download page names the release, and is dated the day it came out
+  put('package.json', '{"type":"module"}'); put('apps/site/releases.json', '{"version":"0.2.50"}');
+  put('scripts/site-release-files.ts', "import fs from 'node:fs'; fs.writeFileSync('apps/site/releases.json', '{\"version\":\"0.2.51\"}'); fs.mkdirSync('apps/site/public/landing/releases/0.2.51', { recursive: true }); fs.writeFileSync('apps/site/public/landing/releases/0.2.51/SHA256SUMS', 'x');");
+  put('apps/site/build-pages.mjs', `import fs from 'node:fs'; const v = JSON.parse(fs.readFileSync('releases.json', 'utf8')).version, at = 'public/landing/', x = fs.existsSync('x.txt') ? fs.readFileSync('x.txt', 'utf8') : '2026-12-20';
+    fs.mkdirSync(at + 'sitemaps', { recursive: true }); fs.mkdirSync(at + 'releases', { recursive: true }); fs.writeFileSync(at + 'download.html', v);
+    fs.writeFileSync(at + 'sitemap.xml', '<loc>https://dusk.bot/sitemaps/core.xml</loc>'); fs.writeFileSync(at + 'releases/changelog.json', '{"releases":[{"version":"0.2.51"}]}'); fs.writeFileSync(at + '_redirects.json', '{}'); fs.writeFileSync(at + '_gone.json', '[]');
+    fs.writeFileSync(at + 'sitemaps/core.xml', [['/download', v === '0.2.51' ? '2026-12-30' : '2026-12-28'], ['/x', x]].map(([p, d]) => '<url><loc>https://dusk.bot' + p + '</loc><lastmod>' + d + '</lastmod></url>').join(''));`);
+  put('apps/site/seo/loop/ledger.json', '[]'); put('apps/site/seo/indexnow-sent.json', '{}');
+  execFileSync(process.execPath, ['build-pages.mjs'], { cwd: site }); git('init', '-q', '-b', 'main'); for (const [k, v] of [['user.name', 't'], ['user.email', 't@t.test'], ['core.hooksPath', '/dev/null']]) git('config', k, v); git('add', '-A'); git('commit', '-q', '-m', 'base');
+  const live = { version: '0.2.51', pages: new Map([['/download', '2026-12-30'], ['/x', '2026-12-20']]) };
+  assert.match(olderThanLive(readBuild(landing), live)[0], /newer than this build's: \/download$/, 'the committed build alone raises the false alarm');
+  await asDeployed({ repo }); assert.deepEqual(olderThanLive(readBuild(landing), live), []); assert.equal(fs.readFileSync(path.join(landing, 'download.html'), 'utf8'), '0.2.51');
+  assert.match(olderThanLive(readBuild(landing), { ...live, pages: new Map([...live.pages, ['/x', '2026-12-29']]) })[0], /\/x$/, 'a page that is really newer still stops it');
+  assert.match(olderThanLive(readBuild(landing), { ...live, version: '0.2.52' })[0], /changelog/); assert.match(olderThanLive(readBuild(landing), { ...live, pages: new Map([...live.pages, ['/lost', '']]) })[0], /\/lost$/);
+  put('apps/site/seo/loop/ledger.json', '[1]'); await putBack({ repo, keep: ['seo/loop/ledger.json', 'seo/indexnow-sent.json'] });
+  assert.equal(git('status', '--porcelain'), 'M apps/site/seo/loop/ledger.json', 'only the loop\'s own file is left to commit'); assert.equal(fs.readFileSync(path.join(repo, 'apps/site/releases.json'), 'utf8'), '{"version":"0.2.50"}');
 });
 test('a bad deploy is put back, and only a failed way back calls a person', async () => {
   const run = async (over) => { const did = []; const out = await release({ log: quiet, live: build(), build: () => build(), deploy: async () => { did.push('deploy'); }, undo: async () => { did.push('undo'); }, checks: async () => ['/a'], baseline: async () => [], ...over }); return { out, did }; };

@@ -126,6 +126,20 @@ export async function canDeploy({ repo = repoDir, run = sh } = {}) {
   }
 }
 
+// the copy as deploy.sh would send it: the newest signed release's files, and the pages built from them. an app release writes
+// those files where it is published and not in main, so a build without this step is older than a site that is right
+export async function asDeployed({ repo = repoDir, run = sh } = {}) {
+  await canDeploy({ repo, run });
+  await run(process.execPath, ['build-pages.mjs', repo], { cwd: path.join(repo, 'apps', 'site') });
+}
+// what that step and a deploy wrote is the release's to commit, not the loop's: the copy goes back to its last commit, except
+// for the files named here
+export async function putBack({ repo = repoDir, keep = [] } = {}) {
+  const git = gitIn(repo), kept = keep.map((f) => path.join(repo, 'apps', 'site', f)).map((f) => [f, fs.readFileSync(f)]);
+  await git('restore', '--source=HEAD', '--staged', '--worktree', '--', 'apps/site'); await git('clean', '-fdq', '--', 'apps/site');
+  for (const [f, text] of kept) fs.writeFileSync(f, text);
+}
+
 // ── never older than live ──
 const entries = (xml) => [...xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>(?:\s*<lastmod>([^<]+)<\/lastmod>)?/g)].map((m) => [new URL(m[1]).pathname.replace(/\/+$/, '') || '/', m[2] || '']);
 const locs = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);

@@ -26,9 +26,9 @@ const SP_STATE = { operational: 'up', degraded_performance: 'degraded', partial_
 function spIncident(i, host, planned = false) {
   const stage = String(i?.status || '').toLowerCase(), made = time(i?.created_at);
   if (!i || !made || !stage || !key(i.id) || !cut(i.name, MAX.title)) return null;
-  const raw = Array.isArray(i.incident_updates) ? i.incident_updates : [], near = raw.some((u) => Math.abs(time(u?.display_at) - time(u?.created_at)) < DAY),
-    // a word dated months before it was typed in, beside others that are not, is a slip of the pen
-    when = (u) => { const t = time(u?.display_at), typed = time(u?.created_at); return t && typed && near && typed - t > 60 * DAY ? typed : t || typed; }, first = (l) => { const t = l.map(when).filter(Boolean); return t.length ? Math.min(...t) : null; };
+  const raw = Array.isArray(i.incident_updates) ? i.incident_updates : [], early = (u) => time(u?.created_at) - time(u?.display_at) > 60 * DAY, slips = raw.filter((u) => time(u?.display_at) && time(u?.created_at) && early(u)).length * 2 < raw.length,
+    // a word dated months before it was typed in is a slip of the pen when most others are not
+    when = (u) => { const t = time(u?.display_at), typed = time(u?.created_at); return t && typed && slips && early(u) ? typed : t || typed; }, first = (l) => { const t = l.map(when).filter(Boolean); return t.length ? Math.min(...t) : null; };
   // planned work is announced long before: it begins with the work, or else at the hour that was announced. a notice that was written down
   // later, or brought over from another page, begins when the first word on its page says, not on the day it was typed in
   const began = time(i.started_at), said = first(raw), work = planned || (stage !== 'scheduled' && (time(i.scheduled_for) || WORK.has(stage)));
@@ -61,11 +61,11 @@ const statuspage = {
     if (!Array.isArray(d.incidents)) throw new FeedError('not an incident list');
     const incidents = tidy(d.incidents.map((i) => spIncident(i, s.h)));
     readable(d.incidents.length, incidents.length, 'the notices');
-    // statuspage lists the last 50, incident.io the last 25. they go by the day a notice was closed
-    // or last written to, not by when it began. since: what began from that day on is on it. never before the first one was typed in, so old
+    // statuspage lists the last 50, incident.io the last 25. sorted by the last
+    // word on a notice, a report written later aside (statuspage: by the closing, which is the same word), and not by when it began. since: what began from that day on is on it. never before the first one was typed in, so old
     // ones a company brings over do not count for the years between
-    const most = (l, pick) => { const t = l.map(pick).filter(Boolean); return t.length ? Math.min(...t) : 0; }, words = (i) => Math.max(0, ...(Array.isArray(i?.incident_updates) ? i.incident_updates : []).map((u) => time(u?.display_at) || time(u?.created_at) || 0));
-    const since = Math.max(most(d.incidents, (i) => time(i?.created_at)), most(d.incidents, (i) => time(i?.resolved_at) || words(i))) || undefined;
+    const most = (l, pick) => { const t = l.map(pick).filter(Boolean); return t.length ? Math.min(...t) : 0; }, words = (i) => Math.max(0, ...(Array.isArray(i?.incident_updates) ? i.incident_updates : []).filter((u) => u?.status !== 'postmortem').map((u) => time(u?.display_at) || time(u?.created_at) || 0));
+    const since = Math.max(most(d.incidents, (i) => time(i?.created_at)), most(d.incidents, (i) => time(i?.resolved_at) || words(i)), most(d.incidents, (i) => words(i) || time(i?.resolved_at))) || undefined;
     return { incidents, since, full: d.incidents.length < (/^[0-9A-Z]{26}$/.test(d.page?.id || '') ? 25 : 50) };
   },
 };

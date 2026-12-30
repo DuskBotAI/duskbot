@@ -418,3 +418,13 @@ test('a start is never later than the first word on the page', () => {
 test('the end is the hour the company gives, not a line added later', () => {
   const up = (status, t) => ({ status, body: LONG, display_at: t, created_at: t }), x = { id: 'n', name: 'Later line', impact: 'minor', status: 'resolved', created_at: '2026-08-28T08:33:00Z', resolved_at: '2026-08-28T08:55:00Z', incident_updates: [up('resolved', '2026-10-19T12:50:00Z'), up('monitoring', '2026-10-19T12:49:00Z'), up('resolved', '2026-08-28T08:55:00Z'), up('investigating', '2026-08-28T08:33:00Z')] }, i = oneNotice(JSON.stringify(x), 'x.test'); assert.deepEqual([i.at, i.end], [Date.parse(x.created_at), Date.parse(x.resolved_at)]); assert.deepEqual(begun(i), i);
 });
+test('an old notice that gets a line today does not make a cut off list reach back to it', () => {
+  const up = (status, h) => ({ status, body: LONG, display_at: at(h), created_at: at(h) }), id = (k) => `01ARZ3NDEKTSV4RRFFQ69G5${String(k).padStart(3, '0')}`, row = (k, h) => ({ id: id(k), name: `Trouble ${k}`, status: 'resolved', impact: 'minor', created_at: at(h), resolved_at: at(h - 1), incident_updates: [up('resolved', h - 1), up('investigating', h)] });
+  const rows = Array.from({ length: 24 }, (_, k) => row(k, 24 + k * 48)), old = row(24, 24 * 300); old.incident_updates.unshift(up('monitoring', 2)); const read = (l, page) => KINDS.statuspage.list(JSON.stringify({ page: { id: page }, incidents: l }), { h: 'x.test' }), io = read([old, ...rows], id(0)); assert.equal(io.full, false); assert.equal(io.since, Date.parse(at(24 + 23 * 48 - 1)), 'the last word on the oldest of the others');
+  // statuspage goes by the closing. a report that was written weeks after it moves nothing
+  const fifty = Array.from({ length: 50 }, (_, k) => ({ ...row(k, 24 + k * 48), id: `s${k}` })); fifty[49].incident_updates.unshift({ ...up('postmortem', 3) }); assert.equal(read(fifty, 'x').since, Date.parse(at(24 + 49 * 48 - 1)));
+});
+test('an outage of july that is written down today keeps its hours, also with a word of today beside them', () => {
+  const up = (status, t, made = '2026-12-29T05:00:00Z') => ({ status, body: LONG, display_at: t, created_at: made }), x = { id: 'n', name: 'Last summer', impact: 'major', status: 'resolved', created_at: '2026-12-29T05:00:00Z', resolved_at: '2026-07-14T12:00:00Z', incident_updates: [up('postmortem', '2026-12-29T05:01:00Z'), up('resolved', '2026-07-14T12:00:00Z'), up('identified', '2026-07-14T10:00:00Z'), up('investigating', '2026-07-14T09:00:00Z')] }, i = oneNotice(JSON.stringify(x), 'x.test');
+  assert.deepEqual([i.at, i.end], [Date.parse('2026-07-14T09:00:00Z'), Date.parse('2026-07-14T12:00:00Z')]); assert.deepEqual(begun(i), i);
+});

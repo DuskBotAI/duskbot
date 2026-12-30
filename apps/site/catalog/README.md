@@ -149,6 +149,8 @@ the site's environment and a deploy.
   a service without a fresh answer is left out of a wave until then.
   Two things stay as they are: a notice with a wrong date in the live data is only put right when the new data has it too, and when the new data's answer is the newer one, its
   line about a notice wins over the live one, dates included.
+  What the reader of notices takes as it is: planned work that turned into an outage and never says "in progress" begins at its end; a first word dated up to 60 days too early is
+  believed; an end that the company dates a year too early takes the start with it.
 - models: nothing to copy, the server reads the list itself.
 - mcp: `rsync -rlpt <data>/mcp/ contabo:/var/lib/dusk-catalog/mcp/`, both files together. What was seen on the server is in `changes.json`, which a build does not have.
 

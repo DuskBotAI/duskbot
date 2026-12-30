@@ -27,6 +27,8 @@ export function createPersonWaits(deps: PersonWaitsDeps) {
   const now = deps.now ?? Date.now;
   const resting = new Map<string, PersonWait>();
   const withCards = new Set<string>();
+  // Only approvals asked since this start: one an earlier run left open on disk has no turn waiting on it.
+  const liveApprovals = new Map<string, Set<string>>();
 
   const askerOf = (threadId: string, wait: Pick<PersonWait, "botId">): BotRecord | null => (wait.botId ? store.bot(wait.botId) : null) ?? store.botByThread(threadId);
 
@@ -36,11 +38,27 @@ export function createPersonWaits(deps: PersonWaitsDeps) {
     return wait && now() - wait.at < NEEDS_YOU_WINDOW_MS ? wait : undefined;
   };
 
+  function trackApproval(threadId: string, message: Message, asked: boolean): void {
+    const open = liveApprovals.get(threadId);
+    if (personWait(message)?.kind !== "approval") {
+      if (open?.delete(message.id) && !open.size) liveApprovals.delete(threadId);
+    } else if (asked) {
+      if (open) open.add(message.id);
+      else liveApprovals.set(threadId, new Set([message.id]));
+    }
+  }
+
+  const liveApproval = (threadId: string): PersonWait | undefined => {
+    const open = liveApprovals.get(threadId);
+    return open && openPersonWait(store.activePath(threadId).filter((row) => open.has(row.id)));
+  };
+
   function show(threadId: string, wait: PersonWait | undefined): void {
     const group = store.groupByThread(threadId);
     if (group) {
       const task = store.groupTaskByThread(group.id, threadId);
-      if (task && Boolean(task.activity) !== Boolean(wait)) store.patchGroupTask(group.id, threadId, { activity: wait ? "waiting-on-you" : null });
+      const waiting = Boolean(wait ?? liveApproval(threadId));
+      if (task && Boolean(task.activity) !== waiting) store.patchGroupTask(group.id, threadId, { activity: waiting ? "waiting-on-you" : null });
       return;
     }
     const bot = store.botByThread(threadId);
@@ -88,6 +106,7 @@ export function createPersonWaits(deps: PersonWaitsDeps) {
     if (change.type === "message" || change.type === "message.patch") {
       if (!CARD_ROWS.has(change.message.kind)) return;
       withCards.add(change.threadId);
+      trackApproval(change.threadId, change.message, change.type === "message");
       refresh(change.threadId);
       // A proposal applied at once (Full access) settles in the same tick it is added: only one left open asks.
       if (change.type === "message") setImmediate(() => announce(change.threadId, change.message.id));
@@ -95,6 +114,7 @@ export function createPersonWaits(deps: PersonWaitsDeps) {
       if (withCards.has(change.threadId)) refresh(change.threadId);
     } else if (change.type === "thread.deleted") {
       withCards.delete(change.threadId);
+      liveApprovals.delete(change.threadId);
       resting.delete(change.threadId);
     } else if (change.type === "bot") {
       for (const threadId of resting.keys()) {

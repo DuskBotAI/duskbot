@@ -5,6 +5,7 @@ import { CUSTOM_SECRET_TARGET } from "../../shared/credential-request.ts";
 import type { Notification } from "../../shared/notification.ts";
 import type { SecretRequestCardData } from "../../shared/wire.ts";
 import { DATA_DIR } from "../config.ts";
+import { memberRunThreadId } from "../room-member-runs.ts";
 import { Store, type BotRecord } from "../store.ts";
 import { createAskCards, type AskCardsDeps } from "./ask-cards.ts";
 import { createPersonWaits } from "./person-waits.ts";
@@ -125,6 +126,107 @@ describe("a conversation resting on the person", () => {
     expect(task()).toMatchObject({ activity: "waiting-on-you", busy: false });
     expect(store.bot(bot.id)?.busy).toBe(false);
     expect(store.taskByThread(bot.id, left)?.activity).toBe("idle");
+  });
+});
+
+describe("a room's running turn waiting on an approval", () => {
+  beforeEach(() => rmSync(DATA_DIR, { recursive: true, force: true }));
+
+  function room() {
+    const base = fixture();
+    const { store, bot } = base;
+    const group = store.createGroup("Launch", [bot.id]);
+    const asking = group.threadId;
+    const open = store.createGroupTask(group.id, "Another thread")!.threadId;
+    const activity = (threadId = asking) => store.groupTaskByThread(group.id, threadId)?.activity;
+    const from = { botId: bot.id, name: bot.name, color: bot.color };
+    const approval = (requestId: string, threadId = asking) => store.appendMessage(threadId, { role: "bot", kind: "options", from,
+      card: { title: "Approval needed", subtitle: "rm -r ./private-notes", options: [], requestId, requestType: "permission", tool: "Bash" } });
+    const settle = (message: ReturnType<typeof approval>, patch: Record<string, unknown>) => store.patchMessage(asking, message.id, { card: { ...message.card!, ...patch } });
+    return { ...base, group, asking, open, activity, from, approval, settle };
+  }
+
+  it("marks only the thread that asks while another is open and the bot works, and carries nothing of the card", () => {
+    const { store, bot, group, asking, open, activity, approval, settle } = room();
+    expect(store.group(group.id)?.threadId).toBe(open);
+    store.setActivity(bot.id, "working");
+    const asked = approval("a1");
+    expect(activity()).toBe("waiting-on-you");
+    expect(activity(open)).toBeUndefined();
+    expect(store.bot(bot.id)).toMatchObject({ activity: "working", busy: true });
+    expect(store.groupTasks(group.id).filter((task) => task.threadId === asking)).toHaveLength(1);
+    expect(JSON.stringify(store.groupTasks(group.id))).not.toContain("private-notes");
+    settle(asked, { answered: "allow" });
+    expect(activity()).toBeUndefined();
+  });
+
+  it("marks the conversation a member's own run asks in", () => {
+    const { bot, asking, open, activity, approval } = room();
+    approval("a1", memberRunThreadId(asking, bot.id));
+    expect(activity()).toBe("waiting-on-you");
+    expect(activity(open)).toBeUndefined();
+  });
+
+  it.each([
+    ["denied", { answered: "deny" }],
+    ["timed out", { answered: "deny", dismissed: true, expired: true }],
+    ["closed by a stop", { answered: "unavailable", dismissed: true }],
+  ])("clears once the approval was %s", (_name, settled) => {
+    const { activity, approval, settle } = room();
+    const asked = approval("a1");
+    expect(activity()).toBe("waiting-on-you");
+    settle(asked, settled);
+    expect(activity()).toBeUndefined();
+  });
+
+  it("keeps waiting until the last approval, and then on a card that outlives the turn", () => {
+    const { store, asking, activity, from, approval, settle } = room();
+    const first = approval("a1"), second = approval("a2");
+    settle(second, { answered: "allow" });
+    expect(activity()).toBe("waiting-on-you");
+    const secret = store.appendMessage(asking, { role: "bot", kind: "secret", text: "enter it", from, secret: { ...SECRET } });
+    settle(first, { answered: "allow" });
+    expect(activity()).toBe("waiting-on-you");
+    store.patchMessage(asking, secret.id, { secret: { ...SECRET, provided: true } });
+    expect(activity()).toBeUndefined();
+  });
+
+  it("does not rest on it: nothing in the inbox, no notification, and the turn's end is still news", async () => {
+    const { waits, sent, asking, approval } = room();
+    approval("a1");
+    await flush();
+    expect(waits.waiting()).toEqual([]);
+    expect(waits.atTurnEnd(asking, "Done.")).toBe(false);
+    expect(sent).toEqual([]);
+  });
+
+  it("keeps an archived thread archived, and a deleted one gone", () => {
+    const { store, group, asking, activity, approval, settle } = room();
+    store.patchGroupTask(group.id, asking, { archivedAt: 5 });
+    const asked = approval("a1");
+    expect(store.groupTaskByThread(group.id, asking)).toMatchObject({ archivedAt: 5, activity: "waiting-on-you" });
+    settle(asked, { answered: "allow" });
+    expect(store.groupTaskByThread(group.id, asking)?.archivedAt).toBe(5);
+    approval("a2");
+    store.deleteGroupTask(group.id, asking);
+    expect(activity()).toBeUndefined();
+    expect(store.groupTasks(group.id)).toHaveLength(1);
+  });
+
+  it("does not wait after a restart on an approval whose turn is gone, whatever is written next", () => {
+    const { asking, activity, approval, from } = room();
+    approval("a1");
+    const restarted = new Store(() => ({ instanceId: "claude", model: "claude-sonnet-5" }));
+    const group = restarted.groupByThread(asking)!;
+    const now = () => restarted.groupTaskByThread(group.id, asking)?.activity;
+    expect(activity()).toBe("waiting-on-you");
+    const waits = createPersonWaits({ store: restarted, notify: () => {}, threadsWithCards: () => [asking] });
+    waits.boot();
+    expect(now()).toBeUndefined();
+    const secret = restarted.appendMessage(asking, { role: "bot", kind: "secret", text: "enter it", from, secret: { ...SECRET } });
+    expect(now()).toBe("waiting-on-you");
+    restarted.patchMessage(asking, secret.id, { secret: { ...SECRET, provided: true } });
+    expect(now()).toBeUndefined();
   });
 });
 

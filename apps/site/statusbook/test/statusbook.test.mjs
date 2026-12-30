@@ -474,3 +474,10 @@ test('an open notice the company rates major is trouble, whatever it is called; 
   const i = (x) => ({ id: 'w', title: '[Scheduled] Emergency fix', at: NOW - H, end: null, impact: 'critical', stage: 'in progress', p: null, up: [[NOW - H, 'in progress', 'Work has begun.']], ...x });
   assert.equal(isWork(i({})), false); assert.equal(isWork(i({ impact: 'major' })), false); assert.equal(isWork(i({ impact: 'minor' })), true); assert.equal(isWork(i({ end: NOW, stage: 'finished' })), true); assert.equal(isWork(i({ m: 1 })), true, 'the company\'s own calendar of planned work');
 });
+
+test('the health answer says by itself when released pages cannot tell, once the start is over', async () => {
+  let t = NOW; const set = new Set(['/status/acme', '/status/calm']), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), f = createFamily({ dataDir: dir, registry: REG, now: () => t, log: quiet, state: (p) => (set.has(p) ? 'released' : 'stock'), released: { paths: () => [...set], mark: 1 }, budget: { tick: 1e6 }, fetch: net(good()) });
+  await f.start({ poll: true }); for (const id of ['acme', 'calm', 'big']) await f.book.check(id, { list: true }); assert.deepEqual(f.late(), { pages: 2, late: [], oldest: { id: f.late().oldest.id, times: 0 } }); assert.equal(f.health().ok, true); assert.match(f.health().note, /0 of 2 released pages cannot tell/);
+  t += 13 * MIN; assert.deepEqual(f.late().late, ['acme']); assert.equal(f.late().oldest.times, 2.2); assert.equal(f.health().ok, true, 'a restart has some minutes to catch up'); assert.match(f.health().note, /3 feeds, 1 without a fresh answer, 1 of 2 released pages cannot tell/);
+  t += 20 * MIN; assert.equal(f.health().ok, false); assert.match(f.health().note, /the oldest answer is 5\.5 times its pace old \(acme\)/); await f.book.check('acme'); assert.equal(f.health().ok, true); await f.stop();
+});

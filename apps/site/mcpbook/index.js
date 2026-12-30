@@ -14,7 +14,9 @@ const writeJson = (file, data) => { const tmp = `${file}.${process.pid}.new`; fs
 // is a written page of the site there today? a queued one is not, and gets its links the day it is
 const written = (p) => fs.existsSync(new URL(`../public/landing${p}/index.html`, import.meta.url));
 
-export function createFamily({ dataDir, asset, log = console, now = Date.now, fetchImpl = fetch, probeImpl = probe, hasPage = written, gap = 12_000 }) {
+export function createFamily({ dataDir, asset, log = console, now = Date.now, fetchImpl = fetch, probeImpl = probe, hasPage = written, gap = 12_000, state = () => 'stock' }) {
+  // the rules (12 servers for a topic, 5 for a maker, kept up) are for what may go out. what is out stays while its servers are there
+  const out = (p) => state(p) === 'released', taken = (slug) => Object.values(changes.news).some((x) => x.gone && x.slug === slug);
   const files = { css: asset('mcpbook.css'), js: asset('mcpbook.js'), finder: asset('finder.js') }, arts = load('bots'), guides = load('guides'), changesFile = path.join(dataDir, 'changes.json');
   // changes: what we saw since the data was built. heard: address -> [answers, wants, why, status, day, times it failed in a row]
   let store = null, R = null, find = null, changes = { v: 1, seen: null, heard: {}, news: {}, fresh: 0 }, note = 'no data yet', timer = null, turn = 0, dirty = false, saved = 0, stopped = true, readAt = 0, stamp = null;
@@ -61,9 +63,9 @@ export function createFamily({ dataDir, asset, log = console, now = Date.now, fe
   function route(p, query) {
     if (p === BASE) return R.front(query);
     const [a, b, more] = p.slice(BASE.length + 1).split('/'); if (more !== undefined) return null;
-    if (a === 'topic') { const k = b ? store.topics.indexOf(b) : -1; return k >= 0 && R.bigTopic(k) ? R.topic(k) : null; }
-    if (a === 'by') { const i = store.makerAt.get(b); return i !== undefined && R.bigMaker(store.makersList[i]) ? R.by(i) : null; }
-    if (b !== undefined) return null; const i = store.by.get(a); if (i === undefined || Object.values(changes.news).some((x) => x.gone && x.slug === a)) return null; return R.server(i);
+    if (a === 'topic') { const k = b ? store.topics.indexOf(b) : -1; return k >= 0 && (R.bigTopic(k) || (out(p) && R.topicN[k])) ? R.topic(k) : null; }
+    if (a === 'by') { const i = store.makerAt.get(b); return i !== undefined && (R.bigMaker(store.makersList[i]) || (out(p) && store.mine[i].length)) ? R.by(i) : null; }
+    if (b !== undefined) return null; const i = store.by.get(a); if (i === undefined || taken(a)) return null; return R.server(i);
   }
   function decode(s) { try { return Object.fromEntries(new URLSearchParams(Buffer.from(s, 'base64url').toString('utf8').slice(0, 300))); } catch { return {}; } }
 
@@ -73,14 +75,18 @@ export function createFamily({ dataDir, asset, log = console, now = Date.now, fe
     stop() { stopped = true; clearTimeout(timer); save(true); store?.close(); },
     health: () => ({ ok: Boolean(store) && now() - Date.parse(store.day) < 60 * 864e5, updatedAt: store ? Date.parse(store.seen) : null, note }),
     owns: (p) => p === BASE || (p.startsWith(`${BASE}/`) && p.length < 200 && /^\/mcp\/servers\/[a-z0-9/-]+$/.test(p) && !p.endsWith('/') && !p.startsWith(`${BASE}/find/`)),
-    render(p, { query = {} } = {}) { return ready() ? route(p, query) : null; },
+    render(p, { query = {} } = {}) {
+      if (!ready()) return null; const page = route(p, query); if (page || !out(p)) return page;
+      // it is out and has nothing to show. one that the registry took down may be harmful, so its lines to paste must not stay: to its topic, for now
+      const i = store.by.get(p.slice(BASE.length + 1)), k = i === undefined ? -1 : store.rows[i][4].find((x) => R.bigTopic(x)) ?? -1; return { redirect: k >= 0 ? `${BASE}/topic/${store.topics[k]}` : BASE, temporary: true };
+    },
     // score: expected search visits a month (rules.js, worth). a page we wrote a guide for is left to the guide
     *list() {
       if (!ready()) return; const day = store.day, gone = new Set(Object.values(changes.news).filter((x) => x.gone).map((x) => x.slug)), on = (d) => (d && d <= day ? d : day);
       yield { path: BASE, score: 40, family: 'mcp', updatedAt: day, group: 'front' };
-      for (let k = 0; k < store.topics.length; k++) if (R.bigTopic(k)) yield { path: `${BASE}/topic/${store.topics[k]}`, score: +(3 + Math.log10(R.topicN[k]) * 2).toFixed(2), family: 'mcp', updatedAt: day, group: 'topic' };
-      for (let i = 0; i < store.makersList.length; i++) { const m = store.makersList[i]; if (R.bigMaker(m)) yield { path: `${BASE}/by/${m.id}`, score: +(m.series ? 0.05 : Math.min(3, 0.1 + store.mine[i].slice(0, 5).reduce((n, x) => n + store.rows[x][7], 0) / 6)).toFixed(3), family: 'mcp', updatedAt: day, group: 'maker' }; }
-      for (const r of store.rows) if (!(r[13] && hasPage(r[13])) && !(r[5] & BIT.retired) && !gone.has(r[0])) yield { path: `${BASE}/${r[0]}`, score: r[7], family: 'mcp', updatedAt: on(r[8]), group: 'server' };
+      for (let k = 0; k < store.topics.length; k++) if (R.bigTopic(k) || (R.topicN[k] && out(`${BASE}/topic/${store.topics[k]}`))) yield { path: `${BASE}/topic/${store.topics[k]}`, score: +(3 + Math.log10(R.topicN[k]) * 2).toFixed(2), family: 'mcp', updatedAt: day, group: 'topic' };
+      for (let i = 0; i < store.makersList.length; i++) { const m = store.makersList[i]; if (R.bigMaker(m) || (store.mine[i].length && out(`${BASE}/by/${m.id}`))) yield { path: `${BASE}/by/${m.id}`, score: +(m.series ? 0.05 : Math.min(3, 0.1 + store.mine[i].slice(0, 5).reduce((n, x) => n + store.rows[x][7], 0) / 6)).toFixed(3), family: 'mcp', updatedAt: day, group: 'maker' }; }
+      for (const r of store.rows) if (!(r[13] && hasPage(r[13])) && (!(r[5] & BIT.retired) || out(`${BASE}/${r[0]}`)) && !gone.has(r[0])) yield { path: `${BASE}/${r[0]}`, score: r[7], family: 'mcp', updatedAt: on(r[8]), group: 'server' };
     },
     files(p) {
       if (!p.startsWith(`${BASE}/`) || !ready()) return null;

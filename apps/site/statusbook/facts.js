@@ -19,8 +19,9 @@ const TROUBLE = new Set(['investigating', 'cause found', 'watching the fix']);
 const LOUD = new Set(['major', 'critical']);
 export const isWork = (i) => Boolean(i.m) || (!(i.end === null && LOUD.has(i.impact)) && !i.up.some((u) => TROUBLE.has(u[1])) && !TROUBLE.has(i.stage) && (i.stage === 'finished' || i.stage === 'in progress' || i.up.some((u) => u[1] === 'planned' || u[1] === 'in progress') || /^\s*\[scheduled\]/i.test(i.title)));
 // the open notice to lead with: one the company itself rates major or critical, the newest first. some stay open for weeks, and those are no news:
-// it began in the last three days and moved in the last one
-export const loudest = (open, now) => open.filter((i) => i.end === null && LOUD.has(i.impact) && now - i.at < 3 * DAY && now - (i.up[0]?.[0] || i.at) < DAY).sort((a, b) => b.at - a.at)[0] || null;
+// it began in the last three days, not later than now, and moved in the last one. one whose every word is of planned work is no news either
+const ONLY_WORK = new Set(['planned', 'in progress', 'checking']), workOnly = (i) => { const said = [i.stage, ...i.up.map((u) => u[1])].filter(Boolean); return said.length > 0 && said.every((w) => ONLY_WORK.has(w)); };
+export const loudest = (open, now) => open.filter((i) => i.end === null && LOUD.has(i.impact) && !workOnly(i) && i.at <= now + 5 * MIN && now - i.at < 3 * DAY && now - (i.up[0]?.[0] || i.at) < DAY).sort((a, b) => b.at - a.at)[0] || null;
 // when such a notice last moved: opened, got a word or was closed. null when there is none
 export const loudAt = (list, now) => { const t = list.filter((i) => LOUD.has(i.impact)).slice(0, 40).flatMap((i) => [i.at, i.up[0]?.[0] || 0, i.unsure ? 0 : i.end || 0]).filter((x) => x && x <= now); return t.length ? Math.max(...t) : null; };
 export function noticesOf(s, d) {

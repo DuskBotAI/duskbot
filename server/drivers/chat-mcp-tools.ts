@@ -1,6 +1,6 @@
 // Per-turn MCP transport for the Chat Completions runtime: approval is the caller's, and only
 // registered, schema-validated calls arrive here.
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { lstat, mkdir, readdir, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ValidateFunction } from "ajv";
@@ -18,6 +18,8 @@ import { isReadOnlyAgentTool } from "../agent-tool-policy.ts";
 import { looksLikeLookup, readsByHint, toolHint } from "../mcp-tool-hints.ts";
 import { classifySql } from "../data/tools.ts";
 import { mcpReceiptDigest, mcpReceiptSource } from "../mcp-receipt-source.ts";
+import { connectorReceiptSource, type ConnectorReceiptSource } from "../connector-receipt-source.ts";
+import { serviceSlugForCandidates } from "../connector-verdict.ts";
 import { bridgedCallTarget, unbridgedServer, USE_TOOL } from "./agents-bridge.ts";
 import { fullInputSchema } from "./agents-catalog.ts";
 import { outOfBounds } from "./agents-schema.ts";
@@ -84,7 +86,7 @@ export interface ChatToolSession {
 
 /** `box`: the paths it writes (and the bot whose folder it may use) where the bot box is on. */
 type Server = { command: string; args: string[]; env: Record<string, string>; box?: { rw: string[]; botId?: string } };
-type RegisteredTool = { client: McpPeer; server: string; launch: string; source: string; accounts?: Record<string, string>; builtInBrowser: boolean; agents: boolean; hostShell: boolean; computer: boolean; hostComputer: boolean; name: string; schema: ValidateFunction; searched: boolean; parallel: boolean; destructive: boolean };
+type RegisteredTool = { client: McpPeer; server: string; launch: string; source: string; accounts?: Record<string, string>; connectorIdentity?: { receipt: ConnectorReceiptSource; nonce: string }; builtInBrowser: boolean; agents: boolean; hostShell: boolean; computer: boolean; hostComputer: boolean; name: string; schema: ValidateFunction; searched: boolean; parallel: boolean; destructive: boolean };
 function chatToolName(server: string, tool: string): string {
   return `${server}_${tool}`.toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 64) || "mcp_tool";
 }
@@ -511,8 +513,22 @@ function agentOperation(server: string, source: string, name: string, args: Json
   return { server, source, name, args, repeatable, ...(name === "vm_exec" ? { command: true } : {}) };
 }
 
+export interface ConnectorOperationIdentity { receipt: ConnectorReceiptSource; nonce: string }
+
+/** The receipt scope of one connected-apps operation: the installation backend plus the account each called app
+ * resolves to. An app whose account is not known now is never one known to be unchanged, so its scope mixes the
+ * mount's nonce and no receipt from another mount can speak for it. */
+export function connectorOperationScope(source: string, identity: ConnectorOperationIdentity, name: string, calls: ReadonlyArray<{ slug: string }>): string {
+  const known = Object.keys(identity.receipt.accounts);
+  const apps = calls.map(({ slug }) => serviceSlugForCandidates(slug, known));
+  const unsure = apps.some((app) => !app) || (name === "COMPOSIO_MANAGE_CONNECTIONS" && !calls.length);
+  return mcpReceiptDigest([source, identity.receipt.backend,
+    unsure ? identity.nonce : apps.map((app) => identity.receipt.accounts[app!] ?? identity.nonce)]);
+}
+
 function connectorOperation(tool: RegisteredTool, input: Json): ChatToolOperation {
-  const { server, source, accounts } = tool;
+  const { server, accounts, connectorIdentity } = tool;
+  let { source } = tool;
   const app = appToolCall(tool.name, input);
   const name = app ? "COMPOSIO_MULTI_EXECUTE_TOOL" : tool.name;
   const params = app?.frame(0).params;
@@ -520,6 +536,7 @@ function connectorOperation(tool: RegisteredTool, input: Json): ChatToolOperatio
   const picked = withChosenAccounts(name, given, accounts!);
   const args = object(picked) ? picked : given;
   const calls = connectorCallsIn(name, args);
+  if (connectorIdentity) source = connectorOperationScope(source, connectorIdentity, name, calls);
   const repeatable = calls.length ? calls.every(({ slug }) => looksLikeLookup(slug)) : name !== "COMPOSIO_MANAGE_CONNECTIONS";
   return { server, source, name, args, repeatable };
 }
@@ -706,11 +723,12 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       const connector = (descriptor === integrations?.composio || descriptor === integrations?.composioOwn)
         && descriptor.command === process.execPath && descriptor.args[0] === SPAWNED_PROXIES.connectors;
       const accounts = connector ? parseConnectorAccountsEnv(descriptor.env[CONNECTOR_ACCOUNTS_ENV]) : undefined;
+      const connectorIdentity = connector ? { receipt: connectorReceiptSource(descriptor) ?? { backend: "unknown", accounts: {} }, nonce: randomUUID() } : undefined;
       const custom = index >= builtIns ? integrations?.custom?.[name] : undefined;
       const source = custom ? mcpReceiptSource(custom) ?? mcpReceiptDigest(custom)
         : connector ? mcpReceiptDigest(["connector", name, name === OWN_APPS_SERVER ? integrations?.connectorOwner : undefined])
         : client instanceof InProcessMcpClient ? "harness" : mcpReceiptDigest(descriptor);
-      const origin: ToolOrigin = { client, server: name, launch, source, accounts, builtInBrowser: descriptor === integrations?.browser, agents: descriptor === agentsServer,
+      const origin: ToolOrigin = { client, server: name, launch, source, accounts, connectorIdentity, builtInBrowser: descriptor === integrations?.browser, agents: descriptor === agentsServer,
         hostShell: descriptor === integrations?.shell, computer: descriptor === integrations?.localComputer,
         hostComputer: descriptor === integrations?.localComputer && integrations?.localComputer?.scope === "local-computer", searched: searchable.has(name) };
       return { origin, tools };

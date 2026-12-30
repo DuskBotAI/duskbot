@@ -128,6 +128,8 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
   // every request of the poller waits here for its turn, the long lists too. the build tool, away from the server, does not
   async function turn(p) { if (!paced) return; const t = clock(), at = Math.max(t, free, p.at); free = at + B.gap; p.at = at + p.gap; if (at > t) await new Promise((r) => { setTimeout(r, at - t); }); }
   function refused(p, wait) {
+    // the others that were out when it said so say the same: it rests already, and only a longer wait it asks for counts
+    if (p.until > clock()) { p.until = Math.max(p.until, clock() + Math.min(B.longestPause, wait)); return; }
     p.strikes = Math.min(p.strikes + 1, 7); p.calm = 0; p.gap = Math.min(60_000, Math.max(2000, p.gap * 2)); p.until = clock() + Math.min(B.longestPause, Math.max(wait, B.pause * 2 ** (p.strikes - 1)));
     log.warn(`statusbook: ${p.key} asked us to slow down; nothing for ${Math.round((p.until - clock()) / 1000)} s, then one every ${p.gap / 1000} s`);
   }
@@ -229,7 +231,9 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
     const p = providerOf(id); if (p.minute !== minute) { p.minute = minute; p.wants = 0; } if (p.wants >= B.wantsAMinute) return false;
     p.wants++; m.next = 1; return true;
   }
-  const waitFor = (id) => { const m = meta.get(id), e = every(id); return (m.fails ? Math.min(B.longest, Math.max(e * 2 ** Math.min(m.fails, 6), m.retry)) : e) * (0.92 + Math.random() * 0.16); };
+  // an answer that did not come is asked for again after a quarter of its time, then half, then its time, and then less and less. some pages only take too long
+  // when nobody asked for a while, and an answer may get twice its time old before its page has nothing to say
+  const waitFor = (id) => { const m = meta.get(id), e = every(id); return (m.fails ? Math.min(B.longest, Math.max(e * 2 ** (Math.min(m.fails, 9) - 3), m.retry)) : e) * (0.92 + Math.random() * 0.16); };
   function tick() {
     if (stopped) return;
     save();
@@ -258,7 +262,7 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
   // everybody who rents from this provider is left alone for a while
   function rest(key, ms, why) { for (const id of ids) { const p = providerOf(id); if (p.key !== key) continue; if (p.until < clock() + ms / 2) log.warn(`statusbook: ${key} is left alone for ${Math.round(ms / MIN)} minutes: ${why}`); p.until = Math.max(p.until, clock() + ms); p.strikes = Math.max(1, p.strikes); p.gap = Math.max(2000, p.gap); return; } }
   return {
-    take, miss, takeIn, rest, every, limitOf, providerOf: (id) => providerOf(id).key, want, load, check, get, put, save, merge, meta, reader, load_: () => ({ ...load_, sources: ids.length }), usual, slowed: () => [...providers.values()].filter((p) => p.strikes).map((p) => p.key),
+    take, miss, takeIn, rest, every, limitOf, providerOf: (id) => providerOf(id).key, want, load, check, get, put, save, merge, meta, reader, load_: () => ({ ...load_, sources: ids.length }), usual, restsFor: (id) => Math.max(0, providerOf(id).until - clock()), slowed: () => [...providers.values()].filter((p) => p.strikes).map((p) => p.key),
     get since() { return since; }, get movedAt() { return movedAt; },
     start() {
       // a restart goes on where it was: what is late goes out one by one, the most looked for first

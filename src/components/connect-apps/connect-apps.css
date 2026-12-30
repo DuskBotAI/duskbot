@@ -1186,3 +1186,30 @@ html[data-mobile-glass] .dusk-mobile .ca-scrim[data-native-bar] .ca-kit-input,
 html[data-mobile-glass] .dusk-mobile .ca-scrim[data-native-bar] .ca-alias input {
   font-size: 16px;
 }
+/* Android draws its own page bar over the window, and the page under it at phone size */
+.dusk-mobile .ca-scrim[data-android-bar] :is(.ca-bar, .ca-close, .ca-title) { display: none; }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-pane { padding: 8px 16px calc(max(var(--m-safe-bottom, 0px), 16px) + 24px); font-size: 15px; line-height: 20px; }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-home { margin-top: 0; }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-head { display: flex; min-height: 48px; margin-bottom: 4px; }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-detail-name { font-size: 20px; line-height: 28px; }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-detail-desc { font-size: 15px; }
+.dusk-mobile .ca-scrim[data-android-bar] :is(.ca-card, .ca-connect, .ca-notice) { border-radius: 16px; background: var(--color-menu); }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-connect { padding: 16px; }
+.dusk-mobile .ca-scrim[data-android-bar] :is(.ca-connect-title, .ca-connect-note, .ca-notice, .ca-card-row) { line-height: 20px; }
+.dusk-mobile .ca-scrim[data-android-bar] :is(.ca-connect-status, .ca-fine, .ca-facts, .ca-group-label, .ca-card-row small) { font-size: 14px; line-height: 20px; }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-card-row { min-height: 52px; padding-inline: 16px; }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-connect-row { align-self: stretch; }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-primary { height: 48px; padding-inline: 24px; font-size: 16px; font-weight: 500; }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-connect-row > .ca-primary { flex: 1 1 100%; }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-pill { height: 40px; padding-inline: 16px; border-radius: 9999px; font-size: 14px; line-height: 20px; }
+.dusk-mobile .ca-scrim[data-android-bar] :is(.ca-other-toggle, .ca-connect-alt) { min-height: 48px; font-size: 15px; line-height: 20px; }
+.dusk-mobile .ca-scrim[data-android-bar] :is(.ca-field, .ca-templates) { height: 48px; }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-chip { height: 40px; padding-inline: 16px; font-size: 14px; }
+.dusk-mobile .ca-scrim[data-android-bar] :is(.ca-field input, .ca-abilities-search, .ca-guide-action input, .ca-kit-field > input, .ca-kit-input, .ca-alias input) { font-size: 16px; }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-abilities [data-ability-group] { grid-template-columns: 1fr; }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-abilities [data-ability] > span { white-space: normal; }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-card-row.ca-abilities-foot { font-size: 14px; }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-card-row.ca-abilities-foot > .ca-link { min-height: 48px; }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-abilities-search { height: 44px; }
+.dusk-mobile .ca-scrim[data-android-bar] .ca-detail-header [data-service-tile-bare] { width: 56px !important; background-color: var(--color-menu); }
+html[data-scheme="dark"] .dusk-mobile .ca-scrim[data-android-bar] .ca-detail-header [data-service-tile-bare] { background-color: #ececee; }

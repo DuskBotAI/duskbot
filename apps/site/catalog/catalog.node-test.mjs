@@ -8,7 +8,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { createCatalog } from './index.js';
 import { covers, isCatalog, FAMILIES } from './config.js';
-import { quiet as led } from './host.js';
+import { freshConnections, quiet as led } from './host.js';
 import { ReleaseLost, readState, releaseFile, writeState, watchState } from './state.js';
 import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave, laterWave, restore, silence, mayGo, main as releaseMain } from './release.mjs';
 import { decide, fell, reasonsToStop, toInspect, addDays, perDay, weakKinds } from './rules.mjs';
@@ -437,4 +437,11 @@ test('a whole day: each batch may go one step lower than the one before, and a w
   const dir = folder(t, 400); seedWave(dir, 200, addDays(today, -40)); const scores = { ...pace, families: { fake: { on: true } } }, at = async (day, floors) => { const state = new State(path.join(dir, 'private'), { today: day, caps: { inspect: 300 }, log: quiet }), out = await run(asFake(dir, { today: day, state, gsc: console_(dir), fetchImpl: engine([]), pace: { ...scores, batch: { ...pace.batch, floors } } })); return { n: Object.keys(readState(dir).pages).length, had: state.read('batches.json', {}).fake, out }; };
   const none = await at(today, [1e9, 0]); assert.equal(none.n, 200, 'nothing is worth that much'); assert.deepEqual(none.had, { n: 1, day: today });
   assert.equal((await at(addDays(today, 3), [1e9, 0])).n, 200); const next = await at(addDays(today, 7), [1e9, 0]); assert.ok(next.n >= 250); assert.equal(next.had.n, 2);
+});
+
+test('what node keeps for every address it ever asked is let go, and a question that is still out gets its answer', async (t) => {
+  let late; const server = http.createServer((q, r) => { if (q.url === '/late') late = r; else r.end('ok'); }); await new Promise((r) => { server.listen(0, '127.0.0.1', r); }); t.after(() => { server.closeAllConnections(); server.close(); }); const base = `http://127.0.0.1:${server.address().port}`, POOL = Symbol.for('undici.globalDispatcher.1');
+  assert.equal(await (await fetch(base)).text(), 'ok'); const old = globalThis[POOL], out = fetch(`${base}/late`).then((r) => r.text()); while (!late) await new Promise((r) => { setTimeout(r, 5); });
+  freshConnections(); assert.notEqual(globalThis[POOL], old); assert.equal(globalThis[POOL].constructor, old.constructor); assert.equal(await (await fetch(base)).text(), 'ok', 'the next question goes over the new one'); late.end('in time'); assert.equal(await out, 'in time'); for (let i = 0; i < 100 && !old.closed; i++) await new Promise((r) => { setTimeout(r, 10); }); assert.equal(old.closed, true);
+  assert.match(fs.readFileSync(new URL('./worker.js', import.meta.url), 'utf8'), /if \(poll\) setInterval\(freshConnections, 5 \* 60_000\)\.unref\(\)/);
 });

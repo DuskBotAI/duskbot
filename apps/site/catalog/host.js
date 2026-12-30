@@ -27,6 +27,12 @@ export function quiet(html, isReleased, most = LIMITS.neighbours) {
   });
 }
 
+// node keeps a pool of connections for every address it ever asked, some 23 kb each, and never lets one go. a family that asks thousands of companies filled its
+// thread with them until it ran out of memory (30 december 2026). so the pools are thrown away now and then: what is still out finishes on the old ones, which
+// then close. the symbol is how undici itself shares its dispatcher; where it is not there, nothing happens
+const POOL = Symbol.for('undici.globalDispatcher.1');
+export function freshConnections() { const old = globalThis[POOL]; if (typeof old?.close !== 'function') return; globalThis[POOL] = new old.constructor(); Promise.resolve(old.close()).catch(() => {}); }
+
 export async function createHost({ id, dir, root, siteUrl, siteData = null, log = console, now = Date.now, families = FAMILIES }) {
   const def = families[id], entry = new URL(def.module, import.meta.url), home = path.dirname(fileURLToPath(entry));
   const { createFamily } = await import(entry.href);

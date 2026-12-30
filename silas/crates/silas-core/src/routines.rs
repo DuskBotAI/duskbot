@@ -2978,7 +2978,7 @@ mod tests {
             store
                 .lock()?
                 .query_row("SELECT version FROM schema_version", [], |row| row.get(0))?;
-        assert_eq!(version, 10);
+        assert_eq!(version, 11);
         assert!(store.routines_list()?.iter().all(|routine| !routine.triggers.any()));
         let routines = store.routines_list()?;
         assert_eq!(routines.len(), 4);

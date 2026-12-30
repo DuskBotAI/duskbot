@@ -5,7 +5,7 @@ use silas_core::model::Autonomy;
 
 use super::*;
 use crate::{
-    agent::{tests::{history, Answer as Approval, Host, Late}, with_connector_tool, StepStatus, DECLINED_OUTPUT, INTERRUPTED_OUTPUT},
+    agent::{tests::{history, passed, Answer as Approval, Host, Late}, with_connector_tool, StepStatus, DECLINED_OUTPUT, INTERRUPTED_OUTPUT},
     tools::{ToolCall, ToolSpec},
     ConnectedTask, NoInbox,
 };
@@ -384,5 +384,23 @@ esac
             .unwrap();
         let printed = String::from_utf8_lossy(&ran.stdout);
         assert!(ran.status.success() && printed.contains("1 passed"), "{printed}");
+    }
+}
+
+#[tokio::test]
+async fn a_plan_bot_that_never_looked_at_its_change_is_told_to_check() {
+    for provider in BOTH {
+        let (host, approver) = (Host::that_checks(), Approval::new(true));
+        let ran = Turn::new(json!([call("delete_file", "old")]), &host, &approver).run(provider).await;
+        let outcome = ran.outcome.unwrap();
+        assert_eq!(outcome.text.matches("This is from Silas").count(), 1, "{provider:?}: {}", outcome.text);
+        assert_eq!(outcome.check, Some(Default::default()), "{provider:?}");
+
+        let host = Host::that_checks();
+        let report = json!({"name": "report_check", "arguments": serde_json::from_str::<Value>(&passed("Not listed")).unwrap()});
+        let ran = Turn::new(json!([call("delete_file", "old"), call("lookup", "old"), report]), &host, &approver).run(provider).await;
+        let outcome = ran.outcome.unwrap();
+        assert!(!outcome.text.contains("This is from Silas"), "{provider:?}: {}", outcome.text);
+        assert_eq!(outcome.check.unwrap().items[0].proof, "Not listed", "{provider:?}");
     }
 }

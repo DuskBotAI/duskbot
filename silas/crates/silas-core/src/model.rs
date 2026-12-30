@@ -68,6 +68,9 @@ pub struct Bot {
     pub autonomy: Autonomy,
     #[serde(default)]
     pub shelf: Shelf,
+    /// The bot may finish a change without looking at the result.
+    #[serde(default)]
+    pub skips_checks: bool,
 }
 
 /// Where the sidebar lists a bot.
@@ -176,6 +179,32 @@ pub struct Message {
     /// The earlier message this one answers.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reply_to: Option<Quote>,
+    /// How the bot checked its work, for a reply that changed something.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub check: Option<Check>,
+}
+
+/// What a bot looked at before it called a task done. Without items, it changed something and never checked.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Check {
+    pub items: Vec<CheckItem>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CheckItem {
+    pub what: String,
+    pub result: CheckResult,
+    /// What the bot saw, or why it could not look.
+    #[serde(default)]
+    pub proof: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CheckResult {
+    Passed,
+    Failed,
+    CantCheck,
 }
 
 /// The start of an earlier message, kept with the reply so it survives that message.

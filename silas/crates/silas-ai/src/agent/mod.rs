@@ -1,4 +1,5 @@
 //! The multi-step agent turn: model, tool calls, approvals, results, model again.
+mod check;
 mod plan;
 mod wire;
 #[cfg(test)]
@@ -9,7 +10,7 @@ use std::collections::HashMap;
 use anyhow::{bail, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use silas_core::model::{Autonomy, BotConnection, Message, Provider};
+use silas_core::model::{Autonomy, BotConnection, Check, Message, Provider};
 
 use crate::{
     engine::{self, ReplyRequest},
@@ -19,6 +20,8 @@ use crate::{
     subscription,
     tools::{needs_approval, Approver, Risk, ToolCall, ToolHost, ToolOutput, ToolSpec},
 };
+pub use check::CHECK_TOOL;
+use check::Work;
 use wire::{Conversation, ModelCall, ToolResult};
 
 pub const DEFAULT_MAX_STEPS: usize = 60;
@@ -45,6 +48,8 @@ pub struct AgentRequest {
     /// Used when an OpenAI bot has no model of its own.
     pub openai_default_model: String,
     pub autonomy: Autonomy,
+    /// The bot looks at what it changed, and reports it, before it ends the turn.
+    pub checks_work: bool,
     /// The most model requests in one turn, counted again from each message picked up; a turn still asking for tools at the limit ends with a note.
     pub max_steps: usize,
 }
@@ -58,6 +63,7 @@ impl Default for AgentRequest {
             session_key: None,
             openai_default_model: String::new(),
             autonomy: Autonomy::default(),
+            checks_work: false,
             max_steps: DEFAULT_MAX_STEPS,
         }
     }
@@ -120,6 +126,8 @@ pub struct AgentOutcome {
     pub text: String,
     pub steps: Vec<ToolStep>,
     pub connected_task: Option<ConnectedTask>,
+    /// Without items when the turn changed something that was never checked; `None` when nothing needed it.
+    pub check: Option<Check>,
 }
 
 /// Runs one bot turn. API and Ollama connections get native tool calling, subscription connections
@@ -131,15 +139,21 @@ pub async fn run(
     inbox: &dyn Inbox,
     mut on_event: impl FnMut(AgentEvent) + Send,
 ) -> Result<AgentOutcome> {
-    let AgentRequest { connection, instructions, history, session_key, openai_default_model, autonomy, max_steps } = req;
+    let AgentRequest { connection, instructions, history, session_key, openai_default_model, autonomy, checks_work, max_steps } = req;
     if !subscription::has_tools(connection.provider) {
         let request = ReplyRequest { connection, instructions, history, session_key, openai_default_model };
         let reply = engine::reply(request, |delta| on_event(AgentEvent::Delta(delta.to_owned()))).await?;
-        return Ok(AgentOutcome { text: reply.text, steps: Vec::new(), connected_task: reply.connected_task });
+        return Ok(AgentOutcome { text: reply.text, connected_task: reply.connected_task, ..AgentOutcome::default() });
     }
-    let specs = with_connector_tool(host.specs());
+    let mut specs = with_connector_tool(host.specs());
     let browser = drives_browser(&specs);
     let instructions = format!("{}\n\n{}", instructions.trim(), if browser { BROWSER_NOTE } else { DEVICE_NOTE });
+    let instructions = if checks_work {
+        specs.push(check::spec());
+        format!("{instructions}\n\n{}", check::INSTRUCTIONS)
+    } else {
+        instructions
+    };
     let model = connection.effective_model(&openai_default_model).clone();
     if connection.provider.is_plan() {
         let policy = Policy::new(autonomy, max_steps, specs);
@@ -195,13 +209,15 @@ struct Policy {
     specs: Vec<ToolSpec>,
     builtin_connector: bool,
     browser: bool,
+    checks_work: bool,
 }
 
 impl Policy {
     fn new(autonomy: Autonomy, max_steps: usize, specs: Vec<ToolSpec>) -> Self {
         let browser = drives_browser(&specs);
         let builtin_connector = specs.iter().any(|spec| *spec == connector_spec(browser));
-        Self { autonomy, max_steps: max_steps.max(1), specs, builtin_connector, browser }
+        let checks_work = specs.iter().any(|spec| spec.name == CHECK_TOOL);
+        Self { autonomy, max_steps: max_steps.max(1), specs, builtin_connector, browser, checks_work }
     }
 }
 
@@ -231,11 +247,12 @@ struct Calls<'a> {
     steps: Vec<ToolStep>,
     failed: HashMap<String, String>,
     connected_task: Option<ConnectedTask>,
+    work: Work,
 }
 
 impl<'a> Calls<'a> {
     fn new(policy: Policy, host: &'a dyn ToolHost, approver: &'a dyn Approver, inbox: &'a dyn Inbox) -> Self {
-        Self { policy, host, approver, inbox, steps: Vec::new(), failed: HashMap::new(), connected_task: None }
+        Self { policy, host, approver, inbox, steps: Vec::new(), failed: HashMap::new(), connected_task: None, work: Work::default() }
     }
 
     /// Runs the call at `position` in the model's step, or says why it did not run.
@@ -246,17 +263,41 @@ impl<'a> Calls<'a> {
             interrupted(call, transcript)
         } else if position >= MAX_CALLS_PER_STEP {
             skipped(call, format!("Skipped: at most {MAX_CALLS_PER_STEP} tool calls run in one step."), transcript)
+        } else if self.policy.checks_work && call.name == CHECK_TOOL {
+            self.report_check(call, transcript)
         } else if let Some(earlier) = self.failed.get(&key) {
             repeated(call, earlier, transcript)
         } else {
             let ran = run_call(call, &self.policy, self.host, self.approver, self.inbox, transcript, &mut self.connected_task, &mut images).await;
             let step = &ran.0;
-            if step.status == StepStatus::Failed && !self.host.may_retry(&ToolCall { id: step.id.clone(), name: step.name.clone(), arguments: step.arguments.clone() }) {
-                self.failed.insert(key, step.output.clone());
+            let made = ToolCall { id: step.id.clone(), name: step.name.clone(), arguments: step.arguments.clone() };
+            match step.status {
+                StepStatus::Failed if !self.host.may_retry(&made) => {
+                    self.failed.insert(key, step.output.clone());
+                }
+                StepStatus::Done => self.work.note(self.host.effect(&made)),
+                _ => {}
             }
             ran
         };
         ToolResult { images, ..self.record(ran) }
+    }
+
+    fn report_check<F: FnMut(AgentEvent)>(&mut self, call: &ModelCall, transcript: &mut Transcript<'_, F>) -> (ToolStep, bool) {
+        let call = ToolCall { id: call.id.clone(), name: call.name.clone(), arguments: arguments_of(call) };
+        started(transcript, &call);
+        let output = self.work.report(&call.arguments);
+        finished(transcript, call, StepStatus::Done, output)
+    }
+
+    /// What to tell a model that ends its turn with a change it never checked.
+    fn check_reminder(&mut self) -> Option<&'static str> {
+        (self.policy.checks_work && self.work.needs_reminder()).then_some(check::REMINDER)
+    }
+
+    /// The reply was complete before the reminder to check it, so an error since then must not lose it.
+    fn already_answered<F: FnMut(AgentEvent)>(&self, transcript: &Transcript<'_, F>) -> bool {
+        self.work.reminded() && !transcript.text.trim().is_empty()
     }
 
     fn record(&mut self, (step, ok): (ToolStep, bool)) -> ToolResult {
@@ -271,6 +312,7 @@ impl<'a> Calls<'a> {
 
     /// Reports the messages the model reads next and keeps the connection the text so far asked for.
     fn pick_up<F: FnMut(AgentEvent)>(&mut self, transcript: &mut Transcript<'_, F>, messages: Vec<Message>) {
+        self.work.new_message();
         let mut said = std::mem::take(&mut transcript.text);
         let marker = connector_request(&mut said).filter(|task| self.offered(task));
         self.connected_task = self.connected_task.take().or(marker);
@@ -291,7 +333,8 @@ impl<'a> Calls<'a> {
         if text.trim().is_empty() && self.steps.is_empty() && connected_task.is_none() {
             bail!("The provider returned an empty reply.");
         }
-        Ok(AgentOutcome { text: text.trim().to_owned(), steps: self.steps, connected_task })
+        let check = if self.policy.checks_work { self.work.finish() } else { None };
+        Ok(AgentOutcome { text: text.trim().to_owned(), steps: self.steps, connected_task, check })
     }
 }
 
@@ -313,7 +356,7 @@ async fn drive<F: FnMut(AgentEvent) + Send>(
         conversation.shorten_old_results();
         let separate = !transcript.text.is_empty();
         let mut begun = false;
-        let turn = conversation
+        let answered = conversation
             .step(&mut |delta: &str| {
                 if separate && !begun {
                     transcript.push("\n\n");
@@ -321,13 +364,23 @@ async fn drive<F: FnMut(AgentEvent) + Send>(
                 begun = true;
                 transcript.push(delta);
             })
-            .await?;
-        if turn.calls.is_empty() {
-            let messages = inbox.take();
-            if messages.is_empty() {
+            .await;
+        let turn = match answered {
+            Err(error) if calls.already_answered(&transcript) => {
+                eprintln!("The bot's check ended early: {error:#}");
                 break;
             }
+            answered => answered?,
+        };
+        if turn.calls.is_empty() {
+            let messages = inbox.take();
             conversation.record(&turn, &[]);
+            if messages.is_empty() {
+                let reminder = if step < max_steps { calls.check_reminder() } else { None };
+                let Some(reminder) = reminder else { break };
+                conversation.add_messages(&[Message { role: "user".into(), text: reminder.into(), ..Message::default() }]);
+                continue;
+            }
             conversation.add_messages(&messages);
             calls.pick_up(&mut transcript, messages);
             step = 0;

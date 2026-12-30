@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { api } from "../lib/api";
   import { app } from "../lib/state.svelte";
   import type { Bot, Skill } from "../lib/types";
   import Icon from "./Icon.svelte";
@@ -16,7 +17,13 @@
     void app.loadSkills(id);
   });
 
+  let playbooks = $state<Skill[]>([]);
+  $effect(() => {
+    api.playbooksList().then((list) => (playbooks = list), () => {});
+  });
+
   const skills = $derived(app.skills[bot.id]);
+  const builtIn = $derived(playbooks.filter((playbook) => !skills?.some((skill) => skill.slug === playbook.slug)));
   const autonomous = $derived(app.usesTools(bot.connection.provider));
 </script>
 
@@ -35,23 +42,39 @@
   {:else if skills.length === 0}
     <EmptyHint icon="spark" title="No skills yet">Write one for a task you repeat, like a weekly report or a cover letter checklist.</EmptyHint>
   {/if}
-  {#each skills ?? [] as skill (skill.slug)}
-    <button class="skill" onclick={() => (editing = { ...skill })}>
-      <span class="s-icon"><Icon name="spark" size={14} /></span>
-      <span class="s-text">
-        <span class="s-name">{skill.name || skill.slug}</span>
-        {#if skill.description}<span class="s-desc">{skill.description}</span>{/if}
-      </span>
-      <Icon name="chevron-right" size={14} />
-    </button>
-  {/each}
+  {#each skills ?? [] as skill (skill.slug)}{@render entry(skill, skill.slug)}{/each}
 </div>
+
+{#if autonomous && skills && builtIn.length}
+  <h4>Built into Silas</h4>
+  <p class="note">{bot.name} picks one of these when it fits the task. Open one to change it: your version is saved for {bot.name} and replaces it.</p>
+  <div class="skills">
+    {#each builtIn as playbook (playbook.slug)}{@render entry(playbook, "")}{/each}
+  </div>
+{/if}
+
+{#snippet entry(skill: Skill, slug: string)}
+  <button class="skill" onclick={() => (editing = { ...skill, slug })}>
+    <span class="s-icon"><Icon name="spark" size={14} /></span>
+    <span class="s-text">
+      <span class="s-name">{skill.name || skill.slug}</span>
+      {#if skill.description}<span class="s-desc">{skill.description}</span>{/if}
+    </span>
+    <Icon name="chevron-right" size={14} />
+  </button>
+{/snippet}
 
 {#if editing}
   <SkillEditor {bot} skill={editing} onClose={() => (editing = null)} />
 {/if}
 
 <style>
+  h4 {
+    margin: 10px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
   .skills {
     display: flex;
     flex-direction: column;

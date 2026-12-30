@@ -153,6 +153,8 @@ export const api = {
   /** An empty `previousSlug` saves a new skill; otherwise the skill keeps that slug and file. */
   skillSave: (botId: string, skill: Skill, previousSlug: string) =>
     invoke<Skill>("skill_save", { botId, skill, previousSlug }),
+  /** The skills Silas brings for every bot; a bot's own skill of the same name replaces one. */
+  playbooksList: () => invoke<Skill[]>("playbooks_list"),
   skillDelete: (botId: string, slug: string) => invoke<boolean>("skill_delete", { botId, slug }),
 
   providersStatus: () => invoke<ProviderStatus[]>("providers_status"),

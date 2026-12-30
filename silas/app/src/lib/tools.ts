@@ -89,6 +89,8 @@ export function toolCopy(name: string, args: Args): ToolCopy {
         done: skill ? `Read the skill ${quoted(skill)}` : "Read a skill",
       };
     }
+    case "report_check":
+      return { icon: "check", ask: "Check its work", running: "Checking its work", done: "Checked its work" };
     case "list_chats":
       return { icon: "chat", ask: "Look at the list of your chats", running: "Listing your chats", done: "Listed your chats" };
     case "read_library_file": {

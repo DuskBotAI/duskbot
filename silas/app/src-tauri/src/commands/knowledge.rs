@@ -66,6 +66,12 @@ pub async fn skills_list(shared: State<'_, Shared>, bot_id: String) -> Res<Vec<S
     skills::list(&state.data_dir, &bot_id).map_err(text)
 }
 
+/// The skills Silas brings for every bot that can load them.
+#[tauri::command]
+pub async fn playbooks_list() -> Res<Vec<Skill>> {
+    Ok(crate::playbooks::all())
+}
+
 /// A non-empty `previous_slug` keeps that skill's file, so renaming a skill never leaves a copy.
 #[tauri::command]
 pub async fn skill_save(shared: State<'_, Shared>, bot_id: String, skill: Skill, previous_slug: String) -> Res<Skill> {

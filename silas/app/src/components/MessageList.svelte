@@ -20,6 +20,7 @@
   import ToolActivity from "./ToolActivity.svelte";
   import FindBar from "./FindBar.svelte";
   import QuoteBlock from "./QuoteBlock.svelte";
+  import CheckRow from "./CheckRow.svelte";
   import HandoffRow from "./HandoffRow.svelte";
   import { isRoomRow, ROOM_TOOLS } from "../lib/rooms.svelte";
   import TypingRow from "./TypingRow.svelte";
@@ -304,6 +305,7 @@
             {#each message.attachments as file (file.id)}<AttachmentChip {file} />{/each}
           </div>
         {/if}
+        {#if message.check}<CheckRow check={message.check} />{/if}
         <div class="tools">{@render replyButton(message)}{@render readButton(message)}</div>
       </div>
     </div>

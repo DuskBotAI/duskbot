@@ -4,7 +4,8 @@ use async_trait::async_trait;
 use serde_json::json;
 
 use super::*;
-use crate::http::mock;
+use crate::{http::mock, tools::Effect};
+use silas_core::model::CheckResult;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Proto {
@@ -161,11 +162,16 @@ pub(super) struct Host {
     calls: Mutex<Vec<ToolCall>>,
     output: String,
     browser: bool,
+    checks: bool,
 }
 
 impl Host {
     pub(super) fn new() -> Self {
-        Self { calls: Mutex::new(Vec::new()), output: String::new(), browser: false }
+        Self { calls: Mutex::new(Vec::new()), output: String::new(), browser: false, checks: false }
+    }
+
+    pub(super) fn that_checks() -> Self {
+        Self { checks: true, ..Self::new() }
     }
 
     fn with_browser() -> Self {
@@ -188,11 +194,21 @@ impl ToolHost for Host {
         if self.browser {
             specs.push(ToolSpec { name: BROWSER_OPEN.into(), description: "Opens a page.".into(), parameters, risk: Risk::Safe });
         }
+        if self.checks {
+            specs.push(check::spec());
+        }
         specs
     }
 
     fn always_asks(&self, call: &ToolCall) -> bool {
         call.arguments["q"] == "online"
+    }
+
+    fn effect(&self, call: &ToolCall) -> Effect {
+        match call.name.as_str() {
+            "delete_file" => Effect::Changes("files".into()),
+            _ => Effect::Shows("files".into()),
+        }
     }
 
     async fn call(&self, call: &ToolCall) -> Result<String> {
@@ -860,4 +876,76 @@ async fn a_failed_call_runs_again_when_its_host_says_it_may_work_now() {
     let ran = run_with_inbox(Proto::OpenAi, turns, Autonomy::RunAlone, 12, &Busy(Mutex::new(0)), &Answer::new(true), &NoInbox).await;
     let statuses: Vec<_> = ran.outcome.unwrap().steps.iter().map(|step| step.status).collect();
     assert_eq!(statuses, [StepStatus::Failed, StepStatus::Done]);
+}
+
+pub(super) fn passed(proof: &str) -> String {
+    json!({"checks": [{"what": "The file is gone", "result": "passed", "proof": proof}]}).to_string()
+}
+
+#[tokio::test]
+async fn a_bot_that_never_looked_at_its_change_is_told_to_check_before_the_turn_ends() {
+    for proto in ALL {
+        let host = Host::that_checks();
+        let approver = Answer::new(true);
+        let turns = vec![
+            model_turn(proto, "", &[call("c1", "delete_file", r#"{"q":"a.txt"}"#)]),
+            model_turn(proto, "Deleted it.", &[]),
+            model_turn(proto, "", &[call("c2", "report_check", &passed("It said so"))]),
+            model_turn(proto, "", &[call("c3", "lookup", r#"{"q":"a.txt"}"#)]),
+            model_turn(proto, "", &[call("c4", "report_check", &passed("It said so"))]),
+            model_turn(proto, "It is really gone.", &[]),
+        ];
+        let ran = run_with(proto, turns, Autonomy::AskEveryTime, 12, &host, &approver).await;
+        let outcome = ran.outcome.unwrap_or_else(|error| panic!("{proto:?}: {error}"));
+        assert_eq!(outcome.text, "Deleted it.\n\nIt is really gone.", "{proto:?}");
+        assert_eq!(ran.deltas, outcome.text, "{proto:?}");
+        assert!(!ran.requests[1].contains("This is from Silas") && ran.requests[2].contains("This is from Silas"), "{proto:?}");
+        assert!(ran.requests[3].contains("Not recorded: you have not looked"), "{proto:?}");
+        assert_eq!(approver.asked(), ["delete_file", "lookup"], "a report never waits for approval");
+        let check = outcome.check.unwrap();
+        assert_eq!((check.items[0].result, check.items[0].proof.as_str()), (CheckResult::Passed, "It said so"), "{proto:?}");
+    }
+}
+
+#[tokio::test]
+async fn a_checked_change_and_a_turn_without_changes_end_without_a_reminder() {
+    for proto in ALL {
+        let host = Host::that_checks();
+        let turns = vec![
+            model_turn(proto, "", &[call("c1", "delete_file", r#"{"q":"a"}"#), call("c2", "lookup", r#"{"q":"a"}"#), call("c3", "report_check", &passed("Not listed"))]),
+            model_turn(proto, "Gone.", &[]),
+        ];
+        let ran = run_with(proto, turns, Autonomy::RunAlone, 12, &host, &Answer::new(true)).await;
+        assert_eq!(ran.requests.len(), 2, "{proto:?}");
+        assert_eq!(ran.outcome.unwrap().check.unwrap().items.len(), 1, "{proto:?}");
+
+        let host = Host::that_checks();
+        let turns = vec![model_turn(proto, "", &[call("c1", "lookup", r#"{"q":"a"}"#)]), model_turn(proto, "Here it is.", &[])];
+        let ran = run_with(proto, turns, Autonomy::RunAlone, 12, &host, &Answer::new(true)).await;
+        assert_eq!(ran.outcome.unwrap().check, None, "{proto:?}");
+    }
+}
+
+#[tokio::test]
+async fn a_reminder_the_bot_ignores_or_cannot_answer_keeps_its_reply_marked_as_unchecked() {
+    for proto in ALL {
+        for last in [model_turn(proto, "All good.", &[]), (400, "application/json".to_owned(), br#"{"error":{"message":"out of credit"}}"#.to_vec())] {
+            let broke = last.0 != 200;
+            let host = Host::that_checks();
+            let turns = vec![model_turn(proto, "", &[call("c1", "delete_file", r#"{"q":"a"}"#)]), model_turn(proto, "Deleted it.", &[]), last];
+            let ran = run_with(proto, turns, Autonomy::RunAlone, 12, &host, &Answer::new(true)).await;
+            let outcome = ran.outcome.unwrap_or_else(|error| panic!("{proto:?}: {error}"));
+            assert_eq!(outcome.text, if broke { "Deleted it." } else { "Deleted it.\n\nAll good." }, "{proto:?}");
+            assert_eq!(outcome.check, Some(Check::default()), "{proto:?}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_declined_change_and_a_bot_that_skips_checks_get_no_reminder() {
+    for (host, approve) in [(Host::that_checks(), false), (Host::new(), true)] {
+        let turns = vec![model_turn(Proto::Anthropic, "", &[call("c1", "delete_file", r#"{"q":"a"}"#)]), model_turn(Proto::Anthropic, "Done.", &[])];
+        let ran = run_with(Proto::Anthropic, turns, Autonomy::AskForRisky, 12, &host, &Answer::new(approve)).await;
+        assert_eq!(ran.outcome.unwrap().check, None);
+    }
 }

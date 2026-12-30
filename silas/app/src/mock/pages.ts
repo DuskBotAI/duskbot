@@ -45,7 +45,7 @@ const earlier = new Map<string, PageBlock[]>([["page-jobs", structuredClone(jobs
 const attachment = (page: Page) => ({ id: `att-${page.id}`, name: page.title, path: page.id, mime: "application/x-silas-page", size: 0, preview: null }) as unknown as Message["attachments"][number];
 
 export function addPageCards(chats: Chat[]) {
-  const last = chats.find((c) => c.id === "chat-rivet-1")?.messages.at(-1);
+  const last = chats.find((c) => c.id === "chat-rivet-1")?.messages[1];
   if (last) last.attachments = [attachment(pages[0])];
 }
 

@@ -384,6 +384,22 @@ New code goes in new files you own.
   the bot that is replied to answers unless the message mentions another.
 - `Bot::shelf` is where the sidebar lists a bot: listed, pinned or hidden. Hiding stops nothing.
 
+# Checking work
+
+- `ToolHost::effect` says what a tool call did: it changed a place (files, pages, a sheet, the browser), showed one, or
+  neither. `app/checks` decides that for the app's own tools and for connectors.
+- `silas-ai::agent::check`: a bot that changed something is asked to look at the result and call `report_check`. A report is
+  refused while a changed place has not been read since, unless the bot says that it can't be checked. A bot that ends its
+  turn without a report is reminded once for each message of the person, and then the reply is kept as it is.
+- The report is kept with the message (`Message::check`, store v11) and drawn by `CheckRow.svelte`. No items means that the
+  bot changed something and never looked. `Bot::skips_checks` turns all of this off; check-ins never use it.
+- The proof is the bot's own account of what it saw. Silas enforces that it looked, not that it is right.
+
+# Playbooks
+
+- `app/playbooks`: skills that come with Silas, offered to every bot that can load skills. A bot's own skill of the same
+  name replaces one, which is what saving a changed copy from the Skills tab does.
+
 # Check-ins
 
 - `silas-core::check_ins`: the settings, when the next check is due, the last checks and the suggestions with their answers

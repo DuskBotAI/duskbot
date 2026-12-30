@@ -65,6 +65,7 @@ function bot(name: string, title: string, provider: ProviderId, model: string, e
     connection: { provider, model, workspaceActions: true, baseUrl: "" },
     autonomy: "ask_for_risky",
     shelf: "listed",
+    skipsChecks: false,
     ...extra,
   };
 }
@@ -105,7 +106,21 @@ const chats: Chat[] = [
   },
   { id: "chat-nova-2", title: "Reading list triage", botId: "bot-nova", isGroup: false, memberIds: [], messages: [msg("user", "Sort my reading list by effort.", minutes(60 * 26)), msg("assistant", "Done — three quick reads first, two long ones for the weekend.", minutes(60 * 26 - 1))] },
   { id: "chat-quill-1", title: "Cover letter polish", botId: "bot-quill", isGroup: false, memberIds: [], messages: [msg("user", "Tighten this opening line please.", minutes(180)), msg("assistant", "Try: *“I build calm software for noisy problems.”* It leads with what you do, not who you are.", minutes(179))] },
-  { id: "chat-rivet-1", title: "Applications this week", botId: "bot-rivet", isGroup: false, memberIds: [], messages: [msg("user", "Which roles should I prioritise?", minutes(60 * 30)), msg("assistant", "The two staff roles with referrals. The rest can wait until Thursday.", minutes(60 * 30 - 2))] },
+  { id: "chat-rivet-1", title: "Applications this week", botId: "bot-rivet", isGroup: false, memberIds: [], messages: [msg("user", "Which roles should I prioritise?", minutes(60 * 30)), msg("assistant", "The two staff roles with referrals. The rest can wait until Thursday.", minutes(60 * 30 - 2)),
+    msg("user", "I applied to the Acme one today. Add it to my tracker.", minutes(48)),
+    { ...msg("assistant", "Added. **Acme, Staff Platform Engineer** is in row 24 of your tracker with today’s date and the status Applied.", minutes(47)), check: { items: [
+      { what: "Acme is in the tracker once", result: "passed", proof: "Read the sheet again: one row for Acme, row 24." },
+      { what: "The values are in the right columns", result: "passed", proof: "Company Acme, role Staff Platform Engineer, date 2026-12-30, status Applied." },
+      { what: "The other rows are unchanged", result: "passed", proof: "Rows 2 to 23 match what I read before." },
+    ] } },
+    msg("user", "Fill in the Globex form too, but don’t send it.", minutes(30)),
+    { ...msg("assistant", "The form is filled in and waiting for you. One thing needs you: the resume upload **didn’t keep the file**, so please attach it before you press Submit.", minutes(28)), check: { items: [
+      { what: "Name, email and phone match your resume", result: "passed", proof: "All three read the same on the page and in the resume." },
+      { what: "The resume is attached", result: "failed", proof: "The page still says “No file chosen” after two tries." },
+      { what: "The salary question", result: "cant_check", proof: "I left it empty because I don’t know what you want to answer." },
+    ] } },
+    msg("user", "And turn off the alerts on that job board.", minutes(12)),
+    { ...msg("assistant", "I clicked Turn off alerts.", minutes(11)), check: { items: [] } }] },
   { id: "chat-tally-1", title: "October budget", botId: "bot-tally", isGroup: false, memberIds: [], messages: [] },
   { id: "chat-echo-1", title: "Monday plan", botId: "bot-echo", isGroup: false, memberIds: [], messages: [msg("user", "Plan tomorrow around two meetings at 10 and 3.", minutes(60 * 50)), msg("assistant", "Deep work 8–10, admin after lunch, gym at 5.", minutes(60 * 50 - 1))] },
   {
@@ -488,6 +503,14 @@ const memory: MemoryNote[] = [
   note("bot-nova", "Reading list", "Keeps a reading list in reading-list.md; likes long reads saved for weekends.", 60 * 24 * 9),
   note("bot-rivet", "Target roles", "Staff or senior platform roles, remote or Toronto. No crypto companies.", 60 * 24 * 4),
 ];
+
+const playbooks: Skill[] = Object.entries(
+  import.meta.glob<string>("../../src-tauri/src/playbooks/*.md", { query: "?raw", import: "default", eager: true }),
+).map(([path, text]) => {
+  const [, head, body] = text.split(/^---$/m);
+  const field = (name: string) => head.match(new RegExp(`^${name}: (.*)$`, "m"))?.[1] ?? "";
+  return { slug: path.split("/").at(-1)!.replace(".md", ""), name: field("name"), description: field("description"), body: body.trim() };
+});
 
 const skills = new Map<string, Skill[]>([
   [
@@ -1024,6 +1047,8 @@ mockIPC(
       }
       case "skills_list":
         return skills.get(args.botId) ?? [];
+      case "playbooks_list":
+        return playbooks;
       case "skill_save": {
         const list = (skills.get(args.botId) ?? []).filter((s) => s.slug !== args.previousSlug);
         const saved: Skill = { ...args.skill, slug: args.previousSlug || slugify(args.skill.name) };

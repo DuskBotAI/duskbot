@@ -10,6 +10,7 @@
   import BotAvatar from "./BotAvatar.svelte";
   import Icon, { type IconName } from "./Icon.svelte";
   import MemoryTab from "./MemoryTab.svelte";
+  import CheckWork from "./CheckWork.svelte";
   import RunCommands from "./RunCommands.svelte";
   import UseApps from "./UseApps.svelte";
   import SkillsTab from "./SkillsTab.svelte";
@@ -409,6 +410,7 @@
         {#if autonomyNote}
           <p class="note" class:ok-text={autonomyNote.ok} class:warn-text={!autonomyNote.ok}>{autonomyNote.text}</p>
         {/if}
+        <CheckWork {bot} />
         <RunCommands {bot} />
         <UseApps {bot} />
         <AllowRules {bot} />

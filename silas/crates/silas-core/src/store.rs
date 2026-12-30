@@ -16,7 +16,7 @@ use crate::sealed::DataKey;
 
 pub const DB_FILE: &str = "silas.db";
 
-const STORE_VERSION: i64 = 10;
+const STORE_VERSION: i64 = 11;
 
 const KEY_OPENAI_DEFAULT_MODEL: &str = "openai_default_model";
 const KEY_JOB_FOLDER: &str = "job_folder";
@@ -139,6 +139,11 @@ ALTER TABLE messages ADD COLUMN reply_to TEXT;
 ALTER TABLE bots ADD COLUMN shelf TEXT NOT NULL DEFAULT '\"listed\"';
 ";
 
+const UPGRADE_TO_V11: &str = "
+ALTER TABLE messages ADD COLUMN work_check TEXT;
+ALTER TABLE bots ADD COLUMN skips_checks INTEGER NOT NULL DEFAULT 0;
+";
+
 /// The workspace database. One connection behind a mutex, so a `Store` can be shared
 /// between threads (`Arc<Store>`).
 pub struct Store {
@@ -230,8 +235,8 @@ impl Store {
         insert_message(&transaction, chat_id, message)?;
         let inserted = transaction.last_insert_rowid();
         transaction.execute(
-            "INSERT INTO messages (chat_id, id, role, kind, text, at, attachments, reply_to)
-             SELECT chat_id, id, role, kind, text, at, attachments, reply_to FROM messages
+            "INSERT INTO messages (chat_id, id, role, kind, text, at, attachments, reply_to, work_check)
+             SELECT chat_id, id, role, kind, text, at, attachments, reply_to, work_check FROM messages
              WHERE chat_id = ?1 AND seq >= ?2 AND seq < ?3 ORDER BY seq",
             params![chat_id, from, inserted],
         )?;
@@ -418,6 +423,10 @@ fn migrate(connection: &mut Connection) -> Result<()> {
         transaction.execute_batch(crate::shares::UPGRADE_TO_V10)?;
         current = 10;
     }
+    if current < 11 {
+        transaction.execute_batch(UPGRADE_TO_V11)?;
+        current = 11;
+    }
     transaction.execute("UPDATE schema_version SET version = ?1", [current])?;
     transaction.commit()?;
     Ok(())
@@ -540,8 +549,8 @@ fn insert_bot(connection: &Connection, position: i64, bot: &Bot) -> Result<()> {
         .execute(
             "INSERT INTO bots (id, position, name, title, description, instructions, model,
                primary_thread, library, provider, connection_model, workspace_actions, base_url,
-               autonomy, shelf)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)",
+               autonomy, shelf, skips_checks)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)",
             params![
                 bot.id,
                 position,
@@ -558,6 +567,7 @@ fn insert_bot(connection: &Connection, position: i64, bot: &Bot) -> Result<()> {
                 bot.connection.base_url,
                 autonomy_text(bot.autonomy),
                 to_json(&bot.shelf)?,
+                bot.skips_checks,
             ],
         )
         .with_context(|| format!("Save bot {}", bot.id))?;
@@ -597,9 +607,9 @@ fn insert_chat_children(connection: &Connection, chat: &Chat) -> Result<()> {
 fn insert_message(connection: &Connection, chat_id: &str, message: &Message) -> Result<()> {
     connection
         .prepare_cached(
-            "INSERT INTO messages (chat_id, id, role, kind, text, at, attachments, reply_to) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+            "INSERT INTO messages (chat_id, id, role, kind, text, at, attachments, reply_to, work_check) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
         )?
-        .execute(params![chat_id, message.id, message.role, message.kind, message.text, message.at, to_json(&message.attachments)?, message.reply_to.as_ref().map(to_json).transpose()?])?;
+        .execute(params![chat_id, message.id, message.role, message.kind, message.text, message.at, to_json(&message.attachments)?, message.reply_to.as_ref().map(to_json).transpose()?, message.check.as_ref().map(to_json).transpose()?])?;
     Ok(())
 }
 
@@ -623,7 +633,7 @@ fn load(connection: &Connection) -> Result<Workspace> {
 
     let mut statement = connection.prepare(
         "SELECT id, name, title, description, instructions, model, primary_thread, library,
-           provider, connection_model, workspace_actions, base_url, autonomy, shelf
+           provider, connection_model, workspace_actions, base_url, autonomy, shelf, skips_checks
          FROM bots ORDER BY position",
     )?;
     let mut rows = statement.query([])?;
@@ -648,6 +658,7 @@ fn load(connection: &Connection) -> Result<Workspace> {
             },
             autonomy: autonomy_from_text(autonomy)?,
             shelf: from_json(&row.get::<_, String>(13)?, "bot shelf")?,
+            skips_checks: row.get(14)?,
         });
     }
 
@@ -661,7 +672,7 @@ fn load(connection: &Connection) -> Result<Workspace> {
 
     let mut messages: HashMap<String, Vec<Message>> = HashMap::new();
     let mut statement = connection
-        .prepare("SELECT chat_id, id, role, kind, text, at, attachments, reply_to FROM messages ORDER BY seq")?;
+        .prepare("SELECT chat_id, id, role, kind, text, at, attachments, reply_to, work_check FROM messages ORDER BY seq")?;
     let mut rows = statement.query([])?;
     while let Some(row) = rows.next()? {
         messages.entry(row.get(0)?).or_default().push(Message {
@@ -672,6 +683,7 @@ fn load(connection: &Connection) -> Result<Workspace> {
             at: row.get(5)?,
             attachments: serde_json::from_str(&row.get::<_, String>(6)?).unwrap_or_default(),
             reply_to: row.get::<_, Option<String>>(7)?.and_then(|quote| serde_json::from_str(&quote).ok()),
+            check: row.get::<_, Option<String>>(8)?.and_then(|check| serde_json::from_str(&check).ok()),
         });
     }
 
@@ -717,7 +729,7 @@ fn load(connection: &Connection) -> Result<Workspace> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::{Attachment, Provider, Quote, Routine, Shelf};
+    use crate::model::{Attachment, Check, CheckItem, CheckResult, Provider, Quote, Routine, Shelf};
 
     fn message(id: &str, role: &str, at: i64) -> Message {
         Message {
@@ -728,6 +740,7 @@ mod tests {
             at,
             attachments: Vec::new(),
             reply_to: None,
+            check: None,
         }
     }
 
@@ -756,6 +769,7 @@ mod tests {
                     },
                     autonomy: Autonomy::RunAlone,
                     shelf: Shelf::Pinned,
+                    skips_checks: true,
                 },
                 Bot {
                     id: "b2".into(),
@@ -782,7 +796,7 @@ mod tests {
                             }],
                             ..message("m1", "user", 10)
                         },
-                        Message { reply_to: Some(Quote { message_id: "m1".into(), bot_id: Some("b1".into()), author: "Scout".into(), text: "Hi".into() }), ..message("m2", "assistant", 5) },
+                        Message { reply_to: Some(Quote { message_id: "m1".into(), bot_id: Some("b1".into()), author: "Scout".into(), text: "Hi".into() }), check: Some(Check { items: vec![CheckItem { what: "The row is there".into(), result: CheckResult::Passed, proof: "Row 14".into() }] }), ..message("m2", "assistant", 5) },
                     ],
                 },
                 Chat {

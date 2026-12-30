@@ -16,7 +16,7 @@ export function AndroidChatTitle({ name, face, label, conversation, press }: {
       aria-label={conversation ? `${label}, ${conversation}` : label}
       className="mobile-press pointer-events-auto me-auto flex h-12 min-w-0 items-center gap-2 rounded-full pe-4 ps-2 text-start text-ink"
     >
-      <span className="flex shrink-0">{face}</span>
+      <span data-chat-face="" className="flex shrink-0">{face}</span>
       <span className="flex min-w-0 flex-col">
         <span dir="auto" className="truncate text-[17px] font-medium leading-5">{name}</span>
         {conversation && <span data-chathead-conversation="" dir="auto" className="truncate text-[13px] leading-4 text-ink-secondary">{conversation}</span>}

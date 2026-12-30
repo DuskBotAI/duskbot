@@ -8,11 +8,11 @@ import { wakeSystemControls } from "@/lib/system-control";
 import { AndroidPageBar } from "./AndroidPageBar";
 import { closesOnBack } from "./back-layers";
 import { previewBack, type BackPreview } from "./back-preview";
-import { BAR_RANK, PushDepthContext, sheetStep, useChrome, useNativeBar, useSheetPushDepth } from "./chrome";
+import { BAR_RANK, PushDepthContext, sheetStep, useChrome, useLeavesForChat, useNativeBar, useSheetPushDepth } from "./chrome";
 import { canScroll, ownsDrag, useDrag } from "./gesture";
 import { androidPage, dur, ease, prefersReducedMotion, projectRelease, settleTo, sheetNav, springPath } from "./motion";
 import { dropNativePage, popNativePage, pushNativePage, type PushedPage } from "./native-push";
-import { fadeLayers } from "./NavStack";
+import { fadeForward, fadeLayers } from "./NavStack";
 import type { BackGestureEvent, MobileChrome } from "./platform";
 import { BackGlyph, RoundButton } from "./RoundButton";
 import type { SheetAction } from "./Sheet";
@@ -311,6 +311,7 @@ function WebSheetPush({
   const baseRef = useRef<HTMLElement | null>(null);
   const runRef = useRef<Run | null>(null);
   const poppingRef = useRef(false);
+  const forChat = useLeavesForChat();
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const backRef = useRef(onBack ?? onClose);
@@ -458,14 +459,21 @@ function WebSheetPush({
       }
       return;
     }
-    go(width, null, () => {
+    const left = () => {
       poppingRef.current = false;
       clearBase();
       setLeaving(false);
       setMounted(false);
       wakeSystemControls();
-    }, true);
-  }, [open, mounted, go, x, pageOpacity, clearBase, isReduced]);
+    };
+    if (forChat.current && pageRef.current && typeof pageRef.current.animate === "function") {
+      runRef.current?.stop();
+      setMoving(true);
+      runRef.current = fadeForward(pageRef.current, () => { x.set(width); setMoving(false); left(); }, dimRef.current);
+      return;
+    }
+    go(width, null, left, true);
+  }, [open, mounted, go, x, pageOpacity, clearBase, isReduced, forChat]);
 
   useEffect(() => () => {
     runRef.current?.stop();

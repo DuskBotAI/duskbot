@@ -144,6 +144,25 @@ export function fadeLayers(layers: Layers, x: MotionValue<number>, opacity: Moti
   };
 }
 
+/** A page over the app that makes way for a chat it opened: it leaves to the left as it fades, and the chat, already in
+ * place under it, comes in with it. */
+export function fadeForward(page: HTMLElement, onDone: () => void, dim: HTMLElement | null = null): Run {
+  const { ms, fade } = androidPage.close;
+  const nav = page.closest(".dusk-mobile")?.querySelector<HTMLElement>(":scope > .mobile-nav");
+  const travel: KeyframeAnimationOptions = { duration: ms, easing: androidPage.css, fill: "both" };
+  const still = prefersReducedMotion();
+  const away: KeyframeAnimationOptions = { ...fade, easing: "linear", fill: "both" };
+  const runs = [
+    ...(dim ? [dim.animate([{ opacity: 1 }, { opacity: 0 }], away)] : []),
+    page.animate([{ opacity: 1 }, { opacity: 0 }], away),
+    ...(still ? [] : [page.animate([{ transform: "none" }, { transform: `translateX(${-androidPage.shift}px)` }], travel)]),
+    ...(still || !nav ? [] : [nav.animate([{ transform: `translateX(${androidPage.shift}px)` }, { transform: "none" }], travel)]),
+  ];
+  const stop = () => { for (const run of runs) run.cancel(); return 0; };
+  runs.at(-1)!.onfinish = () => { onDone(); requestAnimationFrame(() => requestAnimationFrame(stop)); };
+  return { stop };
+}
+
 /** Two layers: the list, and a page pushed over it. The page follows the finger back to the list from anywhere on it
  * (a horizontal scroller inside keeps its own drag), and a release finishes or returns by where the flick would land. */
 export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onKeep, onSettled, onSlide, onLeave, snappy = false }: {

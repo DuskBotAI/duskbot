@@ -3,9 +3,10 @@ import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useStore, type Action } from "@/state/store";
 import { BotSettingsDialog, RoomPanel } from "@/components/lazy-screens";
 import { t } from "@/lib/i18n";
-import { onePagePanel } from "@/lib/store-app";
+import { androidApp, onePagePanel } from "@/lib/store-app";
 import { ModelRowSlot } from "@/components/bot-panel/model-row-slot";
 import { PhoneModelRow } from "./PhoneModelRow";
+import { LeavesForChatContext } from "./chrome";
 import { Sheet } from "./Sheet";
 import { SheetPush } from "./SheetPush";
 import type { MobileSheet, OpenSheet } from "./sheets";
@@ -101,9 +102,11 @@ export function SheetHost({ sheet, open, onClose, onOpenSheet, onOpenChat }: {
   onOpenSheet: OpenSheet;
   onOpenChat: (id: string) => void;
 }) {
+  const forChat = useRef(false);
+  useEffect(() => { if (open) forChat.current = false; }, [open]);
   if (!sheet) return null;
   if (sheet.kind === "profile" || sheet.kind === "computer") return <PanelSheet sheet={sheet} open={open} onClose={onClose} />;
   const Page = SHEET_PAGES[sheet.kind];
-  const content: ReactNode = Page ? <Page sheet={sheet as never} onClose={onClose} onOpenSheet={onOpenSheet} onOpenChat={onOpenChat} open={open} /> : null;
-  return <>{content}</>;
+  const content: ReactNode = Page ? <Page sheet={sheet as never} onClose={onClose} onOpenSheet={onOpenSheet} onOpenChat={(id) => { forChat.current = androidApp(); onOpenChat(id); }} open={open} /> : null;
+  return <LeavesForChatContext.Provider value={forChat}>{content}</LeavesForChatContext.Provider>;
 }

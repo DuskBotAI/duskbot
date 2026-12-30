@@ -19,6 +19,13 @@ export function useSheetPushDepth(): number {
   return useContext(PushDepthContext);
 }
 
+/** Whether an open page is closing to make way for a chat it opened, which it then leaves toward instead of back. */
+export const LeavesForChatContext = createContext<{ readonly current: boolean }>({ current: false });
+
+export function useLeavesForChat(): { readonly current: boolean } {
+  return useContext(LeavesForChatContext);
+}
+
 /** Who draws the bar, lowest first: the list, a chat over it, a sheet over both (then a page stacked inside the sheet,
  * then one pushed over that page), then the screens that cover everything (linking a computer, signing in) and the
  * camera over those. */

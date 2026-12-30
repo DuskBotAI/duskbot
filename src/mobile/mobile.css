@@ -299,12 +299,14 @@ html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] [data-glass-nav]
 html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] [data-glass-nav] .mobile-press:active:not(:disabled) { scale: 1; }
 html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] [data-glass-nav] button { position: relative; }
 /* Home is M3's grouped list: tonal blocks of chats on a page one step away from them, under a search bar */
-html[data-mobile-app="android"] .dusk-mobile [data-home-page] { --home-row: var(--color-card); }
-html[data-mobile-app="android"][data-skin="grok"] .dusk-mobile [data-home-page] {
+html[data-mobile-app="android"] .dusk-mobile :is([data-home-page], [data-search-page]) { --home-row: var(--color-card); }
+html[data-mobile-app="android"][data-skin="grok"] .dusk-mobile :is([data-home-page], [data-search-page]) {
   --home-row: var(--color-composer);
   --color-app: var(--color-card);
 }
 html[data-mobile-app="android"][data-skin="grok"] .dusk-mobile .mobile-nav { background-color: var(--color-card); }
+.dusk-mobile [data-search-page][role="dialog"][aria-modal="true"] { animation: none; }
+html[data-mobile-app="android"] .dusk-mobile :is([data-search-bar], [data-search-page] [data-settings-card] > :is(ul, [role="status"]) > *) { background-color: var(--home-row); }
 html[data-mobile-app="android"] .dusk-mobile [data-home-bar] :is(.mobile-float, [data-home-search]) {
   background-color: var(--home-row);
   box-shadow: none;

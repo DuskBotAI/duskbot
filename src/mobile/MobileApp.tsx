@@ -55,7 +55,7 @@ import { opensBrowserTakeoverDirectly, PhoneBrowserTakeover } from "./PhoneBrows
 import { usePlatform } from "./platform";
 import type { MobileSheet } from "./sheets";
 import { PanelAdvancedTab, PanelDetailsTab } from "@/components/bot-panel/PanelShell";
-import { onePagePanel } from "@/lib/store-app";
+import { androidApp, onePagePanel } from "@/lib/store-app";
 import { PushDepthContext } from "./chrome";
 import { loadLimits } from "@/lib/limit-resets";
 
@@ -114,7 +114,7 @@ function Shell() {
 
   // the status bar's clock and battery follow the look, when it is changed in Settings and when the system's changes
   const skin = useSyncExternalStore(subscribeSkin, readSkinChoice, () => "system");
-  const fullPage = onePagePanel() && (sheet?.kind === "profile" || sheet?.kind === "computer" || sheet?.kind === "settings");
+  const fullPage = onePagePanel() && (sheet?.kind === "profile" || sheet?.kind === "computer" || sheet?.kind === "settings" || sheet?.kind === "search" || sheet?.kind === "create");
   useEffect(() => {
     // an open sheet steps the page back onto a dark ground, so the clock turns light over it
     // (the system's sheet dims the page itself and the status bar follows it)
@@ -147,7 +147,7 @@ function Shell() {
     else dispatch({ type: "select", id });
     setChat({ id, entrance });
   }, [dispatch]);
-  const tapChat = useCallback((id: string) => { haptic("openChat"); openChat(id); }, [openChat]);
+  const tapChat = useCallback((id: string, entrance?: Entrance) => { haptic("openChat"); openChat(id, entrance); }, [openChat]);
   const backToList = useCallback(() => { haptic("back"); setChat(null); }, []);
   const keepChat = useCallback((id: string) => setChat({ id, entrance: "slide" }), []);
 
@@ -396,7 +396,7 @@ function Shell() {
           onLeave={leaveChat}
         />
       )}
-      <SheetHost sheet={sheet} open={sheetOpen} onClose={closeSheet} onOpenSheet={openSheet} onOpenChat={(id) => { closeSheet(); tapChat(id); }} />
+      <SheetHost sheet={sheet} open={sheetOpen} onClose={closeSheet} onOpenSheet={openSheet} onOpenChat={(id) => { closeSheet(); tapChat(id, androidApp() ? "instant" : "slide"); }} />
       <PushDepthContext.Provider value={onePagePanel() ? ANDROID_PAGES_DEEP : 0}><ConnectAppsHost /></PushDepthContext.Provider>
       <MessageHold rootRef={rootRef} />
       <ViewerHost rootRef={rootRef} />

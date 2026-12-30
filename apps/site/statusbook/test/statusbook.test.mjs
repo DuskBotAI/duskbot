@@ -334,3 +334,42 @@ test('the longer view counts finished months, and its table shows the same ones 
   const f = await w.first(); w.out(at); let t = text(f.render(at)); assert.match(t, /december 2026, so far/); assert.doesNotMatch(t, /full months/, 'three finished months are too few'); assert.match(t, /finished|month by month/); await f.stop();
   w.t = Date.parse('2027-01-20T06:00:00Z'); const g = await w.open(); t = text(g.render(at)); const [, n, a, b] = /over the last (\w+) (?:full|finished) months acme posted (\w+) notices? and otter (\w+)/.exec(t) || []; assert.deepEqual([n, a, b], ['four', '6', '1'], t.slice(0, 500)); assert.match(t, /january 2027, so far 0 0 december 2026 2 0 november 2026 1 1/); await g.stop();
 });
+
+// one change at the company while the server runs, and a restart after it. change gets the parts and the notices as they are
+let ticks = 0; const step = async (w, change) => {
+  const one = { sources: { acme: REG.sources.acme }, services: [REG.services[0]] }, h = createFamily({ dataDir: w.dir, registry: one, siteData: null, fetch: async () => new Response(null, { status: 304 }), now: () => w.t, log: quiet, state: (p) => (w.set.has(p) ? 'released' : 'stock'), released: { paths: () => w.set, mark: ++ticks } });
+  await h.start({ poll: true }); const d = h.book.get('acme'), next = change(structuredClone({ parts: d.parts, inc: d.inc })); h.book.take('acme', { inc: [], ...next }, (w.t += 5 * MIN)); await h.book.save(true); await h.stop();
+};
+const called = (from, to) => ({ parts }) => ({ parts: parts.map((p) => (p.name === from ? { ...p, name: to } : p)) }), titled = (id, title) => ({ parts, inc }) => ({ parts, inc: [{ ...inc.find((i) => i.id === id), title }] });
+// every address of the service that is or was: at most one hop, no circle, and the sitemap has only pages, each once
+function walk(f, w, also = []) {
+  const listed = w.paths(f).filter((p) => p.startsWith('/status/acme/')), old = Object.keys(f.book.get('acme').moved || {}).map((x) => `/status/${x}`); assert.equal(new Set(listed).size, listed.length, `listed twice: ${listed.filter((p, i) => listed.indexOf(p) !== i)}`);
+  for (const p of listed) assert.ok(f.render(p)?.body, `${p} is listed and ${JSON.stringify(f.render(p))}`);
+  for (const p of new Set([...old, ...w.set, ...also])) { const out = f.render(p); assert.ok(out, `${p} is gone`); if (out.redirect) assert.ok(f.render(out.redirect)?.body, `${p} leads to ${out.redirect}, which leads on to ${f.render(out.redirect)?.redirect}`); }
+  return listed;
+}
+const later = async (w, days, look) => { let f = await w.open(); w.age(f, days); await f.stop(); f = await w.open(); look(f, walk(f, w)); await f.stop(); w.t = NOW + 1 * DAY; };
+test('two parts that swap their names in three steps both keep a page', async () => {
+  const w = duo(), f = await w.first(); w.out('/status/acme/website', '/status/acme/api'); await f.stop();
+  for (const [a, b] of [['Website', 'Moving'], ['API', 'Website'], ['Moving', 'API']]) { await step(w, called(a, b)); const g = await w.open(); walk(g, w); await g.stop(); }
+  await later(w, 450, (g, l) => assert.ok(l.includes('/status/acme/website') && l.includes('/status/acme/api')));
+});
+test('a new part that takes the name of an old one gets the address, and the old one keeps its own page', async () => {
+  const w = duo(), f = await w.first(); w.out('/status/acme/api'); await f.stop(); await step(w, called('API', 'API Legacy')); { const g = await w.open(); assert.deepEqual(g.render('/status/acme/api'), { redirect: '/status/acme/api-legacy' }); walk(g, w); await g.stop(); }
+  await step(w, ({ parts }) => ({ parts: [...parts, { id: 'new', name: 'API', group: '', state: 'up' }], inc: [1, 2, 3, 4].map((k) => ({ id: `new${k}`, title: `New trouble ${k}`, at: NOW - k * DAY, end: NOW - k * DAY + 3600e3, impact: 'minor', stage: 'resolved', p: ['new'], up: [[NOW - k * DAY, 'resolved', 'x']] })) }));
+  const g = await w.open(); assert.ok(g.render('/status/acme/api')?.body); walk(g, w); const d = g.book.get('acme'); d.inc = d.inc.filter((i) => !i.p?.includes('p2')); g.book.put('acme', d); await g.stop(); const h = await w.open(); assert.ok(h.render('/status/acme/api')?.body, 'the new one'); assert.ok(h.render('/status/acme/api-legacy')?.body, 'the old one, quiet now'); assert.ok(walk(h, w).includes('/status/acme/api-legacy')); await h.stop();
+});
+test('renamed twice, renamed and back, and two that end at one address: every old address leads to the page in one hop', async () => {
+  const w = duo(), f = await w.first(), at = w.paths(f).find((p) => p.startsWith('/status/acme/') && p.includes('trouble-i2')), to = (x) => at.replace('trouble-i2', x), web = '/status/acme/website'; w.out(at, web); await f.stop();
+  await step(w, titled('i2', 'Second name')); await step(w, titled('i2', 'Third name')); await step(w, called('Website', 'Shop')); await step(w, called('Shop', 'Website')); const check = (g) => { for (const p of [at, to('second-name')]) assert.deepEqual(g.render(p), { redirect: to('third-name') }); assert.ok(g.render(web).body); assert.deepEqual(g.render('/status/acme/shop'), { redirect: web }); };
+  const g = await w.open(); walk(g, w); check(g); await g.stop(); await later(w, 450, check);
+  // both the first and the last address went out: one page, one line
+  w.out(at, to('third-name'), web); await later(w, 450, (h, l) => assert.equal(l.filter((p) => p.includes('-name')).length, 1));
+});
+test('an address that never was leads nowhere, whatever is out', async () => {
+  const w = duo(), f = await w.first(); w.out(w.paths(f).filter((p) => p.startsWith('/status/acme/'))); w.age(f, 450); await f.stop(); const g = await w.open(); assert.ok(w.paths(g).some((p) => /\/\d{4}-\d\d$/.test(p))); for (const x of ['never-was', '2026-02', '2026-02-03-never-was']) assert.equal(g.render(`/status/acme/${x}`), null, x); await g.stop();
+});
+test('a title that new data changes is remembered like any other', async () => {
+  const w = duo(), f = await w.first(), at = w.paths(f).find((p) => p.startsWith('/status/acme/') && p.includes('trouble-i2')), In = path.join(w.dir, 'incoming'); w.out(at); await f.stop(); const file = path.join(w.dir, 's', 'acme.json'), d = JSON.parse(fs.readFileSync(file, 'utf8')); d.inc.find((i) => i.id === 'i2').title = 'Named anew'; fs.mkdirSync(path.join(In, 's'), { recursive: true }); fs.writeFileSync(path.join(In, 's', 'acme.json'), JSON.stringify(d)); fs.writeFileSync(path.join(In, 'state.json'), JSON.stringify({ v: 1, since: 1, extra: {}, src: { acme: [NOW + MIN, 1, 1, {}, '', 0, '', NOW + MIN] } }));
+  await step(w, ({ parts }) => ({ parts })); assert.ok(!fs.existsSync(In)); const g = await w.open(); assert.deepEqual(g.render(at), { redirect: at.replace('trouble-i2', 'named-anew') }); walk(g, w); await g.stop();
+});

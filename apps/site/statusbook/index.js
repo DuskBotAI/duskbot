@@ -52,10 +52,11 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
   // the notice or part it was about ({ "github/2026-11-25-title": "i:abc" }), and leads to where that is now
   const former = new Map();
   const whereIs = (s, p, key) => { const id = key.slice(2), x = key[0] === 'i' ? p.incidents.get(id) : p.partById.get(id); return x ? `/status/${x.owner || s.id}/${x.slug}` : null; };
+  const before = new Map(), idsOf = (p) => new Map([...[...p.incidents].map(([id, x]) => [`i:${id}`, x.owner ? null : x.slug]), ...[...p.partById].map(([id, x]) => [`p:${id}`, x.slug])].filter(([, slug]) => slug));
   function remember(s, d, p) {
-    const ids = new Map([...[...p.incidents].map(([id, x]) => [`i:${id}`, x.owner ? null : x.slug]), ...[...p.partById].map(([id, x]) => [`p:${id}`, x.slug])].filter(([, slug]) => slug)), was = sum.get(s.id)?.ids; let news = false;
-    if (was) for (const [key, slug] of was) if (ids.get(key) !== slug && !(key[0] === 'i' ? p.bySlug : p.parts).has(slug)) { const at = `${s.id}/${slug}`; if (d.moved?.[at] !== key) { d.moved = Object.fromEntries([...Object.entries(d.moved || {}), [at, key]].slice(-400)); news = true; } }
-    if (news && polling) book.put(s.src, d);
+    const ids = idsOf(p), was = sum.get(s.id)?.ids || before.get(s.id); let news = false;
+    if (was) for (const [key, slug] of was) if (ids.get(key) !== slug && !(key[0] === 'i' ? p.bySlug : p.parts).has(slug)) { const at = `${s.id}/${slug}`; if (d.moved?.[at] !== key) { const l = Object.entries({ ...d.moved, [at]: key }), hold = ([x]) => kept(x.slice(0, x.indexOf('/'))).has(x.slice(x.indexOf('/') + 1)); d.moved = Object.fromEntries([...l.filter(hold), ...l.filter((x) => !hold(x)).slice(-400)]); news = true; } }
+    if (news && (polling || before.has(s.id))) book.put(s.src, d);
     for (const [at, key] of Object.entries(d.moved || {})) if (at.startsWith(`${s.id}/`)) { const to = whereIs(s, p, key); if (to) former.set(to, [...new Set([...(former.get(to) || []), `/status/${at}`])]); }
     return ids;
   }
@@ -79,8 +80,8 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
       } else if (NOTICE.test(was)) {
         if (key ? p.incidents.has(id) : p.bySlug.has(was)) continue; const one = key && all.find((i) => i.id === id), day = one ? dayStart(one.at) : Date.parse(`${was.slice(0, 10)}T00:00:00Z`);
         const q = planOf(s, { ...d, inc: all.filter((i) => i.at >= day && i.at < day + DAY) }, day + 30 * DAY, bySource.get(s.src)), it = key ? id : q.bySlug.get(was), x = q.incidents.get(it); if (!x || x.owner) continue;
-        out_.push({ was, slug: x.slug, at: x.at, group: 'incident', add: (f) => ({ ...f, d: whole, p: { ...f.p, incidents: new Map(f.p.incidents).set(it, x), bySlug: new Map(f.p.bySlug).set(x.slug, it) } }) });
-      } else if (was) { const x = key ? !p.partById.has(id) && [...p.spare.values()].find((y) => y.id === id) : !p.parts.has(was) && p.spare.get(was); if (x) out_.push({ was, slug: x.slug, at: x.at || okAt(s), group: 'part', add: (f) => f }); }
+        out_.push({ was, id: it, slug: x.slug, at: x.at, group: 'incident', add: (f) => ({ ...f, d: whole, p: { ...f.p, incidents: new Map(f.p.incidents).set(it, x), bySlug: new Map(f.p.bySlug).set(x.slug, it) } }) });
+      } else if (was) { const x = key ? !p.partById.has(id) && [...p.spare.values()].find((y) => y.id === id && !p.parts.has(y.slug)) : !p.parts.has(was) && p.spare.get(was); if (x) out_.push({ was, id: x.id, slug: x.slug, at: x.at || okAt(s), group: 'part', add: (f) => f }); }
     }
     return out_;
   }
@@ -215,9 +216,12 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
       return { at: Math.min(...feeds.map((x) => x.at)), fresh: feeds.every((x) => x.fresh), feeds };
     },
     async start({ poll = true, alive = () => {} } = {}) {
-      book.load(); readAt = now(); let n = 0; if (poll) try { await book.takeIn(() => { alive(); return breathe(); }); } catch (err) { log.warn(`statusbook: incoming data could not be taken in (${err.message}); going on with what is here`); }
+      book.load(); readAt = now(); let n = 0;
+      // new data can change a title too. what the released pages are called now is looked up first, so their old addresses are written down
+      if (poll && fs.existsSync(path.join(dataDir, 'incoming'))) for (const s of services) if (kept(s.id).size) { try { before.set(s.id, idsOf(planOf(s, book.get(s.src), now(), bySource.get(s.src), keepOf(s, book.get(s.src))))); } catch (err) { log.warn(`statusbook: ${s.id}: its old names could not be read (${err.message})`); } if (++n % 25 === 0) { alive(); await breathe(); } }
+      if (poll) try { await book.takeIn(() => { alive(); return breathe(); }); } catch (err) { log.warn(`statusbook: incoming data could not be taken in (${err.message}); going on with what is here`); }
       for (const s of services) { try { work(s); } catch (err) { log.warn(`statusbook: ${s.id} could not be summed up (${err.message})`); } if (++n % 25 === 0) { alive(); await breathe(); } }
-      for (const id of bySource.keys()) heat(id);
+      before.clear(); for (const id of bySource.keys()) heat(id);
       ready = true; polling = poll; if (poll) { mirror(); mirroring = setInterval(mirror, 30_000); mirroring.unref?.(); book.start(); }
     },
     stop() { clearInterval(mirroring); return polling ? book.stop() : book.reader.stop(); },
@@ -231,7 +235,9 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
       const m = AT.exec(p), s = m && byId.get(m[1]);
       if (!s) { const q = m && !m[2] && pairOf(m[1]); if (!q) return m && !m[2] && out(p) ? half(m[1]) : null; return q.id === m[1] ? wear(pages.versus({ s: q.a, ...facts(q.a) }, { s: q.b, ...facts(q.b) }, now(), out(p))) : { redirect: q.href }; }
       if (!m[2] && s.path) return { redirect: s.path };
-      const f0 = facts(s), stay = m[2] ? still(s, f0.d, f0.p) : [], f = stay.find((x) => x.slug === m[2])?.add(f0) || f0, moved = stay.find((x) => x.was === m[2] && x.slug !== m[2]); if (moved) return { redirect: `/status/${s.id}/${moved.slug}` }; if (!m[2]) return wear(soon(pages.service(s, f), f));
+      const f0 = facts(s), stay = m[2] ? still(s, f0.d, f0.p) : [], has = f0.p.parts.has(m[2]) || f0.p.bySlug.has(m[2]), here = !has && stay.find((x) => x.slug === m[2]), f = here ? here.add(f0) : f0;
+      // an old address leads on only when no page has it today: a new part may have taken the name of an old one
+      const id = f0.d.moved?.[`${s.id}/${m[2]}`]?.slice(2), moved = !has && !here && !f0.p.months.has(m[2]) && stay.find((x) => x.was === m[2] || (id && x.id === id)); if (moved) return { redirect: `/status/${s.id}/${moved.slug}` }; if (!m[2]) return wear(soon(pages.service(s, f), f));
       if (!/^\d{4}-/.test(m[2])) return wear(soon(pages.part(s, m[2], f), f)) || gone(s, m[2], f);
       return wear(/^\d{4}-\d{2}$/.test(m[2]) ? pages.month(s, m[2], f) : /^\d{4}-\d{2}-\d{2}-/.test(m[2]) ? pages.incident(s, m[2], f) : null) || gone(s, m[2], f);
     },
@@ -242,8 +248,9 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
       for (const s of services) {
         const x = sum.get(s.id); if (!x || !okAt(s)) continue; const base = `/status/${s.id}`;
         if (!s.path) yield { path: base, score: scoreOf('service', s.vol, x, t), family: 'status', updatedAt: x.last || okAt(s), group: 'service' };
+        const own = new Set([...x.pages.parts, ...x.pages.months, ...x.pages.incidents].map(([slug]) => slug));
         for (const [slug, share, at, typed] of x.pages.parts) yield { path: `${base}/${slug}`, score: scoreOf('part', s.vol, { share, typed }, t), family: 'status', updatedAt: at, group: 'part' };
-        for (const [slug, at, group] of x.pages.still) if (out(`${base}/${slug}`)) yield { path: `${base}/${slug}`, score: 0.01, family: 'status', updatedAt: at, group };
+        for (const [slug, at, group] of x.pages.still) if (!own.has(slug) && own.add(slug) && out(`${base}/${slug}`)) yield { path: `${base}/${slug}`, score: 0.01, family: 'status', updatedAt: at, group };
         for (const [ym, n, at] of x.pages.months) yield { path: `${base}/${ym}`, score: scoreOf('month', s.vol, { n, at }, t), family: 'status', updatedAt: at, group: 'month' };
         for (const [slug, , at, grave] of x.pages.incidents) yield { path: `${base}/${slug}`, score: scoreOf('incident', s.vol, { at, grave }, t), family: 'status', updatedAt: at, group: 'incident' };
       }

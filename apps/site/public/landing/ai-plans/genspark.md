@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/genspark
 
 genspark plus starts at $24.99 a month for 10,000 credits. pro starts at $249.99 a month for 125,000 credits. [1] team costs $40 a month per seat. [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/genspark#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/ai-plans/genspark#how-made)
 
 genspark free gives you 100 credits a day up to a lifetime cap. you can present slides and share a link on free. exporting the deck requires a paid plan such as plus. [2]
 
@@ -108,7 +108,7 @@ genspark charges for a full year of plus at checkout if you select annual billin
 
 1. [genspark pricing](https://www.genspark.ai/business/pricing), checked 30 december 2026
 2. [genspark help: membership plans](https://www.genspark.ai/helpcenter/membership-plans), checked 30 december 2026
-3. [genspark help: super agent](https://www.genspark.ai/helpcenter/super-agent), checked 29 december 2026
+3. [genspark help: super agent](https://www.genspark.ai/helpcenter/super-agent), checked 30 december 2026
 4. [genspark help: team and enterprise plans](https://www.genspark.ai/helpcenter/team-enterprise-plans), checked 30 december 2026
 5. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 6. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)

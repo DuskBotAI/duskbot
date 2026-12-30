@@ -10,7 +10,7 @@ every plan in one table, each price with its source and the day we last read it.
 
 ## every plan, side by side
 
-every value was read on its vendor's own page, as a visitor in the united states sees it. last read: **30 dec 2026**. 8 of the 525 values could not be read again that day. they keep their older date, the oldest being 29 dec 2026. [download the table (csv)](https://dusk.bot/ai-plans.csv). you may reuse it with a link to this page.
+every value was read on its vendor's own page, as a visitor in the united states sees it. last read: **30 dec 2026**. 4 of the 525 values could not be read again that day. they keep their older date, the oldest being 29 dec 2026. [download the table (csv)](https://dusk.bot/ai-plans.csv). you may reuse it with a link to this page.
 
 | plan | a month | paid yearly | usage | runs in dusk bot | last read |
 | --- | --- | --- | --- | --- | --- |

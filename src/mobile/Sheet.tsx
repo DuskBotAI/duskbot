@@ -4,7 +4,9 @@ import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion,
 import { X } from "../icons";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
+import { androidApp } from "@/lib/store-app";
 import { flushSystemControls } from "@/lib/system-control";
+import { AndroidPageBar } from "./AndroidPageBar";
 import { canScroll, ownsDrag, useDrag } from "./gesture";
 import { haptic } from "./haptics";
 import { dur, ease, projectRelease, rubberband, settleTo, springPath, system } from "./motion";
@@ -329,7 +331,9 @@ export function StackPage({ title, label, children, back, onClose, trailing, act
       {!flush && systemBar && (
         <div aria-hidden className={cn("mobile-edge mobile-sheet-edge pointer-events-none absolute inset-x-0 top-0 z-50 h-[calc(var(--m-safe-top)+20px)] transition-opacity duration-150", scrolled ? "opacity-100" : "opacity-0")} />
       )}
-      {!flush && !systemBar && <SheetHeader title={title} back={back} onClose={onClose} trailing={trailing} className="pt-[22px]" />}
+      {!flush && !systemBar && (androidApp() && pushDepth > 0
+        ? <AndroidPageBar title={title} onBack={back ?? onClose} trailing={trailing} />
+        : <SheetHeader title={title} back={back} onClose={onClose} trailing={trailing} className="pt-[22px]" />)}
       <div className={cn("mobile-sheet-body relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pb-[max(var(--m-safe-bottom),16px)]", !flush && systemBar && "pt-[max(var(--m-safe-top),16px)]", bodyClassName)}>
         {children}
       </div>

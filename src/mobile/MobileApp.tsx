@@ -55,9 +55,12 @@ import { usePlatform } from "./platform";
 import type { MobileSheet } from "./sheets";
 import { PanelAdvancedTab, PanelDetailsTab } from "@/components/bot-panel/PanelShell";
 import { onePagePanel } from "@/lib/store-app";
+import { PushDepthContext } from "./chrome";
 import { loadLimits } from "@/lib/limit-resets";
 
 const SHEET_WARM_MS = 600;
+/** Connected apps opens over the deepest page of Android's full page settings: the settings, a page in them and one more. */
+const ANDROID_PAGES_DEEP = 3;
 /** While the live stream is down the open chat is read again this often, so a reply still shows without a reopen. */
 export const STREAM_DOWN_READ_MS = 4000;
 
@@ -110,7 +113,7 @@ function Shell() {
 
   // the status bar's clock and battery follow the look, when it is changed in Settings and when the system's changes
   const skin = useSyncExternalStore(subscribeSkin, readSkinChoice, () => "system");
-  const fullPage = onePagePanel() && (sheet?.kind === "profile" || sheet?.kind === "computer");
+  const fullPage = onePagePanel() && (sheet?.kind === "profile" || sheet?.kind === "computer" || sheet?.kind === "settings");
   useEffect(() => {
     // an open sheet steps the page back onto a dark ground, so the clock turns light over it
     // (the system's sheet dims the page itself and the status bar follows it)
@@ -392,7 +395,7 @@ function Shell() {
         />
       )}
       <SheetHost sheet={sheet} open={sheetOpen} onClose={closeSheet} onOpenSheet={openSheet} onOpenChat={(id) => { closeSheet(); tapChat(id); }} />
-      <ConnectAppsHost />
+      <PushDepthContext.Provider value={onePagePanel() ? ANDROID_PAGES_DEEP : 0}><ConnectAppsHost /></PushDepthContext.Provider>
       <MessageHold rootRef={rootRef} />
       <ViewerHost rootRef={rootRef} />
       {browserTakeover && takeoverBot && (

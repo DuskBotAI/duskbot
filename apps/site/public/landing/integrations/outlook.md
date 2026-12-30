@@ -54,7 +54,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [claude for outlook](https://dusk.bot/guides/claude-for-outlook), [excel](https://dusk.bot/integrations/excel), [outlook.com outages, day by day](https://dusk.bot/status/outlook)
+see also: [claude for outlook](https://dusk.bot/guides/claude-for-outlook), [excel](https://dusk.bot/integrations/excel), [status of outlook.com, the personal mailbox](https://dusk.bot/status/outlook)
 
 ## more things a bot can do in Outlook
 

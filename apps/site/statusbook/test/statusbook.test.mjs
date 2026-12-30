@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { KINDS, historyPage, oneNotice, begun } from '../formats.js';
 import { createBook, BUDGET, MIN, DAY } from '../book.js';
-import { stateOf, dayFacts, record, covered, isWork } from '../facts.js';
+import { stateOf, dayFacts, record, covered, isWork, loudest } from '../facts.js';
 import { planOf } from '../plan.js';
 import { createFamily } from '../index.js';
 import * as W from '../words.js';
@@ -88,13 +88,13 @@ test('the budget: conditional requests, the long list only when something moved,
 });
 test('the rhythm: said as it is, faster with trouble, and an answer older than twice its time says nothing', async () => {
   let t = NOW; const answers = good(), { f } = await family(answers, { now: () => t }), see = (p) => text(f.render(p));
-  assert.match(see('/status/acme'), /every 6 minutes/); assert.match(see('/status/calm'), /every 8 hours, more often while a notice is open, and again when somebody opens this page/); assert.doesNotMatch(see('/status/calm'), /every minute/);
+  assert.match(see('/status/acme'), /every 6 minutes/); assert.match(see('/status/all'), /with an open notice, or that is down, is read every 5 minutes, every 30 minutes, or every 4 hours when hardly anybody looks for it/); assert.match(see('/status/calm'), /every 16 hours, more often while a notice is open\. we do not test/, 'hidden, and hardly looked for'); assert.doesNotMatch(see('/status/calm'), /every minute/);
   t += 15 * 60 * MIN; assert.match(see('/status/calm'), /no\. calm is up/); assert.match(see('/status/calm'), /, 15 h ago/); assert.match(see('/status/acme'), /we can't tell right now/);
-  t += 61 * MIN; assert.match(see('/status/calm'), /we can't tell right now/);
-  answers['https://status.calm.test/api/v2/summary.json'] = summary({ p1: 'major_outage' }, [inc('c1', 1, null)]); await f.book.check('calm'); assert.equal(f.book.every('calm'), 5 * MIN); assert.match(see('/status/calm'), /every 5 minutes/); assert.equal(JSON.parse(f.files('/status/calm.json').body).read_every_minutes, 5); await f.stop();
+  t += 61 * MIN; assert.match(see('/status/calm'), /no\. calm is up/); t += 8 * 60 * MIN; assert.match(see('/status/calm'), /we can't tell right now/, 'after a day');
+  answers['https://status.calm.test/api/v2/summary.json'] = summary({ p1: 'major_outage' }, [inc('c1', 1, null)]); await f.book.check('calm'); assert.equal(f.book.every('calm'), 240 * MIN); assert.match(see('/status/calm'), /every 4 hours/); assert.equal(JSON.parse(f.files('/status/calm.json').body).read_every_minutes, 240); await f.stop();
 });
-test('opening an old page asks again, once, and not without end', async () => {
-  let t = NOW; const { f, ask } = await family(good(), { now: () => t }); f.book.start(); t += 20 * MIN; const n = ask.log.length; const o = f.render('/status/calm'); assert.match(o.body, /data-asked/); assert.match(text(o), /asking again now/); assert.ok(o.cacheSeconds <= 5);
+test('opening a page whose answer is due asks again, once, and not without end; before that it asks nothing', async () => {
+  let t = NOW; const { f, ask } = await family(good(), { now: () => t }); f.book.start(); t += 20 * MIN; assert.doesNotMatch(f.render('/status/calm').body, /data-asked/); t += 17 * 60 * MIN; const n = ask.log.length; const o = f.render('/status/calm'); assert.match(o.body, /data-asked/); assert.match(text(o), /asking again now/); assert.ok(o.cacheSeconds <= 5);
   await new Promise((r) => { setTimeout(r, 700); }); const calm = () => ask.log.slice(n).filter((x) => x.url.includes('calm')).length; assert.equal(calm(), 1); assert.doesNotMatch(f.render('/status/calm').body, /data-asked/); await f.stop();
 });
 // a poller on many made-up feeds of one provider and one of another, with the starts of its requests written down
@@ -104,12 +104,12 @@ async function polled({ answer, ms = 1200, feeds = 40, before = () => {} }) {
   const b = createBook({ dir, sources, log: quiet, budget: { gap: 50 }, fetch: async (url) => { const host = new URL(url).hostname, ours = !host.includes('other'); hits.push({ at: performance.now(), host }); if (ours) most = Math.max(most, ++open); await new Promise((r) => { setTimeout(r, 30); }); if (ours) open--; return answer(url); } });
   before(b); b.start(); await new Promise((r) => { setTimeout(r, ms); }); const slowed = b.slowed(); await b.stop(); return { hits, most, slowed };
 }
-test('never more than the budget a second, long lists included, and one at a time for a provider whatever the company', async () => {
+test('never more than the budget a second, long lists included, however many answers are out', async () => {
   assert.equal(BUDGET.gap, 1000); const { hits, most } = await polled({ answer: (url) => new Response(url.includes('incidents') ? list([]) : summary()) });
-  assert.ok(hits.length >= 8, `${hits.length}`); assert.equal(most, 1); for (let i = 1; i < hits.length; i++) assert.ok(hits[i].at - hits[i - 1].at >= 45, `${hits[i].at - hits[i - 1].at} ms apart`);
+  assert.ok(hits.length >= 8, `${hits.length}`); assert.ok(most <= BUDGET.lanes.statuspage); for (let i = 1; i < hits.length; i++) assert.ok(hits[i].at - hits[i - 1].at >= 45, `${hits[i].at - hits[i - 1].at} ms apart`);
 });
-test('a 429 or a new 403 rests the whole provider and nobody else, and a page that was always closed rests nobody', async () => {
-  for (const status of [429, 403]) { const { hits, slowed } = await polled({ answer: (url) => new Response('', { status: url.includes('other') ? 500 : status }) }); assert.equal(hits.filter((h) => !h.host.includes('other')).length, 1); assert.equal(hits.filter((h) => h.host.includes('other')).length, 1); assert.deepEqual(slowed, ['statuspage']); }
+test('one 429, or three companies that turn us away, rest the whole provider and nobody else, and a page that was always closed rests nobody', async () => {
+  for (const [status, asked] of [[429, 1], [403, 3]]) { const { hits, slowed } = await polled({ answer: (url) => new Response('', { status: url.includes('other') ? 500 : status }) }); assert.equal(hits.filter((h) => !h.host.includes('other')).length, asked); assert.equal(hits.filter((h) => h.host.includes('other')).length, 1); assert.deepEqual(slowed, ['statuspage']); }
   const { hits, slowed } = await polled({ answer: () => new Response('', { status: 403 }), before: (b) => { for (const m of b.meta.values()) m.error = 'answered 403'; } }); assert.ok(hits.length > 5); assert.deepEqual(slowed, []);
 });
 test('a notice that leaves the list is closed, a failing feed keeps the last answer, a list that empties is not believed', async () => {
@@ -208,9 +208,57 @@ test('an open notice: every 5 minutes for the well known, every 30 for the other
   assert.deepEqual([b.every('a'), b.every('z')], [40 * MIN, 480 * MIN]); for (const id of ['a', 'z']) b.meta.get(id).hot = true; assert.deepEqual([b.every('a'), b.every('z')], [5 * MIN, 30 * MIN]);
   const { f } = await family(good(summary({ p1: 'partial_outage' }))); assert.equal(f.book.meta.get('acme').hot, false); await f.stop();
 });
-test('the whole list, with as many open notices as on 29 december and as many visitors as may ask, is asked well within twice its time', () => {
-  const r = JSON.parse(fs.readFileSync(new URL('../services.json', import.meta.url), 'utf8')), n = [0, 0, 0]; for (const s of Object.values(r.sources)) n[(s.t || 3) - 1]++;
-  const [a, b, c] = BUDGET.every, S = 1000, need = n[0] / (a / S) + n[1] / (b / S) + n[2] / (c / S) + 33 / (BUDGET.openEvery / S) + (98 * n[2]) / 2328 / (BUDGET.openEveryElse / S); assert.ok(need < 1, `${need.toFixed(2)} a second`); assert.ok((need + BUDGET.wantsAMinute / 60) * (BUDGET.gap / 1000) < 1.35); assert.ok(BUDGET.gap >= 1000);
+test('the plan fits: what the released feeds want is well under what may be asked, at statuspage too, and the hidden ones fit beside them', () => {
+  // counted on 30 december: 560 released feeds at statuspage (112 of the first kind without a notice, 370 of the second, 40 others, 38 with a notice open); 2,748 hidden ones, 290 with one
+  const a = (n, every) => (n * MIN) / every, [x, y, z] = BUDGET.every, led = a(112, x) + a(370, y) + a(40, z) + a(38, BUDGET.openEvery), rest = a(2458, BUDGET.hiddenEvery) + a(290, BUDGET.hiddenOpen) + 3308 / 1440, others = 12.4;
+  // one answer in four takes 4 to 9 seconds, 4.1 on the average from one question to the next
+  const room = (BUDGET.lanes.statuspage * 60) / 4.1; assert.ok(led + rest < room * 0.85, `${(led + rest).toFixed(1)} of ${room.toFixed(1)} a minute`); assert.ok(led + rest + others < (MIN / BUDGET.gap) * 0.98, 'one question a second in all'); assert.ok(BUDGET.gap >= 1000 && BUDGET.atOnce <= 6 && BUDGET.lanes.statuspage < BUDGET.atOnce);
+});
+// a clock that runs by itself: the real queue, companies that answer after a while, and time that passes 200 times as fast, as a test machine may be slow and busy
+async function queue({ sources, lead, late = () => 200, hours, visit = () => {}, budget = {}, start = {} }) {
+  const X = 200, t0 = Date.now(), base = NOW, clockNow = () => base + (Date.now() - t0) * X, asked = [], open = new Map(), most = {}; let running = 0;
+  const b = createBook({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), sources, lead, now: clockNow, log: quiet, budget: { gap: 1000 / X, tick: 1, timeout: 9000, ...budget }, fetch: async (u) => { const id = new URL(u).hostname.split('.')[0]; asked.push([clockNow(), id]); running++; most.n = Math.max(most.n || 0, running); await new Promise((r) => { setTimeout(r, late(id) / X); }); running--; return new Response(summary(), { status: 200 }); } });
+  for (const [id, h] of Object.entries(start)) Object.assign(b.meta.get(id), { okAt: base - h * H, triedAt: base - h * H, listAt: base }); b.start(); const worst = new Map(); while (clockNow() < base + hours * H) { visit(b, clockNow()); await new Promise((r) => { setTimeout(r, 4); }); for (const id of Object.keys(sources)) worst.set(id, Math.max(worst.get(id) || 0, clockNow() - (b.meta.get(id).okAt || base))); } await b.stop(); return { b, asked, worst, open, most: most.n };
+}
+test('crawlers that open hidden pages all day never push a released feed back, and a slow company does not hold up the others', { timeout: 60_000 }, async () => {
+  const sources = {}, start = {}; for (let i = 0; i < 12; i++) { sources[`led${i}`] = { k: 'statuspage', h: `led${i}.test`, t: 1 }; start[`led${i}`] = 0; } for (let i = 0; i < 300; i++) { sources[`hid${i}`] = { k: 'statuspage', h: `hid${i}.test` }; start[`hid${i}`] = 30; }
+  let n = 0; const { worst, asked, b, most } = await queue({ sources, start, lead: (id) => id.startsWith('led'), hours: 1, late: (id) => (id === 'led3' ? 8000 : 2000), visit: (book) => { for (let k = 0; k < 5; k++) book.want(`hid${n++ % 300}`); } });
+  for (let i = 0; i < 12; i++) assert.ok(worst.get(`led${i}`) < 2.5 * 6 * MIN, `led${i} was ${Math.round(worst.get(`led${i}`) / MIN)} minutes old`); assert.ok(new Set(asked.map(([, id]) => id).filter((id) => id.startsWith('hid'))).size > 100, 'and the hidden ones get what is left'); assert.ok(most <= 4); assert.equal(b.every('hid5'), 16 * 60 * MIN);
+});
+test('a visit brings a feed forward only when it is due, and only so many a minute', () => {
+  let t = NOW; const sources = Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`s${i}`, { k: 'statuspage', h: `s${i}.test` }])), b = createBook({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), sources, lead: () => false, now: () => t, log: quiet, budget: { tick: 1e6 }, fetch: async () => { throw new Error('nobody may be asked'); } }); for (const id of Object.keys(sources)) Object.assign(b.meta.get(id), { okAt: t - 2 * H, triedAt: t - 2 * H });
+  b.start(); assert.equal(b.want('s0'), false, 'two hours old, and due only after sixteen'); t += 15 * H; assert.deepEqual(Object.keys(sources).map((id) => b.want(id)).filter(Boolean).length, BUDGET.wantsAMinute); t += MIN; assert.equal(b.want('s8'), true); return b.stop();
+});
+test('a host that asks us to slow down is asked one at a time again', { timeout: 30_000 }, async () => {
+  const sources = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`s${i}`, { k: 'statuspage', h: `s${i}.test`, t: 1 }])); let no = 1, running = 0, most = 0; const b = createBook({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), sources, log: quiet, budget: { gap: 1, tick: 1, pause: 20 }, fetch: async () => { if (no-- > 0) return new Response('', { status: 429 }); running++; most = Math.max(most, running); await new Promise((r) => { setTimeout(r, 30); }); running--; return new Response(summary()); } });
+  b.start(); await new Promise((r) => { setTimeout(r, 2600); }); await b.stop(); assert.ok(most <= 1, `${most} at once`);
+});
+test('one company that closes its page to us rests nobody else, three within ten minutes rest the host, and the same one again counts for nothing', { timeout: 30_000 }, async () => {
+  const run = async (closed) => { const sources = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`s${i}`, { k: 'statuspage', h: `s${i}.test`, t: 1 }])), said = [], asked = new Set(); const b = createBook({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), sources, log: { ...quiet, warn: (x) => said.push(x) }, budget: { gap: 1, tick: 1 }, fetch: async (u) => { const id = new URL(u).hostname.split('.')[0]; asked.add(id); return closed.includes(id) ? new Response('', { status: 403 }) : new Response(summary()); } }); b.start(); for (let i = 0; i < 900 && !b.restsFor('s0') && [...b.meta.values()].some((m) => !m.okAt && !m.fails); i++) await new Promise((r) => { setTimeout(r, 10); }); const out = { asked: asked.size, said: said.filter((x) => /slow down/.test(x)), rests: b.restsFor('s0'), m: b.meta.get(closed[0]) }; await b.stop(); return out; };
+  const one = await run(['s2']); assert.equal(one.asked, 12); assert.deepEqual(one.said, []); assert.equal(one.rests, 0); assert.equal(one.m.error, 'answered 403'); assert.equal((await run(['s2', 's5'])).rests, 0); const three = await run(['s0', 's1', 's2']); assert.equal(three.said.length, 1); assert.ok(three.rests > 25 * MIN);
+});
+test('four questions refused in the same moment are one refusal: half an hour of rest, or what the host asks for, and not four hours', { timeout: 30_000 }, async () => {
+  const run = async (after) => { const sources = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`s${i}`, { k: 'statuspage', h: `s${i}.test`, t: 1 }])), said = []; let n = 0; const b = createBook({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), sources, log: { ...quiet, warn: (x) => said.push(x) }, budget: { gap: 1, tick: 1 }, fetch: async () => { const k = ++n; await new Promise((r) => { setTimeout(r, 120 - k * 5); }); return new Response('', { status: 429, headers: after && k === 1 ? { 'retry-after': String(after) } : {} }); } }); b.start(); for (let i = 0; i < 900 && [...b.meta.values()].filter((m) => m.fails).length < 4; i++) await new Promise((r) => { setTimeout(r, 10); }); await b.stop(); return { n, said: said.filter((x) => /slow down/.test(x)), left: b.restsFor('s0') }; };
+  const one = await run(0); assert.equal(one.n, 4, 'four were out'); assert.equal(one.said.length, 1); assert.ok(Math.abs(one.left - 30 * MIN) < 2000, `${one.left / MIN} minutes`); const two = await run(7200); assert.ok(Math.abs(two.left - 120 * MIN) < 2000, 'the longest wait it asked for counts');
+});
+test('the first try after an answer that took too long comes a minute later, while the company still has it ready; a wait it asks for is kept', async () => {
+  let t = NOW, n = 0, retry = null; const b = createBook({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), sources: { a: { k: 'statuspage', h: 'a.test', t: 2 } }, now: () => t, log: quiet, budget: { tick: 2, gap: 1 }, fetch: async () => { n++; if (n === 1) throw Object.assign(new Error('x'), { name: 'TimeoutError' }); if (n === 3) return new Response('', { status: 503, headers: { 'retry-after': '1200' } }); return new Response(summary()); } }), m = b.meta.get('a'), upto = async (k) => { for (let i = 0; i < 400 && (n < k || m.next === Infinity); i++) await new Promise((r) => { setTimeout(r, 5); }); return n; };
+  Object.assign(m, { okAt: t - 40 * MIN, triedAt: t - 40 * MIN, listAt: t }); b.start(); assert.equal(await upto(1), 1); assert.ok(m.next - t >= 0.9 * MIN && m.next - t <= 1.1 * MIN, `${(m.next - t) / MIN} minutes`); t += 1.2 * MIN; await upto(2); assert.equal(m.fails, 0); t += 45 * MIN; await upto(3); assert.ok(m.next - t > 18 * MIN, 'it asked for twenty minutes'); await b.stop(); assert.equal(retry, null);
+});
+test('one answer that does not come is asked for again soon, so the page still knows; one that never comes is asked less and less', { timeout: 60_000 }, async () => {
+  const sources = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`s${i}`, { k: 'statuspage', h: `s${i}.test`, t: 1 }])), tries = new Map(); let k = 0; const X = 200, t0 = Date.now(), at_ = () => NOW + (Date.now() - t0) * X; let old = 0;
+  const b = createBook({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), sources, now: at_, log: quiet, budget: { gap: 1, tick: 1 }, fetch: async (u) => { const id = new URL(u).hostname.split('.')[0]; tries.set(id, (tries.get(id) || 0) + 1); if (id === 's9' || (k++ % 7) === 6) throw Object.assign(new Error('x'), { name: 'TimeoutError' }); return new Response(summary()); } });
+  for (const m of b.meta.values()) Object.assign(m, { okAt: NOW, triedAt: NOW, listAt: NOW }); b.start(); while (at_() < NOW + H) { await new Promise((r) => { setTimeout(r, 5); }); for (let i = 0; i < 9; i++) old = Math.max(old, at_() - b.meta.get(`s${i}`).okAt); } await b.stop();
+  assert.ok(old < 2.5 * 6 * MIN, `${(old / MIN).toFixed(1)} minutes`); assert.ok(tries.get('s9') < 9, `${tries.get('s9')} tries at the one that never answers`);
+});
+test('a hidden feed whose page is released gets its new pace at once, not after the long wait of a hidden one', async () => {
+  let t = NOW; const led = new Set(), sources = { a: { k: 'statuspage', h: 'a.test' }, b: { k: 'statuspage', h: 'b.test' }, c: { k: 'statuspage', h: 'c.test' } }, b = createBook({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), sources, lead: (id) => led.has(id), now: () => t, log: quiet, budget: { tick: 5, gap: 1 }, fetch: async () => new Response(summary()) });
+  for (const m of b.meta.values()) Object.assign(m, { okAt: t - 9 * H, triedAt: t - 9 * H, listAt: t }); b.meta.get('b').okAt = t - H; b.meta.get('c').okAt = t - 2 * H; b.start(); const wait = () => new Promise((r) => { setTimeout(r, 120); }), asked = (id) => b.meta.get(id).okAt === t, until = async (id) => { for (let i = 0; i < 400 && !asked(id); i++) await new Promise((r) => { setTimeout(r, 10); }); return asked(id); }; await wait(); assert.ok(!asked('a') && !asked('b'), 'hidden ones: every 16 hours');
+  led.add('a'); led.add('b'); t += MIN; assert.ok(await until('a'), 'nine hours old, eight is its pace now'); assert.ok(!asked('b'), 'an hour old, so not due yet'); assert.ok(!asked('c'), 'still hidden'); t += 7 * H + MIN; assert.ok(await until('b')); assert.ok(!asked('c')); await b.stop();
+});
+test('a hidden feed that never answers is not asked more often than one that does', async () => {
+  let t = NOW, n = 0; const b = createBook({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), sources: { dead: { k: 'statuspage', h: 'dead.test' } }, lead: () => false, now: () => t, log: quiet, budget: { tick: 1, gap: 1 }, fetch: async () => { n++; throw new Error('gone'); } }); Object.assign(b.meta.get('dead'), { okAt: t - 17 * H, triedAt: t - 17 * H, fails: 5 }); b.start();
+  for (let h = 0; h < 48; h++) { await new Promise((r) => { setTimeout(r, 6); }); t += H; } await b.stop(); assert.ok(n <= 4, `${n} times in two days`);
 });
 test('the disk limit counts what is written while it runs', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), b = createBook({ dir, sources: Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`s${i}`, { k: 'statuspage', h: `s${i}.test` }])), budget: { diskMb: 1 }, log: quiet }), big = (n) => ({ v: 1, parts: null, planned: [], inc: [{ id: 'a', at: NOW, end: NOW, up: [], title: 'x'.repeat(n) }] }); b.load();
@@ -453,3 +501,29 @@ test('an open notice the company rates major is trouble, whatever it is called; 
   const i = (x) => ({ id: 'w', title: '[Scheduled] Emergency fix', at: NOW - H, end: null, impact: 'critical', stage: 'in progress', p: null, up: [[NOW - H, 'in progress', 'Work has begun.']], ...x });
   assert.equal(isWork(i({})), false); assert.equal(isWork(i({ impact: 'major' })), false); assert.equal(isWork(i({ impact: 'minor' })), true); assert.equal(isWork(i({ end: NOW, stage: 'finished' })), true); assert.equal(isWork(i({ m: 1 })), true, 'the company\'s own calendar of planned work');
 });
+
+test('the health answer says by itself when released pages cannot tell, once the start is over', async () => {
+  let t = NOW; const set = new Set(['/status/acme', '/status/calm']), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), f = createFamily({ dataDir: dir, registry: REG, now: () => t, log: quiet, state: (p) => (set.has(p) ? 'released' : 'stock'), released: { paths: () => [...set], mark: 1 }, budget: { tick: 1e6 }, fetch: net(good()) });
+  await f.start({ poll: true }); for (const id of ['acme', 'calm', 'big']) await f.book.check(id, { list: true }); assert.deepEqual(f.late(), { pages: 2, late: [], oldest: { id: f.late().oldest.id, times: 0 } }); assert.equal(f.health().ok, true); assert.match(f.health().note, /0 of 2 released pages cannot tell/);
+  t += 13 * MIN; assert.deepEqual(f.late().late, ['acme']); assert.equal(f.late().oldest.times, 2.2); assert.equal(f.health().ok, true, 'a restart has some minutes to catch up'); assert.match(f.health().note, /3 feeds, 1 without a fresh answer, 1 of 2 released pages cannot tell/);
+  f.book.rest('statuspage', 30 * MIN, 'a test'); assert.match(f.health().note, /statuspage rests for 30 more minutes/); t += 20 * MIN; assert.equal(f.health().ok, false); assert.match(f.health().note, /the oldest answer is 5\.5 times its pace old \(acme\)/); await f.book.check('acme'); assert.equal(f.health().ok, true); await f.stop();
+});
+
+test('a released page leads with a notice its company rates major while it is open, on top of all, dated to the minute, and is itself again after', async () => {
+  let t = NOW; const big = { ...inc('big', 1, null, { name: 'Nothing works' }), impact: 'major', status: 'investigating' }, small_ = { ...inc('little', 1, null, { name: 'A little slow' }), impact: 'minor', status: 'investigating' }, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), a = good(), ask = net(a);
+  const f = createFamily({ dataDir: dir, registry: REG, fetch: ask, now: () => t, log: quiet, state: (p) => (p === '/status/acme' ? 'released' : 'stock') }); await f.start({ poll: false }); const set = async (x) => { a['https://status.acme.test/api/v2/summary.json'] = summary({}, x.filter((i) => !i.resolved_at)); a['https://status.acme.test/api/v2/incidents.json'] = list([...x, ...INCS]); await f.book.check('acme', { list: true }); }, row = () => [...f.list()].find((x) => x.path === '/status/acme');
+  for (const id of ['calm', 'big']) await f.book.check(id, { list: true }); await set([small_]); const usual = f.render('/status/acme'); assert.match(usual.title, /Live status/); assert.deepEqual(f.outages(), [{ path: '/status/acme', fresh: true, vol: 5000, open: [] }]);
+  await set([small_, big]); const now_ = f.render('/status/acme'); assert.match(now_.title, /^Is Acme down\? Major incident open since \d+ Dec, \d\d:\d\d UTC$/); assert.match(now_.description, /rates it major: "nothing works"/i); assert.ok(now_.title.length <= 65 && now_.description.length <= 160);
+  assert.equal(row().exact, true); assert.ok(NOW - row().updatedAt <= 2 * H); assert.equal(f.outages()[0].open.length, 1); const front = text(f.render('/status/all')); assert.match(front, /1 service has real trouble/); assert.doesNotMatch(front, /no company reports real trouble/);
+  t += 5 * H; assert.match(f.render('/status/acme').title, /Live status/, 'without a fresh answer it claims nothing'); assert.equal(f.outages()[0].fresh, false); t = NOW;
+  await set([small_, { ...big, status: 'resolved', resolved_at: at(0) }]); assert.equal(f.render('/status/acme').title, usual.title); assert.deepEqual(f.outages()[0].open, []); assert.equal(row().exact, true); const day = row().updatedAt; t += 3 * DAY; assert.ok(!row().exact); assert.equal(row().updatedAt, day); await f.stop();
+});
+test('a big notice that is open for days, or that nobody has touched for one, is no news', () => { const i = (at_, up) => [{ end: null, impact: 'critical', at: NOW - at_ * H, up: [[NOW - up * H]] }]; assert.ok(loudest(i(60, 2), NOW)); assert.equal(loudest(i(80, 1), NOW), null); assert.equal(loudest(i(30, 26), NOW), null); });
+test('a notice typed ahead of its time, or one that only ever spoke of work, is no news', () => {
+  const i = (x) => [{ end: null, impact: 'critical', at: NOW - H, stage: '', up: [[NOW - H, '']], ...x }], leads = (x) => Boolean(loudest(i(x), NOW));
+  assert.equal(leads({ at: NOW + 11 * H }), false); assert.equal(leads({ at: NOW + 3 * MIN }), true, 'a clock that is a little off'); assert.equal(leads({}), true, 'no stage at all');
+  for (const w of ['planned', 'in progress', 'checking']) assert.equal(leads({ stage: w, up: [[NOW - H, w], [NOW - 2 * H, 'planned']] }), false, w); assert.equal(leads({ stage: 'in progress', up: [[NOW - H, 'in progress'], [NOW - 2 * H, 'investigating']] }), true, 'one word of trouble'); assert.equal(leads({ stage: 'update', up: [[NOW - H, 'update'], [NOW - H, 'in progress']] }), true);
+});
+test('the words of such a title fit, whatever the name', () => { const i = { at: NOW, impact: 'critical' }; assert.equal(W.loudTitle('Is GitHub down?', i), 'Is GitHub down? Critical incident open since 29 Dec, 06:00 UTC'); for (const n of ['X', 'League of Legends', 'A Very Long Name Of A Company With Words']) { const x = W.loudTitle(`Is ${n} down?`, i); assert.ok(x === null || (x.length <= 65 && /incident open/i.test(x)), x); } });
+
+test('a part\'s name that shouts is put down, a name in capitals stays', () => { for (const [a, b] of [['MAIL SENDING US SMTP', 'Mail Sending US SMTP'], ['PHONE NUMBERS', 'Phone Numbers'], ['SEPA Transfers', 'SEPA Transfers'], ['EU SMTP RELAY', 'EU SMTP RELAY'], ['API', 'API'], ['ESET PROTECT Hub', 'ESET PROTECT Hub'], ['IETF IMAP', 'IETF IMAP'], ['EAST WEST RURAL BANK', 'EAST WEST RURAL BANK'], ['Email NORTH AMERICA', 'Email North America']]) assert.equal(W.calm(a), b); });

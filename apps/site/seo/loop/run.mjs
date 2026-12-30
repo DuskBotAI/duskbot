@@ -21,6 +21,7 @@ import { nimbleClient } from './nimble.mjs';
 import { findOpenings } from './openings.mjs';
 import { buildPlan, gateSnapshot, isOurs } from './plan.mjs';
 import { pagesWith, refreshPrices, runJson } from './prices.mjs';
+import { afterFailure, afterSuccess, awake, ended, endings, rememberStart, resting, sameLoss } from './due.mjs';
 import { refresh as refreshDataPages } from '../jobs/data-pages.mjs';
 import { weeklyReport } from './report.mjs';
 import { asDeployed, buildAndCheck, checkRecord, draw, gitIn, fileOf, isLive, mergeMain, olderThanLive, putBack, readBuild, readLive, release, sample, settledAt, sh, Undo, waitLive } from './ship.mjs';
@@ -42,8 +43,8 @@ function context({ settings, today, dry, log }) {
   if (!gscConfigured()) throw new NeedsPerson('search console is not connected: set DUSK_GSC_CREDENTIALS and DUSK_GSC_SITE');
   const look = { site: new URL(settings.siteUrl).hostname, rivals: RIVALS };
   let nimble = null;
-  if (fs.existsSync(settings.nimbleKey)) nimble = nimbleClient({ keyFile: settings.nimbleKey, state, ...look }); else log(`no nimble key at ${settings.nimbleKey}: no google ranks, ai answers or rival pages today`);
-  const anyapi = anyapiClient({ key: settings.anyapiKey, state, monthlyUsd: settings.anyapiMonthlyUsd, ...look });
+  if (!settings.paid) log('a dry run or a rehearsal: no paid service is called, so no google ranks, no ai answers and no plan prices'); else if (fs.existsSync(settings.nimbleKey)) nimble = nimbleClient({ keyFile: settings.nimbleKey, state, ...look }); else log(`no nimble key at ${settings.nimbleKey}: no google ranks, ai answers or rival pages today`);
+  const anyapi = !settings.paid ? null : anyapiClient({ key: settings.anyapiKey, state, monthlyUsd: settings.anyapiMonthlyUsd, ...look });
   const claude = async (options) => {
     const why = state.stopped(); if (why) throw new Stopped(why);
     return runClaude({ bin: settings.claude, model: settings.model, state, ...options });
@@ -143,7 +144,10 @@ async function day(ctx) {
   const standing = (e) => !['replaced'].includes(e.verdict) && !e.reverted_at;
   const seen = new Map(await Promise.all([...new Map(ledger.filter(standing).map((e) => [e.path, e])).values()].map(async (e) => [e.path, await isLive(spotOf(e).path, settings.liveUrl, spotOf(e))])));
   for (const e of ledger) if (!e.live_at && seen.get(e.path)) e.live_at = today;
-  const missing = [...seen].filter(([, ok]) => !ok).map(([p]) => p);
+  // pages that were wrong after a deploy rest. one that is right again is free; the others are told to a person every day and hold up nobody
+  const backToStart = rememberStart(state), marked = resting(state.read('relinked-broken.json', {}), today), well = await Promise.all(Object.keys(marked).map((p) => isLive(p, settings.liveUrl))), broken = Object.fromEntries(Object.entries(marked).filter((_, i) => !well[i]));
+  if (Object.keys(broken).length) ctx.person.push(`still wrong on the live site and left out of every deploy's checks: ${Object.entries(broken).map(([p, day]) => `${p} (since ${day})`).join(', ')}`);
+  const missing = awake([...seen].filter(([, ok]) => !ok).map(([p]) => p), broken);
   if (missing.length) log(`not live yet, or replaced by another deploy: ${missing.join(', ')}`);
   const snapshot = await look(ctx);
   await askAssistants(ctx);
@@ -176,17 +180,25 @@ async function day(ctx) {
     if (fresh) { fs.writeFileSync(facts, fresh.text); await buildAndCheck(); await commit(`seo loop: facts from the release notes up to ${fresh.version}`); state.write('notes.json', [...notes, ...fresh.outdated.map((l) => ({ at: today, text: `a release may have made this fact out of date: ${l}` }))].slice(-40)); }
   } catch (err) { if (err instanceof Stopped) throw err; await clean(); log(`facts: ${err.message}`); if (err instanceof ClaudeDown) { ctx.claudeDown = true; ctx.person.push(`claude is not available: ${err.message}`); } }
 
+  const rebuilt = async () => (await git('status', '--porcelain', '--', 'apps/site/public/landing')).split('\n').map((l) => /landing(\/.*)\/index\.html$/.exec(l)?.[1]).filter((p) => p && livePaths().includes(p));
   // the pages made from data that written pages may link to: one that was taken back loses its links today
   try {
-    const { changed, more, gone } = await refreshDataPages({ siteUrl: settings.liveUrl });
-    if (changed) { await buildAndCheck(); await commit(`seo loop: data pages that may be linked, ${more.length} new and ${gone.length} gone, ${today}`); log(`data pages: ${more.length} new, ${gone.length} gone`); }
+    const small = state.read('data-pages-held.json', null), { changed, more, gone, held } = await refreshDataPages({ siteUrl: settings.liveUrl, accept: (lost) => sameLoss(small, lost, today) });
+    if (held) { state.write('data-pages-held.json', { day: today, gone }); ctx.person.push(`${gone.length} pages made from data are not in the live sitemap any more${small ? ', and most of them are others than last time' : ''}. the written pages keep their links to them for today; if the same ones are still missing at the next run, the links go`); } else if (small) { state.write('data-pages-held.json', null); if (changed && gone.length) ctx.person.push(`${gone.length} pages made from data were still missing, so the links to them are gone`); }
+    if (changed) { await buildAndCheck(); state.write('relinked.json', [...new Set([...state.read('relinked.json', []), ...(await rebuilt())])]); await commit(`seo loop: data pages that may be linked, ${more.length} new and ${gone.length} gone, ${today}`); log(`data pages: ${more.length} new, ${gone.length} gone`); }
   } catch (err) { if (err instanceof Stopped) throw err; await clean(); log(`data pages: ${err.message}; the list stays as it is`); }
+
+  // words that held until a day, like an offer: the build leaves them out by itself, but the live site only changes with a deploy
+  try {
+    const over = ended(endings(path.join(seoDir, 'pages')), state.read('ended.json', null), today), due = over.due.filter((p) => livePaths().includes(p));
+    if (due.length) { await buildAndCheck(); state.write('relinked.json', [...new Set([...state.read('relinked.json', []), ...due])]); await commit(`seo loop: words that held until yesterday are gone from ${due.length} pages, ${today}`); log(`words that held until a day are over on ${due.join(', ')}`); }
+    state.write('ended.json', over.done);
+  } catch (err) { if (err instanceof Stopped) throw err; await clean(); log(`words that end on a day: ${err.message}`); }
 
   // 5. what the ai plans cost today, when the plan tracker is there
   let repriced = [], repricedPages = [], moved = '';
-  const rebuilt = async () => (await git('status', '--porcelain', '--', 'apps/site/public/landing')).split('\n').map((l) => /landing(\/.*)\/index\.html$/.exec(l)?.[1]).filter((p) => p && livePaths().includes(p));
   try {
-    const prices = await refreshPrices();
+    const prices = settings.paid ? await refreshPrices() : null;
     if (prices) {
       repriced = pagesWith(prices.changed, pagePlan({ preview: false }).records);
       await draw({ python: settings.python }); await buildAndCheck();
@@ -260,7 +272,7 @@ async function day(ctx) {
   await push();
   await pullRequest(ctx, ledger, git);
   // sources whose facts changed count as read once the change is where the next run finds it, and not when it is put back
-  const deploys = settings.deploy && (shipped.length || missing.length || repricedPages.length || ledger.some((e) => e.reverted_at === today));
+  const relinked = awake(state.read('relinked.json', []), broken), deploys = settings.deploy && (shipped.length || missing.length || repricedPages.length || relinked.length || ledger.some((e) => e.reverted_at === today));
   if (!deploys) ctx.sources.settle();
 
   // 8. out, looked at, and back again if it is wrong
@@ -270,16 +282,18 @@ async function day(ctx) {
     try { await asDeployed(); } catch (err) { ctx.sources.settle(); ctx.person.push(`nothing deployed, the deploy cannot start; the pages wait for the next run: ${`${err.stderr || err.message}`.match(/^.*Error.*$/m)?.[0] || err.message}`.slice(0, 400)); return { snapshot, plan, ledger, results }; }
     try { live = await readLive(settings.liveUrl); older = olderThanLive(readBuild(), live); } catch (err) { older = [`the live site could not be read (${err.message})`]; }
     if (older.length) { ctx.sources.settle(); ctx.person.push(`nothing deployed, the live site may have work that ${settings.base} does not: ${older.join('; ')}`); return { snapshot, plan, ledger, results }; }
-    const touched = ledger.filter((e) => shipped.includes(e) || missing.includes(e.path) || e.reverted_at === today).map(spotOf).concat(repricedPages.filter((p) => readBuild().pages.has(p)).map((p) => ({ path: p }))), others = sample(live).map((p) => ({ path: p }));
+    const touched = ledger.filter((e) => shipped.includes(e) || missing.includes(e.path) || e.reverted_at === today).map(spotOf).concat([...repricedPages, ...relinked.slice(0, 10)].filter((p) => readBuild().pages.has(p)).map((p) => ({ path: p }))), others = awake(sample(live), broken).map((p) => ({ path: p }));
     const checks = [...new Map([{ path: '/' }, ...others, ...touched].map((c) => [c.path, c])).values()];
+    // a page that was broken before the deploy is broken after the way back too, and then release() throws: what was wrong is written down first
+    const remember = (wrong) => { backToStart(); const after = afterFailure({ waiting: [...new Set([...relinked, ...missing])], wrong, broken, today }); state.write('relinked.json', after.waiting.filter((p) => relinked.includes(p))); state.write('relinked-broken.json', after.broken); return after.bad.length ? `${after.bad.join(', ')} did not answer rightly after the deploy and is no reason for another one for four weeks. look at it` : ''; };
     const out = await release({ log, live,
       deploy: () => sh('bash', ['-c', settings.deploy], { cwd: repoDir, minutes: 20, env: { ...process.env, DUSK_REPO: repoDir, DUSK_INDEXNOW: '0' } }),
       checks: () => waitLive(checks, settings.liveUrl),
       undo: async () => { await clean(); await git('restore', `--source=${settled}`, '--staged', '--worktree', '--', 'apps/site', ':(exclude,glob)apps/site/seo/loop/**/*.mjs'); await commit(`seo loop: ${today}'s changes put back, the live site did not answer rightly`); await push(); await asDeployed(); },
-      baseline: () => waitLive(checks.filter((c) => !c.to && readBuild().pages.has(c.path)), settings.liveUrl) });
+      baseline: () => waitLive(checks.filter((c) => !c.to && readBuild().pages.has(c.path)), settings.liveUrl) }).catch((err) => { const more = err.wrong && remember(err.wrong); if (more) err.message += `. ${more}`; throw err; });
     if (out.ok) {
       ledger = readLedger(); for (const e of ledger) if (!e.live_at) e.live_at = today; saveLedger(ledger);
-      state.write('undeployed.json', []);
+      state.write('undeployed.json', []); state.write('relinked.json', []); state.write('relinked-broken.json', afterSuccess({ checked: checks.map((c) => c.path), broken }));
       log(`live and checked: ${checks.length} pages`);
       if (settings.liveUrl === settings.siteUrl) try { await indexnow({ send: true, siteUrl: settings.siteUrl, log }); } catch (err) { log(`indexnow: ${err.message}`); }
       await putBack({ keep: ['seo/loop/ledger.json', 'seo/indexnow-sent.json'] }); await commit(`seo loop: ${today} is live`); await push(); await settledAt({ state, git, today, now: true });
@@ -288,6 +302,7 @@ async function day(ctx) {
       // only the pages that answered wrongly rest; the others may go again tomorrow
       for (const e of shipped) if (out.why.includes(spotOf(e).path)) giveUp(e, ['put back after the deploy']);
       ledger = readLedger(); shipped.length = 0; state.write('undeployed.json', waiting);
+      const more = remember(out.why); if (more) ctx.person.push(more);
       ctx.person.push(`today's deploy was put back: ${out.why.slice(0, 3).join('; ').slice(0, 300)}`);
     }
   }
@@ -374,7 +389,7 @@ async function pullRequest({ settings, log }, ledger, git) {
 // the ai answer tracker, once a week, when it is there. its answer is kept for the report
 async function askAssistants({ settings, state, today, log }) {
   const file = path.resolve(siteDir, settings.aeo), last = state.read('aeo.json', { day: null }).day;
-  if (!fs.existsSync(file) || (last && daysBetween(last, today) < 7)) return;
+  if (!settings.paid || !fs.existsSync(file) || (last && daysBetween(last, today) < 7)) return;
   try {
     const answer = await runJson(file);
     if (answer?.skipped) return log(`ai answer tracker: ${answer.skipped}`);
@@ -422,6 +437,8 @@ async function tryOne(ctx, target, out) {
 export async function main(argv = process.argv.slice(2), env = process.env) {
   const arg = (n) => argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3), settings = loadSettings(env), today = localDay();
   const target = arg('try'), dry = argv.includes('--dry-run') || Boolean(target), lines = [];
+  // the scripts it starts hear of it too
+  if (dry) settings.paid = false; if (!settings.paid) process.env.DUSK_PAID = '0';
   const log = (text) => { console.log(text); if (!dry) { const f = path.join(settings.state, 'logs', `${today}.log`); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.appendFileSync(f, `${new Date().toISOString().slice(11, 19)} ${text}\n`, { mode: 0o600 }); } lines.push(text); };
   let ctx, unlock = null;
   try {

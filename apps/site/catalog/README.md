@@ -60,6 +60,7 @@ family by the numbers in `pace.json`:
 | grow | Google has 60% of those looked at and has shown 10%: a new wave of 30% of what is out, 50 to 1,000 pages |
 | shrink | under 20% of the pages 28 days and older: the ones Google does not have and never showed go back |
 | back for silence | the feed of a released service, part or comparison has not answered for 3 days: back into stock, and out again into its old wave once it answers. Only a feed that was asked and failed counts. Many at once, in all or at one host of status pages, is taken for our own fault or a refusal: those are not moved and a person is told. What a person took back stays back |
+| call a person | more than 5% of the released status pages cannot tell how things are now. The site's own health answer (`/catalog/health.json`) says how many it is, and calls itself ill from 25%, half an hour after a start, and names a host that asked us to wait |
 | stop everything | clicks on our main pages, or the whole site's impressions, fall far under their usual days, or `MANUAL_ACTION` is there |
 
 No status page about how something is now goes out without a fresh answer of its feed. Months and notices are about the past and need none.
@@ -68,14 +69,26 @@ The rules for a page (how many notices, how many days on record, how new its mod
 wave's sitemap, and says what is true by then ("too few notices to tell"). The notices a released month or notice page is about are kept past the 400 days, in `kept` of the feed's
 file. Only when what it was about is gone does it lead elsewhere, with a 302, as it may come back.
 
-**What a later wave is made of** (`batch` in `pace.json`): never a list, always these rules. No page under the floor of expected visits a month goes out; the floor goes 3, 1, 0.5, 0.2, 0.1, 0, one step
-with each batch of a family, a week apart. Weak kinds (single months, single notices, model sellers) wait until Google has 60% and has shown 10% of the ones of that kind that are out, of at least 10 looked
+**What a later wave is made of** (`batch` in `pace.json`): never a list, always these rules. No page under the floor of expected visits a month goes out; the floor goes 3, 1, 0.5, 0.2, one step
+with each batch of a family, a week apart, and never lower: batches then get smaller, and the report says how many pages wait under it. At most 8 parts of one service go in a batch, only the better one
+of two that mean the same ("images" and "image generation"), and none whose name says a word twice. Weak kinds (single months, single notices, model sellers) wait until Google has 60% and has shown 10% of the ones of that kind that are out, of at least 10 looked
 at. A weak kind with none out sends 10 ahead, or it could never show anything. When the floor leaves less than the wave may hold, the wave is smaller. How many batches a family has had is in `batches.json` in
 the private state folder; when that is lost it starts at the top again.
 
 A family's first wave is always made by hand. A stop writes `release/HOLD` and stays until a person runs `--go`. It does not take pages back.
 **Google's manual actions cannot be read through its API.** A person who sees one puts its words in `~/.local/state/dusk-seo-loop/catalog/MANUAL_ACTION`.
 The daily words are in `catalog/report.md` in that private state folder, with a copy of the release file.
+
+## when something big breaks
+
+A released service whose company has an open notice it rates major or critical itself, begun in the last 3 days and moved in the last one (`loudest` in `statusbook/facts.js`):
+
+- its page says so in the title and the description, with the time it began, so that both stay true when they are read later. Closed, old or without a fresh answer: the usual ones are back.
+- it stands on top of `/status/all`, and its line in the wave's sitemap has the exact time of the last word instead of the day, for 2 days.
+- IndexNow hears of it from the site itself within minutes (`news.js`): once when it opens and once when it has stayed closed for 30 minutes, never more for one notice. At most 4 a day for a page and 100
+  in all, 30 of them kept for what is over, the most looked for first; the daily job has the other 400 of the 500 a day for pages made from data. Written pages that a deploy changed are told of by `seo/jobs/indexnow.mjs` and do not count here. What was told is in `status/news.json`, written before it is sent.
+
+Only dusk.bot does the last one: `deploy.sh` sets `DUSK_CATALOG_NEWS=1` for it, never for the preview. `release/HOLD` and `STOP` hold it too. To switch it off for good, set `news.per_day` to 0 in `pace.json`.
 
 ## what search engines are led to
 

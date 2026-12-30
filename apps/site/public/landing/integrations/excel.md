@@ -37,7 +37,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [ai for excel](https://dusk.bot/guides/best-ai-for-excel), [claude for excel](https://dusk.bot/guides/claude-for-excel), [microsoft 365 for home outages, day by day](https://dusk.bot/status/microsoft-365)
+see also: [ai for excel](https://dusk.bot/guides/best-ai-for-excel), [claude for excel](https://dusk.bot/guides/claude-for-excel), [status of microsoft 365 for home](https://dusk.bot/status/microsoft-365)
 
 ## connect Excel
 

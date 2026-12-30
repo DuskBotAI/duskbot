@@ -48,8 +48,12 @@ export function partName(p, all) { const same = all && all.some((q) => q !== p &
 // what a part is called when it stands alone, in a title: with the service in front, once, and an article where people use one
 export function fullName(s, p, all) {
   const nice = s.names?.[p.name]; if (nice) return nice;
-  return saidName(s.name, p.group && all.some((q) => q !== p && q.name === p.name) ? `${p.group} ${clean(p.name)}` : clean(p.name));
+  return calm(saidName(s.name, p.group && all.some((q) => q !== p && q.name === p.name) ? `${p.group} ${clean(p.name)}` : clean(p.name)));
 }
+// MAIL SENDING US SMTP shouts, ESET PROTECT and IETF IMAP are names. only everyday words are put down, and only where two or more words in capitals stand
+// in a row and every one of them is such a word
+const EVERYDAY = new Set('account accounts activity africa america asia audiences campaigns chat cloud data deletions destinations east email emails events funding incoming ingestion lakes legacy linked mail marketing messaging middle network north notifications numbers outgoing pacific phone pipeline processing profiles programmable sending services sources south streaming sync video virginia warehouse west'.split(' '));
+export const calm = (n) => n.replace(/(?<![\p{L}\d])[A-Z]{4,}(?:\s+[A-Z]{4,})+(?![\p{L}\d])/gu, (x) => (x.toLowerCase().split(/\s+/).every((w) => EVERYDAY.has(w)) ? x.replace(/[A-Z]+/g, (w) => w[0] + w.slice(1).toLowerCase()) : x));
 
 export function answer(name, v) {
   if (v.state === 'unknown') return v.checkedAt ? ["we can't tell", 'right now.'] : ["we can't tell", 'yet.'];
@@ -157,6 +161,11 @@ export function incidentText(s, i, { names, longer, sized, sameDay, now }) {
 // lower case copy as a sentence for a search result, whole sentences only
 export function describe(sentences, most = 160) { let out = ''; for (const s of sentences) { const t = plain(s).trim(); if (!t) continue; const next = `${out}${out ? ' ' : ''}${cap(t)}`; if (next.length > most) { if (!out) return cutTitle(cap(t), most); break; } out = next; } return out; }
 // november in a title is a name
+// a title may be read hours later, in a list of results: with the time in it, it stays true
+export function loudTitle(ask, i) {
+  const d = `${new Date(i.at).getUTCDate()} ${MONTHS[new Date(i.at).getUTCMonth()].slice(0, 3).replace(/^./, (c) => c.toUpperCase())}`;
+  return [` ${i.impact === 'critical' ? 'Critical' : 'Major'} incident open since ${d}, ${hm(i.at)} UTC`, ` Incident open since ${d}, ${hm(i.at)} UTC`, ` Incident open since ${d}`, ' Incident open'].map((x) => ask + x).find((x) => x.length <= 65) || null;
+}
 export const titleDay = (t) => dayName(t).replace(/[a-z]+/, cap);
 export const cutTitle = (t, n) => { const s = plain(t).replace(/\s+/g, ' ').trim(); return s.length <= n ? s : `${s.slice(0, n - 3).replace(/\s+\S*$/, '').replace(/[\s,;:.-]+$/, '')}...`; };
 // a notice in a search result: whose, what, when

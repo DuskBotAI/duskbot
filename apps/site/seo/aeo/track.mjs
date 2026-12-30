@@ -93,7 +93,7 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import
   const has = (flag) => process.argv.includes(flag);
   const dir = path.join(process.env.DUSK_SEO_STATE || path.join(os.homedir(), '.local', 'state', 'dusk-seo-loop'), 'aeo');
   const keyFile = process.env.DUSK_NIMBLE_KEY_FILE || path.join(os.homedir(), '.config', 'nimble', 'key');
-  const key = !has('--last') && fs.existsSync(keyFile) ? fs.readFileSync(keyFile, 'utf8').trim() : '';
+  const key = !has('--last') && process.env.DUSK_PAID !== '0' && fs.existsSync(keyFile) ? fs.readFileSync(keyFile, 'utf8').trim() : '';
   const out = await track({ dir, day: new Date().toISOString().slice(0, 10), questions: JSON.parse(fs.readFileSync(path.join(here, 'questions.json'), 'utf8')).questions, key, force: has('--force'), onlyLast: has('--last') });
   if (out.skipped) console.error(`${out.skipped}. put one in ${keyFile} or name its file in DUSK_NIMBLE_KEY_FILE`);
   if (has('--json')) console.log(JSON.stringify(out, null, 1));

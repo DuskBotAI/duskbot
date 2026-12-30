@@ -3,7 +3,8 @@
 // reads every source page and compares. a value changes only when two separate reads agree on the new one; the old value
 // goes to its history. a page that fails, is cut short or lost its layout, and a jump of more than half, keep the old value
 // and its old date and are reported. nothing is ever guessed.
-//   --dry-run  write nothing      --confirm  read every page twice, also when nothing changed
+//   --dry-run  say what would be read; no paid call, nothing written      --read  with --dry-run: read the pages all the same (paid)
+//       --confirm  read every page twice, also when nothing changed
 // exit codes: 0 all read, nothing changed. 10 values changed and written. 20 something needs a person (good changes are
 // still written). 1 the run itself broke, nothing written.
 import fs from 'node:fs';
@@ -79,11 +80,12 @@ export function save(file, plans) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2), known = ['--dry-run', '--confirm', '--json', '--only'];
+  const args = process.argv.slice(2), known = ['--dry-run', '--read', '--confirm', '--json', '--only'];
   const bad = args.filter((a, i) => a.startsWith('-') && !known.includes(a) && args[i - 1] !== '--only');
   if (bad.length) { console.error(`unknown option ${bad[0]}`); process.exit(1); }
   const has = (f) => args.includes(f), only = has('--only') ? (args[args.indexOf('--only') + 1] || '').split(',').filter(Boolean) : [];
   try {
+    if (has('--dry-run') && !has('--read')) { const all = JSON.parse(fs.readFileSync(PLANS_FILE, 'utf8')), ids = new Set(entries(all).filter((e) => !only.length || only.includes(e.ref.split('.')[0])).map((e) => e.entry.source)); console.log(has('--json') ? JSON.stringify({ changed: [], held: [], failed: [], wouldRead: [...ids], written: false }) : `would read ${ids.size} pages with nimble: ${[...ids].join(', ')}. nothing was read or written; --read reads them`); process.exit(0); }
     const { plans, report } = await refresh(JSON.parse(fs.readFileSync(PLANS_FILE, 'utf8')), { confirm: has('--confirm'), only });
     if (!report.pages) throw new Error('nothing to read (check --only)');
     report.rewrite = pagesToRewrite(plans);

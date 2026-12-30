@@ -8,11 +8,12 @@ import path from 'node:path';
 import test from 'node:test';
 import { createCatalog } from './index.js';
 import { covers, isCatalog, FAMILIES } from './config.js';
-import { quiet as led } from './host.js';
+import { freshConnections, quiet as led } from './host.js';
 import { ReleaseLost, readState, releaseFile, writeState, watchState } from './state.js';
-import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave, laterWave, restore, silence, mayGo, main as releaseMain } from './release.mjs';
-import { decide, fell, reasonsToStop, toInspect, addDays, perDay, weakKinds } from './rules.mjs';
-import { hidden, run } from './loop.mjs';
+import { createNews } from './news.js';
+import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave, laterWave, restore, silence, mayGo, main as releaseMain, meant, twice } from './release.mjs';
+import { decide, fell, reasonsToStop, toInspect, addDays, perDay, weakKinds, checkBatch } from './rules.mjs';
+import { cannotTell, hidden, run } from './loop.mjs';
 import { State } from '../seo/loop/state.mjs';
 import { readLive } from '../seo/loop/ship.mjs';
 
@@ -422,6 +423,44 @@ test('a whole day: silent pages go back in the file, and many at once only call 
     const out = await run(asFake(dir, { state, gsc: console_(dir), fetchImpl: engine([]), pace: { ...rulesFake, silent: { days: 3, most: 100, few, few_feeds: 3, share: 0.001 } } })); assert.equal(200 - Object.keys(readState(dir).pages).length, back); assert.equal(Boolean(out.person), !back); assert.equal(readState(dir).held.filter((x) => x.silent).length, back); }
 });
 
+// ---- news: a big outage, told to the search engines that listen ----
+function newsroom(t, { rule = {}, live = null } = {}) {
+  const file = path.join(folder(t), 'news.json'), sent = [], w = { t: Date.parse('2027-01-20T10:00:00Z'), open: [], fresh: true, title: null, status: 202, held: false };
+  const fetchImpl = async (url, o) => { if (o?.method === 'POST') { sent.push(...JSON.parse(o.body).urlList.map((u) => new URL(u).pathname)); assert.ok(fs.existsSync(file), 'written down before it is sent'); return new Response('', { status: w.status }); } return new Response(live?.(w) ?? `<title>Is Acme down? ${(w.title ?? w.open.length) ? 'Major incident open since 20 Jan' : 'Live status'}</title>`); };
+  const make = () => createNews({ file, held: () => w.held, siteUrl, key: 'k', rule: { ...pace.indexnow.news, ...rule }, fetchImpl, now: () => w.t, log: quiet }); let news = make();
+  const look = async (minutes = 1, path_ = '/status/acme') => { w.t += minutes * 60_000; return news.look([{ path: path_, fresh: w.fresh, open: w.open }]); };
+  return { w, sent, look, file, again: () => { news = make(); } };
+}
+test('news: one message when a big notice opens and one when it is over, however it flaps and however often the site starts again', async (t) => {
+  const { w, sent, look, again } = newsroom(t); await look(); assert.equal(sent.length, 0);
+  w.open = [{ id: 'i1', at: w.t }]; await look(); assert.deepEqual(sent, ['/status/acme']); await look(); again(); await look(); assert.equal(sent.length, 1);
+  for (let k = 0; k < 6; k++) { w.open = []; await look(20); w.open = [{ id: 'i1', at: w.t }]; await look(5); } assert.equal(sent.length, 1, 'never closed for long');
+  w.open = []; await look(); await look(29); assert.equal(sent.length, 1); again(); await look(2); assert.equal(sent.length, 2, 'over'); await look(60); w.open = [{ id: 'i1', at: w.t }]; await look(); w.open = []; await look(); await look(40); assert.equal(sent.length, 2, 'the same notice once more says nothing new');
+});
+test('news: nothing without a fresh answer, for an old notice, on hold, over the limits, or while the live page says something else', async (t) => {
+  const a = newsroom(t); a.w.open = [{ id: 'x', at: a.w.t }]; a.w.fresh = false; await a.look(); a.w.fresh = true; a.w.held = true; await a.look(); assert.equal(a.sent.length, 0); a.w.held = false; a.w.title = 0; await a.look(); assert.equal(a.sent.length, 0); a.w.title = null; await a.look(); assert.equal(a.sent.length, 1);
+  a.w.fresh = false; a.w.open = []; await a.look(300); await a.look(300); assert.equal(a.sent.length, 1, 'silence is not the end of it');
+  const b = newsroom(t); b.w.open = [{ id: 'x', at: b.w.t - 7 * 3.6e6 }]; await b.look(); assert.equal(b.sent.length, 0);
+  const c = newsroom(t, { rule: { per_day: 2, keep_for_over: 0 } }); c.w.open = [{ id: 'x', at: c.w.t }]; for (const p of ['/s/a', '/s/b', '/s/c']) await c.look(1, p); assert.equal(c.sent.length, 2); const d = newsroom(t, { rule: { per_page: 2 } }); for (const id of 'abcd') { d.w.open = [{ id, at: d.w.t }]; await d.look(); } assert.equal(d.sent.length, 2);
+  const e = newsroom(t, { live: () => '<title>Major incident</title><meta name="robots" content="noindex, follow">' }); e.w.open = [{ id: 'x', at: e.w.t }]; for (let k = 0; k < 20; k++) await e.look(); assert.equal(e.sent.length, 0);
+  const f = newsroom(t); f.w.status = 500; f.w.open = [{ id: 'x', at: f.w.t }]; await f.look(); f.w.status = 202; await f.look(); assert.equal(f.sent.length, 1, 'a failed one is not sent again');
+});
+test('news: on a day with too many the most looked for go first, and room is kept to say that something is over', async (t) => {
+  const { w, sent, again } = newsroom(t), file = path.join(folder(t), 'n.json'), out = []; let open = true; w.open = [1];
+  const news = createNews({ file, siteUrl, key: 'k', rule: { ...pace.indexnow.news, per_day: 10, keep_for_over: 3 }, now: () => w.t, log: quiet, fetchImpl: async (u, o) => { if (o?.method === 'POST') { out.push(...JSON.parse(o.body).urlList.map((x) => new URL(x).pathname)); return new Response('', { status: 200 }); } return new Response(`<title>${open ? 'Major incident open' : 'Live status'}</title>`); } });
+  const pages = (list) => Array.from({ length: 40 }, (_, i) => ({ path: `/s/${i}`, fresh: true, vol: i, open: list && i ? [{ id: 'x', at: w.t }] : [] })); await news.look(pages(true)); assert.deepEqual(out, [39, 38, 37, 36, 35, 34, 33].map((i) => `/s/${i}`)); await news.look(pages(true)); assert.equal(out.length, 7);
+  open = false; w.t += 60_000; await news.look(pages(false)); w.t += 31 * 60_000; await news.look(pages(false)); assert.deepEqual(out.slice(7), ['/s/39', '/s/38', '/s/37']); assert.ok(sent.length === 0 && again);
+});
+test('the two shares of indexnow stay under 500 a day, and what the site needs for news is deployed with it, for dusk.bot only', () => {
+  assert.ok(pace.indexnow.per_day + pace.indexnow.news.per_day <= 500); const sh = fs.readFileSync(new URL('../deploy.sh', import.meta.url), 'utf8'), copied = /cp "\$HERE"\/catalog\/\{([^}]*)\}\.js "\$HERE\/catalog\/pace\.json"/.exec(sh)[1].split(',');
+  for (const file of ['index', 'worker', 'host', 'news', 'state', 'page']) for (const [, name] of fs.readFileSync(new URL(`./${file}.js`, import.meta.url), 'utf8').matchAll(/from '\.\/([a-z]+)\.js'/g)) assert.ok(copied.includes(name), `${file}.js needs ${name}.js`);
+  assert.match(sh, /cp "\$HERE\/seo\/indexnow-key\.txt" "\$dir\/seo\/"/); assert.match(sh, /\[ "\$which" = landing \] && \[ "\$waitlist" = 0 \] && vars="\$vars DUSK_CATALOG_NEWS=1"/); assert.equal(sh.match(/DUSK_CATALOG_NEWS/g).length, 1);
+});
+test('news: only a family that lists its outages is asked for them, and another one\'s own words are left alone', async (t) => {
+  const worker = fs.readFileSync(new URL('./worker.js', import.meta.url), 'utf8'); assert.match(worker, /tells && poll && host\.family\.outages/); assert.doesNotMatch(worker, /family\.news\b/);
+  for (const [id, f] of Object.entries(FAMILIES)) { if (f.only) continue; const { createFamily } = await import(new URL(f.module, import.meta.url).href), made = createFamily({ dataDir: folder(t), asset: (x) => x, log: quiet }); assert.equal(typeof made.outages, id === 'status' ? 'function' : 'undefined', id); }
+});
+
 test('a weak kind waits until google has taken and shown its own first pages, and one with none out sends a few ahead', () => {
   const day = addDays(today, -10), pages = [], index = {}, seen = {}, put = (kind, n, { took = 0, shown = 0, looked = n } = {}) => { for (let i = 0; i < n; i++) { const p = `/status/${kind}/${i}`; pages.push({ path: p, wave: 1, day }); if (i < looked) index[p] = { indexed: i < took, checked: today }; if (i < shown) seen[p] = { impressions: 2, clicks: 0 }; } };
   put('service', 100, { took: 100, shown: 100 }); put('month', 20, { took: 14, shown: 3 }); put('incident', 20, { took: 5, shown: 3 });
@@ -435,6 +474,33 @@ test('a few pages made by hand do not start the wait again, a real wave does', (
 });
 test('a whole day: each batch may go one step lower than the one before, and a week lies between two', async (t) => {
   const dir = folder(t, 400); seedWave(dir, 200, addDays(today, -40)); const scores = { ...pace, families: { fake: { on: true } } }, at = async (day, floors) => { const state = new State(path.join(dir, 'private'), { today: day, caps: { inspect: 300 }, log: quiet }), out = await run(asFake(dir, { today: day, state, gsc: console_(dir), fetchImpl: engine([]), pace: { ...scores, batch: { ...pace.batch, floors } } })); return { n: Object.keys(readState(dir).pages).length, had: state.read('batches.json', {}).fake, out }; };
-  const none = await at(today, [1e9, 0]); assert.equal(none.n, 200, 'nothing is worth that much'); assert.deepEqual(none.had, { n: 1, day: today });
-  assert.equal((await at(addDays(today, 3), [1e9, 0])).n, 200); const next = await at(addDays(today, 7), [1e9, 0]); assert.ok(next.n >= 250); assert.equal(next.had.n, 2);
+  const none = await at(today, [1e9, 1e-6]); assert.equal(none.n, 200, 'nothing is worth that much'); assert.deepEqual(none.had, { n: 1, day: today });
+  assert.equal((await at(addDays(today, 3), [1e9, 1e-6])).n, 200); const next = await at(addDays(today, 7), [1e9, 1e-6]); assert.ok(next.n >= 250); assert.equal(next.had.n, 2);
+});
+
+test('a batch part of pace.json that is not whole stops the day and calls a person', async (t) => {
+  checkBatch(pace.batch); assert.ok(pace.batch.floors.at(-1) > 0, 'batches get smaller, never worthless');
+  for (const bad of [undefined, {}, { ...pace.batch, floors: [] }, { ...pace.batch, floors: [1, 0] }, { ...pace.batch, floors: [1, 3] }, { ...pace.batch, floors: ['3'] }, { ...pace.batch, parts_each: 0 }, { ...pace.batch, weak: null }]) assert.throws(() => checkBatch(bad), /pace\.json/);
+  const dir = folder(t, 400); seedWave(dir, 200, addDays(today, -40)); const before = JSON.stringify(readState(dir)); await assert.rejects(run(asFake(dir, { state: new State(path.join(dir, 'private'), { today, caps: { inspect: 60 }, log: quiet }), gsc: console_(dir), fetchImpl: engine([]), pace: { ...rulesFake, batch: { ...pace.batch, floors: [] } } })), /pace\.json/); assert.equal(JSON.stringify(readState(dir)), before);
+});
+test('one batch: so many parts of a service, one of two that mean the same, none whose name says a word twice', async () => {
+  assert.equal(meant('/status/openai/images'), meant('/status/openai/image-generation')); assert.equal(meant('/status/openai/files'), meant('/status/openai/file-uploads')); assert.equal(meant('/status/openai/agent'), meant('/status/openai/openai-agents')); assert.notEqual(meant('/status/openai/chat'), meant('/status/zoom/chat')); assert.notEqual(meant('/status/twilio/voice-apac'), meant('/status/twilio/voice')); assert.equal(meant('/status/a/2026-11'), null); assert.equal(meant('/status/a'), null);
+  assert.ok(twice('Is Constant Contact Email Delivery Email Campaigns down?', 'constant-contact')); for (const [n, s] of [['MongoDB Atlas MongoDB Charts', 'mongodb-atlas'], ['the Garmin inReach Garmin Messenger Mobile App', 'garmin-inreach'], ['Make.com Website eu1.make.com', 'make'], ['Cash App Cash Out', 'cash-app']]) assert.ok(!twice(`Is ${n} down?`, s), n); assert.ok(!twice('Is OpenAI Images down? Images and more')); assert.ok(!twice('Claude: a a notice'));
+  const words = 'word '.repeat(150), rows = [...Array.from({ length: 12 }, (_, i) => [`/s/zoom/${'abcdefghijkl'[i]}x`, 50 - i]), ['/s/ai/images', 40], ['/s/ai/image-generation', 39], ['/s/ai/file-uploads', 38], ['/s/ai/epic', 37]], title = { '/s/ai/epic': 'Is Epic Epic down?' }, host = { id: 'fake', family: { list: () => rows.map(([p, score]) => ({ path: p, group: 'part', score })) }, answer: async (p) => ({ status: 200, type: 'text/html', body: `<head><title>${title[p] || p}</title><link rel="canonical" href="${siteUrl}${p}"></head><main>${words}</main>` }) };
+  const out = await choose({ hosts: [host], state: { pages: { '/s/ai/files': [1, today] }, held: [] }, count: 100, limits: laterWave({ floor: 3, open: new Set(), room: new Map(), partsEach: 8, released: ['/s/ai/files'] }), siteUrl, log: quiet });
+  assert.equal(out.paths.filter((x) => x.path.startsWith('/s/zoom/')).length, 8); assert.deepEqual(out.paths.filter((x) => x.path.startsWith('/s/ai/')).map((x) => x.path), ['/s/ai/images']); assert.match(out.skipped[0].why, /twice/);
+});
+
+test('what node keeps for every address it ever asked is let go, and a question that is still out gets its answer', async (t) => {
+  let late; const server = http.createServer((q, r) => { if (q.url === '/late') late = r; else r.end('ok'); }); await new Promise((r) => { server.listen(0, '127.0.0.1', r); }); t.after(() => { server.closeAllConnections(); server.close(); }); const base = `http://127.0.0.1:${server.address().port}`, POOL = Symbol.for('undici.globalDispatcher.1');
+  assert.equal(await (await fetch(base)).text(), 'ok'); const old = globalThis[POOL], out = fetch(`${base}/late`).then((r) => r.text()); while (!late) await new Promise((r) => { setTimeout(r, 5); });
+  freshConnections(); assert.notEqual(globalThis[POOL], old); assert.equal(globalThis[POOL].constructor, old.constructor); assert.equal(await (await fetch(base)).text(), 'ok', 'the next question goes over the new one'); late.end('in time'); assert.equal(await out, 'in time'); for (let i = 0; i < 100 && !old.closed; i++) await new Promise((r) => { setTimeout(r, 10); }); assert.equal(old.closed, true);
+  assert.match(fs.readFileSync(new URL('./worker.js', import.meta.url), 'utf8'), /if \(poll\) setInterval\(\(\) => freshConnections\(log\), 5 \* 60_000\)\.unref\(\)/);
+  // node 26 puts a wrapper there that cannot be made anew: the old pool stays, a person can read why, once, and the thread lives
+  const kept = globalThis[POOL], said = []; class Wrapper { constructor() { if (made) throw new Error('Argument dispatcher must implement dispatch'); } close() { said.push('CLOSED'); } dispatch() {} } let made = false; const w = new Wrapper(); made = true; globalThis[POOL] = w; try { for (let i = 0; i < 3; i++) freshConnections({ warn: (x) => said.push(x) }); assert.equal(globalThis[POOL], w); assert.equal(said.length, 1); assert.match(said[0], /could not be renewed \(Argument dispatcher must implement dispatch\)/); } finally { globalThis[POOL] = kept; }
+});
+
+test('the daily report calls a person when more than one released page in twenty cannot tell', () => {
+  const one = (late, pages = 700) => [{ id: 'status', family: { late: () => ({ pages, late: Array.from({ length: late }, (_, i) => `s${i}`), oldest: { id: 's0', times: 7.4 } }) } }, { id: 'models', family: {} }];
+  assert.deepEqual(cannotTell(one(0)), { said: '0 of 700 released status pages cannot tell how things are now', alarm: null }); assert.equal(cannotTell(one(35)).alarm, null, 'five in a hundred'); const bad = cannotTell(one(280)); assert.match(bad.alarm, /280 of 700 released status pages cannot tell how things are now, 40%: s0, s1, s2, s3, s4 and others\. the oldest answer is 7\.4 times its pace old/); assert.equal(cannotTell([{ id: 'models', family: {} }]), null); assert.equal(cannotTell(one(0, 0)), null);
 });

@@ -19,10 +19,10 @@
     "indexed_share": 0.6, "seen_share": 0.1, "step_share": 0.3, "least": 50, "most": 1000, "rest_days": 7
   },
   "batch": {
-    "_": "what a wave by the daily job is made of. floors: the lowest expected visits a month (score) a page may have; each batch of a family may go one step lower than the one before. weak: kinds that wait until google has taken and shown the ones that are out, by the shares under grow and with at least this many looked at (proof). a weak kind with fewer than examples out sends the rest of them ahead, or it could never show anything. small: a wave of fewer pages, like a few made by hand, does not start the rest_days again",
-    "floors": [3, 1, 0.5, 0.2, 0.1, 0],
+    "_": "what a wave by the daily job is made of. floors: the lowest expected visits a month (score) a page may have; each batch of a family may go one step lower than the one before, and the last step is the lowest there is: batches then get smaller, not weaker, and the report says how many pages wait under it. parts_each: the most parts of one service in a batch. weak: kinds that wait until google has taken and shown the ones that are out, by the shares under grow and with at least this many looked at (proof). a weak kind with fewer than examples out sends the rest of them ahead, or it could never show anything. small: a wave of fewer pages, like a few made by hand, does not start the rest_days again",
+    "floors": [3, 1, 0.5, 0.2],
     "weak": { "status": ["month", "incident"], "models": ["seller"] },
-    "examples": 10, "proof": 10, "small": 10
+    "parts_each": 8, "examples": 10, "proof": 10, "small": 10
   },
   "shrink": {
     "_": "a family gives pages back to the stock when google has under this share of its pages that are at least page_days old. only pages google does not have and never showed go back, most of them a day",
@@ -37,5 +37,8 @@
     "brand_pages": ["/", "/download", "/pricing", "/about", "/facts", "/docs"],
     "recent_days": 3, "usual_days": 28, "brand_share": 0.6, "least_clicks": 8, "site_share": 0.4, "least_impressions": 200
   },
-  "indexnow": { "per_day": 500, "per_request": 100 }
+  "indexnow": {
+    "_": "for the pages made from data, 500 a day together: per_day is what the daily job may send. the written pages that a deploy changed are told of apart from this (seo/jobs/indexnow.mjs) and are not counted here. news is the site's own share, for a released status page whose company opened a notice it rates major or critical (hours: how old it may be when we first see it; quiet_minutes: how long it must stay closed before we say it is over; keep_for_over: how many of the day are kept for that)",
+    "per_day": 400, "per_request": 100, "news": { "per_day": 100, "per_page": 4, "keep_for_over": 30, "hours": 6, "quiet_minutes": 30 }
+  }
 }

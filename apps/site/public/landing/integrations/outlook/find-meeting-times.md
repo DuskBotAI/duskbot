@@ -80,7 +80,7 @@ the permissions Outlook asks for to run it: `Calendars.Read.Shared`, `Calendars.
 - **50 percent is the default threshold.** require everyone when leaving someone out would defeat the meeting.
 - **utc is the default display.** choose your zone before anyone puts the time in a diary.
 
-see also: [outlook.com status](https://dusk.bot/status/outlook)
+see also: [status of outlook.com, the personal mailbox](https://dusk.bot/status/outlook)
 
 ## more a bot can do in Outlook
 

@@ -11,8 +11,8 @@ import { covers, isCatalog, FAMILIES } from './config.js';
 import { freshConnections, quiet as led } from './host.js';
 import { ReleaseLost, readState, releaseFile, writeState, watchState } from './state.js';
 import { createNews } from './news.js';
-import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave, laterWave, restore, silence, mayGo, main as releaseMain } from './release.mjs';
-import { decide, fell, reasonsToStop, toInspect, addDays, perDay, weakKinds } from './rules.mjs';
+import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave, laterWave, restore, silence, mayGo, main as releaseMain, meant, twice } from './release.mjs';
+import { decide, fell, reasonsToStop, toInspect, addDays, perDay, weakKinds, checkBatch } from './rules.mjs';
 import { cannotTell, hidden, run } from './loop.mjs';
 import { State } from '../seo/loop/state.mjs';
 import { readLive } from '../seo/loop/ship.mjs';
@@ -474,8 +474,21 @@ test('a few pages made by hand do not start the wait again, a real wave does', (
 });
 test('a whole day: each batch may go one step lower than the one before, and a week lies between two', async (t) => {
   const dir = folder(t, 400); seedWave(dir, 200, addDays(today, -40)); const scores = { ...pace, families: { fake: { on: true } } }, at = async (day, floors) => { const state = new State(path.join(dir, 'private'), { today: day, caps: { inspect: 300 }, log: quiet }), out = await run(asFake(dir, { today: day, state, gsc: console_(dir), fetchImpl: engine([]), pace: { ...scores, batch: { ...pace.batch, floors } } })); return { n: Object.keys(readState(dir).pages).length, had: state.read('batches.json', {}).fake, out }; };
-  const none = await at(today, [1e9, 0]); assert.equal(none.n, 200, 'nothing is worth that much'); assert.deepEqual(none.had, { n: 1, day: today });
-  assert.equal((await at(addDays(today, 3), [1e9, 0])).n, 200); const next = await at(addDays(today, 7), [1e9, 0]); assert.ok(next.n >= 250); assert.equal(next.had.n, 2);
+  const none = await at(today, [1e9, 1e-6]); assert.equal(none.n, 200, 'nothing is worth that much'); assert.deepEqual(none.had, { n: 1, day: today });
+  assert.equal((await at(addDays(today, 3), [1e9, 1e-6])).n, 200); const next = await at(addDays(today, 7), [1e9, 1e-6]); assert.ok(next.n >= 250); assert.equal(next.had.n, 2);
+});
+
+test('a batch part of pace.json that is not whole stops the day and calls a person', async (t) => {
+  checkBatch(pace.batch); assert.ok(pace.batch.floors.at(-1) > 0, 'batches get smaller, never worthless');
+  for (const bad of [undefined, {}, { ...pace.batch, floors: [] }, { ...pace.batch, floors: [1, 0] }, { ...pace.batch, floors: [1, 3] }, { ...pace.batch, floors: ['3'] }, { ...pace.batch, parts_each: 0 }, { ...pace.batch, weak: null }]) assert.throws(() => checkBatch(bad), /pace\.json/);
+  const dir = folder(t, 400); seedWave(dir, 200, addDays(today, -40)); const before = JSON.stringify(readState(dir)); await assert.rejects(run(asFake(dir, { state: new State(path.join(dir, 'private'), { today, caps: { inspect: 60 }, log: quiet }), gsc: console_(dir), fetchImpl: engine([]), pace: { ...rulesFake, batch: { ...pace.batch, floors: [] } } })), /pace\.json/); assert.equal(JSON.stringify(readState(dir)), before);
+});
+test('one batch: so many parts of a service, one of two that mean the same, none whose name says a word twice', async () => {
+  assert.equal(meant('/status/openai/images'), meant('/status/openai/image-generation')); assert.equal(meant('/status/openai/files'), meant('/status/openai/file-uploads')); assert.equal(meant('/status/openai/agent'), meant('/status/openai/openai-agents')); assert.notEqual(meant('/status/openai/chat'), meant('/status/zoom/chat')); assert.notEqual(meant('/status/twilio/voice-apac'), meant('/status/twilio/voice')); assert.equal(meant('/status/a/2026-11'), null); assert.equal(meant('/status/a'), null);
+  assert.ok(twice('Is Constant Contact Email Delivery Email Campaigns down?', 'constant-contact')); for (const [n, s] of [['MongoDB Atlas MongoDB Charts', 'mongodb-atlas'], ['the Garmin inReach Garmin Messenger Mobile App', 'garmin-inreach'], ['Make.com Website eu1.make.com', 'make'], ['Cash App Cash Out', 'cash-app']]) assert.ok(!twice(`Is ${n} down?`, s), n); assert.ok(!twice('Is OpenAI Images down? Images and more')); assert.ok(!twice('Claude: a a notice'));
+  const words = 'word '.repeat(150), rows = [...Array.from({ length: 12 }, (_, i) => [`/s/zoom/${'abcdefghijkl'[i]}x`, 50 - i]), ['/s/ai/images', 40], ['/s/ai/image-generation', 39], ['/s/ai/file-uploads', 38], ['/s/ai/epic', 37]], title = { '/s/ai/epic': 'Is Epic Epic down?' }, host = { id: 'fake', family: { list: () => rows.map(([p, score]) => ({ path: p, group: 'part', score })) }, answer: async (p) => ({ status: 200, type: 'text/html', body: `<head><title>${title[p] || p}</title><link rel="canonical" href="${siteUrl}${p}"></head><main>${words}</main>` }) };
+  const out = await choose({ hosts: [host], state: { pages: { '/s/ai/files': [1, today] }, held: [] }, count: 100, limits: laterWave({ floor: 3, open: new Set(), room: new Map(), partsEach: 8, released: ['/s/ai/files'] }), siteUrl, log: quiet });
+  assert.equal(out.paths.filter((x) => x.path.startsWith('/s/zoom/')).length, 8); assert.deepEqual(out.paths.filter((x) => x.path.startsWith('/s/ai/')).map((x) => x.path), ['/s/ai/images']); assert.match(out.skipped[0].why, /twice/);
 });
 
 test('what node keeps for every address it ever asked is let go, and a question that is still out gets its answer', async (t) => {

@@ -25,6 +25,8 @@ as of 29 december 2026, the add-in can sort unread mail and draft replies withou
 | microsoft account [1] [2] | every mailbox must be on exchange online through microsoft 365. [1] anthropic doesn’t say whether personal outlook.com, hotmail or live accounts qualify for the add-in. [1] | one work, school or personal microsoft account at a time. [2] for outlook.com, hotmail or live, choose **personal account**. [2] |
 | shared inboxes [1] [2] [3] | your own mailbox only. shared and delegated mailboxes are unsupported. [1] | work or school can search shared mailboxes you have access to. [3] personal accounts can’t. [2] |
 
+see also: [status of outlook.com, the personal mailbox](https://dusk.bot/status/outlook)
+
 ## which versions of outlook work with claude?
 
 **use outlook on the web, new or classic outlook on windows, or outlook on mac.** the desktop apps need a microsoft 365 subscription. every version needs exchange online. [10]
@@ -150,8 +152,6 @@ draft a reply to the sender alone. ask for the missing delivery date and a break
 - **the pane keeps showing a sign-in code.** you can’t complete sign-in on claude’s free plan. [1] if you belong to a paid work organisation, choose **try a different account** in the browser. [1]
 - **search, attachments and draft edits fail together.** update chrome or edge if it’s version 137 or earlier. on windows, update the edge webview2 runtime too. restart and look for a content blocker if the problem persists. [1]
 - **claude stops when you switch emails.** pin the pane at the top before starting. microsoft says outlook.com doesn’t support pinning add-in panes. [1] pinning the ribbon button does something different. stay on the original email when the request concerns that message alone. [1]
-
-see also: [outlook.com status](https://dusk.bot/status/outlook)
 
 ## questions
 

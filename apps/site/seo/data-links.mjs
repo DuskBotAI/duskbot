@@ -8,10 +8,12 @@ const MAKER = [[/^\/ai-plans\/claude$|^\/guides\/claude-api-pricing$/, 'anthropi
 // names that mean one thing in an address of ours. plain words stay out: /guides/chatgpt-canvas is not about the school's canvas
 const NAMED = 'airtable asana cloudflare databricks discord docker dropbox figma github gitlab gmail gong google-calendar google-docs google-drive google-sheets groq home-assistant hubspot imessage jira linear lovable manus microsoft-copilot microsoft-teams netlify notion openrouter outlook reddit replit roblox salesforce sentry shopify slack stripe supabase telegram todoist trello twilio vercel zapier zoom'.split(' ');
 const STATUS = [(n) => `is ${n} down right now?`, (n) => `${n} status`, (n) => `${n} outages, day by day`, (n) => `when ${n} last had trouble`], MODEL = [(n) => `${n}: price and limits`, (n) => `what ${n} costs`, (n) => `${n} by the numbers`];
+// where the only page there is covers less than the app's name says, its link says which one it is
+const PLAINLY = { '/status/microsoft-365': 'status of microsoft 365 for home', '/status/outlook': 'status of outlook.com, the personal mailbox' };
 const spin = (s) => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 export function dataLinks(r, { pages = read(), app = r.app } = {}) {
-  const out = [], add = (path, words) => { const name = pages[path]; if (!name || out.some((x) => x.path === path)) return; const many = Array.isArray(words) ? words : [words]; out.push({ path, words: many[spin(r.path + path) % many.length](name.toLowerCase()) }); };
+  const out = [], add = (path, words) => { const name = pages[path]; if (!name || out.some((x) => x.path === path)) return; const many = PLAINLY[path] ? [() => PLAINLY[path]] : Array.isArray(words) ? words : [words]; out.push({ path, words: many[spin(r.path + path) % many.length](name.toLowerCase()) }); };
   const own = `${r.path} ${r.keyword || ''} ${r.h1 || ''}`.toLowerCase(), kits = [app?.toolkit, r.action?.toolkit, ...(r.connectors || [])].filter(Boolean);
   // the app of an integration page, and an app that a page is named after
   for (const k of new Set(kits)) { const id = SERVICE[k] || k.replace(/_/g, '-'), name = pages[`/status/${id}`]; if (name && (r.type === 'integration' || r.kind === 'action' || r.kind === 'app' || own.includes(name.toLowerCase()))) add(`/status/${id}`, STATUS); }

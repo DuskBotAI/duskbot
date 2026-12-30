@@ -13,7 +13,7 @@ import { State } from '../seo/loop/state.mjs';
 import { gscClient, gscConfigured } from '../seo/jobs/gsc.mjs';
 import { FAMILIES } from './config.js';
 import { isBlank, readState, sizeOf, writeState } from './state.js';
-import { addDays, daysBetween, decide, localDay, perDay, reasonsToStop, toInspect, weakKinds } from './rules.mjs';
+import { addDays, checkBatch, daysBetween, decide, localDay, perDay, reasonsToStop, toInspect, weakKinds } from './rules.mjs';
 import { addWave, choose, closeHosts, familyOf, heldBack, holdFile, laterWave, locked, openHosts, pace as numbers, silence, ping, statusText, takeBack } from './release.mjs';
 
 const pathOf = (url) => { try { return decodeURIComponent(new URL(url).pathname); } catch { return url; } };
@@ -76,7 +76,7 @@ export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = lo
   return locked(dir, today, async () => {
     // the day is written down first: a run that dies halfway is not done twice
     state.write('ran.json', { day: today });
-    let released = readState(dir);
+    let released = readState(dir); checkBatch(pace.batch);
     // the whole folder may be lost, backup and all: the private copy still knows better
     const kept = sizeOf(state.read('released.json', null)); if (kept > 20 && isBlank(released)) throw new Error(`the release file says nothing is released, but the copy of the last run has ${kept} pages. put it back: node catalog/release.mjs --restore ${state.file('released.json')}`);
     const hosts = await openHosts({ dir, siteUrl, root, named, families, log }), answers = cannotTell(hosts); let person = null; if (answers) { say(answers.alarm || answers.said); person = answers.alarm; }
@@ -105,8 +105,8 @@ export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = lo
           const past = batches[p.family] || { n: 0, day: null }; if (past.day && daysBetween(past.day, today) < pace.grow.rest_days) { say(`${p.family}: its last batch was made ${daysBetween(past.day, today)} days ago`); continue; }
           const floor = pace.batch.floors[Math.min(past.n, pace.batch.floors.length - 1)], groups = new Map(); for (const h of host) for (const x of h.family.list()) for (const at of [x.path, ...(h.family.former?.(x.path) || [])]) groups.set(at, x.group);
           const weak = weakKinds({ family: p.family, pages: m.byFamily[p.family] || [], groupOf: (at) => groups.get(at), index: m.index, seen: m.seen, pace, today }); for (const w of weak.why) say(`${p.family}, ${w}`);
-          const { paths } = await choose({ hosts: host, state: released, count: p.count, siteUrl, limits: laterWave({ floor, ...weak }), log: { log: say } }), kinds = {}; for (const x of paths) kinds[x.group] = (kinds[x.group] || 0) + 1;
-          say(`${p.family}: batch ${past.n + 1}, pages of ${floor} expected visits a month and more: ${paths.length ? Object.entries(kinds).map(([k, n]) => `${n} ${k}`).join(', ') : 'none is left'}`); picked.push(...paths); batches[p.family] = { n: past.n + 1, day: today };
+          const { paths } = await choose({ hosts: host, state: released, count: p.count, siteUrl, limits: laterWave({ floor, ...weak, partsEach: pace.batch.parts_each, released: Object.keys(released.pages) }), log: { log: say } }), kinds = {}; for (const x of paths) kinds[x.group] = (kinds[x.group] || 0) + 1;
+          say(`${p.family}: batch ${past.n + 1}, pages of ${floor} expected visits a month and more: ${paths.length ? Object.entries(kinds).map(([k, n]) => `${n} ${k}`).join(', ') : 'none is left'}`); const lowest = pace.batch.floors.at(-1); let under = 0; for (const h of host) for (const x of h.family.list()) if (x.score < lowest && !released.pages[x.path]) under++; if (under) say(`${p.family}: ${under} pages wait under the lowest floor (${lowest})`); picked.push(...paths); batches[p.family] = { n: past.n + 1, day: today };
         }
         if (picked.length) { released = addWave(released, picked, today); const w = released.waves.at(-1); say(`wave ${w.n} ${dry ? 'would go' : 'goes'} out: ${Object.entries(w.families).map(([f, n]) => `${n} ${f}`).join(', ')}`); } else say('nothing in stock may go out today');
         made = batches;

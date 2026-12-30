@@ -53,13 +53,18 @@ export function whole(source, text) {
   return gone.length ? `the page no longer has "${gone[0]}"` : null;
 }
 
-const KEY = () => (process.env.NIMBLE_API_KEY || (() => { try { return fs.readFileSync(path.join(os.homedir(), '.config/nimble/key'), 'utf8'); } catch { return ''; } })()).trim();
+// a key file that is named is the only one that counts, as everywhere in the loop. DUSK_PAID=0 (a rehearsal, a dry run) means no key at all
+export function readerKey(env = process.env) {
+  if (env.DUSK_PAID === '0') return '';
+  if (env.NIMBLE_API_KEY && !env.DUSK_NIMBLE_KEY_FILE) return env.NIMBLE_API_KEY.trim();
+  try { return fs.readFileSync(env.DUSK_NIMBLE_KEY_FILE || path.join(env.HOME || os.homedir(), '.config/nimble/key'), 'utf8').trim(); } catch { return ''; }
+}
 // vendors show prices by where the reader is, so every page is read as a visitor in the united states,
 // unless the source names another country. a source with
 // "click" shows its value only after that button is pressed (a monthly or yearly switch), so a real browser presses it
 export async function fetchPage(source) {
-  const key = KEY();
-  if (!key) throw new Error('no key: set NIMBLE_API_KEY or write ~/.config/nimble/key');
+  const key = readerKey();
+  if (!key) throw new Error('no key: set NIMBLE_API_KEY, or name a file with one in DUSK_NIMBLE_KEY_FILE or write ~/.config/nimble/key (DUSK_PAID=0 leaves it alone)');
   const format = source.format || 'markdown', wire = format === 'source' ? 'html' : format;
   const res = await fetch('https://api.nimbleway.com/v2/extract', {
     method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' }, signal: AbortSignal.timeout(75_000),

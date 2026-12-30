@@ -8,10 +8,11 @@ import { addDays, daysBetween } from './config.mjs';
 // is taken when most of them are the ones that were missing then: another lot each day is a site in trouble, not a decision
 export const sameLoss = (was, gone, today) => { if (!was || was.day >= today || !gone.length) return false; const before = new Set(was.gone); return gone.filter((p) => before.has(p)).length * 2 >= gone.length; };
 
-// records with words that hold until a day ("until", records.mjs), read as they are written
+// records with words that hold until a day, read as they are written. there are two ways to write it: "until" names the last day (records.mjs), and
+// {{until 2027-01-04 words}} in a text the first day without them (plans/data.mjs)
 export function endings(root) {
   const out = [];
-  for (const type of fs.readdirSync(root)) for (const f of fs.readdirSync(path.join(root, type)).filter((x) => x.endsWith('.json'))) { const r = JSON.parse(fs.readFileSync(path.join(root, type, f), 'utf8')); for (const { day } of r.until || []) out.push({ path: r.path, day }); }
+  for (const type of fs.readdirSync(root)) for (const f of fs.readdirSync(path.join(root, type)).filter((x) => x.endsWith('.json'))) { const text = fs.readFileSync(path.join(root, type, f), 'utf8'), r = JSON.parse(text), days = [...(r.until || []).map((x) => x.day), ...[...text.matchAll(/\{\{until (\d{4}-\d{2}-\d{2}) /g)].map((m) => addDays(m[1], -1))]; for (const day of new Set(days)) out.push({ path: r.path, day }); }
   return out;
 }
 const keyOf = (e) => `${e.path} ${e.day}`;

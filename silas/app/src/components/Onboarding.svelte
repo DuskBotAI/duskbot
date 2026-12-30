@@ -25,11 +25,13 @@
 
   let path = $state<Path>("plan");
   let planProvider = $state<ProviderId>("chat_gpt_plan");
+  const plan = $derived(app.providerStatus(planProvider));
   let apiProvider = $state<ProviderId>("open_ai");
   let apiKey = $state("");
   let baseUrl = $state(resumed?.connected?.baseUrl ?? "");
   let remember = $state(true);
   let busy = $state(false);
+  let signingIn = $state<ProviderId | null>(null);
   let checking = $state(false);
   let outcome = $state<CheckOutcome | null>(null);
   let localModels = $state<string[] | null>(null);
@@ -149,14 +151,18 @@
   }
 
   async function signInPlan() {
-    busy = true;
     outcome = null;
+    const provider = planProvider;
+    signingIn = provider;
     try {
-      outcome = await api.subscriptionSignIn(planProvider);
+      const result = await api.subscriptionSignIn(provider);
+      if (planProvider !== provider || path !== "plan") return;
+      outcome = result;
+      if (result.ok) connect(provider, "");
     } catch (error) {
       outcome = { ok: false, message: errorText(error) };
     } finally {
-      busy = false;
+      signingIn = null;
     }
   }
 
@@ -455,9 +461,15 @@
                   {planProvider === "chat_gpt_plan" ? "Silas talks to ChatGPT through the official Codex CLI." : "Silas talks to Claude through the official Claude Code CLI."}
                   Your provider sets eligible plans and usage limits.
                 </p>
+                {#if signingIn === planProvider}
+                  <p class="note">Finish signing in on the page that opened in your browser. This can take a minute.</p>
+                {/if}
                 <div class="row">
                   <button class="btn small" onclick={checkPlan} disabled={checking || busy}><Icon name="refresh" size={13} /> Check again</button>
-                  <button class="btn ghost small" onclick={signInPlan} disabled={busy}>Sign in</button>
+                  <button class="btn ghost small" onclick={signInPlan} disabled={busy || signingIn !== null}>Sign in</button>
+                  {#if plan?.clientInstallUrl && !plan.available}
+                    <button class="btn ghost small" onclick={() => openExternal(plan.clientInstallUrl!)}>Get {plan.client}</button>
+                  {/if}
                 </div>
               {:else if path === "api"}
                 <div class="chips">

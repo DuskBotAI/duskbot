@@ -9,6 +9,7 @@
   let key = $state("");
   let baseUrl = $state("");
   let busy = $state(false);
+  let signingIn = $state<ProviderId | null>(null);
   let feedback = $state<{ text: string; ok: boolean } | null>(null);
   let models = $state<string[]>([]);
   let lmModels = $state<LocalModel[] | null>(null);
@@ -78,11 +79,21 @@
       return { text: outcome.message, ok: outcome.ok };
     });
 
-  const signIn = () =>
-    run(async () => {
-      const outcome = await api.subscriptionSignIn(selected.id);
-      return { text: outcome.message, ok: outcome.ok };
-    });
+  async function signIn() {
+    const provider = selected.id;
+    signingIn = provider;
+    feedback = null;
+    let result;
+    try {
+      const outcome = await api.subscriptionSignIn(provider);
+      result = { text: outcome.message, ok: outcome.ok };
+    } catch (error) {
+      result = { text: errorText(error), ok: false };
+    }
+    signingIn = null;
+    if (selected.id === provider) feedback = result;
+    await app.refreshProviders();
+  }
 
   async function loadModels() {
     try {
@@ -147,12 +158,16 @@
       Use an eligible subscription through {status?.client ?? "the provider’s CLI"}. Once signed in, choose this
       connection in a bot’s model settings. Your provider controls plans, models and usage limits.
     </p>
-    {#if status?.available && !status.tools}
+    {#if signingIn === selected.id}
+      <p class="note">Finish signing in on the page that opened in your browser. This can take a minute.</p>
+    {:else if status && !status.available}
+      <p class="note warn-text">{status.client} is not installed on this computer. Choose Get {status.client}, install it, then sign in here.</p>
+    {:else if status && !status.tools}
       <p class="note warn-text">Your {status.client} is too old for tools, so these bots can only chat. Update it, then choose Check connection.</p>
     {/if}
     <div class="row">
       <button class="btn" onclick={check} disabled={busy}>Check connection</button>
-      <button class="btn primary" onclick={signIn} disabled={busy}>Sign in with {status?.client ?? "CLI"}</button>
+      <button class="btn primary" onclick={signIn} disabled={busy || signingIn !== null}>Sign in with {status?.client ?? "CLI"}</button>
       {#if status?.clientInstallUrl}
         <button class="btn ghost" onclick={() => openExternal(status!.clientInstallUrl!)}>
           Get {status.client} <Icon name="external" size={13} />
@@ -250,7 +265,7 @@
             {#each models as m (m)}<option value={m}>{m}</option>{/each}
           </select>
         {:else}
-          <input class="input grow" bind:value={defaultDraft} placeholder="gpt-4o-mini" spellcheck="false" />
+          <input class="input grow" bind:value={defaultDraft} placeholder={status?.defaultModel} spellcheck="false" />
           <button class="btn" onclick={loadModels}>Load models</button>
         {/if}
         <button class="btn" disabled={!defaultDraft.trim() || defaultDraft.trim() === app.workspace.openaiDefaultModel} onclick={saveDefault}>

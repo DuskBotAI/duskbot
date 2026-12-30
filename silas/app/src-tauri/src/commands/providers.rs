@@ -50,8 +50,8 @@ async fn status(state: &AppState, provider: Provider, running: bool) -> Provider
     let api = kind(provider) == "api";
     let key_saved = api && matches!(keys::read(provider).await, Ok(Some(_)));
     let (client, client_install_url) = match provider {
-        Provider::ChatGptPlan => (Some("Codex CLI"), Some("https://developers.openai.com/codex/cli/")),
-        Provider::ClaudePlan => (Some("Claude Code"), Some("https://code.claude.com/docs/en/quickstart")),
+        Provider::ChatGptPlan => (Some(subscription::program_name(provider)), Some("https://developers.openai.com/codex/cli/")),
+        Provider::ClaudePlan => (Some(subscription::program_name(provider)), Some("https://code.claude.com/docs/en/quickstart")),
         _ => (None, None),
     };
     let available = match provider {
@@ -132,20 +132,20 @@ pub async fn key_verify(provider: Provider, key: String, base_url: Option<String
     Ok(CheckOutcome { ok: outcome.is_ok(), message: outcome.message().to_owned() })
 }
 
-fn client_name(provider: Provider) -> &'static str {
-    if provider == Provider::ChatGptPlan { "Codex CLI" } else { "Claude Code" }
-}
-
 #[tauri::command]
 pub async fn subscription_check(provider: Provider) -> Res<CheckOutcome> {
     if !provider.is_plan() {
         return Err("Select a subscription provider.".into());
     }
+    Ok(plan_outcome(provider, subscription::check_login(provider).await).await)
+}
+
+async fn plan_outcome(provider: Provider, signed_in: anyhow::Result<()>) -> CheckOutcome {
     subscription::check_tools_now(provider).await;
-    Ok(match subscription::check_login(provider).await {
-        Ok(()) => CheckOutcome::ok(format!("Connected through {}.", client_name(provider))),
+    match signed_in {
+        Ok(()) => CheckOutcome::ok(format!("Connected through {}.", subscription::program_name(provider))),
         Err(error) => CheckOutcome::failed(text(error)),
-    })
+    }
 }
 
 #[tauri::command]
@@ -153,10 +153,7 @@ pub async fn subscription_sign_in(provider: Provider) -> Res<CheckOutcome> {
     if !provider.is_plan() {
         return Err("Select a subscription provider.".into());
     }
-    Ok(match subscription::sign_in(provider).await {
-        Ok(()) => CheckOutcome::ok("Sign-in finished. Choose Check connection to confirm."),
-        Err(error) => CheckOutcome::failed(text(error)),
-    })
+    Ok(plan_outcome(provider, subscription::sign_in(provider).await).await)
 }
 
 #[tauri::command]

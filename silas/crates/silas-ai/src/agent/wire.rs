@@ -8,7 +8,7 @@ use crate::{
     http,
     images::{self, Image},
     ollama,
-    provider::{self, Protocol, MAX_OUTPUT_TOKENS},
+    provider::{self, Protocol, MAX_OUTPUT_TOKENS, MAX_THINKING_OUTPUT_TOKENS},
     stream::{parse_event, SseFrames, MAX_EVENT_BYTES},
     tools::ToolSpec,
 };
@@ -116,7 +116,7 @@ impl Conversation {
         specs: &[ToolSpec],
         key: Option<String>,
     ) -> Result<Self> {
-        let model = model.trim();
+        let model = provider::served_model(connection.provider, model);
         ensure!(!model.is_empty(), "Enter a model ID in Bot profiles.");
         let protocol = provider::protocol(connection.provider)?;
         let base = provider::api_base(connection.provider, &connection.base_url)?;
@@ -195,10 +195,10 @@ impl Conversation {
     fn body(&self) -> Value {
         let mut body = match self.wire {
             Wire::Api(Protocol::Responses) => json!({
-                "model": self.model, "input": self.messages, "max_output_tokens": MAX_OUTPUT_TOKENS, "store": false
+                "model": self.model, "input": self.messages, "max_output_tokens": MAX_THINKING_OUTPUT_TOKENS, "store": false
             }),
             Wire::Api(Protocol::Claude) => {
-                let mut body = json!({"model": self.model, "messages": self.messages, "max_tokens": MAX_OUTPUT_TOKENS});
+                let mut body = json!({"model": self.model, "messages": self.messages, "max_tokens": MAX_THINKING_OUTPUT_TOKENS});
                 // Anthropic only reuses the part of a prompt that a request marks.
                 let keep = json!({"type": "ephemeral"});
                 if !self.system.is_empty() {

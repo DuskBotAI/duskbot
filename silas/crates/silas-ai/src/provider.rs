@@ -7,6 +7,8 @@ use silas_core::model::{BotConnection, Message, Provider};
 use crate::{http, keys, ollama, stream::ChatStream};
 
 pub(crate) const MAX_OUTPUT_TOKENS: u32 = 4096;
+/// For APIs whose current models think first, which counts towards the same limit.
+pub(crate) const MAX_THINKING_OUTPUT_TOKENS: u32 = 16_000;
 const MAX_ACTIONS: usize = 3;
 const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
 pub(crate) const OPENROUTER_URL: &str = "https://openrouter.ai/api/v1";
@@ -235,7 +237,7 @@ pub(crate) struct Request {
 }
 
 pub(crate) fn prepare(connection: &BotConnection, model: &str, instructions: &str, history: &[Message]) -> Result<Request> {
-    let model = model.trim();
+    let model = served_model(connection.provider, model);
     ensure!(!model.is_empty(), "Enter a model ID in Bot profiles.");
     let protocol = protocol(connection.provider)?;
     let base = api_base(connection.provider, &connection.base_url)?;
@@ -247,7 +249,7 @@ pub(crate) fn prepare(connection: &BotConnection, model: &str, instructions: &st
     let mut history = ollama::prompt(instructions, history)?;
     let mut body = match protocol {
         Protocol::Responses => json!({
-            "model": model, "input": history, "max_output_tokens": MAX_OUTPUT_TOKENS, "store": false
+            "model": model, "input": history, "max_output_tokens": MAX_THINKING_OUTPUT_TOKENS, "store": false
         }),
         Protocol::Claude => {
             let system = if history.first().is_some_and(|turn| turn.role == "system") {
@@ -255,7 +257,7 @@ pub(crate) fn prepare(connection: &BotConnection, model: &str, instructions: &st
             } else {
                 String::new()
             };
-            let mut request = json!({"model": model, "messages": history, "max_tokens": MAX_OUTPUT_TOKENS});
+            let mut request = json!({"model": model, "messages": history, "max_tokens": MAX_THINKING_OUTPUT_TOKENS});
             if !system.is_empty() {
                 request["system"] = json!(system);
             }
@@ -324,11 +326,19 @@ pub(crate) async fn post(provider: Provider, url: &str, body: &Value, key: Optio
         let body = http::read_limited(response, MAX_ERROR_BYTES, "").await.unwrap_or_default();
         bail!(lm_studio_error(status, &String::from_utf8_lossy(&body)));
     }
+    if status == 400 {
+        let body = http::read_limited(response, MAX_ERROR_BYTES, "").await.unwrap_or_default();
+        ensure!(
+            !String::from_utf8_lossy(&body).to_ascii_lowercase().contains("api key"),
+            "{label} rejected this key (HTTP {status}). Check it in Settings > Providers."
+        );
+        bail!("{label} rejected the request (HTTP {status}). Check the model ID and its tool support.");
+    }
     match status {
         200..=299 => Ok(response),
         401 | 403 => bail!("{label} rejected this key or its permissions (HTTP {status})."),
         402 | 429 => bail!("{label} reported a billing, quota, or rate limit issue (HTTP {status})."),
-        400 | 404 | 422 => bail!("{label} rejected the request (HTTP {status}). Check the model ID and its tool support."),
+        404 | 422 => bail!("{label} rejected the request (HTTP {status}). Check the model ID and its tool support."),
         _ => bail!("{label} returned HTTP {status}."),
     }
 }
@@ -553,12 +563,23 @@ pub fn key_page(provider: Provider) -> &'static str {
 
 pub fn default_model(provider: Provider) -> &'static str {
     match provider {
-        Provider::OpenAi => "gpt-4o-mini",
-        Provider::Anthropic => "claude-sonnet-4-20250514",
-        Provider::Gemini => "gemini-2.5-flash",
-        Provider::Xai => "grok-3-mini",
-        Provider::OpenRouter => "openai/gpt-4o-mini",
+        Provider::OpenAi => "gpt-6-luna",
+        Provider::Anthropic => "claude-sonnet-5-6",
+        Provider::Gemini => "gemini-3.8-flash",
+        Provider::Xai => "grok-4.7",
+        Provider::OpenRouter => "openai/gpt-6-luna",
         Provider::OpenAiCompatible | Provider::LmStudio | Provider::ChatGptPlan | Provider::ClaudePlan | Provider::Ollama => "",
+    }
+}
+
+/// The model to ask for: today's default for a bot left on an earlier one that its provider has shut
+/// down or will (gpt-4o-mini on 2027-01-14).
+pub(crate) fn served_model(provider: Provider, model: &str) -> &str {
+    match (provider, model.trim()) {
+        (Provider::OpenAi, "gpt-4o-mini")
+        | (Provider::Anthropic, "claude-sonnet-4-20250514")
+        | (Provider::Xai, "grok-3-mini") => default_model(provider),
+        (_, model) => model,
     }
 }
 
@@ -579,7 +600,8 @@ pub fn interpret_key_status(provider: Provider, status: u16) -> KeyCheckOutcome 
     let name = provider.label();
     match status {
         200..=299 => KeyCheckOutcome::Verified(format!("{name} verified and ready.")),
-        401 | 403 => KeyCheckOutcome::Invalid(format!(
+        // Gemini and xAI answer 400 for a wrong key.
+        400 | 401 | 403 => KeyCheckOutcome::Invalid(format!(
             "Wrong {name} API key or missing model permissions. Double-check the key and try again."
         )),
         402 => KeyCheckOutcome::NoCredit(format!("{name} recognized this key, but billing or credits are not active yet.")),
@@ -748,6 +770,7 @@ mod tests {
     fn key_status_maps_to_plain_language_outcomes_and_endpoints() {
         assert!(interpret_key_status(Provider::OpenAi, 200).is_ok());
         assert!(matches!(interpret_key_status(Provider::Anthropic, 401), KeyCheckOutcome::Invalid(_)));
+        assert_eq!(interpret_key_status(Provider::Gemini, 400), interpret_key_status(Provider::Gemini, 401));
         assert!(matches!(interpret_key_status(Provider::OpenAi, 402), KeyCheckOutcome::NoCredit(_)));
         assert!(matches!(interpret_key_status(Provider::Gemini, 429), KeyCheckOutcome::NoCredit(_)));
         assert!(matches!(interpret_key_status(Provider::Xai, 503), KeyCheckOutcome::Unreachable(_)));
@@ -785,6 +808,25 @@ mod tests {
         let error = post(Provider::LmStudio, &format!("{base}/v1/chat/completions"), &json!({}), None).await.unwrap_err();
         assert!(error.to_string().contains("Context Length"), "{error}");
         assert_eq!(resolve_key(Provider::LmStudio, None).await.unwrap(), None);
+    }
+
+    #[test]
+    fn bots_left_on_a_retired_default_get_the_current_one() {
+        for (provider, retired) in [(Provider::OpenAi, "gpt-4o-mini"), (Provider::Anthropic, "claude-sonnet-4-20250514"), (Provider::Xai, "grok-3-mini")] {
+            assert_eq!(served_model(provider, retired), default_model(provider));
+            assert_eq!(served_model(provider, " my-model "), "my-model");
+        }
+        assert_eq!(served_model(Provider::OpenAiCompatible, "gpt-4o-mini"), "gpt-4o-mini");
+    }
+
+    #[tokio::test]
+    async fn a_wrong_key_answered_with_400_is_not_blamed_on_the_model() {
+        let gemini = r#"{"error": {"code": 400, "message": "Please pass a valid API key", "status": "INVALID_ARGUMENT"}}"#;
+        for (body, expected) in [(gemini, "rejected this key"), ("{}", "Check the model ID")] {
+            let (base, _server) = mock::serve(400, "application/json", body).await;
+            let error = post(Provider::Gemini, &base, &json!({}), Some("k")).await.unwrap_err();
+            assert!(error.to_string().contains(expected), "{error}");
+        }
     }
 
     #[tokio::test]

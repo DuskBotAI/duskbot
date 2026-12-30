@@ -453,7 +453,7 @@ test('the two shares of indexnow stay under 500 a day, and what the site needs f
 test('news: only a family that lists its outages is asked for them, and another one\'s own words are left alone', async (t) => {
   const worker = fs.readFileSync(new URL('./worker.js', import.meta.url), 'utf8'); assert.match(worker, /tells && poll && host\.family\.outages/); assert.doesNotMatch(worker, /family\.news\b/);
   for (const [id, f] of Object.entries(FAMILIES)) { if (f.only) continue; const { createFamily } = await import(new URL(f.module, import.meta.url).href), made = createFamily({ dataDir: folder(t), asset: (x) => x, log: quiet }); assert.equal(typeof made.outages, id === 'status' ? 'function' : 'undefined', id); }
-||||||| 78d866cd6d
+});
 
 test('a weak kind waits until google has taken and shown its own first pages, and one with none out sends a few ahead', () => {
   const day = addDays(today, -10), pages = [], index = {}, seen = {}, put = (kind, n, { took = 0, shown = 0, looked = n } = {}) => { for (let i = 0; i < n; i++) { const p = `/status/${kind}/${i}`; pages.push({ path: p, wave: 1, day }); if (i < looked) index[p] = { indexed: i < took, checked: today }; if (i < shown) seen[p] = { impressions: 2, clicks: 0 }; } };

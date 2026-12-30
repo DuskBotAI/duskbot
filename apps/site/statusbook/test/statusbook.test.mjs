@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { KINDS, historyPage, oneNotice, begun } from '../formats.js';
 import { createBook, BUDGET, MIN, DAY } from '../book.js';
-import { stateOf, dayFacts, record, covered } from '../facts.js';
+import { stateOf, dayFacts, record, covered, isWork } from '../facts.js';
 import { planOf } from '../plan.js';
 import { createFamily } from '../index.js';
 import * as W from '../words.js';
@@ -440,5 +440,10 @@ test('work that turns into trouble is trouble, while it runs and after', async (
 test('work that is known only by the name its company gives it, or that runs without having been announced, is not counted either', async () => {
   const n = (t) => Number(/had a notice on (\d+) of/.exec(t)[1]), one = async (x, open = []) => { const { f } = await family({ ...good(), 'https://status.acme.test/api/v2/summary.json': summary({}, open), 'https://status.acme.test/api/v2/incidents.json': list([...x, ...INCS]) }), page = text(f.render('/status/acme')); await f.stop(); return page; }, plain = n(await one([])), closed = (name, l) => ({ ...inc('t', 700, 690, { name }), incident_updates: l.map(([s, h]) => upd(s, h, LONG)) });
   assert.equal(n(await one([closed('[Scheduled] Prisma upgrade', [['resolved', 690]])])), plain); assert.equal(n(await one([closed('[Scheduled] Prisma upgrade', [['resolved', 690], ['investigating', 700]])])), plain + 1); assert.equal(n(await one([closed('Scheduled reports are late', [['resolved', 690]])])), plain + 1, 'the word alone says nothing');
-  const running = { ...inc('r', 3, null, { name: 'Network work' }), status: 'in_progress', incident_updates: [upd('in_progress', 3, LONG)] }; assert.equal(n(await one([running], [running])), plain); assert.match(await one([closed('[Scheduled] Prisma upgrade', [['resolved', 690]])]), /planned work is not counted here: 1 of the \d+ entries we keep was that/);
+  const running = { ...inc('r', 3, null, { name: 'Network work' }), impact: 'minor', status: 'in_progress', incident_updates: [upd('in_progress', 3, LONG)] }; assert.equal(n(await one([running], [running])), plain); const loud = { ...running, impact: 'major' }, said = await one([loud], [loud]); assert.equal(n(said), plain + 1); assert.doesNotMatch(said, /acme is up\b/i); assert.match(await one([closed('[Scheduled] Prisma upgrade', [['resolved', 690]])]), /planned work is not counted here: 1 of the \d+ entries we keep was that/);
+});
+
+test('an open notice the company rates major is trouble, whatever it is called; when it is over, planned work was planned work', () => {
+  const i = (x) => ({ id: 'w', title: '[Scheduled] Emergency fix', at: NOW - H, end: null, impact: 'critical', stage: 'in progress', p: null, up: [[NOW - H, 'in progress', 'Work has begun.']], ...x });
+  assert.equal(isWork(i({})), false); assert.equal(isWork(i({ impact: 'major' })), false); assert.equal(isWork(i({ impact: 'minor' })), true); assert.equal(isWork(i({ end: NOW, stage: 'finished' })), true); assert.equal(isWork(i({ m: 1 })), true, 'the company\'s own calendar of planned work');
 });

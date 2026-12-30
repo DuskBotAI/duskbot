@@ -54,12 +54,26 @@ What was seen is in `changes.json`. `DUSK_CATALOG=still` asks nobody. Names are 
 A released topic, maker or server keeps its address and its place in the sitemap when it falls under the rules above, or when nobody keeps it up any more (the page says so). One that
 the registry took down, or that a new build no longer has, leads to its topic or to the search with a 302.
 
+`addresses.json` in the data folder holds every address ever given with the name of its server. It only grows. An address never goes to another server, or somebody could wait for a well known
+name to fall free and stand there with lines of his own to paste. The build reads it from the folder it writes to and stops without it, so **copy it and the last data from the server first**, and send it back with them.
+
+What the registry takes down leaves everything at the next look (four times a day): its file, topic, maker's page, the search, the lists beside others and the counts (`without` in `store.js`).
+
+## before any wave
+
+What must be true before the first address of this directory goes to Google. A line leaves this list when it is done and live.
+
+- [x] An address is never given to another server (`addresses.json`). To check at the next build: the file on the server has every address of the data that is live.
+- [x] What the registry took down is offered nowhere. Members of a long series on a maker's page only from the next build on: today's data does not have their names.
+- [x] A topic with one server reads right.
+- [ ] More of our own on a page, above all the list of tools, and somebody who reads the picks.
+- [ ] The monthly build runs by itself, or somebody has it in the calendar (below).
+
 ## open
 
 - **A monthly build by itself.** New servers wait until somebody runs the steps below: about an hour, never on the production server. What is missing: a machine with a GitHub
-  sign-in, one script for all steps that stops when the audit fails, when the count jumps, or when a released page would vanish, both files sent together, and a word when it fails.
+  sign-in, one script for all steps that stops when the audit fails, when the count jumps, or when a released page would vanish, all three files sent together, and a word when it fails.
 - **26 February 2027.** 60 days after a build this family says that it is not well (`health` in `index.js`). While it is off in `pace.json` that holds up nobody else. Build before then.
-- A first wave needs more of our own on a page, above all the list of tools, and somebody who reads the picks.
 
 ## first data
 
@@ -72,11 +86,11 @@ curl -sL https://tranco-list.eu/top-1m.csv.zip | bsdtar -xOf - > $W/top.csv   # 
 node mcpbook/tools/probe.mjs $W & node mcpbook/tools/github.mjs $W & node mcpbook/tools/packages.mjs $W & wait
 node mcpbook/tools/probe.mjs $W --again                     # what did not answer, once more
 node mcpbook/tools/downloads.mjs $W
-node mcpbook/tools/build.mjs $W <data>/mcp                  # keeps the addresses of the build that is there
+node mcpbook/tools/build.mjs $W <data>/mcp                  # the folder holds the last data and addresses.json; --first only where there never was any
 DUSK_CATALOG_DIR=<data> node catalog/audit.mjs mcp
 ```
 
-Copy it up as in the catalog's runbook, both files together: `rsync -rlpt <data>/mcp/ contabo:/var/lib/dusk-catalog/mcp/`.
+Copy it up as in the catalog's runbook, all three files together: `rsync -rlpt <data>/mcp/ contabo:/var/lib/dusk-catalog/mcp/`.
 A running site takes new files by itself and never uses two that do not belong together.
 
 ## where the data is from

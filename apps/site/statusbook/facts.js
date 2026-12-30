@@ -15,7 +15,9 @@ export const partsOf = (s, d) => (!d.parts ? null : !s.only ? d.parts.filter(REA
 // maintenance, which some companies keep in the same list as their trouble. one word of trouble in it makes it trouble: work can go wrong, and
 // a page must never say that all is well because of how it began. of older ones only the closing word is left, and the name the company gave them
 const TROUBLE = new Set(['investigating', 'cause found', 'watching the fix']);
-export const isWork = (i) => Boolean(i.m) || (!i.up.some((u) => TROUBLE.has(u[1])) && !TROUBLE.has(i.stage) && (i.stage === 'finished' || i.stage === 'in progress' || i.up.some((u) => u[1] === 'planned' || u[1] === 'in progress') || /^\s*\[scheduled\]/i.test(i.title)));
+// nor over an open notice that the company itself rates major or critical, whatever it is called
+const LOUD = new Set(['major', 'critical']);
+export const isWork = (i) => Boolean(i.m) || (!(i.end === null && LOUD.has(i.impact)) && !i.up.some((u) => TROUBLE.has(u[1])) && !TROUBLE.has(i.stage) && (i.stage === 'finished' || i.stage === 'in progress' || i.up.some((u) => u[1] === 'planned' || u[1] === 'in progress') || /^\s*\[scheduled\]/i.test(i.title)));
 export function noticesOf(s, d) {
   if (!s.only) return d.inc.filter((i) => !isWork(i));
   const own = new Set(d.parts ? partsOf(s, d).map((p) => p.id) : s.only);

@@ -265,7 +265,7 @@
             {#each models as m (m)}<option value={m}>{m}</option>{/each}
           </select>
         {:else}
-          <input class="input grow" bind:value={defaultDraft} placeholder="gpt-4o-mini" spellcheck="false" />
+          <input class="input grow" bind:value={defaultDraft} placeholder={status?.defaultModel} spellcheck="false" />
           <button class="btn" onclick={loadModels}>Load models</button>
         {/if}
         <button class="btn" disabled={!defaultDraft.trim() || defaultDraft.trim() === app.workspace.openaiDefaultModel} onclick={saveDefault}>

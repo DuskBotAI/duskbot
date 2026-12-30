@@ -704,7 +704,7 @@ function status(provider: ProviderId): ProviderStatus {
     keySaved: keys.get(provider) === "saved",
     sessionKey: keys.get(provider) === "session",
     keyPage: provider === "open_ai_compatible" || kind !== "api" ? "" : "https://example.org/keys",
-    defaultModel: { open_ai: "gpt-4o-mini", anthropic: "claude-sonnet-4-5", gemini: "gemini-2.5-flash", xai: "grok-3-mini", open_router: "openrouter/auto" }[provider as string] ?? "",
+    defaultModel: { open_ai: "gpt-6-luna", anthropic: "claude-sonnet-5-6", gemini: "gemini-3.8-flash", xai: "grok-4.7", open_router: "openai/gpt-6-luna" }[provider as string] ?? "",
     client: provider === "chat_gpt_plan" ? "Codex CLI" : provider === "claude_plan" ? "Claude Code" : null,
     clientInstallUrl: kind === "plan" ? "https://example.org/cli" : null,
     available: true,

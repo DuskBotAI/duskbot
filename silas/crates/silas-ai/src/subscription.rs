@@ -80,6 +80,7 @@ fn candidates(name: &str, search: &SearchEnv) -> Vec<PathBuf> {
         }
         dirs.extend(home.map(|home| home.join(".local/bin")));
         dirs.extend(search.local_appdata.iter().map(|local| Path::new(local).join("Microsoft/WinGet/Links")));
+        dirs.extend(search.local_appdata.iter().map(|local| Path::new(local).join("Programs/OpenAI/Codex/bin")));
         dirs.extend(roaming.iter().map(|roaming| roaming.join("npm")));
     } else {
         dirs.extend(programs::install_folders(home));
@@ -90,8 +91,8 @@ fn candidates(name: &str, search: &SearchEnv) -> Vec<PathBuf> {
         paths.extend(dirs.iter().map(|dir| dir.join("node_modules/@anthropic-ai/claude-code/bin/claude.exe")));
     }
     if cfg!(windows) && name == "codex" {
-        if let Some(roaming) = &roaming {
-            let base = roaming.join("npm/node_modules/@openai/codex");
+        for dir in &dirs {
+            let base = dir.join("node_modules/@openai/codex");
             let (package, target) = if cfg!(target_arch = "aarch64") { ("arm64", "aarch64") } else { ("x64", "x86_64") };
             for vendor in [base.join(format!("node_modules/@openai/codex-win32-{package}/vendor")), base.join("vendor")] {
                 let root = vendor.join(format!("{target}-pc-windows-msvc"));
@@ -319,7 +320,7 @@ fn is_plan_login(provider: Provider, stdout: &str, stderr: &str) -> bool {
 fn login_problem(provider: Provider, stdout: &str, stderr: &str) -> String {
     let (label, program) = (provider.label(), program_name(provider));
     let api_key = match provider {
-        Provider::ChatGptPlan => stdout.lines().chain(stderr.lines()).any(|line| line.trim().starts_with("Logged in using an API key")),
+        Provider::ChatGptPlan => stdout.lines().chain(stderr.lines()).any(|line| ["Logged in using an API key", "API key configured"].iter().any(|start| line.trim().starts_with(start))),
         _ => serde_json::from_str::<Value>(stdout)
             .is_ok_and(|status| status["loggedIn"] == true && matches!(status["authMethod"].as_str(), Some("api_key" | "api_key_helper"))),
     };
@@ -684,12 +685,36 @@ mod tests {
         }
     }
 
+    #[cfg(windows)]
+    #[test]
+    fn finds_codex_wherever_npm_or_its_installer_put_it() {
+        let root = tempfile::tempdir().unwrap();
+        let (package, target) = if cfg!(target_arch = "aarch64") { ("arm64", "aarch64") } else { ("x64", "x86_64") };
+        let npm = format!("prefix/node_modules/@openai/codex/node_modules/@openai/codex-win32-{package}/vendor/{target}-pc-windows-msvc/bin/codex.exe");
+        for file in [npm.as_str(), "local/Programs/OpenAI/Codex/bin/codex.exe"] {
+            let file = root.path().join(file);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(&file, "").unwrap();
+            let search = SearchEnv {
+                path: Some(root.path().join("prefix").into()),
+                home: None,
+                appdata: None,
+                local_appdata: Some(root.path().join("local").into()),
+            };
+            assert_eq!(candidates("codex", &search).into_iter().find(|path| path.is_file()), Some(file.clone()));
+            std::fs::remove_file(file).unwrap();
+        }
+    }
+
     #[test]
     fn a_missing_sign_in_says_what_to_do() {
         let problem = |stdout| login_problem(Provider::ClaudePlan, stdout, "");
         assert!(problem(r#"{"loggedIn":false,"authMethod":"none"}"#).contains("not signed in"));
         assert!(problem(r#"{"loggedIn":true,"authMethod":"api_key","apiKeySource":"ANTHROPIC_API_KEY"}"#).contains("API key"));
-        assert!(login_problem(Provider::ChatGptPlan, "", "Logged in using an API key - sk-1").contains("API key"));
+        for printed in ["Logged in using an API key - sk-1", "API key configured - sk-1"] {
+            assert!(login_problem(Provider::ChatGptPlan, "", printed).contains("API key"));
+            assert!(!is_plan_login(Provider::ChatGptPlan, "", printed));
+        }
         let expired = "Failed to authenticate: OAuth session expired and could not be refreshed";
         assert!(failure(Provider::ClaudePlan, expired, "").to_string().contains("expired"));
     }

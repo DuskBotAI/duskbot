@@ -14,7 +14,7 @@ use deepseek flash for cheaper summaries only if the middle of your chat may go 
 
 ## which model fits my work and what does it cost?
 
-**deepseek flash costs the least here, even at peak rates.** [21] [21]
+**deepseek flash costs the least here, even at peak rates.** [21]
 
 these are direct api rates in us dollars per million tokens on 28 december 2026. the last column prices a day with the coding session in the hermes guide. that’s 100,000 uncached input tokens and 20,000 output tokens, before side jobs and cache writes. [1]
 
@@ -185,7 +185,7 @@ yes, if your account lists it. run `hermes model` and choose **ChatGPT or Codex 
 
 hermes saves messages and tool results in `~/.hermes/state.db` on the host machine. [13] openai doesn’t train on api data by default. [14] for client files, keep chat and summaries local and leave cloud fallbacks off. [1] [9]
 
-deepseek stores data in china. its privacy policy lets it train on your chats unless you opt out. [20] [20] kimi stores data in mainland china and may train on de-identified chats. email its support to opt out. [39] [39]
+deepseek stores data in china. its privacy policy lets it train on your chats unless you opt out. [20] kimi stores data in mainland china and may train on de-identified chats. email its support to opt out. [39]
 
 ## sources
 
@@ -226,16 +226,16 @@ deepseek stores data in china. its privacy policy lets it train on your chats un
 35. [hermes: model requirements](https://hermesagent.com/docs/getting-started/quickstart.md), checked 29 december 2026
 36. [hermes: matching ollama context length](https://hermesagent.com/docs/reference/faq.md), checked 29 december 2026
 37. [hermes: prompt caching after a fallback](https://hermesagent.com/docs/user-guide/features/fallback-providers.md), checked 29 december 2026
-38. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 29 december 2026
+38. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 30 december 2026
 39. [kimi help: data usage](https://www.kimi.com/en/help/others/data-usage), checked 28 december 2026
 
 ## read next
 
 - [**how much does hermes agent cost per month?** what the server price leaves out.](https://dusk.bot/ai-plans/hermes-agent)
+- [**which claude model should i use?** sonnet on free, opus on pro and max.](https://dusk.bot/guides/best-claude-model)
 - [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
 - [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
-- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

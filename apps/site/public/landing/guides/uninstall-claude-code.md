@@ -40,7 +40,7 @@ commands from the docs, read 28 december 2026. [1] [2]
 | the command still works [1] [2] | another copy or a shell alias | [find the remaining path](https://dusk.bot/guides/uninstall-claude-code#why-does-claude-still-run-after-i-uninstall-it) in a new terminal |
 | the folder returns [1] | the vs code extension, jetbrains plugin or claude desktop | keep the folder or [uninstall those extensions and apps](https://dusk.bot/guides/uninstall-claude-code#why-does-the-claude-folder-keep-coming-back) first |
 
-see also: [claude code on ubuntu](https://dusk.bot/guides/install-claude-code-ubuntu)
+see also: [uninstall openclaw](https://dusk.bot/guides/uninstall-openclaw)
 
 ## how do i uninstall claude code on mac, linux or wsl?
 
@@ -245,9 +245,9 @@ no. the vs code chat panel uses its own copy of claude code. the terminal comman
 
 - [**how do i change claude code themes?** pick a theme you can read.](https://dusk.bot/guides/claude-code-themes)
 - [**how to install claude code on mac, windows and linux** one command for your terminal. five fixes.](https://dusk.bot/guides/install-claude-code)
-- [**how do i uninstall openclaw completely?** remove the gateway before the command.](https://dusk.bot/guides/uninstall-openclaw)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

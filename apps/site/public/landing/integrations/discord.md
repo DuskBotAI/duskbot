@@ -33,6 +33,8 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
+see also: [hermes on discord](https://dusk.bot/guides/hermes-agent-discord)
+
 ## connect Discord
 
 1. open **Connected apps** in the sidebar.
@@ -97,8 +99,6 @@ this toolkit still has no send-message action. granting writes won't add one.
 
 for work conversations you want reviewed, look at the [slack actions](https://dusk.bot/integrations/slack). choose the connection that can read your source.
 
-see also: [claude connectors](https://dusk.bot/guides/claude-connectors)
-
 ## put the missing lookup in the report
 
 **know which account differences need your attention.** keep the expected-account list in the bot's memory notes. ask it to name that baseline beside any difference.
@@ -145,10 +145,10 @@ report the failed lookup. no data means you cannot make the comparison.
 
 ## read next
 
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**how do claude code channels work?** your message can't start a session.](https://dusk.bot/guides/claude-code-channels)
 - [**what's the best ai bot for discord?** who pays for a reply and who can ask.](https://dusk.bot/guides/discord-ai-bot)
 - [**how do i log in to grok?** get back to your chats and paid plan.](https://dusk.bot/guides/grok-login)
-- [**how do i set up hermes agent on discord?** a mention can bring earlier messages along.](https://dusk.bot/guides/hermes-agent-discord)
 - [**how do i set up an openclaw discord bot?** a working dm doesn't mean server access.](https://dusk.bot/guides/openclaw-discord)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 

@@ -31,6 +31,8 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
+see also: [supabase](https://dusk.bot/mcp/supabase)
+
 ## connect Supabase
 
 1. open **Connected apps** in the sidebar.
@@ -39,8 +41,6 @@ on a new bot an email or a payment waits for your **Allow**. other sends go out,
 4. ask in plain words. reading and drafting happen freely. a new bot shows you an email before it goes; to see messages, comments and posts first too, set **Sending on your behalf** to **Ask every time**.
 
 **label the two project references in chat.** connect supabase, pick the bot that handles release reviews and allow only the reads it needs. ask it to return each project's region beside its reference. correct a swapped label before the first scheduled comparison.
-
-see also: [github](https://dusk.bot/integrations/github)
 
 ## routines to copy
 
@@ -124,10 +124,10 @@ an illustration with made-up names and numbers.
 ## read next
 
 - [**triage bug reports before they reach an engineer** give the engineer a better starting point.](https://dusk.bot/use-cases/bug-triage)
+- [**how do i use claude with github?** the review came before the fix.](https://dusk.bot/integrations/github)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
 - [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
 - [**how do i search github issues and pull requests with ai?** from a bug report to the proposed fix.](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
-- [**how do i use ai to label gmail messages in bulk?** archive the notices. keep the replies.](https://dusk.bot/integrations/gmail/batch-modify-gmail-messages)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -119,7 +119,7 @@ you can also message it directly or add it to a group chat. choose **Link Accoun
 
 ### how do i reach my main bot in slack?
 
-message `@Bot` directly or tag it in a thread. the first message prompts you to link accounts. [29] [29] a team admin opens `cursor.com/v2/grok-bot?focus=grok-bot-slack` and chooses **Enable** under **Enable Slack for main Bots**. choose **Allow** or **Request to install**. if approval is required, choose **Finish install** after a slack admin approves. [4]
+message `@Bot` directly or tag it in a thread. the first message prompts you to link accounts. [29] a team admin opens `cursor.com/v2/grok-bot?focus=grok-bot-slack` and chooses **Enable** under **Enable Slack for main Bots**. choose **Allow** or **Request to install**. if approval is required, choose **Finish install** after a slack admin approves. [4]
 
 ### can the team bot join a call?
 

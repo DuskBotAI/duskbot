@@ -30,7 +30,7 @@ from the docs, read 28 december 2026. [3]
 | reconnect tools or folders [3] | repeat `--mcp-config` or `--add-dir` with the original values | the extra servers or folders you name when you relaunch |
 | review permissions [3] [8] | read the mode in the status bar [9] | saved rules still apply. temporary edit approvals expire. bypass mode doesn't carry over from a saved chat |
 
-see also: [restart openclaw](https://dusk.bot/guides/restart-openclaw)
+see also: [codex resume](https://dusk.bot/guides/codex-resume), [claude code /fork](https://dusk.bot/guides/claude-code-fork)
 
 ## how do i restart claude code without closing the terminal?
 

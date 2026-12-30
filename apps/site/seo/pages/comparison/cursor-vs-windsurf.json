@@ -1,0 +1,273 @@
+{
+  "path": "/vs/cursor-vs-windsurf",
+  "type": "comparison",
+  "title": "Cursor vs Windsurf after the 2026 name changes",
+  "nav": "cursor vs windsurf",
+  "h1": "cursor vs windsurf, now grok build vs devin desktop",
+  "description": "Compare Grok Build and Devin Desktop on price, included models, Tab completion and cloud agents. See which editor to pick if you use Claude or JetBrains.",
+  "keyword": "cursor vs windsurf",
+  "keywords": [
+    "windsurf vs cursor",
+    "cursor vs devin desktop",
+    "windsurf or cursor"
+  ],
+  "tags": [
+    "cursor",
+    "windsurf",
+    "grok build",
+    "devin",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/cursor",
+    "/ai-plans/devin",
+    "/vs/devin-vs-claude-code"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Cursor / Windsurf",
+    "props": [
+      "s-signpost",
+      "p-laptop"
+    ],
+    "bubble": "both got new names"
+  },
+  "og_line": "what your editor subscription covers.",
+  "answer": "cursor became grok build on {{commands.cursor-vs-grok-build.rename_date}}.[^commands.cursor-vs-grok-build.rename_date] windsurf became devin desktop on {{commands.cursor-vs-windsurf.windsurf_date}}.[^commands.cursor-vs-windsurf.windsurf_date] for grok or composer, start with the x subscription's plus plan ({{plans.grok.plus.month}} a month).[^13] for claude, pick devin pro where available. its quota includes claude for {{plans.devin.pro.month}} a month.[^7] new grok build subscribers need premium or higher and pay extra from the first claude request.[^9]",
+  "verdict": {
+    "them_title": "grok build",
+    "them": [
+      "you often change a function in one file and fix its callers in another. tab can suggest the next file to edit.[^commands.cursor-vs-windsurf.cross_file_tab]",
+      "you already pay for cursor pro. you can keep your existing plan and price.[^13]"
+    ],
+    "dusk_title": "devin desktop",
+    "dusk": [
+      "you spend more time accepting code suggestions than chatting with an agent. devin's free plan includes {{plans.devin.free.usage}}.[^plans.devin.free.usage]",
+      "you want to manage codex, claude agent and devin from the same board.[^3]"
+    ]
+  },
+  "compare": {
+    "h": "which editor fits the way you code?",
+    "cols": [
+      "Grok Build (Cursor)",
+      "Devin Desktop (Windsurf)"
+    ],
+    "rows": [
+      {
+        "label": "free plan",
+        "cells": [
+          "{{plans.grok.free.usage}} use of agent, chat and tab with grok and composer",
+          "{{plans.devin.free.usage}}"
+        ],
+        "src": [
+          13,
+          7
+        ]
+      },
+      {
+        "label": "first paid plan",
+        "cells": [
+          "the x subscription's plus plan at {{plans.grok.plus.month}} a month",
+          "pro at {{plans.devin.pro.month}} a month"
+        ],
+        "src": [
+          13,
+          7
+        ]
+      },
+      {
+        "label": "claude and gemini",
+        "cells": [
+          "premium, super or ultra with prepaid credit from the first request",
+          "included in pro and max quotas"
+        ],
+        "src": [
+          9,
+          7
+        ]
+      },
+      {
+        "label": "cloud agents for new individual subscribers",
+        "cells": [
+          "the x subscription's premium plan at {{plans.grok.premium.month}} a month or higher",
+          "pro at {{plans.devin.pro.month}} a month or max"
+        ],
+        "src": [
+          13,
+          7
+        ]
+      },
+      {
+        "label": "higher usage plans",
+        "cells": [
+          "super at {{plans.grok.super.month}} or ultra at {{plans.grok.ultra.month}} a month",
+          "max at {{plans.devin.max.month}} a month"
+        ],
+        "src": [
+          13,
+          7
+        ]
+      },
+      {
+        "label": "team billing",
+        "cells": [
+          "from {{plans.grok.team.month}} per seat a month, with a weekly allowance for each seat",
+          "{{plans.devin.teams.month}} a month in prepaid credits shared across the team"
+        ],
+        "src": [
+          13,
+          8
+        ]
+      },
+      {
+        "label": "tab completion",
+        "cells": [
+          "suggests edits across files and jumps to the next edit",
+          "choose suggestions at the cursor or nearby additions and deletions"
+        ],
+        "src": [
+          10,
+          6
+        ]
+      },
+      {
+        "label": "terminal tool",
+        "cells": [
+          "grok build terminal with cursor's agent software",
+          "devin cli, which shares its agent software with devin local"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what old cursor vs windsurf comparisons get wrong",
+      "md": "**find your current plan before you compare upgrade prices.**\n\nswitching a legacy cursor subscription to the x subscription is permanent.[^commands.cursor-vs-grok-build.permanent_switch] cursor pro and pro+ still work for existing customers. new customers choose from [grok build's current plans](/ai-plans/cursor).[^13]\n\nan old comparison might give you a monthly allowance for third-party models. legacy cursor plans have separate monthly allowances for included and other models.[^13] the new paid plans share a weekly allowance across grok and grok build.[^9]\n\nwindsurf kept existing customers' pricing through the rename.[^2] if an older walkthrough tells you to open cascade, look for devin local. it succeeded cascade as the main local agent.[^commands.cursor-vs-windsurf.cascade_successor]"
+    },
+    {
+      "h": "which models does your monthly payment cover?",
+      "md": "**choose the model you want to use every day before choosing a plan.**\n\ngrok build plus includes grok 4.7, 4.6, 4.5 and composer 2.5. fast mode stays off and effort stays at medium.[^9] plus also rules out bringing your own model provider key.[^9]\n\ndevin is limited or unavailable in some regions. self-serve sign-up and purchases aren't available everywhere.[^8]\n\ndevin pro includes models from openai, claude, gemini and spacexai.[^commands.cursor-vs-windsurf.pro_models] pro's allowance refreshes daily and weekly. max refreshes weekly.[^commands.cursor-vs-windsurf.devin_resets] neither company publishes a fixed number of prompts you can count on for these allowances.[^7][^9]\n\non [devin pro, max and teams](/ai-plans/devin), swe-2.1 comes with desktop and the terminal at no extra charge. that offer excludes cloud sessions and the ultrafast version.[^commands.cursor-vs-windsurf.swe_desktop]"
+    },
+    {
+      "h": "what does an extra million tokens cost?",
+      "md": "**count the code you send with each request, even if the reply is short.**\n\na token is a piece of text. input is what the model reads. output is what it writes. once you spend your weekly allowance, grok build can draw on prepaid credit for included models.[^9]\n\nat standard speed, grok 4.7 costs {{plans.grok.models.g47.in}} per million uncached input tokens and {{plans.grok.models.g47.out}} per million output tokens.[^9] reading previously cached input costs {{plans.grok.models.g47.cached}} per million tokens.[^9]\n\nsay you remove an unrelated file from a batch of requests. assume none of the input was cached.\n\n```text\nbefore   50 × 30,000 = 1,500,000 input tokens\nafter    50 × 10,000 =   500,000 input tokens\nsaved                  1,000,000 input tokens\n```\n\nat the standard grok 4.7 rate, that's {{plans.grok.models.g47.in}} less in prepaid credit for input.\n\ndevin's extra usage rates can differ from how it counts your included quota.[^commands.cursor-vs-windsurf.extra_rates] open the model selector in devin desktop or cli for the price on your account.[^5]"
+    },
+    {
+      "h": "which tab completion should you use?",
+      "md": "**try renaming a function that several files use.**\n\ngrok build can suggest related edits in another file. look for a small window at the bottom of the editor.[^commands.cursor-vs-windsurf.cross_file_tab] after accepting a suggestion, press `Tab` again to jump to the next predicted edit in the current file.[^10]\n\nin devin desktop, open **settings > devin tab > completion mode**. choose **autocomplete** for suggestions at the cursor. **supercomplete** can suggest deletions and additions around it.[^6]\n\nif supercomplete keeps interrupting you, set **aggression** to **low**.[^6] in grok build, click **tab** in the bottom right to snooze suggestions or disable them for particular file types.[^10]"
+    },
+    {
+      "h": "which cloud agent can work with the laptop closed?",
+      "md": "**both can run a task on a separate computer in the cloud.**[^12][^3]\n\ngrok build cloud agents spend your plan allowance at the chosen model's rate.[^commands.cursor-cloud-agents.model_billing] on legacy request-based plans, they bill against your included requests at api rates plus the max mode surcharge.[^12] grok build asks you to set a spending limit on your first run.[^12]\n\ngrok build cloud agents run terminal commands without waiting for approval at each step. internet access starts on.[^commands.cursor-cloud-agents.auto_commands]\n\nbefore handing over a repository, restrict outbound connections to the domains the task needs.[^12] an account admin must connect your source control provider first. then choose **cloud** under the agent input in [grok build](/guides/cursor-cloud-agents).[^12]\n\ndevin desktop puts local and cloud sessions on one board.[^commands.cursor-vs-windsurf.agent_board] if you already have a windsurf enterprise contract, confirm cloud access separately. the desktop rename didn't add devin cloud to that contract.[^2]"
+    },
+    {
+      "h": "should you keep the windsurf jetbrains plugin?",
+      "md": "**if you work in jetbrains, start with devin over acp.**\n\nthe old windsurf plugin is in maintenance mode. a newer jetbrains release can break it.[^commands.cursor-vs-windsurf.jetbrains_plugin] cognition recommends connecting devin through acp instead.[^2]\n\nacp stands for agent client protocol. it lets a compatible coding agent run inside a compatible editor.[^3] i couldn't verify equivalent jetbrains support for grok build."
+    },
+    {
+      "h": "what replaces surf in the terminal?",
+      "md": "**use `devin` for the terminal agent (`devin.exe` on windows). on mac and linux, `devin-desktop` opens the editor.**[^2][^3]\n\nfresh installs don't create the old `surf` command.[^2] on mac, open the command palette with `⌘+⇧+P`. on windows or linux, use `Ctrl+Shift+P`.[^4]\n\non mac or linux, choose **Shell Command: Install ‘devin-desktop’ command in PATH**. then run this from your project folder.[^2]\n\n```sh\ndevin-desktop .\n```\n\ngrok build's terminal can pick up an earlier codex session with `/resume-codex` or a claude code session with `/resume-claude`.[^1] if the terminal is where you do most of your work, compare [devin and claude code](/vs/devin-vs-claude-code) too."
+    },
+    {
+      "h": "can either editor train on your code?",
+      "md": "**turn on privacy mode in grok build before opening sensitive code.**\n\nopen **grok build settings > general > privacy mode**. with it on, grok build and other model providers cannot train on your code.[^11] team members start with privacy mode on.[^commands.cursor-vs-windsurf.team_privacy]\n\ngrok build still sends prompts and code context to model providers. using your own provider key also takes you outside grok build's zero data retention agreements.[^11]\n\nin grok build, {{commands.cursor-vs-windsurf.regional_residency}}.[^commands.cursor-vs-windsurf.regional_residency] see **privacy and data governance** for supported regions and models.[^9]\n\ndevin tab uses recent code, terminal activity and agent chat history. clipboard access requires opting in under **clipboard context**.[^commands.cursor-vs-windsurf.clipboard_context]\n\ni couldn't verify devin's training default or storage location. if your client restricts where code can go, get those terms in writing before connecting the repository."
+    }
+  ],
+  "method": "we compared the two editors' release announcements, pricing, model terms and feature instructions on 29 december 2026. the price comparison uses plans available to new customers. the token calculation is an example. we left out temporary model discounts.",
+  "faq": [
+    {
+      "q": "is windsurf still available as an editor?",
+      "a": "yes. it's now devin desktop. the editor, extensions and keyboard shortcuts remain available alongside the agent command center.[^2] you can keep using local agents without starting a devin cloud session.[^2]"
+    },
+    {
+      "q": "is cursor or windsurf better on the free plan?",
+      "a": "for typing code yourself, i'd pick devin desktop. its free plan offers {{plans.devin.free.usage}}.[^plans.devin.free.usage] [grok build free](/guides/is-cursor-free) gives you limited access to agent, chat and tab with grok and composer.[^commands.cursor-free.free_features]"
+    },
+    {
+      "q": "can i move my cursor rules into devin desktop?",
+      "a": "yes. devin desktop can import `.mdc` files from `.cursor/rules` into `.devin/rules/` and also reads `AGENTS.md` files.[^2] you can import cursor settings after setup through the command palette.[^4]"
+    },
+    {
+      "q": "will devin desktop copy all my windsurf settings?",
+      "a": "local history doesn't transfer. choosing **start fresh** or already having a devin data directory prevents the migration from copying anything.[^2] on first launch, choose **migrate from windsurf** to bring over settings, keyboard shortcuts, snippets and installed extensions.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok on the cursor rename and terminal",
+      "url": "https://grok.com/news/cursor-is-now-grok-build",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "devin desktop transition and migration questions",
+      "url": "https://docs.devin.ai/desktop/devin-desktop-faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cognition on the windsurf rename and agent command center",
+      "url": "https://devin.ai/blog/windsurf-is-now-devin-desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "devin desktop setup and importing settings",
+      "url": "https://docs.devin.ai/desktop/getting-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "devin desktop models and token pricing",
+      "url": "https://docs.devin.ai/desktop/models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "devin desktop tab settings and shortcuts",
+      "url": "https://docs.devin.ai/desktop/tab/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "devin pricing and included features",
+      "url": "https://devin.ai/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "devin individual and team billing",
+      "url": "https://docs.devin.ai/admin/billing/self-serve",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build models and token pricing",
+      "url": "https://docs.grok.com/build/agents-window/models-and-pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build tab completion",
+      "url": "https://docs.grok.com/build/agents-window/help/ai-features/tab",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build privacy and data handling",
+      "url": "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build cloud agents and repository access",
+      "url": "https://docs.grok.com/build/agents-window/cloud-agent",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build current and legacy plans",
+      "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/openclaw
 
 openclaw has no subscription fee. running it on your own laptop with chatgpt plus costs $20 a month in total. [1] [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/openclaw#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 30 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/openclaw#how-made)
 
 with hostinger's managed vm 1, the total averages $24.99 a month for the prepaid term and $29.99 at renewal. [3] these totals assume you stay within your plus allowance and skip paid tools. if you use an api key instead, your model provider bills by usage. [4]
 
@@ -16,9 +16,9 @@ with hostinger's managed vm 1, the total averages $24.99 a month for the prepaid
 
 | plan | first 24 months | after that | usage | last read |
 | --- | --- | --- | --- | --- |
-| on your own computer [1] [4] | - | - | no fee for the app; the model bills you | 29 dec 2026 |
-| hostinger managed, vm 1 [3] | $4.99 a month, $119.76 up front | $9.99 a month | 1 vcpu, 4 gb ram, 40 gb disk | 29 dec 2026 |
-| hostinger managed, vm 2 [3] | $6.99 a month, $167.76 up front | $12.99 a month | 2 vcpu, 6 gb ram, 80 gb disk | 29 dec 2026 |
+| on your own computer [1] [4] | - | - | no fee for the app; the model bills you | 30 dec 2026 |
+| hostinger managed, vm 1 [3] | $4.99 a month, $119.76 up front | $9.99 a month | 1 vcpu, 4 gb ram, 40 gb disk | 30 dec 2026 |
+| hostinger managed, vm 2 [3] | $6.79 a month, $162.96 up front | $12.99 a month | 2 vcpu, 6 gb ram, 80 gb disk | 30 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -57,15 +57,15 @@ we assume 150,000 input tokens per run, with 80% cached, and 3,000 output tokens
 
 in this example, 98 briefings on sonnet cost more than a month of vm 1 at renewal. if you only read the briefing over breakfast, run it once each morning.
 
-see also: [n8n pricing](https://dusk.bot/ai-plans/n8n)
+see also: [hermes agent pricing](https://dusk.bot/ai-plans/hermes-agent)
 
 ## do i need a vps to run openclaw?
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| the least [1] | "Absolute minimum: 1 vCPU, 1 GB RAM, ~500 MB disk." | 29 dec 2026 |
-| what to rent [1] | "Recommended: 1-2 vCPU, 2 GB or more RAM." | 29 dec 2026 |
-| on a laptop [1] | "A laptop Gateway stops when the machine sleeps, reboots, or loses its network." | 29 dec 2026 |
+| the least [1] | "Absolute minimum: 1 vCPU, 1 GB RAM, ~500 MB disk." | 30 dec 2026 |
+| what to rent [1] | "Recommended: 1-2 vCPU, 2 GB or more RAM." | 30 dec 2026 |
+| on a laptop [1] | "A laptop Gateway stops when the machine sleeps, reboots, or loses its network." | 30 dec 2026 |
 
 **no. your laptop is enough if you only use openclaw at your desk.** for a briefing that arrives before you open your laptop, use a computer that stays awake and online. [1]
 
@@ -107,26 +107,26 @@ yes. hostinger includes credits with managed openclaw. when they run out, you ca
 
 ## sources
 
-1. [openclaw docs: providers and hosting](https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting), checked 29 december 2026
-2. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
-3. [hostinger: managed openclaw](https://www.hostinger.com/managed-openclaw), checked 29 december 2026
-4. [openclaw docs: api usage and costs](https://docs.openclaw.ai/reference/api-usage-costs), checked 29 december 2026
-5. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 29 december 2026
-6. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
+1. [openclaw docs: providers and hosting](https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting), checked 30 december 2026
+2. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+3. [hostinger: managed openclaw](https://www.hostinger.com/managed-openclaw), checked 30 december 2026
+4. [openclaw docs: api usage and costs](https://docs.openclaw.ai/reference/api-usage-costs), checked 30 december 2026
+5. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 30 december 2026
+6. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
 7. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
-8. [openai help: your chatgpt plan in other apps](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites), checked 29 december 2026
-9. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 28 december 2026
-10. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 29 december 2026
+8. [openai help: your chatgpt plan in other apps](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites), checked 30 december 2026
+9. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 30 december 2026
+10. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 30 december 2026
 11. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 12. [dusk bot docs: dusk cloud](https://dusk.bot/docs/dusk-cloud)
 
 ## read next
 
-- [**how much does hermes agent cost per month?** what the server price leaves out.](https://dusk.bot/ai-plans/hermes-agent)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
 - [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
+- [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

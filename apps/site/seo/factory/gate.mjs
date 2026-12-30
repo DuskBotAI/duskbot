@@ -17,7 +17,9 @@ const RISK = /\brisk|\bdelet|\bwithout asking|\bno undo|\bcan't be undone|\bunsa
 
 export function lint(r) {
   const out = [], body = strings(Object.fromEntries(Object.entries(r).filter(([k]) => !SKIP.has(k)))), text = body.join('\n');
-  const dusk = (text.match(/\bdusk (?:bot|cloud)\b/gi) || []).length;
+  // a server page's own row about dusk bot stands under "dusk bot, which we make", so its words are not counted
+  const ours = r.type === 'mcp' ? strings(Object.values(r.apps || {}).map((v) => v?.dusk)).join('\n') : '';
+  const dusk = (text.match(/\bdusk (?:bot|cloud)\b/gi) || []).length - (ours.match(/\bdusk (?:bot|cloud)\b/gi) || []).length;
   if (!OURS.has(r.type)) {
     if (dusk > 1) out.push(`names dusk bot ${dusk} times in the body (once at most)`);
     if (dusk && !/\bwe make\b|\bour own\b/i.test(text)) out.push('names dusk bot without saying we make it');

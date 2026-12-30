@@ -38,7 +38,7 @@ pi uses about 1,000 tokens for its instructions and four tool descriptions. [1] 
 | mcp support [31] [32] | yes, local and remote servers | yes, local and remote servers |
 | open source? [33] [34] | yes, mit licence | no, all rights reserved |
 
-see also: [cline vs claude code](https://dusk.bot/vs/cline-vs-claude-code), [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code), [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi)
+see also: [cline vs claude code](https://dusk.bot/vs/cline-vs-claude-code), [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code)
 
 ## what does pi leave out on purpose?
 
@@ -160,8 +160,8 @@ no. anthropic limits claude code and its api to supported regions. [21] for pers
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 - [**devin vs claude code** count the time you spend reviewing the fix.](https://dusk.bot/vs/devin-vs-claude-code)
+- [**opencode vs pi for coding** both can edit before you say yes.](https://dusk.bot/vs/opencode-vs-pi)
 - [**replit vs claude code: who hosts your app?** switch coding tools and keep your host.](https://dusk.bot/vs/replit-vs-claude-code)
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

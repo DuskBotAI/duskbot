@@ -11,6 +11,7 @@ import { ownScene } from './art/own-scenes.mjs';
 import { composed } from './art/picks.mjs';
 import { figures } from './figures.mjs';
 import { linkPlan, bodyLinks, closestSection } from './links.mjs';
+import { setups, KINDS } from './mcp.mjs';
 import { planBlocks } from './plans/template.mjs';
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -67,6 +68,7 @@ const EXTRA_ORDER = {
   routine: ['mistakes', 'checklist', 'worked', 'decide', 'tip'],
   glossary: ['decide', 'mistakes', 'tip'],
   tool: ['mistakes', 'tip', 'quick'],
+  mcp: ['decide', 'worked', 'checklist', 'tip'],
   plan: ['decide', 'mistakes', 'tip'],
 };
 const EXTRA_LAYOUT = ['quick', 'worked', 'decide', 'checklist', 'mistakes', 'tip'];
@@ -95,11 +97,13 @@ export const stacked = (html) => html.replace(/<table><thead><tr>([\s\S]*?)<\/tr
   return `<table class="stack" role="table"><thead role="rowgroup"><tr role="row">${head.replace(/<th/g, '<th role="columnheader"')}</tr></thead><tbody role="rowgroup">${rows}</tbody></table>`;
 });
 
+export const inGroup = (g, o) => g.types.includes(o.type) && (!g.part || g.part === o.part);
+
 export function templates(ctx) {
   const { markdown, esc, icon, bot, records, byPath, config, cta, preview } = ctx;
   // a planned seo address with no built page (queued, rejected, not written yet) stays as plain words
   const plannedPaths = ctx.plannedPaths || new Set();
-  const linkable = (at) => { const r = byPath.get(at); return r ? r.built : !plannedPaths.has(at); };
+  const linkable = (at) => { const r = byPath.get(at); if (Object.values(HUBS).some((h) => h.at === at)) return (ctx.hubs || []).some((h) => h.at === at); return r ? r.built : !plannedPaths.has(at); };
   // a link to a seo page that is not out yet stays as words, so no page ever links to something that is not there
   const guard = (html) => html.replace(/<a href="(\/[^"#?]*)([^"]*)">([\s\S]*?)<\/a>/g, (all, at, rest, words) => (linkable(at.replace(/\/$/, '') || '/') ? all : words));
   const sup = (html) => html.replace(/\[\^(\d+)\]/g, (_, n) => `<sup><a href="#src-${n}" aria-label="source ${n}">${n}</a></sup>`);
@@ -229,6 +233,16 @@ export function templates(ctx) {
       return order.map((k) => part[k]).join('\n') + sections(r) + '\n' + siblings(r, appName, app);
     },
 
+    // one mcp server. its facts and the setup for each app come from seo/facts/mcp.json; the setup is the same shape on
+    // every page, so it counts as boiler. each app's setup is closed but the first, so nobody scrolls past four they don't use
+    mcp: (r) => {
+      const m = r.mcp, name = m.name.toLowerCase();
+      const glance = `<div class="table" role="region" aria-label="${esc(name)} mcp server at a glance" tabindex="0"><table><thead><tr><th scope="col">${esc(name)}</th><th scope="col">${esc(KINDS[m.kind])}</th></tr></thead><tbody>${m.glance.map((row) => `<tr><th scope="row">${esc(row.label)}${srcRefs(row.src)}</th><td>${inline(row.cells[0])}</td></tr>`).join('')}</tbody></table></div>`;
+      const apps = setups(m, r.apps).map((s, i) => `<details class="seo-app seo-boiler"${i ? '' : ' open'}><summary>${esc(s.name)}${icon('chevron-down')}</summary>${s.skip ? `<p>${inline(s.skip)}</p>` : s.steps.map((x) => (x.code ? copyBox(x.code, x.label) : `<p>${inline(x.text)}</p>`)).join('')}</details>`).join('');
+      const can = r.can;
+      return `${section('at a glance', glance)}\n${section(`connect ${name}`, `${r.before ? md(r.before) : ''}${apps}${r.after ? md(r.after) : ''}`)}\n${section('what it can read and change', `${can.intro ? md(can.intro) : ''}${table(['', 'read', 'change'], can.rows.map((row) => [inline(row.label) + srcRefs(row.src), ...row.cells.map((c) => inline(c))]), `what the ${name} mcp server can read and change`)}${can.after ? md(can.after) : ''}`)}\n${section('a safe first question', `${copyBox(r.first.ask, 'paste this into your ai app')}${md(r.first.why)}`)}\n${sections(r)}\n${section('when it does not connect', table(['what you see', 'why', 'what to do'], r.errors.map((e) => [inline(e.see) + srcRefs(e.src), inline(e.why), inline(e.fix)]), `${name} mcp errors`))}\n${section('when a plain integration is simpler', md(r.simpler))}`;
+    },
+
     tool: (r) => {
       const file = path.join(seoDir, 'tools', `${r.tool}.html`);
       return `<div class="seo-tool">${stacked(fs.readFileSync(file, 'utf8'))}</div>\n${section('how it works out the numbers', md(r.method))}\n${sections(r)}`;
@@ -241,7 +255,7 @@ export function templates(ctx) {
     const near = related(r).map((o) => o.path);
     const shown = sibs.length > config.sidebar_max ? sibs.filter((o) => o === r || near.includes(o.path)).concat(sibs.filter((o) => o !== r && !near.includes(o.path))).slice(0, config.sidebar_max) : sibs;
     const groups = r.kind === 'action' ? [[{ title: 'this app' }, shown.filter((o) => o.kind === 'integration')], [{ title: 'its actions' }, shown.filter((o) => o.kind === 'action')]].filter(([, l]) => l.length)
-      : hub.groups.map((g) => [g, shown.filter((o) => g.types.includes(o.type))]).filter(([, l]) => l.length);
+      : hub.groups.map((g) => [g, shown.filter((o) => inGroup(g, o))]).filter(([, l]) => l.length);
     return groups.map(([g, l]) => `<div role="group" aria-label="${esc(g.title)}"><p class="nh" aria-hidden="true">${esc(g.title)}</p><ul>${l.map((o) => `<li><a href="${o.path}"${o === r ? ' aria-current="page"' : ''}>${esc(o.nav || o.h1)}</a></li>`).join('')}</ul></div>`).join('')
       + `<p class="seo-all"><a href="${hub.at}">every page in ${esc(hub.nav)}</a></p>`;
   }
@@ -356,7 +370,7 @@ ${toc}
 
   function hubPage(hub) {
     const pages = records.filter((o) => o.hub === hub.id && o.built && (preview || o.indexable));
-    const groups = hub.groups.map((g) => [g, pages.filter((o) => g.types.includes(o.type))]).filter(([, l]) => l.length);
+    const groups = hub.groups.map((g) => [g, pages.filter((o) => inGroup(g, o))]).filter(([, l]) => l.length);
     const others = Object.entries(HUBS).filter(([id]) => id !== hub.id && ctx.hubs.some((h) => h.id === id));
     // every live action, grouped by app, so each one has a way in from the hub
     const acts = hub.id === 'integrations' ? pages.filter((o) => o.type === 'integration').map((app) => [app, records.filter((o) => o.kind === 'action' && o.action?.toolkit === app.app?.toolkit && o.built && (preview || o.indexable))]).filter(([, l]) => l.length) : [];
@@ -365,6 +379,7 @@ ${toc}
 <figure class="wrap seo-hub-hero"><img src="/art/seo/${sceneId(hub.at)}.webp" srcset="/art/seo/${sceneId(hub.at)}-660.webp 660w, /art/seo/${sceneId(hub.at)}.webp 1320w" sizes="(max-width: 760px) 100vw, 1160px" alt="${esc(HUBS[hub.id].alt)}" width="1320" height="528" fetchpriority="high" decoding="async"></figure>
 ${hub.id === 'plans' ? plans.index(new Map(pages.filter((o) => o.type === 'plan-price' && o.vendor).map((o) => [o.vendor, o.path]))) : ''}
 ${groups.map(([g, l], i) => `<section class="wrap seo-hub" aria-labelledby="${g.id}"><h2 id="${g.id}">${esc(g.title)}</h2><ul class="seo-cards">${l.map((o) => card(o, i > 0 || l.indexOf(o) > 2)).join('')}</ul></section>`).join('\n')}
+${hub.id === 'mcp' ? `<section class="wrap seo-hub seo seo-servers" aria-labelledby="every-server"><h2 id="every-server">every server in one table</h2>${table(['server', 'who makes it', 'where it runs', 'sign-in', 'read-only switch'], [...pages].sort((a, b) => a.mcp.name.localeCompare(b.mcp.name)).map((o) => { const v = (f) => inline(o.mcp.facts[f]?.value || ''); return [`<a href="${o.path}">${esc(o.mcp.name.toLowerCase())}</a>`, `${v('made_by')} (${esc(KINDS[o.mcp.kind])})`, v('runs'), v('sign_in'), v('read_only')]; }), 'mcp servers, who makes them, where they run and how they sign in')}</section>` : ''}
 ${actBlock}
 ${hub.intro ? `<section class="wrap seo-hub prose" aria-labelledby="${slug(hub.intro.h)}"><h2 id="${slug(hub.intro.h)}">${esc(hub.intro.h)}</h2>\n${md(hub.intro.md)}</section>` : ''}
 ${others.length ? `<nav class="wrap seo-hubs" aria-label="more"><h2>more to read</h2><ul>${others.map(([, h]) => `<li><a href="${h.at}">${esc(h.nav)}</a></li>`).join('')}<li><a href="/docs">the docs</a></li></ul></nav>` : ''}`;

@@ -37,7 +37,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [claude vs copilot](https://dusk.bot/vs/claude-vs-copilot)
+see also: [ai for excel](https://dusk.bot/guides/best-ai-for-excel), [claude for excel](https://dusk.bot/guides/claude-for-excel)
 
 ## connect Excel
 
@@ -51,8 +51,6 @@ see also: [claude vs copilot](https://dusk.bot/vs/claude-vs-copilot)
 for connected work, choose excel in **connected apps** and sign in through microsoft. allow the workbook bot to use it.
 
 for a file task, drop the .xlsx into chat or use **attach files**. say what to inspect and ask for the result as a file in chat. you can also give it a project folder.
-
-see also: [claude connectors](https://dusk.bot/guides/claude-connectors)
 
 ## routines to copy
 
@@ -159,11 +157,11 @@ keep the report here first. allow specific write actions only when you want edit
 
 ## read next
 
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**ask a bot to read web pages into a table** chosen fields, with the source beside them.](https://dusk.bot/use-cases/web-scraping)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
 - [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
-- [**how do i search github issues and pull requests with ai?** from a bug report to the proposed fix.](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

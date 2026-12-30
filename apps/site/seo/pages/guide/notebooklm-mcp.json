@@ -12,7 +12,7 @@
     "notebooklm claude code",
     "gemini notebook mcp"
   ],
-  "answer": "google runs an official mcp server for notebooklm, the app now known as gemini notebook.[^2][^4] connect claude code or cursor with a personal google account and a google cloud project.[^1] you can create notebooks and add sources, but the server can't answer questions about them.[^1]",
+  "answer": "google runs an official mcp server for notebooklm, the app now known as gemini notebook.[^2][^4] connect claude code or cursor (now grok build)[^agents.cursor.what_it_is] with a personal google account and a google cloud project.[^1] you can create notebooks and add sources, but the server can't answer questions about them.[^1]",
   "updated": "2026-12-29",
   "review": {
     "status": "approved",

@@ -16,11 +16,11 @@ a packing preference can save you from repeating yourself on every trip. a detai
 
 agent memory carries selected facts or preferences from an earlier exchange into a later one.
 
+see also: [ai agent architecture](https://dusk.bot/guides/ai-agent-architecture)
+
 ## an example
 
 **daphne usually packs walking shoes but needs dress shoes for a wedding trip.** imagine her next packing list includes dress shoes for a muddy campsite. the agent remembered a true detail and used it in the wrong place. a better note ties the shoes to the wedding and expires after the trip.
-
-see also: [what is an ai agent](https://dusk.bot/guides/what-is-an-ai-agent)
 
 ## separate a habit from an exception
 
@@ -57,11 +57,11 @@ dusk bots learn from your own messages to them. they don't learn from group chat
 
 ## read next
 
+- [**what is an ai agent?** what it finds changes what it does next.](https://dusk.bot/guides/what-is-an-ai-agent)
 - [**what are ai employees and how much do they cost?** five jobs and the bill for a team of three.](https://dusk.bot/ai-employees)
 - [**can chatgpt, claude and gemini talk to each other in one group chat?** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**how do i get chatgpt wrapped for 2026?** your highlights and your real chat counts.](https://dusk.bot/guides/chatgpt-wrapped)
 - [**when should i use claude code’s /compact command?** keep the decisions you can’t read in the code.](https://dusk.bot/guides/claude-code-compact)
-- [**how does claude code memory work?** your instructions and the notes claude keeps.](https://dusk.bot/guides/claude-code-memory)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -22,7 +22,7 @@ use remote control if you haven't pushed your new test. a cloud session could pa
 | cloud session [2] [4] | work on a github branch with the laptop off | nothing on your end |
 | channels [3] | send instructions by telegram, discord or imessage | claude code with the channel enabled |
 
-see also: [claude code channels](https://dusk.bot/guides/claude-code-channels)
+see also: [claude code channels](https://dusk.bot/guides/claude-code-channels), [devin vs claude code](https://dusk.bot/vs/devin-vs-claude-code)
 
 **where the work happens while you hold the phone**
 
@@ -63,6 +63,8 @@ both session types offer **accept edits**, **plan** and **auto** when available.
 - on **iphone**, look under **settings**, **notifications**, **claude**. focus modes and scheduled summaries can delay alerts.
 - on **android**, exclude claude from battery optimisation. [1]
 
+see also: [claude dispatch](https://dusk.bot/guides/claude-dispatch)
+
 ## can i run claude code from my phone with my laptop off?
 
 **yes. start a cloud session in the claude app.** a local session pauses when your laptop sleeps. remote control reconnects when it wakes and gets back online. [1] [4]
@@ -92,8 +94,6 @@ if you can't connect in the first place, run `claude doctor` to find the failed 
 | disabled by your organization's policy | ask an owner to enable it. on a personal plan, use `/status` to spot an old work login, then sign out and back in |
 | couldn't verify eligibility | get back online. see whether a proxy or vpn blocks the connection |
 | unexpected server response | exit claude code. run `claude update` and then `claude --continue` in the terminal. type `/remote-control` in the session |
-
-see also: [claude code themes](https://dusk.bot/guides/claude-code-themes)
 
 ## how do i message claude code from telegram or discord?
 

@@ -22,7 +22,7 @@ microsoft’s app can also use anthropic’s claude at work, enabled by default 
 | microsoft 365 copilot at work [3] [8] | choices in cowork include openai’s gpt-6.2 sol and anthropic’s claude sonnet 5.5 and opus 5.6. your admin controls availability. | microsoft stores chat history with your organization’s microsoft 365 data. some claude choices also let anthropic retain prompts and replies. |
 | github copilot for coding [9] [10] | options include openai’s gpt-6.3 astra, anthropic’s claude sonnet 5.6 and google’s gemini 4 carbon. | github holds cloud session records. on personal plans, sessions from its desktop app and command line save locally and sync to github by default. on business and enterprise, they stay local unless an admin sets **Store local sessions in the Cloud** to at least **View from cloud**. |
 
-see also: [github copilot vs microsoft copilot](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot), [copilot for powerpoint](https://dusk.bot/guides/copilot-for-powerpoint)
+see also: [github copilot vs microsoft copilot](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot)
 
 ## how can i tell which gpt model i’m using?
 
@@ -50,7 +50,7 @@ if you’ve paid and still see an upgrade button, look up the subscription befor
 
 if you’re deciding which subscription to keep, see [microsoft copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt).
 
-see also: [cancel copilot](https://dusk.bot/guides/cancel-copilot-subscription)
+see also: [sharepoint](https://dusk.bot/mcp/sharepoint), [cancel copilot](https://dusk.bot/guides/cancel-copilot-subscription)
 
 ## can copilot see my chatgpt chats or saved memories?
 

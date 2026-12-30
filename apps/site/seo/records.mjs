@@ -23,6 +23,8 @@ export const TYPES = {
   routine: { kind: 'routine', hub: 'routines', words: 280, needs: ['routine', 'knobs', 'fails'] },
   glossary: { kind: 'glossary', hub: 'glossary', words: 200, needs: ['definition', 'example'] },
   tool: { kind: 'tool', hub: 'tools', words: 280, needs: ['tool', 'method'] },
+  // one mcp server, connected to each app: its address, sign-in and facts come from seo/facts/mcp.json (seo/mcp.mjs)
+  mcp: { kind: 'mcp', hub: 'mcp', words: 420, needs: ['server', 'can', 'first', 'errors', 'simpler'] },
   // the ai plan pages: their numbers, sums and sources come from seo/facts/plans.json (seo/plans/)
   'plan-price': { kind: 'plan', hub: 'plans', words: 300, needs: ['sections'] },
   'plan-limits': { kind: 'plan', hub: 'plans', words: 300, needs: ['sections'] },
@@ -32,7 +34,8 @@ export const TYPES = {
   action: { kind: 'action', hub: 'integrations', words: 320, needs: ['action', 'what', 'uses', 'routine', 'steps', 'watch'] },
 };
 
-// the index pages. each lists its live pages in groups, and only exists while at least one of them is live. a hub is indexed
+// the index pages. each lists its live pages in groups, and only exists while at least one of them is live. a group
+// with a part takes only the pages whose record says that part. a hub is indexed
 // once it has min live pages (3 unless it says), and intro is an optional section of its own under the lists
 export const HUBS = {
   guides: { at: '/guides', nav: 'guides', title: 'Guides to AI bots that work for you / dusk bot', h1: 'guides',
@@ -62,6 +65,11 @@ export const HUBS = {
     description: 'What Claude, ChatGPT, Gemini, Grok, Copilot and more cost and allow: every plan in one table, each price with its source and the day it was last read.',
     h1: 'what ai plans cost and allow', lede: 'every plan in one table, each price with its source and the day we last read it. sort it, download it, or open a vendor for the limits and the sums.',
     groups: [{ id: 'prices', title: 'prices, vendor by vendor', types: ['plan-price'] }, { id: 'limits', title: 'usage limits', types: ['plan-limits'] }, { id: 'choosing', title: 'which plan, and is it worth it', types: ['plan-choice'] }, { id: 'coding-tools', title: 'coding tools compared', types: ['plan-tools'] }] },
+  mcp: { at: '/mcp', nav: 'mcp servers', title: 'MCP servers: how to connect each one / dusk bot',
+    description: 'How to connect one MCP server at a time to Claude, Claude Code, Codex and Cursor: the official address, the sign-in, what it can change and what goes wrong.',
+    h1: 'mcp servers, one at a time', lede: 'an mcp server lets an ai app work inside another tool. each page here has the address or command to copy, who makes it, what it can read and change, and a safe first thing to ask.',
+    art: { props: ['s-plug', 's-server'], bubble: 'which one first?' },
+    groups: [{ id: 'work', title: 'work apps', types: ['mcp'], part: 'work' }, { id: 'code', title: 'code, design and testing', types: ['mcp'], part: 'code' }, { id: 'data', title: 'data and infrastructure', types: ['mcp'], part: 'data' }, { id: 'home', title: 'files, notes, games and home', types: ['mcp'], part: 'home' }] },
   tools: { at: '/tools', nav: 'free tools', title: 'Free tools for planning AI bots / dusk bot',
     description: 'Small free calculators and helpers for planning AI bots: what keeping one running costs, and more. They run in your browser.',
     h1: 'free tools', lede: 'small helpers that run in your browser. nothing you type leaves the page.', groups: [{ id: 'tools', title: 'tools', types: ['tool'] }],

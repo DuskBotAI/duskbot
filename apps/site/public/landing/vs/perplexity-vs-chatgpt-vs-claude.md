@@ -49,7 +49,7 @@ look back through your calendar. split the hours into finding sources, writing a
 - **writing took the most hours?** look at when you stopped editing. if claude cut you off before the final revision, pro gives you more usage every 5 hours and every week. [3] if you spent the afternoon waiting for feedback, keep the free plan.
 - **spreadsheets took the most hours?** one export a day? start with chatgpt free. openai lists limited uploads and data analysis. [4] if uploads alone hold you up, try go at $8 a month. it includes more uploads than the free plan. [11] [4]
 
-choose plus if you regularly run out of both uploads and deep research. [4] [4]
+choose plus if you regularly run out of both uploads and deep research. [4]
 
 if you finished everything within the free allowances, keep your money.
 
@@ -66,7 +66,7 @@ plus + standard  $20 + $0
 plus + pro       $20 + $20
 ```
 
-if you're paying for perplexity pro to choose a model, open the **model menu**. [1] [1] leave it on **best** and perplexity picks a model for each question. [1] standard already picks a model for you. [2]
+if you're paying for perplexity pro to choose a model, open the **model menu**. [1] leave it on **best** and perplexity picks a model for each question. [1] standard already picks a model for you. [2]
 
 watch for a second bill when you change your payment method. on the web, open **perplexity.ai/settings/account → subscription → manage plan (or manage subscription)**. [2] perplexity warns that updating payment through an app store creates a separate subscription and another charge. [2]
 
@@ -123,7 +123,7 @@ openai and anthropic store data in the us and other countries. [14] [15] perplex
 
 - **chatgpt:** on personal free, plus and pro workspaces, training starts on. [16] turn off **improve the model for everyone** in data controls. [16]
 - **claude:** anthropic lists model training as opt-out on its personal plans. [3]
-- **perplexity:** training starts on. turn off **ai data retention** under **settings → preferences → artificial intelligence**. [17] [17] the change covers data perplexity collects after you opt out. [17]
+- **perplexity:** training starts on. turn off **ai data retention** under **settings → preferences → artificial intelligence**. [17] the change covers data perplexity collects after you opt out. [17]
 
 ## how we checked
 
@@ -153,10 +153,10 @@ perplexity requires you to be at least 18 and legally an adult where you live. [
 6. [anthropic help, web search and fetching links in claude](https://support.claude.com/en/articles/10684626-enabling-and-using-web-search), checked 29 december 2026
 7. [perplexity privacy policy, transfers to other countries](https://www.perplexity.ai/hub/legal/privacy-policy), checked 29 december 2026
 8. [claude help: projects](https://support.claude.com/en/articles/9517075-what-are-projects), checked 28 december 2026
-9. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 29 december 2026
+9. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 30 december 2026
 10. [chatgpt help: file uploads](https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt), checked 28 december 2026
-11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
-12. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 29 december 2026
+11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+12. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 30 december 2026
 13. [claude: product overview](https://claude.com/product/overview), checked 28 december 2026
 14. [openai: us privacy policy](https://openai.com/policies/us-privacy-policy/), checked 28 december 2026
 15. [anthropic: privacy policy](https://www.anthropic.com/legal/privacy), checked 28 december 2026

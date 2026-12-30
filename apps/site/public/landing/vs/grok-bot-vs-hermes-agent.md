@@ -67,7 +67,7 @@ nous sets the minimum age at 13 or the higher local age of digital consent. ages
 
 **hermes lets you pick a model for scheduled jobs separately from chat.** [9]
 
-grok bot can use a spacexsi model or a third party's. you can't pick the model or see its name in the usage report. [31] [31]
+grok bot can use a spacexsi model or a third party's. you can't pick the model or see its name in the usage report. [31]
 
 - **new hermes chats.** run `hermes model` outside chat to set the default provider and model. [32] [18] choose **Local models** to download one that fits your computer. after the download the model runs offline. [7]
 - **open chats.** type `/model` to see the current model and switch among providers you've set up. by default the change lasts for that chat. [8]

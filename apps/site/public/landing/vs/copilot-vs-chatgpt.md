@@ -40,7 +40,7 @@ start with where your files live. if the document and the conversation disagree,
 | can you see web sources? [19] [20] | yes, a sources button under answers that used the web | yes, search answers can carry citations and a sources list |
 | where answers go wrong [14] [21] | can misstate what even good web sources say | can sound confident when wrong, and can make up quotes or citations |
 
-see also: [copilot for powerpoint](https://dusk.bot/guides/copilot-for-powerpoint), [does copilot use chatgpt?](https://dusk.bot/guides/does-copilot-use-chatgpt), [github copilot vs microsoft copilot](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot), [cancel copilot](https://dusk.bot/guides/cancel-copilot-subscription), [claude vs copilot](https://dusk.bot/vs/claude-vs-copilot)
+see also: [copilot for powerpoint](https://dusk.bot/guides/copilot-for-powerpoint), [does copilot use chatgpt?](https://dusk.bot/guides/does-copilot-use-chatgpt), [github copilot vs microsoft copilot](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot), [cancel copilot](https://dusk.bot/guides/cancel-copilot-subscription)
 
 ## which copilot do i have?
 
@@ -126,11 +126,11 @@ microsoft doesn't train its foundation models on copilot chat prompts, attachmen
 
 ## read next
 
+- [**claude vs copilot for word and excel** copilot can use claude in word and excel.](https://dusk.bot/vs/claude-vs-copilot)
 - [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
-- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

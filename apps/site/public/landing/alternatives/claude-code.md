@@ -24,8 +24,6 @@ opencode is an open source coding agent that reads `CLAUDE.md` when there’s no
 - you want to switch between claude and other providers in one chat. opencode supports that. [11]
 - you already use github copilot. copilot cli can take a github issue through to a pull request. [34]
 
-see also: [claude code harness](https://dusk.bot/guides/claude-code-harness)
-
 ## what can i take with me when i switch from claude code?
 
 opencode reads project files in place. [29] codex can import the conversation that explains why you changed them. [1]
@@ -38,6 +36,8 @@ opencode reads project files in place. [29] codex can import the conversation th
 | other models [5] [31] [32] | pi with a local model through `llama.cpp` or a provider you choose | reads `CLAUDE.md` or `AGENTS.md` in your working folder and its parents | copy tool connections into pi’s mcp settings |
 | github issues [6] [7] [8] | github copilot cli | reads `CLAUDE.md` and `.claude/CLAUDE.md` alongside `AGENTS.md` and finds `.claude/skills` folders | copilot free picks the model for you |
 | keep my setup [9] [10] | stay with claude code | everything, including hooks and project memory | on pro, max and ultra, you pay extra to keep going past a limit with usage credits |
+
+see also: [open source coding agents](https://dusk.bot/guides/open-source-ai-coding-agent)
 
 ## how do i keep coding when claude code hits a limit?
 
@@ -53,7 +53,7 @@ choose claude code and select the chat. if you connect to a remote server, codex
 
 ask codex to compare the chat with the actual changes before it edits anything. the last fix you discussed might still be missing from the files.
 
-see also: [codex vs opencode](https://dusk.bot/ai-plans/codex-vs-opencode), [cursor alternatives](https://dusk.bot/alternatives/cursor)
+see also: [cursor alternatives](https://dusk.bot/alternatives/cursor)
 
 ## which alternatives can i use without a paid plan?
 
@@ -169,10 +169,10 @@ no. the monthly api credits included with claude max and ultra don’t cover cla
 ## read next
 
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
+- [**what is the claude code harness?** how claude knew which line to change.](https://dusk.bot/guides/claude-code-harness)
 - [**claude.md vs agents.md** one set of rules, no symlink needed.](https://dusk.bot/guides/claude-md-vs-agents-md)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 - [**cline vs claude code** cline accounts close. your local tasks stay.](https://dusk.bot/vs/cline-vs-claude-code)
 - [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
-- [**devin vs claude code** count the time you spend reviewing the fix.](https://dusk.bot/vs/devin-vs-claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

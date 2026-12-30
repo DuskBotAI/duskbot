@@ -79,8 +79,6 @@ private revenue, market-wide satisfaction and demand for an untested idea can st
 - **report access gaps.** stop at restrictions rather than trying to work around them.
 - **read the inconvenient evidence.** review contrary findings before spending money.
 
-see also: [youtube](https://dusk.bot/integrations/youtube)
-
 ## what it looks like
 
 an invented research handoff
@@ -135,7 +133,7 @@ put it in the access gaps and leave its claims unconfirmed.
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**what are the best notebooklm alternatives?** keep your files local and still get citations.](https://dusk.bot/alternatives/notebooklm)
 - [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
+- [**what's the best ai tool for students?** pick a tool for the work due this week.](https://dusk.bot/guides/best-ai-for-students)
 - [**what's the best computer use agent?** which agents leave your mouse alone.](https://dusk.bot/guides/best-computer-use-agent)
-- [**how accurate is chatgpt?** one wrong date can spoil a good answer.](https://dusk.bot/guides/how-accurate-is-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

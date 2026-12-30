@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/chatgpt-plus-vs-pro
 
 chatgpt plus ($20 a month) is getting a 5-hour limit and a weekly limit, shared with codex. [1] chatgpt pro starts at $100 and removes the shorter limit. [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro#how-made)
 
 keep plus for everyday work. choose pro if the shorter limit keeps interrupting you. pro 100 also breaks even if its credits cover $80 of your monthly api bill.
 
@@ -20,7 +20,7 @@ keep plus for everyday work. choose pro if the shorter limit keeps interrupting 
 | usage | a 5-hour limit and a weekly limit, shared with codex | weekly allowance only, "lowest of the three tiers" | weekly allowance only, "more than pro 100" | weekly allowance only, "highest of the three tiers" |
 | coding tool | codex: web, cli, ide and ios | codex | codex, ultrafast on one model | codex, ultrafast on more models |
 | api credit a month | none | $100 | $200 | $500 |
-| last read | 29 dec 2026 | 29 dec 2026 | 29 dec 2026 | 29 dec 2026 |
+| last read | 30 dec 2026 | 30 dec 2026 | 30 dec 2026 | 30 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -99,14 +99,14 @@ not necessarily. if you switch from pro 200 to pro 100 in the same usage week, o
 
 ## sources
 
-1. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
+1. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
 2. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
-3. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
-4. [openai docs: api credits for chatgpt plans](https://developers.openai.com/api/docs/guides/chatgpt-api-credits), checked 29 december 2026
+3. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+4. [openai docs: api credits for chatgpt plans](https://developers.openai.com/api/docs/guides/chatgpt-api-credits), checked 30 december 2026
 5. [openai help: choosing a model](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 29 december 2026
-6. [claude pricing](https://claude.com/pricing), checked 29 december 2026
+6. [claude pricing](https://claude.com/pricing), checked 30 december 2026
 7. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
-8. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
+8. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 30 december 2026
 
 ## read next
 

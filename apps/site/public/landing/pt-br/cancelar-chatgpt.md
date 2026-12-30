@@ -112,6 +112,6 @@ Sim, após 30 dias, desde que a conta anterior tenha sido totalmente excluída. 
 2. [OpenAI: como solicitar reembolso e quais regras se aplicam ao Brasil (em inglês)](https://help.openai.com/en/articles/7232895-how-do-i-request-a-refund-for-my-chatgpt-subscription), acesso em 29 de dezembro de 2026
 3. [OpenAI: plano gratuito e planos pagos do ChatGPT (em inglês)](https://chatgpt.com/pricing/), acesso em 29 de dezembro de 2026
 4. [OpenAI: exclusão da conta, retenção de dados e acesso ao ChatGPT sem login (em inglês)](https://help.openai.com/en/articles/6378407-how-to-delete-your-account), acesso em 29 de dezembro de 2026
-5. [Página de preços do ChatGPT no Brasil](https://chatgpt.com/pt-BR/pricing/), acesso em 29 de dezembro de 2026
+5. [Página de preços do ChatGPT no Brasil](https://chatgpt.com/pt-BR/pricing/), acesso em 30 de dezembro de 2026
 
 Os preços são lidos automaticamente todos os dias nas páginas citadas em Fontes. Se um deles muda lá, muda aqui também. Os preços do Claude em reais vêm de um site independente, não da Anthropic, e podem demorar mais para mudar. O texto foi escrito por uma IA, e outras duas revisaram o português e os fatos. Encontrou um erro? Escreva para hello@dusk.bot

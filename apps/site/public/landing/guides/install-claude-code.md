@@ -29,8 +29,6 @@ the native commands download and run a script from `claude.ai` without a progres
 | new terminal after install [3] | `claude --version` | a version number followed by `(Claude Code)` |
 | your project folder [3] | `claude` | a browser sign-in prompt on first use |
 
-see also: [claude code on windows](https://dusk.bot/guides/install-claude-code-windows)
-
 ## how do i sign in to claude code?
 
 sign in with your [paid claude plan](https://dusk.bot/ai-plans/claude-code) or console account in the browser window that opens. when you return to the terminal, your project folder and model name appear above the prompt. [3]
@@ -163,6 +161,8 @@ Test-Path "$env:USERPROFILE\.local\bin\claude.exe"
 
 open a fresh terminal and repeat the version check after any path change. [5]
 
+see also: [claude and roblox studio](https://dusk.bot/guides/claude-roblox-studio)
+
 ## will claude code run on my computer?
 
 claude code needs 4 gb or more of ram and an x64 or arm64 processor. [2] you'll also need internet access in a country where anthropic offers claude code. [2]
@@ -209,10 +209,10 @@ the vs code extension keeps a private copy for its chat panel. it doesn't add cl
 ## read next
 
 - [**how do i change claude code themes?** pick a theme you can read.](https://dusk.bot/guides/claude-code-themes)
+- [**how to install claude code on windows** look for the ps before you paste.](https://dusk.bot/guides/install-claude-code-windows)
 - [**how do i uninstall claude code?** remove the command and keep your chats.](https://dusk.bot/guides/uninstall-claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

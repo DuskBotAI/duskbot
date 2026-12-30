@@ -156,7 +156,7 @@ if the download fails, skip the summary. you can still review titles, descriptio
 - [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
 - [**can chatgpt analyze videos?** a timestamp doesn’t mean it heard the audio.](https://dusk.bot/guides/can-chatgpt-analyze-videos)
 - [**can chatgpt make videos?** gifs in chat, realistic video by plugin.](https://dusk.bot/guides/can-chatgpt-make-videos)
+- [**how do i make a video with claude motion?** on pro, ask for an interactive animation.](https://dusk.bot/guides/claude-motion)
 - [**can grok make videos from text or a photo?** from a still photo to a clip with sound.](https://dusk.bot/guides/grok-video-generator)
-- [**what is the grok video limit?** how many clips can you still make this week.](https://dusk.bot/guides/grok-video-limit)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

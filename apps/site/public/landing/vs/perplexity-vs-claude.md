@@ -26,7 +26,7 @@ perplexity pro lets you choose claude sonnet for a search. [3] if you hit a limi
 - you want cowork to edit files in a folder on your computer. [11]
 - you want claude code on the same plan you use for writing. [7]
 
-see also: [openclaw vs perplexity computer](https://dusk.bot/vs/openclaw-vs-perplexity-computer)
+see also: [perplexity mcp](https://dusk.bot/guides/perplexity-mcp), [openclaw vs perplexity computer](https://dusk.bot/vs/openclaw-vs-perplexity-computer)
 
 ## what do you get with perplexity and claude?
 
@@ -122,7 +122,7 @@ perplexity says its agreement bars anthropic from training on that data. [16] pe
 17. [perplexity pricing for individuals](https://www.perplexity.ai/hub/pricing), checked 28 december 2026
 18. [claude help on editing drafts in artifacts](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them), checked 28 december 2026
 19. [perplexity help: perplexity for engineering](https://www.perplexity.ai/help-center/en/articles/2026121702-what-is-perplexity-for-engineering), checked 28 december 2026
-20. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
+20. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 30 december 2026
 21. [claude help: incorrect responses](https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on), checked 28 december 2026
 22. [perplexity help: data collection](https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity), checked 28 december 2026
 

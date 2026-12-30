@@ -109,7 +109,7 @@ to see your ai usage in the app, open **settings → usage** at the top right. [
 find the submission deadline in this file. return the date, time and time zone. quote the sentence that gives the deadline. flag any missing detail.
 ```
 
-if you want to build a reading list from your editor, connect [google's notebooklm mcp server](https://dusk.bot/guides/notebooklm-mcp) to claude code or cursor. [5] use the same personal account and cloud project as above. [5]
+if you want to build a reading list from your editor, connect [google's notebooklm mcp server](https://dusk.bot/guides/notebooklm-mcp) to claude code or cursor (now grok build). [5] [15] use the same personal account and cloud project as above. [5]
 
 point the client at `https://notebook.googleapis.com/mcp` and use the notebook oauth scope. [5] send both `Authorization: Bearer $ACCESS_TOKEN` and `x-goog-user-project: $PROJECT_ID`. [5]
 
@@ -163,14 +163,15 @@ the recipient needs the cloud notebooklm user role in your google cloud project.
 12. [google's notebook plans and name change](https://notebook.google/plans), checked 29 december 2026
 13. [google cloud on gemini notebook for enterprise](https://cloud.google.com/resources/notebooklm-enterprise), checked 29 december 2026
 14. [google help on finding notebook usage and weekly limits](https://support.google.com/gemininotebook/answer/17670842?hl=en&co=GENIE.Platform%3DDesktop), checked 29 december 2026
+15. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
 
 ## read next
 
 - [**how do i use notebooklm for studying?** turn wrong answers into flashcards.](https://dusk.bot/guides/notebooklm-for-studying)
 - [**how much does gemini cost per month?** when to pay for more than plus.](https://dusk.bot/ai-plans/gemini)
 - [**what are gemini's usage limits and when do they reset?** find your reset time before buying credits.](https://dusk.bot/ai-plans/gemini-limits)
+- [**how do i connect an ai agent to my apps?** find a free slot before you book it.](https://dusk.bot/guides/ai-agent-integration)
 - [**what are google gemini gems and where did mine go?** find your gems and switch to skills.](https://dusk.bot/guides/gemini-gems)
-- [**how do gemini scheduled actions work?** 10 in chat, up to 50 in task mode.](https://dusk.bot/guides/gemini-scheduled-actions)
-- [**how do i add a youtube video to notebooklm?** bring the captions into your notebook.](https://dusk.bot/guides/youtube-to-notebooklm)
+- [**how do i set up gemini scheduled actions?** your morning brief can be an hour old.](https://dusk.bot/guides/gemini-scheduled-actions)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

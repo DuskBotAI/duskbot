@@ -1,0 +1,213 @@
+{
+  "path": "/guides/codex-config-toml",
+  "type": "guide",
+  "title": "Codex config.toml location, example and override order",
+  "nav": "codex config.toml",
+  "h1": "where is codex config.toml and which file wins?",
+  "description": "Find your Codex settings file on Mac, Linux, Windows or WSL. Copy a starter configuration and see why a model or approval change didn't take effect.",
+  "keyword": "codex config.toml",
+  "keywords": [
+    "codex config.toml",
+    "codex config.toml location",
+    "codex config.toml example",
+    "codex config.toml options",
+    "codex settings file"
+  ],
+  "tags": [
+    "codex",
+    "configuration",
+    "permissions"
+  ],
+  "related": [
+    "/guides/codex-mcp",
+    "/guides/codex-dangerously-skip-permissions",
+    "/guides/codex-agents-md"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "s-notebook",
+      "s-button"
+    ],
+    "bubble": "which file wins?"
+  },
+  "og_line": "find the file behind your current settings.",
+  "answer": "edit `~/.codex/config.toml` to change your default codex model, provider or approval policy.[^1] on desktop, open **settings > configuration > open config.toml** to get there.[^commands.codex-agents-md.desktop_config] if your edit changes nothing, type `/debug-config` in the codex terminal chat to see which settings and policies apply.[^commands.codex-config-toml.debug_config]",
+  "table": {
+    "h": "which codex setting wins, from highest priority to lowest?",
+    "cols": [
+      "priority",
+      "where to look",
+      "what takes effect"
+    ],
+    "rows": [
+      {
+        "label": "1. command line",
+        "cells": [
+          "prefer a dedicated flag such as `--model` or `--sandbox`",
+          "the value you pass for this run"
+        ],
+        "src": [
+          1,
+          2,
+          6
+        ]
+      },
+      {
+        "label": "2. trusted project",
+        "cells": [
+          "`.codex/config.toml` in the project or a subfolder",
+          "the closest file to your working folder wins for settings a project can change"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "3. selected profile",
+        "cells": [
+          "`~/.codex/profile-name.config.toml`",
+          "settings in the file you select with `--profile` override your personal defaults"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "4. personal settings",
+        "cells": [
+          "`~/.codex/config.toml`",
+          "your defaults across projects"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "5. workspace defaults",
+        "cells": [
+          "cloud-managed `config.toml`",
+          "defaults your signed-in workspace delivers, when available"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "6. system settings",
+        "cells": [
+          "`/etc/codex/config.toml` on unix",
+          "machine-wide defaults if the file exists"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "7. built-in defaults",
+        "cells": [
+          "codex itself",
+          "the fallback when no higher layer sets the value"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where to find config.toml on your computer",
+      "md": "**look in the home folder of the system running codex.** the default personal settings file is `~/.codex/config.toml` under that home folder.[^commands.codex-config-toml.personal_file]\n\n- **mac and linux** open `~/.codex/config.toml` in your editor.[^1]\n- **native windows** look for `config.toml` in the `.codex` folder inside your home folder (`~`).[^2] in the desktop app, choose **settings > configuration > open config.toml** to open it directly.[^commands.codex-agents-md.desktop_config]\n- **wsl2** open `~/.codex/config.toml` inside linux, where codex runs.[^commands.codex-config-toml.wsl_runtime][^1] to reach the file from windows explorer, enter `\\\\wsl$` and choose your linux distribution.[^7] then open `home\\<user>\\.codex\\config.toml` with your linux username in place of `<user>`.[^7][^1]\n\nin the [vs code extension](/guides/codex-vs-code), select the gear at the top right, then **codex settings > open config.toml** to open the file.[^commands.codex-config-toml.editor_menu]\n\nif you've set `CODEX_HOME`, look for `config.toml` in that directory instead.[^2] the directory must already exist.[^commands.codex-config-toml.home_directory]"
+    },
+    {
+      "h": "a short codex config.toml example",
+      "md": "**put these four lines above the first toml table header, such as `[features]`.** top-level settings come before tables in toml.[^commands.codex-config-toml.root_keys] if you already have a line for a setting, edit it in place.\n\nthis example lets codex change files in your workspace.[^2] a trusted project can override a `read-only` setting in your personal file or profile.[^1][^3] for a read-only review, pass `--sandbox read-only` at launch so the command-line setting wins.[^1][^6]\n\nuse `/model` in the terminal chat to find a model your account and workspace can access.[^6]\n\n```toml\nmodel = \"gpt-6.1-sol\"\nmodel_provider = \"openai\"\napproval_policy = \"on-request\"\nsandbox_mode = \"workspace-write\"\n```\n\n- `model` picks the default model. replace `gpt-6.1-sol` if your account doesn't have access.[^4]\n- `model_provider` selects the service that handles model requests. `openai` is the built-in default.[^3]\n- `approval_policy` controls when codex pauses. with `on-request`, the model decides when to ask.[^4]\n- `sandbox_mode` sets the file and network boundaries for commands. `workspace-write` allows workspace edits with outbound network access off by default.[^3][^4]\n\nif a command needs access beyond your folder, review the [approval and sandbox options](/guides/codex-dangerously-skip-permissions) before loosening `sandbox_mode` or `approval_policy`.\n\n**full access removes filesystem and network limits**.[^commands.codex-skip-permissions.full_access]\n\ncommands can delete files outside your workspace if the operating system allows it.[^commands.codex-dangerously-skip-permissions.write_access][^commands.codex-skip-permissions.full_access] use `sandbox_mode = \"danger-full-access\"` only where the environment already isolates processes.[^2]"
+    },
+    {
+      "h": "how to save a separate profile for reviews",
+      "md": "**give each profile its own file beside your personal config.** a profile is a named set of changes to your usual settings.[^2]\n\na trusted project can override the profile's sandbox setting and allow edits.[^commands.codex-config-toml.profile_priority][^3] for a review profile, create `~/.codex/deep-review.config.toml` and put this line at the top.\n\n```toml\nsandbox_mode = \"read-only\"\n```\n\n`codex --profile deep-review` selects that file.[^commands.codex-config-toml.profile_command] to keep the sandbox read-only even when the project allows writes, add the higher-priority `--sandbox` flag.[^1][^6]\n\n```sh\ncodex --profile deep-review --sandbox read-only\n```\n\nyou can leave the model and provider out of this file. codex reads your personal settings first, then applies the changes in the selected profile.[^2]\n\nsince codex `0.134.0`, `--profile` no longer reads `[profiles.profile-name]` inside the main file.[^commands.codex-config-toml.legacy_profiles] move those settings into the separate file and remove the old `profile = \"profile-name\"` selector too.[^2]"
+    },
+    {
+      "h": "why a project can override your review profile",
+      "md": "**a trusted project's settings take priority over a selected profile.** codex resolves each setting separately.[^commands.codex-config-toml.profile_priority]\n\nsuppose you start the review profile above without the sandbox flag. your trusted project's `.codex/config.toml` contains `sandbox_mode = \"workspace-write\"` and no model setting. with those files alone, you'd get a writable workspace and the model from your personal file.\n\ninside a project, codex reads settings from the project root down to your current folder.[^2] if two files set the same key, the nearer one wins.[^commands.codex-config-toml.closest_project]\n\nan untrusted project gets no local configuration, [hooks](/guides/codex-hooks) or rules. your personal and system settings still load.[^1]\n\non a managed computer, an administrator can restrict the settings you're allowed to choose through `requirements.toml` policies.[^3] a command-line flag can't lift those restrictions.[^3]"
+    },
+    {
+      "h": "how to catch a typo or find an ignored setting",
+      "md": "**start in the folder where the change failed.** type `/pwd` in the codex terminal chat to see which folder the session uses.[^commands.codex-agents-md.working_directory]\n\nour `codex --help` output for codex-cli 0.177.3 on macos says `--strict-config` stops codex with an error if `config.toml` contains a field that version doesn't recognize.\n\nfor a suspected typo, run this from the same folder. skip this step if `codex --help` on your machine doesn't list `--strict-config`.\n\n```sh\ncodex --strict-config\n```\n\nif startup succeeds, codex opens its usual terminal chat because you ran it without a subcommand.[^2]\n\nif codex reports an unknown field, compare its spelling with the intended key. fix any typo and run the command again. if the setting still looks wrong, use these commands inside the terminal chat.\n\n1. `/status` shows the active model, approval policy and folders codex can write to.[^commands.codex-status.shows]\n2. `/debug-config` lists configuration layers **lowest priority first**, the reverse of the table above. it also shows which layers are active and where policies come from.[^commands.codex-config-toml.debug_config]\n3. `/warnings` shows the warnings codex kept from this session.[^6] codex also prints a warning at startup when it ignores a restricted key in a project file.[^2]\n\nif the model alone looks wrong, `codex debug models` prints the model catalogue your copy of codex sees.[^6]"
+    },
+    {
+      "h": "where to change providers and what a project cannot set",
+      "md": "**put provider settings in your personal file, even for a trusted project.** codex ignores restricted project settings and prints a warning at startup.[^commands.codex-config-toml.project_warning]\n\nif you're keeping the built-in openai provider and changing only its server address, use `openai_base_url` in your personal file.[^commands.codex-config-toml.openai_url] you can't redefine the built-in provider with `[model_providers.openai]` in that file.[^2]\n\nfor a custom provider, `model_provider = \"proxy\"` selects the connection defined under `[model_providers.proxy]` in your file.[^2] if `env_key` points to an openai api key, that use is billed at api rates, separately from your chatgpt allowance.[^plans.chatgpt.facts.key] put the server address in `base_url` and the name of the environment variable holding your key in `env_key`.[^2][^5]\n\ncodex ignores these keys in a project's `.codex/config.toml` file.[^3]\n\n- provider and connection settings include `model_provider`, `model_providers`, `openai_base_url`, `chatgpt_base_url` and `experimental_realtime_ws_base_url`.[^3]\n- profile selection covers `profile` and `profiles`.[^3]\n- app request details, notifications and telemetry cover `apps_mcp_product_sku`, `notify` and `otel`.[^3]"
+    },
+    {
+      "h": "which settings in older examples need replacing?",
+      "md": "**keep project trust separate from command approvals.** `approval_policy = \"untrusted\"` is no longer supported. `trust_level = \"untrusted\"` still works for project entries in your personal settings.[^3]\n\n- **approval prompts.** `on-failure` is deprecated. use `approval_policy = \"on-request\"` for interactive terminal work.[^3]\n- **web search.** the old `web_search`, `web_search_cached` and `web_search_request` switches under `[features]` are deprecated. move the choice above the tables with `web_search = \"cached\"` or `web_search = \"live\"` as appropriate.[^1]\n- **writing style.** `friendly` and `pragmatic` no longer select a personality. `personality = \"none\"` still removes the built-in personality instructions.[^1]\n- **project instructions.** codex reserves `instructions` for future use.[^3] put your coding conventions and test instructions in [AGENTS.md](/guides/codex-agents-md) instead."
+    }
+  ],
+  "faq": [
+    {
+      "q": "do codex cli and vs code use the same config.toml?",
+      "a": "yes, if both run on the same system with the same `CODEX_HOME` directory.[^1][^5] by default, codex uses your linux home folder in wsl2 and your windows home folder on native windows.[^2][^7] look for the green `WSL: <distro>` indicator in vs code to confirm you're connected to the same linux distribution.[^7]"
+    },
+    {
+      "q": "why does the desktop app handle approvals differently from the terminal?",
+      "a": "the terminal defaults to you as the reviewer unless configuration or policy changes it. desktop defaults to automatic review unless you've chosen a setting or a workspace approval policy applies.[^3] set `approvals_reviewer = \"user\"` for manual review of eligible requests where your policy allows it.[^3]"
+    },
+    {
+      "q": "can i change the model for code reviews only?",
+      "a": "yes. set `review_model` in your personal config to a model you can access. if you leave it unset, `/review` uses the current session model.[^3]"
+    },
+    {
+      "q": "can i put mcp servers in the project settings file?",
+      "a": "yes. [codex mcp servers](/guides/codex-mcp) can live in a trusted project's `.codex/config.toml` or in your personal file.[^commands.codex-mcp.config_file] type `/mcp` in the terminal chat to see available tools, or use `/mcp verbose` for server diagnostics.[^6]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai codex configuration basics and priority order",
+      "url": "https://learn.chatgpt.com/docs/config-file/config-basic",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex profiles and advanced configuration",
+      "url": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex configuration reference",
+      "url": "https://learn.chatgpt.com/docs/config-file/config-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex sample configuration",
+      "url": "https://learn.chatgpt.com/docs/config-file/config-sample",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex environment variables",
+      "url": "https://learn.chatgpt.com/docs/config-file/environment-variables",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex terminal commands and diagnostics",
+      "url": "https://learn.chatgpt.com/docs/developer-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex on windows subsystem for linux",
+      "url": "https://learn.chatgpt.com/docs/windows/wsl",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

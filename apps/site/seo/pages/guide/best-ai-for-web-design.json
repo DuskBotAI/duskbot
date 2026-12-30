@@ -1,0 +1,406 @@
+{
+  "path": "/guides/best-ai-for-web-design",
+  "type": "guide",
+  "title": "Best AI for web design by what you want to keep",
+  "nav": "ai for web design",
+  "h1": "what's the best ai for web design?",
+  "description": "Compare AI website builders by domain cost, manual editing and code export. Get a first-year Wix budget and a design brief that uses your own photos.",
+  "keyword": "best ai for web design",
+  "keywords": [
+    "best ai website builder",
+    "ai for web design",
+    "best ai tool for web design",
+    "ai web design tools",
+    "best free ai website builder"
+  ],
+  "tags": [
+    "web design",
+    "ai website builders",
+    "figma",
+    "small business",
+    "website hosting"
+  ],
+  "related": [
+    "/guides/ai-design-agent",
+    "/guides/best-ai-for-vibe-coding",
+    "/integrations/figma",
+    "/vs/lovable-vs-claude-code"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "p-laptop",
+      "s-palette"
+    ],
+    "bubble": "can i edit it?"
+  },
+  "og_line": "a live site, a design file or the code.",
+  "answer": "for a small business taking quote requests, pick wix light at {{products.wix.light_year}} a year before tax.[^products.wix.light_year][^1] choose google stitch for an editable figma layout or lovable for code you can host yourself.[^2][^3] as of 29 december 2026, wix includes an eligible new domain for the first year on annual light plans.[^4]",
+  "table": {
+    "h": "which ai website builder should i use for my own domain?",
+    "intro": "we picked two examples for visual editing, one for downloading site files and two for github sync. we used the makers' pages on prices, limits, licences and what each tool builds. nobody here ran them side by side.\n\nwe left out squarespace blueprint ai because wix already covers drag-and-drop editing of an ai draft.[^44][^5] we kept to two visual editors, so webflow's ai site builder is out too. it lets you refine layouts and fonts on a canvas.[^45] ask webflow about code export if you want to host the site elsewhere.\n\nbolt, replit and base44 build web apps too. our [vibe coding guide](/guides/best-ai-for-vibe-coding) compares them.\n\nthese are us plan prices for a business site as of 29 december 2026. wix light costs {{products.wix.light_year}} before tax in year one with an existing domain or an eligible new one.[^products.wix.light_year] the v0 row uses vercel for hosting.",
+    "cols": [
+      "builder",
+      "plan for your domain",
+      "what ai does / how you edit",
+      "can you export?",
+      "free try"
+    ],
+    "rows": [
+      {
+        "label": "wix",
+        "cells": [
+          "light, {{products.wix.light_month}} a month billed yearly[^products.wix.light_month]",
+          "builds the site from your description. drag and drop",
+          "your content stays yours. {{products.wix.hosting}}[^products.wix.hosting]",
+          "publish with {{products.wix.free_site}}[^products.wix.free_site]"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      },
+      {
+        "label": "framer",
+        "cells": [
+          "basic, {{products.framer.basic}}[^products.framer.basic]",
+          "drafts pages and copy. adjust spacing and type on the canvas",
+          "framer's guides disagree on self-hosting",
+          "{{products.framer.free_credits}}[^products.framer.free_credits]"
+        ],
+        "src": [
+          7,
+          8,
+          9
+        ]
+      },
+      {
+        "label": "hostinger ai builder",
+        "cells": [
+          "premium, {{products.hostinger.premium_upfront}}. renews at {{products.hostinger.premium_renewal}}[^products.hostinger.premium_renewal]",
+          "drafts a site. drag and drop in manual mode",
+          "download code in agentic mode",
+          "{{products.hostinger.trial}}, no publishing[^products.hostinger.trial]"
+        ],
+        "src": [
+          10,
+          11
+        ]
+      },
+      {
+        "label": "lovable",
+        "cells": [
+          "pro from {{products.lovable.pro_month}}[^products.lovable.pro_month]",
+          "writes the site code. edit it in pro or locally",
+          "yes, sync to github",
+          "{{products.lovable.free_build}}[^3]"
+        ],
+        "src": [
+          3,
+          12
+        ]
+      },
+      {
+        "label": "v0 + vercel",
+        "cells": [
+          "vercel pro from {{products.vercel.pro_fee}} for hosting, plus extra usage.[^products.vercel.pro_fee] v0 plus is {{products.v0.plus}} if you outgrow the free messages[^products.v0.plus]",
+          "turns a sketch into a working page. edit visually",
+          "yes, sync to github",
+          "v0 allows {{products.v0.free_messages}}[^products.v0.free_messages]"
+        ],
+        "src": [
+          13,
+          14
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how much will my website cost in the first year?",
+      "md": "**budget {{products.wix.light_year}} before tax for a wix light site with an eligible new domain.**[^products.wix.light_year][^15]\n\nassume you pay yearly upfront, claim the domain voucher and use your existing email. leave out paid apps and online payments. these are the published rates as of 29 december 2026.[^16][^products.wix.first_domain]\n\n```text\nmonthly rate on the annual plan\n{{products.wix.light_month}}\n\nwebsite for twelve months\n12 × {{products.wix.light_month}} = {{products.wix.light_year}}\n\neligible new domain for the first year\n{{products.wix.first_domain}}\n\nfirst year before tax\n{{products.wix.light_year}} + {{products.wix.first_domain}} = {{products.wix.light_year}}\n```\n\nbuy the plan before registering the domain. you have {{products.wix.voucher_window}} to claim the voucher.[^products.wix.voucher_window] wix lists the subsequent `.com` renewal at {{products.wix.com_renewal}}.[^products.wix.com_renewal]\n\nif customers need to pay on the site, start with core at {{products.wix.core_month}}.[^products.wix.core_month] payment processing costs extra.[^4]"
+    },
+    {
+      "h": "which ai gives me a design i can edit in figma?",
+      "md": "**start with google stitch if you have a sketch. choose figma make if you want to try the interactions first.**[^2][^17]\n\nstitch can turn a photo of a sketch into several layouts. paste the one you like into figma.[^2]\n\nas of 29 december 2026, a contributor on the google ai developers forum says stitch costs {{products.stitch.price}}.[^products.stitch.price] the same contributor says you get {{products.stitch.daily_credits}} and need {{products.stitch.account_age}}.[^products.stitch.daily_credits][^products.stitch.account_age]\n\nfigma starter includes {{products.figma.starter_credits}}.[^products.figma.starter_credits] copying a make preview into figma design requires {{products.figma.make_copy_plans}}.[^products.figma.make_copy_plans]\n\n1. open the screen you want in the make preview.\n2. in the browser tab, choose **edit**, **copy designs**, then **whole page**.\n3. paste into a figma design file you can edit.[^18]\n\nyou get a snapshot. changing the layers won't update the prototype, and the buttons lose their interactions.[^18] keep the original link beside the [figma handoff](/integrations/figma)."
+    },
+    {
+      "h": "can i take the website to another host later?",
+      "md": "**choose lovable if you want a copy of the code you can run elsewhere.** lovable says you own your code, subject to third-party rights such as software licences.[^3]\n\nconnect github and have your developer open the project before you sign off. lovable creates a new repository for the sync.[^12] ask the developer to run it and send a test enquiry from that copy.\n\n**framer** suits a landing page where you want to adjust type and spacing yourself.[^7] its portability guide says you can download the published files and move them.[^8] its hosting guide says it offers no standalone html export.[^9] if a client needs the files, ask framer for a working export before you pay.\n\n**hostinger** lets {{products.hostinger.download}} download the project in agentic mode.[^products.hostinger.download] switching from manual mode creates {{products.hostinger.mode_copy}}. later edits stay separate.[^19] keep the archive private. it contains project data and can include api keys.[^20]\n\n**v0** fits a developer who wants to turn an existing layout into code. vercel says it doesn't own the generated code.[^21] its hobby hosting plan covers {{products.vercel.hobby_use}}.[^products.vercel.hobby_use] for a business site, budget separately for vercel pro or choose another host.[^22]\n\nif customers need accounts and a private dashboard, compare [ai tools for building apps](/guides/best-ai-for-vibe-coding)."
+    },
+    {
+      "h": "how do i stop my ai website looking like everyone else's?",
+      "md": "**give it the words customers use and photos of the work you want more of.** ask for a layout around those materials.\n\nhere's a brief for an example chair repair shop. replace the shop details with yours and attach the photos before you send it.\n\n```text\nmake a one-page site for our chair repair shop in baltimore.\n\nuse this headline exactly.\nwe fix wobbly dining chairs in baltimore.\n\nput this line below it.\ntell us which joint moves and send a photo of the chair.\n\nlabel the main button “ask for a repair estimate”.\nopen a form for an email, a description and a photo.\n\nuse my workshop photo at the top.\nput my before and after photos of the oak chair side by side.\nkeep the repaired joint visible on a phone.\n\nuse the attached paper repair ticket as your only design reference.\nborrow its ruled lines and red handwriting for the captions.\n\nno stock photos, gradients, rotating banners or invented reviews.\nleave out any price or turnaround time i haven't given you.\n```\n\ntry a second draft with the damaged chair at the top. keep every word the same. which version makes it easier to tell what the shop fixes?\n\nfor a missing illustration or a logo draft, compare [ai design tools](/guides/ai-design-agent)."
+    },
+    {
+      "h": "when is a template better than ai?",
+      "md": "**use a template when its layout already fits your material.** a photographer with a finished portfolio and a contact page can start by replacing the sample images.\n\nin squarespace, choose **preview** on a template to open its demo site.[^23] picture your longest project name in the menu. look at what happens to the first photo on a phone.\n\nif the design depends on a wide landscape shot and all your photos are portraits, keep looking. ask ai for a new layout when you know exactly what the templates get wrong."
+    },
+    {
+      "h": "can i upload a client's photos and unpublished designs?",
+      "md": "**get the client's permission first. use a sketch until you know where the files go and how the maker uses them.**\n\nthese are the makers' policies as of 29 december 2026.\n\n- **wix** stores data in the us and ireland. its ai training sources include user images and page layouts.[^24][^25]\n- **framer** uses us servers. outside enterprise, turn off model training in workspace settings to exclude future inputs and outputs.[^26][^27]\n- **hostinger** lists servers in countries including the us, brazil and singapore. its terms allow training on your inputs and outputs.[^28][^29]\n- **figma** stores personal information in the us. starter and professional teams have content training on by default. an admin can switch it off.[^30][^31]\n- **lovable** processes personal data in several countries including the us. on free and pro, opt out of model training before uploading client work.[^32][^3]\n- **v0** uses vercel's data preferences. vercel processes information in the us and elsewhere. v0 free with a hobby account defaults to training on.[^33][^34]\n- **google stitch** falls under a company that runs servers around the world, so your data may be processed outside your country.[^46] we found no public page that says whether your designs train its models. open the menu beside your profile photo and read **privacy notice** first.[^35]"
+    },
+    {
+      "h": "what should i check before sending people the link?",
+      "md": "**open the published site on your phone and send yourself an enquiry.** a thank-you screen alone tells you very little.\n\n- **form delivery.** use a distinctive message such as `oak chair with a loose left leg`. find it in the submissions list and your inbox. reply and confirm it reaches the address you entered.\n- **contrast and accessibility.** enter the public address in webaim's free wave tool. open **contrast** and review the flagged text.[^36][^37] then put the mouse aside and use the keyboard to reach and submit the form.\n- **page speed.** open chrome devtools, choose **lighthouse**, then **analyze page load** and **run audit**. start with the performance report. fix the largest issue and run it again.[^38]\n- **search titles.** open each page and read its browser tab. replace `home` or a repeated title with a short description of that particular page.[^39]\n- **privacy notice.** list every place your test enquiry went. compare that list with what the notice promises. the us federal trade commission tells businesses to review whether they honor those promises.[^40] ask a local privacy professional which rules apply to your site."
+    }
+  ],
+  "faq": [
+    {
+      "q": "what's the best free ai website builder for a small business?",
+      "a": "wix and lovable both let you build and publish a public site without paying.[^5][^3] pick wix to edit by drag and drop. pick lovable to keep the code. each uses its own web address on the free plan.\n\nwix's trade-off is {{products.wix.free_site}}.[^products.wix.free_site] hostinger's trial lets you preview the design, but you need a plan to publish.[^11]"
+    },
+    {
+      "q": "why didn't my wix form send me an email?",
+      "a": "look for the entry in **forms & submissions** first. wix sends notifications to the site owner by default. if the entry is there, open the form's **more actions** menu, choose **form notifications** and edit the automation. look under **set recipients** for the person who handles enquiries.[^1]"
+    },
+    {
+      "q": "can ai redesign my existing website without starting over?",
+      "a": "yes, if you have the source files. [claude code and codex](/ai-plans/claude-code-vs-codex) can edit an existing project.[^41][^42] give them a working copy and ask for a change to the homepage alone. keep the original form and its destination intact. compare both versions on your phone."
+    },
+    {
+      "q": "will my domain stop working if i cancel lovable pro?",
+      "a": "lovable says an already connected domain keeps working after you downgrade. connecting a new domain requires a paid plan. domains you bought through lovable renew separately from the subscription.[^43] keep the registration details with whoever will look after the site."
+    }
+  ],
+  "sources": [
+    {
+      "label": "wix harmony forms, submissions and notification recipients",
+      "url": "https://support.wix.com/en/article/wix-harmony-editor-adding-and-setting-up-a-form-on-your-site",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on turning sketches into layouts and pasting them into figma",
+      "url": "https://developers.googleblog.com/en/stitch-a-new-way-to-design-uis/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovable on code ownership, editing, hosting and training",
+      "url": "https://docs.lovable.dev/introduction/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wix annual budgets, domain registration and renewal costs",
+      "url": "https://www.wix.com/blog/how-much-is-a-wix-website",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wix ai website creation, drag and drop editing and publishing",
+      "url": "https://www.wix.com/ai-website-builder",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wix on hosting requirements and content ownership",
+      "url": "https://support.wix.com/en/article/exporting-or-embedding-your-wix-site-elsewhere",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "framer on generating pages and editing the canvas",
+      "url": "https://www.framer.com/ai/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "framer's guide to moving published site files",
+      "url": "https://www.framer.com/help/articles/porting-your-data-from-framer/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "framer's separate guidance on html export and self-hosting",
+      "url": "https://www.framer.com/help/articles/can-i-export-my-website-to-html-and-self-host-it/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hostinger ai builder plans, editing modes and code ownership",
+      "url": "https://www.hostinger.com/ai-builder/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hostinger on previewing a site during the trial",
+      "url": "https://www.hostinger.com/support/11131062-hostinger-ai-builder-how-to-try-it-for-free/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovable on exporting and syncing code with github",
+      "url": "https://docs.lovable.dev/integrations/github",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "vercel on generating interfaces from wireframes in v0",
+      "url": "https://v0.app/docs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "v0 plan features including visual editing and github sync",
+      "url": "https://v0.app/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wix voucher eligibility, extensions and redemption rules",
+      "url": "https://support.wix.com/en/article/about-your-free-domain-voucher",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wix on which plans accept online payments",
+      "url": "https://www.wix.com/blog/wix-premium-plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma make for interactive prototypes and existing designs",
+      "url": "https://help.figma.com/hc/en-us/articles/31304412302231-Explore-Figma-Make",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma on copying a make preview as editable design layers",
+      "url": "https://help.figma.com/hc/en-us/articles/35060759685015-Copy-a-Figma-Make-preview-as-design-layers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hostinger on what happens when you switch editing modes",
+      "url": "https://www.hostinger.com/support/hostinger-ai-builder-how-to-switch-to-agentic-mode/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hostinger on downloading code, project data and secrets",
+      "url": "https://www.hostinger.com/support/10771345-hostinger-ai-builder-agentic-mode-how-to-export-code/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "vercel on ownership and commercial use of v0 output",
+      "url": "https://v0.app/docs/faqs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "vercel pro hosting charges and additional usage",
+      "url": "https://vercel.com/docs/plans/pro-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "squarespace on previewing a template before building",
+      "url": "https://support.squarespace.com/hc/en-us/articles/206545337-Choosing-the-right-template",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wix trust center on data storage locations",
+      "url": "https://www.wix.com/trust-center/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wix generative ai policy and training sources",
+      "url": "https://support.wix.com/en/article/wixs-generative-ai-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "framer privacy statement and server locations",
+      "url": "https://www.framer.com/legal/privacy-statement",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "framer ai notice and workspace training preferences",
+      "url": "https://www.framer.com/legal/ai-notice",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hostinger privacy policy and international processing",
+      "url": "https://www.hostinger.com/legal/privacy-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hostinger terms for ai inputs, outputs and model training",
+      "url": "https://www.hostinger.com/legal/universal-terms-of-service-agreement",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma privacy policy and personal information storage",
+      "url": "https://www.figma.com/legal/privacy/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma on content training defaults by plan",
+      "url": "https://www.figma.com/ai/our-approach/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovable privacy policy and model training opt-out",
+      "url": "https://lovable.dev/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "vercel privacy notice and processing locations",
+      "url": "https://vercel.com/legal/privacy-notice",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "vercel on data preferences and training defaults for v0",
+      "url": "https://vercel.com/changelog/updates-to-terms-of-service-march-2026",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google stitch team on where to find the product privacy notice",
+      "url": "https://discuss.ai.google.dev/t/is-there-official-terms-and-conditions-to-use-stitch-google-com-if-yes-please-share-the-links/142714",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "webaim's free wave accessibility evaluation service",
+      "url": "https://wave.webaim.org/about",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "webaim on the wave contrast panel and accessibility findings",
+      "url": "https://wave.webaim.org/accessibility",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on running lighthouse audits in chrome devtools",
+      "url": "https://developer.chrome.com/docs/lighthouse/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google search guidance on descriptive and distinct page titles",
+      "url": "https://developers.google.com/search/docs/appearance/title-link",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "us federal trade commission guidance on privacy promises",
+      "url": "https://www.ftc.gov/business-guidance/privacy-security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on editing an existing project with claude code",
+      "url": "https://code.claude.com/docs/en/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on editing local project files with codex",
+      "url": "https://learn.chatgpt.com/docs/codex/cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovable on published projects and connected domains after a downgrade",
+      "url": "https://docs.lovable.dev/features/publish",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "squarespace on blueprint ai and drag-and-drop editing",
+      "url": "https://www.squarespace.com/websites",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "webflow on its ai site builder and visual layout and typography controls",
+      "url": "https://webflow.com/ai-site-builder",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google privacy policy on worldwide servers and processing",
+      "url": "https://policies.google.com/privacy?hl=en-US",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  }
+}

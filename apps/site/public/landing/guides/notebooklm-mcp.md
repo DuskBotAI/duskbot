@@ -10,7 +10,7 @@ google runs an official mcp server for notebooklm, the app now known as gemini n
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/notebooklm-mcp#how-made)
 
-connect claude code or cursor with a personal google account and a google cloud project. [1] you can create notebooks and add sources, but the server can't answer questions about them. [1]
+connect claude code or cursor (now grok build) [11] with a personal google account and a google cloud project. [1] you can create notebooks and add sources, but the server can't answer questions about them. [1]
 
 ## which notebooklm mcp server should i use?
 
@@ -94,6 +94,8 @@ create a notebook called 'notebook api notes'. add https://developers.google.com
 
 if the result says `PROCESSING`, ask claude to call `get_source` again with the same name. look for `ACTIVE` or `FAILED` before you try another import. [1]
 
+see also: [notebooklm pricing](https://dusk.bot/guides/notebooklm-pricing)
+
 ## why isn't notebooklm mcp connecting?
 
 **if claude code shows failed to connect, open `/mcp` and select `gemini-notebook-api`.** read the error in the **issue** row. **connection error** comes without further details. [3]
@@ -105,17 +107,15 @@ if the result says `PROCESSING`, ask claude to call `get_source` again with the 
 - **missing permission.** the ordinary `gcloud auth print-access-token` command lacks the notebook scope. [1] repeat the login above with `https://www.googleapis.com/auth/notebook`. generate a new token and replace the saved bearer token. [1] in claude code, find the server under your project's path in `~/.claude.json`, then reconnect from `/mcp`. [3]
 - **it worked earlier.** google's token expires after one hour. [1] repeat the last export command. replace the old bearer token in your client's settings. [1] in claude code, run `claude mcp remove gemini-notebook-api`, then the add command again. [3]
 
-see also: [what is mcp](https://dusk.bot/guides/what-is-mcp)
-
 ## when should i upload the files straight to claude?
 
-**if you want to compare two drafts once, attach both documents to a claude chat.** claude accepts documents, spreadsheets and images. [11]
+**if you want to compare two drafts once, attach both documents to a claude chat.** claude accepts documents, spreadsheets and images. [12]
 
 say you need to find which deadlines changed between drafts. claude needs the text of both files. google's `get_source` tool returns details about the file and its processing state. [1]
 
-keep a notebook if you'll return to the same sources. open its chat to ask questions and follow citations back to the documents. [12] [13]
+keep a notebook if you'll return to the same sources. open its chat to ask questions and follow citations back to the documents. [13] [14]
 
-before uploading private material, review **settings → privacy** in claude. personal plans let you opt out of model training. [14] anthropic stores data in the us and other countries. [15]
+before uploading private material, review **settings → privacy** in claude. personal plans let you opt out of model training. [15] anthropic stores data in the us and other countries. [16]
 
 ## how do i connect a community server for notebooklm chat?
 
@@ -177,16 +177,17 @@ no. google's preview includes tools to create, list and rename notebooks and rea
 8. [google cloud on the application default login command](https://docs.cloud.google.com/sdk/gcloud/reference/auth/application-default/login), checked 29 december 2026
 9. [teng-lin's unofficial notebooklm-py library and mcp server](https://github.com/teng-lin/notebooklm-py), checked 29 december 2026
 10. [teng-lin on mcp server tools and confirmations](https://github.com/teng-lin/notebooklm-py/blob/main/docs/mcp-guide.md), checked 29 december 2026
-11. [claude help: upload files](https://support.claude.com/en/articles/8241126-upload-files-to-claude), checked 28 december 2026
-12. [gemini notebook help: chat](https://support.google.com/gemininotebook/answer/16179559?hl=en), checked 28 december 2026
-13. [gemini notebook help: overview](https://support.google.com/gemininotebook/answer/16164461?hl=en), checked 28 december 2026
-14. [anthropic privacy: model training](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training), checked 28 december 2026
-15. [anthropic: privacy policy](https://www.anthropic.com/legal/privacy), checked 28 december 2026
+11. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
+12. [claude help: upload files](https://support.claude.com/en/articles/8241126-upload-files-to-claude), checked 28 december 2026
+13. [gemini notebook help: chat](https://support.google.com/gemininotebook/answer/16179559?hl=en), checked 28 december 2026
+14. [gemini notebook help: overview](https://support.google.com/gemininotebook/answer/16164461?hl=en), checked 28 december 2026
+15. [anthropic privacy: model training](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training), checked 28 december 2026
+16. [anthropic: privacy policy](https://www.anthropic.com/legal/privacy), checked 28 december 2026
 
 ## read next
 
+- [**what is mcp, and why would a bot need it?** connect the bot to where the work lives.](https://dusk.bot/guides/what-is-mcp)
 - [**how do i use notebooklm for studying?** turn wrong answers into flashcards.](https://dusk.bot/guides/notebooklm-for-studying)
-- [**how much does notebooklm cost?** which limit is worth paying for.](https://dusk.bot/guides/notebooklm-pricing)
 - [**how much does gemini cost per month?** when to pay for more than plus.](https://dusk.bot/ai-plans/gemini)
 - [**what are gemini's usage limits and when do they reset?** find your reset time before buying credits.](https://dusk.bot/ai-plans/gemini-limits)
 - [**what are the best notebooklm alternatives?** keep your files local and still get citations.](https://dusk.bot/alternatives/notebooklm)

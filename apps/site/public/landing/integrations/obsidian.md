@@ -20,7 +20,7 @@ obsidian work here uses markdown files on your computer. give a local bot the pr
 
 the bot also keeps its own markdown memory. open that from its memory settings in obsidian; it is separate from the vault you choose for project work.
 
-see also: [openclaw and obsidian](https://dusk.bot/guides/openclaw-obsidian), [claude code memory](https://dusk.bot/guides/claude-code-memory)
+see also: [obsidian](https://dusk.bot/mcp/obsidian), [openclaw and obsidian](https://dusk.bot/guides/openclaw-obsidian)
 
 ## connect Obsidian
 
@@ -141,6 +141,6 @@ look at the bot’s model choice. local files can still send text to an ai provi
 - [**what is agent memory?** give temporary facts an end date.](https://dusk.bot/glossary/agent-memory)
 - [**how do i get chatgpt wrapped for 2026?** your highlights and your real chat counts.](https://dusk.bot/guides/chatgpt-wrapped)
 - [**when should i use claude code’s /compact command?** keep the decisions you can’t read in the code.](https://dusk.bot/guides/claude-code-compact)
-- [**how do i delete my chatgpt history?** an empty sidebar can still leave memories.](https://dusk.bot/guides/delete-chatgpt-history)
+- [**how does claude code memory work?** your instructions and the notes claude keeps.](https://dusk.bot/guides/claude-code-memory)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

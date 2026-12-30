@@ -27,15 +27,17 @@ a remote server can have `local` scope. the url tells claude code where to conne
 | connection status [1] [2] | `claude mcp list` in the terminal | for browser sign-in, open `/mcp` inside claude code |
 | context use [8] [9] | `/context` inside claude code | tool names and server instructions take space even before the first call |
 
-see also: [openclaw mcp](https://dusk.bot/guides/openclaw-mcp)
-
 ## how do i know which mcp servers to trust?
 
 match the url or package name to the publisher's instructions. the server name is yours to choose, so anyone can call a server `notion`. [1] anthropic reviews directory listings but doesn't audit servers for security. [3]
 
+for the maker's own address of linear, github, figma and others, see [mcp servers, one at a time](https://dusk.bot/mcp).
+
 when claude calls a tool over the [model context protocol (mcp)](https://dusk.bot/guides/what-is-mcp), the server gets the inputs. those can include a private search query or a piece of code. [4] even a trusted server can return a malicious instruction buried in an issue. that's prompt injection. [2]
 
 claude code defaults to auto mode in interactive terminals where it's available. tools can run without asking you. [5] give the server read-only access where possible. set an `ask` rule for tools that publish or delete data. [5] [6]
+
+see also: [codex app server](https://dusk.bot/guides/codex-app-server), [sharepoint](https://dusk.bot/mcp/sharepoint), [home assistant](https://dusk.bot/mcp/home-assistant)
 
 ## how do i add an mcp server from a url?
 
@@ -62,6 +64,8 @@ claude mcp add playwright -- npx -y @playwright/mcp@latest
 ```
 
 a local server can run with the same access you have on your computer, even with bash sandboxing on. [12] limit the folders the program can access. claude code's `Read` and `Edit` rules don't cover files an mcp server opens itself. [6]
+
+see also: [build an mcp server](https://dusk.bot/guides/how-to-build-an-mcp-server)
 
 ## how do i add a server from json?
 
@@ -103,8 +107,6 @@ claude mcp list
 
 select the server, choose **authenticate** and finish in your browser. if no tab opens, copy the link from the terminal. [1]
 
-see also: [notebooklm mcp](https://dusk.bot/guides/notebooklm-mcp)
-
 ## why did my mcp server disappear in another folder?
 
 claude code ties the default `local` scope to the project's path. look up the docs server's scope in the folder where it worked. [2] [1]
@@ -137,6 +139,8 @@ claude mcp add --scope project --transport http claude-code-docs https://code.cl
 
 replace any keys with environment references like `${API_KEY}` before you commit `.mcp.json` to the repository. claude code normally asks teammates to approve the server in an interactive session. noninteractive runs can load project servers without asking. [2]
 
+see also: [context7](https://dusk.bot/mcp/context7)
+
 ## how much context do mcp servers use?
 
 there's no fixed token cost per server. in anthropic's example session, all the mcp tool names together take 120 tokens before you type anything. [8] server instructions take space too. with tool search on (the default), mcp tool definitions are deferred until used. [9]
@@ -150,6 +154,8 @@ to see how much room you have left, use this [claude code command](https://dusk.
 ```
 
 disable idle servers in the mcp menu to keep their settings for later. if a command-line tool already does the job, you can skip the server and its tool list. [2] [9]
+
+see also: [best mcp servers](https://dusk.bot/guides/best-mcp-servers)
 
 ## questions
 
@@ -187,10 +193,10 @@ no. the service can still accept credentials after claude code clears its copy. 
 ## read next
 
 - [**how to install and remove claude code plugins** read the script before you install.](https://dusk.bot/guides/claude-code-plugins)
+- [**how do i set up notebooklm mcp in claude code?** add sources straight from claude code.](https://dusk.bot/guides/notebooklm-mcp)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

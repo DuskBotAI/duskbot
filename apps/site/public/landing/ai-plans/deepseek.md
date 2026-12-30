@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/deepseek
 
 off-peak, the deepseek api charges $0.15 per million uncached input tokens and $0.60 per million output tokens on v4.1 flash. on v4 pro, those rates are $0.66 and $1.98.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/deepseek#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/ai-plans/deepseek#how-made)
 
 peak rates are double for both models. weekends are off-peak in utc. in new york, monday's peak can start on sunday evening. [1]
 
@@ -16,8 +16,8 @@ peak rates are double for both models. weekends are off-peak in utc. in new york
 
 | model | input | cached input | output | last read |
 | --- | --- | --- | --- | --- |
-| deepseek flash, off-peak [1] | $0.15 | $0.003 | $0.60 | 29 dec 2026 |
-| deepseek v4 pro, off-peak [1] | $0.66 | $0.022 | $1.98 | 29 dec 2026 |
+| deepseek flash, off-peak [1] | $0.15 | $0.003 | $0.60 | 30 dec 2026 |
+| deepseek v4 pro, off-peak [1] | $0.66 | $0.022 | $1.98 | 30 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -115,11 +115,11 @@ deepseek currently routes `deepseek-flash` to `DeepSeek-V4.1-Flash-1214`. the ve
 
 ## sources
 
-1. [deepseek api: models and pricing](https://api-docs.deepseek.com/quick_start/pricing), checked 29 december 2026
+1. [deepseek api: models and pricing](https://api-docs.deepseek.com/quick_start/pricing), checked 30 december 2026
 2. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 3. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-4. [claude pricing](https://claude.com/pricing), checked 29 december 2026
-5. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 28 december 2026
+4. [claude pricing](https://claude.com/pricing), checked 30 december 2026
+5. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 30 december 2026
 
 ## read next
 

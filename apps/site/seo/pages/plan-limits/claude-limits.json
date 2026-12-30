@@ -24,7 +24,8 @@
     "/ai-plans/claude",
     "/ai-plans/claude-pro-vs-max",
     "/ai-plans/claude-code",
-    "/ai-plans/chatgpt-limits"
+    "/ai-plans/chatgpt-limits",
+    "/guides/claude-usage-credits"
   ],
   "art": {
     "label": "Claude",

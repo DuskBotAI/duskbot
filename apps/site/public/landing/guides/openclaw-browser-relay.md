@@ -26,6 +26,8 @@ look for **openclaw** by **openclaw foundation** in the chrome web store. the ex
 | confirm access [1] [5] | list tabs with openclaw's `chrome` profile. in **selected tabs** mode, only tabs in the group should appear |
 | keep logins separate [5] | skip the extension and use the default `openclaw` browser profile. it has its own sign-ins |
 
+see also: [codex chrome extension](https://dusk.bot/guides/codex-chrome-extension), [claude in chrome](https://dusk.bot/guides/claude-chrome-extension)
+
 ## how do i pair the openclaw chrome extension?
 
 run setup on the computer with chrome. local pairing needs either openclaw or an openclaw browser node there. a node lets a gateway on another computer send commands to this browser. [1] [7]
@@ -39,8 +41,6 @@ all commands are from the docs, read 28 december 2026. [1] [4]
 3. on **mac**, quit google chrome completely, reopen it and approve openclaw. if there's no prompt, use the store. on **linux or windows**, or if you use **chromium**, add openclaw from the chrome web store once setup succeeds. [1] [2]
 4. enable openclaw in that profile and open the extension popup. on mac and linux, pairing should happen automatically. on windows, expect to pair manually. if you see **manual setup required**, use the manual steps below. [1] [2]
 5. choose **selected tabs** in the extension's **settings**. move only the tab you want to share into the **openclaw** group. [1]
-
-see also: [openclaw web search](https://dusk.bot/guides/openclaw-web-search)
 
 ## how can i tell if openclaw sees only the tab i shared?
 
@@ -63,8 +63,6 @@ if you see extra tabs, look at the access mode in the popup. existing pairings k
 no. the group limits which tabs openclaw can control. the agent can follow a link in a shared tab and reach another site where you're signed in. [3] [4]
 
 a web page can contain [instructions that trick openclaw](https://dusk.bot/guides/is-openclaw-safe) into taking an action. keep personal accounts in a different chrome profile even if you never add your inbox to the group. [6] [3]
-
-see also: [openclaw mission control](https://dusk.bot/guides/openclaw-mission-control)
 
 ## how do i pair manually on windows or with a remote gateway?
 
@@ -132,9 +130,9 @@ openclaw retired tab copilot. the current extension has no chat. if settings say
 
 - [**where do i find my openclaw gateway token?** share the chat link. keep the token private.](https://dusk.bot/guides/openclaw-gateway-token)
 - [**what are openclaw hooks and who can trigger them?** an email sender needs no webhook token.](https://dusk.bot/guides/openclaw-hooks)
+- [**what is openclaw mission control?** the built-in dashboard is the control ui.](https://dusk.bot/guides/openclaw-mission-control)
 - [**how do i install openclaw plugins safely?** see what runs before you install.](https://dusk.bot/guides/openclaw-plugins)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
-- [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

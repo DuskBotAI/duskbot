@@ -26,7 +26,7 @@ in kiro, even revising the spec uses monthly credits. [3] on claude pro and max,
 - you want to review the changes inside intellij idea or pycharm. [20]
 - you already pay for claude pro or max and have room left under both limits. [4]
 
-see also: [cline vs claude code](https://dusk.bot/vs/cline-vs-claude-code), [pi vs claude code](https://dusk.bot/vs/pi-vs-claude-code)
+see also: [cline vs claude code](https://dusk.bot/vs/cline-vs-claude-code), [claude code vs codex](https://dusk.bot/ai-plans/claude-code-vs-codex)
 
 ## how do kiro and claude code compare?
 
@@ -130,7 +130,7 @@ no. both work in the terminal. [21] [20] if you use vs code, kiro's extension ca
 19. [kiro docs: models](https://kiro.dev/docs/models), checked 28 december 2026
 20. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 28 december 2026
 21. [kiro docs: installation](https://kiro.dev/docs/getting-started/installation), checked 28 december 2026
-22. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
+22. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 30 december 2026
 23. [kiro: about](https://kiro.dev/about), checked 28 december 2026
 24. [kiro docs: web](https://kiro.dev/docs/web), checked 28 december 2026
 
@@ -139,8 +139,8 @@ no. both work in the terminal. [21] [20] if you use vs code, kiro's extension ca
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 - [**devin vs claude code** count the time you spend reviewing the fix.](https://dusk.bot/vs/devin-vs-claude-code)
+- [**pi vs claude code** same model. different permissions.](https://dusk.bot/vs/pi-vs-claude-code)
 - [**replit vs claude code: who hosts your app?** switch coding tools and keep your host.](https://dusk.bot/vs/replit-vs-claude-code)
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

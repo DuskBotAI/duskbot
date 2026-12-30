@@ -200,7 +200,7 @@ the `/codex diagnostics` command asks before uploading thread logs to openai. [1
 26. [openclaw: verify the codex runtime](https://docs.openclaw.ai/plugins/codex-harness.md), checked 29 december 2026
 27. [openclaw: codex subscription limits and account fallback](https://docs.openclaw.ai/plugins/codex-harness/auth.md), checked 29 december 2026
 28. [openclaw: enabling codex](https://docs.openclaw.ai/nodes/session-hosting.md), checked 29 december 2026
-29. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 29 december 2026
+29. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 30 december 2026
 30. [openclaw: openai api key login](https://docs.openclaw.ai/providers/openai/authentication.md), checked 29 december 2026
 31. [openclaw: local codex approval defaults](https://docs.openclaw.ai/plugins/codex-harness/approval-and-sandbox.md), checked 29 december 2026
 32. [openclaw: full access and plugin installation](https://docs.openclaw.ai/gateway/permission-modes.md), checked 29 december 2026

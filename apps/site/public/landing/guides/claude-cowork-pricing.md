@@ -26,6 +26,8 @@ a year of pro costs $200 up front. that's $40 less than paying monthly for a ful
 | team, premium seat [1] [2] | $125 per seat | $100 per seat per month | 5 times a standard seat's allowance |
 | enterprise [1] [2] | annual only | $20 per seat per month, 20 seats minimum | anthropic bills usage separately at api rates |
 
+see also: [claude for small business](https://dusk.bot/guides/claude-for-small-business)
+
 ## is claude cowork free?
 
 **no.** anthropic doesn't list a cowork trial for individuals either. [1] [2]
@@ -56,8 +58,6 @@ your first message starts the five-hour window. open **settings** > **usage** an
 
 claude code draws on the same allowance. [6] a morning of coding can leave less for that report.
 
-see also: [claude cowork alternatives](https://dusk.bot/alternatives/claude-cowork)
-
 ## can cowork cost more than $20 a month on pro?
 
 **yes, if you turn on usage credits.** once you reach a limit, claude can spend those credits at standard api rates. [8]
@@ -79,7 +79,7 @@ $100 for max - $20 for pro = $80
 
 if you spend less than $80 a month on credits, monthly pro still costs less. above that, consider max. you get five times pro's allowance, though you can still run out. [1]
 
-if the five-hour limit keeps interrupting long jobs, ultra removes it once you verify your account. the weekly limit still applies. [1]
+if the five-hour limit keeps interrupting long jobs, ultra has none once anthropic verifies your account. that happens automatically, so there's nothing for you to do. until then, a temporary limit applies. [11] the weekly limit still applies. [1]
 
 ## does it cost extra to schedule a cowork task?
 
@@ -129,14 +129,15 @@ $200 a month buys ultra. max costs $100 a month. if you're looking at a $200 ann
 8. [claude help on usage credits and spending limits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 28 december 2026
 9. [anthropic's cowork settings for team and enterprise](https://support.claude.com/en/articles/13455879-use-claude-cowork-on-team-and-enterprise-plans), checked 28 december 2026
 10. [anthropic's rules for signing in to claude code](https://code.claude.com/docs/en/legal-and-compliance), checked 28 december 2026
+11. [claude help: what a verified ultra account is](https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan), checked 29 december 2026
 
 ## read next
 
+- [**is there a claude discount or promo code?** annual pro pays off in month eleven.](https://dusk.bot/guides/claude-discount)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
 - [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
-- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

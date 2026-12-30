@@ -1,0 +1,285 @@
+{
+  "path": "/guides/claude-code-ssh",
+  "type": "guide",
+  "title": "Claude Code SSH setup in the terminal and Desktop",
+  "nav": "claude code over ssh",
+  "h1": "how do i run claude code over ssh?",
+  "description": "Run Claude Code on a remote server from your terminal or Claude Desktop. Sign in without a browser, reconnect with tmux and fix SSH key errors.",
+  "keyword": "claude code ssh",
+  "keywords": [
+    "claude code over ssh",
+    "claude code remote server",
+    "claude code ssh login",
+    "claude desktop ssh"
+  ],
+  "tags": [
+    "claude code",
+    "ssh",
+    "remote development",
+    "tmux"
+  ],
+  "related": [
+    "/guides/claude-code-tmux",
+    "/run-claude-code-24-7",
+    "/claude-code-from-your-phone",
+    "/guides/install-claude-code-ubuntu"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-server",
+      "p-laptop"
+    ],
+    "bubble": "still running?"
+  },
+  "og_line": "close the laptop. keep the session.",
+  "answer": "to run claude code over ssh, connect with `ssh devbox` and run `claude` in the server’s project folder.[^1][^3] or open `Code` in claude desktop, choose `Add SSH connection` and select the remote folder.[^commands.claude-code-ssh.desktop_host] replace `devbox` with your host. for unreliable connections, start tmux on the server first.[^commands.claude-code-ssh.tmux_disconnect]",
+  "table": {
+    "h": "should i use ssh, remote control or a cloud session?",
+    "intro": "choose ssh if the project needs files or tools on a particular server. both ssh options run claude code there.[^1][^3] remote control lets you reach an existing session from another device. a cloud session gets its own environment.[^5][^6]",
+    "cols": [
+      "what you want",
+      "what to use",
+      "what you need"
+    ],
+    "rows": [
+      {
+        "label": "work in your server’s terminal",
+        "cells": [
+          "`ssh devbox` then `claude`",
+          "install the cli and sign in on the server"
+        ],
+        "src": [
+          3,
+          12
+        ]
+      },
+      {
+        "label": "get the same terminal back after a dropout",
+        "cells": [
+          "ssh and tmux",
+          "start tmux on the server before launching claude"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "review remote edits in a desktop window",
+        "cells": [
+          "desktop’s `Code` tab",
+          "desktop installs its own copy on the server when you first connect"
+        ],
+        "src": [
+          1,
+          17
+        ]
+      },
+      {
+        "label": "connect through a jump host",
+        "cells": [
+          "an ssh config alias",
+          "put `ProxyJump` in the host entry. on windows, desktop needs microsoft’s openssh client for this"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "open the server’s website on your laptop",
+        "cells": [
+          "a separate ssh tunnel",
+          "desktop leaves port forwarding off on its connection"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "reply to a running session from your phone",
+        "cells": [
+          "`/remote-control`",
+          "keep the original machine and claude process running. an api key alone won’t work"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "work while your own machines are off",
+        "cells": [
+          "a cloud session",
+          "choose an anthropic-hosted environment and give it access to the code. usage counts toward your plan"
+        ],
+        "src": [
+          6
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i start claude code on a remote server?",
+      "md": "**log in as a regular user who can edit the project.** a shell command you approve can write anywhere that account can. running as root gives mistakes administrative reach.[^8][^21]\n\nthese examples use `devbox`, an entry in your laptop’s `~/.ssh/config`. you can also use `dev@build.example.com`. for key-based login, keep the private key on your laptop. the matching public key goes in the server account’s `~/.ssh/authorized_keys`.[^10]\n\nrun this in your laptop’s terminal.\n\n```sh\nssh devbox\n```\n\non first connection, compare the host fingerprint with one from the server administrator. if you manage a linux or mac server, get its fingerprint at the server console or through an existing trusted connection.[^1]\n\n```sh\nssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub\n```\n\ndon’t connect if the fingerprints differ or you can’t verify them.[^1]\n\non linux or macos, the following command downloads and runs anthropic’s installer. run it in the remote shell if the cli is missing.[^7] the [ubuntu installation guide](/guides/install-claude-code-ubuntu) also covers apt.\n\n```sh\ncurl -fsSL https://claude.ai/install.sh | bash\n```\n\nopen a fresh ssh connection and confirm the version on the server.[^7]\n\n```sh\nclaude --version\n```\n\nfrom v2.1.283, eligible interactive terminal sessions default to auto mode unless settings override it. claude can edit files and run commands without asking you first.[^9] for a first session with more oversight, run this on the server, replacing `~/shop` with your project folder.[^3][^9]\n\n```sh\ncd ~/shop && claude --permission-mode default\n```"
+    },
+    {
+      "h": "how do i sign in when the ssh server has no browser?",
+      "md": "**open the login link on your laptop and paste the resulting code into the remote terminal.** this also works when the browser tries to return to `localhost` and reports a connection error.[^11]\n\nfor a separate sign-in before starting claude, run this in the server’s shell. v2.1.126 added support for pasting the browser code into this command.[^commands.claude-code-ssh.login_code]\n\n```sh\nclaude auth login\n```\n\n1. copy the login link the terminal prints above the paste prompt. at the interactive login screen, press [[C]] to copy it.[^11]\n2. open that link in your laptop’s browser and sign in. copy the whole code, including the `#` in the middle.[^11]\n3. paste it at `Paste code here if prompted`. after `Login successful`, press [[Enter]].[^12]\n\non linux, claude code normally saves the login in `~/.claude/.credentials.json` with mode `0600`.[^12] sign in separately on each machine. copying that file between machines can cause login failures.[^11]"
+    },
+    {
+      "h": "where do i add an ssh connection in claude desktop?",
+      "md": "**open `Code` → `Runs on` or `Environment` → `Add SSH connection`.** if the selector is missing, open the folder menu below the prompt, then `Environments`. look under `Other machines` if necessary.[^1]\n\nthe desktop instructions here cover claude accounts on pro, max, ultra, team and enterprise.[^17] organizations using a third-party provider need desktop v1.40609.0 or later and an administrator who allows the host.[^18]\n\nthe remote machine needs a supported linux, macos or windows installation, an x64 or arm64 processor, at least 4 gb of ram and internet access.[^7] desktop also needs sftp, a shell that accepts ssh commands and {{commands.claude-code-ssh.desktop_space}}.[^commands.claude-code-ssh.desktop_space]\n\nonly connect to a machine you trust. someone controlling it could use your claude account even after you disconnect.[^1]\n\n1. enter `devbox` or `dev@build.example.com` in `SSH host`. select `Test connection`.[^1]\n2. verify the host fingerprint before choosing `Trust and connect`. complete the ssh login, then select `Add SSH connection`.[^1]\n3. in `Select remote folder`, open the project and choose `Select folder`. accept `Trust workspace` only if you trust its contents.[^1]\n\ndesktop puts its copy of claude code in `~/.claude/remote/`. if your remote shell still says `claude: command not found`, install the terminal cli separately. desktop’s copy isn’t on your `PATH`.[^1][^2]"
+    },
+    {
+      "h": "how do i keep claude code running when ssh disconnects?",
+      "md": "**start claude inside tmux on the server before the connection drops.** tmux keeps the terminal session alive when you disconnect.[^commands.claude-code-ssh.tmux_disconnect]\n\nin the remote shell, create a session named `shop`. on ubuntu or debian, the package name is `tmux` if you need to install it.[^4][^22]\n\n```sh\ntmux new -s shop\n```\n\ninside that new terminal, start claude in your project.[^3]\n\n```sh\ncd ~/shop && claude\n```\n\npress [[Ctrl+B]], release both keys, then press [[D]] to detach. after reconnecting over ssh, run this in the remote shell to return to the same session.[^4]\n\n```sh\ntmux attach -t shop\n```\n\nif the session disappears at logout on linux, ask the administrator whether `KillUserProcesses=yes` applies to your account. it can end tmux too.[^16] the [tmux guide](/guides/claude-code-tmux) covers managing several sessions.\n\n**desktop handles disconnections differently.** for a task of six hours or less, send your final message and wait two minutes after claude starts replying before closing the lid.[^commands.claude-code-ssh.short_task] for longer tasks, keep desktop connected and your computer awake so it can renew the login.[^1]\n\nif desktop reports `Lost connection to Claude Code on <host>`, look for the result on the server first. `Continue here anyway` can repeat the work. avoid `claude --resume` while the original process might still be writing to that conversation.[^2]"
+    },
+    {
+      "h": "how do i paste an image into claude code over ssh?",
+      "md": "**copy the image to the server and paste its remote path into claude.** since v2.1.314, claude code explains this when an image paste fails over ssh to linux.[^13]\n\nchoose a new destination filename. `scp` can overwrite an existing file, and the transfer gives you no undo.[^15][^19] run this in a second terminal on your laptop, from the folder containing `checkout.png`.\n\n```sh\nscp checkout.png devbox:/home/dev/shop/checkout-error.png\n```\n\nthen type this at the remote claude code prompt.[^13]\n\n```text\nwhat’s wrong with the checkout form in /home/dev/shop/checkout-error.png?\n```\n\nif you’re using [remote control from your phone](/claude-code-from-your-phone), you can attach a photo directly. remote control requires pro, max, ultra, team or enterprise. on team and enterprise, an owner must enable it.[^5]"
+    },
+    {
+      "h": "why does shift+enter send my prompt over ssh?",
+      "md": "**press [[Ctrl+J]] for a new line without changing any settings.** tmux normally treats [[Shift+Enter]] as submit, even when your laptop’s terminal supports it.[^14]\n\nfor vs code, cursor (now grok build)[^agents.cursor.what_it_is] or zed, run this at a local claude code prompt in the host terminal, outside tmux. it writes the terminal’s key binding.[^14]\n\n```text\n/terminal-setup\n```\n\nif you use tmux on the server, add these lines to the server’s `~/.tmux.conf`.[^14]\n\n```text\nset -s extended-keys on\nset -as terminal-features 'xterm*:extkeys'\n```\n\napply the change from a shell on the server.[^14]\n\n```sh\ntmux source-file ~/.tmux.conf\n```\n\ndetach, attach again and restart claude code for the shortcut to work.[^commands.claude-code-ssh.tmux_keys]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does ssh work in my terminal but fail in claude desktop?",
+      "a": "open `View details` on the error card. run the ssh command it shows in your laptop’s terminal. on windows, use powershell.[^2]\n\nfor a custom key and port, the command looks like this.[^2]\n\n```sh\nssh -v -i ~/.ssh/id_ed25519 -p 2222 devbox\n```\n\nif ssh connects but desktop reports `Remote setup failed`, the login worked. look at sftp, free space and whether the server allows programs to run from your home directory.[^1][^2]"
+    },
+    {
+      "q": "why can’t claude use my git ssh key on the server?",
+      "a": "desktop turns off ssh agent forwarding. the key that gets you into the server doesn’t give git access to your repository from there. configure a separate git credential on the server.[^commands.claude-code-ssh.git_credentials]\n\ndesktop also signs in only its own ssh session. a hook that starts another `claude` process needs a separate claude login on the server.[^1]"
+    },
+    {
+      "q": "how do i fix a mac keychain error over ssh?",
+      "a": "run this in the same remote mac shell that starts claude code.[^11]\n\n```sh\nclaude doctor\n```\n\nlook for `macOS Keychain is not writable`. follow the repair step for that warning, enter the keychain password when prompted and run the diagnosis again.[^11] once the warning clears, retry `/login` at the claude code prompt if sign-in failed.[^20]\n\na locked keychain can leave your login in a plaintext file instead. a console login that creates an api key fails until the keychain accepts writes again.[^commands.claude-code-ssh.mac_fallback]"
+    },
+    {
+      "q": "how do i open a remote dev server in my laptop’s browser?",
+      "a": "forward the port in a separate terminal on your laptop. for a site running on port 3000 on `devbox`, use this command.[^commands.claude-code-ssh.port_forward]\n\n```sh\nssh -N -L 3000:localhost:3000 devbox\n```\n\nleave it running and open `http://localhost:3000`. a successful connection prints nothing. if you get `open failed: administratively prohibited`, ask the server administrator about `AllowTcpForwarding`.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "ssh sessions in claude desktop",
+      "url": "https://code.claude.com/docs/en/desktop-ssh",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "troubleshooting desktop ssh connections and stopped sessions",
+      "url": "https://code.claude.com/docs/en/desktop-ssh-troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "starting claude code in a project folder",
+      "url": "https://code.claude.com/docs/en/quickstart",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "creating, detaching and reattaching tmux sessions",
+      "url": "https://github.com/tmux/tmux/wiki/Getting-Started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code remote control requirements",
+      "url": "https://code.claude.com/docs/en/remote-control",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "where claude code cloud sessions run and what they cost",
+      "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code system requirements and installation",
+      "url": "https://code.claude.com/docs/en/setup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code security and shell access",
+      "url": "https://code.claude.com/docs/en/security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code permission modes and starting defaults",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openssh authentication and key files",
+      "url": "https://man.openbsd.org/ssh",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code browser login and mac keychain recovery",
+      "url": "https://code.claude.com/docs/en/troubleshoot-install",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code sign-in and credential storage",
+      "url": "https://code.claude.com/docs/en/authentication",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code ssh login and image paste changes",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code terminal shortcuts and tmux configuration",
+      "url": "https://code.claude.com/docs/en/terminal-config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openssh scp file transfer syntax",
+      "url": "https://man.openbsd.org/scp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "systemd login settings that can stop tmux",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/logind.conf.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude desktop code tab plans and environments",
+      "url": "https://code.claude.com/docs/en/desktop-quickstart",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "desktop ssh sessions with third-party providers",
+      "url": "https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how openssh opens an existing destination file for upload",
+      "url": "https://github.com/openssh/openssh-portable/blob/master/sftp-client.c",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code errors when a mac cannot save a login",
+      "url": "https://code.claude.com/docs/en/errors",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ubuntu server guidance on limiting account privileges",
+      "url": "https://ubuntu.com/server/docs/explanation/security/security_suggestions/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "installing tmux on linux",
+      "url": "https://github.com/tmux/tmux/wiki/Installing",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

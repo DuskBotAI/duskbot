@@ -162,15 +162,15 @@ yes. remove secrets, then paste the error and the smallest piece of code that re
 27. [qwen3.5 model downloads and tool support in ollama](https://ollama.com/library/qwen3.5), checked 28 december 2026
 28. [ollama help: claude code](https://docs.ollama.com/integrations/claude-code), checked 28 december 2026
 29. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 28 december 2026
-30. [openrouter pricing](https://openrouter.ai/pricing), checked 29 december 2026
+30. [openrouter pricing](https://openrouter.ai/pricing), checked 30 december 2026
 
 ## read next
 
+- [**what do you get on the claude free plan?** the clock starts with your first message.](https://dusk.bot/guides/claude-free-plan)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 - [**is claude max worth $100 a month?** daily coding can still fit on pro.](https://dusk.bot/ai-plans/is-claude-max-worth-it)
 - [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
-- [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

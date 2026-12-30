@@ -54,13 +54,13 @@ if a time is missing or unclear, ask me. never move events or mark work complete
 
 open **Connect apps** and link google calendar through your own composio account. give your study bot read-only access. [1] replace “study” with your calendar's name. without a calendar name, **List Events** defaults to your main calendar. [6]
 
-see also: [notebooklm for studying](https://dusk.bot/guides/notebooklm-for-studying)
-
 ## which study bot should i use for flashcards?
 
 **choose gemini notebook if you want to repeat only the cards you missed.** upload your notes and select **Flashcards** in **Studio**. mark each card as you go. at the end, choose **Only cards you missed**. gemini notebook saves your progress. [9]
 
 choose dusk bot if you want fresh drafts from your study folder each week. [4] you can steer the bot as it works. [7] try “pause the cards. explain the second paragraph, then ask me a question about it.”
+
+see also: [ai for students](https://dusk.bot/guides/best-ai-for-students)
 
 ## how do i know the deadline reminder works?
 

@@ -39,7 +39,7 @@ file chat means you can ask about an upload. **unverified** means the maker's pa
 | recall [6] | chat with saved material | plus costs 10 dollars monthly, billed yearly | unverified | reads saved summaries aloud | chat and listen mode need plus |
 | perplexity projects [2] | store up to 10,000 files per project | from $0 [21] | unverified | unverified | 5 gb total |
 | chatgpt projects [7] | file chat and writing in canvas | from $0 [22] | unverified | live voice, podcasts unverified | 5 files and 5 collaborators on the free plan |
-| claude projects [8] | let colleagues question a draft | from $0 for up to 5 projects. sharing needs team, $25 per standard seat monthly, at least 2 seats [23] [23] | unverified | unverified | the beta lacks sharing |
+| claude projects [8] | let colleagues question a draft | from $0 for up to 5 projects. sharing needs team, $25 per standard seat monthly, at least 2 seats [23] | unverified | unverified | the beta lacks sharing |
 | notion [9] | write a wiki you can export | free plan with an ai trial | unverified | unverified | 5 mb per file, 512 mb total. the block limit stops new blocks |
 
 ## which open source notebooklm alternative keeps files on my computer?
@@ -164,10 +164,10 @@ turn off **settings → preferences → artificial intelligence → ai data rete
 18. [gemini notebook help: overview](https://support.google.com/gemininotebook/answer/16164461?hl=en), checked 28 december 2026
 19. [google help on questions that notebook sources cannot answer](https://support.google.com/gemininotebook/answer/16269187?hl=en), checked 29 december 2026
 20. [gemini notebook help: video overviews](https://support.google.com/gemininotebook/answer/16454555?hl=en), checked 28 december 2026
-21. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 29 december 2026
-22. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
-23. [claude pricing](https://claude.com/pricing), checked 29 december 2026
-24. [google ai plans](https://gemini.google/subscriptions/), checked 29 december 2026
+21. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 30 december 2026
+22. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+23. [claude pricing](https://claude.com/pricing), checked 30 december 2026
+24. [google ai plans](https://gemini.google/subscriptions/), checked 30 december 2026
 25. [google help on the size limit for uploaded notebook files](https://support.google.com/gemininotebook/answer/16215270?hl=en), checked 29 december 2026
 26. [perplexity terms on minimum age and legal adulthood](https://www.perplexity.ai/hub/legal/terms-of-service), checked 29 december 2026
 27. [openai: us privacy policy](https://openai.com/policies/us-privacy-policy/), checked 28 december 2026

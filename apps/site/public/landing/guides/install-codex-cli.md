@@ -42,7 +42,7 @@ after installation, open a new terminal to see which copy of codex starts. [3] [
 | first sign-in [6] | `codex` in your project folder | choose **sign in with chatgpt** for plus, pro, business, edu or enterprise. [15] |
 | billing [7] | `codex login status` in your terminal | chatgpt uses your plan. an api key means a separate api bill. [16] |
 
-see also: [grok cli](https://dusk.bot/guides/grok-cli)
+see also: [grok cli](https://dusk.bot/guides/grok-cli), [codex for mac and linux](https://dusk.bot/guides/codex-app-mac-linux), [codex resume](https://dusk.bot/guides/codex-resume)
 
 ## how do i install codex cli with npm or homebrew?
 
@@ -59,8 +59,6 @@ for **homebrew on mac**, use the cask flag. [15]
 ```
 brew install --cask codex
 ```
-
-see also: [install claude code](https://dusk.bot/guides/install-claude-code)
 
 ## how do i know if i'm still running an old npm copy of codex?
 
@@ -202,7 +200,7 @@ choose **sign in with device code** in codex cli. this beta option needs device 
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
 - [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
+- [**codex vs chatgpt** codex keeps its own chat history.](https://dusk.bot/vs/codex-vs-chatgpt)
 - [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
-- [**does chatgpt have a student discount?** the plus offer closed. codex credits remain.](https://dusk.bot/guides/chatgpt-student-discount)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

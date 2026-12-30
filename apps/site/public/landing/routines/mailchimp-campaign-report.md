@@ -57,8 +57,6 @@ recipients who clicked 19 · click rate 8.0%
 - **give weekend readers time.** change “two calendar days ago” to “seven calendar days ago” if they tend to catch up on sunday.
 - **compare sends at the same age.** the example gives tuesday’s email 43 hours to collect clicks. keep both timestamps when you copy the figures into a weekly report.
 
-see also: [newsletter](https://dusk.bot/use-cases/newsletter)
-
 ## when it goes wrong
 
 - **every figure is zero.** confirm the campaign went out. the report action can return zeros for a draft. [3]
@@ -93,6 +91,8 @@ clicks per unique opens 19 ÷ 88 ≈ 21.6%
 - for a new user, choose **invite new user to share**, then **next**. enter their email, choose an access level and click **invite**. they have 7 days to accept. [6]
 
 if a client only needs the figures, choose **actions**, then **export csv**. the spreadsheet leaves out which subscribers opened or clicked. [7]
+
+see also: [ai marketing agents](https://dusk.bot/guides/ai-marketing-agent)
 
 ## which mailchimp campaign drove the most revenue this month?
 
@@ -150,6 +150,7 @@ the routines panel beside a chat in dusk bot. this demo shows inbox routines.
 
 ## read next
 
+- [**a weekly newsletter draft from the sources you choose** your sources, a draft, your final say.](https://dusk.bot/use-cases/newsletter)
 - [**which ai project manager should you use?** the seat price is only part of the bill.](https://dusk.bot/guides/ai-project-manager)
 - [**draft the weekly report from the work log in google docs** let dated notes carry the weekly report.](https://dusk.bot/routines/google-docs-weekly-report-draft)
 

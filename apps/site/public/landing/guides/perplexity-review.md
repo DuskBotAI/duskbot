@@ -40,9 +40,9 @@ here's a way to spot that kind of mistake. open the numbered link and search for
 **think about the last search you couldn't finish.** if the source didn't support the answer, keep your money.
 
 - **occasional lookups.** the [free plan](https://dusk.bot/guides/is-perplexity-free) includes practically unlimited basic searches. [2] you also get 3 pro searches a day and 1 research query a month. [2] on some accounts outside the us, one weekly allowance replaces those counts. [14]
-- **regular research.** pro costs $20 a month or $200 a year. [17] [17] perplexity limits pro searches weekly and research queries monthly without listing counts for individual pro. [2] [2] pro lets you switch models, which helped jayaraman avoid stiff prose. [1] [3] if the free allowance cuts you off mid-report, try a month before committing to a year.
+- **regular research.** pro costs $20 a month or $200 a year. [17] perplexity limits pro searches weekly and research queries monthly without listing counts for individual pro. [2] pro lets you switch models, which helped jayaraman avoid stiff prose. [1] [3] if the free allowance cuts you off mid-report, try a month before committing to a year.
 - **students and educators.** look at education pro first. it includes all pro features for $10 a month with sheerid verification. [2]
-- **large reports.** in search, the limit per file rises from 25 mb on free to 50 mb on pro. [18] [18] computer accepts files up to 200 mb on pro, but tasks can use credits. [18] [19] for long reports, read the passages you need. perplexity may extract only selected parts. [18]
+- **large reports.** in search, the limit per file rises from 25 mb on free to 50 mb on pro. [18] computer accepts files up to 200 mb on pro, but tasks can use credits. [18] [19] for long reports, read the passages you need. perplexity may extract only selected parts. [18]
 
 if the hard part is writing the opening paragraph, [compare perplexity and chatgpt](https://dusk.bot/vs/perplexity-vs-chatgpt) with a draft of your own.
 
@@ -124,10 +124,10 @@ you must be at least 18 and a legal adult where you live. [21]
 14. [perplexity help on search and computer merging, instant and weekly usage](https://www.perplexity.ai/help-center/en/articles/2026121508-search-and-computer-are-now-one-in-perplexity), checked 29 december 2026
 15. [perplexity help on credits and weekly computer usage](https://www.perplexity.ai/help-center/en/articles/13838041-how-credits-work-on-perplexity), checked 29 december 2026
 16. [perplexity privacy policy, processing and storage in other countries](https://www.perplexity.ai/hub/legal/privacy-policy), checked 29 december 2026
-17. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 29 december 2026
+17. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 30 december 2026
 18. [perplexity help on free file size limits](https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads), checked 29 december 2026
 19. [perplexity help on computer task credit usage](https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer), checked 29 december 2026
-20. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 29 december 2026
+20. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 30 december 2026
 21. [perplexity terms on minimum age and legal adulthood](https://www.perplexity.ai/hub/legal/terms-of-service), checked 29 december 2026
 
 ## read next

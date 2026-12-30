@@ -144,8 +144,6 @@ an illustration with made-up names and numbers.
 | ai file sorter [6] | preview a batch of moves with an undo option. on a mac you need apple silicon and macos 26 or later. | $0 with a local model. |
 | namequick [7] | watch a folder on mac or windows and file new arrivals by rule while the app runs. | $12 a month for 500 renames on the managed plan. |
 
-see also: [obsidian](https://dusk.bot/integrations/obsidian)
-
 ## questions
 
 ### will dusk bot organize files on my laptop while it sleeps?

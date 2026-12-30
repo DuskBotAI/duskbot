@@ -35,7 +35,7 @@ if you still see both options, pick chat to talk through a draft or cowork to ha
 | recurring work [5] | ask again when you need an update | a cloud schedule can run with your computer off | ask for a schedule in the conversation. a local folder still needs the computer awake and claude desktop open |
 | usage [7] [10] | a quick answer usually uses less of your plan | research and file creation tend to use more | chat and cowork draw on the same allowance |
 
-see also: [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
+see also: [claude dispatch](https://dusk.bot/guides/claude-dispatch), [claude vs claude code](https://dusk.bot/vs/claude-vs-claude-code)
 
 ## why can't i find the cowork button?
 
@@ -46,8 +46,6 @@ people on the same [claude plan](https://dusk.bot/ai-plans/claude) can see diffe
 a missing button alone doesn't prove you have the merged view. the free plan leaves cowork out. [6] incognito can hide the button too. even after the merge, claude can't create files or run code in incognito. [3] [7]
 
 on team or enterprise, an owner can tell you whether **chat and cowork unified** is on for you. your organisation can also turn off cowork in the older view. [7] [3]
-
-see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork)
 
 ## do i need cowork to make a spreadsheet?
 
@@ -122,11 +120,11 @@ no. auto and manual control permissions for the whole conversation. in auto, cla
 
 ## read next
 
+- [**where do i download claude desktop?** one mac download, two windows installers.](https://dusk.bot/guides/claude-desktop-download)
 - [**manus vs claude** task credits or a weekly allowance.](https://dusk.bot/vs/manus-vs-claude)
 - [**perplexity computer vs claude cowork** both can edit the original file.](https://dusk.bot/vs/perplexity-computer-vs-claude-cowork)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
-- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

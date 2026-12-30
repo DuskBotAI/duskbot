@@ -27,7 +27,7 @@ we compared the makers' pricing pages, help articles and announcements on 28 dec
 | alexa+ [15] [16] | limited use in the alexa app and online | in the us, $19.99 or included with prime | the limited $0 option doesn't work on echo |
 | dusk bot [18] [19] [20] | personal use on your computer, with ai models included | work requires a licence ($12 for one person) | desktop routines pause when your computer sleeps |
 
-see also: [ai assistant for windows](https://dusk.bot/guides/ai-assistant-for-windows), [ai project manager](https://dusk.bot/guides/ai-project-manager)
+see also: [ai project manager](https://dusk.bot/guides/ai-project-manager)
 
 ## do i need a chatbot, an agent or separate bots?
 

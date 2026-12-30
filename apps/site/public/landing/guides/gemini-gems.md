@@ -42,7 +42,7 @@ most of the default tools in gems don't work with skills yet. that includes canv
 
 the conversion creates a skill in the gemini app only. [3] if you need those instructions inside gmail, rebuild the skill in workspace studio. [4]
 
-see also: [gemini pricing](https://dusk.bot/ai-plans/gemini), [gemini scheduled actions](https://dusk.bot/guides/gemini-scheduled-actions)
+see also: [gemini pricing](https://dusk.bot/ai-plans/gemini)
 
 ## how do i create a gem in gemini and use it on my phone?
 
@@ -120,6 +120,8 @@ already shared a gem? google carries its sharing permissions over to the new ski
 - **wrong skill in chat.** gemini can pick skills automatically. [12] deactivate overlapping skills for now. [12] make sure yours is active. the limit is 100 active skills. [4] repeat the question with `/parcel-reply`. [12]
 - **still promising friday.** open the gem in **my gems**, edit its instructions and click **submit**. [2] replace vague advice like `be accurate` with `if tracking gives no delivery date, say the delivery date is unknown`. [6] run the same preview again and compare the opening line. [2]
 
+see also: [google assistant vs gemini](https://dusk.bot/vs/google-assistant-vs-gemini)
+
 ## questions
 
 ### how old do you have to be to use gemini gems?
@@ -159,11 +161,11 @@ yes, on the web or in the mac app. [11] read the instructions first. import only
 
 ## read next
 
+- [**how do i set up gemini scheduled actions?** your morning brief can be an hour old.](https://dusk.bot/guides/gemini-scheduled-actions)
 - [**when should i use notebooklm vs gemini?** one notebook, two ways to ask.](https://dusk.bot/vs/notebooklm-vs-gemini)
 - [**what are gemini's usage limits and when do they reset?** find your reset time before buying credits.](https://dusk.bot/ai-plans/gemini-limits)
 - [**does notebooklm have an api?** create a notebook from your terminal.](https://dusk.bot/guides/notebooklm-api)
 - [**how do i use notebooklm for studying?** turn wrong answers into flashcards.](https://dusk.bot/guides/notebooklm-for-studying)
 - [**how do i set up notebooklm mcp in claude code?** add sources straight from claude code.](https://dusk.bot/guides/notebooklm-mcp)
-- [**how much does notebooklm cost?** which limit is worth paying for.](https://dusk.bot/guides/notebooklm-pricing)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

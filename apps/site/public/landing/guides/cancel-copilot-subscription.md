@@ -23,7 +23,7 @@ look for the seller's name on your receipt. **copilot pro** can mean two things.
 | github copilot pro, pro+ or max [5] | github settings | billing & licensing |
 | microsoft 365 copilot work add-on [4] | your it admin | request add-on removal |
 
-see also: [does copilot use chatgpt?](https://dusk.bot/guides/does-copilot-use-chatgpt), [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt)
+see also: [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt)
 
 ## can i remove copilot from microsoft 365 and keep office?
 
@@ -40,6 +40,8 @@ if apple, google or a retailer bills you, switch through them. [3]
 no classic? select **i want to keep my benefits** to stay on your plan. [2] you can clear **Enable Copilot** in each desktop app's settings instead. that turns copilot off in that app. [11] your bill stays the same.
 
 when you switch to a plan with fewer features, you keep your current benefits until renewal. [3] that's when microsoft charges for the new plan. [3]
+
+see also: [sharepoint](https://dusk.bot/mcp/sharepoint)
 
 ## how do i stop microsoft from charging me again?
 

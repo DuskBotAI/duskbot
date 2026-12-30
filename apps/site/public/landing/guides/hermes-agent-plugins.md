@@ -24,6 +24,8 @@ a general plugin can read messages and add tools. verify the owner and repositor
 | turn it on [1] [4] | `hermes plugins enable <name>` | the installed version. hooks can start now, tools appear next session |
 | turn it off [4] [5] | `hermes plugins disable <name>` | files stay on disk. loaded commands, hooks and platform callbacks can still run until the gateway restarts |
 
+see also: [claude code lsp](https://dusk.bot/guides/claude-code-lsp)
+
 ## where can i find hermes plugins?
 
 **use `hermes plugins search <term>` to search names, descriptions and tools.** [16]
@@ -62,7 +64,7 @@ see also: [hermes agent review](https://dusk.bot/guides/hermes-agent-review)
 
 ## how do i pin a git plugin to the commit i reviewed?
 
-**pass the full 40-character commit hash to `--ref` when you install.** [16] [16]
+**pass the full 40-character commit hash to `--ref` when you install.** [16]
 
 for a private github repository over https, set `GITHUB_TOKEN` or `GH_TOKEN` in `.env`, run `gh auth login` or save credentials with your git credential helper. hermes tries them in that order without asking for a password. [16]
 
@@ -126,7 +128,7 @@ or run `hermes plugins` and press **SPACE** to toggle a row under **General Plug
 
 look for `default: true` in the catalog entry. only official or verified plugins qualify. turning off `security.allow_lazy_installs` prevents automatic downloads. disabling or removing a default plugin sticks across updates. [2]
 
-the [hermes mobile connector](https://dusk.bot/guides/hermes-agent-mobile) is one example from version 0.23.6 onward. phone access still starts off. [20] [20]
+the [hermes mobile connector](https://dusk.bot/guides/hermes-agent-mobile) is one example from version 0.23.6 onward. phone access still starts off. [20]
 
 bundled channel adapters and backends load automatically. a git plugin marked `kind: model-provider` can load without a `plugins.enabled` entry too. [1]
 

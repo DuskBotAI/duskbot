@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/claude-code-vs-codex
 
 $20 a month buys claude pro with claude code or chatgpt plus with codex. [1] [2] for coding alone, pick claude code if you'll use it all year.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/claude-code-vs-codex#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/claude-code-vs-codex#how-made)
 
 paying $200 up front saves $40. [1] pick codex for automatic github reviews. [2] text replies on chatgpt instant also leave your codex allowance intact. [3]
 
@@ -42,7 +42,7 @@ codex runs natively with its sandbox on and network access off by default. claud
 
 on chatgpt plus, you can ask instant to explain a failing test without using your codex allowance. if chatgpt switches to higher reasoning, that part counts. so do voice and image generation. [3]
 
-see also: [claude code alternatives](https://dusk.bot/alternatives/claude-code), [cursor vs claude code vs codex](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
+see also: [cline vs claude code](https://dusk.bot/vs/cline-vs-claude-code), [cursor vs claude code vs codex](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 
 ## how many messages do i get with claude code or codex?
 
@@ -52,7 +52,7 @@ see also: [claude code alternatives](https://dusk.bot/alternatives/claude-code),
 | usage | the base amount (1x), per 5 hours and per week | a 5-hour limit and a weekly limit, shared with codex | 5x pro, per 5 hours and per week | weekly allowance only, "lowest of the three tiers" |
 | coding tool | claude code | codex: web, cli, ide and ios | claude code | codex |
 | api credit a month | none | none | $100 | $100 |
-| last read | 29 dec 2026 | 29 dec 2026 | 29 dec 2026 | 29 dec 2026 |
+| last read | 30 dec 2026 | 30 dec 2026 | 30 dec 2026 | 30 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -76,7 +76,7 @@ chatgpt pro 100              $100
 - **you run out before lunch with plenty left for the week.** chatgpt pro 100 removes the session limit. [7] at $100 a month, claude max keeps both limits. each rises to 5 times the allowance on claude pro. [1]
 - **you've used up the week by thursday.** a fresh session won't refill a weekly allowance. open **settings** and select **usage** in claude or chatgpt to find your weekly reset time. [4] [3]
 
-see also: [claude code vs gemini cli](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli), [claude vs chatgpt](https://dusk.bot/vs/claude-vs-chatgpt)
+see also: [claude code vs gemini cli](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 
 ## which costs less if i code all year?
 
@@ -105,12 +105,12 @@ plus alone for 12 months      $240
 
 | model | input | cached input | output | last read |
 | --- | --- | --- | --- | --- |
-| claude opus 5.6 [8] | $4 | $0.20 | $20 | 28 dec 2026 |
-| gpt-6.3 astra [9] | $8 | $0.40 | $40 | 29 dec 2026 |
-| claude sonnet 5.6 [8] | $2 | $0.10 | $10 | 28 dec 2026 |
-| gpt-6.2 sol [9] | $2 | $0.10 | $10 | 29 dec 2026 |
-| claude haiku 5.5 [8] | $0.10 | $0.01 | $0.50 | 29 dec 2026 |
-| gpt-6 luna [9] | $0.10 | $0.01 | $0.50 | 29 dec 2026 |
+| claude opus 5.6 [8] | $4 | $0.20 | $20 | 30 dec 2026 |
+| gpt-6.3 astra [9] | $8 | $0.40 | $40 | 30 dec 2026 |
+| claude sonnet 5.6 [8] | $2 | $0.10 | $10 | 30 dec 2026 |
+| gpt-6.2 sol [9] | $2 | $0.10 | $10 | 30 dec 2026 |
+| claude haiku 5.5 [8] | $0.10 | $0.01 | $0.50 | 30 dec 2026 |
+| gpt-6 luna [9] | $0.10 | $0.01 | $0.50 | 30 dec 2026 |
 
 **our example hour costs $1.16 on either sonnet 5.6 or gpt-6.2 sol.** the table shows standard prices per million tokens. sonnet and sol match in all three columns. gpt-6.3 astra charges twice the opus 5.6 rate in each. [8] [9]
 
@@ -144,28 +144,28 @@ yes. commit the fix from claude code, then ask `@Codex` to review the pull reque
 
 ## sources
 
-1. [claude pricing](https://claude.com/pricing), checked 29 december 2026
-2. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
-3. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
-4. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
-5. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 29 december 2026
-6. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 29 december 2026
+1. [claude pricing](https://claude.com/pricing), checked 30 december 2026
+2. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 30 december 2026
+3. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
+4. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 30 december 2026
+5. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 30 december 2026
+6. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 30 december 2026
 7. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
-8. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 28 december 2026
-9. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 29 december 2026
+8. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 30 december 2026
+9. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 30 december 2026
 10. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 11. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-12. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
-13. [codex pricing](https://chatgpt.com/codex/pricing/), checked 29 december 2026
-14. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 29 december 2026
+12. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+13. [codex pricing](https://chatgpt.com/codex/pricing/), checked 30 december 2026
+14. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 30 december 2026
 
 ## read next
 
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
+- [**codex vs chatgpt** codex keeps its own chat history.](https://dusk.bot/vs/codex-vs-chatgpt)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 - [**codex vs cursor: do i need to pay for both?** chatgpt plus covers codex inside cursor.](https://dusk.bot/ai-plans/codex-vs-cursor)
-- [**should i use codex or opencode with chatgpt plus?** switching tools won't reset your limit.](https://dusk.bot/ai-plans/codex-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

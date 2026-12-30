@@ -104,8 +104,6 @@ redeeming the card alone doesn’t start a subscription or buy usage credits. th
 
 **does apple or google bill them?** the gift card can’t pay that renewal. to switch, [cancel through the original store](https://dusk.bot/guides/cancel-chatgpt-subscription), wait for the subscription to end, then subscribe on the web with the same chatgpt account. [9]
 
-see also: [chatgpt gift cards](https://dusk.bot/guides/chatgpt-gift-card)
-
 ## why won’t chatgpt accept our family’s payment card?
 
 **a shared card can reach openai’s purchase limit even when everyone uses a different device.** a shared device can also reach a limit with separate accounts. openai doesn’t say how many subscriptions trigger either warning. [10]
@@ -125,6 +123,8 @@ the purchase attempt was for [plan] on [app or website] at [date, time and time 
 ```
 
 use only your own account details. leave out passwords, one-time codes and full card numbers. [10]
+
+see also: [claude family plan](https://dusk.bot/guides/claude-family-plan)
 
 ## questions
 
@@ -163,10 +163,10 @@ use only your own account details. leave out passwords, one-time codes and full 
 ## read next
 
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
+- [**where can i buy a chatgpt gift card?** give them the balance to choose a plan.](https://dusk.bot/guides/chatgpt-gift-card)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
 - [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
 - [**what are the best notebooklm alternatives?** keep your files local and still get citations.](https://dusk.bot/alternatives/notebooklm)
-- [**deepseek vs chatgpt: which should you use?** where your chats go and what one job costs.](https://dusk.bot/vs/deepseek-vs-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

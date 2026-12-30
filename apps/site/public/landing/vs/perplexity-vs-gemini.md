@@ -143,7 +143,7 @@ no. google offers built-in research visuals on ai ultra, but excludes reports th
 11. [perplexity privacy policy, processing and storage in other countries](https://www.perplexity.ai/hub/legal/privacy-policy), checked 29 december 2026
 12. [perplexity help on search and computer merging, instant and weekly usage](https://www.perplexity.ai/help-center/en/articles/2026121508-search-and-computer-are-now-one-in-perplexity), checked 29 december 2026
 13. [gemini help, chat training is on by default for people over 18](https://support.google.com/gemini/answer/13278892?hl=en), checked 29 december 2026
-14. [google help: gemini features in workspace](https://support.google.com/docs/answer/13952129?hl=en), checked 29 december 2026
+14. [google help: gemini features in workspace](https://support.google.com/docs/answer/13952129?hl=en), checked 30 december 2026
 15. [perplexity help: default model](https://www.perplexity.ai/help-center/en/articles/10354930-what-is-perplexity-s-default-language-model-and-how-does-it-compare-to-pro-options), checked 28 december 2026
 16. [google's announcement of the notebooklm rename](https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/), checked 29 december 2026
 17. [google help on connecting gemini notebook in the european economic area](https://support.google.com/gemini/answer/16972047?hl=en), checked 29 december 2026
@@ -151,9 +151,9 @@ no. google offers built-in research visuals on ai ultra, but excludes reports th
 19. [gemini help: attach files](https://support.google.com/gemini/answer/14903178?hl=en), checked 28 december 2026
 20. [perplexity help: perplexity for engineering](https://www.perplexity.ai/help-center/en/articles/2026121702-what-is-perplexity-for-engineering), checked 28 december 2026
 21. [gemini help: mobile app availability](https://support.google.com/gemini/answer/14579026?hl=en), checked 28 december 2026
-22. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 29 december 2026
-23. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 29 december 2026
-24. [perplexity help: perplexity max](https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max), checked 29 december 2026
+22. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 30 december 2026
+23. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 30 december 2026
+24. [perplexity help: perplexity max](https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max), checked 30 december 2026
 25. [perplexity help: generating videos](https://www.perplexity.ai/help-center/en/articles/11985060-generating-videos-with-perplexity), checked 28 december 2026
 26. [perplexity help: generating images](https://www.perplexity.ai/help-center/en/articles/10354781-generating-images-with-perplexity), checked 28 december 2026
 27. [perplexity help: computer](https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer), checked 28 december 2026

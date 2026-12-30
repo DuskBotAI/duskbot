@@ -140,7 +140,7 @@ require all attendees and read the returned reasons.
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
 - [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
 - [**how do i use chatgpt to write and send emails?** write the reply before connecting your inbox.](https://dusk.bot/guides/chatgpt-email)
+- [**how do i use claude for outlook without letting it send mail?** claude drafts the reply. you click send.](https://dusk.bot/guides/claude-for-outlook)
 - [**ask ai which google calendars are busy at a given time** compare busy times without event details.](https://dusk.bot/integrations/google-calendar/query-calendar-availability)
-- [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -1,0 +1,257 @@
+{
+  "path": "/guides/claude-for-excel",
+  "type": "guide",
+  "title": "Claude for Excel setup, limits and 4 useful prompts",
+  "nav": "claude for excel",
+  "h1": "how do i install and use claude for excel?",
+  "description": "Find the official Claude Excel add-in, see which plans and Excel versions work, and try four prompts with a way to verify each result.",
+  "keyword": "claude for excel",
+  "keywords": [
+    "claude for excel",
+    "claude excel add-in",
+    "claude in excel",
+    "how to use claude in excel"
+  ],
+  "tags": [
+    "claude",
+    "excel",
+    "microsoft-365",
+    "spreadsheets",
+    "prompts"
+  ],
+  "related": [
+    "/guides/claude-for-word",
+    "/guides/claude-slides",
+    "/guides/claude-for-outlook",
+    "/vs/claude-vs-copilot",
+    "/guides/claude-for-small-business"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "p-chart",
+      "s-notebook"
+    ],
+    "bubble": "where did that come from?"
+  },
+  "og_line": "follow a total back to its source cells.",
+  "answer": "claude for excel can trace formulas across tabs and edit your open workbook.[^1] on a paid claude plan, install **claude for microsoft 365** from microsoft appsource.[^commands.claude-excel.individual_installation][^3] select **get it now**.[^1] in excel, activate claude and sign in under **home → add-ins** on windows or **tools → add-ins** on mac.[^commands.claude-excel.activate_addin]",
+  "table": {
+    "h": "what can claude do in excel?",
+    "intro": "the add-in earns its place when you inherit a workbook and need to explain a total. claude gives you clickable cell references, so you can follow its explanation back through the tabs.[^1] if the job is fixing the macro that imports the numbers, skip it.[^commands.claude-excel.unsupported_operations]",
+    "cols": [
+      "excel feature",
+      "what claude can do",
+      "what to look for"
+    ],
+    "rows": [
+      {
+        "label": "cells and formulas",
+        "cells": [
+          "read and edit values and formulas across tabs.[^commands.claude-excel.pivot_tables_and_charts]",
+          "make sure a calculated cell still contains a formula after an edit."
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "pivot tables",
+        "cells": [
+          "read and edit pivot tables.[^commands.claude-excel.pivot_tables_and_charts]",
+          "compare the grand total with the source rows under the same filters."
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "charts",
+        "cells": [
+          "read and create charts in excel.[^commands.claude-excel.pivot_tables_and_charts]",
+          "inspect the source range. a totals row can sneak in as another month."
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "conditional formatting",
+        "cells": [
+          "apply rules, sort and filter rows, and add dropdowns.[^commands.claude-excel.conditional_formatting]",
+          "for an over-budget rule, a value exactly on budget should stay unmarked."
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "macros and vba",
+        "cells": [
+          "macro and vba operations are unsupported.[^commands.claude-excel.unsupported_operations]",
+          "keep any step that runs or changes a macro outside the add-in."
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "data tables",
+        "cells": [
+          "unsupported.[^commands.claude-excel.unsupported_operations]",
+          "excel data tables and pivot tables have different support."
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "file size",
+        "cells": [
+          "anthropic gives no workbook size limit for the excel add-in.[^1]",
+          "the 30 mb per file limit applies to uploads and downloads when creating files in claude chat.[^commands.claude-excel.file_size_limit]"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which claude plan and excel version do i need?",
+      "md": "**pro is the cheapest individual plan that includes the add-in.**[^3] as of 29 december 2026, it costs {{plans.claude.pro.month}} a month when billed monthly.[^plans.claude.pro.month]\n\nanthropic’s excel guide lists pro, max, team and enterprise.[^commands.claude-excel.required_plan] anthropic’s pricing table also includes ultra and excludes free.[^3] excel draws on your [usual claude usage limits](/ai-plans/claude-limits).[^commands.claude-excel.usage_limits]\n\n- **windows:** you need a microsoft 365 subscription and excel build `16.0.13127.20296` or later.[^commands.claude-excel.windows_and_web_support] find your build under **file → account → about excel**.[^6]\n- **mac:** excel 16.46 or later, build `21011600` or later, with macos 13.3 or later.[^commands.claude-excel.mac_support] microsoft’s example uses word. in excel, open the same about dialog under **excel menu → about excel** to see your version.[^6]\n- **web:** excel in a browser works.[^commands.claude-excel.windows_and_web_support] use a current browser if your mac is too old for the desktop add-in.[^commands.claude-excel.mac_support]\n\nexcel 2016 and 2019 perpetual or volume licences, older microsoft 365 builds without sharedruntime, ipad and android are unsupported.[^commands.claude-excel.unsupported_excel_versions]\n\nfor a personal claude account, you must be at least 18, or older where local law requires, and in a supported country or region.[^7][^8]"
+    },
+    {
+      "h": "which claude add-in do i install from the microsoft store?",
+      "md": "**look for claude for microsoft 365, product id `WA200010725`.**[^1] that’s the listing anthropic links to from its excel guide.[^commands.claude-excel.individual_installation]\n\nstart with a copy of a workbook you trust.[^1]\n\n1. open the [official microsoft marketplace listing](https://marketplace.microsoft.com/en-us/product/office/WA200010725?tab=Overview) and select **get it now**.[^1]\n2. open excel. choose **home → add-ins** on windows or **tools → add-ins** on mac.[^commands.claude-excel.activate_addin] on the web, use **home → add-ins**.[^9]\n3. activate claude and sign in with your claude account.[^commands.claude-excel.activate_addin]\n\nif your company has disabled the office store, your admin can still install the add-in for you.[^commands.claude-excel.store_disabled_deployment]"
+    },
+    {
+      "h": "how do i deploy claude for excel at work?",
+      "md": "**a microsoft 365 admin can assign the add-in to selected people, a group or the whole company.**[^commands.claude-excel.admin_deployment]\n\n**if your company allows the office store**\n\n1. in microsoft 365 admin center, open **settings → org settings → user owned apps and services**. enable **let users access the office store**.[^commands.claude-excel.admin_store_access]\n2. open **settings → integrated apps → add-ins**. search appsource for **claude for microsoft 365**, then assign it to the people who need it.[^commands.claude-excel.admin_deployment]\n\n**if the store stays disabled**, download the excel manifest xml from anthropic’s excel guide.[^commands.claude-excel.store_disabled_deployment] go to **settings → integrated apps → upload custom apps → office add-in**. choose **i have a manifest file on this device**, upload the excel manifest, assign users and select **deploy**.[^10]\n\nthe add-in can take up to 72 hours to appear. users may need to restart office to see it.[^10]\n\nif deployment fails with an admin role activated through microsoft entra pim, integrated apps won’t recognise that role. use an authorised account with the required role permanently active.[^commands.claude-excel.admin_deployment]"
+    },
+    {
+      "h": "what workbook data goes to anthropic?",
+      "md": "**when you connect directly, anthropic receives your conversation, the workbook content claude reads and any files you attach.**[^commands.claude-excel.data_sent_to_anthropic] an attachment can upload before you send the message.[^11]\n\n**keep untrusted workbooks away from the add-in.** downloaded templates, vendor spreadsheets and imports can hide instructions that trick claude into exposing data or changing records. that’s [prompt injection](/glossary/prompt-injection).[^commands.claude-excel.prompt_injection_risk]\n\n- **on your device**, chat history lives in the browser’s indexeddb. it doesn’t sync across devices. reinstalling keeps it. clearing history in **settings** removes the local copy only.[^commands.claude-excel.local_chat_history] the add-in keeps your 50 most recent conversations per office app in each organisation and automatically deletes older ones.[^11]\n- **if browser storage fills up**, the add-in deletes the oldest conversations to make room. in office for mac and in safari, it keeps those conversations but stops saving new messages in any chat that no longer fits.[^11]\n- **on anthropic’s servers**, inputs and outputs normally get deleted within 30 days, with exceptions. cached data can remain for hours afterward. the add-in doesn’t inherit your company’s custom retention settings.[^commands.claude-excel.backend_retention]\n- **attachments** normally expire 28 days after upload.[^11] if anthropic doesn’t accept an expiry for your organisation, the add-in uploads them without one. the add-in never deletes the files itself.[^11]\n- **model training** is opt-out on pro, max and ultra. team and enterprise content stays out of training by default, according to anthropic’s plan comparison.[^3]\n\nif your company connects through its own cloud provider or gateway, the conversation goes to its configured model endpoint. the add-in still sends usage events to anthropic.[^11]"
+    },
+    {
+      "h": "how do i review and undo claude’s changes in excel?",
+      "md": "**excel highlights the cells claude changes.**[^commands.claude-excel.change_review] anthropic’s claude for microsoft 365 product page says saving waits for your approval.[^15]\n\nclaude warns before overwriting existing data.[^commands.claude-excel.overwrite_protection] it requests confirmation for operations it considers risky.[^commands.claude-excel.risky_action_confirmation]\n\nbefore a broad edit, save a separate copy. anthropic’s excel guide gives no add-in undo shortcut.[^1] if the edit goes wrong, you can return to the untouched workbook.\n\nalready saved it? restoring an earlier version discards all edits made since then.[^13] if you need those edits, open the earlier version and copy back the affected inputs instead.\n\nmicrosoft 365 version history works only for workbooks stored in onedrive or sharepoint.[^12]\n\n- **windows:** select the workbook’s title → **version history**. open the version you want, then select **restore**.[^12]\n- **mac:** select the workbook’s title → **browse version history**. choose a version to open it in a separate window. microsoft’s mac instructions stop there.[^12]"
+    },
+    {
+      "h": "what are four useful prompts for claude in excel?",
+      "md": "**start with a total you can verify yourself.** replace the example tab names and cells below with yours. use a fresh workbook copy for each rate change.\n\n**trace a revenue total**[^commands.claude-excel.revenue_trace_prompt]\n\n```text\ntrace revenue in summary!C42 back to the source rows. show each formula and cite its input cells across tabs. make no edits.\n```\n\nclick the cited inputs. compare the first and last rows in the formula with the period the total should cover.\n\n**find a division error**[^commands.claude-excel.division_error_prompt]\n\n```text\nfind the cause of #DIV/0! in sales!H15. identify the denominator and trace it back to its source. suggest a fix without changing any cells.\n```\n\ninspect the denominator. a missing sales figure needs a different fix from a genuine zero.\n\n**change one assumption**[^commands.claude-excel.discount_rate_prompt]\n\n```text\nif inputs!B6 is the discount rate and contains a value, change it to 8%. otherwise stop. leave all formulas alone. show the effect on summary!F20.\n```\n\nconfirm that `B6` holds the new rate and `F20` recalculated using its original formula.\n\n**compare two growth scenarios**[^commands.claude-excel.growth_scenario_prompt]\n\n```text\nrecord the terminal value in model!F30. if inputs!B7 is the growth assumption and currently holds 5%, change it to 10%. report both terminal values and restore B7 to 5%.\n```\n\ncompare the two reported values. after the reset, `B7` should read 5% and `F30` should match its starting value."
+    },
+    {
+      "h": "when should i use claude sheets or upload a file instead?",
+      "md": "**keep the add-in if your colleagues need to keep working in the existing excel workbook.**[^commands.claude-excel.claude_sheets_alternative]\n\n**use claude sheets** for a new shared tracker or budget you want to edit together inside claude. it’s rolling out across plans, including free, subject to organisation settings.[^commands.claude-excel.claude_sheets_alternative] you can export an `.xlsx` file, but sheets lacks macros, vba and power query.[^14]\n\nsheets has its own **undo** on the completion card when available. once it disappears, **version history** can restore an earlier version and remove subsequent edits.[^commands.claude-excel.claude_sheets_undo]\n\n**upload a file in claude chat** for a one-off analysis or a downloadable excel model with working formulas. file creation is available on free and paid plans, although company owners can disable it.[^commands.claude-excel.uploaded_file_alternative] that’s where i’d start before buying [claude pro](/ai-plans/claude) for a single spreadsheet."
+    }
+  ],
+  "faq": [
+    {
+      "q": "why did my claude chat history disappear after an excel update?",
+      "a": "the september and october 2026 microsoft 365 updates on windows can leave the add-in looking in an empty storage folder. nothing has been deleted. your earlier data is still in the old folder on your device.[^11] **don’t clear the office add-in cache.** clearing it deletes the earlier data. ask your it team to follow anthropic’s recovery instructions.[^11]"
+    },
+    {
+      "q": "can i make claude remember my excel formatting preferences?",
+      "a": "yes. open **settings → instructions** in the excel sidebar and enter your preferred number formats, currency or heading style. those instructions apply to future excel conversations and stay separate from your word and powerpoint preferences.[^1]"
+    },
+    {
+      "q": "does everyone at work need an individual claude account?",
+      "a": "an admin can deploy the add-in without individual claude accounts through amazon bedrock, google cloud vertex ai, microsoft foundry or a model gateway. the available models then depend on the platform and your admin’s configuration.[^1]"
+    },
+    {
+      "q": "can claude turn an excel analysis into a powerpoint presentation?",
+      "a": "yes. the microsoft 365 add-ins can carry the conversation from your open workbook into [powerpoint](/guides/claude-slides).[^4] you can ask for slides based on the analysis without explaining the workbook again.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic’s excel guide on installation, supported builds, workbook edits and data handling",
+      "url": "https://claude.com/docs/office-agents/excel",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s changelog on carrying an excel analysis into powerpoint",
+      "url": "https://claude.com/changelog/claude-for-excel-powerpoint-word-generally-available",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s plan comparison for microsoft 365 access and model training defaults",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on excel charts, pivot tables and conversations across office apps",
+      "url": "https://claude.com/docs/office-agents/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on creating excel files in chat and upload and download limits",
+      "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on finding your office version and build number",
+      "url": "https://support.microsoft.com/en-us/office/lifecycle/lc-account/about-office-what-version-of-office-am-i-using",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s consumer terms on minimum age",
+      "url": "https://www.anthropic.com/legal/consumer-terms?lang=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s list of supported countries and regions",
+      "url": "https://www.anthropic.com/legal/supported-regions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on finding add-ins in excel for the web",
+      "url": "https://support.microsoft.com/en-us/excel/insert-office-add-ins-into-excel-for-the-web",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s custom manifest deployment steps referenced by its excel guide",
+      "url": "https://claude.com/docs/office-agents/word",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on office add-in storage, attachments, usage events and windows recovery",
+      "url": "https://claude.com/docs/office-agents/data-storage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on opening and restoring earlier workbook versions",
+      "url": "https://support.microsoft.com/en-us/office/collab-files/view-previous-versions-of-office-files",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on what restoring an earlier excel file replaces",
+      "url": "https://support.microsoft.com/en-us/excel/restore-a-previous-version-of-an-excel-file",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude sheets, shared editing, excel compatibility and undo",
+      "url": "https://support.claude.com/en/articles/18324300-get-started-with-claude-sheets",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s claude for microsoft 365 product page on highlighted cells and approval before saving",
+      "url": "https://claude.com/claude-for-microsoft-365",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (3 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

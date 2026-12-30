@@ -139,7 +139,7 @@
         "label": "what powers the assistant",
         "cells": [
           "claude, codex and local models through plugins",
-          "claude by default. setup also offers codex, cursor and opencode"
+          "claude by default. setup also offers codex, cursor (now grok build)[^agents.cursor.what_it_is] and opencode"
         ],
         "src": [
           1,

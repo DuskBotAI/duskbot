@@ -29,7 +29,7 @@ otherwise, try the same device on another network, then open a private browser w
 | Download failed / File Not Found [1] | the file link may have expired | ask chatgpt to make the file again and download it promptly. |
 | Phone number required [1] | the windows or mac app is asking you to verify a number | follow the prompts with a mobile number from a supported country or region. |
 
-see also: [grok not working](https://dusk.bot/guides/grok-not-working), [grok bot fixes](https://dusk.bot/guides/grok-bot-not-working)
+see also: [chatgpt without login](https://dusk.bot/guides/chatgpt-without-login)
 
 ## what if chatgpt won’t load at all?
 
@@ -48,6 +48,8 @@ if work or school manages your device or network, ask your administrator before 
 
 - in chrome on a computer, open **More** → **Settings** → **Privacy and security** → **Third-party cookies** → **See all site data and permissions**. search for `chatgpt.com` and select **Delete** beside it. confirm with **Delete**. [7]
 - in safari on mac, open **Safari** → **Settings** → **Privacy** → **Manage Website Data**. select `chatgpt.com` and click **Remove**. leave **Remove All** alone. [8]
+
+see also: [best chatgpt apps](https://dusk.bot/guides/best-chatgpt-apps)
 
 ## why does chatgpt open but never finish a reply?
 
@@ -154,11 +156,11 @@ on pro, a notice may name a model or feature limit. check the reset time in that
 
 ## read next
 
-- [**what are the best chatgpt apps to connect?** which apps can read, edit or send?](https://dusk.bot/guides/best-chatgpt-apps)
-- [**can i use chatgpt without logging in?** copy your answer before starting another chat.](https://dusk.bot/guides/chatgpt-without-login)
+- [**why is grok bot not working?** when to retry and when to wait.](https://dusk.bot/guides/grok-bot-not-working)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
+- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

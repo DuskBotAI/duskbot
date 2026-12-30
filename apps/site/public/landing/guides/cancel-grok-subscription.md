@@ -36,7 +36,7 @@ see also: [cancel chatgpt](https://dusk.bot/guides/cancel-chatgpt-subscription)
 
 **cancel before the trial ends, or it renews at the normal price.** [10]
 
-the us [grok premium referral trial](https://dusk.bot/guides/grok-free-trial) lasts two weeks. [20] [20] grok sends a reminder 7 days before your first charge. [20] if you signed up on grok.com, open [your billing dashboard](https://grok.com/dashboard/billing) when that reminder arrives. [2]
+the us [grok premium referral trial](https://dusk.bot/guides/grok-free-trial) lasts two weeks. [20] grok sends a reminder 7 days before your first charge. [20] if you signed up on grok.com, open [your billing dashboard](https://grok.com/dashboard/billing) when that reminder arrives. [2]
 
 don't leave it to the last day. the subscription terms ask for 24 hours notice before a period ends. [10] don't cancel on day one either, unless you're finished with it. the trial and your premium access end the moment you cancel, and you aren't charged. [18]
 
@@ -150,6 +150,6 @@ yes. support can cancel a subscription on a compromised account. contact support
 - [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
 - [**can i get a chatgpt free trial in 2026?** look for the first paid renewal.](https://dusk.bot/guides/chatgpt-free-trial)
 - [**where can i buy a chatgpt gift card?** give them the balance to choose a plan.](https://dusk.bot/guides/chatgpt-gift-card)
-- [**what was grok heavy, and can i still buy it?** you can keep heavy. switching is permanent.](https://dusk.bot/guides/grok-heavy)
+- [**how do i get a claude pro free trial?** on the web, cancel early and keep the full week.](https://dusk.bot/guides/claude-free-trial)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

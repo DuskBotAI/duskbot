@@ -28,7 +28,7 @@ prices are in us dollars per million tokens as of 28 december 2026. input is wha
 | titles and recaps [2] [14] | claude haiku 5.5 | $0.10 / $0.50 up to 100,000 input tokens, then $0.50 / $2.50 |
 | a local model [5] | qwen3.8 27b | no per-token fee on your own machine. you pay for power. |
 
-see also: [openclaw on slack](https://dusk.bot/guides/openclaw-slack)
+see also: [openclaw on slack](https://dusk.bot/guides/openclaw-slack), [openclaw vs nanoclaw](https://dusk.bot/vs/openclaw-vs-nanoclaw)
 
 ## how much would openclaw cost per month?
 

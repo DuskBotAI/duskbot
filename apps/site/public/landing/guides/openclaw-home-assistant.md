@@ -29,21 +29,19 @@ see also: [openclaw heartbeat](https://dusk.bot/guides/openclaw-heartbeat)
 **use the main address ending in `/api/mcp` for read-only access.** home assistant added mcp in 2025.2. these steps follow its 2026.12.3 menus. [1]
 
 1. go to **Settings** > **System** > **AI**. on the **Model Context Protocol** card, select **Enable** if offered. **Model Context Protocol Client** works in the opposite direction. [1]
-2. beside **Main URL**, choose **Configure**. new setups expose every tool set and require an administrator account. on older setups those options may be off. [1] [1]
-3. turn off **Expose all AI tools**. under **AI tools**, choose only **Device control**. turn on **Read-only**, which is off by default. [1] [1]
+2. beside **Main URL**, choose **Configure**. new setups expose every tool set and require an administrator account. on older setups those options may be off. [1]
+3. turn off **Expose all AI tools**. under **AI tools**, choose only **Device control**. turn on **Read-only**, which is off by default. [1]
 4. choose **Copy URL** beside **Main URL**. skip `/api/mcp/assist` under **Individual URLs**. it offers only **Device control** but can still operate devices. [1]
 
 **Read-only** keeps only tools marked as making no changes. the broader **Home Assistant** tool set can still read every entity, even those you never exposed to voice assistants. [1] [2]
-
-see also: [google assistant vs gemini](https://dusk.bot/vs/google-assistant-vs-gemini)
 
 ## which devices should i keep out of reach?
 
 **keep locks, alarm panels, garage door openers and gates out of reach even after the first week.** share the garage door's binary sensor if you have one. it reports whether the door is open. the cover is the part that can move it. [2]
 
-by default, assist skips locks, alarm control panels and scripts. it automatically adds covers, including garage doors and gates. review scenes too, especially any that operate the door. [2] [2]
+by default, assist skips locks, alarm control panels and scripts. it automatically adds covers, including garage doors and gates. review scenes too, especially any that operate the door. [2]
 
-- as an administrator, go to **Settings** > **Voice assistants**. on the **Assist** card, turn off **Expose new entities**. it's on by default. turning it off leaves existing entries alone. [2] [2]
+- as an administrator, go to **Settings** > **Voice assistants**. on the **Assist** card, turn off **Expose new entities**. it's on by default. turning it off leaves existing entries alone. [2]
 - select the exposed entity count to see the **Expose** tab. choose **Enter selection mode**, select everything you want to hide and choose **Unexpose** twice. this also removes voice access through assist. [2]
 - missing the sensor? choose **Expose entities**, select the sensor and choose **Expose** followed by the count. [2]
 
@@ -66,6 +64,8 @@ openclaw mcp login home
 follow the link in your terminal and sign in to home assistant. use an administrator account if **Require an administrator account** is on. [1] [4] approve the request and look for **You're connected.** [6]
 
 the read-only setting covers only that url. keep other home assistant credentials away from the agent. openclaw can run shell commands on its host without asking by default. [1] [18]
+
+see also: [home assistant](https://dusk.bot/mcp/home-assistant)
 
 ## how do i know openclaw is reading the right door?
 
@@ -103,7 +103,7 @@ see also: [openclaw on imessage](https://dusk.bot/guides/openclaw-imessage)
 
 **use a webhook if you have a service that can send the event.** openclaw's http webhooks are off by default. [7]
 
-[internal hooks](https://dusk.bot/guides/openclaw-hooks) run without a sandbox and get the gateway's file, network and environment access. review their code before enabling them. you don't need one here. [22] [22]
+[internal hooks](https://dusk.bot/guides/openclaw-hooks) run without a sandbox and get the gateway's file, network and environment access. review their code before enabling them. you don't need one here. [22]
 
 anyone with the hook token can start runs. keep the endpoint private and use https for remote calls. [7] [8] limit `hooks.allowedAgentIds` to an agent with restricted tools. omitting the list allows all agents. `[]` allows none. [23]
 
@@ -194,8 +194,8 @@ look at the light first. openclaw reports the failed call and doesn't repeat it 
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 - [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
-- [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
-- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
-- [**what's the difference between openclaw and claude code?** what your $20 claude plan covers.](https://dusk.bot/vs/openclaw-vs-claude)
+- [**how to connect blender mcp to your ai app** read the scene before editing it.](https://dusk.bot/mcp/blender)
+- [**how to set up chrome devtools mcp with a temporary profile** inspect a page in a fresh chrome profile.](https://dusk.bot/mcp/chrome-devtools)
+- [**how to set up context7 mcp without an api key** get the docs for the version you use.](https://dusk.bot/mcp/context7)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

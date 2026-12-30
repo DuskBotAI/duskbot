@@ -1,0 +1,186 @@
+{
+  "path": "/guides/codex-resume",
+  "type": "guide",
+  "title": "Codex resume commands for reopening a saved chat",
+  "nav": "codex resume",
+  "h1": "how to resume your last codex session",
+  "description": "Get yesterday's Codex chat back, find sessions missing from the list and check your files, model and approval settings before your next edit.",
+  "keyword": "codex resume",
+  "keywords": [
+    "codex resume",
+    "codex resume session",
+    "codex resume last session",
+    "codex resume command",
+    "codex resume all"
+  ],
+  "tags": [
+    "codex",
+    "codex cli",
+    "sessions"
+  ],
+  "related": [
+    "/guides/install-codex-cli",
+    "/guides/restart-claude-code",
+    "/guides/codex-config-toml"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "s-clock",
+      "p-folder"
+    ],
+    "bubble": "where were we?"
+  },
+  "og_line": "pick up where you left off yesterday.",
+  "answer": "`codex resume --last` reopens the latest saved chat from your current folder.[^commands.codex-resume.last] if you closed the terminal, open a new one in the folder you used yesterday and run it there. you get the conversation back, with your files as they are on disk now.[^commands.codex-resume.working_tree]",
+  "table": {
+    "h": "which codex resume command do i need?",
+    "cols": [
+      "what you want",
+      "command"
+    ],
+    "rows": [
+      {
+        "label": "resume the last chat in this folder",
+        "cells": [
+          "`codex resume --last`"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "pick a saved chat from a list",
+        "cells": [
+          "`codex resume`[^commands.codex-resume.command]"
+        ],
+        "src": []
+      },
+      {
+        "label": "open a chat by name or id[^commands.codex-resume.by_id]",
+        "cells": [
+          "`codex resume <session-id>`"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "find a chat from any folder",
+        "cells": [
+          "`codex resume --all`"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "include saved `codex exec` runs in the list",
+        "cells": [
+          "`codex resume --include-non-interactive`[^commands.codex-resume.non_interactive]"
+        ],
+        "src": []
+      },
+      {
+        "label": "branch off a copy of the last chat here",
+        "cells": [
+          "`codex fork --last`"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "pick a saved chat from inside the cli",
+        "cells": [
+          "`/resume`"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how to find yesterday's chat without its id",
+      "md": "**run `codex resume` at your terminal prompt to open the list.**[^commands.codex-resume.command] if you're already inside the [codex command line interface](/guides/install-codex-cli) (cli), type `/resume` at the chat prompt.[^commands.codex-resume.in_session]\n\nchoose **cwd** for the current folder or **all** to search across folders. **repo**, when available, includes the matching folder in linked git worktrees, separate working copies of the same project.[^1]\n\npress **ctrl+t** in the session list to preview a chat before opening it.[^commands.codex-resume.picker_preview]\n\nif you remember a word from your request, open the command center with `/agents` first.[^1] press **f3** and type part of the chat name, prompt preview or folder path. the search ignores capital letters.[^commands.codex-resume.chat_search]"
+    },
+    {
+      "h": "why is my codex resume list empty?",
+      "md": "**start by removing the folder filter.** the following command includes chats from other folders.[^commands.codex-resume.all]\n\n```sh\ncodex resume --all\n```\n\nif yesterday's chat is still missing, look at where you started it.\n\n- **another codex home.** by default, codex keeps local chats and settings in the `~/.codex` folder.[^commands.codex-uninstall.app_data][^commands.codex-config-toml.personal_file] if you set the `CODEX_HOME` environment variable to another folder yesterday, set it to that folder again before running `codex resume` today.\n- **the desktop app.** the cli doesn't have the desktop **projects** view.[^2] in the desktop app, select **codex** and open **search chats** in the sidebar. search for a phrase or branch name.[^2] [chatgpt and codex](/vs/codex-vs-chatgpt) keep separate conversation histories.[^commands.codex-vs-chatgpt.separate_history]\n- **an archived chat.** run `codex unarchive <SESSION>` with the saved name or id to restore it.[^1] on desktop, go to **settings > archived chats** to bring it back.[^commands.codex-resume.desktop_archive]\n- **a script.** saved runs from `codex exec` stay hidden until you add `--include-non-interactive` to the resume command.[^commands.codex-resume.non_interactive]"
+    },
+    {
+      "h": "what comes back when you resume?",
+      "md": "**you get yesterday's conversation with today's files.**[^commands.codex-resume.working_tree]\n\ncodex keeps the transcript and remembers the folder where you worked.[^2] if you reopen the chat from a different folder, codex normally asks which one to use.[^commands.codex-resume.directory_prompt]\n\nsay you were fixing a duplicate payment yesterday. a teammate changed the checkout code overnight. read the last proposed fix alongside the current code before asking codex to apply it.\n\nwhen codex is idle, type `/recap` for a summary without shortening the chat's context.[^1] use `/pwd` to see the active folder.[^commands.codex-agents-md.working_directory] in a git project, `/diff` shows changes, including files git doesn't track yet.[^commands.codex-slash-commands.diff]\n\ntry this as your first message back.\n\n```text\nwhere did we stop? compare the proposed fix with the files on disk. tell me what's already done and what remains before you edit anything.\n```"
+    },
+    {
+      "h": "how to check the model and approvals after you resume",
+      "md": "**don't assume yesterday's model and approval settings carried over.**\n\nin the reopened chat, `/status` shows the model, approval policy and folders codex can write to.[^1] when you resume, you can override the model with `-m` or `--model` and the sandbox with `-s` or `--sandbox`.[^commands.codex-resume.resume_overrides] the sandbox limits what commands can access on disk and over the network.[^4]\n\nto set approvals at launch, pass `-a` or `--ask-for-approval` with `on-request` so codex decides when to ask.[^commands.codex-skip-permissions.approval_policies] nothing pauses for your approval if you choose `never`, which keeps your selected sandbox in place.[^commands.codex-skip-permissions.never_keeps_sandbox]\n\nfor requests that need review, the cli defaults to asking you unless your settings or a policy say otherwise. desktop defaults to automatic review unless you've chosen a setting or a workspace policy applies.[^4]\n\nuse `/model` to choose from the models available to your account and workspace.[^1] to review edits first, open `/permissions` and select **read only**.[^1]"
+    },
+    {
+      "h": "how to resume a codex exec session",
+      "md": "**a script can finish without leaving a saved session on disk.**[^3] if the original run used `--ephemeral`, codex skipped saving its session files.[^commands.codex-resume.exec_ephemeral]\n\n`codex exec` runs tasks from scripts without opening the interactive chat.[^3] to find a saved run and continue it in a chat, use the following command.[^commands.codex-resume.non_interactive]\n\n```sh\ncodex resume --include-non-interactive\n```\n\nfor a script that should continue a particular run, replace `<SESSION_ID>` with its id.[^commands.codex-resume.exec_by_id]\n\n```sh\ncodex exec resume <SESSION_ID>\n```\n\nto continue the latest run in this folder, use `--last` followed by your next prompt.[^1][^3]\n\n```sh\ncodex exec resume --last \"fix the race conditions you found\"\n```\n\nthe resumed script reuses the saved working folder, workspace folders and sandbox permissions.[^commands.codex-resume.exec_permissions] to change the working folder or sandbox, put `-C` or `--sandbox` before the word `resume` in the command.[^3]\n\nthe `workspace-write` sandbox allows edits in the workspace.[^3] here's how to select it for a saved run.\n\n```sh\ncodex exec --sandbox workspace-write resume <SESSION_ID>\n```"
+    },
+    {
+      "h": "when should i fork a copy instead?",
+      "md": "**fork the chat if you want to try another solution and keep the original conversation intact.**[^1]\n\ninside an open chat, `/fork` gives the copy a new id and leaves the original transcript untouched.[^1] from the terminal, `codex fork` opens a list of saved chats to copy.[^1]\n\nif you also want a separate set of files, choose a new git worktree when codex offers the choice.[^1] for a saved chat, the following command creates a separate working copy locally. it needs the session id and won't accept the last-session shortcut.[^1]\n\n```sh\ncodex fork <SESSION_ID> --worktree\n```"
+    },
+    {
+      "h": "where does codex keep saved sessions?",
+      "md": "**look in your codex home folder for local chat data.**[^commands.codex-uninstall.app_data]\n\nthe usual location is `~/.codex` and your [personal codex settings](/guides/codex-config-toml) live in `~/.codex/config.toml` by default.[^commands.codex-config-toml.personal_file]\n\n`history.persistence` controls whether codex writes transcripts to `history.jsonl` with the options `save-all` and `none`.[^4] if you set `history.max_bytes`, codex drops the oldest entries to keep that file within the size limit.[^commands.codex-resume.history_cap] don't treat that file as a list of every chat you can resume.\n\nfor a readable copy of one conversation, wait for the current reply to finish. type `/export` and choose **save to file**. codex exports the complete conversation as markdown.[^1]"
+    },
+    {
+      "h": "how to rename, archive or delete a chat",
+      "md": "**archive a chat if you might need it again.** codex takes it off the active list and keeps the transcript.[^1]\n\n- **rename.** type `/rename` to open the naming prompt.[^commands.codex-resume.rename] give the chat a name you'd remember next week, like `checkout-refunds`. the transcript stays intact.[^1]\n- **archive.** confirming an archive stops any turn still running.[^commands.codex-resume.archive_stops_turn] when you're ready, type `/archive` and confirm.[^1] without a shared server, codex exits after archiving.[^1] from the terminal, use `codex archive <SESSION>` to archive or `codex unarchive <SESSION>` to restore by name or id.[^1]\n- **delete.** deletion cannot be undone. deleting the current chat also removes its saved side chats and the sessions it spawned.[^1] in an idle main chat, type `/delete` and confirm.[^1] from the terminal, `codex delete <SESSION>` permanently removes the saved transcript.[^commands.codex-resume.delete]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "how do i resume the last codex session across all folders?",
+      "a": "add `--all` to `codex resume --last` to include other folders when codex picks the latest chat.[^1] if you worked on several projects yesterday, use `codex resume --all` to choose the chat yourself.[^commands.codex-resume.all]"
+    },
+    {
+      "q": "where can i find my codex session id?",
+      "a": "open the chat, type `/statusline` and select **session id** for the terminal footer.[^1] you can also give the chat a name with `/rename` and use that name the next time you resume.[^commands.codex-resume.rename][^commands.codex-resume.by_id]"
+    },
+    {
+      "q": "how do i stop codex asking which folder to resume in?",
+      "a": "set `tui.resume_cwd` to `\"session\"` in your configuration to reuse the chat's saved folder. choose `\"current\"` to use the folder you're in instead.[^1] passing `--cd` on the command line takes priority over that setting.[^1]"
+    },
+    {
+      "q": "can i continue a terminal session in the codex desktop app?",
+      "a": "yes. on macos or windows, open the chat in the cli and type `/app` to continue the same saved conversation in the chatgpt desktop app. install and launch the desktop app first.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai codex developer commands",
+      "url": "https://learn.chatgpt.com/docs/developer-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on codex projects and saved chats",
+      "url": "https://learn.chatgpt.com/docs/projects",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on running and resuming codex scripts",
+      "url": "https://learn.chatgpt.com/docs/non-interactive-mode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex configuration reference",
+      "url": "https://learn.chatgpt.com/docs/config-file/config-reference",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

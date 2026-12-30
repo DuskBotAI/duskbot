@@ -48,7 +48,7 @@ hermes can save preferences and update skills in the background without asking. 
 
 ## how do i make hermes ask before risky commands and messages?
 
-**use `manual` for flagged commands and a separate rule for the `send_message` tool.** [18] [18]
+**use `manual` for flagged commands and a separate rule for the `send_message` tool.** [18]
 
 on a standard mac or linux install, edit `~/.hermes/config.yaml` as shown below. if you already have an `approvals` section, merge the settings into it. [1]
 
@@ -94,7 +94,7 @@ the same model can propose a command and judge it in a separate call. side jobs 
 - **change the reviewer.** run `hermes model` and choose **Configure auxiliary models**. find `approval` showing `auto / main model`. pick a provider and model, then start a new chat. [2] [3]
 - **[run a local model](https://dusk.bot/guides/best-model-for-hermes-agent).** in hermes desktop, choose **Settings → Providers → Local Models**. click **Install runtime**. look for **Fits your GPU**. if you see **Too big for this machine**, choose a smaller model. click **Download**, then **Use** and start a new chat. [8]
 
-the mac desktop bundle needs apple silicon and macos 13 or later. the windows bundle needs windows 11 22h2 or later. [25] [25]
+the mac desktop bundle needs apple silicon and macos 13 or later. the windows bundle needs windows 11 22h2 or later. [25]
 
 ## will hermes keep working after i log out?
 
@@ -122,7 +122,7 @@ if you only need drafts while you work, start on your computer. hermes has no so
 
 in nous portal, choose **Deploy Hermes** and pick a name, region and model. cloud memory stays with the hosted agent. [10] deployment needs an active subscription or at least $2 in credits. [10]
 
-as of 29 december 2026, [nous portal plus](https://dusk.bot/ai-plans/hermes-agent) includes hosting and model usage for $20 a month. [4] [4] usage limits reset daily, weekly and monthly. [4]
+as of 29 december 2026, [nous portal plus](https://dusk.bot/ai-plans/hermes-agent) includes hosting and model usage for $20 a month. [4] usage limits reset daily, weekly and monthly. [4]
 
 each paid plan includes one cloud machine, up to these limits. [4]
 
@@ -136,7 +136,7 @@ you can also pay as you go. model use, api calls and extra cloud machines draw f
 
 nous sets a minimum age of 13 or the higher local age of digital consent. ages 13 to 17 need a parent or guardian's permission, supervision and payment details. [9]
 
-see also: [discord ai bot](https://dusk.bot/guides/discord-ai-bot)
+see also: [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 
 ## questions
 
@@ -191,7 +191,7 @@ no. cancelling through apple or google leaves your cloud agent running. after th
 ## read next
 
 - [**hermes agent vs opencode** choose who starts the work.](https://dusk.bot/vs/hermes-agent-vs-opencode)
-- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+- [**what's the best ai bot for discord?** who pays for a reply and who can ask.](https://dusk.bot/guides/discord-ai-bot)
 - [**how do i set up hermes agent on discord?** a mention can bring earlier messages along.](https://dusk.bot/guides/hermes-agent-discord)
 - [**how do i install and enable hermes agent plugins?** see which plugins can run and when.](https://dusk.bot/guides/hermes-agent-plugins)
 - [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)

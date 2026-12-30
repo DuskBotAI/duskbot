@@ -29,7 +29,7 @@ see also: [hermes agent review](https://dusk.bot/guides/hermes-agent-review)
 
 **create an application in the discord developer portal. discord adds the bot automatically.** [1]
 
-if you need to [install hermes](https://hermesagent.com/docs/getting-started/installation), review the script first. the command-line installers run a remote script directly in your shell. [13] [13]
+if you need to [install hermes](https://hermesagent.com/docs/getting-started/installation), review the script first. the command-line installers run a remote script directly in your shell. [13]
 
 run `hermes chat` in your terminal and ask a question. [7] [14] if you get no answer, exit the chat and run `hermes model` to set up your [model provider](https://dusk.bot/guides/best-model-for-hermes-agent) in the terminal. [8]
 
@@ -113,7 +113,7 @@ hermes gateway
 
 **channel.** send the same question as a new post. expect silence. now type `@` and select the bot user. a role can have the same name. [2] [12]
 
-**thread.** send the tagged question. look for the reply in a new thread. by default, you can ask a follow-up there without tagging hermes again. [12] [12]
+**thread.** send the tagged question. look for the reply in a new thread. by default, you can ask a follow-up there without tagging hermes again. [12]
 
 ## why is my hermes discord bot offline or silent?
 
@@ -134,6 +134,8 @@ hermes logs gateway -n 100
 **only one channel fails.** in the channel's **Permissions**, give the bot's role **View Channel**, **Read Message History** and **Send Messages**. a channel in `DISCORD_IGNORED_CHANNELS` stays silent even when tagged. [1]
 
 **error `50001` when creating a thread.** check **Create Public Threads** and **Send Messages in Threads** in the parent channel. a category or channel can override the server role. [1]
+
+see also: [discord](https://dusk.bot/integrations/discord)
 
 ## should i require a mention in a busy server?
 
@@ -164,7 +166,7 @@ nous research lists `https://discord.gg/NousResearch` as its community invite. k
 
 ### when does discord require a review for privileged intents?
 
-discord reviews continued access at 10,000 unique users who can access your app across servers. the owner gets a notice and has 90 days to apply. [6] [6] separately, discord requires app verification at 100 servers. verified apps need approval for privileged intents. [3] [3]
+discord reviews continued access at 10,000 unique users who can access your app across servers. the owner gets a notice and has 90 days to apply. [6] separately, discord requires app verification at 100 servers. verified apps need approval for privileged intents. [3]
 
 ### can someone else approve a command i asked for?
 

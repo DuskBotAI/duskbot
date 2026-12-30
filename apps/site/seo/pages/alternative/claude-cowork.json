@@ -29,7 +29,8 @@
   "related": [
     "/vs/claude-cowork",
     "/guides/claude-cowork-windows",
-    "/guides/claude-cowork-pricing"
+    "/guides/claude-cowork-pricing",
+    "/guides/claude-dispatch"
   ],
   "competitor": {
     "key": "claude-cowork",

@@ -21,7 +21,7 @@ import { addLesson, dueLook, judge, reverts, untouched, windows } from '../judge
 import { acceptRecord } from '../record.mjs';
 import { refreshFacts, verdictOf, withFacts, writeAndReview } from '../write.mjs';
 import { CodexDown, codexArgs, packet, readAnswer, writerFor } from '../writer.mjs';
-import { isLive, merge3, mergeFacts, mergeMain, olderThanLive, readLive, release, Undo } from '../ship.mjs';
+import { asDeployed, canDeploy, isLive, merge3, mergeFacts, mergeMain, olderThanLive, putBack, readBuild, readLive, release, sample, settledAt, Undo } from '../ship.mjs';
 
 const today = '2027-02-01', siteUrl = 'https://dusk.bot';
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'seo-loop-test-'));
@@ -417,11 +417,80 @@ test('a live site that cannot be read is never taken for an empty one', async ()
   const live = await readLive(siteUrl, async (u) => ok(u.endsWith('changelog.json') ? '{"releases":[{"version":"0.2.9"},{"version":"0.2.10"}]}' : u.endsWith('/sitemap.xml') ? '<loc>https://dusk.bot/sitemaps/a.xml</loc>' : '<url><loc>https://dusk.bot/x/</loc><lastmod>2026-12-01</lastmod></url>'));
   assert.equal(live.version, '0.2.10'); assert.deepEqual([...live.pages], [['/x', '2026-12-01']]);
 });
+// a live site with status pages, whose server moves their dates to the day of the newest incident
+const liveSite = ({ x = '2026-12-20', ds = '2026-12-29', said = '2026-12-29T11:54:44Z', hub = '2026-12-29', own = null, down = false } = {}) => async (u) => {
+  const at = new URL(u).pathname, ok = (body) => ({ ok: true, status: 200, text: async () => body }), map = (rows) => ok(rows.map(([p, d]) => `<url><loc>https://dusk.bot${p}</loc><lastmod>${d}</lastmod></url>`).join(''));
+  const page = (p, day) => ok(`<script type="application/ld+json">{"@type":"WebPage","@id":"https://dusk.bot${p}","dateModified":"${day}"}</script>`);
+  if (at === '/sitemap.xml') return ok('<loc>https://dusk.bot/sitemaps/core.xml</loc><loc>https://dusk.bot/sitemaps/status.xml</loc>');
+  if (at === '/sitemaps/core.xml') return map([['/', '2026-12-20'], ['/x', x]]);
+  if (at === '/sitemaps/status.xml') return map([['/is-deepseek-down', ds], ['/status', hub], ['/tools/token-counter', '2026-12-28']]);
+  if (at === '/sitemaps/built.json') return own ? ok(JSON.stringify(own)) : { ok: false, status: 404, text: async () => '' };
+  if (at === '/releases/changelog.json') return ok('{"releases":[{"version":"0.2.50"}]}');
+  if (down) return { ok: false, status: 503, text: async () => '' };
+  return page(at, at === '/status' ? '2026-12-29T11:54:44Z' : said);
+};
+const statusBuild = (over = {}) => build({ pages: new Map([['/', '2026-12-20'], ['/x', '2026-12-20'], ['/is-deepseek-down', '2026-12-28'], ['/status', '2026-12-28'], ['/tools/token-counter', '2026-12-28']]), ...over });
+const refused = async (site, mine = statusBuild()) => olderThanLive(mine, await readLive(siteUrl, liveSite(site)));
+test('an incident today moves a status page\'s live date, and that does not stop the build', async () => {
+  assert.deepEqual(await refused({}), [], 'told by the page itself');
+  assert.deepEqual(await refused({ own: { '/is-deepseek-down': '2026-12-28', '/status': '2026-12-28' } }), [], 'told by the deployed dates');
+});
+test('a missing status page and a newer ordinary page still stop the build', async () => {
+  const less = statusBuild(); less.pages.delete('/is-deepseek-down');
+  assert.match((await refused({}, less))[0], /not in this build: \/is-deepseek-down/);
+  assert.match((await refused({ x: '2026-12-29' }))[0], /newer than this build's: \/x$/);
+});
+test('a status page that was itself deployed later still stops the build', async () => {
+  assert.match((await refused({ said: '2026-12-28T00:00:00Z' }))[0], /\/is-deepseek-down$/, 'no incident that day, so the server did not move it');
+  assert.match((await refused({ own: { '/is-deepseek-down': '2026-12-29', '/status': '2026-12-28' } }))[0], /\/is-deepseek-down$/, 'even with an incident on the same day');
+  assert.match((await refused({ down: true }))[0], /\/is-deepseek-down/, 'a page that cannot be read explains nothing');
+});
+test('the pages looked at after a deploy leave out the ones the server fills in', async () => {
+  const live = await readLive(siteUrl, liveSite()); assert.deepEqual(sample(live), ['/', '/tools/token-counter', '/x']);
+});
 test('a live page must be this build\'s page, word for word', async () => {
   const root = temp(), html = (t) => `<head><title>${t}</title><meta name="description" content="d"></head><main><p>${t} words</p></main>`, answer = (body, status = 200, headers = {}) => async () => ({ status, headers: new Headers(headers), text: async () => body });
   fs.mkdirSync(path.join(root, 'a')); fs.writeFileSync(path.join(root, 'a', 'index.html'), html('new'));
   assert.equal(await isLive('/a', siteUrl, { root, fetchImpl: answer(html('new')) }), true); assert.equal(await isLive('/a', siteUrl, { root, fetchImpl: answer(html('old')) }), false);
   assert.equal(await isLive('/a', siteUrl, { root, fetchImpl: answer(html('new'), 200, { 'x-robots-tag': 'noindex' }) }), false); assert.equal(await isLive('/b', siteUrl, { to: '/a', fetchImpl: answer('', 301, { location: '/a' }) }), true);
+});
+test('a deploy whose first step lacks a package gets the one the repo names, and nothing else', async () => {
+  const lacks = (name) => Object.assign(new Error('failed'), { stderr: `Error [ERR_MODULE_NOT_FOUND]: Cannot find package '${name}' imported from /x.ts\n  at a\n` });
+  const go = async (missing, dependencies = { zod: '4.6.7', loose: '^1.0.0' }) => {
+    const repo = temp(), did = [], left = [...missing]; fs.writeFileSync(path.join(repo, 'package.json'), JSON.stringify({ dependencies }));
+    const run = async (cmd, args) => { if (cmd === 'npm') { did.push(args.at(-1)); assert.ok(args.includes('--ignore-scripts')); left.shift(); return ''; } if (left.length) throw lacks(left[0]); return 'ok'; };
+    try { await canDeploy({ repo, run }); return { did, ok: true, linked: fs.lstatSync(path.join(repo, 'node_modules'), { throwIfNoEntry: false })?.isSymbolicLink() || false }; } catch (err) { return { did, ok: false, why: err.stderr }; }
+  };
+  assert.deepEqual(await go([]), { did: [], ok: true, linked: false });
+  assert.deepEqual(await go(['zod']), { did: ['zod@4.6.7'], ok: true, linked: true });
+  for (const name of ['unknown', 'loose']) { const out = await go([name]); assert.equal(out.ok, false); assert.deepEqual(out.did, []); assert.match(out.why, /Cannot find package/); }
+  const again = await go(['zod', 'zod']); assert.equal(again.ok, false); assert.deepEqual(again.did, ['zod@4.6.7'], 'asked for once');
+});
+test('after an app release the guard compares what a deploy would send, and none of the release is committed', async () => {
+  const repo = temp(), site = path.join(repo, 'apps/site'), landing = path.join(site, 'public/landing'), git = (...a) => execFileSync('git', a, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const put = (f, v) => { fs.mkdirSync(path.dirname(path.join(repo, f)), { recursive: true }); fs.writeFileSync(path.join(repo, f), v); };
+  // the release step and the build, as small as they can be: the download page names the release, and is dated the day it came out
+  put('package.json', '{"type":"module"}'); put('apps/site/releases.json', '{"version":"0.2.50"}');
+  put('scripts/site-release-files.ts', "import fs from 'node:fs'; fs.writeFileSync('apps/site/releases.json', '{\"version\":\"0.2.51\"}'); fs.mkdirSync('apps/site/public/landing/releases/0.2.51', { recursive: true }); fs.writeFileSync('apps/site/public/landing/releases/0.2.51/SHA256SUMS', 'x');");
+  put('apps/site/build-pages.mjs', `import fs from 'node:fs'; const v = JSON.parse(fs.readFileSync('releases.json', 'utf8')).version, at = 'public/landing/', x = fs.existsSync('x.txt') ? fs.readFileSync('x.txt', 'utf8') : '2026-12-20';
+    fs.mkdirSync(at + 'sitemaps', { recursive: true }); fs.mkdirSync(at + 'releases', { recursive: true }); fs.writeFileSync(at + 'download.html', v);
+    fs.writeFileSync(at + 'sitemap.xml', '<loc>https://dusk.bot/sitemaps/core.xml</loc>'); fs.writeFileSync(at + 'releases/changelog.json', '{"releases":[{"version":"0.2.51"}]}'); fs.writeFileSync(at + '_redirects.json', '{}'); fs.writeFileSync(at + '_gone.json', '[]');
+    fs.writeFileSync(at + 'sitemaps/core.xml', [['/download', v === '0.2.51' ? '2026-12-30' : '2026-12-28'], ['/x', x]].map(([p, d]) => '<url><loc>https://dusk.bot' + p + '</loc><lastmod>' + d + '</lastmod></url>').join(''));`);
+  put('apps/site/seo/loop/ledger.json', '[]'); put('apps/site/seo/indexnow-sent.json', '{}');
+  execFileSync(process.execPath, ['build-pages.mjs'], { cwd: site }); git('init', '-q', '-b', 'main'); for (const [k, v] of [['user.name', 't'], ['user.email', 't@t.test'], ['core.hooksPath', '/dev/null']]) git('config', k, v); git('add', '-A'); git('commit', '-q', '-m', 'base');
+  const live = { version: '0.2.51', pages: new Map([['/download', '2026-12-30'], ['/x', '2026-12-20']]) };
+  assert.match(olderThanLive(readBuild(landing), live)[0], /newer than this build's: \/download$/, 'the committed build alone raises the false alarm');
+  await asDeployed({ repo }); assert.deepEqual(olderThanLive(readBuild(landing), live), []); assert.equal(fs.readFileSync(path.join(landing, 'download.html'), 'utf8'), '0.2.51');
+  assert.match(olderThanLive(readBuild(landing), { ...live, pages: new Map([...live.pages, ['/x', '2026-12-29']]) })[0], /\/x$/, 'a page that is really newer still stops it');
+  assert.match(olderThanLive(readBuild(landing), { ...live, version: '0.2.52' })[0], /changelog/); assert.match(olderThanLive(readBuild(landing), { ...live, pages: new Map([...live.pages, ['/lost', '']]) })[0], /\/lost$/);
+  put('apps/site/seo/loop/ledger.json', '[1]'); await putBack({ repo, keep: ['seo/loop/ledger.json', 'seo/indexnow-sent.json'] });
+  assert.equal(git('status', '--porcelain'), 'M apps/site/seo/loop/ledger.json', 'only the loop\'s own file is left to commit'); assert.equal(fs.readFileSync(path.join(repo, 'apps/site/releases.json'), 'utf8'), '{"version":"0.2.50"}');
+});
+test('a second run of the day goes back to where the day began, until a deploy went well', async () => {
+  let head = 'a', lost = false; const state = new State(temp(), { today }), git = async (cmd) => { if (cmd === 'rev-parse') return `${head}\n`; if (lost) throw new Error('not an ancestor'); return ''; }, at = (over) => settledAt({ state, git, today, ...over });
+  assert.equal(await at(), 'a'); head = 'b'; assert.equal(await at(), 'a', 'the first run did not deploy, so its pages can still be taken back');
+  head = 'c'; assert.equal(await at({ now: true }), 'c'); head = 'd'; assert.equal(await at(), 'c'); assert.equal(await at({ today: '2099-01-01' }), 'd', 'another day'); assert.equal(await at({ today: '2099-01-01' }), 'd');
+  lost = true; head = 'e'; assert.equal(await at({ today: '2099-01-01' }), 'e', 'a commit that is gone is no way back');
 });
 test('a bad deploy is put back, and only a failed way back calls a person', async () => {
   const run = async (over) => { const did = []; const out = await release({ log: quiet, live: build(), build: () => build(), deploy: async () => { did.push('deploy'); }, undo: async () => { did.push('undo'); }, checks: async () => ['/a'], baseline: async () => [], ...over }); return { out, did }; };

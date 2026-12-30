@@ -32,7 +32,8 @@
   "related": [
     "/run-claude-code-24-7",
     "/guides/claude-scheduled-tasks",
-    "/agents-when-laptop-closed"
+    "/agents-when-laptop-closed",
+    "/guides/claude-dispatch"
   ],
   "art": {
     "props": [

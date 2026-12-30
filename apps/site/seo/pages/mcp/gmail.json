@@ -1,0 +1,412 @@
+{
+  "path": "/mcp/gmail",
+  "type": "mcp",
+  "server": "gmail",
+  "part": "work",
+  "title": "Gmail MCP server setup and sending permissions",
+  "nav": "gmail",
+  "h1": "how to connect gmail mcp with read-only access",
+  "description": "Connect Google’s Gmail MCP server to Claude Code, Claude, Codex or Grok Build. Start with read-only search and see when Google asks before sending.",
+  "keyword": "gmail mcp",
+  "keywords": [
+    "gmail mcp server",
+    "google gmail mcp",
+    "gmail mcp claude code",
+    "gmail mcp codex",
+    "gmail mcp cursor",
+    "gmail mcp read only",
+    "gmail mcp send email",
+    "gmail mcp oauth"
+  ],
+  "tags": [
+    "mcp",
+    "gmail",
+    "email",
+    "google workspace"
+  ],
+  "connectors": [],
+  "related": [
+    "/integrations/gmail",
+    "/mcp/google-drive",
+    "/guides/claude-connectors",
+    "/mcp/slack"
+  ],
+  "art": {
+    "logo": "gmail",
+    "label": "Gmail",
+    "props": [
+      "s-mailbox",
+      "p-shield"
+    ],
+    "bubble": "draft it first"
+  },
+  "og_line": "search your inbox without send access.",
+  "answer": "google runs its official gmail mcp server at `{{mcp.gmail.address}}` as a remote service.[^mcp.gmail.address] for read-only access, sign in with your own google cloud oauth client and request only the `gmail.messages.readonly` scope.[^1][^7]\n\ngoogle’s claude plugin includes sending tools.[^5] with write access, google lets apps save drafts and email you without asking. it asks by default before sending to others.[^3]",
+  "before": "for read-only searches, request only `https://www.googleapis.com/auth/gmail.messages.readonly` in your app.[^7][^8] to read drafts and settings too, use `https://www.googleapis.com/auth/gmail.readonly` instead.[^mcp.gmail.message_access][^21]\n\n**claude web and desktop** custom connectors request everything gmail advertises, including full mailbox access.[^11][^8] grant only read access if google offers that choice. otherwise cancel and use claude code, codex or grok build to limit scopes.\n\n[google’s personal mode](https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=web&isAgent=true) works only for your own google account. select or create a project. google enables core workspace services and skips separate consent screen setup.[^1]\n\nmissing `resourcemanager.projects.create`? select an existing project or ask your admin for the **Project Creator** role.[^1]\n\n1. name your **Web application**. under **Authorized redirect URIs** → **+ Add URI**, enter your app’s callback below.\n2. select **Use this client for an AI-powered agent**. review and accept the policy, then click **Continue**.[^1]\n3. save the **Client ID** and **Client Secret**. keep the secret out of chat and git.[^9]\n\nsharing a client or enabling only gmail? follow [google’s manual setup](https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server#enable-apis). add your chosen read scope under **Google Auth Platform** → **Data Access** → **Add or Remove Scopes**.[^1]",
+  "apps": {
+    "steps": {
+      "claude-code": [
+        {
+          "text": "with a claude.ai login, you can use google’s [gmail plugin](https://claude.com/marketplace/plugins/gmail) from claude. it includes sending tools. run `/reload-plugins` then `/mcp` to find it.[^5][^10]"
+        },
+        {
+          "text": "for a separate read-only connection, register `http://localhost:8080/callback` in google. replace `YOUR_CLIENT_ID` below.[^10]"
+        },
+        {
+          "code": "claude mcp add-json gmail '{\"type\":\"http\",\"url\":\"https://gmailmcp.googleapis.com/mcp/v1\",\"oauth\":{\"clientId\":\"YOUR_CLIENT_ID\",\"callbackPort\":8080,\"scopes\":\"https://www.googleapis.com/auth/gmail.messages.readonly\"}}' --client-secret",
+          "label": "in your terminal"
+        },
+        {
+          "text": "enter the secret at the masked prompt. sign in with `claude mcp login gmail`[^10]"
+        }
+      ],
+      "claude": [
+        {
+          "text": "open [google’s gmail plugin](https://claude.com/marketplace/plugins/gmail) in claude’s marketplace. click **Add to Claude** and sign in with google.[^5]"
+        },
+        {
+          "text": "on team or enterprise, an owner can add it under **Organization settings** → **Connectors** → **Browse connectors** → **Add to your team**. each member signs in individually.[^6]"
+        },
+        {
+          "text": "switching to your own client? claude allows one connector per url. google’s plugin uses the same address. remove it first through its three-dot menu → **Remove**.[^5][^11]"
+        },
+        {
+          "text": "on team or enterprise, an owner removes the shared connector under **Organization settings** → **Connectors**. this affects everyone.[^11]"
+        },
+        {
+          "text": "register `https://claude.ai/api/mcp/auth_callback` in google.[^1] review the full mailbox permissions claude requests before accepting.[^11][^8]"
+        },
+        {
+          "text": "on free, pro, max or ultra, open **Connectors** → **+ Add** → **Add custom connector**. free allows one custom connector.[^11]"
+        },
+        {
+          "text": "paste `{{mcp.gmail.address}}` and click **Continue**. choose **OAuth** → **Your own OAuth client**. enter both credentials and click **Add**. click **Connect** if prompted and sign in with google.[^11][^6]"
+        },
+        {
+          "text": "on team or enterprise, use [google’s manual setup](https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server#enable-apis) for a shared client. under **Audience**, choose **Internal** if available. otherwise choose **External** and add test users.[^1]"
+        },
+        {
+          "text": "an owner opens **Organization settings** → **Connectors** → **Add** → **Custom** → **Web**.[^11]"
+        },
+        {
+          "text": "the owner pastes `{{mcp.gmail.address}}` and clicks **Continue**. choose **OAuth** → **Your own OAuth client**. enter both credentials and click **Add**. each member then clicks **Connect** and signs in with google.[^11]"
+        }
+      ],
+      "codex": [
+        {
+          "text": "register `http://127.0.0.1:5555/callback` in google. add the configuration below before signing in. replace both credentials privately. codex stores the secret in plain text, so keep the file private.[^12][^24]"
+        },
+        {
+          "code": "[mcp_servers.gmail]\nurl = \"https://gmailmcp.googleapis.com/mcp/v1\"\nscopes = [\"https://www.googleapis.com/auth/gmail.messages.readonly\"]\n\n[mcp_servers.gmail.oauth]\nclient_id = \"YOUR_CLIENT_ID\"\nclient_secret = \"YOUR_CLIENT_SECRET\"\ncallback_url = \"http://127.0.0.1:5555/callback\"\ncallback_port = 5555",
+          "label": "merge into ~/.codex/config.toml"
+        },
+        {
+          "code": "codex mcp login gmail",
+          "label": "sign in for read-only mail search"
+        }
+      ],
+      "cursor": [
+        {
+          "text": "for grok build desktop, register `http://localhost:8787/callback` in google. set `GMAIL_CLIENT_ID` and `GMAIL_CLIENT_SECRET` in your system environment.[^14]"
+        },
+        {
+          "code": "{\n  \"mcpServers\": {\n    \"gmail\": {\n      \"url\": \"https://gmailmcp.googleapis.com/mcp/v1\",\n      \"auth\": {\n        \"CLIENT_ID\": \"${env:GMAIL_CLIENT_ID}\",\n        \"CLIENT_SECRET\": \"${env:GMAIL_CLIENT_SECRET}\",\n        \"scopes\": [\"https://www.googleapis.com/auth/gmail.messages.readonly\"]\n      }\n    }\n  }\n}",
+          "label": "merge into .cursor/mcp.json for one project or ~/.cursor/mcp.json for all projects"
+        },
+        {
+          "text": "enable gmail under **Customize** and sign in with google in your browser.[^14]"
+        }
+      ],
+      "dusk": [
+        {
+          "text": "add servers under **Connect apps** → **MCP servers**. the docs don’t explain google’s oauth sign-in here. write to [hello@dusk.bot](mailto:hello@dusk.bot) or use the built-in connection below.[^22]"
+        },
+        {
+          "text": "the built-in [gmail connection](/integrations/gmail) routes your mail through composio. it doesn’t use google’s gmail mcp server.[^23]"
+        },
+        {
+          "text": "open **Connected apps** → **Gmail**. link your free composio account once, then sign in with google. choose read-only access for your bot. this limits that bot’s actions independently of google’s `gmail.messages.readonly` scope.[^22][^23]"
+        }
+      ]
+    }
+  },
+  "after": "google lists tools before sign-in. run the search below to confirm mailbox access.[^15]",
+  "can": {
+    "intro": "these tools come from google’s `/mcp/v1` endpoint. your oauth grant decides which ones work.[^16][^1]",
+    "rows": [
+      {
+        "label": "messages",
+        "cells": [
+          "search conversations by sender or subject",
+          "send, reply to or forward mail"
+        ],
+        "src": [
+          1,
+          7
+        ]
+      },
+      {
+        "label": "drafts",
+        "cells": [
+          "list and read saved drafts",
+          "create, revise or send a draft"
+        ],
+        "src": [
+          1,
+          19
+        ]
+      },
+      {
+        "label": "labels",
+        "cells": [
+          "list your labels",
+          "create, rename, apply or remove labels, including sensitive labels"
+        ],
+        "src": [
+          2,
+          16
+        ]
+      },
+      {
+        "label": "filters",
+        "cells": [
+          "inspect incoming mail rules",
+          "create a filter"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "spam",
+        "cells": [
+          "thread searches exclude spam",
+          "mark or unmark messages and threads as spam"
+        ],
+        "src": [
+          7,
+          16
+        ]
+      },
+      {
+        "label": "trash",
+        "cells": [
+          "find deleted messages",
+          "trash or restore messages and threads"
+        ],
+        "src": [
+          7,
+          16
+        ]
+      }
+    ],
+    "after": "google asks before each move to trash and blocks permanent deletion by third-party agents.[^3] within 30 days, select the message under **More** → **Trash**, then **Move to** → **Inbox**.[^17]"
+  },
+  "first": {
+    "ask": "in gmail, call search_threads once with query in:inbox newer_than:7d, pageSize 1 and view THREAD_VIEW_SUMMARY. return only the thread link and message count. change nothing.",
+    "why": "search gmail for `in:inbox newer_than:7d` and compare the linked conversation’s message count. confirm you’re in the same account.[^7]\n\nworkspace may ask before reading external mail. google filters out suspicious, confidential and encrypted messages.[^3][^7]"
+  },
+  "sections": [
+    {
+      "h": "how many searches are free?",
+      "md": "the standard tier gives each project 5,000 free requests a day. each `search_threads` call uses 10, so you get 500 searches if you do nothing else.[^mcp.gmail.cost][^mcp.gmail.search_cost]\n\nfrom 1 april 2027, scaled-tier projects pay from the first successful mcp request.[^mcp.gmail.scaled_tier]"
+    },
+    {
+      "h": "can i create drafts without sending rights?",
+      "md": "`gmail.compose` includes sending. add only `https://www.googleapis.com/auth/gmail.drafts.create` to your read scope.[^18][^19]\n\nopen **Drafts** in gmail to review recipients and send the reply yourself."
+    },
+    {
+      "h": "who approves a forward?",
+      "md": "an email can hide instructions to forward another thread. that’s [prompt injection](/glossary/prompt-injection). verify every recipient before choosing **Allow once**. **Always allow this tool** can cover new recipients too.[^1][^3]\n\nwith claude’s built-in gmail connector, choose **Manual** to approve each send. **Auto** can send without asking.[^4]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "`Access blocked` or `access_not_configured` on google’s sign-in page",
+      "why": "your workspace admin controls which apps and ai agents can reach gmail.",
+      "fix": "ask your admin to trust claude or allow your oauth client and review external agent rules.",
+      "src": [
+        4,
+        1
+      ]
+    },
+    {
+      "see": "gmail looks connected but searches return `401` or `403`",
+      "why": "google lets apps discover tools before authentication.",
+      "fix": "finish sign-in. confirm your read scope and enable **Gmail API** and **Gmail MCP API** in the client’s project.",
+      "src": [
+        1,
+        15
+      ]
+    },
+    {
+      "see": "`invalid token`",
+      "why": "google may reject a client that lacks the ai agent setting.",
+      "fix": "open **Google Auth Platform** → **Clients**. select **Use this client for an AI-powered agent**. create a new client if you can’t update yours.",
+      "src": [
+        1,
+        2
+      ]
+    },
+    {
+      "see": "`redirect_uri_mismatch`",
+      "why": "your app’s callback differs from google’s entry.",
+      "fix": "match the host, port and entire path under **Authorized redirect URIs**. in codex, use the same port for `callback_url` and `callback_port`.",
+      "src": [
+        12,
+        20
+      ]
+    },
+    {
+      "see": "`MissingRequiredClientCapability`",
+      "why": "google needs approval and your app hasn’t declared support for approval forms.",
+      "fix": "claude code supports google’s `2026-07-28` approval flow. grok build lists elicitation without naming that revision. if the error persists, use `https://gmailmcp.googleapis.com/mcp/v1self` with the same read-only scope. it skips results that need approval and omits `send_message`.",
+      "src": [
+        3,
+        10,
+        14,
+        16
+      ]
+    }
+  ],
+  "simpler": "rewriting one reply? paste the relevant lines into chat and send the result from gmail. for regular searches, claude’s built-in [gmail connector](/guides/claude-connectors) saves you the google cloud setup. open **Connectors** → **+** → **Gmail** → **Connect**.[^4][^6]",
+  "faq": [
+    {
+      "q": "how do i take back a saved approval?",
+      "a": "open [workspace studio settings](https://studio.workspace.google.com/settings) → **Permissions** → **Non-Google**. find the agent and click **Remove**.[^3]\n\nrevoke access in [google account connections](https://myaccount.google.com/connections) to block the app. saved approvals can survive reconnection for up to 90 days.[^15]"
+    },
+    {
+      "q": "why does google ask me to sign in every hour?",
+      "a": "web clients default to online access. to let your app renew access, add `offline_access` alongside your gmail scope.[^1]\n\n- in claude code, use `\"scopes\":\"https://www.googleapis.com/auth/gmail.messages.readonly offline_access\"` inside `oauth`[^10]\n- in codex, use `scopes = [\"https://www.googleapis.com/auth/gmail.messages.readonly\", \"offline_access\"]` under `[mcp_servers.gmail]`[^12]\n- in grok build, add `\"offline_access\"` as a second item in `auth.scopes`[^14]\n\nremove the existing connection in your google account and sign in again.[^1]\n\nclaude’s custom connectors request `offline_access` when google advertises it. google doesn’t list it.[^11][^24] without a refresh token, expect another sign-in about every hour.[^1]"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
+  "sources": [
+    {
+      "label": "google: configure the gmail mcp server",
+      "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: gmail release notes and sending tools",
+      "url": "https://developers.google.com/workspace/gmail/release-notes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: mcp approval forms and saved permissions",
+      "url": "https://developers.google.com/workspace/guides/mcp-elicitation",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: gmail connector and sending permissions",
+      "url": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: google’s gmail listing and server address",
+      "url": "https://claude.com/marketplace/plugins/gmail",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: connect apps to claude",
+      "url": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: gmail thread search, result fields and exclusions",
+      "url": "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/search_threads",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: gmail mcp supported oauth scopes",
+      "url": "https://gmailmcp.googleapis.com/.well-known/oauth-protected-resource/mcp/v1",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: manage oauth clients and protect client secrets",
+      "url": "https://support.google.com/cloud/answer/15549257?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code connectors and preconfigured oauth credentials",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: custom connectors using remote mcp",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp oauth clients, callbacks and scopes",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex automatic oauth login when adding a server",
+      "url": "https://github.com/openai/codex/blob/main/codex-rs/cli/src/mcp_cmd.rs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: static oauth credentials and desktop callback",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: workspace mcp authentication and troubleshooting",
+      "url": "https://developers.google.com/workspace/guides/configure-mcp-servers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: gmail mcp tools by endpoint",
+      "url": "https://developers.google.com/workspace/gmail/api/reference/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: delete and recover gmail messages",
+      "url": "https://support.google.com/mail/answer/7401?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: create draft permissions",
+      "url": "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_draft",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: send message permissions",
+      "url": "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/send_message",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: oauth web application redirect requirements",
+      "url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: list drafts permissions",
+      "url": "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/list_drafts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk: connected apps and read-only permissions",
+      "url": "https://dusk.bot/docs/files-and-apps",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk: gmail connection and per-bot permissions",
+      "url": "https://dusk.bot/integrations/gmail",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google: authorization server metadata and supported scopes",
+      "url": "https://accounts.google.com/.well-known/openid-configuration",
+      "checked": "2026-12-29"
+    }
+  ]
+}

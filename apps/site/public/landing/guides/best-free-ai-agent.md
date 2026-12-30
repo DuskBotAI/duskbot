@@ -30,7 +30,7 @@ we compared each agent's $0 offer and the first limit you'd hit. we used the mak
 | gumloop [22] [32] | trial | a 14-day pro trial, according to gumloop's blog | scheduled jobs can pause if you run out of credits |
 | zapier agents [24] | capped service | 400 activities a month. each trigger, web search and action counts. tests too | after 10 activities in a run, the agent asks before continuing |
 
-see also: [openclaw vs nanoclaw](https://dusk.bot/vs/openclaw-vs-nanoclaw), [discord ai bot](https://dusk.bot/guides/discord-ai-bot)
+see also: [discord ai bot](https://dusk.bot/guides/discord-ai-bot), [openclaw vs nanoclaw](https://dusk.bot/vs/openclaw-vs-nanoclaw)
 
 ## how long do the free credits in manus last?
 

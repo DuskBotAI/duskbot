@@ -115,9 +115,9 @@ compare [how other private ai apps handle your chats](https://dusk.bot/guides/be
 
 ## should i switch if grok keeps running out?
 
-**read the message before paying for more usage.** if grok is at capacity, its wait card resumes on its own. a usage limit card shows when your allowance resets. [30] [30]
+**read the message before paying for more usage.** if grok is at capacity, its wait card resumes on its own. a usage limit card shows when your allowance resets. [30]
 
-on a paid plan, open **settings → usage** for your weekly reset time and the breakdown by product. [10] [10]
+on a paid plan, open **settings → usage** for your weekly reset time and the breakdown by product. [10]
 
 if you used unified grok build on desktop or in the terminal, look under **cursor**. [31] the x subscription draws from the same allowance for grok chat and grok models in build. [32]
 

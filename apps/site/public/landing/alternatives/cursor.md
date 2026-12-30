@@ -42,7 +42,7 @@ we read the pricing and help pages on 28 december 2026. we chose by published pr
 | Codex CLI [30] [31] | working in the terminal on your chatgpt plan | $20 with chatgpt plus, or pay per use with an api key | using an api key rules out codex cloud |
 | dusk bot (phone access) [32] [33] [34] | texting bots that run claude code or codex cli | on your computer, $0 for personal use or $12 for a work licence | keep your computer awake and dusk bot open. ai costs are separate |
 
-see also: [open source ai assistant](https://dusk.bot/guides/open-source-ai-assistant), [claude code from your phone](https://dusk.bot/claude-code-from-your-phone)
+see also: [claude code in cursor](https://dusk.bot/guides/claude-code-in-cursor), [open source ai assistant](https://dusk.bot/guides/open-source-ai-assistant)
 
 ## what happened to cursor?
 
@@ -170,11 +170,11 @@ yes. bring your own local model to vs code for chat. copilot's inline completion
 
 ## read next
 
+- [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**can i use my chatgpt subscription with openclaw?** which login uses your plan and what costs extra.](https://dusk.bot/guides/apps-that-use-your-ai-subscription)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 - [**opencode vs cursor (now grok build)** what you keep when the owner changes.](https://dusk.bot/vs/opencode-vs-cursor)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**how much does cursor cost now?** what you give up when you leave cursor pro.](https://dusk.bot/ai-plans/cursor)
-- [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

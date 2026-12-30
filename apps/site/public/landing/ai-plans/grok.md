@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/grok
 
 grok has a $0 plan with limited chat and image generation. [1] in the us, plus costs $8 a month, premium $30, super $100 and ultra $200. [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/grok#how-made) · [Deutsch](https://dusk.bot/de/grok-kosten)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/ai-plans/grok#how-made) · [Deutsch](https://dusk.bot/de/grok-kosten)
 
 premium is the first plan with grok bot, xai's agent app. [1] paying yearly saves about 17% on any paid personal plan. [2]
 
@@ -16,11 +16,11 @@ premium is the first plan with grok bot, xai's agent app. [1] paying yearly save
 
 | plan | a month | paid yearly | usage | coding tool | last read |
 | --- | --- | --- | --- | --- | --- |
-| free [1] [2] | free | - | limited | grok build, limited | 29 dec 2026 |
-| plus [1] [2] | $8 | $80 a year ($6.67 a month) | the base weekly pool | grok build | 29 dec 2026 |
-| premium [1] [2] | $30 | $300 a year ($25 a month) | 4x plus, per week | grok build and grok bot | 29 dec 2026 |
-| super [1] [2] | $100 | $1,000 a year ($83.33 a month) | 15x plus, per week | grok build and grok bot | 29 dec 2026 |
-| ultra [1] [2] | $200 | $2,000 a year ($166.67 a month) | 50x plus, per week | grok build and grok bot | 29 dec 2026 |
+| free [1] [2] | free | - | limited | grok build, limited | 30 dec 2026 |
+| plus [1] [2] | $8 | $80 a year ($6.67 a month) | the base weekly pool | grok build | 30 dec 2026 |
+| premium [1] [2] | $30 | $300 a year ($25 a month) | 4x plus, per week | grok build and grok bot | 30 dec 2026 |
+| super [1] [2] | $100 | $1,000 a year ($83.33 a month) | 15x plus, per week | grok build and grok bot | 30 dec 2026 |
+| ultra [1] [2] | $200 | $2,000 a year ($166.67 a month) | 50x plus, per week | grok build and grok bot | 30 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -111,14 +111,14 @@ at standard global rates, grok 4.7 costs $2 per million input tokens and $6 per 
 
 ## sources
 
-1. [grok plans and pricing](https://grok.com/pricing), checked 29 december 2026
-2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 29 december 2026
-3. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 29 december 2026
-4. [claude pricing](https://claude.com/pricing), checked 29 december 2026
-5. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 29 december 2026
+1. [grok plans and pricing](https://grok.com/pricing), checked 30 december 2026
+2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 30 december 2026
+3. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 30 december 2026
+4. [claude pricing](https://claude.com/pricing), checked 30 december 2026
+5. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 30 december 2026
 6. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 7. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-8. [xai api pricing](https://docs.x.ai/developers/pricing), checked 29 december 2026
+8. [xai api pricing](https://docs.x.ai/developers/pricing), checked 30 december 2026
 
 ## read next
 

@@ -29,7 +29,8 @@
   "related": [
     "/integrations/gmail",
     "/routines/meeting-prep-brief",
-    "/use-cases/email-triage"
+    "/use-cases/email-triage",
+    "/guides/claude-for-outlook"
   ],
   "art": {
     "logo": "outlook",

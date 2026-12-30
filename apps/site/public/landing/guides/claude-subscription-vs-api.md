@@ -31,7 +31,7 @@ the api charges for incoming and outgoing text separately. rates per million tex
 
 output costs more. pricing everything at the input rate makes your estimate look pleasantly wrong.
 
-see also: [replit vs claude code](https://dusk.bot/vs/replit-vs-claude-code), [api or subscription](https://dusk.bot/ai-plans/api-or-plan)
+see also: [claude api key](https://dusk.bot/guides/claude-api-key), [replit vs claude code](https://dusk.bot/vs/replit-vs-claude-code)
 
 ## three invented bills, with the sums shown
 
@@ -144,11 +144,11 @@ read the plan limits. dollars do not map to a fixed text allowance.
 
 ## read next
 
+- [**how do claude usage credits work?** set a cap before your next reply.](https://dusk.bot/guides/claude-usage-credits)
 - [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
+- [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**how much do claude team and enterprise cost?** what a seat buys and when usage costs extra.](https://dusk.bot/ai-plans/claude-team-and-enterprise)
-- [**how much does the deepseek api cost?** sunday evening can cost double in new york.](https://dusk.bot/ai-plans/deepseek)
-- [**how much does kimi cost?** even on a yearly plan, credits reset monthly.](https://dusk.bot/ai-plans/kimi)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

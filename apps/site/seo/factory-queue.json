@@ -1,6 +1,6 @@
 {
  "_about": "pages of the seo factory, best first: search volume divided by difficulty (dataforseo, us, 28 december 2026), with weak searches after good ones. ready means the record exists, someone other than its writer reviewed it, and it passes seo/factory/gate.mjs. nothing that is not ready may go out. release ready pages from the top, in batches. node seo/factory/queue.mjs refreshes ready. a page not yet written carries a draft: title, headings to answer, table, risk to explain, art and the sources its facts came from.",
- "ready": 225,
+ "ready": 408,
  "pages": [
   {
    "order": 1,
@@ -2229,7 +2229,7 @@
    "search": "codex dangerously skip permissions",
    "volume": 880,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex yolo",
     "codex --yolo",
@@ -2238,9 +2238,14 @@
    ],
    "must_have": "codex has two locks, not one. the risk first, then the flag, and the pair of settings that gives silence and keeps the sandbox",
    "facts": [
-    "commands.codex-skip-permissions"
+    "commands.codex-agents-md",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-skip-permissions",
+    "commands.codex-slash-commands",
+    "commands.codex-status",
+    "commands.codex-vs-code"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to skip permissions in Codex without losing the sandbox",
     "nav": "codex permissions",
@@ -2288,7 +2293,8 @@
       "checked": "2026-12-28"
      }
     ]
-   }
+   },
+   "reviewed": "2026-12-29"
   },
   {
    "order": 99,
@@ -2324,7 +2330,7 @@
    "search": "codex mcp",
    "volume": 480,
    "difficulty": 0,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex mcp server",
     "codex config.toml mcp",
@@ -2334,7 +2340,7 @@
    "facts": [
     "commands.codex-mcp"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "Codex MCP setup in the terminal and config.toml",
     "nav": "codex mcp",
@@ -2382,7 +2388,8 @@
       "checked": "2026-12-28"
      }
     ]
-   }
+   },
+   "reviewed": "2026-12-29"
   },
   {
    "order": 101,
@@ -2568,16 +2575,19 @@
    "search": "codex plan mode",
    "volume": 1300,
    "difficulty": 10,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex /plan",
     "plan mode codex"
    ],
    "must_have": "how to enter it, what a plan stops and what it does not, and a prompt that makes the plan worth reading",
    "facts": [
-    "commands.codex-plan-mode"
+    "commands.codex-plan-mode",
+    "commands.codex-skip-permissions",
+    "commands.codex-slash-commands",
+    "commands.codex-status"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to use Codex plan mode before editing code",
     "nav": "codex plan mode",
@@ -2618,7 +2628,8 @@
       "checked": "2026-12-28"
      }
     ]
-   }
+   },
+   "reviewed": "2026-12-29"
   },
   {
    "order": 110,
@@ -2629,16 +2640,23 @@
    "search": "codex plugin for claude code",
    "volume": 880,
    "difficulty": 8,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex in claude code",
     "claude code codex plugin"
    ],
    "must_have": "openai's own plugin: what each command does, whose limit it uses, and one honest use for a second model",
    "facts": [
-    "commands.codex-claude-code-plugin"
+    "commands.codex-claude-code-plugin",
+    "commands.codex-config-toml",
+    "commands.codex-install",
+    "commands.codex-plugin-for-claude-code",
+    "commands.codex-sign-in",
+    "commands.codex-update",
+    "commands.codex-usage",
+    "commands.codex-usage-reset"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to use OpenAI’s Codex plugin for Claude Code",
     "nav": "codex in claude code",
@@ -2682,7 +2700,8 @@
       "checked": "2026-12-28"
      }
     ]
-   }
+   },
+   "reviewed": "2026-12-29"
   },
   {
    "order": 111,
@@ -2738,16 +2757,20 @@
    "search": "codex subagents",
    "volume": 1300,
    "difficulty": 15,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex multi agent",
     "codex custom agents"
    ],
    "must_have": "what starts them, a custom agent file to paste, how to watch and cap them, and what they do to your limit",
    "facts": [
-    "commands.codex-subagents"
+    "commands.codex-agents-md",
+    "commands.codex-skip-permissions",
+    "commands.codex-subagents",
+    "commands.codex-usage",
+    "commands.codex-usage-reset"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "How to start, watch and limit Codex subagents",
     "nav": "codex subagents",
@@ -2790,7 +2813,8 @@
       "checked": "2026-12-28"
      }
     ]
-   }
+   },
+   "reviewed": "2026-12-29"
   },
   {
    "order": 114,
@@ -2822,7 +2846,7 @@
    "search": "codex mac app",
    "volume": 720,
    "difficulty": 12,
-   "ready": false,
+   "ready": true,
    "also": [
     "codex app linux 590/12",
     "codex desktop app",
@@ -2830,11 +2854,17 @@
    ],
    "must_have": "codex now sits inside the chatgpt desktop app: which download to take, linux distributions, what the app does that the terminal does not",
    "facts": [
-    "commands.codex-mac-app",
+    "commands.codex-app-mac-linux",
+    "commands.codex-cloud",
+    "commands.codex-dangerously-skip-permissions",
     "commands.codex-linux-app",
-    "commands.codex-windows-app"
+    "commands.codex-mac-app",
+    "commands.codex-mobile",
+    "commands.codex-skip-permissions",
+    "commands.codex-slash-commands",
+    "commands.codex-vs-chatgpt"
    ],
-   "written": false,
+   "written": true,
    "draft": {
     "title": "Where to download the Codex app for Mac and Linux",
     "nav": "codex desktop app",
@@ -2897,7 +2927,8 @@
       "checked": "2026-12-28"
      }
     ]
-   }
+   },
+   "reviewed": "2026-12-29"
   },
   {
    "order": 116,
@@ -5954,7 +5985,3940 @@
    ],
    "written": true,
    "reviewed": "2026-12-29"
+  },
+  {
+   "order": 231,
+   "page": "/guides/claude-chrome-extension",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-chrome-extension.json",
+   "cluster": "claude app help",
+   "search": "claude chrome extension",
+   "volume": 40500,
+   "difficulty": 3,
+   "ready": true,
+   "also": [
+    "claude in chrome",
+    "claude browser extension",
+    "is the claude chrome extension safe"
+   ],
+   "must_have": "plan needed, install and pin steps, which browsers work, the permission modes in plain words with what each one lets claude do without asking, a table of jobs it is good at against sites to keep it off, what goes wrong and the fix, and how it differs from the built-in browser in the claude app. the risk (a web page can carry hidden instructions) belongs near the top. name the official store listing and warn about look-alikes without inventing any",
+   "facts": [
+    "commands.claude-chrome"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 232,
+   "page": "/guides/claude-free-plan",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-free-plan.json",
+   "cluster": "claude app help",
+   "search": "claude free plan",
+   "volume": 27100,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "is claude free 2400/9",
+    "claude free limits",
+    "claude free vs pro",
+    "is claude ai free"
+   ],
+   "must_have": "yes it is free, no card. a table free against pro row by row (models, claude code, projects count, chrome, office apps, research, scheduled tasks, usage), how the free limit really behaves with no invented message count, five ways to make it last, what happens to chats and training settings on free, and a clear rule for when to pay. do not repeat price tables of /ai-plans/claude, link to it",
+   "facts": [
+    "commands.claude-free"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 233,
+   "page": "/guides/claude-api-key",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-api-key.json",
+   "cluster": "claude app help",
+   "search": "claude api key",
+   "volume": 22200,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "how to get claude api key",
+    "anthropic api key",
+    "claude api key free"
+   ],
+   "must_have": "exact steps in the console with where the key shows once, what it costs and that a paid claude plan is a separate bill, monthly api credits on max and ultra and how they are claimed, a test call in curl that reads the key from an environment variable, where to keep the key on mac, linux and windows, spend limit, what to do when it leaks, common errors (401, 400 billing, 429) with fixes, and when you do not need a key at all (sign in with the plan). prices of models: link /guides/claude-api-pricing",
+   "facts": [
+    "commands.claude-api-key"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 234,
+   "page": "/guides/claude-desktop-download",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-desktop-download.json",
+   "cluster": "claude app help",
+   "search": "claude desktop download",
+   "volume": 12100,
+   "difficulty": 16,
+   "ready": true,
+   "also": [
+    "claude desktop mac",
+    "claude desktop windows",
+    "claude app download",
+    "claude desktop linux"
+   ],
+   "must_have": "one table per system: which download, what version of mac, windows or linux it needs, how it updates, how to remove it. the official address and why to avoid download portals. what desktop has that the browser does not. first five minutes. install problems and fixes from the sources (work computer, store version, arm). linux commands exactly as documented",
+   "facts": [
+    "commands.claude-desktop-app"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 235,
+   "page": "/guides/claude-student-discount",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-student-discount.json",
+   "cluster": "claude app help",
+   "search": "claude student discount",
+   "volume": 9900,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude pro student discount",
+    "claude for students free",
+    "claude education plan",
+    "claude edu email"
+   ],
+   "must_have": "plain no to an individual student price, said with the source, then every real route in a table: university plan and how to find out whether yours has it, campus programs with what they pay, open source program, guest pass, annual billing, free plan. who qualifies and who does not. warn about sites selling student codes or shared logins. what chatgpt or gemini do for students only if a source in the packet says it. a two minute check in order",
+   "facts": [
+    "commands.claude-students"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 236,
+   "page": "/guides/claude-for-excel",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-for-excel.json",
+   "cluster": "claude app help",
+   "search": "claude for excel",
+   "volume": 9900,
+   "difficulty": 2,
+   "ready": true,
+   "also": [
+    "claude excel add-in",
+    "claude in excel",
+    "how to use claude in excel"
+   ],
+   "must_have": "plan needed, which excel versions work, add-in steps for yourself and for a company, four prompts that name cells and an expected check, what it can and cannot do in a table (macros, pivot tables, charts, conditional formatting, file size, as the source says), how changes are shown and undone, what data goes where, and when to use claude sheets or an uploaded file in place of the add-in. warn about formulas from strangers in a workbook (prompt injection) if the source says so",
+   "facts": [
+    "commands.claude-excel"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 237,
+   "page": "/guides/can-claude-generate-images",
+   "type": "guide",
+   "record": "seo/pages/guide/can-claude-generate-images.json",
+   "cluster": "claude app help",
+   "search": "can claude generate images",
+   "volume": 9900,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "claude image generation",
+    "does claude make images",
+    "can claude make pictures"
+   ],
+   "must_have": "no photos or illustrations, yes to charts, diagrams, svg, interactive visuals, designs. a table: what you want, whether claude makes it, what to ask for, or what kind of tool to use. how to save an svg or design as png. a prompt that writes a good image prompt for another tool. can it read images (yes, and limits). connectors that make images inside claude only if a source says so. no exact third party quality claims",
+   "facts": [
+    "commands.claude-images"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 238,
+   "page": "/guides/claude-artifacts",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-artifacts.json",
+   "cluster": "claude app help",
+   "search": "claude artifacts",
+   "volume": 9900,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "what are claude artifacts",
+    "how to share claude artifacts",
+    "claude artifacts examples"
+   ],
+   "must_have": "what it is in one line, kinds in a table with what each exports to, how to make, find, edit, version and restore one, who can see a shared or published one and how to take it back, whether viewers use your usage or theirs, storage and limits, plan differences, three first artifacts worth making with prompts, and what an artifact cannot do. privacy trap: what a public link shows",
+   "facts": [
+    "commands.claude-artifacts"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 239,
+   "page": "/guides/claude-slides",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-slides.json",
+   "cluster": "claude app help",
+   "search": "claude slides",
+   "volume": 8100,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "claude powerpoint 2900/2",
+    "claude for powerpoint",
+    "can claude make powerpoint",
+    "claude google slides"
+   ],
+   "must_have": "the choice first: claude slides in the claude app, the powerpoint add-in, or claude in google slides, in a table with plan, where the file lives, uses your template or not, exports. then steps for each, one good brief to copy, how to keep a company template, what breaks on export and what to look over before presenting",
+   "facts": [
+    "commands.claude-slides"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 240,
+   "page": "/guides/claude-dispatch",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-dispatch.json",
+   "cluster": "claude app help",
+   "search": "claude dispatch",
+   "volume": 8100,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "claude cowork dispatch",
+    "what happened to claude dispatch",
+    "claude dispatch not working",
+    "claude dispatch alternative"
+   ],
+   "must_have": "dispatch is retired, with the date. save your memory and chats now: steps, plans, the 30 day window. what stopped, including scheduled tasks on your computer. table: what you used dispatch for, what does it now (cowork in the cloud, projects beta, claude code remote control), what it needs switched on. honest gap: it is not feature for feature. dusk bot may be named once as another way to message a bot that works on your own computer from a phone, we make it, with its limit",
+   "facts": [
+    "commands.claude-dispatch"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 241,
+   "page": "/guides/claude-for-teachers",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-for-teachers.json",
+   "cluster": "claude app help",
+   "search": "claude for educators",
+   "volume": 8100,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "claude for teachers",
+    "claude for teachers free",
+    "claude for education",
+    "is claude free for teachers"
+   ],
+   "must_have": "who qualifies (country, grades, roles) and who does not, until when it is free, what is included against pro, sign-up steps with what proof is asked, what happens to an existing claude account, pupil data rules in plain words with what not to paste, school or district set-up, options for teachers outside the us and for university staff, three classroom prompts that need no pupil names",
+   "facts": [
+    "commands.claude-teachers"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 242,
+   "page": "/guides/claude-mcp",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-mcp.json",
+   "cluster": "claude app help",
+   "search": "claude mcp",
+   "volume": 6600,
+   "difficulty": 25,
+   "ready": true,
+   "also": [
+    "claude desktop mcp",
+    "add mcp server to claude",
+    "claude custom connector"
+   ],
+   "must_have": "the three ways in a table: directory connector, custom connector by address, local server through a desktop extension or the config file, with plan, where it runs, whether it works on the phone, who sees the data. steps for each with the exact menu, a copyable claude_desktop_config.json with its file path on mac, windows and linux if the sources have it, how to tell it works, common failures and fixes, and what to look at before trusting a server. what mcp is in one line and link /guides/what-is-mcp. claude code users: link /guides/claude-code-mcp-servers",
+   "facts": [
+    "commands.claude-app-mcp"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 243,
+   "page": "/guides/claude-for-small-business",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-for-small-business.json",
+   "cluster": "claude app help",
+   "search": "claude for small business",
+   "volume": 4400,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "claude small business plugin",
+    "claude for business",
+    "claude plan for small business"
+   ],
+   "must_have": "it is a plugin on top of a paid plan, not a separate plan: say so first. what it connects to and the workflows as counted by anthropic today, install steps, which plan for one person and for a small team with a worked sum using price tokens, one first job done step by step, what always waits for your yes, what not to hand it (payroll or tax without a person), and when a cheaper tool or none is right",
+   "facts": [
+    "commands.claude-small-business"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 244,
+   "page": "/guides/claude-certification",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-certification.json",
+   "cluster": "claude app help",
+   "search": "claude certification",
+   "volume": 4400,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "claude architect exam",
+    "claude certified architect",
+    "claude certification cost",
+    "anthropic certification"
+   ],
+   "must_have": "who may sit it (partner network members) said first, the exams by name and code in a table with who each is for, how to register, exam format and price only where anthropic or pearson states them, retake rules, how to prepare for free, what to do if your firm is not a partner, and an honest word on what a certificate proves. warn that practice question sites are not anthropic. do not copy exam questions",
+   "facts": [
+    "commands.claude-certification"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 245,
+   "page": "/guides/how-to-pronounce-claude",
+   "type": "guide",
+   "record": "seo/pages/guide/how-to-pronounce-claude.json",
+   "cluster": "claude app help",
+   "search": "how to pronounce claude",
+   "volume": 3600,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude name meaning ai 2400/3",
+    "why is claude called claude",
+    "claude pronunciation"
+   ],
+   "must_have": "short page, 350 words of body or so. english: klawd, rhymes with \"awed\" or \"fraud\", one syllable, not cloud and not clod-ay; ipa uk and us with source; french klohd with source. why the name: reported to honour claude shannon, say who reports it and that it is reported; the old latin root of the name with its source and no drama. how to say claude code and claude opus is common sense, keep it to one line. no invented quotes",
+   "facts": [
+    "commands.claude-name"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 246,
+   "page": "/guides/best-claude-model",
+   "type": "guide",
+   "record": "seo/pages/guide/best-claude-model.json",
+   "cluster": "claude app help",
+   "search": "best claude model",
+   "volume": 3600,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "claude models comparison 2400/17",
+    "which claude model should i use",
+    "claude opus vs sonnet vs haiku",
+    "claude model list"
+   ],
+   "must_have": "one default for the reader who will not read on, per plan (free, pro, max). table of the current models: what each is for, which plan has it, context, relative price through models.* tokens, speed as anthropic words it. a decision by job (email, long document, code, hard analysis, bulk cheap work). effort setting explained. what happens to usage when you pick the bigger one. older models still selectable in one line. link the two head to head pages for detail and do not repeat them: /vs/claude-sonnet-vs-opus and /vs/claude-fable-vs-opus",
+   "facts": [
+    "commands.claude-models-choice"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 247,
+   "page": "/guides/claude-free-trial",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-free-trial.json",
+   "cluster": "claude app help",
+   "search": "claude free trial",
+   "volume": 3600,
+   "difficulty": 21,
+   "ready": true,
+   "also": [
+    "claude pro free trial",
+    "claude guest pass",
+    "claude pro trial 7 days"
+   ],
+   "must_have": "no public trial of pro at checkout; the real one is a guest pass from a paying friend: who can give one, who can redeem, seven days, card needed, it renews, how to cancel in time, countries left out of the holiday extra. then the cheapest honest way to try pro without one (one month, then cancel) and what a refund covers. never tell readers to buy or trade passes, the terms forbid it. link the free plan page for what costs nothing",
+   "facts": [
+    "commands.claude-trial"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 248,
+   "page": "/guides/claude-for-legal-work",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-for-legal-work.json",
+   "cluster": "claude app help",
+   "search": "claude for legal work",
+   "volume": 3600,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "claude for lawyers",
+    "claude legal plugin",
+    "can lawyers use claude",
+    "claude for contract review"
+   ],
+   "must_have": "tool facts only, no legal advice: say to ask your bar and your firm. what anthropic itself says on privilege, confidentiality, training and retention per plan type, in a table (consumer plan, team, enterprise). the legal plugins, connectors and word redlining as they exist today with plan. four jobs with prompts that force it to quote the clause and page. known limit: invented citations, with the rule to open every case. settings to change before the first file",
+   "facts": [
+    "commands.claude-legal"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 249,
+   "page": "/guides/claude-motion",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-motion.json",
+   "cluster": "claude app help",
+   "search": "claude motion",
+   "volume": 3600,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "claude motion graphics",
+    "claude video generator",
+    "can claude make videos",
+    "claude animation"
+   ],
+   "must_have": "which plans have it, said first, and that pro, max and ultra do not. what it makes and what it does not (no realistic footage). steps, limits on length, clips and export formats with voiceover rules by region. what a pro user can do in its place, only from sources (an animated artifact, claude code). a prompt template with audience, place, length, scenes. before you share: rights and labels. the look-alike site claude-motion.com is not anthropic: say it neutrally or leave out",
+   "facts": [
+    "commands.claude-motion"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 250,
+   "page": "/guides/how-many-tokens-claude-pro",
+   "type": "guide",
+   "record": "seo/pages/guide/how-many-tokens-claude-pro.json",
+   "cluster": "claude app help",
+   "search": "how many tokens in claude pro",
+   "volume": 2900,
+   "difficulty": 20,
+   "ready": true,
+   "also": [
+    "claude pro token limit",
+    "claude token limit",
+    "claude tokens per 5 hours",
+    "what is a token in claude"
+   ],
+   "must_have": "anthropic publishes no token number for pro, said first, then what it does publish: relative usage, five hour and weekly limits, context window per model in a table. why a chat of the same length can use very different amounts. a small worked sum of how a long chat re-reads itself, labelled as arithmetic with assumptions. how to see your own use. how to use fewer. tokens in words. api token prices: one link to /guides/claude-api-pricing. link /ai-plans/claude-limits for resets, do not repeat it",
+   "facts": [
+    "commands.claude-tokens"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 251,
+   "page": "/guides/claude-startup-program",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-startup-program.json",
+   "cluster": "claude app help",
+   "search": "claude startup program",
+   "volume": 2900,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "claude for startups",
+    "anthropic startup program",
+    "anthropic startup credits",
+    "claude startup credits"
+   ],
+   "must_have": "applications are closed today, say it first with the date and source, and how to hear about the next cohort. what members get and the catch on each (new to team only, one time credit). who qualified. what to do now in a table: other credits that are open and stated by a source in the packet (max and ultra monthly api credits, open source program), cost cutting on the api (batch, caching) with one line each. a checklist to have ready for the next opening, from the official terms only. no invented odds",
+   "facts": [
+    "commands.claude-startups"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 252,
+   "page": "/guides/claude-memory",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-memory.json",
+   "cluster": "claude app help",
+   "search": "claude memory",
+   "volume": 2900,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "does claude have memory",
+    "claude memory settings",
+    "how to delete claude memory",
+    "claude import memory from chatgpt"
+   ],
+   "must_have": "yes, on by default, where the list is. how to see, edit, delete, pause and reset, with exact menu paths. what goes in and what stays out. projects and incognito. how to bring memory from chatgpt or another ai, and take it out. table: chat search against memory against project instructions against preferences, for what each is right. what deleting a chat does to memory. privacy: training setting. claude code memory is another thing: link /guides/claude-code-memory",
+   "facts": [
+    "commands.claude-app-memory"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 253,
+   "page": "/guides/claude-family-plan",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-family-plan.json",
+   "cluster": "claude app help",
+   "search": "claude family plan",
+   "volume": 2400,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "can i share claude with family",
+    "share claude account",
+    "claude plan for two people"
+   ],
+   "must_have": "no family plan. account sharing is against the terms, quote where. the sums in a table for two and four people through price tokens: separate pro plans monthly and yearly, team seats with the minimum, one pro and the rest free, gifts. what a team plan shares and does not (chats private?, admin can see what, domain rules) from sources. children: minimum age. how to gift a subscription. a rule by household",
+   "facts": [
+    "commands.claude-family"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 254,
+   "page": "/guides/claude-usage-credits",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-usage-credits.json",
+   "cluster": "claude app help",
+   "search": "claude usage credits",
+   "volume": 2400,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude extra usage",
+    "claude usage bundles",
+    "claude credits vs api credits",
+    "turn off claude usage credits"
+   ],
+   "must_have": "what it is and that it is billed at api rates on top of the plan. how to turn on, set a monthly cap, auto reload and turn off. table: usage credits, usage bundles, monthly api credits, promo or guest credits: who gets them, where they work, when they expire, refund or not. a worked sum with model price tokens for one long reply, labelled as an example. fable on pro needs credits. credits against upgrading: a rule. what claude code does with them. /ai-plans/claude-limits covers resets",
+   "facts": [
+    "commands.claude-usage-credits"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 255,
+   "page": "/guides/claude-tool-use-limit",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-tool-use-limit.json",
+   "cluster": "claude app help",
+   "search": "claude reached its tool-use limit for this turn",
+   "volume": 2400,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "claude tool use limit",
+    "claude tool-use limit continue",
+    "claude stops mid task"
+   ],
+   "must_have": "press continue, first line. what it is: one reply made too many tool calls, not your five hour or weekly limit, which are different messages: a table to tell the messages apart. anthropic gives no number for the apps: say so. before pressing continue on jobs that send, buy or change things, look at what already ran. how to make it rarer (smaller batches, fewer connectors on, ask for a plan with stops) with two copyable prompts. a resume message if continue fails. for people using the api: pause_turn with its documented meaning. be careful to mark what is anthropic documentation and what is reported by users",
+   "facts": [
+    "commands.claude-tool-limit"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 256,
+   "page": "/guides/claude-prompts",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-prompts.json",
+   "cluster": "claude app help",
+   "search": "claude prompts",
+   "volume": 2400,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "best claude prompts",
+    "claude prompt examples",
+    "how to write prompts for claude",
+    "claude prompts for work"
+   ],
+   "must_have": "twelve or so complete prompts in code blocks grouped by job (sort out a messy thread, cut a long document to decisions, compare two offers, turn notes into a brief, prepare a hard conversation, find what is missing in a plan, rewrite in my voice, make a table from text, check my own draft, learn a topic, plan a week, extract data), each with the one line to change and what to look over in the answer. what anthropic says works, applied, in five lines. a before and after. how to keep a prompt as project instructions or a skill. do not say any was tested",
+   "facts": [
+    "commands.claude-prompting"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 257,
+   "page": "/guides/claude-design-skill",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-design-skill.json",
+   "cluster": "claude app help",
+   "search": "claude design skill",
+   "volume": 2400,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "claude frontend design skill",
+    "claude design",
+    "claude skills for design",
+    "claude canvas design skill"
+   ],
+   "must_have": "tell apart claude design (a part of the claude app that makes designs), and design skills (folders of instructions, such as anthropic's frontend-design and canvas-design in its public repository). which to use when, in a table. how to add a skill in the claude app and where it is in claude code (one line, the claude code track has its own page). how to write a small design skill of your own: a complete SKILL.md the reader can copy with brand colours, type, spacing, bans, in under 40 lines. what to look at in a stranger's skill before adding it. licence note of the repository if the source has it",
+   "facts": [
+    "commands.claude-design-skill"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 258,
+   "page": "/guides/best-claude-skills",
+   "type": "guide",
+   "record": "seo/pages/guide/best-claude-skills.json",
+   "cluster": "claude app help",
+   "search": "best claude skills",
+   "volume": 2400,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "claude skills list",
+    "claude skills examples",
+    "claude skills to install",
+    "where to find claude skills"
+   ],
+   "must_have": "say how the list was chosen: published by anthropic, or the maker named, licence and what it does read from the source; nobody here ran a contest. a table of eight to ten with who makes it, what job, where to get it, what it needs. which are already built into claude (word, excel, powerpoint, pdf). how to add one in two lines and link /guides/claude-skills. how many is too many, from what the source says on loading. the safety look before adding one from a stranger, as a checklist. what to skip",
+   "facts": [
+    "commands.claude-skills-list"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 259,
+   "page": "/guides/claude-discount",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-discount.json",
+   "cluster": "claude app help",
+   "search": "claude discount",
+   "volume": 1900,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "claude promo code",
+    "claude pro discount",
+    "claude coupon",
+    "claude pro annual discount"
+   ],
+   "must_have": "no public code, say what anthropic itself says about coupons. every real way to pay less in a table with who it is for, how much and the catch: yearly pro through price tokens and the sum saved, gift, nonprofits, teachers, universities, open source, startups (closed), guest pass, holiday double usage with its end date. why a code says it is not available for your account. app store prices. avoid coupon sites, shared logins and resold accounts. do not repeat student detail: link it",
+   "facts": [
+    "commands.claude-discount"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 260,
+   "page": "/guides/claude-for-outlook",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-for-outlook.json",
+   "cluster": "claude app help",
+   "search": "claude for outlook",
+   "volume": 1900,
+   "difficulty": 10,
+   "ready": true,
+   "also": [
+    "claude outlook add-in",
+    "claude outlook integration",
+    "connect claude to outlook"
+   ],
+   "must_have": "add-in against the microsoft 365 connector: a table of where you type, what it reads, whether it can send, plan, account type (work or personal). install steps, versions that work, admin approval. what it may do without asking and that drafts wait for you in the add-in. five prompts. what does not work (shared mailboxes and so on, as the source lists). mail from strangers can carry instructions: the risk and the setting. common problems",
+   "facts": [
+    "commands.claude-outlook"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 261,
+   "page": "/guides/claude-for-word",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-for-word.json",
+   "cluster": "claude app help",
+   "search": "claude for word",
+   "volume": 1900,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "claude word add-in",
+    "claude in microsoft word",
+    "claude tracked changes"
+   ],
+   "must_have": "plan and word versions, add steps, how tracked changes and comments work and how to be sure they are on, a table: add-in, claude docs, or upload the file, for which job. prompts for tightening, redlining against a standard, answering comments, keeping numbering. limits as the source lists. hidden text and strangers' files risk. what is kept of the conversation. what to look over before you accept all",
+   "facts": [
+    "commands.claude-word"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 262,
+   "page": "/guides/claude-for-nonprofits",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-for-nonprofits.json",
+   "cluster": "claude app help",
+   "search": "claude for nonprofits",
+   "volume": 1900,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "claude nonprofit discount",
+    "claude nonprofit pricing",
+    "anthropic nonprofit"
+   ],
+   "must_have": "how much off which plan exactly as anthropic states today, who qualifies and how it is verified, which organisations are left out, steps to apply, a worked sum for five staff through price tokens and the discount if a number is published, connectors and the nonprofit plugin and what they do, three jobs (grant draft from last year's, donor thank-you list, board pack) with donor data care, and the free routes for a one person charity. if a number is not published now, say so",
+   "facts": [
+    "commands.claude-nonprofits"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 263,
+   "page": "/guides/claude-roblox-studio",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-roblox-studio.json",
+   "cluster": "claude app help",
+   "search": "connect claude to roblox studio",
+   "volume": 1900,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "claude roblox studio mcp",
+    "how to use claude with roblox studio",
+    "roblox studio mcp server"
+   ],
+   "must_have": "the switch is built into studio now: exact clicks, quick connect for claude desktop and claude code, then the config file only as a fallback with the exact json and path from roblox for windows and mac. how to know it worked (green indicator, a harmless first message). a first job on a copy of the place. what claude can change, that it can open other places too, how to save a version before. free claude or paid: what the sources say, and usage runs out. fixes table: claude not in list, no green light, two studios open, tools missing. ages: claude needs 18+, so a parent or another tool for minors, from the source",
+   "facts": [
+    "commands.claude-roblox"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 264,
+   "page": "/guides/cancel-claude-subscription",
+   "type": "guide",
+   "record": "seo/pages/guide/cancel-claude-subscription.json",
+   "cluster": "claude app help",
+   "search": "cancel claude subscription",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "how to cancel claude pro",
+    "claude refund",
+    "cancel claude max",
+    "claude cancel on iphone"
+   ],
+   "must_have": "steps by where they paid: web or desktop, iphone, android, team, gift, in one table plus numbered steps. how long before renewal. what you keep and until when: chats, projects, claude code, credits. refund rules with the europe and uk 14 days, apple, google. cancel is not delete: what deleting the account does. if the button is missing or a charge came after. downgrade in place of cancelling. export your data first",
+   "facts": [
+    "commands.claude-cancel"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 231,
+   "page": "/guides/codex-usage",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-usage.json",
+   "cluster": "codex help",
+   "search": "codex usage",
+   "volume": 12100,
+   "difficulty": 22,
+   "ready": true,
+   "also": [
+    "codex usage dashboard 3600/22",
+    "codex usage limits 1300/24",
+    "codex tokens 390/19",
+    "codex usage check",
+    "codex tokens used"
+   ],
+   "must_have": "a \"where to look\" table (terminal /status, /usage, statusline field, desktop Settings > Usage, the web usage page, API dashboard for keys): what each shows. what eats the allowance (model, reasoning, fast mode, cloud, subagents, image generation, chatgpt sharing). tokens vs credits vs percent explained in plain words with one small worked sum built from named prices or credit rates in the sources. what to do when it says 0% left. a short ordered list of ways to spend less with the exact command",
+   "facts": [
+    "commands.codex-sign-in",
+    "commands.codex-usage",
+    "commands.codex-usage-reset"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 232,
+   "page": "/guides/codex-skills",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-skills.json",
+   "cluster": "codex help",
+   "search": "codex skill",
+   "volume": 5400,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "codex skills",
+    "codex skills folder",
+    "codex skill creator",
+    "codex skills directory"
+   ],
+   "must_have": "a complete SKILL.md to paste (small and really useful), the exact folders for you / a project / admin and how discovery works, how to call it by name and how Codex picks it by itself, how to turn one off, how to install others, why a skill does not show up, and a decision table: skill vs AGENTS.md vs plugin vs MCP vs hook",
+   "facts": [
+    "commands.codex-skills"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 233,
+   "page": "/guides/codex-cloud",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-cloud.json",
+   "cluster": "codex help",
+   "search": "codex cloud",
+   "volume": 3600,
+   "difficulty": 23,
+   "ready": true,
+   "also": [
+    "codex cloud environments",
+    "codex cloud vs local",
+    "codex cloud agents",
+    "codex web"
+   ],
+   "must_have": "local vs cloud decision table (where files live, secrets, internet, uncommitted changes, can you close the lid, usage). first cloud task step by step. what an environment is, setup, secrets, internet access defaults. how to get the change back (PR, apply locally). starting from the CLI (`codex --cloud` in the current help output, since `codex cloud` is no longer a command in 0.177.3 on our machine). legacy vs current. what fails and why",
+   "facts": [
+    "commands.codex-cloud",
+    "commands.codex-mobile",
+    "commands.codex-sign-in",
+    "commands.codex-slash-commands"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 234,
+   "page": "/guides/codex-chrome-extension",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-chrome-extension.json",
+   "cluster": "codex help",
+   "search": "codex chrome extension",
+   "volume": 2400,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "codex chrome plugin",
+    "codex chrome plugin not working",
+    "codex browser extension"
+   ],
+   "must_have": "install path, which browsers, which app it needs, how to call it in a chat, what it can see and the site permissions with the risk stated plainly (a page can carry instructions, it acts as you), built-in browser vs extension vs computer use in one table, a not-working checklist in order, how to turn it off or remove it",
+   "facts": [
+    "commands.codex-chrome-extension",
+    "commands.codex-linux-app"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 235,
+   "page": "/vs/codex-vs-chatgpt",
+   "type": "comparison",
+   "record": "seo/pages/comparison/codex-vs-chatgpt.json",
+   "cluster": "codex help",
+   "search": "codex vs chatgpt",
+   "volume": 1300,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "chatgpt vs codex",
+    "is codex the same as chatgpt",
+    "difference between codex and chatgpt"
+   ],
+   "must_have": "the plain answer that it is one account and one plan with two ways of working; a table by job (explain an error, write a snippet, fix a bug across files, review a pull request, build a small app with no repo, write a document); what each can touch on your computer; whether they share a limit; history; three example requests and where to send each",
+   "facts": [
+    "commands.codex-agents-md",
+    "commands.codex-auto-review",
+    "commands.codex-cloud",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-resume",
+    "commands.codex-sign-in",
+    "commands.codex-skip-permissions",
+    "commands.codex-slash-commands",
+    "commands.codex-usage",
+    "commands.codex-vs-chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 236,
+   "page": "/guides/is-codex-free",
+   "type": "guide",
+   "record": "seo/pages/guide/is-codex-free.json",
+   "cluster": "codex help",
+   "search": "codex free trial",
+   "volume": 1300,
+   "difficulty": 24,
+   "ready": true,
+   "also": [
+    "free codex 1300/24",
+    "codex free trial 480/21",
+    "codex free tier",
+    "codex free for students",
+    "codex free credits"
+   ],
+   "must_have": "a table of every real free or credit route: chatgpt free and go in the desktop app (and what it leaves out, the CLI for one), the student credits (US and Canada), Codex for open source maintainers, local models through `--oss` with no plan, promotions with an end date only if the source is current. for each: who can get it, what you get, when it ends, what happens then. what a free account cannot do. how to make sure you are not charged. whether free use trains models if a source here says so",
+   "facts": [
+    "commands.codex-free",
+    "commands.codex-sign-in",
+    "commands.codex-usage",
+    "commands.codex-usage-reset",
+    "commands.codex-vs-chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 237,
+   "page": "/guides/codex-vs-code",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-vs-code.json",
+   "cluster": "codex help",
+   "search": "codex in vs code",
+   "volume": 1300,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "codex vs code extension",
+    "codex vscode",
+    "codex ide extension"
+   ],
+   "must_have": "the exact extension name and publisher with a warning about look-alikes, install by click and by command, sign in and which plan pays, where the panel is and how to move it, adding files and selections, reviewing edits, sending work to the cloud, what it shares with the CLI config, windows notes, a problems table (no icon, wrong account, will not edit, stuck)",
+   "facts": [
+    "commands.codex-cloud",
+    "commands.codex-install",
+    "commands.codex-sign-in",
+    "commands.codex-usage",
+    "commands.codex-vs-chatgpt",
+    "commands.codex-vs-code"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 238,
+   "page": "/guides/codex-agents-md",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-agents-md.json",
+   "cluster": "codex help",
+   "search": "codex agents.md",
+   "volume": 1000,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "codex agents.md example",
+    "codex agents.md location",
+    "codex agents.md best practices",
+    "codex agents.md template"
+   ],
+   "must_have": "a short AGENTS.md to paste, with a line by line reason; where the files go and which wins, drawn as a small folder tree; the size limit and what happens over it; how to check what Codex loaded; four lines that do nothing and what to write in their place; when to use a skill, a rule or a hook in place of it",
+   "facts": [
+    "commands.codex-agents-md"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 239,
+   "page": "/guides/codex-app-server",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-app-server.json",
+   "cluster": "codex help",
+   "search": "codex app server",
+   "volume": 1000,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "codex app server is not available",
+    "codex app-server",
+    "codex app server protocol",
+    "codex app server daemon"
+   ],
+   "must_have": "say what it is in one plain sentence. the error or stray process case first with what to try in order. then for builders: start it, the handshake as a tiny copyable JSON exchange taken from the docs, transports and their security, app server vs `codex exec` vs the SDK in a decision table, what is experimental, never expose the port",
+   "facts": [
+    "commands.codex-app-server",
+    "commands.codex-mcp",
+    "commands.codex-remote-control",
+    "commands.codex-sign-in",
+    "commands.codex-skip-permissions",
+    "commands.codex-status"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 240,
+   "page": "/guides/codex-config-toml",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-config-toml.json",
+   "cluster": "codex help",
+   "search": "codex config.toml",
+   "volume": 880,
+   "difficulty": 20,
+   "ready": true,
+   "also": [
+    "codex config.toml location",
+    "codex config.toml example",
+    "codex config.toml options",
+    "codex settings file"
+   ],
+   "must_have": "where the file is on mac, linux, windows and WSL; a tested-looking but short starter file to paste, each line explained (only keys that exist in the reference); which file wins (order table: flag, profile, project, user, system); profiles as separate files; how to check a typo (`--strict-config`); keys that were removed or replaced; what the project file may not set",
+   "facts": [
+    "commands.codex-agents-md",
+    "commands.codex-config-toml",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-mcp",
+    "commands.codex-skip-permissions",
+    "commands.codex-status"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 241,
+   "page": "/guides/codex-hooks",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-hooks.json",
+   "cluster": "codex help",
+   "search": "codex hooks",
+   "volume": 880,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "codex hooks examples",
+    "codex hooks.json",
+    "codex hooks need review",
+    "codex hooks not working"
+   ],
+   "must_have": "where the file goes, one complete working-by-the-docs example that blocks a command and one that runs a formatter, both copied to match the documented input and output shapes; event table (when it fires, can it stop Codex); the trust review message explained; why a hook did not run; hooks run with your account so a hook in a cloned repo is code; hook vs rule vs AGENTS.md",
+   "facts": [
+    "commands.codex-agents-md",
+    "commands.codex-hooks"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 242,
+   "page": "/guides/codex-resume",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-resume.json",
+   "cluster": "codex help",
+   "search": "codex resume",
+   "volume": 720,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "codex resume session",
+    "codex resume last session",
+    "codex resume command",
+    "codex resume all"
+   ],
+   "must_have": "the answer is one command, first. table: what you want / command (last here, pick, by name or id, from any folder, exec sessions, branch off a copy, inside the CLI). what comes back and what does not (files are as they are on disk now, approvals, model). why the list is empty (folder filter, other CODEX_HOME, app vs CLI, archived). rename, archive, delete with the warning that delete cannot be undone. where the files are kept",
+   "facts": [
+    "commands.codex-agents-md",
+    "commands.codex-config-toml",
+    "commands.codex-resume",
+    "commands.codex-skip-permissions",
+    "commands.codex-slash-commands",
+    "commands.codex-uninstall",
+    "commands.codex-vs-chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 243,
+   "page": "/guides/codex-linux",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-linux.json",
+   "cluster": "codex help",
+   "search": "codex on linux",
+   "volume": 720,
+   "difficulty": 20,
+   "ready": true,
+   "also": [
+    "codex linux install",
+    "codex linux cli",
+    "codex linux app 590/12",
+    "codex linux desktop"
+   ],
+   "must_have": "pick table: CLI, desktop preview, editor, headless server. install commands per route, sign in on a machine with no browser (device code, copying is a risk), what the Linux sandbox needs and the exact error or fix from the docs, app limits on Linux (computer use), updating and removing, running it in a container without turning the sandbox off by reflex",
+   "facts": [
+    "commands.codex-app-mac-linux",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-install",
+    "commands.codex-linux",
+    "commands.codex-linux-app",
+    "commands.codex-mobile",
+    "commands.codex-sign-in",
+    "commands.codex-update",
+    "commands.codex-vs-chatgpt",
+    "commands.codex-vs-code"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 244,
+   "page": "/guides/codex-windows",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-windows.json",
+   "cluster": "codex help",
+   "search": "codex on windows",
+   "volume": 590,
+   "difficulty": 21,
+   "ready": true,
+   "also": [
+    "codex windows install",
+    "codex windows app",
+    "codex windows sandbox",
+    "codex windows setup didn't finish"
+   ],
+   "must_have": "decision table: desktop app, native CLI in PowerShell, WSL2. commands per route. the two sandbox levels, what the setup asks for (admin), and what to do when setup did not finish. PowerShell script policy trouble if documented. where files should live with WSL. how to remove the sandbox accounts. what full access risks on Windows",
+   "facts": [
+    "commands.codex-agents-md",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-install",
+    "commands.codex-skip-permissions",
+    "commands.codex-uninstall",
+    "commands.codex-vs-chatgpt",
+    "commands.codex-windows",
+    "commands.codex-windows-app"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 245,
+   "page": "/guides/codex-remote-control",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-remote-control.json",
+   "cluster": "codex help",
+   "search": "codex remote control",
+   "volume": 480,
+   "difficulty": 24,
+   "ready": true,
+   "also": [
+    "codex remote control cli",
+    "codex remote control linux",
+    "codex remote ssh",
+    "codex remote connections"
+   ],
+   "must_have": "three ways in one table: phone to a Mac or Windows app, desktop app to a server over SSH, `codex remote-control` on a machine with no screen (experimental) with pair code. steps for the server route. what must stay awake. what travels where and the security warnings (never open the port, who can pair, how to revoke). not-working list",
+   "facts": [
+    "commands.codex-app-mac-linux",
+    "commands.codex-app-server",
+    "commands.codex-install",
+    "commands.codex-linux",
+    "commands.codex-mobile",
+    "commands.codex-remote-control",
+    "commands.codex-sign-in",
+    "commands.codex-status",
+    "commands.codex-vs-chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 246,
+   "page": "/guides/codex-auto-review",
+   "type": "guide",
+   "record": "seo/pages/guide/codex-auto-review.json",
+   "cluster": "codex help",
+   "search": "codex auto review",
+   "volume": 390,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "codex auto review mode",
+    "codex approve for me",
+    "codex auto review github",
+    "codex auto review pr"
+   ],
+   "must_have": "split the two in the first lines and a table (what it checks, where to switch it on, what it costs, what it can miss). for each: the exact setting or steps. auto-review vs full access vs asking you. what it denies and what happens then. what it does not protect from. github: automatic vs `@codex review`, and AGENTS.md review rules",
+   "facts": [
+    "commands.codex-auto-review",
+    "commands.codex-config-toml",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-skip-permissions",
+    "commands.codex-usage"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 247,
+   "page": "/vs/antigravity-vs-codex",
+   "type": "comparison",
+   "record": "seo/pages/comparison/antigravity-vs-codex.json",
+   "cluster": "codex help",
+   "search": "antigravity vs codex",
+   "volume": 390,
+   "difficulty": 2,
+   "ready": true,
+   "also": [
+    "codex vs antigravity",
+    "google antigravity vs openai codex",
+    "antigravity cli vs codex"
+   ],
+   "must_have": "pick by what you already pay for; what each free tier really gives; models each can use (antigravity also has claude on some plans); browser testing; cloud runs; default permissions and sandbox; phone and country limits; when to keep both and how to share one AGENTS.md. use the shared agents facts as table rows",
+   "facts": [
+    "commands.antigravity-vs-codex",
+    "commands.codex-agents-md",
+    "commands.codex-app-mac-linux",
+    "commands.codex-auto-review",
+    "commands.codex-cloud",
+    "commands.codex-dangerously-skip-permissions",
+    "commands.codex-free",
+    "commands.codex-mobile",
+    "commands.codex-plan-mode",
+    "commands.codex-sign-in",
+    "commands.codex-slash-commands",
+    "commands.codex-usage",
+    "commands.codex-usage-reset",
+    "commands.codex-vs-chatgpt"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 248,
+   "page": "/vs/cursor-vs-grok-build",
+   "type": "comparison",
+   "record": "seo/pages/comparison/cursor-vs-grok-build.json",
+   "cluster": "cursor help",
+   "search": "cursor vs grok build",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "is cursor grok build",
+    "cursor grok build rename",
+    "cursor becomes grok build",
+    "what happened to cursor"
+   ],
+   "must_have": "the one-line truth: same product, new name since 30 November 2026. a then/now table (desktop app, terminal, plans, commands and mentions @Cursor to @Build, folders like .cursor/rules, account, docs address). what an old subscriber must decide and must not click in a hurry. the old Grok Build terminal vs the new one. what did not change. still-named-cursor things that confuse people",
+   "facts": [
+    "commands.cursor-vs-grok-build"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 249,
+   "page": "/guides/cursor-rules",
+   "type": "guide",
+   "record": "seo/pages/guide/cursor-rules.json",
+   "cluster": "cursor help",
+   "search": "cursor rules",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "cursor rules files",
+    "cursor rules examples",
+    "cursor rules vs agents.md",
+    "cursor rules vs skills",
+    ".cursorrules"
+   ],
+   "must_have": "where rules go now and whether the old .cursorrules still works, one complete .mdc rule to paste, the kinds of rule and when each applies (table), order when they clash, AGENTS.md vs rules vs skills decision, does the terminal version read them, why a rule is ignored, rules for Tab or not",
+   "facts": [
+    "commands.cursor-rules"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 250,
+   "page": "/guides/cursor-mcp",
+   "type": "guide",
+   "record": "seo/pages/guide/cursor-mcp.json",
+   "cluster": "cursor help",
+   "search": "cursor mcp",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "cursor mcp servers",
+    "cursor mcp.json",
+    "cursor mcp settings",
+    "cursor mcp setup"
+   ],
+   "must_have": "one click vs file; mcp.json for a local and a remote server to paste, project vs global path and which wins; where to keep keys (variables, not in git); sign in; approvals for tool calls; terminal version; how to see logs; problems table; a warning on what a server can run. generic example only, no list of 40 servers",
+   "facts": [
+    "commands.cursor-mcp",
+    "commands.cursor-vs-grok-build"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 251,
+   "page": "/guides/cursor-cloud-agents",
+   "type": "guide",
+   "record": "seo/pages/guide/cursor-cloud-agents.json",
+   "cluster": "cursor help",
+   "search": "cursor background agents",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "cursor cloud agents",
+    "cursor agents",
+    "cursor background agent pricing",
+    "cursor agents window"
+   ],
+   "must_have": "background agents are now called cloud agents: say so first. which plan has them. start one from desktop, web, phone, Slack, GitHub. what the machine has, setup, secrets, internet. how it is billed. how you get the result. local worktree vs cloud table. can you close the laptop. safety: it runs commands without asking",
+   "facts": [
+    "commands.cursor-cloud-agents"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 252,
+   "page": "/guides/is-cursor-free",
+   "type": "guide",
+   "record": "seo/pages/guide/is-cursor-free.json",
+   "cluster": "cursor help",
+   "search": "is cursor free",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "cursor free plan",
+    "cursor free trial",
+    "cursor free usage limit",
+    "cursor free tier"
+   ],
+   "must_have": "yes with limits, and what the maker does not publish (the number). table: what works on free / what needs a paid plan (which models, tab, cloud agents). whether there is a trial. own API key on free: what it unlocks and what still will not work. privacy and training on the free plan. what the message looks like when it runs out and the honest options, including free extensions inside the editor such as Codex on a free ChatGPT account only if the sources support it",
+   "facts": [
+    "commands.cursor-free"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 253,
+   "page": "/guides/cursor-student-discount",
+   "type": "guide",
+   "record": "seo/pages/guide/cursor-student-discount.json",
+   "cluster": "cursor help",
+   "search": "cursor student discount",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "cursor for students",
+    "cursor student plan",
+    "cursor free for students",
+    "cursor student 1 year free"
+   ],
+   "must_have": "the honest no: new sign-ups ended (cite the forum post), what happens to people who already have it, what students can still get from Cursor (events, campus, the request form for graduate students and educators), and three other real student routes with who qualifies: GitHub Copilot Student, $100 of Codex credits in the US and Canada, the free plans. warn about sellers of student accounts",
+   "facts": [
+    "commands.cursor-free",
+    "commands.cursor-student-discount"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 254,
+   "page": "/guides/cancel-cursor-subscription",
+   "type": "guide",
+   "record": "seo/pages/guide/cancel-cursor-subscription.json",
+   "cluster": "cursor help",
+   "search": "cancel cursor subscription",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "cancel cursor pro",
+    "how to cancel cursor",
+    "cancel cursor plan",
+    "cursor refund"
+   ],
+   "must_have": "first find who bills you: web, Apple, Google Play, X, a team (table with the exact path for each). legacy plan vs X Subscription. what you keep and until when. refunds, only as written. switching is not cancelling, and cancelling does not bring back an old plan. deleting the app does nothing. unpaid usage invoices. how to confirm it is really cancelled",
+   "facts": [
+    "commands.cursor-free",
+    "commands.cursor-subscription",
+    "commands.cursor-vs-grok-build"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 255,
+   "page": "/guides/cursor-usage-limits",
+   "type": "guide",
+   "record": "seo/pages/guide/cursor-usage-limits.json",
+   "cluster": "cursor help",
+   "search": "cursor usage limits",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "cursor usage",
+    "cursor usage dashboard",
+    "cursor pro limits",
+    "cursor hit usage limit"
+   ],
+   "must_have": "where to see what is left and when it resets; two kinds of plan side by side (X Subscription weekly pool, legacy monthly allowance); what draws from the pool and what bills credit; what to do right now in order (switch model, wait, credit, cap); how to stop surprise charges; what makes usage run fast; the numbers the maker does not publish, said plainly",
+   "facts": [
+    "commands.cursor-cloud-agents",
+    "commands.cursor-usage-limits"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 256,
+   "page": "/vs/cursor-vs-windsurf",
+   "type": "comparison",
+   "record": "seo/pages/comparison/cursor-vs-windsurf.json",
+   "cluster": "cursor help",
+   "search": "cursor vs windsurf",
+   "volume": null,
+   "difficulty": null,
+   "ready": true,
+   "also": [
+    "windsurf vs cursor",
+    "cursor vs devin desktop",
+    "windsurf or cursor"
+   ],
+   "must_have": "both names changed: Cursor is Grok Build, Windsurf is Devin Desktop, with dates. then the real choice: plan prices by token, models included, tab completion, cloud agents, JetBrains, terminal tool, free plan, privacy and training. pick lines by situation. what old comparison articles get wrong now",
+   "facts": [
+    "commands.cursor-cloud-agents",
+    "commands.cursor-free",
+    "commands.cursor-vs-grok-build",
+    "commands.cursor-vs-windsurf"
+   ],
+   "written": true,
+   "volume_note": "not measured: the paid lookup was refused on 2026-12-29. google suggests this search and its variants",
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 231,
+   "page": "/guides/autonomous-ai-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/autonomous-ai-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "autonomous ai agent",
+   "volume": 6600,
+   "difficulty": 16,
+   "ready": true,
+   "also": [
+    "autonomous ai agents",
+    "what is an autonomous ai agent",
+    "autonomous agents",
+    "fully autonomous ai agent"
+   ],
+   "must_have": "answer first: an autonomous agent gets a goal, picks its own steps, uses tools and carries on until done or stopped; how autonomous it is depends on what it may do without asking. the centrepiece is a table of real products at their DEFAULT setting: what runs without asking, what waits for a yes, what can stop it (claude code, codex, openclaw, manus, chatgpt work, gemini or grok bot where a maker page says it). then: a simple ladder from \"suggests\" to \"runs on a schedule alone\" with one everyday job placed on each step; how long agents really work alone (a published measurement such as metr's time horizons, with its exact meaning); what goes wrong and which limits to set first (spending cap, folder, allowlist, undo). a first job worth giving one.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 232,
+   "page": "/guides/no-code-ai-agent-builder",
+   "type": "guide",
+   "record": "seo/pages/guide/no-code-ai-agent-builder.json",
+   "cluster": "ai agents and best lists",
+   "search": "no-code ai agent builder",
+   "volume": 5400,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "no code ai agent builder",
+    "no-code ai agent platforms 880/5",
+    "ai agent builder",
+    "best no code ai agent builder",
+    "free ai agent builder"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table by what the reader wants to build (a chat agent on a website, an inbox helper, a workflow across apps, something inside microsoft or google): lindy, gumloop, zapier agents, n8n, relevance ai, microsoft copilot studio, make, mindstudio or others whose own pages you read today; for each the free allowance, first paid price, what one unit (credit, task, run) really buys, and the catch. a worked sum for one job run 20 times a workday on each unit system where the maker publishes the rate. what \"no-code\" still asks of you (connecting accounts, writing instructions, testing). how to build a first one in general steps that work in any of them. when you do not need a builder at all, because a normal assistant with scheduled tasks does it. say plainly who writes the usual lists: builders ranking themselves; and say the same of us.",
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 233,
+   "page": "/guides/open-source-ai-coding-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/open-source-ai-coding-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "open source ai coding agent",
+   "volume": 5400,
+   "difficulty": 12,
+   "ready": true,
+   "also": [
+    "best open source ai coding agent",
+    "open source ai coding assistant",
+    "open source coding agents",
+    "open source claude code alternative",
+    "open source cursor alternative"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table: opencode, codex cli, cline, kilo code, aider, goose, pi, qwen code, openhands (read its repo today): licence, last release and its date, where it runs, which plans or local models it takes, what it does without asking. say which are dead or closing (roo code archived, continue read-only, cline accounts winding down after the replit news) and what still works. a pick per situation: terminal, vs code, jetbrains, fully offline, your chatgpt plan. install command for each pick, exactly from its readme. how to tell open source from \"open repo\" (claude code and copilot cli are not). the privacy point: open source tool, closed model, where the code goes. a local model setup in a few lines (ollama or lm studio) with the honest limit.",
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 234,
+   "page": "/guides/enterprise-ai-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/enterprise-ai-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "enterprise ai agent",
+   "volume": 2900,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "enterprise ai agents",
+    "enterprise ai agent platform",
+    "ai agents for enterprise",
+    "best enterprise ai agents"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table of the real choices (microsoft copilot studio with agent 365, salesforce agentforce, google gemini enterprise, servicenow, aws bedrock agentcore, chatgpt enterprise, claude enterprise): how each charges in its own unit (credit, conversation, action, seat) with the published number, where the agent runs, how identity and permissions work, what gets logged. one worked sum for a clear example of a help desk job at published rates, or say which vendors publish none. the questions for the security review (whose identity does it act as, what can it write to, what is logged, how is it switched off, data residency, training). a pilot plan with a stop rule. gartner's or another named study's figure on cancelled projects only if you open the original page.",
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 235,
+   "page": "/guides/ai-agent-platforms",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-agent-platforms.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agent platforms",
+   "volume": 2400,
+   "difficulty": 12,
+   "ready": true,
+   "also": [
+    "best ai agent platforms",
+    "ai agent platform",
+    "agentic ai platforms",
+    "top ai agent platforms"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. sort the market into kinds first (ready-made agents you just use; no-code builders; developer frameworks and their hosting; company suites; self-hosted open source), one decision table from \"who runs it and who builds it\" to the kind to look at, then two or three named examples per kind with one published price or licence each and one real limit each. what you are locked into with each kind (prompts, connections, history: what can be exported). which kinds need a developer. what to try first for free. links to our deeper page for each kind.",
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 236,
+   "page": "/guides/ai-marketing-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-marketing-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai marketing agent",
+   "volume": 2400,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "ai marketing agents",
+    "ai agents for marketing",
+    "ai agent for marketing",
+    "best ai marketing agent"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table by job (research and competitor watching, drafting posts and newsletters, ads, seo, email campaigns, reporting) naming tools that do that job today with price and what still needs a person: for example hubspot breeze, canva, jasper, google ads or meta ads built-in agents, sintra, relevance ai, general assistants like chatgpt and claude. for each: can it publish or spend money by itself, and how to stop that. a week with one agent: what it does on which day. a copyable brief to give any agent for a monday competitor and numbers report. the rules that bite: disclosure of ai content on ad platforms, email consent, and google's stance on mass-made pages, each from the rule maker's own page.",
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 237,
+   "page": "/guides/how-to-build-an-ai-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/how-to-build-an-ai-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "how to build an ai agent",
+   "volume": 1900,
+   "difficulty": 23,
+   "ready": true,
+   "also": [
+    "how to build ai agents",
+    "build an ai agent",
+    "how to create an ai agent",
+    "how to make an ai agent",
+    "building ai agents for beginners"
+   ],
+   "must_have": "a choice in the first lines: no code (instructions, a connected app and a schedule in an assistant you have) or code. then the smallest useful agent in python: a loop, one harmless tool (read files in one folder), a step limit; complete and copyable, following the current openai or anthropic sdk docs you open today (cite them), with the install command and the environment variable name for the key. every line must be real api use, no pseudo code; keep it under 45 lines in one code block in a section. say what each part does. then: how to add one tool safely, how to test it with ten saved cases, how to cap cost, and the mistakes that sink first agents (too many tools, no stop rule, no log, write access on day one). a small table of frameworks (openai agents sdk, claude agent sdk, langgraph, google adk, pydantic ai) with licence, language and when to pick it. never say the script was run.",
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 238,
+   "page": "/vs/ai-agent-vs-agentic-ai",
+   "type": "comparison",
+   "record": "seo/pages/comparison/ai-agent-vs-agentic-ai.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agent vs agentic ai",
+   "volume": 1600,
+   "difficulty": 10,
+   "ready": true,
+   "also": [
+    "agentic ai vs ai agents",
+    "ai agents vs agentic ai",
+    "difference between ai agent and agentic ai",
+    "agentic ai vs generative ai"
+   ],
+   "must_have": "answer first in two sentences: an ai agent is a thing (one piece of software with a goal and tools); agentic ai is the quality or the wider approach (systems that plan and act, often several agents). then be honest: vendors use the terms loosely; quote how two or three named sources (nist or iso if they define it, ibm, anthropic, google, openai) word it and where they disagree, short quotes under 15 words each. a compare table: what the word names, example, who decides the next step, what to ask a vendor, common misuse. one everyday example told once as a single agent and once as an agentic system. generative ai placed next to both in one line. a short \"which word do i use\" rule. how to spot agent washing.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 239,
+   "page": "/guides/ai-agent-examples",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-agent-examples.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agent examples",
+   "volume": 1600,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "examples of ai agents",
+    "real world ai agent examples",
+    "ai agents examples",
+    "ai agent use cases"
+   ],
+   "must_have": "real, named, sourced examples only: each with who, what the agent does step by step, what a person still does, the result the company or maker published and the link (open the original page for each). mix: everyday (inbox, calendar, files, price watching), coding, support, shopping or travel, research, science or operations. include at least two that went wrong or were pulled back, with the source (for example klarna's change of course, replit deleting a database, air canada's chatbot only if labelled as a chatbot). a table to sort them: example, trigger, tools, who approves, could you copy it. then two you can set up today with an exact message to paste into chatgpt, claude or any agent. say which famous \"examples\" are really chatbots or fixed automations. textbook types (simple reflex, goal-based and so on) in one short section because students search for it.",
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 240,
+   "page": "/guides/ai-design-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-design-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai design agent",
+   "volume": 880,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "ai design agents",
+    "ai agent for design",
+    "best ai design agent",
+    "ai graphic design agent"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table by what you need made (social posts and brand assets, app screens, slides, full campaigns): canva ai, figma make and figma agent, lovart, google stitch, adobe firefly or express assistant, claude design if it exists today, chatgpt images: price, does it give editable layers or a flat picture, who owns the output or commercial use terms from the maker's terms, how many free tries. what makes something a design agent rather than an image generator. a copyable brief that gets better first results (brand facts, sizes, what to avoid, reference). what to check before you print or publish: text spelling, fonts licence, trademark. when a human designer is the better spend.",
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 241,
+   "page": "/guides/retell-ai-voice-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/retell-ai-voice-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "retell ai voice agent",
+   "volume": 1600,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "retell ai",
+    "retell ai pricing",
+    "retell voice agent",
+    "retell ai review",
+    "retell ai alternatives"
+   ],
+   "must_have": "complete without dusk bot (leave dusk bot out). what retell does, then the true cost per minute built from its own pricing page (voice engine, model, telephony, extras) as a small worked sum in a text block for a named number of minutes at published rates; free credit and concurrency limits. set-up steps following its docs with the real menu names: create agent, prompt, number, test, go live. what the docs say about call recording, data storage, hipaa. the legal bit for calling people in the us: the fcc ruled in february 2024 that ai voices count as artificial voices under the tcpa, so consent is needed (cite the fcc). when to look at vapi, bland, elevenlabs agents or synthflow instead with one published price each. say this comes from the published pages, not from a call we made.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 242,
+   "page": "/guides/ai-agent-architecture",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-agent-architecture.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agent architecture",
+   "volume": 720,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "ai agent architecture diagram",
+    "agentic ai architecture",
+    "agent architecture",
+    "components of an ai agent",
+    "ai agent architecture patterns"
+   ],
+   "must_have": "answer first: model, loop, tools, memory, and the guardrails and runtime around them. a plain text diagram in a code block. a table mapping each part to where it really lives in named open systems you read today (for example openclaw, codex cli or hermes agent: file or folder names, from their docs) and to what fails when that part is weak. single loop, router, planner and workers, reviewer loop: when each is worth it, using anthropic's building effective agents and openai's guide, cited. a trace of one request through the parts, step by step, as a labelled example. state and memory choices with the smallest thing that works first. where to put limits: outside the model, never only in the prompt. a checklist for a design review.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 243,
+   "page": "/guides/best-free-ai-for-coding",
+   "type": "guide",
+   "record": "seo/pages/guide/best-free-ai-for-coding.json",
+   "cluster": "ai agents and best lists",
+   "search": "best free ai for coding",
+   "volume": 880,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "free ai for coding",
+    "free ai coding tools",
+    "best free ai coding assistant",
+    "free coding ai",
+    "best free ai for programming"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. order by how far $0 gets you, with the published limit: github copilot free, google antigravity free, codex on chatgpt free, kiro free, devin free, junie lite, opencode free models, kilo free models, zed with your own key, and a local model at no charge. table: what is free, the number, when it resets, which model you get, card needed or not, is your code used for training on the free tier. picks for: absolute beginner learning python, vs code user, terminal user, offline or private code, student with a school email (github education: read its page). what is not free though people say so (claude code). how to stretch it. how to avoid a surprise bill (no card, spending limit).",
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 244,
+   "page": "/guides/ai-agents-talking-to-each-other",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-agents-talking-to-each-other.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agents talking to each other",
+   "volume": 720,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "ai agents communicating with each other",
+    "two ai agents talking to each other",
+    "can ai agents talk to each other",
+    "agent to agent protocol",
+    "ai talking to ai"
+   ],
+   "must_have": "answer first: yes, usually in plain text through a shared chat, file or a protocol, because a program passes the messages along; they do not start on their own. what the famous clip was (gibberlink, a hackathon demo with ggwave: open its page or repo). the honest version of the \"secret language\" story (facebook 2017) with a source. how it works for real: shared chat, handoff inside one app, a2a protocol, mcp is for tools rather than agents. how to set it up today with real steps: claude code agent teams (what to turn on, from docs), openclaw agent to agent messaging (setting name from docs, off by default or not), a group chat with bots. what goes wrong: endless loops, polite agreement, cost doubling, passing on a wrong fact or an injected instruction; the limit for each (turn cap, one owner, facts with links). a tiny example exchange labelled as an example.",
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 245,
+   "page": "/guides/ai-agent-orchestration",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-agent-orchestration.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agent orchestration",
+   "volume": 720,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "agent orchestration",
+    "ai agent orchestration tools",
+    "multi agent orchestration",
+    "ai agent orchestration frameworks",
+    "ai orchestration"
+   ],
+   "must_have": "answer first: orchestration decides which agent works, in what order, with what context, and who has the last word; start with one agent and split only when a named limit is hit. decision table: pattern (one agent with tools, chain, router, parallel, manager and workers, handoff, peer team), use when, breaks when, rough token cost. published numbers with exact meaning: anthropic's multi-agent research post on token use, any published failure study (the mast paper) you open. tools that do it today: claude code subagents and agent teams, openai agents sdk, langgraph, microsoft agent framework, google adk, temporal or n8n for fixed steps; licence and one strength each. a worked handoff packet: exactly what one agent should pass to the next (goal, done when, files, what was ruled out, limits). what to log and how to stop a runaway. a test for \"do i need it\".",
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 246,
+   "page": "/guides/ai-booking-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-booking-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai booking agent",
+   "volume": 590,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "ai appointment booking agent",
+    "ai booking assistant",
+    "ai agent for appointment booking",
+    "ai scheduling agent",
+    "ai travel booking agent"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. for the business: tools that take bookings by phone, chat or web (for example square ai or squaremates, calendly, cal.ai, goodcall, retell with cal.com; read each page): price, which calendars, what happens with a double booking, how a person takes over. for the person: what chatgpt, gemini, grok bot or google's own booking features can really book today, in which countries, and where they stop at payment. a flow for a safe booking: check free slots, hold, confirm by message, write to the calendar, remind. exact settings that stop double booking (buffer, minimum notice, one source of truth). a copyable instruction for the agent with what to ask and what it must never promise. for clinics: health details need a hipaa agreement with the vendor, ask before use. mention in one line that musicians looking for a gig booking agent need another thing.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 247,
+   "page": "/guides/is-chatgpt-an-ai-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/is-chatgpt-an-ai-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "is chatgpt an ai agent",
+   "volume": 480,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "is chatgpt an agent",
+    "is chatgpt agentic ai",
+    "is chatgpt an ai agent or a chatbot",
+    "is chatgpt agentic",
+    "chatgpt agent"
+   ],
+   "must_have": "answer first: a plain chat answer is a chatbot; chatgpt acts as an agent when it uses tools to carry out a task (work, cloud browser, deep research, scheduled tasks, dots, codex): say exactly what is current now that agent mode was retired, from openai help pages opened today. table: feature, does it act or only answer, plan it needs, what it may do without asking, where it stops. a two-minute test: a prompt that only answers versus one that acts, and how to see the difference on screen. what it still cannot do or refuses. what it means for safety: connected apps, sign-ins, how to turn off access (exact menu path). the api versus the app. claude, gemini and copilot in one line each.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 248,
+   "page": "/guides/ai-agent-swarms",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-agent-swarms.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agent swarms",
+   "volume": 480,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "ai agent swarm",
+    "agent swarm",
+    "what is an agent swarm",
+    "ai swarm",
+    "swarm agents"
+   ],
+   "must_have": "answer first: many agents working at once on parts of one job, coordinating through shared files, messages or a lead; worth it only when the work splits cleanly and results can be checked by a machine. real published swarms with numbers and what they cost, each from the original post: anthropic's parallel claudes c compiler, cursor's long-running agents, kimi agent swarm (limits by plan), others you open. table: example, how they coordinated, how results were checked, cost published, what failed. swarm versus manager with workers versus one agent. a test for whether your job splits. what you can run today and how to turn it on (kimi, claude code agent teams, openai's old swarm repo is educational and replaced by the agents sdk). a cost sum with assumptions in a code block. the failure list: overwrites, everyone fixing the same bug, agreeing on a wrong answer, spend. how to cap it.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 249,
+   "page": "/guides/self-improving-ai-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/self-improving-ai-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "self improving ai agent",
+   "volume": 480,
+   "difficulty": 25,
+   "ready": true,
+   "also": [
+    "self-improving ai agents",
+    "self improving ai agents",
+    "self learning ai agent",
+    "ai agent that learns",
+    "recursive self improvement ai"
+   ],
+   "must_have": "answer first: today's agents mostly improve by saving notes, skills and better instructions, not by retraining the model. table: what changes (memory notes, skills or playbooks, prompts, code, model weights), named real example with docs opened today (hermes agent creating skills, openclaw memory or dreaming, claude skills or memory, darwin goedel machine or alphaevolve as research), who approves the change, how it goes wrong. how to set up a safe loop by hand: keep ten test jobs, write the lesson, let the agent propose a change, compare before and after, keep or undo; with a copyable lesson template and prompt. memory poisoning and drift: why an unchecked note repeats a mistake forever, and the fix. what research has and has not shown, exact claims and dates. what \"recursive self-improvement\" means and why it is not this.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 250,
+   "page": "/guides/ai-agent-integration",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-agent-integration.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agent integration",
+   "volume": 1000,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "ai agent integrations",
+    "ai agent integration platform",
+    "integrating ai agents",
+    "connect ai agent to apps"
+   ],
+   "must_have": "the four ways to connect an agent to an app (ready-made connector in the assistant, an mcp server, an integration platform such as composio, zapier mcp, merge or paragon, and writing a direct api call as a tool) in a decision table: who sets it up, who holds the login token, what it costs (published prices), what breaks. exact menu path for adding a connector in claude and chatgpt and one real command for adding an mcp server in claude code (from docs). the safety part: read only first, one account per agent, scopes, what an agent can delete, prompt injection from the content of the app, how to revoke access at google and microsoft. a checklist for testing one integration before it touches real records. what goes wrong: expired tokens, rate limits, duplicate writes, and the fix for each.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 251,
+   "page": "/guides/best-ai-for-powerpoint",
+   "type": "guide",
+   "record": "seo/pages/guide/best-ai-for-powerpoint.json",
+   "cluster": "ai agents and best lists",
+   "search": "best ai for powerpoint",
+   "volume": 880,
+   "difficulty": 22,
+   "ready": true,
+   "also": [
+    "ai for powerpoint",
+    "best ai for making powerpoint presentations",
+    "ai powerpoint generator",
+    "best ai presentation maker",
+    "free ai for powerpoint"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. answer by situation: in powerpoint with your template (copilot in powerpoint, claude for powerpoint), from a document to a first draft (chatgpt, claude, gemini, notebook slide decks), web-first makers that export (gamma, beautiful.ai, canva, plus ai). table: does it give native editable text and charts in .pptx, does it keep your template, price, free allowance, limits. exact prompt that gives a decent outline first and slides second. the export trap: slides that come out as pictures; how to test it in ten seconds (click the title). what to fix by hand. speaker notes and sources. data privacy for a confidential deck.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 252,
+   "page": "/guides/best-ai-for-excel",
+   "type": "guide",
+   "record": "seo/pages/guide/best-ai-for-excel.json",
+   "cluster": "ai agents and best lists",
+   "search": "best ai for excel",
+   "volume": 880,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "ai for excel",
+    "best ai tool for excel",
+    "ai excel",
+    "best ai for excel formulas",
+    "best ai for spreadsheets",
+    "free ai for excel"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. answer by job: inside the workbook (copilot in excel, claude for excel add-in, chatgpt for excel add-in), quick formula help for free, big files and analysis, google sheets. a table: where it works (desktop, web, mac), plan needed and price, can it edit cells and show changes, limits (rows, file size) as published, what happens to your data. one formula task written out with the exact prompt and the formula it should give, which must be correct excel (for example sumifs or xlookup with a not-found value), plus a way to verify it. what ai gets wrong in excel (hardcoded results instead of formulas, hidden rows, dates as text) and the check for each. what the free options really give.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 253,
+   "page": "/guides/best-ai-for-students",
+   "type": "guide",
+   "record": "seo/pages/guide/best-ai-for-students.json",
+   "cluster": "ai agents and best lists",
+   "search": "best ai tool for students",
+   "volume": 720,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "best ai for students",
+    "best ai tools for students",
+    "best free ai for students",
+    "best ai for studying",
+    "ai tools for college students"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. answer by job: understanding a topic, studying your own notes, essays without cheating, maths and science, code, research with real citations. table: tool, best at, what $0 gives, student offer if the maker has one today and its end date or country limit, minimum age, shows sources or not. include notebooklm (now gemini notebook), chatgpt study mode, claude learning features, gemini for students, perplexity, wolfram alpha, github education, grammar tools if their page is read. a study routine with exact prompts that make you do the thinking (quiz me, find the hole in my argument). how schools look at it: ask the course rule, keep drafts, disclose; ai detectors make mistakes (cite openai or a university page). invented references: how to verify a citation in a minute. privacy and age limits.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 254,
+   "page": "/guides/best-computer-for-local-ai",
+   "type": "guide",
+   "record": "seo/pages/guide/best-computer-for-local-ai.json",
+   "cluster": "ai agents and best lists",
+   "search": "best computer for running ai locally",
+   "volume": 720,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "best laptop for running ai locally",
+    "best laptop for local ai",
+    "best laptop for local llm",
+    "best pc for local ai",
+    "best mac for local ai",
+    "how much ram to run ai locally"
+   ],
+   "must_have": "no affiliate links, say so in plain words. answer first with the rule: memory the model can sit in (unified memory or graphics memory) decides which model runs; memory bandwidth decides how fast. a sizing table: model size, download size as listed on ollama or hugging face pages you open today (qwen, gemma, gpt-oss, llama and similar current ones), memory needed, what kind of machine. a machine table from maker spec pages only: macbook air and pro, mac mini, mac studio, a windows laptop with an rtx 50 series gpu, a desktop with rtx 5090, amd ryzen ai max boxes, nvidia dgx spark: memory, bandwidth as published, starting price as published today in us dollars. a small sum that estimates top speed (bandwidth divided by model size), labelled as an upper estimate and not a benchmark. picks by budget. how to try first on the computer you own (exact ollama or lm studio steps). when a cloud plan is the cheaper answer, with a small worked sum using a plan price fact. what copilot+ pc npu does and does not do for local chat models.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 255,
+   "page": "/guides/best-ai-for-vibe-coding",
+   "type": "guide",
+   "record": "seo/pages/guide/best-ai-for-vibe-coding.json",
+   "cluster": "ai agents and best lists",
+   "search": "best ai for vibe coding",
+   "volume": 590,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "best vibe coding tools",
+    "best vibe coding ai",
+    "vibe coding tools",
+    "best ai for vibe coding for beginners",
+    "free vibe coding"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. answer by reader: never coded (lovable, replit, bolt, base44, v0), a bit of code (codex or claude code desktop, google ai studio or antigravity), small personal tool (claude artifacts or chatgpt canvas at $0). table: price, what a credit buys, can you take the code out, where it hosts, database and login included or not, the limit that stops people. a first prompt that works (what it is, who uses it, the one screen, what to leave out) and the order of the next prompts. what goes wrong: the bug loop that eats credits and how to get out of it, secrets in the front end, open database rules, no backup; a short safety list before showing it to strangers (cite the tool's own security page). when to stop and pay a developer. where the term came from in one line with the source.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 256,
+   "page": "/guides/best-ai-for-programming",
+   "type": "guide",
+   "record": "seo/pages/guide/best-ai-for-programming.json",
+   "cluster": "ai agents and best lists",
+   "search": "best ai for programming",
+   "volume": 590,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "best ai for coding",
+    "best ai coding assistant",
+    "best ai coding tool",
+    "best ai for developers",
+    "which ai is best for coding"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. separate two choices people mix up: the tool and the model. table of tools: claude code, codex, github copilot, grok build (formerly cursor), antigravity, devin desktop (formerly windsurf), opencode: price token, where it works, which models, limit type, what runs without asking. for models: published benchmark results from the makers or the benchmark's own site, named with version and date, with the warning that scores depend on the harness. picks by situation: large repo refactor, inline completion, code review on github, windows, privacy or no training, lowest price. how to choose in one afternoon on your own repo: three real tasks, same prompt, count what you had to fix (a scoring sheet to copy). what changed lately (cursor renamed, gemini cli closed to individuals, roo code gone).",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 257,
+   "page": "/guides/ai-voice-agent-for-business",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-voice-agent-for-business.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai voice agent for business",
+   "volume": 480,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "ai voice agents for business",
+    "ai phone agent for business",
+    "ai receptionist",
+    "ai phone answering for small business",
+    "best ai voice agent for small business"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. two routes: a ready receptionist (for example goodcall, rosie, smith.ai, dialpad or openphone sona: read pages) and a build-it platform (retell, vapi, elevenlabs agents, synthflow). table: price, minutes or calls included, overage, books into a calendar, hands over to a person, setup by whom. a worked sum for 200 calls of 3 minutes on each pricing style. a script to copy: greeting that says it is an ai, the questions, when to put through, what never to promise. what to test before the number goes live (ten calls: accent, noise, angry caller, emergency). rules: calling out with an ai voice needs consent in the us (fcc 2024), call recording consent differs by state, health data needs a hipaa agreement. when voicemail with text back is enough.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 258,
+   "page": "/guides/ai-customer-service-agent",
+   "type": "guide",
+   "record": "seo/pages/guide/ai-customer-service-agent.json",
+   "cluster": "ai agents and best lists",
+   "search": "ai agent for customer service",
+   "volume": 590,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "ai customer service agent",
+    "ai agents for customer service",
+    "ai customer support agent",
+    "best ai customer service agent",
+    "ai agents for customer support"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. a table: fin, zendesk ai agents, hubspot customer agent, salesforce agentforce, gorgias or tidio, and a general assistant that only drafts: how it charges (per resolution, conversation, action, seat), the published number, what counts as \"resolved\" in the maker's own words, where a person takes over. a worked sum for 1,000 conversations a month with the share solved written as an assumption the reader can change. which questions to hand over first and which never (refund disputes, legal threats, health, a cancelled account). a two-week trial in draft-only mode with the numbers to write down. the legal line: air canada had to honour what its chatbot said (moffatt v. air canada, cite the decision or a reliable page). phone support is another page.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 259,
+   "page": "/guides/best-ai-for-web-design",
+   "type": "guide",
+   "record": "seo/pages/guide/best-ai-for-web-design.json",
+   "cluster": "ai agents and best lists",
+   "search": "best ai for web design",
+   "volume": 590,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "best ai website builder",
+    "ai for web design",
+    "best ai tool for web design",
+    "ai web design tools",
+    "best free ai website builder"
+   ],
+   "must_have": "say in one line how the list was chosen (from the makers' own pages: price, limits, licence, what it can do) and that nobody here ran them side by side. answer by what they leave with: a finished hosted site (wix, squarespace, framer, hostinger or durable: read pages), a design file (figma make, google stitch), code you own (v0, lovable, claude, codex). table: price to put it on your own domain, can you export, what is really ai in it, edit by hand or only by prompt, free try. how to avoid the generic look: a copyable brief with real words, real photos, one reference and a ban list. what ai leaves undone: accessibility contrast, page speed, seo titles, form that really sends, privacy notice, with a free way to check each (lighthouse, wave). total first year cost sum for one builder using published prices incl. domain if published. when a template beats ai.",
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 235,
+   "page": "/guides/how-to-build-an-mcp-server",
+   "type": "guide",
+   "record": "seo/pages/guide/how-to-build-an-mcp-server.json",
+   "cluster": "mcp",
+   "search": "node js mcp server",
+   "volume": 720,
+   "difficulty": 3,
+   "ready": true,
+   "also": [
+    "how to build an mcp server 480/5",
+    "build mcp server"
+   ],
+   "must_have": "title and h1 must serve both 'how to build an mcp server' and 'node js mcp server'. plain javascript, one file, no build step, the current v2 packages (many tutorials still show the old @modelcontextprotocol/sdk). order: the four commands and the file that work, connect it to claude code and codex, look at it with the inspector, then the http version, then what to change to make it yours (tool names and descriptions, input schema, errors, read only first), what breaks it (console.log on stdout, relative paths, old package names), what a public server needs that this one does not have (sign-in, host and origin). say python has its own sdk, one line. OUR OWN RUN is in the sources: use those files exactly, letter for letter.",
+   "facts": [],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 236,
+   "page": "/guides/claude-desktop-mcp-servers",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-desktop-mcp-servers.json",
+   "cluster": "mcp",
+   "search": "claude desktop mcp server",
+   "volume": 320,
+   "difficulty": 10,
+   "ready": true,
+   "also": [
+    "claude desktop mcp 320/6",
+    "add mcp server to claude desktop 90/10"
+   ],
+   "must_have": "the thing that confuses people: three ways in (desktop extension, claude_desktop_config.json, custom connector) and which one fits. table of the three: what it is for, where it runs, who sees it, what it needs. then each way as short steps with the exact menu names of today and the file paths on mac, windows and linux, a valid json example with one local server, how to add a second, why a remote url in the json file is not the way, quit fully and reopen, where the logs are, the usual failures (npx not found, json comma, windows backslashes, relative path). what a local server can reach on the computer. free plan limit on custom connectors. it must not repeat /guides/claude-connectors (what connectors are) or /guides/claude-code-mcp-servers (the terminal tool).",
+   "facts": [],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 237,
+   "page": "/mcp/linear",
+   "type": "mcp",
+   "record": "seo/pages/mcp/linear.json",
+   "cluster": "mcp",
+   "search": "linear mcp",
+   "volume": 3600,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "linear mcp server 590/17"
+   ],
+   "must_have": "official address, sign-in, what it reads and changes, narrower access",
+   "facts": [
+    "mcp.linear"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 238,
+   "page": "/mcp/playwright",
+   "type": "mcp",
+   "record": "seo/pages/mcp/playwright.json",
+   "cluster": "mcp",
+   "search": "playwright mcp",
+   "volume": 14800,
+   "difficulty": 26,
+   "ready": true,
+   "also": [
+    "playwright mcp server 1600/33"
+   ],
+   "must_have": "the project now also points coding agents at playwright cli with skills: say plainly when the cli is the better pick. say what a browser profile keeps, and how --isolated and origin limits work, and that they are not a security boundary if the docs say so",
+   "facts": [
+    "mcp.playwright"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 239,
+   "page": "/mcp/figma",
+   "type": "mcp",
+   "record": "seo/pages/mcp/figma.json",
+   "cluster": "mcp",
+   "search": "figma mcp",
+   "volume": 9900,
+   "difficulty": 57,
+   "ready": true,
+   "also": [
+    "figma mcp server 2400/29"
+   ],
+   "must_have": "figma only lets listed clients connect; say which. seat and plan limits decide the choice. write-to-canvas if the docs have it",
+   "facts": [
+    "mcp.figma"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 240,
+   "page": "/mcp/blender",
+   "type": "mcp",
+   "record": "seo/pages/mcp/blender.json",
+   "cluster": "mcp",
+   "search": "blender mcp",
+   "volume": 8100,
+   "difficulty": 45,
+   "ready": true,
+   "also": [
+    "blender mcp server 880/14"
+   ],
+   "must_have": "two different things share the name: the blender lab server from blender.org and the community mcp for blender (ahujasid/blender-mcp). help the reader pick, set up the one the sources support best for these apps as the main connect, and explain the other in its own section. it runs python inside blender: say what that means",
+   "facts": [
+    "mcp.blender"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 241,
+   "page": "/mcp/chrome-devtools",
+   "type": "mcp",
+   "record": "seo/pages/mcp/chrome-devtools.json",
+   "cluster": "mcp",
+   "search": "chrome devtools mcp",
+   "volume": 4400,
+   "difficulty": 27,
+   "ready": true,
+   "also": [
+    "chrome devtools mcp server"
+   ],
+   "must_have": "usage statistics and the flag that stops them, crux lookups, --autoConnect or attaching to your real browser and its risk, slim mode. how it differs from playwright mcp",
+   "facts": [
+    "mcp.chrome-devtools"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 242,
+   "page": "/mcp/github",
+   "type": "mcp",
+   "record": "seo/pages/mcp/github.json",
+   "cluster": "mcp",
+   "search": "github mcp",
+   "volume": 6600,
+   "difficulty": 32,
+   "ready": true,
+   "also": [
+    "github mcp server 4400/40"
+   ],
+   "must_have": "the remote server's sign-in differs per app: claude code and codex need a token unless the docs say otherwise. read-only and toolset headers/paths. when the gh command line tool is simpler",
+   "facts": [
+    "mcp.github"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 243,
+   "page": "/mcp/notion",
+   "type": "mcp",
+   "record": "seo/pages/mcp/notion.json",
+   "cluster": "mcp",
+   "search": "notion mcp",
+   "volume": 3600,
+   "difficulty": 30,
+   "ready": true,
+   "also": [
+    "notion mcp server 720/28"
+   ],
+   "must_have": "hosted server acts with your whole access; the older local server with an integration token is the way to limit it to some pages, if the sources say so and still maintain it",
+   "facts": [
+    "mcp.notion"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 244,
+   "page": "/mcp/kubernetes",
+   "type": "mcp",
+   "record": "seo/pages/mcp/kubernetes.json",
+   "cluster": "mcp",
+   "search": "kubernetes mcp server",
+   "volume": 320,
+   "difficulty": 20,
+   "ready": true,
+   "also": [
+    "kubernetes mcp 320/22"
+   ],
+   "must_have": "not from the kubernetes project itself: say who makes it. --read-only, --disable-destructive, a service account of its own, secrets",
+   "facts": [
+    "mcp.kubernetes"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 245,
+   "page": "/mcp/okta",
+   "type": "mcp",
+   "record": "seo/pages/mcp/okta.json",
+   "cluster": "mcp",
+   "search": "okta mcp",
+   "volume": 390,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "okta mcp server 320/6"
+   ],
+   "must_have": "managed server and self-hosted open source one. it can change who gets into everything: least scopes first",
+   "facts": [
+    "mcp.okta"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 246,
+   "page": "/mcp/salesforce-dx",
+   "type": "mcp",
+   "record": "seo/pages/mcp/salesforce-dx.json",
+   "cluster": "mcp",
+   "search": "salesforce dx mcp server",
+   "volume": 390,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "salesforce dx mcp"
+   ],
+   "must_have": "the developer server from salesforcecli: orgs, metadata, apex tests, code analysis. toolsets, --orgs, sandbox or scratch org first, never DEFAULT_TARGET_ORG on production",
+   "facts": [
+    "mcp.salesforce-dx"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 247,
+   "page": "/mcp/slack",
+   "type": "mcp",
+   "record": "seo/pages/mcp/slack.json",
+   "cluster": "mcp",
+   "search": "slack mcp",
+   "volume": 4400,
+   "difficulty": 34,
+   "ready": true,
+   "also": [
+    "slack mcp server 1600/29"
+   ],
+   "must_have": "slack does not let any app register itself: say exactly which clients work out of the box and what others need (own slack app, client id)",
+   "facts": [
+    "mcp.slack"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 248,
+   "page": "/mcp/jira",
+   "type": "mcp",
+   "record": "seo/pages/mcp/jira.json",
+   "cluster": "mcp",
+   "search": "jira mcp",
+   "volume": 3600,
+   "difficulty": 31,
+   "ready": true,
+   "also": [
+    "jira mcp server 1600/26",
+    "atlassian mcp server 1600/49"
+   ],
+   "must_have": "one atlassian server covers jira, confluence and more. the /v1/sse address people still paste: say what happened to it. admins can block it, api token sign-in, rate limits per plan. jira data center is not covered if the docs say so",
+   "facts": [
+    "mcp.jira"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 249,
+   "page": "/mcp/unity",
+   "type": "mcp",
+   "record": "seo/pages/mcp/unity.json",
+   "cluster": "mcp",
+   "search": "unity mcp",
+   "volume": 2900,
+   "difficulty": 29,
+   "ready": true,
+   "also": [
+    "unity mcp server 390/22"
+   ],
+   "must_have": "unity's own docs now describe the unity cli as the replacement for the in-editor mcp server: lead with what is current, then the package server and the community coplay one. pick as main connect the one the sources show with an exact command for these apps",
+   "facts": [
+    "mcp.unity"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 250,
+   "page": "/mcp/obsidian",
+   "type": "mcp",
+   "record": "seo/pages/mcp/obsidian.json",
+   "cluster": "mcp",
+   "search": "obsidian mcp",
+   "volume": 2900,
+   "difficulty": 16,
+   "ready": true,
+   "also": [
+    "obsidian mcp server 590/21"
+   ],
+   "must_have": "no official server from obsidian that the sources show: say so plainly and say which kind of route fits (vault files directly, local rest api plugin, obsidian cli). a vault is a folder of markdown, so the plain route is often to open the folder",
+   "facts": [
+    "mcp.obsidian"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 251,
+   "page": "/mcp/terraform",
+   "type": "mcp",
+   "record": "seo/pages/mcp/terraform.json",
+   "cluster": "mcp",
+   "search": "terraform mcp server",
+   "volume": 390,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "terraform mcp 390/14"
+   ],
+   "must_have": "docker, public registry without a token, hcp terraform with one, ENABLE_TF_OPERATIONS and what it lets the ai do",
+   "facts": [
+    "mcp.terraform"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 252,
+   "page": "/mcp/godot",
+   "type": "mcp",
+   "record": "seo/pages/mcp/godot.json",
+   "cluster": "mcp",
+   "search": "godot mcp",
+   "volume": 2400,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "godot mcp server 390/3"
+   ],
+   "must_have": "community only. godot has no server of its own that the sources show",
+   "facts": [
+    "mcp.godot"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 253,
+   "page": "/mcp/context7",
+   "type": "mcp",
+   "record": "seo/pages/mcp/context7.json",
+   "cluster": "mcp",
+   "search": "context7 mcp",
+   "volume": 2400,
+   "difficulty": 26,
+   "ready": true,
+   "also": [
+    "context7 mcp server 720/38"
+   ],
+   "must_have": "what is sent to them, the free limits without a key, private repos cost, the cli plus skills route",
+   "facts": [
+    "mcp.context7"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 254,
+   "page": "/mcp/sharepoint",
+   "type": "mcp",
+   "record": "seo/pages/mcp/sharepoint.json",
+   "cluster": "mcp",
+   "search": "sharepoint mcp",
+   "volume": 720,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "sharepoint mcp server 320/8"
+   ],
+   "must_have": "microsoft's work iq sharepoint server is a preview: licence, admin consent, address pattern with tenant. claude's microsoft 365 connector as the plain route: verify",
+   "facts": [
+    "mcp.sharepoint"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 255,
+   "page": "/mcp/microsoft-learn",
+   "type": "mcp",
+   "record": "seo/pages/mcp/microsoft-learn.json",
+   "cluster": "mcp",
+   "search": "microsoft learn mcp server",
+   "volume": 480,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "microsoft learn mcp 320/29"
+   ],
+   "must_have": "open, free, no sign-in, read only",
+   "facts": [
+    "mcp.microsoft-learn"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 256,
+   "page": "/mcp/supabase",
+   "type": "mcp",
+   "record": "seo/pages/mcp/supabase.json",
+   "cluster": "mcp",
+   "search": "supabase mcp",
+   "volume": 2900,
+   "difficulty": 27,
+   "ready": true,
+   "also": [
+    "supabase mcp server 390/15"
+   ],
+   "must_have": "project_ref and read_only in the address, prompt injection from rows, never on production: use what the docs say",
+   "facts": [
+    "mcp.supabase"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 257,
+   "page": "/mcp/salesforce",
+   "type": "mcp",
+   "record": "seo/pages/mcp/salesforce.json",
+   "cluster": "mcp",
+   "search": "salesforce mcp",
+   "volume": 2400,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "salesforce mcp server 720/11"
+   ],
+   "must_have": "hosted servers for org data. sister page /mcp/salesforce-dx covers the developer server: one line that says which is which. the exact address pattern, the external client app, editions",
+   "facts": [
+    "mcp.salesforce"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 258,
+   "page": "/mcp/zapier",
+   "type": "mcp",
+   "record": "seo/pages/mcp/zapier.json",
+   "cluster": "mcp",
+   "search": "zapier mcp",
+   "volume": 2400,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "zapier mcp server 320/8"
+   ],
+   "must_have": "tasks each call uses is the thing that decides it: state the count from zapier's docs. the address people get is per server or shared: use the docs",
+   "facts": [
+    "mcp.zapier"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 259,
+   "page": "/mcp/linkedin",
+   "type": "mcp",
+   "record": "seo/pages/mcp/linkedin.json",
+   "cluster": "mcp",
+   "search": "linkedin mcp",
+   "volume": 1900,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "linkedin mcp server 590/8"
+   ],
+   "must_have": "no official server that the sources show. the community one signs in as you in a browser and linkedin's own help page on automated tools forbids that kind of tool: the risk to the account comes before the setup. never help anyone get round limits or detection",
+   "facts": [
+    "mcp.linkedin"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 260,
+   "page": "/mcp/grafana",
+   "type": "mcp",
+   "record": "seo/pages/mcp/grafana.json",
+   "cluster": "mcp",
+   "search": "grafana mcp",
+   "volume": 1900,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "grafana mcp server 590/7"
+   ],
+   "must_have": "the cloud hosted server and the local one for self-hosted grafana. --disable-write, rbac, service account token",
+   "facts": [
+    "mcp.grafana"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 261,
+   "page": "/mcp/splunk",
+   "type": "mcp",
+   "record": "seo/pages/mcp/splunk.json",
+   "cluster": "mcp",
+   "search": "splunk mcp",
+   "volume": 880,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "splunk mcp server 720/7"
+   ],
+   "must_have": "an app from splunkbase on your own instance, encrypted token, roles and capabilities, the address pattern",
+   "facts": [
+    "mcp.splunk"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 262,
+   "page": "/mcp/filesystem",
+   "type": "mcp",
+   "record": "seo/pages/mcp/filesystem.json",
+   "cluster": "mcp",
+   "search": "filesystem mcp server",
+   "volume": 880,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "filesystem mcp 590/16"
+   ],
+   "must_have": "claude code, codex and cursor already read files, so this is mostly for claude desktop: say that early. pin the version, node version, windows paths, what allowed folders and roots mean",
+   "facts": [
+    "mcp.filesystem"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 263,
+   "page": "/mcp/stripe",
+   "type": "mcp",
+   "record": "seo/pages/mcp/stripe.json",
+   "cluster": "mcp",
+   "search": "stripe mcp",
+   "volume": 1300,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "stripe mcp server 260/6"
+   ],
+   "must_have": "money moves here: refunds and invoices. restricted keys, test mode or sandbox first, admins",
+   "facts": [
+    "mcp.stripe"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 264,
+   "page": "/mcp/power-bi",
+   "type": "mcp",
+   "record": "seo/pages/mcp/power-bi.json",
+   "cluster": "mcp",
+   "search": "power bi mcp",
+   "volume": 590,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "power bi mcp server 480/15"
+   ],
+   "must_have": "two servers: the remote one that asks questions of a semantic model, the local modeling one that changes models. which fits which app, tenant setting",
+   "facts": [
+    "mcp.power-bi"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 265,
+   "page": "/mcp/servicenow",
+   "type": "mcp",
+   "record": "seo/pages/mcp/servicenow.json",
+   "cluster": "mcp",
+   "search": "servicenow mcp",
+   "volume": 880,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "servicenow mcp server 590/21"
+   ],
+   "must_have": "mcp server console: release needed, roles, the address pattern on your own instance, oauth client, licence or assists. an admin does this",
+   "facts": [
+    "mcp.servicenow"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 266,
+   "page": "/mcp/postgres",
+   "type": "mcp",
+   "record": "seo/pages/mcp/postgres.json",
+   "cluster": "mcp",
+   "search": "postgres mcp",
+   "volume": 1000,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "postgres mcp server 480/18"
+   ],
+   "must_have": "the original reference server is archived with a known hole: say so. pick a maintained one, show read-only done in the database with a read-only role, not only in the server. a short sql block to create that role is useful (standard postgres, cite postgresql.org docs)",
+   "facts": [
+    "mcp.postgres"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 267,
+   "page": "/mcp/google-drive",
+   "type": "mcp",
+   "record": "seo/pages/mcp/google-drive.json",
+   "cluster": "mcp",
+   "search": "google drive mcp",
+   "volume": 1300,
+   "difficulty": 47,
+   "ready": true,
+   "also": [
+    "google drive mcp server 320/59"
+   ],
+   "must_have": "google's own drive server. must not repeat /mcp/gmail: center it on files, sharing rights, which file types it reads",
+   "facts": [
+    "mcp.google-drive"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 268,
+   "page": "/mcp/azure-devops",
+   "type": "mcp",
+   "record": "seo/pages/mcp/azure-devops.json",
+   "cluster": "mcp",
+   "search": "azure devops mcp",
+   "volume": 1300,
+   "difficulty": 31,
+   "ready": true,
+   "also": [
+    "azure devops mcp server 320/17"
+   ],
+   "must_have": "remote server with organisation in the address, which clients entra id lets in today, the local npx server for the rest. pick as main connect the one that works for most of these apps today by the sources",
+   "facts": [
+    "mcp.azure-devops"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 269,
+   "page": "/mcp/gong",
+   "type": "mcp",
+   "record": "seo/pages/mcp/gong.json",
+   "cluster": "mcp",
+   "search": "gong mcp",
+   "volume": 1000,
+   "difficulty": 10,
+   "ready": true,
+   "also": [
+    "gong mcp server 390/20"
+   ],
+   "must_have": "the direction confuses people: gong as a server that other ai apps use, and gong using other servers. admin setup, credits",
+   "facts": [
+    "mcp.gong"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 270,
+   "page": "/guides/best-mcp-servers",
+   "type": "guide",
+   "record": "seo/pages/guide/best-mcp-servers.json",
+   "cluster": "mcp",
+   "search": "best mcp servers",
+   "volume": 720,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "best mcp server 720/1",
+    "mcp servers 60500/66",
+    "mcp server list 590/67"
+   ],
+   "must_have": "a choice, not a directory: the directory is /mcp and must be linked. title like 'Best MCP servers by job'. one table of 10 to 14 rows, one per job (look up library docs, fix a web page in a browser, read issues, answer from a design, look at errors, ask a database, search company notes, and so on): the server, who makes it, how you sign in, how to keep it to reading. link every server to its page /mcp/<id>. pick from FACTS only. say how they were chosen in a short section: made or run by the product's own maker where there is one, can be held to reading or to one project, says what it changes, works in claude, claude code, codex and cursor. say plainly that this comes from the makers' docs and repositories read on 29 december 2026, that we did not run them, and that we make an app that uses mcp servers (dusk bot), once. then: three to start with that need no account; which to leave until you know what they can change (payments, sign-in rules, production databases); how many to add at once and why (tool names take context); when the best server is none. community-made ones are named as such. cite facts by name: [^mcp.linear.read_only] cites, {{mcp.linear.sign_in}} prints a value. 700 to 1000 words. do not copy the wording of the pages.",
+   "facts": [],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 271,
+   "page": "/mcp/sentry",
+   "type": "mcp",
+   "record": "seo/pages/mcp/sentry.json",
+   "cluster": "mcp",
+   "search": "sentry mcp",
+   "volume": 1600,
+   "difficulty": 19,
+   "ready": true,
+   "also": [
+    "sentry mcp server 320/21"
+   ],
+   "must_have": "org and project in the address path, seer costs, stdio for self-hosted",
+   "facts": [
+    "mcp.sentry"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 272,
+   "page": "/mcp/home-assistant",
+   "type": "mcp",
+   "record": "seo/pages/mcp/home-assistant.json",
+   "cluster": "mcp",
+   "search": "home assistant mcp",
+   "volume": 1300,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "home assistant mcp server 480/16"
+   ],
+   "must_have": "the built-in integration at /api/mcp and the community ha-mcp. only exposed entities. your address is your own, so claude on the web needs it reachable from the internet: say the risk",
+   "facts": [
+    "mcp.home-assistant"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 273,
+   "page": "/mcp/gmail",
+   "type": "mcp",
+   "record": "seo/pages/mcp/gmail.json",
+   "cluster": "mcp",
+   "search": "gmail mcp",
+   "volume": 1600,
+   "difficulty": 21,
+   "ready": true,
+   "also": [
+    "gmail mcp server 590/21"
+   ],
+   "must_have": "google's own gmail server: whether it can send, preview or not, the google cloud project and oauth client it needs. claude's own gmail connector is the plain route: verify",
+   "facts": [
+    "mcp.gmail"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 274,
+   "page": "/mcp/zendesk",
+   "type": "mcp",
+   "record": "seo/pages/mcp/zendesk.json",
+   "cluster": "mcp",
+   "search": "zendesk mcp",
+   "volume": 880,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "zendesk mcp server 390/1"
+   ],
+   "must_have": "zendesk's own server is in an early access program by the sources: who can get in, and what to use meanwhile",
+   "facts": [
+    "mcp.zendesk"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 275,
+   "page": "/mcp/tableau",
+   "type": "mcp",
+   "record": "seo/pages/mcp/tableau.json",
+   "cluster": "mcp",
+   "search": "tableau mcp",
+   "volume": 1300,
+   "difficulty": 20,
+   "ready": true,
+   "also": [
+    "tableau mcp server 390/17"
+   ],
+   "must_have": "personal access token, cloud and server versions, the hosted one if the docs show one",
+   "facts": [
+    "mcp.tableau"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 276,
+   "page": "/mcp/databricks",
+   "type": "mcp",
+   "record": "seo/pages/mcp/databricks.json",
+   "cluster": "mcp",
+   "search": "databricks mcp",
+   "volume": 1000,
+   "difficulty": 13,
+   "ready": true,
+   "also": [
+    "databricks mcp server 480/14"
+   ],
+   "must_have": "managed servers: addresses per service (genie, sql, unity catalog functions, vector search). which ones write. billing",
+   "facts": [
+    "mcp.databricks"
+   ],
+   "reviewed": "2026-12-29",
+   "written": true
+  },
+  {
+   "order": 150,
+   "page": "/guides/claude-code-websites",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-websites.json",
+   "cluster": "claude code help",
+   "search": "claude code websites",
+   "volume": 2900,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "build a website with claude code",
+    "claude code web design",
+    "claude code website examples"
+   ],
+   "must_have": "the searcher wants to make a site with claude code, often not a developer.",
+   "facts": [
+    "commands.claude-code-websites"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 151,
+   "page": "/guides/claude-code-plan-mode",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-plan-mode.json",
+   "cluster": "claude code help",
+   "search": "claude code plan mode",
+   "volume": 2400,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "claude code /plan",
+    "claude plan mode",
+    "how to use plan mode in claude code"
+   ],
+   "must_have": "how to enter and leave (shift+tab, /plan, the flag, the setting, vs code and desktop), what plan mode really stops and what it still lets run, every choice on the approval screen and what mode each leaves you in, how to edit the plan before approving, where the plan is saved, which model plans (opusplan), when it is a waste.",
+   "facts": [
+    "commands.claude-code-plan-mode"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 152,
+   "page": "/guides/claude-code-best-practices",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-best-practices.json",
+   "cluster": "claude code help",
+   "search": "claude code best practices",
+   "volume": 1900,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "claude code tips",
+    "how to use claude code effectively",
+    "claude code workflow"
+   ],
+   "must_have": "not a list of 40 tips.",
+   "facts": [
+    "commands.claude-code-best-practices"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 153,
+   "page": "/guides/claude-code-superpowers",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-superpowers.json",
+   "cluster": "claude code help",
+   "search": "claude code superpowers",
+   "volume": 1900,
+   "difficulty": 17,
+   "ready": true,
+   "also": [
+    "superpowers plugin claude code",
+    "obra superpowers",
+    "superpowers claude code install"
+   ],
+   "must_have": "what superpowers is (third-party plugin, name who makes it, not anthropic's), the install command from the maker's readme and from the official marketplace, the stages it takes a job through, what it changes about an ordinary request, when it is too much (small fixes; extra tokens and questions), how to run one skill by hand, how to turn it off or remove it, its licence.",
+   "facts": [
+    "commands.claude-code-superpowers"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 154,
+   "page": "/guides/claude-code-btw",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-btw.json",
+   "cluster": "claude code help",
+   "search": "claude code /btw",
+   "volume": 480,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "claude code /btw",
+    "/btw command",
+    "claude code side question"
+   ],
+   "must_have": "what /btw does (a side question that never enters the conversation), when to use it, what it cannot do (tools, follow-up), how to close, scroll or keep the answer, whether it costs tokens and why it is cheap, how it differs from a queued message, /fork and a subagent in one table.",
+   "facts": [
+    "commands.claude-code-btw"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 155,
+   "page": "/guides/claude-code-output-styles",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-output-styles.json",
+   "cluster": "claude code help",
+   "search": "claude code output styles",
+   "volume": 320,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "claude code output style",
+    "claude code explanatory mode",
+    "claude code learning mode",
+    "make claude code less verbose"
+   ],
+   "must_have": "what a style changes and what it does not, the built-in ones in a table, how to switch now (say if the old command is gone), a copyable custom style file with every field in the docs, where it goes, when a line in claude.md or a skill is better, the catch about coding instructions, when the change takes effect.",
+   "facts": [
+    "commands.claude-code-output-styles"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 156,
+   "page": "/guides/claude-code-prompt-is-too-long",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-prompt-is-too-long.json",
+   "cluster": "claude code help",
+   "search": "claude code prompt is too long",
+   "volume": 320,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "prompt is too long claude code",
+    "claude code context limit reached",
+    "claude code conversation too long"
+   ],
+   "must_have": "the exact message and what it means, the fastest way out without losing the work, in order, with commands; what to do when /compact itself fails; causes that come back (huge file or log, too many mcp tools, big claude.md, images or pdfs); the related messages that need another fix (request too large, output token maximum, usage limit) in a table so people land on the right one; how to stop it happening.",
+   "facts": [
+    "commands.claude-code-prompt-is-too-long"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 157,
+   "page": "/guides/claude-code-buddy",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-buddy.json",
+   "cluster": "claude code help",
+   "search": "claude code buddy",
+   "volume": 1600,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "claude code /buddy",
+    "claude buddy",
+    "claude code pet",
+    "claude code buddy not working"
+   ],
+   "must_have": "what /buddy is right now (it is open from 15 december to 3 january utc), who can get one, how to hatch, pet, hide and bring it back, why the command is missing, what it sends to anthropic, what happens after 3 january.",
+   "facts": [
+    "commands.claude-code-buddy"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 158,
+   "page": "/guides/claude-code-change-model",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-change-model.json",
+   "cluster": "claude code help",
+   "search": "claude code change model",
+   "volume": 720,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "how to change model in claude code",
+    "claude code model",
+    "claude code /model",
+    "switch to opus in claude code"
+   ],
+   "must_have": "the four places to set a model, from this chat to always: /model, --model, the setting, the environment variable, and which wins.",
+   "facts": [
+    "commands.claude-code-change-model"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 159,
+   "page": "/guides/claude-code-fast-mode",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-fast-mode.json",
+   "cluster": "claude code help",
+   "search": "claude code fast mode",
+   "volume": 720,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "claude code /fast",
+    "claude fast mode",
+    "claude code fast mode cost"
+   ],
+   "must_have": "what it is (same model, faster and dearer), the price per million tokens against standard from the docs, that it is billed as usage credits and not from the plan, how to turn on and off, which models and which providers, what happens at its rate limit, why turning it on late in a long chat costs more, for teams who must enable it.",
+   "facts": [
+    "commands.claude-code-fast-mode"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 160,
+   "page": "/guides/claude-code-fork",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-fork.json",
+   "cluster": "claude code help",
+   "search": "claude code fork",
+   "volume": 720,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude code /fork",
+    "claude code fork session",
+    "claude code branch conversation",
+    "--fork-session"
+   ],
+   "must_have": "/fork, /branch, /subtask and --fork-session are four different things and their meaning changed between versions.",
+   "facts": [
+    "commands.claude-code-fork"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 161,
+   "page": "/guides/claude-code-lsp",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-lsp.json",
+   "cluster": "claude code help",
+   "search": "claude code lsp",
+   "volume": 880,
+   "difficulty": 14,
+   "ready": true,
+   "also": [
+    "claude code language server",
+    "enable lsp in claude code",
+    "claude code code intelligence",
+    "typescript lsp claude code"
+   ],
+   "must_have": "what the lsp tool gives claude (jump to definition, find references, errors right after an edit), the two parts you need (the plugin and the language server program itself), a table of languages with plugin name and server install command as the docs give them, how to tell it works, cost in memory, when plain search is enough, fixes for the errors in the docs.",
+   "facts": [
+    "commands.claude-code-lsp"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 162,
+   "page": "/guides/claude-code-student-discount",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-student-discount.json",
+   "cluster": "claude code help",
+   "search": "claude code student discount",
+   "volume": 720,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "claude student discount",
+    "claude pro student discount",
+    "claude code for students",
+    "claude code free for students"
+   ],
+   "must_have": "the honest answer first: whether anthropic sells a student price for claude pro today, from its own pages.",
+   "facts": [
+    "commands.claude-code-student-discount"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 163,
+   "page": "/guides/claude-code-templates",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-templates.json",
+   "cluster": "claude code help",
+   "search": "claude code templates",
+   "volume": 880,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "aitmpl",
+    "claude code templates github",
+    "claude code project template",
+    "claude.md template"
+   ],
+   "must_have": "two things share the name: the third-party claude-code-templates project (aitmpl.com, davila7 on github) and a starter setup for your own project.",
+   "facts": [
+    "commands.claude-code-templates"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 164,
+   "page": "/guides/claude-code-vs-code",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-vs-code.json",
+   "cluster": "claude code help",
+   "search": "claude code vs code extension",
+   "volume": 1900,
+   "difficulty": 20,
+   "ready": true,
+   "also": [
+    "claude code in vs code",
+    "claude code vscode extension",
+    "claude code vs code extension not working",
+    "install claude code in vs code"
+   ],
+   "must_have": "install the right extension (publisher name, look-alikes), sign in, open it when the icon is missing, select code and ask, review a diff, extension vs the cli in the integrated terminal in a table (what only one has), sharing a conversation between them, the settings that matter, and fixes for the common failures.",
+   "facts": [
+    "commands.claude-code-vs-code"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 165,
+   "page": "/guides/claude-code-tasks",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-tasks.json",
+   "cluster": "claude code help",
+   "search": "claude code tasks",
+   "volume": 720,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "claude code /tasks",
+    "claude code task list",
+    "claude code todo list",
+    "claude code background tasks"
+   ],
+   "must_have": "the word means two things: the checklist claude keeps while it works, and /tasks, the list of background work.",
+   "facts": [
+    "commands.claude-code-tasks"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 166,
+   "page": "/guides/claude-code-agent-view",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-agent-view.json",
+   "cluster": "claude code help",
+   "search": "claude code agent view",
+   "volume": 590,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "claude agents command",
+    "claude code background agents",
+    "claude code agents dashboard"
+   ],
+   "must_have": "one screen for all background sessions: open it, start one, read states and icons, peek and reply, attach and detach, filter, stop against delete (delete can lose uncommitted work in a worktree: say it before the key), what runs when you close the terminal or the laptop sleeps, how it differs from subagents, agent teams and desktop's sidebar in a small table, how it uses up your limits.",
+   "facts": [
+    "commands.claude-code-agent-view"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 167,
+   "page": "/guides/claude-code-architecture",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-architecture.json",
+   "cluster": "claude code help",
+   "search": "claude code architecture",
+   "volume": 480,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "how claude code works",
+    "claude code internals",
+    "claude code agent loop"
+   ],
+   "must_have": "a map for someone who wants the picture: the pieces (the program on your machine, the model in the cloud, tools, context, permissions, sessions on disk, extensions) in a table with where each lives and what you can change; one request followed from enter to edit; what leaves your computer; what runs where in local, cloud and remote control; where files are on disk.",
+   "facts": [
+    "commands.claude-code-architecture"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 168,
+   "page": "/guides/claude-code-artifacts",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-artifacts.json",
+   "cluster": "claude code help",
+   "search": "claude code artifacts",
+   "volume": 590,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "claude code artifact",
+    "claude code publish artifact",
+    "claude artifacts in claude code"
+   ],
+   "must_have": "what an artifact made from claude code is (a page on claude.ai made from a session), how to ask for one, who can open it, how sharing works per plan, how to update, find and delete it, what it cannot do (no backend, limits), when to use a plain html file or a real deploy instead, how an admin or you turn it off.",
+   "facts": [
+    "commands.claude-code-artifacts"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 169,
+   "page": "/guides/claude-code-environment-variables",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-environment-variables.json",
+   "cluster": "claude code help",
+   "search": "claude code environment variables",
+   "volume": 590,
+   "difficulty": 12,
+   "ready": true,
+   "also": [
+    "claude code env vars",
+    "claude code environment variables list",
+    "claude code settings env",
+    "anthropic_api_key claude code"
+   ],
+   "must_have": "the dozen that people really need, in a table grouped by want (sign-in and bill, model, limits and timeouts, privacy, proxy, turning things off) with the exact name and an example value; how to set one for a single run, for a shell, or in settings.json env, on mac, linux and powershell; how to check what is set; the trap: ANTHROPIC_API_KEY makes you pay api rates instead of using the plan; never commit a key.",
+   "facts": [
+    "commands.claude-code-environment-variables"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 170,
+   "page": "/guides/claude-code-frontend-design-skill",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-frontend-design-skill.json",
+   "cluster": "claude code help",
+   "search": "claude code frontend design skill",
+   "volume": 590,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "frontend design skill",
+    "claude frontend design plugin",
+    "anthropic frontend-design skill"
+   ],
+   "must_have": "what the skill is (instructions by anthropic, not a design tool), install command from the marketplace, how to tell it loaded, a prompt that gives it something to work with (audience, one reference, real words, what to avoid), before and after of the brief not of a result, what it does not do, how to change it or make your own copy with your brand, licence.",
+   "facts": [
+    "commands.claude-code-frontend-design-skill"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 171,
+   "page": "/guides/claude-code-game-studios",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-game-studios.json",
+   "cluster": "claude code help",
+   "search": "claude code game studios",
+   "volume": 480,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude code game studio",
+    "donchitos claude code game studios",
+    "claude code game development"
+   ],
+   "must_have": "what the project is (a third-party template of agents, skills and hooks by donchitos), what a solo game maker gets, setup steps from its readme, which engines, first command, how much ceremony it adds, how to use a part of it, licence, last release, what to look at before running someone else's hooks.",
+   "facts": [
+    "commands.claude-code-game-studios"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 172,
+   "page": "/guides/claude-code-in-cursor",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-in-cursor.json",
+   "cluster": "claude code help",
+   "search": "claude code in cursor",
+   "volume": 720,
+   "difficulty": 12,
+   "ready": true,
+   "also": [
+    "how to use claude code in cursor",
+    "claude code cursor extension",
+    "cursor claude code setup"
+   ],
+   "must_have": "yes: install the claude code extension in cursor, or run the cli in its terminal.",
+   "facts": [
+    "commands.claude-code-in-cursor"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 173,
+   "page": "/guides/claude-code-insights",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-insights.json",
+   "cluster": "claude code help",
+   "search": "claude code insights",
+   "volume": 390,
+   "difficulty": 4,
+   "ready": true,
+   "also": [
+    "claude code /insights",
+    "claude insights command"
+   ],
+   "must_have": "what the report holds, how to run it, where the html file is saved, what it reads (sessions on this machine) and whether anything is sent to a model, how far back it can look given transcript clean-up, how to turn its advice into a rule or a skill, where it is not available, how to delete it.",
+   "facts": [
+    "commands.claude-code-insights"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 174,
+   "page": "/guides/claude-code-new-line",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-new-line.json",
+   "cluster": "claude code help",
+   "search": "claude code new line",
+   "volume": 390,
+   "difficulty": 2,
+   "ready": true,
+   "also": [
+    "claude code multiline",
+    "shift enter claude code",
+    "claude code line break",
+    "shift+enter not working claude code"
+   ],
+   "must_have": "the answer in one line: the key that works everywhere, then shift+enter by terminal in a table (works, needs /terminal-setup, needs a setting), option+enter on mac, tmux lines, vs code and desktop, how to swap enter and shift+enter, writing a long prompt in your editor.",
+   "facts": [
+    "commands.claude-code-new-line"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 175,
+   "page": "/guides/claude-code-notifications",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-notifications.json",
+   "cluster": "claude code help",
+   "search": "claude code notifications",
+   "volume": 390,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude code notification when done",
+    "claude code sound when finished",
+    "claude code notify hook"
+   ],
+   "must_have": "get told when claude is done or waiting: the built-in terminal notification and which terminals show it, the setting for a bell, a hook with a copyable command for mac, linux and windows, only-when-waiting against every-stop, phone push through remote control.",
+   "facts": [
+    "commands.claude-code-notifications"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 176,
+   "page": "/guides/claude-code-permissions",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-permissions.json",
+   "cluster": "claude code help",
+   "search": "claude code permissions",
+   "volume": 590,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "claude code allowed tools",
+    "claude code permission rules",
+    "claude code allow all commands",
+    "stop claude code asking for permission"
+   ],
+   "must_have": "how to stop the prompts that waste time and keep the ones that matter: allow, ask and deny rules, the order they are read, rule syntax with exact examples for bash, files, web and mcp, where to save them, a copyable starter block, how to see which rule fired, what a deny rule on Read does not stop.",
+   "facts": [
+    "commands.claude-code-permissions"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 177,
+   "page": "/guides/claude-code-simplify",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-simplify.json",
+   "cluster": "claude code help",
+   "search": "claude code simplify",
+   "volume": 390,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "claude code /simplify",
+    "claude simplify command",
+    "code simplifier claude code"
+   ],
+   "must_have": "what /simplify does today (four reviewers, applies the fixes, does not hunt bugs), how to point it at part of the change, how it differs from /code-review and from the code-simplifier plugin (table), what changed between versions, a safe order: commit, run, read the diff, run tests, how to undo, what it costs in tokens.",
+   "facts": [
+    "commands.claude-code-simplify"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 178,
+   "page": "/guides/claude-code-to-figma",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-to-figma.json",
+   "cluster": "claude code help",
+   "search": "claude code to figma",
+   "volume": 720,
+   "difficulty": 16,
+   "ready": true,
+   "also": [
+    "claude code figma",
+    "figma mcp claude code",
+    "figma to claude code",
+    "send claude code ui to figma"
+   ],
+   "must_have": "both directions: a running page from claude code into editable figma layers, and a figma frame into code.",
+   "facts": [
+    "commands.claude-code-to-figma"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 179,
+   "page": "/guides/claude-code-zed",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-zed.json",
+   "cluster": "claude code help",
+   "search": "claude code zed",
+   "volume": 480,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "claude code in zed",
+    "claude code acp",
+    "zed claude agent",
+    "agent client protocol claude code"
+   ],
+   "must_have": "two ways: zed's claude agent over acp, or the claude cli in zed's terminal.",
+   "facts": [
+    "commands.claude-code-zed"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 180,
+   "page": "/guides/best-mcp-servers-for-claude-code",
+   "type": "guide",
+   "record": "seo/pages/guide/best-mcp-servers-for-claude-code.json",
+   "cluster": "claude code help",
+   "search": "best mcp servers for claude code",
+   "volume": 320,
+   "difficulty": 5,
+   "ready": true,
+   "also": [
+    "best claude code mcp servers",
+    "claude code mcp list",
+    "top mcp servers claude code"
+   ],
+   "must_have": "a short list by job, not a ranking of forty: github, sentry, context7 docs, playwright browser, figma, a read-only database, linear or notion.",
+   "facts": [
+    "commands.best-mcp-servers-for-claude-code"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 181,
+   "page": "/guides/claude-code-advisor",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-advisor.json",
+   "cluster": "claude code help",
+   "search": "claude code advisor",
+   "volume": 390,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude code /advisor",
+    "claude advisor tool",
+    "claude code advisor deprecated"
+   ],
+   "must_have": "say first that it is deprecated and turns off starting january 2027, with the source.",
+   "facts": [
+    "commands.claude-code-advisor"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 182,
+   "page": "/guides/claude-code-conductor",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-conductor.json",
+   "cluster": "claude code help",
+   "search": "claude code conductor",
+   "volume": 390,
+   "difficulty": 7,
+   "ready": true,
+   "also": [
+    "conductor claude code",
+    "conductor.build",
+    "conductor mac app claude code"
+   ],
+   "must_have": "conductor is a third-party app (name the maker) that runs several claude code and codex sessions side by side, each in its own copy of the repo.",
+   "facts": [
+    "commands.claude-code-conductor"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 183,
+   "page": "/guides/claude-code-for-product-managers",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-for-product-managers.json",
+   "cluster": "claude code help",
+   "search": "claude code for product managers",
+   "volume": 390,
+   "difficulty": 11,
+   "ready": true,
+   "also": [
+    "claude code product manager",
+    "claude code for pms"
+   ],
+   "must_have": "what a product manager can do with it that chat cannot: ask how a feature really works in the repo, turn a folder of interviews into themes with quotes and file names, draft a spec against the code, build a throwaway prototype, read analytics exports.",
+   "facts": [
+    "commands.claude-code-for-product-managers"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 184,
+   "page": "/guides/claude-code-for-video-editing",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-for-video-editing.json",
+   "cluster": "claude code help",
+   "search": "claude code for video editing",
+   "volume": 390,
+   "difficulty": 10,
+   "ready": true,
+   "also": [
+    "claude code video editing",
+    "claude code edit videos",
+    "claude code ffmpeg",
+    "claude code remotion"
+   ],
+   "must_have": "what works: claude code runs tools such as ffmpeg and remotion on your files, it does not watch the video by itself.",
+   "facts": [
+    "commands.claude-code-for-video-editing"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 185,
+   "page": "/guides/claude-code-ios-app",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-ios-app.json",
+   "cluster": "claude code help",
+   "search": "claude code ios app development",
+   "volume": 320,
+   "difficulty": 8,
+   "ready": true,
+   "also": [
+    "build ios app with claude code",
+    "claude code xcode",
+    "claude code swift",
+    "claude code ios simulator"
+   ],
+   "must_have": "what you need (a mac, xcode, a claude plan, an apple developer account only to ship), two setups: claude desktop with the simulator pane, or the terminal with xcodebuild, plus claude inside xcode itself if apple or anthropic documents it.",
+   "facts": [
+    "commands.claude-code-ios-app"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 186,
+   "page": "/guides/claude-code-slow",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-slow.json",
+   "cluster": "claude code help",
+   "search": "claude code slow",
+   "volume": 390,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "why is claude code so slow",
+    "claude code running slow",
+    "claude code slow response",
+    "claude code stuck"
+   ],
+   "must_have": "find which kind of slow first: a table of what you see (long wait before the first word, slow typing or flicker, slow start, slow search, stuck on one command, slow only at some hours) with cause and first thing to try.",
+   "facts": [
+    "commands.claude-code-slow"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 187,
+   "page": "/guides/claude-code-ssh",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-ssh.json",
+   "cluster": "claude code help",
+   "search": "claude code ssh",
+   "volume": 320,
+   "difficulty": 6,
+   "ready": true,
+   "also": [
+    "claude code over ssh",
+    "claude code remote server",
+    "claude code ssh login",
+    "claude desktop ssh"
+   ],
+   "must_have": "two ways: run the cli on the server inside ssh, or let claude desktop open an ssh session.",
+   "facts": [
+    "commands.claude-code-ssh"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 188,
+   "page": "/guides/claude-code-teleport",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-teleport.json",
+   "cluster": "claude code help",
+   "search": "claude code teleport",
+   "volume": 320,
+   "difficulty": 15,
+   "ready": true,
+   "also": [
+    "claude --teleport",
+    "claude code /teleport",
+    "claude code web to terminal",
+    "claude --cloud"
+   ],
+   "must_have": "move a cloud session into your terminal: what must be true first (same repo, clean git, branch pushed, same account), the three ways to start it, what comes along and what stays, the other direction, what each error means, how it differs from remote control and --resume in a table.",
+   "facts": [
+    "commands.claude-code-teleport"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 189,
+   "page": "/guides/claude-code-tui",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-tui.json",
+   "cluster": "claude code help",
+   "search": "claude code tui",
+   "volume": 320,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude code /tui",
+    "claude code fullscreen",
+    "claude code flickering",
+    "claude code no flicker"
+   ],
+   "must_have": "what the fullscreen screen is against the classic one, how to switch and go back, what changes for scroll, search, copy and mouse, which terminals have trouble, tmux, the environment variable and the setting, how to read or save the conversation outside it.",
+   "facts": [
+    "commands.claude-code-tui"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 190,
+   "page": "/guides/claude-code-ultrareview",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-ultrareview.json",
+   "cluster": "claude code help",
+   "search": "claude code ultrareview",
+   "volume": 320,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "claude code /ultrareview",
+    "ultrareview cost",
+    "claude code review ultra"
+   ],
+   "must_have": "how to run it now (the command name changed), what it does that a local review does not, price and free runs from the docs, how long it takes, what is uploaded, who cannot use it, reviewing a pr, from ci, what to do while it runs, how to stop it.",
+   "facts": [
+    "commands.claude-code-ultrareview"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 191,
+   "page": "/guides/claude-code-ultrathink",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-ultrathink.json",
+   "cluster": "claude code help",
+   "search": "claude code ultrathink",
+   "volume": 390,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "ultrathink",
+    "does ultrathink still work",
+    "claude code think hard",
+    "claude code effort levels"
+   ],
+   "must_have": "what the word does today according to the docs, what \"think\", \"think hard\" and \"think harder\" do now, how it differs from the effort level and from ultracode, how to set effort for good, which models, what it costs, how to see the thinking.",
+   "facts": [
+    "commands.claude-code-ultrathink"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 192,
+   "page": "/vs/copilot-cli-vs-claude-code",
+   "type": "comparison",
+   "record": "seo/pages/comparison/copilot-cli-vs-claude-code.json",
+   "cluster": "claude code help",
+   "search": "copilot cli vs claude code",
+   "volume": 390,
+   "difficulty": 0,
+   "ready": true,
+   "also": [
+    "claude code vs copilot cli",
+    "github copilot cli vs claude code"
+   ],
+   "must_have": "terminal agent against terminal agent only: our live page /ai-plans/claude-code-vs-github-copilot is about which subscription to pay, so do not repeat it, link it.",
+   "facts": [
+    "commands.copilot-cli-vs-claude-code"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 193,
+   "page": "/vs/windsurf-vs-claude-code",
+   "type": "comparison",
+   "record": "seo/pages/comparison/windsurf-vs-claude-code.json",
+   "cluster": "claude code help",
+   "search": "windsurf vs claude code",
+   "volume": 390,
+   "difficulty": 9,
+   "ready": true,
+   "also": [
+    "claude code vs windsurf",
+    "windsurf or claude code"
+   ],
+   "must_have": "first settle what windsurf is today: owner, name, whether it is still sold under that name, from its own site.",
+   "facts": [
+    "commands.windsurf-vs-claude-code"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 194,
+   "page": "/guides/claude-code-gui",
+   "type": "guide",
+   "record": "seo/pages/guide/claude-code-gui.json",
+   "cluster": "claude code help",
+   "search": "claude code gui",
+   "volume": 880,
+   "difficulty": 18,
+   "ready": true,
+   "also": [
+    "claude code desktop app",
+    "gui for claude code",
+    "claude code ui",
+    "claude code web ui"
+   ],
+   "must_have": "yes, there is one.",
+   "facts": [
+    "commands.claude-code-gui"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
+  },
+  {
+   "order": 195,
+   "page": "/vs/grok-build-vs-claude-code",
+   "type": "comparison",
+   "record": "seo/pages/comparison/grok-build-vs-claude-code.json",
+   "cluster": "claude code help",
+   "search": "grok build vs claude code",
+   "volume": 320,
+   "difficulty": 1,
+   "ready": true,
+   "also": [
+    "grok build cli vs claude code",
+    "claude code vs grok build"
+   ],
+   "must_have": "grok build is xai's coding agent: what it is today, how you get it and on which plans, from xai's own docs.",
+   "facts": [
+    "commands.grok-build-vs-claude-code"
+   ],
+   "written": true,
+   "reviewed": "2026-12-29"
   }
  ],
- "written": 226
+ "written": 409
 }

@@ -29,6 +29,8 @@ image shortcuts are for local sessions. [2] where listed, previews need fullscre
 | warp [1] [11] | yes | none | blocked by default | CtrlV. on windows or wsl, AltV |
 | vs code terminal [1] [12] | needs terminal setup | none | supported since 1.91 | CtrlV. on windows or wsl, AltV |
 
+see also: [claude code in vs code](https://dusk.bot/guides/claude-code-vs-code)
+
 ## should i switch from iterm2 or kitty to ghostty for claude code?
 
 keep iterm2 if missed alerts are the only reason you're thinking of switching. open **settings**, then **profiles**, then **terminal**. turn on **notification center alerts**. under **filter alerts**, enable **send escape sequence-generated alerts**. [1] [7]
@@ -41,7 +43,7 @@ kitty already gives you shift+enter and desktop alerts. [1] ghostty distributes 
 
 press CtrlJ or type a backslash followed by Enter. both add a line in gnome terminal and jetbrains editors, where shift+enter can't do that. [1]
 
-in vs code, cursor and devin desktop, claude code's setup command adds shift+enter. it also turns off graphics acceleration in the terminal and changes mouse wheel sensitivity. [1] stick with CtrlJ to leave your editor settings alone.
+in vs code, cursor (now grok build) [21] and devin desktop, claude code's setup command adds shift+enter. it also turns off graphics acceleration in the terminal and changes mouse wheel sensitivity. [1] stick with CtrlJ to leave your editor settings alone.
 
 skip this command in iterm2. shift+enter already works there, and the command grants programs clipboard access after a restart. [1]
 
@@ -54,8 +56,6 @@ for vs code, cursor, devin desktop, zed or alacritty before 0.16, run this once 
 foot and alacritty 0.16 or later handle shift+enter without setup on claude code 2.1.269 or later. [1]
 
 need more room? ctrl+g edits your prompt in your text editor. [2] the [claude code cheat sheet](https://dusk.bot/guides/claude-code-cheat-sheet) covers editing and recovering drafts.
-
-see also: [claude code themes](https://dusk.bot/guides/claude-code-themes)
 
 ## why didn't claude code tell me it was done?
 
@@ -113,7 +113,7 @@ ghostty already treats option as alt on u.s. layouts. on other layouts, set `mac
 
 ### does a new terminal make claude code ask before every edit?
 
-no. from version 2.1.283, claude code starts interactive terminal sessions in auto mode by default when available. [21] background checks can let edits and commands run without asking. at an empty prompt, press ShiftTab until you see manual mode to approve most edits yourself. [21]
+no. from version 2.1.283, claude code starts interactive terminal sessions in auto mode by default when available. [22] background checks can let edits and commands run without asking. at an empty prompt, press ShiftTab until you see manual mode to approve most edits yourself. [22]
 
 ### does switching terminals turn off claude code diagnostics?
 
@@ -141,15 +141,16 @@ no. on a direct connection, claude code sends usage metrics to anthropic and thi
 18. [claude code keybindings for image paste on wsl](https://code.claude.com/docs/en/keybindings), checked 28 december 2026
 19. [anthropic on claude code usage metrics and error reports](https://code.claude.com/docs/en/data-usage), checked 28 december 2026
 20. [anthropic on dragging images into claude code and opening them in a viewer](https://code.claude.com/docs/en/common-workflows), checked 28 december 2026
-21. [claude code help: permission modes](https://code.claude.com/docs/en/permission-modes), checked 28 december 2026
+21. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
+22. [claude code help: permission modes](https://code.claude.com/docs/en/permission-modes), checked 28 december 2026
 
 ## read next
 
+- [**how do i use agent view in claude code?** one terminal for every background session.](https://dusk.bot/guides/claude-code-agent-view)
+- [**how do i get a claude code buddy?** one buddy per account. pick it in each app.](https://dusk.bot/guides/claude-code-buddy)
+- [**how do i change claude code themes?** pick a theme you can read.](https://dusk.bot/guides/claude-code-themes)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

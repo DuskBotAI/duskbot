@@ -31,7 +31,7 @@ check them, puts them out, and later judges whether each one worked. Nobody has 
    the best groups of searches first, up to 12 a day. For every change the build, the link and
    index checks and the seo tests run. A branch that touches anything but the seo files is never pushed. Each change is one commit. The branch is pushed and one pull request into `dev` kept up to date.
 9. **Deploy**, only when `DUSK_SEO_DEPLOY` is set, and never over a newer site: it is refused unless the build has every live address, a
-   changelog at least as new, and no page the live site has a newer version of. The changed pages are then read on the live site. If
+   changelog at least as new, and no page the live site has a newer version of (a status page dated by an incident is not newer). Before that look the newest app release's files are fetched and the pages built with them, as `deploy.sh` does; the loop never commits those files. The changed pages are then read on the live site. If
    one is wrong, the day is taken back and the site before it goes out again. IndexNow hears about it last.
 10. **Report.** Once a week, in plain words.
 

@@ -32,7 +32,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [customer support inbox](https://dusk.bot/use-cases/customer-support-inbox), [intercom](https://dusk.bot/integrations/intercom)
+see also: [customer support inbox](https://dusk.bot/use-cases/customer-support-inbox), [intercom](https://dusk.bot/integrations/intercom), [zendesk](https://dusk.bot/mcp/zendesk)
 
 ## connect Zendesk
 

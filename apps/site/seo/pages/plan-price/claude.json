@@ -25,7 +25,8 @@
     "/ai-plans/claude-limits",
     "/ai-plans/claude-pro-vs-max",
     "/ai-plans/claude-code",
-    "/guides/claude-cowork-pricing"
+    "/guides/claude-cowork-pricing",
+    "/guides/claude-free-plan"
   ],
   "art": {
     "label": "Claude",

@@ -134,7 +134,7 @@ no. perplexity applies its own search tools, instructions and limits when you ch
 17. [openai on invented quotes and references](https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth), checked 28 december 2026
 18. [perplexity on choosing a model and how it differs from the maker’s app](https://www.perplexity.ai/help-center/en/articles/10354919-what-advanced-ai-models-are-included-in-my-subscription), checked 28 december 2026
 19. [perplexity help: computer](https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer), checked 28 december 2026
-20. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
+20. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
 21. [perplexity help: data collection](https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity), checked 28 december 2026
 22. [chatgpt help: data controls](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt), checked 28 december 2026
 
@@ -143,8 +143,8 @@ no. perplexity applies its own search tools, instructions and limits when you ch
 - [**gemini notebook (formerly notebooklm) vs chatgpt** leave out the file with the answer.](https://dusk.bot/vs/notebooklm-vs-chatgpt)
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
+- [**what's the best ai tool for students?** pick a tool for the work due this week.](https://dusk.bot/guides/best-ai-for-students)
 - [**how accurate is chatgpt?** one wrong date can spoil a good answer.](https://dusk.bot/guides/how-accurate-is-chatgpt)
 - [**is perplexity free?** what you get before you pay for pro.](https://dusk.bot/guides/is-perplexity-free)
-- [**what is perplexity finance and is it free?** find the filing behind the number.](https://dusk.bot/guides/perplexity-finance)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

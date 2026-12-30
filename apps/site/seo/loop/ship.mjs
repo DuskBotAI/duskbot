@@ -11,7 +11,7 @@ const execute = promisify(execFile);
 export async function sh(cmd, args, { cwd = repoDir, minutes = 10, env = process.env } = {}) {
   try { return (await execute(cmd, args, { cwd, env, maxBuffer: 64 * 1024 * 1024, timeout: minutes * 60_000 })).stdout; } catch (err) {
     const said = `${err.stdout || ''}\n${err.stderr || err.message}`.trim().split('\n').slice(-12).join('\n');
-    throw Object.assign(new Error(`${cmd} ${args.slice(0, 3).join(' ')} failed: ${said}`), { stdout: String(err.stdout || ''), code: err.code });
+    throw Object.assign(new Error(`${cmd} ${args.slice(0, 3).join(' ')} failed: ${said}`), { stdout: String(err.stdout || ''), stderr: String(err.stderr || ''), code: err.code });
   }
 }
 export const gitIn = (cwd) => (...args) => sh('git', args, { cwd });
@@ -26,7 +26,7 @@ export class Undo {
 // ── merging main ──
 const BUILT = [/^apps\/site\/public\/landing\//, /^apps\/site\/art-src\/og6\/rendered\.json$/, /^apps\/site\/seo\/art\/(?:og6|rendered)\.json$/];
 const LEDGERS = [/^apps\/site\/seo\/(?:release|lastmod|planned|indexnow-sent)\.json$/, /^apps\/site\/seo\/loop\/ledger\.json$/];
-const FACTS = /^apps\/site\/seo\/facts\/(?:agents|products|models|commands-coding|commands-assistants|lists|plans)\.json$/;
+const FACTS = /^apps\/site\/seo\/facts\/(?:agents|products|models|commands-coding|commands-assistants|commands-claude|mcp|lists|plans)\.json$/;
 const RECORD = /^apps\/site\/seo\/pages\/[a-z-]+\/[a-z0-9-]+\.json$/;
 
 // one json file changed on both sides: each entry follows the side that changed it, and main wins when both did
@@ -110,6 +110,44 @@ export async function checkRecord(file) {
   }
 }
 
+// ── can a deploy start ──
+// deploy.sh begins with scripts/site-release-files.ts, which reads the app's own code, and a run's copy has no packages. so
+// that step is tried first: a package it lacks is fetched, only in the version the repo's package.json names, and a copy
+// that still cannot start deploys nothing, instead of failing halfway and taking the day's pages back
+export async function canDeploy({ repo = repoDir, run = sh } = {}) {
+  const wants = JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8')).dependencies || {}, own = path.join(repo, '.seo-packages'), got = new Set();
+  for (;;) try { return await run(process.execPath, ['scripts/site-release-files.ts', 'apps/site'], { cwd: repo }); } catch (err) {
+    const name = /Cannot find package '([^']+)'/.exec(`${err.stderr || ''}${err.message}`)?.[1], version = wants[name];
+    if (!name || got.has(name) || !/^\d+\.\d+\.\d+$/.test(version || '') || (!got.size && fs.existsSync(path.join(repo, 'node_modules')))) throw err;
+    got.add(name); fs.mkdirSync(own, { recursive: true });
+    if (!fs.existsSync(path.join(own, 'package.json'))) fs.writeFileSync(path.join(own, 'package.json'), '{"private":true}\n');
+    await run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', `${name}@${version}`], { cwd: own });
+    if (!fs.existsSync(path.join(repo, 'node_modules'))) fs.symlinkSync(path.join(own, 'node_modules'), path.join(repo, 'node_modules'), 'dir');
+  }
+}
+
+// the copy as deploy.sh would send it: the newest signed release's files, and the pages built from them. an app release writes
+// those files where it is published and not in main, so a build without this step is older than a site that is right
+export async function asDeployed({ repo = repoDir, run = sh } = {}) {
+  await canDeploy({ repo, run });
+  await run(process.execPath, ['build-pages.mjs', repo], { cwd: path.join(repo, 'apps', 'site') });
+}
+// what that step and a deploy wrote is the release's to commit, not the loop's: the copy goes back to its last commit, except
+// for the files named here
+export async function putBack({ repo = repoDir, keep = [] } = {}) {
+  const git = gitIn(repo), kept = keep.map((f) => path.join(repo, 'apps', 'site', f)).map((f) => [f, fs.readFileSync(f)]);
+  await git('restore', '--source=HEAD', '--staged', '--worktree', '--', 'apps/site'); await git('clean', '-fdq', '--', 'apps/site');
+  for (const [f, text] of kept) fs.writeFileSync(f, text);
+}
+
+// the commit a bad deploy goes back to: where the day began. a second run finishes what the first could not deploy, so it keeps
+// the first one's, until a deploy went well
+export async function settledAt({ state, git, today, now = false }) {
+  const head = (await git('rev-parse', 'HEAD')).trim(), was = state.read('settled.json', {});
+  const same = !now && was.day === today && await git('merge-base', '--is-ancestor', was.commit, 'HEAD').then(() => true, () => false);
+  const commit = same ? was.commit : head; state.write('settled.json', { day: today, commit }); return commit;
+}
+
 // ── never older than live ──
 const entries = (xml) => [...xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>(?:\s*<lastmod>([^<]+)<\/lastmod>)?/g)].map((m) => [new URL(m[1]).pathname.replace(/\/+$/, '') || '/', m[2] || '']);
 const locs = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
@@ -122,14 +160,29 @@ export function readBuild(root = path.join(siteDir, 'public', 'landing')) {
   return { pages, version: topVersion(JSON.parse(read('releases/changelog.json'))), moved: new Set([...Object.keys(JSON.parse(read('_redirects.json'))), ...JSON.parse(read('_gone.json'))]) };
 }
 const fetchText = async (url, fetchImpl) => { const r = await fetchImpl(url, { headers: { 'cache-control': 'no-cache' }, signal: AbortSignal.timeout(30_000) }); if (!r.ok) throw new Error(`${url} answered ${r.status}`); return r.text(); };
+// the day each status page was deployed with. sitemaps/built.json says it, which the server leaves alone. a site from before
+// that file: the page names its newest incident's day, and only a sitemap day later than that is the build's own. a page
+// that says neither keeps its live day, so doubt stops the build
+async function ownDays({ pages, filled, siteUrl, fetchImpl }) {
+  let own = {};
+  try { own = JSON.parse(await fetchText(`${siteUrl}/sitemaps/built.json?seo-loop=${Date.now()}`, fetchImpl)) || {}; } catch { /* not there yet */ }
+  await Promise.all([...filled].map(async (p) => {
+    if (/^\d{4}-\d\d-\d\d$/.test(own[p] || '')) return pages.set(p, own[p]);
+    const html = await fetchText(`${siteUrl}${p}?seo-loop=${Date.now()}`, fetchImpl).catch(() => ''), said = /"dateModified":"(\d{4}-\d\d-\d\d)/.exec(html)?.[1];
+    if (said && said >= pages.get(p)) pages.set(p, '');
+  }));
+}
 export async function readLive(siteUrl, fetchImpl = fetch) {
   // the waves are pages the server makes from data (catalog/); no build has them, so they say nothing about how new it is
   const maps = locs(await fetchText(`${siteUrl}/sitemap.xml`, fetchImpl)).filter((u) => !/\/sitemaps\/wave-\d+\.xml$/.test(u));
   if (!maps.length) throw new Error('the live sitemap lists nothing');
-  const pages = new Map((await Promise.all(maps.map((u) => fetchText(siteUrl + new URL(u).pathname, fetchImpl)))).flatMap(entries));
+  const parts = await Promise.all(maps.map(async (u) => [u, entries(await fetchText(siteUrl + new URL(u).pathname, fetchImpl))])), pages = new Map(parts.flatMap(([, list]) => list));
+  // the server writes the status pages (status/index.js) and dates them by their newest incident, so that day is not the build's
+  const filled = new Set(parts.filter(([u]) => /\/sitemaps\/status(?:-\d+)?\.xml$/.test(u)).flatMap(([, list]) => list.map(([p]) => p)).filter((p) => !p.startsWith('/tools/')));
+  await ownDays({ pages, filled, siteUrl, fetchImpl });
   const version = topVersion(JSON.parse(await fetchText(`${siteUrl}/releases/changelog.json`, fetchImpl)));
   if (!pages.size || !version) throw new Error('the live sitemap or changelog could not be read');
-  return { pages, version };
+  return { pages, version, filled };
 }
 // why this build may not replace what is live; an empty list means it may
 export function olderThanLive(build, live) {
@@ -143,6 +196,9 @@ export function olderThanLive(build, live) {
 }
 
 // ── live pages ──
+// about eight live pages to look at after a deploy, besides the changed ones. never one the server fills in: it is not the
+// build's word for word, and that would undo a good deploy
+export const sample = (live) => { const all = [...live.pages.keys()].filter((p) => !live.filled?.has(p)).sort(); return all.filter((_, i) => i % Math.ceil(all.length / 8) === 0); };
 export const fileOf = (at, root = path.join(siteDir, 'public', 'landing')) => path.join(root, at === '/' ? '' : at, 'index.html');
 // does the live site answer this address exactly as this build has it
 export async function isLive(at, siteUrl, { fetchImpl = fetch, to, root } = {}) {

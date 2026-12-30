@@ -45,7 +45,7 @@ open [grok.com](https://grok.com) and sign in with the account you use on your p
 
 already on x? select the **grok icon in the navigation bar**. [13] if you're looking for an alternative to another chat app, compare [grok with chatgpt](https://dusk.bot/vs/grok-vs-chatgpt).
 
-went the other way? if a tutorial asks for `GROQ_API_KEY`, open **API Keys** in the groq console. [3] for the available models, follow **Docs → Getting Started → Models**. [3] [3]
+went the other way? if a tutorial asks for `GROQ_API_KEY`, open **API Keys** in the groq console. [3] for the available models, follow **Docs → Getting Started → Models**. [3]
 
 ## can you run grok on groq?
 
@@ -136,12 +136,12 @@ groq recommends preview models for evaluation only. it can withdraw them at shor
 13. [where to open grok on x](https://help.x.com/en/using-x/about-grok), checked 29 december 2026
 14. [xai on hugging face](https://huggingface.co/xai-org), checked 28 december 2026
 15. [grok api server and authentication example](https://docs.grok.com/developers/model-capabilities/text/multi-agent.md), checked 29 december 2026
-16. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 29 december 2026
+16. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 30 december 2026
 17. [the x subscription, charges after the weekly allowance runs out](https://docs.grok.com/x-subscription/usage-limits.md), checked 29 december 2026
 18. [where to see grok usage on web and mobile](https://docs.grok.com/grok/faq.md), checked 29 december 2026
 19. [where grok lists automatic credit purchases](https://grok.com/product/grok/changelog), checked 29 december 2026
-20. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 29 december 2026
-21. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 29 december 2026
+20. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 30 december 2026
+21. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 30 december 2026
 
 ## read next
 

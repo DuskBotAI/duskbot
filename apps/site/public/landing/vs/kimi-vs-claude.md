@@ -39,7 +39,7 @@ kimi plus and claude pro both include a coding tool. [3] [4] the prices below ap
 | can you connect other apps? [20] [16] | yes, plugins such as canva, notion and wps | yes, connectors such as google drive, slack and linear |
 | where it can slip up [21] [22] | the agent can forget early details in long back-and-forth work | can show quotes that look real but are not grounded in fact |
 
-see also: [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode), [hermes vs opencode](https://dusk.bot/vs/hermes-agent-vs-opencode)
+see also: [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode), [codex vs opencode](https://dusk.bot/ai-plans/codex-vs-opencode)
 
 ## what does an hour of coding cost on each api?
 

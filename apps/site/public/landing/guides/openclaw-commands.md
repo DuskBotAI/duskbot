@@ -80,6 +80,8 @@ if the agent started a service with `background: true`, it keeps running after `
 
 stopping a reply leaves the goal active. it continues after the next turn that ends normally. send `/goal pause` to stop automatic turns. [22]
 
+see also: [claude code /buddy](https://dusk.bot/guides/claude-code-buddy)
+
 ## what's the difference between /new, /reset and /compact?
 
 **use `/compact` to keep working on the same job and `/new` to change topics.** use `/reset` when you want a fresh start in the current session. [23] [38]
@@ -166,8 +168,6 @@ in the default layout, `openclaw reset --scope full` and `openclaw uninstall` le
 
 the cli stays installed. [removing openclaw completely](https://dusk.bot/guides/uninstall-openclaw) takes a separate step for your installation method. [19]
 
-see also: [openclaw memory](https://dusk.bot/guides/openclaw-memory)
-
 ## questions
 
 ### why does openclaw answer my messages but ignore slash commands?
@@ -245,10 +245,10 @@ by default, the agent can run shell commands on the gateway computer without app
 ## read next
 
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
+- [**how does openclaw memory work?** a missing search result can still be on disk.](https://dusk.bot/guides/openclaw-memory)
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 - [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
 - [**should my team use lindy ai or openclaw?** what a month of friday reports costs.](https://dusk.bot/vs/lindy)
-- [**should i use openclaw or dusk bot?** a 9 am report can arrive at 8 pm.](https://dusk.bot/vs/openclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

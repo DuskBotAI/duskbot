@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/api-or-plan
 
 for a daily briefing alone, use the claude api. our example costs $3.06 for 30 briefings on sonnet versus $20 a month for claude pro. [1] [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/api-or-plan#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/ai-plans/api-or-plan#how-made)
 
 at 9 hours a month in our opus coding example, pro costs less if you stay within its limits. if you only need help coding, use claude code directly.
 
@@ -24,6 +24,8 @@ at 9 hours a month in our opus coding example, pro costs less if you stay within
 
 these examples assume claude reads most of the input from cache. the calculator rounds the monthly total only after it adds up the runs.
 
+see also: [openrouter pricing](https://dusk.bot/ai-plans/openrouter)
+
 ## how do i estimate my own monthly api bill?
 
 **use the token counts from one typical job.** in claude code, run `/usage` at the end of a session. under **session**, find **usage by model**. on pro, **estimated cost** shows what the session would cost at api rates. it doesn't mean you owe that amount. [3]
@@ -36,19 +38,19 @@ these examples assume claude reads most of the input from cache. the calculator 
 
 | model | one run | a month of runs | runs for $20 | runs for $100 | price read |
 | --- | --- | --- | --- | --- | --- |
-| claude fable 5.2 [1] | $0.38 | $11.52 | 52 | 260 | 28 dec 2026 |
-| claude opus 5.6 [1] | $0.20 | $6.12 | 98 | 490 | 28 dec 2026 |
-| claude sonnet 5.6 [1] | $0.10 | $3.06 | 196 | 980 | 28 dec 2026 |
-| claude haiku 5.5 [1] | $0.03 (long prompt rate) | $0.86 | 701 | 3,508 | 29 dec 2026 |
-| gpt-6.3 astra [14] | $0.41 | $12.24 | 49 | 245 | 29 dec 2026 |
-| gpt-6.2 sol [14] | $0.10 | $3.06 | 196 | 980 | 29 dec 2026 |
-| gpt-6 luna [14] | under a cent | $0.17 | 3,508 | 17,543 | 29 dec 2026 |
-| gemini carbon [15] | $0.20 | $6.12 | 98 | 490 | 29 dec 2026 |
-| gemini helium [15] | $0.08 | $2.29 | 261 | 1,307 | 29 dec 2026 |
-| grok 4.7 [16] | $0.14 | $4.14 | 144 | 724 | 29 dec 2026 |
-| kimi k3.1 pro [17] | $0.11 | $3.42 | 175 | 877 | 29 dec 2026 |
-| deepseek flash, off-peak [18] | under a cent | $0.20 | 3,003 | 15,015 | 29 dec 2026 |
-| deepseek v4 pro, off-peak [18] | $0.03 | $0.85 | 704 | 3,523 | 29 dec 2026 |
+| claude fable 5.2 [1] | $0.38 | $11.52 | 52 | 260 | 30 dec 2026 |
+| claude opus 5.6 [1] | $0.20 | $6.12 | 98 | 490 | 30 dec 2026 |
+| claude sonnet 5.6 [1] | $0.10 | $3.06 | 196 | 980 | 30 dec 2026 |
+| claude haiku 5.5 [1] | $0.03 (long prompt rate) | $0.86 | 701 | 3,508 | 30 dec 2026 |
+| gpt-6.3 astra [14] | $0.41 | $12.24 | 49 | 245 | 30 dec 2026 |
+| gpt-6.2 sol [14] | $0.10 | $3.06 | 196 | 980 | 30 dec 2026 |
+| gpt-6 luna [14] | under a cent | $0.17 | 3,508 | 17,543 | 30 dec 2026 |
+| gemini carbon [15] | $0.20 | $6.12 | 98 | 490 | 30 dec 2026 |
+| gemini helium [15] | $0.08 | $2.29 | 261 | 1,307 | 30 dec 2026 |
+| grok 4.7 [16] | $0.14 | $4.14 | 144 | 724 | 30 dec 2026 |
+| kimi k3.1 pro [17] | $0.11 | $3.42 | 175 | 877 | 30 dec 2026 |
+| deepseek flash, off-peak [18] | under a cent | $0.20 | 3,003 | 15,015 | 30 dec 2026 |
+| deepseek v4 pro, off-peak [18] | $0.03 | $0.85 | 704 | 3,523 | 30 dec 2026 |
 | gpt 5.5 | $0.30 | $9 | 66 | 333 | 23 sep 2026 |
 | gpt 5.4 mini | $0.04 | $1.35 | 444 | 2,222 | 23 sep 2026 |
 | claude haiku 4.5 | $0.06 | $1.71 | 350 | 1,754 | 23 sep 2026 |
@@ -74,7 +76,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 a coding agent can send the same files back to claude at each step. on sonnet, a cache read costs 5% of the usual input price. [1] set **percent of those from cache** to zero to see what repeated reading would cost without caching.
 
-see also: [qwen vs deepseek](https://dusk.bot/vs/qwen-vs-deepseek), [claude plan and api costs](https://dusk.bot/guides/claude-subscription-vs-api)
+see also: [claude plan and api costs](https://dusk.bot/guides/claude-subscription-vs-api)
 
 ## what if i already pay for claude pro?
 
@@ -120,32 +122,32 @@ current prices come from each vendor. older models at the bottom use our own pri
 
 ## sources
 
-1. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 28 december 2026
-2. [claude pricing](https://claude.com/pricing), checked 29 december 2026
-3. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 29 december 2026
-4. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
-5. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 29 december 2026
-6. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 29 december 2026
+1. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 30 december 2026
+2. [claude pricing](https://claude.com/pricing), checked 30 december 2026
+3. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 30 december 2026
+4. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 30 december 2026
+5. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 30 december 2026
+6. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 30 december 2026
 7. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 8. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-9. [claude help: monthly api credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans), checked 29 december 2026
-10. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
-11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
-12. [claude code docs: legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), checked 29 december 2026
-13. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
-14. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 29 december 2026
-15. [gemini api pricing](https://aistudio.google.com/docs/pricing.md), checked 29 december 2026
-16. [xai api pricing](https://docs.x.ai/developers/pricing), checked 29 december 2026
-17. [kimi api pricing](https://platform.kimi.ai/docs/pricing/chat-k3), checked 29 december 2026
-18. [deepseek api: models and pricing](https://api-docs.deepseek.com/quick_start/pricing), checked 29 december 2026
+9. [claude help: monthly api credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans), checked 30 december 2026
+10. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
+11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+12. [claude code docs: legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), checked 30 december 2026
+13. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 30 december 2026
+14. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 30 december 2026
+15. [gemini api pricing](https://aistudio.google.com/docs/pricing.md), checked 30 december 2026
+16. [xai api pricing](https://docs.x.ai/developers/pricing), checked 30 december 2026
+17. [kimi api pricing](https://platform.kimi.ai/docs/pricing/chat-k3), checked 30 december 2026
+18. [deepseek api: models and pricing](https://api-docs.deepseek.com/quick_start/pricing), checked 30 december 2026
 
 ## read next
 
 - [**how much does the deepseek api cost?** sunday evening can cost double in new york.](https://dusk.bot/ai-plans/deepseek)
-- [**how much does openrouter cost?** each standard card top-up has a minimum fee.](https://dusk.bot/ai-plans/openrouter)
 - [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**how much does kimi cost?** even on a yearly plan, credits reset monthly.](https://dusk.bot/ai-plans/kimi)
+- [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

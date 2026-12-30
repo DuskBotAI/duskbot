@@ -26,7 +26,7 @@ the plugin adds skills and agents to claude code. omc's setup wizard also writes
 | licence [4] | omc's code uses the mit licence | keep the copyright and permission notices if you distribute copies. some bundled libraries have separate terms |
 | removal [1] [8] | choose disable or uninstall under **installed** in claude code's plugin panel. [22] | restore your instructions separately. save any plans and skills you want from `.omc/` |
 
-see also: [claude code plugins](https://dusk.bot/guides/claude-code-plugins), [hermes plugins](https://dusk.bot/guides/hermes-agent-plugins)
+see also: [codex in claude code](https://dusk.bot/guides/codex-plugin-for-claude-code), [claude for small business](https://dusk.bot/guides/claude-for-small-business)
 
 ## what can claude code do without omc?
 
@@ -156,11 +156,11 @@ yes. names and descriptions for skills and agents take up space in claude's cont
 
 ## read next
 
+- [**how do i use the frontend design skill in claude code?** give claude a reason to pick that layout.](https://dusk.bot/guides/claude-code-frontend-design-skill)
+- [**how do i enable lsp in claude code?** find the code behind the name.](https://dusk.bot/guides/claude-code-lsp)
+- [**how to install and remove claude code plugins** read the script before you install.](https://dusk.bot/guides/claude-code-plugins)
+- [**should i use superpowers in claude code?** what happens after you approve the plan.](https://dusk.bot/guides/claude-code-superpowers)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
-- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

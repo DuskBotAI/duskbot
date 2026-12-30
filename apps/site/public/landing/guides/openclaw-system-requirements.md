@@ -112,13 +112,13 @@ look for `aarch64` from the first command. if you installed a 32-bit system, swi
 
 **yes, the default npm install skips the build.** [5]
 
-a git install needs more than 4 gb of memory and `pnpm` to build from source. [36] [36]
+a git install needs more than 4 gb of memory and `pnpm` to build from source. [36]
 
 building a docker image from source needs at least 6 gb of ram. if the build runs out of memory with exit code `137`, use the official prebuilt image. [41] [18]
 
 for a fresh [docker setup](https://dusk.bot/guides/openclaw-docker), you need git, docker desktop or docker engine, and docker compose v2. on a vps or public host, review docker's `DOCKER-USER` firewall chain first. [6]
 
-get the setup files and run these commands in the same shell. [42] [42]
+get the setup files and run these commands in the same shell. [42]
 
 ```
 git clone --depth 1 --branch main https://github.com/openclaw/openclaw.git
@@ -214,7 +214,7 @@ run `openclaw telemetry show` to preview the request locally. the preview exclud
 25. [openclaw: local models](https://docs.openclaw.ai/gateway/local-models.md), checked 29 december 2026
 26. [openclaw: node compatibility](https://docs.openclaw.ai/install/node-compatibility.md), checked 29 december 2026
 27. [openclaw: gateway architecture](https://docs.openclaw.ai/concepts/architecture.md), checked 28 december 2026
-28. [openclaw docs: api usage and costs](https://docs.openclaw.ai/reference/api-usage-costs), checked 29 december 2026
+28. [openclaw docs: api usage and costs](https://docs.openclaw.ai/reference/api-usage-costs), checked 30 december 2026
 29. [openclaw: gateway status](https://docs.openclaw.ai/cli/gateway/query.md), checked 29 december 2026
 30. [openclaw: gateway resource profiles](https://docs.openclaw.ai/gateway/config-gateway.md), checked 29 december 2026
 31. [openclaw: cli reference](https://docs.openclaw.ai/gateway/troubleshooting.md), checked 28 december 2026

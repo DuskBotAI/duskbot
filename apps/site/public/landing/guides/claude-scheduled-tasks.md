@@ -41,8 +41,6 @@ on 6 october 2026, anthropic removed **only on your computer** for new cowork ta
 
 look for the mismatch you already know about. if claude says the dates agree, open both links to see which versions it compared.
 
-see also: [claude chat vs cowork](https://dusk.bot/vs/claude-chat-vs-cowork)
-
 ## why aren’t my claude cowork scheduled tasks working?
 
 **open scheduled to see whether the task started.** compare the last run with the next one due. [1]
@@ -53,6 +51,8 @@ see also: [claude chat vs cowork](https://dusk.bot/vs/claude-chat-vs-cowork)
 - **missing web page.** in manual approval mode, include the exact address. claude can also follow links it finds through a search or a page it already fetched. [8]
 
 edit the task on the web or desktop. pause it if you need time to investigate. deleting it can remove past results too. [8]
+
+see also: [claude dispatch](https://dusk.bot/guides/claude-dispatch)
 
 ## how do i schedule a code review in claude code?
 
@@ -136,8 +136,8 @@ no. claude cowork excludes accounts linked through personal finance from schedul
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**a claude cowork alternative when you want more ai choices** platform support is no longer the whole story.](https://dusk.bot/alternatives/claude-cowork)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**what are the best claude skills to install?** four of these are already in claude.](https://dusk.bot/guides/best-claude-skills)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
-- [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
+- [**do i need claude design or a claude design skill?** a canvas to edit or rules to reuse.](https://dusk.bot/guides/claude-design-skill)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

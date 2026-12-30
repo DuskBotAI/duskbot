@@ -103,6 +103,8 @@ the lower setting makes each post through the linkedin connection wait for your 
 - **watch your feed or alert you to every comment.** the linkedin connection has no feed reader, comment list or event triggers. schedule a review of specific posts instead.
 - **run locally while your computer sleeps or dusk bot is closed.** a routine less than 12 hours late runs once when you return. dusk bot skips older runs. dusk cloud wakes up for the schedule even with your computer off. [2]
 
+see also: [linkedin](https://dusk.bot/mcp/linkedin)
+
 ## why can i post on linkedin but not see company page views?
 
 **linkedin gives personal profiles and company pages different permissions.** as of 28 december 2026, [composio's default sign-in](https://docs.composio.dev/toolkits/linkedin#scopes) requests permission to post as you. it doesn't request access to page statistics.

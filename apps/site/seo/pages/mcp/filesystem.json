@@ -1,0 +1,313 @@
+{
+  "path": "/mcp/filesystem",
+  "type": "mcp",
+  "server": "filesystem",
+  "part": "home",
+  "title": "Filesystem MCP server for Claude Desktop in read-only mode",
+  "nav": "filesystem",
+  "h1": "how to set up the filesystem mcp server",
+  "description": "Connect the Filesystem MCP server to Claude Desktop on Mac or Windows. Pin version 2.6.0 and confirm it sees one folder without reading a file.",
+  "keyword": "filesystem mcp server",
+  "keywords": [
+    "filesystem mcp",
+    "filesystem mcp server claude desktop",
+    "filesystem mcp server windows",
+    "filesystem mcp read only",
+    "filesystem mcp allowed directories",
+    "filesystem mcp server claude code",
+    "filesystem mcp cursor",
+    "filesystem mcp codex"
+  ],
+  "tags": [
+    "mcp",
+    "filesystem",
+    "local files",
+    "claude desktop"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/claude-desktop-mcp-servers",
+    "/guides/claude-code-mcp-servers",
+    "/mcp/obsidian",
+    "/glossary/prompt-injection"
+  ],
+  "art": {
+    "label": "Filesystem",
+    "props": [
+      "p-folder",
+      "p-shield"
+    ],
+    "bubble": "only this folder"
+  },
+  "og_line": "share one folder without allowing edits.",
+  "answer": "the mcp project’s filesystem reference server allows overwrites by default and asks before permanently deleting files.[^1] use `{{mcp.filesystem.command}}` for read-only access without a separate sign-in.[^mcp.filesystem.sign_in][^mcp.filesystem.read_only]\n\nit’s most useful in claude desktop. claude code already reads project files.[^4] so do codex and grok build (formerly cursor).[^5][^6] the command needs node.js 24 or later.[^mcp.filesystem.needs]",
+  "before": "run `node --version` in a terminal. if you need an update, install node.js 24 or newer.[^2]\n\ncreate `mcp-share` inside your home folder. add one empty subfolder with a name you keep out of chat. leave everything else out for now. never share a folder that untrusted users or programs can write to.[^1]\n\nkeep both flags. `--read-only` removes write and delete tools. `--confine-roots` stops older clients from expanding access.[^1]\n\n`-y` approves the package installation. the command pins version `{{mcp.filesystem.version}}` but its dependencies can still change.[^2][^3]\n\non windows, put `cmd /c` before `npx` when entering a launch command.[^mcp.filesystem.windows]",
+  "after": "in claude desktop, click **+** → **Connectors** → **Manage connectors** and open **filesystem**.[^2] look for `list_allowed_directories` in its tools. if you see `write_file` in read-only mode, pause before sharing files.[^1]",
+  "apps": {
+    "unlisted": true,
+    "notes": {
+      "claude-code": "by default, filesystem loads only in the project where you run the command. for every project, add `--scope user` before `filesystem`.[^18]\n\n`claude mcp add --scope user filesystem -- npx -y @modelcontextprotocol/server-filesystem@2.6.0 --read-only --confine-roots ~/mcp-share`\n\nyour `Read` and `Edit` permission rules don't cover files this server opens itself. keep sensitive files outside its allowed folders.[^10]",
+      "codex": "if codex already knows the tool list, it may wait until your first filesystem request to start the server.[^11]",
+      "cursor": "for one project, use `.cursor/mcp.json` and replace the folder argument with `${workspaceFolder}/mcp-share` after creating that folder in your project. the global file applies across projects.[^12]"
+    },
+    "steps": {
+      "claude": [
+        {
+          "text": "if you have the older settings layout in [claude desktop](/guides/claude-desktop-mcp-servers), open the **Claude** menu (on macos, in the top menu bar) and choose **Settings** → **Developer** → **Edit Config**.[^2][^7]"
+        },
+        {
+          "text": "otherwise, open or create the config file for your system.[^2]\n\n- macos `~/Library/Application Support/Claude/claude_desktop_config.json`\n- windows `%APPDATA%\\Claude\\claude_desktop_config.json`\n- linux `~/.config/Claude/claude_desktop_config.json`"
+        },
+        {
+          "text": "choose your system below. if `claude_desktop_config.json` already has an `mcpServers` object, add only the `filesystem` entry inside it.[^2]"
+        },
+        {
+          "label": "macos or linux",
+          "code": "{\n  \"mcpServers\": {\n    \"filesystem\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"@modelcontextprotocol/server-filesystem@2.6.0\",\n        \"--read-only\",\n        \"--confine-roots\",\n        \"~/mcp-share\"\n      ]\n    }\n  }\n}"
+        },
+        {
+          "label": "windows",
+          "code": "{\n  \"mcpServers\": {\n    \"filesystem\": {\n      \"command\": \"cmd\",\n      \"args\": [\n        \"/c\",\n        \"npx\",\n        \"-y\",\n        \"@modelcontextprotocol/server-filesystem@2.6.0\",\n        \"--read-only\",\n        \"--confine-roots\",\n        \"~\\\\mcp-share\"\n      ]\n    }\n  }\n}"
+        },
+        {
+          "text": "`~` means your home folder.[^8] for a full windows path, write `\"C:\\\\Users\\\\alex\\\\mcp-share\"` in json and replace `alex` with your username.[^2]"
+        },
+        {
+          "text": "save the file, quit claude desktop completely and reopen it. claude starts the server each time you launch the app.[^2]"
+        }
+      ]
+    }
+  },
+  "can": {
+    "intro": "the setup above gives you the read column only. the change column shows what the server offers by default, without `--read-only`.[^1]",
+    "rows": [
+      {
+        "label": "text files",
+        "cells": [
+          "read a whole file or its first or last lines",
+          "create, overwrite, append or edit text"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "folders",
+        "cells": [
+          "list names, sizes and nested folders",
+          "create, move or rename folders"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "search",
+        "cells": [
+          "find files by name and path pattern",
+          "no"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "file details",
+        "cells": [
+          "see dates, permissions, size and hard links",
+          "no"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "file management",
+        "cells": [
+          "read images, audio and other file bytes",
+          "copy, move or rename files and delete files or empty folders"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ],
+    "after": "your app can approve writes automatically. `write_file` can overwrite an existing file without a preview.[^1][^16]\n\nby default, deletion needs your confirmation for that path. if your app can’t ask, the server refuses. there’s no trash or undo.[^1]"
+  },
+  "first": {
+    "ask": "using only filesystem, call list_allowed_directories. if it returns one folder named mcp-share, call list_directory there once. show its full path and the [DIR] lines only. open no files or subfolders.",
+    "why": "open `mcp-share` in finder under **View** → **as List**, or file explorer under **View** → **Details**.[^13][^14]\n\nyou should recognize the subfolder you named. if the path differs, review the last folder argument before continuing.[^1]"
+  },
+  "sections": [
+    {
+      "h": "what counts as an allowed folder?",
+      "md": "a folder includes everything beneath it. sharing your home folder would put far more than `mcp-share` within reach.[^1]\n\nroots are folders your app offers the server. on 2025-era connections, they normally replace your folder list. with `--confine-roots` an app offering your whole home folder still gets only `mcp-share`.[^1]\n\nconnections using the 2026-07-28 protocol ignore roots. the folders in your launch command decide access.[^1]"
+    },
+    {
+      "h": "can i protect originals and save drafts?",
+      "md": "create `originals` and `drafts` inside `mcp-share` first. keep backups. this change restores every write tool, including `write_file`. inside `drafts`, the server can create, move and overwrite files without a preview. it can permanently delete files after you confirm.[^1][^16]\n\nin json, replace the final three entries in `args` with these four.[^1]\n\n```json\n\"--confine-roots\",\n\"--read-only-dir\",\n\"~/mcp-share/originals\",\n\"~/mcp-share/drafts\"\n```\n\nfor a launch command, replace everything after the package version with the following.[^1]\n\n```sh\n--confine-roots --read-only-dir ~/mcp-share/originals ~/mcp-share/drafts\n```\n\nrestart the server. it can copy files out of `originals` but can’t change them. ask for an `edit_file` preview with `dryRun` set to `true` before changing a draft.[^1]"
+    },
+    {
+      "h": "does running locally keep the contents private?",
+      "md": "the server runs locally. your app can still send file contents to a model. for example, anthropic processes files that cowork opens through claude desktop on its servers.[^1][^16]\n\nread-only access still lets a document carry [prompt injection](/glossary/prompt-injection) into a conversation. keep unfamiliar downloads away from folders you share with other tools enabled.[^16]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "filesystem is missing after you save the config",
+      "why": "claude desktop loads the config at launch. invalid json or an inaccessible folder can also stop startup.",
+      "fix": "quit and reopen claude. confirm the folder exists. for status and logs, open **Settings** → **Desktop app** → **Manage** beside **Extensions** → **Local MCP servers**. look for `mcp-server-filesystem.log` in `~/Library/Logs/Claude` on macos, `~/.config/Claude/logs` on linux, or `%LOCALAPPDATA%\\Claude\\logs` or `%APPDATA%\\Claude\\logs` on windows.",
+      "src": [
+        2,
+        7
+      ]
+    },
+    {
+      "see": "`Access denied - path outside allowed directories`",
+      "why": "the path or its symbolic link leads outside the folders the server can reach.",
+      "fix": "call `list_allowed_directories` and compare the result with the file’s real location. copy the file into the shared folder if you need it.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "see": "the tool list still includes `write_file` in read-only mode",
+      "why": "a server running with `--read-only` omits that tool. anthropic’s filesystem extension lists it.",
+      "fix": "look for a second filesystem connection. keep the pinned entry with both flags and disable any unnecessary writable connection.",
+      "src": [
+        1,
+        9
+      ]
+    },
+    {
+      "see": "`No matches found` for a file in a subfolder",
+      "why": "the pattern `*.pdf` looks only one level deep. matching also respects letter case.",
+      "fix": "use `**/*.pdf` to search all levels. for uppercase extensions, change `pdf` to `PDF` in the same pattern.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "see": "a large log won’t open as text",
+      "why": "`read_text_file` refuses a whole file over 4 mib.",
+      "fix": "ask for the last 30 lines with `tail` set to `30` instead.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "simpler": "for one pdf, use **+** → **Add files or photos** in claude and select the document.[^17]\n\nalready working in a repository? ask claude code or codex to find a filename in the open project.[^4][^5] grok build also has built-in tools to find and read files.[^6]",
+  "faq": [
+    {
+      "q": "is anthropic’s filesystem extension the same version?",
+      "a": "anthropic’s marketplace lists `@modelcontextprotocol/server-filesystem` version `2026.7.4` with write tools.[^9] the mcp project published version `2.6.0` in december. the manual setup pins that release so you can choose its startup flags.[^3][^1]"
+    },
+    {
+      "q": "can i reach these files from claude on the web?",
+      "a": "the browser can’t launch the command directly. on paid plans, cowork can reach local connectors through claude desktop while it stays open. enterprise requires an owner to enable cowork on the web.[^15]"
+    },
+    {
+      "q": "can filesystem find a phrase inside my notes?",
+      "a": "`search_files` matches paths only. narrow the list with `**/*.md` first, then ask for `read_multiple_files` on the matching notes. one call reads up to 4 mib.[^1]"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
+  "sources": [
+    {
+      "label": "model context protocol: filesystem tools, permissions and options",
+      "url": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "model context protocol: connect local servers to claude desktop",
+      "url": "https://modelcontextprotocol.io/docs/develop/connect-local-servers.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "model context protocol: december release including filesystem 2.6.0",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.10.0",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code built-in file tools",
+      "url": "https://code.claude.com/docs/en/tools-reference.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex file access and approvals",
+      "url": "https://learn.chatgpt.com/docs/agent-approvals-security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: built-in file and search tools",
+      "url": "https://docs.grok.com/build/agents-window/agent/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: local mcp servers and claude desktop logs",
+      "url": "https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "model context protocol: home folder expansion on windows and unix",
+      "url": "https://raw.githubusercontent.com/modelcontextprotocol/servers/v2.10.0/src/filesystem/path-utils.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: filesystem extension version and tools",
+      "url": "https://claude.com/marketplace/plugins/filesystem",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code file permissions through mcp servers",
+      "url": "https://code.claude.com/docs/en/permissions.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp server startup",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: mcp configuration and workspace paths",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "apple: finder list view",
+      "url": "https://support.apple.com/guide/mac-help/mchlc994344b/mac",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: file explorer details view",
+      "url": "https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/free-up-drive-space-in-windows",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: cowork local connectors on web and mobile",
+      "url": "https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: cowork file processing, approvals and prompt injection",
+      "url": "https://support.claude.com/en/articles/13364135-use-claude-cowork-safely",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: upload files to claude",
+      "url": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code local and user mcp scopes",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    }
+  ]
+}

@@ -37,7 +37,7 @@ ai mode searches several parts of your question at once and links to sources. [1
 | limits [2] [1] [6] | google decides when one appears | possible daily limits by model | five-hour and weekly limits |
 | where it saves with history on [7] [1] | query in search services history | thread in search services history | chat in gemini history [17] |
 
-see also: [google ai vs chatgpt](https://dusk.bot/vs/google-ai-vs-chatgpt)
+see also: [google ai vs chatgpt](https://dusk.bot/vs/google-ai-vs-chatgpt), [codex vs chatgpt](https://dusk.bot/vs/codex-vs-chatgpt)
 
 ## which one should i ask about my train?
 
@@ -96,8 +96,6 @@ in the gemini app, plus gives you twice the standard usage allowance. pro gives 
 your allowance refreshes every five hours until you hit the weekly limit. [6] on the web, open **settings → usage limits** to see where you stand. [6]
 
 if you hit a limit, subscribers can continue with flash-lite. [6] pro and ultra also let you buy extra credits. compare [google ai plans](https://dusk.bot/ai-plans/gemini) before paying for more. [6]
-
-see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent)
 
 ## can i keep my chats without using them for ai training?
 

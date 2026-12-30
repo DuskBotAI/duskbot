@@ -260,6 +260,7 @@ function shortTitle(r) {
   if (TITLES[r.path]) return TITLES[r.path];
   const app = lower(r.app?.name || r.art?.label || r.action?.toolkit), p = pre(r.h1), nav = lower(r.nav);
   switch (r.type) {
+    case 'mcp': return `connect the ${lower(r.art?.label || nav)} mcp server`;
     case 'integration': return `${app}, handled by your bots`;
     case 'action': return words(`${nav} in ${app}`) <= 6 ? `${nav} in ${app}` : nav;
     case 'alternative': return /alternative/.test(r.h1) && r.art?.label ? `tried ${lower(r.art.label)}? read this first` : words(p) <= 6 ? p : nav;
@@ -272,7 +273,7 @@ function shortTitle(r) {
     default: return words(p) <= 6 ? p : nav;
   }
 }
-const KIND = { integration: 'app', action: 'app', alternative: 'rival', comparison: 'vs', 'use-case': 'usecase', role: 'role', routine: 'routine', guide: 'guide', pillar: 'guide', glossary: 'word', tool: 'tool' };
+const KIND = { mcp: 'app', integration: 'app', action: 'app', alternative: 'rival', comparison: 'vs', 'use-case': 'usecase', role: 'role', routine: 'routine', guide: 'guide', pillar: 'guide', glossary: 'word', tool: 'tool' };
 // a plan or a tool against another names both sides; the rest go by their type
 const sides = (r) => (r.type.startsWith('plan-') && / vs /.test(r.nav || '') ? lower(r.nav).replace('github ', '').split(' vs ') : r.type === 'comparison' && !r.art?.label?.includes(' / ') ? theirs(r.path)?.map(lower) : null);
 const family = (r) => (sides(r) || (r.type === 'comparison' && / vs /.test(r.nav || '') && r.art?.label?.includes(' / ')) ? 'duel' : { 'plan-price': 'price', 'plan-limits': 'limit', 'plan-choice': 'worth' }[r.type] || KIND[r.type]);
@@ -292,6 +293,7 @@ const HUB = {
   '/ai-plans': ['tool', 'every ai plan, in one table', 'what each costs and allows, dated and sourced.', []],
   '/routines': ['routine', 'jobs your bots do on repeat', 'copy a routine. paste it in a chat.', ['s-clock']],
   '/glossary': ['word', 'ai agent words, minus the jargon', 'short definitions, each with an example.', []],
+  '/mcp': ['topic', 'mcp servers, one at a time', 'the address, the sign-in, what it can change.', ['s-plug']],
   '/tools': ['tool', 'free tools for planning bots', 'small helpers that run in your browser.', []],
 };
 for (const [at, [kind, title, line, props]] of Object.entries(HUB)) { if (handSeo.has(at) || !Object.values(HUBS).some((h) => h.at === at)) continue; const c = familyCard(kind, { seed: at, title, line, props }); const id = sceneId(at); S[id] = c.html; META[id] = { seo: at, alt: c.alt }; }

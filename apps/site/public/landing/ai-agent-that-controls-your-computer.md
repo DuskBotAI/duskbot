@@ -25,7 +25,7 @@ a browser agent works only on web pages. it can download an invoice from a suppl
 | a separate desktop on dusk cloud [1] [2] | you want to download invoices while your laptop sleeps, or keep a mistake away from your own files | plus costs $20 a month for personal use. pro costs $50 a month and includes a work license [4] |
 | a private desktop on your server [1] [7] | you already have a server and want to run the job there | you maintain the server and bring your own ai |
 
-see also: [browser agent](https://dusk.bot/glossary/browser-agent), [price monitoring](https://dusk.bot/use-cases/price-monitoring)
+see also: [computer-use agent](https://dusk.bot/glossary/computer-use-agent)
 
 ![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
 
@@ -100,6 +100,8 @@ for a job that follows the same steps every time, use a macro or build a visual 
 
 if you need open source, [openclaw and hermes agent](https://dusk.bot/guides/self-hosted-ai-agent) both use the mit license. [11] [12] dusk bot is source-available. a [work license](https://dusk.bot/pricing) on your computer costs $12 a month. [13] [4]
 
+see also: [best computer use agent](https://dusk.bot/guides/best-computer-use-agent)
+
 ## questions
 
 ### can ai control my windows pc?
@@ -139,10 +141,10 @@ yes. you can text a dusk bot and answer approval requests from your phone. keep 
 ## read next
 
 - [**what's the best ai assistant for windows?** which apps do the clicking for you.](https://dusk.bot/guides/ai-assistant-for-windows)
-- [**what's the best computer use agent?** which agents leave your mouse alone.](https://dusk.bot/guides/best-computer-use-agent)
-- [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 - [**what's the best ai assistant for linux?** match the package to your linux desktop.](https://dusk.bot/guides/ai-assistant-for-linux)
 - [**what's the best ai assistant for my mac?** match your chip and macos version first.](https://dusk.bot/guides/ai-assistant-for-mac)
 - [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
+- [**does claude code have a gui?** open a folder or bring your terminal chat.](https://dusk.bot/guides/claude-code-gui)
+- [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

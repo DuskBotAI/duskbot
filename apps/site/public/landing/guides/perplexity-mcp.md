@@ -6,11 +6,11 @@ url: https://dusk.bot/guides/perplexity-mcp
 
 # how do i set up perplexity mcp?
 
-for perplexity search in claude code, codex or cursor, add `https://api.perplexity.ai/mcp` as a remote server. [1] sign in through your browser or use an api key. [1]
+for perplexity search in claude code, codex or cursor (now grok build), [10] add `https://api.perplexity.ai/mcp` as a remote server. [1]
 
 by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/guides/perplexity-mcp#how-made)
 
-perplexity charges api rates either way. [1] to use another app's tools inside perplexity, open **plugins** and add that app's mcp server. [4]
+sign in through your browser or use an api key. [1] perplexity charges api rates either way. [1] to use another app's tools inside perplexity, open **plugins** and add that app's mcp server. [4]
 
 ## which perplexity mcp connection do i need?
 
@@ -50,8 +50,6 @@ use perplexity_search to find the latest stable python release. give me the rele
 ```
 
 look at the tool call behind the answer. you want to see `perplexity_search`. your editor's built-in search can also return convincing links. [1]
-
-see also: [cursor vs claude code vs codex](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 
 ## where does the config go in cursor and claude desktop?
 
@@ -133,7 +131,7 @@ return the official source for each.
 
 **does pro include api credits?** no. perplexity bills api usage separately, even on pro. [8] buy api credits first. some new api accounts get a one-time $10 credit that lasts 60 days. [9] **automatic top up** refills your balance when it drops below $2. leave it off if you want spending to stop. [9]
 
-the 4,000 bonus credits on [perplexity pro](https://dusk.bot/ai-plans/perplexity) cover computer tasks. [10] [11] open **billing** in the api console for actual charges. [3]
+the 4,000 bonus credits on [perplexity pro](https://dusk.bot/ai-plans/perplexity) cover computer tasks. [11] [12] open **billing** in the api console for actual charges. [3]
 
 ## how do i add an mcp server to perplexity?
 
@@ -159,6 +157,8 @@ the perplexity mac app doesn't accept custom local command-based servers. an `np
 - **local server exits immediately.** a missing `PERPLEXITY_API_KEY` can cause exit code 1. set a nonempty value in the launch shell and restart. [1]
 - **research times out.** the local server waits 5 minutes by default. set `PERPLEXITY_TIMEOUT_MS=600000` in its environment for longer research runs. [6]
 - **claude code times out during startup.** run `MCP_TIMEOUT=60000 claude` to give the server a minute to start. [2]
+
+see also: [perplexity vs claude](https://dusk.bot/vs/perplexity-vs-claude)
 
 ## questions
 
@@ -189,16 +189,17 @@ no. computer can keep working after the mcp call stops waiting. call `read_threa
 7. [perplexity computer mcp authentication, credits and task status](https://docs.perplexity.ai/docs/getting-started/integrations/computer-mcp-server), checked 29 december 2026
 8. [perplexity subscription comparison and api credits](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you), checked 29 december 2026
 9. [perplexity help on api credits and automatic top-ups](https://www.perplexity.ai/help-center/en/articles/10354847-api-payment-and-billing), checked 29 december 2026
-10. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 29 december 2026
-11. [perplexity help on computer task credit usage](https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer), checked 29 december 2026
+10. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
+11. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 30 december 2026
+12. [perplexity help on computer task credit usage](https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer), checked 29 december 2026
 
 ## read next
 
 - [**codex vs cursor: do i need to pay for both?** chatgpt plus covers codex inside cursor.](https://dusk.bot/ai-plans/codex-vs-cursor)
+- [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
+- [**how do i connect claude to roblox studio?** the switch is already in studio.](https://dusk.bot/guides/claude-roblox-studio)
+- [**how to use codex in vs code** open the sidebar, even without the icon.](https://dusk.bot/guides/codex-vs-code)
+- [**how to build an mcp server in node.js** one tool, one file, no build step.](https://dusk.bot/guides/how-to-build-an-mcp-server)
 - [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
-- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
-- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
-- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
-- [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

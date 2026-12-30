@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/is-claude-pro-worth-it
 
 claude pro is worth $20 a month if you need claude code or opus, or if free keeps cutting you off mid-draft. for occasional questions and edits, stay on free. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/is-claude-pro-worth-it#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/ai-plans/is-claude-pro-worth-it#how-made)
 
 try pro during a busy month before paying $200 for a year. a long session in claude code leaves less of your weekly allowance for chat. [2]
 
@@ -20,7 +20,7 @@ try pro during a busy month before paying $200 for a year. a long session in cla
 | paid yearly | - | $200 a year ($16.67 a month) |
 | usage | "limited usage" every 5 hours and every week | the base amount (1x), per 5 hours and per week |
 | coding tool | no claude code | claude code |
-| last read | 29 dec 2026 | 29 dec 2026 |
+| last read | 30 dec 2026 | 30 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -130,22 +130,22 @@ start with free for essays and reading notes. try a month of pro if you need cla
 
 ## sources
 
-1. [claude pricing](https://claude.com/pricing), checked 29 december 2026
-2. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 29 december 2026
-3. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 29 december 2026
-4. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 28 december 2026
-5. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 29 december 2026
+1. [claude pricing](https://claude.com/pricing), checked 30 december 2026
+2. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 30 december 2026
+3. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 30 december 2026
+4. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 30 december 2026
+5. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 30 december 2026
 6. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 7. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-8. [claude help: what is the pro plan](https://support.claude.com/en/articles/8325606-what-is-the-pro-plan), checked 29 december 2026
+8. [claude help: what is the pro plan](https://support.claude.com/en/articles/8325606-what-is-the-pro-plan), checked 30 december 2026
 
 ## read next
 
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
+- [**how do i get a claude pro free trial?** on the web, cancel early and keep the full week.](https://dusk.bot/guides/claude-free-trial)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
 - [**is chatgpt plus worth $20 a month?** count only the time you save over free.](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
 - [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
-- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

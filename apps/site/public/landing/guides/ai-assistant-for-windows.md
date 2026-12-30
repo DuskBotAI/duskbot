@@ -31,7 +31,7 @@ our picks reflect published features and prices on 28 december 2026. we picked f
 | powertoys advanced paste [15] [32] | rewrites text as you paste | uses the clipboard by default. ai edits need a provider | $0 plus any provider fees |
 | dusk bot [16] [17] [18] | runs routines on a schedule. each bot keeps its own memory | local routines pause when your pc sleeps or the app closes | $0 for personal use on your pc, $12 a month for work |
 
-see also: [best computer use agent](https://dusk.bot/guides/best-computer-use-agent), [cowork on windows and linux](https://dusk.bot/guides/claude-cowork-windows)
+see also: [best computer use agent](https://dusk.bot/guides/best-computer-use-agent), [best ai assistant](https://dusk.bot/guides/best-ai-assistant)
 
 ## can copilot control my pc?
 
@@ -160,7 +160,7 @@ if copilot is installed and allowed, press windows + c. [2] dusk bot installs wi
 
 ## read next
 
-- [**which ai assistant is best for you?** what each does for $0 and where it stops.](https://dusk.bot/guides/best-ai-assistant)
+- [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
 - [**is it safe to let ai control your computer?** a signed-in browser can still send mail.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)

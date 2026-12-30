@@ -129,6 +129,8 @@ qwen's download size tells you how much disk space to set aside. a longer contex
 | `qwen3.5` | 6.6 to 7.6 gb | start here to follow ollama's manual setup. [5] [1] |
 | `qwen3.5:4b` | 3.3 to 4 gb | try this if the larger model runs slowly on your machine. [5] [2] |
 
+see also: [computers for local ai](https://dusk.bot/guides/best-computer-for-local-ai)
+
 ## why does claude code say my prompt is too long?
 
 ollama returns `400` with `prompt is too long` when the input leaves no room for a reply. [7] if the first question fails, send a smaller excerpt. in a long chat, ask claude code to summarize earlier messages with this command. [13] [15]

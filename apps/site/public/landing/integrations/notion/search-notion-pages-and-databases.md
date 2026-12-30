@@ -34,6 +34,8 @@ asking for fewer page details makes the result smaller. it does not search docum
 3. **pick the right document.** compare the candidate titles before a separate action reads its contents.
 4. **schedule only a useful watch.** inspect the routine card and pause it when the version watch stops helping.
 
+see also: [notion](https://dusk.bot/mcp/notion)
+
 ## send this to your bot
 
 paste this into a chat with your bot

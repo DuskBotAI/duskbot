@@ -1,13 +1,22 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  MODEL_PROVIDERS, connectedProviders, modelProvider, placeFromEnv, providerBaseUrl, providerOfInstance, providerOffer,
+  MODEL_PROVIDERS, connectedProviders, modelProvider, placeFromEnv, providerBaseUrl, providerOfInstance, providerOfUrl, providerOffer,
 } from "./model-providers.ts";
 
 const def = (id: string) => modelProvider(id)!;
 const ready = { state: "available", authenticated: true };
 
 describe("the provider table", () => {
+  it("offers MartLLM as a router and recognizes both API addresses", () => {
+    const provider = modelProvider("martllm");
+    expect(provider).toMatchObject({
+      section: "router", wire: "openai", listModels: "openai", baseUrl: "https://api.martllm.com/v1",
+    });
+    expect(providerOfUrl("https://api.martllm.com/v1")).toBe(provider);
+    expect(providerOfUrl("https://api.uberllm.dev/v1")).toBe(provider);
+  });
+
   it("covers every provider the owner asked for, each with a unique id", () => {
     const ids = MODEL_PROVIDERS.map((provider) => provider.id);
     expect(new Set(ids).size).toBe(ids.length);

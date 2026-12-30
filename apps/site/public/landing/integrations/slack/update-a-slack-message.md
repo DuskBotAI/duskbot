@@ -33,6 +33,8 @@ attachments must already be in slack. uploading a fresh local file is a separate
 3. **require your review.** say “ask me before updating”. sending’s ask-every-time setting does not cover this edit.
 4. **open the original link.** read the saved correction there. pause recurring maintenance when the announcements stop.
 
+see also: [slack status](https://dusk.bot/status/slack)
+
 ## send this to your bot
 
 paste this into a chat with your bot

@@ -113,6 +113,8 @@ leave the files alone. report only in this chat.
 
 open the bot’s side panel and choose **Run now** beside the routine. compare the filenames with the folder. if a submission arrives after you export, it won’t appear in the report. [9]
 
+see also: [is zapier down right now?](https://dusk.bot/status/zapier)
+
 ## which alternative fits a workflow with lots of steps?
 
 **choose [n8n](https://dusk.bot/alternatives/n8n) if you want to pay by the workflow run.** adding steps within a run doesn’t increase the execution count. [18] if you need to replay what an agent did in a browser, [gumloop](https://dusk.bot/alternatives/gumloop) records the session. [20]

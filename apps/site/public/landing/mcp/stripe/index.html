@@ -72,6 +72,7 @@
 <section class="seo-sec" aria-labelledby="a-safe-first-question"><h2 id="a-safe-first-question">a safe first question</h2>
 <div class="code seo-copy labelled"><span class="code-label">paste this into your ai app</span><pre><code>in my stripe sandbox, use stripe_api_read to fetch the newest invoice by creation date with limit=1. what are its id, status and livemode? if there are no invoices, say so. make no changes.</code></pre><button class="copy" type="button" data-copy>copy</button></div><p>expect <code>livemode</code> to be <code>false</code>.<sup><a href="#src-14" aria-label="source 14">14</a></sup> in the same sandbox, paste the returned <code>in_</code> id into dashboard search or open <strong>Invoices</strong> to compare its status.<sup><a href="#src-15" aria-label="source 15">15</a></sup><sup><a href="#src-18" aria-label="source 18">18</a></sup></p>
 <p>empty sandbox? look for a successful <code>stripe_api_read</code> in <strong>MCP tool calls</strong>.<sup><a href="#src-7" aria-label="source 7">7</a></sup></p>
+<p class="seo-see seo-boiler">see also: <a href="/status/stripe">stripe status</a></p>
 </section>
 <section class="seo-sec" aria-labelledby="why-can-a-refund-need-two-approvals"><h2 id="why-can-a-refund-need-two-approvals">why can a refund need two approvals?</h2>
 <p>your app approves a tool call. stripe separately asks you to confirm the refund. the same <code>stripe_api_write</code> tool can finalize invoices without that second prompt.<sup><a href="#src-1" aria-label="source 1">1</a></sup></p>
@@ -109,7 +110,7 @@
 <div class="foot-in">
 <div class="foot-brand"><a class="brand" href="/"><img src="/art/logo-96.webp" alt="" width="28" height="28">dusk bot</a><p>a team of ai bots that runs where you want it to.</p><a class="foot-mail" href="mailto:hello@dusk.bot">hello@dusk.bot</a></div>
 <div><h2>product</h2><a href="/download">download</a><a href="/pricing">pricing</a><a href="/changelog">what's new</a><a href="/dashboard/">sign in</a></div>
-<div><h2>learn</h2><a href="/docs">docs</a><a href="/docs/getting-started">get started</a><a href="/docs/your-own-server">your own server</a><a href="/docs/faq">questions</a><a href="/status">ai status</a></div>
+<div><h2>learn</h2><a href="/docs">docs</a><a href="/docs/getting-started">get started</a><a href="/docs/your-own-server">your own server</a><a href="/docs/faq">questions</a><a href="/status">ai status</a><a href="/status/all">every status</a></div>
 <div><h2>guides</h2><a href="/guides">guides</a><a href="/alternatives">alternatives</a><a href="/integrations">integrations</a><a href="/use-cases">use cases</a><a href="/routines">routines</a><a href="/glossary">glossary</a><a href="/ai-plans">ai plans</a><a href="/mcp">mcp servers</a><a href="/tools">free tools</a></div>
 <div><h2>dusk bot</h2><a href="/about">about</a><a href="/facts">facts</a><a href="/contact">contact</a><a href="/brand">brand</a><a href="/security">security</a></div>
 <div><h2>legal</h2><a href="/terms">terms</a><a href="/privacy">privacy</a><a href="/cookies">cookies</a><a href="/refunds">refunds</a><a href="/acceptable-use">acceptable use</a><a href="/subprocessors">subprocessors</a><a href="/license">license</a></div>

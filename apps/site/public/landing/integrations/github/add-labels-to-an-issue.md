@@ -67,6 +67,8 @@ proposed addition: access-check. current labels will stay.
 - **use the full issue reference.** the same number can belong to a different repository.
 - **keep triage running overnight.** github events arrive at once. dusk cloud keeps the bot working while your computer sleeps.
 
+see also: [github outages, day by day](https://dusk.bot/status/github)
+
 ## permissions and asking first
 
 dusk bot counts **Add labels to an issue** as a change: it alters something in GitHub, and the sending setting does not cover it. a bot you allow only to read can never call it.

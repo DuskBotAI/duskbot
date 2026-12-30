@@ -75,7 +75,7 @@ switch the model to `claude-opus-5` and keep your existing prompt as a starting 
 - a thinking block can now come first. have your app look for the `text` blocks by type. [11]
 - if replies get too long, give opus 5 a word limit. lowering effort can cut thinking without shortening the text you read. [1]
 
-see also: [best claude model](https://dusk.bot/guides/best-claude-model)
+see also: [best claude model](https://dusk.bot/guides/best-claude-model), [claude opus 4.8: price and limits](https://dusk.bot/models/claude-opus-4-8), [what claude opus 5 costs](https://dusk.bot/models/claude-opus-5)
 
 ## how much cheaper is opus 5.6?
 

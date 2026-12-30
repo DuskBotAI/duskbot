@@ -228,6 +228,8 @@ without a scope setting or login flag, codex can request slack’s advertised pe
 | sign-in never returns from slack [3] [6] [19] [28] | `localhost` and `127.0.0.1` count as different hosts. codex adds a port and callback id by default. | for codex, register `http://127.0.0.1` without a port or path. for claude code, use `--callback-port 3118` to match the table. on v2.1.229, upgrade to v2.1.231 or later, or also register `http://127.0.0.1:3118/callback` |
 | search works but a public thread won’t open [1] [3] | history needs separate access. | if you need replies, add `channels:history` to both the app and the requested scopes. sign in again. |
 
+see also: [when slack last had trouble](https://dusk.bot/status/slack)
+
 ## when a plain integration is simpler
 
 for one thread on a paid slack plan, click **Summarize** at the top on desktop. **More details** shows the sources. [13] [14]

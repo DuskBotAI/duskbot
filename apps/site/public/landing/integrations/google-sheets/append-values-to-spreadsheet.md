@@ -60,7 +60,7 @@ session date | attendee name | attendance status
 ready to add below the existing sessions after your review.
 ```
 
-see also: [ai for excel](https://dusk.bot/guides/best-ai-for-excel)
+see also: [ai for excel](https://dusk.bot/guides/best-ai-for-excel), [google sheets status](https://dusk.bot/status/google-sheets)
 
 ## set it up
 

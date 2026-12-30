@@ -86,6 +86,8 @@ a new bot starts on **Full access**, where replies can go out without asking, up
 
 **take an active conversation yourself.** dusk fits a shift handoff or a batch of article lookups. if the customer is typing and you already have the thread open, answer in intercom. a scheduled pass adds another wait.
 
+see also: [is intercom down right now?](https://dusk.bot/status/intercom)
+
 ## what it looks like
 
 a fictional example.

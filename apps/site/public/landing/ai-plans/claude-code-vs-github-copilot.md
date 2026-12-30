@@ -59,6 +59,8 @@ claude pro and max include chat, research, file editing and scheduled tasks. [4]
 
 say you use up your weekly allowance on tuesday and it resets on friday. starting a new session on wednesday won’t help. if you enable usage credits, anthropic bills the extra work at standard api rates. [6]
 
+see also: [is github down right now?](https://dusk.bot/status/github)
+
 ## how many hours of coding do copilot credits buy?
 
 **at an hour a day on sonnet, copilot pro would cover 12 workdays in our example.** that assumes you use sonnet 5.6 in copilot itself, because github's claude agent doesn't list it, and spend all your credits on coding. chat and code reviews draw from the same balance. [1]

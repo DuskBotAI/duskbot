@@ -164,6 +164,8 @@ using [claude code](https://dusk.bot/guides/claude-code-mcp-servers) with a clau
 | reconnecting still shows the wrong workspace [1] | linear keeps the workspace tied to the existing oauth session. | use separate sign-ins per workspace. with `mcp-remote`, give each workspace its own `MCP_REMOTE_CONFIG_DIR` and authorize each separately. |
 | linear returns `401` with `invalid_token` [1] | the token expired or someone revoked it. linear doesn't say which. | if your app can't refresh the token, reconnect linear in mcp settings and sign in again. |
 
+see also: [linear status](https://dusk.bot/status/linear)
+
 ## when a plain integration is simpler
 
 rewriting one bug report? open it in linear, press `Cmd/Ctrl + K` and choose **Copy issue as Markdown**. review the title, description and any video transcript before pasting into chat. [15]

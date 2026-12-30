@@ -20,6 +20,8 @@ text and time are required. use ordinary words such as “tomorrow at 2” or �
 
 reminding someone else depends on your connection. if that fails, the bot should tell you rather than quietly remind the wrong person.
 
+see also: [slack outages, day by day](https://dusk.bot/status/slack)
+
 ## when you would use it
 
 - **beat the courier.** remind yourself to bring the sample before pickup.

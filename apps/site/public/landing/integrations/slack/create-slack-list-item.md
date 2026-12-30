@@ -98,6 +98,8 @@ a new bot starts on **Full access**. if you let it edit slack, it can add rows w
 
 on **Full access** with no sending rule, emails through connected apps wait for your yes. messages, comments and posts through those apps can go out without asking, up to 25 a day. [3]
 
+see also: [when slack last had trouble](https://dusk.bot/status/slack)
+
 ![A bot's Permissions screen in dusk bot: before it acts is set to Ask for approval, and emails, messages and posts are set to Ask every time.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 
 choose Ask for approval to review new rows. the separate Ask every time setting covers sends through connected apps.

@@ -139,6 +139,8 @@ for billable `create_project` and `create_branch` calls, supabase requests confi
 
 read-only mode disables feedback. notebooks can run sql even with database tools off. `skip_elicitations` can bypass notebook confirmations. [1]
 
+see also: [when supabase last had trouble](https://dusk.bot/status/supabase)
+
 ## a safe first question
 
 paste this into your ai app

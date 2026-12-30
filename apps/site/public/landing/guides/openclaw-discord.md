@@ -41,6 +41,8 @@ with gateway administrator access, install the discord plugin. [17] [21]
 openclaw plugins install @openclaw/discord
 ```
 
+see also: [discord outages, day by day](https://dusk.bot/status/discord)
+
 ## which discord switch lets the bot read server messages?
 
 **turn on Message Content Intent under Bot > Privileged Gateway Intents.** without it, discord leaves out the text of ordinary messages that don't mention the bot. [1] [2]

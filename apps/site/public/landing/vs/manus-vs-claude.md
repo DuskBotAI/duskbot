@@ -42,6 +42,8 @@ see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork)
 | what can go wrong [7] [24] | can miss slang, cultural references and subtle meaning | can show quotes that look real but are not grounded in fact |
 | who runs it [7] [8] [9] | butterfly effect. manus resumed independent operations in september 2026 | anthropic |
 
+see also: [when manus last had trouble](https://dusk.bot/status/manus)
+
 ## what happens if manus runs out of credits mid-task?
 
 manus can finish the current step even if it takes your balance below zero. manus charges for each step when the next one starts. [1] its credit rules don't promise that the whole task will finish or resume automatically after a refill. [1] [7]

@@ -53,7 +53,7 @@ move proposal
 move this agreement to the project folder?
 ```
 
-see also: [file organizer](https://dusk.bot/use-cases/file-organizer)
+see also: [file organizer](https://dusk.bot/use-cases/file-organizer), [when google drive last had trouble](https://dusk.bot/status/google-drive)
 
 ## set it up
 

@@ -218,6 +218,8 @@ use [claude desktop’s local server settings](https://dusk.bot/guides/claude-de
 | self-hosted sign-in fails even with `SENTRY_HOST` set [18] | the cli requires the host in the login command before it trusts that server. | include `--url` with your instance’s full https address when you sign in. |
 | the local server connects but ai search tools are missing [12] [17] | natural language search needs a model provider on the local server. | give your app one issue url and ask for `get_issue_details`. that lookup works without a search provider. |
 
+see also: [sentry status](https://dusk.bot/status/sentry)
+
 ## when a plain integration is simpler
 
 for one exception, open the event in sentry and find **Stack Trace**. copy the failing line and nearby frames into chat. leave out request headers, cookies and customer details. [21]

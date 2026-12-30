@@ -63,6 +63,8 @@ willowglass supplier policy: title matches
 page links beside both results. contents not read. no approved version assumed.
 ```
 
+see also: [when notion last had trouble](https://dusk.bot/status/notion)
+
 ## what can go wrong
 
 - **databases need their own search choice.** the default looks for pages and can miss what you meant.

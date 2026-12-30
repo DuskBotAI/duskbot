@@ -32,6 +32,8 @@ every morning at 9, covering the previous 24 hours
 
 reddit read only for post search, recent subreddit comments and thread context [3]. use your own subreddit list, product name and aliases.
 
+see also: [reddit outages, day by day](https://dusk.bot/status/reddit)
+
 ## what comes back
 
 an example, not a real run

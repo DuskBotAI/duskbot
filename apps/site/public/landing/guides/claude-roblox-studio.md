@@ -152,6 +152,8 @@ save a backup of your config first. if it’s empty, use the whole block for you
 
 save the config and restart claude. [1] repeat the play mode question before asking for an edit.
 
+see also: [roblox outages, day by day](https://dusk.bot/status/roblox)
+
 ## what if claude runs out of messages halfway through?
 
 **open Settings → Usage before changing your mcp setup.** a usage limit can stop the conversation even when studio is connected. [9]

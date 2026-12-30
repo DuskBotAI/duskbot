@@ -153,7 +153,12 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
 
   // ---- who stands beside whom ----
   const cats = new Map(); for (const s of [...services].sort((a, b) => b.vol - a.vol || a.id.localeCompare(b.id))) { if (!cats.has(s.cat)) cats.set(s.cat, []); cats.get(s.cat).push(s); }
-  function near(s, n) { const l = cats.get(s.cat), k = l.indexOf(s), pick = new Set(); for (const o of [l[k + 1], l[k - 1], l[k + 2], l[0], l[1], l[2], l[k + 3], l[k - 2], l[3], l[4], l[5], l[6]]) if (o && o !== s) pick.add(o); return [...pick].slice(0, n).map((o) => ({ s: o, v: light(o) })); }
+  // the ones that are out come first, in a ring, so each of them is linked by its neighbours; the others fill what is left
+  function near(s, n) {
+    const l = cats.get(s.cat), k = l.indexOf(s), pick = new Set(), ring = l.filter((o) => o === s || out(href(o))), m = ring.length, i = ring.indexOf(s), at = (d) => ring[(i + d + m * 3) % m];
+    for (const o of [at(1), at(-1), at(2), ring[0], ring[1], ring[2], at(-2), at(3), at(-3), at(4), l[k + 1], l[k - 1], l[k + 2], l[0], l[1], l[2], l[k + 3], l[k - 2], l[3], l[4], l[5], l[6]]) if (o && o !== s) pick.add(o);
+    return [...pick].slice(0, n).map((o) => ({ s: o, v: light(o) }));
+  }
   function starts() {
     if (!near_.dirty || now() - near_.at < 10 * MIN) return near_.list;
     near_.list = watched.flatMap((s) => { const x = sum.get(s.id); return x ? x.starts.map(([t, slug]) => ({ s, t, slug })) : []; }).sort((a, b) => a.t - b.t); near_.dirty = false; near_.at = now(); return near_.list;

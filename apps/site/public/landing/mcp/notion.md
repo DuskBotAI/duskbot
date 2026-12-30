@@ -177,6 +177,8 @@ a thread can hide instructions to copy private notes elsewhere. that’s [prompt
 | a new project brief is missing from the teamspace [4] [13] | without a parent, `notion-create-pages` creates a private page. | look under **Private** before creating another copy. confirm who can see the destination before moving it. |
 | a database query returns `usage_limit_reached` [5] | your workspace used its shared hourly allowance for sql and row queries. business and enterprise with notion ai have unlimited queries. | ask for a saved view or wait the number of seconds in `retry_after_seconds` |
 
+see also: [notion status](https://dusk.bot/status/notion)
+
 ## when a plain integration is simpler
 
 for a rewrite of one meeting recap, open **•••** → **Export** → **Markdown & CSV**. leave **Include subpages** off. unzip the download and paste only the paragraphs you need. [17]

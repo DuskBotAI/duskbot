@@ -308,6 +308,8 @@ function handle(req, res) {
   if (isItDown?.handle(req, res, (req.url || '/').split('?')[0], { markdown: wantsMarkdown(req), ip: netOf(String(req.headers['cf-connecting-ip'] || req.headers['x-real-ip'] || req.socket.remoteAddress || '')) })) return;
   const asked = (req.url || '/').split('?')[0];
   // an address the site itself sends on (/status/claude to /is-claude-down) stays that way whatever becomes of the catalog
+  // every page's footer names it, so with the catalog switched off it leads to the page that is always there
+  if (!catalog && site === 'landing' && !HOME_ONLY && asked === '/status/all') { res.writeHead(302, { Location: '/status', 'Cache-Control': 'no-store' }); return res.end(); }
   if (catalog?.takes(asked) && !redirectFor(asked)) return catalog.handle(req, res, asked, { markdown: wantsMarkdown(req) }).then((done) => (done ? undefined : files(req, res)));
   return files(req, res);
 }

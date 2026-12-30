@@ -61,7 +61,7 @@ site visit: next monday, 11:00, work calendar
 no events changed.
 ```
 
-see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
+see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing), [google calendar status](https://dusk.bot/status/google-calendar)
 
 ## set it up
 

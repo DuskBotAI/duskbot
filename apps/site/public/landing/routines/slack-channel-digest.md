@@ -87,6 +87,8 @@ i read both channels and the relevant threads in full.
 | a one-time summary on slack pro or above | open the channel’s three-dot menu. choose **Summarize channel** for unread messages, the last 7 days or a date range. [5] |
 | an end-of-day digest in dusk chat | paste the prompt into dusk bot. use **Edit** on the schedule card if the next run looks wrong. [1] on the first run, follow a link to verify a decision. |
 
+see also: [when slack last had trouble](https://dusk.bot/status/slack)
+
 ## why did my slack digest miss a thread reply?
 
 **channel history and unread lists both leave out thread replies.** the [slack connection](https://dusk.bot/integrations/slack) needs a separate step to read them. [4]

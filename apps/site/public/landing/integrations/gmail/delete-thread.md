@@ -65,6 +65,8 @@ dusk bot counts **Delete thread** as a change: it alters something in Gmail, and
 
 the permissions Gmail asks for to run it: `https://mail.google.com/`.
 
+see also: [gmail status](https://dusk.bot/status/gmail)
+
 ## where it stops
 
 - **choose trash while you still have the choice.** it is the route for mail you might need again. this action removes the entire conversation for good.

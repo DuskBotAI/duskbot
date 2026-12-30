@@ -120,7 +120,7 @@ by default, the gateway applies valid edits automatically and keeps the last wor
 - **private chats** start with pairing by default. [27] bluebubbles history and pairing approvals don't transfer. pair again or copy trusted sender handles into `allowFrom` to skip pairing. [26]
 - **groups** default to `allowlist` mode. [5] the explicit `groupAllowFrom: []` blocks every group sender. omit that line and openclaw uses `allowFrom` for groups too. [27]
 
-see also: [openclaw on telegram](https://dusk.bot/guides/openclaw-telegram)
+see also: [openclaw on telegram](https://dusk.bot/guides/openclaw-telegram), [imessage outages, day by day](https://dusk.bot/status/imessage)
 
 ## how do i get my first answer in messages?
 

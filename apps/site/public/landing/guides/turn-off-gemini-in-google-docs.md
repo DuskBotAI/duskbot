@@ -34,6 +34,8 @@ want to keep a conversation open while you write? choose **switch to side panel*
 
 tech nerdiness reports that the bar stays off across documents on the same account. [5] google doesn't say whether that preference follows you to every browser. open another doc, then open it in a different browser with the same account to see what carries over.
 
+see also: [is google docs down right now?](https://dusk.bot/status/google-docs)
+
 ## how do i turn off gemini without losing gmail suggestions?
 
 **leave the gmail, chat and meet checkbox alone.** it controls features like smart compose, smart reply and inbox categories. [1]

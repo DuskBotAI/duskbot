@@ -58,7 +58,7 @@ conor: east loft count report, dated today
 - quantities still need review
 ```
 
-see also: [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack)
+see also: [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack), [is slack down right now?](https://dusk.bot/status/slack)
 
 ## what can go wrong
 

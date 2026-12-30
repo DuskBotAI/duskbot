@@ -45,7 +45,7 @@ marlowfen glaze tests
 proposed placement: directly after test results.
 ```
 
-see also: [meeting notes](https://dusk.bot/use-cases/meeting-notes)
+see also: [meeting notes](https://dusk.bot/use-cases/meeting-notes), [is notion down right now?](https://dusk.bot/status/notion)
 
 ## good jobs for it
 

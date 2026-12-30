@@ -136,6 +136,8 @@ if you get no reply, compare the channel id and your member id with the settings
 
 if only private channels fail, look for the `message.groups` event and the `groups:history` permission in slack. after changing permissions, reinstall or reauthorize the app. [11] your workspace may require a fresh review. [4]
 
+see also: [slack outages, day by day](https://dusk.bot/status/slack)
+
 ## why won't openclaw connect when both slack tokens are set?
 
 a token can be in the right file and still be unreadable to the gateway. look for slack in the channel status report. [18]

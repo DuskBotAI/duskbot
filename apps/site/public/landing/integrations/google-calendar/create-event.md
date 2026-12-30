@@ -50,7 +50,7 @@ no guests, guest emails or meeting link.
 add this event?
 ```
 
-see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
+see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing), [google calendar outages, day by day](https://dusk.bot/status/google-calendar)
 
 ## good jobs for it
 

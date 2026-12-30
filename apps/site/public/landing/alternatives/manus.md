@@ -24,6 +24,8 @@ dusk bot fits if you want bots that keep a job and a memory, on the ai you choos
 - **you want bots you keep.** give each one a job, chats, memory and its own ai.
 - **you want a separate ai bill.** start with personal desktop use and pay your provider for usage.
 
+see also: [when manus last had trouble](https://dusk.bot/status/manus)
+
 ## a task allowance or a team you keep
 
 **the same $20 buys credits here and hosting there.** prices and ownership are as of 12 november 2026. compare what you need delivered before comparing the allowances.

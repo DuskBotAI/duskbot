@@ -96,8 +96,27 @@ html[data-mobile-app][data-skin="grok-dark"] { --color-menu: #2a2a2d; }
 .dusk-mobile .mobile-switch[data-on] > span { translate: 20px 0; }
 .dusk-mobile [role="switch"]:active .mobile-switch > span { scale: 1.11 .9; }
 
+/* Material 3's switch: an outlined track whose small knob grows as it turns on, and again under a finger */
+html[data-mobile-app="android"] .dusk-mobile :is(.mobile-switch, [data-ui-toggle]) {
+  width: 52px; height: 32px;
+  background-color: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-ink) 48%, transparent);
+  transition: background-color .2s linear, box-shadow .2s linear;
+}
+html[data-mobile-app="android"] .dusk-mobile :is(.mobile-switch, [data-ui-toggle]) > span {
+  left: 4px; top: 4px; width: 24px; height: 24px; transform-origin: center;
+  background-color: color-mix(in srgb, var(--color-ink) 62%, transparent); box-shadow: none;
+  translate: 0; scale: .667;
+  transition: translate .3s cubic-bezier(.2,0,0,1), scale .2s cubic-bezier(.2,0,0,1), background-color .2s linear;
+}
+html[data-mobile-app="android"] .dusk-mobile :is(.mobile-switch[data-on], [data-ui-toggle][aria-checked="true"]) { background-color: var(--bot-accent, var(--color-ink)); box-shadow: none; }
+html[data-mobile-app="android"] .dusk-mobile :is(.mobile-switch[data-on], [data-ui-toggle][aria-checked="true"]) > span { translate: 20px 0; scale: 1; background-color: var(--color-app); }
+html[data-mobile-app="android"] .dusk-mobile [data-bot-accent] [data-ui-toggle][aria-checked="true"] > span { background-color: #fdfdfd; }
+html[data-mobile-app="android"] .dusk-mobile :is([role="switch"]:active .mobile-switch, [data-ui-toggle]:active) > span { scale: 1.167; }
+
 @media (prefers-reduced-motion: reduce) {
   .dusk-mobile .mobile-switch, .dusk-mobile .mobile-switch > span { transition-duration: .01s; scale: 1; }
+  html[data-mobile-app="android"] .dusk-mobile :is(.mobile-switch, [data-ui-toggle]) > span { transition: none; }
   .dusk-mobile .mobile-press, .dusk-mobile .mobile-press:active { scale: 1; }
   .dusk-mobile[data-kb-moving] [data-mobile-chat] .glass-scroller,
   .dusk-mobile[data-kb-moving] [data-mobile-chat] [data-grok-inset] { transition-duration: .01s; transition-delay: 0s; }

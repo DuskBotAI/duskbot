@@ -57,7 +57,7 @@ recipients who clicked 19 · click rate 8.0%
 - **give weekend readers time.** change “two calendar days ago” to “seven calendar days ago” if they tend to catch up on sunday.
 - **compare sends at the same age.** the example gives tuesday’s email 43 hours to collect clicks. keep both timestamps when you copy the figures into a weekly report.
 
-see also: [weekly google docs report](https://dusk.bot/routines/google-docs-weekly-report-draft)
+see also: [newsletter](https://dusk.bot/use-cases/newsletter)
 
 ## when it goes wrong
 
@@ -150,6 +150,7 @@ the routines panel beside a chat in dusk bot. this demo shows inbox routines.
 
 ## read next
 
-- [**a weekly newsletter draft from the sources you choose** your sources, a draft, your final say.](https://dusk.bot/use-cases/newsletter)
+- [**which ai project manager should you use?** the seat price is only part of the bill.](https://dusk.bot/guides/ai-project-manager)
+- [**draft the weekly report from the work log in google docs** let dated notes carry the weekly report.](https://dusk.bot/routines/google-docs-weekly-report-draft)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -6,11 +6,11 @@ url: https://dusk.bot/agents-when-laptop-closed
 
 # which ai agents keep running when i close my laptop?
 
-these keep running with your laptop closed, in the maker's cloud: chatgpt scheduled tasks and muse (free, with limits), claude cowork, claude duet and openai's dots ($20 a month) and grok bot ($30). [9] [10] [11] [15] [18] [20]
+ai agents that run in the cloud or on a server keep going. dusk bot, which we make, does so on dusk cloud, from $20 a month, or your own server. [2] [4]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/agents-when-laptop-closed#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/agents-when-laptop-closed#how-made)
 
-openclaw, hermes agent and dusk bot stop when the laptop sleeps, unless you run them on a server or pay for a hosted computer. we make dusk bot. dusk cloud costs $20 a month, or $50 with a work license. [2] [3]
+dusk bot fits if you want several bots, each with its own job, on the ai plan you already have. on the laptop itself, your bots stop when it sleeps. [1] for one simple daily job, chatgpt does it for $0. [11] claude, grok bot and others also run in their makers' clouds. [9] [8]
 
 ## which ai agents run with the laptop closed, and what do they cost?
 
@@ -41,7 +41,7 @@ the cheapest plan that keeps running, in us dollars, billed monthly unless the r
 | turnstone, on your laptop [39] | no | $0 | **free.** works while the computer is on | your own |
 | mausbot, on your laptop [36] | no | $0 | **free.** runs while the computer is on | your own |
 
-see also: [always-on cost calculator](https://dusk.bot/tools/always-on-cost), [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
+see also: [codex mobile](https://dusk.bot/guides/codex-mobile), [always-on cost calculator](https://dusk.bot/tools/always-on-cost)
 
 ## how do i get a 7 am campaign update with my laptop off?
 
@@ -71,6 +71,8 @@ confirm the time and select **schedule**. [9] leave the laptop shut through the 
 | claude duet [14] [10] | $20 on claude pro | routines count toward your plan's usage limits. not on plans billed in the uk, switzerland or the eea. |
 | dusk bot on dusk cloud [2] [3] | $20 for plus, $50 for pro | wakes for routines. pro includes a work license for one person. |
 | [grok bot](https://dusk.bot/guides/grok-tasks), xai's agent app [8] [15] | $30 on the x subscription's premium plan | includes ai usage and a cloud browser. routines keep running even with every device off. |
+
+for one daily digest, chatgpt free or gemini costs $0. [11] [12] for ai and hosting in one price, claude cowork and hosted hermes agent cost $20, and grok bot $30. [10] [26] [15]
 
 if the report is due at 7 am, leave time for the job itself. on eligible paid plans, chatgpt can schedule a 7 am task to start up to 5 minutes early or late. delivery can take longer. [11] gemini may miss the 6:45 am export altogether. [12]
 
@@ -126,6 +128,12 @@ plus and pro include a 3-day free trial, once per card. dusk cloud sleeps when i
 ![The Computer screen in dusk bot's settings, under the heading where your bots live: this computer is online and current, with a second row to add a cloud or your own server.](https://dusk.bot/art/shots/computer.webp?v=3dc119ed)
 
 in dusk bot, see which computer runs your bots before you close the lid.
+
+## where can i host an ai agent without setting up a server?
+
+**dusk cloud is a computer we host and look after for your dusk bots.** pick a plan, sign in under settings, and it's ready in about a minute. [2] plus costs $20 a month with 2 vcpu, 4 gb of ram and a 20 gb disk.
+
+for work, pro costs $50 and includes a license for one person. [3] you sign in to your own ai from the app, or start with the free models it comes with. if you'd rather run openclaw or hermes agent, hostinger and nous research host those. [25] [26]
 
 ## how much would a server cost for a client campaign?
 
@@ -208,11 +216,11 @@ bots on your own computer keep working. we keep the cloud computer for 30 days a
 
 ## read next
 
-- [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
+- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
+- [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
 - [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
-- [**claude code routines are now called scheduled tasks** three ways to repeat, with different homes.](https://dusk.bot/guides/claude-code-routines)
-- [**which ai assistants can you text like a coworker?** pick the channel, then the computer.](https://dusk.bot/alternatives/ai-assistant-you-text)
+- [**which ai agent can i text by sms?** plain sms, even on a flip phone.](https://dusk.bot/guides/ai-agent-you-can-text)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

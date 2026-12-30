@@ -1,0 +1,115 @@
+{
+ "path": "/pt-br/openclaw-como-instalar",
+ "title": "OpenClaw: o que é e como instalar no Windows, Mac e Linux",
+ "nav": "Instalar o OpenClaw",
+ "h1": "O que é o OpenClaw e como instalar no seu computador",
+ "description": "Instale o OpenClaw no Windows, Mac ou Linux, escolha a IA e teste o chat. Veja quando usar Docker e como conectar o WhatsApp com segurança.",
+ "keywords": [
+  "OpenClaw",
+  "o que é OpenClaw",
+  "como instalar OpenClaw",
+  "OpenClaw Windows",
+  "OpenClaw Docker",
+  "OpenClaw WhatsApp",
+  "OpenClaw Linux"
+ ],
+ "answer": "O OpenClaw é um assistente de IA que você instala no computador ou em um servidor.[^oc-br][^oc-start] Ele usa o modelo de IA que você escolher e pode responder pelo WhatsApp.[^oc-start][^oc-wa] Para começar, baixe o app em `openclaw.ai/install` e siga a configuração até receber a primeira resposta no chat.[^oc-insthome][^oc-start]",
+ "sections": [
+  {
+   "h": "App, terminal, Docker ou VPS?",
+   "md": "**Para testar o OpenClaw, você não precisa de um VPS.**\n\nO Gateway é o serviço que conecta o assistente ao chat e aos aplicativos de mensagens. Ele pode rodar no seu próprio computador.[^oc-start][^oc-br]\n\n| Opção | Quando escolher |\n| --- | --- |\n| App | Você prefere configurar sem usar o terminal.[^oc-insthome] |\n| Terminal | Você quer instalar com um comando.[^oc-br] |\n| Docker | Você quer isolar o Gateway em um contêiner.[^oc-docker] |\n| VPS | Você quer rodar o Gateway em um servidor na nuvem.[^oc-br] |\n\nDá para usar Docker tanto no computador quanto em um VPS. Você precisa de Git, Docker e Docker Compose v2. A imagem oficial `ghcr.io/openclaw/openclaw:latest` dispensa a compilação local.[^oc-docker]\n\nQuem escolhe Docker precisa saber que o sandbox, o isolamento das ferramentas do agente, vem desativado mesmo com o Gateway em um contêiner.[^oc-docker]"
+  },
+  {
+   "h": "Como instalar no Windows, Mac e Linux",
+   "md": "**Confira se o domínio é `openclaw.ai` antes de baixar o instalador.**[^oc-insthome]\n\nPara evitar sites com nomes parecidos, digite `openclaw.ai/install` no navegador e escolha a versão para o seu sistema.[^oc-insthome]\n\n- **Windows 10 (20H2 ou posterior) e 11.** Baixe o Windows Hub para x64 ou ARM64. Abra o “OpenClaw Companion” pelo menu Iniciar. Escolha “Install a local native gateway” se aparecer a indicação “Recommended”. Se a opção estiver indisponível, escolha “Install a local Gateway (WSL)”.[^oc-win]\n- **Mac.** O app exige macOS 26.2 ou posterior. A versão “Universal” funciona em Macs com chip Intel ou Apple Silicon. Em um Mac mais antigo, tente o terminal se o sistema aceitar a versão exigida do Node.js.[^oc-insthome] Em dezembro de 2026, esse era o requisito informado na página de download.[^oc-insthome]\n- **Linux x64.** Baixe o AppImage ou o pacote `.deb` conforme a sua distribuição.[^oc-insthome]\n\nSe preferir o terminal, pule o download do app. O instalador instala o Node.js, se necessário, e abre a configuração inicial.[^oc-br]\n\nNo **Windows**, abra o PowerShell e execute o comando abaixo.[^oc-br]\n\n```sh\niwr -useb https://openclaw.ai/install.ps1 | iex\n```\n\nNo **Mac ou Linux**, abra o terminal e execute este comando. Ele também funciona dentro de uma distribuição no WSL2.[^oc-br] No Mac, a primeira execução pode pedir a senha de administrador para instalar o Homebrew.[^oc-insthome]\n\n```sh\ncurl -fsSL https://openclaw.ai/install.sh | bash\n```"
+  },
+  {
+   "h": "Qual conta de IA usar e como testar o chat",
+   "md": "**Você pode aproveitar um login que já tem ou usar um modelo local sem criar conta.**[^oc-start]\n\n1. Se a configuração não abrir automaticamente, rode `openclaw onboard` no terminal. Leia o guia de segurança e escolha “Quick start”.[^oc-start]\n2. Se já usa o [Claude Code](/pt-br/instalar-claude-code) ou o [Codex](/pt-br/codex-preco) pelo terminal, selecione o login que o OpenClaw detectar. Também dá para entrar na conta de um provedor compatível ou informar uma chave de API.[^oc-start]\n3. Se preferir dispensar a conta, escolha um modelo local pelo Ollama ou LM Studio. No Mac, o Apple Foundation Models ajuda na configuração, mas não serve para o chat do agente.[^oc-start]\n4. Na pergunta “Keep OpenClaw running in the background?”, escolha “Yes” para manter o Gateway ativo em segundo plano.[^oc-start]\n\nSe instalou pelo terminal, confira o serviço e abra o painel no navegador.[^oc-start]\n\n```sh\nopenclaw gateway status\nopenclaw dashboard\n```\n\nEnvie uma mensagem curta. Se o painel abriu, a interface está acessível. Se o assistente respondeu, a conexão com a IA está funcionando.[^oc-start]"
+  },
+  {
+   "h": "Como conectar o OpenClaw ao WhatsApp",
+   "md": "**Prefira um número separado e defina quem pode falar com o assistente.**[^oc-wa]\n\nO Gateway usa a porta `18789`.[^oc-start] Por padrão, ele só aceita conexões do próprio computador. Em contêineres, essa restrição não vale, e o Gateway exige autenticação.[^oc-sec] Em um VPS ou servidor público, revise a exposição de rede antes de publicar a porta, principalmente a cadeia de firewall `DOCKER-USER` do Docker.[^oc-docker]\n\nAntes de vincular o número, rode a auditoria e confira os alertas.[^oc-sec]\n\n```sh\nopenclaw security audit\n```\n\nPara um número dedicado, a documentação recomenda definir `dmPolicy` como `allowlist` e incluir em `allowFrom` apenas os números autorizados, com código do país e DDD.[^oc-wa]\n\nExecute o comando abaixo e leia o QR Code com o WhatsApp no celular. O OpenClaw entra como aparelho conectado pelo WhatsApp Web.[^oc-wa]\n\n```sh\nopenclaw channels login --channel whatsapp\n```\n\nSe usar o modo de pareamento (`pairing`, o padrão), abra “Settings → Channels → DM access requests” no painel e aprove apenas remetentes conhecidos. Cada pedido expira em 1 hora.[^oc-wa]\n\nCuidado com os grupos. Quando alguém menciona o bot, ele pode receber até 50 mensagens anteriores não lidas por padrão. Defina `channels.whatsapp.historyLimit` como `0` para excluir do contexto as mensagens anteriores que ninguém citou.[^oc-wa]"
+  },
+  {
+   "h": "Como resolver os erros mais comuns",
+   "md": "**Se o painel abriu e a IA não respondeu, confira o histórico antes de reenviar a mensagem.**[^oc-start]\n\n- **Chat sem resposta.** Rode `openclaw models status` e confira o erro do provedor no chat. Para escolher outra conexão, execute `openclaw onboard` novamente.[^oc-start]\n- **Comando não encontrado.** Rode `node -v` para verificar o Node.js e `npm prefix -g` para localizar a instalação global. Confira se a pasta de executáveis do npm está no `PATH` do terminal.[^oc-br]\n- **PowerShell bloqueou o arquivo `openclaw.ps1` por segurança.** Use `openclaw.cmd` da mesma pasta sem alterar a política de execução do Windows.[^oc-win]\n- **Gateway demora para iniciar.** Use `openclaw gateway status --deep` para verificar se o serviço está pronto e `openclaw doctor` para procurar erros de configuração.[^oc-start]\n- **WhatsApp conectado, mas sem entregar mensagens.** Rode `openclaw channels status --probe` para conferir a conexão. Se a entrega aparecer como pendente, não reenvie a mensagem. O Gateway pode entregá-la quando a conexão voltar.[^oc-wa]"
+  },
+  {
+   "h": "Como desinstalar o OpenClaw",
+   "md": "**Confira quais arquivos serão apagados antes de confirmar a remoção.**\n\nGuarde os arquivos que quiser preservar fora da pasta `~/.openclaw` antes de prosseguir. Se iniciou o Gateway manualmente, interrompa o processo primeiro.[^oc-uninst]\n\nCom o comando `openclaw` ainda disponível, faça a limpeza recomendada e veja uma prévia da desinstalação.[^oc-uninst]\n\n```sh\nopenclaw doctor --fix\nopenclaw uninstall --dry-run --all\n```\n\nDepois, rode `openclaw uninstall` para escolher o que remover. Só o serviço do Gateway vem marcado. Se também quiser apagar as configurações, os arquivos de trabalho e o app, selecione essas opções.[^oc-uninst]\n\nSe usou a instalação padrão pelo terminal, remova o pacote global do npm por último.[^oc-uninst]\n\n```sh\nnpm rm -g openclaw\n```"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Qual versão do Node.js o OpenClaw exige?",
+   "a": "Em dezembro de 2026, os guias divergem. O guia em português lista 22.22.3+, 24.15+ ou 25.9+.[^oc-br] A página de download e o guia em inglês exigem 24.16.0 ou posterior na série 24, ou 26.1.0 em diante. O guia em inglês recomenda 24.24.0+ ou 26.15.1+ pelas correções de segurança.[^oc-insthome][^oc-install]"
+  },
+  {
+   "q": "Dá para usar o OpenClaw só pelo celular?",
+   "a": "Os apps para Android e iPhone precisam de um Gateway que já esteja rodando. Configure esse serviço primeiro em um computador ou servidor e depois conecte o celular.[^oc-insthome][^oc-start]"
+  },
+  {
+   "q": "Posso usar meu número pessoal no OpenClaw?",
+   "a": "Sim. Na configuração com número pessoal, o OpenClaw inclui o próprio número na lista de remetentes autorizados e permite falar com o assistente pela conversa com você mesmo. Um número separado facilita o controle de acesso.[^oc-wa]"
+  },
+  {
+   "q": "Como desconectar o WhatsApp sem desinstalar o OpenClaw?",
+   "a": "Execute `openclaw channels logout --channel whatsapp` para encerrar a conexão e apagar os dados de autenticação dessa sessão. Se quiser também desativar ou excluir a configuração do canal, use `openclaw channels remove --channel whatsapp` no terminal.[^oc-wa]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "oc-br": {
+   "label": "Guia oficial de instalação do OpenClaw em português",
+   "url": "https://docs.openclaw.ai/pt-BR/install",
+   "checked": "2026-12-29"
+  },
+  "oc-insthome": {
+   "label": "Downloads oficiais e requisitos dos aplicativos do OpenClaw (em inglês)",
+   "url": "https://openclaw.ai/install",
+   "checked": "2026-12-29"
+  },
+  "oc-install": {
+   "label": "Instalação do OpenClaw e versões compatíveis do Node.js (em inglês)",
+   "url": "https://docs.openclaw.ai/install",
+   "checked": "2026-12-29"
+  },
+  "oc-start": {
+   "label": "Primeiros passos, escolha do modelo e teste do chat (em inglês)",
+   "url": "https://docs.openclaw.ai/start/getting-started",
+   "checked": "2026-12-29"
+  },
+  "oc-win": {
+   "label": "Instalação e solução de problemas no Windows (em inglês)",
+   "url": "https://docs.openclaw.ai/platforms/windows",
+   "checked": "2026-12-29"
+  },
+  "oc-docker": {
+   "label": "Instalação e configuração do OpenClaw com Docker (em inglês)",
+   "url": "https://docs.openclaw.ai/install/docker",
+   "checked": "2026-12-29"
+  },
+  "oc-sec": {
+   "label": "Segurança do Gateway e controle de acesso (em inglês)",
+   "url": "https://docs.openclaw.ai/gateway/security",
+   "checked": "2026-12-29"
+  },
+  "oc-wa": {
+   "label": "Integração com o WhatsApp, pareamento e privacidade (em inglês)",
+   "url": "https://docs.openclaw.ai/channels/whatsapp",
+   "checked": "2026-12-29"
+  },
+  "oc-uninst": {
+   "label": "Desinstalação do OpenClaw e remoção dos dados locais (em inglês)",
+   "url": "https://docs.openclaw.ai/install/uninstall",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

@@ -21,7 +21,8 @@
     "/alternatives/openclaw",
     "/guides/is-openclaw-safe",
     "/vs/openclaw-vs-hermes-agent",
-    "/alternatives/openclaw-hosting"
+    "/alternatives/openclaw-hosting",
+    "/guides/openclaw-commands"
   ],
   "art": {
     "label": "OpenClaw",

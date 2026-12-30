@@ -12,9 +12,11 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import { homedir } from "node:os";
-import { isAbsolute, join, parse, resolve } from "node:path";
+import { dirname, isAbsolute, join, parse, resolve } from "node:path";
 
 import { DATA_DIR } from "./config.ts";
+import { guardsPrograms } from "./host-programs.ts";
+import { execCli } from "./procs.ts";
 
 export const CHECKPOINTS_DIR = join(DATA_DIR, "checkpoints");
 
@@ -209,6 +211,13 @@ function gitFailure(command: string, err: Error & { killed?: boolean }, stderr: 
 function runGit(args: string[], cwd: string, env: NodeJS.ProcessEnv, signal?: AbortSignal, input?: string): Promise<string> {
   return new Promise((resolvePromise, rejectPromise) => {
     signal?.throwIfAborted();
+    // Security: git runs what a repository's own settings name, and a bot's folder may hold one: on a Cloud home it works
+    // in a box with that folder and this shadow only.
+    if (guardsPrograms()) {
+      execCli("git", args, { cwd, env, ...(signal ? { signal } : {}), timeout: GIT_TIMEOUT_MS, maxBuffer: 16 * 1024 * 1024, input, helper: { net: "none", own: [dirname(env.GIT_DIR!)] } },
+        (err, stdout, stderr) => { if (err) rejectPromise(gitFailure(args[0]!, err, stderr ?? "", signal)); else resolvePromise(stdout); });
+      return;
+    }
     const child = execFile(
       "git",
       args,

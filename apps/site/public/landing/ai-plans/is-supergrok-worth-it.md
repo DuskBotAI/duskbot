@@ -18,7 +18,7 @@ choose premium if you regularly make videos or need grok bot, xai's cloud agent.
 
 if you pay for supergrok and x premium separately, add up the monthly charges. if the total is close to $30, keep the separate limits. [xai can't undo the switch](https://docs.x.ai/x-subscription/grok-bot.md).
 
-see also: [grok usage limits](https://dusk.bot/ai-plans/grok-limits), [grok pricing](https://dusk.bot/ai-plans/grok)
+see also: [grok pricing](https://dusk.bot/ai-plans/grok)
 
 ## what does grok premium add to plus?
 
@@ -28,13 +28,15 @@ see also: [grok usage limits](https://dusk.bot/ai-plans/grok-limits), [grok pric
 | paid yearly | $80 a year ($6.67 a month) | $300 a year ($25 a month) | $1,000 a year ($83.33 a month) |
 | usage | the base weekly pool | 4x plus, per week | 15x plus, per week |
 | coding tool | grok build | grok build and grok bot | grok build and grok bot |
-| last read | 28 dec 2026 | 28 dec 2026 | 28 dec 2026 |
+| last read | 29 dec 2026 | 29 dec 2026 | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
 **premium adds video generation, grok bot and cloud agents.** if you only make still images for thumbnails or posts, plus already covers that. [2]
 
 if you follow live posts on x for work, connect your x account. both plans include x premium benefits. plus gives you a checkmark and fewer ads in your timeline. premium gives your replies a bigger boost. [1] [2]
+
+see also: [grok heavy](https://dusk.bot/guides/grok-heavy)
 
 ## is it cheaper to buy extra credits or upgrade?
 
@@ -64,10 +66,10 @@ if you paid through an app store, [the refund rules](https://docs.x.ai/x-subscri
 
 | plan | a month | paid yearly | coding tool | last read |
 | --- | --- | --- | --- | --- |
-| grok premium [1] [2] | $30 | $300 a year ($25 a month) | grok build and grok bot | 28 dec 2026 |
-| chatgpt plus [7] [8] [9] | $20 | monthly billing only | codex: web, cli, ide and ios | 28 dec 2026 |
-| claude pro [10] | $20 | $200 a year ($16.67 a month) | claude code | 28 dec 2026 |
-| google ai pro [11] [12] [13] [14] | $19.99 | $199.99 a year ($16.67 a month) | antigravity, refreshed every 5 hours | 28 dec 2026 |
+| grok premium [1] [2] | $30 | $300 a year ($25 a month) | grok build and grok bot | 29 dec 2026 |
+| chatgpt plus [7] [8] [9] | $20 | monthly billing only | codex: web, cli, ide and ios | 29 dec 2026 |
+| claude pro [10] | $20 | $200 a year ($16.67 a month) | claude code | 29 dec 2026 |
+| google ai pro [11] [12] [13] [14] | $19.99 | $199.99 a year ($16.67 a month) | antigravity, refreshed every 5 hours | 29 dec 2026 |
 
 **skip premium if you mainly code with claude or gpt.** choose claude pro for claude code or chatgpt plus for codex. grok premium costs $10 more a month than either.
 
@@ -106,28 +108,28 @@ no. ultra is the highest tier of the x subscription at $200 a month. if you alre
 
 ## sources
 
-1. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 28 december 2026
-2. [grok plans and pricing](https://grok.com/pricing), checked 28 december 2026
-3. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 28 december 2026
-4. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 28 december 2026
+1. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 29 december 2026
+2. [grok plans and pricing](https://grok.com/pricing), checked 29 december 2026
+3. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 29 december 2026
+4. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 29 december 2026
 5. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 6. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-7. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
-8. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
+7. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
+8. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
 9. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
-10. [claude pricing](https://claude.com/pricing), checked 28 december 2026
-11. [google ai plans](https://gemini.google/subscriptions/), checked 28 december 2026
-12. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 28 december 2026
-13. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 28 december 2026
-14. [antigravity pricing](https://antigravity.google/pricing), checked 28 december 2026
+10. [claude pricing](https://claude.com/pricing), checked 29 december 2026
+11. [google ai plans](https://gemini.google/subscriptions/), checked 29 december 2026
+12. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 29 december 2026
+13. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 29 december 2026
+14. [antigravity pricing](https://antigravity.google/pricing), checked 29 december 2026
 
 ## read next
 
+- [**what are grok's usage limits?** your reset date is in the grok dashboard.](https://dusk.bot/ai-plans/grok-limits)
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
-- [**how do i schedule a task in grok bot?** estimate weekly usage before you schedule.](https://dusk.bot/guides/grok-tasks)
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
-- [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
-- [**grok vs chatgpt** from the first post to the final report.](https://dusk.bot/vs/grok-vs-chatgpt)
-- [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
+- [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
+- [**what does grok mean?** a word from mars for when it clicks.](https://dusk.bot/glossary/what-does-grok-mean)
+- [**how do i cancel my grok subscription?** your receipt tells you where to cancel.](https://dusk.bot/guides/cancel-grok-subscription)
+- [**how do i delete my grok account?** cancel first, export next, delete last.](https://dusk.bot/guides/delete-grok-account)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

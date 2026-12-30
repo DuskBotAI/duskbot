@@ -61,8 +61,6 @@ to skip drafts when reviewing the fix, install the claude github app on the repo
 
 you can choose the model for the task. a schedule or an api call can also start it while your laptop sleeps. [7] a local session still needs your computer awake, even if you use [remote control](https://dusk.bot/claude-code-from-your-phone) from your phone. [9]
 
-see also: [grok vs claude](https://dusk.bot/vs/grok-vs-claude)
-
 ## should i use grok bot or claude cowork for reports?
 
 **use cowork if the job ends with a report or spreadsheet.** ask it to turn a folder of orders into a weekly sales report with failed payments on a separate tab. [6]
@@ -70,6 +68,8 @@ see also: [grok vs claude](https://dusk.bot/vs/grok-vs-claude)
 on claude pro, chat and cowork share a message box. there's no separate [cowork subscription](https://dusk.bot/guides/claude-cowork-pricing). [8] [2]
 
 you can choose the model and schedule the report in the cloud. [15] if the orders sit in a local folder, leave your laptop awake with claude desktop open. cowork needs the desktop app for your browser and screen too. [8]
+
+see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork)
 
 ## what if i keep claude pro and add grok bot?
 
@@ -141,11 +141,11 @@ try grok build first. it's a separate coding tool included in the same x plan as
 
 ## read next
 
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**should i use grok bot, meta's muse or openai's dots?** grok bot and muse can both call to book.](https://dusk.bot/vs/grok-bot-vs-muse)
 - [**muse vs claude for everyday tasks** muse and claude duet can message you first.](https://dusk.bot/vs/muse-vs-claude)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**claude pro vs max: should you upgrade?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
+- [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
+- [**claude chat vs cowork** from a question to a report in the same chat.](https://dusk.bot/vs/claude-chat-vs-cowork)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -34,6 +34,8 @@ that suits a recurring code review. a household reminder probably needs less set
 
 those ceilings count different things. 100 account runs does not give one recurring task a one-minute interval. the old name survives in the setup address.
 
+see also: [claude code /goal](https://dusk.bot/guides/claude-code-goal)
+
 ## three timers, three different homes
 
 **the machine matters more than the timer.** choose where the source files and tools live.
@@ -49,8 +51,6 @@ a local folder and a cloud repository are different inputs. the [laptop-closed g
 **cowork can work through the night too.** cowork and the new claude experience run saved prompts remotely, even while your computer sleeps.
 
 older tasks created before 6 october 2026 that ran on your computer stay local. [4] the [claude scheduled tasks guide](https://dusk.bot/guides/claude-scheduled-tasks) covers that split. open an older task and see where it runs before closing the laptop.
-
-see also: [chatgpt scheduled tasks](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 
 ## dusk routines start with a message
 
@@ -121,7 +121,7 @@ see also: [ai routine](https://dusk.bot/glossary/ai-routine)
 
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**how do i use claude code for marketing?** does a $50 order qualify?](https://dusk.bot/guides/claude-code-for-marketing)
-- [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
+- [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
 - [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)

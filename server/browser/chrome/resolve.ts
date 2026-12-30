@@ -6,6 +6,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { posix, resolve, win32 } from "node:path";
 
+import { guardsPrograms } from "../../host-programs.ts";
 import { chromeForTestingExecutable, chromeForTestingPin, type ChromeForTestingPin } from "./install.ts";
 
 export type ChromeSource = "installed" | "downloaded" | "named" | "agent-browser";
@@ -107,6 +108,8 @@ const LINUX_SYSTEM_CHROMES = ["/usr/bin/google-chrome", "/usr/bin/google-chrome-
 export function legacyBrowserFound(host: ChromeHost): boolean {
   if (host.platform !== "linux") return true;
   if (agentBrowserChrome(host) || LINUX_SYSTEM_CHROMES.some((path) => host.exists(path))) return true;
+  // security: on a Cloud home those caches are the bots' to write, and this Chrome runs beside their box
+  if (guardsPrograms()) return false;
   const { join } = paths(host.platform);
   const cache = join(host.home, ".cache");
   if (host.list(join(cache, "puppeteer")).some((name) => name.startsWith("chrome"))) return true;

@@ -477,7 +477,7 @@ export interface ProviderAuthenticationStart {
   userCode?: string;
   /** The provider's normal browser sign-in, which returns to http://localhost:`port``path` on the machine running
    * the CLI; a desktop on another machine relays that callback to `completeAuthentication`. */
-  loopback?: { authorizationUrl: string; port: number; path: string };
+  loopback?: { authorizationUrl: string; port: number; path: string; /** The CLI opened that page itself, on its own computer. */ opened?: boolean };
 }
 
 export interface ProviderAuthenticationOptions {
@@ -490,6 +490,8 @@ export interface ProviderAuthenticationStatus extends Omit<ProviderAuthenticatio
   phase: "waiting" | "succeeded" | "failed" | "expired" | "cancelled";
   /** Safe, actionable copy; never unfiltered CLI output or credentials. */
   message?: string;
+  /** A failure's cause in fixed words of dusk bot's own, read only to count it (shared/usage-signals.ts). */
+  error?: string;
 }
 
 export interface ModelCatalog {

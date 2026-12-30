@@ -1,5 +1,5 @@
 ---
-title: "ChatGPT pricing for Free, Go, Plus, Pro and Business"
+title: "ChatGPT pricing (December 2026): Go $8, Plus $20, Pro $100+"
 description: "ChatGPT Go costs $8 a month in the US, Plus $20 and Pro $100 to $500. See when to upgrade and what two people pay for ChatGPT Business."
 url: https://dusk.bot/ai-plans/chatgpt
 ---
@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/chatgpt
 
 in the us, chatgpt costs $0 a month on free, $8 on go and $20 on plus. [1] pro costs $100, $200 or $500 a month. [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/chatgpt#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/chatgpt#how-made) · [Deutsch](https://dusk.bot/de/chatgpt-kosten) · [Português](https://dusk.bot/pt-br/chatgpt-preco) · [日本語](https://dusk.bot/ja/chatgpt-ryokin)
 
 a standard chatgpt business seat costs $25 a month, or $20 a month if you pay yearly. [3] stay on free for everyday text chat. openai sets no fixed cap on those messages, though abuse safeguards apply. [1]
 
@@ -16,12 +16,12 @@ a standard chatgpt business seat costs $25 a month, or $20 a month if you pay ye
 
 | plan | a month | usage | coding tool | last read |
 | --- | --- | --- | --- | --- |
-| free [1] | free | "unlimited text chats", limited uploads, images and research | codex, in the desktop app only, limited | 28 dec 2026 |
-| go [1] [9] | $8 | more messages with tools, uploads and images than free | codex, "limited trial access" | 28 dec 2026 |
-| plus [1] [5] [6] | $20 | a 5-hour limit and a weekly limit, shared with codex | codex: web, cli, ide and ios | 28 dec 2026 |
-| pro 100 [1] [2] | $100 | weekly allowance only, "lowest of the three tiers" | codex | 28 dec 2026 |
-| pro 200 [1] [2] | $200 | weekly allowance only, "more than pro 100" | codex, ultrafast on one model | 28 dec 2026 |
-| pro 500 [1] [2] | $500 | weekly allowance only, "highest of the three tiers" | codex, ultrafast on more models | 28 dec 2026 |
+| free [1] | free | "unlimited text chats", limited uploads, images and research | codex, in the desktop app only, limited | 29 dec 2026 |
+| go [1] [9] | $8 | more messages with tools, uploads and images than free | codex, "limited trial access" | 29 dec 2026 |
+| plus [1] [5] [6] | $20 | a 5-hour limit and a weekly limit, shared with codex | codex: web, cli, ide and ios | 29 dec 2026 |
+| pro 100 [1] [2] | $100 | weekly allowance only, "lowest of the three tiers" | codex | 29 dec 2026 |
+| pro 200 [1] [2] | $200 | weekly allowance only, "more than pro 100" | codex, ultrafast on one model | 29 dec 2026 |
+| pro 500 [1] [2] | $500 | weekly allowance only, "highest of the three tiers" | codex, ultrafast on more models | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -31,7 +31,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 go, plus and pro renew monthly. openai lists no annual option for these plans. you can cancel before the next renewal. [1] [2]
 
-see also: [opencode vs pi](https://dusk.bot/vs/opencode-vs-pi), [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
+see also: [meta ai vs chatgpt](https://dusk.bot/vs/meta-ai-vs-chatgpt), [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
 
 ## when is it worth upgrading from chatgpt plus to pro?
 
@@ -47,9 +47,9 @@ openai doesn't say how much more weekly usage you get on pro than on plus. [2] w
 
 | plan | a month | paid yearly | seats | usage | last read |
 | --- | --- | --- | --- | --- | --- |
-| business, standard seat [3] [10] | $25 | $240 a year ($20 a month) | 1 or more | a 5-hour limit and a weekly limit, like plus | 28 dec 2026 |
-| business, premium seat [3] | $125 | $1,200 a year ($100 a month) | 1 or more | higher than standard, no 5-hour limit | 28 dec 2026 |
-| enterprise [5] [9] | not published; contact sales | not published; contact sales | not published | scales with credits on flexible pricing | 28 dec 2026 |
+| business, standard seat [3] [10] | $25 | $240 a year ($20 a month) | 1 or more | a 5-hour limit and a weekly limit, like plus | 29 dec 2026 |
+| business, premium seat [3] | $125 | $1,200 a year ($100 a month) | 1 or more | higher than standard, no 5-hour limit | 29 dec 2026 |
+| enterprise [5] [9] | not published; contact sales | not published; contact sales | not published | scales with credits on flexible pricing | 29 dec 2026 |
 
 **two standard seats cost $50 if you pay monthly.** you can start a chatgpt business workspace with 1 paid seat and mix seat types as you grow. [3]
 
@@ -57,10 +57,25 @@ premium removes the shorter usage limit. if only one person keeps hitting it, yo
 
 ```
 two seats, billed monthly
-standard + standard   $25 +  $25 = $50
-standard + premium    $25 + $125 = $150
-premium + premium    $125 + $125 = $250
+two standard  $25 +  $25 = $50
+one of each   $25 + $125 = $150
+two premium  $125 + $125 = $250
 ```
+
+## chatgpt business cost calculator: monthly or yearly?
+
+| how you pay | a month | a year |
+| --- | --- | --- |
+| business, billed monthly [3] [10] | $200 | $2,400 |
+| business, billed yearly | $160 | $1,920 |
+
+shown for 3 standard and 1 premium seats.
+
+**paying yearly costs less once you keep a seat for 10 months.** that holds for both seat types. [3]
+
+if you’ll keep the seats all year, annual billing saves $60 per standard seat and $300 per premium seat. [3] the monthly figure in the yearly row spreads that bill over 12 months. both rows assume your seat counts stay the same.
+
+openai’s codex pricing page lists yearly billing for two or more people. check at checkout if you want one seat. [5]
 
 ## does chatgpt pro include api credits?
 
@@ -103,24 +118,24 @@ you may be in the wrong account. switch to your personal workspace and sign in t
 
 ## sources
 
-1. [chatgpt pricing](https://chatgpt.com/pricing/), checked 28 december 2026
-2. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 28 december 2026
-3. [openai help: chatgpt business overview](https://help.openai.com/en/articles/8792828-chatgpt-business-overview), checked 28 december 2026
-4. [openai help: ads in chatgpt](https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt), checked 28 december 2026
+1. [chatgpt pricing](https://chatgpt.com/pricing/), checked 29 december 2026
+2. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
+3. [openai help: chatgpt business overview](https://help.openai.com/en/articles/8792828-chatgpt-business-overview), checked 29 december 2026
+4. [openai help: ads in chatgpt](https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt), checked 29 december 2026
 5. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 28 december 2026
-6. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 28 december 2026
+6. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 29 december 2026
 7. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 8. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-9. [codex pricing](https://chatgpt.com/codex/pricing/), checked 28 december 2026
-10. [openai help: choosing a model](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 28 december 2026
+9. [codex pricing](https://chatgpt.com/codex/pricing/), checked 29 december 2026
+10. [openai help: choosing a model](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 29 december 2026
 
 ## read next
 
+- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
+- [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
+- [**does chatgpt have a student discount?** the plus offer closed. codex credits remain.](https://dusk.bot/guides/chatgpt-student-discount)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**how to install codex cli on mac, linux or windows** find the copy your terminal opens.](https://dusk.bot/guides/install-codex-cli)
-- [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

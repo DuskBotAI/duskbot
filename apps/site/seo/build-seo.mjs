@@ -105,7 +105,7 @@ export function buildSeo(ctx) {
       { '@context': 'https://schema.org', '@type': 'Article', headline: r.h1, description: r.description, image: `${SITE_URL}/art/seo/${sceneId(r.path)}.webp`,
         datePublished: r.state.live_at || r.created || updated, dateModified: updated < (r.state.live_at || '') ? r.state.live_at : updated, author: org, publisher: org, mainEntityOfPage: `${SITE_URL}${r.path}` }, ...faqLd(r), ...(r.dataset ? [datasetLd(loadDataset(r.dataset.id), { siteUrl: SITE_URL, org })] : [])];
     const html = layout({ title: r.title, description: r.description, body, page: r.path.slice(1), at: r.path, section: r.hub, kind: `p-doc p-seo p-seo-${r.kind}`,
-      og: 'seo', ogImage: og6(r.path).image, ogType: 'article', ogAlt: og6(r.path).alt, scripts: r.kind === 'tool' ? [`tools/${r.tool}.js`] : r.kind === 'plan' ? ['plans.js'] : [], styles: r.kind === 'plan' ? ['seo.css', 'plans.css'] : ['seo.css'], jsonld, noindex: !r.indexable });
+      og: 'seo', ogImage: og6(r.path).image, ogType: 'article', ogAlt: og6(r.path).alt, scripts: r.kind === 'tool' ? [`tools/${r.tool}.js`] : r.kind === 'plan' || r.sections?.some((s) => s.show) ? ['plans.js'] : [], styles: r.kind === 'plan' || r.sections?.some((s) => s.show) ? ['seo.css', 'plans.css'] : ['seo.css'], jsonld, noindex: !r.indexable });
     rendered.push({ r, html, related });
   }
   // a hub with only a page or two is a thin list, so it stays out of search until it has three (or the hub's own min)

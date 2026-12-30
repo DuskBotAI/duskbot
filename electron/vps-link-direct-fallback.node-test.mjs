@@ -1,5 +1,6 @@
 // a direct path that cannot connect (an isp dropping ssh to the vps) must cost the relay nothing: requests, sends and the
 // live desktop's websocket go over the relay at once, and the dead port is tried less and less often
+import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { createServer, request } from "node:http";
 import { connect as netConnect, createServer as createTcpServer } from "node:net";
@@ -152,6 +153,21 @@ test("the fingerprint ignores loopback, link-local and rotating ipv6 privacy add
   const b = networkFingerprint({ en0: [{ address: "192.168.1.5", family: "IPv4", internal: false }, { address: "2405:201:1:2:1111:2222:3333:4444", family: "IPv6", internal: false }] });
   assert.equal(a, b);
   assert.notEqual(a, networkFingerprint({ en0: [{ address: "192.168.1.6", family: "IPv4", internal: false }] }));
+});
+
+test("every new key can be read back", () => {
+  const { utils } = createRequire(import.meta.url)("ssh2");
+  for (let made = 0; made < 800; made += 1) assert.ok(!(utils.parseKey(newDirectKey().privateKey) instanceof Error), `key ${made}`);
+});
+
+test("a kept key that cannot be read counts as one the server dropped, so a new one is asked for, and nothing is dialed", async () => {
+  let dialed = 0;
+  const server = createTcpServer((socket) => { dialed += 1; socket.destroy(); }), port = await listen(server);
+  try {
+    const broken = "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAA\n-----END OPENSSH PRIVATE KEY-----\n";
+    await assert.rejects(sshConnector({ host: "127.0.0.1", port, user: "x", privateKey: broken, hostKeys: ["ssh-ed25519 AAAA"] })(), { level: "client-authentication" });
+    assert.equal(dialed, 0);
+  } finally { server.close(); }
 });
 
 test("an ssh port that never greets is given up in seconds, not after the 20 s handshake timeout", { timeout: 20_000 }, async () => {

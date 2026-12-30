@@ -1,6 +1,8 @@
 // one day's look at how the site does: search console for this and the last 28 days, which pages google indexed, our rank
 // for the tracked searches, and once a week whether chatgpt and gemini name us
 import { addDays, daysBetween, LAG_DAYS, RANKS_PER_DAY, TRACKED_MAX } from './config.mjs';
+import { BudgetSpent } from './state.mjs';
+import { isCatalog } from '../../catalog/config.js';
 
 // a search for us by name is not a search we can win. every "dusk ..." search is either ours or another dusk's
 export const isBrand = (q) => /(?:^|[^a-z])du[sc]k(?:[^a-z]|$)|dus[kt]?y?[\s._-]*bots?\b|dusk(?:ai|cloud|ly|s)\b|\bdask[\s._-]*bot/i.test(q);
@@ -62,11 +64,18 @@ async function inspect({ gsc, state, siteUrl, paths, today, log }) {
   return index;
 }
 
+// a search the living list has no page for takes the one a person named for it in seo/loop/tracked.json
+export function withPages(tracked, seeds) {
+  const named = new Map((seeds?.keywords || []).filter((k) => k.page).map((k) => [k.q.toLowerCase(), k.page]));
+  return { ...tracked, keywords: tracked.keywords.map((k) => (k.page || !named.has(k.q.toLowerCase()) ? k : { ...k, page: named.get(k.q.toLowerCase()) })) };
+}
+
 // new searches join the tracked list by themselves: the ones people make most, a few a day, up to the list's size. ones the
 // loop added leave again once nobody searches them
 export function growTracked(tracked, pages, max = TRACKED_MAX) {
   const all = new Map();
-  for (const p of Object.values(pages)) for (const q of p.queries) all.set(q.q, (all.get(q.q) || 0) + q.impressions);
+  // searches that reach the pages made from data (catalog/) are answered there already, thousands of them: they are not tracked
+  for (const [path, p] of Object.entries(pages)) if (!isCatalog(path)) for (const q of p.queries) all.set(q.q, (all.get(q.q) || 0) + q.impressions);
   const keep = (list) => list.filter((t) => !t.auto || t.volume >= 100 || t.rivals || all.has(t.q));
   const keywords = keep(tracked.keywords), questions = keep(tracked.questions);
   const known = new Set([...keywords, ...questions].map((t) => t.q.toLowerCase()));
@@ -101,7 +110,7 @@ export async function measure({ gsc, nimble, anyapi, openings = async (t) => t, 
   log(`search console ${from} to ${until}: ${Object.keys(pages).length} pages seen`);
   const index = await inspect({ gsc, state, siteUrl, paths, today, log });
 
-  let tracked = growTracked(state.read('tracked.json', seeds), pages);
+  let tracked = growTracked(withPages(state.read('tracked.json', seeds), seeds), pages);
   tracked = await openings(tracked);
   let ranks = state.read('ranks.json', {}), answers = state.read('answers.json', { day: null, rows: [] });
   const quietly = (work) => async (item) => { try { await work(item); } catch (err) { if (!(err instanceof BudgetSpent)) throw err; } };

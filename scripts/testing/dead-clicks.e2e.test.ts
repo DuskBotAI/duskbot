@@ -14,7 +14,7 @@ import { expect, it } from "vitest";
 import { launchVerificationServer, runControlDusk, type VerificationServer } from "../control-dusk.ts";
 import { ensureUiBrowser } from "./control-dusk-ui.ts";
 import { encodePng } from "./png.ts";
-import { fixtureApi, mountPreview, REPO_ROOT, type MountedPreview } from "./preview-fixture.ts";
+import { fixtureApi, mountPreview, REPO_ROOT, type MountedPreview, type PreviewRoute } from "./preview-fixture.ts";
 import { GALLERY_IMAGE, GALLERY_WIDE_IMAGE, SCENARIOS } from "./chat-gallery/fixtures.ts";
 import { crawlDeadClicks, type CrawlPage, type CrawlReport, type DeadClick } from "./dead-clicks/crawl.ts";
 import { lanePool, uiLanes } from "./ui-lanes.ts";
@@ -43,6 +43,14 @@ interface Lane { fixture: VerificationServer; tab?: ChromeTab; gallery?: Mounted
 
 const quiet = `try { for (const notice of ${JSON.stringify(NOTICES)}) localStorage.setItem(notice, "1"); localStorage.setItem("dusk-email-gate", "skipped"); } catch {}`;
 
+/** Pressing an AI that is not there installs it, and the engine guard ends a fixture that starts a real install: the page's
+ * own server refuses it instead, whenever the press gets that far. */
+const refuseInstalls: PreviewRoute = { path: /^\/api\/instances\/[\w.-]+\/install$/, method: "POST", handler: (_req, res) => {
+  res.statusCode = 503;
+  res.setHeader("content-type", "application/json");
+  res.end(JSON.stringify({ error: "Nothing is installed in this test." }));
+} };
+
 /** A fixture of its own, set up the same way for every lane, so one lane's presses never show up on another's page. */
 async function openLane(chrome: string, n: number, lanes: Lane[]): Promise<Lane> {
   const lane: Lane = { fixture: await launchVerificationServer(process.env) };
@@ -57,14 +65,14 @@ async function openLane(chrome: string, n: number, lanes: Lane[]): Promise<Lane>
   // a preview per lane: two Vite optimizers sharing one cache swap files under each other's pages
   if (!ONLY || ONLY === "gallery") lane.gallery = await mountPreview(lane.fixture, {
     entry: "/scripts/testing/chat-gallery-preview.tsx", route: `/__chat-gallery-${n}.html`, title: "Chat gallery", logLevel: "warn", hmr: false,
-    extraRoutes: [{ path: /^\/api\/attachments\/([^/?]+)/, method: "GET", handler: (_req, res, match) => {
+    extraRoutes: [refuseInstalls, { path: /^\/api\/attachments\/([^/?]+)/, method: "GET", handler: (_req, res, match) => {
       const name = decodeURIComponent(match![1]!);
       if (name !== GALLERY_IMAGE && name !== GALLERY_WIDE_IMAGE) { res.statusCode = 404; res.end(); return; }
       res.setHeader("content-type", "image/png");
       res.end(name === GALLERY_IMAGE ? photo : wide);
     } }],
   });
-  if (!ONLY || ONLY === "app") lane.app = await mountPreview(lane.fixture, { entry: "/src/main.tsx", route: `/__app-${n}.html`, title: "dusk bot", logLevel: "warn", hmr: false });
+  if (!ONLY || ONLY === "app") lane.app = await mountPreview(lane.fixture, { entry: "/src/main.tsx", route: `/__app-${n}.html`, title: "dusk bot", logLevel: "warn", hmr: false, extraRoutes: [refuseInstalls] });
   return lane;
 }
 

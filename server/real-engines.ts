@@ -1,20 +1,13 @@
 // Which commands are a real engine CLI, and whether this server is a test fixture that must not launch one (engine-guard.ts).
-import { existsSync, realpathSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { basename, delimiter, join, resolve, sep } from "node:path";
+import { existsSync } from "node:fs";
+import { basename, delimiter, join, sep } from "node:path";
+
+import { fixtureServer, real as realPathOf, temporaryRoots, within } from "./fixture-server.ts";
+
+export { fixtureServer, temporaryRoots };
 
 export const REAL_ENGINES = new Set(["claude", "codex", "cursor-agent", "gemini", "qwen", "hermes", "copilot", "opencode", "grok", "cline", "droid", "kimi", "agy"]);
 const PACKAGES = /@anthropic-ai[\\/](?:claude-code|claude-agent-sdk)|@openai[\\/]codex|@google[\\/]gemini-cli|@github[\\/]copilot|@qwen-code[\\/]|@moonshot-ai[\\/]kimi-code|opencode-ai(?:[\\/]|@|$)/;
-
-const realPathOf = (path: string) => { try { return realpathSync(path); } catch { return resolve(path); } };
-const within = (path: string, roots: readonly string[]) => roots.some((root) => path === root || path.startsWith(root.endsWith(sep) ? root : root + sep));
-
-/** the temporary folders a fixture lives in: this process's, and the system's whatever TMPDIR it was given (macOS keeps
- * each user's under /var/folders) */
-export function temporaryRoots(env: NodeJS.ProcessEnv = process.env): string[] {
-  const named = [tmpdir(), env.TMPDIR, env.TEMP, env.TMP].filter((one): one is string => Boolean(one));
-  return [...new Set([...named, "/tmp", "/var/tmp", "/var/folders"].map(realPathOf))];
-}
 
 export const inTemporaryFolder = (path: string): boolean => within(realPathOf(path), temporaryRoots());
 
@@ -64,12 +57,6 @@ function onPath(name: string, path: string): string | null {
     if (existsSync(candidate)) return candidate;
   }
   return null;
-}
-
-/** whether this server runs as a test fixture: its data folder is a temporary one */
-export function fixtureServer(env: NodeJS.ProcessEnv = process.env): boolean {
-  const dataDir = env.DUSK_DATA_DIR;
-  return Boolean(dataDir) && env.DUSK_ALLOW_REAL_ENGINES !== "1" && within(realPathOf(dataDir!), temporaryRoots(env));
 }
 
 /** where a fixture's own stand-ins live: the temporary folders and server/testing */

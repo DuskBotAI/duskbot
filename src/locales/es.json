@@ -9840,5 +9840,16 @@
   "mobile.settings.addAccount": "Añadir otra cuenta",
   "mobile.settings.otherAccount": "También con sesión iniciada aquí. Toca para cambiar.",
   "mobile.settings.signOutAccountTitle": "¿Cerrar sesión en {email}?",
-  "mobile.settings.signOutAccountBody": "Sus dusk clouds se quitan de este teléfono, junto con sus notificaciones y los chats guardados aquí. Tus otras cuentas siguen con la sesión iniciada."
+  "mobile.settings.signOutAccountBody": "Sus dusk clouds se quitan de este teléfono, junto con sus notificaciones y los chats guardados aquí. Tus otras cuentas siguen con la sesión iniciada.",
+  "trialHold.title": "Tu prueba gratis está en pausa.",
+  "trialHold.calm": "No se perdió nada. No se te cobró nada.",
+  "trialHold.why": "Tu nube estaba trabajando mucho sin que ninguno de tus bots estuviera activo, así que la pusimos en pausa.",
+  "trialHold.kept": "Tus bots, chats y archivos están a salvo hasta el {date}. Inicia el plan para continuar enseguida.",
+  "trialHold.keptPlain": "Tus bots, chats y archivos están a salvo hasta el {date}.",
+  "trialHold.keptNoDate": "Tus bots, chats y archivos están a salvo por ahora.",
+  "trialHold.start": "Iniciar mi plan",
+  "trialHold.opened": "Termina en tu navegador. Tu nube vuelve sola en cuanto empiece el plan.",
+  "trialHold.wrong": "¿Crees que es un error? Lo revisaremos.",
+  "trialHold.write": "Escríbenos",
+  "trialHold.mailSubject": "Mi prueba gratis está en pausa"
 }

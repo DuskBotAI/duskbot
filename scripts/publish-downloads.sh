@@ -67,7 +67,7 @@ unsent() {
   done
 }
 todo=$(unsent)
-while IFS= read -r file; do [ -z "$file" ] || gh release upload "$TAG" --repo "$DOWNLOADS" --clobber "$file"; done <<<"$todo"
+[ -z "$todo" ] || tr '\n' '\0' <<<"$todo" | xargs -0 -P 4 -I{} gh release upload "$TAG" --repo "$DOWNLOADS" --clobber {} || true
 todo=$(unsent)
 [ -z "$todo" ] || { echo "$DOWNLOADS $TAG is not complete, so it stays unpublished: ${todo//$work\//}" >&2; exit 1; }
 gh release edit "$TAG" --repo "$DOWNLOADS" --draft=false --latest

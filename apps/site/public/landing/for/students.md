@@ -54,7 +54,7 @@ if a time is missing or unclear, ask me. never move events or mark work complete
 
 open **Connect apps** and link google calendar through your own composio account. give your study bot read-only access. [1] replace “study” with your calendar's name. without a calendar name, **List Events** defaults to your main calendar. [6]
 
-see also: [obsidian](https://dusk.bot/integrations/obsidian)
+see also: [notebooklm for studying](https://dusk.bot/guides/notebooklm-for-studying)
 
 ## which study bot should i use for flashcards?
 

@@ -1,0 +1,91 @@
+{
+ "path": "/ja/google-ai-pro-ryokin",
+ "en": "/ai-plans/gemini",
+ "title": "Google AI Proの料金とPlusとの違い、解約方法",
+ "nav": "Google AI Proの料金",
+ "h1": "Google AI Proの料金とGeminiの有料プランの選び方",
+ "description": "Geminiの無料版とGoogle AI Plus、Pro、Ultraを日本の料金、使用量上限、保存容量で比較。Google Oneの2TBを契約中の人が確認したい特典と、解約後にGmailが止まる条件も解説します。",
+ "keywords": [
+  "Google AI Pro 料金",
+  "Google AI Plus",
+  "Gemini 料金",
+  "Gemini 有料プラン",
+  "Gemini Pro 料金",
+  "Google AI Pro 解約",
+  "Gemini 使用量上限"
+ ],
+ "answer": "Google AI Proは月額{{local.jp.gemini.pro.month}}で、Geminiの使用量上限は無料版の4倍、保存容量は5TBです。[^google-plans-jp]Gmailで下書きを作るのが中心で、写真やファイルが400GBに収まるなら、月額{{local.jp.gemini.plus.month}}のGoogle AI Plusで十分です。[^google-plans-jp]",
+ "sections": [
+  {
+   "h": "Geminiの無料版と有料プランの料金表",
+   "md": "**一度に読み込める資料の量は、ProもUltraも100万トークンです。**[^gemlim-ja]\n\n日本の個人向け料金を比べます。表の倍率はPlusとProが無料版を基準に、Ultraの2プランはProを基準にしています。[^google-plans-jp]\n\n| プラン（上限） | 月額料金 | 保存容量 | 読める量 |\n| --- | --- | --- | --- |\n| 無料版（標準） | 無料 | 15GB | 3.2万 |\n| Plus（2倍） | {{local.jp.gemini.plus.month}} | 400GB | 12.8万 |\n| Pro（4倍） | {{local.jp.gemini.pro.month}} | 5TB | 100万 |\n| Ultra（5倍） | {{local.jp.gemini.ultra_5x.month}} | 20TB～ | 100万 |\n| Ultra（20倍） | {{local.jp.gemini.ultra_20x.month}} | 20TB～ | 100万 |\n\n「読める量」は、指示文や会話履歴、添付資料を一度に扱える範囲（コンテキストウィンドウ）をトークン数で示したものです。[^gemlim-ja]\n\nUltraの安いほうのプランは、日本の料金ページではProの5倍、Geminiの日本語ヘルプでは4倍と記載が分かれています。表は料金ページに合わせました。上位プランはどちらの記載でもProの20倍です。[^google-plans-jp][^gemlim-ja]"
+  },
+  {
+   "h": "無料版やGoogle AI Plusで足りる人",
+   "md": "**たまに文章を直したり、調べものをしたりする程度なら、まずは無料版で十分です。**\n\n無料版でも画像の生成と編集、複数の情報源を調べてレポートにまとめるDeep Researchが使えます。[^google-plans-jp]\n\nGmailの画面で返信を書きたい、Geminiアプリで動画も作りたいという人にはPlusが向いています。資料が12万8,000トークン以内に収まり、普段の作業で上限に届かないなら、Plusを続けてよいでしょう。[^google-plans-jp][^gemlim-ja]\n\n400GBのPlusからProに切り替えると、差額は月額{{diff local.jp.gemini.pro.month local.jp.gemini.plus.month}}です。[^google-plans-jp]文章作成が主な用途なら、[ChatGPTの料金プラン](/ja/chatgpt-ryokin)や[Claudeの料金プラン](/ja/claude-ryokin)とも比べてみてください。"
+  },
+  {
+   "h": "Google Oneの2TBを契約中なら",
+   "md": "**先にGoogle Oneアプリで、今のプラン名とメンバー特典を確認しましょう。**[^g1-jp]\n\nGoogle AI Plusには、Geminiの料金ページに載っている400GBのプランのほかに、Google Oneの料金ページに載っている2TBのプランがあります。料金も異なります。[^google-plans-jp][^g1-jp]\n\n2TB版のPlusにも、無料版の2倍の使用量上限、Gemini Helium、GmailでのGeminiの利用が含まれます。[^g1-jp]すでにこれらの特典が使えるなら、GmailでGeminiを使うためにProへ変更する必要はありません。\n\n以前からの2TB契約がすべて自動でPlusに切り替わるかどうかは、Google Oneの料金ページには明記されていません。[^g1-jp]"
+  },
+  {
+   "h": "Proに付く5TBとYouTubeの特典",
+   "md": "**写真や動画の保存先も探しているなら、Proの5TBを含めて料金を比べましょう。**\n\n- **保存容量**：Gmail、Googleドライブ、Googleフォトの合計で5TBです。無料分の15GBもこの中に含まれます。[^g1-jp]\n- **YouTube Premium Lite**：個人プランが付きます。ほとんどの動画で広告なしの視聴、オフライン再生、バックグラウンド再生を利用できます。[^google-plans-jp]\n- **Google Antigravity**：Googleの開発環境でGemini Neonを使えます。エージェントモデルの利用上限については、料金欄には「標準」、同じページのよくある質問には上限を引き上げるとあり、具体的な回数は示されていません。[^google-plans-jp]\n\nProではGoogleドキュメントの画面からもGeminiを呼び出せます。Plusの料金欄にはGmailとGoogle Vidsは載っていますが、ドキュメントは載っていません。ただし、GmailやドキュメントでのGeminiは一部の言語でのみ提供されているため、日本語で使えるかを先に確認してください。[^google-plans-jp]"
+  },
+  {
+   "h": "5時間ごとの上限と週間上限の仕組み",
+   "md": "**週間上限に達すると、5時間待っても利用枠は戻りません。**[^gemlim-ja]\n\nGeminiアプリの使用量は、質問の複雑さ、モデル、使った機能、会話の長さに応じた計算量で決まります。週間上限に達するまでは、5時間ごとに利用枠がリセットされます。[^gemlim-ja]\n\nたとえば、メールの件名を考えてもらう短い依頼なら、消費量はわずかです。一方、長いチャットで原稿の修正を繰り返すと、Geminiが過去のやり取りを読み直す分も消費します。Deep Researchや動画生成も消費量の多い機能です。[^gemlim-ja]\n\nこのため、Proの「無料版の4倍」を1日あたりの質問回数に換算することはできません。Googleのヘルプには、週間上限の具体的な数値も掲載されていません。[^gemlim-ja]"
+  },
+  {
+   "h": "Google AI Proの解約方法と保存容量",
+   "md": "**解約前に、Gmail、ドライブ、フォトの合計使用量が15GBを超えていないか確認してください。**[^g1cancel-ja]\n\nパソコンからGoogle Oneで解約する手順は次のとおりです。[^g1cancel-ja]\n\n1. Google Oneを開きます。\n2. 「設定」から「メンバーシップを解約」をクリックします。\n3. もう一度「メンバーシップを解約」をクリックし、解約の確認メッセージが表示されたら完了です。\n\n解約後も請求期間の最終日までは5TBと特典を使えます。期間が終了して無料の15GBに戻った時点で容量を超えていると、次の制限がかかります。[^g1cancel-ja]\n\n- Gmailは送受信が止まり、届いたメールは送信者に返送されます。\n- Googleドライブは新しいファイルのアップロードや同期が止まります。ドキュメントやスプレッドシートなどで新しいファイルを作れなくなり、空き容量を増やすまでファイルの編集やコピーもできなくなります。\n- Googleフォトは写真や動画をバックアップできなくなります。\n\n15GBに収まらない場合は、請求期間が終わるまでに空き容量を増やすか、必要な容量を残せる下位プランに変更しましょう。Google Oneでは解約せずに保存容量を減らせます。[^g1cancel-ja]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Google AI Proの無料体験中もYouTube Premium Liteは使えますか？",
+   "a": "無料体験中は対象外です。すでにYouTube PremiumまたはPremium Liteを契約している場合も、Proに付くLiteの特典は有効になりません。[^g1-jp]"
+  },
+  {
+   "q": "Google AI Proを月の途中で解約すると日割りで返金されますか？",
+   "a": "原則として残りの期間分は返金されません（法律で義務付けられている場合を除きます）。解約手続きを済ませても、請求期間が終わるまでは保存容量や特典を使えます。Google PlayやApp Storeで購入した場合は、それぞれの払い戻しポリシーに従います。[^google-plans-jp][^g1cancel-ja]"
+  },
+  {
+   "q": "Google Oneを解約するとGoogleフォトの写真はすぐ消えますか？",
+   "a": "すぐには消えません。Googleは、フォト、ドライブ、Gmailに保存済みのデータを少なくとも2年間保持すると案内しています。ただし、容量を超えている間は新しい写真や動画をバックアップできません。[^g1cancel-ja]"
+  },
+  {
+   "q": "iPhoneで契約してAndroidに機種変更した場合はどこで手続きしますか？",
+   "a": "App Store経由で加入した場合、AndroidのGoogle Oneアプリでは契約内容や支払い方法を変更できません。Googleは別の端末からApp Storeを使って手続きするよう案内しています。[^g1cancel-ja]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "google-plans-jp": {
+   "label": "Google公式：Geminiの個人向け料金とGoogle AIプランの特典",
+   "url": "https://gemini.google/jp/subscriptions/?hl=ja",
+   "checked": "2026-12-29"
+  },
+  "gemlim-ja": {
+   "label": "Geminiヘルプ：プラン別の使用量上限とコンテキストウィンドウ",
+   "url": "https://support.google.com/gemini/answer/16275805?hl=ja",
+   "checked": "2026-12-29"
+  },
+  "g1-jp": {
+   "label": "Google One公式：日本の保存容量別プランと料金",
+   "url": "https://one.google.com/about/plans?hl=ja",
+   "checked": "2026-12-29"
+  },
+  "g1cancel-ja": {
+   "label": "Google Oneヘルプ：メンバーシップの解約手順と解約後の制限",
+   "url": "https://support.google.com/googleone/answer/9056360?hl=ja&co=GENIE.Platform%3DDesktop",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

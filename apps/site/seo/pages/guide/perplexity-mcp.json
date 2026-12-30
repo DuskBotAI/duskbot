@@ -1,0 +1,188 @@
+{
+  "path": "/guides/perplexity-mcp",
+  "type": "guide",
+  "title": "Perplexity MCP setup for Claude Code, Codex and Cursor",
+  "nav": "perplexity mcp",
+  "h1": "how do i set up perplexity mcp?",
+  "description": "Connect Perplexity search to Claude Code, Codex, Cursor or Claude Desktop. See what each tool costs and how to add an MCP server to Perplexity.",
+  "keyword": "perplexity mcp",
+  "keywords": [
+    "perplexity mcp",
+    "perplexity mcp server",
+    "perplexity mcp claude code",
+    "add mcp to perplexity"
+  ],
+  "answer": "for perplexity search in claude code, codex or cursor, add `https://api.perplexity.ai/mcp` as a remote server.[^1] sign in through your browser or use an api key.[^1] perplexity charges api rates either way.[^1] to use another app's tools inside perplexity, open **plugins** and add that app's mcp server.[^4]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "perplexity",
+    "mcp",
+    "claude-code",
+    "codex",
+    "cursor"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/what-is-mcp",
+    "/ai-plans/perplexity",
+    "/guides/notebooklm-mcp"
+  ],
+  "art": {
+    "props": [
+      "s-plug",
+      "p-magnifier"
+    ],
+    "bubble": "which way round?",
+    "label": "Perplexity"
+  },
+  "og_line": "bring search into your editor or tools into chat.",
+  "sections": [
+    {
+      "h": "how do i add perplexity mcp to claude code or codex?",
+      "md": "**browser sign-in requires an admin of an api organization that can pay for calls.**[^1] if you need to create one, follow the link on the sign-in screen. then restart the connection from your editor.[^1]\n\n**claude code.** run this in your project folder.[^1][^2]\n\n```sh\nclaude mcp add --transport http perplexity https://api.perplexity.ai/mcp\n```\n\nopen `/mcp` inside claude code. select **perplexity**, sign in and choose the api organization to bill.[^1]\n\n**codex.** run the command below and follow the browser prompts.[^1]\n\n```sh\ncodex mcp add perplexity --url https://api.perplexity.ai/mcp\n```\n\nif the browser doesn't open, run `codex mcp login perplexity` to start sign-in.[^1]\n\nsend this prompt in either app.\n\n```\nuse perplexity_search to find the latest stable python release. give me the release date and a link to the announcement on python.org.\n```\n\nlook at the tool call behind the answer. you want to see `perplexity_search`. your editor's built-in search can also return convincing links.[^1]"
+    },
+    {
+      "h": "where does the config go in cursor and claude desktop?",
+      "md": "**cursor takes a json entry. claude desktop has a form for the same server.**[^1]\n\nin cursor on macos or linux, open `~/.cursor/mcp.json` and add the following entry. if you already have `mcpServers`, put `perplexity` alongside your other servers.[^1]\n\n```json\n{\n  \"mcpServers\": {\n    \"perplexity\": {\n      \"url\": \"https://api.perplexity.ai/mcp\"\n    }\n  }\n}\n```\n\nopen cursor's mcp settings and connect **perplexity** to sign in.[^1]\n\n**on claude team or enterprise**, ask an authorized admin to add the server under **organization settings → connectors → add → custom → web** and configure authentication.[^1] once it's available, open **{{products.perplexity-mcp.claude_member_menu}}** and select **connect** next to perplexity.[^products.perplexity-mcp.claude_member_menu]\n\n**on a personal account**, open **customize → connectors → + add → add custom connector** in claude desktop.[^1]\n\n1. enter **perplexity** as the name. paste `https://api.perplexity.ai/mcp` into the remote server url field.[^1]\n2. select **continue**, review the authentication settings and select **continue** again.[^1]\n3. choose **sign in now** under **authentication**. click **add** and finish in your browser.[^1]"
+    },
+    {
+      "h": "how do i keep the api key out of git?",
+      "md": "**keep the key in your launch environment. save only its name in the project.**[^1]\n\ngenerate a key in perplexity's api portal. on macos or linux, set it in the shell where you'll start your client.[^1]\n\n```sh\nexport PERPLEXITY_API_KEY=\"your_api_key_here\"\n```\n\nfor **codex with an api key**, use this registration in place of the browser sign-in command.[^1]\n\n```sh\ncodex mcp add perplexity --url https://api.perplexity.ai/mcp --bearer-token-env-var PERPLEXITY_API_KEY\ncodex\n```\n\nfor **local claude code**, install node.js {{products.perplexity-mcp.minimum_node}}. use this option if you need a local process that communicates over stdio.[^products.perplexity-mcp.minimum_node]\n\n```sh\nclaude mcp add perplexity --env 'PERPLEXITY_API_KEY=${PERPLEXITY_API_KEY}' -- npx -y @perplexity-ai/mcp-server\nclaude\n```\n\nthat package and the hosted server are perplexity's own.[^1][^6] copy the package name exactly. a lookalike would get your key.\n\nkeep the single quotes. they preserve the variable reference in claude code's private configuration.[^1]\n\nin a shared `.mcp.json`, keep `${PERPLEXITY_API_KEY}` in the `env` entry.[^1] review the server command before giving it your key. when you first launch claude code in the project, approve the server if you trust it.[^1][^2]\n\nswitching between local and hosted setups? replace the existing registration before adding another with the same name.[^1]"
+    },
+    {
+      "h": "what does each perplexity mcp tool cost?",
+      "md": "**use search for links and context for a page you already found.** the other tools charge for model tokens and the tools they call.[^1][^3]\n\n- `perplexity_search` costs {{products.perplexity-mcp.standard_search}} per successful request. set `search_type: \"fast\"` for {{products.perplexity-mcp.fast_search}} per successful request.[^1][^3] fast search needs local server version {{products.perplexity-mcp.fast_search_version}}. the hosted server already supports it.[^products.perplexity-mcp.fast_search_version]\n- `perplexity_context` costs {{products.perplexity-mcp.context_price}}. asking it to score pages against criteria adds input token charges.[^1][^3]\n- `perplexity_ask` uses the agent api's fast setting for a short answer. `perplexity_reason` uses medium for analysis. `perplexity_research` uses high for a report with citations.[^1]\n\nthose last three have no fixed price per answer. a standard agent api web search adds $0.0025 per invocation. a url fetch adds $0.0005 per invocation, plus any extraction model tokens.[^3]\n\n**one request can cover several searches.** `perplexity_search` accepts an array of up to {{products.perplexity-mcp.query_limit}} queries. perplexity counts a successful request as one billing unit, even if it finds nothing.[^6][^products.perplexity-mcp.query_limit]\n\n```\ncall perplexity_search once with this query array:\n[\"python release schedule\", \"python supported versions\"]\nreturn the official source for each.\n```\n\n**does pro include api credits?** no. perplexity bills api usage separately, even on pro.[^products.perplexity-plans.api_credits] buy api credits first. some new api accounts get a one-time $10 credit that lasts 60 days.[^9] **automatic top up** refills your balance when it drops below $2. leave it off if you want spending to stop.[^9]\n\nthe {{plans.perplexity.pro.bonus_credits}} bonus credits on [perplexity pro](/ai-plans/perplexity) cover computer tasks.[^plans.perplexity.pro.bonus_credits][^products.perplexity-computer.credit_usage] open **billing** in the api console for actual charges.[^3]"
+    },
+    {
+      "h": "how do i add an mcp server to perplexity?",
+      "md": "**only connect a server you trust.** its operator controls what the server stores and what its tools can do.[^4] a connector can do everything its api key allows. give the key only the permissions you need.[^4] when you stop using a connector, revoke its key in that service.[^4]\n\n1. on the web, open **plugins → add custom → add mcp connector → remote**.[^4] in the mac app, open **{{products.perplexity-mcp.mac_menu}}**.[^products.perplexity-mcp.mac_menu]\n2. enter a name and the mcp server's https url. under **advanced**, choose the transport and authentication your server requires.[^4] for oauth without dynamic client registration, get the client id and secret first. register `https://www.perplexity.ai/rest/connections/oauth_callback` with the service.[^products.perplexity-mcp.oauth_redirect_url] if your organization uses the enterprise subdomain, register `https://enterprise.perplexity.ai/rest/connections/oauth_callback` instead.[^products.perplexity-mcp.enterprise_oauth_redirect_url]\n3. review the requested access. tick the risk acknowledgement and select **add as plugin** or **add**.[^4]\n4. after **add as plugin**, select **connect** if it appears on the plugin's page. after **add**, open the connector card to authenticate and enable it.[^4] name the connector in your first request.[^4]\n\nif your connector reads support tickets, try “using the support connector, list open tickets about failed uploads. include the link to each ticket.”\n\nmissing **add custom** at work? ask an admin to turn on **allow members to add custom connectors** under **organization settings → connectors**. it starts off.[^4]\n\nthe perplexity mac app doesn't accept custom local command-based servers. an `npx` command from an editor setup won't work in its url field.[^5]"
+    },
+    {
+      "h": "why is perplexity mcp not working?",
+      "md": "**find out whether the server failed to start, sign in or finish a search.** in claude code, run `claude mcp list` to see the connection status.[^2]\n\n- **401 unauthorized.** open `/mcp`, select the server and sign in again.[^2] if you configured an authorization header, verify the key. remove the header to switch to browser sign-in. claude code won't switch automatically after a rejected header.[^2]\n- **npx missing.** run `node --version` and `npx --version` from the environment that launches your client. make sure its `PATH` includes both programs, then restart the client.[^1]\n- **local server exits immediately.** a missing `PERPLEXITY_API_KEY` can cause exit code 1. set a nonempty value in the launch shell and restart.[^1]\n- **research times out.** the local server waits {{products.perplexity-mcp.local_timeout}} by default. set `PERPLEXITY_TIMEOUT_MS=600000` in its environment for longer research runs.[^products.perplexity-mcp.local_timeout]\n- **claude code times out during startup.** run `MCP_TIMEOUT=60000 claude` to give the server a minute to start.[^2]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does perplexity disappear when i switch projects in claude code?",
+      "a": "claude code's default scope keeps the server private to your current project. add `--scope user` to the registration command to make it available across your projects on that machine.[^2]"
+    },
+    {
+      "q": "why can i search but can't use perplexity_context?",
+      "a": "the local server needs version {{products.perplexity-mcp.context_version}} for `perplexity_context`. the hosted server already supports it.[^products.perplexity-mcp.context_version]"
+    },
+    {
+      "q": "does max_tokens make perplexity_ask give shorter answers?",
+      "a": "no. for `perplexity_ask` and `perplexity_reason`, `max_tokens` limits the search material the model receives. `max_tokens_per_page` limits how much it takes from each result. neither sets the length of the reply.[^6]"
+    },
+    {
+      "q": "does a timeout cancel a perplexity computer task?",
+      "a": "no. computer can keep working after the mcp call stops waiting. call `read_thread` with the original `thread_id` to see its progress. look at `web_state.task_status` before sending the job again.[^7]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "perplexity api mcp server setup, authentication and tools",
+      "url": "https://docs.perplexity.ai/docs/getting-started/integrations/mcp-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code mcp configuration, scopes and troubleshooting",
+      "url": "https://code.claude.com/docs/en/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity api pricing for search, context and agent tools",
+      "url": "https://docs.perplexity.ai/docs/getting-started/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on adding custom remote connectors",
+      "url": "https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on local and remote mcp servers",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11502712-local-and-remote-mcps-for-perplexity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity's mcp server repository and troubleshooting instructions",
+      "url": "https://github.com/perplexityai/modelcontextprotocol",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity computer mcp authentication, credits and task status",
+      "url": "https://docs.perplexity.ai/docs/getting-started/integrations/computer-mcp-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity subscription comparison and api credits",
+      "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "perplexity help on api credits and automatic top-ups",
+      "url": "https://www.perplexity.ai/help-center/en/articles/10354847-api-payment-and-billing",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "which perplexity mcp connection do i need?",
+    "intro": "start with the app where you'll type your question. that's the [mcp client](/guides/what-is-mcp). the server provides the tools.[^1][^4]",
+    "cols": [
+      "what you want",
+      "what to add",
+      "how to connect"
+    ],
+    "rows": [
+      {
+        "label": "web search in your editor",
+        "cells": [
+          "hosted perplexity api server",
+          "browser sign-in or api key"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "search in a client that needs stdio",
+        "cells": [
+          "local perplexity api server",
+          "api key and node.js"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "a task like creating a pdf",
+        "cells": [
+          "perplexity computer at `https://www.perplexity.ai/rest/computer/mcp`",
+          "oauth only, uses computer credits, can act in apps you connect"
+        ],
+        "src": [
+          7
+        ]
+      },
+      {
+        "label": "another app's tools in perplexity",
+        "cells": [
+          "custom remote connector",
+          "the mcp server's https url, plus oauth or an api key if required"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      }
+    ]
+  }
+}

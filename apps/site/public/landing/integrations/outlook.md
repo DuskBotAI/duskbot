@@ -54,7 +54,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [excel](https://dusk.bot/integrations/excel), [google calendar](https://dusk.bot/integrations/google-calendar)
+see also: [excel](https://dusk.bot/integrations/excel)
 
 ## more things a bot can do in Outlook
 
@@ -130,6 +130,8 @@ the permissions for a bot that asks before changing your calendar or sending mai
 - **mac.** set **Reading Pane** to **Right** or **Below** under **View**. look for **Claude** on the toolbar or in its three-dot menu. [7]
 
 the add-in doesn’t support a [gmail account](https://dusk.bot/integrations/gmail) you’ve added to outlook. [7] if you use both in dusk bot, gmail has separate actions for labels and drafts.
+
+see also: [chatgpt email](https://dusk.bot/guides/chatgpt-email)
 
 ## can claude cowork check my outlook inbox every morning?
 
@@ -220,8 +222,8 @@ yes, through the microsoft 365 connector in claude for ios or android. connect y
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**can ai draft gmail replies without sending them?** one draft per unanswered thread.](https://dusk.bot/integrations/gmail/create-email-draft)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
-- [**what’s in my daily brief from gmail and google calendar?** what needs a reply before your first meeting.](https://dusk.bot/use-cases/daily-briefing)
-- [**how do i get ai meeting notes without recording?** who agreed to what, in their own words.](https://dusk.bot/use-cases/meeting-notes)
-- [**does a zoom bot have to join my meeting?** see who joined without joining the call.](https://dusk.bot/integrations/zoom)
+- [**which ai sales agent should i use?** which emails wait for your approval?](https://dusk.bot/guides/ai-sales-agent)
+- [**how do i connect gmail to openclaw?** let the reader read. you press send.](https://dusk.bot/guides/openclaw-gmail)
+- [**what are openclaw hooks and who can trigger them?** an email sender needs no webhook token.](https://dusk.bot/guides/openclaw-hooks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

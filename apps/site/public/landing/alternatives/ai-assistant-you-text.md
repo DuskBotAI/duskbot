@@ -6,11 +6,11 @@ url: https://dusk.bot/alternatives/ai-assistant-you-text
 
 # which ai assistants can you text like a coworker?
 
-**poke is the quickest to text: imessage, whatsapp, telegram and rcs, free to start, nothing to install.**
+dusk bot, which we make, is a desktop app that gives you several ai coworkers to text, each with its own job and memory.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/ai-assistant-you-text#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 12 nov 2026 · [how we made this](https://dusk.bot/alternatives/ai-assistant-you-text#how-made)
 
-openclaw and hermes agent answer in telegram, whatsapp, discord and sms from a computer you run. dusk bot, a desktop app for ai bots, answers in telegram, discord, sms and email, and has its own phone app. it has no whatsapp or imessage. genspark claw offers cloud or local work.
+text a dusk bot from its iphone or android app, telegram, discord, sms or email while your computer is on, or any time with dusk cloud. [12] [21] it has no whatsapp or imessage. for those, poke is the quickest: free to start, nothing to install. [1] [2] openclaw and hermes agent answer there too, with more setup. [19] [20]
 
 ## the short version
 
@@ -41,11 +41,15 @@ see also: [whatsapp](https://dusk.bot/integrations/whatsapp), [poke vs dusk bot]
 | work that starts later [11] [16] [7] [9] [15] | routines created in chat; local computer must be awake | reminders and scheduled tasks; background automations on pro | built-in scheduler with delivery to chat channels | plain-language cron scheduling through the gateway | scheduled tasks and background monitoring consume credits |
 | can the laptop be off? [3] [4] [7] [9] [12] [14] | pair to dusk cloud; pairing to your computer needs it on with dusk running | work runs in poke's cloud | run the agent on your server instead of the laptop | use a server or the optional hosted cloud agent | use the cloud computer rather than local mode |
 
-see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents)
-
 ![A chat with a bot called Nova in dusk bot: asked for three days in Lisbon under 600 euros, it answers with a day by day table and a total of about 540 euros.](https://dusk.bot/art/shots/chat.webp?v=2146b4d2)
 
 you ask in a chat, and the answer comes back as something you can use. demo data.
+
+## which app gives me several ai coworkers to text?
+
+**dusk bot, if each one needs its own job and memory.** you make the bots in a desktop app, pick an ai for each and text them from your phone. [17] personal use on your computer costs $0.
+
+paired with your computer, the phone app works while that computer is on. with [dusk cloud](https://dusk.bot/docs/dusk-cloud) it works with the computer off. [12] sms needs your own twilio number. [21] for one assistant with no setup, poke is the simpler pick. [1]
 
 ## if imessage is the requirement, start there
 
@@ -143,11 +147,11 @@ yes. openclaw and hermes agent list sms. dusk bot answers sms on your own twilio
 
 ## read next
 
+- [**which ai agent can i text by sms?** plain sms, even on a flip phone.](https://dusk.bot/guides/ai-agent-you-can-text)
 - [**should i use dusk bot or grok bot?** what you pay when your laptop sleeps.](https://dusk.bot/vs/grok-bot)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
-- [**how do i use claude code from my phone?** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
-- [**what is a personal ai agent, and which app should i use?** what runs before you open your laptop.](https://dusk.bot/personal-ai-agent)
-- [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
-- [**chatgpt agent is gone: compare work with a team of bots** compare work, not retired agent mode.](https://dusk.bot/alternatives/chatgpt-agent)
+- [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
+- [**what's the best ai for real estate agents?** see who sends the first text.](https://dusk.bot/guides/ai-for-real-estate-agents)
+- [**what's the best ai app for android?** what to keep gemini for and what to add.](https://dusk.bot/guides/best-ai-app-for-android)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

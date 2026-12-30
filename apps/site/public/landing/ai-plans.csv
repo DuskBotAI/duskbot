@@ -1,85 +1,85 @@
 vendor,plan,for,currency,price_month,price_year,price_month_paid_yearly,min_seats,max_seats,usage,coding_tool,runs_in_dusk_bot,source,last_read
-Claude,Free,free,USD,0,,,,,"""limited usage"" every 5 hours and every week",,no,https://claude.com/pricing,2026-12-28
-Claude,Pro,person,USD,20,200,16.67,,,"the base amount (1x), per 5 hours and per week",claude code,yes,https://claude.com/pricing,2026-12-28
-Claude,Max,person,USD,100,,,,,"5x pro, per 5 hours and per week",claude code,yes,https://claude.com/pricing,2026-12-28
-Claude,Ultra,person,USD,200,,,,,"10x pro per week, no 5-hour limit on verified accounts",claude code,yes,https://claude.com/pricing,2026-12-28
-Claude,"Team, standard seat",seat,USD,25,240,20,2,150,1.25x pro per session,claude code,yes,https://claude.com/pricing,2026-12-28
-Claude,"Team, premium seat",seat,USD,125,1200,100,2,150,6.25x pro per session,claude code,yes,https://claude.com/pricing,2026-12-28
-Claude,Enterprise,seat,USD,,240,20,20,,none included: all usage is billed on top at api rates,"claude code, billed by use",yes,https://claude.com/pricing,2026-12-28
-ChatGPT,Free,free,USD,0,,,,,"""unlimited text chats"", limited uploads, images and research","codex, in the desktop app only, limited",not confirmed,https://chatgpt.com/pricing/,2026-12-28
-ChatGPT,Go,person,USD,8,,,,,"more messages with tools, uploads and images than free","codex, ""limited trial access""",not confirmed,https://chatgpt.com/pricing/,2026-12-28
-ChatGPT,Plus,person,USD,20,,,,,"a 5-hour limit and a weekly limit, shared with codex","codex: web, cli, ide and ios",yes,https://chatgpt.com/pricing/,2026-12-28
-ChatGPT,Pro 100,person,USD,100,,,,,"weekly allowance only, ""lowest of the three tiers""",codex,yes,https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers,2026-12-28
-ChatGPT,Pro 200,person,USD,200,,,,,"weekly allowance only, ""more than pro 100""","codex, ultrafast on one model",yes,https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers,2026-12-28
-ChatGPT,Pro 500,person,USD,500,,,,,"weekly allowance only, ""highest of the three tiers""","codex, ultrafast on more models",yes,https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers,2026-12-28
-ChatGPT,"Business, standard seat",seat,USD,25,240,20,1,,"a 5-hour limit and a weekly limit, like plus",codex,yes,https://help.openai.com/en/articles/8792828-chatgpt-business-overview,2026-12-28
-ChatGPT,"Business, premium seat",seat,USD,125,1200,100,1,,"higher than standard, no 5-hour limit",codex,yes,https://help.openai.com/en/articles/8792828-chatgpt-business-overview,2026-12-28
-ChatGPT,Enterprise,seat,USD,,,,,,scales with credits on flexible pricing,codex,yes,https://learn.chatgpt.com/docs/pricing.md,2026-12-28
-Gemini,Free,free,USD,0,,,,,standard limits,"antigravity, weekly quota","yes, on google's terms",https://gemini.google/subscriptions/,2026-12-28
-Gemini,Google AI Plus,person,USD,4.99,,,,,2x the standard limits,"antigravity, weekly quota","yes, on google's terms",https://gemini.google/subscriptions/,2026-12-28
-Gemini,Google AI Pro,person,USD,19.99,199.99,16.67,,,4x the standard limits,"antigravity, refreshed every 5 hours","yes, on google's terms",https://gemini.google/subscriptions/,2026-12-28
-Gemini,Google AI Ultra 5x,person,USD,99.99,,,,,5x ai pro,"antigravity, highest quota","yes, on google's terms",https://gemini.google/subscriptions/,2026-12-28
-Gemini,Google AI Ultra 20x,person,USD,199.99,,,,,20x ai pro,"antigravity, highest quota","yes, on google's terms",https://gemini.google/subscriptions/,2026-12-28
-Gemini,Team Standard,seat,USD,25,240,20,,200,"""generous usage limits""",antigravity,not confirmed,https://gemini.google/subscriptions/,2026-12-28
-Gemini,Team Premium,seat,USD,125,1200,100,,200,5x team standard,antigravity,not confirmed,https://gemini.google/subscriptions/,2026-12-28
-Grok,Free,free,USD,0,,,,,limited,"grok build, limited",not confirmed,https://docs.x.ai/x-subscription/pricing.md,2026-12-28
-Grok,Plus,person,USD,8,80,6.67,,,the base weekly pool,grok build,yes,https://docs.x.ai/x-subscription/pricing.md,2026-12-28
-Grok,Premium,person,USD,30,300,25,,,"4x plus, per week",grok build and grok bot,yes,https://docs.x.ai/x-subscription/pricing.md,2026-12-28
-Grok,Super,person,USD,100,1000,83.33,,,"15x plus, per week",grok build and grok bot,yes,https://docs.x.ai/x-subscription/pricing.md,2026-12-28
-Grok,Ultra,person,USD,200,2000,166.67,,,"50x plus, per week",grok build and grok bot,yes,https://docs.x.ai/x-subscription/pricing.md,2026-12-28
-Grok,"Team, premium seat",seat,USD,30,,,,,same as the matching personal plan,grok build and grok bot,yes,https://docs.x.ai/x-subscription/pricing.md,2026-12-28
-GitHub Copilot,Free,free,USD,0,,,,,"2,000 completions a month, limited chat and agent use",copilot cli,yes,https://github.com/features/copilot/plans,2026-12-28
-GitHub Copilot,Pro,person,USD,10,,,,,"1,500 ai credits a month",copilot cli and app,yes,https://docs.github.com/en/copilot/get-started/plans,2026-12-28
-GitHub Copilot,Pro+,person,USD,39,,,,,"7,000 ai credits a month",copilot cli and app,yes,https://docs.github.com/en/copilot/get-started/plans,2026-12-28
-GitHub Copilot,Max,person,USD,100,,,,,"20,000 ai credits a month",copilot cli and app,yes,https://docs.github.com/en/copilot/get-started/plans,2026-12-28
-GitHub Copilot,Business,seat,USD,19,,,,,"1,900 ai credits per seat, pooled",copilot cli and app,yes,https://docs.github.com/en/copilot/get-started/plans,2026-12-28
-GitHub Copilot,Enterprise,seat,USD,39,,,,,"3,900 ai credits per seat, pooled",copilot cli and app,yes,https://docs.github.com/en/copilot/get-started/plans,2026-12-28
-Perplexity,Free,free,USD,0,,,,,"3 pro searches a day, 1 research query a month",,no,https://www.perplexity.ai/hub/pricing,2026-12-28
-Perplexity,Pro,person,USD,20,200,16.67,,,"weekly and monthly limits, ""average use""",,no,https://www.perplexity.ai/hub,2026-12-28
-Perplexity,Max,person,USD,200,2000,166.67,,,"weekly and monthly limits, ""advanced use""",,no,https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max,2026-12-28
-Perplexity,Enterprise Pro,seat,USD,40,400,33.33,,,"400 pro searches a week, 50 research queries a month",,no,https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you,2026-12-28
-Manus,Free,free,USD,0,,,,,"daily credits, up to 1,500 a month, on manus 2.0 lite",,no,https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus,2026-12-28
-Manus,Pro,person,USD,20,,,,,"4,000 credits a month",,no,https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus,2026-12-28
-Manus,"Pro, larger",person,USD,40,,,,,"8,000 credits a month",,no,https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus,2026-12-28
-Manus,Team,seat,USD,20,200,16.67,,,"everything in pro, with team controls",,no,https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus,2026-12-28
-Muse,Free,free,USD,0,,,,,"a weekly limit, size not published",,no,https://www.meta.com/help/subscriptions/1021145227643680/,2026-12-28
-Muse,Power,person,USD,20,,,,,"500 million tokens a week, 10 phone calls a day",,no,https://www.meta.com/help/subscriptions/1021145227643680/,2026-12-28
-Muse,Maximum,person,USD,100,,,,,"3 billion tokens a week, 20 phone calls a day",,no,https://www.meta.com/help/subscriptions/1021145227643680/,2026-12-28
-Kimi,Plus,person,USD,19,180,15,,,"one monthly credit pool, no rollover",kimi code,no,https://www.kimi.ai/help/membership/membership-pricing,2026-12-28
-Kimi,Pro,person,USD,39,372,31,,,"one monthly credit pool, no rollover",kimi code,no,https://www.kimi.ai/help/membership/membership-pricing,2026-12-28
-Kimi,Max,person,USD,99,948,79,,,"one monthly credit pool, no rollover",kimi code,no,https://www.kimi.ai/help/membership/membership-pricing,2026-12-28
-Kimi,Ultra,person,USD,199,1908,159,,,"one monthly credit pool, no rollover",kimi code,no,https://www.kimi.ai/help/membership/membership-pricing,2026-12-28
-Kimi,Go (China),person,CNY,49,468,39,,,"one monthly credit pool, no rollover",,no,https://www.kimi.com/en/help/membership/membership-pricing,2026-12-28
-Kimi,Plus (China),person,CNY,99,948,79,,,"one monthly credit pool, no rollover",kimi code,no,https://www.kimi.com/en/help/membership/membership-pricing,2026-12-28
-Kimi,Pro (China),person,CNY,199,1908,159,,,"one monthly credit pool, no rollover",kimi code,no,https://www.kimi.com/en/help/membership/membership-pricing,2026-12-28
-Kimi,Max (China),person,CNY,699,6708,559,,,"one monthly credit pool, no rollover",kimi code,no,https://www.kimi.com/en/help/membership/membership-pricing,2026-12-28
-Kimi,Ultra (China),person,CNY,1399,13428,1119,,,"one monthly credit pool, no rollover",kimi code,no,https://www.kimi.com/en/help/membership/membership-pricing,2026-12-28
-OpenRouter,Free,free,USD,0,,,,,50 requests a day on free models,,yes,https://openrouter.ai/pricing,2026-12-28
-OpenRouter,Standard,api,USD,,,,,,"the model's own price, plus a fee when you buy credit",,yes,https://openrouter.ai/docs/faq,2026-12-28
-OpenRouter,Business,api,USD,,,,,,"as standard, with admin controls",,yes,https://openrouter.ai/pricing,2026-12-28
-OpenCode,Go,person,USD,10,108,9,,,"5-hour, weekly and monthly allowance","opencode, and other coding agents",yes,https://opencode.ai/docs/go,2026-12-28
-OpenCode,Go Plus,person,USD,40,432,36,,,higher limits on the same models,"opencode, and other coding agents",yes,https://opencode.ai/docs/go,2026-12-28
-OpenCode,Go Teams,seat,USD,20,,,,,each member gets their own limits,"opencode, and other coding agents",yes,https://opencode.ai/docs/go,2026-12-28
-Devin,Free,free,USD,0,,,,,"""light quota"", unlimited tab completions",,no,https://devin.ai/pricing,2026-12-28
-Devin,Pro,person,USD,20,,,,,"""increased quotas"", extra at api pricing",,no,https://devin.ai/pricing,2026-12-28
-Devin,Max,person,USD,200,,,,,"""significantly higher quotas""",,no,https://devin.ai/pricing,2026-12-28
-Devin,Teams,team,USD,80,,,,100,shared on-demand credits for the whole team,,no,https://devin.ai/pricing,2026-12-28
-Zapier,Free,free,USD,0,,,,,"100 tasks a month, two-step zaps",,no,https://zapier.com/pricing,2026-12-28
-Zapier,Professional,person,USD,29.99,239.88,19.99,,,"750 tasks a month, more at higher prices",,no,https://zapier.com/pricing,2026-12-28
-Zapier,Team,team,USD,103.5,828,69,,25,"2,000 tasks a month for up to 25 users",,no,https://zapier.com/pricing,2026-12-28
-n8n,Community (self-hosted),free,EUR,0,,,,,no limit from n8n; you pay for the server,,no,https://n8n.io/pricing/,2026-12-28
-n8n,Starter,person,EUR,24,240,20,,,"2,500 workflow runs a month, any number of steps",,no,https://n8n.io/pricing/,2026-12-28
-n8n,Pro,person,EUR,60,600,50,,,"10,000 workflow runs a month",,no,https://n8n.io/pricing/,2026-12-28
-n8n,Business (self-hosted),team,EUR,800,8000,666.67,,,"40,000 workflow runs a month",,no,https://n8n.io/pricing/,2026-12-28
-OpenClaw,On your own computer,free,USD,0,,,,,no fee for the app; the model bills you,,no,https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting,2026-12-28
-OpenClaw,"Hostinger managed, VM 1",host,USD,9.99,,,,,"1 vcpu, 4 gb ram, 40 gb disk",,no,https://www.hostinger.com/managed-openclaw,2026-12-28
-OpenClaw,"Hostinger managed, VM 2",host,USD,12.99,,,,,"2 vcpu, 6 gb ram, 80 gb disk",,no,https://www.hostinger.com/managed-openclaw,2026-12-28
-Hermes Agent,Free,free,USD,0,,,,,"free models only, no hosting",,no,https://hermesagent.com/,2026-12-28
-Hermes Agent,Plus,person,USD,20,,,,,"the base amount, one cloud agent, 4 gb ram",,no,https://hermesagent.com/,2026-12-28
-Hermes Agent,Super,person,USD,100,,,,,"5x plus, one cloud agent, 4 gb ram",,no,https://hermesagent.com/,2026-12-28
-Hermes Agent,Ultra,person,USD,200,,,,,"10x plus, one cloud agent, 8 gb ram",,no,https://hermesagent.com/,2026-12-28
-Hermes Agent,"Hostinger managed, VM 1",host,USD,9.99,,,,,"1 vcpu, 4 gb ram, 40 gb disk; no model use",,no,https://www.hostinger.com/managed-hermes-agent,2026-12-28
-Genspark,Free,free,USD,0,,,,,"100 credits a day, up to a lifetime limit",,no,https://www.genspark.ai/helpcenter/membership-plans,2026-12-28
-Genspark,Plus,person,USD,24.99,239.99,20,,,"10,000 credits a month, plus a weekly allowance",,no,https://www.genspark.ai/helpcenter/membership-plans,2026-12-28
-Genspark,Pro,person,USD,249.99,2399.99,200,,,"125,000 credits a month, 10x the weekly allowance",,no,https://www.genspark.ai/helpcenter/membership-plans,2026-12-28
-Genspark,Team,seat,USD,40,420,35,2,150,"10,000 credits per seat a month",,no,https://www.genspark.ai/helpcenter/membership-plans,2026-12-28
+Claude,Free,free,USD,0,,,,,"""limited usage"" every 5 hours and every week",,no,https://claude.com/pricing,2026-12-29
+Claude,Pro,person,USD,20,200,16.67,,,"the base amount (1x), per 5 hours and per week",claude code,yes,https://claude.com/pricing,2026-12-29
+Claude,Max,person,USD,100,,,,,"5x pro, per 5 hours and per week",claude code,yes,https://claude.com/pricing,2026-12-29
+Claude,Ultra,person,USD,200,,,,,"10x pro per week, no 5-hour limit on verified accounts",claude code,yes,https://claude.com/pricing,2026-12-29
+Claude,"Team, standard seat",seat,USD,25,240,20,2,150,1.25x pro per session,claude code,yes,https://claude.com/pricing,2026-12-29
+Claude,"Team, premium seat",seat,USD,125,1200,100,2,150,6.25x pro per session,claude code,yes,https://claude.com/pricing,2026-12-29
+Claude,Enterprise,seat,USD,,240,20,20,,none included: all usage is billed on top at api rates,"claude code, billed by use",yes,https://claude.com/pricing,2026-12-29
+ChatGPT,Free,free,USD,0,,,,,"""unlimited text chats"", limited uploads, images and research","codex, in the desktop app only, limited",not confirmed,https://chatgpt.com/pricing/,2026-12-29
+ChatGPT,Go,person,USD,8,,,,,"more messages with tools, uploads and images than free","codex, ""limited trial access""",not confirmed,https://chatgpt.com/pricing/,2026-12-29
+ChatGPT,Plus,person,USD,20,,,,,"a 5-hour limit and a weekly limit, shared with codex","codex: web, cli, ide and ios",yes,https://chatgpt.com/pricing/,2026-12-29
+ChatGPT,Pro 100,person,USD,100,,,,,"weekly allowance only, ""lowest of the three tiers""",codex,yes,https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers,2026-12-29
+ChatGPT,Pro 200,person,USD,200,,,,,"weekly allowance only, ""more than pro 100""","codex, ultrafast on one model",yes,https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers,2026-12-29
+ChatGPT,Pro 500,person,USD,500,,,,,"weekly allowance only, ""highest of the three tiers""","codex, ultrafast on more models",yes,https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers,2026-12-29
+ChatGPT,"Business, standard seat",seat,USD,25,240,20,1,,"a 5-hour limit and a weekly limit, like plus",codex,yes,https://help.openai.com/en/articles/8792828-chatgpt-business-overview,2026-12-29
+ChatGPT,"Business, premium seat",seat,USD,125,1200,100,1,,"higher than standard, no 5-hour limit",codex,yes,https://help.openai.com/en/articles/8792828-chatgpt-business-overview,2026-12-29
+ChatGPT,Enterprise,seat,USD,,,,,,scales with credits on flexible pricing,codex,yes,https://learn.chatgpt.com/docs/pricing.md,2026-12-29
+Gemini,Free,free,USD,0,,,,,standard limits,"antigravity, weekly quota","yes, on google's terms",https://gemini.google/subscriptions/,2026-12-29
+Gemini,Google AI Plus,person,USD,4.99,,,,,2x the standard limits,"antigravity, weekly quota","yes, on google's terms",https://gemini.google/subscriptions/,2026-12-29
+Gemini,Google AI Pro,person,USD,19.99,199.99,16.67,,,4x the standard limits,"antigravity, refreshed every 5 hours","yes, on google's terms",https://gemini.google/subscriptions/,2026-12-29
+Gemini,Google AI Ultra 5x,person,USD,99.99,,,,,5x ai pro,"antigravity, highest quota","yes, on google's terms",https://gemini.google/subscriptions/,2026-12-29
+Gemini,Google AI Ultra 20x,person,USD,199.99,,,,,20x ai pro,"antigravity, highest quota","yes, on google's terms",https://gemini.google/subscriptions/,2026-12-29
+Gemini,Team Standard,seat,USD,25,240,20,,200,"""generous usage limits""",antigravity,not confirmed,https://gemini.google/subscriptions/,2026-12-29
+Gemini,Team Premium,seat,USD,125,1200,100,,200,5x team standard,antigravity,not confirmed,https://gemini.google/subscriptions/,2026-12-29
+Grok,Free,free,USD,0,,,,,limited,"grok build, limited",not confirmed,https://docs.x.ai/x-subscription/pricing.md,2026-12-29
+Grok,Plus,person,USD,8,80,6.67,,,the base weekly pool,grok build,yes,https://docs.x.ai/x-subscription/pricing.md,2026-12-29
+Grok,Premium,person,USD,30,300,25,,,"4x plus, per week",grok build and grok bot,yes,https://docs.x.ai/x-subscription/pricing.md,2026-12-29
+Grok,Super,person,USD,100,1000,83.33,,,"15x plus, per week",grok build and grok bot,yes,https://docs.x.ai/x-subscription/pricing.md,2026-12-29
+Grok,Ultra,person,USD,200,2000,166.67,,,"50x plus, per week",grok build and grok bot,yes,https://docs.x.ai/x-subscription/pricing.md,2026-12-29
+Grok,"Team, premium seat",seat,USD,30,,,,,same as the matching personal plan,grok build and grok bot,yes,https://docs.x.ai/x-subscription/pricing.md,2026-12-29
+GitHub Copilot,Free,free,USD,0,,,,,"2,000 completions a month, limited chat and agent use",copilot cli,yes,https://github.com/features/copilot/plans,2026-12-29
+GitHub Copilot,Pro,person,USD,10,,,,,"1,500 ai credits a month",copilot cli and app,yes,https://docs.github.com/en/copilot/get-started/plans,2026-12-29
+GitHub Copilot,Pro+,person,USD,39,,,,,"7,000 ai credits a month",copilot cli and app,yes,https://docs.github.com/en/copilot/get-started/plans,2026-12-29
+GitHub Copilot,Max,person,USD,100,,,,,"20,000 ai credits a month",copilot cli and app,yes,https://docs.github.com/en/copilot/get-started/plans,2026-12-29
+GitHub Copilot,Business,seat,USD,19,,,,,"1,900 ai credits per seat, pooled",copilot cli and app,yes,https://docs.github.com/en/copilot/get-started/plans,2026-12-29
+GitHub Copilot,Enterprise,seat,USD,39,,,,,"3,900 ai credits per seat, pooled",copilot cli and app,yes,https://docs.github.com/en/copilot/get-started/plans,2026-12-29
+Perplexity,Free,free,USD,0,,,,,"3 pro searches a day, 1 research query a month",,no,https://www.perplexity.ai/hub/pricing,2026-12-29
+Perplexity,Pro,person,USD,20,200,16.67,,,"weekly and monthly limits, ""average use""",,no,https://www.perplexity.ai/hub,2026-12-29
+Perplexity,Max,person,USD,200,2000,166.67,,,"weekly and monthly limits, ""advanced use""",,no,https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max,2026-12-29
+Perplexity,Enterprise Pro,seat,USD,40,400,33.33,,,"400 pro searches a week, 50 research queries a month",,no,https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you,2026-12-29
+Manus,Free,free,USD,0,,,,,"daily credits, up to 1,500 a month, on manus 2.0 lite",,no,https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus,2026-12-29
+Manus,Pro,person,USD,20,,,,,"4,000 credits a month",,no,https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus,2026-12-29
+Manus,"Pro, larger",person,USD,40,,,,,"8,000 credits a month",,no,https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus,2026-12-29
+Manus,Team,seat,USD,20,200,16.67,,,"everything in pro, with team controls",,no,https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus,2026-12-29
+Muse,Free,free,USD,0,,,,,"a weekly limit, size not published",,no,https://www.meta.com/help/subscriptions/1021145227643680/,2026-12-29
+Muse,Power,person,USD,20,,,,,"500 million tokens a week, 10 phone calls a day",,no,https://www.meta.com/help/subscriptions/1021145227643680/,2026-12-29
+Muse,Maximum,person,USD,100,,,,,"3 billion tokens a week, 20 phone calls a day",,no,https://www.meta.com/help/subscriptions/1021145227643680/,2026-12-29
+Kimi,Plus,person,USD,19,180,15,,,"one monthly credit pool, no rollover",kimi code,no,https://www.kimi.ai/help/membership/membership-pricing,2026-12-29
+Kimi,Pro,person,USD,39,372,31,,,"one monthly credit pool, no rollover",kimi code,no,https://www.kimi.ai/help/membership/membership-pricing,2026-12-29
+Kimi,Max,person,USD,99,948,79,,,"one monthly credit pool, no rollover",kimi code,no,https://www.kimi.ai/help/membership/membership-pricing,2026-12-29
+Kimi,Ultra,person,USD,199,1908,159,,,"one monthly credit pool, no rollover",kimi code,no,https://www.kimi.ai/help/membership/membership-pricing,2026-12-29
+Kimi,Go (China),person,CNY,49,468,39,,,"one monthly credit pool, no rollover",,no,https://www.kimi.com/en/help/membership/membership-pricing,2026-12-29
+Kimi,Plus (China),person,CNY,99,948,79,,,"one monthly credit pool, no rollover",kimi code,no,https://www.kimi.com/en/help/membership/membership-pricing,2026-12-29
+Kimi,Pro (China),person,CNY,199,1908,159,,,"one monthly credit pool, no rollover",kimi code,no,https://www.kimi.com/en/help/membership/membership-pricing,2026-12-29
+Kimi,Max (China),person,CNY,699,6708,559,,,"one monthly credit pool, no rollover",kimi code,no,https://www.kimi.com/en/help/membership/membership-pricing,2026-12-29
+Kimi,Ultra (China),person,CNY,1399,13428,1119,,,"one monthly credit pool, no rollover",kimi code,no,https://www.kimi.com/en/help/membership/membership-pricing,2026-12-29
+OpenRouter,Free,free,USD,0,,,,,50 requests a day on free models,,yes,https://openrouter.ai/pricing,2026-12-29
+OpenRouter,Standard,api,USD,,,,,,"the model's own price, plus a fee when you buy credit",,yes,https://openrouter.ai/docs/faq,2026-12-29
+OpenRouter,Business,api,USD,,,,,,"as standard, with admin controls",,yes,https://openrouter.ai/pricing,2026-12-29
+OpenCode,Go,person,USD,10,108,9,,,"5-hour, weekly and monthly allowance","opencode, and other coding agents",yes,https://opencode.ai/docs/go,2026-12-29
+OpenCode,Go Plus,person,USD,40,432,36,,,higher limits on the same models,"opencode, and other coding agents",yes,https://opencode.ai/docs/go,2026-12-29
+OpenCode,Go Teams,seat,USD,20,,,,,each member gets their own limits,"opencode, and other coding agents",yes,https://opencode.ai/docs/go,2026-12-29
+Devin,Free,free,USD,0,,,,,"""light quota"", unlimited tab completions",,no,https://devin.ai/pricing,2026-12-29
+Devin,Pro,person,USD,20,,,,,"""increased quotas"", extra at api pricing",,no,https://devin.ai/pricing,2026-12-29
+Devin,Max,person,USD,200,,,,,"""significantly higher quotas""",,no,https://devin.ai/pricing,2026-12-29
+Devin,Teams,team,USD,80,,,,100,shared on-demand credits for the whole team,,no,https://devin.ai/pricing,2026-12-29
+Zapier,Free,free,USD,0,,,,,"100 tasks a month, two-step zaps",,no,https://zapier.com/pricing,2026-12-29
+Zapier,Professional,person,USD,29.99,239.88,19.99,,,"750 tasks a month, more at higher prices",,no,https://zapier.com/pricing,2026-12-29
+Zapier,Team,team,USD,103.5,828,69,,25,"2,000 tasks a month for up to 25 users",,no,https://zapier.com/pricing,2026-12-29
+n8n,Community (self-hosted),free,EUR,0,,,,,no limit from n8n; you pay for the server,,no,https://n8n.io/pricing/,2026-12-29
+n8n,Starter,person,EUR,24,240,20,,,"2,500 workflow runs a month, any number of steps",,no,https://n8n.io/pricing/,2026-12-29
+n8n,Pro,person,EUR,60,600,50,,,"10,000 workflow runs a month",,no,https://n8n.io/pricing/,2026-12-29
+n8n,Business (self-hosted),team,EUR,800,8000,666.67,,,"40,000 workflow runs a month",,no,https://n8n.io/pricing/,2026-12-29
+OpenClaw,On your own computer,free,USD,0,,,,,no fee for the app; the model bills you,,no,https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting,2026-12-29
+OpenClaw,"Hostinger managed, VM 1",host,USD,9.99,,,,,"1 vcpu, 4 gb ram, 40 gb disk",,no,https://www.hostinger.com/managed-openclaw,2026-12-29
+OpenClaw,"Hostinger managed, VM 2",host,USD,12.99,,,,,"2 vcpu, 6 gb ram, 80 gb disk",,no,https://www.hostinger.com/managed-openclaw,2026-12-29
+Hermes Agent,Free,free,USD,0,,,,,"free models only, no hosting",,no,https://hermesagent.com/,2026-12-29
+Hermes Agent,Plus,person,USD,20,,,,,"the base amount, one cloud agent, 4 gb ram",,no,https://hermesagent.com/,2026-12-29
+Hermes Agent,Super,person,USD,100,,,,,"5x plus, one cloud agent, 4 gb ram",,no,https://hermesagent.com/,2026-12-29
+Hermes Agent,Ultra,person,USD,200,,,,,"10x plus, one cloud agent, 8 gb ram",,no,https://hermesagent.com/,2026-12-29
+Hermes Agent,"Hostinger managed, VM 1",host,USD,9.99,,,,,"1 vcpu, 4 gb ram, 40 gb disk; no model use",,no,https://www.hostinger.com/managed-hermes-agent,2026-12-29
+Genspark,Free,free,USD,0,,,,,"100 credits a day, up to a lifetime limit",,no,https://www.genspark.ai/helpcenter/membership-plans,2026-12-29
+Genspark,Plus,person,USD,24.99,239.99,20,,,"10,000 credits a month, plus a weekly allowance",,no,https://www.genspark.ai/helpcenter/membership-plans,2026-12-29
+Genspark,Pro,person,USD,249.99,2399.99,200,,,"125,000 credits a month, 10x the weekly allowance",,no,https://www.genspark.ai/helpcenter/membership-plans,2026-12-29
+Genspark,Team,seat,USD,40,420,35,2,150,"10,000 credits per seat a month",,no,https://www.genspark.ai/helpcenter/membership-plans,2026-12-29

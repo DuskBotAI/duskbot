@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/muse
 
 meta muse is free until you reach a weekly limit. power costs $20 a month for 500 million tokens a week. maximum costs $100 for 3 billion. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/ai-plans/muse#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 29 dec 2026 · [how we made this](https://dusk.bot/ai-plans/muse#how-made)
 
 so maximum is five times the price for six times the tokens. if you hit the free limit, you can wait for it to reset or [buy extra tokens](https://www.meta.com/help/subscriptions/28153473374286914/) without subscribing.
 
@@ -16,9 +16,9 @@ so maximum is five times the price for six times the tokens. if you hit the free
 
 | plan | a month | paid yearly | usage | last read |
 | --- | --- | --- | --- | --- |
-| free [1] | free | - | a weekly limit, size not published | 28 dec 2026 |
-| power [1] | $20 | monthly billing only | 500 million tokens a week, 10 phone calls a day | 28 dec 2026 |
-| maximum [1] | $100 | monthly billing only | 3 billion tokens a week, 20 phone calls a day | 28 dec 2026 |
+| free [1] | free | - | a weekly limit, size not published | 29 dec 2026 |
+| power [1] | $20 | monthly billing only | 500 million tokens a week, 10 phone calls a day | 29 dec 2026 |
+| maximum [1] | $100 | monthly billing only | 3 billion tokens a week, 20 phone calls a day | 29 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -48,14 +48,12 @@ calling is for power and maximum subscribers in the united states. muse can call
 
 | plan | a month | usage | last read |
 | --- | --- | --- | --- |
-| muse power [1] | $20 | 500 million tokens a week, 10 phone calls a day | 28 dec 2026 |
-| manus pro [7] | $20 | 4,000 credits a month | 28 dec 2026 |
-| hermes agent plus [8] | $20 | the base amount, one cloud agent, 4 gb ram | 28 dec 2026 |
-| grok premium [2] [9] | $30 | 4x plus, per week | 28 dec 2026 |
+| muse power [1] | $20 | 500 million tokens a week, 10 phone calls a day | 29 dec 2026 |
+| manus pro [7] | $20 | 4,000 credits a month | 29 dec 2026 |
+| hermes agent plus [8] | $20 | the base amount, one cloud agent, 4 gb ram | 29 dec 2026 |
+| grok premium [2] [9] | $30 | 4x plus, per week | 29 dec 2026 |
 
 **$20 a month is the going rate for a cloud agent.** manus pro and hermes agent plus cost the same as power. grok premium includes [grok bot](https://dusk.bot/vs/grok-bot-vs-muse), xai's agent app, for $30. [2] if you're already paying for premium, try it before adding another subscription.
-
-see also: [manus pricing](https://dusk.bot/ai-plans/manus)
 
 ## do i need muse if i already pay for claude pro?
 
@@ -83,23 +81,23 @@ yes. [cancel muse](https://www.meta.com/help/subscriptions/1348439670603568/) be
 
 ## sources
 
-1. [meta help: about muse subscriptions](https://www.meta.com/help/subscriptions/1021145227643680/), checked 28 december 2026
-2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 28 december 2026
-3. [meta: introducing muse](https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/), checked 28 december 2026
-4. [claude pricing](https://claude.com/pricing), checked 28 december 2026
+1. [meta help: about muse subscriptions](https://www.meta.com/help/subscriptions/1021145227643680/), checked 29 december 2026
+2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 29 december 2026
+3. [meta: introducing muse](https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/), checked 29 december 2026
+4. [claude pricing](https://claude.com/pricing), checked 29 december 2026
 5. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 6. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-7. [manus help: membership pricing](https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus), checked 28 december 2026
-8. [hermes agent plans](https://hermesagent.com/), checked 28 december 2026
-9. [grok plans and pricing](https://grok.com/pricing), checked 28 december 2026
+7. [manus help: membership pricing](https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus), checked 29 december 2026
+8. [hermes agent plans](https://hermesagent.com/), checked 29 december 2026
+9. [grok plans and pricing](https://grok.com/pricing), checked 29 december 2026
 
 ## read next
 
+- [**how much does manus cost?** what a chart costs in manus credits.](https://dusk.bot/ai-plans/manus)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
+- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
-- [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
-- [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
-- [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
+- [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
+- [**what are the best notebooklm alternatives?** keep your files local and still get citations.](https://dusk.bot/alternatives/notebooklm)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

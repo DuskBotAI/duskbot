@@ -3721,5 +3721,16 @@
   "giveFeedback.historyOneImage": "1 зображення",
   "giveFeedback.historyImages": "Зображень: {n}",
   "settings.docs.ws.showThisMac": "Показувати цей Mac у меню серверів",
-  "settings.docs.ws.showThisComputer": "Показувати цей комп’ютер у меню серверів"
+  "settings.docs.ws.showThisComputer": "Показувати цей комп’ютер у меню серверів",
+  "trialHold.title": "Ваш безкоштовний період призупинено.",
+  "trialHold.calm": "Нічого не втрачено. З вас нічого не списали.",
+  "trialHold.why": "Ваш Cloud багато працював, поки жоден із ваших ботів не був зайнятий, тому ми його призупинили.",
+  "trialHold.kept": "Ваші боти, чати й файли в безпеці до {date}. Запустіть тариф, щоб одразу продовжити.",
+  "trialHold.keptPlain": "Ваші боти, чати й файли в безпеці до {date}.",
+  "trialHold.keptNoDate": "Ваші боти, чати й файли поки що в безпеці.",
+  "trialHold.start": "Запустити мій тариф",
+  "trialHold.opened": "Завершіть у браузері. Cloud повернеться сам, щойно тариф почнеться.",
+  "trialHold.wrong": "Думаєте, це помилка? Ми подивимося.",
+  "trialHold.write": "Напишіть нам",
+  "trialHold.mailSubject": "Мій безкоштовний період призупинено"
 }

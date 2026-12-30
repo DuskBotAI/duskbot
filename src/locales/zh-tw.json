@@ -6221,5 +6221,16 @@
   "settings.pane.artifacts": "產出物",
   "giveFeedback.history": "已傳送的意見回饋",
   "giveFeedback.historyOneImage": "1 張圖片",
-  "giveFeedback.historyImages": "{n} 張圖片"
+  "giveFeedback.historyImages": "{n} 張圖片",
+  "trialHold.title": "你的免費試用已暫停。",
+  "trialHold.calm": "沒有遺失任何內容，也沒有扣款。",
+  "trialHold.why": "你的 Cloud 在沒有任何機器人工作時仍在高負載運作，所以我們將它暫停了。",
+  "trialHold.kept": "你的機器人、聊天和檔案會安全保留至 {date}。開始方案即可馬上繼續。",
+  "trialHold.keptPlain": "你的機器人、聊天和檔案會安全保留至 {date}。",
+  "trialHold.keptNoDate": "你的機器人、聊天和檔案目前都是安全的。",
+  "trialHold.start": "開始我的方案",
+  "trialHold.opened": "請在瀏覽器中完成。方案開始後，你的 Cloud 會自動恢復。",
+  "trialHold.wrong": "覺得弄錯了？我們會查看。",
+  "trialHold.write": "寫信給我們",
+  "trialHold.mailSubject": "我的免費試用已暫停"
 }

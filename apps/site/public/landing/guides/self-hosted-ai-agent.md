@@ -8,9 +8,9 @@ url: https://dusk.bot/guides/self-hosted-ai-agent
 
 a self-hosted ai agent runs on your computer or a server you control. a cloud model still sees what the agent reads. [32]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/self-hosted-ai-agent#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 29 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/self-hosted-ai-agent#how-made)
 
-dusk bot, which we make, suits people who want several bots with separate memories. [18] work use costs $12 a month. [15] for whatsapp, openclaw runs on a 2 gb raspberry pi with a cloud model. [1] [13] its smallest recommended local chat model needs 8 gib. [10] to search files offline, use localai with a local model. [14] [19]
+dusk bot, which we make, runs several bots with separate memories. [18] personal use costs $0 and work use $12 a month. [15] for whatsapp, openclaw runs on a 2 gb raspberry pi with a cloud model. [1] [13] local models need a faster computer with 8 gib or more. [10] [13] to search files offline, use localai with a local model. [14] [19]
 
 ## which self-hosted ai agents are open source?
 
@@ -24,7 +24,7 @@ dusk bot, which we make, suits people who want several bots with separate memori
 | n8n [17] [29] | building a repeatable workflow in a visual editor | docker [7] | community edition costs $0 for personal or internal business use [6] |
 | dusk bot [8] [18] | giving each bot a different job and texting it from your desktop or phone [37] | your computer or a server with ubuntu 22.04 or 24.04 and at least 2 gb of ram | $0 for personal use. work requires a $12 monthly license [9] [15] |
 
-see also: [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+see also: [telegram ai bot](https://dusk.bot/guides/telegram-ai-agent), [openclaw vs nanoclaw](https://dusk.bot/vs/openclaw-vs-nanoclaw)
 
 ## can a self-hosted ai agent work completely offline?
 
@@ -83,8 +83,6 @@ work       $12 server + $12 license = $24/month
 
 on your own server, you provide the ai. your provider bills you directly. set a spending limit if you can. you handle updates, backups and repairs. [8] [21]
 
-see also: [chatgpt alternatives](https://dusk.bot/alternatives/chatgpt)
-
 ## how do i install openclaw on a spare computer?
 
 **download the [openclaw installer](https://openclaw.ai/install.sh) and read the script first.** use a fresh machine without personal files or saved logins. [31] on mac, linux or windows with wsl2, open a terminal in an empty folder. [2]
@@ -117,7 +115,9 @@ look at the fallbacks too. openclaw can switch to one if your first choice hits 
 
 ## how do i run dusk bot on my own server?
 
-**paste the command from the app into the terminal on a fresh ubuntu server.** you need root or sudo access. setup takes about 10 minutes. you don’t need a domain or an open port for dusk bot. [8]
+**dusk bot runs on your own ubuntu 22.04 or 24.04 server with 2 gb of memory or more.** on a fresh server, paste the one line the app gives you and wait about ten minutes. you need root or sudo access, but no domain or open port. [8]
+
+use 4 gb or more if a bot will run on claude code. [38] you bring the ai. the app is free for personal use and source-available under polyform noncommercial, so it is not open source. [9]
 
 the app and server connect through a relay at `link.dusk.bot` using a key only they hold. [8] if you use a cloud model, your prompts go straight to your ai provider. [35]
 
@@ -227,14 +227,15 @@ in dusk bot, chats, files and memory live on the machine running your bots. [35]
 35. [dusk bot docs on where files and chats live](https://dusk.bot/docs/privacy-and-data)
 36. [dusk bot docs on choosing a local model](https://dusk.bot/docs/getting-started)
 37. [dusk bot docs on using your phone](https://dusk.bot/docs/phone)
+38. [claude code system requirements](https://code.claude.com/docs/en/setup), checked 29 december 2026
 
 ## read next
 
+- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**is openclaw safe to use?** sandboxing is off by default.](https://dusk.bot/guides/is-openclaw-safe)
+- [**what is the best open source ai assistant?** read the licence before the feature list.](https://dusk.bot/guides/open-source-ai-assistant)
 - [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)
 - [**what does it really cost to keep an ai agent running?** laptop, spare computer, server or cloud.](https://dusk.bot/tools/always-on-cost)
-- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
-- [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
-- [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**what's the best private ai assistant?** who sees your words before you get a reply.](https://dusk.bot/guides/best-private-ai)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

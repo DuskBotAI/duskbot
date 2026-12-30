@@ -3420,5 +3420,16 @@
   "giveFeedback.historyOneImage": "1 चित्र",
   "giveFeedback.historyImages": "{n} चित्र",
   "settings.docs.ws.showThisMac": "सर्वर मेन्यू में यह Mac दिखाएँ",
-  "settings.docs.ws.showThisComputer": "सर्वर मेन्यू में यह कंप्यूटर दिखाएँ"
+  "settings.docs.ws.showThisComputer": "सर्वर मेन्यू में यह कंप्यूटर दिखाएँ",
+  "trialHold.title": "आपका मुफ़्त ट्रायल रुका हुआ है।",
+  "trialHold.calm": "कुछ भी खोया नहीं है। आपसे कोई पैसा नहीं लिया गया।",
+  "trialHold.why": "आपका Cloud बहुत काम कर रहा था जबकि आपका कोई भी बॉट काम नहीं कर रहा था, इसलिए हमने उसे रोक दिया।",
+  "trialHold.kept": "आपके बॉट, चैट और फ़ाइलें {date} तक सुरक्षित हैं। तुरंत जारी रखने के लिए प्लान शुरू करें।",
+  "trialHold.keptPlain": "आपके बॉट, चैट और फ़ाइलें {date} तक सुरक्षित हैं।",
+  "trialHold.keptNoDate": "आपके बॉट, चैट और फ़ाइलें फ़िलहाल सुरक्षित हैं।",
+  "trialHold.start": "मेरा प्लान शुरू करें",
+  "trialHold.opened": "अपने ब्राउज़र में पूरा करें। प्लान शुरू होते ही आपका Cloud अपने आप वापस आ जाएगा।",
+  "trialHold.wrong": "लगता है यह गलती है? हम देखेंगे।",
+  "trialHold.write": "हमें लिखें",
+  "trialHold.mailSubject": "मेरा मुफ़्त ट्रायल रुका हुआ है"
 }

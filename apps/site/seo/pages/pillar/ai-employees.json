@@ -14,8 +14,8 @@
     "hire ai employees",
     "ai employees for business"
   ],
-  "answer": "an ai employee is a bot that uses your files or apps for recurring work, like reviewing quotes. a dusk bot work license costs $12 a month on your computer.[^1] we make dusk bot for people who want to choose the ai for each role.[^8] if you prefer ready-made roles, sintra costs $48.50 month to month.[^3] start with a weekly task you can verify in two minutes.",
-  "updated": "2026-12-28",
+  "answer": "an ai employee is a bot that uses your files or apps for recurring work, like reviewing quotes. dusk bot, the desktop app we make, costs $12 a month for work on your computer.[^1] it suits people who want to choose the ai for each role.[^8] your ai provider bills you separately. if you prefer ready-made roles, sintra costs $48.50 month to month.[^3] start with a weekly task you can verify in two minutes.",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
     "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
@@ -126,6 +126,10 @@
     {
       "h": "how do i hire an ai employee for the first time?",
       "md": "**test it on a job where you already know the answer.** find an old brief that calls for delivery by a particular date. make a copy of the supplier's quote. remove the delivery date from the copy and leave the shipping date in.\n\ndusk bot is a desktop app for running ai bots. choose **New bot** and give it the job below.[^8] attach the brief and the edited quote in chat.[^7]\n\n```\ncompare the supplier's quote with the attached brief.\nlist each requirement in the order it appears in the brief.\nmark it met, unclear or missing.\nfor each match, quote the exact words and give the page number.\nif a term is missing, write the question i should ask.\nleave both files alone. don't contact the supplier.\n```\n\nthe bot should flag the missing delivery date without a hint from you. if it marks the requirement as met, read the line it cites. a shipping date alone fails the test.\n\nreview the first few quotes closely. send corrections in a direct message. a dusk bot remembers what you tell it there. it doesn't learn from group chats.[^11]"
+    },
+    {
+      "h": "which ai employee app fits a solo founder?",
+      "md": "**dusk bot fits a founder who already pays for an ai plan and wants a few focused bots.** each has its own job, memory and app access, and they can hand work to each other in a group.[^8][^6]\n\na work license for one person costs $12 a month on your own computer. dusk cloud pro costs $50 a month and includes the license.[^2] your ai provider bills you separately.[^1]\n\nif you'd rather not set up the roles yourself, sintra comes with them ready-made.[^3]"
     },
     {
       "h": "what would a team of three pay?",

@@ -17,7 +17,8 @@ export const BUDGET = {
   atOnce: 6, lanes: { statuspage: 4 },             // requests open at the same time, one for each provider. statuspage has 3,300 of the companies, and a slow one among
                                                    // them must not hold up the others: four, until it asks us to slow down
   tick: 100,                                       // milliseconds between two looks at what is due
-  pause: 30 * MIN, longestPause: 6 * HOUR,         // a provider that says 429, or 403 all of a sudden, rests: twice as long each time
+  pause: 30 * MIN, longestPause: 6 * HOUR,         // a provider that says 429 rests: twice as long each time. so does one when
+  shutMany: 3, shutWithin: 10 * MIN,               // so many of its companies turn us away with a 403 within this time. one alone is that company's own wish
   timeout: 9000, most: 3_000_000,                  // one answer: seconds and bytes
   listGap: 10 * MIN, listEvery: DAY,               // the long list: when something moved, and once a day
   longest: 6 * HOUR,                               // the wait after many errors in a row
@@ -133,6 +134,7 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
     p.strikes = Math.min(p.strikes + 1, 7); p.calm = 0; p.gap = Math.min(60_000, Math.max(2000, p.gap * 2)); p.until = clock() + Math.min(B.longestPause, Math.max(wait, B.pause * 2 ** (p.strikes - 1)));
     log.warn(`statusbook: ${p.key} asked us to slow down; nothing for ${Math.round((p.until - clock()) / 1000)} s, then one every ${p.gap / 1000} s`);
   }
+  function turnedAway(p, id) { const t = clock(); p.shut = (p.shut || []).filter((x) => x.id !== id && t - x.at < B.shutWithin); p.shut.push({ id, at: t }); const own = !HOSTED.has(p.key); if (!own && p.shut.length < B.shutMany) return false; p.shut = []; return true; }
   const answered = (p) => { if (p.strikes && ++p.calm >= 50) { p.calm = 0; p.strikes--; p.gap = p.strikes ? p.gap / 2 : 0; } };
 
   // the text of one address, or null when it is the same as last time
@@ -142,8 +144,10 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
     const p = providerOf(id); await turn(p);
     load_.from ||= now(); load_.asked++;
     const res = await ask(url, { headers, redirect: 'error', signal: AbortSignal.timeout(B.timeout) });
-    // a page closed to us for good says 403 each time; only a new one can mean all of them
-    if (res.status !== 429 && res.status !== 403) answered(p); else if (paced && (res.status === 429 || m.error !== 'answered 403')) refused(p, (Number(res.headers.get('retry-after')) || 0) * 1000);
+    // a page closed to us for good says 403 each time. a new one is mostly one company that closes its page, and that is asked less and less by itself. only
+    // when several do so within minutes can it be the host that means all of us
+    const shut = res.status === 403 && m.error !== 'answered 403' && turnedAway(p, id);
+    if (res.status !== 429 && res.status !== 403) answered(p); else if (paced && (res.status === 429 || shut)) refused(p, (Number(res.headers.get('retry-after')) || 0) * 1000);
     if (res.status === 304) { load_.same++; return null; }
     if (!res.ok) { res.body?.cancel().catch(() => {}); throw Object.assign(new Error(`answered ${res.status}`), { wait: (Number(res.headers.get('retry-after')) || 0) * 1000 }); }
     let size = 0; const chunks = [];

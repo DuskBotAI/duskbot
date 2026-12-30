@@ -405,6 +405,9 @@ test('what was taken back as a wave is let go with the same words, but not what 
   const dir = folder(t, 30); seedWave(dir, 10, today); const env = { DUSK_CATALOG_DIR: dir, SITE_URL: siteUrl }, before = Object.keys(readState(dir).pages), own = before[3], go = (...a) => releaseMain(a, env, quiet);
   await go('--back', 'wave-1'); assert.equal(Object.keys(readState(dir).pages).length, 0); await go('--back', own, '--why', 'they asked'); await go('--free', 'wave-1'); assert.deepEqual(readState(dir).held.map((x) => x.what), [own]); await assert.rejects(go('--free', 'wave-1'), /was not taken back/);
 });
+test('a page that is away for now is not said to have moved for good', async (t) => {
+  const [h] = await openHosts({ dir: folder(t, 30), siteUrl, named: ['fake'], log: quiet }), p = [...h.family.list()][1].path; for (const [temporary, status] of [[true, 302], [undefined, 301]]) { h.family.render = () => ({ redirect: '/x', temporary }); assert.equal((await h.answer(p)).status, status); } await closeHosts([h]);
+});
 test('a family that waits in stock neither goes out by hand unasked nor holds up the others', async () => {
   const three = ['status', 'models', 'mcp'].map((id) => ({ id })); assert.deepEqual(mayGo(three, null).map((h) => h.id), ['status', 'models']); assert.equal(mayGo(three, 'mcp').length, 3);
   const answer = (families, ok = false) => async (url) => (url.includes('health.json') ? new Response(JSON.stringify({ ok, stopped: false, families })) : new Response('<main>ok</main>')), pace = { ...rulesFake, families: { fake: { on: true }, later: { on: false } } }, released = { pages: {} }, bad = { ok: false, note: 'no data yet' };

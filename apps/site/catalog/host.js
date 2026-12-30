@@ -43,7 +43,7 @@ export async function createHost({ id, dir, root, siteUrl, siteData = null, log 
   const dataDir = path.join(dir, id);
   // a page whose address changed keeps the state it had under the old one
   const waveOf = (p) => released.waveOf(p) ?? (family.former?.(p) || []).map(released.waveOf).find((w) => w !== null) ?? null, stateOf = (p) => (waveOf(p) === null ? 'stock' : 'released');
-  const family = createFamily({ dataDir, siteData, siteUrl, page, asset, state: stateOf, log, now });
+  const family = createFamily({ dataDir, siteData, siteUrl, page, asset, state: stateOf, released, log, now });
   if (family.id !== id) throw new Error(`${id}: its createFamily says it is ${family.id}`);
 
   const ASSET = new RegExp(`^/catalog/${id}/([\\w-]+)\\.([0-9a-f]{10})(\\.[a-z0-9]+)$`);
@@ -71,7 +71,8 @@ export async function createHost({ id, dir, root, siteUrl, siteData = null, log 
     const state = stateOf(p), text = md || wantsMarkdown, out = await family.render(p, { state, query, wantsMarkdown: text });
     if (!out) return null;
     const seconds = Math.max(0, out.cacheSeconds ?? 300);
-    if (out.redirect) return { status: 301, location: out.redirect, cache: 'public, max-age=300', keep: 300 };
+    // temporary: the page may come back, so nobody should forget its address
+    if (out.redirect) return { status: out.temporary ? 302 : 301, location: out.redirect, cache: 'public, max-age=300', keep: 300 };
     const html = page({ ...out, body: quiet(out.body, (at) => stateOf(at) === 'released', state === 'released' ? LIMITS.neighbours : 0), path: p, state }), canonical = /^https?:/.test(out.canonical || '') ? out.canonical : siteUrl + (out.canonical || p), cache = `public, max-age=0, s-maxage=${seconds}, stale-while-revalidate=${seconds}, stale-if-error=60`;
     if (text) return { status: 200, type: 'text/markdown; charset=utf-8', body: typeof out.markdown === 'string' ? out.markdown : pageMarkdown(html, { url: siteUrl + p, title: out.title, description: out.description, base: siteUrl }), cache: md ? cache : 'no-store', keep: seconds, robots: 'noindex', vary: 'Accept, Accept-Encoding', headers: { Link: `<${canonical}>; rel="canonical"` } };
     return { status: out.status || 200, type: 'text/html; charset=utf-8', body: html, cache, keep: seconds, robots: state === 'released' ? null : 'noindex, follow', vary: 'Accept, Accept-Encoding', connect: (out.connect || []).filter((x) => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(x)).slice(0, 4) };

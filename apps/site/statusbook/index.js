@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BUDGET, createBook, MIN, DAY } from './book.js';
-import { stateOf, noticesOf, knownFrom, daysOf, depth, record } from './facts.js';
+import { stateOf, noticesOf, knownFrom, daysOf, depth, record, monthOf, monthStart, monthEnd } from './facts.js';
 import { planOf, scoreOf } from './plan.js';
 import { createPages, worthComparing, serviceJson, serviceRss, serviceIcs, code, FRONT, CATS, SITE } from './render.js';
 import { createBots, badge } from './draw.js';
@@ -23,13 +23,22 @@ export function prepare({ sources, services }, names = {}) {
   return services.map((s) => { const low = s.low || s.name.toLowerCase(), vendor = s.vendor || low, before = s.legacy && old.get(s.legacy); return { ...s, low, vendor, vendorName: s.vendor && s.vendor !== low ? s.vendor.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s.name, officialName: s.vendor && s.vendor !== low ? s.vendor.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s.name, from: s.from || `${its(vendor)} status page`, tier: sources[s.src].t || 3, vol: s.vol || 10, elsewhere: elsewhere(s.src), names: names[s.src], ...(before ? { path: before.path, bot: before.bot } : {}) }; });
 }
 
-export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'), siteUrl = SITE, asset = (f) => f, log = console, now = Date.now, registry = read('./services.json'), rivals = read('./pairs.json'), nice = read('./names.json'), kit = read('./bots.json'), fetch, budget }) {
+export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'), siteUrl = SITE, asset = (f) => f, log = console, now = Date.now, registry = read('./services.json'), rivals = read('./pairs.json'), nice = read('./names.json'), kit = read('./bots.json'), fetch, budget, state = () => 'stock', released = { paths: () => [], mark: 0 } }) {
   // the five the older pages read once a minute already (status/poller.js): their answers are taken from its file, not asked for twice
   const MIRRORED = new Set(['openai', 'claude', 'perplexity', 'replit', 'mistral'].filter((id) => registry.sources[id] && siteData));
   const services = prepare(registry, nice), byId = new Map(services.map((s) => [s.id, s])), bySource = new Map();
   for (const s of services) { if (!bySource.has(s.src)) bySource.set(s.src, []); bySource.get(s.src).push(s); }
+  // the rules for a page (how many notices, how many days on record) decide what may go out. once it is out it stays: it answers, and it stays
+  // in its sitemap, for as long as there is something it is about. or a page would come and go as notices grow old
+  const out = (p) => state(p) === 'released', NONE = new Set(), MONTH = /^\d{4}-\d{2}$/, NOTICE = /^\d{4}-\d{2}-\d{2}-/;
+  const kept = (() => { let mark = {}, by = new Map(); return (id) => { if (released.mark !== mark) { mark = released.mark; by = new Map(); for (const p of released.paths()) { const m = /^\/status\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?$/.exec(p); if (m) { if (!by.has(m[1])) by.set(m[1], new Set()); by.get(m[1]).add(m[2] || ''); } } } return id === undefined ? by : by.get(id) || NONE; }; })();
+  // the notices the released months and notices of a feed are about
+  function pinned(id, d) {
+    const days = new Set(), ids = new Set(); for (const s of bySource.get(id) || []) for (const slug of kept(s.id)) { if (MONTH.test(slug)) days.add(slug); else if (NOTICE.test(slug)) { days.add(slug.slice(0, 10)); const key = d.moved?.[`${s.id}/${slug}`]; if (key?.startsWith('i:')) ids.add(key.slice(2)); } }
+    return days.size ? (i) => { const day = new Date(i.at).toISOString(); return ids.has(i.id) || days.has(day.slice(0, 10)) || days.has(day.slice(0, 7)); } : null;
+  }
   const css = asset('statusbook.css'), js = asset('statusbook.js'), bot = createBots(kit), counts = {}, sum = new Map(); let ready = false, polling = false;
-  const book = createBook({ dir: dataDir, sources: registry.sources, now, log, extra: counts, budget, mirrored: MIRRORED, top: new Set([...new Set([...services].sort((a, b) => b.vol - a.vol || a.id.localeCompare(b.id)).map((s) => s.src))].slice(0, BUDGET.openTop)), ...(fetch ? { fetch } : {}), onChange: changed });
+  const book = createBook({ dir: dataDir, sources: registry.sources, now, log, extra: counts, budget, pinned, mirrored: MIRRORED, top: new Set([...new Set([...services].sort((a, b) => b.vol - a.vol || a.id.localeCompare(b.id)).map((s) => s.src))].slice(0, BUDGET.openTop)), ...(fetch ? { fetch } : {}), onChange: changed });
   const FIVE = new Set(['openai', 'claude', 'perplexity', 'replit', 'mistral']); let readAt = 0;
   const okAt = (s) => book.meta.get(s.src).okAt, staleAfter = (s) => book.limitOf(s.src);
   const href = (s) => s.path || `/status/${s.id}`;
@@ -51,12 +60,22 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
     return ids;
   }
   function work(s) {
-    const d = book.get(s.src), t = now(), at = okAt(s), v = stateOf(s, d, { okAt: at, now: at || t, staleAfter: Infinity }), p = planOf(s, d, t, bySource.get(s.src)), mine = noticesOf(s, d), from = knownFrom(d), ids = remember(s, d, p);
+    const d = book.get(s.src), t = now(), at = okAt(s), v = stateOf(s, d, { okAt: at, now: at || t, staleAfter: Infinity }), p = planOf(s, d, t, bySource.get(s.src), kept(s.id)), mine = noticesOf(s, d), from = knownFrom(d), ids = remember(s, d, p);
     const bad = (v.parts || []).filter((x) => x.state === 'down' || x.state === 'degraded').map((x) => [x.id, x.state]);
     sum.set(s.id, { ids, state: v.last, open: v.open.slice(0, 3).map((i) => ({ id: i.id, title: i.title, at: i.at, stage: i.stage, up: [[i.up[0]?.[0] || i.at]] })), say: bad.length ? (bad.length === v.parts.length ? 'every part is marked as broken' : v.last === 'mostly' ? answer(s.low, { ...v, state: v.last })[1] : `${bad.length} of ${v.parts.length} parts have trouble`) : answer(s.low, { ...v, state: v.last })[1], strip: daysOf(mine, from, t).map(depth), day: Math.floor(t / DAY), last: mine[0]?.at || null, n: mine.length, from, r: ((x) => ({ known: x.known, count: x.count, touched: x.touched }))(record(mine, from, t)), starts: isWatched.has(s.id) ? mine.map((i) => { const x = p.incidents.get(i.id); return [i.at, x && !x.owner ? x.slug : '']; }) : null,
       rev: hash(JSON.stringify([v.last, bad, v.parts?.length, v.open.map((i) => [i.id, i.stage, i.up[0]?.[0]]), mine[0]?.id, mine[0]?.end, d.planned?.length])),
-      pages: { parts: [...p.parts.values()].map((x) => [x.slug, x.n / Math.max(1, p.named), x.at, x.typed]), months: [...p.months.values()].map((x) => [x.month, x.n, x.at]), incidents: [...p.incidents.values()].filter((x) => !x.owner).map((x) => [x.slug, x.began, x.at, x.grave]) } });
+      pages: { still: still(s, d, p), parts: [...p.parts.values()].map((x) => [x.slug, x.n / Math.max(1, p.named), x.at, x.typed]), months: [...p.months.values()].map((x) => [x.month, x.n, x.at]), incidents: [...p.incidents.values()].filter((x) => !x.owner).map((x) => [x.slug, x.began, x.at, x.grave]) } });
   }
+  // a released month or notice that is older than the lists go back: its notices were kept aside (book.js), and only its own page reads them.
+  // f comes back with them in it, or null when there is none
+  function aside(s, slug, { d, p, ...f }) {
+    if (!kept(s.id).has(slug)) return null; const all = [...d.inc, ...(d.kept || [])].sort((a, b) => b.at - a.at), t = now();
+    if (MONTH.test(slug)) { const from = monthStart(slug), d2 = { ...d, inc: all, full: false, from }, l = noticesOf(s, d2).filter((i) => monthOf(i.at) === slug); if (!l.length || (p.months.has(slug) && !(d.kept || []).some((i) => monthOf(i.at) === slug))) return null; const at = Math.max(...l.map((i) => i.end ?? t)); return { ...f, at, d: d2, p: { ...p, months: new Map(p.months).set(slug, { month: slug, n: l.length, at, over: monthEnd(slug) <= t }) } }; }
+    if (!NOTICE.test(slug) || p.bySlug.has(slug)) return null; const day = Date.parse(`${slug.slice(0, 10)}T00:00:00Z`), d2 = { ...d, inc: all }, q = planOf(s, { ...d, inc: all.filter((i) => i.at >= day && i.at < day + DAY) }, day + 30 * DAY, bySource.get(s.src)), id = q.bySlug.get(slug); if (!id) return null;
+    const x = q.incidents.get(id); return { ...f, at: x.at, d: d2, p: { ...p, incidents: new Map(p.incidents).set(id, x), bySlug: new Map(p.bySlug).set(slug, id) } };
+  }
+  // the released pages of a service that its lists would no longer give one
+  const still = (s, d, p) => [...kept(s.id)].flatMap((slug) => { if (!slug || p.parts.has(slug) || p.months.has(slug) || p.bySlug.has(slug)) return []; const x = p.spare.get(slug) || aside(s, slug, { d, p }); return x ? [[slug, x.at || okAt(s), MONTH.test(slug) ? 'month' : NOTICE.test(slug) ? 'incident' : 'part']] : []; });
   // one with trouble, or with a notice nobody closed yet, is asked more often
   const heat = (id) => { book.meta.get(id).hot = (bySource.get(id) || []).some((s) => { const x = sum.get(s.id); return x && (x.open.length || ['down', 'degraded'].includes(x.state)); }); };
   function changed(id, moved) {
@@ -137,8 +156,8 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
   // the pairs people choose between (pairs.json), the better known of the two first
   const pairs = new Map(), pairsBy = new Map(), first = (a, b) => (b.vol > a.vol || (b.vol === a.vol && b.id < a.id) ? [b, a] : [a, b]);
   for (const [x, y] of rivals) { const p = byId.get(x), q = byId.get(y); if (!p || !q || p === q || p.path || q.path) continue; const [a, b] = first(p, q), id = `${a.id}-vs-${b.id}`; if (pairs.has(id)) continue; const pair = { a, b, id, href: `/status/${id}` }; pairs.set(id, pair); for (const s of [a, b]) { if (!pairsBy.has(s.id)) pairsBy.set(s.id, []); pairsBy.get(s.id).push(pair); } }
-  const good = (q) => { const x = sum.get(q.a.id), y = sum.get(q.b.id); return Boolean(x && y && worthComparing(x.r, y.r)); }, weight = (q) => Math.min(q.a.vol, q.b.vol);
-  const pairsOf = (s) => (pairsBy.get(s.id) || []).filter(good).sort((x, y) => weight(y) - weight(x)), topPairs = () => [...pairs.values()].filter(good).sort((x, y) => weight(y) - weight(x)).slice(0, 14);
+  const good = (q) => { const x = sum.get(q.a.id), y = sum.get(q.b.id); return Boolean(x && y && worthComparing(x.r, y.r)); }, weight = (q) => Math.min(q.a.vol, q.b.vol), shown = (q) => good(q) || out(q.href);
+  const pairsOf = (s) => (pairsBy.get(s.id) || []).filter(shown).sort((x, y) => weight(y) - weight(x)), topPairs = () => [...pairs.values()].filter(good).sort((x, y) => weight(y) - weight(x)).slice(0, 14);
 
   const api = { rhythm: { ...BUDGET, ...budget }, pairsOf, topPairs, href, near, beside, watched: (t) => watched.filter((s) => { const x = sum.get(s.id); return x && x.from !== null && x.from !== undefined && x.from <= t; }).length, byId: (id) => byId.get(id), countOf: (c) => cats.get(c)?.length || 0, rev: (v) => v.rev || '', revAll: () => hash(services.map((s) => sum.get(s.id)?.state || '').join()),
     // said only after a week of our own checks
@@ -146,23 +165,28 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
   const pages = createPages({ siteUrl, bot, api });
   function facts(s) {
     if (!sum.has(s.id)) work(s);
-    const asked = book.want(s.src), d = book.get(s.src), m = book.meta.get(s.src), t = now(), v = stateOf(s, d, { okAt: m.okAt, now: t, staleAfter: staleAfter(s) }), p = planOf(s, d, t, bySource.get(s.src));
+    const asked = book.want(s.src), d = book.get(s.src), m = book.meta.get(s.src), t = now(), v = stateOf(s, d, { okAt: m.okAt, now: t, staleAfter: staleAfter(s) }), p = planOf(s, d, t, bySource.get(s.src), kept(s.id));
     p.partCount = new Map(); for (const i of noticesOf(s, d)) for (const x of i.p || []) p.partCount.set(x, (p.partCount.get(x) || 0) + 1);
     v.rev = `${sum.get(s.id).rev}${v.stale ? 's' : ''}`;
     return { d, v, p, m, now: t, asked };
   }
 
+  // a released pair that is no longer on our list of rivals
+  const made = (id) => { if (!out(`/status/${id}`)) return null; for (let at = id.indexOf('-vs-'); at > 0; at = id.indexOf('-vs-', at + 1)) { const a = byId.get(id.slice(0, at)), b = byId.get(id.slice(at + 4)); if (a && b && a !== b && !a.path && !b.path) return { a, b, id, href: `/status/${id}` }; } return null; };
+  // one of the two is gone: the other one, or the whole list
+  const half = (id) => ({ redirect: href(id.split('-vs-').map((x) => byId.get(x)).filter(Boolean).sort((a, b) => b.vol - a.vol)[0] || { path: FRONT }), temporary: true });
   // github-vs-gitlab, also when somebody writes it the other way round
-  const pairOf = (id) => { const at = id.indexOf('-vs-'); return at < 1 ? null : pairs.get(id) || pairs.get(`${id.slice(at + 4)}-vs-${id.slice(0, at)}`) || null; };
+  const pairOf = (id) => { const at = id.indexOf('-vs-'); return at < 1 ? null : pairs.get(id) || pairs.get(`${id.slice(at + 4)}-vs-${id.slice(0, at)}`) || made(id); };
   // the compare page's two lists: the 400 best known
   const choices = [...services].sort((a, b) => b.vol - a.vol).slice(0, 400).sort((a, b) => a.low.localeCompare(b.low));
   const AT = /^\/status\/([a-z0-9-]{1,60})(?:\/([a-z0-9-]{1,110}))?$/, FILE = /^\/status\/([a-z0-9-]{1,60})\.(json|svg|xml|ics)$/;
   // while a newer answer is on its way, the page is kept only for a moment
   const soon = (out, f) => out && (f.asked ? { ...out, cacheSeconds: Math.min(out.cacheSeconds, 5) } : out);
   // a page we had and have no more goes to where its notice or part is now, or else to its service
-  const gone = (s, slug, { d, p }) => { const key = d.moved && Object.hasOwn(d.moved, `${s.id}/${slug}`) ? d.moved[`${s.id}/${slug}`] : null; if (key) return { redirect: whereIs(s, p, key) || href(s) };
+  const gone = (s, slug, { d, p }) => { const key = d.moved && Object.hasOwn(d.moved, `${s.id}/${slug}`) ? d.moved[`${s.id}/${slug}`] : null; if (key) { const to = whereIs(s, p, key); return to ? { redirect: to } : { redirect: href(s), temporary: true }; }
     // a notice about several services has its page at one of them, and the others lead there
-    const x = [...p.incidents.values()].find((y) => y.owner && y.slug === slug); return x ? { redirect: `/status/${x.owner}/${x.slug}` } : null; };
+    const x = [...p.incidents.values()].find((y) => y.owner && y.slug === slug); if (x) return { redirect: `/status/${x.owner}/${x.slug}` };
+    return kept(s.id).has(slug) ? { redirect: href(s), temporary: true } : null; };
   const wear = (out) => out && { kind: 'p-status p-book', styles: [css], scripts: [js], card: 'status', ...out };
   return {
     id: 'status', book, rows, sum,
@@ -186,26 +210,27 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
     stop() { clearInterval(mirroring); return polling ? book.stop() : book.reader.stop(); },
     mirror,
     health() { const t = now(), asked = Object.keys(registry.sources), quiet = asked.filter((id) => { const m = book.meta.get(id); return !m.okAt || t - m.okAt > book.limitOf(id); }).length; return { ok: ready && (!polling || quiet < asked.length / 2), updatedAt: book.movedAt || null, note: `${services.length} services, ${asked.length} feeds, ${quiet} without a fresh answer` }; },
-    owns: (p) => { const m = AT.exec(p); return Boolean(m) && (byId.has(m[1]) || (!m[2] && Boolean(pairOf(m[1]))) || (!m[2] && (m[1] === 'all' || m[1] === 'compare')) || (m[1] === 'all' && Boolean(CATS[m[2]]))); },
+    owns: (p) => { const m = AT.exec(p); return Boolean(m) && (byId.has(m[1]) || (!m[2] && Boolean(pairOf(m[1]))) || (!m[2] && m[1].includes('-vs-') && out(p)) || (!m[2] && (m[1] === 'all' || m[1] === 'compare')) || (m[1] === 'all' && Boolean(CATS[m[2]]))); },
     render(p, { query = {} } = {}) {
       if (p === FRONT) { const l = rows(), at = l.map((r) => r.v.checkedAt).filter(Boolean); return wear(pages.front({ rows: l, now: now(), checkedAt: at.length ? Math.max(...at) : null })); }
       if (p.startsWith(`${FRONT}/`)) { const c = p.slice(FRONT.length + 1), l = rows(); return CATS[c] && l.some((r) => r.s.cat === c) ? wear(pages.group(c, { rows: l, now: now(), checkedAt: Math.max(0, ...l.map((r) => r.v.checkedAt || 0)) || null })) : null; }
       if (p === '/status/compare') { const one = (q) => { const s = byId.get(q); return s && { s, ...facts(s) }; }, a = one(query.a), b = one(query.b); return wear(pages.compare(a, b && b.s !== a?.s ? b : null, choices, now())); }
       const m = AT.exec(p), s = m && byId.get(m[1]);
-      if (!s) { const q = m && !m[2] && pairOf(m[1]); if (!q) return null; return q.id === m[1] ? wear(pages.versus({ s: q.a, ...facts(q.a) }, { s: q.b, ...facts(q.b) }, now())) : { redirect: q.href }; }
+      if (!s) { const q = m && !m[2] && pairOf(m[1]); if (!q) return m && !m[2] && out(p) ? half(m[1]) : null; return q.id === m[1] ? wear(pages.versus({ s: q.a, ...facts(q.a) }, { s: q.b, ...facts(q.b) }, now(), out(p))) : { redirect: q.href }; }
       if (!m[2] && s.path) return { redirect: s.path };
-      const f = facts(s); if (!m[2]) return wear(soon(pages.service(s, f), f));
+      const f0 = facts(s), f = (m[2] && aside(s, m[2], f0)) || f0; if (!m[2]) return wear(soon(pages.service(s, f), f));
       if (!/^\d{4}-/.test(m[2])) return wear(soon(pages.part(s, m[2], f), f)) || gone(s, m[2], f);
       return wear(/^\d{4}-\d{2}$/.test(m[2]) ? pages.month(s, m[2], f) : /^\d{4}-\d{2}-\d{2}-/.test(m[2]) ? pages.incident(s, m[2], f) : null) || gone(s, m[2], f);
     },
     *list() {
       const t = now(); yield { path: FRONT, score: 3000, family: 'status', updatedAt: book.movedAt || t, group: 'front' };
       for (const [c, l] of cats) if (l.length > 9) yield { path: `${FRONT}/${c}`, score: Math.min(400, l.reduce((a, s) => a + s.vol, 0) * 0.0006), family: 'status', updatedAt: book.movedAt || t, group: 'group' };
-      for (const q of pairs.values()) if (okAt(q.a) && okAt(q.b) && good(q)) yield { path: q.href, score: scoreOf('pair', weight(q), {}, t), family: 'status', updatedAt: Math.max(sum.get(q.a.id).last, sum.get(q.b.id).last), group: 'pair' };
+      for (const q of [...pairs.values(), ...[...kept().keys()].filter((id) => !byId.has(id) && !pairs.has(id)).map(made).filter(Boolean)]) if (okAt(q.a) && okAt(q.b) && shown(q)) yield { path: q.href, score: scoreOf('pair', weight(q), {}, t), family: 'status', updatedAt: Math.max(sum.get(q.a.id).last, sum.get(q.b.id).last), group: 'pair' };
       for (const s of services) {
         const x = sum.get(s.id); if (!x || !okAt(s)) continue; const base = `/status/${s.id}`;
         if (!s.path) yield { path: base, score: scoreOf('service', s.vol, x, t), family: 'status', updatedAt: x.last || okAt(s), group: 'service' };
         for (const [slug, share, at, typed] of x.pages.parts) yield { path: `${base}/${slug}`, score: scoreOf('part', s.vol, { share, typed }, t), family: 'status', updatedAt: at, group: 'part' };
+        for (const [slug, at, group] of x.pages.still) if (out(`${base}/${slug}`)) yield { path: `${base}/${slug}`, score: 0.01, family: 'status', updatedAt: at, group };
         for (const [ym, n, at] of x.pages.months) yield { path: `${base}/${ym}`, score: scoreOf('month', s.vol, { n, at }, t), family: 'status', updatedAt: at, group: 'month' };
         for (const [slug, , at, grave] of x.pages.incidents) yield { path: `${base}/${slug}`, score: scoreOf('incident', s.vol, { at, grave }, t), family: 'status', updatedAt: at, group: 'incident' };
       }

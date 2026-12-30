@@ -61,5 +61,5 @@ export function watchState(dir, log) {
       if (pages.size) return false; const was = parsed(text(backup(dir))); if (was) use(was); return Boolean(was);
     }
   }
-  return { refresh, stateOf: (p) => (pages.has(p) ? 'released' : 'stock'), waveOf: (p) => pages.get(p)?.[0] ?? null, get trouble() { return trouble; }, get size() { return pages.size; }, get waves() { return state.waves; } };
+  return { refresh, paths: () => pages.keys(), get mark() { return mark; }, stateOf: (p) => (pages.has(p) ? 'released' : 'stock'), waveOf: (p) => pages.get(p)?.[0] ?? null, get trouble() { return trouble; }, get size() { return pages.size; }, get waves() { return state.waves; } };
 }

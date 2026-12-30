@@ -64,6 +64,10 @@ family by the numbers in `pace.json`:
 
 No status page about how something is now goes out without a fresh answer of its feed. Months and notices are about the past and need none.
 
+The rules for a page (how many notices, how many days on record, how new its models are) decide only what may go out. Once it is out it keeps its address, answers 200 and stays in its
+wave's sitemap, and says what is true by then ("too few notices to tell"). The notices a released month or notice page is about are kept past the 400 days, in `kept` of the feed's
+file. Only when what it was about is gone does it lead elsewhere, with a 302, as it may come back.
+
 A family's first wave is always made by hand. A stop writes `release/HOLD` and stays until a person runs `--go`. It does not take pages back.
 **Google's manual actions cannot be read through its API.** A person who sees one puts its words in `~/.local/state/dusk-seo-loop/catalog/MANUAL_ACTION`.
 The daily words are in `catalog/report.md` in that private state folder, with a copy of the release file.

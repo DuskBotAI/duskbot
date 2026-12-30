@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createFamily, take, writeJson } from '../index.js';
+import { compute } from '../compute.js';
 import { build, blend, changes } from '../build.js';
 import { slugOf, soldAs, norm, slugify } from '../identity.js';
 import { usd, short, apart, date } from '../format.js';
@@ -157,4 +158,8 @@ test('a pair or a seller\'s page that is out stays when its models have grown ol
   const before = [...of(f, 'pair'), ...of(f, 'seller')]; t = NOW + 900 * 864e5; const gone = await open(), now_ = new Set([...of(gone, 'pair'), ...of(gone, 'seller')]), left = before.filter((p) => !now_.has(p)); assert.ok(left.some((p) => p.includes('-vs-')), 'the rules let none go, so this shows nothing'); assert.ok(gone.render(left.find((p) => p.includes('-vs-'))).redirect); await gone.stop();
   for (const p of before) set.add(p); const g = await open(), listed = new Set([...g.list()].map((x) => x.path)); for (const p of before) { assert.ok(g.render(p).body, `${p} is gone`); assert.ok(listed.has(p), p); assert.doesNotMatch(g.render(p).body.replace(/<[^>]*>/g, ' '), /undefined|NaN/); }
   set.add('/models/never-was-vs-nor-this'); const h = await open(); assert.deepEqual(h.render('/models/never-was-vs-nor-this'), { redirect: '/models', temporary: true }); await g.stop(); await h.stop(); await f.stop();
+});
+test('a model pair that is out keeps its order when a date is corrected', () => {
+  const pair = (kept, turn) => { const st = structuredClone(store), [a, b] = [st.models.find((x) => x.slug === 'claude-opus-5-5'), st.models.find((x) => x.slug === 'claude-sonnet-5-5')]; a.sellers = b.sellers = 20; a.released = '2026-09-22'; b.released = turn ? '2026-10-02' : '2026-09-12'; return [...compute(st, { now: NOW, kept: new Set(kept) }).pairs.keys()].filter((p) => /opus-5-5/.test(p) && /sonnet-5-5/.test(p)); };
+  const [first] = pair([], false), [other] = pair([], true); assert.ok(first && other && first !== other); assert.deepEqual(pair([first], true), [first]); assert.deepEqual(pair([other], false), [other]);
 });

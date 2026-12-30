@@ -123,7 +123,7 @@ export async function silence({ hosts, state, siteUrl, today, rule, now = Date.n
   const listed = new Map(), returned = [], stay = []; if (again.length) for (const h of hosts) if (h.family.heard) for (const x of h.family.list()) { const names = [x.path, ...(h.family.former?.(x.path) || [])]; for (const n of names) if (free.size && !listed.has(n)) listed.set(n, { h, at: x.path, names }); }
   for (const x of again) {
     const here = listed.get(x.what); let ok = Boolean(here && x.was) && !here.names.some((n) => back(n, here.h.id));
-    if (ok) try { const out = await here.h.answer(here.at); ok = Boolean(out?.body) && !out.location && !faults(here.at, out, siteUrl).length; } catch { ok = false; }
+    if (ok) try { const out = await here.h.answer(here.at); ok = Boolean(out?.body) && !out.location && !faults(here.at, out, siteUrl).some((why) => !why.startsWith('thin')); } catch { ok = false; }
     if (ok) { next.pages[x.what] = x.was; returned.push(x.what); } else stay.push(x.what);
   }
   return { state: { ...next, held: next.held.map((h) => (gone.has(h.what) ? { ...h, silent: true, was: state.pages[h.what] } : h)) }, back: out, again: returned, stay, trouble: trouble.join('; ') || null };

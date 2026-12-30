@@ -18,9 +18,13 @@ export function worthReading(i, now) {
   return ownWords(i) >= RULES.incident.words && (grave(i) || long >= RULES.incident.minutes);
 }
 
+// the first day from which the lists have everything: older notices are dropped one by one
+export const wholeFrom = (from, now) => Math.max(dayStart(from), now - RULES.incident.keepDays * DAY);
+
 // siblings: other services on the same feed that are about a part of it (gmail beside google workspace). a notice has one page,
 // at the narrowest service it is about, and a part with a service of its own has none here
-// keep: this service's released pages. a part among them has its page even when no notice names it any more
+// keep: this service's released pages, and p:<id> for a part that had another name then. such a part has its page even when no notice
+// names it any more
 export function planOf(s, d, now, siblings = [], keep = new Set()) {
   const list = noticesOf(s, d), names = nameMap(d), from = knownFrom(d), parts = new Map(), spare = new Map(), months = new Map(), incidents = new Map(), bySlug = new Map();
   const inside = (o, p) => o.only.includes(p.id) || o.only.includes(`group:${p.group}`), taken_ = (p) => !s.only && siblings.some((o) => o.only && inside(o, p)), rank = (o) => (o.only ? 1e9 : 0) + (o.vol || 0), above = siblings.filter((o) => o !== s && rank(o) > rank(s)).sort((a, b) => rank(b) - rank(a)), byId = new Map((d.parts || []).map((p) => [p.id, p]));
@@ -33,8 +37,8 @@ export function planOf(s, d, now, siblings = [], keep = new Set()) {
     // the ones people would type go first, so host names never take their place
     const some = own.map((p) => ({ p, list: count.get(p.id), typed: said(p) })).filter((x) => x.list.length), all = some.filter((x) => x.list.length >= RULES.part.notices && x.list.length < named.length * 0.97).sort((a, b) => b.typed - a.typed || b.list.length - a.list.length);
     // an address that was good once stays good: a part that no longer earns a page still answers, unlisted and unlinked
-    const bare = keep.size ? own.filter((p) => !count.get(p.id).length).map((p) => ({ p, list: [] })) : [];
-    for (const x of [...some, ...bare]) for (const at of [slug(x.p.name.replace(/\s*\([^)]*\)/g, '')), slug(twinOf(x.p))]) if (at && !spare.has(at) && (x.list.length || keep.has(at)) && !/^\d{4}-\d{2}/.test(at) && !s.elsewhere?.has(x.p.name) && !taken_(x.p)) spare.set(at, { id: x.p.id, slug: at, place: 0, n: x.list.length, at: x.list[0]?.at || 0 });
+    const bare = keep.size ? own.filter((p) => !count.get(p.id).length).map((p) => ({ p, list: [], stay: keep.has(`p:${p.id}`) })) : [];
+    for (const x of [...some, ...bare]) for (const at of [slug(x.p.name.replace(/\s*\([^)]*\)/g, '')), slug(twinOf(x.p))]) if (at && !spare.has(at) && (x.list.length || x.stay || keep.has(at)) && !/^\d{4}-\d{2}/.test(at) && !s.elsewhere?.has(x.p.name) && !taken_(x.p)) spare.set(at, { id: x.p.id, slug: at, place: 0, n: x.list.length, at: x.list[0]?.at || 0 });
     for (const x of all) {
       if (parts.size >= RULES.part.most) break;
       // parts that always fail together would be the same page twice: the first one stands for them
@@ -50,8 +54,7 @@ export function planOf(s, d, now, siblings = [], keep = new Set()) {
   // ---- months ----
   if (from !== null && from !== undefined) {
     const by = new Map(); for (const i of list) { const m = monthOf(i.at); if (!by.has(m)) by.set(m, []); by.get(m).push(i); }
-    // older notices are dropped one by one, so a month that reaches back past them is not whole any more
-    for (const [m, l] of by) if (monthStart(m) >= Math.max(dayStart(from), now - RULES.incident.keepDays * DAY) && (l.length >= RULES.month.notices || (l.length === 2 && l.some(grave)))) months.set(m, { month: m, n: l.length, at: Math.max(...l.map((i) => i.end ?? now)), over: monthEnd(m) <= now });
+    for (const [m, l] of by) if (monthStart(m) >= wholeFrom(from, now) && (l.length >= RULES.month.notices || (l.length === 2 && l.some(grave)))) months.set(m, { month: m, n: l.length, at: Math.max(...l.map((i) => i.end ?? now)), over: monthEnd(m) <= now });
   }
   // ---- notices ----
   const first = new Map();

@@ -68,7 +68,8 @@ export function compute(store, { searches = {}, now, hasPage = () => true, kept 
   // searches for the name where we asked, otherwise judged from how many sell it and how new it is
   const name = (m) => asked(q(m)) ?? Math.round(m.sellers ** 1.25 * 12 * (c.young(m, 120) ? 1.5 : c.young(m, 400) ? 0.8 : 0.35) * (c.off(m) ? 0.4 : 1));
   // the address never moves: the newer one first inside a maker, by letter otherwise
-  const order = (a, b) => (a.maker === b.maker ? (t(b.released) - t(a.released) || a.slug.localeCompare(b.slug)) <= 0 : a.slug < b.slug) ? [a, b] : [b, a];
+  // and a pair that is out keeps the order it went out with, whatever a corrected date says
+  const order = (a, b) => (kept.has(`/models/${a.slug}-vs-${b.slug}`) ? true : kept.has(`/models/${b.slug}-vs-${a.slug}`) ? false : a.maker === b.maker ? (t(b.released) - t(a.released) || a.slug.localeCompare(b.slug)) <= 0 : a.slug < b.slug) ? [a, b] : [b, a];
   const pairs = new Map(), take = (a, b, why) => {
     if (a === b || a.kind !== b.kind) return;
     const [x, y] = order(a, b), path = `/models/${x.slug}-vs-${y.slug}`;

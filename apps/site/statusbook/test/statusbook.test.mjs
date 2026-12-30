@@ -298,3 +298,39 @@ test('what is out stays: it answers and stays in its sitemap however old its not
   // one of the two is not on our list any more: to the other one, and only for now
   const half = make({ registry: { sources: { acme: two.sources.acme }, services: [two.services[0]] } }); await half.start({ poll: false }); assert.ok(half.owns(VS)); assert.deepEqual(half.render(VS), { redirect: '/status/acme', temporary: true }); await half.stop();
 });
+
+// two services with a year of notices, and a clock and a release list that can be moved
+const OLD = [900, 930, 960, 2300].map((h) => inc(`o${h}`, h, h - 1, { parts: ['p2'], name: `Slow for ${h}` })), PAST = list([...INCS, ...OLD]);
+function duo({ vols = [5000, 900], more = {} } = {}) {
+  const two = (v) => ({ sources: { acme: REG.sources.acme, otter: { id: 'otter', k: 'statuspage', h: 'status.otter.test', t: 1 } }, services: [{ ...REG.services[0], vol: v[0] }, { ...REG.services[0], id: 'otter', name: 'Otter', src: 'otter', url: 'https://status.otter.test', vol: v[1] }] }), dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), 'c', 'status');
+  const w = { t: NOW, set: new Set(), mark: 1, dir, answers: { ...good(), 'https://status.acme.test/api/v2/incidents.json': PAST, 'https://status.otter.test/api/v2/summary.json': summary(), 'https://status.otter.test/api/v2/incidents.json': PAST }, out(...p) { w.set = new Set(p.flat()); w.mark++; }, paths: (f) => [...f.list()].map((x) => x.path) };
+  // as the host does it: a page is out under any address it has had
+  w.open = async (v = vols) => { let f = null; const released = { paths: () => w.set, get mark() { return w.mark; } }, state = (p) => (w.set.has(p) || (f?.former(p) || []).some((x) => w.set.has(x)) ? 'released' : 'stock'); f = createFamily({ dataDir: dir, registry: two(v), rivals: [['acme', 'otter']], fetch: net(w.answers), now: () => w.t, log: quiet, state, released, ...more }); await f.start({ poll: false }); return f; };
+  w.age = (f, days) => { w.t = NOW + days * DAY; for (const id of ['acme', 'otter']) { const d = f.book.get(id); f.book.merge(d, [{ id: 'probe', title: 'x', at: NOW - 900 * DAY, end: NOW - 900 * DAY, up: [], p: null }], id); f.book.put(id, d); } };
+  w.first = async () => { const f = await w.open(); for (const id of ['acme', 'otter']) await f.book.check(id, { list: true }); await f.book.save(true); return f; };
+  return w;
+}
+test('a page that is out and got another name lives on under that one when its notices grow old', async () => {
+  const w = duo(), f = await w.first(), notice = w.paths(f).find((p) => p.startsWith('/status/acme/') && p.includes('trouble-i2')), part = '/status/acme/website', now2 = notice.replace('trouble-i2', 'sign-in-was-slow'), part2 = '/status/acme/front-door'; w.out(notice, part); await f.stop();
+  const g = await w.open(), d = g.book.get('acme'); g.book.start(); await g.book.stop(); await g.stop();
+  const h = createFamily({ dataDir: w.dir, registry: { sources: { acme: REG.sources.acme }, services: [REG.services[0]] }, siteData: null, fetch: async () => new Response(null, { status: 304 }), now: () => w.t, log: quiet, state: (p) => (w.set.has(p) ? 'released' : 'stock'), released: { paths: () => w.set, mark: 1 } }); await h.start({ poll: true }); h.book.take('acme', { parts: d.parts.map((p) => (p.name === 'Website' ? { ...p, name: 'Front Door' } : p)), inc: [{ ...d.inc.find((i) => i.id === 'i2'), title: 'Sign in was slow' }] }, NOW + 5 * MIN); await h.book.save(true); await h.stop();
+  const old = await w.open(); assert.deepEqual([old.render(notice), old.render(part)], [{ redirect: now2 }, { redirect: part2 }]); w.age(old, 450); await old.stop();
+  const late = await w.open(), listed = w.paths(late); for (const [was, is] of [[notice, now2], [part, part2]]) { assert.deepEqual(late.render(was), { redirect: is }, 'the old address leads to the new one'); assert.ok(late.render(is)?.body, `${is} is gone`); assert.deepEqual(late.former(is), [was]); assert.ok(listed.includes(is), `${is} left its sitemap`); assert.ok(!listed.includes(was)); } assert.match(late.render(now2).title, /Sign in was slow/); await late.stop();
+});
+test('a pair that is out keeps its order when the other of the two becomes the better known', async () => {
+  const w = duo(), f = await w.first(), at = '/status/acme-vs-otter', other = '/status/otter-vs-acme'; assert.ok(w.paths(f).includes(at)); await f.stop();
+  const stock = await w.open([900, 5000]); assert.ok(w.paths(stock).includes(other), 'one that is not out goes by the better known'); await stock.stop();
+  w.out(at); const g = await w.open([900, 5000]), l = w.paths(g); assert.ok(g.render(at)?.body); assert.deepEqual(g.render(other), { redirect: at }); assert.ok(l.includes(at) && !l.includes(other)); assert.doesNotMatch(g.render('/status/acme').body, /otter-vs-acme/); await g.stop();
+});
+test('a month is compared with the one before only when that one is whole', async () => {
+  const w = duo(), rows = [...Array.from({ length: 6 }, (_, k) => inc(`a${k}`, 24 * (62 + k), 24 * (62 + k) - 1, { parts: ['p2'], name: `October ${k}` })), ...Array.from({ length: 4 }, (_, k) => inc(`b${k}`, 24 * (32 + k), 24 * (32 + k) - 1, { parts: ['p2'], name: `November ${k}` })), inc('z', 24 * 95, 24 * 95 - 1)]; w.answers['https://status.acme.test/api/v2/incidents.json'] = list(rows); const at = '/status/acme/2026-11', say = (f) => text(f.render(at)); const f = await w.first(); assert.match(say(f), /2 fewer than in october/); w.out(at); w.age(f, 335); Object.assign(f.book.get('acme'), { full: false, from: NOW - 95 * DAY }); f.book.put('acme', f.book.get('acme')); await f.stop();
+  const g = await w.open(); assert.match(say(g), /4 notices in november 2026\./); assert.doesNotMatch(say(g), /than in october|as many as in october|after none in october/); await g.stop();
+});
+test('a kept notice that new data brings again counts once', async () => {
+  const w = duo(), f = await w.first(), at = w.paths(f).find((p) => /^\/status\/acme\/\d{4}-\d\d$/.test(p)); w.out(at); const was = f.render(at).title; w.age(f, 450); const d = f.book.get('acme'); assert.ok(d.kept?.length); d.inc = d.kept.map((i) => ({ ...i })); f.book.put('acme', d); await f.stop(); const g = await w.open(); assert.equal(g.render(at).title, was); await g.stop();
+});
+test('the longer view counts finished months, and its table shows the same ones with the running month apart', async () => {
+  const w = duo({ vols: [5000, 900] }), at = '/status/acme-vs-otter', M = (h, id) => inc(id, h, h - 1, { parts: ['p2'], name: id }), from = NOW - Date.parse('2026-08-20T00:00:00Z'), H0 = Math.round(from / 3.6e6); w.answers['https://status.acme.test/api/v2/incidents.json'] = list([M(30, 'd1'), M(60, 'd2'), M(24 * 40, 'n1'), M(24 * 70, 'o1'), M(24 * 71, 'o2'), M(H0, 'aug'), M(24 * 100, 's1')]); w.answers['https://status.otter.test/api/v2/incidents.json'] = list([M(24 * 41, 'n2'), M(H0 + 2, 'aug2')]);
+  const f = await w.first(); w.out(at); let t = text(f.render(at)); assert.match(t, /december 2026, so far/); assert.doesNotMatch(t, /full months/, 'three finished months are too few'); assert.match(t, /finished|month by month/); await f.stop();
+  w.t = Date.parse('2027-01-20T06:00:00Z'); const g = await w.open(); t = text(g.render(at)); const [, n, a, b] = /over the last (\w+) (?:full|finished) months acme posted (\w+) notices? and otter (\w+)/.exec(t) || []; assert.deepEqual([n, a, b], ['four', '6', '1'], t.slice(0, 500)); assert.match(t, /january 2027, so far 0 0 december 2026 2 0 november 2026 1 1/); await g.stop();
+});

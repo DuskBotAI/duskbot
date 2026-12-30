@@ -1,5 +1,6 @@
 // the pages themselves. pure: data in, html, json, rss or a calendar out. every word from a feed goes through esc()
 import { MIN, DAY, DAYS } from './facts.js';
+import { wholeFrom } from './plan.js';
 import { dayStart, monthOf, monthStart, monthEnd, noticesOf, partsOf, knownFrom, record, sums, byPart, whens, quietRun, lengthOf, dayFacts, daysOf, depth, asCounted } from './facts.js';
 import * as W from './words.js';
 import * as D from './draw.js';
@@ -96,9 +97,9 @@ ${source(s, d, m)}
     const a = `Live answer from ${its(s.officialName || s.name)} own status page.`, b = !r.known ? '' : r.count ? `${plural(r.count, 'notice')} in the last ${r.known} days${r.sized > 2 ? `, half of them over within ${span(r.typical)}` : r.sized === 1 && r.count === 1 ? `, over after ${span(r.typical)}` : ''}.` : `No notice in the last ${r.known} days.`;
     return W.describe([a, b, 'Parts, past outages and a check from your side.'], 160);
   }
-  function lastMonths(s, mine, from, now) {
+  function lastMonths(s, mine, from, now, n = 12) {
     const out = []; let m = monthOf(now);
-    for (let k = 0; k < 12; k++) { const a = monthStart(m), b = monthEnd(m), known = from !== null && from !== undefined && b > from; out.unshift({ month: m, known, whole: known && a >= dayStart(from), count: mine.filter((i) => i.at >= a && i.at < b).length }); m = monthOf(a - DAY); }
+    for (let k = 0; k < n; k++) { const a = monthStart(m), b = monthEnd(m), known = from !== null && from !== undefined && b > from; out.unshift({ month: m, known, whole: known && a >= dayStart(from), count: mine.filter((i) => i.at >= a && i.at < b).length }); m = monthOf(a - DAY); }
     while (out.length > 1 && !out[0].known) out.shift();
     return out;
   }
@@ -140,7 +141,7 @@ ${source(s, d, m, start ? { more: `<p>the list with the parts named goes back to
     const x = p.months.get(ym); if (!x) return null;
     const a = monthStart(ym), b = monthEnd(ym), all = noticesOf(s, d), from = knownFrom(d), mine = all.filter((i) => i.at >= a && i.at < b), n = Math.round((b - a) / DAY), over = b <= now;
     const counted = asCounted(all, now), days = Array.from({ length: n }, (_, k) => dayFacts(counted, 0, Math.min(now, b), a + k * DAY)).map((q) => (q.day > now ? { ...q, n: 0, m: 0 } : q)), past = days.filter((q) => q.day <= now), r = { count: mine.length, known: past.length, touched: past.filter((q) => q.n).length, ...sums(mine, now) };
-    const prev = monthOf(a - DAY), next = monthOf(b), had = prev && monthStart(prev) >= dayStart(from) ? { month: prev, count: all.filter((i) => monthOf(i.at) === prev).length } : null;
+    const prev = monthOf(a - DAY), next = monthOf(b), had = prev && monthStart(prev) >= wholeFrom(from, now) ? { month: prev, count: all.filter((i) => monthOf(i.at) === prev).length } : null;
     const tops = byPart(mine, p.names), link = quoted(s, p), busiest = past.reduce((q, y) => (!q || y.n > q.n ? y : q), null), name = monthName(ym), at = `/status/${s.id}/${ym}`;
     const head = `${s.name} outages in ${W.cap(name)}`, title = [`${head}: ${mine.length} notices, day by day`, `${head}: ${mine.length} notices`].find((x) => x.length <= 65) || head, desc = `${plural(mine.length, 'notice')} from ${its(s.name)} status page in ${W.cap(name)}, on ${r.touched} of ${past.length} days${r.sized > 2 ? `. Half were over within ${span(r.typical)}` : ''}. Every one with its length and parts.`;
     const text = W.monthText(s, ym, r, had, { parts: tops, link, busiest, over });
@@ -231,13 +232,13 @@ ${calm.length > 2 ? `<section class="wrap" aria-labelledby="calm"><h2 id="calm">
 
   // ---- two of them ----
   // both lists in one table of months, only the months both of them cover
-  function monthPairs(A, B, now) { const a = lastMonths(A.s, A.mine, knownFrom(A.d), now), b = new Map(lastMonths(B.s, B.mine, knownFrom(B.d), now).map((m) => [m.month, m])); return a.filter((m) => m.whole && b.get(m.month)?.whole).map((m) => ({ month: m.month, a: m.count, b: b.get(m.month).count })); }
+  function monthPairs(A, B, now) { const a = lastMonths(A.s, A.mine, knownFrom(A.d), now, 13), b = new Map(lastMonths(B.s, B.mine, knownFrom(B.d), now, 13).map((m) => [m.month, m])); return a.filter((m) => m.whole && b.get(m.month)?.whole).map((m) => ({ month: m.month, a: m.count, b: b.get(m.month).count })); }
   // two rivals people choose between, at an address of their own
   // kept: it was released with enough to compare. when the notices of those days have grown old it says so, and names no winner
   function versus(a, b, now, kept = false) {
     const side = (x) => { const mine = noticesOf(x.s, x.d); return { ...x, mine, r: record(mine, knownFrom(x.d), now) }; }, A = side(a), B = side(b), at = `/status/${A.s.id}-vs-${B.s.id}`;
     const few = !worthComparing(A.r, B.r); if (few && !kept) return null;
-    const rate = (x) => x.r.touched / x.r.known, close = Math.abs(rate(A) - rate(B)) < 0.04, less = rate(A) <= rate(B) ? A : B, months = monthPairs(A, B, now), n = (x) => esc(x.s.low);
+    const rate = (x) => x.r.touched / x.r.known, close = Math.abs(rate(A) - rate(B)) < 0.04, less = rate(A) <= rate(B) ? A : B, rows = monthPairs(A, B, now), months = rows.filter((m) => monthEnd(m.month) <= now), n = (x) => esc(x.s.low);
     const window = Math.min(A.r.known, B.r.known) >= DAYS ? 'in the last 90 days' : 'in the days we have on record', none = !A.r.count && !B.r.count, posted = (x) => (x.r.count ? `${count(x.r.count)} ${x.r.count === 1 ? 'notice' : 'notices'}` : 'none');
     const say = few ? [none ? `neither ${n(A)} nor ${n(B)} posted a notice ${window}.` : `${n(A)} posted ${posted(A)} ${window}, ${n(B)} ${B.r.count && A.r.count ? count(B.r.count) : posted(B)}. that is too few to say which one breaks less.`] : [`${n(A)} had a notice on ${A.r.touched} of ${A.r.known >= DAYS ? 'the last 90 days' : `${A.r.known} days`}, ${n(B)} on ${B.r.touched}${B.r.known === A.r.known ? '' : ` of ${B.r.known}`}.`];
     if (few && months.length > 3) { const [x, y] = [months.reduce((k, m) => k + m.a, 0), months.reduce((k, m) => k + m.b, 0)]; say.push(x + y ? `over the last ${count(months.length)} full months ${n(A)} posted ${x ? plural(x, 'notice') : 'none'} and ${n(B)} ${y ? (x ? num(y) : plural(y, 'notice')) : 'none'}.` : `neither posted one in the last ${count(months.length)} full months either.`); }
@@ -251,7 +252,7 @@ ${calm.length > 2 ? `<section class="wrap" aria-labelledby="calm"><h2 id="calm">
 <h1>${n(A)} or ${n(B)}: which one breaks less?</h1><p class="sb-answer">${few ? (none ? '<b>both quiet</b> lately.' : '<b>too few notices</b> to tell.') : close ? '<b>about the same.</b>' : `<b>${n(less)},</b> lately.`}</p><div class="sb-now sb-say">${say.map((x) => `<p>${x}</p>`).join('')}</div></header>
 <div class="sb-versus">${[A, B].map((x) => `<div><h2 class="wrap"><a href="${api.href(x.s)}">${n(x)}</a> <span>${SHORT[state(x.v)]}</span></h2>${D.ninety(bot, x.s, state(x.v), x.r.days, `${x.s.low}, the last ${x.r.known} days, one block a day. ${plural(x.r.touched, 'day')} had a notice`)}</div>`).join('')}</div>
 ${none ? '' : `<section class="wrap sb-record" aria-labelledby="numbers"><h2 id="numbers">the same 90 days in numbers</h2>${numbers(A, B)}<p class="sb-fine">a company that posts every small thing looks worse here than one that stays silent. read the counts with that in mind.</p></section>`}
-${months.length > 2 && months.some((m) => m.a + m.b) ? `<section class="wrap sb-record" aria-labelledby="months"><h2 id="months">month by month</h2><div class="sb-table is-pair"><table><thead><tr><th scope="col"><span class="vh">month</span></th><th scope="col">${n(A)}</th><th scope="col">${n(B)}</th></tr></thead><tbody>${[...months].reverse().map((m) => `<tr><th scope="row">${monthName(m.month)}</th>${[[A, m.a], [B, m.b]].map(([x, c]) => `<td>${x.p.months.has(m.month) ? `<a href="/status/${x.s.id}/${m.month}">${c}</a>` : c}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="sb-fine">notices that began in each month both lists cover.</p></section>` : ''}
+${rows.length > 2 && rows.some((m) => m.a + m.b) ? `<section class="wrap sb-record" aria-labelledby="months"><h2 id="months">month by month</h2><div class="sb-table is-pair"><table><thead><tr><th scope="col"><span class="vh">month</span></th><th scope="col">${n(A)}</th><th scope="col">${n(B)}</th></tr></thead><tbody>${[...rows].reverse().map((m) => `<tr><th scope="row">${monthName(m.month)}${months.includes(m) ? '' : ', so far'}</th>${[[A, m.a], [B, m.b]].map(([x, c]) => `<td>${x.p.months.has(m.month) ? `<a href="/status/${x.s.id}/${m.month}">${c}</a>` : c}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="sb-fine">notices that began in each month both lists cover.</p></section>` : ''}
 ${tops[0].length || tops[1].length ? `<section class="wrap" aria-labelledby="what"><h2 id="what">what breaks</h2><div class="sb-two">${col(A, tops[0])}${col(B, tops[1])}</div><p class="sb-fine">the parts named most in the last 90 days.</p></section>` : ''}
 <section class="wrap" aria-labelledby="same"><h2 id="same">both at once</h2>${both.length ? `<p class="sb-text">${both.length === 1 ? 'once' : both.length === 2 ? 'twice' : `${count(both.length)} times`} in the past year each of them opened a notice within two hours of the other. that can be chance, or something they both stand on.${both.length > 5 ? ' these are the latest five.' : ''}</p><ul class="sb-notices">${both.slice(0, 5).map(([i, j]) => `<li><time datetime="${iso(i.at)}" data-t="day">${dayName(i.at)}</time><div>${noticeLink(A.s, A.p, i, 90)}<span>${n(A)}</span></div><em></em></li><li><time datetime="${iso(j.at)}" data-t="day">${dayName(j.at)}</time><div>${noticeLink(B.s, B.p, j, 90)}<span>${n(B)}</span></div><em></em></li>`).join('')}</ul>` : `<p class="sb-text">in the lists we have, neither of them opened a notice within two hours of the other.</p>`}</section>
 <section class="wrap sb-near" aria-labelledby="more"><h2 id="more">more pairs</h2><p>${[...api.pairsOf(A.s), ...api.pairsOf(B.s)].filter((q) => q.href !== at).slice(0, 8).map((q) => button(q.href, `${esc(q.a.low)} or ${esc(q.b.low)}`)).join(' ')} ${button('/status/compare', 'any two')}</p></section>

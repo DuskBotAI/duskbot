@@ -32,3 +32,9 @@ export function afterFailure({ waiting, wrong, broken, today }) {
 }
 // a page that was looked at after a good deploy is fine, whatever it was before
 export const afterSuccess = ({ checked, broken }) => Object.fromEntries(Object.entries(broken).filter(([p]) => !checked.includes(p)));
+
+// a page that rests is no reason to deploy
+export const awake = (paths, broken) => paths.filter((p) => !broken[p]);
+// when a deploy is put back, the commits of the run are undone, and so must be what it wrote down about them: that an offer's words are gone, that a small link
+// list was taken, what a judgement taught. otherwise nobody does it again. what waits for a deploy (relinked, undeployed) has a rule of its own
+export function rememberStart(state) { const files = ['ended.json', 'data-pages-held.json'].map((f) => [f, state.read(f, null)]), lessons = state.readText('lessons.md', ''); return () => { for (const [f, v] of files) state.write(f, v); state.writeText('lessons.md', lessons); }; }

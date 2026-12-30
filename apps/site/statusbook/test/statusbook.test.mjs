@@ -498,7 +498,7 @@ test('the health answer says by itself when released pages cannot tell, once the
   let t = NOW; const set = new Set(['/status/acme', '/status/calm']), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), f = createFamily({ dataDir: dir, registry: REG, now: () => t, log: quiet, state: (p) => (set.has(p) ? 'released' : 'stock'), released: { paths: () => [...set], mark: 1 }, budget: { tick: 1e6 }, fetch: net(good()) });
   await f.start({ poll: true }); for (const id of ['acme', 'calm', 'big']) await f.book.check(id, { list: true }); assert.deepEqual(f.late(), { pages: 2, late: [], oldest: { id: f.late().oldest.id, times: 0 } }); assert.equal(f.health().ok, true); assert.match(f.health().note, /0 of 2 released pages cannot tell/);
   t += 13 * MIN; assert.deepEqual(f.late().late, ['acme']); assert.equal(f.late().oldest.times, 2.2); assert.equal(f.health().ok, true, 'a restart has some minutes to catch up'); assert.match(f.health().note, /3 feeds, 1 without a fresh answer, 1 of 2 released pages cannot tell/);
-  t += 20 * MIN; assert.equal(f.health().ok, false); assert.match(f.health().note, /the oldest answer is 5\.5 times its pace old \(acme\)/); await f.book.check('acme'); assert.equal(f.health().ok, true); await f.stop();
+  f.book.rest('statuspage', 30 * MIN, 'a test'); assert.match(f.health().note, /statuspage rests for 30 more minutes/); t += 20 * MIN; assert.equal(f.health().ok, false); assert.match(f.health().note, /the oldest answer is 5\.5 times its pace old \(acme\)/); await f.book.check('acme'); assert.equal(f.health().ok, true); await f.stop();
 });
 
 test('a released page leads with a notice its company rates major while it is open, on top of all, dated to the minute, and is itself again after', async () => {

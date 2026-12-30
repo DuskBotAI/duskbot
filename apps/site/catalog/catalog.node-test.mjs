@@ -495,7 +495,9 @@ test('what node keeps for every address it ever asked is let go, and a question 
   let late; const server = http.createServer((q, r) => { if (q.url === '/late') late = r; else r.end('ok'); }); await new Promise((r) => { server.listen(0, '127.0.0.1', r); }); t.after(() => { server.closeAllConnections(); server.close(); }); const base = `http://127.0.0.1:${server.address().port}`, POOL = Symbol.for('undici.globalDispatcher.1');
   assert.equal(await (await fetch(base)).text(), 'ok'); const old = globalThis[POOL], out = fetch(`${base}/late`).then((r) => r.text()); while (!late) await new Promise((r) => { setTimeout(r, 5); });
   freshConnections(); assert.notEqual(globalThis[POOL], old); assert.equal(globalThis[POOL].constructor, old.constructor); assert.equal(await (await fetch(base)).text(), 'ok', 'the next question goes over the new one'); late.end('in time'); assert.equal(await out, 'in time'); for (let i = 0; i < 100 && !old.closed; i++) await new Promise((r) => { setTimeout(r, 10); }); assert.equal(old.closed, true);
-  assert.match(fs.readFileSync(new URL('./worker.js', import.meta.url), 'utf8'), /if \(poll\) setInterval\(freshConnections, 5 \* 60_000\)\.unref\(\)/);
+  assert.match(fs.readFileSync(new URL('./worker.js', import.meta.url), 'utf8'), /if \(poll\) setInterval\(\(\) => freshConnections\(log\), 5 \* 60_000\)\.unref\(\)/);
+  // node 26 puts a wrapper there that cannot be made anew: the old pool stays, a person can read why, once, and the thread lives
+  const kept = globalThis[POOL], said = []; class Wrapper { constructor() { if (made) throw new Error('Argument dispatcher must implement dispatch'); } close() { said.push('CLOSED'); } dispatch() {} } let made = false; const w = new Wrapper(); made = true; globalThis[POOL] = w; try { for (let i = 0; i < 3; i++) freshConnections({ warn: (x) => said.push(x) }); assert.equal(globalThis[POOL], w); assert.equal(said.length, 1); assert.match(said[0], /could not be renewed \(Argument dispatcher must implement dispatch\)/); } finally { globalThis[POOL] = kept; }
 });
 
 test('the daily report calls a person when more than one released page in twenty cannot tell', () => {

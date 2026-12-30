@@ -268,7 +268,7 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
   // everybody who rents from this provider is left alone for a while
   function rest(key, ms, why) { for (const id of ids) { const p = providerOf(id); if (p.key !== key) continue; if (p.until < clock() + ms / 2) log.warn(`statusbook: ${key} is left alone for ${Math.round(ms / MIN)} minutes: ${why}`); p.until = Math.max(p.until, clock() + ms); p.strikes = Math.max(1, p.strikes); p.gap = Math.max(2000, p.gap); return; } }
   return {
-    take, miss, takeIn, rest, every, limitOf, providerOf: (id) => providerOf(id).key, want, load, check, get, put, save, merge, meta, reader, load_: () => ({ ...load_, sources: ids.length }), usual, restsFor: (id) => Math.max(0, providerOf(id).until - clock()), slowed: () => [...providers.values()].filter((p) => p.strikes).map((p) => p.key),
+    take, miss, takeIn, rest, every, limitOf, providerOf: (id) => providerOf(id).key, want, load, check, get, put, save, merge, meta, reader, load_: () => ({ ...load_, sources: ids.length }), usual, restsFor: (id) => Math.max(0, providerOf(id).until - clock()), resting: () => [...providers.values()].filter((p) => p.until > clock()).map((p) => [p.key, Math.ceil((p.until - clock()) / MIN)]), slowed: () => [...providers.values()].filter((p) => p.strikes).map((p) => p.key),
     get since() { return since; }, get movedAt() { return movedAt; },
     start() {
       // a restart goes on where it was: what is late goes out one by one, the most looked for first

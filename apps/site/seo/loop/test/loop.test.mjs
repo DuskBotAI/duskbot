@@ -17,7 +17,7 @@ import { findOpenings } from '../openings.mjs';
 import { pagesWith, refreshPrices, runJson } from '../prices.mjs';
 import { apply, checkFacts, clearRight, dueSources, excerpt, hashOf, hasMoney, loadFacts, lostValues, mayBecome, namesFacts, readSource, saysOld, sourceMemory, stands, usedFacts } from '../truth.mjs';
 import { inStock, loopCohortId, markLive, readQueue, releasePace, toWrite } from '../stock.mjs';
-import { afterFailure, afterSuccess, ended, endings, resting, sameLoss } from '../due.mjs';
+import { afterFailure, afterSuccess, awake, ended, endings, rememberStart, resting, sameLoss } from '../due.mjs';
 import { loadSettings as settingsOf } from '../config.mjs';
 import { readerKey } from '../../plans/read.mjs';
 import { addLesson, dueLook, judge, reverts, untouched, windows } from '../judge.mjs';
@@ -725,4 +725,13 @@ test('a rehearsal and a dry run have no key for a paid service', () => {
 test('a deploy whose way back fails too still says which pages were wrong', async () => {
   const none = { pages: new Map() }, err = await release({ log() {}, live: none, build: () => none, deploy: async () => {}, undo: async () => {}, checks: async () => ['/b'], baseline: async () => ['/b'] }).then(() => null, (e) => e);
   assert.ok(err instanceof NeedsPerson); assert.deepEqual(err.wrong, ['/b']);
+});
+
+test('when a deploy is put back, what the run wrote down about its changes is put back too', () => {
+  const files = { 'ended.json': ['a'], 'relinked.json': ['/x'], 'data-pages-held.json': { day: '2027-01-02', gone: ['/m'] } }, texts = { 'lessons.md': 'one' }, state = { read: (f, d) => (f in files ? files[f] : d), write: (f, v) => { files[f] = v; }, readText: (f, d = '') => texts[f] ?? d, writeText: (f, v) => { texts[f] = v; } };
+  const back = rememberStart(state); files['ended.json'] = ['a', 'b']; files['data-pages-held.json'] = null; files['relinked.json'] = ['/x', '/y']; texts['lessons.md'] = 'one two'; back(); assert.deepEqual(files['ended.json'], ['a']); assert.deepEqual(files['data-pages-held.json'], { day: '2027-01-02', gone: ['/m'] }); assert.equal(texts['lessons.md'], 'one'); assert.deepEqual(files['relinked.json'], ['/x', '/y'], 'what waits for a deploy has its own rule');
+  const empty = {}, none = { read: (f, d) => empty[f] ?? d, write: (f, v) => { empty[f] = v; }, readText: (f, d = '') => empty[f] ?? d, writeText: (f, v) => { empty[f] = v; } }, first = rememberStart(none); empty['ended.json'] = ['a']; first(); assert.equal(none.read('ended.json', null), null, 'the first run ever');
+});
+test('a broken page of the loop\'s own rests like a relinked one, and is no reason to deploy while it does', () => {
+  const x = afterFailure({ waiting: ['/relinked', '/of-the-ledger'], wrong: ['/of-the-ledger'], broken: {}, today: '2027-01-05' }); assert.deepEqual(x.bad, ['/of-the-ledger']); assert.deepEqual(awake(['/of-the-ledger', '/late'], x.broken), ['/late']); assert.deepEqual(awake(['/a'], {}), ['/a']);
 });

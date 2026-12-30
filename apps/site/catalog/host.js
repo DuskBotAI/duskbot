@@ -29,9 +29,15 @@ export function quiet(html, isReleased, most = LIMITS.neighbours) {
 
 // node keeps a pool of connections for every address it ever asked, some 23 kb each, and never lets one go. a family that asks thousands of companies filled its
 // thread with them until it ran out of memory (30 december 2026). so the pools are thrown away now and then: what is still out finishes on the old ones, which
-// then close. the symbol is how undici itself shares its dispatcher; where it is not there, nothing happens
+// then close. the symbol is how undici itself shares its dispatcher; where it is not there, or cannot be made anew (node 26), the old one stays and it is said once.
+// a question that follows a redirect would fail when this falls between its two steps: ask with redirect: 'error' or 'manual' in these threads
 const POOL = Symbol.for('undici.globalDispatcher.1');
-export function freshConnections() { const old = globalThis[POOL]; if (typeof old?.close !== 'function') return; globalThis[POOL] = new old.constructor(); Promise.resolve(old.close()).catch(() => {}); }
+let poolSaid = false;
+export function freshConnections(log = console) {
+  const old = globalThis[POOL]; if (typeof old?.close !== 'function') return;
+  let next; try { next = new old.constructor(); if (typeof next.dispatch !== 'function') throw new Error('it is no dispatcher'); } catch (err) { if (!poolSaid) { poolSaid = true; log.warn(`catalog: the connections could not be renewed (${err.message}); this thread will need more and more memory`); } return; }
+  globalThis[POOL] = next; Promise.resolve(old.close()).catch(() => {});
+}
 
 export async function createHost({ id, dir, root, siteUrl, siteData = null, log = console, now = Date.now, families = FAMILIES }) {
   const def = families[id], entry = new URL(def.module, import.meta.url), home = path.dirname(fileURLToPath(entry));

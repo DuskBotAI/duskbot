@@ -60,7 +60,7 @@ family by the numbers in `pace.json`:
 | grow | Google has 60% of those looked at and has shown 10%: a new wave of 30% of what is out, 50 to 1,000 pages |
 | shrink | under 20% of the pages 28 days and older: the ones Google does not have and never showed go back |
 | back for silence | the feed of a released service, part or comparison has not answered for 3 days: back into stock, and out again into its old wave once it answers. Only a feed that was asked and failed counts. Many at once, in all or at one host of status pages, is taken for our own fault or a refusal: those are not moved and a person is told. What a person took back stays back |
-| call a person | more than 5% of the released status pages cannot tell how things are now. The site's own health answer (`/catalog/health.json`) says how many it is, and calls itself ill from 20%, half an hour after a start |
+| call a person | more than 5% of the released status pages cannot tell how things are now. The site's own health answer (`/catalog/health.json`) says how many it is, and calls itself ill from 25%, half an hour after a start, and names a host that asked us to wait |
 | stop everything | clicks on our main pages, or the whole site's impressions, fall far under their usual days, or `MANUAL_ACTION` is there |
 
 No status page about how something is now goes out without a fresh answer of its feed. Months and notices are about the past and need none.

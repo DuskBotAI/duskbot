@@ -21,7 +21,7 @@ import { nimbleClient } from './nimble.mjs';
 import { findOpenings } from './openings.mjs';
 import { buildPlan, gateSnapshot, isOurs } from './plan.mjs';
 import { pagesWith, refreshPrices, runJson } from './prices.mjs';
-import { afterFailure, afterSuccess, ended, endings, resting, sameLoss } from './due.mjs';
+import { afterFailure, afterSuccess, awake, ended, endings, rememberStart, resting, sameLoss } from './due.mjs';
 import { refresh as refreshDataPages } from '../jobs/data-pages.mjs';
 import { weeklyReport } from './report.mjs';
 import { asDeployed, buildAndCheck, checkRecord, draw, gitIn, fileOf, isLive, mergeMain, olderThanLive, putBack, readBuild, readLive, release, sample, settledAt, sh, Undo, waitLive } from './ship.mjs';
@@ -144,7 +144,10 @@ async function day(ctx) {
   const standing = (e) => !['replaced'].includes(e.verdict) && !e.reverted_at;
   const seen = new Map(await Promise.all([...new Map(ledger.filter(standing).map((e) => [e.path, e])).values()].map(async (e) => [e.path, await isLive(spotOf(e).path, settings.liveUrl, spotOf(e))])));
   for (const e of ledger) if (!e.live_at && seen.get(e.path)) e.live_at = today;
-  const missing = [...seen].filter(([, ok]) => !ok).map(([p]) => p);
+  // pages that were wrong after a deploy rest. one that is right again is free; the others are told to a person every day and hold up nobody
+  const backToStart = rememberStart(state), marked = resting(state.read('relinked-broken.json', {}), today), well = await Promise.all(Object.keys(marked).map((p) => isLive(p, settings.liveUrl))), broken = Object.fromEntries(Object.entries(marked).filter((_, i) => !well[i]));
+  if (Object.keys(broken).length) ctx.person.push(`still wrong on the live site and left out of every deploy's checks: ${Object.entries(broken).map(([p, day]) => `${p} (since ${day})`).join(', ')}`);
+  const missing = awake([...seen].filter(([, ok]) => !ok).map(([p]) => p), broken);
   if (missing.length) log(`not live yet, or replaced by another deploy: ${missing.join(', ')}`);
   const snapshot = await look(ctx);
   await askAssistants(ctx);
@@ -269,7 +272,7 @@ async function day(ctx) {
   await push();
   await pullRequest(ctx, ledger, git);
   // sources whose facts changed count as read once the change is where the next run finds it, and not when it is put back
-  const broken = resting(state.read('relinked-broken.json', {}), today), relinked = state.read('relinked.json', []).filter((p) => !broken[p]), deploys = settings.deploy && (shipped.length || missing.length || repricedPages.length || relinked.length || ledger.some((e) => e.reverted_at === today));
+  const relinked = awake(state.read('relinked.json', []), broken), deploys = settings.deploy && (shipped.length || missing.length || repricedPages.length || relinked.length || ledger.some((e) => e.reverted_at === today));
   if (!deploys) ctx.sources.settle();
 
   // 8. out, looked at, and back again if it is wrong
@@ -279,10 +282,10 @@ async function day(ctx) {
     try { await asDeployed(); } catch (err) { ctx.sources.settle(); ctx.person.push(`nothing deployed, the deploy cannot start; the pages wait for the next run: ${`${err.stderr || err.message}`.match(/^.*Error.*$/m)?.[0] || err.message}`.slice(0, 400)); return { snapshot, plan, ledger, results }; }
     try { live = await readLive(settings.liveUrl); older = olderThanLive(readBuild(), live); } catch (err) { older = [`the live site could not be read (${err.message})`]; }
     if (older.length) { ctx.sources.settle(); ctx.person.push(`nothing deployed, the live site may have work that ${settings.base} does not: ${older.join('; ')}`); return { snapshot, plan, ledger, results }; }
-    const touched = ledger.filter((e) => shipped.includes(e) || missing.includes(e.path) || e.reverted_at === today).map(spotOf).concat([...repricedPages, ...relinked.slice(0, 10)].filter((p) => readBuild().pages.has(p)).map((p) => ({ path: p }))), others = sample(live).map((p) => ({ path: p }));
+    const touched = ledger.filter((e) => shipped.includes(e) || missing.includes(e.path) || e.reverted_at === today).map(spotOf).concat([...repricedPages, ...relinked.slice(0, 10)].filter((p) => readBuild().pages.has(p)).map((p) => ({ path: p }))), others = awake(sample(live), broken).map((p) => ({ path: p }));
     const checks = [...new Map([{ path: '/' }, ...others, ...touched].map((c) => [c.path, c])).values()];
     // a page that was broken before the deploy is broken after the way back too, and then release() throws: what was wrong is written down first
-    const remember = (wrong) => { const after = afterFailure({ waiting: relinked, wrong, broken, today }); state.write('relinked.json', after.waiting); state.write('relinked-broken.json', after.broken); return after.bad.length ? `${after.bad.join(', ')} did not answer rightly with changed links or words and is no reason to deploy for four weeks. look at it` : ''; };
+    const remember = (wrong) => { backToStart(); const after = afterFailure({ waiting: [...new Set([...relinked, ...missing])], wrong, broken, today }); state.write('relinked.json', after.waiting.filter((p) => relinked.includes(p))); state.write('relinked-broken.json', after.broken); return after.bad.length ? `${after.bad.join(', ')} did not answer rightly after the deploy and is no reason for another one for four weeks. look at it` : ''; };
     const out = await release({ log, live,
       deploy: () => sh('bash', ['-c', settings.deploy], { cwd: repoDir, minutes: 20, env: { ...process.env, DUSK_REPO: repoDir, DUSK_INDEXNOW: '0' } }),
       checks: () => waitLive(checks, settings.liveUrl),

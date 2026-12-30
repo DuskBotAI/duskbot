@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { levelHas, SERVER_API_LEVEL, SERVER_FEATURES, serverApiLevel } from "../../shared/server-api";
 import { ApiError } from "@/state/api";
-import { currentServerCompat, isMissingRoute, readServerCompat, resetServerCompat, serverBehind, serverHas, whenServerHas } from "./server-compat";
-import { serverBehindHint } from "./server-behind";
+import { currentServerCompat, isMissingRoute, readServerCompat, resetServerCompat, serverAhead, serverBehind, serverHas, whenServerHas } from "./server-compat";
+import { serverBehindHint, serverAheadHint } from "./server-behind";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 const server = (descriptors: Record<string, unknown>) => vi.fn(async (input: string | URL | Request) => { const path = String(input); return path in descriptors ? json(descriptors[path]) : json({ error: `no route: GET ${path}` }, 404); });
@@ -65,6 +65,21 @@ describe("a page on an older server", () => {
     expect(currentServerCompat().missing).toEqual([]);
   });
 
+  it("a server at a level this page does not know is ahead of it, never treated as able to answer everything", async () => {
+    const fetch = server({ "/.well-known/duskbot/environment": { version: "9.9.9", capabilities: { api: SERVER_API_LEVEL + 1 } } });
+    await readServerCompat(fetch);
+    expect(serverBehind(currentServerCompat())).toBe(false);
+    expect(serverAhead(currentServerCompat())).toBe(true);
+    // A part this page knows about still works: a newer server answers the routes it had before.
+    expect(await whenServerHas("connectorDirectory", async () => ({ apps: [] }))).toEqual({ apps: [] });
+  });
+
+  it("a server from before levels is never ahead of this page", async () => {
+    const fetch = server({ "/.well-known/openmausbot/environment": { version: "0.1.141", capabilities: {} } });
+    await readServerCompat(fetch);
+    expect(serverAhead(currentServerCompat())).toBe(false);
+  });
+
   it("an unreachable descriptor hides nothing up front", async () => {
     const fetch = vi.fn(async () => { throw new TypeError("offline"); });
     expect(await readServerCompat(fetch as typeof globalThis.fetch)).toEqual({ level: null, version: null, missing: [] });
@@ -73,6 +88,11 @@ describe("a page on an older server", () => {
 });
 
 describe("the update hint", () => {
+  it("says so when the server is newer than this app, so the app does not guess at a newer API", () => {
+    const ahead = serverAheadHint();
+    expect(ahead?.text).toBeTruthy();
+  });
+
   it("offers the server's own update command, and says nothing where dusk or the app updates it", () => {
     const copy = vi.fn();
     const hint = serverBehindHint({ current: "0.1.141", install: "docker", available: true, command: "docker compose pull && docker compose up -d" }, copy);

@@ -1,7 +1,7 @@
 // whether the server this phone talks to needs a newer phone app (shared/server-api.ts phoneTooOld), and where to get one.
 // a server older than the phone needs is never the person's job: a VPS or dusk cloud server updates itself.
 import { useEffect, useState } from "react";
-import { MIN_SERVER_API_LEVEL, phoneTooOld, serverApiLevel } from "../../../shared/server-api";
+import { MIN_SERVER_API_LEVEL, phoneTooOld, serverAheadOfApp, serverApiLevel } from "../../../shared/server-api";
 import type { MobilePlatform } from "../platform";
 
 /** the App Store's numeric id for the iPhone app (apps/site/releases.json "ios") */
@@ -18,13 +18,15 @@ export function storeUrl(kind: MobilePlatform["kind"], iosId: string | null = IO
 const pageFetch: typeof fetch = (...args) => fetch(...args);
 
 /** "phone_old": the place serves only newer phone apps. "place_old": it speaks an API older than this phone needs.
+ * "place_new": it speaks an API newer than this phone knows, which this phone must not guess at.
  * A place that says nothing usable is "ok": it is tried as it is, never refused. */
-export type PlaceCompat = "ok" | "phone_old" | "place_old";
+export type PlaceCompat = "ok" | "phone_old" | "place_old" | "place_new";
 
 export function placeCompat(descriptor: unknown): PlaceCompat {
   if (phoneTooOld(descriptor)) return "phone_old";
   const level = serverApiLevel(descriptor);
-  return level !== null && level < MIN_SERVER_API_LEVEL ? "place_old" : "ok";
+  if (level !== null && level < MIN_SERVER_API_LEVEL) return "place_old";
+  return serverAheadOfApp(descriptor) ? "place_new" : "ok";
 }
 
 /** asked once per linked computer, through its transport; a server that does not answer is "ok" */

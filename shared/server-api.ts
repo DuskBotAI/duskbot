@@ -47,3 +47,11 @@ export function serverApiLevel(descriptor: unknown): number | null {
 export function levelHas(level: number | null, feature: ServerFeature): boolean | null {
   return level === null ? null : level >= SERVER_FEATURES[feature];
 }
+
+/** Whether a server's descriptor says an API level above what this app knows. A reader handed a level newer than it
+ * knows must refuse rather than guess (docs/development.md, "Changing a shared version constant"); a server from
+ * before levels says nothing and is tried as it is. */
+export function serverAheadOfApp(descriptor: unknown, level: number = SERVER_API_LEVEL): boolean {
+  const said = serverApiLevel(descriptor);
+  return said !== null && said > level;
+}

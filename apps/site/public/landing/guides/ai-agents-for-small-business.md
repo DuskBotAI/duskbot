@@ -188,6 +188,6 @@ start in the zap editor if ai by zapier supports your knowledge sources. zapier 
 - [**which ai project manager should you use?** the seat price is only part of the bill.](https://dusk.bot/guides/ai-project-manager)
 - [**which ai sales agent should i use?** which emails wait for your approval?](https://dusk.bot/guides/ai-sales-agent)
 - [**what's the best free ai agent?** what $0 buys and what runs out first.](https://dusk.bot/guides/best-free-ai-agent)
-- [**what is a personal ai agent, and which app should i use?** what runs before you open your laptop.](https://dusk.bot/personal-ai-agent)
+- [**what is claude for small business and what do pro and team cost?** start with one overdue invoice.](https://dusk.bot/guides/claude-for-small-business)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -36,6 +36,8 @@ selecting claude there requires premium ($30 a month) or higher. [3] pick claude
 
 cursor is now called grok build. its scheduled automations run in the cloud, and the free and plus plans leave cloud agents out. inside an open session, `/loop` repeats a prompt until you stop it.
 
+see also: [claude code in cursor](https://dusk.bot/guides/claude-code-in-cursor)
+
 ## can i use claude code in cursor without paying twice?
 
 **yes. pair claude pro with cursor's $0 plan.** cursor still limits requests to its own agent. [4]
@@ -81,7 +83,7 @@ our example hour costs about $2.31 at anthropic's standard opus 5.6 rates. [7] w
 
 the total uses unrounded rates and leaves out cache writes and tool fees. [grok build charges more for fast mode](https://docs.grok.com/build/agents-window/models/claude-opus-5-6).
 
-see also: [cursor vs claude code vs codex](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex), [codex vs cursor](https://dusk.bot/ai-plans/codex-vs-cursor), [claude code vs github copilot](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
+see also: [cursor vs claude code vs codex](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex), [claude code vs github copilot](https://dusk.bot/ai-plans/claude-code-vs-github-copilot), [codex vs cursor](https://dusk.bot/ai-plans/codex-vs-cursor)
 
 ## why does cursor ask me to buy credits when i have usage left?
 
@@ -145,8 +147,8 @@ spacex [acquired cursor](https://cursor.com/blog/joining-spacex). cursor's prici
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 - [**what are the best cursor alternatives after the move to grok build?** which plan pays for the next edit?](https://dusk.bot/alternatives/cursor)
+- [**how do i use claude code effectively?** make the test fail for the right reason.](https://dusk.bot/guides/claude-code-best-practices)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
-- [**claude fable vs opus: when is fable worth twice the price?** when to spend the extra fifty cents.](https://dusk.bot/vs/claude-fable-vs-opus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

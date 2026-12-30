@@ -26,7 +26,7 @@ claude code starts with your organization's instructions, then your preferences.
 | as needed [1] | topic files beside `MEMORY.md` | notes claude writes about your preferences, corrections, project decisions and where to find outside information |
 | in a subfolder [1] | nested `CLAUDE.md` and `CLAUDE.local.md` | extra instructions once claude reads, writes or edits another file in that subfolder |
 
-see also: [claude code rules](https://dusk.bot/guides/claude-code-rules)
+see also: [claude code rules](https://dusk.bot/guides/claude-code-rules), [claude memory](https://dusk.bot/guides/claude-memory)
 
 ## how do i see which files claude code loaded?
 
@@ -91,8 +91,6 @@ for a single session, pass this environment variable to the claude code process.
 ```
 CLAUDE_CODE_DISABLE_AUTO_MEMORY=1
 ```
-
-see also: [claude code settings](https://dusk.bot/guides/claude-code-settings)
 
 ## how do i trim a long claude.md?
 

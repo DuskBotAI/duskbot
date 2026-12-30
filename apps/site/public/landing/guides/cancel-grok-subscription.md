@@ -150,6 +150,6 @@ yes. support can cancel a subscription on a compromised account. contact support
 - [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
 - [**can i get a chatgpt free trial in 2026?** look for the first paid renewal.](https://dusk.bot/guides/chatgpt-free-trial)
 - [**where can i buy a chatgpt gift card?** give them the balance to choose a plan.](https://dusk.bot/guides/chatgpt-gift-card)
-- [**what was grok heavy, and can i still buy it?** you can keep heavy. switching is permanent.](https://dusk.bot/guides/grok-heavy)
+- [**how do i get a claude pro free trial?** on the web, cancel early and keep the full week.](https://dusk.bot/guides/claude-free-trial)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

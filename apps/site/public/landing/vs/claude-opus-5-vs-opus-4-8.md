@@ -24,7 +24,7 @@ the claude api charges the same per token for both. [12] opus 5 can spend more t
 - you want short answers to simple lookups and more detail on open questions. [2]
 - you want to turn thinking off in the claude app. [7]
 
-see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus), [claude sonnet vs opus](https://dusk.bot/vs/claude-sonnet-vs-opus), [grok vs claude](https://dusk.bot/vs/grok-vs-claude)
+see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus), [grok vs claude](https://dusk.bot/vs/grok-vs-claude)
 
 ## what changes on the claude api?
 
@@ -74,6 +74,8 @@ switch the model to `claude-opus-5` and keep your existing prompt as a starting 
 - start at `high` even if you used `xhigh` for coding on opus 4.8. opus 5 returns a 400 error if you turn thinking off at `xhigh` or `max`. [10]
 - a thinking block can now come first. have your app look for the `text` blocks by type. [11]
 - if replies get too long, give opus 5 a word limit. lowering effort can cut thinking without shortening the text you read. [1]
+
+see also: [best claude model](https://dusk.bot/guides/best-claude-model)
 
 ## how much cheaper is opus 5.6?
 
@@ -148,10 +150,10 @@ usually no. as of claude code v2.1.354, `opus` points to opus 5.6 on the anthrop
 ## read next
 
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
 - [**claude vs claude code** one account, shared limits, different access.](https://dusk.bot/vs/claude-vs-claude-code)
 - [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
 - [**deepseek vs claude for coding and chat** one bug fix, down to the last cache read.](https://dusk.bot/vs/deepseek-vs-claude)
 - [**gpt-5.6 sol vs claude fable 5** one code review, four api bills.](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
-- [**kimi vs claude for coding and everyday work** what an hour of coding costs.](https://dusk.bot/vs/kimi-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

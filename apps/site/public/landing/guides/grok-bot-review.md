@@ -136,9 +136,9 @@ yes. ask for public posts on x mentioning your product, with links you can open.
 
 - [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
+- [**how to connect splunk mcp with an encrypted token** see what fired without opening the logs.](https://dusk.bot/mcp/splunk)
 - [**what happened to chatgpt agent mode?** where to start a task without the work tab.](https://dusk.bot/vs/chatgpt-agent)
 - [**grok bot vs chatgpt** both can work with your laptop shut.](https://dusk.bot/vs/grok-bot-vs-chatgpt)
 - [**grok bot vs hermes agent** both can run while your laptop sleeps.](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
-- [**claude code --dangerously-skip-permissions: what it does, and safer ways** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

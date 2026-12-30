@@ -89,7 +89,7 @@ if the cancel option is missing, look at the plan name. an account showing **Fre
 
 if you bought a separate subscription through apple, cancel it through apple. [4] for a google play purchase, cancel in the google play store. [4]
 
-see also: [cancel grok](https://dusk.bot/guides/cancel-grok-subscription), [chatgpt free trial](https://dusk.bot/guides/chatgpt-free-trial)
+see also: [cancel grok](https://dusk.bot/guides/cancel-grok-subscription), [claude free trial](https://dusk.bot/guides/claude-free-trial)
 
 ## questions
 
@@ -131,7 +131,7 @@ use the same sign-in method you used on the web. [6] if you signed up with apple
 - [**how do i cancel my chatgpt subscription?** your receipt tells you where to cancel.](https://dusk.bot/guides/cancel-chatgpt-subscription)
 - [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
 - [**how do i cancel my perplexity subscription?** find the button that stops renewal.](https://dusk.bot/guides/cancel-perplexity-subscription)
+- [**can i get a chatgpt free trial in 2026?** look for the first paid renewal.](https://dusk.bot/guides/chatgpt-free-trial)
 - [**where can i buy a chatgpt gift card?** give them the balance to choose a plan.](https://dusk.bot/guides/chatgpt-gift-card)
-- [**how do i delete my grok account?** cancel first, export next, delete last.](https://dusk.bot/guides/delete-grok-account)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

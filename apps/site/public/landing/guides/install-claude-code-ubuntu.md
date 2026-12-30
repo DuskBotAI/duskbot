@@ -32,7 +32,7 @@ the download has no progress bar. wait for the installer to finish, then open a 
 | `Killed` during setup [1] [2] | close other programs and retry. installing needs roughly 512 mb of free memory | claude code still needs at least 4 gb of ram to run |
 | ssh without a browser [2] | start sign-in on the server and open the terminal's link on your laptop | the browser gives you a code. paste it into the ssh session, including the `#` |
 
-see also: [claude code in tmux](https://dusk.bot/guides/claude-code-tmux), [install claude code](https://dusk.bot/guides/install-claude-code)
+see also: [best terminal for claude code](https://dusk.bot/guides/best-terminal-for-claude-code), [claude code in tmux](https://dusk.bot/guides/claude-code-tmux)
 
 ## how do i install claude code with apt?
 
@@ -236,7 +236,7 @@ yes. with a claude subscription, claude code sends usage metrics to anthropic an
 
 ## read next
 
-- [**what's the best terminal for claude code?** start a new line without sending the prompt.](https://dusk.bot/guides/best-terminal-for-claude-code)
+- [**how to install claude code on mac, windows and linux** one command for your terminal. five fixes.](https://dusk.bot/guides/install-claude-code)
 - [**how to install claude code on windows** look for the ps before you paste.](https://dusk.bot/guides/install-claude-code-windows)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)

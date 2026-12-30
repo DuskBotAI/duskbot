@@ -40,6 +40,8 @@ openai excludes business inputs and outputs from model training by default. [5] 
 
 openai’s us privacy policy says it stores personal data in the us and other countries. [12] remove customer names, addresses and payment details before trying these prompts.
 
+see also: [ai agent examples](https://dusk.bot/guides/ai-agent-examples)
+
 ## who can join openai’s small business program, and when does it close?
 
 **openai invites small business owners to sign up for updates and gives no closing date in its announcement.** [3]

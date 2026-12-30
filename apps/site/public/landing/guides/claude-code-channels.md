@@ -25,7 +25,7 @@ if you need work to continue while your only computer is off, neither fits. both
 | can i use an api key? [1] [2] | yes, an anthropic console key | no. sign in on pro, max, ultra, team or enterprise |
 | can i approve tool use from my phone? [2] [3] | yes, if the channel relays permission prompts to your chat | yes, in the connected claude app |
 
-see also: [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack), [claude code with openrouter](https://dusk.bot/guides/claude-code-openrouter)
+see also: [claude code in chat apps](https://dusk.bot/guides/claude-code-telegram-discord-slack), [claude dispatch](https://dusk.bot/guides/claude-dispatch)
 
 ## do claude code channels still work if i close the terminal?
 

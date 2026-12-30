@@ -43,7 +43,7 @@ openclaw lets you switch models. [6] claude code and cowork share the five-hour 
 | what needs approval? [13] [2] | you choose who can reach the agent and which tools it may use | a scheduled run can pause for permission [12] | choose manual or auto approval. by default, permanent deletions in connected folders need your yes |
 | what licence applies? [27] [7] | open source under mit | proprietary [28] | proprietary |
 
-see also: [claude cowork vs claude code](https://dusk.bot/vs/claude-cowork)
+see also: [agent vs agentic ai](https://dusk.bot/vs/ai-agent-vs-agentic-ai)
 
 ## can openclaw write code like claude code?
 
@@ -186,11 +186,11 @@ openclaw leaves sandboxing off by default. turn it on to limit which files its t
 
 ## read next
 
+- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 - [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

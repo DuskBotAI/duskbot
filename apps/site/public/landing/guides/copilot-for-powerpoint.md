@@ -139,10 +139,10 @@ no. in powerpoint live, each attendee controls their own view of the interactive
 ## read next
 
 - [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
+- [**how do i make slides with claude?** pick the app that keeps your charts editable.](https://dusk.bot/guides/claude-slides)
+- [**how to set up read-only sharepoint mcp** find the library before opening a file.](https://dusk.bot/mcp/sharepoint)
 - [**is github copilot the same as microsoft copilot?** one name. separate accounts and bills.](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot)
+- [**what's the best ai for excel?** get the formula without sharing payroll.](https://dusk.bot/guides/best-ai-for-excel)
 - [**does copilot use chatgpt?** a shared model doesn't share your chats.](https://dusk.bot/guides/does-copilot-use-chatgpt)
-- [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
-- [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
-- [**what are ai employees and how much do they cost?** five jobs and the bill for a team of three.](https://dusk.bot/ai-employees)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

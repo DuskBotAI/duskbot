@@ -3099,14 +3099,609 @@
       "live_at": "2026-12-29"
     },
     "/guides/claude-code-status": {
-      "status": "queued",
-      "stock": "loop",
-      "score": 4.22
+      "status": "live",
+      "cohort": "auto-2026-12-28",
+      "live_at": "2026-12-30"
     },
     "/guides/claude-code-modes": {
       "status": "queued",
       "stock": "loop",
       "score": 3.96
+    },
+    "/guides/claude-chrome-extension": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-free-plan": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-api-key": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-student-discount": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-for-excel": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-slides": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/codex-usage": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-desktop-download": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/how-to-pronounce-claude": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-for-teachers": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/playwright": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-dispatch": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/can-claude-generate-images": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-artifacts": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/best-claude-model": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/autonomous-ai-agent": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/open-source-ai-coding-agent": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/no-code-ai-agent-builder": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-for-small-business": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/codex-skills": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/best-mcp-servers": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-certification": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-mcp": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-code-websites": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/linear": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-usage-credits": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/enterprise-ai-agent": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-startup-program": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/zapier": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/obsidian": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/linkedin": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-motion": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-memory": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/godot": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-for-legal-work": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-tool-use-limit": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/salesforce": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-free-trial": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-roblox-studio": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/ai-agent-platforms": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/grafana": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-discount": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-design-skill": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-family-plan": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-prompts": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/github": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/codex-cloud": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/how-many-tokens-claude-pro": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/jira": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/chrome-devtools": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-for-outlook": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/best-claude-skills": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-code-plan-mode": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/codex-chrome-extension": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/splunk": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/ai-marketing-agent": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/vs/ai-agent-vs-agentic-ai": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-for-nonprofits": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/supabase": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-code-buddy": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/retell-ai-voice-agent": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/figma": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/home-assistant": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/notion": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/slack": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/stripe": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-code-best-practices": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-code-superpowers": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-for-word": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/how-to-build-an-mcp-server": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/gmail": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/is-codex-free": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/sentry": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/databricks": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/blender": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/codex-plan-mode": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/unity": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-code-vs-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/gong": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/filesystem": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/codex-app-mac-linux": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/postgres": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/codex-dangerously-skip-permissions": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/context7": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/servicenow": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/tableau": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/zendesk": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/codex-hooks": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/ai-agent-integration": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/ai-agent-examples": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/sharepoint": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/codex-subagents": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/codex-vs-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/how-to-build-an-ai-agent": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/codex-app-server": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/power-bi": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/vs/codex-vs-chatgpt": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/best-computer-for-local-ai": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-code-fork": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/codex-resume": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/codex-plugin-for-claude-code": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-code-student-discount": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/ai-agents-talking-to-each-other": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/best-free-ai-for-coding": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-code-templates": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/okta": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-code-frontend-design-skill": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-desktop-mcp-servers": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-code-lsp": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/best-ai-for-students": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/ai-design-agent": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/best-ai-for-excel": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-code-agent-view": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/codex-agents-md": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/mcp/terraform": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-code-in-cursor": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-code-artifacts": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/ai-agent-architecture": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
+    },
+    "/guides/claude-code-gui": {
+      "cohort": "auto-2026-12-28",
+      "status": "live",
+      "live_at": "2026-12-30"
     }
   }
 }

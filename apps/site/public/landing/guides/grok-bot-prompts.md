@@ -24,8 +24,6 @@ name the result you want and the step you’ll handle yourself. [12] connect onl
 | plan my trip [1] [3] | dates, budget and public travel sites | pair each flight with a hotel and show the full cost | don’t reserve or pay |
 | prep me for my call [1] [4] | google calendar, gmail and notes you attach | fit the guests, promises and open questions on one page | don’t contact guests or edit the invite |
 
-see also: [grok bot safety](https://dusk.bot/guides/is-grok-bot-safe)
-
 ## where do i paste a grok bot prompt?
 
 **send it in a private chat with your bot.** [4] these steps use the grok bot desktop app on macos, windows or linux. [2]
@@ -178,11 +176,11 @@ premium, super and ultra include grok bot. plus doesn’t. [10] each routine run
 
 ## read next
 
+- [**is grok bot safe to use with my accounts?** deleting a bot can leave you signed in.](https://dusk.bot/guides/is-grok-bot-safe)
 - [**what's the difference between grok bot and grok?** grok bot can sign in and fetch the invoice.](https://dusk.bot/vs/grok-bot-vs-grok)
 - [**what can hermes agent do?** start with tomorrow's plans.](https://dusk.bot/guides/hermes-agent-use-cases)
 - [**how much does n8n cost?** a whole workflow counts as one execution.](https://dusk.bot/ai-plans/n8n)
 - [**how much does zapier cost?** one lead can use several tasks.](https://dusk.bot/ai-plans/zapier)
-- [**grok bot vs chatgpt** both can work with your laptop shut.](https://dusk.bot/vs/grok-bot-vs-chatgpt)
-- [**grok bot vs hermes agent** both can run while your laptop sleeps.](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
+- [**how to connect zapier mcp and limit what it can do** find the email without sending one.](https://dusk.bot/mcp/zapier)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -40,7 +40,7 @@ both coding agents can switch roles. devin desktop is the editor formerly called
 | can you start on a free plan? [6] [14] | yes, a free plan with limited usage. cloud agents start at pro, apart from a trial offer for chatgpt users [17] | no. claude's free plan excludes claude code |
 | individual pro plan [6] [4] | cloud sessions, desktop and terminal share daily and weekly quotas | cloud sessions count toward the limits you share with claude chat and local coding |
 
-see also: [pi vs claude code](https://dusk.bot/vs/pi-vs-claude-code), [claude code vs codex](https://dusk.bot/ai-plans/claude-code-vs-codex)
+see also: [claude code vs codex](https://dusk.bot/ai-plans/claude-code-vs-codex), [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 
 ## when does review time wipe out the savings?
 
@@ -132,7 +132,7 @@ yes. devin desktop offers claude alongside cognition's swe models, gpt and gemin
 - [**cline vs claude code** cline accounts close. your local tasks stay.](https://dusk.bot/vs/cline-vs-claude-code)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 - [**kiro vs claude code** one feature, two ways to start.](https://dusk.bot/vs/kiro-vs-claude-code)
+- [**pi vs claude code** same model. different permissions.](https://dusk.bot/vs/pi-vs-claude-code)
 - [**replit vs claude code: who hosts your app?** switch coding tools and keep your host.](https://dusk.bot/vs/replit-vs-claude-code)
-- [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

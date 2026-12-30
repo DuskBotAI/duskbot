@@ -31,7 +31,7 @@ from the docs, read 28 december 2026.
 | ultrareview [5] | `/code-review ultra` in claude code | cloud reviewers look for bugs. you need a claude.ai sign-in. after any free runs, a review typically costs $5 to $25 in usage credits. `/ultrareview` is an alias |
 | a plan before edits [6] [3] | `claude --permission-mode plan` in your terminal | starts plan mode, the replacement for `/ultraplan` |
 
-see also: [claude code ultraplan](https://dusk.bot/guides/claude-code-ultraplan), [claude code subagents](https://dusk.bot/guides/claude-code-subagents)
+see also: [claude code subagents](https://dusk.bot/guides/claude-code-subagents), [codex subagents](https://dusk.bot/guides/codex-subagents)
 
 ## when should i use ultrathink vs ultracode?
 

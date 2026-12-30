@@ -136,7 +136,7 @@ you can also pay as you go. model use, api calls and extra cloud machines draw f
 
 nous sets a minimum age of 13 or the higher local age of digital consent. ages 13 to 17 need a parent or guardian's permission, supervision and payment details. [9]
 
-see also: [discord ai bot](https://dusk.bot/guides/discord-ai-bot)
+see also: [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
 
 ## questions
 
@@ -191,7 +191,7 @@ no. cancelling through apple or google leaves your cloud agent running. after th
 ## read next
 
 - [**hermes agent vs opencode** choose who starts the work.](https://dusk.bot/vs/hermes-agent-vs-opencode)
-- [**hermes agent vs openclaw: which should you run?** both learn. who gets to edit the steps?](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+- [**what's the best ai bot for discord?** who pays for a reply and who can ask.](https://dusk.bot/guides/discord-ai-bot)
 - [**how do i set up hermes agent on discord?** a mention can bring earlier messages along.](https://dusk.bot/guides/hermes-agent-discord)
 - [**how do i install and enable hermes agent plugins?** see which plugins can run and when.](https://dusk.bot/guides/hermes-agent-plugins)
 - [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)

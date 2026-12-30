@@ -54,7 +54,7 @@ a worker's kanban tools see only its assigned board. [9] its terminal runs local
 
 if a dangerous command would trigger an approval prompt, the worker's default `approvals.single_query_mode` setting of `deny` blocks it. [4] [7]
 
-see also: [hermes use cases](https://dusk.bot/guides/hermes-agent-use-cases)
+see also: [hermes use cases](https://dusk.bot/guides/hermes-agent-use-cases), [hermes vs opencode](https://dusk.bot/vs/hermes-agent-vs-opencode)
 
 ## how do i make the draft wait for the outline?
 
@@ -95,7 +95,7 @@ hermes kanban --board library create "review" \
 
 save the review id and run `hermes kanban --board library list` to see the cards. while the outline is unfinished, the others wait. a card whose parents have already finished starts in `ready`. [2] [9]
 
-see also: [hermes agent dashboard](https://dusk.bot/guides/hermes-agent-dashboard), [uninstall hermes](https://dusk.bot/guides/uninstall-hermes-agent)
+see also: [hermes agent dashboard](https://dusk.bot/guides/hermes-agent-dashboard)
 
 ## what starts the work?
 
@@ -196,7 +196,7 @@ sharing usage metrics is off by default. if you opt in, they can include when yo
 
 ## read next
 
-- [**hermes agent vs opencode** choose who starts the work.](https://dusk.bot/vs/hermes-agent-vs-opencode)
+- [**how to uninstall hermes agent** the app can go and your chats can stay.](https://dusk.bot/guides/uninstall-hermes-agent)
 - [**how do i set up hermes agent on discord?** a mention can bring earlier messages along.](https://dusk.bot/guides/hermes-agent-discord)
 - [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)
 - [**a todoist bot for deciding what gets tomorrow morning** pick a first task without moving every date.](https://dusk.bot/integrations/todoist)

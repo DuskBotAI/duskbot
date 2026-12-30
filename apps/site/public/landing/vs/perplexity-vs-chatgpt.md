@@ -143,8 +143,8 @@ no. perplexity applies its own search tools, instructions and limits when you ch
 - [**gemini notebook (formerly notebooklm) vs chatgpt** leave out the file with the answer.](https://dusk.bot/vs/notebooklm-vs-chatgpt)
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
+- [**what's the best ai tool for students?** pick a tool for the work due this week.](https://dusk.bot/guides/best-ai-for-students)
 - [**how accurate is chatgpt?** one wrong date can spoil a good answer.](https://dusk.bot/guides/how-accurate-is-chatgpt)
 - [**is perplexity free?** what you get before you pay for pro.](https://dusk.bot/guides/is-perplexity-free)
-- [**what is perplexity finance and is it free?** find the filing behind the number.](https://dusk.bot/guides/perplexity-finance)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -41,7 +41,7 @@ of these four models, gpt-5.6 sol has the lowest base rates. [22] [19] claude fa
 | api context window [17] [2] [18] [8] | 1.05 million tokens | 1 million tokens | 1.05 million tokens | 1 million tokens |
 | maximum output per reply [17] [2] [18] [8] | 128,000 tokens | 128,000 tokens | 128,000 tokens | 128,000 tokens |
 
-see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus), [chatgpt work vs codex](https://dusk.bot/vs/chatgpt-work-vs-codex)
+see also: [claude fable vs opus](https://dusk.bot/vs/claude-fable-vs-opus)
 
 ## is gpt-5.6 sol cheaper than fable 5 for a large codebase?
 

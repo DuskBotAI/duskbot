@@ -55,7 +55,7 @@ not reviewed: elm design's services page would not open
 no private contacts collected. no outreach.
 ```
 
-see also: [salesforce](https://dusk.bot/integrations/salesforce), [ai sales agent](https://dusk.bot/guides/ai-sales-agent), [linkedin](https://dusk.bot/integrations/linkedin)
+see also: [ai sales agent](https://dusk.bot/guides/ai-sales-agent), [salesforce](https://dusk.bot/integrations/salesforce)
 
 ## define fit using evidence you can point to
 
@@ -142,9 +142,9 @@ read new or changed queue entries, or ask for a fresh review.
 
 - [**what is a browser agent?** look at the filters behind the answer.](https://dusk.bot/glossary/browser-agent)
 - [**what's the best computer use agent?** which agents leave your mouse alone.](https://dusk.bot/guides/best-computer-use-agent)
+- [**how to connect gong mcp and read sales calls** find a call without spending gong credits.](https://dusk.bot/mcp/gong)
+- [**how to connect salesforce mcp to your org** look up a deal without changing it.](https://dusk.bot/mcp/salesforce)
 - [**find open hubspot deals nobody has updated in two weeks** take a specific question to pipeline review.](https://dusk.bot/routines/hubspot-stale-deals)
 - [**turn sales notes into crm updates you can verify** see the old value beside the new one.](https://dusk.bot/use-cases/crm-updates)
-- [**can ai fill out a web form from a spreadsheet?** see the answers before the bot types.](https://dusk.bot/use-cases/form-filling)
-- [**watch the unit price on items you reorder** compare the pack you actually buy.](https://dusk.bot/use-cases/price-monitoring)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

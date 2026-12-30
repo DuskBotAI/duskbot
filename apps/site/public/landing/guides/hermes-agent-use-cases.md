@@ -224,8 +224,8 @@ use `hermes cron pause <job_id_or_name>` for one job. `hermes pause` holds new s
 - [**how much does n8n cost?** a whole workflow counts as one execution.](https://dusk.bot/ai-plans/n8n)
 - [**how much does zapier cost?** one lead can use several tasks.](https://dusk.bot/ai-plans/zapier)
 - [**which hermes agent alternative can import my setup?** what happens to your monday report?](https://dusk.bot/alternatives/hermes-agent)
+- [**how to connect zapier mcp and limit what it can do** find the email without sending one.](https://dusk.bot/mcp/zapier)
+- [**what’s the difference between an ai agent and agentic ai?** a single agent can be agentic.](https://dusk.bot/vs/ai-agent-vs-agentic-ai)
 - [**what's the difference between grok bot and grok?** grok bot can sign in and fetch the invoice.](https://dusk.bot/vs/grok-bot-vs-grok)
-- [**grok bot vs hermes agent** both can run while your laptop sleeps.](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
-- [**hermes agent vs opencode** choose who starts the work.](https://dusk.bot/vs/hermes-agent-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

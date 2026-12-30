@@ -28,7 +28,7 @@ commands and shortcuts from the docs, read 28 december 2026. [2] [3]
 | trace code across files [1] | the built-in `Explore` subagent | ask for a file and line number so the rest of the search stays out of your chat |
 | make a small edit [1] | your main chat | skip the handoff when claude has already found the line to change |
 
-see also: [claude code /compact](https://dusk.bot/guides/claude-code-compact), [claude code /goal](https://dusk.bot/guides/claude-code-goal)
+see also: [claude code /fork](https://dusk.bot/guides/claude-code-fork)
 
 ## where can i see what a subagent is doing right now?
 
@@ -43,6 +43,8 @@ select the subagent and press Enter. while its transcript is open, your messages
 if CtrlT showed you a checklist, that's claude's to-do list. the `/tasks` view shows what's running. [7]
 
 in the **vs code extension**, `/tasks` opens the agent map. click the subagent's row to read its activity. choose **stop agent** on the card to end that run. [5] [6]
+
+see also: [claude code agent view](https://dusk.bot/guides/claude-code-agent-view)
 
 ## how do i stop one subagent without stopping the others?
 
@@ -85,6 +87,8 @@ each subagent's requests count toward your [claude usage limits](https://dusk.bo
 ```
 
 look under **attribution**. claude code estimates the percentage from recent activity on this computer. the figure leaves out your other devices and the web chat. [8]
+
+see also: [codex subagents](https://dusk.bot/guides/codex-subagents)
 
 ## how do i create a custom subagent now?
 

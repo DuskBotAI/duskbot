@@ -168,8 +168,8 @@ no. openai lists an option to opt out of training on both plus and pro. [2] don'
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
 - [**does chatgpt have a student discount?** the plus offer closed. codex credits remain.](https://dusk.bot/guides/chatgpt-student-discount)
+- [**how to get the codex app on mac and linux** the mac download is called chatgpt.](https://dusk.bot/guides/codex-app-mac-linux)
+- [**how to run codex cloud with your laptop closed** let the tests run while your laptop sleeps.](https://dusk.bot/guides/codex-cloud)
 - [**how do i use codex mobile on iphone or android?** choose where the code runs before you leave.](https://dusk.bot/guides/codex-mobile)
-- [**when does codex usage reset?** find your reset time before you spend one.](https://dusk.bot/guides/codex-usage-reset)
-- [**how to install codex cli on mac, linux or windows** find the copy your terminal opens.](https://dusk.bot/guides/install-codex-cli)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

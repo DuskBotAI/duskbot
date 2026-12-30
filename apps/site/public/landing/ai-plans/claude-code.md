@@ -90,7 +90,7 @@ to stay within your plan, turn credits off and decline any offer to switch to ap
 
 in this example, the monthly price of pro ($20) buys 8 full hours on opus or 17 on sonnet. if you code occasionally, [estimate your monthly api bill](https://dusk.bot/ai-plans/api-or-plan) first. choose pro if it covers the same work for less.
 
-see also: [cline vs claude code](https://dusk.bot/vs/cline-vs-claude-code), [replit vs claude code](https://dusk.bot/vs/replit-vs-claude-code), [devin vs claude code](https://dusk.bot/vs/devin-vs-claude-code), [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code)
+see also: [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code), [replit vs claude code](https://dusk.bot/vs/replit-vs-claude-code), [devin vs claude code](https://dusk.bot/vs/devin-vs-claude-code)
 
 ## does it cost extra to run two sessions at once?
 

@@ -70,8 +70,6 @@ on the first tuesday each month at 9, read local variables and version history f
 
 first tuesday of the month at 09:00 · a dated design reference tied to the file version
 
-see also: [miro](https://dusk.bot/integrations/miro)
-
 ## what it asks you first
 
 **keep the agenda in dusk until you want to post a comment.** comments count as sends.
@@ -86,7 +84,7 @@ variable edits don't ask first. leave them disabled for reviews. for an editing 
 - **read only means no comments or variable edits.** gathering a handoff doesn't need permission to maintain the design.
 - **there's no figma event trigger.** schedule these reads. local reviews stop while the computer sleeps.
 
-see also: [claude connectors](https://dusk.bot/guides/claude-connectors)
+see also: [ai design agents](https://dusk.bot/guides/ai-design-agent)
 
 ## turn the inventory into a decision list
 
@@ -99,6 +97,8 @@ if a decision becomes [linear work](https://dusk.bot/integrations/linear), revie
 **find the gap between the design and what shipped.** a [github bot](https://dusk.bot/integrations/github) reads code through its own connection. compare that evidence with the figma brief before signing off the build.
 
 for exports and campaign assets, look at the [canva actions](https://dusk.bot/integrations/canva). they cover different work and have different limits.
+
+see also: [figma](https://dusk.bot/mcp/figma)
 
 ## before the developer starts
 
@@ -140,11 +140,11 @@ allow only reading actions until a separate job needs changes.
 
 ## read next
 
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**can claude generate images?** from svg code to a png you can use.](https://dusk.bot/guides/can-claude-generate-images)
 - [**how do i make a flyer with chatgpt?** make the flyer. proof it on paper.](https://dusk.bot/guides/chatgpt-flyer)
+- [**do i need claude design or a claude design skill?** a canvas to edit or rules to reuse.](https://dusk.bot/guides/claude-design-skill)
 - [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
 - [**how can ai triage a customer support inbox in zendesk?** see which reply is due first.](https://dusk.bot/use-cases/customer-support-inbox)
-- [**turn your notes into a comment on the right asana task** your update beside the work it describes.](https://dusk.bot/integrations/asana/create-task-comment)
-- [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
-- [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

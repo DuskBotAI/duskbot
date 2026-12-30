@@ -91,7 +91,7 @@ set a reminder before the cancellation deadline if you want to keep using the tr
 
 confirm that renewal is off with your billing provider. uninstalling the app won’t cancel the subscription. [11] if you can’t find it, follow the [chatgpt cancellation guide](https://dusk.bot/guides/cancel-chatgpt-subscription).
 
-see also: [grok free trial](https://dusk.bot/guides/grok-free-trial)
+see also: [claude free trial](https://dusk.bot/guides/claude-free-trial)
 
 ## what can i do on the free plan without a trial?
 

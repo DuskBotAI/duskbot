@@ -26,7 +26,7 @@ perplexity pro lets you choose claude sonnet for a search. [3] if you hit a limi
 - you want cowork to edit files in a folder on your computer. [11]
 - you want claude code on the same plan you use for writing. [7]
 
-see also: [openclaw vs perplexity computer](https://dusk.bot/vs/openclaw-vs-perplexity-computer)
+see also: [perplexity mcp](https://dusk.bot/guides/perplexity-mcp), [openclaw vs perplexity computer](https://dusk.bot/vs/openclaw-vs-perplexity-computer)
 
 ## what do you get with perplexity and claude?
 

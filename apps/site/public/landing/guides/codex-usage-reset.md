@@ -23,7 +23,7 @@ on plus and business standard, codex draws from both a five-hour allowance and a
 | automatic or global reset [2] | openai decides which accounts and limits get a refill, and when | nothing to redeem or save. no tracker can predict the next offer |
 | paid instant reset [2] | as of 28 december 2026, purchases of instant resets are paused | if a past purchase didn't refill your allowance, contact openai support from the account that paid |
 
-see also: [gemini usage limits](https://dusk.bot/ai-plans/gemini-limits)
+see also: [codex in claude code](https://dusk.bot/guides/codex-plugin-for-claude-code)
 
 ## how do i see my codex reset time in the terminal?
 
@@ -39,7 +39,7 @@ if the time is missing, look up the same limit in chatgpt under **settings > usa
 
 both slash commands are from the docs, read 28 december 2026. [7]
 
-see also: [openclaw and codex](https://dusk.bot/guides/openclaw-codex)
+see also: [codex subagents](https://dusk.bot/guides/codex-subagents)
 
 ## when do the five hours start?
 
@@ -112,11 +112,11 @@ no. a new codex chat leaves your usage limits in place. [1] openai support does 
 
 ## read next
 
+- [**how much codex usage do i have left?** see what's left before your next task.](https://dusk.bot/guides/codex-usage)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
 - [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
 - [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
-- [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

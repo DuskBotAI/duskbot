@@ -40,8 +40,6 @@ see also: [whatsapp](https://dusk.bot/integrations/whatsapp)
 | computer off [4] [6] [7] | paired computer must be on, or use dusk cloud | always-on agent in poke's cloud |
 | background work [8] [9] | ask for routines in chat; check their schedule card and run history | reminders and scheduled tasks; pro adds real-time background automations |
 
-see also: [manus alternatives](https://dusk.bot/alternatives/manus)
-
 ## the familiar contact is a good reason to stay
 
 **another app can be one app too many.** poke works in messaging services you already use, including apple messages. [1] if texting a familiar contact solves it, stay there. the [texting-assistant comparison](https://dusk.bot/alternatives/ai-assistant-you-text) covers more choices.
@@ -97,6 +95,8 @@ open the dusk iphone app or the paired android browser to continue the conversat
 **buying a tier from the price alone**
 
 watch credits and actual usage on the jobs you intend to repeat.
+
+see also: [openclaw on imessage](https://dusk.bot/guides/openclaw-imessage)
 
 ## questions
 

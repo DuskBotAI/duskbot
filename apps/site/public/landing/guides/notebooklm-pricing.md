@@ -24,7 +24,7 @@ the source column excludes notes. [2] google measures ai usage by how much compu
 | ultra 5x [2] [4] | $99.99 | 500 | 500 | 5x pro | 20 tb of storage |
 | ultra 20x [2] [4] | $199.99 | 500 | 600 | 20x pro | 30 tb of storage |
 
-see also: [notebooklm alternatives](https://dusk.bot/alternatives/notebooklm), [notebooklm vs chatgpt](https://dusk.bot/vs/notebooklm-vs-chatgpt)
+see also: [notebooklm alternatives](https://dusk.bot/alternatives/notebooklm)
 
 ## which notebooklm limit will i hit first?
 
@@ -140,11 +140,11 @@ yes. google kept your existing notebooks accessible after the name change. [1] o
 
 ## read next
 
+- [**gemini notebook (formerly notebooklm) vs chatgpt** leave out the file with the answer.](https://dusk.bot/vs/notebooklm-vs-chatgpt)
 - [**when should i use notebooklm vs gemini?** one notebook, two ways to ask.](https://dusk.bot/vs/notebooklm-vs-gemini)
 - [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 - [**what are gemini's usage limits and when do they reset?** find your reset time before buying credits.](https://dusk.bot/ai-plans/gemini-limits)
 - [**what are google gemini gems and where did mine go?** find your gems and switch to skills.](https://dusk.bot/guides/gemini-gems)
 - [**how do i set up gemini scheduled actions?** your morning brief can be an hour old.](https://dusk.bot/guides/gemini-scheduled-actions)
-- [**is perplexity free?** what you get before you pay for pro.](https://dusk.bot/guides/is-perplexity-free)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

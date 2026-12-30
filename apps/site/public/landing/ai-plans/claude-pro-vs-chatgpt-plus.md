@@ -58,8 +58,6 @@ on chatgpt plus, a plain text list of cover ideas from instant uses none of your
 
 both plans include voice. [2] anthropic doesn't list image generation for claude pro. [1]
 
-see also: [claude vs chatgpt](https://dusk.bot/vs/claude-vs-chatgpt)
-
 ## does codex on plus give me more messages than claude code on pro?
 
 **you can't tell from the published limits.** anthropic gives no message estimate for claude code on pro. [5]
@@ -113,10 +111,10 @@ yes. if you cancel a monthly plan, you keep access through the paid period. if y
 ## read next
 
 - [**is chatgpt plus worth $20 a month?** count only the time you save over free.](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
+- [**is there a claude student discount for pro?** your university may already cover claude.](https://dusk.bot/guides/claude-student-discount)
 - [**claude vs chatgpt vs gemini vs grok** one pick per job and a pair worth keeping.](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
+- [**claude vs chatgpt: which should you use?** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
 - [**perplexity vs chatgpt vs claude, which one should i pay for?** one subscription and a second app for free.](https://dusk.bot/vs/perplexity-vs-chatgpt-vs-claude)
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
-- [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
-- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

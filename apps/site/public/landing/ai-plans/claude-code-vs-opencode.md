@@ -73,7 +73,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 the optional opencode go subscription covers a selection of lower-cost models, mostly open-weight. kimi k3 is one example. go plus raises the limits on the same models. [3]
 
-see also: [kimi vs claude](https://dusk.bot/vs/kimi-vs-claude), [claude code alternatives](https://dusk.bot/alternatives/claude-code), [claude code for free](https://dusk.bot/guides/use-claude-code-free), [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode)
+see also: [kimi vs claude](https://dusk.bot/vs/kimi-vs-claude), [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode), [claude code alternatives](https://dusk.bot/alternatives/claude-code)
 
 ## how long does opencode go last?
 
@@ -161,7 +161,7 @@ try a free model in opencode first. pay for go if you want one of its models for
 - [**how much does openrouter cost?** each standard card top-up has a minimum fee.](https://dusk.bot/ai-plans/openrouter)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
+- [**how do i use claude code effectively?** make the test fail for the right reason.](https://dusk.bot/guides/claude-code-best-practices)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

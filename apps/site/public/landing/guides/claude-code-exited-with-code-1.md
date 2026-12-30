@@ -32,7 +32,7 @@ commands from the docs, read 28 december 2026. [1] [10]
 | only the vs code panel fails [2] [4] | update the extension and reload the window. for missing cloud credentials, reopen vs code from the working terminal |
 | no clear error yet [9] | start with `claude --debug` and look in `~/.claude/debug/` for the log from that launch |
 
-see also: [chatgpt not working](https://dusk.bot/guides/chatgpt-not-working)
+see also: [claude code in vs code](https://dusk.bot/guides/claude-code-vs-code)
 
 ## where do i find the real error message?
 
@@ -204,8 +204,8 @@ no. the extension and terminal share a saved login. signing out also clears save
 - [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**hermes agent vs claude code** claude pro includes claude code.](https://dusk.bot/vs/hermes-agent-vs-claude-code)
+- [**what are the best claude skills to install?** four of these are already in claude.](https://dusk.bot/guides/best-claude-skills)
+- [**why is my chatgpt not working?** find the error. start with the smallest fix.](https://dusk.bot/guides/chatgpt-not-working)
 - [**why does chatgpt say “unusual activity detected”?** two warnings with different fixes.](https://dusk.bot/guides/chatgpt-unusual-activity)
-- [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
-- [**how do i use claude code for marketing?** does a $50 order qualify?](https://dusk.bot/guides/claude-code-for-marketing)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

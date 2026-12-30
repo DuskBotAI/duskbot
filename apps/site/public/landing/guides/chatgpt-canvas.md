@@ -183,10 +183,10 @@ yes. on the web, select text and use the toolbar for bold, italics, headings, li
 ## read next
 
 - [**claude vs chatgpt: which should you use?** five projects or five files per project.](https://dusk.bot/vs/claude-vs-chatgpt)
+- [**codex vs chatgpt** codex keeps its own chat history.](https://dusk.bot/vs/codex-vs-chatgpt)
 - [**how do i write a cover letter with chatgpt that sounds like me?** one good story fits on half a page.](https://dusk.bot/guides/chatgpt-cover-letter)
 - [**how do i use chatgpt for content creation?** one customer question, six useful drafts.](https://dusk.bot/guides/chatgpt-for-content-creation)
 - [**how do i use chatgpt to write a resume for a specific job?** get the facts before you paste the ad.](https://dusk.bot/guides/chatgpt-resume-prompts)
 - [**does chatgpt have a watermark?** a watermark can’t tell you who wrote it.](https://dusk.bot/guides/chatgpt-watermark)
-- [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

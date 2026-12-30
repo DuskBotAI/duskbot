@@ -23,8 +23,6 @@ choose an internal hook for those events, a webhook for requests from another ap
 | summarise new mail in gmail [3] [7] | the gmail trigger via google pub/sub | anyone whose email reaches the watched inbox. the mail watcher provides the token |
 | watch a mailbox without a public url [4] | the imap mail trigger | a sender who matches `allowedSenders` and passes authentication. an empty list disables that account |
 
-see also: [openclaw heartbeat](https://dusk.bot/guides/openclaw-heartbeat)
-
 ## how do i set up my first internal hook?
 
 start with the built-in `command-logger`. it records chat resets without calling a model or opening a webhook. [1]
@@ -130,6 +128,8 @@ openclaw webhooks gmail setup --account reader@example.com
 ```
 
 send mail from another account. the watcher skips sent mail. confirm the restricted reader handled the message. if the transcript shows any attempt to follow links or run commands, review the reader's permissions. [3]
+
+see also: [codex hooks](https://dusk.bot/guides/codex-hooks)
 
 ## can i watch email without a public webhook?
 

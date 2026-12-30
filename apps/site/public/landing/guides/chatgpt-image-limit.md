@@ -25,8 +25,6 @@ when you hit that limit, chatgpt shows you when you can try again. [2] if the no
 | business standard [3] [4] | included | five-hour and weekly | yes |
 | business premium [3] [4] | included | weekly only | yes |
 
-see also: [is chatgpt pro worth it](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
-
 ## when does my chatgpt image limit reset?
 
 **on free, look for the time in the notice that mentions image creation.** [2] openai doesn’t say everyone gets a fresh allowance at midnight. [3]
@@ -61,6 +59,8 @@ see also: [perplexity image generation](https://dusk.bot/guides/can-perplexity-g
 - **you have a linked teen account.** a parent or guardian may control access to image creation and editing. [3]
 
 if chatgpt is still drawing, give it a few minutes before sending the request again. you can keep using the chat while it works. [3]
+
+see also: [claude image generation](https://dusk.bot/guides/can-claude-generate-images)
 
 ## how do i avoid wasting images on spelling mistakes?
 
@@ -147,11 +147,11 @@ yes. on ios or android, open the image editor, select **Remove** and brush over 
 
 ## read next
 
+- [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
 - [**how do i set up and manage chatgpt scheduled tasks?** one weekday briefing uses one slot.](https://dusk.bot/guides/chatgpt-scheduled-tasks)
 - [**what are the best chatgpt apps to connect?** which apps can read, edit or send?](https://dusk.bot/guides/best-chatgpt-apps)
 - [**can chatgpt analyze videos?** a timestamp doesn’t mean it heard the audio.](https://dusk.bot/guides/can-chatgpt-analyze-videos)
 - [**can chatgpt make videos?** gifs in chat, realistic video by plugin.](https://dusk.bot/guides/can-chatgpt-make-videos)
 - [**how do i write a cover letter with chatgpt that sounds like me?** one good story fits on half a page.](https://dusk.bot/guides/chatgpt-cover-letter)
-- [**how do i use chatgpt to write and send emails?** write the reply before connecting your inbox.](https://dusk.bot/guides/chatgpt-email)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

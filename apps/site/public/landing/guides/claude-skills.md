@@ -24,7 +24,7 @@ for a document review, that might mean:
 
 write steps you could follow yourself. "compare dates in the draft with the brief" gives it a job. "make it excellent" leaves it guessing.
 
-see also: [gemini gems](https://dusk.bot/guides/gemini-gems)
+see also: [codex skills](https://dusk.bot/guides/codex-skills)
 
 ## give claude the folder once
 
@@ -37,7 +37,7 @@ see also: [gemini gems](https://dusk.bot/guides/gemini-gems)
 
 read its instructions and any scripts before enabling it, especially if someone else made the zip. start with a folder you understand.
 
-see also: [claude code plugins](https://dusk.bot/guides/claude-code-plugins)
+see also: [claude code templates](https://dusk.bot/guides/claude-code-templates), [claude design skills](https://dusk.bot/guides/claude-design-skill), [best claude skills](https://dusk.bot/guides/best-claude-skills), [claude code superpowers](https://dusk.bot/guides/claude-code-superpowers)
 
 ## work out which piece is missing
 
@@ -103,11 +103,11 @@ want a desktop helper instead? start with the [non-developer guide](https://dusk
 
 ## read next
 
+- [**12 claude prompts you can copy and use for work** twelve prompts. one line to change.](https://dusk.bot/guides/claude-prompts)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

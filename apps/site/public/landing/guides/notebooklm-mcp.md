@@ -94,6 +94,8 @@ create a notebook called 'notebook api notes'. add https://developers.google.com
 
 if the result says `PROCESSING`, ask claude to call `get_source` again with the same name. look for `ACTIVE` or `FAILED` before you try another import. [1]
 
+see also: [notebooklm pricing](https://dusk.bot/guides/notebooklm-pricing)
+
 ## why isn't notebooklm mcp connecting?
 
 **if claude code shows failed to connect, open `/mcp` and select `gemini-notebook-api`.** read the error in the **issue** row. **connection error** comes without further details. [3]
@@ -104,8 +106,6 @@ if the result says `PROCESSING`, ask claude to call `get_source` again with the 
 - **blocked by enterprise managed policy.** ask your claude code administrator which policy blocks the server. an allowlist can also hide it from the server list. [3]
 - **missing permission.** the ordinary `gcloud auth print-access-token` command lacks the notebook scope. [1] repeat the login above with `https://www.googleapis.com/auth/notebook`. generate a new token and replace the saved bearer token. [1] in claude code, find the server under your project's path in `~/.claude.json`, then reconnect from `/mcp`. [3]
 - **it worked earlier.** google's token expires after one hour. [1] repeat the last export command. replace the old bearer token in your client's settings. [1] in claude code, run `claude mcp remove gemini-notebook-api`, then the add command again. [3]
-
-see also: [what is mcp](https://dusk.bot/guides/what-is-mcp)
 
 ## when should i upload the files straight to claude?
 
@@ -186,8 +186,8 @@ no. google's preview includes tools to create, list and rename notebooks and rea
 
 ## read next
 
+- [**what is mcp, and why would a bot need it?** connect the bot to where the work lives.](https://dusk.bot/guides/what-is-mcp)
 - [**how do i use notebooklm for studying?** turn wrong answers into flashcards.](https://dusk.bot/guides/notebooklm-for-studying)
-- [**how much does notebooklm cost?** which limit is worth paying for.](https://dusk.bot/guides/notebooklm-pricing)
 - [**how much does gemini cost per month?** when to pay for more than plus.](https://dusk.bot/ai-plans/gemini)
 - [**what are gemini's usage limits and when do they reset?** find your reset time before buying credits.](https://dusk.bot/ai-plans/gemini-limits)
 - [**what are the best notebooklm alternatives?** keep your files local and still get citations.](https://dusk.bot/alternatives/notebooklm)

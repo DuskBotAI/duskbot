@@ -38,7 +38,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 grok premium gives you 4 times the weekly allowance of grok plus. grok build shares that allowance with grok chat and, on premium, with xai's agent app grok bot. [5]
 
-see also: [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor), [cursor vs claude code vs codex](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
+see also: [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor), [codex in vs code](https://dusk.bot/guides/codex-vs-code)
 
 ## is chatgpt plus worth adding if i keep grok premium?
 
@@ -121,11 +121,11 @@ no. chatgpt plus includes [codex](https://dusk.bot/ai-plans/codex) in your termi
 
 ## read next
 
+- [**codex vs chatgpt** codex keeps its own chat history.](https://dusk.bot/vs/codex-vs-chatgpt)
+- [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
+- [**how to run codex cloud with your laptop closed** let the tests run while your laptop sleeps.](https://dusk.bot/guides/codex-cloud)
+- [**how to use plan mode in codex** spot the risky step before codex edits.](https://dusk.bot/guides/codex-plan-mode)
 - [**how do i set up perplexity mcp?** bring search into your editor or tools into chat.](https://dusk.bot/guides/perplexity-mcp)
-- [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
-- [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
-- [**is github copilot the same as microsoft copilot?** one name. separate accounts and bills.](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot)
-- [**gpt-5.6 sol vs claude fable 5** one code review, four api bills.](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -28,7 +28,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 plus gives you 2x the standard limits and pro gives you 4x. google doesn't promise a fixed number of messages. a long chat about a spreadsheet uses more of your allowance than asking for an email subject line. [2]
 
-see also: [turn off gemini in google docs](https://dusk.bot/guides/turn-off-gemini-in-google-docs), [gemini in google messages](https://dusk.bot/guides/gemini-in-google-messages)
+see also: [turn off gemini in google docs](https://dusk.bot/guides/turn-off-gemini-in-google-docs), [gemini gems](https://dusk.bot/guides/gemini-gems), [gemini in google messages](https://dusk.bot/guides/gemini-in-google-messages)
 
 ## which google ai plan gives the most usage per dollar?
 
@@ -139,7 +139,7 @@ google's help page says [plus has a yearly option too](https://support.google.co
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
 - [**how much does notebooklm cost?** which limit is worth paying for.](https://dusk.bot/guides/notebooklm-pricing)
 - [**what are the best notebooklm alternatives?** keep your files local and still get citations.](https://dusk.bot/alternatives/notebooklm)
-- [**what are google gemini gems and where did mine go?** find your gems and switch to skills.](https://dusk.bot/guides/gemini-gems)
 - [**does notebooklm have an api?** create a notebook from your terminal.](https://dusk.bot/guides/notebooklm-api)
+- [**how do i use notebooklm for studying?** turn wrong answers into flashcards.](https://dusk.bot/guides/notebooklm-for-studying)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

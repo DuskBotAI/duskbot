@@ -24,7 +24,7 @@ for whatsapp groups or signal, openclaw is the closest open-source alternative. 
 - you want several bots in one chat. in **dusk bot**, each keeps its own job, memory and permissions. bots hand work to each other by @mention. [15] [8]
 - you want to choose which skills to bring over. **openclaw** and **rakazo** both let you pick them individually. [19] [17]
 
-see also: [hermes plugins](https://dusk.bot/guides/hermes-agent-plugins), [openclaw vs nanoclaw](https://dusk.bot/vs/openclaw-vs-nanoclaw)
+see also: [hermes plugins](https://dusk.bot/guides/hermes-agent-plugins), [hermes kanban](https://dusk.bot/guides/hermes-agent-kanban)
 
 ## what moves over from hermes agent?
 
@@ -202,11 +202,11 @@ hermes also supports command approval, direct message pairing and container isol
 
 ## read next
 
-- [**how do i use kanban in hermes agent?** give the reviewer the brief and the draft.](https://dusk.bot/guides/hermes-agent-kanban)
 - [**what is the best open source ai assistant?** read the licence before the feature list.](https://dusk.bot/guides/open-source-ai-assistant)
 - [**which self-hosted ai agent should i run?** can a $12 server run the model too?](https://dusk.bot/guides/self-hosted-ai-agent)
 - [**grok bot vs hermes agent** both can run while your laptop sleeps.](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
 - [**hermes agent vs claude code** claude pro includes claude code.](https://dusk.bot/vs/hermes-agent-vs-claude-code)
 - [**hermes agent vs opencode** choose who starts the work.](https://dusk.bot/vs/hermes-agent-vs-opencode)
+- [**openclaw vs nanoclaw** what each assistant can change by default.](https://dusk.bot/vs/openclaw-vs-nanoclaw)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

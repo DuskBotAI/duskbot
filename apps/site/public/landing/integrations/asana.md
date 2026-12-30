@@ -80,7 +80,7 @@ every thursday at 2, find the named contractor's tasks in the design project in 
 
 thursdays at 14:00 · a task-by-task reply list for the contractor check-in
 
-see also: [google tasks](https://dusk.bot/integrations/google-tasks), [monday.com](https://dusk.bot/integrations/monday), [trello](https://dusk.bot/integrations/trello)
+see also: [monday.com](https://dusk.bot/integrations/monday), [google tasks](https://dusk.bot/integrations/google-tasks), [trello](https://dusk.bot/integrations/trello)
 
 ## what it asks you first
 
@@ -164,7 +164,7 @@ keep the first handoff review read only.
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**ai teammates for a small team with work to finish** small jobs, clear handoffs, human owners.](https://dusk.bot/ai-teammates)
 - [**which ai project manager should you use?** the seat price is only part of the bill.](https://dusk.bot/guides/ai-project-manager)
+- [**how do i see, edit or delete claude memory?** a deleted chat can leave a memory behind.](https://dusk.bot/guides/claude-memory)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
-- [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

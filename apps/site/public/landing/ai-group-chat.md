@@ -49,7 +49,7 @@ start with: "@writer, shorten this introduction for a new reader. keep the claim
 
 pin the agreed brief. the room can pin one thing, so make it the constraints rather than another draft.
 
-see also: [discord](https://dusk.bot/integrations/discord)
+see also: [ai talking to ai](https://dusk.bot/guides/ai-agents-talking-to-each-other)
 
 **one draft, passed round the room**
 
@@ -143,8 +143,8 @@ each bot uses the ai you sign it in to, so a claude bot needs a claude plan or k
 - [**how do i get chatgpt wrapped for 2026?** your highlights and your real chat counts.](https://dusk.bot/guides/chatgpt-wrapped)
 - [**when should i use claude code’s /compact command?** keep the decisions you can’t read in the code.](https://dusk.bot/guides/claude-code-compact)
 - [**how does claude code memory work?** your instructions and the notes claude keeps.](https://dusk.bot/guides/claude-code-memory)
+- [**how do i see, edit or delete claude memory?** a deleted chat can leave a memory behind.](https://dusk.bot/guides/claude-memory)
 - [**how do i delete my chatgpt history?** an empty sidebar can still leave memories.](https://dusk.bot/guides/delete-chatgpt-history)
 - [**how does openclaw memory work?** a missing search result can still be on disk.](https://dusk.bot/guides/openclaw-memory)
-- [**how do i use openclaw with obsidian?** keep your originals read-only.](https://dusk.bot/guides/openclaw-obsidian)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

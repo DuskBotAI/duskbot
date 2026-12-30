@@ -179,11 +179,11 @@ no. grok bot supports `tools/list` and `tools/call`. it doesn't expose mcp promp
 
 ## read next
 
+- [**slack mcp setup and client ids by app** find the thread without posting.](https://dusk.bot/mcp/slack)
+- [**how do i add an mcp server to claude?** a server address or a desktop extension.](https://dusk.bot/guides/claude-mcp)
 - [**let a bot acknowledge a slack message with a reaction** an acknowledgement with an agreed meaning.](https://dusk.bot/integrations/slack/add-reaction-to-message)
 - [**turn a request into a slack reminder** a reminder with a clear recipient.](https://dusk.bot/integrations/slack/create-a-reminder)
 - [**how do i create a to-do list in slack?** turn a slack message into a task.](https://dusk.bot/integrations/slack/create-slack-list-item)
 - [**queue a slack message for later** choose the time before it is queued.](https://dusk.bot/integrations/slack/schedule-message)
-- [**correct the slack message people already have** one existing message, corrected carefully.](https://dusk.bot/integrations/slack/update-a-slack-message)
-- [**how do i get a daily slack channel digest with ai?** link each decision to the reply that settled it.](https://dusk.bot/routines/slack-channel-digest)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

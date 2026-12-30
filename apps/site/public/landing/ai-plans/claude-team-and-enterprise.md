@@ -33,7 +33,7 @@ a month, billed    monthly   yearly
 total                 $225     $180
 ```
 
-see also: [chatgpt pricing](https://dusk.bot/ai-plans/chatgpt), [perplexity pricing](https://dusk.bot/ai-plans/perplexity)
+see also: [claude family plan](https://dusk.bot/guides/claude-family-plan)
 
 ## claude team vs enterprise cost calculator
 
@@ -92,6 +92,8 @@ choose claude team premium if that workload fits within its limits. on enterpris
 
 open **settings > usage** to see when your own [weekly limit](https://dusk.bot/ai-plans/claude-limits) resets. [1] before upgrading a seat, find out which limit stopped the work.
 
+see also: [enterprise ai agents](https://dusk.bot/guides/enterprise-ai-agent)
+
 ## when should we choose claude enterprise?
 
 **choose enterprise if you need audit logs, scim or custom data retention.** claude team already includes single sign-on and central billing. [2]
@@ -129,11 +131,11 @@ no. we make dusk bot, a desktop app for running ai bots. the [team license](http
 
 ## read next
 
+- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
+- [**which claude model should i use?** sonnet on free, opus on pro and max.](https://dusk.bot/guides/best-claude-model)
 - [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
 - [**how much does claude cowork cost?** pro includes cowork for $20 a month.](https://dusk.bot/guides/claude-cowork-pricing)
-- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
-- [**how can i cut my claude code token cost?** a short prompt can carry a long log.](https://dusk.bot/guides/reduce-claude-code-token-usage)
-- [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
-- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
+- [**is there a claude discount or promo code?** annual pro pays off in month eleven.](https://dusk.bot/guides/claude-discount)
+- [**claude for nonprofits: how much can our charity save?** what five staff would pay.](https://dusk.bot/guides/claude-for-nonprofits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

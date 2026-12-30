@@ -23,8 +23,6 @@ redeem it in the us with a us account billed in dollars, then use the balance fo
 | apple gift card [4] [9] | apple account balance | potentially, if apple bills the subscription and accepts the balance | apple excludes some subscriptions and may require a card on file |
 | google play gift card [5] [6] | google play balance | don’t count on it in the us | google’s us list of eligible purchases leaves out subscriptions |
 
-see also: [chatgpt student discount](https://dusk.bot/guides/chatgpt-student-discount)
-
 ## where do i buy an openai gift card and how much can i send?
 
 **the usual range is $15 to $250, and the card never expires.** [1] sellers can offer different amounts. [1]
@@ -141,6 +139,8 @@ the error message was [message, if any].
 can you review the redemption and any charges against it?
 ```
 
+see also: [chatgpt family plan](https://dusk.bot/guides/chatgpt-family-plan)
+
 ## questions
 
 ### can i buy a chatgpt gift card for someone outside the us?
@@ -177,7 +177,7 @@ verify the delivery address on your order and ask the recipient to look in their
 
 ## read next
 
-- [**does chatgpt have a family plan?** one plus subscription covers one person.](https://dusk.bot/guides/chatgpt-family-plan)
+- [**does chatgpt have a student discount?** the plus offer closed. codex credits remain.](https://dusk.bot/guides/chatgpt-student-discount)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 - [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
 - [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)

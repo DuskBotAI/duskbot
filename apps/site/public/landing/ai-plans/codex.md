@@ -29,7 +29,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 for a few coding sessions a week in your terminal or editor, start with plus and gpt-6.2 sol. plus also covers automatic github code reviews and the slack integration. [1]
 
-see also: [openclaw and codex](https://dusk.bot/guides/openclaw-codex), [codex vs copilot](https://dusk.bot/vs/codex-vs-copilot)
+see also: [codex free trial](https://dusk.bot/guides/is-codex-free)
 
 ## how many codex messages does plus include?
 
@@ -44,8 +44,6 @@ see also: [openclaw and codex](https://dusk.bot/guides/openclaw-codex), [codex v
 expect fewer messages when codex traces a bug across a project. small edits can put you near the high end. cloud tasks draw on the same allowance and can use more per request. [1]
 
 before upgrading for more messages, type `/model` in the codex cli and try luna. at the low end of both ranges, openai estimates about 19.4 times as many messages on luna as on astra. [1]
-
-see also: [install codex cli](https://dusk.bot/guides/install-codex-cli)
 
 ## codex cost calculator: api vs chatgpt plus and pro
 

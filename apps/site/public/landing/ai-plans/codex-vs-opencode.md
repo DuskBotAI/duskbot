@@ -30,7 +30,7 @@ start both tools in the project root. ask each which test command it would run a
 
 opencode shows no cost for these requests because your subscription covers them. they still count toward your [codex allowance](https://dusk.bot/ai-plans/codex). [2] if you enter an openai api key instead, openai bills you separately. [3]
 
-see also: [codex vs cursor](https://dusk.bot/ai-plans/codex-vs-cursor)
+see also: [open source coding agents](https://dusk.bot/guides/open-source-ai-coding-agent)
 
 ## can i limit how much of my chatgpt plan opencode uses?
 
@@ -60,7 +60,7 @@ the weekly cap covers all paid go models together. opencode sets it at 50% of yo
 
 once you hit the cap, switching to another paid go model won't help. if you turn on **Use balance**, opencode charges further requests to your workspace balance. [4]
 
-see also: [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode)
+see also: [codex vs chatgpt](https://dusk.bot/vs/codex-vs-chatgpt), [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode)
 
 ## should i add opencode go or upgrade to chatgpt pro?
 
@@ -112,10 +112,10 @@ yes. openai publishes [codex cli](https://github.com/openai/codex) under the apa
 ## read next
 
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
+- [**codex vs cursor: do i need to pay for both?** chatgpt plus covers codex inside cursor.](https://dusk.bot/ai-plans/codex-vs-cursor)
 - [**how much does openrouter cost?** each standard card top-up has a minimum fee.](https://dusk.bot/ai-plans/openrouter)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
-- [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
-- [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
+- [**how to run codex cloud with your laptop closed** let the tests run while your laptop sleeps.](https://dusk.bot/guides/codex-cloud)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

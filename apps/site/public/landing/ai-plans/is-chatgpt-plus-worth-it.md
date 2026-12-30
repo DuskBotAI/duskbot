@@ -43,7 +43,7 @@ each row uses the minutes you enter. count only the time that plan saves you ove
 
 we spread 52 weeks over 12 months. what’s left is the value of your time after the monthly fee. [1] [5]
 
-see also: [is chatgpt pro worth it](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it), [is claude pro worth it](https://dusk.bot/ai-plans/is-claude-pro-worth-it)
+see also: [is chatgpt pro worth it](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it), [chatgpt plus vs pro](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 
 ## how do i know if plus pays for itself?
 
@@ -136,9 +136,9 @@ yes. openai bills plus monthly. if you paid on the web, open **Settings**, then 
 ## read next
 
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
-- [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
+- [**is claude pro worth $20 a month?** chat and claude code share a limit.](https://dusk.bot/ai-plans/is-claude-pro-worth-it)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
 

@@ -45,7 +45,7 @@ orders open friday. first orders of $50 or more get free standard shipping.
 
 before publishing, compare the final [newsletter](https://dusk.bot/use-cases/newsletter) and [social posts](https://dusk.bot/use-cases/social-media-posting) with the offer. include subject lines, preview text and links.
 
-see also: [chatgpt for content creation](https://dusk.bot/guides/chatgpt-for-content-creation), [add content blocks in notion](https://dusk.bot/integrations/notion/add-multiple-content-blocks)
+see also: [ai marketing agents](https://dusk.bot/guides/ai-marketing-agent)
 
 ## what else can marketers do with claude code?
 
@@ -59,6 +59,8 @@ see also: [chatgpt for content creation](https://dusk.bot/guides/chatgpt-for-con
 | `performance-report` | results by channel for the same dates | which channel brought in first orders? flag any channel that mixes new and returning buyers. |
 
 keep each job in its own thread. verify testimonials against the original quotes and customer results against the underlying data. titles alone can’t tell you how often people search. ask for [market research](https://dusk.bot/use-cases/market-research) separately.
+
+see also: [claude for small business](https://dusk.bot/guides/claude-for-small-business)
 
 ## how can a marketing agency reuse the same prompt?
 
@@ -180,6 +182,6 @@ dusk cloud wakes for the review, but a shared folder only updates while your com
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**repurpose an article without losing the advice** shorter copy can still keep the caveat.](https://dusk.bot/use-cases/content-repurposing)
 - [**hermes agent vs claude code** claude pro includes claude code.](https://dusk.bot/vs/hermes-agent-vs-claude-code)
-- [**when should i use claude code agent teams?** give each reviewer half the question.](https://dusk.bot/guides/claude-code-agent-teams)
+- [**which ai design agent gives you a file you can edit?** keep the headline on its own layer.](https://dusk.bot/guides/ai-design-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

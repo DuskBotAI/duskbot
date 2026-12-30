@@ -69,7 +69,7 @@ gmail · 9 november, carmen wrote “i sent £480 by bank transfer for ac-105 th
 look for ac-105 on the bank statement before following up.
 ```
 
-see also: [small business owners](https://dusk.bot/for/small-business-owners), [draft a reply in gmail](https://dusk.bot/integrations/gmail/create-email-draft)
+see also: [stripe](https://dusk.bot/mcp/stripe), [small business owners](https://dusk.bot/for/small-business-owners)
 
 ## does “open” in stripe mean an invoice is overdue?
 
@@ -156,8 +156,8 @@ compare the amount due with the new charges. the difference could be an earlier 
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**how can real estate agents use ai between showings?** see which buyers still need an answer.](https://dusk.bot/for/real-estate-agents)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**can ai draft gmail replies without sending them?** one draft per unanswered thread.](https://dusk.bot/integrations/gmail/create-email-draft)
 - [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
 - [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
-- [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

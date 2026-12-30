@@ -30,7 +30,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 the free plan leaves out [claude code](https://dusk.bot/ai-plans/claude-code), the tool you run in your terminal. pro is the first plan to include it. pro also covers [scheduled tasks in claude cowork](https://dusk.bot/guides/claude-cowork-pricing). [1]
 
-see also: [claude code ultraplan](https://dusk.bot/guides/claude-code-ultraplan), [is claude max worth it](https://dusk.bot/ai-plans/is-claude-max-worth-it)
+see also: [is claude max worth it](https://dusk.bot/ai-plans/is-claude-max-worth-it), [claude pronunciation](https://dusk.bot/guides/how-to-pronounce-claude), [claude code ultraplan](https://dusk.bot/guides/claude-code-ultraplan)
 
 ## which claude plan do i need?
 
@@ -146,11 +146,11 @@ dusk bot is free for personal use on your computer. [local routines](https://dus
 
 ## read next
 
+- [**what do you get on the claude free plan?** the clock starts with your first message.](https://dusk.bot/guides/claude-free-plan)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**is claude pro worth $20 a month?** chat and claude code share a limit.](https://dusk.bot/ai-plans/is-claude-pro-worth-it)
-- [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
-- [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)
+- [**which claude model should i use?** sonnet on free, opus on pro and max.](https://dusk.bot/guides/best-claude-model)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

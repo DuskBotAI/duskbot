@@ -24,8 +24,6 @@ the cheapest pair is grok build free and codex on chatgpt free if you can select
 - you want to review edits you and the agent made in the same file. the codex desktop review pane lets you keep or undo individual changes. [8]
 - you want to limit what commands can change in powershell. codex has a sandbox on native windows. [32] claude code needs wsl2 for that on windows. [33]
 
-see also: [perplexity mcp](https://dusk.bot/guides/perplexity-mcp)
-
 ## how do cursor, claude code and codex compare?
 
 all three coding agents work in an editor and a terminal. [35] [36] when cursor became grok build on 30 november 2026, spacexsi kept the editor and your existing sessions. [37]
@@ -41,7 +39,7 @@ all three coding agents work in an editor and a terminal. [35] [36] when cursor 
 | do shell commands run in a sandbox? [24] [34] [33] [28] | yes, on in desktop auto-review, off by default in the terminal | yes for shell commands, off until you turn it on | yes, on by default, with network access off |
 | minimum age for a personal account [10] [11] [12] | 18 or the age of majority where you live, whichever is higher | 18 | 13 or the local minimum if higher. under 18, you need a parent's or guardian's permission |
 
-see also: [grok cli](https://dusk.bot/guides/grok-cli), [opencode vs cursor](https://dusk.bot/vs/opencode-vs-cursor)
+see also: [grok cli](https://dusk.bot/guides/grok-cli), [opencode vs cursor](https://dusk.bot/vs/opencode-vs-cursor), [build an mcp server](https://dusk.bot/guides/how-to-build-an-mcp-server)
 
 ## how do i keep two without paying twice?
 
@@ -55,8 +53,6 @@ if you already pay for an agent, the panel you type in matters.
 choosing claude or gpt in grok build's own menu puts the request on your grok build bill. new individual subscribers need premium or higher and pay the model's api rate from the first request. [25]
 
 if you prefer your current editor, skip grok build and compare [claude code and codex prices and limits](https://dusk.bot/ai-plans/claude-code-vs-codex).
-
-see also: [cursor alternatives](https://dusk.bot/alternatives/cursor)
 
 ## should i switch my old cursor pro plan?
 
@@ -163,10 +159,10 @@ yes. openai plans to leave existing installations working. support for the chatg
 ## read next
 
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
+- [**what are the best cursor alternatives after the move to grok build?** which plan pays for the next edit?](https://dusk.bot/alternatives/cursor)
+- [**how to use codex in vs code** open the sidebar, even without the icon.](https://dusk.bot/guides/codex-vs-code)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 - [**cline vs claude code** cline accounts close. your local tasks stay.](https://dusk.bot/vs/cline-vs-claude-code)
 - [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
-- [**devin vs claude code** count the time you spend reviewing the fix.](https://dusk.bot/vs/devin-vs-claude-code)
-- [**gpt-5.6 sol vs claude fable 5** one code review, four api bills.](https://dusk.bot/vs/gpt-5-6-sol-vs-fable-5)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

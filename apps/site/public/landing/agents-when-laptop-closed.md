@@ -41,7 +41,7 @@ the cheapest plan that keeps running, in us dollars, billed monthly unless the r
 | turnstone, on your laptop [39] | no | $0 | **free.** works while the computer is on | your own |
 | mausbot, on your laptop [36] | no | $0 | **free.** runs while the computer is on | your own |
 
-see also: [codex mobile](https://dusk.bot/guides/codex-mobile), [always-on cost calculator](https://dusk.bot/tools/always-on-cost)
+see also: [always-on cost calculator](https://dusk.bot/tools/always-on-cost), [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
 
 ## how do i get a 7 am campaign update with my laptop off?
 
@@ -216,10 +216,10 @@ bots on your own computer keep working. we keep the cloud computer for 30 days a
 
 ## read next
 
-- [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
+- [**how do i use codex mobile on iphone or android?** choose where the code runs before you leave.](https://dusk.bot/guides/codex-mobile)
 - [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
 - [**which ai agent can i text by sms?** plain sms, even on a flip phone.](https://dusk.bot/guides/ai-agent-you-can-text)
 

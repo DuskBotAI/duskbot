@@ -42,8 +42,6 @@ on the api, fable 5.2 costs twice as much as opus 5.6 for the same uncached inpu
 | original models, api rates per million tokens [2] | $10 in, $50 out | $5 in, $25 out |
 | original models, cache reads per million tokens [13] [14] | $1 | $0.50 |
 
-see also: [opus 5 vs opus 4.8](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
-
 ## what is claude fable for?
 
 anthropic built fable 5.2 for "demanding reasoning and long-horizon agentic work". [3] that might mean tracing a discrepancy back through months of records and correcting every chart it affects. a job can take hours and still suit opus 5.6. [4]
@@ -96,6 +94,8 @@ before you switch to fable, look at the effort setting. claude code defaults to 
 
 check your [claude code plan](https://dusk.bot/ai-plans/claude-code), too. on pro and standard team seats, fable always runs on paid usage credits, even when you have included usage left. [12] max, ultra and premium team seats include fable for up to half the weekly limit. [12] the model picker shows a notice when fable needs credits. [8]
 
+see also: [best claude model](https://dusk.bot/guides/best-claude-model)
+
 ## how we checked
 
 we read anthropic's model guides, release notes and prices on 28 december 2026. the shipping example illustrates the rates. actual token counts depend in part on how much effort each model spends thinking and calling tools. [7]
@@ -134,10 +134,10 @@ partly. on the api, fable 5.2 can read the conversation you send along. the api 
 ## read next
 
 - [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
+- [**claude opus 5 vs opus 4.8** same rates, different ways to spend tokens.](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8)
 - [**claude sonnet vs opus** what would a wrong answer cost you?](https://dusk.bot/vs/claude-sonnet-vs-opus)
 - [**claude vs claude code** one account, shared limits, different access.](https://dusk.bot/vs/claude-vs-claude-code)
 - [**claude vs gemini** both can read a photo. one can make it.](https://dusk.bot/vs/claude-vs-gemini)
 - [**deepseek vs claude for coding and chat** one bug fix, down to the last cache read.](https://dusk.bot/vs/deepseek-vs-claude)
-- [**grok vs claude** one coding hour, two api bills.](https://dusk.bot/vs/grok-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

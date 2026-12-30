@@ -36,7 +36,7 @@ grok began moving supergrok subscribers away from separate daily limits in june 
 
 if the bar looks high before you've made a video, read the breakdown by product. [2] voice calls draw from the pool even while you're silent. [2] if you use grok build on the desktop or in a terminal, look for its usage under **cursor**. [3]
 
-see also: [codex usage reset](https://dusk.bot/guides/codex-usage-reset)
+see also: [grok bot pricing](https://dusk.bot/guides/grok-bot-pricing)
 
 ## how many more videos can i make this week?
 

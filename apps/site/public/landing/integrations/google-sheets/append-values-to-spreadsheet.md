@@ -60,6 +60,8 @@ session date | attendee name | attendance status
 ready to add below the existing sessions after your review.
 ```
 
+see also: [ai for excel](https://dusk.bot/guides/best-ai-for-excel)
+
 ## set it up
 
 1. **share the right sheet.** connect sheets and paste the attendance file’s link.

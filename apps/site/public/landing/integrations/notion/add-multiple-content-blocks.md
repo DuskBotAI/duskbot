@@ -18,8 +18,6 @@ append them at the bottom or insert them after a chosen block. keep long notes i
 
 name the page and insertion point. the bot reads the page to find them. without a chosen position, notes go at the bottom. adding after a heading and nesting inside a block are different placements.
 
-see also: [claude code for marketing](https://dusk.bot/guides/claude-code-for-marketing)
-
 ## a routine to copy
 
 paste this into a chat with your bot
@@ -67,6 +65,8 @@ the permissions Notion asks for to run it: `Insert content`.
 2. **choose the spot.** link the page and name the heading the notes should follow.
 3. **read the preview.** ask for short notes and their position before any addition.
 4. **read the saved ending.** open notion and read the end of each paragraph. pause if repeated runs add the same notes.
+
+see also: [notion](https://dusk.bot/mcp/notion)
 
 ## limits worth knowing
 

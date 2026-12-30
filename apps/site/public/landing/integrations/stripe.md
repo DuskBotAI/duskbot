@@ -33,6 +33,8 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
+see also: [stripe](https://dusk.bot/mcp/stripe)
+
 ## more things a bot can do in Stripe
 
 - [read an invoice](https://dusk.bot/integrations/stripe/retrieve-invoice)
@@ -76,7 +78,7 @@ on the first weekday of each month at 10, read the customer list in your memory 
 
 first weekday of the month at 10:00 · a customer billing brief with dates and unanswered questions
 
-see also: [cancel chatgpt](https://dusk.bot/guides/cancel-chatgpt-subscription), [cancel grok](https://dusk.bot/guides/cancel-grok-subscription)
+see also: [cancel chatgpt](https://dusk.bot/guides/cancel-chatgpt-subscription)
 
 ## what it asks you first
 
@@ -158,11 +160,11 @@ review context first. reporting and contacting customers are different jobs.
 
 ## read next
 
+- [**how do i cancel my grok subscription?** your receipt tells you where to cancel.](https://dusk.bot/guides/cancel-grok-subscription)
 - [**how do i cancel my perplexity subscription?** find the button that stops renewal.](https://dusk.bot/guides/cancel-perplexity-subscription)
 - [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
 - [**can i get a chatgpt free trial in 2026?** look for the first paid renewal.](https://dusk.bot/guides/chatgpt-free-trial)
 - [**where can i buy a chatgpt gift card?** give them the balance to choose a plan.](https://dusk.bot/guides/chatgpt-gift-card)
-- [**is there a grok free trial?** two weeks of premium with a us referral.](https://dusk.bot/guides/grok-free-trial)
-- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**how do i get a claude pro free trial?** on the web, cancel early and keep the full week.](https://dusk.bot/guides/claude-free-trial)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

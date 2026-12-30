@@ -135,6 +135,8 @@ hermes logs gateway -n 100
 
 **error `50001` when creating a thread.** check **Create Public Threads** and **Send Messages in Threads** in the parent channel. a category or channel can override the server role. [1]
 
+see also: [discord](https://dusk.bot/integrations/discord)
+
 ## should i require a mention in a busy server?
 
 **yes. keep mentions on and limit who can use the bot first.** [1]

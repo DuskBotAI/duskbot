@@ -31,7 +31,7 @@ we compared official guides, policies, prices and app store listings on 28 decem
 | venice, private mode [22] [23] [24] [43] | venice or its model partner | your device by default. pro adds optional encrypted backups to venice | no | $0 plan includes 10 text prompts/day with an account. guest limit unclear |
 | kagi assistant [25] [26] [27] | kagi and the model provider | kagi deletes threads 24 hours after the last message by default | yes | free trial capped at 100 interactions. quick $5/month, research and flagship models $25/month |
 
-see also: [ai assistant for windows](https://dusk.bot/guides/ai-assistant-for-windows), [ai assistant for mac](https://dusk.bot/guides/ai-assistant-for-mac), [best ai app for android](https://dusk.bot/guides/best-ai-app-for-android), [ai for data analysis](https://dusk.bot/guides/best-ai-for-data-analysis)
+see also: [ai assistant for windows](https://dusk.bot/guides/ai-assistant-for-windows), [best ai app for android](https://dusk.bot/guides/best-ai-app-for-android)
 
 ## does saving a chat on my computer keep it private?
 

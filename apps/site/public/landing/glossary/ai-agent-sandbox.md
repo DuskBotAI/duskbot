@@ -16,7 +16,7 @@ the protection depends on what crosses that boundary, including folders you shar
 
 a sandbox confines an ai agent's work to an area with a defined set of files, tools and permissions.
 
-see also: [claude code sandbox](https://dusk.bot/guides/claude-code-sandbox), [background agent](https://dusk.bot/glossary/background-agent)
+see also: [background agent](https://dusk.bot/glossary/background-agent), [is it safe to let ai use your computer](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
 
 ## an example
 
@@ -58,8 +58,8 @@ no. it limits the consequences of a bad guess. someone who knows the family stil
 
 ## read next
 
-- [**is it safe to let ai control your computer?** a signed-in browser can still send mail.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
+- [**how to skip permission prompts in codex** skip the prompts. keep the file limits.](https://dusk.bot/guides/codex-dangerously-skip-permissions)
 - [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
 - [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
 - [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)

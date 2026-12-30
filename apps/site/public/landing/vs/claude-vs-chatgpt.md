@@ -47,7 +47,7 @@ both can talk to you, remember details and search the web. if you need realistic
 | training on personal chats [13] [14] | you choose at signup. anthropic's pricing page lists training on personal plans as opt-out [15] | on by default for free, plus and pro. you can opt out and keep your history |
 | us prices, billed monthly [15] [16] | free plan available. pro costs $20 | free plan available. go costs $8 and plus costs $20. free and go may show ads |
 
-see also: [perplexity vs chatgpt](https://dusk.bot/vs/perplexity-vs-chatgpt)
+see also: [perplexity vs chatgpt](https://dusk.bot/vs/perplexity-vs-chatgpt), [claude image generation](https://dusk.bot/guides/can-claude-generate-images)
 
 ## is claude better than chatgpt for writing?
 
@@ -60,8 +60,6 @@ to find out which sounds more like you, give both the same rough paragraph and a
 suppose your notes say the board discussed a hiring freeze. if the shorter draft says the board approved it, the edit changed the story.
 
 both can invent quotes. [29] [30] before you publish an interview, find each quote in the original transcript.
-
-see also: [grok vs chatgpt](https://dusk.bot/vs/grok-vs-chatgpt)
 
 ## which is better for research with lots of pdfs?
 
@@ -150,7 +148,7 @@ for a coding agent on a free plan, start with codex. chatgpt includes limited co
 - [**perplexity vs chatgpt vs claude, which one should i pay for?** one subscription and a second app for free.](https://dusk.bot/vs/perplexity-vs-chatgpt-vs-claude)
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
+- [**what's the best ai for excel?** get the formula without sharing payroll.](https://dusk.bot/guides/best-ai-for-excel)
 - [**where did chatgpt canvas go and what replaced it?** the editor moved into the reply.](https://dusk.bot/guides/chatgpt-canvas)
-- [**how do i write a cover letter with chatgpt that sounds like me?** one good story fits on half a page.](https://dusk.bot/guides/chatgpt-cover-letter)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

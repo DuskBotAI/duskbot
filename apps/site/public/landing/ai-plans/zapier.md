@@ -55,7 +55,7 @@ one extra lead each day for a week brings the monthly total to 748 tasks. if thi
 
 zapier shows yearly rates first. for a shorter project, select **pay monthly** on the [pricing page](https://zapier.com/pricing) and choose the number of tasks you need. [2]
 
-see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents), [openclaw cost](https://dusk.bot/ai-plans/openclaw)
+see also: [zapier agents alternatives](https://dusk.bot/alternatives/zapier-agents)
 
 ## how much does zapier cost per task?
 
@@ -74,6 +74,8 @@ team costs more per task at those rates. if you work alone and need more tasks, 
 **with pay-per-task billing on, your zaps keep running at a higher rate.** zapier emails you as you approach the limit and again when you reach it. [1]
 
 with pay-per-task off, your zaps pause as soon as you use the included tasks. with it on, they pause at a separate maximum. in either case, they resume at the start of the next usage period. [1]
+
+see also: [zapier](https://dusk.bot/mcp/zapier)
 
 ## when does it make sense to switch from zapier?
 
@@ -122,10 +124,10 @@ MCP tool calls are free through noon Eastern time on Jan. 5, 2027. after that, e
 ## read next
 
 - [**how much does an ai agent cost?** what you pay to build it and run it.](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
+- [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
-- [**what are the best notebooklm alternatives?** keep your files local and still get citations.](https://dusk.bot/alternatives/notebooklm)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

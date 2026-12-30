@@ -29,7 +29,7 @@ github copilot cli and devin cli read both files automatically. [6] [9] each row
 | lovable [10] | yes | yes | both with every message you send |
 | gemini cli [11] | no | no | neither. gemini cli looks for `GEMINI.md` unless you change `context.fileName` in settings |
 
-see also: [pi vs claude code](https://dusk.bot/vs/pi-vs-claude-code)
+see also: [claude code best practices](https://dusk.bot/guides/claude-code-best-practices), [pi vs claude code](https://dusk.bot/vs/pi-vs-claude-code), [codex plan mode](https://dusk.bot/guides/codex-plan-mode)
 
 ## how do i get claude code to read both files?
 

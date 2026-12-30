@@ -51,7 +51,7 @@ held back: private mobile layout work.
 needs review: no public release link in the file. nothing posted.
 ```
 
-see also: [linkedin](https://dusk.bot/integrations/linkedin), [content repurposing](https://dusk.bot/use-cases/content-repurposing)
+see also: [ai marketing agents](https://dusk.bot/guides/ai-marketing-agent), [linkedin](https://dusk.bot/integrations/linkedin)
 
 ## start with shipped work you can point to
 
@@ -140,8 +140,8 @@ describe the actual change. ask before turning a possible benefit into a promise
 - [**how do i connect claude to gmail?** save the draft. decide who can send it.](https://dusk.bot/integrations/gmail)
 - [**can ai draft gmail replies without sending them?** one draft per unanswered thread.](https://dusk.bot/integrations/gmail/create-email-draft)
 - [**start a new outlook email as a draft** a new email, saved for you to finish.](https://dusk.bot/integrations/outlook/create-email-draft)
+- [**repurpose an article without losing the advice** shorter copy can still keep the caveat.](https://dusk.bot/use-cases/content-repurposing)
 - [**how does ai email triage work in gmail and outlook?** who needs a reply and by when.](https://dusk.bot/use-cases/email-triage)
 - [**how can i use ai to follow up on overdue invoices?** two £480 invoices and one bank transfer.](https://dusk.bot/use-cases/invoice-follow-up)
-- [**an ai agent for the shop work between orders** order facts ready, customer reply drafted.](https://dusk.bot/for/ecommerce)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

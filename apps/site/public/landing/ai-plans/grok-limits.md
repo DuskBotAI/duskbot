@@ -85,8 +85,6 @@ if you use up premium by wednesday, the same work at the same rates would take a
 | [chatgpt plus](https://dusk.bot/ai-plans/chatgpt-limits) | a 5-hour limit and a weekly limit, shared with codex (rolling out) [6] |
 | [gemini on google ai pro](https://dusk.bot/ai-plans/gemini-limits) | Your limit refreshes every 5 hours until you reach your weekly limit. [7] |
 
-see also: [claude alternatives](https://dusk.bot/alternatives/claude)
-
 ## can i keep a bot from using up my grok allowance?
 
 **grok bot has no separate allowance on the x subscription.** if your bot spends the morning researching a report, you'll have less left for chat. [1]

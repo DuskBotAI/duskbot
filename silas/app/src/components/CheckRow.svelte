@@ -11,18 +11,17 @@
   const total = $derived(check.items.length);
   const count = (result: CheckResult) => check.items.filter((item) => item.result === result).length;
   const things = (n: number) => `${n} ${n === 1 ? "thing" : "things"}`;
-  const tone = $derived(count("failed") ? "bad" : total && count("passed") === total ? "good" : "unsure");
   const label = $derived.by(() => {
-    if (!total) return check.looked ? "Looked at the result" : "Not checked";
-    if (count("failed")) return `${count("failed")} of ${total} checks failed`;
+    if (!total) return check.looked ? "The bot looked at the result" : "Not checked";
+    if (count("failed")) return `The bot says ${count("failed")} of ${total} checks failed`;
     if (!count("passed")) return "Couldn’t be checked";
-    return tone === "good" ? `Checked ${things(total)}` : `Checked ${count("passed")} of ${things(total)}`;
+    return `The bot says it checked ${count("passed") === total ? things(total) : `${count("passed")} of ${things(total)}`}`;
   });
 </script>
 
 <div class="work-check">
-  <button class="line {tone}" aria-expanded={open} onclick={() => (open = !open)}>
-    <Icon name={tone === "good" ? "check" : tone === "bad" ? "x" : "eye"} size={13} stroke={2.4} />
+  <button class="line" class:bad={count("failed")} aria-expanded={open} onclick={() => (open = !open)}>
+    <Icon name={count("failed") ? "x" : "eye"} size={13} stroke={2.4} />
     <span>{label}</span>
     <span class="chev" class:turned={open}><Icon name="chevron-right" size={13} /></span>
   </button>
@@ -37,7 +36,7 @@
         {/each}
       </ul>
     {:else}
-      <p class="note">{check.looked ? "The bot read the result again but didn’t list what it checked." : "The bot changed something and didn’t look at the result. Have a look yourself, or ask it to check."}</p>
+      <p class="note">{check.looked ? "It read the result again but didn’t list what it checked." : "The bot changed something and didn’t look at the result. Have a look yourself, or ask it to check."}</p>
     {/if}
   {/if}
 </div>
@@ -61,10 +60,6 @@
 
   .line:hover {
     background: var(--surface);
-  }
-
-  .good {
-    color: var(--ok);
   }
 
   .bad {
@@ -122,10 +117,6 @@
     flex: none;
     font-size: 11.5px;
     color: var(--muted);
-  }
-
-  .result.passed {
-    color: var(--ok);
   }
 
   .result.failed {

@@ -1,0 +1,9 @@
+[
+ {"name": "bot bubble one line", "box": [12, 466, 182, 42], "kind": "text"},
+ {"name": "user bubble one line", "box": [352, 417, 48, 41], "kind": "text"},
+ {"name": "name pill", "box": [62, 27, 93, 50], "kind": "text", "ink": [104, 0, 37, 0], "probe": 101},
+ {"name": "composer", "box": [10, 834, 393, 52], "kind": "text", "ink": [55, 0, 65, 0], "probe": 300},
+ {"name": "plus disc", "box": [18, 844, 34, 34], "kind": "object", "against": "composer"},
+ {"name": "mic disc", "box": [316, 843, 34, 34], "kind": "object", "against": "composer"},
+ {"name": "voice disc", "box": [360, 843, 34, 34], "kind": "object", "against": "composer"}
+]

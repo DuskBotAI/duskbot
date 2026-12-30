@@ -1,0 +1,286 @@
+name: DuskBot
+options:
+  bundleIdPrefix: bot.dusk
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "26.0"
+    watchOS: "26.0"
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: NO
+    MARKETING_VERSION: "2.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    GENERATE_INFOPLIST_FILE: NO
+packages:
+  DuskKit:
+    path: Packages/DuskKit
+  MarkdownView:
+    url: https://github.com/LiYanan2004/MarkdownView
+    from: 3.0.0
+targets:
+  DuskBot:
+    type: application
+    platform: iOS
+    sources:
+      - App/Sources
+      - App/Resources
+      - Intents
+      - path: NotificationService/PushPresentation.swift
+    dependencies:
+      - package: DuskKit
+      - package: MarkdownView
+      - target: DuskWatch
+      - target: DuskWidgets
+      - target: DuskShare
+      - target: DuskNotifications
+    entitlements:
+      path: App/DuskBot.entitlements
+      properties:
+        aps-environment: development
+        com.apple.developer.usernotifications.communication: true
+        com.apple.developer.applesignin: [Default]
+        com.apple.developer.associated-domains: ["applinks:dusk.bot"]
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)bot.dusk.mobile
+          - $(AppIdentifierPrefix)bot.dusk.shared
+        com.apple.security.application-groups:
+          - group.bot.dusk.mobile
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: dusk bot
+        CFBundleName: dusk bot
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        CFBundleURLTypes:
+          - CFBundleURLName: bot.dusk.mobile
+            CFBundleURLSchemes: [duskbot]
+        DuskKeychainGroup: $(AppIdentifierPrefix)bot.dusk.shared
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        CADisableMinimumFrameDurationOnPhone: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UIRequiredDeviceCapabilities: [arm64]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIBackgroundModes: [audio, remote-notification]
+        NSUserActivityTypes: [INSendMessageIntent]
+        NSSupportsLiveActivities: true
+        UIAppFonts:
+          - Geist-Regular.ttf
+          - Geist-Medium.ttf
+          - Geist-SemiBold.ttf
+          - GeistMono-Regular.ttf
+          - GeistMono-Medium.ttf
+          - GeistMono-SemiBold.ttf
+        NSCameraUsageDescription: dusk bot uses the camera to scan the pairing code shown on your computer, and to take a photo you attach to a message.
+        NSPhotoLibraryUsageDescription: dusk bot shows your recent photos here so you can pick one to attach to a message.
+        NSMicrophoneUsageDescription: dusk bot uses the microphone only while you dictate a message to a bot or talk with one on a call.
+        NSSpeechRecognitionUsageDescription: dusk bot turns what you say into text when you dictate a message.
+        NSLocalNetworkUsageDescription: dusk bot connects to the computer you paired on your Wi-Fi network, so your chats go straight to it.
+        NSBonjourServices: [_duskbot._tcp]
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSExceptionDomains:
+            ts.net:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: bot.dusk.mobile
+        PRODUCT_NAME: DuskBot
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  DuskWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+      - Intents
+    entitlements:
+      path: Widgets/DuskWidgets.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)bot.dusk.shared
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: dusk bot
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        DuskKeychainGroup: $(AppIdentifierPrefix)bot.dusk.shared
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: bot.dusk.mobile.widgets
+        PRODUCT_NAME: DuskWidgets
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) DUSK_EXTENSION
+  DuskShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - ShareExtension
+      - path: Intents/SystemShelf.swift
+      - path: Intents/SystemLook.swift
+    entitlements:
+      path: ShareExtension/DuskShare.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)bot.dusk.shared
+        com.apple.security.application-groups:
+          - group.bot.dusk.mobile
+    info:
+      path: ShareExtension/Info.plist
+      properties:
+        CFBundleDisplayName: dusk bot
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        DuskKeychainGroup: $(AppIdentifierPrefix)bot.dusk.shared
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsImageWithMaxCount: 4
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: bot.dusk.mobile.share
+        PRODUCT_NAME: DuskShare
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) DUSK_EXTENSION
+  DuskNotifications:
+    type: app-extension
+    platform: iOS
+    sources:
+      - NotificationService
+      - path: Intents/SystemShelf.swift
+      - path: Intents/SystemLook.swift
+    dependencies:
+      - package: DuskKit
+    entitlements:
+      path: NotificationService/NotificationService.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)bot.dusk.shared
+    info:
+      path: NotificationService/Info.plist
+      properties:
+        CFBundleDisplayName: dusk bot
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        DuskKeychainGroup: $(AppIdentifierPrefix)bot.dusk.shared
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.usernotifications.service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: bot.dusk.mobile.notifications
+        PRODUCT_NAME: DuskNotifications
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) DUSK_EXTENSION
+  DuskWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - Watch/Sources
+      - Watch/Shared
+      - Watch/Resources
+      - path: App/Sources/DesignSystem/MascotSprite.swift
+    dependencies:
+      - package: DuskKit
+      - target: DuskWatchComplications
+    entitlements:
+      path: Watch/DuskWatch.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)bot.dusk.shared
+    info:
+      path: Watch/Info.plist
+      properties:
+        CFBundleDisplayName: dusk bot
+        CFBundleName: dusk bot
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: bot.dusk.mobile
+        DuskKeychainGroup: $(AppIdentifierPrefix)bot.dusk.shared
+        NSMicrophoneUsageDescription: dusk bot listens while you talk to a bot, and only then.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSExceptionDomains:
+            ts.net:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: bot.dusk.mobile.watchkitapp
+        PRODUCT_NAME: DuskWatch
+        TARGETED_DEVICE_FAMILY: "4"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  DuskWatchComplications:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - Watch/Complications
+      - Watch/Shared
+      - path: App/Sources/DesignSystem/MascotSprite.swift
+    entitlements:
+      path: Watch/Complications/DuskComplications.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)bot.dusk.shared
+    info:
+      path: Watch/Complications/Info.plist
+      properties:
+        CFBundleDisplayName: dusk bot
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        DuskKeychainGroup: $(AppIdentifierPrefix)bot.dusk.shared
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: bot.dusk.mobile.watchkitapp.complications
+        PRODUCT_NAME: DuskWatchComplications
+        TARGETED_DEVICE_FAMILY: "4"
+        SKIP_INSTALL: YES
+schemes:
+  DuskBot:
+    build:
+      targets:
+        DuskBot: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+  DuskWatch:
+    build:
+      targets:
+        DuskWatch: all
+    run:
+      config: Debug

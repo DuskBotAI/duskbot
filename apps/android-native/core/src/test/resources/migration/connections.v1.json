@@ -1,0 +1,73 @@
+[
+  {
+    "id": "6f1c2b9e-0a11-4c3e-9b1d-https00000001",
+    "environmentId": "env-vps",
+    "label": "Studio VPS",
+    "transport": "https",
+    "origin": "https://bot.example.com",
+    "via": [{ "kind": "https", "url": "https://bot.example.com" }],
+    "sessionRef": "token.6f1c2b9e-0a11-4c3e-9b1d-https00000001",
+    "sessionId": "s-1",
+    "deviceId": "dev-1",
+    "capabilities": { "chat": true, "uploads": true, "computerView": true, "computerControl": true, "routines": true, "settingsWrite": true, "notifications": true, "openOnDesktop": true },
+    "account": { "id": "acc-1", "email": "person@example.test" },
+    "futureField": { "nested": [1, 2, 3] },
+    "addedAt": 1763000000000,
+    "lastUsedAt": 1764000000000
+  },
+  {
+    "id": "6f1c2b9e-0a11-4c3e-9b1d-companion0002",
+    "environmentId": "env-mac",
+    "label": "MacBook",
+    "transport": "companion",
+    "origin": "http://192.168.1.20:8798",
+    "via": [
+      { "kind": "companion", "url": "http://192.168.1.20:8798", "net": "lan", "priority": 1 },
+      { "kind": "bluetooth", "address": "aa:bb:cc" },
+      { "kind": "companion", "url": "http://mac.tail1234.ts.net:8798", "net": "tailnet", "priority": 2 },
+      { "kind": "companion" }
+    ],
+    "sessionRef": "token.6f1c2b9e-0a11-4c3e-9b1d-companion0002",
+    "capabilities": { "chat": true, "uploads": true, "computerView": true, "computerControl": false, "routines": false, "settingsWrite": false, "notifications": true, "openOnDesktop": true },
+    "addedAt": 1762000000000,
+    "lastUsedAt": 1763500000000
+  },
+  {
+    "id": "6f1c2b9e-0a11-4c3e-9b1d-relay00000003",
+    "environmentId": "env-cloud",
+    "label": "dusk cloud",
+    "transport": "relay",
+    "relay": { "base": "https://link.example.test", "channel": "abcdefghij", "agentPub": "AGENTPUB" },
+    "via": [
+      { "kind": "relay", "base": "https://link.example.test", "channel": "abcdefghij", "token": "RELAYCHANNELTOKEN", "key": "RELAYKEY32BYTES" },
+      { "kind": "https", "url": "https://d0123456789abcdef0123.example.test" }
+    ],
+    "sessionRef": "token.6f1c2b9e-0a11-4c3e-9b1d-relay00000003",
+    "capabilities": { "chat": true, "uploads": true, "computerView": true, "computerControl": true, "routines": true, "settingsWrite": false, "notifications": true, "openOnDesktop": true },
+    "addedAt": 1761000000000,
+    "lastUsedAt": 1761000000000
+  },
+  {
+    "id": "6f1c2b9e-0a11-4c3e-9b1d-notoken000004",
+    "environmentId": "env-old",
+    "label": "Old laptop",
+    "transport": "https",
+    "origin": "https://old.example.com",
+    "sessionRef": "token.6f1c2b9e-0a11-4c3e-9b1d-notoken000004",
+    "capabilities": { "chat": true, "uploads": true, "computerView": true, "computerControl": true, "routines": true, "settingsWrite": false, "notifications": true, "openOnDesktop": true },
+    "addedAt": 1760000000000,
+    "lastUsedAt": 1760000000000
+  },
+  { "id": 5, "environmentId": "env-broken" },
+  "junk",
+  {
+    "id": "6f1c2b9e-0a11-4c3e-9b1d-badref0000006",
+    "environmentId": "env-hidden",
+    "label": "Hidden",
+    "transport": "https",
+    "origin": "https://hidden.example.com",
+    "sessionRef": "token.someone-else",
+    "addedAt": 1760000000000,
+    "lastUsedAt": 1760000000000
+  }
+]

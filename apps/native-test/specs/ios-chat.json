@@ -1,0 +1,90 @@
+[
+ {
+  "name": "bot bubble one line",
+  "box": [
+   10,
+   136,
+   345,
+   48
+  ],
+  "kind": "text"
+ },
+ {
+  "name": "user bubble two lines",
+  "box": [
+   160,
+   186,
+   240,
+   68
+  ],
+  "kind": "text"
+ },
+ {
+  "name": "name pill",
+  "box": [
+   64,
+   60,
+   100,
+   58
+  ],
+  "kind": "text",
+  "ink": [
+   105,
+   0,
+   50,
+   0
+  ],
+  "probe": 100
+ },
+ {
+  "name": "composer",
+  "box": [
+   62,
+   788,
+   336,
+   62
+  ],
+  "kind": "text",
+  "ink": [
+   80,
+   0,
+   200,
+   0
+  ],
+  "probe": 290
+ },
+ {
+  "name": "plus disc",
+  "box": [
+   12,
+   794,
+   52,
+   52
+  ],
+  "kind": "object",
+  "against": "composer"
+ },
+ {
+  "name": "mic disc",
+  "box": [
+   306,
+   802,
+   36,
+   36
+  ],
+  "kind": "object",
+  "against": "composer"
+ },
+ {
+  "name": "send disc",
+  "box": [
+   346,
+   800,
+   36,
+   36
+  ],
+  "kind": "object",
+  "against": "composer",
+  "threshold": 150
+ }
+]

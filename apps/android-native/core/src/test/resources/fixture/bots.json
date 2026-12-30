@@ -1,0 +1,163 @@
+{
+    "bots": [
+        {
+            "id": "dddb5d94-79c9-48a2-bba8-938335ba4286",
+            "threadId": "41f01d1e-b12b-43af-ace5-5bb451b9e2ac",
+            "name": "Fixture Starter",
+            "title": "",
+            "description": "",
+            "soul": "",
+            "soulHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "notifications": true,
+            "color": "chrome",
+            "unread": true,
+            "modelSelection": {
+                "instanceId": "claude",
+                "model": "claude-sonnet-5"
+            },
+            "createdAt": 1796654861628,
+            "cloudBackend": "vps",
+            "chiefOfStaff": true,
+            "hidden": false,
+            "defaultBot": {},
+            "activity": "idle",
+            "busy": false,
+            "approvalMode": "full",
+            "waitingForTeammates": false,
+            "mainThreadId": "41f01d1e-b12b-43af-ace5-5bb451b9e2ac",
+            "avatarUrl": null,
+            "tasks": [
+                {
+                    "threadId": "41f01d1e-b12b-43af-ace5-5bb451b9e2ac",
+                    "title": "hi there",
+                    "createdAt": 1796654861628,
+                    "updatedAt": 1796654926818,
+                    "unread": true,
+                    "activity": "idle",
+                    "busy": false,
+                    "titleFromFirstMessage": true,
+                    "lastThreadOrderAt": 1796654926815,
+                    "cwd": "/var/folders/h0/0l0xp6fj0vj312kk775yqvfh0000gn/T/duskbot-verify-data-fT8Lnw/task-workspaces/dddb5d94-79c9-48a2-bba8-938335ba4286/41f01d1e-b12b-43af-ace5-5bb451b9e2ac",
+                    "usage": {
+                        "input": 12,
+                        "output": 5,
+                        "cachedInput": 2,
+                        "costUsd": 0.01,
+                        "turns": 1,
+                        "lastTurn": {
+                            "input": 12,
+                            "output": 5,
+                            "cachedInput": 2,
+                            "costUsd": 0.01
+                        },
+                        "context": {
+                            "tokens": 12,
+                            "window": 200000
+                        }
+                    },
+                    "modelSelection": {
+                        "instanceId": "claude",
+                        "model": "claude-sonnet-5"
+                    },
+                    "followsBotModel": true,
+                    "waitingForTeammates": false
+                }
+            ],
+            "messages": [
+                {
+                    "id": "ceedbe34-d47a-418b-97e2-3bf79dddf85f",
+                    "at": 1796654861648,
+                    "parentId": null,
+                    "role": "bot",
+                    "kind": "options",
+                    "text": "Hi! I'm dusk bot. Hand me one real job and I'll get it done. What should we start with?",
+                    "helperIntro": true,
+                    "card": {
+                        "title": "Hi! I'm dusk bot. Hand me one real job and I'll get it done.",
+                        "subtitle": "What should we start with?",
+                        "options": [
+                            "Help me plan my week",
+                            "Watch a price for me",
+                            "Research something for me"
+                        ],
+                        "fixedOptions": true,
+                        "dismissed": true
+                    }
+                },
+                {
+                    "id": "1c3d2b4b-2bfb-4075-b1a2-8b0bee0f56a4",
+                    "at": 1796654926311,
+                    "parentId": "ceedbe34-d47a-418b-97e2-3bf79dddf85f",
+                    "role": "user",
+                    "kind": "text",
+                    "text": "hi there",
+                    "sendId": "probe-A2916484-DAD9-44B5-9843-6AACED26DCAD",
+                    "sender": {
+                        "name": "curl probe",
+                        "id": "p_2Mwx5jDnXlztRVW5yD5r3K"
+                    },
+                    "requestPending": false
+                },
+                {
+                    "id": "da8f0cd4-40ad-4d5d-b3a9-0daff2fb9e4e",
+                    "at": 1796654926797,
+                    "parentId": "1c3d2b4b-2bfb-4075-b1a2-8b0bee0f56a4",
+                    "role": "bot",
+                    "kind": "text",
+                    "text": "Hello from the fixture, streamed in small pieces.",
+                    "turnId": "2bd07485-bb73-4883-a3fb-90d8017a43c8",
+                    "requestMessageId": "1c3d2b4b-2bfb-4075-b1a2-8b0bee0f56a4",
+                    "turnTerminal": true,
+                    "turnCompletedAt": 1796654926815,
+                    "turnSucceeded": true
+                },
+                {
+                    "id": "605c2e25-9685-4e92-9b3a-723382681d71",
+                    "at": 1796654926818,
+                    "parentId": "da8f0cd4-40ad-4d5d-b3a9-0daff2fb9e4e",
+                    "role": "bot",
+                    "kind": "digest",
+                    "text": "[digest] \u00b7 no tool activity observed in this turn \u00b7 reply: Hello from the fixture, streamed in small pieces.",
+                    "digest": {
+                        "turnId": "2bd07485-bb73-4883-a3fb-90d8017a43c8",
+                        "botId": "dddb5d94-79c9-48a2-bba8-938335ba4286",
+                        "threadId": "41f01d1e-b12b-43af-ace5-5bb451b9e2ac",
+                        "at": 1796654926818,
+                        "durationMs": 409,
+                        "tools": [],
+                        "toolCalls": 0,
+                        "memory": [],
+                        "reply": "Hello from the fixture, streamed in small pieces.",
+                        "usage": {
+                            "input": 12,
+                            "output": 5,
+                            "cachedInput": 2,
+                            "costUsd": 0.01
+                        },
+                        "model": "claude-sonnet-5",
+                        "firstReplyMs": 113,
+                        "hookCoverage": "none"
+                    },
+                    "turnId": "2bd07485-bb73-4883-a3fb-90d8017a43c8",
+                    "requestMessageId": "1c3d2b4b-2bfb-4075-b1a2-8b0bee0f56a4",
+                    "turnSucceeded": true
+                }
+            ],
+            "hasMore": false,
+            "activeLeafId": "605c2e25-9685-4e92-9b3a-723382681d71"
+        }
+    ],
+    "botQueuedMessages": {},
+    "sections": [],
+    "groups": [],
+    "computerControl": {
+        "dddb5d94-79c9-48a2-bba8-938335ba4286": {
+            "held": false,
+            "helpReason": null
+        }
+    },
+    "loadedThreads": [
+        "41f01d1e-b12b-43af-ace5-5bb451b9e2ac"
+    ],
+    "cursor": "d4268536:35"
+}

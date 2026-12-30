@@ -3,6 +3,8 @@ import { motion, useMotionValue, useTransform, type MotionValue } from "motion/r
 import { TranscriptStaging } from "@/components/transcript-staging";
 import { androidApp } from "@/lib/store-app";
 import { wakeSystemControls } from "@/lib/system-control";
+import { backLayerCount } from "./back-layers";
+import { previewBack, type BackPreview } from "./back-preview";
 import { canScroll, ownsDrag, useDrag } from "./gesture";
 import { replyRowAt } from "./swipe-reply";
 import { androidPage, prefersReducedMotion, settleTo, sheetNav, springPath, system } from "./motion";
@@ -374,35 +376,31 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onKe
     if (active instanceof HTMLElement && pageRef.current?.contains(active)) active.blur();
   }, [lockSafeTop, pageOpacity]);
 
-  // Android 14+'s back gesture moves the page as a finger on it does, and lands or returns on the same spring
   const platform = useContext(PlatformContext);
   const backed = useRef(onBack);
   backed.current = onBack;
-  const gesture = useRef(false);
+  const preview = useRef<BackPreview | null>(null);
   useEffect(() => platform?.onBackGesture?.((event) => {
     if (event.phase === "start") {
-      if (!shownNow.current || popping.current) return false;
+      const page = pageRef.current;
+      if (backLayerCount() > 0 || !page || typeof page.animate !== "function" || !shownNow.current || popping.current) return false;
       takeHold();
-      gesture.current = true;
+      x.set(0);
+      preview.current = previewBack({ page, base: baseRef.current, dim: dimRef.current }, x, pageOpacity, event.edge);
+      run.current = preview.current;
     }
-    if (!gesture.current) return false;
-    switch (event.phase) {
-      case "start": case "progress":
-        x.set(Math.max(0, event.progress) * width);
-        return true;
-      case "cancel":
-        gesture.current = false;
-        go(0, null, landed);
-        return true;
-      case "commit":
-        gesture.current = false;
-        popping.current = true;
-        lockSafeTop();
-        setLeavingPage(true);
-        go(width, null, () => { popped(); backed.current(); });
-        return true;
-    }
-  }), [platform, takeHold, go, landed, lockSafeTop, popped, x, width]);
+    const held = preview.current;
+    if (!held) return false;
+    if (event.phase === "start" || event.phase === "progress") { held.move(event.progress); return true; }
+    preview.current = null;
+    const finish = () => { setMoving(false); wakeSystemControls(); };
+    if (event.phase === "cancel") { held.cancel(() => { finish(); landed(); }); return true; }
+    popping.current = true;
+    lockSafeTop();
+    setLeavingPage(true);
+    held.commit(() => { x.set(width); finish(); popped(); backed.current(); });
+    return true;
+  }), [platform, takeHold, landed, lockSafeTop, popped, x, pageOpacity, width]);
 
   useDrag(pageRef, {
     axis: "x",

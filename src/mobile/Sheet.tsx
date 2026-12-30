@@ -7,6 +7,8 @@ import { t } from "@/lib/i18n";
 import { androidApp } from "@/lib/store-app";
 import { flushSystemControls } from "@/lib/system-control";
 import { AndroidPageBar } from "./AndroidPageBar";
+import { closesOnBack } from "./back-layers";
+import { previewSheetBack } from "./back-preview";
 import { canScroll, ownsDrag, useDrag } from "./gesture";
 import { haptic } from "./haptics";
 import { dur, ease, projectRelease, rubberband, settleTo, springPath, system } from "./motion";
@@ -24,7 +26,7 @@ export function recedeStyle(progress: number): { transform: string; borderRadius
   if (p === 0) return null;
   return { transform: `translate3d(0, calc(var(--m-safe-top) * ${(p * 0.5).toFixed(3)}), 0) scale(${(1 - 0.07 * p).toFixed(4)})`, borderRadius: `${(p * 14).toFixed(1)}px` };
 }
-const OPEN_SHEETS: Array<() => void> = [];
+export { backLayerCount, closesOnBack, closeTopSheet, subscribeBackLayers } from "./back-layers";
 
 type Run = { stop: () => void };
 
@@ -61,33 +63,6 @@ export function slideOnCompositor(layers: SheetLayers, y: MotionValue<number>, t
 export function riseOnCompositor(layers: SheetLayers, y: MotionValue<number>, height: number, onDone: () => void): Run {
   y.set(height);
   return slideOnCompositor(layers, y, 0, -system.push * height, height, onDone);
-}
-
-/** An open sheet, or a full screen layer that is not one (the picture viewer), closes on Android's back. */
-export function closesOnBack(close: () => void): () => void {
-  OPEN_SHEETS.push(close);
-  layersChanged();
-  return () => { const at = OPEN_SHEETS.indexOf(close); if (at >= 0) { OPEN_SHEETS.splice(at, 1); layersChanged(); } };
-}
-
-const layerWatchers = new Set<() => void>();
-function layersChanged() { for (const watcher of layerWatchers) watcher(); }
-
-/** For useSyncExternalStore: how many sheets and layers that close on back are open. */
-export function subscribeBackLayers(watcher: () => void): () => void {
-  layerWatchers.add(watcher);
-  return () => { layerWatchers.delete(watcher); };
-}
-export function backLayerCount(): number {
-  return OPEN_SHEETS.length;
-}
-
-/** Closes the top sheet, for Android's back and Escape. False when none is open. */
-export function closeTopSheet(): boolean {
-  const close = OPEN_SHEETS.at(-1);
-  if (!close) return false;
-  close();
-  return true;
 }
 
 /** A button beside the sheet's title. `symbol` is the SF Symbol the system's bar draws for it; `role`/`title` draws a text action. */
@@ -447,7 +422,19 @@ function ModalSheet({ open, onClose, title, label, children, full = false, back,
 
   useEffect(() => {
     if (!open) return;
-    return closesOnBack(() => closeRef.current());
+    let preview: ReturnType<typeof previewSheetBack> | null = null;
+    const unlayer = closesOnBack(() => closeRef.current(), { gesture: (event) => {
+      if (event.phase === "start") {
+        const sheet = sheetRef.current;
+        if (!sheet || typeof sheet.animate !== "function") return false;
+        preview = previewSheetBack(sheet);
+      }
+      if (event.phase === "start" || event.phase === "progress") { preview?.move(event.progress); return true; }
+      preview?.settle();
+      preview = null;
+      return event.phase === "cancel";
+    } });
+    return () => { preview?.settle(); unlayer(); };
   }, [open]);
 
   useDrag(sheetRef, {

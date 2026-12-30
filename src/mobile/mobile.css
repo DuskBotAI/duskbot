@@ -320,6 +320,15 @@ html[data-mobile-app="android"] .dusk-mobile [data-home-list] > li { min-width: 
 html[data-mobile-app="android"] .dusk-mobile [data-home-list] > li > * { background-color: var(--home-row); border-radius: 4px; }
 html[data-mobile-app="android"] .dusk-mobile [data-home-list] > li:first-child > * { border-start-start-radius: 20px; border-start-end-radius: 20px; }
 html[data-mobile-app="android"] .dusk-mobile [data-home-list] > li:last-child > * { border-end-start-radius: 20px; border-end-end-radius: 20px; }
+html[data-mobile-app="android"] .dusk-mobile [data-home-list] > li > [data-home-swipe] { background-color: transparent; }
+html[data-mobile-app="android"] .dusk-mobile [data-home-swipe] > div, html[data-mobile-app="android"] .dusk-mobile [data-home-swipe] > div > [data-home-row] { border-radius: inherit; }
+html[data-mobile-app="android"] .dusk-mobile [data-home-swipe] [data-home-row] { background-color: var(--home-row); }
+.dusk-mobile [data-swipe-action] { position: absolute; inset: 0; display: flex; align-items: center; padding-inline: 26px; visibility: hidden; color: var(--color-ink-secondary); background-color: color-mix(in srgb, var(--color-ink) 7%, var(--home-row)); transition: background-color .16s ease, color .16s ease; }
+.dusk-mobile [data-swipe-action="left"] { justify-content: flex-end; }
+.dusk-mobile [data-swipe-side="right"] > [data-swipe-action="right"], .dusk-mobile [data-swipe-side="left"] > [data-swipe-action="left"] { visibility: visible; }
+.dusk-mobile [data-swipe-action] > svg { width: 22px; height: 22px; scale: .8; transition: scale .16s var(--m-ease-release); }
+.dusk-mobile [data-swipe-armed] > [data-swipe-action] { color: var(--color-ink); background-color: color-mix(in srgb, var(--bot-accent, var(--color-ink)) 28%, var(--home-row)); }
+.dusk-mobile [data-swipe-armed] > [data-swipe-action] > svg { scale: 1; }
 html[data-mobile-app="android"] .dusk-mobile [data-home-only-pinned] { background-color: var(--home-row); }
 html[data-mobile-app="android"] .dusk-mobile [data-home-row] { --m-ripple-tint: 14%; transition: background-color .15s ease; }
 html[data-mobile-app="android"] .dusk-mobile [data-home-row][data-opening] { background-color: color-mix(in srgb, var(--color-ink) 14%, var(--home-row)); }

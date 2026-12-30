@@ -27,6 +27,7 @@ import { threadRefUrl } from "@/lib/thread-refs";
 import { RoundButton } from "./RoundButton";
 import { ContextMenu, useLongPress, type ContextAction, type NativePress } from "./ContextMenu";
 import { useNativeHold, type HeldMenu } from "./native-menu";
+import { HomeRowSwipe, rowSwipes, type RowSwipes } from "./HomeRowSwipe";
 import { PullToRefresh } from "./PullToRefresh";
 import { revealOnce, useListFlip } from "./list-motion";
 import { refreshSnapshot } from "./refresh";
@@ -224,6 +225,8 @@ export function HomeScreen({ onOpenChat, onOpenSheet, activeId = null }: { onOpe
     cancel: () => hold.cancel(),
   })), [hold]);
 
+  const swipes = useMemo(() => platform.kind === "android" ? (entry: Entry) => rowSwipes(latestActions.current(entry)) : undefined, [platform.kind]);
+
   const openMenu = useCallback((entry: Entry, rect: DOMRect, source: HTMLElement | null, pinnedTile = false) => setMenu({ entry, rect, pinnedTile, source }), []);
 
   const systemBar = useNativeBar(BAR_RANK.home, platform.chrome ? {
@@ -309,7 +312,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet, activeId = null }: { onOpe
                           <ul role="list" data-home-list="" aria-label={folder.name} className="px-2">
                             {folder.entries.map((entry) => (
                               <li key={entry.id} data-flip-key={entry.id} {...dragRow(entry)}>
-                                <HomeRow entry={entry} onOpen={onOpenChat} onMenu={openMenu} native={native} reordering={reordering} active={entry.id === activeId} />
+                                <HomeRow entry={entry} onOpen={onOpenChat} onMenu={openMenu} native={native} swipes={swipes} reordering={reordering} active={entry.id === activeId} />
                               </li>
                             ))}
                           </ul>
@@ -323,7 +326,7 @@ export function HomeScreen({ onOpenChat, onOpenSheet, activeId = null }: { onOpe
                       <ul role="list" data-home-list="" aria-label={t("mobile.home.chats")} className="px-2">
                         {loose.map((entry) => (
                           <li key={entry.id} data-flip-key={entry.id} {...dragRow(entry)}>
-                            <HomeRow entry={entry} onOpen={onOpenChat} onMenu={openMenu} native={native} reordering={reordering} active={entry.id === activeId} />
+                            <HomeRow entry={entry} onOpen={onOpenChat} onMenu={openMenu} native={native} swipes={swipes} reordering={reordering} active={entry.id === activeId} />
                           </li>
                         ))}
                       </ul>
@@ -462,7 +465,7 @@ export function unreadRowLabel(name: string, entry: Pick<Entry, "unread" | "at" 
   return [t("mobile.home.unreadChat", { name }), entry.at > 0 ? listTime(entry.at) : "", entry.preview.trim()].filter(Boolean).join(", ");
 }
 
-const HomeRow = memo(function HomeRow({ entry, onOpen, onMenu, native, reordering = false, active = false }: { entry: Entry; onOpen: (id: string) => void; onMenu: (entry: Entry, rect: DOMRect, source: HTMLElement | null) => void; native?: (entry: Entry) => NativePress; reordering?: boolean; active?: boolean }) {
+const HomeRow = memo(function HomeRow({ entry, onOpen, onMenu, native, swipes, reordering = false, active = false }: { entry: Entry; onOpen: (id: string) => void; onMenu: (entry: Entry, rect: DOMRect, source: HTMLElement | null) => void; native?: (entry: Entry) => NativePress; swipes?: (entry: Entry) => RowSwipes; reordering?: boolean; active?: boolean }) {
   const ref = useRef<HTMLButtonElement>(null);
   useLongPress(ref, (rect) => onMenu(entry, rect, ref.current), !reordering, native?.(entry));
   const name = entry.kind === "bot" ? entry.bot.name : entry.group.name;
@@ -474,7 +477,7 @@ const HomeRow = memo(function HomeRow({ entry, onOpen, onMenu, native, reorderin
       </div>
     );
   }
-  return (
+  const row = (
     <button
       ref={ref}
       type="button"
@@ -487,6 +490,8 @@ const HomeRow = memo(function HomeRow({ entry, onOpen, onMenu, native, reorderin
       <RowFace entry={entry} />
     </button>
   );
+  if (!swipes) return row;
+  return <HomeRowSwipe swipes={swipes(entry)} color={entry.kind === "bot" ? entry.bot.color : undefined}>{row}</HomeRowSwipe>;
 });
 
 export function RowFace({ entry }: { entry: Entry }) {

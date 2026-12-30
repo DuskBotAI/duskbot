@@ -35,7 +35,8 @@ import { placeForTarget, readOpenChat, rememberOpenChat, rereadDue, restoredChat
 import { HomeScreen, lastAt, releasePressed } from "./HomeScreen";
 import { useSplitView } from "./split";
 import { panelOpenAction, SheetHost } from "./SheetHost";
-import { backLayerCount, closeTopSheet, Sheet, subscribeBackLayers } from "./Sheet";
+import { backLayerCount, closeTopSheet, layerBackGesture, subscribeBackLayers } from "./back-layers";
+import { Sheet } from "./Sheet";
 import { t } from "@/lib/i18n";
 import { systemDialogs } from "@/lib/system-dialog";
 import { dismissKeyboard, useKeyboardDismiss, useKeyboardSync } from "./keyboard";
@@ -296,12 +297,13 @@ function Shell() {
   useEffect(() => platform.onBack?.(back.current), [platform]);
   const backLayers = useSyncExternalStore(subscribeBackLayers, backLayerCount, () => 0);
   useEffect(() => platform.backAtRoot?.(back.current, !chatId && backLayers === 0), [platform, chatId, backLayers]);
-  // with a chat open and nothing over it, Android's back gesture slides the chat itself (NavStack)
+  // Android's back gesture moves the top layer, or with none open the chat itself (NavStack)
   useEffect(() => {
     const listener = back.current;
-    platform.backGesture?.(listener, Boolean(chatId) && backLayers === 0);
+    platform.backGesture?.(listener, Boolean(chatId) || backLayers > 0);
     return () => platform.backGesture?.(listener, false);
   }, [platform, chatId, backLayers]);
+  useEffect(() => platform.onBackGesture?.(layerBackGesture), [platform]);
 
   // a resumed app reads the chat on screen, as a refocused desktop window does
   useEffect(() => platform.onResume?.(() => { if (chatId) dispatch({ type: "select", id: chatId }); }), [platform, chatId, dispatch]);

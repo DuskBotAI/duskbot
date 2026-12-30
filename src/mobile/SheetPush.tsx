@@ -6,14 +6,16 @@ import { t } from "@/lib/i18n";
 import { androidApp } from "@/lib/store-app";
 import { wakeSystemControls } from "@/lib/system-control";
 import { AndroidPageBar } from "./AndroidPageBar";
+import { closesOnBack } from "./back-layers";
+import { previewBack, type BackPreview } from "./back-preview";
 import { BAR_RANK, PushDepthContext, sheetStep, useChrome, useNativeBar, useSheetPushDepth } from "./chrome";
 import { canScroll, ownsDrag, useDrag } from "./gesture";
 import { androidPage, dur, ease, prefersReducedMotion, projectRelease, settleTo, sheetNav, springPath } from "./motion";
 import { dropNativePage, popNativePage, pushNativePage, type PushedPage } from "./native-push";
 import { fadeLayers } from "./NavStack";
-import type { MobileChrome } from "./platform";
+import type { BackGestureEvent, MobileChrome } from "./platform";
 import { BackGlyph, RoundButton } from "./RoundButton";
-import { closesOnBack, type SheetAction } from "./Sheet";
+import type { SheetAction } from "./Sheet";
 
 /** Matches UIKit UINavigationController's 30% horizontal parallax on the receding view controller. */
 const UNDER_SHIFT = 0.3;
@@ -473,11 +475,6 @@ function WebSheetPush({
 
   useEffect(() => { setScrolled(false); }, [open, title]);
 
-  useEffect(() => {
-    if (!open) return;
-    return closesOnBack(() => backRef.current());
-  }, [open]);
-
   const handleBack = useCallback(() => backRef.current(), []);
   const rank = BAR_RANK.sheetPushed + nextDepth * 0.01;
   const systemBar = useNativeBar(rank, !bare && mounted && open && !leaving ? {
@@ -489,21 +486,57 @@ function WebSheetPush({
     ...Object.fromEntries((actions ?? []).map((action) => [`action:${action.key}`, action.onPress])),
   });
 
+  const takeHold = () => {
+    runRef.current?.stop();
+    pageOpacity.set(1);
+    poppingRef.current = false;
+    if (!baseRef.current) baseRef.current = underlyingSheet(pageRef.current);
+    if (baseRef.current) baseRef.current.style.willChange = "transform";
+    setMoving(true);
+    wakeSystemControls();
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && pageRef.current?.contains(active)) active.blur();
+  };
+  const gone = () => {
+    poppingRef.current = false;
+    clearBase();
+    setLeaving(false);
+    setMounted(false);
+    wakeSystemControls();
+  };
+
+  const previewRef = useRef<BackPreview | null>(null);
+  const backGesture = useRef<(event: BackGestureEvent) => boolean>(() => false);
+  backGesture.current = (event) => {
+    if (event.phase === "start") {
+      const page = pageRef.current;
+      if (!page || typeof page.animate !== "function" || !swipeBack || onBack || poppingRef.current) return false;
+      takeHold();
+      x.set(0);
+      previewRef.current = previewBack({ page, base: baseRef.current, dim: dimRef.current }, x, pageOpacity, event.edge);
+      runRef.current = previewRef.current;
+    }
+    const held = previewRef.current;
+    if (!held) return false;
+    if (event.phase === "start" || event.phase === "progress") { held.move(event.progress); return true; }
+    previewRef.current = null;
+    if (event.phase === "cancel") { held.cancel(() => { setMoving(false); wakeSystemControls(); }); return true; }
+    poppingRef.current = true;
+    setLeaving(true);
+    held.commit(() => { x.set(widthRef.current); setMoving(false); gone(); });
+    closeRef.current();
+    return true;
+  };
+  useEffect(() => {
+    if (!open) return;
+    return closesOnBack(() => backRef.current(), { depth: nextDepth, gesture: (event) => backGesture.current(event) });
+  }, [open, nextDepth]);
+
   useDrag(pageRef, {
     axis: "x",
     enabled: mounted && open && swipeBack && !isReduced(),
     claim: (s) => s.dx > 0 && !ownsDrag(s.target) && !canScroll(s.target, pageRef.current!, "x", -1),
-    onStart: () => {
-      runRef.current?.stop();
-      pageOpacity.set(1);
-      poppingRef.current = false;
-      if (!baseRef.current) baseRef.current = underlyingSheet(pageRef.current);
-      if (baseRef.current) baseRef.current.style.willChange = "transform";
-      setMoving(true);
-      wakeSystemControls();
-      const active = document.activeElement;
-      if (active instanceof HTMLElement && pageRef.current?.contains(active)) active.blur();
-    },
+    onStart: takeHold,
     onMove: (s) => {
       const pos = Math.max(0, s.dx);
       x.set(pos);
@@ -517,14 +550,7 @@ function WebSheetPush({
       if ((landing > width / 2 && s.vx > -200) || s.vx > 500) {
         poppingRef.current = true;
         setLeaving(true);
-        go(width, Math.max(s.vx, 0), () => {
-          poppingRef.current = false;
-          clearBase();
-          setLeaving(false);
-          setMounted(false);
-          closeRef.current();
-          wakeSystemControls();
-        });
+        go(width, Math.max(s.vx, 0), () => { gone(); closeRef.current(); });
       } else {
         go(0, s.vx);
       }

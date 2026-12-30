@@ -177,7 +177,7 @@ export const SettingsSheet: ComponentType<SheetPageProps<"settings">> = ({ sheet
   const shownPage = pushes ? (page ?? lastPage.current) : page;
   const pop = useCallback(() => setPage(null), []);
   const stack = useMemo(() => ({ back: pop }), [pop]);
-  const stepsBackOnBack = !nativePush && page !== null;
+  const stepsBackOnBack = !pushes && page !== null;
   useEffect(() => {
     if (stepsBackOnBack) return closesOnBack(pop);
   }, [stepsBackOnBack, pop]);

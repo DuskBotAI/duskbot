@@ -52,6 +52,9 @@ export const androidPage = {
   open: { ms: 300, fade: { delay: 40, duration: 100 } },
   close: { ms: 250, fade: { delay: 30, duration: 90 } },
 } as const;
+/** Android's predictive back, as its design guidance gives it: the page shrinks to 90% on PathInterpolator(.1,.1,0,1) of
+ * the finger's progress and stops 8dp short of the edge; a bottom sheet narrows by 48dp. */
+export const androidBack = { scale: 0.9, corner: 28, gap: 8, sheetInset: 48, css: "cubic-bezier(.1,.1,0,1)", returnMs: 200 } as const;
 /** Content moving to a new place (rows reordering, a list making room): the vertical curve iOS, Telegram iOS and both
  * Telegram web clients use for a sent message's flight. */
 export const contentMove = { ms: 250, css: "cubic-bezier(0.1992, 0.0106, 0.2792, 0.9103)" } as const;

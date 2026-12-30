@@ -241,9 +241,9 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
     const p = providerOf(id); if (p.minute !== minute) { p.minute = minute; p.wants = 0; } if (p.wants >= B.wantsAMinute) return false;
     p.wants++; m.next = 1; return true;
   }
-  // an answer that did not come is asked for again after a quarter of its time, then half, then its time, and then less and less. some pages only take too long
-  // when nobody asked for a while, and an answer may get twice its time old before its page has nothing to say
-  const waitFor = (id) => { const m = meta.get(id), e = every(id); return (m.fails ? Math.min(Math.max(B.longest, m.fails > 3 ? e : 0), Math.max(e * 2 ** (Math.min(m.fails, 9) - 3), m.retry)) : e) * (0.92 + Math.random() * 0.16); };
+  // an answer that did not come is asked for again after a minute: some pages take ten seconds when nobody asked for a while, and then have it ready for a
+  // moment. after that a quarter of its time, half, its time, and then less and less. an answer may get twice its time old before its page has nothing to say
+  const waitFor = (id) => { const m = meta.get(id), e = every(id), again = m.fails === 1 ? Math.min(MIN, e) : e * 2 ** (Math.min(m.fails, 10) - 4); return (m.fails ? Math.min(Math.max(B.longest, m.fails > 4 ? e : 0), Math.max(again, m.retry)) : e) * (0.92 + Math.random() * 0.16); };
   function tick() {
     if (stopped) return;
     save();

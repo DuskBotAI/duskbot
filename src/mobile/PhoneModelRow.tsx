@@ -1,6 +1,7 @@
 import { botAccentScope } from "@/lib/bot-accent";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ChevronRight } from "../icons";
+import { usePanelLink } from "@/components/bot-panel/panel-link";
 import { effortLabel, ModelPicker } from "@/components/ModelPicker";
 import { effortLevelsFor } from "@/components/model-picker-reasoning";
 import { t } from "@/lib/i18n";
@@ -13,9 +14,19 @@ import { SettingsSection } from "./sheets/SettingsRow";
 
 const ROW = "mobile-row flex min-h-[52px] w-full items-center gap-3 rounded-[inherit] px-4 py-2 text-left text-ink";
 
+/** The link the picker last opened for: the row mounts again each time the settings open, and a followed link is done. */
+let openedForLink = 0;
+
 /** The bot's model as a phone settings row: Model on the left, the model on the right, and the picker pushed over the
  * bot's sheet. Under it, Thinking, when the model takes a thinking level. */
 export function PhoneModelRow({ bot }: { bot: Bot }) {
+  const link = usePanelLink();
+  const [openFor, setOpenFor] = useState(0);
+  useEffect(() => {
+    if (link?.section !== "model" || link.nonce === openedForLink) return;
+    openedForLink = link.nonce;
+    setOpenFor(link.nonce);
+  }, [link]);
   return (
     <>
       <ModelPicker
@@ -26,6 +37,7 @@ export function PhoneModelRow({ bot }: { bot: Bot }) {
         label={<span className="block truncate text-[16px] font-medium text-ink">{t("botPanel.page.model")}</span>}
         asRow={{
           className: ROW,
+          openFor,
           present: ({ open, close, content }) => (
             <SheetPush open={open} onClose={close} title={t("model.choose")} flush>
               <div {...botAccentScope(bot.color)} className="contents">{content}</div>

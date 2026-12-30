@@ -36,6 +36,7 @@ import { HomeScreen, lastAt, releasePressed } from "./HomeScreen";
 import { useSplitView } from "./split";
 import { panelOpenAction, SheetHost } from "./SheetHost";
 import { backLayerCount, closeTopSheet, Sheet, subscribeBackLayers } from "./Sheet";
+import { usePanelLink } from "@/components/bot-panel/panel-link";
 import { t } from "@/lib/i18n";
 import { systemDialogs } from "@/lib/system-dialog";
 import { dismissKeyboard, useKeyboardDismiss, useKeyboardSync } from "./keyboard";
@@ -151,7 +152,11 @@ function Shell() {
     setSheet(next);
     setSheetOpen(true);
   }, [dispatch]);
-  const closeSheet = useCallback(() => setSheetOpen(false), []);
+  const closeSheet = useCallback(() => {
+    setSheetOpen(false);
+    const chat = shownChat.current;
+    if (chat && latest.current.selectedId !== chat) dispatch({ type: "select", id: chat });
+  }, [dispatch]);
 
   const [browserTakeover, setBrowserTakeover] = useState<{
     botId: string;
@@ -171,6 +176,16 @@ function Shell() {
     dispatch({ type: "signInFocusConsumed", requestId: focus.requestId });
     dispatch({ type: "toggleSettings", open: false });
   }, [state.signInFocus, dispatch, openBrowserTakeover]);
+
+  const panelLink = usePanelLink();
+  const lastPanelLink = useRef(panelLink);
+  useEffect(() => {
+    const id = state.selectedId;
+    if (panelLink === lastPanelLink.current || !state.settingsOpen || !id) return;
+    lastPanelLink.current = panelLink;
+    setSheet((current) => (current?.kind === "computer" && current.botId === id ? current : { kind: "profile", id }));
+    setSheetOpen(true);
+  }, [panelLink, state.settingsOpen, state.selectedId]);
 
   const lastComputerRequest = useRef(state.computerTabRequest);
   useEffect(() => {

@@ -160,7 +160,7 @@ export function UsageBars({ engine, compact = false, hover = true, className }: 
   );
 }
 
-/** A phone's header has no model button: near or at the limit, the bars stand alone and open the bot's model. */
+/** A phone's header has no model button: near or at the limit, the bars stand alone and open the bot's usage. */
 export function UsageAlert({ engine }: { engine: string | undefined }) {
   const { dispatch } = useStore();
   const limit = useEngineUsage(engine);
@@ -168,7 +168,7 @@ export function UsageAlert({ engine }: { engine: string | undefined }) {
   if (!limit || usageTone(limit) === "fine") return null;
   const line = limitLine(limit, Date.now(), ", ", display);
   return (
-    <button type="button" data-usage-alert aria-label={line} title={line} onClick={() => openBotSettings(dispatch, "model")}
+    <button type="button" data-usage-alert aria-label={line} title={line} onClick={() => openBotSettings(dispatch, "usage")}
       className="flex size-9 shrink-0 items-center justify-center rounded-full border border-transparent bg-card">
       <UsageGlyph limit={limit} />
     </button>

@@ -230,11 +230,11 @@ describe("the bars", () => {
     expect(fixture.api).not.toHaveBeenCalledWith("/api/limit-resets");
   });
 
-  it("stand alone in a phone's header only while near or at the limit, and open the bot's model there", () => {
+  it("stand alone in a phone's header only while near or at the limit, and open the bot's usage there", () => {
     const alert = mount(createElement(UsageAlert, { engine: "claude" })).querySelector<HTMLButtonElement>("[data-usage-alert]")!;
     expect(alert.getAttribute("aria-label")).toBe("Claude: 92% used, resets 3:40 PM");
     flushSync(() => alert.click());
-    expect(fixture.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "toggleSettings", open: true, section: "model" }));
+    expect(fixture.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "toggleSettings", open: true, section: "usage" }));
     root!.unmount();
     serve([claude(60)]);
     expect(mount(createElement(UsageAlert, { engine: "claude" })).innerHTML).toBe("");

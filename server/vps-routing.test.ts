@@ -154,7 +154,8 @@ case "$*" in
     for arg in "$@"; do name="$arg"; done
     if [ -f "$FAKE_DOCKER_DIR/container-missing" ] && { [ "$(cat "$FAKE_DOCKER_DIR/container-missing")" = "missing" ] || [ "$(cat "$FAKE_DOCKER_DIR/container-missing")" = "$name" ]; }; then echo "No such container" >&2; exit 1; fi
     alias=$(printf '%s' "$2" | sed 's|ssh://||')
-    if [ -f "$FAKE_DOCKER_DIR/container.name.$alias" ]; then printf '%s' "$name" > "$FAKE_DOCKER_DIR/container.name.$alias"; else printf '%s' "$name" > "$FAKE_DOCKER_DIR/container.name"; fi
+    # a server a test gave its own computer (container.name.<alias>) keeps it, whoever else is asked about there
+    if [ ! -f "$FAKE_DOCKER_DIR/container.name.$alias" ]; then printf '%s' "$name" > "$FAKE_DOCKER_DIR/container.name"; fi
     sed "s|__NAME__|$name|g" "$FAKE_DOCKER_DIR/container.json.tpl" ;;
   *) echo "unexpected docker invocation: $*" >&2; exit 64 ;;
 esac
@@ -1054,7 +1055,9 @@ createServer(socket => socket.end()).listen(port, '127.0.0.1');
       expect(log).toMatch(/-H ssh:\/\/production-vps (?:container )?inspect /);
 
       // The preview and the panel's own actions go to the bot's server and never touch the default.
-      const hosts = () => [...readFileSync(dockerLog, "utf8").matchAll(/-H ssh:\/\/([\w.-]+)/g)].map((match) => match[1]);
+      // a minute after it starts the server looks for desktop updates everywhere: its reads of the other bot's computer are its own
+      const calls = () => readFileSync(dockerLog, "utf8").split("\n").filter((line) => !/^-H ssh:\/\/production-vps (?:image )?inspect /.test(line) || line.includes(alphaName)).join("\n");
+      const hosts = () => [...calls().matchAll(/-H ssh:\/\/([\w.-]+)/g)].map((match) => match[1]);
       writeFileSync(dockerLog, "");
       expect((await api("POST", `/api/bots/${alpha.id}/computer/screenshot`, {})).status).toBe(200);
       expect((await api("POST", `/api/bots/${alpha.id}/computer/provision`, {})).status).toBe(200);
@@ -1107,7 +1110,7 @@ createServer(socket => socket.end()).listen(port, '127.0.0.1');
       writeFileSync(dockerLog, "");
       const deleted = await api("DELETE", `/api/bots/${alpha.id}`);
       expect(deleted.status, JSON.stringify(deleted.body)).toBeLessThan(300);
-      const deletion = readFileSync(dockerLog, "utf8");
+      const deletion = calls();
       expect(deletion).toMatch(/-H ssh:\/\/alpha-vps rm -f /);
       expect(deletion).not.toContain("ssh://production-vps");
     },

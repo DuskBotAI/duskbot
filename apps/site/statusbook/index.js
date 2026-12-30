@@ -38,7 +38,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
     return days.size ? (i) => { const day = new Date(i.at).toISOString(); return ids.has(i.id) || days.has(day.slice(0, 10)) || days.has(day.slice(0, 7)); } : null;
   }
   const css = asset('statusbook.css'), js = asset('statusbook.js'), bot = createBots(kit), counts = {}, sum = new Map(); let ready = false, polling = false;
-  const book = createBook({ dir: dataDir, sources: registry.sources, now, log, extra: counts, budget, pinned, mirrored: MIRRORED, top: new Set([...new Set([...services].sort((a, b) => b.vol - a.vol || a.id.localeCompare(b.id)).map((s) => s.src))].slice(0, BUDGET.openTop)), ...(fetch ? { fetch } : {}), onChange: changed });
+  const book = createBook({ dir: dataDir, sources: registry.sources, now, log, extra: counts, budget, pinned, lead: (id) => (bySource.get(id) || []).some((s) => kept(s.id).size), mirrored: MIRRORED, top: new Set([...new Set([...services].sort((a, b) => b.vol - a.vol || a.id.localeCompare(b.id)).map((s) => s.src))].slice(0, BUDGET.openTop)), ...(fetch ? { fetch } : {}), onChange: changed });
   const FIVE = new Set(['openai', 'claude', 'perplexity', 'replit', 'mistral']); let readAt = 0;
   const okAt = (s) => book.meta.get(s.src).okAt, staleAfter = (s) => book.limitOf(s.src);
   const href = (s) => s.path || `/status/${s.id}`;

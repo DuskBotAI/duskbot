@@ -373,3 +373,7 @@ test('a title that new data changes is remembered like any other', async () => {
   const w = duo(), f = await w.first(), at = w.paths(f).find((p) => p.startsWith('/status/acme/') && p.includes('trouble-i2')), In = path.join(w.dir, 'incoming'); w.out(at); await f.stop(); const file = path.join(w.dir, 's', 'acme.json'), d = JSON.parse(fs.readFileSync(file, 'utf8')); d.inc.find((i) => i.id === 'i2').title = 'Named anew'; fs.mkdirSync(path.join(In, 's'), { recursive: true }); fs.writeFileSync(path.join(In, 's', 'acme.json'), JSON.stringify(d)); fs.writeFileSync(path.join(In, 'state.json'), JSON.stringify({ v: 1, since: 1, extra: {}, src: { acme: [NOW + MIN, 1, 1, {}, '', 0, '', NOW + MIN] } }));
   await step(w, ({ parts }) => ({ parts })); assert.ok(!fs.existsSync(In)); const g = await w.open(); assert.deepEqual(g.render(at), { redirect: at.replace('trouble-i2', 'named-anew') }); walk(g, w); await g.stop();
 });
+test('the old names of released pages stand last, where the older code, which keeps only the last 400, does not drop them', async () => {
+  const w = duo(), f = await w.first(); w.out('/status/acme/website'); const d = f.book.get('acme'); d.moved = Object.fromEntries(Array.from({ length: 450 }, (_, i) => [`acme/2026-01-01-old-${i}`, 'i:i1'])); f.book.put('acme', d); await f.stop();
+  await step(w, called('Website', 'Shop')); await step(w, titled('i2', 'Another name')); const g = await w.open(), l = Object.keys(g.book.get('acme').moved); assert.equal(l.at(-1), 'acme/website'); assert.ok(l.length <= 401); await g.stop();
+});

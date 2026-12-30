@@ -55,7 +55,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
   const before = new Map(), idsOf = (p) => new Map([...[...p.incidents].map(([id, x]) => [`i:${id}`, x.owner ? null : x.slug]), ...[...p.partById].map(([id, x]) => [`p:${id}`, x.slug])].filter(([, slug]) => slug));
   function remember(s, d, p) {
     const ids = idsOf(p), was = sum.get(s.id)?.ids || before.get(s.id); let news = false;
-    if (was) for (const [key, slug] of was) if (ids.get(key) !== slug && !(key[0] === 'i' ? p.bySlug : p.parts).has(slug)) { const at = `${s.id}/${slug}`; if (d.moved?.[at] !== key) { const l = Object.entries({ ...d.moved, [at]: key }), hold = ([x]) => kept(x.slice(0, x.indexOf('/'))).has(x.slice(x.indexOf('/') + 1)); d.moved = Object.fromEntries([...l.filter(hold), ...l.filter((x) => !hold(x)).slice(-400)]); news = true; } }
+    if (was) for (const [key, slug] of was) if (ids.get(key) !== slug && !(key[0] === 'i' ? p.bySlug : p.parts).has(slug)) { const at = `${s.id}/${slug}`; if (d.moved?.[at] !== key) { const l = Object.entries({ ...d.moved, [at]: key }), hold = ([x]) => kept(x.slice(0, x.indexOf('/'))).has(x.slice(x.indexOf('/') + 1)); d.moved = Object.fromEntries([...l.filter((x) => !hold(x)).slice(-400), ...l.filter(hold)]); news = true; } }
     if (news && (polling || before.has(s.id))) book.put(s.src, d);
     for (const [at, key] of Object.entries(d.moved || {})) if (at.startsWith(`${s.id}/`)) { const to = whereIs(s, p, key); if (to) former.set(to, [...new Set([...(former.get(to) || []), `/status/${at}`])]); }
     return ids;

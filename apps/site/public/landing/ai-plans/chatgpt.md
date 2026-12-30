@@ -31,7 +31,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 go, plus and pro renew monthly. openai lists no annual option for these plans. you can cancel before the next renewal. [1] [2]
 
-see also: [meta ai vs chatgpt](https://dusk.bot/vs/meta-ai-vs-chatgpt), [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it)
+see also: [meta ai vs chatgpt](https://dusk.bot/vs/meta-ai-vs-chatgpt), [is chatgpt plus worth it](https://dusk.bot/ai-plans/is-chatgpt-plus-worth-it), [every openai model and its api price](https://dusk.bot/models/provider/openai)
 
 ## when is it worth upgrading from chatgpt plus to pro?
 

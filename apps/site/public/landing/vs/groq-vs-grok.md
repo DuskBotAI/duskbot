@@ -77,6 +77,8 @@ if someone else set up the app, ask them this. leave the key itself out of the m
 which provider should i select, what server address should i use, and what's the exact model id?
 ```
 
+see also: [is groq down right now?](https://dusk.bot/status/groq)
+
 ## does a grok subscription pay for groqcloud?
 
 **no. groqcloud has its own console, api keys and prices.** [3] the x subscription's weekly allowance covers eligible grok and grok build usage. [16] once you use it up, further paid usage comes out of additional usage credits. [17]

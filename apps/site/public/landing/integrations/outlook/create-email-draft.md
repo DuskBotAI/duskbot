@@ -69,6 +69,8 @@ see also: [chatgpt email](https://dusk.bot/guides/chatgpt-email)
 - **formatting needs the right option.** tell the bot to enable html for html content, or use plain text.
 - **read only cannot save drafts.** restrict allowed actions to this one if no other outlook changes are needed.
 
+see also: [outlook.com outages, day by day](https://dusk.bot/status/outlook)
+
 ## permissions and asking first
 
 dusk bot counts **Create email draft** as a change: it alters something in Outlook, and the sending setting does not cover it. a bot you allow only to read can never call it.

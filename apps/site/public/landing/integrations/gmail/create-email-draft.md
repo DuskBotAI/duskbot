@@ -91,6 +91,8 @@ here the bot asks before saving a draft and before sending through a connected a
 3. tell the bot what to remember about your writing. try “short and warm, first name only.” you can edit the note in **Memory**. [2]
 4. read the first draft in gmail and tell the bot what to change. once two or three sound right, paste the routine into chat. try **Run now** in the bot’s side panel. [4]
 
+see also: [is gmail down right now?](https://dusk.bot/status/gmail)
+
 ## limits worth knowing
 
 - **the whole draft must stay under 25 mb.** encoding attachments adds to their size, so even a smaller file can put you over. use a google drive link for large files. [8]

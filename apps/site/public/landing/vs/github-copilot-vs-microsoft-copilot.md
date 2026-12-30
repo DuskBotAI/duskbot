@@ -24,6 +24,8 @@ for code suggestions in your editor, sign in with the github account that has ac
 - you want help making sense of the figures in an excel workbook. [5]
 - you want to ask about a conversation you have open in teams. [1]
 
+see also: [microsoft copilot status](https://dusk.bot/status/microsoft-copilot)
+
 ## what does each copilot plan cover?
 
 |  | GitHub Copilot | Microsoft Copilot |
@@ -46,6 +48,8 @@ see also: [copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt), [does co
 open [your github copilot settings](https://github.com/settings/copilot). look for **get copilot from an organization** and request access there. [2] if the option is missing, ask your organization or enterprise admin. [2]
 
 once you have a seat, sign in to your editor with that github account. [2] open [your copilot features](https://github.com/settings/copilot/features) to see what's available. [2] your admin can restrict features or exclude files from copilot. [2]
+
+see also: [when github last had trouble](https://dusk.bot/status/github)
 
 ## why can microsoft copilot read an email but miss a work file?
 

@@ -88,6 +88,8 @@ every friday at 10 am, find this week’s completed zoom workshops. for each ses
 
 fridays at 10:00 · a list of promises and available recordings for each date
 
+see also: [is zoom down right now?](https://dusk.bot/status/zoom)
+
 ## what it asks you first
 
 **read-only access covers all three routines.** sending rules don’t cover moving or deleting meetings. if the bot can edit zoom, choose **Ask for approval** to review changes first. [7] you can also write “ask me before you change anything” in the routine.

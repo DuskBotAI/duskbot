@@ -13,6 +13,8 @@ check them, puts them out, and later judges whether each one worked. Nobody has 
 3. **Judge.** Changes that have been live 14 and 28 days are held against their own weeks before and against untouched pages of the
    same type. A rewrite or title that clearly lost is put back. Each result becomes a line in `lessons.md`, which the writer reads.
 4. **Facts.** New releases in the changelog may add lines to `seo/facts/dusk.md`, each resting on a quote from the notes.
+   **Links to pages made from data** (`seo/data-pages.json`): the ones the live wave sitemaps list, looked up again every day. Written pages link to no others,
+   so a page that is taken back loses its links the same day. When the live site cannot be read, or a fifth of them is missing at once, the list stays.
 5. **Prices.** When the plan tracker (`seo/plans/refresh.mjs`) is there it runs. When a price or limit changed, the pages built from it
    go out again the same day, and written pages that still say the old one are put right the same day, before anything else.
    **Facts**, every day a seventh of them: see "facts stay true" below.

@@ -82,6 +82,8 @@ question for renata before filing: does the booking itself still show the room?
 - **a missing instruction.** link to the exact paragraph and say which step you had to work out yourself.
 - **an agreed task.** describe what counts as done. leave the assignee and deadline blank unless someone chose them.
 
+see also: [when github last had trouble](https://dusk.bot/status/github)
+
 ## before it runs
 
 dusk bot counts **Create an issue** as a change: it alters something in GitHub, and the sending setting does not cover it. a bot you allow only to read can never call it.

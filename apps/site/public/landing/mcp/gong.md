@@ -146,6 +146,8 @@ switching registration types requires deleting and recreating the integration. g
 | search misses last quarter’s calls [4] | `search_conversations` defaults to the last 30 days. | give the quarter’s start and end dates and name the workspace. |
 | deal questions fail but call searches still work [5] [19] [22] | you may have reached your monthly cap or exhausted company credits. | ask your admin to review the balance and **Credit profiles** under **Admin center** → **Settings** → **Reports** → **Gong credits**. |
 
+see also: [gong status](https://dusk.bot/status/gong)
+
 ## when a plain integration is simpler
 
 need one quote? open the call’s **Transcript** tab in gong. type a phrase in **Search in transcript**. click the matching line to hear it. [20]

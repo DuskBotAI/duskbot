@@ -69,6 +69,8 @@ in dusk bot, tell your reviewer “every friday, compare the new supplier quotes
 
 if you run dusk bot on your laptop, keep it awake with the app open. if you return less than 12 hours late, the routine runs once. the app skips older runs. dusk cloud runs it on time with your laptop off. [9]
 
+see also: [is manus down right now?](https://dusk.bot/status/manus)
+
 ![The Routines panel beside a bot's chat in dusk bot: an inbox sweep every 2 hours from 7 AM to 11 PM, and one for each new support email, both switched on.](https://dusk.bot/art/shots/routines.webp?v=1401c246)
 
 in dusk bot, the switch beside each routine pauses that job. the inbox shown here uses demo data.

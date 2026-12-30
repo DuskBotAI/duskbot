@@ -56,7 +56,7 @@ friday, london time
 elodie needs access to studio west before choosing. no titles read and no room booked.
 ```
 
-see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
+see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing), [is google calendar down right now?](https://dusk.bot/status/google-calendar)
 
 ## set it up
 

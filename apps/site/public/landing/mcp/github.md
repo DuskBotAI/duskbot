@@ -189,6 +189,8 @@ in claude, **Allow always** skips future prompts for that tool. **Research** can
 | github connects but workflow runs are missing [2] [13] [25] | the default toolsets leave out github actions. the actions address serves only that toolset. | keep your existing server. add `https://api.githubcopilot.com/mcp/x/actions/readonly` as a second server named `github-actions`. grant the token **Actions** read access for private repos. |
 | the server stops connecting after you narrow the tools [1] [13] | an unknown name in `X-MCP-Tools` prevents startup. | put `pull_request_read` in `X-MCP-Tools` and groups like `pull_requests` in `X-MCP-Toolsets`. |
 
+see also: [github status](https://dusk.bot/status/github)
+
 ## when a plain integration is simpler
 
 already signed in with `gh`? run `gh pr diff --name-only` in your checkout to list files on the current branch’s pr. drop `--name-only` to read the patch. [17]

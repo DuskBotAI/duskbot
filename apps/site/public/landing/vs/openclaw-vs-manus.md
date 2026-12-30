@@ -88,6 +88,8 @@ manus still charges credits for image and video generation and web app hosting. 
 
 if you want to run the model on your own server, pick openclaw. [13] manus flex has no place to enter that server's address. [7]
 
+see also: [is manus down right now?](https://dusk.bot/status/manus)
+
 ## which one works with the laptop closed?
 
 manus can run cloud jobs while you're offline. [10] openclaw can do the same if you leave a server running. [11] openclaw's scheduler runs inside a program called the gateway. if the gateway stops, jobs miss their start time. openclaw reschedules overdue agent jobs when the gateway restarts. [9]

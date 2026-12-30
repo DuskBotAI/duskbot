@@ -10,6 +10,7 @@ import { sceneId } from './art/scene.mjs';
 import { HUBS } from './records.mjs';
 import { CLIENTS } from './mcp.mjs';
 import { bodyLinks, MIN_BODY_LINKS } from './links.mjs';
+import { read as dataPages } from './jobs/data-pages.mjs';
 
 // claims no page may make, whatever else it says: that an ai vendor endorses, approves or partners with dusk bot, or that
 // its ai is free or unlimited. (the owner cleared plain wording about using the ai subscription you already have on
@@ -109,7 +110,7 @@ export function checkPages({ rendered, records, site, TYPES, hubPages, check = f
   // a draft only warns, except when it is the record being checked (seo/check.mjs)
   const checking = new Set((process.env.SEO_CHECK_ONLY || '').split(',').filter(Boolean));
   const say = (r, msg) => (r.state.status === 'draft' && !(check && checking.has(r.path)) ? warnings : problems).push(`${r.path}: ${msg}`);
-  const exists = (at) => { const p = at.split(/[?#]/)[0].replace(/\/$/, '') || '/'; return records.some((o) => o.path === p || o.datasetFile === p) || /* a page in another language, which the build writes after these */ fs.existsSync(path.join(path.dirname(new URL(import.meta.url).pathname), 'languages', `${p}.json`)) || Object.values(HUBS).some((h) => h.at === p) || ['/waitlist', '/download', '/pricing', '/about', '/docs', '/contact', '/security', '/privacy', '/terms', '/license', '/changelog', '/brand', '/'].includes(p) || fs.existsSync(path.join(site, p, 'index.html')) || fs.existsSync(path.join(site, p)); };
+  const live = dataPages(), exists = (at) => { const p = at.split(/[?#]/)[0].replace(/\/$/, '') || '/'; return p in live || records.some((o) => o.path === p || o.datasetFile === p) || /* a page in another language, which the build writes after these */ fs.existsSync(path.join(path.dirname(new URL(import.meta.url).pathname), 'languages', `${p}.json`)) || Object.values(HUBS).some((h) => h.at === p) || ['/waitlist', '/download', '/pricing', '/about', '/docs', '/contact', '/security', '/privacy', '/terms', '/license', '/changelog', '/brand', '/'].includes(p) || fs.existsSync(path.join(site, p, 'index.html')) || fs.existsSync(path.join(site, p)); };
   const own = new Map();
   for (const { r, html } of rendered) {
     const type = TYPES[r.type];

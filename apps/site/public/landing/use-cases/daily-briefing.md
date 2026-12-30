@@ -57,7 +57,7 @@ no prep requested in the invite.
 couldn’t read · the loading bay map attached to karim’s email.
 ```
 
-see also: [ai executive assistant](https://dusk.bot/ai-executive-assistant), [weekly calendar preview](https://dusk.bot/routines/weekly-calendar-preview)
+see also: [ai executive assistant](https://dusk.bot/ai-executive-assistant), [weekly calendar preview](https://dusk.bot/routines/weekly-calendar-preview), [gmail outages, day by day](https://dusk.bot/status/gmail), [google calendar outages, day by day](https://dusk.bot/status/google-calendar)
 
 ![The Connect apps window in dusk bot, listing Gmail, Google Calendar, Google Drive, Slack, GitHub, Notion and more, each with a Connect button.](https://dusk.bot/art/shots/apps.webp?v=e6d21e90)
 

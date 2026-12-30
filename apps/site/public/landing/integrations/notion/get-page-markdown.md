@@ -29,6 +29,8 @@ keep the original wording.
 list any gaps below the code block.
 ```
 
+see also: [when notion last had trouble](https://dusk.bot/status/notion)
+
 ## step by step
 
 1. in dusk bot, open **Connect apps** and choose notion. use your own composio account, or a notion token. a token skips dusk bot's read-only setting and sending rules, so give it only the access the job needs. [1]

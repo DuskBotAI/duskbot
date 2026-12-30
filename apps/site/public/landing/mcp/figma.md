@@ -214,6 +214,8 @@ team and enterprise owners can block writes for everyone. open **Organization se
 | `use_figma` is missing [7] [17] | your app may have loaded the desktop server’s tools. | if you need canvas writes and your plan supports them, disable the desktop entry and restart your app. if you keep both servers, name the remote one in your prompt. |
 | you asked for colors and got code [4] [7] | your app may have chosen `get_design_context`. | ask it to run `get_variable_defs` for the frame’s color variable names and values. |
 
+see also: [when figma last had trouble](https://dusk.bot/status/figma)
+
 ## when a plain integration is simpler
 
 want feedback on a card’s layout? right-click the frame, choose **Copy as PNG** and paste it into chat. you share only the image. [16]

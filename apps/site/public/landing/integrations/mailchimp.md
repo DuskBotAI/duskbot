@@ -32,7 +32,7 @@ only actions starting with a read word (get, list, search) count as reads, so a 
 
 on a new bot an email or a payment waits for your **Allow**. other sends go out, up to 25 a day, until you set **Sending on your behalf** to **Ask every time**.
 
-see also: [google sheets](https://dusk.bot/integrations/google-sheets)
+see also: [google sheets](https://dusk.bot/integrations/google-sheets), [mailchimp outages, day by day](https://dusk.bot/status/mailchimp)
 
 ## connect Mailchimp
 

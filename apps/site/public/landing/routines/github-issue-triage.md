@@ -41,7 +41,7 @@ every 30 minutes while your computer is awake and dusk bot is open. [1]
 
 choose github in **Connect apps**. use your own composio account, or a github token. a token skips dusk bot's read-only setting and sending rules, so give it only the access the job needs. give this bot read-only access to issues, comments, labels and search. [2] [3]
 
-see also: [create an issue in github](https://dusk.bot/integrations/github/create-an-issue)
+see also: [create an issue in github](https://dusk.bot/integrations/github/create-an-issue), [when github last had trouble](https://dusk.bot/status/github)
 
 ## what comes back
 

@@ -33,7 +33,7 @@ prices are in us dollars for the claude api with global routing on 28 december 2
 | fable 5.1 and mythos 5.1 [1] | $10 | $50 | $0.25 |
 | fable 5 and mythos 5 [1] | $10 | $50 | $1 |
 
-see also: [opus 5 vs opus 4.8](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8), [grok vs claude](https://dusk.bot/vs/grok-vs-claude), [claude api key](https://dusk.bot/guides/claude-api-key)
+see also: [opus 5 vs opus 4.8](https://dusk.bot/vs/claude-opus-5-vs-opus-4-8), [grok vs claude](https://dusk.bot/vs/grok-vs-claude), [claude api key](https://dusk.bot/guides/claude-api-key), [every anthropic model and its api price](https://dusk.bot/models/provider/anthropic)
 
 ## how many words are in 1,000 claude tokens?
 

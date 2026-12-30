@@ -49,7 +49,7 @@ proposed comment: 'coralie at tallowmere confirmed delivery on 21 november in he
 ready to post after approval. due date and owner stay as they are.
 ```
 
-see also: [asana](https://dusk.bot/integrations/asana)
+see also: [asana](https://dusk.bot/integrations/asana), [asana status](https://dusk.bot/status/asana)
 
 ## good jobs for it
 

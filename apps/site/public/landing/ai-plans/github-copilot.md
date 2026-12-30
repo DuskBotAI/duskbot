@@ -83,7 +83,7 @@ including flex, pro+ gives you about a fifth more credits per dollar than pro. m
 
 on an individual plan, open [github billing](https://github.com/settings/billing) and select **AI usage**. the [breakdown by model](https://docs.github.com/en/copilot/how-tos/manage-and-track-spending/monitor-ai-usage) shows where your credits went. look under additional usage for spending beyond your plan.
 
-see also: [claude code student discount](https://dusk.bot/guides/claude-code-student-discount), [free ai for coding](https://dusk.bot/guides/best-free-ai-for-coding)
+see also: [claude code student discount](https://dusk.bot/guides/claude-code-student-discount), [free ai for coding](https://dusk.bot/guides/best-free-ai-for-coding), [github status](https://dusk.bot/status/github)
 
 ## what happens when i run out of copilot credits?
 

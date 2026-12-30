@@ -101,6 +101,8 @@ on the first monday of each month at 10 am, read the linked notion onboarding pa
 
 first monday of the month at 10:00 · a private review in chat
 
+see also: [is notion down right now?](https://dusk.bot/status/notion)
+
 ## what it asks you first
 
 **to review notion page edits, choose Ask for approval in dusk bot.** on **Full access**, a bot with edit permission can change the page without asking. a notion comment counts as a send. [4]

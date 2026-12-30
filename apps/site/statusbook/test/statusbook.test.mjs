@@ -428,3 +428,10 @@ test('an outage of july that is written down today keeps its hours, also with a 
   const up = (status, t, made = '2026-12-29T05:00:00Z') => ({ status, body: LONG, display_at: t, created_at: made }), x = { id: 'n', name: 'Last summer', impact: 'major', status: 'resolved', created_at: '2026-12-29T05:00:00Z', resolved_at: '2026-07-14T12:00:00Z', incident_updates: [up('postmortem', '2026-12-29T05:01:00Z'), up('resolved', '2026-07-14T12:00:00Z'), up('identified', '2026-07-14T10:00:00Z'), up('investigating', '2026-07-14T09:00:00Z')] }, i = oneNotice(JSON.stringify(x), 'x.test');
   assert.deepEqual([i.at, i.end], [Date.parse('2026-07-14T09:00:00Z'), Date.parse('2026-07-14T12:00:00Z')]); assert.deepEqual(begun(i), i);
 });
+
+test('the neighbours of a page that is out are the other pages that are out, in a ring, so each of them is linked', async () => {
+  const ids = Array.from({ length: 30 }, (_, i) => `s${String(i).padStart(2, '0')}`), reg = { sources: { acme: REG.sources.acme }, services: ids.map((id, i) => ({ id, name: id, src: 'acme', cat: 'work', site: `${id}.test`, url: 'https://status.acme.test', vol: 1000 - i })) }, open = new Set(ids.filter((_, i) => i % 3 === 2).map((id) => `/status/${id}`));
+  const f = createFamily({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'statusbook-')), registry: reg, now: () => NOW, log: quiet, state: (p) => (open.has(p) ? 'released' : 'stock'), fetch: net(good()) }); await f.start({ poll: false }); await f.book.check('acme', { list: true });
+  const inbound = new Map([...open].map((p) => [p, 0])); for (const p of open) { const near = /<section class="wrap sb-near"[\s\S]*?<\/section>/.exec(f.render(p).body)[0], links = [...near.matchAll(/href="(\/status\/s\d\d)"/g)].map((m) => m[1]); assert.equal(new Set(links).size, 6); for (const l of links) { assert.ok(open.has(l), `${p} leads to ${l}`); inbound.set(l, inbound.get(l) + 1); } }
+  assert.ok(Math.min(...inbound.values()) >= 3, JSON.stringify([...inbound]));
+});

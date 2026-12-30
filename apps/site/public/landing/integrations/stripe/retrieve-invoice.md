@@ -55,7 +55,7 @@ rosewater print asks about its november bill
 ready to use when you write the customer reply.
 ```
 
-see also: [stripe](https://dusk.bot/integrations/stripe), [invoice follow-up](https://dusk.bot/use-cases/invoice-follow-up)
+see also: [stripe](https://dusk.bot/integrations/stripe), [invoice follow-up](https://dusk.bot/use-cases/invoice-follow-up), [stripe status](https://dusk.bot/status/stripe)
 
 ## set it up
 

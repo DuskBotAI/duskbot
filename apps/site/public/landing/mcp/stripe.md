@@ -124,6 +124,8 @@ expect `livemode` to be `false`. [14] in the same sandbox, paste the returned `i
 
 empty sandbox? look for a successful `stripe_api_read` in **MCP tool calls**. [7]
 
+see also: [stripe status](https://dusk.bot/status/stripe)
+
 ## why can a refund need two approvals?
 
 your app approves a tool call. stripe separately asks you to confirm the refund. the same `stripe_api_write` tool can finalize invoices without that second prompt. [1]

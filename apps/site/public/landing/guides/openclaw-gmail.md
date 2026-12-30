@@ -57,6 +57,8 @@ openclaw config validate
 openclaw sandbox explain --agent mail_reader
 ```
 
+see also: [gmail outages, day by day](https://dusk.bot/status/gmail)
+
 ## how do i connect my personal gmail account directly?
 
 authorize `gog` for gmail alone on the machine running openclaw. google accepts `gmail.readonly` for searches and mailbox watches. [6] [7]

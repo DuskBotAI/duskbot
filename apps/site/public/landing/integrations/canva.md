@@ -86,6 +86,8 @@ a new bot starts on **Full access**, where comments can go out without asking, u
 
 asset renames, moves and upload jobs do not automatically ask. keep an inventory bot on inspection actions; tell a writer to ask before making those changes. preparing an export leaves commenting, sharing and publishing as separate jobs.
 
+see also: [canva outages, day by day](https://dusk.bot/status/canva)
+
 ## what it cannot do
 
 - **edit any canvas element you point at.** this action list covers designs, jobs, assets, folders and comments. it has no general action for rewriting individual elements.

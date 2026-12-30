@@ -28,7 +28,7 @@ we picked from what each maker publishes and did not run the tools side by side.
 | claude code channels [15] [16] [33] | takes coding requests while your session is open | you pay for pro ($20 monthly or $200 yearly) or api usage | anyone on the sender allowlist can approve tool use |
 | dusk bot [18] [19] [20] [21] | answers you and people you allow by name | desktop models included. your ai provider bills you for paid usage | the desktop bot stops when your computer sleeps |
 
-see also: [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent)
+see also: [openclaw vs hermes agent](https://dusk.bot/vs/openclaw-vs-hermes-agent), [when discord last had trouble](https://dusk.bot/status/discord)
 
 ## should i use my personal ai agent in a public server?
 

@@ -55,7 +55,7 @@ example: a later start would leave time to get home after a night shift.
 - **a renamed question changes the meaning.** inspect the current form field and reset the question you want before comparing days.
 - **a blank looks like a refusal.** if only weekend visitors saw the question, weekday visitors had no chance to answer it. read the form logic before interpreting blanks.
 
-see also: [typeform](https://dusk.bot/integrations/typeform), [client onboarding](https://dusk.bot/use-cases/client-onboarding)
+see also: [typeform](https://dusk.bot/integrations/typeform), [client onboarding](https://dusk.bot/use-cases/client-onboarding), [when typeform last had trouble](https://dusk.bot/status/typeform)
 
 ## use a count you can explain
 

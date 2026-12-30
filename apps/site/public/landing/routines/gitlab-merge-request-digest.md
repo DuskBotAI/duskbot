@@ -32,7 +32,7 @@ weekdays at 11 am, looking at the current state of one target branch
 
 gitlab read access for project merge requests, commits, pipelines and discussions [3]. swap in your project path and target branch.
 
-see also: [gitlab](https://dusk.bot/integrations/gitlab), [github review reminder](https://dusk.bot/routines/github-pr-review-reminder)
+see also: [gitlab](https://dusk.bot/integrations/gitlab), [github review reminder](https://dusk.bot/routines/github-pr-review-reminder), [gitlab outages, day by day](https://dusk.bot/status/gitlab)
 
 ## what comes back
 

@@ -188,6 +188,9 @@ pub struct Message {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Check {
     pub items: Vec<CheckItem>,
+    /// It read everything it changed again after the last change.
+    #[serde(default)]
+    pub looked: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

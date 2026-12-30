@@ -67,6 +67,8 @@ export type CheckResult = "passed" | "failed" | "cant_check";
 
 /** How a bot checked the work behind a message; no items when it changed something and reported no check. */
 export interface Check {
+  /** It read everything it changed again after the last change. */
+  looked: boolean;
   items: { what: string; result: CheckResult; proof: string }[];
 }
 

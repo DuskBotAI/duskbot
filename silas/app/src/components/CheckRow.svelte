@@ -13,7 +13,7 @@
   const things = (n: number) => `${n} ${n === 1 ? "thing" : "things"}`;
   const tone = $derived(count("failed") ? "bad" : total && count("passed") === total ? "good" : "unsure");
   const label = $derived.by(() => {
-    if (!total) return "Not checked";
+    if (!total) return check.looked ? "Looked at the result" : "Not checked";
     if (count("failed")) return `${count("failed")} of ${total} checks failed`;
     if (!count("passed")) return "Couldn’t be checked";
     return tone === "good" ? `Checked ${things(total)}` : `Checked ${count("passed")} of ${things(total)}`;
@@ -37,7 +37,7 @@
         {/each}
       </ul>
     {:else}
-      <p class="note">The bot changed something and didn’t say how it checked it. Have a look yourself, or ask it to check.</p>
+      <p class="note">{check.looked ? "The bot read the result again but didn’t list what it checked." : "The bot changed something and didn’t look at the result. Have a look yourself, or ask it to check."}</p>
     {/if}
   {/if}
 </div>

@@ -15,7 +15,7 @@ const WHAT_BYTES: usize = 200;
 const PROOF_BYTES: usize = 400;
 
 pub(super) const INSTRUCTIONS: &str = "Check your work before you call it done. Whenever you change something for the person (a file, document, page, sheet, \
-email, calendar, website or app): look at the result with a tool that reads it, compare it with what they asked for, fix what is wrong, then call report_check \
+email, calendar, website or app): look at the result with a tool that reads it, check that what they asked for changed and that nothing else did, fix what is wrong, then call report_check \
 with what you saw. A tool saying it worked is not proof. In your reply, say plainly what failed or what you could not check. Skip this when you changed nothing.";
 
 /// Handed to the model when it ends its turn with a change it never checked.
@@ -95,7 +95,7 @@ impl Work {
             );
         }
         let failed = items.iter().any(|item| item.result == CheckResult::Failed);
-        self.reported = Some(Check { items });
+        self.reported = Some(Check { looked: self.unseen.is_empty(), items });
         self.unreported = false;
         if failed {
             "Recorded. Something failed: fix it if you can, look again and report again. Otherwise tell the person plainly what is wrong.".into()
@@ -120,7 +120,8 @@ impl Work {
     }
 
     pub(super) fn finish(self) -> Option<Check> {
-        self.reported.or_else(|| self.unreported.then(Check::default))
+        let looked = self.unseen.is_empty();
+        self.reported.or_else(|| self.unreported.then(|| Check { items: Vec::new(), looked }))
     }
 }
 
@@ -187,6 +188,14 @@ mod tests {
         work.note(changes("pages"));
         assert!(work.needs_reminder());
         assert_eq!(work.finish(), Some(Check::default()));
+    }
+
+    #[test]
+    fn looking_without_a_report_is_kept_as_only_looking() {
+        let mut work = Work::default();
+        work.note(changes("pages"));
+        work.note(shows("pages"));
+        assert_eq!(work.finish(), Some(Check { items: Vec::new(), looked: true }));
     }
 
     #[test]

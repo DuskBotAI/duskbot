@@ -97,7 +97,7 @@ With \"page\" it replaces all of an existing page, so use page_edit for a small 
             json!({
                 "page": text("The page's id or title."),
                 "action": { "type": "string", "enum": ["add_rows", "replace_row", "remove_row", "replace_block", "insert_block", "remove_block", "rename"] },
-                "block": number("The block's number. For insert_block the new block goes before it; leave out to add at the end."),
+                "block": number("The block's number. Rows of a page's only table don't need it. For insert_block the new block goes before it; leave out to add at the end."),
                 "row": number("replace_row, remove_row: the row's number."),
                 "rows": { "type": "array", "items": { "type": "array", "items": { "type": "string" } }, "description": "add_rows: the new rows. replace_row: one row." },
                 "content": block_schema(),
@@ -123,19 +123,21 @@ fn json_arg(arguments: &Value, key: &str) -> Result<Value> {
     Ok(value.as_str().and_then(|text| serde_json::from_str(text).ok()).unwrap_or_else(|| value.clone()))
 }
 
-fn edit_from(arguments: &Value) -> Result<Edit> {
+/// `only_table` is the block that an edit of a table's rows means when it names none.
+fn edit_from(arguments: &Value, only_table: Option<usize>) -> Result<Edit> {
     let block = || number_arg(arguments, "block").context("Missing \"block\": the block's number from page_read.");
+    let table = || block().or_else(|error| only_table.ok_or(error));
     let row = || number_arg(arguments, "row").context("Missing \"row\": the row's number from page_read.");
     let content = || pages::parse_block(&json_arg(arguments, "content")?);
     let rows = || pages::parse_rows(&json_arg(arguments, "rows")?);
     Ok(match string_arg(arguments, "action").as_deref() {
-        Some("add_rows") => Edit::AddRows(block()?, rows()?),
+        Some("add_rows") => Edit::AddRows(table()?, rows()?),
         Some("replace_row") => {
             let mut rows = rows()?;
             ensure!(rows.len() == 1, "Give exactly one row in \"rows\".");
-            Edit::ReplaceRow(block()?, row()?, rows.remove(0))
+            Edit::ReplaceRow(table()?, row()?, rows.remove(0))
         }
-        Some("remove_row") => Edit::RemoveRow(block()?, row()?),
+        Some("remove_row") => Edit::RemoveRow(table()?, row()?),
         Some("replace_block") => Edit::ReplaceBlock(block()?, content()?),
         Some("insert_block") => Edit::InsertBlock(number_arg(arguments, "block"), content()?),
         Some("remove_block") => Edit::RemoveBlock(block()?),
@@ -261,6 +263,7 @@ fn run(store: &Store, bot_id: &str, call: &ToolCall) -> Result<(String, Option<(
         }
         ("page_edit", Some(wanted)) => {
             let found = find(store, bot_id, &wanted)?;
+            let mut change = String::new();
             let saved = if string_arg(arguments, "action").as_deref() == Some("rename") {
                 let title = string_arg(arguments, "title").context("Missing \"title\".")?;
                 store.page_change(&found.id, |t, _| {
@@ -268,13 +271,17 @@ fn run(store: &Store, bot_id: &str, call: &ToolCall) -> Result<(String, Option<(
                     Ok(())
                 })?
             } else {
-                let edit = edit_from(arguments)?;
+                let page = store.page_get(&found.id)?.context("This page no longer exists.")?;
+                let edit = edit_from(arguments, pages::only_table(&page.blocks))?;
                 if let Edit::ReplaceBlock(_, block) | Edit::InsertBlock(_, block) = &edit {
                     check_buttons(store, &found.bot_id, std::slice::from_ref(block))?;
                 }
-                store.page_change(&found.id, |_, blocks| pages::apply(blocks, edit))?
+                store.page_change(&found.id, |_, blocks| {
+                    change = pages::apply(blocks, edit)?;
+                    Ok(())
+                })?
             };
-            Ok((format!("Changed the page {:?}. It now has {} blocks.", saved.title, saved.blocks.len()), Some((saved, false))))
+            Ok((format!("Changed the page {:?}. {change}", saved.title).trim_end().to_owned(), Some((saved, false))))
         }
         ("page_edit", None) => bail!("Missing \"page\": the page's id or title."),
         (other, _) => bail!("There is no tool named {other}."),
@@ -361,6 +368,8 @@ mod tests {
         let (changed, created) = ask(&store, "jobby", "page_edit", edit).unwrap().1.unwrap();
         assert!(!created && changed.id == page.id && changed.bot_id == "atlas" && changed.can_undo);
         assert!(matches!(&changed.blocks[0], Block::Table { rows, .. } if rows[0][1] == "Unlikely"));
+        let edit = json!({ "page": "Job tracker", "action": "remove_row", "row": 9 });
+        assert!(ask(&store, "jobby", "page_edit", edit).unwrap_err().to_string().contains("no row 9"), "the only table needs no block number");
         assert!(ask(&store, "jobby", "page_read", json!({})).unwrap().0.contains("made by another bot"));
     }
 

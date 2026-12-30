@@ -796,7 +796,7 @@ mod tests {
                             }],
                             ..message("m1", "user", 10)
                         },
-                        Message { reply_to: Some(Quote { message_id: "m1".into(), bot_id: Some("b1".into()), author: "Scout".into(), text: "Hi".into() }), check: Some(Check { items: vec![CheckItem { what: "The row is there".into(), result: CheckResult::Passed, proof: "Row 14".into() }] }), ..message("m2", "assistant", 5) },
+                        Message { reply_to: Some(Quote { message_id: "m1".into(), bot_id: Some("b1".into()), author: "Scout".into(), text: "Hi".into() }), check: Some(Check { items: vec![CheckItem { what: "The row is there".into(), result: CheckResult::Passed, proof: "Row 14".into() }], looked: true }), ..message("m2", "assistant", 5) },
                     ],
                 },
                 Chat {

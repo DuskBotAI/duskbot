@@ -10,7 +10,7 @@ import { serverCheckPhase, type ServerUpdateCheck } from "@/lib/server-update";
 import { UpdateArt, UpdateNotes } from "@/components/WhatsNewDialog";
 import { api } from "@/state/store";
 import { apkBehind } from "../../../shared/release-notes";
-import { ExternalLink, Server, Smartphone } from "../../icons";
+import { ExternalLink, Loader2, Server, Smartphone } from "../../icons";
 import { haptic } from "../haptics";
 import { usePlatform, type MobilePlatform } from "../platform";
 import { storeUrl } from "../connection/phone-update";
@@ -106,7 +106,13 @@ export function WhatsNewPage({ onClose, notes, updatedTo }: { onClose: () => voi
   const version = releases?.[0]?.version;
   return (
     <Sheet open onClose={onClose} title={t("whatsNew.title")}>
-      <div data-whats-new="" data-whats-new-updated={updatedTo ? "" : undefined} className="pb-6">
+      <div data-whats-new="" data-whats-new-updated={updatedTo ? "" : undefined} aria-busy={!releases} className="pb-6">
+        {!releases && (
+          <p role="status" data-whats-new-loading="" className="mx-8 mb-2 flex min-h-11 items-center justify-center gap-2 text-[15px] text-ink-secondary">
+            <Loader2 aria-hidden size={16} className="shrink-0 animate-spin motion-reduce:animate-none" />
+            {t("loading.status")}
+          </p>
+        )}
         {releases && version && (
           <div className="mx-4">
             <UpdateArt updated={Boolean(updatedTo)} className="rounded-[16px]" />

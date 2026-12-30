@@ -138,6 +138,12 @@ const ROW_H = 46;
 const GAP = 10;
 const MARGIN = 12;
 const BAR_H = 52;
+const MENU_PAD = 6;
+/** a message up to this tall is shown whole; a longer one is cut, never to less than CUT_MIN while the screen allows */
+const WHOLE_MAX = 160;
+const CUT_MIN = 96;
+const PREVIEW_MIN = 48;
+const CUT_FADE = "linear-gradient(to top, transparent, #000 32px)";
 const SAFE_TOP = 54;
 const SAFE_BOTTOM = 34;
 
@@ -148,19 +154,22 @@ export interface ContextReaction {
   selected?: boolean;
 }
 
-type Layout = { top: number; left: number; height: number; menuTop: number; menuLeft: number; barTop: number; barLeft: number; barW: number; above: boolean; end: boolean };
+type Layout = { top: number; left: number; height: number; cut: boolean; menuH: number; menuTop: number; menuLeft: number; barTop: number; barLeft: number; barW: number; above: boolean; end: boolean };
 
 /** Where the held item, its reactions and its actions sit: the item where it was, the reactions over it and the actions
- * under it (or over it near the bottom). If they would run off screen the three move together, and an item taller than
- * the room left is shown cut to fit, top first. */
+ * under it (or over it near the bottom). If they would run off screen the three move together. When they do not all fit,
+ * the actions scroll, ending on half a row so it shows, and an oversized item is cut, top first. */
 export function placeContextMenu(anchor: { top: number; left: number; width: number; height: number }, rows: number, view: { width: number; height: number }, options: { reactions?: number; end?: boolean } = {}): Layout {
-  const menuH = rows * ROW_H + 12;
   const barW = options.reactions ? options.reactions * 44 + 12 : 0;
   const bar = options.reactions ? BAR_H + 8 : 0;
   const floor = view.height - SAFE_BOTTOM - MARGIN;
   const ceiling = SAFE_TOP + MARGIN;
-  const room = floor - ceiling - bar - GAP - menuH;
-  const height = Math.max(48, Math.min(anchor.height, room));
+  const space = floor - ceiling - bar - GAP;
+  const allRows = rows * ROW_H + MENU_PAD * 2;
+  const forMenu = space - (anchor.height <= WHOLE_MAX ? anchor.height : CUT_MIN);
+  const wholeRows = Math.max(1, Math.floor((forMenu - MENU_PAD) / ROW_H - 0.5));
+  const menuH = allRows <= forMenu ? allRows : Math.min(allRows, MENU_PAD + (wholeRows + 0.5) * ROW_H);
+  const height = Math.min(anchor.height, Math.max(PREVIEW_MIN, space - menuH));
   let top = anchor.top;
   let above = false;
   if (top + height + GAP + menuH > floor) {
@@ -173,7 +182,7 @@ export function placeContextMenu(anchor: { top: number; left: number; width: num
   const clampX = (x: number, w: number) => Math.min(Math.max(MARGIN, x), view.width - w - MARGIN);
   const menuLeft = clampX(end ? anchor.left + anchor.width - MENU_W : anchor.left + (anchor.width > MENU_W * 1.4 ? 16 : 0), MENU_W);
   const barLeft = clampX(end ? anchor.left + anchor.width - barW : anchor.left, barW);
-  return { top, left: anchor.left, height, menuTop: above ? top - GAP - menuH : top + height + GAP, menuLeft, barTop: top - bar, barLeft, barW, above, end };
+  return { top, left: anchor.left, height, cut: height < anchor.height, menuH, menuTop: above ? top - GAP - menuH : top + height + GAP, menuLeft, barTop: top - bar, barLeft, barW, above, end };
 }
 
 /** iOS's context menu, in the phone's feel: the page dims and blurs, the held item lifts out of it on a soft spring,
@@ -253,13 +262,13 @@ export function ContextMenu({ open, anchor, preview, actions, label, onClose, re
             exit={{ scale: 1, y: 0, transition: reduced ? { duration: 0 } : feel.soft }}
             transition={reduced ? { duration: 0 } : feel.lift.spring}
           >
-            <motion.div
+            {!layout.cut && <motion.div
               className="absolute inset-0 shadow-[0_14px_40px_-10px_rgb(10_10_12/0.30)]"
               style={{ borderRadius: radius }}
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: feel.exit.fade } }}
               transition={{ duration: feel.enter.fade }}
-            />
-            <div className={cn("relative size-full overflow-hidden bg-app", previewClassName)} style={{ borderRadius: radius }}>{preview}</div>
+            />}
+            <div data-held-cut={layout.cut ? "" : undefined} className={cn("relative size-full overflow-hidden bg-app", previewClassName)} style={{ borderRadius: radius, ...(layout.cut ? { maskImage: CUT_FADE, WebkitMaskImage: CUT_FADE } : {}) }}>{preview}</div>
           </motion.div>
           {reactions && reactions.length > 0 && (
             <motion.div
@@ -293,14 +302,14 @@ export function ContextMenu({ open, anchor, preview, actions, label, onClose, re
             ref={menuRef}
             role="menu"
             aria-label={label}
-            className="mobile-glass absolute overflow-hidden rounded-[16px] bg-menu py-1.5 shadow-[0_12px_40px_-8px_rgb(10_10_12/0.30)]"
+            className="mobile-glass absolute overflow-hidden rounded-[16px] bg-menu shadow-[0_12px_40px_-8px_rgb(10_10_12/0.30)]"
             style={{ left: layout.menuLeft, top: layout.menuTop, width: MENU_W, transformOrigin: `${layout.end ? "right" : "left"} ${layout.above ? "bottom" : "top"}` }}
             initial={{ opacity: 0, scale: reduced ? 1 : 0.9, y: reduced ? 0 : layout.above ? 6 : -6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: reduced ? 1 : feel.exit.scale, transition: fadeOut }}
             transition={{ ...feel.surface, opacity: { duration: feel.enter.fade } }}
           >
-            <motion.div initial="off" animate="on" variants={{ on: { transition: { staggerChildren: feel.stagger, delayChildren: 0.04 } } }}>
+            <motion.div className="overflow-y-auto overscroll-contain py-1.5" style={{ maxHeight: layout.menuH }} initial="off" animate="on" variants={{ on: { transition: { staggerChildren: feel.stagger, delayChildren: 0.04 } } }}>
               {actions.map((action) => (
                 <motion.button
                   key={action.key}

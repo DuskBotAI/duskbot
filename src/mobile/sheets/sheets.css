@@ -29,6 +29,8 @@
 
 /* tabs read as tabs at phone size: 15px at a medium weight, the unselected ones a darker grey */
 .dusk-mobile .mobile-panel-sheet [data-panel-tabs] [role="tab"] { min-height: 40px; font-size: 15px; font-weight: 500; }
+/* room for the whole word at larger text sizes on a 375 wide screen */
+html[data-mobile-glass] .dusk-mobile .mobile-panel-sheet [data-panel-tabs] [role="tab"] { padding-inline: 6px; }
 .dusk-mobile .mobile-panel-sheet [data-panel-tabs] [role="tab"][aria-selected="false"] { color: color-mix(in srgb, var(--color-ink) 62%, transparent); }
 
 /* a row's title and hint at the settings rows' sizes, so a routine reads like the model row under it */
@@ -402,7 +404,7 @@ html[data-mobile-glass] .dusk-mobile [data-settings-look="simple"] [data-setting
   line-height: 18px;
   font-weight: 600;
   letter-spacing: -0.006em;
-  color: color-mix(in srgb, var(--color-ink) 56%, transparent);
+  color: color-mix(in srgb, var(--color-ink) 64%, transparent);
 }
 html[data-mobile-glass] .dusk-mobile [data-phone-bot-page] [data-settings-heading] {
   white-space: normal;
@@ -447,7 +449,7 @@ html[data-mobile-glass] .dusk-mobile section:has(> [data-settings-card]) > h2:no
   line-height: 18px;
   font-weight: 600;
   letter-spacing: -0.006em;
-  color: color-mix(in srgb, var(--color-ink) 56%, transparent);
+  color: color-mix(in srgb, var(--color-ink) 64%, transparent);
 }
 html[data-mobile-glass] .dusk-mobile [data-settings-card] {
   gap: 0;
@@ -457,6 +459,12 @@ html[data-mobile-glass] .dusk-mobile [data-settings-card] {
   overflow: hidden;
   isolation: isolate;
 }
+/* the appearance choices share the row's width, so a 360 wide screen does not cut the last one */
+html[data-mobile-glass] .dusk-mobile [data-settings-card] > [role="group"] > [data-segmented] {
+  min-width: 0;
+  grid-auto-columns: minmax(0, 1fr);
+}
+html[data-mobile-glass] .dusk-mobile [data-settings-card] > [role="group"] > [data-segmented] > button { padding-inline: 6px; }
 html[data-mobile-glass] .dusk-mobile [data-settings-card] > :not(ul, [role="status"]),
 html[data-mobile-glass] .dusk-mobile [data-settings-card] > ul > *,
 html[data-mobile-glass] .dusk-mobile [data-settings-card] > [role="status"] > * {

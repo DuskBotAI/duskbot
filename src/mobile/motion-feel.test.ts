@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
 import { feel, springEasing, springKeyframes, springPath } from "./motion";
 import { finishesBack } from "./NavStack";
-import { placeContextMenu } from "./ContextMenu";
+import { ContextMenu, placeContextMenu } from "./ContextMenu";
 import { cardRowTarget, installPress, pressScale, pressTarget } from "./press";
 
 const view = { width: 393, height: 852 };
@@ -75,6 +77,65 @@ describe("placeContextMenu", () => {
     expect(at.height).toBeLessThan(900);
     expect(at.menuLeft + 250).toBeLessThanOrEqual(view.width - 12);
     expect(at.barLeft + at.barW).toBeLessThanOrEqual(120 + 260);
+    expect(at.cut).toBe(true);
+    expect(at.menuH).toBe(6 * 46 + 12);
+  });
+
+  it("backs a one-line message at its own height, with no edge under it", () => {
+    const at = placeContextMenu({ top: 300, left: 200, width: 150, height: 41 }, 6, view, { reactions: 6, end: true });
+    expect(at.height).toBe(41);
+    expect(at.cut).toBe(false);
+    expect(at.menuTop).toBe(at.top + 41 + 10);
+  });
+
+  it.each([62, 84, 150])("shows a %ipx message whole on a 360 x 640 screen, its actions scrolling in what is left", (height) => {
+    const small = { width: 360, height: 640 };
+    const at = placeContextMenu({ top: 300, left: 16, width: 280, height }, 9, small, { reactions: 6 });
+    expect(at.height).toBe(height);
+    expect(at.cut).toBe(false);
+    expect(at.menuH).toBeLessThan(9 * 46 + 12);
+    expect(((at.menuH - 6) / 46) % 1).toBeCloseTo(0.5);
+    expect(at.barTop).toBeGreaterThanOrEqual(54);
+    expect(at.menuTop + at.menuH).toBeLessThanOrEqual(small.height - 34);
+  });
+
+  it("cuts an oversized message on a small screen and still keeps every part on it", () => {
+    for (const height of [360, 568, 640]) {
+      const at = placeContextMenu({ top: 80, left: 16, width: 280, height: 900 }, 9, { width: 360, height }, { reactions: 6 });
+      expect(at.cut).toBe(true);
+      expect(at.height).toBeGreaterThanOrEqual(48);
+      expect(at.menuH).toBeGreaterThan(46);
+      expect(at.menuTop + at.menuH).toBeLessThanOrEqual(height - 34);
+    }
+  });
+});
+
+describe("a held message's menu on a small screen", () => {
+  const actions = Array.from({ length: 9 }, (_, i) => ({ key: `a${i}`, label: `Action ${i}`, onSelect: vi.fn() }));
+  const open = (height: number) => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal("innerWidth", 360);
+    vi.stubGlobal("innerHeight", 640);
+    const host = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(host);
+    act(() => root.render(createElement(ContextMenu, { open: true, anchor: new DOMRect(16, 300, 280, height), preview: "hi", actions, label: "Message actions", onClose: () => {} })));
+    return () => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(); };
+  };
+
+  it("scrolls its actions, all of them there, and leaves a whole message unfaded", () => {
+    const close = open(120);
+    const list = document.querySelector<HTMLElement>("[role=menu] > div")!;
+    expect(list.className).toContain("overflow-y-auto");
+    expect(Number.parseFloat(list.style.maxHeight)).toBeLessThan(9 * 46 + 12);
+    expect(document.querySelectorAll("[role=menuitem]")).toHaveLength(9);
+    expect(document.querySelector("[data-held-cut]")).toBeNull();
+    close();
+  });
+
+  it("fades the cut edge of a message too long to show", () => {
+    const close = open(900);
+    expect(document.querySelector("[data-held-cut]")).not.toBeNull();
+    close();
   });
 });
 

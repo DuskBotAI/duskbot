@@ -123,9 +123,45 @@ function sameWord(term: string, word: string): boolean {
   return term.length >= 4 && term.length === word.length && word.startsWith(term.slice(0, -1));
 }
 
-function wordHits(terms: readonly string[], fact: FactRow): number {
+/** Folded words and punctuation runs, so a phrase never spans a comma or full stop. */
+function phraseWords(text: string): string[] {
+  return (foldWord(text).match(/[\p{L}\p{N}]+|[^\s\p{L}\p{N}]+/gu) ?? []).filter((word) => !/^(?:a|an|the)$/.test(word));
+}
+
+const ARTICLE = "(?:an?|the) ";
+
+/** For each role word in the query, how a fact may say the same role: "managed the inventory" and "inventory manager".
+ * "project manager handles" is skipped, as the role may only describe the next topic, and so is any query with a number. */
+function rolePhrases(query: string, said: readonly string[]): Map<string, RegExp[]> {
+  const phrases = new Map<string, RegExp[]>();
+  if (said.some((term) => /\d/.test(term))) return phrases;
+  const words = phraseWords(query);
+  const topics = new Set(said.map(foldWord));
+  for (const [i, word] of words.entries()) {
+    const base = /^([a-z]{5,}e)(?:r|d|ment)$/.exec(word)?.[1];
+    const verb = word.endsWith("ed");
+    const topic = words[verb ? i + 1 : i - 1];
+    const next = words[verb ? i + 2 : i + 1];
+    if (!base || !topic || !topics.has(word) || !topics.has(topic) || !/^[a-z]{4,}$/.test(topic) || (next && topics.has(next) && !/^(?:before|after|until|while)$/.test(next))) continue;
+    const roles = verb ? `${base}(?:r|ment)` : `${base}r`;
+    phrases.set(word, [...(phrases.get(word) ?? []), new RegExp(`^(?:${ARTICLE})?${topic} ${roles}$|^${base}d (?:${ARTICLE})?${topic}$`)]);
+  }
+  return phrases;
+}
+
+/** One short subject and the two words that end the fact, so no other name, place or date can qualify them. */
+const CLOSING_PHRASE = new RegExp(`^\\p{L}+(?: (?!${ARTICLE})\\p{Ll}+){0,2} ((?:${ARTICLE})?(?!${ARTICLE})\\p{L}+ (?:${ARTICLE})?\\p{L}+)\\.?$`, "u");
+
+function closingPhrase(text: string): string {
+  return foldWord(CLOSING_PHRASE.exec(text.normalize("NFC").trim().replace(/\s+/g, " "))?.[1] ?? "");
+}
+
+function wordHits(terms: readonly string[], fact: FactRow, phrases: ReadonlyMap<string, RegExp[]>): number {
   const words = foldWord(`${fact.text} ${fact.keys}`).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  return terms.map(foldWord).filter((term) => words.some((word) => sameWord(term, word))).length;
+  const closing = phrases.size ? closingPhrase(fact.text) : "";
+  return terms.map(foldWord).filter((term) =>
+    words.some((word) => sameWord(term, word)) || phrases.get(term)?.some((phrase) => phrase.test(closing)),
+  ).length;
 }
 
 /** The message names the fact's topic (its file name, title or an alias): a topic match counts on its own, as one word. */
@@ -190,12 +226,19 @@ export async function recallFacts(input: FactRecallInput): Promise<{ facts: Reca
   const said = asked.filter((term) => !TIME_WORDS.has(term));
   const terms = expandTerms(asked);
   const content = terms.filter((term) => !TIME_WORDS.has(term));
+  const phrases = rolePhrases(input.query, said);
   const need = said.length >= 5 ? 2 : 1;
   const lists: string[][] = [];
 
   const match = ftsMatch(terms);
-  const lexical = match ? searchFactText(owners, match, statuses, CANDIDATES).filter((id) => byId.has(id) && (wordHits(content.length ? content : terms, byId.get(id)!) >= need || keyHit(content, byId.get(id)!))) : [];
-  lists.push(lexical);
+  const lexical = new Map<string, number>();
+  if (match) for (const id of searchFactText(owners, match, statuses, CANDIDATES)) {
+    const fact = byId.get(id);
+    if (!fact) continue;
+    const hits = wordHits(content.length ? content : terms, fact, phrases);
+    if (hits >= need || keyHit(content, fact)) lexical.set(id, content.length ? hits : 0);
+  }
+  lists.push([...lexical.keys()]);
 
   const similarity = new Map<string, number>();
   if (embedderReady()) {
@@ -224,7 +267,6 @@ export async function recallFacts(input: FactRecallInput): Promise<{ facts: Reca
   const fused = new Map<string, number>();
   for (const list of lists) list.forEach((id, rank) => fused.set(id, (fused.get(id) ?? 0) + 1 / (RRF_K + rank + 1)));
 
-  const lexicalSet = new Set(lexical);
   const entitySet = new Set(entity);
   const timeOnly = Boolean(time.range) && said.length <= 2;
   // "which restaurants have I liked", "how many trips": a list wants every fact that fits, not only the closest
@@ -238,10 +280,11 @@ export async function recallFacts(input: FactRecallInput): Promise<{ facts: Reca
     const fact = byId.get(id)!;
     if (looksLikeInstruction(fact.text)) continue;
     const sim = similarity.get(id) ?? 0;
-    const relevant = (input.wide && (sim >= SIMILAR_WITH_WORDS || lexicalSet.has(id) || entitySet.has(id))) || sim >= similar
-      || (lexicalSet.has(id) && (sim >= SIMILAR_WITH_WORDS || (!similarity.size && (wordHits(content, fact) >= need || keyHit(content, fact))) || wordHits(content, fact) >= Math.min(2, said.length)))
-      || (entitySet.has(id) && (sim >= SIMILAR_WITH_WORDS || !similarity.size || lexicalSet.has(id)))
-      || (inWindow.has(id) && (timeOnly || lexicalSet.has(id) || sim >= SIMILAR_WITH_WORDS));
+    const hits = lexical.get(id);
+    const relevant = (input.wide && (sim >= SIMILAR_WITH_WORDS || hits !== undefined || entitySet.has(id))) || sim >= similar
+      || (hits !== undefined && (sim >= SIMILAR_WITH_WORDS || (!similarity.size && (hits >= need || keyHit(content, fact))) || hits >= Math.min(2, said.length)))
+      || (entitySet.has(id) && (sim >= SIMILAR_WITH_WORDS || !similarity.size || hits !== undefined))
+      || (inWindow.has(id) && (timeOnly || hits !== undefined || sim >= SIMILAR_WITH_WORDS));
     if (!relevant) continue;
     if (fact.status === "active" && loaded.has(fact.ident)) {
       current.push(fact);

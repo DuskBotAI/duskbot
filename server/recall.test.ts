@@ -2,7 +2,7 @@ import { rmSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DATA_DIR } from "./config.ts";
-import { annotateFact, factsOf, syncWorkspaceFacts } from "./memory-facts.ts";
+import { annotateFact, factsOf, searchFactText, syncWorkspaceFacts } from "./memory-facts.ts";
 import { closeMessageDb, insertMessage, recallMatchTerm, recallTerms } from "./message-db.ts";
 import { buildRecall, enoughMatches, otherRoomsHidden, RECALL_CLOSE, RECALL_NONE, RECALL_OPEN, recallQuery, renderRecall } from "./recall.ts";
 import { appendMemoryLog, loadMemory, searchMemoryFiles, writeMemoryFile, writeMemoryTopic, WORKSPACES_DIR } from "./workspace.ts";
@@ -120,6 +120,32 @@ describe("recall from memory files", () => {
       ["should both cats see another vet before winter travel", "The travel catering menu is vegetarian"],
       ["should both cars get new tyres before winter travel", "The travel card is in the drawer"],
       ["compare hotel prices for the 2026 summer offsite", "The hotel invoice from 2025 is paid"],
+      ["who managed the hotel during the 2026 summer planning offsite", "The hotel manager left in 2025"],
+      ["who is my manager", "Mina managed to catch the train"],
+      ["who is my manager", "Time management is a priority"],
+      ["which role covers inventory during the annual warehouse audit", "Mina managed inventory"],
+      ["what makes Hardy nervous", "The plant is valued for hardiness"],
+      ["what makes hardy nervous", "The plant is valued for hardiness"],
+      ["compare electricity prices", "Theo plays an electric guitar"],
+      ["is my electricity bill due", "Theo rides an electric scooter"],
+      ["book a table for happy hour", "The happiness survey closes Friday"],
+      ["are you ready", "The readiness review is on Thursday"],
+      ["will it be busy", "The business closes at nine"],
+      ["is my address public", "The publicity campaign starts in May"],
+      ["who was the inventory manager at northwind during the annual warehouse audit", "Mina managed the inventory at Contoso"],
+      ["who managed inventory at northwind before the annual warehouse audit", "Theo is the inventory manager at Contoso"],
+      ["who managed inventory at northwind before the annual warehouse audit", "At Contoso Theo was the inventory manager"],
+      ["who managed the hotel last year during the summer planning offsite budget review", "Theo was the hotel manager in 2019"],
+      ["who managed the hotel last year during the summer planning offsite budget review", "In 2019 Theo was the hotel manager"],
+      ["who managed the hotel in march for the planning offsite budget review", "Theo was the hotel manager in June"],
+      ["who managed the hotel during the 2026 summer planning offsite", "Theo was the hotel manager"],
+      ["who managed the hotel budget for the summer planning offsite", "Theo was the hotel manager"],
+      ["which project manager handles the northwind website redesign launch", "The project management tool is Linear"],
+      ["which project manager handles the northwind website redesign launch", "Linear is for project management"],
+      ["which project management tool suits the northwind website redesign", "Theo is the project manager"],
+      ["who is the office manager for the berlin relocation planning committee", "The managed office in Lisbon costs 900 a month"],
+      ["who is the office manager for the berlin relocation planning committee", "This is a managed office"],
+      ["which phone charger should i pack for the lisbon conference trip", "Theo charged phone calls to the company"],
     ])("does not recall an unrelated word: %s / %s", async (message, note) => {
       writeMemoryTopic(BOT, "misc.md", `- ${note}\n`);
       expect(await recallText(message)).not.toContain(note);
@@ -144,6 +170,34 @@ describe("recall from memory files", () => {
       ["Hunde im Park", "Der Hund heißt Bruno"],
       ["купить корм для кошка", "Наша кошка любит рыбу"],
     ])("recalls the same word in another form: %s / %s", async (message, note) => {
+      writeMemoryTopic(BOT, "misc.md", `- ${note}\n`);
+      expect(await recallText(message)).toContain(note);
+    });
+
+    it.each([
+      ["managed", "who managed inventory before the annual warehouse audit", "Mina was the inventory manager", "The inventory file goes to the sales manager"],
+      ["manager", "who was the inventory manager during the annual warehouse audit", "Mina managed the inventory", "Joel managed to finish inventory early"],
+      ["management", "who took over inventory management during the annual warehouse audit", "Mina was the inventory manager", "The inventory file goes to the sales manager"],
+      ["managed", "who managed billing before the internal finance transfer", "Mina took over billing management", "Time management came up at the billing review"],
+      ["reported", "who reported traffic for the weekday morning broadcast", "Mina is the traffic reporter", "The traffic camera spotted a sports reporter"],
+      ["managed", "Who MANAGED INVENTORY before the annual warehouse audit", "Mina was the inventory MANAGER", "The inventory file goes to the sales MANAGER"],
+      ["managed", "who managed résumé before the annual warehouse audit", "Mina was the resume manager", "The resume file goes to the sales manager"],
+      ["manager", "who was the resume manager during the annual warehouse audit", "Mina managed the résumé", "Joel managed to finish the résumé early"],
+      ["manager", "is the inventory manager or billing manager joining the annual warehouse audit", "Mina managed the inventory", "Joel managed to finish inventory early"],
+    ])("selects the relevant note among Porter matches for %s: %s", async (term, message, note, other) => {
+      writeMemoryTopic(BOT, "misc.md", `- ${note}\n- ${other}\n`);
+      syncWorkspaceFacts(BOT);
+      expect(searchFactText([BOT], `"${term}"`, ["active"], 2)).toHaveLength(2);
+      const block = await recallText(message);
+      expect(block).toContain(note);
+      expect(block).not.toContain(other);
+    });
+
+    it.each([
+      ["who was the inventory manager at northwind during the annual warehouse audit", "Mina managed inventory"],
+      ["who was the inventory manager at northwind during the annual warehouse audit", "Mina managed the inventory at Northwind"],
+      ["who managed inventory at northwind before the annual warehouse audit", "Mina has been the inventory manager."],
+    ])("recalls a role said another way when nothing conflicts: %s / %s", async (message, note) => {
       writeMemoryTopic(BOT, "misc.md", `- ${note}\n`);
       expect(await recallText(message)).toContain(note);
     });

@@ -23,9 +23,12 @@ export function ended(all, done, today) {
 }
 
 // a page of these that is wrong on the live site after its deploy costs a deploy and a way back. once is enough: it is left out for four weeks and a person
-// hears of it. broken: { path: the day it failed }
+// hears of it. when anything else is wrong too, the home page or a sample, it is the site that is ill and not these pages: none rests, and all go again.
+// broken: { path: the day it failed }
 export const REST = 28;
 export const resting = (broken, today) => Object.fromEntries(Object.entries(broken || {}).filter(([, day]) => daysBetween(day, today) < REST));
 export function afterFailure({ waiting, wrong, broken, today }) {
-  const bad = waiting.filter((p) => wrong.includes(p)); return { bad, waiting: waiting.filter((p) => !bad.includes(p)), broken: { ...broken, ...Object.fromEntries(bad.map((p) => [p, today])) } };
+  const bad = wrong.every((p) => waiting.includes(p)) ? waiting.filter((p) => wrong.includes(p)) : []; return { bad, waiting: waiting.filter((p) => !bad.includes(p)), broken: { ...broken, ...Object.fromEntries(bad.map((p) => [p, today])) } };
 }
+// a page that was looked at after a good deploy is fine, whatever it was before
+export const afterSuccess = ({ checked, broken }) => Object.fromEntries(Object.entries(broken).filter(([p]) => !checked.includes(p)));

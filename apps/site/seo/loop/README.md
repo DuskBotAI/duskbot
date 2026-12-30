@@ -80,7 +80,7 @@ Pages print facts from `seo/facts/{agents,products,models,commands-coding,comman
 - More than 15% of a file within 7 days, or more than 5 facts (20% on a big page) from one source: those stay as they are, the rest goes
   on, and a person is called. A source the models fail on comes back after 1, 2, 4 and then every 7 days.
 
-A dry run and a rehearsal (`DUSK_SEO_LIVE_URL` is not the real site, or `DUSK_PAID=0`) never call a paid service: no Nimble, no AnyAPI, no plan prices.
+A dry run and a rehearsal (`SITE_URL` or `DUSK_SEO_LIVE_URL` is not https://dusk.bot, or `DUSK_PAID=0`) never call a paid service: no Nimble, no AnyAPI, no plan prices.
 
 `node seo/loop/run.mjs --dry-run --facts --most=100` looks and changes nothing. It may call the models for sources that changed.
 

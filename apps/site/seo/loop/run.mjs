@@ -21,7 +21,7 @@ import { nimbleClient } from './nimble.mjs';
 import { findOpenings } from './openings.mjs';
 import { buildPlan, gateSnapshot, isOurs } from './plan.mjs';
 import { pagesWith, refreshPrices, runJson } from './prices.mjs';
-import { afterFailure, ended, endings, resting, sameLoss } from './due.mjs';
+import { afterFailure, afterSuccess, ended, endings, resting, sameLoss } from './due.mjs';
 import { refresh as refreshDataPages } from '../jobs/data-pages.mjs';
 import { weeklyReport } from './report.mjs';
 import { asDeployed, buildAndCheck, checkRecord, draw, gitIn, fileOf, isLive, mergeMain, olderThanLive, putBack, readBuild, readLive, release, sample, settledAt, sh, Undo, waitLive } from './ship.mjs';
@@ -290,7 +290,7 @@ async function day(ctx) {
       baseline: () => waitLive(checks.filter((c) => !c.to && readBuild().pages.has(c.path)), settings.liveUrl) }).catch((err) => { const more = err.wrong && remember(err.wrong); if (more) err.message += `. ${more}`; throw err; });
     if (out.ok) {
       ledger = readLedger(); for (const e of ledger) if (!e.live_at) e.live_at = today; saveLedger(ledger);
-      state.write('undeployed.json', []); state.write('relinked.json', []);
+      state.write('undeployed.json', []); state.write('relinked.json', []); state.write('relinked-broken.json', afterSuccess({ checked: checks.map((c) => c.path), broken }));
       log(`live and checked: ${checks.length} pages`);
       if (settings.liveUrl === settings.siteUrl) try { await indexnow({ send: true, siteUrl: settings.siteUrl, log }); } catch (err) { log(`indexnow: ${err.message}`); }
       await putBack({ keep: ['seo/loop/ledger.json', 'seo/indexnow-sent.json'] }); await commit(`seo loop: ${today} is live`); await push(); await settledAt({ state, git, today, now: true });

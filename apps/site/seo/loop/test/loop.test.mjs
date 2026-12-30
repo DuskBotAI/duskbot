@@ -17,7 +17,7 @@ import { findOpenings } from '../openings.mjs';
 import { pagesWith, refreshPrices, runJson } from '../prices.mjs';
 import { apply, checkFacts, clearRight, dueSources, excerpt, hashOf, hasMoney, loadFacts, lostValues, mayBecome, namesFacts, readSource, saysOld, sourceMemory, stands, usedFacts } from '../truth.mjs';
 import { inStock, loopCohortId, markLive, readQueue, releasePace, toWrite } from '../stock.mjs';
-import { afterFailure, ended, endings, resting, sameLoss } from '../due.mjs';
+import { afterFailure, afterSuccess, ended, endings, resting, sameLoss } from '../due.mjs';
 import { loadSettings as settingsOf } from '../config.mjs';
 import { readerKey } from '../../plans/read.mjs';
 import { addLesson, dueLook, judge, reverts, untouched, windows } from '../judge.mjs';
@@ -711,13 +711,14 @@ test('words that end on a day are a reason to deploy once', () => {
   const two = ended(all, one.done, '2027-01-03'); assert.deepEqual(two.due, []); assert.deepEqual(ended(all, two.done, '2027-01-04').due.sort(), ['/ai-plans/e', '/guides/b']); assert.deepEqual(ended(all, ended(all, two.done, '2027-01-04').done, '2027-01-05').due, []);
 });
 test('a relinked page that is wrong on the live site costs one deploy and not one a day', () => {
-  const x = afterFailure({ waiting: ['/a', '/b'], wrong: ['/b', '/other'], broken: {}, today: '2027-01-05' }); assert.deepEqual(x, { bad: ['/b'], waiting: ['/a'], broken: { '/b': '2027-01-05' } });
-  assert.deepEqual(afterFailure({ waiting: ['/a'], wrong: ['the deploy script broke'], broken: x.broken, today: '2027-01-06' }).waiting, ['/a'], 'not its fault'); assert.deepEqual(resting(x.broken, '2027-01-20'), x.broken); assert.deepEqual(resting(x.broken, '2027-02-02'), {});
+  const x = afterFailure({ waiting: ['/a', '/b'], wrong: ['/b'], broken: {}, today: '2027-01-05' }); assert.deepEqual(x, { bad: ['/b'], waiting: ['/a'], broken: { '/b': '2027-01-05' } });
+  assert.deepEqual(afterFailure({ waiting: ['/a'], wrong: ['the deploy script broke'], broken: x.broken, today: '2027-01-06' }).waiting, ['/a'], 'not its fault'); for (const outside of ['/', '/pricing', 'the deploy script broke']) assert.deepEqual(afterFailure({ waiting: ['/a', '/b'], wrong: ['/a', '/b', outside], broken: { '/c': '2027-01-01' }, today: '2027-01-05' }), { bad: [], waiting: ['/a', '/b'], broken: { '/c': '2027-01-01' } }, `${outside} is wrong too, so it is the site`);
+  assert.deepEqual(afterSuccess({ checked: ['/', '/b'], broken: { '/b': '2027-01-05', '/c': '2027-01-05' } }), { '/c': '2027-01-05' }, 'looked at and fine'); assert.deepEqual(resting(x.broken, '2027-01-20'), x.broken); assert.deepEqual(resting(x.broken, '2027-02-02'), {});
 });
 test('a rehearsal and a dry run have no key for a paid service', () => {
   const dir = temp(), file = path.join(dir, 'named'); fs.mkdirSync(path.join(dir, '.config', 'nimble'), { recursive: true }); fs.writeFileSync(path.join(dir, '.config', 'nimble', 'key'), 'home\n'); fs.writeFileSync(file, 'named\n'); const key = (env) => readerKey({ HOME: dir, ...env });
   assert.equal(key({}), 'home'); assert.equal(key({ DUSK_NIMBLE_KEY_FILE: file }), 'named'); assert.equal(key({ DUSK_NIMBLE_KEY_FILE: path.join(dir, 'none') }), '', 'a named file that is not there is no key'); assert.equal(key({ NIMBLE_API_KEY: 'env', DUSK_NIMBLE_KEY_FILE: path.join(dir, 'none') }), ''); assert.equal(key({ NIMBLE_API_KEY: 'env' }), 'env'); assert.equal(key({ NIMBLE_API_KEY: 'env', DUSK_PAID: '0' }), '');
-  assert.equal(settingsOf({ HOME: dir }).paid, true); assert.equal(settingsOf({ HOME: dir, DUSK_PAID: '0' }).paid, false); assert.equal(settingsOf({ HOME: dir, DUSK_SEO_LIVE_URL: 'http://127.0.0.1:4000' }).paid, false); assert.equal(settingsOf({ HOME: dir, DUSK_SEO_LIVE_URL: 'https://dusk.bot/' }).paid, true);
+  assert.equal(settingsOf({ HOME: dir }).paid, true); assert.equal(settingsOf({ HOME: dir, DUSK_PAID: '0' }).paid, false); assert.equal(settingsOf({ HOME: dir, DUSK_SEO_LIVE_URL: 'http://127.0.0.1:4000' }).paid, false); assert.equal(settingsOf({ HOME: dir, DUSK_SEO_LIVE_URL: 'https://dusk.bot/' }).paid, true); for (const own of ['http://127.0.0.1:4000', 'http://localhost:4000', 'https://preview.dusk.bot']) { assert.equal(settingsOf({ HOME: dir, SITE_URL: own }).paid, false, own); assert.equal(settingsOf({ HOME: dir, SITE_URL: own, DUSK_SEO_LIVE_URL: own }).paid, false, own); assert.equal(settingsOf({ HOME: dir, SITE_URL: own, DUSK_SEO_LIVE_URL: 'https://dusk.bot' }).paid, false, own); }
   const out = execFileSync(process.execPath, [new URL('../../plans/refresh.mjs', import.meta.url).pathname, '--dry-run'], { encoding: 'utf8', env: { PATH: process.env.PATH, HOME: dir, DUSK_PAID: '0' } }); assert.match(out, /would read \d+ pages with nimble/);
 });
 

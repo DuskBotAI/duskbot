@@ -20,8 +20,9 @@ export function loadSettings(env = process.env) {
     state: env.DUSK_SEO_STATE || path.join(home, '.local', 'state', 'dusk-seo-loop'),
     siteUrl: (env.SITE_URL || 'https://dusk.bot').replace(/\/+$/, ''),
     liveUrl: (env.DUSK_SEO_LIVE_URL || env.SITE_URL || 'https://dusk.bot').replace(/\/+$/, ''),
-    // nimble and anyapi cost money. a rehearsal, against a live site that is not the real one, never calls them; run.mjs says the same for a dry run
-    paid: env.DUSK_PAID !== '0' && (env.DUSK_SEO_LIVE_URL || env.SITE_URL || 'https://dusk.bot').replace(/\/+$/, '') === (env.SITE_URL || 'https://dusk.bot').replace(/\/+$/, ''),
+    // nimble and anyapi cost money. a rehearsal never calls them: anything that is told of another site than the real one, whatever both addresses say of
+    // each other. run.mjs says the same for a dry run
+    paid: env.DUSK_PAID !== '0' && [env.SITE_URL, env.DUSK_SEO_LIVE_URL].every((u) => !u || u.replace(/\/+$/, '') === 'https://dusk.bot'),
     deploy: env.DUSK_SEO_DEPLOY || '',
     branch: env.DUSK_SEO_BRANCH || 'seo/auto',
     base: env.DUSK_SEO_BASE || 'main',

@@ -144,7 +144,7 @@ yes. google kept your existing notebooks accessible after the name change. [1] o
 - [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 - [**what are gemini's usage limits and when do they reset?** find your reset time before buying credits.](https://dusk.bot/ai-plans/gemini-limits)
 - [**what are google gemini gems and where did mine go?** find your gems and switch to skills.](https://dusk.bot/guides/gemini-gems)
-- [**how do gemini scheduled actions work?** 10 in chat, up to 50 in task mode.](https://dusk.bot/guides/gemini-scheduled-actions)
+- [**how do i set up gemini scheduled actions?** your morning brief can be an hour old.](https://dusk.bot/guides/gemini-scheduled-actions)
 - [**is perplexity free?** what you get before you pay for pro.](https://dusk.bot/guides/is-perplexity-free)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

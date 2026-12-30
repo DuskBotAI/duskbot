@@ -135,7 +135,7 @@ google's help page says [plus has a yearly option too](https://support.google.co
 
 ## read next
 
-- [**how do gemini scheduled actions work?** 10 in chat, up to 50 in task mode.](https://dusk.bot/guides/gemini-scheduled-actions)
+- [**how do i set up gemini scheduled actions?** your morning brief can be an hour old.](https://dusk.bot/guides/gemini-scheduled-actions)
 - [**what's the best ai subscription if you only buy one?** one plan can cover more than one job.](https://dusk.bot/ai-plans/best-ai-subscription)
 - [**how much does notebooklm cost?** which limit is worth paying for.](https://dusk.bot/guides/notebooklm-pricing)
 - [**what are the best notebooklm alternatives?** keep your files local and still get citations.](https://dusk.bot/alternatives/notebooklm)

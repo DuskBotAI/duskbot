@@ -42,7 +42,7 @@ most of the default tools in gems don't work with skills yet. that includes canv
 
 the conversion creates a skill in the gemini app only. [3] if you need those instructions inside gmail, rebuild the skill in workspace studio. [4]
 
-see also: [gemini pricing](https://dusk.bot/ai-plans/gemini), [gemini scheduled actions](https://dusk.bot/guides/gemini-scheduled-actions)
+see also: [gemini pricing](https://dusk.bot/ai-plans/gemini)
 
 ## how do i create a gem in gemini and use it on my phone?
 
@@ -119,6 +119,8 @@ already shared a gem? google carries its sharing permissions over to the new ski
 - **missing after someone shared it.** still have gems? open the shared gem and send a prompt to add it to **my gems**. [2] already switched? it's inactive under **customize → skills → all**. review and accept it there. [11]
 - **wrong skill in chat.** gemini can pick skills automatically. [12] deactivate overlapping skills for now. [12] make sure yours is active. the limit is 100 active skills. [4] repeat the question with `/parcel-reply`. [12]
 - **still promising friday.** open the gem in **my gems**, edit its instructions and click **submit**. [2] replace vague advice like `be accurate` with `if tracking gives no delivery date, say the delivery date is unknown`. [6] run the same preview again and compare the opening line. [2]
+
+see also: [gemini scheduled actions](https://dusk.bot/guides/gemini-scheduled-actions)
 
 ## questions
 

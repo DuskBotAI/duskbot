@@ -1,10 +1,10 @@
 {
   "path": "/guides/gemini-scheduled-actions",
   "type": "guide",
-  "title": "How to set up Gemini scheduled actions (limits of 10 and 50)",
+  "title": "Gemini scheduled actions on Android, iPhone and the web",
   "nav": "gemini scheduled actions",
-  "h1": "how do gemini scheduled actions work?",
-  "description": "Set up a recurring prompt in Gemini, fix missing alerts and see why an 8 am brief can miss a 7:45 email. The limit is 10 in chat and up to 50 in Task mode.",
+  "h1": "how do i set up gemini scheduled actions?",
+  "description": "Copy a prompt for your first Gemini schedule, fix missing alerts and see why an 8 am Gmail summary can miss a 7:45 email. Compare the limits of 10 and 50.",
   "keyword": "gemini scheduled actions",
   "keywords": [
     "gemini scheduled actions",
@@ -13,12 +13,12 @@
     "how to schedule in gemini",
     "gemini scheduled tasks not working"
   ],
-  "answer": "gemini chat allows up to 10 active schedules.[^1] the 50-schedule limit applies only to task mode on google ai pro and ultra.[^4] google is rolling out chat schedules to personal accounts. work and school accounts need a qualifying workspace edition. turn on gemini history and ask, “every friday at 4 pm, find free concerts in leeds this weekend.” gemini replies with a schedule summary.[^1]",
-  "updated": "2026-12-28",
+  "answer": "**gemini scheduled actions run a prompt daily, weekly or monthly and notify you when the answer is ready.** turn on **history** and ask in gemini chat, “every morning at 8 am, quiz me on five spanish verbs.”[^1] gemini replies with a schedule summary. find it under **scheduled** in the web sidebar or your phone’s menu.[^7][^8]",
+  "updated": "2026-12-30",
   "review": {
     "status": "approved",
-    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
-    "at": "2026-12-28"
+    "by": "the seo loop: written by codex, then checked claim by claim by a separate claude that did not see how it was written",
+    "at": "2026-12-30"
   },
   "tags": [
     "gemini",
@@ -30,6 +30,8 @@
   "related": [
     "/scheduled-ai-tasks",
     "/guides/chatgpt-scheduled-tasks",
+    "/use-cases/daily-briefing",
+    "/ai-plans/gemini-limits",
     "/guides/apps-that-use-your-ai-subscription"
   ],
   "art": {
@@ -39,101 +41,105 @@
     ],
     "bubble": "ready for your read"
   },
-  "og_line": "10 in chat, up to 50 in task mode.",
+  "og_line": "your morning brief can be an hour old.",
   "sections": [
     {
-      "h": "how do i schedule a weekly update in gemini chat?",
-      "md": "**ask gemini for the update in chat and say when to repeat it.**\n\n1. sign in at [gemini.google.com](https://gemini.google.com/). open **settings**, then **gemini history**. make sure history is on.[^5][^1]\n2. paste this into a regular chat and click **submit**.\n   ```\n   every friday at 4 pm, find up to three free concerts in leeds this weekend. include the venue, start time and booking link. flag any that need a ticket even though entry is free.\n   ```\n3. read the schedule summary in gemini's reply. to correct the time, click **more**, then **edit**. you can also edit the schedule in chat.[^1]\n\nfor an extra day to book, reply “send this on thursdays instead. keep the concerts to saturday and sunday.” gemini saves the change for future weeks.[^1]"
+      "h": "how do i schedule a weekly update in gemini?",
+      "md": "**start in a regular chat. tell gemini when to send the update and which days to cover.**[^1]\n\n1. sign in at [gemini.google.com](https://gemini.google.com/) or open the gemini app. on the web, choose **settings**, then **gemini history**.[^5] on android or iphone, open **menu**, tap your picture or initial, then **gemini history**.[^17][^18]\n2. make sure **history** is on. return to chat, paste the prompt below and choose **submit**.[^1]\n\n```\nevery friday at 4 pm, find up to three free concerts in leeds this saturday or sunday. include the venue, start time and booking link. flag any that need a ticket even though entry is free.\n```\n\nlook for the day and time in gemini’s schedule summary. if you want another day to book, reply “send this on thursdays instead. keep the concerts to saturday and sunday.” the change applies to future updates.[^1]\n\non a personal account, google saves chats to your account when history is on. the separate **chat content** setting controls training and defaults to on if you’re over 18. turn it off to exclude future chats from training, unless you send feedback.[^5][^19]"
     },
     {
-      "h": "why did my 8 am briefing miss a 7:45 email?",
-      "md": "**gemini prepares chat updates up to an hour before delivery.** if gemini reads your inbox at 7:20, a cancellation at 7:45 can miss the 8 am briefing.[^1]\n\nto cover mail through 8 am, schedule delivery for 9 am. give gemini a fixed time range so the cutoff stays the same each morning.\n\nfirst, connect the apps your prompt needs. here that's gmail. add google calendar if you want meetings too.[^1] on a personal account, open **customize** in the sidebar, then **connectors**. find the app and click **add**.[^6]\n\n```\nevery day at 9 am, review my gmail from 8 am yesterday to 8 am today. list only messages that need a reply. show the sender, the question and a link to the message.\n```\n\nfor news, ask for each article's publication date and time beside its link. share prices can already be out of date when a briefing arrives.[^1]"
+      "h": "where do i find, edit or cancel a scheduled action?",
+      "md": "**open scheduled in the web sidebar or tap menu, then scheduled, in the mobile app.**[^1][^7][^8]\n\n| what you want to do | on a computer | in the android or iphone app |\n| --- | --- | --- |\n| change the time or prompt | click the schedule, make your changes and choose **save** | press and hold the schedule, tap **edit**, then **save** |\n| stop it for a while | hover over it, click **more**, then **pause** | press and hold it, then tap **pause** |\n| start it again | choose **more**, then **resume** | press and hold it, then tap **resume** |\n| cancel it | choose **more**, then **delete** | press and hold it, then tap **delete** |\n\nif you’ve reached the active schedule limit, pause an update you can do without. you keep the prompt for later.[^1][^4]"
+    },
+    {
+      "h": "why did my 8 am gmail summary miss a 7:45 email?",
+      "md": "**8 am is the delivery time. gemini can start preparing your chat summary as early as 7 am.** if it reads your inbox at 7:20, a cancellation at 7:45 can miss the briefing.[^1]\n\nfor mail through 8 am, ask for delivery at 9 am. give each day’s summary a fixed start and end time.\n\n```\nevery day at 9 am, review my gmail from 8 am yesterday to 8 am today. list only messages that need a reply. show the sender, the question and a link to the message.\n```\n\nconnect gmail first. on a personal account, open **customize** in the web sidebar, then **connectors**. if **customize** is hidden, click **more**. find the app and choose **add**. connect google calendar too if you want meetings in your [morning briefing](/use-cases/daily-briefing).[^1][^6]\n\nfor news, ask for the publication time beside each link. for a live share price, skip the scheduled summary.[^1]"
     },
     {
       "h": "why are my gemini scheduled actions not working?",
-      "md": "**open scheduled in the web sidebar and look for the latest reply.** gemini also marks the chat as unread under **all**. if the reply is there, the schedule ran. look at your phone's notification settings next.[^1]\n\n- **scheduled is missing.** on a phone, open the gemini menu. if **scheduled** is missing there too, confirm history is on. google may still be rolling out access to your personal account.[^1]\n- **no reply.** gemini can turn off a chat schedule after inactivity. in **scheduled**, hover over it, click **more** and choose **resume**.[^1] in the mobile app, press and hold the schedule, then tap **resume**.[^7][^8]\n- **no alert on android.** open **settings**, **notifications**, then **app notifications**. choose **google**, then **show unused categories** and **gemini**. turn on gemini notifications.[^7]\n- **no alert on iphone.** search settings for **gemini**, open **notifications** and turn on **allow notifications**.[^8]\n- **can't add another schedule.** once you reach 10 active chat schedules, hover over one in **scheduled**. click **more**, then **pause** or **delete**. a paused prompt won't run until you resume it.[^1]"
+      "md": "**look for the latest reply before changing the schedule.** on the web, open **scheduled** or look for an unread chat under **all**. if the reply is there, the schedule ran.[^1]\n\n- **no alert on android.** press and hold the **google** app. open **app info**, then **notifications**, **show unused categories** and **gemini**. turn on all gemini notifications.[^7]\n- **no alert on iphone.** search for **gemini** in settings. tap **gemini**, then **notifications** and turn on **allow notifications**.[^8]\n- **no new reply.** gemini can turn off a chat schedule after inactivity. open **scheduled** and choose **resume**.[^1]\n- **scheduled is missing.** confirm that history is on. google is still rolling out chat schedules to personal accounts. work and school accounts need a qualifying workspace edition.[^1]\n- **a task skipped a run.** gemini skips it if you’ve reached your [usage limit](/ai-plans/gemini-limits) or already have 15 tasks running. turning off task mode pauses its schedules.[^4]"
     },
     {
       "h": "can gemini run every hour or when an email arrives?",
-      "md": "**yes, choose task mode with google ai pro or ultra.** you must be 18 or older and use a personal account with history on. google doesn't offer task mode in the european economic area, nigeria, switzerland or the uk.[^4]\n\nselect **task** below the prompt box. try “when a hotel confirmation arrives in gmail, pull out the check-in date and cancellation deadline.”[^4]\n\nto test a timed task on the web, open **scheduled**, hover over the task and select **more**, then **run now**.[^4]\n\ngemini skips a run if you've hit your usage limit or already have 15 tasks running. start times are approximate.[^4]"
+      "md": "**yes. choose task mode with google ai pro or ultra.** as of 30 december 2026, you need a personal account, history on and a minimum age of 18. task mode is unavailable in the european economic area, nigeria, switzerland and the uk.[^4]\n\nselect **task** below the text box on a computer or above it on your phone.[^4][^21][^22] try “when a hotel confirmation arrives in gmail, pull out the check-in date and cancellation deadline.”\n\nfor a timed task, you can also open **scheduled** on the web and choose **create a scheduled task**. give it a name, enter instructions under **plan**, choose when it runs and click **create**. hover over it and choose **more**, then **run now** to try it.[^4]\n\ntask start times are approximate. don’t rely on a topic monitor to catch the minute concert tickets go on sale.[^4]"
     },
     {
       "h": "when should i use another scheduler?",
-      "md": "**stick with gemini for a daily gmail or calendar summary.** if task mode is unavailable on your account, [compare schedulers](/scheduled-ai-tasks) by what starts the job.\n\n- [chatgpt tasks](/guides/chatgpt-scheduled-tasks) can run hourly on eligible paid plans. on plus, a new gmail message can start a task in chatgpt work. chatgpt free allows 3 active tasks. each can run once a day at most.[^9]\n- [grok bot](/guides/grok-tasks), xai's agent app, can run an hourly routine in a cloud browser.[^10][^11]\n\nwe make dusk bot, a desktop app for running ai bots. a bot can remember your preferences across chats. for example, tell it to leave newsletters out of your morning brief.[^12]\n\nlocal routines need the app open and your computer awake. [dusk cloud](/pricing) runs them with your computer off, from $20 a month for personal use.[^3][^13]"
+      "md": "**stick with gemini for a daily gmail or calendar summary.** if you need an hourly run and can’t use task mode, [compare schedulers](/scheduled-ai-tasks) by what starts the job.\n\n- [chatgpt tasks](/guides/chatgpt-scheduled-tasks) can run hourly on eligible paid plans. on plus, a new gmail message can start a task in chatgpt work. as of 30 december 2026, the free plan allows 3 active tasks, each running at most once a day.[^9]\n- [grok bot](/guides/grok-tasks) can run an hourly routine using a browser on its cloud computer. each run uses part of your allowance.[^10][^11]\n\nwe make dusk bot, a desktop app for running ai bots. a bot can remember across chats that you want newsletters left out of your morning brief.[^12]\n\nlocal routines need the app open and your computer awake. [dusk cloud](/pricing) runs them with your computer off, from $20 a month for personal use as of 28 december 2026.[^3][^13]"
     }
   ],
   "faq": [
     {
-      "q": "do i need google ai pro for gemini scheduled actions?",
-      "a": "no. google's plan table shows checkmarks for google ai plus, pro and ultra only.[^14] the chat setup instructions list no paid requirement and say access is rolling out to all personal accounts.[^1] try the prompt before upgrading."
+      "q": "are gemini scheduled actions free?",
+      "a": "try the prompt before paying. as of 30 december 2026, google says chat schedules are rolling out to all personal accounts, but its plan table still marks only google ai plus, pro and ultra.[^1][^14] where task mode is available, google allows 10 active task schedules without a subscription, each running at most once a day.[^4]"
     },
     {
       "q": "which google workspace plans include scheduled actions?",
-      "a": "business standard, business plus, enterprise standard and enterprise plus include chat schedules. business starter doesn't.[^15] for schools, google lists google ai pro for education.[^16] your administrator controls gemini history.[^15]"
+      "a": "as of 30 december 2026, business standard, business plus, enterprise standard and enterprise plus include chat schedules. business starter doesn’t.[^15] for schools, google lists google ai pro for education.[^16] your workspace administrator controls gemini history.[^15]"
     },
     {
       "q": "why does gemini still give me the weather for my old city?",
-      "a": "gemini chat uses the location where you created the schedule. edit the prompt to name the new city.[^1] a timed task also keeps its original time zone when you travel. ask gemini to change the schedule to your new time zone.[^4]"
+      "a": "gemini chat uses the location where you created the schedule. edit the prompt to name your new city.[^1] a timed task also keeps its original time zone when you travel. ask gemini to update the schedule to your new time zone.[^4]"
     },
     {
       "q": "can i schedule gemini from a script?",
-      "a": "yes. have your scheduler call google's antigravity cli. `agy -p \"your prompt\"` runs the prompt once without opening a window.[^2]\n\nas of 28 december 2026, google allows other tools to call the unmodified cli. you can't use the cli's credentials directly in another app. read google's current terms before scheduling a script.[^2]"
+      "a": "yes. sign in once with google’s antigravity cli, then have your scheduler call `agy -p \"your prompt\"`. the command runs once and exits.[^20]\n\nas of 30 december 2026, google permits other tools to call the unmodified cli. you can’t use its credentials directly in another app. read google’s current terms before scheduling a script.[^2]"
     }
   ],
   "sources": [
     {
-      "label": "google help: schedules in gemini apps",
+      "label": "google help on schedules in gemini apps",
       "url": "https://support.google.com/gemini/answer/16316416?hl=en",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
-      "label": "google antigravity faq: headless mode and other tools",
+      "label": "google antigravity faq on headless mode and other tools",
       "url": "https://antigravity.google/docs/faq",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
-      "label": "dusk bot docs: routines",
+      "label": "dusk bot docs on routines",
       "url": "/docs/routines"
     },
     {
       "label": "google help on schedules for tasks in gemini",
       "url": "https://support.google.com/gemini/answer/17094710?hl=en",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "google help on gemini history",
       "url": "https://support.google.com/gemini/answer/13278892",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "google help on connecting apps to gemini",
       "url": "https://support.google.com/gemini/answer/13695044",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
-      "label": "google help on schedule notifications for android",
+      "label": "google help on schedules and notifications for android",
       "url": "https://support.google.com/gemini/answer/16316416?co=GENIE.Platform%3DAndroid&hl=en",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
-      "label": "google help on schedule notifications for iphone and ipad",
+      "label": "google help on schedules and notifications for iphone and ipad",
       "url": "https://support.google.com/gemini/answer/16316416?co=GENIE.Platform%3DiOS&hl=en",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "openai help on scheduled tasks in chatgpt",
       "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot docs on routines and schedules",
       "url": "https://docs.x.ai/grok-bot/skills-routines-and-automations.md",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "grok bot docs on browser access",
       "url": "https://docs.x.ai/grok-bot/computer-and-apps.md",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "how dusk bot remembers your instructions",
@@ -144,25 +150,55 @@
       "url": "/docs/account-and-billing"
     },
     {
-      "label": "google's feature table by plan",
+      "label": "google’s feature table by plan",
       "url": "https://support.google.com/gemini/answer/16275805",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "google workspace business and enterprise features",
       "url": "https://support.google.com/gemini/answer/14620100",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
     },
     {
       "label": "google workspace for education features",
       "url": "https://support.google.com/gemini/answer/14620100?co=DASHER._Family%3DEducation",
-      "checked": "2026-12-28"
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google help on finding gemini history on android",
+      "url": "https://support.google.com/gemini/answer/13278892?co=GENIE.Platform%3DAndroid&hl=en",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google help on finding gemini history on iphone and ipad",
+      "url": "https://support.google.com/gemini/answer/13278892?co=GENIE.Platform%3DiOS&hl=en",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google’s gemini apps privacy hub on history and model training",
+      "url": "https://support.google.com/gemini/answer/13594961",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google antigravity cli guide to running a prompt from a script",
+      "url": "https://antigravity.google/docs/cli/headless",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google help on scheduling tasks on android",
+      "url": "https://support.google.com/gemini/answer/17094710?co=GENIE.Platform%3DAndroid&hl=en",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "google help on scheduling tasks on iphone and ipad",
+      "url": "https://support.google.com/gemini/answer/17094710?co=GENIE.Platform%3DiOS&hl=en",
+      "checked": "2026-12-30"
     }
   ],
   "voice": 2,
   "table": {
-    "h": "what's the difference between scheduled actions and tasks in gemini?",
-    "intro": "chat schedules repeat at a time you choose. on google ai pro or ultra, a new email or a news event can also start a task.[^1][^4]",
+    "h": "what’s the limit for gemini scheduled actions?",
+    "intro": "as of 30 december 2026, gemini chat allows 10 active schedules. the limit of 50 applies to task mode on google ai pro or ultra.[^1][^4]",
     "cols": [
       "where you start",
       "active schedules",
@@ -173,7 +209,7 @@
         "label": "gemini chat",
         "cells": [
           "10",
-          "daily, weekly or monthly at a delivery time you choose."
+          "daily, weekly or monthly. choose a delivery time, such as 8 am."
         ],
         "src": [
           1
@@ -193,7 +229,7 @@
         "label": "task mode with google ai pro or ultra",
         "cells": [
           "50",
-          "once, hourly, daily, weekly, monthly or yearly. you can also monitor gmail or a topic."
+          "once, hourly, daily, weekly, monthly or yearly. a matching gmail message or news event can also start a task."
         ],
         "src": [
           4

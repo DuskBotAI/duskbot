@@ -65,8 +65,6 @@ see also: [recruiters](https://dusk.bot/for/recruiters), [ecommerce](https://dus
 
 you can also use a gmail app password. name your inboxes `work` and `personal`, then ask for “a brief from my work inbox only.”
 
-see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing)
-
 ## routines to copy
 
 **paste one message into your bot's chat.** the schedule card shows the next run. to try it today, open the routine in the bot's side panel and select **Run now**. [2]
@@ -217,11 +215,11 @@ if you connect gmail through composio, mail reaches the bot through composio. if
 
 ## read next
 
+- [**what’s in my daily brief from gmail and google calendar?** what needs a reply before your first meeting.](https://dusk.bot/use-cases/daily-briefing)
 - [**how do i use claude with outlook?** draft in outlook or search from claude.](https://dusk.bot/integrations/outlook)
 - [**how do i use claude as a google calendar bot?** find 90 minutes without moving a meeting.](https://dusk.bot/integrations/google-calendar)
 - [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**what is a meeting brief and how do i write one?** one meeting brief in six lines.](https://dusk.bot/routines/meeting-prep-brief)
-- [**how can i use ai to follow up on overdue invoices?** two £480 invoices and one bank transfer.](https://dusk.bot/use-cases/invoice-follow-up)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -123,7 +123,7 @@ plain-words guides to bots that do real work: where they run, what they cost, wh
 - [**how do i export my chatgpt history or save one chat?** one chat or your whole history.](https://dusk.bot/guides/export-chatgpt)
 - [**what are google gemini gems and where did mine go?** find your gems and switch to skills.](https://dusk.bot/guides/gemini-gems)
 - [**how do i use gemini in google messages?** who gets the message when you tap send.](https://dusk.bot/guides/gemini-in-google-messages)
-- [**how do gemini scheduled actions work?** 10 in chat, up to 50 in task mode.](https://dusk.bot/guides/gemini-scheduled-actions)
+- [**how do i set up gemini scheduled actions?** your morning brief can be an hour old.](https://dusk.bot/guides/gemini-scheduled-actions)
 - [**when is grok 5 coming out?** no date yet. musk promised a 4.8 beta.](https://dusk.bot/guides/grok-5-release-date)
 - [**which apps can i connect to grok bot?** your bots share the apps you connect.](https://dusk.bot/guides/grok-bot-connectors)
 - [**how does grok bot work for teams?** private chats can use a shared login.](https://dusk.bot/guides/grok-bot-for-teams)

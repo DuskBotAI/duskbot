@@ -2191,5 +2191,16 @@
   "kind": "new",
   "at": "2026-12-29",
   "live_at": "2026-12-29"
+ },
+ {
+  "id": "2026-12-30-improve-guides--gemini-scheduled-actions",
+  "path": "/guides/gemini-scheduled-actions",
+  "kind": "improve",
+  "at": "2026-12-30",
+  "live_at": null,
+  "before": "4317ee34865178f5d1e9a2b70565e654a72b306e",
+  "file": "seo/pages/guide/gemini-scheduled-actions.json",
+  "after": "51ddcc2355037274f0f10e4a42d151812359d62c",
+  "note": "Moved setup first, added phone instructions and clarified free access, schedule limits and missed alerts so readers can get started without guessing."
  }
 ]

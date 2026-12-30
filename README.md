@@ -22,6 +22,10 @@ and get a team of bots, each with its own memory and computer.</p>
 
 ## What it is
 
+**dusk bot is a free Grok Bot alternative for personal use on macOS 12 or later, Windows 10 and 11, and Ubuntu 24.04 (beta).** It runs a team of AI bots, each with its own job, memory and AI, on the ChatGPT, Claude, Gemini or Grok plan you already have. You can also use an API key, a local model through Ollama or LM Studio, or the free AI models the app comes with.
+
+On your own computer, bots stop when it sleeps. Dusk Cloud, from $20 a month, or your own server keeps them available with your laptop closed. Work use needs a license, $12 a month. The code is source-available under PolyForm Noncommercial, not open source.
+
 dusk bot is a desktop app where your AI helpers live as contacts. Make a bot, give it a job in plain words, and text it like you would a friend. It does the work on a computer of its own, keeps notes on how you like things done, and stops to ask when something needs a person.
 
 It runs on the AI you already pay for, with your own sign-in. Bots, chats and files stay on your machine, or on a server you choose.
@@ -40,7 +44,7 @@ It runs on the AI you already pay for, with your own sign-in. Bots, chats and fi
 | | |
 | --- | --- |
 | **Work on their own computer** | A browser and a desktop per bot. Watch it live, take the mouse for a sign-in or a captcha, hand it back. |
-| **Run on a schedule** | Ask once and it becomes a routine: every weekday at 8, every two hours, or the moment an app event or webhook arrives. |
+| **Run on a schedule** | Ask once and it becomes a routine: every weekday at 8, every two hours, or when an app that can send a webhook calls the routine's own address. |
 | **Ask before the risky stuff** | Real questions and risky steps come to you as a card you answer in one tap. You pick how much each bot may do alone. |
 | **Remember you** | Every bot keeps notes on how you like things and who's who. Every note is yours to read and edit. |
 | **Work together** | Put bots in a room and they hand work to each other. You step in when one needs a yes. |
@@ -106,7 +110,7 @@ Open the bot's **Computer** tab to watch it live. **Take control** pauses its ha
 
 ## Routines
 
-Ask once and it becomes a routine. Schedules can be `once`, `daily` on chosen weekdays, `interval` every few minutes inside a window, or `cron`. App events (a new email, a GitHub issue) and webhooks start them too.
+Ask once and it becomes a routine. Schedules can be `once`, `daily` on chosen weekdays, `interval` every few minutes inside a window, or `cron`. An app that can send a webhook can start one too, at the routine's own address (on your own computer, turn on **Remote access** for that). For anything else, the bot looks on a schedule you choose, like every 15 minutes.
 
 <p align="center"><img src="docs/readme/shots/routine.gif" alt="Nova's Monday price check routine runs: the run opens with its name and time, Nova reads the shops and reports no price changes" width="100%"><br><sub>A routine firing: the Monday price check runs and reports back.</sub></p>
 
@@ -115,7 +119,7 @@ Ask once and it becomes a routine. Schedules can be `once`, `daily` on chosen we
 <td width="100%"><img src="docs/readme/shots/panel-routines.webp" alt="Echo's routines in the side panel: an inbox sweep every two hours and a trigger on new support email"></td>
 </tr>
 <tr>
-<td><sub><b>Routines.</b> An inbox sweep every two hours and a trigger on new email.</sub></td>
+<td><sub><b>Routines.</b> An inbox sweep every two hours.</sub></td>
 </tr>
 </table>
 

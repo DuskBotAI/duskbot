@@ -49,6 +49,12 @@ if (args.join(' ') === 'login status') {
     else if (mode.startsWith('refused-')) setTimeout(() => { console.error('Error logging in with device code: device auth failed with status ' + mode.slice(8) + ' secret-token ada@example.test'); process.exit(1); }, 50);
     else { if (mode === 'ignore-term') process.on('SIGTERM', () => {}); setInterval(() => {}, 1000); }
   }
+} else if (args.join(' ') === 'login') {
+  console.error('Starting local login server on http://localhost:1455.\\nIf your browser did not open, navigate to this URL to authenticate:\\n\\nhttps://auth.openai.com/oauth/authorize?response_type=code&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&state=st-1\\n\\nOn a remote or headless machine? Use `+"`codex login --device-auth`"+` instead.');
+  setTimeout(() => {
+    if (mode === 'second-tab') writeFileSync(join(home, 'authenticated'), 'fake fixture only');
+    console.error(process.env.FAKE_AUTH_SAYS + ' secret-token ada@example.test'); process.exit(1);
+  }, 60);
 } else if (args.join(' ') === 'logout') {
   if (mode === 'logout-fails') { console.error('error: could not remove credentials secret-token'); process.exit(1); }
   if (mode === 'logout-hang' || mode === 'logout-ignore-term') {
@@ -80,9 +86,9 @@ describe("Codex server-owned device authentication", () => {
   let home: string;
   let cli: string;
   let controllers: CodexDeviceAuthController[];
-  const create = (mode = "success", overrides: Partial<ConstructorParameters<typeof CodexDeviceAuthController>[0]> = {}) => {
+  const create = (mode = "success", overrides: Partial<ConstructorParameters<typeof CodexDeviceAuthController>[0]> = {}, env: Record<string, string> = {}) => {
     const controller = new CodexDeviceAuthController({
-      cli, environment: () => ({ ...process.env, HOME: home, CODEX_HOME: join(home, ".codex"), INSTANCE_MARKER: "own-instance", FAKE_AUTH_MODE: mode }),
+      cli, environment: () => ({ ...process.env, HOME: home, CODEX_HOME: join(home, ".codex"), INSTANCE_MARKER: "own-instance", FAKE_AUTH_MODE: mode, ...env }),
       // Fake-CLI spawns can take seconds on a loaded machine; a tight window would report a missing code.
       startupTimeoutMs: 10_000, lifetimeMs: 15_000, terminateTimeoutMs: 50,
       ...overrides,
@@ -314,6 +320,44 @@ describe("Codex server-owned device authentication", () => {
       const logged = warn.mock.calls.map((call) => call.join(" ")).join("\n");
       expect(logged).toContain(`Codex sign-in: the login command ended (exit 1, device_auth_refused, status ${status})`);
       expect(logged).not.toMatch(/secret-token|ada@example/);
+    } finally { warn.mockRestore(); }
+  });
+
+  // codex-cli 0.180's own words, taken on Windows
+  it.each([
+    ["Error logging in: Sign-in failed: The user denied", "choose Continue", "refused", "declined"],
+    ["Error logging in: Sign-in failed: Something went wrong", "turned this sign-in down", "refused", "refused"],
+    ["Error logging in: Codex is not enabled for your workspace. Contact your workspace administrator to request access to Codex.", "can't use Codex", "auth", "no_codex_access"],
+    ["Error logging in: Token exchange failed: token endpoint returned status 400 Bad Request: Invalid request.", "Start it again", "bad_request", "token_exchange_failed, status 400"],
+    ["Error logging in: Token exchange failed: token endpoint returned status 403 Forbidden", "VPN or proxy", "auth", "token_exchange_failed, status 403"],
+    ["Error logging in: Token exchange failed: error sending request for url (https://auth.openai.com/oauth/token)", "couldn't connect to OpenAI", "network", "token_exchange_unreachable"],
+    ["Error logging in: Sign-in completed but credentials could not be saved locally.", "couldn't be saved", "unknown", "not_saved"],
+    ["thread 'main' panicked", "Start it again", "unknown", "other"],
+  ])("a browser sign-in that ends with %j says why and counts as it", async (says, message, reason, kind) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const controller = create("browser", {}, { FAKE_AUTH_SAYS: says });
+      const start = await controller.start({ browser: true });
+      expect(start.loopback).toMatchObject({ port: 1455, path: "/auth/callback" });
+      expect(start.loopback!.opened).toBe(process.platform === "win32" ? true : undefined);
+      await expect.poll(async () => (await controller.get(start.flowId!)).phase, { timeout: 5_000 }).toBe("failed");
+      const status = await controller.get(start.flowId!);
+      expect(status.message).toContain(message);
+      expect(status.message).not.toMatch(/device-code|server's connection/);
+      expect(failureReason(status.error ?? status.message)).toBe(reason);
+      expect(JSON.stringify(status)).not.toMatch(/secret-token|ada@example/);
+      const logged = warn.mock.calls.map((call) => call.join(" ")).join("\n");
+      expect(logged).toContain(`(exit 1, ${kind})`);
+      expect(logged).not.toMatch(/secret-token|ada@example/);
+    } finally { warn.mockRestore(); }
+  });
+
+  it("a second tab that ends the command with an error does not undo the sign-in the first one made", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const controller = create("second-tab", {}, { FAKE_AUTH_SAYS: "Error logging in: Token exchange failed: token endpoint returned status 400" });
+      const start = await controller.start({ browser: true });
+      await expect.poll(async () => (await controller.get(start.flowId!)).phase, { timeout: 5_000 }).toBe("succeeded");
     } finally { warn.mockRestore(); }
   });
 

@@ -426,6 +426,33 @@ describe("what the server is told when a sign-in ends early", () => {
   });
 });
 
+describe("a CLI that opens its sign-in page itself (Codex on Windows)", () => {
+  const link = "https://auth.openai.com/oauth/authorize?redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback";
+  const started = (sameMachine: boolean) => ({ sameMachine, auth: { phase: "waiting", flowId: "b1", authorizationUrl: link, loopback: { authorizationUrl: link, port: 1455, path: "/auth/callback", opened: true } } });
+  const run = async (sameMachine: boolean) => {
+    const opened: string[] = [], relay = { open: async () => true, next: () => new Promise<string | null>(() => {}), done: async () => {}, close: async () => {} };
+    const { flow } = harness([[codex({ state: "available", authenticated: false })]], {
+      "POST /api/instances/codex/auth/start": () => started(sameMachine), "GET /api/instances/codex/auth/status": () => ({ auth: { phase: "waiting" } }),
+    }, { relay, open: async (page) => { opened.push(page); return true; } });
+    flow.start({ tile: "chatgpt", candidates: ["codex"] });
+    await vi.advanceTimersByTimeAsync(0);
+    return { flow, opened };
+  };
+
+  it("gets no second tab on the same computer, and the person can still open the page again", async () => {
+    const { flow, opened } = await run(true);
+    expect(flow.state).toMatchObject({ stage: "waiting", kind: "browser", opened: true, link });
+    expect(opened).toEqual([]);
+    await flow.openAgain();
+    expect(opened).toEqual([link]);
+  });
+
+  it("still opens the page here when that computer is another one", async () => {
+    const { opened } = await run(false);
+    expect(opened).toEqual([link]);
+  });
+});
+
 describe("a sign-in page the browser did not open", () => {
   it("says so until Open opens it", async () => {
     let opens = 0;

@@ -103,7 +103,7 @@ export interface LoopbackRelay {
   close(port: number): Promise<unknown>;
 }
 
-type Loopback = { authorizationUrl: string; port: number; path: string };
+type Loopback = { authorizationUrl: string; port: number; path: string; opened?: boolean };
 type StartAnswer = { auth: { phase: string; flowId?: string | null; authorizationUrl?: string | null; userCode?: string; message?: string; loopback?: Loopback }; sameMachine?: boolean };
 
 export interface ConnectTarget {
@@ -468,7 +468,9 @@ export class ConnectFlow {
         : method === "browser-pkce" ? "browser" : method === "paste-code" ? "paste" : method === "browser" ? "callback" : "device";
       const manualOpen = instance.driverKind === "antigravityAgent" && kind === "paste" && Boolean(link);
       // a device code shows first: the person copies it, then opens the page with one press (Copy code and open)
-      const opened = link && !code && !manualOpen ? await this.deps.open(link).catch(() => false) : false;
+      // a CLI that opened its page on this computer already: a second tab would be the same sign-in twice
+      const itself = sameMachine && viaLoopback && loopback?.opened === true;
+      const opened = itself || (link && !code && !manualOpen ? await this.deps.open(link).catch(() => false) : false);
       if (signal.aborted) return;
       if (!manualOpen) this.deps.trail("connect.open", { tile: target.tile, instance: instance.instanceId, opened, again: false });
       this.flowId = auth.flowId;

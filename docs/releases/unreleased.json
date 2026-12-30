@@ -1,8 +1,12 @@
 {
   "v": 1,
   "note": "changes on dev since the last release, in the changelog.json item shape; scripts/release-notes.ts --apply moves them into apps/site/public/landing/releases/changelog.json at release time",
-  "title": "New AI models show up by themselves, safer Claude updates, and Android notifications you can answer",
   "items": [
+    {
+      "text": "When a ChatGPT sign-in doesn't work, dusk bot now tells you why and what to do. On Windows it opens one browser tab, not two",
+      "area": "all",
+      "kind": "fixed"
+    },
     {
       "text": "Pressing a bot's ⋯ button again closes its menu",
       "area": "all",

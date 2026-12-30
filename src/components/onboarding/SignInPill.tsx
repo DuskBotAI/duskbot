@@ -8,7 +8,7 @@ import { installFailedText } from "@/lib/install-failure";
 import { engineSignedIn, tileSignInEngine } from "@/lib/product-events";
 import { trail } from "@/lib/trail";
 import { api, useStore, type InstanceInfo } from "@/state/store";
-import { StageSwap } from "./ConnectMotion";
+import { CONNECT_LEAVE_MS, StageSwap } from "./ConnectMotion";
 import { ConnectFlow, measured, type ConnectInstance, type ConnectState, type ConnectTarget, type InstallProgress } from "./connect-flow";
 
 const QUIET = "min-h-8 rounded-full px-3 text-[13px] leading-[18px] text-ink-secondary transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none";
@@ -318,7 +318,11 @@ export function ConnectPanel({ flow, name, driverKind, onTrouble }: {
   const stageKey = state.stage === "waiting" ? `waiting-${state.kind}` : state.stage;
   const stageRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (stageKey.startsWith("waiting") || stageKey === "failed") revealIfCovered(stageRef.current);
+    if (!stageKey.startsWith("waiting") && stageKey !== "failed") return;
+    revealIfCovered(stageRef.current);
+    // the box is still easing to this stage's height, so a short screen cannot scroll all the way to its buttons yet
+    const timer = setTimeout(() => revealIfCovered(stageRef.current), CONNECT_LEAVE_MS + 60);
+    return () => clearTimeout(timer);
   }, [stageKey]);
   return (
     <StageSwap stage={stageKey} className="w-full">

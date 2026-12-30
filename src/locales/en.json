@@ -3411,6 +3411,8 @@
   "connect.copyLinkAndOpen": "Copy link and open {site}",
   "connect.linkCopiedOpen": "Copied. Finish signing in on {site}",
   "connect.trouble": "Try another way",
+  "connect.plan.paid": "Needs a paid {name} plan.",
+  "connect.plan.free": "No plan? Google's {name} is free.",
   "connect.guide.browser": "Sign in on the {site} page that opened in your browser. This window moves on by itself once you do.",
   "connect.guide.paste": "Sign in on the {site} page that opened in your browser, then copy the code it shows and paste it here.",
   "connect.guide.pasteChoice": "Open {site} in your browser or copy the link to sign in with another browser, then paste the code it shows here.",

@@ -2315,6 +2315,8 @@
   "approvalMode.customLocalOnlyDot": "カスタム承認は、インストール済みのデスクトップアプリでのみ変更できます。",
   "onboarding.start.ai.connect": "AI を接続すると、{name} が仕事を始められます。",
   "onboarding.start.ai.lost": "サインイン状況を確認できなくなりました。もう一度お試しください。",
+  "connect.plan.paid": "{name} の有料プランが必要です。",
+  "connect.plan.free": "プランがない場合は、Google の {name} を無料で使えます。",
   "onboarding.continue": "続ける",
   "onboarding.engines.error": "AI の接続を確認できませんでした。もう一度お試しください。",
   "onboarding.engines.connected": "{name} に接続しました。ボットはすぐに使い始められます。",

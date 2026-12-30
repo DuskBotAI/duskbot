@@ -3249,6 +3249,8 @@
   "connect.copyLinkAndOpen": "Copiar enlace y abrir {site}",
   "connect.linkCopiedOpen": "Copiado. Termina de iniciar sesión en {site}",
   "connect.trouble": "Probar de otra forma",
+  "connect.plan.paid": "Necesita un plan de pago de {name}.",
+  "connect.plan.free": "¿No tienes plan? {name}, de Google, es gratis.",
   "connect.guide.browser": "Inicia sesión en la página de {site} que se abrió en tu navegador. Esta ventana avanzará sola cuando lo hagas.",
   "connect.guide.paste": "Inicia sesión en la página de {site} que se abrió en tu navegador, luego copia el código que muestra y pégalo aquí.",
   "connect.guide.browserNotOpened": "Tu navegador no abrió la página de {site}. Ábrela e inicia sesión allí. Esta ventana sigue sola en cuanto lo hagas.",

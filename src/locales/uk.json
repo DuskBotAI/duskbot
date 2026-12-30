@@ -1168,6 +1168,8 @@
   "approvalMode.customLocalOnlyDot": "Власне погодження можна змінити лише в локальному пакованому десктопному застосунку.",
   "onboarding.start.ai.connect": "Підключіть AI, щоб {name} міг почати.",
   "onboarding.start.ai.lost": "Не вдалося відстежити вхід. Спробуйте ще раз.",
+  "connect.plan.paid": "Потрібен платний план {name}.",
+  "connect.plan.free": "Немає плану? {name} від Google безкоштовний.",
   "onboarding.continue": "Далі",
   "onboarding.engines.error": "Не вдалося перевірити ваші AI-підключення. Спробуйте ще раз.",
   "onboarding.engines.connected": "{name} підключено. Ваші боти вже можуть починати.",

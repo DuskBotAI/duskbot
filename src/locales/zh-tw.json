@@ -2067,6 +2067,8 @@
   "onboarding.start.ai.lost": "無法繼續追蹤登入狀態。請再試一次。",
   "funnel.ai.title": "連接 AI",
   "funnel.ai.sub": "使用你已有的帳號。你在對方的網站上登入，因此密碼只儲存在他們那裡。",
+  "connect.plan.paid": "需要 {name} 付費方案。",
+  "connect.plan.free": "沒有方案？Google 的 {name} 免費。",
   "onboarding.continue": "繼續",
   "onboarding.engines.error": "無法檢查你的 AI 連線。請再試一次。",
   "onboarding.engines.connected": "{name} 已連線。你的機器人現在就可以開始了。",

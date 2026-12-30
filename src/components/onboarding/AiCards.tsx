@@ -74,16 +74,35 @@ export function setupFor(instance: InstanceInfo) {
 export const inAppConnect = (instance: InstanceInfo) => connectsInApp(instance as unknown as ConnectInstance);
 const inApp = inAppConnect;
 
+/** Claude's sign-in takes a paid plan, and only its own page says so, once the browser is open. This says it beside the
+ * sign-in the whole way, with the free AI a tap away (`onFree`, left out when that one is connected or not offered). A
+ * narrow screen breaks it between its two sentences. */
+function PlanNote({ onFree }: { onFree?: () => void }) {
+  const [before, after = ""] = t("connect.plan.free", { name: "\u0000" }).split("\u0000");
+  return (
+    <p data-connect-plan="" className="m-0 text-center text-[13px] leading-[18px] text-ink-secondary">
+      <span className="inline-block">{t("connect.plan.paid", { name: "Claude" })}</span>
+      {onFree && <> <span className="inline-block">{before}<button type="button" onClick={onFree} className="text-accent-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">{FREE_AI.label}</button>{after}</span></>}
+    </p>
+  );
+}
+
+const FREE_AI = AI_TILES.find((tile) => tile.id === "antigravity")!;
+const SIGNING_IN: ReadonlySet<ConnectFlowHandle["state"]["stage"]> = new Set(["waking", "preparing", "installing", "opening", "waiting", "failed"]);
+
 /** The pressed AI's way in: its connect, stage by stage, or the setup for an AI without a sign-in. "Try another way"
  * after a failure shows that setup too. */
-export function AiConnect({ tile, flow }: { tile: AiTile<InstanceInfo>; flow: ConnectFlowHandle }) {
+export function AiConnect({ tile, flow, plan }: { tile: AiTile<InstanceInfo>; flow: ConnectFlowHandle; plan?: { onFree?: () => void } }) {
   const [trouble, setTrouble] = useState(false);
   const instance = tile.instance;
   const inAppConnect = !trouble && tile.candidates.some(inApp);
   return (
     <StageSwap stage={inAppConnect ? "connect" : "setup"} className="w-full">
       {inAppConnect
-        ? <ConnectPanel flow={flow} name={aiName(instance)} driverKind={instance.driverKind} onTrouble={() => setTrouble(true)} />
+        ? <>
+            <Reveal className="pb-3">{plan && SIGNING_IN.has(flow.state.stage) && <PlanNote onFree={plan.onFree} />}</Reveal>
+            <ConnectPanel flow={flow} name={aiName(instance)} driverKind={instance.driverKind} onTrouble={() => setTrouble(true)} />
+          </>
         : <EngineSetupCard instance={instance} {...setupFor(instance)} className="w-full rounded-2xl border-0 bg-ink/[0.035] p-4 text-start" />}
     </StageSwap>
   );
@@ -223,6 +242,10 @@ export function AiCards({ onMore, className, onConnected, onManage, suggested = 
     if (tile.candidates.some(inApp)) flow.start({ tile: tile.id, candidates: tile.candidates.map((candidate) => candidate.instanceId) });
   };
   const chosen = tiles.find((tile) => tile.id === picked && !shown.has(tile.id));
+  const hadBefore = (tile: AiTile<InstanceInfo>) => !shown.has(tile.id) && tile.candidates.some((one) => disconnectedAi(one, connectedBefore));
+  const freeAi = tiles.find((tile) => tile.id === FREE_AI.id && !shown.has(tile.id) && tile.candidates.some(inApp));
+  // someone who had Claude connected here, or uses it on the computer this cloud came from, has the plan
+  const needsPlan = chosen?.id === "claude" && !hadBefore(chosen) && !suggested.includes("claude");
   const connectPanel = useRef<HTMLDivElement>(null);
   useOpenedCard(connectPanel, chosen?.id);
   useFocusOnConnect(tiles.filter((tile) => ready(tile.instance)).map((tile) => tile.id));
@@ -242,7 +265,7 @@ export function AiCards({ onMore, className, onConnected, onManage, suggested = 
         {cards.map((tile) => "instance" in tile ? (
           <AiCard key={tile.id} tile={tile} connected={shown.has(tile.id)} arrived={!firstShown.has(tile.id)} picked={picked === tile.id}
             found={foundFirst && firstShown.has(tile.id)}
-            disconnected={!shown.has(tile.id) && tile.candidates.some((one) => disconnectedAi(one, connectedBefore))}
+            disconnected={hadBefore(tile)}
             suggested={suggested.includes(tile.id)} onPick={() => pick(tile)}
             onManage={onManage && (() => onManage(tile.instance))} />
         ) : <MissingCard key={tile.id} tile={tile} busy={restoring === tile.id} onPick={() => restore(tile.id)} />)}
@@ -251,7 +274,8 @@ export function AiCards({ onMore, className, onConnected, onManage, suggested = 
         {chosen && (
           <StageSwap stage={chosen.id}>
             <div ref={connectPanel} data-funnel-ai-connect={chosen.id} className="flex w-full flex-col items-center">
-              <AiConnect key={chosen.id} tile={chosen} flow={{ ...flow, cancel: () => { flow.cancel(); setPicked(null); } }} />
+              <AiConnect key={chosen.id} tile={chosen} flow={{ ...flow, cancel: () => { flow.cancel(); setPicked(null); } }}
+                plan={needsPlan ? { onFree: freeAi && (() => pick(freeAi)) } : undefined} />
             </div>
           </StageSwap>
         )}

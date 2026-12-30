@@ -2392,6 +2392,8 @@
   "onboarding.meet.pasteSubmit": "이 코드 사용",
   "onboarding.start.ai.connect": "AI를 연결하면 {name}이(가) 시작할 수 있어요.",
   "onboarding.start.ai.lost": "로그인 상태를 확인할 수 없어요. 다시 시도하세요.",
+  "connect.plan.paid": "{name} 유료 요금제가 필요해요.",
+  "connect.plan.free": "요금제가 없나요? Google의 {name}는 무료예요.",
   "onboarding.shell.noBots": "아직 봇이 없어요",
   "onboarding.hint.approval": "봇은 중요한 일을 하기 전에 물어봐요.",
   "onboarding.hint.connector": "브라우저에서 한 번만 로그인하면 모든 봇이 쓸 수 있어요.",

@@ -48,8 +48,10 @@ export function partName(p, all) { const same = all && all.some((q) => q !== p &
 // what a part is called when it stands alone, in a title: with the service in front, once, and an article where people use one
 export function fullName(s, p, all) {
   const nice = s.names?.[p.name]; if (nice) return nice;
-  return saidName(s.name, p.group && all.some((q) => q !== p && q.name === p.name) ? `${p.group} ${clean(p.name)}` : clean(p.name));
+  return calm(saidName(s.name, p.group && all.some((q) => q !== p && q.name === p.name) ? `${p.group} ${clean(p.name)}` : clean(p.name)));
 }
+// MAIL SENDING US SMTP shouts, SEPA and SMTP are names: only two or more long words in a row with a vowel in each are put down
+export const calm = (n) => n.replace(/(?<![\p{L}\d])(?:[A-Z]*[AEIOU][A-Z]*(?<=[A-Z]{4,})(?:\s+(?=[A-Z]{4})|(?![\p{L}\d]))){2,}/gu, (x) => x.replace(/[A-Z]+/g, (w) => w[0] + w.slice(1).toLowerCase()));
 
 export function answer(name, v) {
   if (v.state === 'unknown') return v.checkedAt ? ["we can't tell", 'right now.'] : ["we can't tell", 'yet.'];

@@ -465,3 +465,5 @@ test('a released page leads with a notice its company rates major while it is op
 });
 test('a big notice that is open for days, or that nobody has touched for one, is no news', () => { const i = (at_, up) => [{ end: null, impact: 'critical', at: NOW - at_ * H, up: [[NOW - up * H]] }]; assert.ok(loudest(i(60, 2), NOW)); assert.equal(loudest(i(80, 1), NOW), null); assert.equal(loudest(i(30, 26), NOW), null); });
 test('the words of such a title fit, whatever the name', () => { const i = { at: NOW, impact: 'critical' }; assert.equal(W.loudTitle('Is GitHub down?', i), 'Is GitHub down? Critical incident open since 29 Dec, 06:00 UTC'); for (const n of ['X', 'League of Legends', 'A Very Long Name Of A Company With Words']) { const x = W.loudTitle(`Is ${n} down?`, i); assert.ok(x === null || (x.length <= 65 && /incident open/i.test(x)), x); } });
+
+test('a part\'s name that shouts is put down, a name in capitals stays', () => { for (const [a, b] of [['MAIL SENDING US SMTP', 'Mail Sending US SMTP'], ['PHONE NUMBERS', 'Phone Numbers'], ['SEPA Transfers', 'SEPA Transfers'], ['EU SMTP RELAY', 'EU SMTP RELAY'], ['API', 'API']]) assert.equal(W.calm(a), b); });

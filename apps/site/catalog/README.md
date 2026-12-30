@@ -68,8 +68,9 @@ The rules for a page (how many notices, how many days on record, how new its mod
 wave's sitemap, and says what is true by then ("too few notices to tell"). The notices a released month or notice page is about are kept past the 400 days, in `kept` of the feed's
 file. Only when what it was about is gone does it lead elsewhere, with a 302, as it may come back.
 
-**What a later wave is made of** (`batch` in `pace.json`): never a list, always these rules. No page under the floor of expected visits a month goes out; the floor goes 3, 1, 0.5, 0.2, 0.1, 0, one step
-with each batch of a family, a week apart. Weak kinds (single months, single notices, model sellers) wait until Google has 60% and has shown 10% of the ones of that kind that are out, of at least 10 looked
+**What a later wave is made of** (`batch` in `pace.json`): never a list, always these rules. No page under the floor of expected visits a month goes out; the floor goes 3, 1, 0.5, 0.2, one step
+with each batch of a family, a week apart, and never lower: batches then get smaller, and the report says how many pages wait under it. At most 8 parts of one service go in a batch, only the better one
+of two that mean the same ("images" and "image generation"), and none whose name says a word twice. Weak kinds (single months, single notices, model sellers) wait until Google has 60% and has shown 10% of the ones of that kind that are out, of at least 10 looked
 at. A weak kind with none out sends 10 ahead, or it could never show anything. When the floor leaves less than the wave may hold, the wave is smaller. How many batches a family has had is in `batches.json` in
 the private state folder; when that is lost it starts at the top again.
 

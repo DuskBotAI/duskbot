@@ -18,16 +18,17 @@ export async function look({ siteUrl = 'https://dusk.bot', fetchImpl = fetch, se
   const names = new Map([...services.map((s) => [`/status/${s.id}`, s.name]), ...data.models.map((m) => [`/models/${m[at('slug')]}`, m[at('name')]])]);
   return Object.fromEntries([...new Set(out)].sort().map((p) => [p, names.get(p) || (p.startsWith('/models/provider/') ? p.split('/').pop().replace(/-/g, ' ') : null)]).filter(([, n]) => n));
 }
-// a list that lost more than a fifth at once is a site in trouble and not a decision: the old one stays
-export function next(was, now) {
-  const had = Object.keys(was), gone = had.filter((p) => !now[p]); if (had.length > 20 && gone.length > had.length / 5) throw new Error(`${gone.length} of ${had.length} pages are not listed any more; keeping the old list`);
+// a list that lost more than a fifth at once may be a site in trouble and not a decision: the old one stays for that day (held). when it is
+// still small on another day it was a decision, and is taken (accept)
+export function next(was, now, { accept = false } = {}) {
+  const had = Object.keys(was), gone = had.filter((p) => !now[p]); if (!accept && had.length > 20 && gone.length > had.length / 5) return { pages: was, gone, more: [], changed: false, held: true };
   return { pages: now, gone, more: Object.keys(now).filter((p) => !was[p]), changed: JSON.stringify(was) !== JSON.stringify(now) };
 }
 export const read = () => { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')).pages; } catch { return {}; } };
 export async function refresh(options = {}) {
-  const r = next(read(), await look(options)); if (r.changed) fs.writeFileSync(FILE, `${JSON.stringify({ _about: 'pages made from data that are out, and what they are called. seo/jobs/data-pages.mjs writes it; the written pages link to nothing else of them', pages: r.pages }, null, 1)}\n`); return r;
+  const r = next(read(), await look(options), options); if (r.changed) fs.writeFileSync(FILE, `${JSON.stringify({ _about: 'pages made from data that are out, and what they are called. seo/jobs/data-pages.mjs writes it; the written pages link to nothing else of them', pages: r.pages }, null, 1)}\n`); return r;
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(process.argv[1])) {
   const r = process.argv.includes('--write') ? await refresh() : next(read(), await look());
-  console.log(`${Object.keys(r.pages).length} pages may be linked; ${r.more.length} new, ${r.gone.length} gone${r.gone.length ? `: ${r.gone.slice(0, 5).join(', ')}` : ''}`);
+  console.log(`${Object.keys(r.pages).length} pages may be linked; ${r.more.length} new, ${r.gone.length} gone${r.held ? ' (more than a fifth, so the old list stays for today)' : ''}${r.gone.length ? `: ${r.gone.slice(0, 5).join(', ')}` : ''}`);
 }

@@ -370,5 +370,6 @@ test('the list of live pages comes from the wave sitemaps, and a site in trouble
   const fetchImpl = async (u) => { const b = site[new URL(u).pathname]; return new Response(b ?? '', { status: b === undefined ? 404 : 200 }); }, services = [{ id: 'acme', name: 'Acme' }];
   assert.deepEqual(await look({ fetchImpl, services }), { '/models/m-1': 'M 1', '/models/provider/deep-seek': 'deep seek', '/status/acme': 'Acme' });
   delete site['/sitemaps/wave-1.xml']; await assert.rejects(look({ fetchImpl, services }), /404/);
-  const was = Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`/status/s${i}`, 'S'])), less = (n) => Object.fromEntries(Object.entries(was).slice(n)); assert.equal(next(was, less(3)).gone.length, 3); assert.throws(() => next(was, less(30)), /keeping the old list/);
+  const was = Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`/status/s${i}`, 'S'])), less = (n) => Object.fromEntries(Object.entries(was).slice(n)); assert.equal(next(was, less(3)).gone.length, 3); const held = next(was, less(30)); assert.deepEqual([held.held, held.changed, held.pages], [true, false, was], 'the old one stays for today'); const taken = next(was, less(30), { accept: true }); assert.equal(taken.changed, true); assert.equal(Object.keys(taken.pages).length, 20, 'still small on another day: it was a decision');
+  assert.match(dataLinks({ path: '/integrations/excel', type: 'integration', app: { toolkit: 'excel' } }, { pages: { '/status/microsoft-365': 'Microsoft 365 for home' } })[0].words, /for home/);
 });

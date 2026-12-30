@@ -62,10 +62,26 @@ export function firstWave(f) {
   };
 }
 // a later batch's limits (pace.json, batch): nothing under the floor, and of a weak kind that has not proven itself only the examples it has room for
-export function laterWave({ floor, open, room }) {
-  const left = new Map(room);
-  return { fits: (x) => (left.has(x.group) && !open.has(x.group) ? left.get(x.group) > 0 : x.score >= floor), took(x) { if (left.has(x.group)) left.set(x.group, left.get(x.group) - 1); } };
+// parts: so many of one service, and never one that says the same as another that is out or goes along ("images" and "image generation")
+export function laterWave({ floor, open, room, partsEach = Infinity, released = [] }) {
+  const left = new Map(room), each = new Map(), same = new Set(released.map(meant).filter(Boolean)), of = (x) => x.path.split('/')[2];
+  return {
+    fits(x) {
+      if (left.has(x.group) && !open.has(x.group)) return left.get(x.group) > 0;
+      return x.score >= floor && (x.group !== 'part' || ((each.get(of(x)) || 0) < partsEach && !same.has(meant(x.path))));
+    },
+    refuses: (x) => (x.group === 'part' && twice(x.title) ? `its name says a word twice: ${x.title}` : null),
+    took(x) { if (left.has(x.group)) left.set(x.group, left.get(x.group) - 1); if (x.group === 'part') { each.set(of(x), (each.get(of(x)) || 0) + 1); same.add(meant(x.path)); } },
+  };
 }
+// what a part's address is about, without endings and the words that add nothing: /status/openai/file-uploads and /files are one thing
+const EMPTY = new Set(['generation', 'upload', 'service', 'system', 'platform', 'feature', 'functionality', 'tool', 'the', 'and']), stem = (w) => (w.length > 3 ? w.replace(/ies$/, 'y').replace(/(?<=[^s])s$/, '') : w);
+export function meant(p) {
+  const [, , service, part, more] = p.split('/'); if (!part || more || /^\d{4}-/.test(part) || service === 'all') return null;
+  const own = new Set(service.split('-').map(stem)), all = part.split('-').filter(Boolean).map(stem), some = all.filter((w) => !EMPTY.has(w) && !own.has(w)); return `${service} ${(some.length ? some : all).join(' ')}`;
+}
+// "is epic games epic account services down" reads like a mistake
+export function twice(title) { const w = (/^(?:is|are) (?:the )?(.+?) down\b/i.exec(title || '')?.[1] || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((x) => x.length > 3).map(stem); return new Set(w).size < w.length; }
 // "is claude down" already has its page. a page made from data never asks the same question as one the build wrote
 export function questions(root = landing) {
   const out = new Set(); for (const d of fs.readdirSync(root)) if (/^is-.*-down$/.test(d)) { const t = /<title>([^<]*)/.exec(fs.readFileSync(path.join(root, d, 'index.html'), 'utf8'))?.[1], a = asks(t); if (a) out.add(a); out.add(d.slice(3, -5).replace(/-/g, ' ')); }
@@ -90,7 +106,7 @@ export async function choose({ hosts, state, count, siteUrl, limits = null, take
       const out = await x.host.answer(x.path);
       const html = out?.body && String(out.body), title = html && /<title>([^<]*)/.exec(html)?.[1];
       why = !out ? 'no page' : out.location ? `goes to ${out.location}` : faults(x.path, out, siteUrl)[0] || (titles.has(title) ? `same title as another page: ${title}` : written.has(asks(title)) ? `asks what an older page answers: ${title}` : null);
-      if (!why) { titles.add(title); x.title = title; }
+      x.title = title; why ||= limits?.refuses?.(x) || null; if (!why) titles.add(title);
     } catch (err) { why = `could not be made: ${err.message}`; }
     if (why) { x.no = true; skipped.push({ path: x.path, why }); } else { taken.set(x.path, x); limits?.took(x); }
   }

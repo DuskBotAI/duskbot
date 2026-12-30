@@ -176,15 +176,16 @@ async function day(ctx) {
     if (fresh) { fs.writeFileSync(facts, fresh.text); await buildAndCheck(); await commit(`seo loop: facts from the release notes up to ${fresh.version}`); state.write('notes.json', [...notes, ...fresh.outdated.map((l) => ({ at: today, text: `a release may have made this fact out of date: ${l}` }))].slice(-40)); }
   } catch (err) { if (err instanceof Stopped) throw err; await clean(); log(`facts: ${err.message}`); if (err instanceof ClaudeDown) { ctx.claudeDown = true; ctx.person.push(`claude is not available: ${err.message}`); } }
 
+  const rebuilt = async () => (await git('status', '--porcelain', '--', 'apps/site/public/landing')).split('\n').map((l) => /landing(\/.*)\/index\.html$/.exec(l)?.[1]).filter((p) => p && livePaths().includes(p));
   // the pages made from data that written pages may link to: one that was taken back loses its links today
   try {
-    const { changed, more, gone } = await refreshDataPages({ siteUrl: settings.liveUrl });
-    if (changed) { await buildAndCheck(); await commit(`seo loop: data pages that may be linked, ${more.length} new and ${gone.length} gone, ${today}`); log(`data pages: ${more.length} new, ${gone.length} gone`); }
+    const small = state.read('data-pages-held.json', null), { changed, more, gone, held } = await refreshDataPages({ siteUrl: settings.liveUrl, accept: Boolean(small && small.day < today) });
+    if (held) { if (!small) state.write('data-pages-held.json', { day: today, gone: gone.length }); ctx.person.push(`${gone.length} pages made from data are not in the live sitemap any more. the written pages keep their links to them for today; if they are still missing at the next run, the links go`); } else if (small) { state.write('data-pages-held.json', null); if (changed && gone.length) ctx.person.push(`${gone.length} pages made from data were still missing, so the links to them are gone`); }
+    if (changed) { await buildAndCheck(); state.write('relinked.json', [...new Set([...state.read('relinked.json', []), ...(await rebuilt())])]); await commit(`seo loop: data pages that may be linked, ${more.length} new and ${gone.length} gone, ${today}`); log(`data pages: ${more.length} new, ${gone.length} gone`); }
   } catch (err) { if (err instanceof Stopped) throw err; await clean(); log(`data pages: ${err.message}; the list stays as it is`); }
 
   // 5. what the ai plans cost today, when the plan tracker is there
   let repriced = [], repricedPages = [], moved = '';
-  const rebuilt = async () => (await git('status', '--porcelain', '--', 'apps/site/public/landing')).split('\n').map((l) => /landing(\/.*)\/index\.html$/.exec(l)?.[1]).filter((p) => p && livePaths().includes(p));
   try {
     const prices = await refreshPrices();
     if (prices) {
@@ -260,7 +261,7 @@ async function day(ctx) {
   await push();
   await pullRequest(ctx, ledger, git);
   // sources whose facts changed count as read once the change is where the next run finds it, and not when it is put back
-  const deploys = settings.deploy && (shipped.length || missing.length || repricedPages.length || ledger.some((e) => e.reverted_at === today));
+  const relinked = state.read('relinked.json', []), deploys = settings.deploy && (shipped.length || missing.length || repricedPages.length || relinked.length || ledger.some((e) => e.reverted_at === today));
   if (!deploys) ctx.sources.settle();
 
   // 8. out, looked at, and back again if it is wrong
@@ -270,7 +271,7 @@ async function day(ctx) {
     try { await asDeployed(); } catch (err) { ctx.sources.settle(); ctx.person.push(`nothing deployed, the deploy cannot start; the pages wait for the next run: ${`${err.stderr || err.message}`.match(/^.*Error.*$/m)?.[0] || err.message}`.slice(0, 400)); return { snapshot, plan, ledger, results }; }
     try { live = await readLive(settings.liveUrl); older = olderThanLive(readBuild(), live); } catch (err) { older = [`the live site could not be read (${err.message})`]; }
     if (older.length) { ctx.sources.settle(); ctx.person.push(`nothing deployed, the live site may have work that ${settings.base} does not: ${older.join('; ')}`); return { snapshot, plan, ledger, results }; }
-    const touched = ledger.filter((e) => shipped.includes(e) || missing.includes(e.path) || e.reverted_at === today).map(spotOf).concat(repricedPages.filter((p) => readBuild().pages.has(p)).map((p) => ({ path: p }))), others = sample(live).map((p) => ({ path: p }));
+    const touched = ledger.filter((e) => shipped.includes(e) || missing.includes(e.path) || e.reverted_at === today).map(spotOf).concat([...repricedPages, ...relinked.slice(0, 10)].filter((p) => readBuild().pages.has(p)).map((p) => ({ path: p }))), others = sample(live).map((p) => ({ path: p }));
     const checks = [...new Map([{ path: '/' }, ...others, ...touched].map((c) => [c.path, c])).values()];
     const out = await release({ log, live,
       deploy: () => sh('bash', ['-c', settings.deploy], { cwd: repoDir, minutes: 20, env: { ...process.env, DUSK_REPO: repoDir, DUSK_INDEXNOW: '0' } }),
@@ -279,7 +280,7 @@ async function day(ctx) {
       baseline: () => waitLive(checks.filter((c) => !c.to && readBuild().pages.has(c.path)), settings.liveUrl) });
     if (out.ok) {
       ledger = readLedger(); for (const e of ledger) if (!e.live_at) e.live_at = today; saveLedger(ledger);
-      state.write('undeployed.json', []);
+      state.write('undeployed.json', []); state.write('relinked.json', []);
       log(`live and checked: ${checks.length} pages`);
       if (settings.liveUrl === settings.siteUrl) try { await indexnow({ send: true, siteUrl: settings.siteUrl, log }); } catch (err) { log(`indexnow: ${err.message}`); }
       await putBack({ keep: ['seo/loop/ledger.json', 'seo/indexnow-sent.json'] }); await commit(`seo loop: ${today} is live`); await push(); await settledAt({ state, git, today, now: true });

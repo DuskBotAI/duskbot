@@ -36,6 +36,11 @@ export function decide({ family, pages, index, seen, pace, today, clicksPerPage 
   return say('grow', `${got}${earns === 2 ? ', and it earns more clicks a page than the others' : earns < 1 ? ', but nobody has clicked one yet' : ''}`, { count });
 }
 
+// numbers that would quietly stop everything, or let everything out, are a person's mistake
+export function checkBatch(b) {
+  const ok = Array.isArray(b?.floors) && b.floors.length && b.floors.every((x, i) => Number.isFinite(x) && x > 0 && (!i || x <= b.floors[i - 1])) && b.weak && typeof b.weak === 'object' && ['examples', 'proof', 'small', 'parts_each'].every((k) => Number.isInteger(b[k]) && b[k] >= 0) && b.parts_each > 0;
+  if (!ok) throw new Error('"batch" in catalog/pace.json is not whole: floors must be numbers above zero that never rise, weak the kinds that wait, and examples, proof, small and parts_each whole numbers');
+}
 // which weak kinds of a family google has taken and shown, and how many examples of the others may still go. groupOf: the kind of a released address
 export function weakKinds({ family, pages, groupOf, index, seen, pace, today }) {
   const { look, grow, batch } = pace, open = new Set(), room = new Map(), why = [];

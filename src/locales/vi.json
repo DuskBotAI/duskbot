@@ -1833,8 +1833,6 @@
   "approvalMode.customLocalOnlyDot": "Chỉ có thể thay đổi phê duyệt tùy chỉnh trong ứng dụng desktop cài đặt cục bộ.",
   "onboarding.start.ai.connect": "Kết nối một AI để {name} có thể bắt đầu.",
   "onboarding.start.ai.lost": "Không theo dõi được trạng thái đăng nhập. Hãy thử lại.",
-  "connect.plan.paid": "Cần gói {name} trả phí.",
-  "connect.plan.free": "Chưa có gói? {name} của Google miễn phí.",
   "onboarding.continue": "Tiếp tục",
   "onboarding.engines.error": "Không thể kiểm tra các kết nối AI của bạn. Thử lại.",
   "onboarding.engines.connected": "{name} đã được kết nối. Bot của bạn có thể bắt đầu ngay.",

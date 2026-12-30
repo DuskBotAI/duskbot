@@ -169,7 +169,7 @@ function CodeStep({ code, site, link, onOpen, cancel, guide, seconds, onTrouble,
   // no code: the browser already opened, so one line on what to do there, a way back to it and out
   if (!code) return <>
     {waiting}
-    <WaitHelp guide={guide} seconds={seconds} />
+    {(guide || seconds >= STILL_WAITING_AFTER) && <WaitHelp guide={guide} seconds={seconds} />}
     <div className="flex items-center gap-1.5">
       {link && onOpen && (opened
         ? <button type="button" onClick={onOpen} className={SECONDARY}><ExternalLink size={13} aria-hidden="true" />{t("connect.openAgain")}</button>
@@ -294,8 +294,8 @@ export function ConnectPanel({ flow, name, driverKind, onTrouble }: {
       } else {
         const shut = !state.code && !state.opened && Boolean(state.link);
         body = <CodeStep code={state.code} site={site} link={state.link} onOpen={state.link ? () => void flow.openAgain() : null} cancel={cancel} opened={!shut}
-          // a shown code already says where to enter it above, so it gets no second line
-          guide={state.code ? "" : t(shut ? "connect.guide.browserNotOpened" : "connect.guide.browser", { site })} seconds={seconds} onTrouble={onTrouble} />;
+          // the line above already says where to finish: only a page that did not open needs more words
+          guide={shut ? t("connect.guide.browserNotOpened", { site }) : ""} seconds={seconds} onTrouble={onTrouble} />;
       }
       break;
     case "failed": {

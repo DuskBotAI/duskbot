@@ -1833,8 +1833,6 @@
   "approvalMode.customLocalOnlyDot": "Özel onay, yerel paketlenmiş masaüstü uygulamasında değiştirilmelidir.",
   "onboarding.start.ai.connect": "Bir AI bağlayın, {name} başlasın.",
   "onboarding.start.ai.lost": "Oturum açma durumu takip edilemedi. Tekrar deneyin.",
-  "connect.plan.paid": "Ücretli bir {name} planı gerekir.",
-  "connect.plan.free": "Planınız yok mu? Google'ın {name} hizmeti ücretsiz.",
   "onboarding.continue": "Devam et",
   "onboarding.engines.error": "AI bağlantılarınız denetlenemedi. Tekrar deneyin.",
   "onboarding.engines.connected": "{name} bağlandı. Botlarınız artık başlayabilir.",

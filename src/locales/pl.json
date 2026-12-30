@@ -2204,8 +2204,6 @@
   "approvalMode.customLocalOnlyDot": "Niestandardowe zatwierdzanie trzeba zmienić w lokalnej spakowanej aplikacji na komputer.",
   "onboarding.start.ai.connect": "Połącz AI, aby {name} mógł zacząć.",
   "onboarding.start.ai.lost": "Nie udało się śledzić logowania. Spróbuj ponownie.",
-  "connect.plan.paid": "Wymaga płatnego planu {name}.",
-  "connect.plan.free": "Nie masz planu? {name} od Google jest bezpłatny.",
   "onboarding.continue": "Kontynuuj",
   "onboarding.engines.error": "Nie udało się sprawdzić połączeń AI. Spróbuj ponownie.",
   "onboarding.engines.connected": "Połączono: {name}. Twoje boty mogą już zacząć.",

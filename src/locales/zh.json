@@ -2619,8 +2619,6 @@
   "onboarding.start.ai.lost": "无法继续跟踪登录状态。请再试一次。",
   "funnel.ai.title": "连接 AI",
   "funnel.ai.sub": "使用你已有的账号。你在对方的网站上登录，因此密码只保存在他们那里。",
-  "connect.plan.paid": "需要 {name} 付费方案。",
-  "connect.plan.free": "没有方案？Google 的 {name} 免费。",
   "onboarding.shell.noBots": "还没有机器人",
   "onboarding.hint.approval": "机器人在做任何重要的事情前都会先征求你的同意。",
   "onboarding.hint.connector": "在浏览器中登录一次，所有机器人就都能使用它。",

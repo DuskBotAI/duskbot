@@ -2153,8 +2153,6 @@
   "approvalMode.customLocalOnlyDot": "L'approvazione personalizzata si cambia nell'app desktop locale in pacchetto.",
   "onboarding.start.ai.connect": "Collega un’AI e {name} potrà iniziare.",
   "onboarding.start.ai.lost": "Non è stato possibile seguire l’accesso. Riprova.",
-  "connect.plan.paid": "Serve un piano {name} a pagamento.",
-  "connect.plan.free": "Nessun piano? {name} di Google è gratuito.",
   "onboarding.continue": "Continua",
   "onboarding.engines.error": "Non siamo riusciti a controllare le tue connessioni AI. Riprova.",
   "onboarding.engines.connected": "{name} è collegato. I tuoi bot possono iniziare ora.",

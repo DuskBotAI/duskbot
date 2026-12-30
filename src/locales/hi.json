@@ -1073,8 +1073,6 @@
   "task.updated.days": "{count} दिन पहले",
   "onboarding.start.ai.connect": "AI जोड़ें ताकि {name} शुरू कर सके।",
   "onboarding.start.ai.lost": "साइन इन की स्थिति नहीं मिल रही। फिर से कोशिश करें।",
-  "connect.plan.paid": "इसके लिए {name} का पेड प्लान चाहिए।",
-  "connect.plan.free": "प्लान नहीं है? Google का {name} मुफ़्त है।",
   "onboarding.continue": "जारी रखें",
   "onboarding.engines.connected": "{name} जुड़ गया है। आपके बॉट अब शुरू कर सकते हैं।",
   "onboarding.engines.answered": "जुड़ा हुआ · {name}",

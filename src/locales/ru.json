@@ -2237,8 +2237,6 @@
   "approvalMode.customLocalOnlyDot": "Своё правило подтверждения можно изменить только в локальном упакованном десктоп-приложении.",
   "onboarding.start.ai.connect": "Подключите AI, чтобы {name} мог начать.",
   "onboarding.start.ai.lost": "Не удалось отследить вход. Попробуйте ещё раз.",
-  "connect.plan.paid": "Нужен платный тариф {name}.",
-  "connect.plan.free": "Нет тарифа? {name} от Google бесплатен.",
   "onboarding.continue": "Продолжить",
   "onboarding.engines.error": "Не удалось проверить подключение к AI. Попробуйте ещё раз.",
   "onboarding.engines.connected": "{name} подключён. Ваши боты могут приступать к работе.",

@@ -2165,8 +2165,6 @@
   "approvalMode.customLocalOnlyDot": "A aprovação personalizada só pode ser alterada no app de desktop instalado.",
   "onboarding.start.ai.connect": "Conecte uma IA para {name} começar.",
   "onboarding.start.ai.lost": "Não foi possível acompanhar o login. Tente de novo.",
-  "connect.plan.paid": "Requer um plano pago do {name}.",
-  "connect.plan.free": "Sem plano? O {name}, do Google, é gratuito.",
   "onboarding.continue": "Continuar",
   "onboarding.engines.error": "Não foi possível verificar suas conexões de IA. Tente novamente.",
   "onboarding.engines.connected": "{name} está conectado. Seus bots já podem começar.",

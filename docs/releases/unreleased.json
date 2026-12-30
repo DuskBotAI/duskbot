@@ -3,7 +3,7 @@
   "note": "changes on dev since the last release, in the changelog.json item shape; scripts/release-notes.ts --apply moves them into apps/site/public/landing/releases/changelog.json at release time",
   "items": [
     {
-      "text": "Connecting Claude now says up front that it needs a paid Claude plan, and offers Google's Antigravity, which is free",
+      "text": "Signing in to an AI shows less text, and on small phones its buttons no longer hide under Continue",
       "area": "all",
       "kind": "better"
     },

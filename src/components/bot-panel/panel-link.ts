@@ -10,6 +10,8 @@ import { isSimplePage, PAGES, resolveTarget, sectionTarget, type PageId, type Pa
  */
 export interface PanelLink {
   section: BotSettingsSection;
+  /** The bot it names; without one it is about the bot already selected. */
+  botId?: string;
   page?: PageId;
   /** A card on the section's tab to scroll to, such as "conversations". */
   anchor?: string;
@@ -29,7 +31,7 @@ export function openBotSettings(
   section: BotSettingsSection,
   options: { botId?: string; page?: PageId; anchor?: string } = {},
 ): void {
-  latest = { section, ...(options.page ? { page: options.page } : {}), ...(options.anchor ? { anchor: options.anchor } : {}), nonce: (latest?.nonce ?? 0) + 1 };
+  latest = { section, ...(options.botId !== undefined ? { botId: options.botId } : {}), ...(options.page ? { page: options.page } : {}), ...(options.anchor ? { anchor: options.anchor } : {}), nonce: (latest?.nonce ?? 0) + 1 };
   dispatch({ type: "toggleSettings", open: true, section, ...(options.botId !== undefined ? { botId: options.botId } : {}) });
   for (const watch of Array.from(watchers)) watch();
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Search } from "../../icons";
 
 import { botConversations, CONVERSATION_SEARCH_FROM, filterConversations, setMainConversation, type BotConversation } from "@/lib/bot-conversations";
@@ -7,6 +7,7 @@ import { usePhoneLayout } from "@/lib/use-media-query";
 import { useStore, type Bot } from "@/state/store";
 import { openBotThread } from "@/state/thread-navigation";
 import { confirmConversationDelete, ConversationRows } from "../ConversationRows";
+import { ConversationOpened } from "./conversation-opened";
 import { Card, LabelAction } from "./rows";
 
 const SHOWN = 5;
@@ -85,6 +86,7 @@ export function ConversationsList({ name, conversations, onOpen, onSetMain, onRe
 export function ConversationsCard({ bot }: { bot: Bot }) {
   const { dispatch } = useStore();
   const phone = usePhoneLayout();
+  const opened = useContext(ConversationOpened);
   const readOnly = bot.yourAccess === "view";
   return (
     <ConversationsList
@@ -93,6 +95,7 @@ export function ConversationsCard({ bot }: { bot: Bot }) {
       onOpen={(threadId) => {
         if (threadId !== bot.threadId) openBotThread(dispatch, bot, threadId);
         if (phone) dispatch({ type: "toggleSettings", open: false });
+        opened?.(bot.id, threadId);
       }}
       onSetMain={readOnly ? undefined : (threadId) => setMainConversation(dispatch, bot.id, threadId)}
       onRename={readOnly ? undefined : (threadId, title) => dispatch({ type: "renameTask", botId: bot.id, threadId, title })}

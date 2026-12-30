@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 
 import { useStore, visibleMessages, type Bot } from "@/state/store";
 import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
@@ -16,6 +16,7 @@ import { SettingsPage } from "./SettingsPage";
 import { PanelModal } from "./modals/PanelModals";
 import { usePanelLink } from "./panel-link";
 import { phoneApp } from "@/lib/store-app";
+import { SheetSettled } from "@/mobile/Sheet";
 import { SheetPush } from "@/mobile/SheetPush";
 
 // a link opens Settings once: a panel drawn again for the same link (it reads the link as it mounts) must not reopen it
@@ -32,6 +33,7 @@ export function AdvancedTab({ bot, derived, onOpen }: {
   const artifacts = artifactsEnabled(state.config);
   const request = usePanelModalRequest();
   const link = usePanelLink();
+  const sheetSettled = useContext(SheetSettled);
   const files = useFiles(bot, onOpen);
   // the phone has no Settings window: every bot-settings page opens over the profile in the same sheet style
   const [phonePage, setPhonePage] = useState<SheetPage | null>(null);
@@ -44,14 +46,14 @@ export function AdvancedTab({ bot, derived, onOpen }: {
   const openPage = (page: SheetPage) => phoneApp() ? openOnPhone(page) : dispatch(openBotSettings({ kind: "bot", id: bot.id, row: page }));
 
   useEffect(() => {
-    if (!request) return;
+    if (!request || !sheetSettled) return;
     takePanelModalRequest(request);
     const linkNonce = link?.nonce ?? 0;
     if (linkNonce !== 0 && linkNonce === openedForLink) return;
     openedForLink = linkNonce;
     if (phoneApp()) openOnPhone(request.page);
     else dispatch(openBotSettings({ kind: "bot", id: bot.id, row: request.page }));
-  }, [request, link, bot.id, dispatch]);
+  }, [request, link, bot.id, dispatch, sheetSettled]);
 
   const shownPage = phonePage ?? lastPhonePage.current;
 

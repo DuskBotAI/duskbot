@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronUp, Search, SquarePen } from "../../icons";
 
 import { cn } from "@/lib/cn";
@@ -9,6 +9,7 @@ import { api, currentTaskBot, openBotThread, useStore, visibleMessages, type Bot
 import { lastLine } from "../sidebar-preview";
 import { isArchived, orderedThreadList, SidebarThreadRow, stampClock, threadRecency, threadRowActions, useRelativeNow } from "../SidebarThreadRow";
 import { filterTasks } from "../TaskPicker";
+import { ConversationOpened } from "./conversation-opened";
 import { fieldCls } from "./rows";
 import { apartThread } from "../../../shared/wire";
 
@@ -58,6 +59,7 @@ export function BotConversations({ bot }: { bot: Bot }) {
   const { state, dispatch } = useStore();
   const now = useRelativeNow();
   const phone = usePhoneLayout();
+  const opened = useContext(ConversationOpened);
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -100,10 +102,12 @@ export function BotConversations({ bot }: { bot: Bot }) {
   const select = (task: { threadId: string }) => {
     if (task.threadId !== bot.threadId) openBotThread(dispatch, bot, task.threadId);
     closeOnPhone();
+    opened?.(bot.id, task.threadId);
   };
   const startNew = () => {
     dispatch({ type: "newTask", botId: bot.id, ...(project ? { projectId: project.id } : {}) });
     closeOnPhone();
+    opened?.(bot.id);
   };
   const stopSearching = () => {
     setQuery("");

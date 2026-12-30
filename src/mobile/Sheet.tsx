@@ -22,6 +22,10 @@ export function recedeStyle(progress: number): { transform: string; borderRadius
   if (p === 0) return null;
   return { transform: `translate3d(0, calc(var(--m-safe-top) * ${(p * 0.5).toFixed(3)}), 0) scale(${(1 - 0.07 * p).toFixed(4)})`, borderRadius: `${(p * 14).toFixed(1)}px` };
 }
+
+/** False while the sheet around this content is still rising: a page pushed over it then would cut its rise short. */
+export const SheetSettled = createContext(true);
+
 const OPEN_SHEETS: Array<() => void> = [];
 
 type Run = { stop: () => void };
@@ -351,6 +355,8 @@ function ModalSheet({ open, onClose, title, label, children, full = false, back,
   const run = useRef<Run | null>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const [moving, setMoving] = useState(false);
+  const [settled, setSettled] = useState(false);
+  const land = useCallback(() => setSettled(true), []);
   const opener = useRef<HTMLElement | null>(null);
   const scrimPressed = useRef(false);
   const flungAway = useRef(false);
@@ -419,7 +425,7 @@ function ModalSheet({ open, onClose, title, label, children, full = false, back,
       flungAway.current = false;
       if (closing.current) {
         closing.current = false;
-        slide(0, -system.push * height.current, () => {});
+        slide(0, -system.push * height.current, land);
         return;
       }
       opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -427,12 +433,13 @@ function ModalSheet({ open, onClose, title, label, children, full = false, back,
       fade.set(reduced ? 0 : 1);
       // the rise starts on the first frame drawn with the sheet in place below the screen: started here, the spring's
       // clock would run through the frame that mounts its content and its first steps would lurch, then stall
-      const start = requestAnimationFrame(() => slide(0, -system.push * height.current, () => {}));
+      const start = requestAnimationFrame(() => slide(0, -system.push * height.current, land));
       return () => cancelAnimationFrame(start);
     } else {
       if (!flungAway.current) haptic("sheet");
       flungAway.current = false;
       closing.current = true;
+      setSettled(false);
       slide(height.current + 24, system.push * height.current, () => {
         closing.current = false;
         setMounted(false);
@@ -467,10 +474,10 @@ function ModalSheet({ open, onClose, title, label, children, full = false, back,
         flungAway.current = true;
         slide(height.current + 24, Math.max(s.vy, 0), () => closeRef.current());
       } else {
-        go(0, s.vy);
+        go(0, s.vy, land);
       }
     },
-    onCancel: () => go(0, 0),
+    onCancel: () => go(0, 0, land),
   });
 
   if (!mounted) return null;
@@ -497,7 +504,7 @@ function ModalSheet({ open, onClose, title, label, children, full = false, back,
         <div aria-hidden className={cn("mx-auto h-[5px] w-9 shrink-0 rounded-full bg-ink/[0.14]", flush ? "pointer-events-none absolute inset-x-0 top-2 z-50" : "mt-2")} />
         {!flush && <SheetHeader title={title} back={back} onClose={onClose} trailing={trailing} className="pt-1.5" />}
         <div ref={bodyRef} className={cn("mobile-sheet-body relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pb-[max(var(--m-safe-bottom),16px)]", bodyClassName)}>
-          {children}
+          <SheetSettled.Provider value={settled}>{children}</SheetSettled.Provider>
         </div>
       </motion.div>
     </motion.div>

@@ -1,5 +1,5 @@
 import { botAccentScope } from "@/lib/bot-accent";
-import { useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { Check, ChevronRight } from "../icons";
 import { effortLabel, ModelPicker } from "@/components/ModelPicker";
 import { effortLevelsFor } from "@/components/model-picker-reasoning";
@@ -8,14 +8,33 @@ import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { useStore, type Bot } from "@/state/store";
 import type { EffortLevel } from "../../shared/wire";
 import { haptic } from "./haptics";
+import { SheetSettled } from "./Sheet";
 import { SheetPush } from "./SheetPush";
 import { SettingsSection } from "./sheets/SettingsRow";
 
 const ROW = "mobile-row flex min-h-[52px] w-full items-center gap-3 rounded-[inherit] px-4 py-2 text-left text-ink";
 
+/** The request to choose this bot's model that opened its sheet, if one did. */
+export const ModelRequest = createContext<number | undefined>(undefined);
+let answered = 0;
+
+/** The request once its sheet has landed. Each is answered once, however often the row mounts again. */
+function useOpenRequest(): number | undefined {
+  const request = useContext(ModelRequest);
+  const settled = useContext(SheetSettled);
+  const [opening, setOpening] = useState<number>();
+  useEffect(() => {
+    if (request === undefined || !settled || request <= answered) return;
+    answered = request;
+    setOpening(request);
+  }, [request, settled]);
+  return opening;
+}
+
 /** The bot's model as a phone settings row: Model on the left, the model on the right, and the picker pushed over the
  * bot's sheet. Under it, Thinking, when the model takes a thinking level. */
 export function PhoneModelRow({ bot }: { bot: Bot }) {
+  const openRequest = useOpenRequest();
   return (
     <>
       <ModelPicker
@@ -26,6 +45,7 @@ export function PhoneModelRow({ bot }: { bot: Bot }) {
         label={<span className="block truncate text-[16px] font-medium text-ink">{t("botPanel.page.model")}</span>}
         asRow={{
           className: ROW,
+          openRequest,
           present: ({ open, close, content }) => (
             <SheetPush open={open} onClose={close} title={t("model.choose")} flush>
               <div {...botAccentScope(bot.color)} className="contents">{content}</div>

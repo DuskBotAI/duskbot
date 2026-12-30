@@ -3,8 +3,9 @@ import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useStore, type Action } from "@/state/store";
 import { BotSettingsDialog, RoomPanel } from "@/components/lazy-screens";
 import { t } from "@/lib/i18n";
+import { takePanelModalRequest, usePanelModalRequest } from "@/components/bot-panel/modals/panel-modal";
 import { ModelRowSlot } from "@/components/bot-panel/model-row-slot";
-import { PhoneModelRow } from "./PhoneModelRow";
+import { ModelRequest, PhoneModelRow } from "./PhoneModelRow";
 import { Sheet } from "./Sheet";
 import type { MobileSheet, OpenSheet } from "./sheets";
 import { SHEET_PAGES } from "./sheets/registry";
@@ -62,6 +63,14 @@ function PanelSheet({ sheet, open, onClose }: { sheet: Extract<MobileSheet, { ki
     wasOpen.current = false;
     if (state.settingsOpen) dispatch({ type: "toggleSettings", open: false });
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pageRequest = usePanelModalRequest();
+  const unopenedPage = useRef(pageRequest);
+  unopenedPage.current = pageRequest;
+  useEffect(() => {
+    if (!open) return;
+    // a sheet left before it settled never opened the page its link asked for: the next bot's sheet must not
+    return () => { if (unopenedPage.current) takePanelModalRequest(unopenedPage.current); };
+  }, [open, id]);
 
   const { setRoot, bar, press } = usePanelBar();
   return (
@@ -71,11 +80,13 @@ function PanelSheet({ sheet, open, onClose }: { sheet: Extract<MobileSheet, { ki
       actions={bar.share ? [{ key: "share", label: bar.share, symbol: "square.and.arrow.up", onPress: () => press("[data-panel-share]") }] : undefined}
     >
       <div ref={setRoot} className="contents">
-        <ModelRowSlot.Provider value={PhoneModelRow}>
-          <Suspense fallback={null}>
-            {bot ? <div {...botAccentScope(bot.color)} className="contents"><BotSettingsDialog key={`settings:${bot.id}`} bot={bot} /></div> : group ? <RoomPanel key={`room:${group.id}`} group={group} initialTab={sheet.kind === "computer" ? "computer" : "details"} /> : null}
-          </Suspense>
-        </ModelRowSlot.Provider>
+        <ModelRequest.Provider value={open && sheet.kind === "profile" ? sheet.modelRequest : undefined}>
+          <ModelRowSlot.Provider value={PhoneModelRow}>
+            <Suspense fallback={null}>
+              {bot ? <div {...botAccentScope(bot.color)} className="contents"><BotSettingsDialog key={`settings:${bot.id}`} bot={bot} /></div> : group ? <RoomPanel key={`room:${group.id}`} group={group} initialTab={sheet.kind === "computer" ? "computer" : "details"} /> : null}
+            </Suspense>
+          </ModelRowSlot.Provider>
+        </ModelRequest.Provider>
       </div>
     </Sheet>
   );

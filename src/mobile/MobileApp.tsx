@@ -53,6 +53,8 @@ import { ViewerHost } from "./viewers/ViewerHost";
 import { opensBrowserTakeoverDirectly, PhoneBrowserTakeover } from "./PhoneBrowserTakeover";
 import { usePlatform } from "./platform";
 import type { MobileSheet } from "./sheets";
+import { usePanelLink } from "@/components/bot-panel/panel-link";
+import { ConversationOpened } from "@/components/bot-panel/conversation-opened";
 import { PanelDetailsTab } from "@/components/bot-panel/PanelShell";
 import { loadLimits } from "@/lib/limit-resets";
 
@@ -185,6 +187,34 @@ function Shell() {
     setSheet((current) => (current?.kind === "computer" && current.botId === targetId ? current : { kind: "computer", botId: targetId }));
     setSheetOpen(true);
   }, [state.computerTabRequest, state.settingsOpen, state.selectedId, state.signInFocus]);
+
+  const link = usePanelLink();
+  const lastLink = useRef(link);
+  const leftChat = useRef<{ chatId: string; botId: string } | null>(null);
+  useEffect(() => {
+    if (!link || link === lastLink.current) return;
+    lastLink.current = link;
+    const botId = link.botId ?? latest.current.selectedId;
+    if (!botId || !latest.current.bots.some((one) => one.id === botId && !one.hidden)) return;
+    if (shownChat.current && shownChat.current !== botId) leftChat.current = { chatId: shownChat.current, botId };
+    setSheet({ kind: "profile", id: botId, ...(link.section === "model" ? { modelRequest: link.nonce } : {}) });
+    setSheetOpen(true);
+  }, [link]);
+  // a room's reply opens a member's sheet, which selects that bot: closing it selects the chat still on screen again
+  useEffect(() => {
+    if (sheetOpen || !leftChat.current) return;
+    const { chatId: left, botId } = leftChat.current;
+    leftChat.current = null;
+    if (shownChat.current === left && latest.current.selectedId === botId) dispatch({ type: "select", id: left });
+  }, [sheetOpen, dispatch]);
+  // a conversation picked or made in a bot's sheet is where the person goes, whichever chat the sheet was opened over
+  const showConversation = useCallback((botId: string, threadId?: string) => {
+    leftChat.current = null;
+    if (shownChat.current === botId) return;
+    // a switch or a new conversation has already selected the bot; selecting it again would read the thread it leaves
+    if (latest.current.bots.some((one) => one.id === botId && one.threadId === threadId)) dispatch({ type: "select", id: botId });
+    setChat({ id: botId, entrance: "slide" });
+  }, [dispatch]);
 
   // a shared card that opens the computer app's settings (connect an AI, add a key) has nothing to open on a phone: it
   // says where that lives instead of doing nothing
@@ -389,7 +419,9 @@ function Shell() {
           onLeave={leaveChat}
         />
       )}
-      <SheetHost sheet={sheet} open={sheetOpen} onClose={closeSheet} onOpenSheet={openSheet} onOpenChat={(id) => { closeSheet(); tapChat(id); }} />
+      <ConversationOpened.Provider value={showConversation}>
+        <SheetHost sheet={sheet} open={sheetOpen} onClose={closeSheet} onOpenSheet={openSheet} onOpenChat={(id) => { closeSheet(); tapChat(id); }} />
+      </ConversationOpened.Provider>
       <ConnectAppsHost />
       <MessageHold rootRef={rootRef} />
       <ViewerHost rootRef={rootRef} />

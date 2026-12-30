@@ -228,7 +228,7 @@ export function ModelPicker({
   label?: ReactNode;
   size?: "sm" | "md";
   /** A settings row (label left, model right, a chevron) whose menu the caller presents, in a sheet of its own. */
-  asRow?: { className: string; present: (menu: { open: boolean; close: () => void; content: ReactNode }) => ReactNode };
+  asRow?: { className: string; /** Each new number opens the menu, as a tap on the row does. */ openRequest?: number; present: (menu: { open: boolean; close: () => void; content: ReactNode }) => ReactNode };
   /** A contained picker whose place has no thinking control of its own: its menu sets the level too. */
   withThinking?: boolean;
 }) {
@@ -404,6 +404,9 @@ export function ModelPicker({
     focusOnPlace.current = "";
     setOpen(true);
   }
+
+  const openRequest = asRow?.openRequest;
+  useEffect(() => { if (openRequest !== undefined) openMenu(); }, [openRequest]);
 
   const profile = state.bots.find((candidate) => candidate.id === bot.id) ?? bot;
   const backup = useThreadBackup(profile, threadId);

@@ -12,7 +12,7 @@ import { freshConnections, quiet as led } from './host.js';
 import { ReleaseLost, readState, releaseFile, writeState, watchState } from './state.js';
 import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave, laterWave, restore, silence, mayGo, main as releaseMain } from './release.mjs';
 import { decide, fell, reasonsToStop, toInspect, addDays, perDay, weakKinds } from './rules.mjs';
-import { hidden, run } from './loop.mjs';
+import { cannotTell, hidden, run } from './loop.mjs';
 import { State } from '../seo/loop/state.mjs';
 import { readLive } from '../seo/loop/ship.mjs';
 
@@ -444,4 +444,9 @@ test('what node keeps for every address it ever asked is let go, and a question 
   assert.equal(await (await fetch(base)).text(), 'ok'); const old = globalThis[POOL], out = fetch(`${base}/late`).then((r) => r.text()); while (!late) await new Promise((r) => { setTimeout(r, 5); });
   freshConnections(); assert.notEqual(globalThis[POOL], old); assert.equal(globalThis[POOL].constructor, old.constructor); assert.equal(await (await fetch(base)).text(), 'ok', 'the next question goes over the new one'); late.end('in time'); assert.equal(await out, 'in time'); for (let i = 0; i < 100 && !old.closed; i++) await new Promise((r) => { setTimeout(r, 10); }); assert.equal(old.closed, true);
   assert.match(fs.readFileSync(new URL('./worker.js', import.meta.url), 'utf8'), /if \(poll\) setInterval\(freshConnections, 5 \* 60_000\)\.unref\(\)/);
+});
+
+test('the daily report calls a person when more than one released page in twenty cannot tell', () => {
+  const one = (late, pages = 700) => [{ id: 'status', family: { late: () => ({ pages, late: Array.from({ length: late }, (_, i) => `s${i}`), oldest: { id: 's0', times: 7.4 } }) } }, { id: 'models', family: {} }];
+  assert.deepEqual(cannotTell(one(0)), { said: '0 of 700 released status pages cannot tell how things are now', alarm: null }); assert.equal(cannotTell(one(35)).alarm, null, 'five in a hundred'); const bad = cannotTell(one(280)); assert.match(bad.alarm, /280 of 700 released status pages cannot tell how things are now, 40%: s0, s1, s2, s3, s4 and others\. the oldest answer is 7\.4 times its pace old/); assert.equal(cannotTell([{ id: 'models', family: {} }]), null); assert.equal(cannotTell(one(0, 0)), null);
 });

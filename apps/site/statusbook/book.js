@@ -218,7 +218,13 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
 
   // how often this one is asked right now, and how old an answer may get before it says nothing about now: twice that
   // leads: the feeds a released page stands on, looked up once a minute, as a release changes them. the others take what is left
-  let leads = new Set(), ledAt = -Infinity; const leading = (id) => { if (now() - ledAt >= MIN) { ledAt = now(); leads = new Set(ids.filter((x) => lead(x))); } return leads.has(id); };
+  let leads = new Set(), ledAt = -Infinity; const leading = (id) => { whoLeads(); return leads.has(id); };
+  function whoLeads() {
+    if (now() - ledAt < MIN) return;
+    const was = leads, first = ledAt === -Infinity; ledAt = now(); leads = new Set(ids.filter((x) => lead(x)));
+    // one that was hidden until now waits as long as a hidden one may. from the release on it keeps its new pace
+    if (!first) for (const x of leads) if (!was.has(x)) { const m = meta.get(x); if (m.next !== Infinity && !m.fails) m.next = Math.min(m.next, m.okAt + every(x)); }
+  }
   const quiet = (id) => (sources[id].t || 3) === 3 && !leading(id), usual = (id) => (quiet(id) ? B.hiddenEvery : B.every[(sources[id].t || 3) - 1]);
   const every = (id) => { if (mirrored.has(id)) return 10 * MIN; const e = usual(id); return meta.get(id).hot ? Math.min(e, quiet(id) ? B.hiddenOpen : top.has(id) ? B.openEvery : B.openEveryElse) : e; };
   // a hidden feed says nothing about now after a day
@@ -233,11 +239,11 @@ export function createBook({ dir, sources, fetch: ask = globalThis.fetch, now = 
   }
   // an answer that did not come is asked for again after a quarter of its time, then half, then its time, and then less and less. some pages only take too long
   // when nobody asked for a while, and an answer may get twice its time old before its page has nothing to say
-  const waitFor = (id) => { const m = meta.get(id), e = every(id); return (m.fails ? Math.min(B.longest, Math.max(e * 2 ** (Math.min(m.fails, 9) - 3), m.retry)) : e) * (0.92 + Math.random() * 0.16); };
+  const waitFor = (id) => { const m = meta.get(id), e = every(id); return (m.fails ? Math.min(Math.max(B.longest, m.fails > 3 ? e : 0), Math.max(e * 2 ** (Math.min(m.fails, 9) - 3), m.retry)) : e) * (0.92 + Math.random() * 0.16); };
   function tick() {
     if (stopped) return;
     save();
-    const t = now(), c = clock(); if (c < free || running >= B.atOnce) return;
+    whoLeads(); const t = now(), c = clock(); if (c < free || running >= B.atOnce) return;
     // the feeds of released pages first, always. within them, and then within the others, the pages somebody opened and then the one that is late by the
     // most of its own rhythm, so when there is too much to do everything slows down alike. one request starts here at a time
     let pick = null, worst = -1, first = false;

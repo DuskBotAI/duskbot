@@ -39,7 +39,7 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
   }
   const css = asset('statusbook.css'), js = asset('statusbook.js'), bot = createBots(kit), counts = {}, sum = new Map(); let ready = false, polling = false;
   const book = createBook({ dir: dataDir, sources: registry.sources, now, log, extra: counts, budget, pinned, lead: (id) => (bySource.get(id) || []).some((s) => kept(s.id).size), mirrored: MIRRORED, top: new Set([...new Set([...services].sort((a, b) => b.vol - a.vol || a.id.localeCompare(b.id)).map((s) => s.src))].slice(0, BUDGET.openTop)), ...(fetch ? { fetch } : {}), onChange: changed });
-  const FIVE = new Set(['openai', 'claude', 'perplexity', 'replit', 'mistral']); let readAt = 0;
+  const FIVE = new Set(['openai', 'claude', 'perplexity', 'replit', 'mistral']); let readAt = 0, begunAt = 0;
   const okAt = (s) => book.meta.get(s.src).okAt, staleAfter = (s) => book.limitOf(s.src);
   const href = (s) => s.path || `/status/${s.id}`;
 
@@ -227,11 +227,17 @@ export function createFamily({ dataDir, siteData = path.join(dataDir, '..', '..'
       if (poll) try { await book.takeIn(() => { alive(); return breathe(); }); } catch (err) { log.warn(`statusbook: incoming data could not be taken in (${err.message}); going on with what is here`); }
       for (const s of services) { try { work(s); } catch (err) { log.warn(`statusbook: ${s.id} could not be summed up (${err.message})`); } if (++n % 25 === 0) { alive(); await breathe(); } }
       before.clear(); for (const id of bySource.keys()) heat(id);
-      ready = true; polling = poll; if (poll) { mirror(); mirroring = setInterval(mirror, 30_000); mirroring.unref?.(); book.start(); }
+      ready = true; polling = poll; begunAt = now(); if (poll) { mirror(); mirroring = setInterval(mirror, 30_000); mirroring.unref?.(); book.start(); }
     },
     stop() { clearInterval(mirroring); return polling ? book.stop() : book.reader.stop(); },
     mirror,
-    health() { const t = now(), asked = Object.keys(registry.sources), quiet = asked.filter((id) => { const m = book.meta.get(id); return !m.okAt || t - m.okAt > book.limitOf(id); }).length; return { ok: ready && (!polling || quiet < asked.length / 2), updatedAt: book.movedAt || null, note: `${services.length} services, ${asked.length} feeds, ${quiet} without a fresh answer` }; },
+    // the released pages whose answer is too old to say how things are now, the most looked for first
+    late() {
+      const t = polling ? now() : readAt, l = services.filter((s) => !s.path && out(`/status/${s.id}`)), age = (s) => (FIVE.has(s.src) ? 0 : (t - okAt(s)) / book.every(s.src)), old = l.reduce((a, s) => (age(s) > a.times ? { id: s.id, times: age(s) } : a), { id: l[0]?.id || null, times: 0 });
+      return { pages: l.length, late: l.filter((s) => (FIVE.has(s.src) ? t - okAt(s) > Math.max(20 * MIN, staleAfter(s)) : t - okAt(s) > staleAfter(s))).sort((a, b) => b.vol - a.vol).map((s) => s.id), oldest: { ...old, times: Math.round(old.times * 10) / 10 } };
+    },
+    // well means that people get an answer: more than one released page in five without one is ill, once a start had half an hour to catch up
+    health() { const t = now(), l = this.late(), asked = Object.keys(registry.sources), quiet = asked.filter((id) => { const m = book.meta.get(id); return !m.okAt || t - m.okAt > book.limitOf(id); }).length; return { ok: ready && (!polling || (quiet < asked.length / 2 && (t - begunAt < 30 * MIN || l.late.length <= l.pages / 5))), updatedAt: book.movedAt || null, note: `${services.length} services, ${asked.length} feeds, ${quiet} without a fresh answer, ${l.late.length} of ${l.pages} released pages cannot tell${l.oldest.times > 2 ? `, the oldest answer is ${l.oldest.times} times its pace old (${l.oldest.id})` : ''}` }; },
     owns: (p) => { const m = AT.exec(p); return Boolean(m) && (byId.has(m[1]) || (!m[2] && Boolean(pairOf(m[1]))) || (!m[2] && m[1].includes('-vs-') && out(p)) || (!m[2] && (m[1] === 'all' || m[1] === 'compare')) || (m[1] === 'all' && Boolean(CATS[m[2]]))); },
     render(p, { query = {} } = {}) {
       if (p === FRONT) { const l = rows(), at = l.map((r) => r.v.checkedAt).filter(Boolean); return wear(pages.front({ rows: l, now: now(), checkedAt: at.length ? Math.max(...at) : null })); }

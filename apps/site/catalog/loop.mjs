@@ -62,6 +62,13 @@ export async function hidden({ siteUrl, released, fetchImpl, pace = numbers }) {
   } catch (err) { return `the live site could not be read (${err.message})`; }
 }
 
+// how many released status pages have no answer that is fresh enough, and the words for a person when it is more than one in twenty. on 30 december 2026 it was
+// 40% for four hours, and nothing said so
+export function cannotTell(hosts) {
+  const l = hosts.find((h) => h.family.late)?.family.late(); if (!l?.pages) return null; const n = l.late.length, said = `${n} of ${l.pages} released status pages cannot tell how things are now`;
+  return { said, alarm: n * 20 > l.pages ? `${said}, ${Math.round((n / l.pages) * 100)}%: ${l.late.slice(0, 5).join(', ')}${n > 5 ? ' and others' : ''}. the oldest answer is ${l.oldest.times} times its pace old` : null };
+}
+
 export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = localDay(), mainSpent = 0, dry = false, again = false, families = FAMILIES, named = null, root, fetchImpl = fetch, log = console }) {
   const lines = [], say = (t) => { lines.push(t); log.log(t); };
   if (!again && !dry && state.read('ran.json', { day: null }).day === today) return say('the catalog has already had its day'), { state: 'done' };
@@ -72,7 +79,7 @@ export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = lo
     let released = readState(dir);
     // the whole folder may be lost, backup and all: the private copy still knows better
     const kept = sizeOf(state.read('released.json', null)); if (kept > 20 && isBlank(released)) throw new Error(`the release file says nothing is released, but the copy of the last run has ${kept} pages. put it back: node catalog/release.mjs --restore ${state.file('released.json')}`);
-    const hosts = await openHosts({ dir, siteUrl, root, named, families, log }); let person = null;
+    const hosts = await openHosts({ dir, siteUrl, root, named, families, log }), answers = cannotTell(hosts); let person = null; if (answers) { say(answers.alarm || answers.said); person = answers.alarm; }
     try {
     const moved = new Map(); for (const h of hosts) if (h.family.former) for (const x of h.family.list()) for (const old of h.family.former(x.path)) if (released.pages[old]) moved.set(old, x.path);
     const m = await measure({ gsc, state, released, moved, pace, today, siteUrl, mainSpent, dry, log: { log: say } });
@@ -86,7 +93,7 @@ export async function run({ dir, siteUrl, state, gsc, pace = numbers, today = lo
     if (!stop.length && !hold) {
       for (const p of plans) if (p.back.length) { const r = takeBack(released, p.back, { why: 'google did not take it', today, families }); released = r.state; say(`${p.family}: ${r.n} pages ${dry ? 'would go' : 'went'} back into stock`); }
       const hush = pace.silent ? await silence({ hosts, state: released, siteUrl, today, rule: pace.silent, families }) : { back: [], again: [], stay: [], trouble: null };
-      if (hush.trouble) { say(hush.trouble); person = hush.trouble; }
+      if (hush.trouble) { say(hush.trouble); person = [person, hush.trouble].filter(Boolean).join('; '); }
       if (hush.back.length || hush.again.length || hush.stay.length) { released = hush.state; say(`${hush.back.length} pages ${dry ? 'would go' : 'went'} back because their feeds are silent${hush.back.length ? `: ${hush.back.slice(0, 5).join(', ')}` : ''}; ${hush.again.length} ${dry ? 'would go' : 'went'} out again because theirs answer${hush.stay.length ? `; ${hush.stay.length} answer but stay in stock: gone, not whole, or taken back by a person` : ''}`); }
       let grow = plans.filter((p) => p.count), made = null;
       // no new pages for a site that does not show the ones it has

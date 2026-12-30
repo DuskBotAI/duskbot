@@ -12,10 +12,16 @@ export function covered(spans) { let total = 0, end = -Infinity; for (const [a, 
 // some pages list a sentence or a link among their parts
 const REAL = (p) => !/^(?:visit|see|please|for more|note:|subscribe|click)\b|https?:|\bfor more information\b/i.test(p.name) && p.name.length > 1;
 export const partsOf = (s, d) => (!d.parts ? null : !s.only ? d.parts.filter(REAL) : s.only ? d.parts.filter((p) => s.only.includes(p.id) || s.only.includes(`group:${p.group}`)) : d.parts);
+// maintenance, which some companies keep in the same list as their trouble. one word of trouble in it makes it trouble: work can go wrong, and
+// a page must never say that all is well because of how it began. of older ones only the closing word is left, and the name the company gave them
+const TROUBLE = new Set(['investigating', 'cause found', 'watching the fix']);
+// nor over an open notice that the company itself rates major or critical, whatever it is called
+const LOUD = new Set(['major', 'critical']);
+export const isWork = (i) => Boolean(i.m) || (!(i.end === null && LOUD.has(i.impact)) && !i.up.some((u) => TROUBLE.has(u[1])) && !TROUBLE.has(i.stage) && (i.stage === 'finished' || i.stage === 'in progress' || i.up.some((u) => u[1] === 'planned' || u[1] === 'in progress') || /^\s*\[scheduled\]/i.test(i.title)));
 export function noticesOf(s, d) {
-  if (!s.only) return d.inc.filter((i) => !i.m);
+  if (!s.only) return d.inc.filter((i) => !isWork(i));
   const own = new Set(d.parts ? partsOf(s, d).map((p) => p.id) : s.only);
-  return d.inc.filter((i) => !i.m && i.p?.some((p) => own.has(p)));
+  return d.inc.filter((i) => !isWork(i) && i.p?.some((p) => own.has(p)));
 }
 // a name without the address or the picture some companies put in it
 export const clean = (n) => { const t = String(n).replace(/\s*\((?:https?:\/\/)?(?:[\w-]+\.)+[a-z]{2,}(?:\/\S*)?\)\s*$/i, '').replace(/[\p{Extended_Pictographic}\ufe0f\u200d]/gu, '').replace(/\s+/g, ' ').trim(); return t.length > 1 ? t : String(n); };

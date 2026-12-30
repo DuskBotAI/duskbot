@@ -62,7 +62,8 @@ export function titleOf(r) {
 }
 
 // rank: how well known a domain is (1 is the best known). probes, github and packages: Map by address, repository and package.
-// kept: Map name -> slug of the last build, so an address never moves
+// kept: Map name -> slug of every server that ever had a page, so an address never moves and never becomes another server's: somebody could
+// wait for a well known name to fall free, and stand there with lines of his own to paste
 export function finish({ entries, series = new Map() }, { probes = new Map(), github = new Map(), packages = new Map(), kept = new Map(), rank = new Map(), guides = {}, today }) {
   const out = [], dropped = {}, no = (why) => { dropped[why] = (dropped[why] || 0) + 1; }, lists = new Map(), many = new Map(), ago = (d) => (d ? (Date.parse(today) - Date.parse(d)) / 864e5 : 1e4);
   for (const e of entries) {
@@ -72,7 +73,7 @@ export function finish({ entries, series = new Map() }, { probes = new Map(), gi
     if (r.r?.at) { const g = github.get(r.r.at); if (g) { r.r = { ...g, repo: undefined, t: undefined, at: g.at || r.r.at }; } }
     if (r.mass && !((r.r?.stars || 0) >= SERIES.known || (r.pkg || []).some((p) => p.x?.month >= 500))) { const n = (many.get(r.m.id) || 0) + 1; many.set(r.m.id, n); r.series = true; if (n > SERIES.shown) { no('one of a long series'); continue; } } delete r.mass;
     const net = r.net?.some((x) => x.p?.is === 'up'), pkg = r.pkg?.some((x) => x.x && !x.x.gone && !x.x.nobin), repo = r.r && !r.r.gone && (r.r.url || r.r.made), fillIn = r.net?.some((x) => x.p?.why === 'has a part to fill in') && (repo || rank.get(r.m.name));
-    if (r.series) { if (net || pkg) (lists.get(r.m.id) || lists.set(r.m.id, []).get(r.m.id)).push({ t: titleOf(r), d: r.d, u: r.net?.find((x) => x.p?.is === 'up')?.url, p: r.pkg?.[0] && `${r.pkg[0].type} ${r.pkg[0].id}`, w: r.net?.find((x) => x.p?.is === 'up')?.p.wants }); else no('nothing answers'); continue; }
+    if (r.series) { if (net || pkg) (lists.get(r.m.id) || lists.set(r.m.id, []).get(r.m.id)).push({ n: r.n, t: titleOf(r), d: r.d, u: r.net?.find((x) => x.p?.is === 'up')?.url, p: r.pkg?.[0] && `${r.pkg[0].type} ${r.pkg[0].id}`, w: r.net?.find((x) => x.p?.is === 'up')?.p.wants }); else no('nothing answers'); continue; }
     if (!net && !pkg && !fillIn && !(repo && !r.net && !r.pkg)) { no('nothing answers'); continue; }
     // only a repository, no way to start it: nothing to set up
     if (!net && !pkg && !fillIn) { no('no address and no package'); continue; }
@@ -93,9 +94,9 @@ export function finish({ entries, series = new Map() }, { probes = new Map(), gi
   }
   out.sort((a, b) => b.score - a.score || (a.pub || '').localeCompare(b.pub || '') || a.n.localeCompare(b.n));
   // addresses: what a server had it keeps, then the best one gets the short name
-  const taken = new Set(['find', 'topic', 'by', 'new', 'all', 'data', 'index', 'page']);
-  for (const r of out) if (kept.has(r.n) && !taken.has(kept.get(r.n))) { r.s = kept.get(r.n); taken.add(r.s); }
-  for (const r of out) if (!r.s) { const a = shortName(r), by = small(r.m.name); let s = a; if (taken.has(s) || s.length < 2) s = `${by}-${a}`.slice(0, 70).replace(/-+$/, ''); for (let i = 2; taken.has(s); i++) s = `${`${by}-${a}`.slice(0, 66).replace(/-+$/, '')}-${i}`; r.s = s; taken.add(s); }
+  const taken = new Set(['find', 'topic', 'by', 'new', 'all', 'data', 'index', 'page', ...kept.values()]), given = new Map(kept);
+  for (const r of out) if (kept.has(r.n)) r.s = kept.get(r.n);
+  for (const r of out) if (!r.s) { const a = shortName(r), by = small(r.m.name); let s = a; if (taken.has(s) || s.length < 2) s = `${by}-${a}`.slice(0, 70).replace(/-+$/, ''); for (let i = 2; taken.has(s); i++) s = `${`${by}-${a}`.slice(0, 66).replace(/-+$/, '')}-${i}`; r.s = s; taken.add(s); given.set(r.n, s); }
   // two with one name are told apart by who made them
   const names = new Map(); for (const r of out) { const k = r.name.toLowerCase(); names.set(k, (names.get(k) || 0) + 1); }
   const full = new Set(); for (const r of out) { r.full = names.get(r.name.toLowerCase()) > 1 ? `${r.name} by ${r.m.name}` : r.name; if (full.has(r.full.toLowerCase())) r.full = `${r.name} (${r.s})`; full.add(r.full.toLowerCase()); if (guides[r.n]) r.guide = guides[r.n]; }
@@ -104,7 +105,7 @@ export function finish({ entries, series = new Map() }, { probes = new Map(), gi
   const makers = new Map(); for (const r of out) (makers.get(r.m.id) || makers.set(r.m.id, { ...r.m, l: [] }).get(r.m.id)).l.push(r.s);
   const who = new Map(entries.map((r) => [r.m.id, r.m])); for (const [id, l] of lists) makers.set(id, { ...who.get(id), l: makers.get(id)?.l || [], series: l, all: (series.get(id) || many.get(id) || l.length) + (makers.get(id)?.l.length || 0) });
   for (const m of makers.values()) if (rank.get(m.name)) m.rank = rank.get(m.name);
-  return { records: out, makers: [...makers.values()].filter((m) => m.l.length || m.series), dropped, topics: TOPICS.map(([id]) => id) };
+  return { records: out, makers: [...makers.values()].filter((m) => m.l.length || m.series), dropped, topics: TOPICS.map(([id]) => id), given };
 }
 
 // the closest ones: those that share the most telling words. a word few servers use counts more, one that thousands use is not looked at

@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { KINDS, historyPage, oneNotice, begun } from '../formats.js';
 import { createBook, BUDGET, MIN, DAY } from '../book.js';
-import { stateOf, dayFacts, record, covered } from '../facts.js';
+import { stateOf, dayFacts, record, covered, isWork } from '../facts.js';
 import { planOf } from '../plan.js';
 import { createFamily } from '../index.js';
 import * as W from '../words.js';
@@ -427,4 +427,23 @@ test('an old notice that gets a line today does not make a cut off list reach ba
 test('an outage of july that is written down today keeps its hours, also with a word of today beside them', () => {
   const up = (status, t, made = '2026-12-29T05:00:00Z') => ({ status, body: LONG, display_at: t, created_at: made }), x = { id: 'n', name: 'Last summer', impact: 'major', status: 'resolved', created_at: '2026-12-29T05:00:00Z', resolved_at: '2026-07-14T12:00:00Z', incident_updates: [up('postmortem', '2026-12-29T05:01:00Z'), up('resolved', '2026-07-14T12:00:00Z'), up('identified', '2026-07-14T10:00:00Z'), up('investigating', '2026-07-14T09:00:00Z')] }, i = oneNotice(JSON.stringify(x), 'x.test');
   assert.deepEqual([i.at, i.end], [Date.parse('2026-07-14T09:00:00Z'), Date.parse('2026-07-14T12:00:00Z')]); assert.deepEqual(begun(i), i);
+});
+test('planned work is not counted among the notices, and the page says how much of it there was', async () => {
+  const work = Array.from({ length: 5 }, (_, k) => { const h = 200 + k * 30; return { ...inc(`w${k}`, h, h - 2, { parts: ['p2'], name: `Planned work ${k}` }), status: 'completed', impact: 'none', incident_updates: [['completed', h - 2], ['in_progress', h], ['scheduled', h + 200]].map(([status, t]) => upd(status, t, LONG, ['p2'])) }; }), count_ = async (rows) => { const { f } = await family({ ...good(), 'https://status.acme.test/api/v2/incidents.json': list(rows) }), page = text(f.render('/status/acme')), json = JSON.parse(f.files('/status/acme.json').body), paths = [...f.list()].map((x) => x.path); await f.stop(); return { page, json, paths }; };
+  const plain = await count_(INCS), mixed = await count_([...INCS, ...work]); const n = (t) => /had a notice on (\d+) of/.exec(t)?.[1]; assert.equal(n(mixed.page), n(plain.page)); assert.deepEqual(mixed.paths, plain.paths); assert.match(mixed.page, /planned work is not counted here: 5 /); assert.doesNotMatch(plain.page, /planned work is not counted/); assert.doesNotMatch(JSON.stringify(mixed.json.incidents || []), /Planned work/);
+});
+test('work that turns into trouble is trouble, while it runs and after', async () => {
+  const words = (l) => l.map(([status, h]) => upd(status, h, LONG, ['p2'])), one = async (x) => { const { f } = await family({ ...good(), 'https://status.acme.test/api/v2/summary.json': summary({}, x.resolved_at ? [] : [x]), 'https://status.acme.test/api/v2/incidents.json': list([x, ...INCS]) }), page = text(f.render('/status/acme')); await f.stop(); return page; }, base = { ...inc('w', 5, null, { parts: ['p2'], name: 'Database work' }), impact: 'major' };
+  for (const [status, l, resolved_at] of [['investigating', [['investigating', 2], ['in_progress', 5], ['scheduled', 200]], null], ['monitoring', [['monitoring', 1], ['in_progress', 5], ['scheduled', 200]], null]]) { const t = await one({ ...base, status, resolved_at, incident_updates: words(l) }); assert.match(t, /one notice is open|database work/i); assert.doesNotMatch(t, /no\. acme is up/); }
+  const n = (t) => Number(/had a notice on (\d+) of/.exec(t)[1]), none = await one({ ...inc('q', 9000, 8999) }), fresh = { ...base, created_at: at(700), started_at: at(700) }; for (const l of [[['completed', 690], ['investigating', 695], ['in_progress', 700], ['scheduled', 900]], [['completed', 690], ['identified', 695], ['investigating', 700]]]) assert.equal(n(await one({ ...fresh, status: 'completed', resolved_at: at(690), incident_updates: words(l) })), n(none) + 1, 'it still counts when it is over');
+});
+test('work that is known only by the name its company gives it, or that runs without having been announced, is not counted either', async () => {
+  const n = (t) => Number(/had a notice on (\d+) of/.exec(t)[1]), one = async (x, open = []) => { const { f } = await family({ ...good(), 'https://status.acme.test/api/v2/summary.json': summary({}, open), 'https://status.acme.test/api/v2/incidents.json': list([...x, ...INCS]) }), page = text(f.render('/status/acme')); await f.stop(); return page; }, plain = n(await one([])), closed = (name, l) => ({ ...inc('t', 700, 690, { name }), incident_updates: l.map(([s, h]) => upd(s, h, LONG)) });
+  assert.equal(n(await one([closed('[Scheduled] Prisma upgrade', [['resolved', 690]])])), plain); assert.equal(n(await one([closed('[Scheduled] Prisma upgrade', [['resolved', 690], ['investigating', 700]])])), plain + 1); assert.equal(n(await one([closed('Scheduled reports are late', [['resolved', 690]])])), plain + 1, 'the word alone says nothing');
+  const running = { ...inc('r', 3, null, { name: 'Network work' }), impact: 'minor', status: 'in_progress', incident_updates: [upd('in_progress', 3, LONG)] }; assert.equal(n(await one([running], [running])), plain); const loud = { ...running, impact: 'major' }, said = await one([loud], [loud]); assert.equal(n(said), plain + 1); assert.doesNotMatch(said, /acme is up\b/i); assert.match(await one([closed('[Scheduled] Prisma upgrade', [['resolved', 690]])]), /planned work is not counted here: 1 of the \d+ entries we keep was that/);
+});
+
+test('an open notice the company rates major is trouble, whatever it is called; when it is over, planned work was planned work', () => {
+  const i = (x) => ({ id: 'w', title: '[Scheduled] Emergency fix', at: NOW - H, end: null, impact: 'critical', stage: 'in progress', p: null, up: [[NOW - H, 'in progress', 'Work has begun.']], ...x });
+  assert.equal(isWork(i({})), false); assert.equal(isWork(i({ impact: 'major' })), false); assert.equal(isWork(i({ impact: 'minor' })), true); assert.equal(isWork(i({ end: NOW, stage: 'finished' })), true); assert.equal(isWork(i({ m: 1 })), true, 'the company\'s own calendar of planned work');
 });

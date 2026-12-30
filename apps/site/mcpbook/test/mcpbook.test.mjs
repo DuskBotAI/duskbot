@@ -7,7 +7,7 @@ import { drop, english, makerOf, owns, plain, repoOf, rootOf, topicsOf, worth, b
 import { pick, finish, shape, shortName, titleOf } from '../build.js';
 import { remoteSetup, localSetup, usable, local } from '../setup.js';
 import { isPublic, refuse, read } from '../probe.js';
-import { writeStore, openStore, finder, BIT } from '../store.js';
+import { writeStore, openStore, readGiven, writeGiven, finder, BIT } from '../store.js';
 import { createFamily } from '../index.js';
 import { ago, cut, mark } from '../format.js';
 
@@ -113,3 +113,36 @@ test('an address that stops answering is only called silent after three tries, a
 });
 test('two files that do not belong together are not used', () => { const { dir } = family(); fs.appendFileSync(path.join(dir, 'servers.jsonl'), '{}\n'); assert.throws(() => openStore(dir)); });
 test('small words', () => { assert.equal(ago('2026-12-28', today), 'yesterday'); assert.equal(ago('2026-12-01', today), '28 days ago'); assert.equal(cut('one two three', 8), 'one two ...'); assert.equal(mark('use `a<b`'), 'use <code>a&lt;b</code>'); assert.equal(shape(entry('a.b/c', 'x', { remotes: [{ type: 'sse', url: 'https://x' }] })).net[0].type, 'sse'); });
+
+test('a page that is out keeps its address while its server is there, and one the registry took down leads away for now', async () => {
+  const set = new Set(), more = { state: (p) => (set.has(p) ? 'released' : 'stock') }, { dir, f, done } = family({ more }); await f.start({ poll: false }); const paths = (g) => [...g.list()].map((x) => x.path), rec = (n) => done.records.find((r) => r.n.includes(n)), topic = paths(f).find((p) => p.includes('/topic/')), maker = `/mcp/servers/by/${rec('ann/').m.id}`, ann = `/mcp/servers/${rec('ann/').s}`, maps = `/mcp/servers/${rec('maps').s}`; assert.ok(topic && paths(f).includes(ann)); assert.equal(f.render(maker), null, 'one server is too few to go out'); await f.stop();
+  // the next data has two servers of that topic left and one of that maker, one server is archived, and the registry took one down
+  const topics = done.topics || [...new Set(done.records.flatMap((r) => r.k))], id = topic.split('/').pop(), few = done.records.filter((r) => !r.k.includes(id)).concat(done.records.filter((r) => r.k.includes(id)).slice(0, 2)).map((r) => (r.n.includes('ann/') ? { ...r, r: { ...r.r, archived: true } } : r)), makers = done.makers.map((m) => ({ ...m, n: 1, series: undefined, l: m.l || [] })); writeStore(dir, { records: few, makers, topics }, { day: today, seen: '2026-12-29T05:30:00.000Z', counts: { registry: 9, pages: few.length, dropped: {} } }); fs.writeFileSync(path.join(dir, 'changes.json'), JSON.stringify({ v: 1, built: '2026-12-29T05:30:00.000Z', seen: today, heard: {}, news: { [rec('maps').n]: { slug: rec('maps').s, day: today, old: true, gone: true } }, fresh: 0 }));
+  const open = async () => { const g = createFamily({ dataDir: dir, asset: (x) => x, now: () => NOW, log: { log() {}, warn() {}, error() {} }, hasPage: () => false, ...more }); await g.start({ poll: false }); return g; }, stock = await open(); for (const p of [topic, maker, maps]) assert.equal(stock.render(p), null, p); assert.ok(!paths(stock).includes(ann)); await stock.stop();
+  for (const p of [topic, maker, ann, maps, '/mcp/servers/never-was']) set.add(p); const g = await open(); for (const p of [topic, maker, ann]) { assert.ok(g.render(p)?.body, `${p} is gone`); assert.ok(paths(g).includes(p), p); assert.doesNotMatch(g.render(p).body.replace(/<[^>]*>/g, ' '), /undefined|NaN/); }
+  const away = g.render(maps); assert.equal(away.temporary, true); assert.match(away.redirect, /^\/mcp\/servers/); assert.ok(!paths(g).includes(maps)); assert.deepEqual(g.render('/mcp/servers/never-was'), { redirect: '/mcp/servers', temporary: true }); assert.equal(g.render('/mcp/servers/nor-this'), null); await g.stop();
+});
+
+test('an address once given never becomes another server\'s, however long its own is away', () => {
+  const ann = (l) => l.filter((x) => !x.server.name.includes('ann/')), first = build(LIST), gave = first.given, old = [...gave].find(([n]) => n.includes('ann/')); assert.equal(old[1], 'postgres');
+  // ann is gone, and somebody else comes with the same name
+  const mallory = entry('io.github.mallory/postgres-mcp', 'Ask questions of any Postgres database in plain words and get tables back.', net('https://mcp.linear.app/mcp')), second = build([...ann(LIST), mallory], { kept: gave }); assert.ok(second.records.every((r) => r.s !== 'postgres'), JSON.stringify(second.records.map((r) => [r.n, r.s]))); assert.equal(second.given.get(old[0]), 'postgres');
+  // two builds later ann is back, at her own address
+  const third = build(ann(LIST), { kept: second.given }), back = build(LIST, { kept: third.given }); assert.equal(back.records.find((r) => r.n === old[0]).s, 'postgres'); assert.equal(new Set(back.given.values()).size, back.given.size);
+});
+test('the file of addresses only grows, takes in the data there is, and stops a build when it cannot be read', () => {
+  const { dir, done } = family(), given = readGiven(dir); assert.equal(given.size, done.records.length); given.set('io.github.gone/one', 'one'); writeGiven(dir, given); assert.equal(readGiven(dir).get('io.github.gone/one'), 'one');
+  fs.writeFileSync(path.join(dir, 'addresses.json'), JSON.stringify({ 'a/x': 'same', 'b/x': 'same' })); assert.throws(() => readGiven(dir), /belongs to/); for (const bad of ['{}', '{"a']) { fs.writeFileSync(path.join(dir, 'addresses.json'), bad); assert.throws(() => readGiven(dir)); }
+});
+test('what the registry took down is nowhere: not in its file, a topic, a maker\'s page, the search, beside others or in a count', async () => {
+  const gone = LIST.find((x) => x.server.name === 'app.linear/linear'), answer = { list: [] }, { f } = family({ more: { gap: 1e9, fetchImpl: async () => new Response(JSON.stringify({ servers: answer.list, metadata: {} })) } }); await f.start({ poll: true });
+  const all = () => [...f.list()].map((x) => x.path).concat('/mcp/servers').map((p) => f.render(p)?.body || '').join(''), search = () => JSON.parse(f.files(`/mcp/servers/find/${Buffer.from('q=linear').toString('base64url')}.json`).body), n = f.store.rows.length; assert.ok(f.files('/mcp/servers/linear.json')); assert.match(all(), /servers\/linear"/); assert.match(search().html, /servers\/linear"/);
+  const status = (s) => { const x = structuredClone(gone); x._meta['io.modelcontextprotocol.registry/official'].status = s; return x; }; answer.list = [status('deleted')]; await f.news();
+  assert.equal(f.files('/mcp/servers/linear.json'), null); assert.doesNotMatch(all(), /servers\/linear"|mcp\.linear\.app/); assert.doesNotMatch(search().html, /servers\/linear"/); assert.equal(f.store.rows.length, n - 1);
+  answer.list = [status('active')]; await f.news(); assert.ok(f.files('/mcp/servers/linear.json')); assert.equal(f.store.rows.length, n); await f.stop();
+});
+test('a topic with one server left says so in words that fit', async () => {
+  const set = new Set(), { dir, f, done } = family(); await f.start({ poll: false }); const topic = [...f.list()].map((x) => x.path).find((p) => p.includes('/topic/')), id = topic.split('/').pop(); await f.stop(); set.add(topic);
+  const one = done.records.filter((r) => r.k.includes(id)).slice(0, 1); writeStore(dir, { ...done, records: one }, { day: today, seen: '2026-12-29T05:30:00.000Z', counts: { registry: 9, pages: 1, dropped: {} } });
+  const g = createFamily({ dataDir: dir, asset: (x) => x, now: () => NOW, log: { log() {}, warn() {}, error() {} }, hasPage: () => false, state: (p) => (set.has(p) ? 'released' : 'stock') }); await g.start({ poll: false }); const p = g.render(topic), all = `${p.title} ${p.description} ${p.body.replace(/<[^>]*>/g, ' ')}`; assert.doesNotMatch(all, /\b1 (?:MCP )?servers|best known|100%|filter all 1\b/); assert.match(all, /the only one now is/); await g.stop();
+});

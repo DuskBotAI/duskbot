@@ -19,6 +19,26 @@ export function writeStore(dir, { records, makers, topics }, { day, seen, counts
   const index = path.join(dir, 'index.json'); fs.writeFileSync(`${index}.new`, `${JSON.stringify({ v: 1, day, seen, counts, size: at, topics, makers: makers.map((m) => ({ id: m.id, name: m.name, kind: m.kind, n: m.l.length, ...(m.rank && { rank: m.rank }), ...(m.series && { series: m.series, all: m.all }) })), rows })}\n`, { mode: 0o644 }); fs.renameSync(`${index}.new`, index);
 }
 
+// every address ever given, with the name of its server. it only grows, and is written before the pages that use it
+export const GIVEN = 'addresses.json';
+export function readGiven(dir) {
+  const file = path.join(dir, GIVEN), had = fs.existsSync(path.join(dir, 'index.json')); let given = new Map();
+  // one that cannot be read must stop the build: without it, addresses would be given away
+  if (fs.existsSync(file)) { given = new Map(Object.entries(JSON.parse(fs.readFileSync(file, 'utf8')))); if (!given.size) throw new Error(`${file} is empty`); }
+  if (had) { const s = openStore(dir); s.rows.forEach((r, i) => { const { n } = s.read(i); if (!given.has(n)) given.set(n, r[0]); }); s.close(); }
+  const by = new Map(); for (const [n, s] of given) { if (by.has(s)) throw new Error(`/${s} belongs to ${by.get(s)} and to ${n}`); by.set(s, n); }
+  return given;
+}
+export function writeGiven(dir, given) { fs.mkdirSync(dir, { recursive: true }); const file = path.join(dir, GIVEN); fs.writeFileSync(`${file}.new`, `${JSON.stringify(Object.fromEntries([...given].sort(([a], [b]) => (a < b ? -1 : 1))))}\n`, { mode: 0o644 }); fs.renameSync(`${file}.new`, file); }
+
+// the store without what the registry took down since it was built (gone: names). every list, count, search and file is made from this one
+export function without(store, gone) {
+  const slugs = new Set(gone.map((x) => x.slug).filter(Boolean)), names = new Set(gone.map((x) => x.n)); if (!gone.length) return store;
+  const rows = store.rows.filter((r) => !slugs.has(r[0])), mine = store.makersList.map(() => []); rows.forEach((r, i) => mine[r[3]].push(i));
+  const makersList = store.makersList.map((m, i) => { const series = m.series?.filter((s) => !names.has(s.n)), lost = store.mine[i].length - mine[i].length, less = (m.series?.length || 0) - (series?.length || 0); return lost || less ? { ...m, n: m.n - lost, series: series?.length ? series : undefined, ...(m.all && { all: m.all - lost - less }) } : m; });
+  return { ...store, rows, by: new Map(rows.map((r, i) => [r[0], i])), mine, makersList, makers: makersList, read: (i) => store.read(store.by.get(rows[i][0])) };
+}
+
 export function openStore(dir) {
   const index = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8')), fd = fs.openSync(path.join(dir, 'servers.jsonl'), 'r');
   // the two files are written one after the other: a pair that does not belong together is not used

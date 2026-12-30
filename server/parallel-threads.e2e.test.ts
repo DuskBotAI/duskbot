@@ -335,7 +335,8 @@ describe.each(["desktop", "team"] as const)("two threads of a bot on the team's 
     for (let attempt = 0; attempt < 40 && first.held; attempt++) first = await screen(threads[0]!);
     expect(first, JSON.stringify(first)).toEqual({ held: false, helpOpen: false });
     expect(await screen(threads[1]!)).toEqual({ held: true, helpOpen: false, blockedReason: CONTROL_BUSY });
-    expect((await rows(f, threads[1]!)).find((name) => name.startsWith("Waiting for its turn on this computer")), "the person sees why").toContain("Scout is running");
+    // the row shows first and says who has the screen a moment later
+    await expect.poll(async () => (await rows(f, threads[1]!)).find((name) => name.startsWith("Waiting for its turn on this computer")), { message: "the person sees why", timeout: 10_000 }).toContain("Scout is running");
     expect((await busyThreads(f, botId)).sort()).toEqual([...threads].sort());
 
     f.finish(threads[0]!);

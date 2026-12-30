@@ -67,11 +67,12 @@ test("rejects mixed, unknown, and conflicting media details", () => {
 
 test("web links reject embedded credentials and non-web schemes", () => {
   assert.equal(externalWebUrl("https://example.com/help?q=hello#more"), "https://example.com/help?q=hello#more");
-  assert.equal(externalWebUrl("http://127.0.0.1:8799"), "http://127.0.0.1:8799/");
-  for (const url of ["https://user:pass@example.com", "http://user@example.com", "https://:pass@example.com"])
+  assert.equal(externalWebUrl("https://127.0.0.1:8799/"), "https://127.0.0.1:8799/");
+  for (const url of ["https://user:pass@example.com", "https://:pass@example.com"])
     assert.throws(() => externalWebUrl(url), /credentials/);
-  for (const url of ["file:///tmp/test", "javascript:alert(1)", "data:text/html,test", "mailto:test@example.com"])
-    assert.throws(() => externalWebUrl(url), /Only web/);
+  assert.throws(() => externalWebUrl("http://user@example.com"), /Only https/);
+  for (const url of ["file:///tmp/test", "javascript:alert(1)", "data:text/html,test", "mailto:test@example.com", "http://example.com/"])
+    assert.throws(() => externalWebUrl(url), /Only https/);
   for (const url of [null, 123, "not a url"])
     assert.throws(() => externalWebUrl(url), /web address/);
 });
@@ -90,7 +91,7 @@ test("an email link opens only as a draft to one address with a subject and a bo
   assert.throws(() => emailDraftUrl("mailto:a%E0%A4%A@example.com"), /invalid/);
   assert.throws(() => emailDraftUrl("https://example.com"), /Only email links/);
   for (const url of ["file:///tmp/test", "javascript:alert(1)", "data:text/html,test", "tel:+15555550100", "sms:+15555550100"])
-    assert.throws(() => externalLinkUrl(url), /Only web/, url);
+    assert.throws(() => externalLinkUrl(url), /Only https/, url);
   for (const url of [null, 123, "not a url"])
     assert.throws(() => externalLinkUrl(url), /web address/);
 });
@@ -549,4 +550,12 @@ test("the active remote server's page may show notifications and go fullscreen, 
   assert.equal(ask(onRemote()), false, "no active remote: at once");
   assert.equal(ask(onRemote(), state.main, "fullscreen"), false, "no active remote: no fullscreen");
   for (const requesting of ["about:blank", "data:text/html,x", ""]) assert.equal(ask(onRemote({ requestingUrl: requesting })), false, `${requesting || "(empty)"}`);
+});
+
+test("externalWebUrl accepts https only, rejects http", () => {
+  assert.equal(externalWebUrl("https://example.com/"), "https://example.com/");
+  assert.equal(externalWebUrl("https://sub.example.tail1.ts.net/path?x=1"), "https://sub.example.tail1.ts.net/path?x=1");
+  assert.throws(() => externalWebUrl("http://example.com/"), /Only https/);
+  assert.throws(() => externalWebUrl("http://127.0.0.1:8799/"), /Only https/);
+  assert.throws(() => externalWebUrl("ftp://example.com/"), /Only https/);
 });

@@ -140,7 +140,8 @@ export function externalWebUrl(rawUrl) {
   } catch {
     throw new Error("That web address is invalid");
   }
-  if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Only web links can be opened");
+  // Security: external web links must use https only; http never protects a key or credential in transit.
+  if (url.protocol !== "https:") throw new Error("Only https web links can be opened");
   if (url.username || url.password) throw new Error("Web links must not include user credentials");
   return url.toString();
 }

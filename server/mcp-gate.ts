@@ -44,7 +44,9 @@ const NAME = gateEnv.DUSK_GATE_NAME || "mcp";
 const SPILL_DIR = gateEnv.DUSK_GATE_SPILL_DIR || "";
 const rawBudget = Number(gateEnv.DUSK_GATE_BUDGET);
 const BUDGET = Number.isFinite(rawBudget) && rawBudget >= 0 ? rawBudget : DEFAULT_RESULT_BUDGET;
-const SPILL_MAX_AGE_MS = 24 * 60 * 60_000;
+export const SPILL_MAX_AGE_MS = 24 * 60 * 60_000;
+/** How often the background reaper sweeps the spill directory; overridable via env for tests. */
+const SPILL_REAPER_INTERVAL_MS = Number(process.env.DUSK_GATE_SPILL_REAPER_MS) || 60 * 60_000;
 const SPILL_HINT = gateEnv.DUSK_GATE_SPILL_HINT === "1";
 const DIRECTORY = gateEnv.DUSK_GATE_DIRECTORY === "1";
 const SCHEMA_PROFILE = toolSchemaProfileFromEnv(process.env);
@@ -114,6 +116,17 @@ function sweepSpill(dir: string): void {
     } catch {
     }
   }
+}
+let spillReaper: NodeJS.Timeout | null = null;
+
+/** Re-sweeps the spill directory on a timer so spilled results do not accumulate
+ *  past their age limit between gate restarts. Unref'd so it never keeps the
+ *  process alive. */
+export function startSpillReaper(dir: string, intervalMs: number = SPILL_REAPER_INTERVAL_MS): void {
+  if (!dir || spillReaper) return;
+  sweepSpill(dir);
+  spillReaper = setInterval(() => sweepSpill(dir), intervalMs);
+  spillReaper.unref?.();
 }
 
 let spilled = 0;
@@ -218,7 +231,7 @@ const observer = (() => {
 })();
 const appOnly = new Set<string>();
 const spec = upstreamSpec();
-if (SPILL_DIR) sweepSpill(SPILL_DIR);
+if (SPILL_DIR) startSpillReaper(SPILL_DIR);
 
 // Security: the engine hands every MCP child its own DUSK_* names, a per-turn bearer among them; the upstream gets none
 // of them, only the server's own record (spec.env).

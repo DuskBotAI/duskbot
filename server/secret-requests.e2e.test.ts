@@ -140,9 +140,14 @@ function filesHolding(root: string, needle: string): string[] {
   const walk = (folder: string) => {
     for (const name of readdirSync(folder)) {
       const path = join(folder, name);
-      const info = lstatSync(path);
-      if (info.isDirectory()) walk(path);
-      else if (info.isFile() && readFileSync(path).includes(needle)) found.push(relative(root, path));
+      try {
+        const info = lstatSync(path);
+        if (info.isDirectory()) walk(path);
+        else if (info.isFile() && readFileSync(path).includes(needle)) found.push(relative(root, path));
+      } catch (error) {
+        // the server's own checks make and remove folders while this reads: one that is gone holds nothing
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      }
     }
   };
   walk(root);

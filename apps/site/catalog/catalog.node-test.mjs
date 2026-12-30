@@ -10,9 +10,9 @@ import { createCatalog } from './index.js';
 import { covers, isCatalog, FAMILIES } from './config.js';
 import { quiet as led } from './host.js';
 import { ReleaseLost, readState, releaseFile, writeState, watchState } from './state.js';
-import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave, restore, silence, mayGo, main as releaseMain } from './release.mjs';
 import { createNews } from './news.js';
-import { decide, fell, reasonsToStop, toInspect, addDays, perDay } from './rules.mjs';
+import { addWave, choose, closeHosts, holds, openHosts, ping, takeBack, landing, pace, holdFile, locked, faults, firstWave, laterWave, restore, silence, mayGo, main as releaseMain } from './release.mjs';
+import { decide, fell, reasonsToStop, toInspect, addDays, perDay, weakKinds } from './rules.mjs';
 import { hidden, run } from './loop.mjs';
 import { State } from '../seo/loop/state.mjs';
 import { readLive } from '../seo/loop/ship.mjs';
@@ -453,4 +453,21 @@ test('the two shares of indexnow stay under 500 a day, and what the site needs f
 test('news: only a family that lists its outages is asked for them, and another one\'s own words are left alone', async (t) => {
   const worker = fs.readFileSync(new URL('./worker.js', import.meta.url), 'utf8'); assert.match(worker, /tells && poll && host\.family\.outages/); assert.doesNotMatch(worker, /family\.news\b/);
   for (const [id, f] of Object.entries(FAMILIES)) { if (f.only) continue; const { createFamily } = await import(new URL(f.module, import.meta.url).href), made = createFamily({ dataDir: folder(t), asset: (x) => x, log: quiet }); assert.equal(typeof made.outages, id === 'status' ? 'function' : 'undefined', id); }
+||||||| 78d866cd6d
+
+test('a weak kind waits until google has taken and shown its own first pages, and one with none out sends a few ahead', () => {
+  const day = addDays(today, -10), pages = [], index = {}, seen = {}, put = (kind, n, { took = 0, shown = 0, looked = n } = {}) => { for (let i = 0; i < n; i++) { const p = `/status/${kind}/${i}`; pages.push({ path: p, wave: 1, day }); if (i < looked) index[p] = { indexed: i < took, checked: today }; if (i < shown) seen[p] = { impressions: 2, clicks: 0 }; } };
+  put('service', 100, { took: 100, shown: 100 }); put('month', 20, { took: 14, shown: 3 }); put('incident', 20, { took: 5, shown: 3 });
+  const ask = (more = {}) => weakKinds({ family: 'status', pages, groupOf: (p) => p.split('/')[2], index, seen, pace, today, ...more }), r = ask(); assert.deepEqual([...r.open], ['month']); assert.equal(r.room.get('incident'), 0);
+  assert.ok(!ask({ index: Object.fromEntries(Object.entries(index).filter(([p]) => !/month\/\d\d/.test(p)).slice(0, 109)) }).open.has('month'), 'nine looked at prove nothing'); assert.ok(!ask({ seen: {} }).open.has('month'), 'taken but never shown');
+  assert.equal(weakKinds({ family: 'models', pages: [], groupOf: () => null, index, seen, pace, today }).room.get('seller'), pace.batch.examples);
+  const w = laterWave({ floor: 3, ...r, room: new Map([['incident', 1]]) }), x = { group: 'incident', score: 90 }; assert.ok(w.fits(x)); w.took(x); assert.ok(!w.fits(x)); assert.ok(w.fits({ group: 'month', score: 3 })); assert.ok(!w.fits({ group: 'month', score: 2.9 })); assert.ok(!w.fits({ group: 'part', score: 1 }));
+});
+test('a few pages made by hand do not start the wait again, a real wave does', () => {
+  const old = made(200, 10, { indexed: 180, seen: 90 }), late = (n) => ({ ...old, pages: [...old.pages, ...made(n, 2, { from: 500 }).pages.map((p) => ({ ...p, wave: 2 }))] }); assert.equal(say(late(3)).state, 'grow'); assert.equal(say(late(30)).state, 'wait');
+});
+test('a whole day: each batch may go one step lower than the one before, and a week lies between two', async (t) => {
+  const dir = folder(t, 400); seedWave(dir, 200, addDays(today, -40)); const scores = { ...pace, families: { fake: { on: true } } }, at = async (day, floors) => { const state = new State(path.join(dir, 'private'), { today: day, caps: { inspect: 300 }, log: quiet }), out = await run(asFake(dir, { today: day, state, gsc: console_(dir), fetchImpl: engine([]), pace: { ...scores, batch: { ...pace.batch, floors } } })); return { n: Object.keys(readState(dir).pages).length, had: state.read('batches.json', {}).fake, out }; };
+  const none = await at(today, [1e9, 0]); assert.equal(none.n, 200, 'nothing is worth that much'); assert.deepEqual(none.had, { n: 1, day: today });
+  assert.equal((await at(addDays(today, 3), [1e9, 0])).n, 200); const next = await at(addDays(today, 7), [1e9, 0]); assert.ok(next.n >= 250); assert.equal(next.had.n, 2);
 });

@@ -201,7 +201,7 @@ export const SearchSheet: ComponentType<SheetPageProps<"search">> = ({ open, onC
               </button></li>;
             })}
           </ul>
-        </SettingsSection> : bots.length === 0 && groups.length === 0 && <div role="status"><EmptyState art="map" title={t("mobile.search.noResults", { query: q })} body={t("mobile.search.noResultsHint")} className="pt-12" /></div>}
+        </SettingsSection> : bots.length === 0 && groups.length === 0 && <div role="status"><EmptyState ink="missing-message" title={t("mobile.search.noResults", { query: q })} body={t("mobile.search.noResultsHint")} className="pt-12" /></div>}
       </div>}
     </Sheet>
   );

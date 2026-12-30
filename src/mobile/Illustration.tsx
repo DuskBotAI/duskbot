@@ -15,6 +15,7 @@ import books from "@/assets/pixel-art/books.webp";
 import parcel from "@/assets/pixel-art/parcel.webp";
 import server from "@/assets/pixel-art/server.webp";
 import map from "@/assets/pixel-art/map.webp";
+import { InkArt, type InkArtName } from "./InkArt";
 import { spring } from "./motion";
 
 /** the dusk.bot site's small pixel objects, the same set its docs explain things with */
@@ -41,8 +42,9 @@ export function LoadingMascot({ size = 56, color = "green" }: { size?: number; c
  * The phone's one empty, error and waiting state: a small picture, a short title, a line that says what to do, and at
  * most one action. Used everywhere a list has nothing in it or a load failed, so they all read the same.
  */
-export function EmptyState({ art, mascot, title, body, action, secondary, tone = "empty", className }: {
+export function EmptyState({ art, ink, mascot, title, body, action, secondary, tone = "empty", className }: {
   art?: PixelArtName;
+  ink?: InkArtName;
   mascot?: MausColor;
   title: string;
   body?: ReactNode;
@@ -61,7 +63,7 @@ export function EmptyState({ art, mascot, title, body, action, secondary, tone =
       transition={{ ...spring.settle, opacity: { duration: 0.2 } }}
       className={cn("mx-auto flex w-full max-w-[300px] flex-col items-center px-6 py-10 text-center", className)}
     >
-      {art ? <PixelArt name={art} /> : mascot ? <PixelMascot color={mascot} /> : null}
+      {ink ? <InkArt name={ink} /> : art ? <PixelArt name={art} /> : mascot ? <PixelMascot color={mascot} /> : null}
       <h2 className="mt-5 text-[18px] font-semibold leading-6 text-ink">{title}</h2>
       {body && <p className="mt-1.5 text-[15px] leading-[22px] text-ink-secondary">{body}</p>}
       {action && (

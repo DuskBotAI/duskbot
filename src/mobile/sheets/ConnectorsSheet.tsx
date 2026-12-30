@@ -26,6 +26,7 @@ import { Sheet } from "../Sheet";
 import { haptic } from "../haptics";
 import { dur, ease } from "../motion";
 import { EmptyState } from "../Illustration";
+import { InkArt } from "../InkArt";
 import type { SheetPageProps } from "./registry";
 
 interface AppsSnapshot { entries: AppEntry[]; added: Set<string>; incomplete: boolean }
@@ -177,6 +178,7 @@ export function ConnectorsSheet({ open, onClose }: SheetPageProps<"connectors">)
           <input id={id} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("mobile.connectors.search")} className="h-full min-w-0 flex-1 border-0 bg-transparent text-[16px] text-ink placeholder:text-ink-tertiary" />
         </label>
         {error && <div className="mb-4 rounded-[16px] bg-menu px-4 py-3"><p role="alert" className="text-[15px] leading-[22px] text-ink">{t("mobile.connectors.error")}</p><button type="button" disabled={loading} onClick={() => void load()} className="mobile-press mt-2 min-h-11 rounded-full bg-ink px-5 text-[15px] font-semibold text-app disabled:opacity-40">{t("mobile.connectors.retry")}</button></div>}
+        {error && !loading && !snapshot && <div className="flex justify-center pt-12"><InkArt name="apps-apart" /></div>}
         {!snapshot ? (
           loading && <div role="status" aria-label={t("mobile.connectors.loading")} data-settings-card="" className="flex flex-col gap-[2px] overflow-hidden rounded-[16px] [&>*]:bg-menu [&_.mobile-row]:rounded-none">
             {Array.from({ length: SKELETON_ROWS }, (_, key) => <div key={key} aria-hidden className={APP_ROW}><span className="size-10 shrink-0 rounded-[11px] bg-ink/[0.06]" /><span className="flex-1 space-y-2"><span className="block h-4 w-1/2 rounded-full bg-ink/[0.06]" /><span className="block h-3 w-3/4 rounded-full bg-ink/[0.05]" /></span></div>)}
@@ -200,8 +202,8 @@ export function ConnectorsSheet({ open, onClose }: SheetPageProps<"connectors">)
               {!searching && group.total > group.entries.length && <button type="button" onClick={() => setExpanded((current) => new Set([...current, group.key]))} className="mobile-row mt-1 flex min-h-11 w-full items-center gap-2 rounded-2xl px-4 text-left text-[15px] font-semibold text-ink-secondary"><ChevronDown aria-hidden size={18} />{t("mobile.connectors.showAll", { count: group.total })}</button>}
             </section>)}
             {empty && (searching
-              ? <EmptyState art="plug" title={t("mobile.connectors.noMatch")} body={t("mobile.connectors.noMatchHint")} className="pt-12" />
-              : !error && <EmptyState art="plug" title={t("mobile.connectors.emptyTitle")} body={t("mobile.connectors.emptyBody")} action={{ label: t("mobile.connectors.retry"), onClick: () => void load() }} className="pt-12" />)}
+              ? <EmptyState ink="missing-app" title={t("mobile.connectors.noMatch")} body={t("mobile.connectors.noMatchHint")} className="pt-12" />
+              : !error && <EmptyState ink="apps-apart" title={t("mobile.connectors.emptyTitle")} body={t("mobile.connectors.emptyBody")} action={{ label: t("mobile.connectors.retry"), onClick: () => void load() }} className="pt-12" />)}
           </motion.div>
         )}
       </div>

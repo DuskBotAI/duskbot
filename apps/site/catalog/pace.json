@@ -38,7 +38,7 @@
     "recent_days": 3, "usual_days": 28, "brand_share": 0.6, "least_clicks": 8, "site_share": 0.4, "least_impressions": 200
   },
   "indexnow": {
-    "_": "500 a day in all: per_day is what the daily job may send. news is the site's own share, for a released status page whose company opened a notice it rates major or critical (hours: how old it may be when we first see it; quiet_minutes: how long it must stay closed before we say it is over)",
-    "per_day": 400, "per_request": 100, "news": { "per_day": 100, "per_page": 4, "hours": 6, "quiet_minutes": 30 }
+    "_": "for the pages made from data, 500 a day together: per_day is what the daily job may send. the written pages that a deploy changed are told of apart from this (seo/jobs/indexnow.mjs) and are not counted here. news is the site's own share, for a released status page whose company opened a notice it rates major or critical (hours: how old it may be when we first see it; quiet_minutes: how long it must stay closed before we say it is over; keep_for_over: how many of the day are kept for that)",
+    "per_day": 400, "per_request": 100, "news": { "per_day": 100, "per_page": 4, "keep_for_over": 30, "hours": 6, "quiet_minutes": 30 }
   }
 }

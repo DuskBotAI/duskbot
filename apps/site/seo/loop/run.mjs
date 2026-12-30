@@ -21,6 +21,7 @@ import { nimbleClient } from './nimble.mjs';
 import { findOpenings } from './openings.mjs';
 import { buildPlan, gateSnapshot, isOurs } from './plan.mjs';
 import { pagesWith, refreshPrices, runJson } from './prices.mjs';
+import { afterFailure, ended, endings, resting, sameLoss } from './due.mjs';
 import { refresh as refreshDataPages } from '../jobs/data-pages.mjs';
 import { weeklyReport } from './report.mjs';
 import { asDeployed, buildAndCheck, checkRecord, draw, gitIn, fileOf, isLive, mergeMain, olderThanLive, putBack, readBuild, readLive, release, sample, settledAt, sh, Undo, waitLive } from './ship.mjs';
@@ -42,8 +43,8 @@ function context({ settings, today, dry, log }) {
   if (!gscConfigured()) throw new NeedsPerson('search console is not connected: set DUSK_GSC_CREDENTIALS and DUSK_GSC_SITE');
   const look = { site: new URL(settings.siteUrl).hostname, rivals: RIVALS };
   let nimble = null;
-  if (fs.existsSync(settings.nimbleKey)) nimble = nimbleClient({ keyFile: settings.nimbleKey, state, ...look }); else log(`no nimble key at ${settings.nimbleKey}: no google ranks, ai answers or rival pages today`);
-  const anyapi = anyapiClient({ key: settings.anyapiKey, state, monthlyUsd: settings.anyapiMonthlyUsd, ...look });
+  if (!settings.paid) log('a dry run or a rehearsal: no paid service is called, so no google ranks, no ai answers and no plan prices'); else if (fs.existsSync(settings.nimbleKey)) nimble = nimbleClient({ keyFile: settings.nimbleKey, state, ...look }); else log(`no nimble key at ${settings.nimbleKey}: no google ranks, ai answers or rival pages today`);
+  const anyapi = !settings.paid ? null : anyapiClient({ key: settings.anyapiKey, state, monthlyUsd: settings.anyapiMonthlyUsd, ...look });
   const claude = async (options) => {
     const why = state.stopped(); if (why) throw new Stopped(why);
     return runClaude({ bin: settings.claude, model: settings.model, state, ...options });
@@ -179,15 +180,22 @@ async function day(ctx) {
   const rebuilt = async () => (await git('status', '--porcelain', '--', 'apps/site/public/landing')).split('\n').map((l) => /landing(\/.*)\/index\.html$/.exec(l)?.[1]).filter((p) => p && livePaths().includes(p));
   // the pages made from data that written pages may link to: one that was taken back loses its links today
   try {
-    const small = state.read('data-pages-held.json', null), { changed, more, gone, held } = await refreshDataPages({ siteUrl: settings.liveUrl, accept: Boolean(small && small.day < today) });
-    if (held) { if (!small) state.write('data-pages-held.json', { day: today, gone: gone.length }); ctx.person.push(`${gone.length} pages made from data are not in the live sitemap any more. the written pages keep their links to them for today; if they are still missing at the next run, the links go`); } else if (small) { state.write('data-pages-held.json', null); if (changed && gone.length) ctx.person.push(`${gone.length} pages made from data were still missing, so the links to them are gone`); }
+    const small = state.read('data-pages-held.json', null), { changed, more, gone, held } = await refreshDataPages({ siteUrl: settings.liveUrl, accept: (lost) => sameLoss(small, lost, today) });
+    if (held) { state.write('data-pages-held.json', { day: today, gone }); ctx.person.push(`${gone.length} pages made from data are not in the live sitemap any more${small ? ', and most of them are others than last time' : ''}. the written pages keep their links to them for today; if the same ones are still missing at the next run, the links go`); } else if (small) { state.write('data-pages-held.json', null); if (changed && gone.length) ctx.person.push(`${gone.length} pages made from data were still missing, so the links to them are gone`); }
     if (changed) { await buildAndCheck(); state.write('relinked.json', [...new Set([...state.read('relinked.json', []), ...(await rebuilt())])]); await commit(`seo loop: data pages that may be linked, ${more.length} new and ${gone.length} gone, ${today}`); log(`data pages: ${more.length} new, ${gone.length} gone`); }
   } catch (err) { if (err instanceof Stopped) throw err; await clean(); log(`data pages: ${err.message}; the list stays as it is`); }
+
+  // words that held until a day, like an offer: the build leaves them out by itself, but the live site only changes with a deploy
+  try {
+    const over = ended(endings(path.join(seoDir, 'pages')), state.read('ended.json', null), today), due = over.due.filter((p) => livePaths().includes(p));
+    if (due.length) { await buildAndCheck(); state.write('relinked.json', [...new Set([...state.read('relinked.json', []), ...due])]); await commit(`seo loop: words that held until yesterday are gone from ${due.length} pages, ${today}`); log(`words that held until a day are over on ${due.join(', ')}`); }
+    state.write('ended.json', over.done);
+  } catch (err) { if (err instanceof Stopped) throw err; await clean(); log(`words that end on a day: ${err.message}`); }
 
   // 5. what the ai plans cost today, when the plan tracker is there
   let repriced = [], repricedPages = [], moved = '';
   try {
-    const prices = await refreshPrices();
+    const prices = settings.paid ? await refreshPrices() : null;
     if (prices) {
       repriced = pagesWith(prices.changed, pagePlan({ preview: false }).records);
       await draw({ python: settings.python }); await buildAndCheck();
@@ -261,7 +269,7 @@ async function day(ctx) {
   await push();
   await pullRequest(ctx, ledger, git);
   // sources whose facts changed count as read once the change is where the next run finds it, and not when it is put back
-  const relinked = state.read('relinked.json', []), deploys = settings.deploy && (shipped.length || missing.length || repricedPages.length || relinked.length || ledger.some((e) => e.reverted_at === today));
+  const broken = resting(state.read('relinked-broken.json', {}), today), relinked = state.read('relinked.json', []).filter((p) => !broken[p]), deploys = settings.deploy && (shipped.length || missing.length || repricedPages.length || relinked.length || ledger.some((e) => e.reverted_at === today));
   if (!deploys) ctx.sources.settle();
 
   // 8. out, looked at, and back again if it is wrong
@@ -289,6 +297,8 @@ async function day(ctx) {
       // only the pages that answered wrongly rest; the others may go again tomorrow
       for (const e of shipped) if (out.why.includes(spotOf(e).path)) giveUp(e, ['put back after the deploy']);
       ledger = readLedger(); shipped.length = 0; state.write('undeployed.json', waiting);
+      const after = afterFailure({ waiting: relinked, wrong: out.why, broken, today }); state.write('relinked.json', after.waiting); state.write('relinked-broken.json', after.broken);
+      if (after.bad.length) ctx.person.push(`${after.bad.join(', ')} did not answer rightly with changed links or words and is no reason to deploy for four weeks. look at it`);
       ctx.person.push(`today's deploy was put back: ${out.why.slice(0, 3).join('; ').slice(0, 300)}`);
     }
   }
@@ -375,7 +385,7 @@ async function pullRequest({ settings, log }, ledger, git) {
 // the ai answer tracker, once a week, when it is there. its answer is kept for the report
 async function askAssistants({ settings, state, today, log }) {
   const file = path.resolve(siteDir, settings.aeo), last = state.read('aeo.json', { day: null }).day;
-  if (!fs.existsSync(file) || (last && daysBetween(last, today) < 7)) return;
+  if (!settings.paid || !fs.existsSync(file) || (last && daysBetween(last, today) < 7)) return;
   try {
     const answer = await runJson(file);
     if (answer?.skipped) return log(`ai answer tracker: ${answer.skipped}`);
@@ -423,6 +433,8 @@ async function tryOne(ctx, target, out) {
 export async function main(argv = process.argv.slice(2), env = process.env) {
   const arg = (n) => argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3), settings = loadSettings(env), today = localDay();
   const target = arg('try'), dry = argv.includes('--dry-run') || Boolean(target), lines = [];
+  // the scripts it starts hear of it too
+  if (dry) settings.paid = false; if (!settings.paid) process.env.DUSK_PAID = '0';
   const log = (text) => { console.log(text); if (!dry) { const f = path.join(settings.state, 'logs', `${today}.log`); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.appendFileSync(f, `${new Date().toISOString().slice(11, 19)} ${text}\n`, { mode: 0o600 }); } lines.push(text); };
   let ctx, unlock = null;
   try {

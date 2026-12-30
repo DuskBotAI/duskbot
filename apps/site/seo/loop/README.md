@@ -14,7 +14,9 @@ check them, puts them out, and later judges whether each one worked. Nobody has 
    same type. A rewrite or title that clearly lost is put back. Each result becomes a line in `lessons.md`, which the writer reads.
 4. **Facts.** New releases in the changelog may add lines to `seo/facts/dusk.md`, each resting on a quote from the notes.
    **Links to pages made from data** (`seo/data-pages.json`): the ones the live wave sitemaps list, looked up again every day. Written pages link to no others,
-   so a page that is taken back loses its links the same day. When the live site cannot be read, or a fifth of them is missing at once, the list stays.
+   so a page that is taken back loses its links the same day. When the live site cannot be read, or a fifth of them is missing at once, the list stays
+   and a person hears of it; when most of the same ones are missing at the next run too, the smaller list is taken. These pages, and pages whose words ended on a day (`until`), are a
+   reason to deploy by themselves (`due.mjs`). One that is wrong on the live site after its deploy is left out for four weeks.
 5. **Prices.** When the plan tracker (`seo/plans/refresh.mjs`) is there it runs. When a price or limit changed, the pages built from it
    go out again the same day, and written pages that still say the old one are put right the same day, before anything else.
    **Facts**, every day a seventh of them: see "facts stay true" below.
@@ -77,6 +79,8 @@ Pages print facts from `seo/facts/{agents,products,models,commands-coding,comman
   value or command with another package, GitHub owner, address, currency or shell mark is refused and reported.
 - More than 15% of a file within 7 days, or more than 5 facts (20% on a big page) from one source: those stay as they are, the rest goes
   on, and a person is called. A source the models fail on comes back after 1, 2, 4 and then every 7 days.
+
+A dry run and a rehearsal (`DUSK_SEO_LIVE_URL` is not the real site, or `DUSK_PAID=0`) never call a paid service: no Nimble, no AnyAPI, no plan prices.
 
 `node seo/loop/run.mjs --dry-run --facts --most=100` looks and changes nothing. It may call the models for sources that changed.
 

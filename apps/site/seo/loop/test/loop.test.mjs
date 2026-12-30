@@ -17,6 +17,9 @@ import { findOpenings } from '../openings.mjs';
 import { pagesWith, refreshPrices, runJson } from '../prices.mjs';
 import { apply, checkFacts, clearRight, dueSources, excerpt, hashOf, hasMoney, loadFacts, lostValues, mayBecome, namesFacts, readSource, saysOld, sourceMemory, stands, usedFacts } from '../truth.mjs';
 import { inStock, loopCohortId, markLive, readQueue, releasePace, toWrite } from '../stock.mjs';
+import { afterFailure, ended, endings, resting, sameLoss } from '../due.mjs';
+import { loadSettings as settingsOf } from '../config.mjs';
+import { readerKey } from '../../plans/read.mjs';
 import { addLesson, dueLook, judge, reverts, untouched, windows } from '../judge.mjs';
 import { acceptRecord } from '../record.mjs';
 import { refreshFacts, verdictOf, withFacts, writeAndReview } from '../write.mjs';
@@ -695,4 +698,25 @@ test('a memory file cut short by a crash falls back to its copy', () => {
   const dir = path.join(temp(), 'state'), m = sourceMemory(new State(dir, { today })); m.remember({ a: { hash: 'good' } });
   for (const broken of ['{"a":', '', 'null', '[]']) { fs.writeFileSync(path.join(dir, 'sources.json'), broken); assert.equal(m.all().a?.hash, 'good', broken); }
   fs.writeFileSync(`${dir}.sources.json`, '{'); assert.deepEqual(m.all(), {}); m.remember({ b: { hash: 'new' } }); assert.equal(m.all().b.hash, 'new');
+});
+
+test('a much smaller link list is only taken when the same pages are missing again', () => {
+  const all = (a, b) => Array.from({ length: b - a }, (_, i) => `/status/s${i + a}`), was = { day: '2027-01-04', gone: all(0, 300) };
+  assert.equal(sameLoss(null, all(0, 300), '2027-01-05'), false); assert.equal(sameLoss(was, all(0, 300), '2027-01-04'), false, 'twice on one day is once'); assert.equal(sameLoss(was, all(0, 300), '2027-01-05'), true); assert.equal(sameLoss(was, all(0, 600), '2027-01-05'), true, 'a take-back of 300 a day');
+  assert.equal(sameLoss(was, all(400, 700), '2027-01-05'), false, 'another lot'); assert.equal(sameLoss(was, all(0, 950), '2027-01-05'), false, 'all at once after a third');
+});
+test('words that end on a day are a reason to deploy once', () => {
+  const root = path.join(temp(), 'pages'); fs.mkdirSync(path.join(root, 'guide'), { recursive: true }); const put = (n, until) => fs.writeFileSync(path.join(root, 'guide', `${n}.json`), JSON.stringify({ path: `/guides/${n}`, ...(until && { until: until.map((day) => ({ day, text: 'x' })) }) })); put('a', ['2027-01-01']); put('b', ['2027-01-03', '2027-01-01']); put('c'); put('d', ['2026-11-01']);
+  const all = endings(root); assert.equal(all.length, 4); assert.deepEqual(ended(all, null, '2027-01-01').due, [], 'the last day still holds'); const one = ended(all, null, '2027-01-02'); assert.deepEqual(one.due.sort(), ['/guides/a', '/guides/b'], 'what ended long ago is out already');
+  const two = ended(all, one.done, '2027-01-03'); assert.deepEqual(two.due, []); assert.deepEqual(ended(all, two.done, '2027-01-04').due, ['/guides/b']); assert.deepEqual(ended(all, ended(all, two.done, '2027-01-04').done, '2027-01-05').due, []);
+});
+test('a relinked page that is wrong on the live site costs one deploy and not one a day', () => {
+  const x = afterFailure({ waiting: ['/a', '/b'], wrong: ['/b', '/other'], broken: {}, today: '2027-01-05' }); assert.deepEqual(x, { bad: ['/b'], waiting: ['/a'], broken: { '/b': '2027-01-05' } });
+  assert.deepEqual(afterFailure({ waiting: ['/a'], wrong: ['the deploy script broke'], broken: x.broken, today: '2027-01-06' }).waiting, ['/a'], 'not its fault'); assert.deepEqual(resting(x.broken, '2027-01-20'), x.broken); assert.deepEqual(resting(x.broken, '2027-02-02'), {});
+});
+test('a rehearsal and a dry run have no key for a paid service', () => {
+  const dir = temp(), file = path.join(dir, 'named'); fs.mkdirSync(path.join(dir, '.config', 'nimble'), { recursive: true }); fs.writeFileSync(path.join(dir, '.config', 'nimble', 'key'), 'home\n'); fs.writeFileSync(file, 'named\n'); const key = (env) => readerKey({ HOME: dir, ...env });
+  assert.equal(key({}), 'home'); assert.equal(key({ DUSK_NIMBLE_KEY_FILE: file }), 'named'); assert.equal(key({ DUSK_NIMBLE_KEY_FILE: path.join(dir, 'none') }), '', 'a named file that is not there is no key'); assert.equal(key({ NIMBLE_API_KEY: 'env', DUSK_NIMBLE_KEY_FILE: path.join(dir, 'none') }), ''); assert.equal(key({ NIMBLE_API_KEY: 'env' }), 'env'); assert.equal(key({ NIMBLE_API_KEY: 'env', DUSK_PAID: '0' }), '');
+  assert.equal(settingsOf({ HOME: dir }).paid, true); assert.equal(settingsOf({ HOME: dir, DUSK_PAID: '0' }).paid, false); assert.equal(settingsOf({ HOME: dir, DUSK_SEO_LIVE_URL: 'http://127.0.0.1:4000' }).paid, false); assert.equal(settingsOf({ HOME: dir, DUSK_SEO_LIVE_URL: 'https://dusk.bot/' }).paid, true);
+  const out = execFileSync(process.execPath, [new URL('../../plans/refresh.mjs', import.meta.url).pathname, '--dry-run'], { encoding: 'utf8', env: { PATH: process.env.PATH, HOME: dir, DUSK_PAID: '0' } }); assert.match(out, /would read \d+ pages with nimble/);
 });

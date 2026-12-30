@@ -1,5 +1,6 @@
 {
  "_": "nicer names for a part, by feed and by the name on the company's page. used in the title and headline of its page; its address stays",
+ "epic-games": { "Epic Account Services Authentication": "Epic Account Services Authentication" },
  "claude": { "Claude API (api.anthropic.com)": "the Claude API", "Claude Console (platform.claude.com)": "the Claude Console" },
  "reddit": { "Native Mobile Apps": "the Reddit app", "Desktop Web": "the Reddit website", "Mobile Web": "Reddit in a phone browser" },
  "github": { "API Requests": "the GitHub API", "Git Operations": "GitHub push, pull and clone", "Copilot AI Model Providers": "GitHub Copilot models", "Pages": "GitHub Pages" },

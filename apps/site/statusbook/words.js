@@ -50,8 +50,10 @@ export function fullName(s, p, all) {
   const nice = s.names?.[p.name]; if (nice) return nice;
   return calm(saidName(s.name, p.group && all.some((q) => q !== p && q.name === p.name) ? `${p.group} ${clean(p.name)}` : clean(p.name)));
 }
-// MAIL SENDING US SMTP shouts, SEPA and SMTP are names: only two or more long words in a row with a vowel in each are put down
-export const calm = (n) => n.replace(/(?<![\p{L}\d])(?:[A-Z]*[AEIOU][A-Z]*(?<=[A-Z]{4,})(?:\s+(?=[A-Z]{4})|(?![\p{L}\d]))){2,}/gu, (x) => x.replace(/[A-Z]+/g, (w) => w[0] + w.slice(1).toLowerCase()));
+// MAIL SENDING US SMTP shouts, ESET PROTECT and IETF IMAP are names. only everyday words are put down, and only where two or more words in capitals stand
+// in a row and every one of them is such a word
+const EVERYDAY = new Set('account accounts activity africa america asia audiences campaigns chat cloud data deletions destinations east email emails events funding incoming ingestion lakes legacy linked mail marketing messaging middle network north notifications numbers outgoing pacific phone pipeline processing profiles programmable sending services sources south streaming sync video virginia warehouse west'.split(' '));
+export const calm = (n) => n.replace(/(?<![\p{L}\d])[A-Z]{4,}(?:\s+[A-Z]{4,})+(?![\p{L}\d])/gu, (x) => (x.toLowerCase().split(/\s+/).every((w) => EVERYDAY.has(w)) ? x.replace(/[A-Z]+/g, (w) => w[0] + w.slice(1).toLowerCase()) : x));
 
 export function answer(name, v) {
   if (v.state === 'unknown') return v.checkedAt ? ["we can't tell", 'right now.'] : ["we can't tell", 'yet.'];

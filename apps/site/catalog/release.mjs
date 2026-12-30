@@ -70,7 +70,7 @@ export function laterWave({ floor, open, room, partsEach = Infinity, released = 
       if (left.has(x.group) && !open.has(x.group)) return left.get(x.group) > 0;
       return x.score >= floor && (x.group !== 'part' || ((each.get(of(x)) || 0) < partsEach && !same.has(meant(x.path))));
     },
-    refuses: (x) => (x.group === 'part' && twice(x.title) ? `its name says a word twice: ${x.title}` : null),
+    refuses: (x) => (x.group === 'part' && twice(x.title, x.path.split('/')[2]) ? `its name says a word twice: ${x.title}` : null),
     took(x) { if (left.has(x.group)) left.set(x.group, left.get(x.group) - 1); if (x.group === 'part') { each.set(of(x), (each.get(of(x)) || 0) + 1); same.add(meant(x.path)); } },
   };
 }
@@ -80,8 +80,9 @@ export function meant(p) {
   const [, , service, part, more] = p.split('/'); if (!part || more || /^\d{4}-/.test(part) || service === 'all') return null;
   const own = new Set(service.split('-').map(stem)), all = part.split('-').filter(Boolean).map(stem), some = all.filter((w) => !EMPTY.has(w) && !own.has(w)); return `${service} ${(some.length ? some : all).join(' ')}`;
 }
-// "is epic games epic account services down" reads like a mistake
-export function twice(title) { const w = (/^(?:is|are) (?:the )?(.+?) down\b/i.exec(title || '')?.[1] || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((x) => x.length > 3).map(stem); return new Set(w).size < w.length; }
+// "is constant contact email delivery email campaigns down" reads like a mistake. the service's own name may come twice (mongodb atlas and mongodb
+// charts), and so may a word of a web address
+export function twice(title, service = '') { const own = new Set(service.split('-').map(stem)), w = (/^(?:is|are) (?:the )?(.+?) down\b/i.exec(title || '')?.[1] || '').toLowerCase().replace(/\S+\.[a-z]\S*/g, ' ').split(/[^\p{L}\p{N}]+/u).filter((x) => x.length > 3).map(stem).filter((x) => !own.has(x)); return new Set(w).size < w.length; }
 // "is claude down" already has its page. a page made from data never asks the same question as one the build wrote
 export function questions(root = landing) {
   const out = new Set(); for (const d of fs.readdirSync(root)) if (/^is-.*-down$/.test(d)) { const t = /<title>([^<]*)/.exec(fs.readFileSync(path.join(root, d, 'index.html'), 'utf8'))?.[1], a = asks(t); if (a) out.add(a); out.add(d.slice(3, -5).replace(/-/g, ' ')); }

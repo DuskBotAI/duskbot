@@ -25,8 +25,9 @@ export function next(was, now, { accept = false } = {}) {
   return { pages: now, gone, more: Object.keys(now).filter((p) => !was[p]), changed: JSON.stringify(was) !== JSON.stringify(now) };
 }
 export const read = () => { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')).pages; } catch { return {}; } };
+// accept may be a function of what is gone
 export async function refresh(options = {}) {
-  const r = next(read(), await look(options), options); if (r.changed) fs.writeFileSync(FILE, `${JSON.stringify({ _about: 'pages made from data that are out, and what they are called. seo/jobs/data-pages.mjs writes it; the written pages link to nothing else of them', pages: r.pages }, null, 1)}\n`); return r;
+  const now = await look(options), was = read(), accept = typeof options.accept === 'function' ? options.accept(Object.keys(was).filter((p) => !now[p])) : options.accept, r = next(was, now, { accept }); if (r.changed) fs.writeFileSync(FILE, `${JSON.stringify({ _about: 'pages made from data that are out, and what they are called. seo/jobs/data-pages.mjs writes it; the written pages link to nothing else of them', pages: r.pages }, null, 1)}\n`); return r;
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(process.argv[1])) {
   const r = process.argv.includes('--write') ? await refresh() : next(read(), await look());

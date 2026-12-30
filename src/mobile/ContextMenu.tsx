@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { cn } from "@/lib/cn";
 import { haptic } from "./haptics";
 import { closesOnBack } from "./Sheet";
@@ -176,6 +176,11 @@ export function placeContextMenu(anchor: { top: number; left: number; width: num
   return { top, left: anchor.left, height, menuTop: above ? top - GAP - menuH : top + height + GAP, menuLeft, barTop: top - bar, barLeft, barW, above, end };
 }
 
+/** Taps reach the page as soon as the menu starts to leave. */
+function MenuLayer({ children }: { children: ReactNode }) {
+  return <div className={cn("dusk-mobile-overlay fixed inset-0 z-[75]", !useIsPresent() && "pointer-events-none")}>{children}</div>;
+}
+
 /** iOS's context menu, in the phone's feel: the page dims and blurs, the held item lifts out of it on a soft spring,
  * the reactions open from its top corner and the actions from its bottom one, their items arriving one after another
  * through a small blur. Letting go settles the item back into its place before the page shows it again. */
@@ -236,7 +241,7 @@ export function ContextMenu({ open, anchor, preview, actions, label, onClose, re
   return createPortal(
     <AnimatePresence onExitComplete={reveal}>
       {open && anchor && layout && (
-        <div className="dusk-mobile-overlay fixed inset-0 z-[75]" key="context">
+        <MenuLayer key="context">
           <motion.div
             aria-hidden
             className="absolute inset-0 bg-[rgb(23_24_26/0.22)] [-webkit-backdrop-filter:blur(8px)] [backdrop-filter:blur(8px)]"
@@ -320,7 +325,7 @@ export function ContextMenu({ open, anchor, preview, actions, label, onClose, re
               ))}
             </motion.div>
           </motion.div>
-        </div>
+        </MenuLayer>
       )}
     </AnimatePresence>,
     document.querySelector(".dusk-mobile") ?? document.body,

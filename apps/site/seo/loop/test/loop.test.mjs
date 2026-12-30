@@ -21,7 +21,7 @@ import { addLesson, dueLook, judge, reverts, untouched, windows } from '../judge
 import { acceptRecord } from '../record.mjs';
 import { refreshFacts, verdictOf, withFacts, writeAndReview } from '../write.mjs';
 import { CodexDown, codexArgs, packet, readAnswer, writerFor } from '../writer.mjs';
-import { asDeployed, canDeploy, isLive, merge3, mergeFacts, mergeMain, olderThanLive, putBack, readBuild, readLive, release, sample, Undo } from '../ship.mjs';
+import { asDeployed, canDeploy, isLive, merge3, mergeFacts, mergeMain, olderThanLive, putBack, readBuild, readLive, release, sample, settledAt, Undo } from '../ship.mjs';
 
 const today = '2027-02-01', siteUrl = 'https://dusk.bot';
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'seo-loop-test-'));
@@ -485,6 +485,12 @@ test('after an app release the guard compares what a deploy would send, and none
   assert.match(olderThanLive(readBuild(landing), { ...live, version: '0.2.52' })[0], /changelog/); assert.match(olderThanLive(readBuild(landing), { ...live, pages: new Map([...live.pages, ['/lost', '']]) })[0], /\/lost$/);
   put('apps/site/seo/loop/ledger.json', '[1]'); await putBack({ repo, keep: ['seo/loop/ledger.json', 'seo/indexnow-sent.json'] });
   assert.equal(git('status', '--porcelain'), 'M apps/site/seo/loop/ledger.json', 'only the loop\'s own file is left to commit'); assert.equal(fs.readFileSync(path.join(repo, 'apps/site/releases.json'), 'utf8'), '{"version":"0.2.50"}');
+});
+test('a second run of the day goes back to where the day began, until a deploy went well', async () => {
+  let head = 'a', lost = false; const state = new State(temp(), { today }), git = async (cmd) => { if (cmd === 'rev-parse') return `${head}\n`; if (lost) throw new Error('not an ancestor'); return ''; }, at = (over) => settledAt({ state, git, today, ...over });
+  assert.equal(await at(), 'a'); head = 'b'; assert.equal(await at(), 'a', 'the first run did not deploy, so its pages can still be taken back');
+  head = 'c'; assert.equal(await at({ now: true }), 'c'); head = 'd'; assert.equal(await at(), 'c'); assert.equal(await at({ today: '2099-01-01' }), 'd', 'another day'); assert.equal(await at({ today: '2099-01-01' }), 'd');
+  lost = true; head = 'e'; assert.equal(await at({ today: '2099-01-01' }), 'e', 'a commit that is gone is no way back');
 });
 test('a bad deploy is put back, and only a failed way back calls a person', async () => {
   const run = async (over) => { const did = []; const out = await release({ log: quiet, live: build(), build: () => build(), deploy: async () => { did.push('deploy'); }, undo: async () => { did.push('undo'); }, checks: async () => ['/a'], baseline: async () => [], ...over }); return { out, did }; };

@@ -140,6 +140,14 @@ export async function putBack({ repo = repoDir, keep = [] } = {}) {
   for (const [f, text] of kept) fs.writeFileSync(f, text);
 }
 
+// the commit a bad deploy goes back to: where the day began. a second run finishes what the first could not deploy, so it keeps
+// the first one's, until a deploy went well
+export async function settledAt({ state, git, today, now = false }) {
+  const head = (await git('rev-parse', 'HEAD')).trim(), was = state.read('settled.json', {});
+  const same = !now && was.day === today && await git('merge-base', '--is-ancestor', was.commit, 'HEAD').then(() => true, () => false);
+  const commit = same ? was.commit : head; state.write('settled.json', { day: today, commit }); return commit;
+}
+
 // ── never older than live ──
 const entries = (xml) => [...xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>(?:\s*<lastmod>([^<]+)<\/lastmod>)?/g)].map((m) => [new URL(m[1]).pathname.replace(/\/+$/, '') || '/', m[2] || '']);
 const locs = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);

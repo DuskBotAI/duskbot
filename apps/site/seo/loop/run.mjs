@@ -22,7 +22,7 @@ import { findOpenings } from './openings.mjs';
 import { buildPlan, gateSnapshot, isOurs } from './plan.mjs';
 import { pagesWith, refreshPrices, runJson } from './prices.mjs';
 import { weeklyReport } from './report.mjs';
-import { asDeployed, buildAndCheck, checkRecord, draw, gitIn, fileOf, isLive, mergeMain, olderThanLive, putBack, readBuild, readLive, release, sample, sh, Undo, waitLive } from './ship.mjs';
+import { asDeployed, buildAndCheck, checkRecord, draw, gitIn, fileOf, isLive, mergeMain, olderThanLive, putBack, readBuild, readLive, release, sample, settledAt, sh, Undo, waitLive } from './ship.mjs';
 import { BudgetSpent, State } from './state.mjs';
 import { reloadFacts } from '../facts.mjs';
 import { apply, asShown, checkFacts, clearRight, lastDay, lostValues, oldValues, loadFacts, namedValues, readSource, saveFacts, saysOld, sourceMemory, usedFacts } from './truth.mjs';
@@ -165,7 +165,7 @@ async function day(ctx) {
     try { await draw({ python: settings.python }); await buildAndCheck(); e.reverted_at = today; saveLedger(ledger); await commit(`seo loop: put back ${e.path}, its ${e.kind} lost traffic`); } catch (err) { await clean(); log(`  could not put it back: ${err.message}`); ctx.person.push(`${e.path} lost traffic after its ${e.kind} and could not be put back`); }
   }
   state.write('results.json', results); saveLedger(ledger); await commit(`seo loop: results, ${today}`);
-  const settled = (await git('rev-parse', 'HEAD')).trim();
+  const settled = await settledAt({ state, git, today });
 
   // 4. what new releases let the pages say
   const notes = state.read('notes.json', []);
@@ -268,14 +268,14 @@ async function day(ctx) {
     const out = await release({ log, live,
       deploy: () => sh('bash', ['-c', settings.deploy], { cwd: repoDir, minutes: 20, env: { ...process.env, DUSK_REPO: repoDir, DUSK_INDEXNOW: '0' } }),
       checks: () => waitLive(checks, settings.liveUrl),
-      undo: async () => { await clean(); await git('restore', `--source=${settled}`, '--staged', '--worktree', '--', 'apps/site'); await commit(`seo loop: ${today}'s changes put back, the live site did not answer rightly`); await push(); await asDeployed(); },
+      undo: async () => { await clean(); await git('restore', `--source=${settled}`, '--staged', '--worktree', '--', 'apps/site', ':(exclude,glob)apps/site/seo/loop/**/*.mjs'); await commit(`seo loop: ${today}'s changes put back, the live site did not answer rightly`); await push(); await asDeployed(); },
       baseline: () => waitLive(checks.filter((c) => !c.to && readBuild().pages.has(c.path)), settings.liveUrl) });
     if (out.ok) {
       ledger = readLedger(); for (const e of ledger) if (!e.live_at) e.live_at = today; saveLedger(ledger);
       state.write('undeployed.json', []);
       log(`live and checked: ${checks.length} pages`);
       if (settings.liveUrl === settings.siteUrl) try { await indexnow({ send: true, siteUrl: settings.siteUrl, log }); } catch (err) { log(`indexnow: ${err.message}`); }
-      await putBack({ keep: ['seo/loop/ledger.json', 'seo/indexnow-sent.json'] }); await commit(`seo loop: ${today} is live`); await push();
+      await putBack({ keep: ['seo/loop/ledger.json', 'seo/indexnow-sent.json'] }); await commit(`seo loop: ${today} is live`); await push(); await settledAt({ state, git, today, now: true });
       ctx.sources.settle();
     } else {
       // only the pages that answered wrongly rest; the others may go again tomorrow

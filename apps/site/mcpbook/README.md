@@ -49,6 +49,18 @@ One address is asked every 12 seconds: the best known 400 come round in about 5 
 Every 6 hours the registry's changes are read (`updated_since`): a server taken down loses its page, new addresses and versions are taken over. New servers wait for the next build.
 What was seen is in `changes.json`. `DUSK_CATALOG=still` asks nobody. Names are looked up before asking, and nothing inside a private network is ever asked (`probe.js`).
 
+## what is out stays
+
+A released topic, maker or server keeps its address and its place in the sitemap when it falls under the rules above, or when nobody keeps it up any more (the page says so). One that
+the registry took down, or that a new build no longer has, leads to its topic or to the search with a 302.
+
+## open
+
+- **A monthly build by itself.** New servers wait until somebody runs the steps below: about an hour, never on the production server. What is missing: a machine with a GitHub
+  sign-in, one script for all steps that stops when the audit fails, when the count jumps, or when a released page would vanish, both files sent together, and a word when it fails.
+- **26 February 2027.** 60 days after a build this family says that it is not well (`health` in `index.js`). While it is off in `pace.json` that holds up nobody else. Build before then.
+- A first wave needs more of our own on a page, above all the list of tools, and somebody who reads the picks.
+
 ## first data
 
 Never on the production server. About an hour, most of it waiting; every step can be stopped and started again. `github.mjs` uses your `gh` sign-in and stays under half of its hourly limit.

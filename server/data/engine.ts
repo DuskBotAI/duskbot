@@ -165,7 +165,7 @@ function missingTableName(message: string): string | null {
 
 type InterruptCause = "timeout" | "cancelled";
 
-type RunState = { interrupted: InterruptCause | null; retry?: NodeJS.Timeout };
+type RunState = { interrupted: InterruptCause | null; retry?: NodeJS.Timeout; stop: (cause: InterruptCause) => void };
 
 function failureFrom(error: unknown, sql: string, interrupted: InterruptCause | null, timeoutMs: number): DataFailure {
   if (error instanceof DataFailure) return error;
@@ -195,9 +195,7 @@ export class Lane {
   private async execute<T>(sql: string, options: { timeoutMs?: number; signal?: AbortSignal }, work: (connection: DuckDB.DuckDBConnection) => Promise<T>): Promise<T> {
     const timeoutMs = options.timeoutMs ?? DATA_LIMITS.sqlTimeoutMs;
     if (options.signal?.aborted) throw new DataFailure({ code: "cancelled", message: "Cancelled before it ran.", sql });
-    const state: RunState = { interrupted: null };
     const deadline = Date.now() + timeoutMs;
-    this.running = state;
     // DuckDB honours an interrupt only once its statement is dispatched, so a cause keeps re-delivering
     // until the statement settles: one that lands first is not lost, and no cause blocks the next.
     const interrupt = (cause: InterruptCause) => {
@@ -214,6 +212,8 @@ export class Lane {
       }, INTERRUPT_DELIVERY_MS);
       state.retry = retry;
     };
+    const state: RunState = { interrupted: null, stop: interrupt };
+    this.running = state;
     const timer = setTimeout(() => interrupt("timeout"), timeoutMs);
     const onAbort = () => interrupt("cancelled");
     options.signal?.addEventListener("abort", onAbort, { once: true });
@@ -230,9 +230,7 @@ export class Lane {
   }
 
   interrupt(): void {
-    if (!this.running) return;
-    this.running.interrupted ??= "cancelled";
-    this.connection.interrupt();
+    this.running?.stop("cancelled");
   }
 }
 

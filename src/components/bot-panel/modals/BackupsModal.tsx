@@ -54,8 +54,8 @@ export function BackupsModal({ bot, derived }: {
       <Card label={t("botPanel.sheet.mainAi")} data-sheet-group="main">
         <div data-backup-main title={t("botPanel.backups.hint", { name: bot.name })} className={rowCls}>
           {mark(main.instance)}
-          <span className={cn(textCls, "min-w-0 flex-1 truncate text-ink")}>{main.short}</span>
-          {main.instance && <span className={cn(textCls, "min-w-0 max-w-[50%] shrink-0 truncate text-ink-secondary")}>{main.instance.displayName}</span>}
+          <span data-row-title="" className={cn(textCls, "min-w-0 flex-1 truncate text-ink")}>{main.short}</span>
+          {main.instance && <span data-panel-value="" className={cn(textCls, "min-w-0 max-w-[50%] shrink-0 truncate text-ink-secondary")}>{main.instance.displayName}</span>}
         </div>
       </Card>
 
@@ -83,9 +83,9 @@ export function BackupsModal({ bot, derived }: {
                   >
                     <span className="w-3 shrink-0 text-center text-[12px] tabular-nums text-ink-tertiary" aria-hidden="true">{index + 1}</span>
                     {mark(instance)}
-                    <span className={cn(textCls, "min-w-0 flex-1 truncate text-ink")}>{short}</span>
+                    <span data-row-title="" className={cn(textCls, "min-w-0 flex-1 truncate text-ink")}>{short}</span>
                     {instance
-                      ? <span className={cn(textCls, "min-w-0 max-w-[45%] shrink-0 truncate text-ink-secondary")}>{instance.displayName}</span>
+                      ? <span data-panel-value="" className={cn(textCls, "min-w-0 max-w-[45%] shrink-0 truncate text-ink-secondary")}>{instance.displayName}</span>
                       : <span className="shrink-0 text-[12px] text-warning">{t("botPanel.ui.modelSimpleUnavailable")}</span>}
                     <span aria-hidden="true" className="flex shrink-0 text-ink-tertiary"><Icon name={phoneApp() ? "chevron-right" : "chevron-down-small"} size={14} /></span>
                   </BackupChooser>
@@ -125,7 +125,7 @@ export function BackupsModal({ bot, derived }: {
             data-panel-action="backup-add"
             className={cn(chooserRowCls, "flex-none hover:bg-ink/[0.035] aria-expanded:bg-ink/[0.035]")}
           >
-            <span className={cn(textCls, "min-w-0 flex-1 text-ink")}>{t("botPanel.ui.modelFallbackAdd")}</span>
+            <span data-row-title="" className={cn(textCls, "min-w-0 flex-1 text-ink")}>{t("botPanel.ui.modelFallbackAdd")}</span>
             <span aria-hidden="true" className="flex shrink-0 text-ink-tertiary"><Icon name={phoneApp() ? "chevron-right" : "chevron-down-small"} size={14} /></span>
           </BackupChooser>
         )}

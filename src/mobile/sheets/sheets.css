@@ -231,7 +231,7 @@ html[data-native-chrome] .dusk-mobile [data-phone-bot-page] .settings-pane {
   font-size: 14px;
   line-height: 20px;
 }
-.dusk-mobile [data-settings-look="simple"] [data-row-hint] {
+.dusk-mobile :is([data-phone-bot-page], [data-settings-look="simple"]) :is([data-row-hint], [data-settings-heading]) {
   white-space: normal;
   overflow: visible;
   text-overflow: clip;

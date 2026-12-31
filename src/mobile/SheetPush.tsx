@@ -3,7 +3,9 @@ import { createPortal } from "react-dom";
 import { motion, useMotionValue, useReducedMotion, type MotionValue } from "motion/react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
+import { androidApp } from "@/lib/store-app";
 import { wakeSystemControls } from "@/lib/system-control";
+import { AndroidPageBar } from "./AndroidPageBar";
 import { BAR_RANK, PushDepthContext, sheetStep, useChrome, useNativeBar, useSheetPushDepth } from "./chrome";
 import { canScroll, ownsDrag, useDrag } from "./gesture";
 import { dur, ease, prefersReducedMotion, projectRelease, settleTo, sheetNav, springPath } from "./motion";
@@ -552,12 +554,12 @@ function WebSheetPush({
               {systemBar && (
                 <div aria-hidden className={cn("mobile-edge mobile-sheet-edge pointer-events-none absolute inset-x-0 top-0 z-50 h-[calc(var(--m-safe-top)+20px)] transition-opacity duration-150", scrolled ? "opacity-100" : "opacity-0")} />
               )}
-              {!systemBar && (
+              {!systemBar && (androidApp() ? <AndroidPageBar title={title} onBack={handleBack} /> : (
                 <div className="flex min-h-[52px] shrink-0 items-center gap-3 px-4 pb-2 pt-[max(var(--m-safe-top),16px)]">
                   <RoundButton label={t("mobile.sheet.back")} onClick={handleBack} size={44}><BackGlyph /></RoundButton>
                   {title && <div className="min-w-0 flex-1 truncate text-[17px] font-semibold text-ink">{title}</div>}
                 </div>
-              )}
+              ))}
               {flush ? (
                 <div className={cn("relative flex min-h-0 flex-1 flex-col overflow-hidden pb-[var(--m-safe-bottom)]", systemBar && "pt-[max(var(--m-safe-top),16px)]", bodyClassName)}>
                   {children}

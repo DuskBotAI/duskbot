@@ -3,9 +3,11 @@ import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useStore, type Action } from "@/state/store";
 import { BotSettingsDialog, RoomPanel } from "@/components/lazy-screens";
 import { t } from "@/lib/i18n";
+import { onePagePanel } from "@/lib/store-app";
 import { ModelRowSlot } from "@/components/bot-panel/model-row-slot";
 import { PhoneModelRow } from "./PhoneModelRow";
 import { Sheet } from "./Sheet";
+import { SheetPush } from "./SheetPush";
 import type { MobileSheet, OpenSheet } from "./sheets";
 import { SHEET_PAGES } from "./sheets/registry";
 import "./sheets/sheets.css";
@@ -64,19 +66,30 @@ function PanelSheet({ sheet, open, onClose }: { sheet: Extract<MobileSheet, { ki
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { setRoot, bar, press } = usePanelBar();
+  const name = bot?.name ?? group?.name ?? t("mobile.sheet.profile");
+  const panel = (
+    <div ref={setRoot} className="contents">
+      <ModelRowSlot.Provider value={PhoneModelRow}>
+        <Suspense fallback={null}>
+          {bot ? <div {...botAccentScope(bot.color)} className="contents"><BotSettingsDialog key={`settings:${bot.id}`} bot={bot} /></div> : group ? <RoomPanel key={`room:${group.id}`} group={group} initialTab={sheet.kind === "computer" ? "computer" : "details"} onClose={onClose} /> : null}
+        </Suspense>
+      </ModelRowSlot.Provider>
+    </div>
+  );
+  if (onePagePanel()) {
+    return (
+      <SheetPush open={open} onClose={onClose} label={name} pageId="panel" bare>
+        <div className="mobile-sheet-layer mobile-panel-sheet relative min-h-0 flex-1">{panel}</div>
+      </SheetPush>
+    );
+  }
   return (
     <Sheet
-      open={open} onClose={onClose} full flush systemBar label={bot?.name ?? group?.name ?? t("mobile.sheet.profile")} bodyClassName="mobile-panel-sheet"
+      open={open} onClose={onClose} full flush systemBar label={name} bodyClassName="mobile-panel-sheet"
       title={bar.title || undefined} back={bar.back ? () => press("[data-panel-back]") : undefined}
       actions={bar.share ? [{ key: "share", label: bar.share, symbol: "square.and.arrow.up", onPress: () => press("[data-panel-share]") }] : undefined}
     >
-      <div ref={setRoot} className="contents">
-        <ModelRowSlot.Provider value={PhoneModelRow}>
-          <Suspense fallback={null}>
-            {bot ? <div {...botAccentScope(bot.color)} className="contents"><BotSettingsDialog key={`settings:${bot.id}`} bot={bot} /></div> : group ? <RoomPanel key={`room:${group.id}`} group={group} initialTab={sheet.kind === "computer" ? "computer" : "details"} /> : null}
-          </Suspense>
-        </ModelRowSlot.Provider>
-      </div>
+      {panel}
     </Sheet>
   );
 }

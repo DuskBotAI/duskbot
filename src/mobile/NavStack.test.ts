@@ -274,6 +274,61 @@ describe("going back", () => {
   });
 });
 
+describe("a tapped page on Android", () => {
+  const drawn = () => (HTMLElement.prototype.animate as unknown as { mock: { calls: Array<[Keyframe[]]>; contexts: Element[] } }).mock;
+  const pageFrames = () => drawn().calls.filter((_, i) => drawn().contexts[i]!.classList.contains("mobile-page")).slice(-2).map(([frames]) => frames);
+  const landTap = () => act(() => slides.filter((slide) => slide.el.classList.contains("mobile-page")).at(-2)!.animation.onfinish?.());
+  beforeEach(() => { document.documentElement.dataset.mobileApp = "android"; });
+  afterEach(() => { delete document.documentElement.dataset.mobileApp; });
+
+  it("opens with a short move and a fade, and closes the same way back", async () => {
+    render(true);
+    await act(async () => {});
+    expect(pageFrames()).toEqual([
+      [{ transform: "translateX(96px)" }, { transform: "translateX(0px)" }],
+      [{ opacity: 0 }, { opacity: 1 }],
+    ]);
+    landTap();
+    expect(log).toEqual(["in"]);
+    render(false);
+    expect(pageFrames()).toEqual([
+      [{ transform: "translateX(0px)" }, { transform: "translateX(96px)" }],
+      [{ opacity: 1 }, { opacity: 0 }],
+    ]);
+    landTap();
+    expect(log).toEqual(["in", "leave", "out"]);
+    expect(shown()).toBeNull();
+  });
+
+  it("carries on from where it is drawn when the chat is opened again as it leaves", async () => {
+    render(true);
+    await act(async () => {});
+    landTap();
+    render(false);
+    const page = host.querySelector<HTMLElement>(".mobile-page")!;
+    vi.stubGlobal("DOMMatrixReadOnly", class { m41 = 40; });
+    vi.stubGlobal("getComputedStyle", () => ({ transform: "", opacity: "0.5" }));
+    render(true);
+    expect(pageFrames()).toEqual([
+      [{ transform: "translateX(40px)" }, { transform: "translateX(0px)" }],
+      [{ opacity: 0.5 }, { opacity: 1 }],
+    ]);
+    landTap();
+    expect(shown()).toBe("chat");
+    expect(page.isConnected).toBe(true);
+  });
+
+  it("still slides the whole way when the back gesture moved the page", async () => {
+    render(true);
+    await act(async () => {});
+    landTap();
+    act(() => { backGesture!({ phase: "start", progress: 0 }); });
+    act(() => { backGesture!({ phase: "progress", progress: 0.05 }); });
+    act(() => { backGesture!({ phase: "commit" }); });
+    expect(log.at(-1)).toBe(`slide ${innerWidth}`);
+  });
+});
+
 describe("Android's back gesture", () => {
   it("moves the page with its progress and lands it back on the list on the push's spring when it commits", async () => {
     await opened();

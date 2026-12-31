@@ -4,7 +4,7 @@ use std::sync::Arc;
 use anyhow::{bail, ensure, Context, Result};
 use async_trait::async_trait;
 use serde_json::{json, Value};
-use silas_ai::{Action, Risk, ToolCall, ToolHost, ToolOutput, ToolSpec};
+use silas_ai::{Action, Effect, Risk, ToolCall, ToolHost, ToolOutput, ToolSpec};
 use silas_browser::agent::web_url;
 use silas_browser::BrowserTools;
 use silas_connectors::framework::ConnectorHub;
@@ -18,6 +18,7 @@ use crate::apps::{self, AppTools};
 use crate::browser::BotBrowser;
 use crate::commands::connectors::{open_browser, session};
 use crate::attachments;
+use crate::checks;
 use crate::commands::replies::apply_action;
 use crate::documents::FileTools;
 use crate::pages::{self, PageTools};
@@ -382,6 +383,11 @@ impl ToolHost for AppToolHost {
         sandbox::always_asks(call) || needs_login() || self.apps.as_ref().is_some_and(|apps| apps.always_asks(call))
     }
 
+    fn effect(&self, call: &ToolCall) -> Effect {
+        let connector = self.connectors.as_ref().and_then(|hub| hub.tools().into_iter().find(|tool| tool.name == call.name));
+        connector.map_or_else(|| checks::app_tool(&call.name), |tool| checks::connector_tool(&tool))
+    }
+
     fn specs(&self) -> Vec<ToolSpec> {
         let mut specs = all_specs(self.app_actions(), self.application, self.browser.as_ref().map(|b| b.tools.as_ref()), self.connectors.as_ref());
         specs.extend(self.files.as_ref().map(FileTools::specs).unwrap_or_default());
@@ -436,7 +442,7 @@ impl ToolHost for AppToolHost {
             }
             "load_skill" => {
                 let wanted = required(arguments, "name")?;
-                let all = crate::documents::with_builtin_skills(skills::list(&self.state.data_dir, &self.bot.id)?);
+                let all = crate::playbooks::with_playbooks(skills::list(&self.state.data_dir, &self.bot.id)?);
                 let skill = find_skill(&all, &wanted).with_context(|| missing_skill(&all, &wanted))?;
                 Ok(format!("# {}\n\n{}", skill.name, skill.body.trim()))
             }

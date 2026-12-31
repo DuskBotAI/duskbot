@@ -271,45 +271,68 @@ fn table_at(blocks: &mut [Block], number: usize) -> Result<(usize, &mut Vec<Vec<
     Ok((columns.len(), rows))
 }
 
-pub fn apply(blocks: &mut Vec<Block>, edit: Edit) -> Result<()> {
+/// The number of the table, on a page that has exactly one.
+pub fn only_table(blocks: &[Block]) -> Option<usize> {
+    let mut tables = blocks.iter().enumerate().filter(|(_, block)| matches!(block, Block::Table { .. })).map(|(i, _)| i + 1);
+    tables.next().filter(|_| tables.next().is_none())
+}
+
+/// Whether two rows seem to be about the same thing: their first cells match, or one is the start of the other ("Globex" and "Globex Corp").
+fn same_start(old: &[String], new: &[String]) -> bool {
+    let words = |row: &[String]| row.first().map(|cell| cell.split_whitespace().map(str::to_lowercase).collect::<Vec<_>>()).unwrap_or_default();
+    let (old, new) = (words(old), words(new));
+    !old.is_empty() && !new.is_empty() && (old.starts_with(&new) || new.starts_with(&old))
+}
+
+/// Makes one edit and says what changed, with the old and new text of a row, so that a bot that hit the wrong row sees it.
+pub fn apply(blocks: &mut Vec<Block>, edit: Edit) -> Result<String> {
+    let shown = |cells: &[String]| serde_json::json!(cells).to_string();
     let row_index = |rows: &[Vec<String>], row: usize| row.checked_sub(1).filter(|i| *i < rows.len()).with_context(|| format!("There is no row {row}: the table has {}.", rows.len()));
-    let touched = match edit {
+    let (touched, change) = match edit {
         Edit::ReplaceBlock(number, block) => {
             *block_at(blocks, number)? = block;
-            number
+            (number, format!("Replaced block {number}."))
         }
         Edit::InsertBlock(before, block) => {
             let at = before.unwrap_or(blocks.len() + 1);
             ensure!((1..=blocks.len() + 1).contains(&at), "There is no block {at}: the page has {}.", blocks.len());
             blocks.insert(at - 1, block);
-            at
+            (at, format!("Added block {at}."))
         }
         Edit::RemoveBlock(number) => {
             block_at(blocks, number)?;
             blocks.remove(number - 1);
-            return Ok(());
+            return Ok(format!("Removed block {number}; the page now has {}.", blocks.len()));
         }
         Edit::AddRows(number, mut added) => {
             let (columns, rows) = table_at(blocks, number)?;
             added.iter_mut().for_each(|row| fit_row(row, columns));
+            let first = rows.len() + 1;
+            let alike: Vec<String> = added.iter().filter_map(|new| {
+                let at = rows.iter().position(|old| same_start(old, new))?;
+                Some(format!(" Row {} already is {}: if that is the same entry, change that row and remove the new one.", at + 1, shown(&rows[at])))
+            }).collect();
+            let change = format!("Added {} to the end of block {number}, from row {first} on; the rows before are unchanged.{}", if added.len() == 1 { "1 row".to_owned() } else { format!("{} rows", added.len()) }, alike.concat());
             rows.append(&mut added);
-            number
+            (number, change)
         }
         Edit::ReplaceRow(number, row, mut cells) => {
             let (columns, rows) = table_at(blocks, number)?;
             let at = row_index(rows, row)?;
             fit_row(&mut cells, columns);
+            let change = format!("Row {row} of block {number} was {} and is now {}.", shown(&rows[at]), shown(&cells));
             rows[at] = cells;
-            number
+            (number, change)
         }
         Edit::RemoveRow(number, row) => {
             let (_, rows) = table_at(blocks, number)?;
             let at = row_index(rows, row)?;
-            rows.remove(at);
-            number
+            let removed = rows.remove(at);
+            (number, format!("Removed row {row} of block {number}, which was {}; the table now has {} rows.", shown(&removed), rows.len()))
         }
     };
-    check_block(block_at(blocks, touched)?)
+    check_block(block_at(blocks, touched)?)?;
+    Ok(change)
 }
 
 /// Numbered blocks and rows of a page, the way a bot reads and then edits it, from `block` and
@@ -484,11 +507,23 @@ mod tests {
     }
 
     #[test]
+    fn a_new_row_that_looks_like_an_old_one_is_pointed_out() {
+        let table = || vec![parse_block(&json!({ "type": "table", "columns": ["Company", "Status"], "rows": [["Globex Corp", "Applied"], ["Acme", "Applied"]] })).unwrap()];
+        let add = |company: &str| apply(&mut table(), Edit::AddRows(1, vec![vec![company.into(), "Interview".into()]])).unwrap();
+        assert!(add("globex").contains(r#"Row 1 already is ["Globex Corp","Applied"]"#));
+        assert!(!add("Glob").contains("already"));
+        assert!(!add("Initech").contains("already"));
+    }
+
+    #[test]
     fn edits_change_one_block_or_row() {
         let mut blocks = tracker();
         apply(&mut blocks, Edit::AddRows(1, vec![vec!["Globex".into()]])).unwrap();
-        apply(&mut blocks, Edit::ReplaceRow(1, 2, vec!["Acme".into(), "Interview".into()])).unwrap();
-        apply(&mut blocks, Edit::RemoveRow(1, 1)).unwrap();
+        assert_eq!(only_table(&blocks), Some(1));
+        let change = apply(&mut blocks, Edit::ReplaceRow(1, 2, vec!["Acme".into(), "Interview".into()])).unwrap();
+        assert_eq!(change, r#"Row 2 of block 1 was ["Acme",""] and is now ["Acme","Interview"]."#);
+        let change = apply(&mut blocks, Edit::RemoveRow(1, 1)).unwrap();
+        assert!(change.starts_with("Removed row 1 of block 1, which was ["), "{change}");
         apply(&mut blocks, Edit::InsertBlock(Some(1), Block::Heading { text: "Jobs".into() })).unwrap();
         apply(&mut blocks, Edit::RemoveBlock(3)).unwrap();
         assert_eq!(blocks.len(), 2);
@@ -504,11 +539,11 @@ mod tests {
         let page = store.page_create("b", "  Job   tracker ", &tracker()).unwrap();
         assert_eq!((page.title.as_str(), page.can_undo), ("Job tracker", false));
         assert!(store.page_undo(&page.id).is_err());
-        let changed = store.page_change(&page.id, |_, blocks| apply(blocks, Edit::RemoveBlock(2))).unwrap();
+        let changed = store.page_change(&page.id, |_, blocks| apply(blocks, Edit::RemoveBlock(2)).map(drop)).unwrap();
         assert!(changed.can_undo && changed.blocks.len() == 1 && changed.updated_at > page.updated_at);
         let same = store.page_change(&page.id, |_, _| Ok(())).unwrap();
         assert_eq!(same, changed, "saving the same content adds no version");
-        assert!(store.page_change(&page.id, |_, blocks| apply(blocks, Edit::RemoveBlock(1))).is_err(), "a page is never left empty");
+        assert!(store.page_change(&page.id, |_, blocks| apply(blocks, Edit::RemoveBlock(1)).map(drop)).is_err(), "a page is never left empty");
         let undone = store.page_undo(&page.id).unwrap();
         assert_eq!((undone.blocks.len(), undone.can_undo), (2, false));
         assert_eq!(store.page_get(&page.id).unwrap().unwrap(), undone);

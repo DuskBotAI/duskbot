@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use anyhow::Result;
 use async_trait::async_trait;
 use serde_json::Value;
-use silas_ai::{Risk, ToolCall, ToolHost, ToolSpec};
+use silas_ai::{Effect, Risk, ToolCall, ToolHost, ToolSpec};
 use silas_connectors::builtin::{GoogleConnector, JobsConnector, TrackerConnector};
 use silas_connectors::framework::ConnectorHub;
 use silas_core::model::{Autonomy, Routine};
@@ -75,6 +75,10 @@ impl ToolHost for CarefulHost<'_> {
 
     fn always_asks(&self, call: &ToolCall) -> bool {
         self.inner.always_asks(call)
+    }
+
+    fn effect(&self, call: &ToolCall) -> Effect {
+        self.inner.effect(call)
     }
 }
 

@@ -27,4 +27,5 @@ Use this when the person wants a resume or cover letter made, tailored to a job,
 
 5. Save it with a consistent name: `Job Hunt/Resumes/First Last - Role - Company` for a resume and `Job Hunt/Cover Letters/First Last - Cover Letter - Company` for a cover letter, unless the person keeps their files elsewhere (check files_list). Use pages: 1 for under about 5 years' experience, otherwise pages: 2.
 6. Check the report create_document returns. If it lists anything under "Fix before you answer", fix the content (shorten, cut weak bullets, replace characters) and call create_document again. A one-page resume should be at least 85% full; a second page should be more than a third full, or cut it to one.
-7. Reply with what you tailored for this job, the file names, and the folder they are in. Both files are attached to your reply.
+7. Read the saved PDF with files_read. Compare names, dates, employers and numbers with the source resume, fix any that differ, and call report_check.
+8. Reply with what you tailored for this job, the file names, and the folder they are in. Both files are attached to your reply.

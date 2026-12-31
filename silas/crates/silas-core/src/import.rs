@@ -152,6 +152,7 @@ pub fn import(source: &Path) -> Result<Workspace> {
             connection: Default::default(),
             autonomy: Default::default(),
             shelf: Default::default(),
+            skips_checks: false,
         });
     }
     for group in groups.into_iter().filter(|group| !group.hidden) {
@@ -322,6 +323,7 @@ fn visible_message(row: &StoredMessage) -> Option<Message> {
         at: row.at,
         attachments: Vec::new(),
         reply_to: None,
+        check: None,
     })
 }
 

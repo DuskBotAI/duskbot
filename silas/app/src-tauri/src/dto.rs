@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use silas_ai::ConnectedTask;
 use silas_core::memory::MemoryNote;
-use silas_core::model::{Attachment, Autonomy, Bot, BotConnection, Chat, Message, MigrationRecord, Provider, Quote, Routine, Shelf, Workspace};
+use silas_core::model::{Attachment, Autonomy, Bot, BotConnection, Chat, Check, Message, MigrationRecord, Provider, Quote, Routine, Shelf, Workspace};
 
 use crate::local_settings::LocalSettings;
 
@@ -43,6 +43,7 @@ pub struct BotView {
     pub connection: ConnectionView,
     pub autonomy: Autonomy,
     pub shelf: Shelf,
+    pub skips_checks: bool,
 }
 
 impl From<&Bot> for BotView {
@@ -59,6 +60,7 @@ impl From<&Bot> for BotView {
             connection: (&b.connection).into(),
             autonomy: b.autonomy,
             shelf: b.shelf,
+            skips_checks: b.skips_checks,
         }
     }
 }
@@ -75,6 +77,9 @@ pub struct MessageView {
     pub attachments: Vec<AttachmentView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reply_to: Option<QuoteView>,
+    /// How the bot checked its work; no items when it reported no check.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub check: Option<Check>,
     /// Sent while a reply was running, which has not read it yet.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub waiting: bool,
@@ -127,6 +132,7 @@ pub fn message_view(message: &Message, group_members: &[&Bot]) -> MessageView {
         speaker_bot_id: None,
         attachments: message.attachments.iter().map(AttachmentView::from).collect(),
         reply_to: message.reply_to.as_ref().map(QuoteView::from),
+        check: message.check.clone(),
         waiting: false,
     };
     if matches!(message.role.as_str(), "assistant" | "bot") {

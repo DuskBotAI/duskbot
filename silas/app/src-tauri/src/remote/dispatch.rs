@@ -104,6 +104,7 @@ pub async fn run(app: &AppHandle, command: &str, a: &Value) -> Res<Value> {
         "memory_save" => out(knowledge::memory_save(s(), arg(a, "note")?).await),
         "memory_delete" => out(knowledge::memory_delete(s(), arg(a, "id")?).await),
         "skills_list" => out(knowledge::skills_list(s(), arg(a, "botId")?).await),
+        "playbooks_list" => out(knowledge::playbooks_list().await),
         "skill_save" => out(knowledge::skill_save(s(), arg(a, "botId")?, arg(a, "skill")?, arg(a, "previousSlug")?).await),
         "skill_delete" => out(knowledge::skill_delete(s(), arg(a, "botId")?, arg(a, "slug")?).await),
 

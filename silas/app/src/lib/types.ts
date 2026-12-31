@@ -47,6 +47,8 @@ export interface Bot {
   connection: Connection;
   autonomy: Autonomy;
   shelf: Shelf;
+  /** The person turned off that this bot looks at what it changed. */
+  skipsChecks: boolean;
 }
 
 /** Where the sidebar lists a bot. */
@@ -61,6 +63,15 @@ export interface Quote {
   text: string;
 }
 
+export type CheckResult = "passed" | "failed" | "cant_check";
+
+/** How a bot checked the work behind a message; no items when it changed something and reported no check. */
+export interface Check {
+  /** It read everything it changed again after the last change. */
+  looked: boolean;
+  items: { what: string; result: CheckResult; proof: string }[];
+}
+
 export interface Message {
   id: string;
   role: "user" | "assistant" | "bot" | "app" | string;
@@ -71,6 +82,7 @@ export interface Message {
   speakerBotId: string | null;
   attachments: AttachmentView[];
   replyTo?: Quote;
+  check?: Check;
   /** Sent while a reply was running, which has not read it yet. */
   waiting?: boolean;
 }
@@ -194,6 +206,7 @@ export interface BotPatch {
   library?: string[];
   autonomy?: Autonomy;
   shelf?: Shelf;
+  skipsChecks?: boolean;
 }
 
 export interface CreatedBot {

@@ -66,6 +66,7 @@ pub struct BotPatch {
     library: Option<Vec<String>>,
     autonomy: Option<Autonomy>,
     shelf: Option<Shelf>,
+    skips_checks: Option<bool>,
 }
 
 fn checked_connection(view: ConnectionView) -> Res<BotConnection> {
@@ -107,6 +108,9 @@ pub async fn bot_update(shared: State<'_, Shared>, patch: BotPatch) -> Res<BotVi
     }
     if let Some(shelf) = patch.shelf {
         next.shelf = shelf;
+    }
+    if let Some(skips) = patch.skips_checks {
+        next.skips_checks = skips;
     }
     if let Some(library) = patch.library {
         let mut paths: Vec<PathBuf> = Vec::new();

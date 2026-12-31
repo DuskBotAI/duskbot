@@ -3,7 +3,7 @@ use std::sync::Arc;
 use anyhow::{Context, Result};
 use silas_ai::agent::{self, AgentEvent, AgentRequest};
 use silas_ai::{subscription, ToolHost};
-use silas_core::model::{Attachment, Bot, Chat, Message, Routine};
+use silas_core::model::{Attachment, Bot, Chat, Check, Message, Routine};
 use silas_core::routines::{RoutineRun, RunStatus};
 use silas_core::triggers::Event;
 use silas_core::Store;
@@ -159,6 +159,13 @@ pub fn start_run(app: AppHandle, state: Arc<AppState>, routine: Routine, run: Ro
     }
 }
 
+/// What a run's turn left for the routine's chat.
+struct Turned {
+    text: String,
+    made: Vec<Attachment>,
+    check: Option<Check>,
+}
+
 /// Records the run's end even when the task is aborted by `reply_stop`.
 struct RunGuard {
     app: AppHandle,
@@ -170,16 +177,16 @@ struct RunGuard {
 }
 
 impl RunGuard {
-    fn complete(&mut self, bot_id: &str, result: Result<(String, Vec<Attachment>)>) {
+    fn complete(&mut self, bot_id: &str, result: Result<Turned>) {
         self.done = true;
-        let (result, made) = match result {
-            Ok((text, made)) => (Ok(text), made),
-            Err(error) => (Err(error), Vec::new()),
+        let (result, made, check) = match result {
+            Ok(turned) => (Ok(turned.text), turned.made, turned.check),
+            Err(error) => (Err(error), Vec::new(), None),
         };
         let (app, state, chat_id) = (&self.app, &self.state, self.chat_id.as_str());
         let mut message_id = None;
         match &result {
-            Ok(text) if !text.trim().is_empty() || !made.is_empty() => match state.append(chat_id, Message { attachments: made, ..new_message("assistant", text.clone()) }) {
+            Ok(text) if !text.trim().is_empty() || !made.is_empty() => match state.append(chat_id, Message { attachments: made, check, ..new_message("assistant", text.clone()) }) {
                 Ok(saved) => {
                     message_id = Some(saved.id.clone());
                     let message = Some(message_view(&saved, &[]));
@@ -275,7 +282,7 @@ fn emit_event(app: &AppHandle, state: &AppState, chat_id: &str, bot_id: &str, ev
     let _ = app.emit("agent:tool", tool);
 }
 
-async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &Bot, chat_id: &str, run_id: &str, events: &[Event]) -> Result<(String, Vec<Attachment>)> {
+async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &Bot, chat_id: &str, run_id: &str, events: &[Event]) -> Result<Turned> {
     let title = if events.is_empty() { format!("Routine: {}", routine.name) } else { format!("Routine: {} · {}", routine.name, outside::started_by(events)) };
     let header = state.append(chat_id, new_message("app", title))?;
     let _ = app.emit("reply:done", ReplyDone { chat_id: chat_id.to_owned(), bot_id: None, message: Some(message_view(&header, &[])), actions: Vec::new(), more: true });
@@ -319,6 +326,7 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
         session_key,
         openai_default_model,
         autonomy: outside::autonomy(routine.autonomy_override.unwrap_or(bot.autonomy), asks_always),
+        checks_work: !bot.skips_checks,
         ..AgentRequest::default()
     };
     let application = if lock(&state.local).external_browser { ApplicationBrowser::External } else { ApplicationBrowser::Embedded };
@@ -338,7 +346,7 @@ async fn turn(app: &AppHandle, state: &Arc<AppState>, routine: &Routine, bot: &B
     if !asks_always {
         state.tool_lessons.learn(&bot.id, &outcome.steps);
     }
-    Ok((outcome.text, host.take_made()))
+    Ok(Turned { text: outcome.text, made: host.take_made(), check: outcome.check })
 }
 
 #[cfg(test)]

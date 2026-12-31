@@ -6,6 +6,7 @@ mod attachments;
 mod background;
 mod browser;
 mod check_ins;
+mod checks;
 mod commands;
 mod connections;
 mod documents;
@@ -13,6 +14,7 @@ mod dto;
 mod host;
 mod local_settings;
 mod pages;
+mod playbooks;
 mod prompt;
 mod protection;
 mod remote;
@@ -72,6 +74,7 @@ fn main() {
         knowledge::memory_save,
         knowledge::memory_delete,
         knowledge::skills_list,
+        knowledge::playbooks_list,
         knowledge::skill_save,
         knowledge::skill_delete,
         pages::page_list,

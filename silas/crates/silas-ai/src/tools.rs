@@ -47,6 +47,17 @@ impl From<String> for ToolOutput {
     }
 }
 
+/// What a successful call did, for a bot that checks its work. Places are plain words such as
+/// "files": looking at one shows what was changed there.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum Effect {
+    Changes(String),
+    Shows(String),
+    /// Nothing that needs checking, such as a memory note.
+    #[default]
+    Other,
+}
+
 /// Runs the tools of one turn. An `Err` is reported to the model as a failed step.
 #[async_trait]
 pub trait ToolHost: Send + Sync {
@@ -63,6 +74,9 @@ pub trait ToolHost: Send + Sync {
     /// Whether this call waits for the person's approval even when the bot may act alone.
     fn always_asks(&self, _call: &ToolCall) -> bool {
         false
+    }
+    fn effect(&self, _call: &ToolCall) -> Effect {
+        Effect::Other
     }
 }
 

@@ -11,7 +11,6 @@ use anyhow::{bail, ensure, Context, Result};
 use serde_json::{json, Value};
 use silas_ai::{Risk, ToolCall, ToolSpec};
 use silas_core::model::Attachment;
-use silas_core::skills::Skill;
 
 use tauri::{AppHandle, Manager};
 
@@ -25,17 +24,6 @@ pub const TOOLS: [&str; 4] = ["files_list", "files_read", "files_write", "create
 const LISTED_FILES: usize = 200;
 const LIST_DEPTH: usize = 4;
 const TEXT_EXTENSIONS: [&str; 10] = ["txt", "md", "csv", "json", "html", "htm", "xml", "yaml", "yml", "tex"];
-
-const RESUME_SKILL: &str = include_str!("resume-document-generator.md");
-
-/// The skills every tool-using bot has, after its own: a bot's own skill of the same slug wins.
-pub fn with_builtin_skills(mut skills: Vec<Skill>) -> Vec<Skill> {
-    let builtin = silas_core::skills::parse("resume-document-generator", RESUME_SKILL);
-    if !skills.iter().any(|skill| skill.slug == builtin.slug) {
-        skills.push(builtin);
-    }
-    skills
-}
 
 /// The folder bots' file tools work in, or `None` when the person turned them off.
 pub fn folder(app: &AppHandle, local: &LocalSettings) -> Option<PathBuf> {
@@ -430,14 +418,5 @@ mod tests {
         let again = run(&tools, "create_document", arguments).await.unwrap();
         assert!(again.contains("Acme (2).docx and Job Hunt/Resumes/Alex Smith - Analyst - Acme (2).pdf"), "{again}");
         assert!(dir.path().join("files/Job Hunt/Resumes/Alex Smith - Analyst - Acme.pdf").is_file());
-    }
-
-    #[test]
-    fn the_builtin_skill_joins_unless_the_bot_has_its_own() {
-        let skills = with_builtin_skills(Vec::new());
-        assert_eq!(skills[0].slug, "resume-document-generator");
-        assert!(skills[0].body.contains("create_document"));
-        let own = Skill { slug: "resume-document-generator".into(), name: "Mine".into(), ..Skill::default() };
-        assert_eq!(with_builtin_skills(vec![own.clone()]), vec![own]);
     }
 }

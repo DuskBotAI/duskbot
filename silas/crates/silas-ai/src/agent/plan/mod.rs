@@ -120,12 +120,25 @@ fn new_messages(messages: &[Message]) -> (String, Vec<Image>) {
 }
 
 async fn drive<F: FnMut(AgentEvent) + Send>(
-    mut session: Box<dyn Session>,
-    mut server: ToolServer,
+    session: Box<dyn Session>,
+    server: ToolServer,
     mut calls: Calls<'_>,
     on_event: &mut F,
 ) -> Result<AgentOutcome> {
     let mut transcript = Transcript { text: String::new(), on_event };
+    match answer(session, server, &mut calls, &mut transcript).await {
+        Err(error) if calls.already_answered(&transcript) => eprintln!("The bot's check ended early: {error:#}"),
+        answered => answered?,
+    }
+    calls.outcome(transcript.text)
+}
+
+async fn answer<F: FnMut(AgentEvent) + Send>(
+    mut session: Box<dyn Session>,
+    mut server: ToolServer,
+    calls: &mut Calls<'_>,
+    transcript: &mut Transcript<'_, F>,
+) -> Result<()> {
     let mut signals = VecDeque::new();
     let mut new_block = false;
     // The program was given something the model has not read yet.
@@ -144,18 +157,18 @@ async fn drive<F: FnMut(AgentEvent) + Send>(
                 since_message += 1;
                 if since_message > calls.policy.max_steps + MAX_CALLS_PER_STEP {
                     drop(session);
-                    calls.stop_at_limit(&mut transcript);
-                    return calls.outcome(transcript.text);
+                    calls.stop_at_limit(transcript);
+                    return Ok(());
                 }
                 let call = ModelCall::new(format!("call_{made}"), name, arguments);
                 let result = if unread {
-                    calls.record(interrupted(&call, &mut transcript))
+                    calls.record(interrupted(&call, transcript))
                 } else if since_message > calls.policy.max_steps {
                     let limit = calls.policy.max_steps;
                     let output = format!("Not run: this reply reached its limit of {limit} steps. Tell the person what is done and what is left.");
-                    calls.record(skipped(&call, output, &mut transcript))
+                    calls.record(skipped(&call, output, transcript))
                 } else {
-                    let mut work = std::pin::pin!(calls.run(&call, 0, &mut transcript));
+                    let mut work = std::pin::pin!(calls.run(&call, 0, transcript));
                     loop {
                         tokio::select! {
                             biased;
@@ -166,7 +179,7 @@ async fn drive<F: FnMut(AgentEvent) + Send>(
                 };
                 let messages = if unread { Vec::new() } else { calls.inbox.take() };
                 if !messages.is_empty() {
-                    hand_over(session.as_mut(), &mut calls, &mut transcript, messages);
+                    hand_over(session.as_mut(), calls, transcript, messages);
                     (unread, since_message) = (true, 0);
                     let queued = async {
                         while !signals.contains(&Signal::Queued) {
@@ -239,15 +252,19 @@ async fn drive<F: FnMut(AgentEvent) + Send>(
             Signal::Done => {
                 let messages = calls.inbox.take();
                 if messages.is_empty() {
-                    break;
+                    let reminder = if since_message < calls.policy.max_steps { calls.check_reminder() } else { None };
+                    let Some(reminder) = reminder else { break };
+                    session.say(reminder, &[]);
+                    unread = true;
+                    continue;
                 }
-                hand_over(session.as_mut(), &mut calls, &mut transcript, messages);
+                hand_over(session.as_mut(), calls, transcript, messages);
                 (unread, since_message) = (true, 0);
             }
         }
     }
     session.finish();
-    calls.outcome(transcript.text)
+    Ok(())
 }
 
 fn hand_over<F: FnMut(AgentEvent)>(session: &mut dyn Session, calls: &mut Calls<'_>, transcript: &mut Transcript<'_, F>, messages: Vec<Message>) {

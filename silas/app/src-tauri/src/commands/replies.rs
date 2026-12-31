@@ -8,7 +8,7 @@ use serde::Serialize;
 use serde_json::json;
 use silas_ai::agent::{self, AgentEvent, AgentRequest};
 use silas_ai::{subscription, Action, ConnectedTask, Inbox, NoInbox, ToolCall};
-use silas_core::model::{Attachment, Bot, Chat, Message, Provider, Quote, Routine};
+use silas_core::model::{Attachment, Bot, Chat, Check, Message, Provider, Quote, Routine};
 use silas_core::rules::SavedRule;
 use silas_core::skills::{self, Skill};
 use silas_connectors::builtin::JobsConnector;
@@ -250,6 +250,7 @@ pub(crate) struct TurnReply {
     connected_task: Option<ConnectedTask>,
     /// Documents the bot made this turn, attached to its reply.
     pub(crate) files: Vec<Attachment>,
+    pub(crate) check: Option<Check>,
 }
 
 /// Finds out whether the bots of this chat can use tools; [`turn`] and [`skills_for`] rely on it.
@@ -266,7 +267,7 @@ pub(crate) async fn check_tools(state: &AppState, chat_id: &str) {
 pub(crate) fn skills_for(state: &AppState, bot: &Bot) -> (Vec<Skill>, SkillAccess) {
     let own = skills::list(&state.data_dir, &bot.id).unwrap_or_default();
     if subscription::has_tools(bot.connection.provider) {
-        (crate::documents::with_builtin_skills(own), SkillAccess::Tools)
+        (crate::playbooks::with_playbooks(own), SkillAccess::Tools)
     } else {
         (own, SkillAccess::Inline)
     }
@@ -288,6 +289,7 @@ pub(crate) fn turn(state: &AppState, bot: &Bot, chat: &Chat, openai_default: &st
             session_key: state.session_key(bot.connection.provider),
             openai_default_model: openai_default.to_owned(),
             autonomy: bot.autonomy,
+            checks_work: !bot.skips_checks,
             ..AgentRequest::default()
         },
     }
@@ -362,7 +364,7 @@ pub(crate) async fn run_turn(app: &AppHandle, state: &Arc<AppState>, turn: Turn)
     .await?;
     state.tool_lessons.learn(&host.bot.id, &outcome.steps);
     let files = host.take_made();
-    Ok(TurnReply { text: outcome.text, actions: Vec::new(), connected_task: outcome.connected_task, files })
+    Ok(TurnReply { text: outcome.text, actions: Vec::new(), connected_task: outcome.connected_task, files, check: outcome.check })
 }
 
 /// Runs one turn of `target` on a question from `asker`, outside any chat's history, and returns its answer.
@@ -447,7 +449,7 @@ fn reply_work(app: &AppHandle, state: &Arc<AppState>, chat_id: &str, body: &str)
 fn finish_bot_reply(app: &AppHandle, state: &AppState, chat_id: &str, bot_id: &str, reply: TurnReply) {
     let mut message = None;
     if !reply.text.trim().is_empty() || !reply.files.is_empty() {
-        let reply_message = Message { attachments: reply.files, ..new_message("assistant", reply.text) };
+        let reply_message = Message { attachments: reply.files, check: reply.check, ..new_message("assistant", reply.text) };
         match state.append(chat_id, reply_message) {
             Ok(saved) => message = Some(view(state, chat_id, &saved)),
             Err(error) => return emit_error(app, chat_id, format!("The reply arrived but could not be saved: {error:#}")),

@@ -197,6 +197,7 @@ async fn look(state: &Arc<AppState>) -> Result<Found> {
         session_key: state.session_key(bot.connection.provider),
         openai_default_model,
         autonomy: Autonomy::AskForRisky,
+        checks_work: false,
         max_steps: MOST_STEPS,
     };
     let said = agent::run(request, &desk, &Nobody, &NoInbox, |_| {}).await?.text;

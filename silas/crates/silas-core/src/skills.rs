@@ -168,7 +168,7 @@ pub fn catalog(skills: &[Skill]) -> String {
         return String::new();
     }
     let mut text =
-        String::from("Skills you can load with load_skill before doing the task they cover:\n");
+        String::from("Skills. When one covers the task, load it with load_skill before you start and follow its steps:\n");
     for skill in skills {
         let name = one_line(&skill.name);
         let description = one_line(&skill.description);
@@ -507,7 +507,7 @@ mod tests {
         ]);
         assert_eq!(
             text,
-            "Skills you can load with load_skill before doing the task they cover:\n\
+            "Skills. When one covers the task, load it with load_skill before you start and follow its steps:\n\
              - Cover letter (cover-letter): Writes a cover letter\n\
              - Bare (bare)\n"
         );

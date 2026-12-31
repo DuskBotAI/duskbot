@@ -318,7 +318,7 @@ export function ComposerAttachmentStrip({ items, onRemove, onRetry, onDisplayInC
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] leading-5 font-medium text-ink">{a.kind === "paste" ? t("composer.pastedText") : a.name}</span>
-                <span className="block truncate text-[13px] leading-[18px] text-ink/68">{a.kind === "paste" ? pasteSummary(a) : a.failed ? t("attach.uploadFailed") : formatSize(a.size)}</span>
+                <span className="block truncate text-[13px] leading-[18px] text-ink/68">{a.kind === "paste" ? pasteSummary(a) : a.failed ? t("attach.uploadFailed") : a.size > 0 && formatSize(a.size)}</span>
               </span>
               {a.kind === "file" && (
                 <UploadRing id={a.id} name={a.name} uploading={Boolean(a.uploading)} failed={Boolean(a.failed)} radius={10}

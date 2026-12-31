@@ -12,6 +12,19 @@ export type MessageRefInput =
 /** A reference as the sent message keeps it: what the server found, and `label`, the name its @ token shows. */
 export type MessageRef = MessageRefInput & { label: string };
 
+export function isMessageRef(value: unknown): value is MessageRef {
+  if (!value || typeof value !== "object") return false;
+  const ref = value as Record<string, unknown>;
+  if (typeof ref.label !== "string") return false;
+  switch (ref.kind) {
+    case "thread": return typeof ref.threadId === "string";
+    case "document": return typeof ref.id === "string" && (ref.botId === undefined || typeof ref.botId === "string");
+    case "artifact": return typeof ref.id === "string";
+    case "file": return typeof ref.path === "string";
+    default: return false;
+  }
+}
+
 export function messageRefKey(ref: MessageRefInput): string {
   switch (ref.kind) {
     case "thread": return `thread:${ref.threadId}`;

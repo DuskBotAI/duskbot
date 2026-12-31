@@ -4,7 +4,7 @@ import { ApiError } from "./api";
 import type { Action } from "./store";
 import type { OutboxSend, SendOutbox } from "./send-outbox";
 import { failedComposerSends, rememberFailedComposerSend } from "../lib/drafts";
-import { splitTranscriptAttachments } from "../lib/composer-attachments";
+import { attachmentsInMessage, splitTranscriptAttachments } from "../lib/composer-attachments";
 
 /** Where a client keeps its list: the phone's preferences, the desktop's localStorage. */
 export interface OutboxPrefs {
@@ -43,6 +43,7 @@ export function replayAction(send: OutboxSend, onError?: (error?: unknown) => vo
 export function handBackSend(send: OutboxSend): void {
   const draftId = `${send.kind}:${send.ownerId}:${send.threadId}`;
   if (failedComposerSends(draftId).some((failed) => failed.sendId === send.sendId)) return;
+  const attachments = attachmentsInMessage(send.text);
   rememberFailedComposerSend(draftId, {
     sendId: send.sendId,
     text: splitTranscriptAttachments(send.text).display,
@@ -51,6 +52,7 @@ export function handBackSend(send: OutboxSend): void {
     ...(send.replyToId ? { replyToId: send.replyToId } : {}),
     ...(send.mode ? { channelMode: send.mode } : {}),
     ...(send.mentions?.length ? { mentions: send.mentions } : {}),
+    ...(attachments.length ? { attachments } : {}),
   });
 }
 

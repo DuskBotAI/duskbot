@@ -52,6 +52,7 @@ const sessionSchema = z.object({
   expiresAt: z.number(),
   userId: z.string().max(256).optional(),
   email: z.string().max(320).optional(),
+  passwordVersion: z.string().optional(),
   /** the team claim is signed by the Cloud admin and revalidated separately from local email membership. */
   membershipAuthority: z.literal("team").optional(),
   /** A Team Cloud session's role in the team, from the Admin's claim. */
@@ -183,6 +184,8 @@ export interface SessionStoreOptions {
   now?: () => number;
   emailScopes?: EmailScopesResolver;
   emailScopesSnapshot?: () => EmailScopesResolver;
+  /** Current local credential generation; changing it revokes all account sessions for the email. */
+  passwordVersion?: (email: string) => string | undefined;
   /** Between membershipChanged() calls, the hot paths (each request, stream frame and liveness check) recheck email
    * membership at most this often. Default 0: every call. */
   recheckMs?: number;
@@ -440,7 +443,7 @@ export class SessionRegistry {
     }
   }
 
-  issue(input: { label: string; scopes: Scope[]; userId?: string; email?: string }): { token: string; session: PublicSession } {
+  issue(input: { label: string; scopes: Scope[]; userId?: string; email?: string; passwordVersion?: string }): { token: string; session: PublicSession } {
     return this.issueAccount(input);
   }
 
@@ -472,7 +475,7 @@ export class SessionRegistry {
     return ended.length;
   }
 
-  private issueAccount(input: { label: string; scopes: Scope[]; userId?: string; email?: string }): { token: string; session: PublicSession } {
+  private issueAccount(input: { label: string; scopes: Scope[]; userId?: string; email?: string; passwordVersion?: string }): { token: string; session: PublicSession } {
     this.refusePersonal(input.scopes);
     this.prune();
     const now = this.now();
@@ -487,7 +490,7 @@ export class SessionRegistry {
       expiresAt: now + Math.min(SESSION_TTL_MS, SESSION_MAX_AGE_MS),
     };
     if (input.userId) record.userId = input.userId;
-    if (input.email) record.email = input.email;
+    if (input.email) { record.email = input.email; record.passwordVersion = input.passwordVersion ?? this.options.passwordVersion?.(input.email); }
     this.sessions.push(record);
     this.lastSeenWrites.set(record.id, now);
     this.persist();
@@ -535,7 +538,8 @@ export class SessionRegistry {
     const revoked = eligible.filter((session) => {
       try {
         const allowed = resolveScopes?.(session.email!);
-        return !allowed || session.scopes.some((scope) => !allowed.includes(scope));
+        return !allowed || session.scopes.some((scope) => !allowed.includes(scope)) ||
+          (this.options.passwordVersion !== undefined && this.options.passwordVersion(session.email!) !== session.passwordVersion);
       } catch {
         return true; // missing or unreadable membership must fail closed
       }

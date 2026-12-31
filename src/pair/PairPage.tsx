@@ -10,6 +10,7 @@ import {
   readSessionState,
   reasonWorthShowing,
   startEmailSignIn,
+  signInWithPassword,
   verifyEmailSignIn,
   type EnvironmentDescriptor,
   type SessionState,
@@ -25,7 +26,8 @@ export function pairsAutomatically(initialCode: string | null, desktop = typeof 
   return Boolean(initialCode) && desktop;
 }
 
-export function pairIntro({ mode, sent, email, cloudHome }: { mode: "email" | "code" | null; sent: boolean; email: string; cloudHome: boolean }): string {
+export function pairIntro({ mode, sent, email, cloudHome }: { mode: "email" | "code" | "password" | null; sent: boolean; email: string; cloudHome: boolean }): string {
+  if (mode === "password") return "Enter the email and password set by this server’s owner.";
   if (mode === "email") return sent ? `We emailed an 8-digit code to ${email}. It works once and expires in ten minutes.` : "Enter your email and we will send you a one-time code.";
   if (cloudHome) return `To open the cloud, choose Open the cloud in the ${productName()} app on your computer (Settings → dusk cloud), or use in your browser on your plan page. Have a pairing code? Enter it below.`;
   return "Enter the pairing code shown on the server. Codes work once and expire after five minutes.";
@@ -38,10 +40,10 @@ export function inIphoneTab(nav: { userAgent: string; standalone?: boolean } | u
 
 export const IPHONE_HOME_SCREEN_HINT = `On iPhone, the ${productName()} app from the App Store is the easy way. To use this page from your Home Screen instead, add it first (Share, then Add to Home Screen), open it from there and enter the code. The Home Screen copy keeps its own sign-in, so a code used in this tab won't carry over.`;
 
-export function pairTitle(environment: EnvironmentDescriptor | null, mode: "email" | "code" | null): string {
+export function pairTitle(environment: EnvironmentDescriptor | null, mode: "email" | "code" | "password" | null): string {
   if (environment?.capabilities.cloudTeam) return environment.label;
   if (environment?.capabilities.cloudHome) return "My cloud";
-  return `${mode === "email" ? "Sign in to" : "Connect to"} ${environment?.label ?? `this ${productName()}`}`;
+  return `${mode !== "code" ? "Sign in to" : "Connect to"} ${environment?.label ?? `this ${productName()}`}`;
 }
 
 export const PAIRING_CODE_NEEDED = "Enter the 12-character pairing code. Get one from Settings → Remote access on the computer the server runs on.";
@@ -58,8 +60,9 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attemptId, setAttemptId] = useState(() => newAttemptId());
-  const [mode, setMode] = useState<"email" | "code" | null>(initialCode ? "code" : null);
+  const [mode, setMode] = useState<"email" | "code" | "password" | null>(initialCode ? "code" : null);
   const [email, setEmail] = useState(initialEmail ?? "");
+  const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [sent, setSent] = useState(false);
   const [opening, setOpening] = useState(() => pairsAutomatically(initialCode));
@@ -82,7 +85,7 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
       .then((r) => (r.ok ? r.json() : null))
       .then((d: EnvironmentDescriptor | null) => {
         setEnvironment(d);
-        setMode((current) => current ?? (d?.capabilities.emailSignIn ? "email" : "code"));
+        setMode((current) => current ?? (d?.capabilities.passwordSignIn ? "password" : d?.capabilities.emailSignIn ? "email" : "code"));
       })
       .catch(() => {
         setEnvironment(null);
@@ -92,6 +95,7 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
   }, []);
 
   const connected = isConnected(session);
+  const passwordOffered = environment?.capabilities.passwordSignIn === true;
   const emailOffered = environment?.capabilities.emailSignIn === true;
   const cloudHome = environment?.capabilities.cloudHome === true;
 
@@ -116,21 +120,25 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const result = sent ? await verifyEmailSignIn({ email, code: otp, label }) : await startEmailSignIn(email);
+    const result = mode === "password" ? await signInWithPassword({ email, password, label }) : sent ? await verifyEmailSignIn({ email, code: otp, label }) : await startEmailSignIn(email);
+    setPassword("");
     setBusy(false);
     if (!result.ok) {
       setError(result.error);
       return;
     }
-    if (sent) {
+    if (sent || mode === "password") {
       location.replace(pairedDestination(location.search));
       return;
     }
     setSent(true);
   }
 
-  function switchMode(next: "email" | "code") {
+  function switchMode(next: "email" | "code" | "password") {
     setMode(next);
+    setPassword("");
+    setOtp("");
+    setSent(false);
     setError(null);
   }
 
@@ -157,7 +165,7 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
               Open the app
             </a>
           </p>
-        ) : mode === "email" ? (
+        ) : mode === "email" || mode === "password" ? (
           <form onSubmit={submitEmail}>
             <label className={fieldLabel} htmlFor="signin-email">
               Email
@@ -176,7 +184,11 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
               spellCheck={false}
               className={input}
             />
-            {sent ? (
+            {mode === "password" ? <>
+              <label className={fieldLabel} htmlFor="signin-password">Password</label>
+              <input id="signin-password" type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" className={input} />
+            </> : null}
+            {mode === "email" && sent ? (
               <>
                 <label className={fieldLabel} htmlFor="signin-code">
                   Code from the email
@@ -198,14 +210,16 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
               </>
             ) : null}
             {error ? <p className="mt-3 text-[13px] text-danger">{error}</p> : null}
-            <button type="submit" disabled={busy || !email.includes("@") || (sent && otp.replace(/\D/g, "").length < 8)} className={button}>
-              {busy ? (sent ? "Signing in…" : "Sending…") : sent ? "Sign in" : "Send code"}
+            <button type="submit" disabled={busy || !email.includes("@") || (mode === "password" ? !password : sent && otp.replace(/\D/g, "").length < 8)} className={button}>
+              {busy ? (sent || mode === "password" ? "Signing in…" : "Sending…") : sent || mode === "password" ? "Sign in" : "Send code"}
             </button>
-            {sent ? (
+            {mode === "email" && sent ? (
               <button type="button" onClick={() => setSent(false)} className="mt-3 w-full text-[13px] text-ink-secondary underline">
                 Send a new code
               </button>
             ) : null}
+            {mode === "password" && emailOffered ? <button type="button" onClick={() => switchMode("email")} className="mt-3 w-full text-[13px] text-ink-secondary underline">Use an email code instead</button> : null}
+            {mode === "email" && passwordOffered ? <button type="button" onClick={() => switchMode("password")} className="mt-3 w-full text-[13px] text-ink-secondary underline">Use a password instead</button> : null}
             <button type="button" onClick={() => switchMode("code")} className="mt-3 w-full text-[13px] text-ink-secondary underline">
               Have a pairing code instead?
             </button>
@@ -236,6 +250,7 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
             <button type="submit" disabled={busy} className={button}>
               {busy ? "Connecting…" : "Connect"}
             </button>
+            {passwordOffered ? <button type="button" onClick={() => switchMode("password")} className="mt-3 w-full text-[13px] text-ink-secondary underline">Sign in with a password instead</button> : null}
             {emailOffered ? (
               <button type="button" onClick={() => switchMode("email")} className="mt-3 w-full text-[13px] text-ink-secondary underline">
                 Sign in with your email instead

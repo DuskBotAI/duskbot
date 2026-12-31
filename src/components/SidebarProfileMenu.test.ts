@@ -440,6 +440,16 @@ describe("grok's profile menu", () => {
     accounts: { view: null, openSheet: undefined, signOut: vi.fn(), add: vi.fn() } as never,
   };
 
+  it("signs out the browser session without a hosted account bridge", () => {
+    const onServerSignOut = vi.fn();
+    const items = grokProfileMenuItems({ ...base, onServerSignOut });
+    expect(items.some(item => item.key === "sign-in")).toBe(false);
+    const row = items.find(item => item.key === "log-out");
+    expect(row?.label).toBe("Sign out");
+    row!.onSelect();
+    expect(onServerSignOut).toHaveBeenCalledOnce();
+  });
+
   it("leads with the automation the avatar's red dot is for, so the dot always has somewhere to go", () => {
     const onNeedsYou = vi.fn();
     const items = grokProfileMenuItems({ ...base, onNeedsYou });

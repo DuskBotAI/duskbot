@@ -1,4 +1,7 @@
 {
+  "serverSignOut.title": "Sign out of this server?",
+  "serverSignOut.body": "This browser will need to sign in again. Your bots and connected AI providers will keep running.",
+  "serverSignOut.failed": "Could not sign out. Please try again.",
   "updates.updated": "Updated to {version}",
   "updates.rolledBack": "Update rolled back, nothing lost",
   "appUpdate.restart": "Restart to update",

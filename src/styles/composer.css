@@ -20,6 +20,79 @@
   transition-duration: 0s, 300ms, 150ms;
 }
 
+.composer-sheet { border-radius: 14px; }
+.composer-sheet, .composer-stack-list[data-scrolls] {
+  background: color-mix(in srgb, var(--color-danger) 11%, var(--color-composer));
+}
+.composer-sheet[data-composer-sheet="warning"] {
+  --sheet-yellow: color-mix(in srgb, gold 80%, var(--color-warning));
+  background: color-mix(in srgb, var(--sheet-yellow) 12%, var(--color-composer));
+}
+.composer-stack {
+  position: relative;
+}
+.composer-stack-list {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 20px 20px 0 0;
+  transition: height 280ms var(--composer-glyph-ease);
+}
+.composer-stack-list[data-scrolls] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.composer-stack .composer-sheet {
+  position: absolute;
+  bottom: 0;
+  border-radius: 20px 20px 0 0;
+  transition: border-radius 280ms var(--composer-glyph-ease), transform 280ms var(--composer-glyph-ease), inset 280ms var(--composer-glyph-ease), opacity 180ms ease;
+}
+@starting-style {
+  .composer-stack .composer-sheet { transform: translateY(24px); }
+}
+.composer-sheet[data-edge] { cursor: pointer; }
+.composer-sheet[data-edge] > * { opacity: 0; }
+.composer-stack[data-open] .composer-stack-list {
+  box-shadow: 0 -3px 16px -4px rgb(0 0 0 / 0.14);
+}
+.composer-stack[data-open] .composer-sheet { border-radius: 0; }
+.composer-stack[data-open] [data-composer-sheet="danger"] + [data-composer-sheet="danger"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 49px 16px;
+  top: 39px;
+  height: 1px;
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+.composer-stack[data-phone] { margin-bottom: 8px; }
+.composer-stack[data-phone] .composer-stack-list,
+.composer-stack[data-phone]:not([data-open]) .composer-sheet { border-radius: 16px; }
+.composer-stack[data-phone] [data-composer-sheet="danger"] + [data-composer-sheet="danger"]::after {
+  inset-inline-start: 38px;
+  top: 59px;
+}
+/* the slot clips itself while its height moves; the sheets reach down behind the message box, and the open list up */
+.composer-sheets {
+  overflow: clip !important;
+  overflow-clip-margin: 22px;
+}
+.composer-sheets:has(.composer-stack[data-open]) { overflow: visible !important; }
+@media (prefers-reduced-motion: reduce) {
+  .composer-stack-list, .composer-stack .composer-sheet { transition: none; }
+}
+:root[data-reduced-motion="true"] :is(.composer-stack-list, .composer-stack .composer-sheet) { transition: none; }
+/* with a sheet behind it the pill is lifted by a shadow, and its outline stays faint */
+.composer-sheets:has(.composer-sheet) + div > .composer-pill:not([data-drag-over]) {
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--color-ink) 7%, transparent), 0 -3px 14px -3px rgb(0 0 0 / 0.16), 0 2px 8px -1px rgb(0 0 0 / 0.08);
+}
+@media (forced-colors: active) {
+  .composer-sheet { border: 1px solid CanvasText; }
+}
+
 .composer-press {
   transition-property: color, background-color, filter, transform;
   transition-duration: 100ms, 100ms, 100ms, 50ms;

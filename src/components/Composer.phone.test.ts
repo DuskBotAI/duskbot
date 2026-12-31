@@ -6,7 +6,7 @@ import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot, Group } from "@/state/store";
-import { failedComposerSends, rememberFailedComposerSend, restoreComposerDraft } from "@/lib/drafts";
+import { failedComposerSends, forgetFailedComposerSend, rememberFailedComposerSend, restoreComposerDraft } from "@/lib/drafts";
 import { setCallMode } from "@/lib/call-mode";
 import { setSendKey } from "@/lib/send-key";
 
@@ -14,12 +14,13 @@ const fixture = vi.hoisted(() => ({
   dispatch: vi.fn(),
   call: null as Record<string, unknown> | null,
   liveCall: null as unknown,
+  error: {} as { error?: string; errorSendId?: string },
 }));
 const ENGINE = "claude-3f0c2b1e-9d1a-4c55-8a51-0a3a6f1e2b7c";
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
   return { ...original, useStore: () => ({
-    state: { ...original.initialState, bots: [bot, peer], liveCall: fixture.liveCall, instances: [{
+    state: { ...original.initialState, bots: [bot, peer], liveCall: fixture.liveCall, ...fixture.error, instances: [{
       instanceId: ENGINE, driverKind: "claudeAgent", displayName: "Claude", capabilities: { agentsMcp: true },
     }] },
     dispatch: fixture.dispatch,
@@ -33,6 +34,7 @@ vi.mock("./CallView", () => ({ CallButton: (props: Record<string, unknown>) => {
 } }));
 
 import { Composer } from "./Composer";
+import { hasStrips } from "@/mobile/native-glass-strips";
 import { composerButtons } from "@/mobile/native-glass";
 
 const bot: Bot = {
@@ -65,6 +67,7 @@ function openPlus() {
 beforeEach(() => {
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("max-width: 767.98px"), addEventListener() {}, removeEventListener() {} }));
   fixture.liveCall = null;
+  fixture.error = {};
   setCallMode("turns");
   fixture.call = null;
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
@@ -199,6 +202,17 @@ describe("the phone composer", () => {
     expect(opened[2]?.hasAttribute("capture")).toBe(false);
   });
 
+  it("keeps unsent messages outside the native phone composer", () => {
+    const draftId = `bot:${bot.id}:${bot.threadId}`;
+    const failed = rememberFailedComposerSend(draftId, { sendId: "lost", text: "hello", requestText: "hello", threadId: bot.threadId });
+    render({ bot });
+    const shell = container.querySelector("[data-tour=composer]")!;
+    expect(container.querySelector(".composer-stack[data-phone] [data-failed-send]")).not.toBeNull();
+    expect(shell.querySelector("[data-failed-send]")).toBeNull();
+    expect(hasStrips(shell)).toBe(false);
+    forgetFailedComposerSend(draftId, failed.id);
+  });
+
   it("edit on a failed send puts its words back in the field, focused with the cursor at the end", async () => {
     const draftId = `bot:${bot.id}:${bot.threadId}`;
     rememberFailedComposerSend(draftId, { sendId: "lost", text: "ship it friday", requestText: "ship it friday", threadId: bot.threadId });
@@ -211,7 +225,58 @@ describe("the phone composer", () => {
     expect(document.activeElement).toBe(field);
     expect(field.selectionStart).toBe("ship it friday".length);
     expect(failedComposerSends(draftId)).toEqual([]);
-    expect(container.querySelector("[data-failed-send]")).toBeNull();
+    expect(container.querySelector(".composer-stack:not([data-notice-leaving]) [data-failed-send]")).toBeNull();
+  });
+
+  it.each([
+    { does: "Retry", press: '[aria-label="Retry"]' },
+    { does: "Edit", press: '[aria-label="Edit"]' },
+    { does: "Dismiss", press: '[aria-label="Dismiss"]' },
+  ])("a failed send's card says why it failed, and $does clears that error with it", ({ press }) => {
+    const draftId = `bot:${bot.id}:${bot.threadId}`;
+    for (const sendId of ["older", "lost"]) rememberFailedComposerSend(draftId, { sendId, text: sendId, requestText: sendId, threadId: bot.threadId });
+    fixture.error = { error: "This message was refused.", errorSendId: "lost" };
+    render({ bot });
+    click(container.querySelector('[aria-label="Show all"]'));
+    const [older, lost] = [...container.querySelectorAll("[data-failed-send]")];
+    fixture.error = {};
+    render({ bot });
+    expect(lost!.textContent, "the reason outlives the app's error").toContain("This message was refused.");
+    fixture.error = { error: "This message was refused.", errorSendId: "lost" };
+    render({ bot });
+    expect(older!.textContent).not.toContain("This message was refused.");
+    expect(lost!.textContent).toContain("This message was refused.");
+    click(older!.querySelector(press));
+    expect(fixture.dispatch).not.toHaveBeenCalledWith({ type: "error", message: null });
+    click(lost!.querySelector(press));
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "error", message: null });
+    for (const failed of failedComposerSends(draftId)) forgetFailedComposerSend(draftId, failed.id);
+  });
+
+  it("a reason that only says to try again is left to the Retry button", () => {
+    const draftId = `bot:${bot.id}:${bot.threadId}`;
+    const failed = rememberFailedComposerSend(draftId, { sendId: "lost", text: "ship it friday", requestText: "ship it friday", threadId: bot.threadId });
+    fixture.error = { error: "The connection dropped. Try again.", errorSendId: "lost" };
+    render({ bot });
+    expect(container.querySelector("[data-failed-send]")!.textContent).toBe("Not sent: “ship it friday”");
+    forgetFailedComposerSend(draftId, failed.id);
+  });
+
+  it("on a wider screen a failed send slides a sheet out from behind the message box, and typing goes on in the same field", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: !query.includes("max-width"), addEventListener() {}, removeEventListener() {} }));
+    const draftId = `bot:${bot.id}:${bot.threadId}`;
+    render({ bot });
+    const field = container.querySelector("textarea")!;
+    field.focus();
+    expect(container.querySelector("[data-composer-sheet]")).toBeNull();
+    let failed!: ReturnType<typeof rememberFailedComposerSend>;
+    flushSync(() => { failed = rememberFailedComposerSend(draftId, { sendId: "lost", text: "ship it friday", requestText: "ship it friday", threadId: bot.threadId }); });
+    const sheet = container.querySelector("[data-composer-sheet]")!;
+    expect(sheet.querySelector("[data-failed-send]")!.textContent).toContain("ship it friday");
+    expect(document.activeElement).toBe(field);
+    flushSync(() => forgetFailedComposerSend(draftId, failed.id));
+    expect(container.querySelector("[data-composer-sheet]:not([data-notice-leaving])")).toBeNull();
+    expect(document.activeElement).toBe(field);
   });
 
   it("keeps one file picker on a wider screen", () => {

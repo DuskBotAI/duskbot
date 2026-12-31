@@ -3,6 +3,10 @@
 Notable changes to dusk bot, newest first. Installers and checksums for each version are on the
 [releases page](https://github.com/DuskBotAI/duskbot/releases) and at [dusk.bot/download](https://dusk.bot/download).
 
+## Unreleased
+
+- Explained in Bot settings → **Where it works** and **Settings → Your computer** when running on Windows that **My Cloud** bots cannot access a Windows PC directly, surfaced place-loading and cloud-switch errors cleanly instead of failing silently, and added [Where bots run](docs/where-bots-run.md) covering multi-place limits, Windows support, bot migration, and backups.
+
 ## 0.2.42
 
 - Everything a bot does on its own, routines and follow-ups included, now happens in your starred main chat. Use /new when you want another chat.

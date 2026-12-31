@@ -414,13 +414,18 @@ const PinnedTile = memo(function PinnedTile({ entry, onOpen, onMenu, native }: {
   const bot = entry.bot;
   useLongPress(ref, (rect) => onMenu(entry, rect, ref.current, true), true, native?.(entry));
   return (
-    <button ref={ref} type="button" onClick={(event) => { holdPressed(event.currentTarget); onOpen(bot.id); }} className="mobile-press flex w-[84px] shrink-0 flex-col items-center gap-1.5 rounded-[20px] py-1" aria-label={botShowsUnread(bot) ? t("mobile.home.unreadChat", { name: bot.name }) : bot.name}>
+    <button ref={ref} type="button" onClick={(event) => { holdPressed(event.currentTarget); onOpen(bot.id); }} className="mobile-press flex w-[84px] shrink-0 flex-col items-center gap-1.5 rounded-[20px] py-1" aria-label={pinnedTileLabel(bot)}>
       <PinnedTileFace bot={bot} />
     </button>
   );
 });
 
-function PinnedTileFace({ bot }: { bot: Bot }) {
+export function pinnedTileLabel(bot: Bot): string {
+  const name = botShowsUnread(bot) ? t("mobile.home.unreadChat", { name: bot.name }) : bot.name;
+  return bot.activity === "waiting-on-you" ? `${name}, ${t("sidebar.preview.waiting")}` : name;
+}
+
+export function PinnedTileFace({ bot }: { bot: Bot }) {
   const unread = botShowsUnread(bot);
   return (
     <span className="flex w-[84px] flex-col items-center gap-1.5 py-1">
@@ -434,6 +439,7 @@ function PinnedTileFace({ bot }: { bot: Bot }) {
         {unread && <span aria-hidden className="absolute right-0.5 top-0.5 size-3 rounded-full bg-ink ring-[3px] ring-app" />}
       </span>
       <span className={cn("line-clamp-2 w-full break-words text-center text-[13px] leading-4", unread ? "font-semibold text-ink" : "font-medium text-ink-secondary")}>{bot.name}</span>
+      {bot.activity === "waiting-on-you" && <span className="-mt-1 w-full text-center text-[13px] font-medium leading-4 text-warning">{t("sidebar.preview.waiting")}</span>}
     </span>
   );
 }
@@ -470,7 +476,7 @@ const HomeRow = memo(function HomeRow({ entry, onOpen, onMenu, native, reorderin
   );
 });
 
-function RowFace({ entry }: { entry: Entry }) {
+export function RowFace({ entry }: { entry: Entry }) {
   const name = entry.kind === "bot" ? entry.bot.name : entry.group.name;
   const working = entry.kind === "bot" ? Boolean(entry.bot.busy) : Boolean(entry.group.working);
   const avatar: ReactNode = entry.kind === "bot"
@@ -489,7 +495,7 @@ function RowFace({ entry }: { entry: Entry }) {
           <span className={cn("min-w-0 flex-1 truncate text-[15px] leading-5", entry.unread ? "text-ink" : "text-ink-secondary")}>
             {entry.kind === "bot" && working && !entry.bot.waitingForTeammates && entry.bot.activity !== "waiting-on-you"
               ? <SidebarWorkingWord bot={entry.bot} last={lastPreviewable(sidebarPreviewMessages(entry.bot))} />
-              : entry.preview || " "}
+              : <span dir="auto" className="block w-fit max-w-full truncate">{entry.preview || " "}</span>}
           </span>
         </span>
       </span>

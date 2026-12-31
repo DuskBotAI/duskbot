@@ -86,6 +86,49 @@ describe("SheetPush", () => {
   });
 });
 
+describe("SheetPush on Android", () => {
+  const lastPair = () => pageRuns().slice(-2).map((run) => run.frames);
+  const landFade = () => act(() => pageRuns().at(-2)!.animation.onfinish?.());
+  beforeEach(() => { document.documentElement.dataset.mobileApp = "android"; });
+  afterEach(() => { delete document.documentElement.dataset.mobileApp; });
+
+  it("opens with a short move and a fade, closes the same way back, and leaves the page under it in place", () => {
+    render(true);
+    nextFrame();
+    expect(lastPair()).toEqual([
+      [{ transform: "translateX(96px)" }, { transform: "translateX(0px)" }],
+      [{ opacity: 0 }, { opacity: 1 }],
+    ]);
+    expect(baseRuns().at(-1)!.frames).toEqual([{ transform: "translateX(0px)" }, { transform: "translateX(-96px)" }]);
+    landFade();
+    render(false);
+    expect(lastPair()).toEqual([
+      [{ transform: "translateX(0px)" }, { transform: "translateX(96px)" }],
+      [{ opacity: 1 }, { opacity: 0 }],
+    ]);
+    landFade();
+    expect(host.querySelector("[data-phone-pushed-page]")).toBeNull();
+    expect(baseSheet.style.transform).toBe("");
+  });
+
+  it("moves the chat with the first page over it and puts the chat back once it is covered", () => {
+    baseSheet.parentElement!.remove();
+    const chat = document.createElement("div");
+    chat.className = "mobile-nav";
+    host.prepend(chat);
+    vi.mocked(HTMLElement.prototype.animate).mockImplementation(function (this: HTMLElement, keyframes) {
+      const animation = { currentTime: 0, commitStyles: () => { Object.assign(this.style, (keyframes as Keyframe[]).at(-1)); }, cancel() {}, onfinish: null };
+      runs.push({ el: this, frames: keyframes as Keyframe[], animation });
+      return animation as unknown as Animation;
+    });
+    render(true);
+    nextFrame();
+    expect(runs.find((run) => run.el === chat)!.frames).toEqual([{ transform: "translateX(0px)" }, { transform: "translateX(-96px)" }]);
+    landFade();
+    expect(chat.style.transform).toBe("");
+  });
+});
+
 function mockNativeChrome() {
   const calls: string[] = [];
   const committedTokens: string[] = [];

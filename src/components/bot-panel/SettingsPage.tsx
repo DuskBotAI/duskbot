@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { t } from "@/lib/i18n";
+import { isPassedOnceRoutine } from "@/lib/routines";
 import { shortPath } from "@/lib/short-path";
 import { useStore, type Bot } from "@/state/store";
 import { useTeamName } from "../bot-access/ShareBotButton";
@@ -32,12 +33,16 @@ function useMemoryLine(bot: Bot): string {
 
 /** The bot's settings as Grok-style list rows: what it knows, then what it can reach, each row opening its page of the
  * bot's settings in Settings (its Bots page); then its rare actions. The Advanced tab draws it; the model lives on Details. */
-export function SettingsPage({ bot, onOpen, more }: {
+export function SettingsPage({ bot, onOpen, more, onRoutines, afterBot }: {
   bot: Bot;
   derived?: Derived;
   onOpen?: (page: SheetPage) => void;
   /** rows that join the rest under More settings */
   more?: ReactNode;
+  /** the bot's routines as a row of their own, where the panel has no list of them */
+  onRoutines?: () => void;
+  /** sections between the bot's own rows and what it may use */
+  afterBot?: ReactNode;
 }) {
   const { state, dispatch } = useStore();
   const skills = useManagedSkills(bot);
@@ -50,6 +55,7 @@ export function SettingsPage({ bot, onOpen, more }: {
   const slackValue = slackState ? t(({ online: "botPanel.ui.slackStateOnline", offline: "botPanel.ui.slackStateOffline", not_linked: "botPanel.ui.slackStateNotAdded", provisioned: "botPanel.ui.slackStateNeedsStep", installed: "botPanel.ui.slackStateNeedsStep", error: "botPanel.ui.slackStateProblem" } as const)[slackState]) : undefined;
   const open = (page: SheetPage) => () => onOpen?.(page);
 
+  const routines = state.routines.filter((routine) => routine.botId === bot.id && !isPassedOnceRoutine(routine, state.routineRuns, Date.now())).length;
   const skillsOn = skills.skills.filter((skill) => skill.enabled).length;
   const backups = bot.fallback?.length ?? 0;
   const engineCoordinates = state.instances.find((instance) => instance.instanceId === bot.modelSelection.instanceId)?.capabilities?.agentsMcp;
@@ -62,10 +68,12 @@ export function SettingsPage({ bot, onOpen, more }: {
         <NavRow data-panel-page="identity" title={t("botPanel.ui.botSettingsSectionsIdentity")} value={bot.title?.trim() || undefined} onClick={open("identity")} />
         <NavRow data-panel-page="instructions" title={t("botPanel.ui.botSettingsSimpleInstructions")} value={(bot.soul ?? "").trim() ? undefined : t("botPanel.none")} onClick={open("instructions")} />
         <NavRow data-panel-page="memory" title={t("botPanel.memoryRow")} value={memoryLine} onClick={open("memory")} />
+        {onRoutines && <NavRow data-panel-page="routines" title={t("botPanel.ui.botSettingsSimpleRoutines")} value={routines || undefined} onClick={onRoutines} />}
         <NavRow data-panel-page="skills" title={t("botPanel.ui.botSettingsSimpleSkills")} value={skills.loading ? undefined : skills.loadFailed ? t("botPanel.skills.notLoaded") : skillsOn > 0 ? t("botPanel.skills.on", { count: skillsOn }) : t("botPanel.none")} onClick={open("skills")} />
         <NavRow data-panel-page="sessions" title={t("botPanel.sessions.title")} value={sessionsValue(bot)} onClick={open("sessions")} />
         {slackAvailable && <NavRow data-panel-page="slack" title={t("slack.title")} value={slackValue} onClick={open("slack")} />}
       </Card>
+      {afterBot}
 
         <Card label={t("botPanel.ui.botSettingsSectionsAccess")} anchor="access">
           <NavRow data-panel-page="tools" title={t("botPanel.page.tools")} value={bot.toolScope !== undefined ? t("botPanel.tools.custom") : undefined} onClick={open("tools")} />

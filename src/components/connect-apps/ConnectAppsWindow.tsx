@@ -6,6 +6,8 @@ import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { useConnectAppsNav } from "./use-nav";
 import { useConnectAppsPhoneBar } from "./use-phone-bar";
+import { AndroidPageBar } from "@/mobile/AndroidPageBar";
+import { androidApp } from "@/lib/store-app";
 import { connectorDescription } from "@/lib/app-catalog";
 import { closeExternalPage } from "@/lib/app-links";
 import { listLogins } from "@/lib/logins";
@@ -537,6 +539,7 @@ export function ConnectAppsWindow({ page: requested, nonce, onClose, onTemplates
     : page.kind === "detail" ? (page.id === MCP_PAGE ? t("connectApps.mcp") : page.id === CUSTOM_MCP ? t("connectApps.customMcp") : detailEntry?.label ?? t("connectApps.title"))
       : t("connectApps.title");
   const { phone, nativeBar, handleBack } = useConnectAppsPhoneBar(phoneBarTitle, trail.length, back, onClose);
+  const androidBar = androidApp() && !nativeBar;
 
   const body = (() => {
     if (page.kind === "detail" && (page.id === MCP_PAGE || page.id === CUSTOM_MCP)) {
@@ -680,6 +683,7 @@ export function ConnectAppsWindow({ page: requested, nonce, onClose, onTemplates
       className="ca-scrim"
       data-connect-apps=""
       data-native-bar={nativeBar ? "" : undefined}
+      data-android-bar={androidBar ? "" : undefined}
       data-handoff={returning ? "" : undefined}
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
@@ -690,6 +694,7 @@ export function ConnectAppsWindow({ page: requested, nonce, onClose, onTemplates
           {nativeBar && (
             <div aria-hidden className={cn("mobile-edge mobile-sheet-edge pointer-events-none absolute inset-x-0 top-0 z-50 h-[calc(var(--m-safe-top)+10px)] transition-opacity duration-150", scrolled ? "opacity-100" : "opacity-0")} />
           )}
+          {androidBar && <AndroidPageBar title={phoneBarTitle} onBack={handleBack} />}
           <button type="button" data-tour="apps-close" className="ca-icon-button ca-close" aria-label={t("connectApps.close")} onClick={onClose}>
             <Icon name="close" size={16} />
           </button>

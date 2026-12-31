@@ -27,7 +27,7 @@ export interface KeyboardFrame {
 }
 
 export type BackGestureEvent =
-  | { phase: "start" | "progress"; progress: number }
+  | { phase: "start" | "progress"; progress: number; edge?: "left" | "right" }
   | { phase: "cancel" | "commit" };
 
 export interface ScanResult {
@@ -204,7 +204,7 @@ export interface MobilePlatform {
   backAtRoot?(listener: () => boolean, atRoot: boolean): void;
   /** Android 14+: while `on` and this back listener is the newest, the back gesture drives the page itself. */
   backGesture?(listener: () => boolean, on: boolean): void;
-  /** The back gesture's start, its progress (0 to 1 of the way the system lets it go), a cancel, and its commit. A
+  /** The back gesture's start, its progress (0 to 1 of the way the system lets it go) and the screen edge it began at, a cancel, and its commit. A
    * listener returns true for a commit it plays itself; a commit nobody takes (a back button) goes to `onBack`. */
   onBackGesture?(listener: (event: BackGestureEvent) => boolean): () => void;
   /** Links the OS hands the app: duskbot://pair, duskbot://open, the desktop's thread links. A listener returns

@@ -170,7 +170,7 @@ function ConversationRow({ conversation, menu, now, onOpen, onSetMain, onDelete,
           data-conversation-row-menu=""
           aria-label={t("task.actions", { title: label })}
           style={{ ...rowMenuMotion.value, width: ROW_MENU_WIDTH }}
-          className={cn("fixed z-50", MENU_SHEET, rowMenuMotion.className)}
+          className={cn("fixed z-[2147482000]", MENU_SHEET, rowMenuMotion.className)}
           {...rowMenuMotion.exitProps}
           onKeyDown={(event) => {
             event.stopPropagation();

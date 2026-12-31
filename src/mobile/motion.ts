@@ -44,6 +44,17 @@ export const feel = {
 export const system = { ...pacedSpring({ stiffness: 600, damping: 54 }), push: 10 / MOTION.scale } as const;
 /** Unscaled UIKit navigation push spring for non-native sheet sub-pages (t90 ~167ms, settles ~500ms). */
 export const sheetNav = { stiffness: 600, damping: 54, push: 10 } as const;
+/** Android's own page change, as AOSP's activity_open_enter and activity_close_exit draw it: both pages travel 96dp and
+ * the upper one fades over about a tenth of a second. The travel is shorter than AOSP's 450 ms, which waits on a tap. */
+export const androidPage = {
+  shift: 96,
+  css: "cubic-bezier(.2,0,0,1)",
+  open: { ms: 300, fade: { delay: 40, duration: 100 } },
+  close: { ms: 250, fade: { delay: 30, duration: 90 } },
+} as const;
+/** Android's predictive back, as its design guidance gives it: the page shrinks to 90% on PathInterpolator(.1,.1,0,1) of
+ * the finger's progress and stops 8dp short of the edge; a bottom sheet narrows by 48dp. */
+export const androidBack = { scale: 0.9, corner: 28, gap: 8, sheetInset: 48, css: "cubic-bezier(.1,.1,0,1)", returnMs: 200 } as const;
 /** Content moving to a new place (rows reordering, a list making room): the vertical curve iOS, Telegram iOS and both
  * Telegram web clients use for a sent message's flight. */
 export const contentMove = { ms: 250, css: "cubic-bezier(0.1992, 0.0106, 0.2792, 0.9103)" } as const;

@@ -4,6 +4,7 @@ import { requestChatFind } from "@/lib/chat-find";
 import { copyTranscriptToClipboard, downloadMarkdownTranscript, formatTranscriptMarkdown, slugifyTranscriptFilename } from "@/lib/export-transcript";
 import { t } from "@/lib/i18n";
 import { openSettings } from "@/lib/open-settings";
+import { onePagePanel } from "@/lib/store-app";
 import { systemMenu } from "@/lib/system-menu";
 import { useStore } from "@/state/store";
 import { ConfirmDialog } from "../ConfirmDialog";
@@ -22,6 +23,7 @@ function turnLimitLabel(minutes: number): string {
 /** The room's controls in the bot panel's Advanced anatomy: the room itself, its chat, apps, then deleting it. */
 export function RoomAdvancedTab(props: RoomRowsProps) {
   const { group } = props;
+  const onePage = onePagePanel();
   const { dispatch } = useStore();
   const limit = useConversationTurnLimit(group);
   const [deleting, setDeleting] = useState(false);
@@ -65,8 +67,8 @@ export function RoomAdvancedTab(props: RoomRowsProps) {
             onChange={(value: string) => limit.save(value === "default" ? null : Number(value))}
           />
         </ItemRow>
-        <GroupUsageRow group={group} />
-        <NavRow data-panel-row="find" drill={false} title={t("chat.find")} onClick={() => requestChatFind(group.threadId)} />
+        {!onePage && <GroupUsageRow group={group} />}
+        {!onePage && <NavRow data-panel-row="find" drill={false} title={t("chat.find")} onClick={() => requestChatFind(group.threadId)} />}
         <NavRow
           data-panel-row="copy"
           drill={false}
@@ -75,13 +77,13 @@ export function RoomAdvancedTab(props: RoomRowsProps) {
           value={copied && t(copied === "copied" ? "chat.export.copied" : "chat.export.copyFailed")}
           onClick={() => { void copyTranscriptToClipboard(transcript()).then((ok) => setCopied(ok ? "copied" : "failed")); }}
         />
-        <NavRow
+        {!onePage && <NavRow
           data-panel-row="download"
           drill={false}
           disabled={!hasMessages}
           title={t("chat.export.downloadConversation")}
           onClick={() => downloadMarkdownTranscript(slugifyTranscriptFilename(group.name), transcript())}
-        />
+        />}
       </Card>
 
       <Card anchor="apps">

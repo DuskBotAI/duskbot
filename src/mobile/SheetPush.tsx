@@ -3,14 +3,19 @@ import { createPortal } from "react-dom";
 import { motion, useMotionValue, useReducedMotion, type MotionValue } from "motion/react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
+import { androidApp } from "@/lib/store-app";
 import { wakeSystemControls } from "@/lib/system-control";
-import { BAR_RANK, PushDepthContext, sheetStep, useChrome, useNativeBar, useSheetPushDepth } from "./chrome";
+import { AndroidPageBar } from "./AndroidPageBar";
+import { closesOnBack } from "./back-layers";
+import { previewBack, type BackPreview } from "./back-preview";
+import { BAR_RANK, PushDepthContext, sheetStep, useChrome, useLeavesForChat, useNativeBar, useSheetPushDepth } from "./chrome";
 import { canScroll, ownsDrag, useDrag } from "./gesture";
-import { dur, ease, prefersReducedMotion, projectRelease, settleTo, sheetNav, springPath } from "./motion";
+import { androidPage, dur, ease, prefersReducedMotion, projectRelease, settleTo, sheetNav, springPath } from "./motion";
 import { dropNativePage, popNativePage, pushNativePage, type PushedPage } from "./native-push";
-import type { MobileChrome } from "./platform";
+import { fadeForward, fadeLayers } from "./NavStack";
+import type { BackGestureEvent, MobileChrome } from "./platform";
 import { BackGlyph, RoundButton } from "./RoundButton";
-import { closesOnBack, type SheetAction } from "./Sheet";
+import type { SheetAction } from "./Sheet";
 
 /** Matches UIKit UINavigationController's 30% horizontal parallax on the receding view controller. */
 const UNDER_SHIFT = 0.3;
@@ -306,6 +311,7 @@ function WebSheetPush({
   const baseRef = useRef<HTMLElement | null>(null);
   const runRef = useRef<Run | null>(null);
   const poppingRef = useRef(false);
+  const forChat = useLeavesForChat();
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const backRef = useRef(onBack ?? onClose);
@@ -337,7 +343,8 @@ function WebSheetPush({
     if (dimRef.current) dimRef.current.style.opacity = String(Math.max(0, Math.min(1, 1 - clamped / width)));
   }, []);
 
-  const go = useCallback((target: number, velocity: number | null, onDone?: () => void) => {
+  /** `tapped`: no finger has moved the page, so Android fades it instead of sliding it the whole way. */
+  const go = useCallback((target: number, velocity: number | null, onDone?: () => void, tapped = false) => {
     const carried = runRef.current?.stop() ?? 0;
     const width = Math.max(1, window.innerWidth || widthRef.current);
     widthRef.current = width;
@@ -367,6 +374,18 @@ function WebSheetPush({
       finish();
       return;
     }
+    if (tapped && androidApp() && page && typeof page.animate === "function" && (from >= width || from <= androidPage.shift)) {
+      if (!baseRef.current) baseRef.current = underlyingSheet(page);
+      const chat = baseRef.current ? null : page.closest(".dusk-mobile")?.querySelector<HTMLElement>(":scope > .mobile-nav") ?? null;
+      const rest = () => {
+        syncBaseFor(x.get());
+        if (chat) chat.style.transform = "";
+      };
+      const fade = fadeLayers({ page, base: baseRef.current ?? chat, dim: dimRef.current }, x, pageOpacity, width, target, () => { rest(); finish(); });
+      runRef.current = { stop: () => { fade.stop(); rest(); return 0; } };
+      return;
+    }
+    pageOpacity.set(1);
     const toward = Math.sign(target - from);
     const speed = velocity ?? (carried !== 0 ? carried : toward * width * sheetNav.push);
     if (!page || typeof page.animate !== "function") {
@@ -388,7 +407,7 @@ function WebSheetPush({
       setSettled(false);
       if (poppingRef.current) {
         poppingRef.current = false;
-        go(0, null, () => setSettled(true));
+        go(0, null, () => setSettled(true), true);
         return;
       }
       baseRef.current = underlyingSheet(pageRef.current);
@@ -418,7 +437,7 @@ function WebSheetPush({
           }
           return;
         }
-        go(0, null, () => setSettled(true));
+        go(0, null, () => setSettled(true), true);
       });
       return () => { cancelAnimationFrame(frame); };
     }
@@ -440,14 +459,21 @@ function WebSheetPush({
       }
       return;
     }
-    go(width, null, () => {
+    const left = () => {
       poppingRef.current = false;
       clearBase();
       setLeaving(false);
       setMounted(false);
       wakeSystemControls();
-    });
-  }, [open, mounted, go, x, pageOpacity, clearBase, isReduced]);
+    };
+    if (forChat.current && pageRef.current && typeof pageRef.current.animate === "function") {
+      runRef.current?.stop();
+      setMoving(true);
+      runRef.current = fadeForward(pageRef.current, () => { x.set(width); setMoving(false); left(); }, dimRef.current);
+      return;
+    }
+    go(width, null, left, true);
+  }, [open, mounted, go, x, pageOpacity, clearBase, isReduced, forChat]);
 
   useEffect(() => () => {
     runRef.current?.stop();
@@ -456,11 +482,6 @@ function WebSheetPush({
   }, [clearBase]);
 
   useEffect(() => { setScrolled(false); }, [open, title]);
-
-  useEffect(() => {
-    if (!open) return;
-    return closesOnBack(() => backRef.current());
-  }, [open]);
 
   const handleBack = useCallback(() => backRef.current(), []);
   const rank = BAR_RANK.sheetPushed + nextDepth * 0.01;
@@ -473,20 +494,57 @@ function WebSheetPush({
     ...Object.fromEntries((actions ?? []).map((action) => [`action:${action.key}`, action.onPress])),
   });
 
+  const takeHold = () => {
+    runRef.current?.stop();
+    pageOpacity.set(1);
+    poppingRef.current = false;
+    if (!baseRef.current) baseRef.current = underlyingSheet(pageRef.current);
+    if (baseRef.current) baseRef.current.style.willChange = "transform";
+    setMoving(true);
+    wakeSystemControls();
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && pageRef.current?.contains(active)) active.blur();
+  };
+  const gone = () => {
+    poppingRef.current = false;
+    clearBase();
+    setLeaving(false);
+    setMounted(false);
+    wakeSystemControls();
+  };
+
+  const previewRef = useRef<BackPreview | null>(null);
+  const backGesture = useRef<(event: BackGestureEvent) => boolean>(() => false);
+  backGesture.current = (event) => {
+    if (event.phase === "start") {
+      const page = pageRef.current;
+      if (!page || typeof page.animate !== "function" || !swipeBack || onBack || poppingRef.current) return false;
+      takeHold();
+      x.set(0);
+      previewRef.current = previewBack({ page, base: baseRef.current, dim: dimRef.current }, x, pageOpacity, event.edge);
+      runRef.current = previewRef.current;
+    }
+    const held = previewRef.current;
+    if (!held) return false;
+    if (event.phase === "start" || event.phase === "progress") { held.move(event.progress); return true; }
+    previewRef.current = null;
+    if (event.phase === "cancel") { held.cancel(() => { setMoving(false); wakeSystemControls(); }); return true; }
+    poppingRef.current = true;
+    setLeaving(true);
+    held.commit(() => { x.set(widthRef.current); setMoving(false); gone(); });
+    closeRef.current();
+    return true;
+  };
+  useEffect(() => {
+    if (!open) return;
+    return closesOnBack(() => backRef.current(), { depth: nextDepth, gesture: (event) => backGesture.current(event) });
+  }, [open, nextDepth]);
+
   useDrag(pageRef, {
     axis: "x",
     enabled: mounted && open && swipeBack && !isReduced(),
     claim: (s) => s.dx > 0 && !ownsDrag(s.target) && !canScroll(s.target, pageRef.current!, "x", -1),
-    onStart: () => {
-      runRef.current?.stop();
-      poppingRef.current = false;
-      if (!baseRef.current) baseRef.current = underlyingSheet(pageRef.current);
-      if (baseRef.current) baseRef.current.style.willChange = "transform";
-      setMoving(true);
-      wakeSystemControls();
-      const active = document.activeElement;
-      if (active instanceof HTMLElement && pageRef.current?.contains(active)) active.blur();
-    },
+    onStart: takeHold,
     onMove: (s) => {
       const pos = Math.max(0, s.dx);
       x.set(pos);
@@ -500,14 +558,7 @@ function WebSheetPush({
       if ((landing > width / 2 && s.vx > -200) || s.vx > 500) {
         poppingRef.current = true;
         setLeaving(true);
-        go(width, Math.max(s.vx, 0), () => {
-          poppingRef.current = false;
-          clearBase();
-          setLeaving(false);
-          setMounted(false);
-          closeRef.current();
-          wakeSystemControls();
-        });
+        go(width, Math.max(s.vx, 0), () => { gone(); closeRef.current(); });
       } else {
         go(0, s.vx);
       }
@@ -552,12 +603,12 @@ function WebSheetPush({
               {systemBar && (
                 <div aria-hidden className={cn("mobile-edge mobile-sheet-edge pointer-events-none absolute inset-x-0 top-0 z-50 h-[calc(var(--m-safe-top)+20px)] transition-opacity duration-150", scrolled ? "opacity-100" : "opacity-0")} />
               )}
-              {!systemBar && (
+              {!systemBar && (androidApp() ? <AndroidPageBar title={title} onBack={handleBack} /> : (
                 <div className="flex min-h-[52px] shrink-0 items-center gap-3 px-4 pb-2 pt-[max(var(--m-safe-top),16px)]">
                   <RoundButton label={t("mobile.sheet.back")} onClick={handleBack} size={44}><BackGlyph /></RoundButton>
                   {title && <div className="min-w-0 flex-1 truncate text-[17px] font-semibold text-ink">{title}</div>}
                 </div>
-              )}
+              ))}
               {flush ? (
                 <div className={cn("relative flex min-h-0 flex-1 flex-col overflow-hidden pb-[var(--m-safe-bottom)]", systemBar && "pt-[max(var(--m-safe-top),16px)]", bodyClassName)}>
                   {children}

@@ -10,10 +10,13 @@ import { Icon } from "../Icon";
 import { useCaptionChrome } from "../DesktopCapabilities";
 import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
 import { TabBoundary } from "./TabBoundary";
-import { panelTabs, phoneApp, screenViewAllowed } from "@/lib/store-app";
+import { onePagePanel, panelTabs, phoneApp, screenViewAllowed } from "@/lib/store-app";
 import { wakeSystemControls } from "@/lib/system-control";
 import { feel, phoneTabFade, phoneTabSlide } from "@/mobile/motion";
 import { closesOnBack } from "@/mobile/Sheet";
+import { AndroidPageBar } from "@/mobile/AndroidPageBar";
+import { BotQuickActions } from "@/mobile/PanelQuickActions";
+import { PanelComputerPage } from "@/mobile/PanelComputerPage";
 import { SheetPush } from "@/mobile/SheetPush";
 import { PAGES, resolveTarget, TAB_LABEL, type PanelTab, type PanelTarget, type SimplePageId } from "./page-registry";
 import { lazyScreen } from "../lazy-screen";
@@ -34,6 +37,11 @@ function initialTarget(section: BotSettingsSection | null, link: PanelLink | nul
   return section ? resolveTarget(linkTarget(section, link)) : { tab: "details" };
 }
 
+/** The tab a target is on. Drawn as one page, a page of the Computer tab opens over the settings, not over the computer. */
+function landingTab(target: PanelTarget): PanelTab {
+  return onePagePanel() && target.page ? "details" : target.tab;
+}
+
 export function BotPanel({ bot, derived, linkedSection, computerRequest = 0, onClose }: {
   bot: Bot;
   derived: ReturnType<typeof useBotSettingsDerived>;
@@ -44,7 +52,7 @@ export function BotPanel({ bot, derived, linkedSection, computerRequest = 0, onC
 }) {
   const { dragProps } = useCaptionChrome();
   const link = usePanelLink();
-  const [tab, setTab] = useState<PanelTab>(() => { const first = initialTarget(linkedSection, link).tab; return panelTabs().includes(first) ? first : "details"; });
+  const [tab, setTab] = useState<PanelTab>(() => { const first = landingTab(initialTarget(linkedSection, link)); return panelTabs().includes(first) ? first : "details"; });
   const [stack, setStack] = useState<SimplePageId[]>(() => {
     const page = initialTarget(linkedSection, link).page;
     return page ? [page] : [];
@@ -60,7 +68,7 @@ export function BotPanel({ bot, derived, linkedSection, computerRequest = 0, onC
   const go = (to: PanelTarget) => {
     const target = resolveTarget(to);
     if (!panelTabs().includes(target.tab)) return;
-    setTab(target.tab);
+    setTab(landingTab(target));
     setStack(target.page ? [target.page] : []);
     setAnchor(target.anchor ?? null);
     setEditorOpen(false);
@@ -89,6 +97,7 @@ export function BotPanel({ bot, derived, linkedSection, computerRequest = 0, onC
     editorRef.current?.querySelector<HTMLElement>("[data-panel-avatar]")?.focus();
   }, []);
   const phone = phoneApp();
+  const onePage = onePagePanel();
   useEffect(() => (phone && editorOpen ? closesOnBack(closeEditor) : undefined), [phone, editorOpen, closeEditor]);
   const back = () => {
     wakeSystemControls();
@@ -201,7 +210,7 @@ export function BotPanel({ bot, derived, linkedSection, computerRequest = 0, onC
             </AnimatePresence>
           )}
         </div>
-        <div
+        {onePage ? <BotQuickActions bot={bot} onComputer={() => openTab("computer")} onClose={onClose} /> : <div
           data-panel-tabs
           className="sticky top-0 z-[1] -mx-4 flex justify-center bg-app px-4 pb-2.5 pt-1 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-app after:to-transparent"
         >
@@ -213,9 +222,14 @@ export function BotPanel({ bot, derived, linkedSection, computerRequest = 0, onC
             tabs={panelTabs().map((id) => ({ value: id, label: t(TAB_LABEL[id]) }))}
             slide={phone ? (reduced ? null : feel.soft) : undefined}
           />
-        </div>
+        </div>}
       </div>
-      {phone ? (
+      {onePage ? (
+        <div className="flex flex-col gap-6">
+          <PanelDetailsTab bot={bot} derived={derived} onOpen={openPage} />
+          <PanelAdvancedTab bot={bot} derived={derived} onOpen={openPage} />
+        </div>
+      ) : phone ? (
         <AnimatePresence initial={false} mode="popLayout" custom={tabMove.current}>
           <MotionDiv
             key={tab}
@@ -288,7 +302,7 @@ export function BotPanel({ bot, derived, linkedSection, computerRequest = 0, onC
     <div className="relative flex min-h-0 flex-1 flex-col" onKeyDown={onKeyDown}>
       <span id="bot-settings-title" className="sr-only">{bot.name}</span>
       <PanelResizeEdge />
-      <div {...dragProps} data-panel-bar className="relative ms-2 flex h-[60px] shrink-0 items-center gap-2 p-3 ps-1">
+      {onePage ? <AndroidPageBar onBack={onClose} /> : <div {...dragProps} data-panel-bar className="relative ms-2 flex h-[60px] shrink-0 items-center gap-2 p-3 ps-1">
         {(phone || page === null) && (
           <span className="ms-auto flex items-center gap-2">
             <PanelShareMenu bot={bot} />
@@ -327,12 +341,19 @@ export function BotPanel({ bot, derived, linkedSection, computerRequest = 0, onC
         <button type="button" onClick={onClose} aria-label={t("botPanel.closePanel")} title={t("botPanel.closePanel")} className={roundButtonCls}>
           <Icon name="close" size={16} />
         </button>
-      </div>
+      </div>}
 
       <div className="relative min-h-0 flex-1 overflow-hidden">
         {phone ? (
           <>
             <div ref={setBody} className={viewCls}>{tabsView}</div>
+            {onePage && (
+              <PanelComputerPage open={tab === "computer"} onClose={() => openTab("details")}>
+                <div {...botAccentScope(bot.color)} className="contents">
+                  <TabBoundary name={bot.name}><PanelComputerTab bot={bot} derived={derived} /></TabBoundary>
+                </div>
+              </PanelComputerPage>
+            )}
             <PhonePanelStack
               stack={stack}
               index={0}

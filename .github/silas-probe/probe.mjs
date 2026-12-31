@@ -16,7 +16,7 @@ http.createServer((q, r) => {
 const env = { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222 --remote-allow-origins=*" };
 let socket, next = 0;
 async function connect() {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 30; i++) {
     try {
       const list = await (await fetch("http://127.0.0.1:9222/json/list")).json();
       const page = list.find((t) => t.type === "page" && /tauri\.localhost/.test(t.url));
@@ -28,6 +28,8 @@ async function connect() {
     } catch {}
     await sleep(1000);
   }
+  try { console.log(await (await fetch("http://127.0.0.1:9222/json/list")).text()); } catch (e) { console.log("list failed", e.cause?.code); }
+  console.log(ps("Get-CimInstance Win32_Process | Where-Object Name -match 'silas|msedgewebview2' | Select-Object -ExpandProperty CommandLine"));
   throw Error("no page");
 }
 function invoke(cmd, args = {}) {

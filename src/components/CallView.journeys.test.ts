@@ -373,11 +373,33 @@ describe("calling a bot wherever it runs", () => {
     expect(callButton()?.getAttribute("aria-label")).toBe("Call Ada");
     press(callButton());
     expect(text()).not.toContain("Call unavailable");
+    expect(container.querySelector("[data-open-voice-settings]")).toBeNull();
     expect(currentCall()).toBe("ada");
     await vi.waitFor(() => expect(invoked).toContainEqual({ channel: "speech:start", args: [{ endpointMs: 1_200 }] }));
     flushSync(() => server.say({ text: "what is on today", partial: false }));
     expect(sent()).toEqual([expect.objectContaining({ botId: "ada", threadId: "thread-ada", text: "what is on today" })]);
     expect(requests.filter((request) => request.method !== "GET")).toEqual([]);
+  });
+
+  it("shows the Voice setup link as soon as a turn-based call starts without a server voice", async () => {
+    const server = chosenServer("win32");
+    open(server);
+    vi.stubGlobal("SpeechSynthesisUtterance", class {});
+    vi.stubGlobal("speechSynthesis", { getVoices: () => [{ name: "Test voice" }], speak: vi.fn(), cancel: vi.fn() });
+    chat({ ...SERVER!, tts: { configured: false, ready: false, voice: "" } });
+
+    press(callButton());
+    const bar = container.querySelector("[data-call-surface]");
+    expect(bar?.querySelector('[role="status"]')?.textContent).toBe("Your bots can't talk yet");
+    const setup = bar?.querySelector("[data-open-voice-settings]") ?? null;
+    expect(setup?.textContent).toBe("Set up voice");
+    press(setup);
+    expect(actions).toContainEqual({ type: "toggleAppSettings", open: true, section: "voice" });
+    expect(currentCall()).toBe("ada");
+
+    await vi.waitFor(() => expect(invoked).toContainEqual({ channel: "speech:start", args: [{ endpointMs: 1_200 }] }));
+    flushSync(() => server.say({ text: "what is on today", partial: false }));
+    expect(sent()).toEqual([expect.objectContaining({ botId: "ada", threadId: "thread-ada", text: "what is on today" })]);
   });
 
   it("in the phone app, the phone's own recognizer listens and each turn goes out as a message", async () => {

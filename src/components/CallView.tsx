@@ -15,7 +15,7 @@ import { spokenProgressLine, spokenProgressOf } from "../../shared/spoken-progre
 import { dismissStartPrompt, hangUpLiveCall, isLiveCallRunning, startLiveCall, useLiveMedia } from "@/lib/live-call-media";
 import { activeLocale, t } from "@/lib/i18n";
 import { speaker } from "@/lib/tts";
-import { localSystemVoiceActive } from "@/lib/local-voice";
+import { botsHaveNoVoice, localSystemVoiceActive } from "@/lib/local-voice";
 import { primeDeviceVoice, useDeviceVoiceAvailable } from "@/lib/device-voice";
 import { useSpeech } from "@/lib/tts/useSpeech";
 import { pushToTalkKeys, usePushToTalk } from "@/lib/push-to-talk";
@@ -33,6 +33,7 @@ import { useLocalVoiceCall } from "@/lib/voice-call/availability";
 import { callListener } from "@/lib/voice-call/hearing";
 import { progressWords } from "@/lib/voice-call/session";
 import { CALL_TONE, VoiceCall } from "./VoiceCallBar";
+import { OpenVoiceSettings } from "./OpenVoiceSettings";
 import { openBotSettings } from "./bot-panel/panel-link";
 import { MENU_SHEET } from "./menu-recipe";
 import { callLanguageFor, voicePrefs as botVoicePrefs } from "./bot-panel/voice-prefs";
@@ -809,6 +810,12 @@ function Call({ bot }: { bot: Bot }) {
       <div className={cn("pointer-events-none max-w-[min(520px,90%)] truncate rounded-full px-3.5 py-1.5 text-[13px]", CALL_TONE, lineTone, line ? "opacity-100" : "opacity-0")}>
         {line || " "}
       </div>
+      {botsHaveNoVoice(config?.tts) && (
+        <div className={cn("flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl px-3.5 py-1.5 text-center text-[13px] text-ink", CALL_TONE)}>
+          <span role="status">{t("settings.voice.botVoice.title")}</span>
+          <OpenVoiceSettings labelKey="call.voiceSetup.open" className="rounded font-medium text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" />
+        </div>
+      )}
       <div role="region" aria-label={t("call.callWith", { name: bot.name })} data-voice-call={phase} className={cn("pointer-events-auto flex h-[52px] max-w-full items-center gap-1.5 rounded-full p-1.5 text-ink sm:h-14 sm:p-2", CALL_TONE)}>
         <BotAvatar bot={bot} state={mascotState} size={40} animated />
         <span className="flex min-w-[120px] items-center justify-center gap-2 px-2 text-[13px] text-ink-secondary" aria-live="polite">

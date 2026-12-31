@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ConfigStatus } from "@/state/store";
-import { botsHaveNoVoice, botVoiceKey } from "./VoiceServerRows";
+import { botsHaveNoVoice } from "@/lib/local-voice";
+import { botVoiceKey } from "./VoiceServerRows";
 
 type Tts = NonNullable<ConfigStatus["tts"]>;
 const tts = (over: Partial<Tts>): Tts => ({ configured: false, ready: false, voice: "", ...over });

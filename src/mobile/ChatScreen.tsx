@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronRight, Monitor } from "../icons";
+import { ChevronRight, Monitor, Settings } from "../icons";
 import { useStore, type Bot, type Group } from "@/state/store";
 import { ChatView } from "@/components/ChatView";
 import { GroupView } from "@/components/GroupView";
@@ -11,6 +11,7 @@ import { t } from "@/lib/i18n";
 import { BackGlyph, RoundButton } from "./RoundButton";
 import { ConnectionPill, useLiveConnection } from "./connection/ConnectionProblem";
 import { useSteadyNotice } from "./connection/connection-notice";
+import { AndroidChatTitle } from "./AndroidChatTitle";
 import { PhoneChatMenu } from "./PhoneChatMenu";
 import { usePlatform } from "./platform";
 import { installMessageTimes } from "./message-times";
@@ -50,9 +51,17 @@ export function ChatScreen({ bot, group, members, onBack, onProfile, onComputer,
   const leaving = useNavLeaving();
   useNativeBar(BAR_RANK.chat, leaving || split ? null : "none", {});
   const pressedAt = useRef(-Infinity);
+  // the sheet rises as the finger lands, not when it lifts; the click that follows (or a key, or the native pill's tap
+  // over the glass bridge) opens it only when the press did not
+  const profilePress = {
+    onPointerDown: (event: { button: number }) => { if (event.button === 0) { pressedAt.current = performance.now(); onProfile(); } },
+    onClick: () => { if (performance.now() - pressedAt.current > PRESS_CLICK_MS) onProfile(); },
+  };
   // the native glass header draws back, title and computer only, from where these sit on the page
-  const glass = usePlatform().glass;
-  const more = Boolean(bot && !group && !glass);
+  const { glass, kind } = usePlatform();
+  const android = kind === "android";
+  const more = Boolean(bot && !group && !glass && !android);
+  const settingsLabel = t("room.panel.openAria", { name });
   const chatRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const chat = chatRef.current;
@@ -68,20 +77,27 @@ export function ChatScreen({ bot, group, members, onBack, onProfile, onComputer,
       <nav
         aria-label={t("mobile.chat.nav", { name })}
         data-glass-nav=""
-        className={`pointer-events-none absolute inset-x-0 top-0 z-30 grid items-center gap-2 px-4 pt-[var(--m-safe-top)] ${more ? "grid-cols-[minmax(44px,1fr)_minmax(0,auto)_minmax(96px,1fr)]" : "grid-cols-[1fr_auto_1fr]"}`}
+        className={`pointer-events-none absolute inset-x-0 top-0 z-30 grid items-center pt-[var(--m-safe-top)] ${android ? "grid-cols-[auto_minmax(0,1fr)_auto] px-1" : `gap-2 px-4 ${more ? "grid-cols-[minmax(44px,1fr)_minmax(0,auto)_minmax(96px,1fr)]" : "grid-cols-[1fr_auto_1fr]"}`}`}
       >
         {split ? <span aria-hidden /> : (
-          <RoundButton floating glass data-glass="back" label={t("mobile.chat.back")} onClick={onBack} className="pointer-events-auto">
+          <RoundButton floating glass size={android ? 48 : 44} data-glass="back" label={t("mobile.chat.back")} onClick={onBack} className="pointer-events-auto">
             <BackGlyph size={22} strokeWidth={2} />
           </RoundButton>
         )}
         <div ref={pillAnchor} className="relative flex min-w-0 justify-center">
-          {crumb && !glass && bot ? (
+          {android ? (
+            <AndroidChatTitle
+              name={name}
+              face={group ? <GroupAvatar members={members} size={40} /> : bot && <BotAvatar bot={bot} size={40} state="idle" animated={false} />}
+              label={settingsLabel}
+              conversation={crumb}
+              press={profilePress}
+            />
+          ) : crumb && !glass && bot ? (
             <div data-glass="title" data-phone-crumb-pill="" className="m-glass pointer-events-auto flex h-11 min-w-0 max-w-[calc(100vw-136px)] items-center rounded-full text-ink">
               <button
                 type="button"
-                onPointerDown={(event) => { if (event.button === 0) { pressedAt.current = performance.now(); onProfile(); } }}
-                onClick={() => { if (performance.now() - pressedAt.current > PRESS_CLICK_MS) onProfile(); }}
+                {...profilePress}
                 aria-label={t("mobile.chat.openProfile", { name })}
                 className="mobile-press flex h-full min-w-0 max-w-[55%] shrink-0 items-center gap-2 rounded-full pl-2 pr-0.5 text-left"
               >
@@ -105,10 +121,7 @@ export function ChatScreen({ bot, group, members, onBack, onProfile, onComputer,
           ) : (
           <button
             type="button"
-            // the sheet rises as the finger lands, not when it lifts; the click that follows (or a key, or the native pill's
-            // tap over the glass bridge) opens it only when the press did not
-            onPointerDown={(event) => { if (event.button === 0) { pressedAt.current = performance.now(); onProfile(); } }}
-            onClick={() => { if (performance.now() - pressedAt.current > PRESS_CLICK_MS) onProfile(); }}
+            {...profilePress}
             data-glass="title"
             aria-label={group ? t("room.panel.openAria", { name }) : t("mobile.chat.openProfile", { name })}
             className="mobile-press m-glass pointer-events-auto flex h-11 min-w-0 max-w-[calc(100vw-136px)] items-center gap-2 rounded-full pl-2.5 pr-4 text-ink"
@@ -121,15 +134,22 @@ export function ChatScreen({ bot, group, members, onBack, onProfile, onComputer,
             <span data-glass-name="" className="min-w-0 truncate text-[17px] font-medium">{crumb ? `${name} \u203a ${crumb}` : name}</span>
           </button>
           )}
-          {bot && crumb && !glass && <ConversationSwitcher bot={bot} open={switching} onClose={closeSwitcher} anchor={pillAnchor} />}
+          {bot && crumb && !glass && !android && <ConversationSwitcher bot={bot} open={switching} onClose={closeSwitcher} anchor={pillAnchor} />}
           <ConnectionPill notice={linkNotice} trying={link.trying} onRetry={link.retry} testId="mobile-chat-cloud-status" className="absolute top-[calc(100%+8px)] h-8 px-3" />
         </div>
         <div className="flex justify-end gap-2">
           {more && bot && <PhoneChatMenu bot={bot} />}
-          <RoundButton floating glass data-glass="right" label={live ? `${t("mobile.chat.computer")}, ${t("place.live")}` : t("mobile.chat.computer")} onClick={onComputer} className="pointer-events-auto">
-            <Monitor size={19} strokeWidth={1.8} />
-            {live && <span aria-hidden data-glass-live="" className="absolute right-2.5 top-2.5 size-2 rounded-full bg-success" />}
-          </RoundButton>
+          {android ? (
+            <RoundButton floating glass size={48} data-chat-settings="" label={live ? `${settingsLabel}, ${t("place.live")}` : settingsLabel} onClick={onProfile} className="pointer-events-auto">
+              <Settings size={22} strokeWidth={1.8} />
+              {live && <span aria-hidden className="absolute right-2.5 top-2.5 size-2 rounded-full bg-success" />}
+            </RoundButton>
+          ) : (
+            <RoundButton floating glass data-glass="right" label={live ? `${t("mobile.chat.computer")}, ${t("place.live")}` : t("mobile.chat.computer")} onClick={onComputer} className="pointer-events-auto">
+              <Monitor size={19} strokeWidth={1.8} />
+              {live && <span aria-hidden data-glass-live="" className="absolute right-2.5 top-2.5 size-2 rounded-full bg-success" />}
+            </RoundButton>
+          )}
         </div>
       </nav>
     </div>

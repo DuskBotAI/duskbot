@@ -1,10 +1,9 @@
 import { MoreHorizontal, Share } from "../icons";
-import { currentTaskBot, visibleMessages, type Bot } from "@/state/store";
+import type { Bot } from "@/state/store";
 import { useChatMoreItems } from "@/components/ChatMoreMenu";
 import { SidebarPopoverMenu, type SidebarMenuItem } from "@/components/SidebarPopoverMenu";
-import { formatTranscriptMarkdown } from "@/lib/export-transcript";
 import { t } from "@/lib/i18n";
-import { usePlatform } from "./platform";
+import { useShareTranscript } from "./share-transcript";
 
 const PHONE_LABEL: Record<string, Parameters<typeof t>[0]> = { find: "mobile.chat.find", copy: "mobile.chat.copyChat" };
 
@@ -24,15 +23,11 @@ export function phoneChatItems(items: SidebarMenuItem[], share: (() => void) | n
 }
 
 export function PhoneChatMenu({ bot }: { bot: Bot }) {
-  const platform = usePlatform();
   const { items } = useChatMoreItems(bot, true);
-  const share = platform.share ? () => {
-    const thread = currentTaskBot(bot);
-    void platform.share!({ title: bot.name, text: formatTranscriptMarkdown({ title: bot.name, messages: visibleMessages(thread), botName: bot.name, isGroup: false }) });
-  } : null;
+  const share = useShareTranscript({ bot });
   return (
     <SidebarPopoverMenu
-      items={phoneChatItems(items, share)}
+      items={phoneChatItems(items, share ?? null)}
       ariaLabel={t("mobile.chat.more")}
       placement="below"
       align="end"

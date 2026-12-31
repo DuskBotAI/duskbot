@@ -14,6 +14,7 @@ import { activeLocale, t } from "@/lib/i18n";
 import { effectiveLanguage, setLanguageChoice, useLanguageChoice, usePageLanguage } from "@/lib/language-preference";
 import { applySkinChoice, readSkinChoice, subscribeSkin, THEME_SKINS } from "@/lib/skins";
 import { systemDialogs } from "@/lib/system-dialog";
+import { androidApp } from "@/lib/store-app";
 import { systemMenu } from "@/lib/system-menu";
 import { localeChoices } from "@/locales";
 import { api, useStore, type ConfigStatus } from "@/state/store";
@@ -179,18 +180,21 @@ export const SettingsSheet: ComponentType<SheetPageProps<"settings">> = ({ sheet
   const identity = phoneIdentity({ account: account?.account, connections, activeId });
   const signsOut = identity.kind === "account" || identity.kind === "cloud";
   const [page, setPage] = useState<SettingsPage | null>(SETTINGS_PAGES.includes(sheet.page ?? "") ? sheet.page as SettingsPage : null);
+  const nativePush = useNativePush();
+  const fullPage = androidApp();
+  const pushes = nativePush || fullPage;
   const wasOpen = useRef(open);
   useEffect(() => {
     if (open && !wasOpen.current) setPage(SETTINGS_PAGES.includes(sheet.page ?? "") ? sheet.page as SettingsPage : null);
+    else if (!open && fullPage) setPage(null);
     wasOpen.current = open;
-  }, [open, sheet.page]);
-  const nativePush = useNativePush();
+  }, [open, sheet.page, fullPage]);
   const lastPage = useRef<SettingsPage | null>(null);
   if (page) lastPage.current = page;
-  const shownPage = nativePush ? (page ?? lastPage.current) : page;
+  const shownPage = pushes ? (page ?? lastPage.current) : page;
   const pop = useCallback(() => setPage(null), []);
   const stack = useMemo(() => ({ back: pop }), [pop]);
-  const stepsBackOnBack = !nativePush && page !== null;
+  const stepsBackOnBack = !pushes && page !== null;
   useEffect(() => {
     if (stepsBackOnBack) return closesOnBack(pop);
   }, [stepsBackOnBack, pop]);
@@ -232,15 +236,18 @@ export const SettingsSheet: ComponentType<SheetPageProps<"settings">> = ({ sheet
     : null;
   const pageKey = typeof page === "string" ? page : page ? `${page.kind}:${page.place.key}` : null;
   const base = <StackPage open title={t("mobile.settings.title")} onClose={onClose}><SettingsList onClose={onClose} push={setPage} placesState={placesState} /></StackPage>;
-  if (nativePush) {
-    return (
-      <Sheet open={open} onClose={onClose} full flush label={t("mobile.settings.title")} bodyClassName="overflow-hidden pt-0! pb-0">
-        {base}
-        <SheetPush open={Boolean(page && shown)} onClose={pop} bare>
-          {shown && <SheetStack value={stack}>{shown}</SheetStack>}
-        </SheetPush>
-      </Sheet>
-    );
+  if (pushes) {
+    const pages = <>
+      {base}
+      <SheetPush open={Boolean(page && shown)} onClose={pop} bare>
+        {shown && <SheetStack value={stack}>{shown}</SheetStack>}
+      </SheetPush>
+    </>;
+    return fullPage ? (
+      <SheetPush open={open} onClose={onClose} label={t("mobile.settings.title")} bare>
+        <div className="mobile-sheet-layer relative min-h-0 flex-1">{pages}</div>
+      </SheetPush>
+    ) : <Sheet open={open} onClose={onClose} full flush label={t("mobile.settings.title")} bodyClassName="overflow-hidden pt-0! pb-0">{pages}</Sheet>;
   }
   return (
     <Sheet open={open} onClose={onClose} full flush label={t("mobile.settings.title")} bodyClassName="overflow-hidden pt-0! pb-0">

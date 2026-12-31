@@ -2,6 +2,7 @@ import type { Ref } from "react";
 
 import { t } from "@/lib/i18n";
 import { responderShortLabel } from "@/lib/room-responder";
+import { onePagePanel } from "@/lib/store-app";
 import type { Bot, Group } from "@/state/store";
 import { groupUsageSummary } from "../GroupUsageChip";
 import { namedFolder } from "../RoomWorkingFolder";
@@ -20,6 +21,7 @@ export interface RoomRowsProps {
   onOpen: (target: RoomTarget) => void;
   onMembers: () => void;
   membersRef: Ref<HTMLButtonElement>;
+  onClose?: () => void;
 }
 
 /** Who answers, where the bots work, the room's brief and who is in it: the rows both Details and Advanced lead with. */
@@ -97,10 +99,12 @@ function ModelsCard({ group, members, onOpen }: { group: Group; members: Bot[]; 
 export function RoomDetailsTab(props: RoomRowsProps) {
   return (
     <PanelSections data-panel-tabpanel="details">
-      <Card>
-        <RoomRows {...props} />
-      </Card>
-      <RoomConversations group={props.group} />
+      {!onePagePanel() && (
+        <Card>
+          <RoomRows {...props} />
+        </Card>
+      )}
+      <RoomConversations group={props.group} onClose={props.onClose} />
       {props.members.length > 0 && <ModelsCard group={props.group} members={props.members} onOpen={props.onOpen} />}
     </PanelSections>
   );

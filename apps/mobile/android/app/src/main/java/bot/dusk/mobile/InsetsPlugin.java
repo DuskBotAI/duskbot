@@ -90,8 +90,8 @@ public class InsetsPlugin extends Plugin {
     }
 
     /**
-     * While on, back goes to the page as a gesture: its start and progress (Android 14 and later report them), a cancel,
-     * and the commit, which a back button or an older Android sends alone.
+     * While on, back goes to the page as a gesture: its start and progress with the edge it began at (Android 14 and
+     * later report them), a cancel, and the commit, which a back button or an older Android sends alone.
      */
     @PluginMethod
     public void setBackGesture(PluginCall call) {
@@ -105,12 +105,12 @@ public class InsetsPlugin extends Plugin {
     private final OnBackPressedCallback backGesture = new OnBackPressedCallback(false) {
         @Override
         public void handleOnBackStarted(@NonNull BackEventCompat event) {
-            back("start", event.getProgress());
+            back("start", event);
         }
 
         @Override
         public void handleOnBackProgressed(@NonNull BackEventCompat event) {
-            back("progress", event.getProgress());
+            back("progress", event);
         }
 
         @Override
@@ -124,10 +124,13 @@ public class InsetsPlugin extends Plugin {
         }
     };
 
-    private void back(String phase, Float progress) {
+    private void back(String phase, BackEventCompat at) {
         JSObject event = new JSObject();
         event.put("phase", phase);
-        if (progress != null) event.put("progress", progress);
+        if (at != null) {
+            event.put("progress", at.getProgress());
+            event.put("edge", at.getSwipeEdge() == BackEventCompat.EDGE_RIGHT ? "right" : "left");
+        }
         notifyListeners("back", event);
     }
 

@@ -14,9 +14,12 @@ import { useCaptionChrome } from "../DesktopCapabilities";
 import { Icon } from "../Icon";
 import { ManageMembersPage, ManageMembersPanel } from "../ManageMembersPanel";
 import { TAB_LABEL, type PanelTab } from "../bot-panel/page-registry";
-import { panelTabs, phoneApp, screenViewAllowed } from "@/lib/store-app";
+import { onePagePanel, panelTabs, phoneApp, screenViewAllowed } from "@/lib/store-app";
 import { wakeSystemControls } from "@/lib/system-control";
 import { feel, phoneTabFade, phoneTabSlide } from "@/mobile/motion";
+import { PanelComputerPage } from "@/mobile/PanelComputerPage";
+import { AndroidPageBar } from "@/mobile/AndroidPageBar";
+import { RoomQuickActions } from "@/mobile/PanelQuickActions";
 import { SheetPush } from "@/mobile/SheetPush";
 import { pageSurfaceCls } from "../bot-panel/pages";
 import { roundButtonCls } from "../bot-panel/rows";
@@ -56,7 +59,7 @@ function RoomHero({ group, members }: { group: Group; members: Bot[] }) {
   return (
     <div className="flex flex-col items-center text-center">
       <div data-room-panel-faces className="flex h-16 items-center">
-        <BotFaces members={members} size={members.length > 1 ? 52 : 64} working={working} rest="happy" overlap={16} ground="var(--color-app)" />
+        <BotFaces members={members} size={members.length > 1 ? 52 : 64} working={working} rest="happy" overlap={16} ground={onePagePanel() ? "var(--m-sheet-page)" : "var(--color-app)"} />
       </div>
       <div data-panel-name-row className="mt-4 flex max-w-full flex-col items-center gap-1">
         <h2 className="flex min-w-0 max-w-full justify-center">
@@ -94,13 +97,20 @@ function RoomHero({ group, members }: { group: Group; members: Bot[] }) {
   );
 }
 
-export function RoomPanel({ group, overlay = false, initialTab = "details" }: { group: Group; overlay?: boolean; initialTab?: PanelTab }) {
+export function RoomPanel({ group, overlay = false, initialTab = "details", onClose }: {
+  group: Group;
+  overlay?: boolean;
+  initialTab?: PanelTab;
+  /** closes the sheet or page the panel is shown in, where it is not the desktop's side panel */
+  onClose?: () => void;
+}) {
   const { state, dispatch } = useStore();
   const { dragProps } = useCaptionChrome();
   // the side panel stays shut for every chat until the person opens it again, as the bot panel does
   const close = () => {
     closeRoomPanel({ refocus: true });
     dispatch({ type: "toggleSettings", open: false });
+    onClose?.();
   };
   const [tab, setTab] = useState<PanelTab>(initialTab);
   const [page, setPage] = useState<RoomPage | null>(null);
@@ -188,6 +198,7 @@ export function RoomPanel({ group, overlay = false, initialTab = "details" }: { 
     tabMove.current = { tab, direction: delta >= 0 ? 1 : -1, span: Math.max(1, Math.abs(delta)) };
   }
   const phone = phoneApp();
+  const onePage = onePagePanel();
   const lastRoomPage = useRef<RoomPage | null>(null);
   if (page) lastRoomPage.current = page;
   const shownRoomPage = page ?? lastRoomPage.current;
@@ -195,7 +206,7 @@ export function RoomPanel({ group, overlay = false, initialTab = "details" }: { 
   if (dialog) lastRoomDialog.current = dialog;
   const shownRoomDialog = dialog ?? lastRoomDialog.current;
 
-  const rowProps = { group, members, onOpen: open, onMembers: openMembers, membersRef: membersRowRef };
+  const rowProps = { group, members, onOpen: open, onMembers: openMembers, membersRef: membersRowRef, onClose };
   const tabContent = (
     <>
       {tab === "details" && <RoomDetailsTab {...rowProps} />}
@@ -209,7 +220,7 @@ export function RoomPanel({ group, overlay = false, initialTab = "details" }: { 
         <div className="relative pb-3 pt-2">
           <RoomHero group={group} members={members} />
         </div>
-        <div
+        {onePage ? <RoomQuickActions group={group} onComputer={() => openTab("computer")} onClose={close} /> : <div
           data-panel-tabs
           className="sticky top-0 z-[1] -mx-4 flex justify-center bg-app px-4 pb-2.5 pt-1 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-app after:to-transparent"
         >
@@ -221,9 +232,14 @@ export function RoomPanel({ group, overlay = false, initialTab = "details" }: { 
             tabs={panelTabs().map((id) => ({ value: id, label: t(TAB_LABEL[id]) }))}
             slide={phone ? (reduced ? null : feel.soft) : undefined}
           />
-        </div>
+        </div>}
       </div>
-      {phone ? (
+      {onePage ? (
+        <div className="flex flex-col gap-6">
+          <RoomDetailsTab {...rowProps} />
+          <RoomAdvancedTab {...rowProps} />
+        </div>
+      ) : phone ? (
         <AnimatePresence initial={false} mode="popLayout" custom={tabMove.current}>
           <MotionDiv
             key={tab}
@@ -291,7 +307,7 @@ export function RoomPanel({ group, overlay = false, initialTab = "details" }: { 
       >
         <span id="room-panel-title" className="sr-only">{group.name}</span>
         <PanelResizeEdge />
-        <div {...dragProps} data-panel-bar className="relative ms-2 flex h-[60px] shrink-0 items-center gap-2 p-3 ps-1">
+        {onePage ? <AndroidPageBar onBack={close} /> : <div {...dragProps} data-panel-bar className="relative ms-2 flex h-[60px] shrink-0 items-center gap-2 p-3 ps-1">
           {phone || page === null ? (
             <span className="ms-auto" />
           ) : (
@@ -315,12 +331,17 @@ export function RoomPanel({ group, overlay = false, initialTab = "details" }: { 
           <button type="button" onClick={close} aria-label={t("botPanel.closePanel")} title={t("botPanel.closePanel")} className={roundButtonCls}>
             <Icon name="close" size={16} />
           </button>
-        </div>
+        </div>}
 
         <div className="relative min-h-0 flex-1 overflow-hidden">
           {phone ? (
             <>
               <div ref={setBody} className={viewCls}>{tabsView}</div>
+              {onePage && (
+                <PanelComputerPage open={tab === "computer"} onClose={() => openTab("details")}>
+                  <TabBoundary name={group.name}><RoomComputerTab members={members} /></TabBoundary>
+                </PanelComputerPage>
+              )}
               {shownRoomPage && (
                 <SheetPush
                   open={page !== null}

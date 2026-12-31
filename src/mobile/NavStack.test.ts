@@ -2,6 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { closesOnBack } from "./back-layers";
 import { NavStack, useNavLeaving } from "./NavStack";
 import { PlatformContext, type BackGestureEvent, type MobilePlatform } from "./platform";
 
@@ -13,7 +14,7 @@ let root: Root;
 let host: HTMLDivElement;
 let log: string[];
 let frames: FrameRequestCallback[] | null;
-let slides: Array<{ el: Element; to: string; animation: { onfinish: (() => void) | null } }>;
+let slides: Array<{ el: Element; to: string; animation: { onfinish: (() => void) | null; currentTime: number } }>;
 
 function render(open: boolean | string, entrance?: "instant") {
   const key = open === true ? "chat" : open || null;
@@ -55,7 +56,7 @@ beforeEach(() => {
   slides = [];
   vi.stubGlobal("requestAnimationFrame", (fn: FrameRequestCallback) => { if (frames) frames.push(fn); else fn(performance.now() + 1000); return 1; });
   vi.spyOn(HTMLElement.prototype, "animate").mockImplementation(function (this: Element, keyframes) {
-    const animation = { commitStyles() {}, cancel() {}, onfinish: null, currentTime: 0 };
+    const animation = { commitStyles() {}, cancel() {}, pause() {}, onfinish: null, currentTime: 0 };
     const list = keyframes as Keyframe[];
     slides.push({ el: this, to: String(list.at(-1)?.transform ?? list.at(-1)?.opacity), animation });
     return animation as unknown as Animation;
@@ -274,29 +275,89 @@ describe("going back", () => {
   });
 });
 
+describe("a tapped page on Android", () => {
+  const drawn = () => (HTMLElement.prototype.animate as unknown as { mock: { calls: Array<[Keyframe[]]>; contexts: Element[] } }).mock;
+  const pageFrames = () => drawn().calls.filter((_, i) => drawn().contexts[i]!.classList.contains("mobile-page")).slice(-2).map(([frames]) => frames);
+  const landTap = () => act(() => slides.filter((slide) => slide.el.classList.contains("mobile-page")).at(-2)!.animation.onfinish?.());
+  beforeEach(() => { document.documentElement.dataset.mobileApp = "android"; });
+  afterEach(() => { delete document.documentElement.dataset.mobileApp; });
+
+  it("opens with a short move and a fade, and closes the same way back", async () => {
+    render(true);
+    await act(async () => {});
+    expect(pageFrames()).toEqual([
+      [{ transform: "translateX(96px)" }, { transform: "translateX(0px)" }],
+      [{ opacity: 0 }, { opacity: 1 }],
+    ]);
+    landTap();
+    expect(log).toEqual(["in"]);
+    render(false);
+    expect(pageFrames()).toEqual([
+      [{ transform: "translateX(0px)" }, { transform: "translateX(96px)" }],
+      [{ opacity: 1 }, { opacity: 0 }],
+    ]);
+    landTap();
+    expect(log).toEqual(["in", "leave", "out"]);
+    expect(shown()).toBeNull();
+  });
+
+  it("carries on from where it is drawn when the chat is opened again as it leaves", async () => {
+    render(true);
+    await act(async () => {});
+    landTap();
+    render(false);
+    const page = host.querySelector<HTMLElement>(".mobile-page")!;
+    vi.stubGlobal("DOMMatrixReadOnly", class { m41 = 40; });
+    vi.stubGlobal("getComputedStyle", () => ({ transform: "", opacity: "0.5" }));
+    render(true);
+    expect(pageFrames()).toEqual([
+      [{ transform: "translateX(40px)" }, { transform: "translateX(0px)" }],
+      [{ opacity: 0.5 }, { opacity: 1 }],
+    ]);
+    landTap();
+    expect(shown()).toBe("chat");
+    expect(page.isConnected).toBe(true);
+  });
+});
+
 describe("Android's back gesture", () => {
-  it("moves the page with its progress and lands it back on the list on the push's spring when it commits", async () => {
+  const start = () => act(() => { backGesture!({ phase: "start", progress: 0, edge: "left" }); });
+
+  it("shrinks the page under the finger over the list, and goes back when it commits", async () => {
     await opened();
     let taken = false;
     act(() => { taken = backGesture!({ phase: "start", progress: 0 }); });
     expect(taken).toBe(true);
     expect(log).toEqual(["leave"]);
+    expect(pageSlide().to).toContain("scale(0.9)");
     act(() => { backGesture!({ phase: "progress", progress: 0.4 }); });
+    expect(pageSlide().animation.currentTime).toBe(400);
     act(() => { taken = backGesture!({ phase: "commit" }); });
     expect(taken).toBe(true);
-    expect(log.at(-1)).toBe(`slide ${innerWidth}`);
+    expect(pageSlide().to).toBe("translateX(96px) scale(0.9)");
     land();
     expect(log.slice(-2)).toEqual(["out", "back"]);
   });
 
   it("returns the page when the gesture is cancelled, and leaves a back button's commit to the app", async () => {
     await opened();
-    act(() => { backGesture!({ phase: "start", progress: 0.1 }); });
+    start();
     act(() => { backGesture!({ phase: "cancel" }); });
-    expect(log.at(-1)).toBe("slide 0");
+    expect(pageSlide().to).toBe("translateX(0px) scale(1)");
     land();
+    expect(shown()).toBe("chat");
     let taken = true;
     act(() => { taken = backGesture!({ phase: "commit" }); });
     expect(taken).toBe(false);
+  });
+
+  it("leaves the chat alone while a page is open over it", async () => {
+    await opened();
+    const close = closesOnBack(() => {});
+    let taken = true;
+    act(() => { taken = backGesture!({ phase: "start", progress: 0 }); });
+    close();
+    expect(taken).toBe(false);
+    expect(log).toEqual([]);
   });
 });

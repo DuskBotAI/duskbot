@@ -507,7 +507,7 @@ interface InsetsPlugin {
   setBars(options: { status: "dark" | "light"; ground: string; camera?: boolean }): Promise<void>;
   setBackGesture(options: { on: boolean }): Promise<void>;
   addListener(event: "keyboard", listener: (event: { height: number; settled: boolean; duration?: number; at?: number }) => void): Promise<PluginListenerHandle>;
-  addListener(event: "back", listener: (event: { phase: "start" | "progress" | "cancel" | "commit"; progress?: number }) => void): Promise<PluginListenerHandle>;
+  addListener(event: "back", listener: (event: { phase: "start" | "progress" | "cancel" | "commit"; progress?: number; edge?: "left" | "right" }) => void): Promise<PluginListenerHandle>;
 }
 const DuskInsets = registerPlugin<InsetsPlugin>("DuskInsets");
 /** android only (android/.../SseStreamPlugin.java): native HttpURLConnection streaming for cross-origin
@@ -1101,8 +1101,8 @@ export async function nativePlatform(): Promise<MobilePlatform> {
     void App.toggleBackButtonHandler({ enabled: on }).catch(() => {});
   };
   if (insetsOn) {
-    void DuskInsets.addListener("back", ({ phase, progress }) => {
-      const event: BackGestureEvent = phase === "start" || phase === "progress" ? { phase, progress: progress ?? 0 } : { phase };
+    void DuskInsets.addListener("back", ({ phase, progress, edge }) => {
+      const event: BackGestureEvent = phase === "start" || phase === "progress" ? { phase, progress: progress ?? 0, edge } : { phase };
       const taken = gestures.reduce((any, listener) => listener(event) || any, false);
       if (phase === "commit" && !taken && !handleBack(backs)) void App.minimizeApp().catch(() => {});
     }).catch(() => {});

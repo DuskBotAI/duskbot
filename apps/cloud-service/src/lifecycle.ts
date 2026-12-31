@@ -262,7 +262,7 @@ export function createLifecycle(deps: LifecycleDeps) {
       return true;
     } });
   const pools = createPoolGuard({ provider, now, save: c => deps.save(c), log: (c, action, reason, detail) => log(c, action, "reconciler", reason, detail),
-    on: deps.miningGuard !== false, trial: c => deps.freeTrial?.(c) === true, names: deps.poolNames ?? createPoolNames(undefined, now), watch: deps.miningWatch, clouds: deps.clouds, use: trialUse,
+    on: deps.miningGuard !== false, trial: c => c.suspended === null && deps.freeTrial?.(c) === true, names: deps.poolNames ?? createPoolNames(undefined, now), watch: deps.miningWatch, clouds: deps.clouds, use: trialUse,
     mining: (c, since) => blockedForLock(c, { reason: "abuse_pool_tries", since }),
     alert: (c, since, found, blocked, count) => deps.alert?.(found === "brake"
       ? outageEntry(true, now(), c.id, `mining-brake-${dayOf(now())}`, "mining programs are no longer ended on paid clouds", `the watch found miners at ${count} paying customers at once, which is more likely our mistake. It ends nothing on paid clouds for now and only reports; trials go on as before. Look at the clouds with a mining note in admin. DUSK_MINING_WATCH=off takes the watch away.`)
@@ -903,41 +903,77 @@ export function createLifecycle(deps: LifecycleDeps) {
       catch (error) { if (!(error instanceof ProviderLockedError)) throw error; }
     }
     if (!c.suspensionApplied) { c.suspensionApplied = true; log(c, "block_applied", "reconciler", s?.state ?? "no_machine"); }
-    if (s?.state === "stopped") await archiveBlocked(c, s.stoppedAt);
-    if (c.suspended === null) return;
+    if (!s && b.archive?.deleteAskedAt && b.archive.serverId === serverId) machineGone(c);
+    if (s?.state === "stopped") archiveBlocked(c);
     c.nextAttemptAt = now() + BLOCKED_LOOK_MS; deps.save(c);
+  }
+
+  let closed = false;
+  /** the blocked cloud whose home is being saved now */
+  let saving: string | null = null;
+
+  /** a blocked cloud's machine may go only while nobody pays for it, and once the block has stood for BLOCKED_SAVE_MS */
+  function machineUnwanted(c: StoredCloud): boolean {
+    const b = state(c), plan = deps.entitlement(c);
+    if (c.suspended === null || c.suspended === "Account deleted" || b.hold || b.deletion || c.serverId === null || c.setupStep !== null) return false;
+    return plan.known !== false && (!plan.active || deps.freeTrial?.(c) === true) && now() - (b.blockedAt ?? 0) >= BLOCKED_SAVE_MS;
   }
 
   /** a blocked cloud nobody pays for: InstaBox bills a stopped machine's whole disk for as long as it exists, and snapshots
    *  are free. its home is saved without resuming the machine, so nothing it ran starts again, and the machine is deleted;
-   *  lifting the block boots a machine from the snapshot. one at a time, so a hundred of them hold up no customer's wake */
-  async function archiveBlocked(c: StoredCloud, stoppedAt: number | null): Promise<void> {
-    const b = state(c), serverId = c.serverId!, last = b.blockedSave;
-    if (b.hold || c.setupStep !== null || c.suspended === "Account deleted" || deps.entitlement(c).active && deps.freeTrial?.(c) !== true) return;
-    if (savingBlocked || now() - (last?.triedAt ?? stoppedAt ?? 0) < BLOCKED_SAVE_MS) return;
-    savingBlocked = true;
-    // a name of its own for every block: a snapshot from an earlier one is older than the home
-    const save = b.blockedSave = { ...last, name: last?.name ?? `${snapshotName(serverId)}-${now().toString(36)}`, triedAt: now() };
-    deps.save(c);
-    try {
-      if (b.archive?.serverId !== serverId) {
-        const snap = await provider.archive(serverId, save.name, { cold: true });
-        if (c.suspended === null) { if (snap) await provider.deleteSnapshot(snap.id).catch(() => {}); return; }
-        if (!snap) return;
-        b.archive = { snapshotId: snap.id, at: now(), serverId, from: serverId }; spendMark(c, false);
-        log(c, "archived", "reconciler", "blocked", { snapshot: snap.id }); deps.save(c);
-      }
-      const answer = await provider.requestDelete(serverId);
-      log(c, "archive_machine_deleted", "reconciler", "blocked", { operation: answer.operationId });
-      b.archive!.serverId = null; delete b.blockedSave; if (deps.spend) spendNote(c, { e: "disk", rate: 0 });
-      c.serverId = null; c.origin = null; b.upstream = null; deps.save(c);
-    } catch (error) {
+   *  lifting the block boots a machine from the snapshot. a save takes minutes, so it runs beside the passes, where no
+   *  customer's wake waits for it, and one at a time */
+  function archiveBlocked(c: StoredCloud): void {
+    const b = state(c), last = b.blockedSave?.lifted ? undefined : b.blockedSave;
+    if (saving !== null || now() - (last?.triedAt ?? 0) < BLOCKED_SAVE_MS || !machineUnwanted(c)) return;
+    const save = b.blockedSave = last ?? { name: null, triedAt: 0 };
+    save.triedAt = now(); saving = c.id;
+    void saveBlocked(c, save).catch(error => {
+      if (closed) return;
       const problem = error instanceof ProviderError ? error.code : "retry";
       if (save.problem !== problem) log(c, "archive_failed", "reconciler", problem);
       save.problem = problem;
-    } finally { savingBlocked = false; }
+      if (problem === "snapshot_failed") save.name = null;
+      deps.save(c);
+    }).finally(() => { saving = null; });
   }
-  let savingBlocked = false;
+  async function saveBlocked(c: StoredCloud, save: NonNullable<HomeLifecycleState["blockedSave"]>): Promise<void> {
+    const b = state(c), serverId = c.serverId!;
+    if (b.archive?.serverId !== serverId) {
+      // a name of its own for every block: a snapshot from an earlier one is older than the home
+      save.name ??= `${snapshotName(serverId)}-${now().toString(36)}`; deps.save(c);
+      const snap = await provider.archive(serverId, save.name, { cold: true });
+      if (!snap || closed) return;
+      b.archive = { snapshotId: snap.id, at: now(), serverId, from: serverId }; save.name = null; spendMark(c, false);
+      log(c, "archived", "reconciler", "blocked", { snapshot: snap.id }); deps.save(c);
+    }
+    // minutes have passed: a plan paid for, a hold or a lifted block since then keeps the machine
+    if (rereadStored(c) && machineUnwanted(c)) await deleteSaved(c, "blocked");
+  }
+
+  /** a saved home's machine deleted. recorded before the call, so a lost answer is never read as a machine that is still
+   *  there and whose snapshot may go */
+  async function deleteSaved(c: StoredCloud, reason: "blocked" | "plan_ended"): Promise<void> {
+    const saved = state(c).archive!, serverId = saved.serverId!;
+    saved.deleteAskedAt = now(); deps.save(c);
+    const answer = await provider.requestDelete(serverId);
+    if (closed) return;
+    log(c, "archive_machine_deleted", "reconciler", reason, { operation: answer.operationId });
+    machineGone(c);
+  }
+  /** its machine is off the record: the snapshot is the home until a machine boots from it */
+  function machineGone(c: StoredCloud) {
+    const b = state(c);
+    b.archive!.serverId = null; delete b.archive!.deleteAskedAt; delete b.blockedSave; if (deps.spend) spendNote(c, { e: "disk", rate: 0 });
+    c.serverId = null; c.origin = null; b.upstream = null; deps.save(c);
+  }
+  /** what a save its block's end broke off may have left at the provider, looked for once no save of it can still land */
+  async function dropLiftedSave(c: StoredCloud) {
+    const b = state(c), save = b.blockedSave;
+    if (!save || save.name !== null && now() - save.triedAt < BLOCKED_SAVE_MS) return;
+    try { if (save.name !== null) await provider.deleteSnapshotNamed(save.name); delete b.blockedSave; } catch { save.triedAt = now(); }
+    deps.save(c);
+  }
 
   /** the stored record wins where it is more careful: a hold, a suspension or an owner's cancel this process has not seen */
   function rereadStored(c: StoredCloud): boolean {
@@ -1020,6 +1056,8 @@ export function createLifecycle(deps: LifecycleDeps) {
       old.deletion = { operationId: answer.operationId, at: now() };
       log(c, "delete_requested", "reconciler", "retired_with_cloud", { operation: answer.operationId });
     }
+    if (b.blockedSave?.name) await provider.deleteSnapshotNamed(b.blockedSave.name);
+    delete b.blockedSave;
     if (operator && b.archive) b.archive.serverId = null;
     if (c.workspaceId) deps.removeWorkspace(c.workspaceId);
     c.destroyedOrigin = c.origin ?? c.destroyedOrigin;
@@ -1098,10 +1136,8 @@ export function createLifecycle(deps: LifecycleDeps) {
       b.archive = { snapshotId: snap.id, at: now(), serverId, from: serverId }; spendMark(c, false);
       log(c, "archived", "reconciler", "plan_ended", { snapshot: snap.id }); deps.save(c);
     }
-    const answer = await provider.requestDelete(serverId);
-    log(c, "archive_machine_deleted", "reconciler", "plan_ended", { operation: answer.operationId });
-    b.archive!.serverId = null; if (deps.spend) spendNote(c, { e: "disk", rate: 0 });
-    c.serverId = null; c.origin = null; b.upstream = null; c.status = "stopped"; deps.save(c);
+    c.status = "stopped";
+    await deleteSaved(c, "plan_ended");
   }
 
   /** a new plan for an archived home: a machine booted from its snapshot, with no setup and no restore */
@@ -1150,6 +1186,8 @@ export function createLifecycle(deps: LifecycleDeps) {
 
   /** one step; a step that ran through ends a streak of provider limits */
   async function reconcile(c: StoredCloud): Promise<void> {
+    // the provider refuses other changes to a machine while it saves it
+    if (saving === c.id) { c.nextAttemptAt = now() + WAKE_LOOK_MS; return; }
     await reconcileStep(c);
     const b = state(c);
     if (b.limitStreak || b.setupRetries) { b.limitStreak = 0; b.setupRetries = 0; deps.save(c); }
@@ -1169,6 +1207,12 @@ export function createLifecycle(deps: LifecycleDeps) {
     const verdict = verdictFor(c, entitlement);
     if (verdict.delete || b.deletion) return deleteStep(c, verdict.delete ? verdict : { delete: true, reason: (b.deletion?.reason ?? "retention_over") as "retention_over", earliestAt: now() });
     if (c.suspended !== null) return blockedStep(c);
+    if (c.serverId && b.archive?.deleteAskedAt && b.archive.serverId === c.serverId) {
+      // a deletion nobody answered: the home goes on from its snapshot, and the machine, if it is still there, is an old one
+      b.retired.push({ serverId: c.serverId, at: now(), deletion: null });
+      log(c, "archive_machine_retired", "reconciler", "delete_unanswered"); machineGone(c);
+    }
+    await dropLiftedSave(c);
     if (c.status === "provisioning") return provisionStep(c, entitlement.active);
     if (c.setupStep !== null && entitlement.active && b.setupHeld && c.wantPower !== "on") return;
     if (c.setupStep !== null && entitlement.active) return c.status === "error" ? setupErrored(c) : resumeSetup(c);
@@ -1178,8 +1222,13 @@ export function createLifecycle(deps: LifecycleDeps) {
       if (!entitlement.active) { if (c.status !== "stopped") { c.status = "stopped"; deps.save(c); } await planEnded(c, entitlement, verdict, false); await retiredStep(c); }
       return;
     }
-    const s = await provider.machine(c.serverId);
-    if (!s) { if (await confirmLost(c)) { spendMark(c, false); return recover(c, "missing"); } return; }
+    const s = await provider.machine(c.serverId), saved = b.archive?.serverId === c.serverId ? b.archive : null;
+    if (!s) { if (await confirmLost(c)) { spendMark(c, false); return saved ? machineGone(c) : recover(c, "missing"); } return; }
+    if (saved) {
+      // it goes on from its machine: a later save must not find this older copy
+      await provider.deleteSnapshot(saved.snapshotId);
+      log(c, "snapshot_deleted", "reconciler", "machine_kept", { snapshot: saved.snapshotId }); b.archive = null; deps.save(c);
+    }
     spendMark(c, s.state !== "stopped");
     if (b.missingSince) { log(c, "missing_cleared", "reconciler", "answered"); b.missingSince = null; b.missingChecks = 0; deps.save(c); }
     // a machine that paused itself (our lease lapsed): its data may have changed up to then
@@ -1361,7 +1410,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     if (deps.disk?.due(c)) await deps.disk.check(c, "periodic");
     if (await deps.updates?.step(c, { origin: c.origin!, upstream: homeOrigin(c), secret: secret(c), busy: power?.busy ?? null, nextDueAt: power ? power.nextDueAt : b.nextDueAt })) { b.homeWork = noteWork(b.homeWork, ["maintenance"], now()); deps.save(c); return; }
     if (!power) { deps.save(c); return; }
-    if (deps.freeTrial?.(c)) b.homeWork = noteWork(b.homeWork, power.busy, now());
+    if (c.suspended === null && deps.freeTrial?.(c)) b.homeWork = noteWork(b.homeWork, power.busy, now());
     const m = memory(c);
     tallyDay(c, power);
     // holds the home stopped counting as stuck (a hung transfer, a computer or call past its cap): one alert per incident
@@ -1571,7 +1620,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     /** apply a pending plan change now instead of at the next idle sleep */
     resizeNow(c: StoredCloud) { state(c).resizeAskedAt = now(); c.nextAttemptAt = 0; deps.save(c); },
     /** no mining look starts or stores anything after this */
-    close() { pools.close(); },
+    close() { closed = true; pools.close(); },
     resizing(c: StoredCloud) { return c.desiredSpec.vcpu !== c.spec.vcpu || c.desiredSpec.ramGb !== c.spec.ramGb || c.desiredSpec.diskGb !== c.spec.diskGb || state(c).wakeStartedAt !== null; },
     /** when a failed step runs again; null: the clouds service's own backoff */
     /** a provider limit (429) is no failure: backed off 30 s doubling to 5 minutes (or as long as it asks), never counted */
@@ -1627,7 +1676,7 @@ export function createLifecycle(deps: LifecycleDeps) {
     },
     blocked(c: StoredCloud, reason: string) {
       const b = state(c);
-      b.wakeStartedAt = null; b.pausedSeenAt = null; b.sleepNoticeAt = null; b.wakeBy = null;
+      b.wakeStartedAt = null; b.pausedSeenAt = null; b.sleepNoticeAt = null; b.wakeBy = null; b.blockedAt = now();
       log(c, "blocked", "operator", reason, { step: c.setupStep }); deps.save(c);
       // asked at once, beside any step still running (a backup's can take hours); blockedStep makes sure of it
       void blockedMachine(c).then(id => id ? provider.power(id, "off") : undefined)
@@ -1640,9 +1689,8 @@ export function createLifecycle(deps: LifecycleDeps) {
       b.nextDueAt = null; b.upcoming = null;
       b.setupHeld = c.setupStep !== null;
       if (b.providerLock) b.providerLock.retry = true;
-      // saved, but its machine is still there: it goes on from the machine, and a later save must not find this older one
-      delete b.blockedSave;
-      if (b.archive && b.archive.serverId !== null && b.archive.serverId === c.serverId) { const old = b.archive.snapshotId; b.archive = null; void provider.deleteSnapshot(old).catch(() => {}); }
+      delete b.blockedAt;
+      if (b.blockedSave?.name) b.blockedSave.lifted = true; else delete b.blockedSave;
       log(c, "unblocked", "operator", "admin_panel"); deps.save(c);
     },
     providerLocked,

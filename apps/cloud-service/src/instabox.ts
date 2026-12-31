@@ -576,6 +576,10 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
       if (!SNAPSHOT_ID.test(snapshotId)) throw new Error("Invalid InstaBox snapshot id.");
       await call("DELETE", `/v1/snapshots/${snapshotId}`, { headers: { "x-confirm-delete": snapshotId }, idempotent: `dusk-snap-delete-${snapshotId}`, missingOk: true });
     },
+    async deleteSnapshotNamed(name) {
+      const snap = await snapshotNamed(name);
+      if (snap) await provider.deleteSnapshot(snap.id);
+    },
     // the clouds service never reaches this: managed machines are deleted only by the gated reconciler, through requestDelete
     async destroy() { throw new Error("InstaBox machines are deleted only by the retention reconciler."); },
   };

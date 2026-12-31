@@ -379,6 +379,20 @@ it("an operator's reopen runs an ended plan's home for its days with no plan, th
   expect(f.service.reopen!(c.id, f.now() + DAY_MS, f.now() + 31 * DAY_MS)).toBe(false);
 });
 
+it("an ended plan's home whose machine's deletion got no answer comes back from its snapshot with a new plan", async () => {
+  const f = await homeFixture();
+  const { c, sub } = await f.paid();
+  const serverId = c.serverId!, data = new Map(f.api.machines.get(serverId)!.volume), requestDelete = f.provider.requestDelete.bind(f.provider);
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.spyOn(f.provider, "requestDelete").mockImplementationOnce(async id => { await requestDelete(id); throw new Error("no answer"); });
+  Object.assign(sub, { status: "ended", currentPeriodEnd: f.now() });
+  await f.settle(c, () => !f.api.machines.has(serverId), 20, 60_000);
+  Object.assign(sub, { status: "active", currentPeriodEnd: f.now() + 30 * DAY_MS });
+  await f.settle(c, x => x.status === "running" && x.serverId !== serverId, 40, 5_000);
+  expect(new Map(f.api.machines.get(c.serverId!)!.volume)).toEqual(data);
+  vi.restoreAllMocks();
+});
+
 it("a home brought back from its archive skips the setup package, which its newer omb-home refuses as older", async () => {
   const f = await homeFixture();
   const { c, sub } = await f.paid();

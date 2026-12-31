@@ -67,6 +67,8 @@ export interface MachineProvider extends CloudProvider {
   archive(serverId: string, name: string, options?: { cold?: boolean }): Promise<{ id: string } | null>;
   /** a snapshot deleted; one already gone is no error */
   deleteSnapshot(snapshotId: string): Promise<void>;
+  /** the snapshot of that name deleted, if there is one */
+  deleteSnapshotNamed(name: string): Promise<void>;
 }
 
 export class ProviderError extends Error {

@@ -444,11 +444,13 @@ export function createOps(options: OpsOptions) {
     out.push({ id: "workers-quota", label: "workers over the included quota", threshold: "projected > 10m requests or 30m cpu ms this month", forMs: 0,
       breach: w ? (w.requests.projected ?? 0) > WORKERS_PLAN.includedRequests || (w.cpuMs.projected ?? 0) > WORKERS_PLAN.includedCpuMs : null,
       value: w ? `${millions(w.requests.used)} requests (${millions(w.requests.projected ?? 0)} at this pace), ${millions(w.cpuMs.used)} cpu ms` : null });
-    // yesterday counts too: midnight neither clears it nor sends it again
-    const box = spend.instabox, yesterdayCents = box?.days.find(d => d.day === new Date(snap.time - DAY).toISOString().slice(0, 10))?.costCents ?? 0;
+    // yesterday counts too: midnight neither clears it nor sends it again. these rows are this month's, so on its first day
+    // yesterday's cost is not known and nothing is called normal yet
+    const box = spend.instabox, yesterday = dayKey(snap.time - DAY), yesterdayCents = yesterday < dayKey(snap.start) ? null : box?.days.find(d => d.day === yesterday)?.costCents ?? 0;
+    const costly = box ? Math.max(box.totals.todayCents, yesterdayCents ?? 0) > THRESHOLDS.instaboxDayCents : null;
     out.push({ id: "instabox-day", label: "instabox cost", threshold: `> $${THRESHOLDS.instaboxDayCents / 100} in a day`, forMs: 0,
-      breach: box ? Math.max(box.totals.todayCents, yesterdayCents) > THRESHOLDS.instaboxDayCents : null,
-      value: box ? `$${(box.totals.todayCents / 100).toFixed(2)} today, $${(yesterdayCents / 100).toFixed(2)} yesterday` : null });
+      breach: costly === false && yesterdayCents === null ? null : costly,
+      value: box ? `$${(box.totals.todayCents / 100).toFixed(2)} today${yesterdayCents === null ? "" : `, $${(yesterdayCents / 100).toFixed(2)} yesterday`}` : null });
     out.push({ id: "r2-storage", label: "r2 storage", threshold: "> 8 gb", forMs: 0, breach: spend.r2 ? spend.r2.total.used > THRESHOLDS.r2Bytes : null, value: spend.r2 ? gb(spend.r2.total.used) : null });
     const host = snap.latest.get("host"), hostData = host?.data as HostData | null | undefined;
     out.push({ id: "contabo-disk", label: "contabo disk", threshold: `> ${THRESHOLDS.diskPct}%`, forMs: 0, breach: hostData?.disk != null ? hostData.disk > THRESHOLDS.diskPct : null, held: hostData?.disk != null ? hostData.disk > THRESHOLDS.diskPct - THRESHOLDS.clearPct : null, value: hostData ? pct(hostData.disk) : null });

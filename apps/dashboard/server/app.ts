@@ -44,7 +44,7 @@ import { APP_EVENTS_PATH, APP_NOTES_PATH, TRACK_PATH, handleAppNotes } from "./a
 import { memorySink, type AnalyticsSink } from "./analytics/sink.ts";
 import { isDevBuild, isTestInstall } from "./admin/test-accounts.ts";
 import { createUsage, memoryUsageStore, notesOnly, type UsageStore } from "./analytics/usage.ts";
-import { createInfraCollector, memoryInfraStore, type InfraStore } from "./admin/infra.ts";
+import { createInfraCollector, memoryInfraStore, workspaceCostReader, type InfraStore } from "./admin/infra.ts";
 import { opsFixture } from "./admin/ops/fixture.ts";
 import type { WarmStore } from "./admin/web-warm.ts";
 import { CANARY_IDS, cloudFleetOf, serverFleet, type FleetAnswer } from "./admin/ops/fleet.ts";
@@ -476,8 +476,9 @@ export function createDashboardApp(options: DashboardAppOptions) {
   const infraStore = options.analytics?.infra ?? memoryInfraStore();
   const infra = createInfraCollector({ store: infraStore, clouds: () => billing.clouds.all?.() ?? [], usage: managedUsage ? (c, from) => managedUsage(c, from) : null, now });
   infra.start();
+  const workspaceCost = billing.clouds.managed?.workspaceCost ? () => billing.clouds.managed!.workspaceCost!() : undefined;
   const bugReportStore = options.bugReports?.store ?? memoryBugReportStore();
-  const admin = createAdmin({ emails: adminEmails, growthEmails, auth, billing, workspaces: () => state.workspaces, analytics, usage, bugReports: bugReportStore, infra: { store: infraStore, workspaceCost: billing.clouds.managed?.workspaceCost ? () => billing.clouds.managed!.workspaceCost!() : undefined },
+  const admin = createAdmin({ emails: adminEmails, growthEmails, auth, billing, workspaces: () => state.workspaces, analytics, usage, bugReports: bugReportStore, infra: { store: infraStore, workspaceCost },
     ops: { answer: () => ops.answer(), collect: () => ops.collect(), accounts: (relays, query) => ops.accounts(relays, query) }, atRisk: () => healthWatch.atRisk(), ...(artifactsLink ? { artifacts: () => artifactsLink.moderationHealth() } : {}), wakeStats: () => slackEdge?.edge.wakeStats() ?? {},
     waitlist: options.analytics?.waitlist ?? null, live: options.admin?.live ?? null, now, fetch: options.fetch, env: options.admin?.env, errors: errorsSeen, readBody, bodyObject, json, relayFixture: options.admin?.opsFixture, readCacheMs: options.admin?.readCacheMs ?? 0, warm: options.admin?.warm ?? null,
     service: { version: options.version ?? null, startedAt, environment: options.admin?.environment ?? (dev ? "development" : "production"), dataDir: options.dataDir,
@@ -491,7 +492,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
       clouds: cloudDigest(billing.clouds.all?.() ?? [], from, to, id => isTestAccount(emailOf(id))) }),
     churnCents: churnThreshold((options.admin?.env ?? process.env).DUSK_ALERT_CHURN_CENTS) });
   const adminEnv = options.admin?.env ?? process.env;
-  const ops = createOps({ store: options.analytics?.ops ?? memoryOpsStore(), env: adminEnv, now, fetch: options.fetch, db: options.analytics?.db ?? null, infra: infraStore,
+  const ops = createOps({ store: options.analytics?.ops ?? memoryOpsStore(), env: adminEnv, now, fetch: options.fetch, db: options.analytics?.db ?? null, infra: infraStore, workspaceCost: workspaceCostReader(workspaceCost ?? null),
     clouds: () => billing.clouds.all?.() ?? [],
     egress: c => { const state = c.managed ? billing.clouds.view(c).egress?.state : undefined; return state === "slowed" || state === "paused" ? state : null; },
     emails: () => new Map(auth.directory().accounts.map(account => [account.id, account.email])), customers: () => admin.customers(),

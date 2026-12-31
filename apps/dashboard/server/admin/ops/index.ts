@@ -4,7 +4,8 @@ import type { OpsAccountsAnswer, OpsAccountsRange, OpsAnswer, OpsSuspect, OpsBox
 import type { StoredCloud } from "../../clouds/types.ts";
 import type { LedgerEntry } from "../../billing/ledger.ts";
 import type { ErrorCounter } from "../health.ts";
-import { DODO_FEE, type InfraStore, type MarginCustomer } from "../infra.ts";
+import { DODO_FEE, workspaceBill, type InfraStore, type MarginCustomer } from "../infra.ts";
+import type { WorkspaceCost } from "../../../../cloud-service/src/provider.ts";
 import {
   collectBrevo, collectCerts, collectCloudflare, collectComposio, collectHost, collectMongo, collectProbes, collectRelay, CollectorError, dayKey, monthStart, parseReport, probeTargets,
   type BrevoData, type CertData, type CloudflareData, type ComposioData, type HostData, type MongoData, type ProbeResult, type RelayData, type ReportData,
@@ -41,6 +42,8 @@ export const THRESHOLDS = {
   resendDayPct: 80,
   /** instabox in one day; a usual day in december 2026 was 4 to 8 dollars */
   instaboxDayCents: 1_200,
+  /** instabox's bill on course past what the plan covers by this much: a slow leak that no single day shows */
+  instaboxOverCents: 2_500,
 } as const;
 
 type Level = OpsLevel;
@@ -61,6 +64,8 @@ export interface OpsOptions {
   fetch?: typeof fetch;
   db: Db | null;
   infra: InfraStore;
+  /** the machine provider's own bill so far this period (infra.ts workspaceCostReader) */
+  workspaceCost?: (time: number) => Promise<WorkspaceCost | null>;
   clouds: () => readonly StoredCloud[];
   egress: (cloud: StoredCloud) => "slowed" | "paused" | null;
   emails: () => Map<string, string>;
@@ -229,13 +234,13 @@ export function createOps(options: OpsOptions) {
 
   async function snapshot() {
     const time = now(), start = monthStart(time), today = dayKey(time), from = dayKey(start);
-    const [latestList, infraRows, relayRows, toolRows, registrationRows, limitedRows, signupRows, ruleStates, mail] = await Promise.all([
+    const [latestList, infraRows, relayRows, toolRows, registrationRows, limitedRows, signupRows, ruleStates, mail, workspace] = await Promise.all([
       store.latest(), options.infra.range(from, today), store.daily("relay", from, today), store.daily("tool_calls", dayKey(time - 6 * DAY), today),
       store.daily("registrations", today, today), store.daily("limited", today, today), store.daily("signups", today, today), store.rules(),
-      options.mailUsage ? options.mailUsage().catch(() => null) : null,
+      options.mailUsage ? options.mailUsage().catch(() => null) : null, options.workspaceCost ? Promise.race([options.workspaceCost(time), new Promise<null>(resolve => { setTimeout(() => resolve(null), 3_000).unref(); })]) : null,
     ]);
     const latest = new Map(latestList.map(entry => [entry.source, entry]));
-    return { time, start, today, latest, infraRows, relayRows, toolRows, registrationRows, limitedRows, signupRows, ruleStates, mail };
+    return { time, start, today, latest, infraRows, relayRows, toolRows, registrationRows, limitedRows, signupRows, ruleStates, mail, workspace };
   }
   type Snapshot = Awaited<ReturnType<typeof snapshot>>;
   const dataOf = <T>(snap: Snapshot, source: string): T | null => (snap.latest.get(source)?.data as T | undefined) ?? null;
@@ -451,6 +456,11 @@ export function createOps(options: OpsOptions) {
     out.push({ id: "instabox-day", label: "instabox cost", threshold: `> $${THRESHOLDS.instaboxDayCents / 100} in a day`, forMs: 0,
       breach: costly === false && yesterdayCents === null ? null : costly,
       value: box ? `$${(box.totals.todayCents / 100).toFixed(2)} today${yesterdayCents === null ? "" : `, $${(yesterdayCents / 100).toFixed(2)} yesterday`}` : null });
+    // a pace read off a period's first days is a guess
+    const bill = snap.workspace && snap.workspace.ratedUntil - snap.workspace.periodStart >= 3 * DAY ? workspaceBill(snap.workspace, 0) : null, usd = (cents: number) => `$${Math.round(cents / 100)}`;
+    out.push({ id: "instabox-bill", label: "instabox bill", threshold: `on course for ${usd(THRESHOLDS.instaboxOverCents)} more than the plan covers`, forMs: 0,
+      breach: bill ? bill.projectedCents > bill.allowanceCents + THRESHOLDS.instaboxOverCents : null,
+      value: bill ? `${usd(bill.costCents)} so far, ${usd(bill.projectedCents)} at this pace, the plan covers ${usd(bill.allowanceCents)}` : null });
     out.push({ id: "r2-storage", label: "r2 storage", threshold: "> 8 gb", forMs: 0, breach: spend.r2 ? spend.r2.total.used > THRESHOLDS.r2Bytes : null, value: spend.r2 ? gb(spend.r2.total.used) : null });
     const host = snap.latest.get("host"), hostData = host?.data as HostData | null | undefined;
     out.push({ id: "contabo-disk", label: "contabo disk", threshold: `> ${THRESHOLDS.diskPct}%`, forMs: 0, breach: hostData?.disk != null ? hostData.disk > THRESHOLDS.diskPct : null, held: hostData?.disk != null ? hostData.disk > THRESHOLDS.diskPct - THRESHOLDS.clearPct : null, value: hostData ? pct(hostData.disk) : null });

@@ -152,7 +152,7 @@ export function workspaceCostReader(read: (() => Promise<WorkspaceCost | null>) 
 
 /** what the provider workspace will bill for the month: its rated cost so far scaled to the whole period, never below the
  *  plan fee the usage draws down. `otherCents` is the part no customer's cloud explains (preview's machines, the owner's) */
-function workspaceBill(workspace: WorkspaceCost, attributedComputeCents: number) {
+export function workspaceBill(workspace: WorkspaceCost, attributedComputeCents: number) {
   const rated = Math.max(DAY / 24, workspace.ratedUntil - workspace.periodStart) / (workspace.periodEnd - workspace.periodStart);
   const scale = (cents: number) => Math.round(cents / Math.min(1, rated));
   const projectedCents = scale(workspace.costCents), computeCents = scale(workspace.computeCents);

@@ -3077,5 +3077,18 @@
   "file": "seo/pages/guide/claude-code-for-non-developers.json",
   "after": "354459eed2832cd3ca089c25ebeb8ead3ff8232e",
   "note": "Moved five non-coding tasks up front, verified desktop setup and added practical guidance on file recovery, privacy and reusable instructions."
+ },
+ {
+  "id": "2026-12-31-link-integrations--gmail--fetch-emails",
+  "path": "/integrations/gmail/fetch-emails",
+  "kind": "link",
+  "at": "2026-12-31",
+  "live_at": null,
+  "from": [
+   "/routines/meeting-prep-brief",
+   "/use-cases/email-triage",
+   "/for/small-business-owners"
+  ],
+  "note": "linked from 3 related pages"
  }
 ]

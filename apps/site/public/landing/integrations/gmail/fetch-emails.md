@@ -64,15 +64,13 @@ see also: [gmail status](https://dusk.bot/status/gmail)
 3. **get the useful detail.** ask for the full email and all remaining results, including any that failed to load.
 4. **save the useful search.** read the routine card’s next runs and edit the time if needed.
 
-see also: [email triage](https://dusk.bot/use-cases/email-triage)
+see also: [email triage](https://dusk.bot/use-cases/email-triage), [meeting prep brief](https://dusk.bot/routines/meeting-prep-brief)
 
 ## how dusk bot handles it
 
 dusk bot counts **Fetch emails** as a read: it looks and changes nothing. a bot you allow only to read can use it.
 
 the permissions Gmail asks for to run it: `https://mail.google.com/`, `gmail.modify`, `gmail.readonly`.
-
-see also: [openclaw and gmail](https://dusk.bot/guides/openclaw-gmail)
 
 ## where it stops
 

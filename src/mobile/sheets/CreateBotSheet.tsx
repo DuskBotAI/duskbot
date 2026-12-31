@@ -1,13 +1,16 @@
-import { useEffect, useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { MausAvatar } from "@/components/Avatar";
 import { BodyRing } from "@/components/mascot-view";
 import { WorkingDots } from "@/components/WorkingIndicator";
 import { t } from "@/lib/i18n";
+import { androidApp } from "@/lib/store-app";
 import { cn } from "@/lib/cn";
 import { PICKER_COLORS, colorSwatch, type MausColor } from "@/lib/mascot";
 import { useStore } from "@/state/store";
 import { DEFAULT_BOT_BODY, DUSK_BODY_IDS, DUSK_BODY_NAMES, type DuskBodyId } from "../../../shared/body-migration";
+import { flyFaceToChat } from "../face-flight";
 import { Sheet } from "../Sheet";
+import { SheetPush } from "../SheetPush";
 import { haptic } from "../haptics";
 import type { SheetPageProps } from "./registry";
 
@@ -33,6 +36,7 @@ export function CreateBotSheet({ open, onClose, onOpenChat }: SheetPageProps<"cr
   const [color, setColor] = useState<MausColor>("blue");
   const [error, setError] = useState(false);
   const nameId = useId();
+  const face = useRef<HTMLDivElement>(null);
   const pending = state.botCreationPending === true;
   useEffect(() => { if (open) { setName(""); setError(false); } }, [open]);
   const create = () => {
@@ -42,14 +46,15 @@ export function CreateBotSheet({ open, onClose, onOpenChat }: SheetPageProps<"cr
       type: "newBot",
       look: { name: name.trim(), color, mascotBody: body },
       preserveSelection: true,
-      onCreated: (bot) => { haptic("success"); onClose(); onOpenChat(bot.id); },
+      onCreated: (bot) => { haptic("success"); if (androidApp() && face.current) flyFaceToChat(face.current); onClose(); onOpenChat(bot.id); },
       onError: () => { setError(true); haptic("error"); },
     });
   };
+  const Page = androidApp() ? SheetPush : Sheet;
   return (
-    <Sheet open={open} onClose={onClose} title={t("mobile.create.title")} full bodyClassName="flex flex-col">
+    <Page open={open} onClose={onClose} title={t("mobile.create.title")} {...(androidApp() ? {} : { full: true })} bodyClassName="flex flex-col">
       <form onSubmit={(event) => { event.preventDefault(); create(); }} className="flex flex-1 flex-col gap-4 px-4 pt-1">
-        <div className="self-center">
+        <div ref={face} className="self-center">
           <MausAvatar bodyId={body} color={color} size={88} animated={false} label={t("mobile.create.preview")} />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -84,6 +89,6 @@ export function CreateBotSheet({ open, onClose, onOpenChat }: SheetPageProps<"cr
           {error && <p role="alert" className="mt-3 text-center text-[15px] text-danger">{t("mobile.create.error")}</p>}
         </div>
       </form>
-    </Sheet>
+    </Page>
   );
 }

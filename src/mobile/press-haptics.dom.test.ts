@@ -42,7 +42,7 @@ const played = () => platform.haptic.mock.calls.map(([kind]) => kind);
 describe("a press in the phone app paints no fill", () => {
   it("rows, menu items and the glass buttons have no pressed or opening tint", () => {
     const pressed = rules(source("./mobile.css")).filter((rule) => /:active|\[data-opening\]/.test(rule.selector) && PAINTS_FILL.test(rule.body));
-    expect(pressed.map((rule) => rule.selector).filter((selector) => !selector.includes("data-tour=\"composer\""))).toEqual([]);
+    expect(pressed.map((rule) => rule.selector).filter((selector) => !selector.includes("data-tour=\"composer\"") && !selector.includes("android\"] .dusk-mobile [data-home-row]"))).toEqual([]);
   });
 
   it("the shared buttons and menu rows keep their hover and pressed fills off the phone app only", () => {
@@ -70,6 +70,39 @@ describe("a press in the phone app paints no fill", () => {
     expect(document.getElementById("item")!.hasAttribute("data-ripple")).toBe(false);
     expect(document.getElementById("button")!.hasAttribute("data-ripple")).toBe(true);
     stop();
+  });
+
+  describe("a chat on Android's Home", () => {
+    const press = () => {
+      vi.useFakeTimers();
+      HTMLElement.prototype.animate = vi.fn(() => ({ cancel() {}, finished: new Promise(() => {}) })) as never;
+      document.body.innerHTML = `<div id="root"><button id="row" class="mobile-row" data-home-row="">Nova</button></div>`;
+      const row = document.getElementById("row")!;
+      const stop = installRipple(document.getElementById("root")!);
+      row.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, clientX: 4, clientY: 4 }));
+      return { row, done: () => { stop(); vi.useRealTimers(); } };
+    };
+
+    it("answers a quick tap as it lets go, and a held touch before that", () => {
+      const tap = press();
+      window.dispatchEvent(new PointerEvent("pointerup"));
+      expect(tap.row.hasAttribute("data-ripple")).toBe(true);
+      tap.done();
+      const hold = press();
+      vi.advanceTimersByTime(150);
+      expect(hold.row.hasAttribute("data-ripple")).toBe(true);
+      hold.done();
+    });
+
+    it("stays still when the touch turns into a scroll", () => {
+      for (const scroll of ["pointercancel", "scroll"]) {
+        const { row, done } = press();
+        (scroll === "scroll" ? document.getElementById("root")! : window).dispatchEvent(new Event(scroll));
+        vi.advanceTimersByTime(500);
+        expect(row.hasAttribute("data-ripple")).toBe(false);
+        done();
+      }
+    });
   });
 });
 

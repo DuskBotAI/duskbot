@@ -6,11 +6,11 @@ import { setPhoneBridge, webFileShare, type PhoneBridge, type PhoneView } from "
 import { haptic, KIND_ACTION } from "../haptics";
 import { usePlatform } from "../platform";
 import { RoundButton } from "../RoundButton";
-import { Sheet } from "../Sheet";
 import { CodeViewer } from "./CodeViewer";
 import { ImageViewer } from "./ImageViewer";
 import { TableViewer } from "./TableViewer";
 import { ViewerNote } from "./ViewerNote";
+import { ViewerSheet } from "./ViewerSheet";
 import "./viewers.css";
 
 /** a sheet's fall off the screen, so the view it shows stays drawn until it is gone */
@@ -33,7 +33,7 @@ function cardAction(target: EventTarget | null): boolean {
 function TextViewer({ text, open, onClose }: { text: string; open: boolean; onClose: () => void }) {
   const { state: copied, copy } = useCopyFeedback(text);
   return (
-    <Sheet open={open} onClose={onClose} full title={t("mobile.select.title")}
+    <ViewerSheet open={open} onClose={onClose} title={t("mobile.select.title")}
       actions={[{ key: "copy", label: t("mobile.select.copyAll"), symbol: copied === "copied" ? "checkmark" : "doc.on.doc", onPress: () => void copy() }]}
       trailing={<RoundButton label={t("mobile.select.copyAll")} onClick={copy}>{copied === "copied" ? <Check size={18} className="text-success" /> : <Copy size={18} />}</RoundButton>}>
       <p className="px-4 pb-2 text-[13px] text-ink-tertiary">{t("mobile.select.hint")}</p>
@@ -41,7 +41,7 @@ function TextViewer({ text, open, onClose }: { text: string; open: boolean; onCl
         {text}
       </div>
       <ViewerNote show={copied !== "idle"} text={copied === "failed" ? t("common.copyFailed") : t("mobile.viewer.copied")} failed={copied === "failed"} />
-    </Sheet>
+    </ViewerSheet>
   );
 }
 
@@ -94,9 +94,9 @@ export function ViewerHost({ rootRef }: { rootRef: RefObject<HTMLElement | null>
   if (view.kind === "table") return <TableViewer key={key} columns={view.columns} rows={view.rows} name={view.name} direction={view.direction} open={open} onClose={close} />;
   if (view.kind === "text") return <TextViewer key={key} text={view.text} open={open} onClose={close} />;
   return (
-    <Sheet key={key} open={open} onClose={close} full title={view.title} trailing={view.actions}>
+    <ViewerSheet key={key} open={open} onClose={close} title={view.title} trailing={view.actions}>
       {view.body}
-    </Sheet>
+    </ViewerSheet>
   );
 }
 

@@ -18,6 +18,7 @@ export const HAPTICS = {
   sheet: "soft",
   refresh: "selection",
   swipeReply: "medium",
+  swipeRow: "medium",
   hold: "medium",
   stop: "medium",
   send: "light",

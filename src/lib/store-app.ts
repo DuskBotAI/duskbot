@@ -21,6 +21,15 @@ export function screenViewAllowed(): boolean {
   return true;
 }
 
+export function androidApp(): boolean {
+  return kind() === "android";
+}
+
+/** Android draws a bot's or a room's panel as one page of settings, with no tabs. */
+export function onePagePanel(): boolean {
+  return androidApp();
+}
+
 /** The bot and room panel tabs this app shows. */
 export function panelTabs(): readonly PanelTab[] {
   return screenViewAllowed() ? PANEL_TABS : PANEL_TABS.filter((tab) => tab !== "computer");

@@ -4,7 +4,8 @@ import { expect, it, vi } from "vitest";
 import type { StoredCloud } from "../../dashboard/server/clouds/types.ts";
 import type { StoredSubscription } from "../../dashboard/server/billing/store.ts";
 import { DAY_MS } from "./retention.ts";
-import { homeFixture, plan } from "./test-fixture.ts";
+import { cleanup, homeFixture, plan } from "./test-fixture.ts";
+import { stateBackend, useStateBackend } from "../../dashboard/server/persistence/backend.ts";
 
 type Fixture = Awaited<ReturnType<typeof homeFixture>>;
 const MINUTE = 60_000, HOUR = 60 * MINUTE;
@@ -245,10 +246,11 @@ it("a block lifted while the home is being saved leaves the machine alone, and a
   const { f, c, serverId } = await blockedTrial();
   const archive = f.provider.archive.bind(f.provider);
   const lifted = vi.spyOn(f.provider, "archive").mockImplementationOnce(async (...args) => { const snap = await archive(...args); await f.service.resume(c.id); return snap; });
-  f.advance(2 * HOUR); await until(f, c, () => c.suspended === null && !saved(f).length);
+  f.advance(2 * HOUR); await until(f, c, () => c.suspended === null);
+  await passes(f, c, 3, 30 * MINUTE);
   expect(lifted).toHaveBeenCalledTimes(1);
   expect(c.serverId).toBe(serverId);
-  expect(c.managed!.archive).toBeNull();
+  expect(saved(f)).toEqual([]);
   expect(f.api.machineDeletes()).toEqual([]);
 
   await f.service.suspend(c.id, "abuse_auto"); await applied(f, c);
@@ -321,8 +323,82 @@ it.each(["the block's end", "the account's deletion"])("what a save cut off by %
   f.advance(HOUR); await until(f, c, () => c.managed!.blockedSave?.problem === "retry");
   expect(saved(f)).toHaveLength(1);
   if (what === "the block's end") { await f.service.resume(c.id); await passes(f, c, 3, 30 * MINUTE); expect(c.serverId).toBe(serverId); }
-  else { f.service.destroyForDeletedAccount(c.id); f.service.scrubAccount(c.accountId, "anon_1"); await f.settle(c, x => x.status === "destroyed", 20, MINUTE); }
+  else { f.service.destroyForDeletedAccount(c.id); f.service.scrubAccount(c.accountId, "anon_1"); await f.settle(c, x => x.status === "destroyed", 20, MINUTE); await passes(f, c, 3, 30 * MINUTE); }
   expect(saved(f)).toEqual([]);
+});
+
+it("a home that was saved and then kept wakes for its owner though its older copy cannot be deleted yet, and the copy goes later", async () => {
+  let trial = true;
+  const { f, c, serverId } = await blockedTrial(() => trial);
+  const archive = f.provider.archive.bind(f.provider);
+  vi.spyOn(f.provider, "archive").mockImplementationOnce(async (...args) => { const snap = await archive(...args); trial = false; return snap; });
+  f.advance(HOUR); await until(f, c, () => !!c.managed!.archive);
+  const refused = vi.spyOn(f.provider, "deleteSnapshot").mockRejectedValue(new Error("busy"));
+  f.power.idle = false; f.power.busy = ["recent-activity"];
+  await f.service.resume(c.id); await f.service.power(c.accountId, c.id, "on");
+  await f.settle(c, x => x.status === "running");
+  expect(c.serverId).toBe(serverId);
+  expect(refused).toHaveBeenCalled();
+  expect(saved(f)).toHaveLength(1);
+  refused.mockRestore();
+  await passes(f, c, 3, 30 * MINUTE);
+  expect(saved(f)).toEqual([]);
+});
+
+it("two saves given up one after the other leave nothing at the provider", async () => {
+  const { f, c } = await blockedTrial();
+  const archive = f.provider.archive.bind(f.provider);
+  const broken = vi.spyOn(f.provider, "archive").mockImplementation(async (...args) => { await archive(...args); throw new Error("timed out"); });
+  for (const count of [1, 2]) {
+    f.advance(HOUR); await until(f, c, () => broken.mock.calls.length === count && c.managed!.blockedSave?.problem === "retry");
+    await f.service.resume(c.id); if (count === 1) { await f.service.suspend(c.id, "abuse_auto"); await applied(f, c); }
+  }
+  await passes(f, c, 4, 30 * MINUTE);
+  expect(saved(f)).toEqual([]);
+});
+
+/** the service's state in a database: held in memory, and written `lag.ms` after it changed */
+function slowDatabase(lag: { ms: number }) {
+  const memory = new Map<string, object>(), disk = new Map<string, string>(), writes = new Set<Promise<void>>();
+  const write = (name: string) => { const run = new Promise<void>(resolve => { setTimeout(() => { disk.set(name, JSON.stringify(memory.get(name))); resolve(); }, lag.ms); }); writes.add(run); void run.then(() => writes.delete(run)); };
+  useStateBackend({ append() {}, health: () => ({ ok: true, detail: "" }), settled: async () => { await Promise.all(writes); },
+    open(name, initial) { const state = disk.has(name) ? JSON.parse(disk.get(name)!) as ReturnType<typeof initial> : initial(); memory.set(name, state); return { state, commit: () => write(name), changed: () => write(name), changedRow: () => write(name), close: () => write(name) }; },
+    written: (store, field, key) => { const state = disk.has(store) ? JSON.parse(disk.get(store)!) as Record<string, Array<{ id: string }>> : {}; return state[field]?.find(row => row.id === key) ?? null; } });
+  cleanup.push(() => useStateBackend(null));
+}
+
+it("asks for a machine's deletion only once the database holds its record", async () => {
+  const lag = { ms: 0 };
+  slowDatabase(lag);
+  const { f, c } = await blockedTrial();
+  const requestDelete = f.provider.requestDelete.bind(f.provider);
+  let written: unknown;
+  vi.spyOn(f.provider, "requestDelete").mockImplementationOnce(async id => { written = (stateBackend()!.written("clouds", "clouds", c.id) as StoredCloud).managed!.archive; return await requestDelete(id); });
+  lag.ms = 40; f.advance(HOUR); await until(f, c, () => c.serverId === null);
+  expect(written).toMatchObject({ snapshotId: saved(f)[0]!.id, deleteAskedAt: expect.any(Number) });
+});
+
+it("a block lifted a moment before its save ends stays lifted, though the database has not heard of it yet", async () => {
+  const lag = { ms: 0 };
+  slowDatabase(lag);
+  const { f, c, serverId } = await blockedTrial();
+  const archive = f.provider.archive.bind(f.provider);
+  vi.spyOn(f.provider, "archive").mockImplementationOnce(async (...args) => { const snap = await archive(...args); lag.ms = 60; await f.service.resume(c.id); return snap; });
+  f.advance(HOUR); await until(f, c, () => c.suspended === null);
+  await passes(f, c, 3);
+  expect(c).toMatchObject({ suspended: null, serverId });
+  expect(f.api.machineDeletes()).toEqual([]);
+});
+
+it.each(["gone", "still there"])("a record that has its save's name beside the archive, its machine %s, brings the home back when the block is lifted", async what => {
+  const { f, c, serverId, data } = await blockedTrial();
+  const name = "dusk-older-record", snap = (await f.provider.archive(serverId, name, { cold: true }))!;
+  Object.assign(c.managed!, { archive: { snapshotId: snap.id, at: f.now(), serverId, from: serverId }, blockedSave: { name, triedAt: f.now() } });
+  if (what === "gone") await f.provider.requestDelete(serverId);
+  f.advance(3 * HOUR); await f.service.resume(c.id);
+  await bringsBack(f, c, data);
+  await passes(f, c, 3, HOUR);
+  expect(new Map(machine(f, c).volume)).toEqual(data);
 });
 
 it("a blocked cloud no plan is on record for keeps its machine", async () => {

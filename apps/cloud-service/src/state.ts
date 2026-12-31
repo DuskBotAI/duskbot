@@ -102,9 +102,11 @@ export interface HomeLifecycleState {
   archive?: { snapshotId: string; at: number; serverId: string | null; from?: string; deleteAskedAt?: number } | null;
   /** when the block it is under began */
   blockedAt?: number;
-  /** a blocked cloud's save: the snapshot's name until `archive` holds it, the last try and why it failed; `lifted`: the
-   *  block ended before `archive` held it, so the provider may still have a snapshot of that name */
-  blockedSave?: { name: string | null; triedAt: number; problem?: string; lifted?: boolean };
+  /** a blocked cloud's save: the snapshot's name until `archive` holds it, the last try and why it failed */
+  blockedSave?: { name: string | null; triedAt: number; problem?: string };
+  /** snapshots that are not the home (any more) and still have to go at the provider: by id, or by the name of a save that
+   *  was given up, whose snapshot may yet appear. deleted an hour after `at` */
+  oldSnapshots?: Array<{ id?: string; name?: string; at: number }>;
   /** the snapshot the next machine boots from (a revived archive) */
   restoreSnapshot?: string | null;
   /** this month's internet upload and what the egress guard did about it (egress.ts) */

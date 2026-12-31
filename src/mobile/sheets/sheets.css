@@ -774,3 +774,14 @@ html[data-mobile-glass] .dusk-mobile [data-phone-bot-page="routine-edit"] [data-
   font-size: 15px;
   font-weight: 500;
 }
+
+/* Android's one page of settings: a conversation is a row like any other, the open one tinted with the
+   bot's colour, and every row's arrow is the model row's size */
+html[data-mobile-app="android"] .dusk-mobile .mobile-panel-sheet [data-panel-card-surface] > .contents > [data-conversation] { padding: 0 4px 0 16px; }
+html[data-mobile-app="android"] .dusk-mobile .mobile-panel-sheet [data-conversation]:has([aria-current="true"]) { background-color: color-mix(in srgb, var(--bot-accent, var(--color-accent)) 14%, var(--color-menu)); }
+html[data-mobile-app="android"] .dusk-mobile .mobile-panel-sheet [data-conversation] > :is(span, button):last-child:not([data-conversation-open]) { width: 44px; height: 44px; }
+html[data-mobile-app="android"] .dusk-mobile > [data-phone-pushed-page] { box-shadow: 96px 0 0 var(--m-sheet-page), -12px 0 32px rgb(10 10 12 / .14); }
+html[data-mobile-app="android"] .dusk-mobile .mobile-panel-sheet [data-panel-avatar] > span[aria-hidden="true"] { box-shadow: 0 0 0 3px var(--m-sheet-page); }
+html[data-mobile-app="android"] .dusk-mobile .mobile-panel-sheet [data-conversation-open] { min-height: 52px; padding-inline: 0 4px; font-size: 16px; line-height: 22px; font-weight: 500; }
+html[data-mobile-app="android"] .dusk-mobile .mobile-panel-sheet [data-conversation-open] time { font-size: 14px; line-height: 20px; }
+html[data-mobile-app="android"] .dusk-mobile .mobile-panel-sheet [data-panel-card-surface] > button > svg:last-child { width: 18px; height: 18px; margin-inline-end: 0; }

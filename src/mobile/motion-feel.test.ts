@@ -70,6 +70,14 @@ describe("placeContextMenu", () => {
     expect(at.menuTop + 3 * 46 + 12).toBeLessThanOrEqual(at.top);
   });
 
+  it("lifts a row as wide as the screen from its middle, so neither edge leaves the screen", () => {
+    const row = { left: 8, width: view.width - 16 };
+    const at = placeContextMenu({ top: 300, height: 80, ...row }, 6, view);
+    expect(at.origin).toBe("center");
+    expect(row.left - row.width * (feel.lift.scale - 1) / 2).toBeGreaterThanOrEqual(0);
+    expect(placeContextMenu({ top: 300, left: 16, width: 240, height: 60 }, 3, view).origin).toBe("left center");
+  });
+
   it("cuts a message taller than the room left, and lines menus up with a sent message's right edge", () => {
     const at = placeContextMenu({ top: 80, left: 120, width: 260, height: 900 }, 6, view, { reactions: 6, end: true });
     expect(at.height).toBeLessThan(900);

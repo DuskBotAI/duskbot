@@ -49,6 +49,7 @@ const asked = () => {
   return request?.page;
 };
 const { ChatHeadPill } = await import("../ChatHeadPill");
+const { PlatformContext } = await import("@/mobile/platform");
 
 const bot: Bot = {
   id: "scout", threadId: "thread-scout", name: "Scout", title: "Researcher", description: "", soul: "",
@@ -430,4 +431,63 @@ describe("focus around the hero", () => {
       expect(dialogCloses).toHaveBeenCalledTimes(1);
     },
   );
+});
+
+describe("on Android", () => {
+  const pushed = () => [...document.querySelectorAll("[data-phone-pushed-page]:not([data-leaving])")].map((element) => element.getAttribute("data-phone-pushed-page"));
+  const renderPhone = (linkedSection: BotSettingsSection | null, computerRequest = 0) => flushSync(() => root.render(
+    createElement(PlatformContext.Provider, { value: {} as never }, createElement(BotPanel, { bot, derived, linkedSection, computerRequest, onClose }))));
+  beforeEach(() => { document.documentElement.dataset.mobileApp = "android"; });
+  afterEach(() => { delete document.documentElement.dataset.mobileApp; });
+
+  it("is one page with both tabs' settings on it, and closes from its back arrow", async () => {
+    renderPhone(null);
+    await settle();
+    expect(host.querySelector('[role="tab"]')).toBeNull();
+    expect(host.querySelector("[data-stub-details]")).not.toBeNull();
+    expect(host.querySelector("[data-stub-advanced]")).not.toBeNull();
+    expect(pushed()).toEqual([]);
+    click(host.querySelector("[data-page-back]"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("pushes the computer as its own page, from its tile, a link or a request", async () => {
+    renderPhone(null);
+    await settle();
+    click(host.querySelector('[data-quick-action="computer"]'));
+    await settle();
+    expect(pushed()).toEqual(["panel:computer"]);
+    click(document.querySelector('[data-phone-pushed-page="panel:computer"] [data-page-back]'));
+    await settle();
+    expect(pushed()).toEqual([]);
+    renderPhone(null, 1);
+    await settle();
+    expect(pushed()).toEqual(["panel:computer"]);
+  });
+
+  it("opens a page of the computer over the settings alone", async () => {
+    openBotSettings(fixture.dispatch, "access", { page: "browser" });
+    renderPhone("access");
+    await settle();
+    expect(pushed()).toEqual(["panel:browser"]);
+  });
+
+  it("closes before it opens the chat's find bar", async () => {
+    renderPhone(null);
+    await settle();
+    click(host.querySelector('[data-quick-action="find"]'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+it("keeps its tabs on an iPhone", async () => {
+  document.documentElement.dataset.mobileApp = "ios";
+  try {
+    render(null);
+    await settle();
+    expect(host.querySelectorAll('[role="tab"]')).toHaveLength(3);
+    expect(host.querySelector("[data-panel-quick-actions]")).toBeNull();
+  } finally {
+    delete document.documentElement.dataset.mobileApp;
+  }
 });

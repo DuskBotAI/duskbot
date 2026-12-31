@@ -20,6 +20,7 @@ import { setVoicePrefs, useVoicePrefs, VOICE_LANGUAGES, VOICE_SPEEDS } from "./v
 import { useCallPrefs } from "@/lib/voice-call/prefs";
 import { CALL_MODES, parseCallMode, setCallMode, useCallMode } from "@/lib/call-mode";
 import { liveCallEnabled } from "@/lib/feature-flags";
+import { onePagePanel } from "@/lib/store-app";
 
 type Derived = ReturnType<typeof useBotSettingsDerived>;
 
@@ -162,7 +163,7 @@ export function DetailsTab({ bot }: {
 }) {
   return (
     <PanelSections data-panel-tabpanel="details">
-      <BotRoutines bot={bot} />
+      {!onePagePanel() && <BotRoutines bot={bot} />}
       <ConversationsCard bot={bot} />
 
       <ModelCard bot={bot} />

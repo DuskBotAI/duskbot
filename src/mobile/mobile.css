@@ -221,7 +221,7 @@ html[data-native-menu] .dusk-mobile [data-mobile-chat] [data-message-row] [data-
   --g-tint: rgb(255 255 255 / .55);
   --g-tint-quiet: rgb(24 24 32 / .055);
   --g-solid: rgb(250 250 252 / .97);
-  --g-container: rgb(240 240 244);
+  --g-container: color-mix(in srgb, var(--color-ink) 6%, var(--color-app));
   --g-rim: rgb(20 20 28 / .08);
   --g-shadow: 0 8px 24px -12px rgb(30 32 40 / .25);
 }
@@ -229,7 +229,6 @@ html[data-native-menu] .dusk-mobile [data-mobile-chat] [data-message-row] [data-
   --g-tint: rgb(48 48 52 / .55);
   --g-tint-quiet: rgb(255 255 255 / .07);
   --g-solid: rgb(38 38 42 / .97);
-  --g-container: rgb(43 43 47);
   --g-rim: rgb(255 255 255 / .07);
   --g-shadow: 0 8px 24px -12px rgb(0 0 0 / .6);
 }
@@ -272,8 +271,14 @@ html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] :is([data-tour="
   background-color: var(--g-container);
   box-shadow: inset 0 0 0 .5px var(--g-rim);
 }
-/* and the chat's header is M3's center-aligned top app bar: one surface from under the status bar, a soft edge below it,
-   and plain icon buttons and title (no discs, no pill) that answer the same centred ripple */
+html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] [data-tour="composer"] {
+  margin-inline: 0;
+  padding: 12px;
+  border-radius: 28px;
+  box-shadow: none;
+}
+/* and the chat's header is M3's small top app bar: one surface from under the status bar, a soft edge below it, and
+   plain icon buttons and title (no discs, no pill) that answer the same centred ripple */
 html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] [data-glass-nav] {
   background-color: var(--color-app);
   padding-block-end: 6px;
@@ -293,11 +298,33 @@ html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] [data-glass-nav]
 }
 html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] [data-glass-nav] .mobile-press:active:not(:disabled) { scale: 1; }
 html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] [data-glass-nav] button { position: relative; }
-/* Home's top buttons: M3's tonal icon buttons, flat on the page */
-html[data-mobile-app="android"] .dusk-mobile [data-home-bar] :is(.m-glass, .mobile-float) {
-  background-color: var(--g-container);
+/* Home is M3's grouped list: tonal blocks of chats on a page one step away from them, under a search bar */
+html[data-mobile-app="android"] .dusk-mobile [data-home-page] { --home-row: var(--color-card); }
+html[data-mobile-app="android"][data-skin="grok"] .dusk-mobile [data-home-page] {
+  --home-row: var(--color-composer);
+  --color-app: var(--color-card);
+}
+html[data-mobile-app="android"][data-skin="grok"] .dusk-mobile .mobile-nav { background-color: var(--color-card); }
+html[data-mobile-app="android"] .dusk-mobile [data-home-bar] :is(.mobile-float, [data-home-search]) {
+  background-color: var(--home-row);
   box-shadow: none;
 }
+html[data-mobile-app="android"] .dusk-mobile [data-home-bar] .m-glass { background-color: transparent; box-shadow: none; }
+html[data-mobile-app="android"] .dusk-mobile [data-home-bar] .mobile-press:active:not(:disabled) { scale: 1; }
+html[data-mobile-app="android"] .dusk-mobile [data-home-edge] {
+  height: calc(var(--m-safe-top) + 56px);
+  background: color-mix(in srgb, var(--color-ink) 4%, var(--color-app));
+}
+html[data-mobile-app="android"] .dusk-mobile [data-home-list] { display: grid; gap: 2px; padding-inline: 12px; }
+html[data-mobile-app="android"] .dusk-mobile [data-home-list] > li { min-width: 0; }
+html[data-mobile-app="android"] .dusk-mobile [data-home-list] > li > * { background-color: var(--home-row); border-radius: 4px; }
+html[data-mobile-app="android"] .dusk-mobile [data-home-list] > li:first-child > * { border-start-start-radius: 20px; border-start-end-radius: 20px; }
+html[data-mobile-app="android"] .dusk-mobile [data-home-list] > li:last-child > * { border-end-start-radius: 20px; border-end-end-radius: 20px; }
+html[data-mobile-app="android"] .dusk-mobile [data-home-only-pinned] { background-color: var(--home-row); }
+html[data-mobile-app="android"] .dusk-mobile [data-home-row] { --m-ripple-tint: 14%; transition: background-color .15s ease; }
+html[data-mobile-app="android"] .dusk-mobile [data-home-row][data-opening] { background-color: color-mix(in srgb, var(--color-ink) 14%, var(--home-row)); }
+html[data-mobile-app="android"] [data-row-face] { min-height: 72px; padding-block: 9px; }
+html[data-mobile-app="android"] [data-needs-you] { color: var(--color-accent-text); font-weight: 600; }
 html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] [data-glass-nav] button::after,
 html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] [data-tour="composer"] button:not([role="menuitem"])::after {
   content: "";
@@ -324,7 +351,7 @@ html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] [data-tour="comp
 @property --m-ripple-a { syntax: "<number>"; inherits: false; initial-value: 1; }
 html[data-mobile-app="android"] .dusk-mobile [data-ripple] {
   background-image: radial-gradient(circle at var(--m-rx, 50%) var(--m-ry, 50%),
-    color-mix(in srgb, currentColor calc(8% * var(--m-ripple-a)), transparent) var(--m-ripple),
+    color-mix(in srgb, currentColor calc(var(--m-ripple-tint, 8%) * var(--m-ripple-a)), transparent) var(--m-ripple),
     transparent calc(var(--m-ripple) + 1px));
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -381,7 +408,8 @@ html[data-mobile-app="android"] .dusk-mobile [data-ripple] {
 /* plain glyphs like the composer's own controls; only hanging up (and a muted mic) is a filled disc */
 .dusk-mobile [data-mobile-chat] .voice-call-pill .voice-call-press { width: 32px; height: 32px; }
 .dusk-mobile [data-mobile-chat] .voice-call-pill .voice-call-press:not([data-call-filled]) { background-color: transparent; }
-html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] .voice-call-pill { background-color: var(--g-container); box-shadow: inset 0 0 0 .5px var(--g-rim); }
+html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] .voice-call-pill { height: 56px; padding: 12px; border-radius: 28px; background-color: var(--g-container); box-shadow: none; }
+html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] .voice-call-dock { padding-inline: 16px; }
 @media (prefers-reduced-transparency: reduce) {
   .dusk-mobile [data-mobile-chat] .voice-call-pill { background-color: var(--g-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
@@ -550,6 +578,10 @@ html[data-native-glass-composer] .dusk-mobile [data-mobile-chat] [data-tour="com
   border-radius: 20px;
 }
 .dusk-mobile [data-mobile-chat] [data-chat-bubble].chat-bubble-bot { padding-inline: 16px; }
+/* on Android the corner on the speaker's side is tight, so a bubble's shape says whose it is */
+html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] [data-chat-bubble]:not([data-emoji-only], [data-bubble-group]) { border-radius: 22px; }
+html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] [data-chat-bubble].chat-bubble-bot:not([data-emoji-only], [data-bubble-group]) { border-end-start-radius: 6px; }
+html[data-mobile-app="android"] .dusk-mobile [data-mobile-chat] [data-own-row] [data-chat-bubble]:not([data-emoji-only], [data-bubble-group]) { border-end-end-radius: 6px; }
 .dusk-mobile [data-mobile-chat] [data-chat-bubble] :is(.chat-text, .chat-md, p, li, blockquote, td, th) { font-size: inherit; line-height: inherit; }
 .dusk-mobile [data-mobile-chat] .turn-label-slot { font-size: 17px; }
 

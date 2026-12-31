@@ -47,6 +47,7 @@ const OAUTH: readonly Row[] = [
   ["grafana", "Grafana", "https://mcp.grafana.com/mcp", "grafana.com", "developer monitoring", "Dashboards, metrics and alerts"],
   ["honeycomb", "Honeycomb", "https://mcp.honeycomb.io/mcp", "honeycomb.io", "developer monitoring", "Traces, queries and SLOs"],
   ["buildkite", "Buildkite", "https://mcp.buildkite.com/mcp", "buildkite.com", "developer", "Pipelines, builds and jobs"],
+  ["zipline", "Zipline", "https://zipline.fast/mcp", "zipline.fast", "developer", "GitHub Actions runs, job logs and costs"],
   ["railway", "Railway", "https://mcp.railway.com/mcp", "railway.com", "developer hosting", "Projects, services and deploys"],
   ["floo", "Floo", "https://api.getfloo.com/mcp", "getfloo.com", "developer hosting", "Hosted web apps with Postgres, auth, jobs and storage"],
   ["mercury", "Mercury", "https://mcp.mercury.com/mcp", "mercury.com", "banking", "Accounts, balances and transactions"],

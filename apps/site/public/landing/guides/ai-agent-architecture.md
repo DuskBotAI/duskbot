@@ -27,7 +27,7 @@ as of 29 december 2026, these files and folders show how openclaw’s built-in r
 | long-term memory [7] [8] | workspace `USER.md` | `~/.hermes/memories/USER.md` | the next job forgets your preferences |
 | guardrails [9] [6] | `tools.deny` in `openclaw.json` | `approval/gate.py` for risky commands | a draft job can send mail |
 
-see also: [what is an ai agent](https://dusk.bot/guides/what-is-an-ai-agent)
+see also: [self-improving agents](https://dusk.bot/guides/self-improving-ai-agent)
 
 ## how do i draw an ai agent architecture diagram?
 
@@ -83,7 +83,7 @@ see also: [human in the loop](https://dusk.bot/glossary/human-in-the-loop)
 - use a **planner and workers** when you discover the subtasks as you go. the planner can read a print order, assign each language edition to a worker and combine their findings. [1] [2]
 - add a **reviewer loop** when specific feedback can improve another draft. ask which of the printer’s questions the reply missed, then revise it. use code for an exact file id match. [1]
 
-see agent orchestration for how to pass work between roles.
+see [agent orchestration](https://dusk.bot/guides/ai-agent-orchestration) for how to pass work between roles.
 
 ## what belongs in state and what belongs in memory?
 
@@ -164,8 +164,8 @@ compare the approved revision id with the id in the tool call and the one on the
 - [**what are some real examples of ai agents?** nine real jobs, two you can try today.](https://dusk.bot/guides/ai-agent-examples)
 - [**how do i connect an ai agent to my apps?** find a free slot before you book it.](https://dusk.bot/guides/ai-agent-integration)
 - [**which ai agent platform should i use?** five ways to put an agent to work.](https://dusk.bot/guides/ai-agent-platforms)
+- [**what are ai agent swarms, and when do they help?** split the work before you pay for a swarm.](https://dusk.bot/guides/ai-agent-swarms)
 - [**can ai agents talk to each other?** the beeps were in the instructions.](https://dusk.bot/guides/ai-agents-talking-to-each-other)
-- [**which ai marketing agent should a small team use?** a week of drafts you can review.](https://dusk.bot/guides/ai-marketing-agent)
-- [**which enterprise ai agent should you choose?** price the work. test the permissions.](https://dusk.bot/guides/enterprise-ai-agent)
+- [**when does an ai customer service agent count a case as solved?** a handoff can still cost you money.](https://dusk.bot/guides/ai-customer-service-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

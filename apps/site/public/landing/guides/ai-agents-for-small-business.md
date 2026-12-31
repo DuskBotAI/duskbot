@@ -80,8 +80,6 @@ in this example, hubspot costs less if its plan is under **$92.50 a month**. alr
 
 keeping your existing helpdesk? fin skips the intercom seat fee. its $49 monthly minimum includes 50 outcomes. [5]
 
-see also: [customer support inbox](https://dusk.bot/use-cases/customer-support-inbox)
-
 ## how many social posts can sintra write in a month?
 
 for drafts alone, squaremates may be enough. [3] choose sintra to design and schedule posts too. its monthly plan was on sale for $48.50, down from $97. [9]
@@ -183,11 +181,11 @@ start in the zap editor if ai by zapier supports your knowledge sources. zapier 
 
 ## read next
 
+- [**how can ai triage a customer support inbox in zendesk?** see which reply is due first.](https://dusk.bot/use-cases/customer-support-inbox)
 - [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
 - [**what's the best ai assistant for my mac?** match your chip and macos version first.](https://dusk.bot/guides/ai-assistant-for-mac)
 - [**which ai project manager should you use?** the seat price is only part of the bill.](https://dusk.bot/guides/ai-project-manager)
 - [**which ai sales agent should i use?** which emails wait for your approval?](https://dusk.bot/guides/ai-sales-agent)
 - [**what's the best free ai agent?** what $0 buys and what runs out first.](https://dusk.bot/guides/best-free-ai-agent)
-- [**what is claude for small business and what do pro and team cost?** start with one overdue invoice.](https://dusk.bot/guides/claude-for-small-business)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

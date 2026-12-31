@@ -16,7 +16,7 @@ a packing preference can save you from repeating yourself on every trip. a detai
 
 agent memory carries selected facts or preferences from an earlier exchange into a later one.
 
-see also: [ai agent architecture](https://dusk.bot/guides/ai-agent-architecture)
+see also: [self-improving agents](https://dusk.bot/guides/self-improving-ai-agent)
 
 ## an example
 
@@ -62,6 +62,6 @@ dusk bots learn from your own messages to them. they don't learn from group chat
 - [**can chatgpt, claude and gemini talk to each other in one group chat?** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
 - [**how do i get chatgpt wrapped for 2026?** your highlights and your real chat counts.](https://dusk.bot/guides/chatgpt-wrapped)
-- [**when should i use claude code’s /compact command?** keep the decisions you can’t read in the code.](https://dusk.bot/guides/claude-code-compact)
+- [**how does claude code turn a prompt into a file edit?** the model chooses. the tool edits.](https://dusk.bot/guides/claude-code-architecture)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

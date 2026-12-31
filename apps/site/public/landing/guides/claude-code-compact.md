@@ -27,7 +27,7 @@ commands from the docs, read 28 december 2026.
 | both jobs open at once [2] [8] | `claude` in another terminal | the chats are separate. give each session its own git worktree if both will edit files |
 | automatic summaries earlier or later [1] [9] | `/autocompact` | claude code summarizes as the window fills. add a size to change the window for this model |
 
-see also: [claude code best practices](https://dusk.bot/guides/claude-code-best-practices)
+see also: [claude code architecture](https://dusk.bot/guides/claude-code-architecture)
 
 ## how do i tell claude code what to keep?
 
@@ -77,6 +77,8 @@ in claude code, compaction runs automatically as the context window fills. [4] t
 | sonnet 4.6 or opus 4.6 without extended context | the default window is 200k tokens. [9] |
 
 on a native 1m model, resuming a chat already past 400k tokens can raise the window to 1m until the next summary. [9] claude code can also raise the window when tools and instructions take up too much space at startup. [9]
+
+see also: [claude code prompt is too long](https://dusk.bot/guides/claude-code-prompt-is-too-long), [claude code /btw](https://dusk.bot/guides/claude-code-btw)
 
 ## how do i make claude code compact earlier or later?
 

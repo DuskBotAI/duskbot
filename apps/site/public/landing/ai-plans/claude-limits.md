@@ -43,7 +43,7 @@ on claude team, the multiples in the table apply per session. some teams also sh
 
 **a holiday offer runs until january 3, 2027 at 4 pm pacific time.** until then, what you use on pro, max, ultra, team or seat-based enterprise counts half as much toward your limits. your account, or your organization, must have been created before december 21, 2026. free plans and usage credits aren't included. [6]
 
-see also: [claude code /goal](https://dusk.bot/guides/claude-code-goal)
+see also: [claude code /goal](https://dusk.bot/guides/claude-code-goal), [cursor usage limits](https://dusk.bot/guides/cursor-usage-limits)
 
 ## how many messages can i send on claude pro?
 
@@ -68,8 +68,6 @@ your model, effort level and tools also affect how quickly you reach the limit. 
 **a morning spent in [claude code](https://dusk.bot/ai-plans/claude-code) leaves less for chat and cowork.** claude duet's automatic morning brief and check-ins count toward your weekly limit only. [3]
 
 on max and ultra, fable has its own limit within the weekly allowance. if you reach only the fable limit, switch to another model. on pro, fable uses paid usage credits from the start. [1] [2]
-
-see also: [claude code ultracode](https://dusk.bot/guides/claude-code-ultracode)
 
 ## how do i check my usage in claude code?
 

@@ -29,6 +29,8 @@ save edits you want to keep before restoring files. rewind can’t undo a deploy
 | you need to know who calls a function [1] [2] | delegate the search and ask for a short answer | `use a subagent to list callers of exportRow and their file paths` |
 | the tests pass and you’re ready to commit [1] | get a fresh review of the changes | `/code-review` in the terminal session |
 
+see also: [claude code /simplify](https://dusk.bot/guides/claude-code-simplify)
+
 ## what should i put in a claude code prompt?
 
 **name the symptom, give an example and say how to tell when the fix works.** anthropic recommends including the relevant file and a test claude can run. [1]
@@ -107,7 +109,7 @@ the command requires claude code v2.1.283 or later. it’s unavailable if `skill
 
 the [claude code memory guide](https://dusk.bot/guides/claude-code-memory) covers where to put instructions that apply to one folder.
 
-see also: [claude.md vs agents.md](https://dusk.bot/guides/claude-md-vs-agents-md)
+see also: [claude code /insights](https://dusk.bot/guides/claude-code-insights)
 
 ## should i correct claude, rewind or clear the chat?
 
@@ -145,8 +147,6 @@ flag any caller that relies on a fixed position. make no edits.
 ```
 
 if the reader must have no editing tools, give a custom subagent only `tools: Read, Grep, Glob` in its definition under `.claude/agents/`. [1]
-
-see also: [codex agents.md](https://dusk.bot/guides/codex-agents-md)
 
 ## what should i review before i commit?
 
@@ -222,6 +222,6 @@ pro, max, ultra, team and enterprise subscribers get a breakdown with recommenda
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 - [**should i use aitmpl or make my own claude code template?** read the files before you install them.](https://dusk.bot/guides/claude-code-templates)
-- [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
+- [**claude.md vs agents.md** one set of rules, no symlink needed.](https://dusk.bot/guides/claude-md-vs-agents-md)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

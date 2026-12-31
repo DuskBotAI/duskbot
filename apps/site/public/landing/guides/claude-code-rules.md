@@ -22,6 +22,8 @@ neither the rules folder nor `CLAUDE.md` can block an edit. [1] [2] keep project
 | `permissions.ask` in `.claude/settings.json` [2] [3] | before a matching edit in an interactive session | yes, if you decline the edit |
 | `permissions.deny` in `.claude/settings.json` [2] [3] | before a matching tool call | yes, automatically. an `Edit` rule blocks file tools but can miss writes by scripts |
 
+see also: [claude code output styles](https://dusk.bot/guides/claude-code-output-styles)
+
 ## how do i make a rule load only for one folder?
 
 put a `paths` list in the rule's frontmatter, the yaml header between `---` lines. [1]
@@ -45,6 +47,8 @@ write the pattern relative to the folder that contains `.claude` in your project
 claude code looks for a match when it uses `Read`, `Write` or `Edit` on a file. some shell commands that display a single file also count as reads. a shell edit alone won't trigger the rule. [1]
 
 if claude needs the advice before choosing how to edit, leave out `paths` so the rule loads at startup. [1]
+
+see also: [cursor rules](https://dusk.bot/guides/cursor-rules)
 
 ## how do i stop claude code from editing those files?
 
@@ -92,8 +96,6 @@ to see which edits claude code will block, open the permissions list. [7]
 
 find the rule under **deny** and look at the settings file beside it. if the rule came from `~/.claude/settings.json` instead of the project file, the leading slash points into your personal `.claude` folder. put the entry in project settings to cover the generated client. [2]
 
-see also: [claude code settings](https://dusk.bot/guides/claude-code-settings)
-
 ## why does my rule load in every session?
 
 moving a rule into a subfolder of `.claude/rules/` doesn't narrow its scope. claude code finds every `.md` file in that folder and its subfolders. [1]
@@ -132,11 +134,11 @@ yes. symlinks let projects share one set of rules. [1] if the link points outsid
 
 ## read next
 
+- [**how does claude code turn a prompt into a file edit?** the model chooses. the tool edits.](https://dusk.bot/guides/claude-code-architecture)
 - [**claude code --dangerously-skip-permissions: what it does, and safer ways** what still prompts in bypass mode.](https://dusk.bot/guides/claude-code-dangerously-skip-permissions)
 - [**what is the claude code harness?** how claude knew which line to change.](https://dusk.bot/guides/claude-code-harness)
+- [**how do i stop claude code asking for permission every time?** run the tests. ask before a push.](https://dusk.bot/guides/claude-code-permissions)
 - [**how do i use claude code plan mode?** leave without approving the plan.](https://dusk.bot/guides/claude-code-plan-mode)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**which claude code settings file should i edit?** trace a setting back to its file.](https://dusk.bot/guides/claude-code-settings)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

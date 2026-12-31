@@ -28,7 +28,7 @@ before handing off edits, decide who will push them. in a worktree claude create
 | have claude divide a project among teammates [2] | agent teams | a lead assigns work and teammates can message each other. this feature is experimental and off by default |
 | read two conversations side by side [4] | desktop app → `Code` → sidebar | right-click a session and choose `Open in` → `Split view` |
 
-see also: [claude code /fork](https://dusk.bot/guides/claude-code-fork)
+see also: [claude code and conductor](https://dusk.bot/guides/claude-code-conductor), [claude code /fork](https://dusk.bot/guides/claude-code-fork)
 
 ## how do i open agent view and start a background session?
 
@@ -129,8 +129,6 @@ after a shutdown, a task that made progress within the past 48 hours can show as
 
 for [work that must continue while your laptop is off](https://dusk.bot/run-claude-code-24-7), use a cloud thread in claude projects. claude coordinates those sessions for you. [2]
 
-see also: [background agent](https://dusk.bot/glossary/background-agent)
-
 ## why does claude agents list subagents or show no sessions?
 
 **a list of subagent names followed by a return to the shell means agent view is unavailable. an empty screen with section headings means it opened.** [1]
@@ -147,7 +145,7 @@ if it still exits, look for `disableAgentView` set to `true` or the `CLAUDE_CODE
 if the screen opens but a particular job is missing, look at where you started it. [1]
 
 - **another terminal.** move the conversation to the background in that terminal first. [1]
-- **a task inside a conversation.** open the parent chat and use the tasks list. subagents and [agent teammates](https://dusk.bot/guides/claude-code-agent-teams) don’t get separate rows in agent view. [1] [2]
+- **a task inside a conversation.** open the parent chat and use [the tasks list](https://dusk.bot/guides/claude-code-tasks). subagents and [agent teammates](https://dusk.bot/guides/claude-code-agent-teams) don’t get separate rows in agent view. [1] [2]
 - **another project.** clear any filter and reopen agent view without `--cwd` to see the other projects. [1]
 
 ## questions
@@ -204,11 +202,11 @@ look for entries with `kind` set to `background`. a `state` of `blocked` means t
 
 ## read next
 
+- [**github copilot cli vs claude code** same command, different starting branch.](https://dusk.bot/vs/copilot-cli-vs-claude-code)
 - [**what's the best terminal for claude code?** start a new line without sending the prompt.](https://dusk.bot/guides/best-terminal-for-claude-code)
 - [**how do i get a claude code buddy?** one buddy per account. pick it in each app.](https://dusk.bot/guides/claude-code-buddy)
 - [**claude code cheat sheet** find the command by what you want to do.](https://dusk.bot/guides/claude-code-cheat-sheet)
-- [**how do i change claude code themes?** pick a theme you can read.](https://dusk.bot/guides/claude-code-themes)
-- [**how do i run claude code in tmux?** get the same terminal back after ssh drops.](https://dusk.bot/guides/claude-code-tmux)
-- [**how do i install and use claude code in vs code?** one chat, from the sidebar to the terminal.](https://dusk.bot/guides/claude-code-vs-code)
+- [**how do i start a new line in claude code without sending?** start a new line without sending the prompt.](https://dusk.bot/guides/claude-code-new-line)
+- [**how do i get notified when claude code finishes?** hear when claude needs an answer.](https://dusk.bot/guides/claude-code-notifications)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

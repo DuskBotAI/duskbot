@@ -47,7 +47,7 @@ the estimate covers grok and composer only. claude and gpt need premium or highe
 
 if you run out only a day early, waiting or buying a little credit can cost less than upgrading.
 
-see also: [opencode vs cursor](https://dusk.bot/vs/opencode-vs-cursor), [devin pricing](https://dusk.bot/ai-plans/devin)
+see also: [cursor usage limits](https://dusk.bot/guides/cursor-usage-limits), [opencode vs cursor](https://dusk.bot/vs/opencode-vs-cursor), [cursor rules](https://dusk.bot/guides/cursor-rules), [cursor vs windsurf](https://dusk.bot/vs/cursor-vs-windsurf)
 
 ## how much does claude add to my cursor bill?
 
@@ -135,7 +135,7 @@ a premium seat costs $30 a month. teams can mix premium, super and ultra seats. 
 - [**how much does github copilot cost?** when extra credits cost less than pro+.](https://dusk.bot/ai-plans/github-copilot)
 - [**how much does grok cost?** when to pay for a year of grok.](https://dusk.bot/ai-plans/grok)
 - [**what are the best cursor alternatives after the move to grok build?** which plan pays for the next edit?](https://dusk.bot/alternatives/cursor)
-- [**how much does grok bot cost?** $30 a month, or $300 for the year.](https://dusk.bot/guides/grok-bot-pricing)
-- [**which grok cli is official and how do i install it?** two tools answer to the same command.](https://dusk.bot/guides/grok-cli)
+- [**how to cancel your cursor subscription** stop the renewal and trace the last charge.](https://dusk.bot/guides/cancel-cursor-subscription)
+- [**where did cursor background agents go?** find the cloud button and price a run.](https://dusk.bot/guides/cursor-cloud-agents)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

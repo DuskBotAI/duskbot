@@ -29,7 +29,7 @@ plan mode controls permissions. superpowers gives claude instructions it can fol
 | review as work progresses [5] [1] | choose `Yes, manually approve edits` to review individual edits | choose a review after each subagent task or one branch review after working in the same session |
 | a small fix you can describe exactly [5] [6] | start in your usual mode and give claude the exact change | from v7.1.0, you can approve the whole fix in chat and skip the written plan |
 
-see also: [frontend design skill](https://dusk.bot/guides/claude-code-frontend-design-skill), [codex plan mode](https://dusk.bot/guides/codex-plan-mode)
+see also: [codex in claude code](https://dusk.bot/guides/codex-plugin-for-claude-code), [frontend design skill](https://dusk.bot/guides/claude-code-frontend-design-skill)
 
 ## how do i install superpowers in claude code?
 
@@ -205,11 +205,11 @@ superpowers uses the mit licence. you can use, modify and distribute the softwar
 
 ## read next
 
+- [**how do i use claude code game studios on my own?** play the first level before you plan the rest.](https://dusk.bot/guides/claude-code-game-studios)
+- [**how do i run /insights in claude code?** find the mistakes you keep correcting.](https://dusk.bot/guides/claude-code-insights)
 - [**how do i enable lsp in claude code?** find the code behind the name.](https://dusk.bot/guides/claude-code-lsp)
+- [**what does /simplify do in claude code?** clean up the code. review the edits.](https://dusk.bot/guides/claude-code-simplify)
 - [**should i use aitmpl or make my own claude code template?** read the files before you install them.](https://dusk.bot/guides/claude-code-templates)
-- [**how to use the codex plugin for claude code** get a second opinion on the code.](https://dusk.bot/guides/codex-plugin-for-claude-code)
 - [**what is oh my claude code, and do i need it?** keep your own project instructions.](https://dusk.bot/guides/oh-my-claude-code)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

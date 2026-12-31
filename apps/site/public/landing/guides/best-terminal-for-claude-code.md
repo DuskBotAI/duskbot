@@ -29,7 +29,7 @@ image shortcuts are for local sessions. [2] where listed, previews need fullscre
 | warp [1] [11] | yes | none | blocked by default | CtrlV. on windows or wsl, AltV |
 | vs code terminal [1] [12] | needs terminal setup | none | supported since 1.91 | CtrlV. on windows or wsl, AltV |
 
-see also: [claude code in vs code](https://dusk.bot/guides/claude-code-vs-code)
+see also: [claude code new line](https://dusk.bot/guides/claude-code-new-line)
 
 ## should i switch from iterm2 or kitty to ghostty for claude code?
 
@@ -57,6 +57,8 @@ foot and alacritty 0.16 or later handle shift+enter without setup on claude code
 
 need more room? ctrl+g edits your prompt in your text editor. [2] the [claude code cheat sheet](https://dusk.bot/guides/claude-code-cheat-sheet) covers editing and recovering drafts.
 
+see also: [claude code in zed](https://dusk.bot/guides/claude-code-zed)
+
 ## why didn't claude code tell me it was done?
 
 claude code waits about 60 seconds after a reply before sending an idle alert. [14] claude code skips that alert if you've typed since the reply or a background agent is still running. a permission prompt needs about 6 seconds without a keystroke before claude code alerts you. [14]
@@ -70,6 +72,8 @@ if ghostty or kitty stays quiet, make sure your operating system allows notifica
 ```
 
 your terminal decides whether the bell makes a sound. in apple terminal, turn on **audible bell** under **settings**, **profiles**, **advanced** to hear it. [1]
+
+see also: [claude code notifications](https://dusk.bot/guides/claude-code-notifications)
 
 ## why is my clipboard still empty after copying over ssh?
 
@@ -88,8 +92,6 @@ to copy just the code from the latest reply, enter this at the claude code promp
 when the reply contains code blocks, pick the one you want. if your terminal blocks clipboard writes, press w in the picker to save the selection to a file on the server. [17]
 
 copying locally on linux? fullscreen selection uses `wl-copy` on wayland or `xclip` or `xsel` on x11. without one of those tools, switching terminal apps won't fix the missing copy. [3]
-
-see also: [claude code on ubuntu](https://dusk.bot/guides/install-claude-code-ubuntu)
 
 ## can i paste a screenshot if my terminal can't show pictures?
 
@@ -146,11 +148,11 @@ no. on a direct connection, claude code sends usage metrics to anthropic and thi
 
 ## read next
 
+- [**github copilot cli vs claude code** same command, different starting branch.](https://dusk.bot/vs/copilot-cli-vs-claude-code)
 - [**how do i use agent view in claude code?** one terminal for every background session.](https://dusk.bot/guides/claude-code-agent-view)
 - [**how do i get a claude code buddy?** one buddy per account. pick it in each app.](https://dusk.bot/guides/claude-code-buddy)
+- [**why is claude code so slow?** find out where the wait starts.](https://dusk.bot/guides/claude-code-slow)
+- [**how do i run claude code over ssh?** close the laptop. keep the session.](https://dusk.bot/guides/claude-code-ssh)
 - [**how do i change claude code themes?** pick a theme you can read.](https://dusk.bot/guides/claude-code-themes)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

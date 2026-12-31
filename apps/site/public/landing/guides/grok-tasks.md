@@ -37,7 +37,7 @@ see also: [scheduled ai tasks](https://dusk.bot/scheduled-ai-tasks)
 
 compare the first scheduled brief with the sheet. every company should appear, even on a quiet day.
 
-see also: [grok bot alternatives](https://dusk.bot/alternatives/grok-bot)
+see also: [grok 5 release date](https://dusk.bot/guides/grok-5-release-date)
 
 ## can grok bot research accounts while i'm in meetings or offline?
 
@@ -153,8 +153,8 @@ no. [chatgpt free](https://dusk.bot/guides/chatgpt-scheduled-tasks) allows 3 act
 
 ## read next
 
+- [**what are the best free and paid grok bot alternatives?** what it costs and which chats come with you.](https://dusk.bot/alternatives/grok-bot)
 - [**how do i delete my grok account?** cancel first, export next, delete last.](https://dusk.bot/guides/delete-grok-account)
-- [**when is grok 5 coming out?** no date yet. musk promised a 4.8 beta.](https://dusk.bot/guides/grok-5-release-date)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**how much does grok cost?** when to pay for a year of grok.](https://dusk.bot/ai-plans/grok)

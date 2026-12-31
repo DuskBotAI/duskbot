@@ -36,7 +36,7 @@ pick claude code if you already have a host in mind and want a coding agent in y
 | what can go offline [5] [19] [2] | when your paid plan ends, replit disconnects custom domains and may take apps offline | the cloud session can expire while your app keeps running on its own host |
 | free access for new users [17] [18] | starter closed to new users in november 2026. eligible users can try core for 3 days | claude's free plan doesn't include claude code |
 
-see also: [grok bot vs hermes](https://dusk.bot/vs/grok-bot-vs-hermes-agent), [claude code vs codex](https://dusk.bot/ai-plans/claude-code-vs-codex)
+see also: [vibe coding tools](https://dusk.bot/guides/best-ai-for-vibe-coding), [grok bot vs hermes](https://dusk.bot/vs/grok-bot-vs-hermes-agent)
 
 ## can claude code host my app's server?
 
@@ -135,9 +135,9 @@ on replit core and pro, paid agent work, publishing and database use all draw on
 
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 - [**cline vs claude code** cline accounts close. your local tasks stay.](https://dusk.bot/vs/cline-vs-claude-code)
+- [**github copilot cli vs claude code** same command, different starting branch.](https://dusk.bot/vs/copilot-cli-vs-claude-code)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 - [**devin vs claude code** count the time you spend reviewing the fix.](https://dusk.bot/vs/devin-vs-claude-code)
-- [**kiro vs claude code** one feature, two ways to start.](https://dusk.bot/vs/kiro-vs-claude-code)
-- [**pi vs claude code** same model. different permissions.](https://dusk.bot/vs/pi-vs-claude-code)
+- [**grok build cli vs claude code** which edits you can undo and who pays.](https://dusk.bot/vs/grok-build-vs-claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

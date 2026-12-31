@@ -304,7 +304,7 @@ not for make. make offers its ai provider on every plan. on a paid plan, you can
 - [**what does ai agent architecture look like?** the model asks. the runtime decides.](https://dusk.bot/guides/ai-agent-architecture)
 - [**what are some real examples of ai agents?** nine real jobs, two you can try today.](https://dusk.bot/guides/ai-agent-examples)
 - [**how do i connect an ai agent to my apps?** find a free slot before you book it.](https://dusk.bot/guides/ai-agent-integration)
-- [**can ai agents talk to each other?** the beeps were in the instructions.](https://dusk.bot/guides/ai-agents-talking-to-each-other)
-- [**which ai marketing agent should a small team use?** a week of drafts you can review.](https://dusk.bot/guides/ai-marketing-agent)
+- [**what is ai agent orchestration?** split the work when you can name the limit.](https://dusk.bot/guides/ai-agent-orchestration)
+- [**what are ai agent swarms, and when do they help?** split the work before you pay for a swarm.](https://dusk.bot/guides/ai-agent-swarms)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

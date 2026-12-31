@@ -30,7 +30,7 @@ these paths start at the top of your project. file locations from anthropic’s 
 | give a reviewer its own tools [3] | `.claude/agents/reviewer.md` | the subagent gets its own instructions, tool access and context window |
 | connect the project to an outside service [3] | `.mcp.json` | interactive sessions load the project’s mcp servers once you approve them |
 
-see also: [claude.md vs agents.md](https://dusk.bot/guides/claude-md-vs-agents-md), [codex agents.md](https://dusk.bot/guides/codex-agents-md)
+see also: [claude code game studios](https://dusk.bot/guides/claude-code-game-studios), [claude.md vs agents.md](https://dusk.bot/guides/claude-md-vs-agents-md)
 
 ## how do i install a template from aitmpl?
 
@@ -198,10 +198,10 @@ yes. the optional `--chats` dashboard lets you search conversations at `localhos
 ## read next
 
 - [**how do i use claude code effectively?** make the test fail for the right reason.](https://dusk.bot/guides/claude-code-best-practices)
+- [**how do i change the model in claude code?** change the model without losing the chat.](https://dusk.bot/guides/claude-code-change-model)
+- [**which claude code environment variables do i need?** one variable can change who pays.](https://dusk.bot/guides/claude-code-environment-variables)
 - [**how do i use the frontend design skill in claude code?** give claude a reason to pick that layout.](https://dusk.bot/guides/claude-code-frontend-design-skill)
-- [**should i use superpowers in claude code?** what happens after you approve the plan.](https://dusk.bot/guides/claude-code-superpowers)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+- [**how do i run /insights in claude code?** find the mistakes you keep correcting.](https://dusk.bot/guides/claude-code-insights)
+- [**how do i change the way claude code replies?** shorter replies, same coding work.](https://dusk.bot/guides/claude-code-output-styles)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

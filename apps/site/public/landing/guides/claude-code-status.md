@@ -150,11 +150,11 @@ type `/statusline clear` inside claude code. if you prefer to edit the file your
 
 ## read next
 
+- [**which claude code mode should i use?** six modes, six ways to handle approvals.](https://dusk.bot/guides/claude-code-modes)
 - [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
+- [**github copilot cli vs claude code** same command, different starting branch.](https://dusk.bot/vs/copilot-cli-vs-claude-code)
 - [**hermes agent vs claude code** claude pro includes claude code.](https://dusk.bot/vs/hermes-agent-vs-claude-code)
 - [**what are the best claude skills to install?** four of these are already in claude.](https://dusk.bot/guides/best-claude-skills)
-- [**what's the best terminal for claude code?** start a new line without sending the prompt.](https://dusk.bot/guides/best-terminal-for-claude-code)
-- [**how do i find archived chats in chatgpt?** your archived chats still show up in search.](https://dusk.bot/guides/chatgpt-archived-chats)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

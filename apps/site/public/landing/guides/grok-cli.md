@@ -26,8 +26,6 @@ on free, sign in with your account. the plan includes limited grok build request
 | api key variable [1] [2] | `XAI_API_KEY` | `GROK_API_KEY` |
 | personal settings [5] [2] | `~/.grok/config.toml` | `~/.grok/user-settings.json` |
 
-see also: [claude code vs codex](https://dusk.bot/ai-plans/claude-code-vs-codex)
-
 ## which install command works on my system?
 
 **use the unified installer for grok build.** it downloads the latest stable release and adds `grok` to your path. [1]
@@ -139,6 +137,8 @@ if your organization manages your team, ask your admin to unify the plans before
 
 avoid deleting the whole `~/.grok` folder. the official terminal guide puts saved conversations in `~/.grok/sessions/`. [6] the community tool can also store your api key in `~/.grok/user-settings.json`. [2]
 
+see also: [grok build vs claude code](https://dusk.bot/vs/grok-build-vs-claude-code)
+
 ## questions
 
 ### how do i stop grok while it's working?
@@ -184,11 +184,11 @@ if you upgraded from the legacy grok cli, run `grok update --legacy-stable`. [3]
 
 ## read next
 
+- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**how much does cursor cost now?** what you give up when you leave cursor pro.](https://dusk.bot/ai-plans/cursor)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

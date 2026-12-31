@@ -41,8 +41,6 @@ launch flags from `claude --help` on macos, version 2.1.314. [7] slash commands 
 | see how much i've used [2] | `/usage` | shows session cost, [plan limits](https://dusk.bot/ai-plans/claude-limits) and activity |
 | exit a session [3] [13] | CtrlD twice | within 800 milliseconds at an empty prompt. a background session keeps running |
 
-see also: [claude code /buddy](https://dusk.bot/guides/claude-code-buddy)
-
 ## how do i find a prompt if i only remember the error?
 
 press CtrlR at the claude code prompt and type a word from the error. claude code 2.1.314 searches pasted logs even when the prompt hides the text. [3] [7] press Tab to edit the match. in classic view, Enter sends it immediately. [3]
@@ -118,7 +116,7 @@ use `/permissions` to manage allow, ask and deny rules. [2]
 
 shell mode usually runs outside the sandbox and shares output with claude. keep sensitive commands in a separate terminal. to run a command yourself inside claude code, start the line with `!` followed by the command. [3]
 
-see also: [best terminal for claude code](https://dusk.bot/guides/best-terminal-for-claude-code)
+see also: [claude code new line](https://dusk.bot/guides/claude-code-new-line), [best terminal for claude code](https://dusk.bot/guides/best-terminal-for-claude-code)
 
 ## which slash commands review code and which change it?
 
@@ -150,8 +148,6 @@ claude agents
 ```
 
 to stop every background subagent in the current chat, press CtrlX then CtrlK. repeat the whole sequence within 3 seconds to confirm. it also turns off artifact auto-replies for the rest of the session. [3]
-
-see also: [claude code in tmux](https://dusk.bot/guides/claude-code-tmux)
 
 ## how do i get one answer and exit?
 
@@ -204,11 +200,11 @@ commands vary by platform and plan. type the full name to reveal hidden commands
 
 ## read next
 
+- [**github copilot cli vs claude code** same command, different starting branch.](https://dusk.bot/vs/copilot-cli-vs-claude-code)
 - [**how do i use agent view in claude code?** one terminal for every background session.](https://dusk.bot/guides/claude-code-agent-view)
+- [**how do i get a claude code buddy?** one buddy per account. pick it in each app.](https://dusk.bot/guides/claude-code-buddy)
 - [**how does the claude code /goal command work?** what counts as done, and when to stop.](https://dusk.bot/guides/claude-code-goal)
-- [**how do i change claude code themes?** pick a theme you can read.](https://dusk.bot/guides/claude-code-themes)
-- [**how do i install and use claude code in vs code?** one chat, from the sidebar to the terminal.](https://dusk.bot/guides/claude-code-vs-code)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
+- [**how do i get notified when claude code finishes?** hear when claude needs an answer.](https://dusk.bot/guides/claude-code-notifications)
+- [**why is claude code so slow?** find out where the wait starts.](https://dusk.bot/guides/claude-code-slow)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

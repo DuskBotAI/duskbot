@@ -27,11 +27,9 @@ find the question you want answered. the last column tells you where to limit ac
 | ask a project database a question [7] [16] | [supabase](https://dusk.bot/mcp/supabase) | supabase | browser oauth | `read_only=true` runs sql as a read-only postgres user. `project_ref` limits the session to one project. [7] [28] in codex, allow only `execute_sql` for queries. [7] [16] |
 | search company notes [8] | [notion](https://dusk.bot/mcp/notion) | notion | oauth or an mcp token | on business or enterprise, ask an owner for a token with read tools only. [29] |
 | find a decision in a public channel [9] [22] [23] | [slack](https://dusk.bot/mcp/slack) | slack | workspace oauth through a partner or internal app | give an internal app only the `search:read.public` user scope. [22] a partner app sets its own scopes. revoke any broader token first. your workspace may require admin approval before sign-in. [23] [30] |
-| find a microsoft code example [10] | microsoft learn | microsoft | none | all three tools search or fetch content. you need no setting. [10] |
+| find a microsoft code example [10] | [microsoft learn](https://dusk.bot/mcp/microsoft-learn) | microsoft | none | all three tools search or fetch content. you need no setting. [10] |
 | compare files in one folder [11] | [filesystem](https://dusk.bot/mcp/filesystem) | the mcp steering group | your computer account | use `--read-only --confine-roots` with the folder path. [31] |
 | search a personal notes vault [12] | [obsidian](https://dusk.bot/mcp/obsidian) | bitbonsai (community) | none | put `--read-only` after the vault path. [32] |
-
-see also: [codex app server](https://dusk.bot/guides/codex-app-server)
 
 ## how we chose these servers
 
@@ -116,6 +114,8 @@ if you have one error message, paste the relevant lines after removing private d
 
 already using `gh` for pull requests? claude code can run it directly. the cli takes less context because it adds no tool listing. [18]
 
+see also: [best claude code mcp servers](https://dusk.bot/guides/best-mcp-servers-for-claude-code)
+
 ## questions
 
 ### does a temporary chrome profile make browser tools read-only?
@@ -181,8 +181,8 @@ the address expects an mcp client. opening it in a browser can return `405 Metho
 - [**how do i set up claude code mcp servers?** one project, every project or the team.](https://dusk.bot/guides/claude-code-mcp-servers)
 - [**what is mcp, and why would a bot need it?** connect the bot to where the work lives.](https://dusk.bot/guides/what-is-mcp)
 - [**how to add an mcp server to claude desktop** a file, a command or a remote url.](https://dusk.bot/guides/claude-desktop-mcp-servers)
+- [**how to connect azure devops mcp and limit write access** read a work item without editing it.](https://dusk.bot/mcp/azure-devops)
+- [**how to connect the salesforce dx mcp server to one sandbox** keep production out of your dx tools.](https://dusk.bot/mcp/salesforce-dx)
 - [**how do i use openclaw mcp as a client or a server?** test the connection without sending a message.](https://dusk.bot/guides/openclaw-mcp)
-- [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
-- [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

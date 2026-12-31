@@ -74,6 +74,8 @@ give me a link to site/index.html. do not publish anything.
 
 for a different site, change the opening lines first. a restaurant might want visitors to read tonight’s menu and call for a table. that gives you a different home page before you pick a color.
 
+see also: [ai for web design](https://dusk.bot/guides/best-ai-for-web-design)
+
 ## how do i preview the site and change one thing at a time?
 
 **click the link to `site/index.html` in claude’s reply.** in a local desktop session, it opens in the `Browser` pane. [1] you can also right-click the file on your computer and choose `Open With` > your browser. [4]
@@ -91,8 +93,6 @@ show me the revised page and tell me which file changed.
 open `Changes` in desktop to review the edits file by file. [1] approve the result before asking for another change.
 
 if the design still looks generic, attach a screenshot you like with the `+` button. name the detail to borrow, such as the space between a photograph and its caption. [1] [13] the [frontend design skill guide](https://dusk.bot/guides/claude-code-frontend-design-skill) covers another way to give claude design direction.
-
-see also: [claude design skills](https://dusk.bot/guides/claude-design-skill)
 
 ## what should i fix before the website goes live?
 

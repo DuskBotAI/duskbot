@@ -34,7 +34,7 @@ that suits a recurring code review. a household reminder probably needs less set
 
 those ceilings count different things. 100 account runs does not give one recurring task a one-minute interval. the old name survives in the setup address.
 
-see also: [claude code /goal](https://dusk.bot/guides/claude-code-goal)
+see also: [claude code /goal](https://dusk.bot/guides/claude-code-goal), [claude code tasks](https://dusk.bot/guides/claude-code-tasks)
 
 ## three timers, three different homes
 
@@ -91,8 +91,6 @@ cloud tasks still have a one-hour minimum.
 
 test the source access once before repeating it.
 
-see also: [ai routine](https://dusk.bot/glossary/ai-routine)
-
 ## questions
 
 ### will claude code routines work with my laptop closed?
@@ -123,7 +121,7 @@ see also: [ai routine](https://dusk.bot/glossary/ai-routine)
 - [**how do i use claude code for marketing?** does a $50 order qualify?](https://dusk.bot/guides/claude-code-for-marketing)
 - [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
+- [**what is an ai routine?** give the repeat job a finish line.](https://dusk.bot/glossary/ai-routine)
 - [**what is an always-on ai agent?** will the report be ready by 7 am?](https://dusk.bot/glossary/always-on-ai-agent)
-- [**what is a background agent?** know what you will come back to.](https://dusk.bot/glossary/background-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

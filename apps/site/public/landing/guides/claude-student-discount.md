@@ -147,7 +147,7 @@ you may have bought pro with a different email address. try signing in with any 
 
 ### will i lose my chats if i cancel pro after exams?
 
-no. your chats, projects and files stay with your account when you return to free, though some features become unavailable. for a regular paid subscription, cancel pro at least 24 hours before renewal to avoid the next charge. [4]
+no. your chats, projects and files stay with your account when you return to free, though some features become unavailable. for a regular paid subscription, [cancel pro](https://dusk.bot/guides/cancel-claude-subscription) at least 24 hours before renewal to avoid the next charge. [4]
 
 ### why does claude say a promotion isn’t available for my account?
 

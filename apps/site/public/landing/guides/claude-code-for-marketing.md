@@ -45,7 +45,7 @@ orders open friday. first orders of $50 or more get free standard shipping.
 
 before publishing, compare the final [newsletter](https://dusk.bot/use-cases/newsletter) and [social posts](https://dusk.bot/use-cases/social-media-posting) with the offer. include subject lines, preview text and links.
 
-see also: [ai marketing agents](https://dusk.bot/guides/ai-marketing-agent)
+see also: [claude code for video editing](https://dusk.bot/guides/claude-code-for-video-editing)
 
 ## what else can marketers do with claude code?
 

@@ -172,11 +172,11 @@ no. remote control and voice dictation are unavailable with a gateway key. to [u
 
 ## read next
 
+- [**when does claude code turn off /advisor?** a saved advisor can sit out the whole chat.](https://dusk.bot/guides/claude-code-advisor)
+- [**how do i change the model in claude code?** change the model without losing the chat.](https://dusk.bot/guides/claude-code-change-model)
 - [**how do i use claude code with openrouter?** one key goes in. one stays blank.](https://dusk.bot/guides/claude-code-openrouter)
 - [**how do i change the model in openclaw?** try it in one chat before you set the default.](https://dusk.bot/guides/openclaw-change-model)
 - [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

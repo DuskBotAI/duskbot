@@ -73,7 +73,7 @@ to manage extra charges, open [Billing & invoices](https://grok.com/dashboard/bi
 - **Auto Top-up** charges your card when your balance runs low. it stays off until you turn it on and save it. [5]
 - **Monthly additional usage limit** caps how much credit you use. you can still buy more than that amount. leave the limit blank and there's no cap. [5]
 
-see also: [grok heavy](https://dusk.bot/guides/grok-heavy), [grok 5 release date](https://dusk.bot/guides/grok-5-release-date)
+see also: [grok 5 release date](https://dusk.bot/guides/grok-5-release-date), [grok heavy](https://dusk.bot/guides/grok-heavy)
 
 ## do i have to switch from supergrok?
 

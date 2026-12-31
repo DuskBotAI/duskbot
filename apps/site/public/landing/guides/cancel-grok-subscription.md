@@ -30,8 +30,6 @@ check who issued your receipt and which plan you bought. apple and google play i
 | the x subscription through google play [1] [10] | google play store | open your subscriptions and cancel the plan on your receipt. | google play |
 | older grok build web plan [2] [3] | [cursor billing](https://cursor.com/dashboard/billing) | click **Manage in Stripe**, then **Cancel Subscription** and confirm. [2] | grok build support |
 
-see also: [cancel chatgpt](https://dusk.bot/guides/cancel-chatgpt-subscription)
-
 ## how do i cancel a grok free trial before it charges me?
 
 **cancel before the trial ends, or it renews at the normal price.** [10]
@@ -99,7 +97,7 @@ for a grok build refund, contact support while signed in. include the amount, da
 
 if you don't recognize a charge, send support the amount and date. include the last four digits of the card that took the charge. [3]
 
-see also: [cancel perplexity](https://dusk.bot/guides/cancel-perplexity-subscription)
+see also: [cancel cursor subscription](https://dusk.bot/guides/cancel-cursor-subscription), [cancel perplexity](https://dusk.bot/guides/cancel-perplexity-subscription)
 
 ## questions
 
@@ -147,9 +145,9 @@ yes. support can cancel a subscription on a compromised account. contact support
 
 - [**how much does grok cost?** when to pay for a year of grok.](https://dusk.bot/ai-plans/grok)
 - [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
+- [**how do i cancel my chatgpt subscription?** your receipt tells you where to cancel.](https://dusk.bot/guides/cancel-chatgpt-subscription)
+- [**how do i cancel my claude subscription and keep my chats?** stop the renewal. keep your chats.](https://dusk.bot/guides/cancel-claude-subscription)
 - [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
 - [**can i get a chatgpt free trial in 2026?** look for the first paid renewal.](https://dusk.bot/guides/chatgpt-free-trial)
-- [**where can i buy a chatgpt gift card?** give them the balance to choose a plan.](https://dusk.bot/guides/chatgpt-gift-card)
-- [**how do i get a claude pro free trial?** on the web, cancel early and keep the full week.](https://dusk.bot/guides/claude-free-trial)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

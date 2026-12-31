@@ -54,8 +54,6 @@ same work on pro+         $39
 
 already on pro+? max costs $61 more per month. compare that with what you spend on extra credits. [1]
 
-see also: [devin pricing](https://dusk.bot/ai-plans/devin)
-
 ## how many of my copilot credits can github change?
 
 **github can change the flex allowance.** on copilot max, that's half of your 20,000 monthly credits. the base stays fixed. [2]
@@ -83,7 +81,7 @@ including flex, pro+ gives you about a fifth more credits per dollar than pro. m
 
 on an individual plan, open [github billing](https://github.com/settings/billing) and select **AI usage**. the [breakdown by model](https://docs.github.com/en/copilot/how-tos/manage-and-track-spending/monitor-ai-usage) shows where your credits went. look under additional usage for spending beyond your plan.
 
-see also: [claude code student discount](https://dusk.bot/guides/claude-code-student-discount), [free ai for coding](https://dusk.bot/guides/best-free-ai-for-coding), [github status](https://dusk.bot/status/github)
+see also: [free ai for coding](https://dusk.bot/guides/best-free-ai-for-coding), [claude code student discount](https://dusk.bot/guides/claude-code-student-discount), [github status](https://dusk.bot/status/github)
 
 ## what happens when i run out of copilot credits?
 
@@ -97,7 +95,7 @@ if you [upgrade midmonth](https://docs.github.com/en/copilot/concepts/billing-an
 
 if you regularly run out in the first week, consider [claude code on claude pro](https://dusk.bot/ai-plans/claude-code-vs-github-copilot) or [codex on chatgpt plus](https://dusk.bot/ai-plans/codex). both have weekly resets and shorter session limits. chatgpt is rolling out a shared allowance for chat and codex. [3] [4]
 
-see also: [codex vs copilot](https://dusk.bot/vs/codex-vs-copilot)
+see also: [codex vs copilot](https://dusk.bot/vs/codex-vs-copilot), [cursor student discount](https://dusk.bot/guides/cursor-student-discount)
 
 ## how do i avoid extra charges on copilot business or enterprise?
 
@@ -142,7 +140,7 @@ we make dusk bot, a desktop app for running ai bots. it is free for personal use
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**is github copilot the same as microsoft copilot?** one name. separate accounts and bills.](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot)
 - [**how much does google antigravity cost?** what happens when your quota runs out.](https://dusk.bot/ai-plans/antigravity)
+- [**how much does devin cost?** your team shares the full monthly credit.](https://dusk.bot/ai-plans/devin)
 - [**is the claude api cheaper than a subscription?** compare your api bill with claude pro.](https://dusk.bot/ai-plans/api-or-plan)
-- [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

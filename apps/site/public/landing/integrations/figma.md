@@ -100,7 +100,7 @@ if a decision becomes [linear work](https://dusk.bot/integrations/linear), revie
 
 for exports and campaign assets, look at the [canva actions](https://dusk.bot/integrations/canva). they cover different work and have different limits.
 
-see also: [figma](https://dusk.bot/mcp/figma)
+see also: [figma](https://dusk.bot/mcp/figma), [claude code to figma](https://dusk.bot/guides/claude-code-to-figma)
 
 ## before the developer starts
 

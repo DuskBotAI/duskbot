@@ -41,6 +41,8 @@ on 6 october 2026, anthropic removed **only on your computer** for new cowork ta
 
 look for the mismatch you already know about. if claude says the dates agree, open both links to see which versions it compared.
 
+see also: [claude chat vs cowork](https://dusk.bot/vs/claude-chat-vs-cowork)
+
 ## why aren’t my claude cowork scheduled tasks working?
 
 **open scheduled to see whether the task started.** compare the last run with the next one due. [1]
@@ -73,8 +75,6 @@ for files that only exist on your laptop, open **scheduled** in the **code** tab
 a recurring cloud task can run once an hour. the **100 scheduled runs per hour** limit covers your whole account. it won’t let a single task run more often. runs also use your plan allowance. [2]
 
 if you want a review whenever someone opens a pull request, use a github event. the [claude code routines guide](https://dusk.bot/guides/claude-code-routines) covers other ways to start a cloud task, including api calls. [2]
-
-see also: [claude code for marketing](https://dusk.bot/guides/claude-code-for-marketing)
 
 ## will claude catch up when i reopen my laptop?
 

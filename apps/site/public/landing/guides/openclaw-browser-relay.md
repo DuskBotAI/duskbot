@@ -26,7 +26,7 @@ look for **openclaw** by **openclaw foundation** in the chrome web store. the ex
 | confirm access [1] [5] | list tabs with openclaw's `chrome` profile. in **selected tabs** mode, only tabs in the group should appear |
 | keep logins separate [5] | skip the extension and use the default `openclaw` browser profile. it has its own sign-ins |
 
-see also: [codex chrome extension](https://dusk.bot/guides/codex-chrome-extension), [claude in chrome](https://dusk.bot/guides/claude-chrome-extension)
+see also: [claude in chrome](https://dusk.bot/guides/claude-chrome-extension), [codex chrome extension](https://dusk.bot/guides/codex-chrome-extension)
 
 ## how do i pair the openclaw chrome extension?
 

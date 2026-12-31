@@ -28,7 +28,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 choose paid pro if you keep running out midweek. it also adds gemini neon, gemini carbon and claude. ultra includes the full set of partner models. [1]
 
-see also: [claude code vs gemini cli](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli), [antigravity vs claude code](https://dusk.bot/vs/antigravity-vs-claude-code)
+see also: [claude code vs gemini cli](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli), [antigravity vs codex](https://dusk.bot/vs/antigravity-vs-codex)
 
 ## when does my antigravity quota reset on pro or ultra?
 

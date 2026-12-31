@@ -79,7 +79,7 @@ if they agree, use transfer_call.
 never promise a collection time.
 ```
 
-if callers should also reserve a repair slot, connect a calendar booking tool. [29] the ai booking agent guide covers that job.
+if callers should also reserve a repair slot, connect a calendar booking tool. [29] the [ai booking agent guide](https://dusk.bot/guides/ai-booking-agent) covers that job.
 
 ## does retell record calls, and where does it keep them?
 
@@ -124,9 +124,9 @@ retell requires identity verification for outbound calling. [21] once you're rea
 - **elevenlabs elevenagents** suits a small monthly call allowance. starter's regular price is $6 a month. [26] it includes 75 call minutes. [26] model usage and telephony cost extra. [26]
 - **synthflow** suits a contact center that wants engineers to help with launch. core enterprise uses a custom annual quote. [27] synthflow publishes no per-minute rate for new deployments. [27]
 
-if you're still deciding which calls to hand over, compare voice agents for business by job.
+if you're still deciding which calls to hand over, compare [voice agents for business](https://dusk.bot/guides/ai-voice-agent-for-business) by job.
 
-see also: [how much an ai agent costs](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
+see also: [ai customer service agents](https://dusk.bot/guides/ai-customer-service-agent), [how much an ai agent costs](https://dusk.bot/guides/how-much-does-an-ai-agent-cost)
 
 ## questions
 

@@ -93,7 +93,7 @@ the reviewer can pass the changed terms to the planner with an @mention in a [gr
 
 dusk bot is source-available. work use on your computer costs $12 a month plus any ai charges. [19] [11] check your provider’s current sign-in terms before using your plan.
 
-see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent), [find file in google drive](https://dusk.bot/integrations/google-drive/find-file)
+see also: [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent)
 
 ![Dusk bot settings showing Claude and ChatGPT connected, with an option to add a local model.](https://dusk.bot/art/shots/models.webp?v=bb23963d)
 

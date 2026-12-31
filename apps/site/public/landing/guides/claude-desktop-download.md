@@ -70,7 +70,7 @@ before connecting a folder, copy a few files into a separate working folder. cow
 
 to browse extensions, open **settings → desktop app** and choose **manage** beside **extensions**. older layouts use **settings → extensions**. [4]
 
-see also: [claude in chrome](https://dusk.bot/guides/claude-chrome-extension), [claude tool-use limit](https://dusk.bot/guides/claude-tool-use-limit)
+see also: [claude in chrome](https://dusk.bot/guides/claude-chrome-extension)
 
 ## why won’t claude install or update on my work computer?
 
@@ -85,6 +85,8 @@ see also: [claude in chrome](https://dusk.bot/guides/claude-chrome-extension), [
 **stable** is the default release channel. a feature can arrive a few days later than on **latest**. the channel selector is absent on store installations, linux and computers with a claude policy set by your employer. [4]
 
 if chat works but cowork reports missing virtualization services, follow the [windows cowork setup guide](https://dusk.bot/guides/claude-cowork-windows). windows needs virtual machine platform enabled and a restart. [8]
+
+see also: [codex on linux](https://dusk.bot/guides/codex-linux)
 
 ## how do i install claude desktop on linux?
 
@@ -268,11 +270,11 @@ no. desktop maintains its own copy of claude code. the terminal installation has
 
 ## read next
 
+- [**claude reached its tool-use limit for this turn. how do i resume?** pick up at the first unfinished step.](https://dusk.bot/guides/claude-tool-use-limit)
 - [**how to add an mcp server to claude desktop** a file, a command or a remote url.](https://dusk.bot/guides/claude-desktop-mcp-servers)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

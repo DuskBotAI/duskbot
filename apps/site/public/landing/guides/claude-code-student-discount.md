@@ -31,7 +31,7 @@ offers and application dates as of 29 december 2026.
 | codex cli [13] | chatgpt free users | a coding agent in the terminal | usage limits apply. codex cloud requires another plan |
 | claude free [2] [19] | individuals 18 or older in supported regions | chat that can create files and run code | no claude code access on this plan |
 
-see also: [free ai for coding](https://dusk.bot/guides/best-free-ai-for-coding)
+see also: [cursor student discount](https://dusk.bot/guides/cursor-student-discount)
 
 ## does claude for education include claude code?
 
@@ -169,10 +169,10 @@ for education accounts, the university’s primary owner can request data export
 ## read next
 
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
+- [**github copilot cli vs claude code** same command, different starting branch.](https://dusk.bot/vs/copilot-cli-vs-claude-code)
+- [**what's the best ai for programming?** count the fixes you have to make.](https://dusk.bot/guides/best-ai-for-programming)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
-- [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

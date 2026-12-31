@@ -27,6 +27,8 @@ a remote server can have `local` scope. the url tells claude code where to conne
 | connection status [1] [2] | `claude mcp list` in the terminal | for browser sign-in, open `/mcp` inside claude code |
 | context use [8] [9] | `/context` inside claude code | tool names and server instructions take space even before the first call |
 
+see also: [best claude code mcp servers](https://dusk.bot/guides/best-mcp-servers-for-claude-code), [salesforce dx](https://dusk.bot/mcp/salesforce-dx)
+
 ## how do i know which mcp servers to trust?
 
 match the url or package name to the publisher's instructions. the server name is yours to choose, so anyone can call a server `notion`. [1] anthropic reviews directory listings but doesn't audit servers for security. [3]
@@ -37,7 +39,7 @@ when claude calls a tool over the [model context protocol (mcp)](https://dusk.bo
 
 claude code defaults to auto mode in interactive terminals where it's available. tools can run without asking you. [5] give the server read-only access where possible. set an `ask` rule for tools that publish or delete data. [5] [6]
 
-see also: [codex app server](https://dusk.bot/guides/codex-app-server), [sharepoint](https://dusk.bot/mcp/sharepoint), [home assistant](https://dusk.bot/mcp/home-assistant)
+see also: [home assistant](https://dusk.bot/mcp/home-assistant), [sharepoint](https://dusk.bot/mcp/sharepoint)
 
 ## how do i add an mcp server from a url?
 
@@ -139,8 +141,6 @@ claude mcp add --scope project --transport http claude-code-docs https://code.cl
 
 replace any keys with environment references like `${API_KEY}` before you commit `.mcp.json` to the repository. claude code normally asks teammates to approve the server in an interactive session. noninteractive runs can load project servers without asking. [2]
 
-see also: [context7](https://dusk.bot/mcp/context7)
-
 ## how much context do mcp servers use?
 
 there's no fixed token cost per server. in anthropic's example session, all the mcp tool names together take 120 tokens before you type anything. [8] server instructions take space too. with tool search on (the default), mcp tool definitions are deferred until used. [9]
@@ -192,11 +192,11 @@ no. the service can still accept credentials after claude code clears its copy. 
 
 ## read next
 
+- [**how to connect azure devops mcp and limit write access** read a work item without editing it.](https://dusk.bot/mcp/azure-devops)
 - [**how to install and remove claude code plugins** read the script before you install.](https://dusk.bot/guides/claude-code-plugins)
+- [**how do i send a page from claude code to figma and back?** capture the page. build from the edited frame.](https://dusk.bot/guides/claude-code-to-figma)
 - [**how do i set up notebooklm mcp in claude code?** add sources straight from claude code.](https://dusk.bot/guides/notebooklm-mcp)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
-- [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

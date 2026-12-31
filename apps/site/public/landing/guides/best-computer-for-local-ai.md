@@ -250,8 +250,8 @@ for llama 3.3 70b, i'd choose the m5 pro with a 20-core gpu and 64 gb. apple off
 - [**what’s the best model for hermes agent?** side jobs go on the bill too.](https://dusk.bot/guides/best-model-for-hermes-agent)
 - [**what is claude code router and do i need it?** see which provider got your request.](https://dusk.bot/guides/claude-code-router)
 - [**does claude cowork work on windows and linux?** try the computer you already have.](https://dusk.bot/guides/claude-cowork-windows)
+- [**how to run codex on windows with or without wsl** install codex on windows and fix sandbox errors.](https://dusk.bot/guides/codex-windows)
 - [**can i use grok bot on windows?** each command on your pc needs a yes by default.](https://dusk.bot/guides/grok-bot-for-windows)
 - [**how to install claude code on windows** look for the ps before you paste.](https://dusk.bot/guides/install-claude-code-windows)
-- [**how to install codex cli on mac, linux or windows** find the copy your terminal opens.](https://dusk.bot/guides/install-codex-cli)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -30,7 +30,7 @@ weekdays at 10 am, just before your review block
 
 github read only for open pull requests, their details and requested reviewers [3]. enter your repository and reviewer handle in the message.
 
-see also: [gitlab merge request digest](https://dusk.bot/routines/gitlab-merge-request-digest), [github](https://dusk.bot/integrations/github), [when github last had trouble](https://dusk.bot/status/github)
+see also: [gitlab merge request digest](https://dusk.bot/routines/gitlab-merge-request-digest), [codex auto review](https://dusk.bot/guides/codex-auto-review), [when github last had trouble](https://dusk.bot/status/github)
 
 ## what comes back
 
@@ -78,11 +78,11 @@ if you need a second pair of eyes immediately, ask a teammate directly. a mornin
 
 ## read next
 
+- [**how do i use claude with github?** the review came before the fix.](https://dusk.bot/integrations/github)
 - [**how do i triage github issues with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
 - [**ask ai to add the right labels to a github issue** consistent labels start with exact names.](https://dusk.bot/integrations/github/add-labels-to-an-issue)
 - [**how do i search github issues and pull requests with ai?** from a bug report to the proposed fix.](https://dusk.bot/integrations/github/search-issues-and-pull-requests)
 - [**how to connect github mcp to one repo** review the diff without a merge button.](https://dusk.bot/mcp/github)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
-- [**how do i create a github issue with ai?** search for the symptom before you file.](https://dusk.bot/integrations/github/create-an-issue)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

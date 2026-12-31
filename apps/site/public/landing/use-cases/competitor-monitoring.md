@@ -59,7 +59,7 @@ read incomplete · orinthdesk.example/studio/changelog
 the page wouldn’t load. kept the 21 dec note.
 ```
 
-see also: [price monitoring](https://dusk.bot/use-cases/price-monitoring), [ai marketing agents](https://dusk.bot/guides/ai-marketing-agent)
+see also: [price monitoring](https://dusk.bot/use-cases/price-monitoring), [change the claude code model](https://dusk.bot/guides/claude-code-change-model)
 
 ## how do i tell if a competitor’s price increase matters?
 

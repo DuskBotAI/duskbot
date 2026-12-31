@@ -168,9 +168,9 @@ only a workspace owner can cancel a self-service business plan. on the web, swit
 
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
+- [**how do i cancel my claude subscription and keep my chats?** stop the renewal. keep your chats.](https://dusk.bot/guides/cancel-claude-subscription)
 - [**how do i cancel my grok subscription?** your receipt tells you where to cancel.](https://dusk.bot/guides/cancel-grok-subscription)
 - [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
-- [**how do i get a claude pro free trial?** on the web, cancel early and keep the full week.](https://dusk.bot/guides/claude-free-trial)
-- [**is there a grok free trial?** two weeks of premium with a us referral.](https://dusk.bot/guides/grok-free-trial)
+- [**how to cancel your cursor subscription** stop the renewal and trace the last charge.](https://dusk.bot/guides/cancel-cursor-subscription)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

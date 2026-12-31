@@ -198,8 +198,8 @@ no. computer can keep working after the mcp call stops waiting. call `read_threa
 - [**codex vs cursor: do i need to pay for both?** chatgpt plus covers codex inside cursor.](https://dusk.bot/ai-plans/codex-vs-cursor)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 - [**how do i connect claude to roblox studio?** the switch is already in studio.](https://dusk.bot/guides/claude-roblox-studio)
+- [**how to add an mcp server to codex** find out which tools your chat can use.](https://dusk.bot/guides/codex-mcp)
 - [**how to use codex in vs code** open the sidebar, even without the icon.](https://dusk.bot/guides/codex-vs-code)
-- [**how to build an mcp server in node.js** one tool, one file, no build step.](https://dusk.bot/guides/how-to-build-an-mcp-server)
-- [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
+- [**how to add an mcp server to cursor** connect a server and find its tools in chat.](https://dusk.bot/guides/cursor-mcp)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

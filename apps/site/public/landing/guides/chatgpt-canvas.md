@@ -26,7 +26,7 @@ ask for an editable draft in chat, then select a paragraph on the web and choose
 | restore an earlier version [2] [3] | in a writing block, use **Undo** for your last edit and **Redo** to bring it back. | openai doesn’t say blocks have canvas’s version history. keep a copy before a big rewrite. |
 | save a word document [3] [5] [12] | on plus, pro or an eligible business, enterprise or edu account, ask chatgpt to create a `.docx` file. select **Work** first if you see separate tabs. | on free or go, or if you have a writing block without **Download**, use **Copy** and paste the draft into word. |
 
-see also: [why chatgpt is slow](https://dusk.bot/guides/why-is-chatgpt-so-slow), [chatgpt prompts](https://dusk.bot/guides/chatgpt-prompts)
+see also: [chatgpt prompts](https://dusk.bot/guides/chatgpt-prompts), [why chatgpt is slow](https://dusk.bot/guides/why-is-chatgpt-so-slow)
 
 ## why is chatgpt canvas missing from the tools menu?
 

@@ -41,7 +41,7 @@ the cheapest plan that keeps running, in us dollars, billed monthly unless the r
 | turnstone, on your laptop [39] | no | $0 | **free.** works while the computer is on | your own |
 | mausbot, on your laptop [36] | no | $0 | **free.** runs while the computer is on | your own |
 
-see also: [always-on cost calculator](https://dusk.bot/tools/always-on-cost), [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
+see also: [claude code around the clock](https://dusk.bot/run-claude-code-24-7), [always-on cost calculator](https://dusk.bot/tools/always-on-cost)
 
 ## how do i get a 7 am campaign update with my laptop off?
 

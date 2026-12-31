@@ -149,6 +149,6 @@ for a coding agent on a free plan, start with codex. chatgpt includes limited co
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
 - [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
 - [**what's the best ai for excel?** get the formula without sharing payroll.](https://dusk.bot/guides/best-ai-for-excel)
-- [**where did chatgpt canvas go and what replaced it?** the editor moved into the reply.](https://dusk.bot/guides/chatgpt-canvas)
+- [**what's the best ai for an editable powerpoint?** click the title before you send the deck.](https://dusk.bot/guides/best-ai-for-powerpoint)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -43,7 +43,7 @@ choose how widely you want the hook to run.
 
 codex trusts hooks in the system file by policy, so they run without a `/hooks` review. [1] you can't disable these managed hooks in the hook browser. [1] use file and directory permissions to control who can edit or move the file. [1] reserve that access for administrators.
 
-you can also put hooks under `[hooks]` in your codex configuration. [2] pick one format per folder. codex loads both when it finds both. [1]
+you can also put hooks under `[hooks]` in your [codex configuration](https://dusk.bot/guides/codex-config-toml). [2] pick one format per folder. codex loads both when it finds both. [1]
 
 ## why does codex say hooks need review?
 
@@ -212,7 +212,7 @@ a `Stop` hook that returns `decision: "block"` asks codex to continue using your
 
 ### can i use codex hooks without writing a shell script?
 
-yes. an `mcp_tool` hook can call a tool on an existing mcp connection. [1] the hook won't start or reconnect the server. a missing server or unavailable tool won't block the action. [1] `SessionEnd` doesn't support `mcp_tool` hooks. [1]
+yes. an `mcp_tool` hook can call a tool on an [existing mcp connection](https://dusk.bot/guides/codex-mcp). [1] the hook won't start or reconnect the server. a missing server or unavailable tool won't block the action. [1] `SessionEnd` doesn't support `mcp_tool` hooks. [1]
 
 ## sources
 
@@ -225,11 +225,11 @@ yes. an `mcp_tool` hook can call a tool on an existing mcp connection. [1] the h
 
 ## read next
 
+- [**which codex auto review do you need?** one reviews actions. the other reads code.](https://dusk.bot/guides/codex-auto-review)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**how much does codex cost?** the codex cli is included with plus.](https://dusk.bot/ai-plans/codex)
-- [**codex vs cursor: do i need to pay for both?** chatgpt plus covers codex inside cursor.](https://dusk.bot/ai-plans/codex-vs-cursor)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

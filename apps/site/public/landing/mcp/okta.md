@@ -134,7 +134,7 @@ under **Sign-in app**, enter **Client ID** and set **Scopes** to `okta.groups.re
 
 look for `read_group` in your app’s tools. if `manage_group` appears, review your grants before continuing. [3]
 
-see also: [terraform](https://dusk.bot/mcp/terraform), [splunk](https://dusk.bot/mcp/splunk)
+see also: [terraform](https://dusk.bot/mcp/terraform), [grafana](https://dusk.bot/mcp/grafana)
 
 ## what it can read and change
 
@@ -246,10 +246,10 @@ no. enterprise-managed authorization can skip individual oauth prompts for [clau
 ## read next
 
 - [**how do i set up claude code mcp servers?** one project, every project or the team.](https://dusk.bot/guides/claude-code-mcp-servers)
-- [**how to connect grafana mcp with read-only access** read a dashboard without editing it.](https://dusk.bot/mcp/grafana)
+- [**how to connect splunk mcp with an encrypted token** see what fired without opening the logs.](https://dusk.bot/mcp/splunk)
 - [**how do i connect an ai agent to my apps?** find a free slot before you book it.](https://dusk.bot/guides/ai-agent-integration)
 - [**best mcp servers by job** pick the server that fits the job.](https://dusk.bot/guides/best-mcp-servers)
+- [**which mcp servers should i add to claude code?** pick the server that saves you a copy and paste.](https://dusk.bot/guides/best-mcp-servers-for-claude-code)
 - [**how to install and remove claude code plugins** read the script before you install.](https://dusk.bot/guides/claude-code-plugins)
-- [**how to add an mcp server to claude desktop** a file, a command or a remote url.](https://dusk.bot/guides/claude-desktop-mcp-servers)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

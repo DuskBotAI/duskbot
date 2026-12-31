@@ -53,7 +53,7 @@ move proposal
 move this agreement to the project folder?
 ```
 
-see also: [file organizer](https://dusk.bot/use-cases/file-organizer), [when google drive last had trouble](https://dusk.bot/status/google-drive)
+see also: [google drive](https://dusk.bot/mcp/google-drive), [when google drive last had trouble](https://dusk.bot/status/google-drive)
 
 ## set it up
 
@@ -123,10 +123,10 @@ ask for a shortcut when two folders need an entry.
 ## read next
 
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
+- [**how do i use an ai file organizer on my computer?** two receipts, one proposed filename.](https://dusk.bot/use-cases/file-organizer)
 - [**an airtable assistant that learns the table before writing** read the fields before filling the rows.](https://dusk.bot/integrations/airtable)
 - [**an asana assistant for the work between tasks** find the work holding up the handoff.](https://dusk.bot/integrations/asana)
 - [**a calendly bot that brings the booking details to the call** open the call with the booking reason.](https://dusk.bot/integrations/calendly)
 - [**a canva bot for finding assets and preparing exports** find the design. check the export.](https://dusk.bot/integrations/canva)
-- [**a clickup bot that catches the timer still running** find the open timer before you total the week.](https://dusk.bot/integrations/clickup)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

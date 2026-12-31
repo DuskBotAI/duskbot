@@ -26,6 +26,8 @@ open the **Code** tab in claude desktop, choose a folder and describe the job in
 
 i’d try the invitation first. you can tell in a few lines if claude got it wrong.
 
+see also: [claude code for product managers](https://dusk.bot/guides/claude-code-for-product-managers)
+
 ## how do i start claude code without a terminal?
 
 **install [claude desktop](https://code.claude.com/docs/en/desktop-quickstart) and sign in with your paid claude account.** the **Code** tab comes with the app. you don’t need a code editor or a separate command-line installation. [9]
@@ -137,8 +139,6 @@ if you connect apps later, the defaults matter. a new bot starts on **Full acces
 
 those rules cover composio connections and email. they don’t cover pasted app tokens or a **Send** button in a browser. outlook’s send draft, reply all and forward can also skip the email review card. [6]
 
-see also: [claude desktop download](https://dusk.bot/guides/claude-desktop-download)
-
 ![The dusk bot permissions panel shows Ask for approval under Before it acts and Ask every time for emails, messages and posts.](https://dusk.bot/art/shots/permissions.webp?v=dd24c3ff)
 
 the dusk bot settings for reviewing file edits and sends through connected apps.
@@ -228,11 +228,11 @@ files it makes appear in chat. on your computer they live in the bot’s folder 
 
 ## read next
 
+- [**where do i download claude desktop?** one mac download, two windows installers.](https://dusk.bot/guides/claude-desktop-download)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**12 claude prompts you can copy and use for work** twelve prompts. one line to change.](https://dusk.bot/guides/claude-prompts)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
-- [**what is a computer-use agent?** see what happened after the click.](https://dusk.bot/glossary/computer-use-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -74,8 +74,6 @@ with a direct claude sign-in, anthropic receives your messages, attachments and 
 
 if the source figures are in a workbook, [claude for excel](https://dusk.bot/guides/claude-for-excel) can share context with the powerpoint add-in across open microsoft 365 files. [2]
 
-see also: [copilot for powerpoint](https://dusk.bot/guides/copilot-for-powerpoint)
-
 ## how do i use claude in google slides?
 
 **install the google workspace extension to edit the deck your team already shares.** google records claude’s edits under your name. [3]
@@ -110,6 +108,8 @@ if you’re already working in google slides, use **file** → **download** and 
 - if a colleague needs to change the numbers in powerpoint, select the chart and try **chart design** → **edit data** (in the **data** group). [8] if you exported a picture, rebuild the chart from the original figures using the powerpoint add-in. [1] [2]
 
 presenting inside claude? once you have notes, choose **present with speaker notes**. it opens a separate window with your script, a clock and a preview of the next slide. [1]
+
+see also: [ai for powerpoint](https://dusk.bot/guides/best-ai-for-powerpoint)
 
 ## questions
 
@@ -146,10 +146,10 @@ google stops a single extension operation after six minutes. ask claude to conti
 ## read next
 
 - [**how do i use claude for word with tracked changes?** keep the edits you agree with.](https://dusk.bot/guides/claude-for-word)
+- [**how do i use copilot in powerpoint?** from a word file to slides and speaker notes.](https://dusk.bot/guides/copilot-for-powerpoint)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**how do claude usage limits work?** a new session doesn't reset your week.](https://dusk.bot/ai-plans/claude-limits)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
-- [**claude pro vs max: which plan should you pay for?** what did you spend after pro ran out?](https://dusk.bot/ai-plans/claude-pro-vs-max)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

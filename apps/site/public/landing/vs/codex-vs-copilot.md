@@ -26,7 +26,7 @@ you don't need copilot for codex to post a review on github. [1] [3] in github's
 - you want to choose between codex and claude when assigning a github issue. [2]
 - you want to accept several suggested fixes in one commit from the pull request. [5]
 
-see also: [claude code vs github copilot](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
+see also: [copilot cli vs claude code](https://dusk.bot/vs/copilot-cli-vs-claude-code)
 
 ## how do codex and github copilot compare?
 
@@ -42,6 +42,8 @@ see also: [claude code vs github copilot](https://dusk.bot/ai-plans/claude-code-
 | where to request a github review [3] [5] | in a pull request comment after you enable reviews for the connected repository | under reviewers in the pull request sidebar |
 | what the team sees [3] [4] [5] | high-priority findings on the pull request. a review in codex chat stays there until you share it | comments on the pull request, sometimes with edits you can apply directly |
 | what a github review uses [1] [7] | openai counts github reviews as code review usage and local reviews as general usage | github ai credits for the review. gathering context on github's runners can also use actions minutes |
+
+see also: [ai for programming](https://dusk.bot/guides/best-ai-for-programming)
 
 ## do i need copilot if i have chatgpt plus?
 
@@ -76,8 +78,6 @@ codex flags only high-priority issues on github. you can add a concern to the sa
 for **github copilot**, choose **request** beside copilot under **reviewers**. copilot can suggest an edit right on the line it flags. [5]
 
 your teammates can read a reply to a copilot review comment. copilot can't. if you've enabled copilot code review and the cloud agent, **fix with copilot** lets you ask the agent to make the change. [5]
-
-see also: [github copilot vs microsoft copilot](https://dusk.bot/vs/github-copilot-vs-microsoft-copilot)
 
 ## whose credits does a review use?
 
@@ -133,11 +133,11 @@ codex does. the sandbox limits where commands can write and blocks network acces
 
 ## read next
 
+- [**antigravity vs codex** start with the plan you already pay for.](https://dusk.bot/vs/antigravity-vs-codex)
 - [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
 - [**codex vs chatgpt** codex keeps its own chat history.](https://dusk.bot/vs/codex-vs-chatgpt)
 - [**microsoft copilot vs chatgpt** start with where your files live.](https://dusk.bot/vs/copilot-vs-chatgpt)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
-- [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

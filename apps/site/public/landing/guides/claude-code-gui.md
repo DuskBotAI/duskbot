@@ -28,7 +28,7 @@ systems, features and releases as of 29 december 2026.
 | cloudcli ui, formerly called claude code ui (siteboon) [14] [15] | desktop or mobile browser | your computer, your server or cloudcli cloud | browse files and git changes. switch to the built-in shell for flags the chat leaves out |
 | conductor (melty labs at meta) [16] [17] [33] | macos desktop app | your mac for local workspaces | each task gets its own workspace. closing the app ends local sessions |
 
-see also: [claude code in cursor](https://dusk.bot/guides/claude-code-in-cursor), [cursor alternatives](https://dusk.bot/alternatives/cursor)
+see also: [claude code for ios](https://dusk.bot/guides/claude-code-ios-app), [claude code in cursor](https://dusk.bot/guides/claude-code-in-cursor)
 
 ## how do i open a folder and approve my first edit?
 
@@ -133,7 +133,7 @@ keep that login private. anyone using it can see the same projects and conversat
 
 **conductor.** melty labs’ public release repository lists no license file or github releases. [28] [29] the maker’s terms give the mac app a proprietary license for personal or internal business use. [30] the latest entry in its mac changelog has 0.107.1 in the title. [31] [34]
 
-in a local conductor workspace, your messages go straight to your model provider. conductor keeps local chat history on your mac and collects usage and crash data through posthog. [32]
+in a [local conductor workspace](https://dusk.bot/guides/claude-code-conductor), your messages go straight to your model provider. conductor keeps local chat history on your mac and collects usage and crash data through posthog. [32]
 
 conductor announced a shutdown of conductor cloud, then withdrew the notice. [18] [35] to move an existing cloud workspace to your mac, right-click it and choose `Transfer to local`. [18]
 
@@ -195,11 +195,11 @@ yes. start separate sessions in the desktop sidebar and give each its own git wo
 
 ## read next
 
+- [**what are the best cursor alternatives after the move to grok build?** which plan pays for the next edit?](https://dusk.bot/alternatives/cursor)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -35,6 +35,8 @@ see also: [openclaw heartbeat](https://dusk.bot/guides/openclaw-heartbeat)
 
 **Read-only** keeps only tools marked as making no changes. the broader **Home Assistant** tool set can still read every entity, even those you never exposed to voice assistants. [1] [2]
 
+see also: [google assistant vs gemini](https://dusk.bot/vs/google-assistant-vs-gemini)
+
 ## which devices should i keep out of reach?
 
 **keep locks, alarm panels, garage door openers and gates out of reach even after the first week.** share the garage door's binary sensor if you have one. it reports whether the door is open. the cover is the part that can move it. [2]
@@ -194,8 +196,8 @@ look at the light first. openclaw reports the failed call and doesn't repeat it 
 - [**how much does openclaw cost per month?** what you pay today and at renewal.](https://dusk.bot/ai-plans/openclaw)
 - [**which openclaw alternative should i use?** what moves over and what you have to rebuild.](https://dusk.bot/alternatives/openclaw)
 - [**do i need a vps for openclaw?** the $12 vps costs $15.60 with daily backups.](https://dusk.bot/alternatives/openclaw-hosting)
+- [**how to connect azure devops mcp and limit write access** read a work item without editing it.](https://dusk.bot/mcp/azure-devops)
 - [**how to connect blender mcp to your ai app** read the scene before editing it.](https://dusk.bot/mcp/blender)
 - [**how to set up chrome devtools mcp with a temporary profile** inspect a page in a fresh chrome profile.](https://dusk.bot/mcp/chrome-devtools)
-- [**how to set up context7 mcp without an api key** get the docs for the version you use.](https://dusk.bot/mcp/context7)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

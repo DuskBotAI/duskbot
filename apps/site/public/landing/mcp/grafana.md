@@ -96,7 +96,7 @@ press **sign in** when it asks.
 
 review **AI** → **Settings** → **Connectors** → **MCP clients** → **Your connections**. to narrow access, click **Revoke** and reconnect. [2]
 
-see also: [terraform](https://dusk.bot/mcp/terraform), [splunk](https://dusk.bot/mcp/splunk), [power bi](https://dusk.bot/mcp/power-bi), [tableau](https://dusk.bot/mcp/tableau)
+see also: [terraform](https://dusk.bot/mcp/terraform), [splunk](https://dusk.bot/mcp/splunk), [tableau](https://dusk.bot/mcp/tableau)
 
 ## what it can read and change
 
@@ -184,6 +184,8 @@ after saving, restart grok build or fully quit and reopen claude desktop (`Cmd+Q
 
 in dusk bot, which we make, open **Connect apps** → **MCP servers** → **Add server**. paste the entire `mcpServers` json block above with your grafana url and token file path. click **Add**. [17] [19]
 
+see also: [kubernetes](https://dusk.bot/mcp/kubernetes)
+
 ## when it does not connect
 
 | what you see | why | what to do |
@@ -242,9 +244,9 @@ after 30 days. until then, oauth refreshes the one-hour token automatically. [1]
 
 - [**how do i connect an ai agent to my apps?** find a free slot before you book it.](https://dusk.bot/guides/ai-agent-integration)
 - [**best mcp servers by job** pick the server that fits the job.](https://dusk.bot/guides/best-mcp-servers)
+- [**which mcp servers should i add to claude code?** pick the server that saves you a copy and paste.](https://dusk.bot/guides/best-mcp-servers-for-claude-code)
 - [**how do i set up claude code mcp servers?** one project, every project or the team.](https://dusk.bot/guides/claude-code-mcp-servers)
 - [**how to install and remove claude code plugins** read the script before you install.](https://dusk.bot/guides/claude-code-plugins)
-- [**how to add an mcp server to claude desktop** a file, a command or a remote url.](https://dusk.bot/guides/claude-desktop-mcp-servers)
-- [**how do i add an mcp server to claude?** a server address or a desktop extension.](https://dusk.bot/guides/claude-mcp)
+- [**how do i send a page from claude code to figma and back?** capture the page. build from the edited frame.](https://dusk.bot/guides/claude-code-to-figma)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

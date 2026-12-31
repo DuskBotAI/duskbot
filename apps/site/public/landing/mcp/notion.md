@@ -125,7 +125,7 @@ press **sign in** when it asks.
 
 **workspace token** · skip the workspace and favorites questions. ask “use `notion-search` to find a page titled ‘project brief’. return one title and link only.” use a title you know and compare it with **Search** in notion’s sidebar. [3] [13]
 
-see also: [linear](https://dusk.bot/mcp/linear), [postgres](https://dusk.bot/mcp/postgres)
+see also: [linear](https://dusk.bot/mcp/linear), [google drive](https://dusk.bot/mcp/google-drive), [postgres](https://dusk.bot/mcp/postgres)
 
 ## what it can read and change
 

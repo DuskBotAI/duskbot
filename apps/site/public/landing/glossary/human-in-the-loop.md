@@ -16,8 +16,6 @@ you can accept it, correct it or stop there. put that decision before a mistake 
 
 a human is in the loop when their judgment helps decide the outcome of an ai task.
 
-see also: [autonomous ai agents](https://dusk.bot/guides/autonomous-ai-agent)
-
 ![A bot called Quill in dusk bot shows a drafted holiday email and asks which of three subject lines should go out.](https://dusk.bot/art/shots/question.webp?v=06bc03a4)
 
 a bot stops and asks when the choice is yours. demo data.
@@ -39,6 +37,8 @@ put the decision with someone who knows why a rehearsal might matter. watching a
 **choose ask for approval for a bot handling risky file operations.** when an approval card arrives, use allow or deny. you can steer a working bot with another message. [1] [2]
 
 connected apps have their own permissions. for a review of records, give the bot read only access. it can propose a change in chat while you make the edit yourself. [3]
+
+see also: [prompt injection](https://dusk.bot/glossary/prompt-injection)
 
 ## when personal review breaks down
 
@@ -62,11 +62,11 @@ no. the agent can gather filenames and dates on its own. reserve your attention 
 
 ## read next
 
-- [**what is prompt injection?** an email cannot give itself permission.](https://dusk.bot/glossary/prompt-injection)
 - [**is it safe to let ai control your computer?** a signed-in browser can still send mail.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
 - [**how do i connect an ai agent to my apps?** find a free slot before you book it.](https://dusk.bot/guides/ai-agent-integration)
 - [**what are the best ai agents for business?** what will 25 people cost each month?](https://dusk.bot/guides/ai-agents-for-business)
+- [**what is an autonomous ai agent?** you decide who gets to press send.](https://dusk.bot/guides/autonomous-ai-agent)
 - [**what are the best chatgpt apps to connect?** which apps can read, edit or send?](https://dusk.bot/guides/best-chatgpt-apps)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -60,7 +60,7 @@ if the question involves several large files, split it into follow-ups. [1] for 
 
 if the site opens but you can't get past the sign-in screen, follow the [grok login steps](https://dusk.bot/guides/grok-login) for your sign-in method.
 
-see also: [grok bot fixes](https://dusk.bot/guides/grok-bot-not-working)
+see also: [chatgpt not working](https://dusk.bot/guides/chatgpt-not-working)
 
 ## when should i stop retrying?
 

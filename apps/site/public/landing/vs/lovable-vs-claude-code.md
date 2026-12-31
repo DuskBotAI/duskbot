@@ -36,7 +36,7 @@ pick claude code if you want a coding agent to fix bugs and run tests in an exis
 | standard monthly billing [8] [6] | lovable pro starts with 100 monthly credits per workspace and costs more than claude pro | claude pro costs $20 a month per person and includes claude code |
 | extra edits [5] [6] [9] | a 50-credit top-up on lovable pro costs less than one month of claude pro. a 100-credit top-up costs more | claude code and chat share claude pro's 5-hour and weekly limits. you can wait or pay for extra usage |
 
-see also: [claude code websites](https://dusk.bot/guides/claude-code-websites), [claude code vs github copilot](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
+see also: [vibe coding tools](https://dusk.bot/guides/best-ai-for-vibe-coding), [claude code vs github copilot](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
 
 ## how do i go from lovable to claude code through github?
 
@@ -134,7 +134,7 @@ yes. put the rules you want both tools to read in `CLAUDE.md` at the top of the 
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
+- [**when should i use ultrareview in claude code?** save the cloud review for the bigger change.](https://dusk.bot/guides/claude-code-ultrareview)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
-- [**when should i use claude cowork vs claude code?** one pro plan covers both tools.](https://dusk.bot/vs/claude-cowork)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

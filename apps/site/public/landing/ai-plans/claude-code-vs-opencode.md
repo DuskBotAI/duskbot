@@ -36,6 +36,8 @@ anthropic's published rules don't name opencode as approved. [4] use claude code
 
 opencode edits without asking unless you add a rule that says ask, even outside your project folder. set that rule first if the next folder holds another client’s work.
 
+see also: [copilot cli vs claude code](https://dusk.bot/vs/copilot-cli-vs-claude-code)
+
 ## can i use my claude subscription in opencode?
 
 **opencode says yes. its [Claude Agent](https://opencode.ai/docs/claude-agent) runs the copy of claude code on your computer.** it doesn't work in remote workspaces. [2]

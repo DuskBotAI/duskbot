@@ -50,7 +50,7 @@ if you’ve paid and still see an upgrade button, look up the subscription befor
 
 if you’re deciding which subscription to keep, see [microsoft copilot vs chatgpt](https://dusk.bot/vs/copilot-vs-chatgpt).
 
-see also: [sharepoint](https://dusk.bot/mcp/sharepoint), [cancel copilot](https://dusk.bot/guides/cancel-copilot-subscription)
+see also: [cancel copilot](https://dusk.bot/guides/cancel-copilot-subscription)
 
 ## can copilot see my chatgpt chats or saved memories?
 

@@ -42,7 +42,7 @@ codex runs natively with its sandbox on and network access off by default. claud
 
 on chatgpt plus, you can ask instant to explain a failing test without using your codex allowance. if chatgpt switches to higher reasoning, that part counts. so do voice and image generation. [3]
 
-see also: [cline vs claude code](https://dusk.bot/vs/cline-vs-claude-code), [cursor vs claude code vs codex](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
+see also: [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code)
 
 ## how many messages do i get with claude code or codex?
 
@@ -75,8 +75,6 @@ chatgpt pro 100              $100
 
 - **you run out before lunch with plenty left for the week.** chatgpt pro 100 removes the session limit. [7] at $100 a month, claude max keeps both limits. each rises to 5 times the allowance on claude pro. [1]
 - **you've used up the week by thursday.** a fresh session won't refill a weekly allowance. open **settings** and select **usage** in claude or chatgpt to find your weekly reset time. [4] [3]
-
-see also: [claude code vs gemini cli](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
 
 ## which costs less if i code all year?
 
@@ -164,8 +162,8 @@ yes. commit the fix from claude code, then ask `@Codex` to review the pull reque
 - [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 - [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 - [**codex vs chatgpt** codex keeps its own chat history.](https://dusk.bot/vs/codex-vs-chatgpt)
+- [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 - [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 - [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
-- [**codex vs cursor: do i need to pay for both?** chatgpt plus covers codex inside cursor.](https://dusk.bot/ai-plans/codex-vs-cursor)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -26,8 +26,6 @@ pick claude code if you already pay for claude pro or want work to continue whil
 - you want a new github pull request to start a review on anthropic's servers. [8]
 - you want to see what a subagent is doing and stop it from inside vs code. [11]
 
-see also: [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code)
-
 ## how do cline and claude code compare?
 
 |  | Cline | Claude Code |
@@ -59,7 +57,7 @@ in cline, two similar names lead to different bills. choose **anthropic** and cl
 
 choose **claude code** and cline calls the claude tool installed on your computer. cline lists pro and max for this option and warns that image uploads are limited. [4] anthropic says third-party apps currently count against plan limits, but reserves the right to charge usage credits for some third-party use. [14] [5]
 
-see also: [claude code vs codex](https://dusk.bot/ai-plans/claude-code-vs-codex)
+see also: [claude code vs codex](https://dusk.bot/ai-plans/claude-code-vs-codex), [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 
 ## will my scheduled code reviews keep running?
 
@@ -124,10 +122,10 @@ no. remote control connects your phone to a session on your computer. if the com
 ## read next
 
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
+- [**github copilot cli vs claude code** same command, different starting branch.](https://dusk.bot/vs/copilot-cli-vs-claude-code)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 - [**devin vs claude code** count the time you spend reviewing the fix.](https://dusk.bot/vs/devin-vs-claude-code)
-- [**pi vs claude code** same model. different permissions.](https://dusk.bot/vs/pi-vs-claude-code)
-- [**replit vs claude code: who hosts your app?** switch coding tools and keep your host.](https://dusk.bot/vs/replit-vs-claude-code)
-- [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
+- [**grok build cli vs claude code** which edits you can undo and who pays.](https://dusk.bot/vs/grok-build-vs-claude-code)
+- [**kiro vs claude code** one feature, two ways to start.](https://dusk.bot/vs/kiro-vs-claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

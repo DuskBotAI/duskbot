@@ -30,8 +30,6 @@ start both tools in the project root. ask each which test command it would run a
 
 opencode shows no cost for these requests because your subscription covers them. they still count toward your [codex allowance](https://dusk.bot/ai-plans/codex). [2] if you enter an openai api key instead, openai bills you separately. [3]
 
-see also: [open source coding agents](https://dusk.bot/guides/open-source-ai-coding-agent)
-
 ## can i limit how much of my chatgpt plan opencode uses?
 
 **yes. open Settings > Usage in chatgpt.** under **App limits**, find opencode and select **Manage limits**. choose a percentage of your weekly allowance and select **Save**. [6]

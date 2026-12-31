@@ -269,8 +269,8 @@ the browser can’t launch the command directly. on paid plans, cowork can reach
 - [**how do i set up claude code mcp servers?** one project, every project or the team.](https://dusk.bot/guides/claude-code-mcp-servers)
 - [**how do i connect an ai agent to my apps?** find a free slot before you book it.](https://dusk.bot/guides/ai-agent-integration)
 - [**best mcp servers by job** pick the server that fits the job.](https://dusk.bot/guides/best-mcp-servers)
+- [**which mcp servers should i add to claude code?** pick the server that saves you a copy and paste.](https://dusk.bot/guides/best-mcp-servers-for-claude-code)
 - [**how to install and remove claude code plugins** read the script before you install.](https://dusk.bot/guides/claude-code-plugins)
-- [**how do i add an mcp server to claude?** a server address or a desktop extension.](https://dusk.bot/guides/claude-mcp)
-- [**how do i connect claude to roblox studio?** the switch is already in studio.](https://dusk.bot/guides/claude-roblox-studio)
+- [**how do i send a page from claude code to figma and back?** capture the page. build from the edited frame.](https://dusk.bot/guides/claude-code-to-figma)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

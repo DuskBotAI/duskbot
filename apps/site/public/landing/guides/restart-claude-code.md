@@ -30,7 +30,7 @@ from the docs, read 28 december 2026. [3]
 | reconnect tools or folders [3] | repeat `--mcp-config` or `--add-dir` with the original values | the extra servers or folders you name when you relaunch |
 | review permissions [3] [8] | read the mode in the status bar [9] | saved rules still apply. temporary edit approvals expire. bypass mode doesn't carry over from a saved chat |
 
-see also: [codex resume](https://dusk.bot/guides/codex-resume), [claude code /fork](https://dusk.bot/guides/claude-code-fork)
+see also: [claude code /fork](https://dusk.bot/guides/claude-code-fork), [codex resume](https://dusk.bot/guides/codex-resume), [claude code teleport](https://dusk.bot/guides/claude-code-teleport)
 
 ## how do i restart claude code without closing the terminal?
 
@@ -53,8 +53,6 @@ wrong chat? type this inside claude code to switch. [3]
 ```
 
 at an empty claude code prompt, you can also press ctrl+d twice to exit. the second press must come within 800 milliseconds. [12] with a draft in the prompt, the shortcut can delete a character. [12]
-
-see also: [claude code exit code 1](https://dusk.bot/guides/claude-code-exited-with-code-1)
 
 ## how do i find an older claude code session?
 
@@ -174,11 +172,11 @@ if the last chat is running in the background, `claude --continue` prints the se
 
 ## read next
 
+- [**which claude code mode should i use?** six modes, six ways to handle approvals.](https://dusk.bot/guides/claude-code-modes)
 - [**how do i set up hermes agent on discord?** a mention can bring earlier messages along.](https://dusk.bot/guides/hermes-agent-discord)
 - [**how do i use openclaw mcp as a client or a server?** test the connection without sending a message.](https://dusk.bot/guides/openclaw-mcp)
 - [**claude code remote control: how to use it from your phone** approve commands while you're away.](https://dusk.bot/claude-code-from-your-phone)
 - [**how do i run claude code 24/7 with my laptop closed?** one job tonight or a run every night.](https://dusk.bot/run-claude-code-24-7)
 - [**what is an ai agent sandbox?** keep the originals outside the practice run.](https://dusk.bot/glossary/ai-agent-sandbox)
-- [**what does human in the loop mean?** decide while you can still change the result.](https://dusk.bot/glossary/human-in-the-loop)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -46,6 +46,8 @@ as of 29 december 2026, the free plan doesn’t include cowork or its **auto** a
 
 choose **manual** for the first run if it’s available. turn off write tools before using research, which can call connectors without further approval. [9] [3]
 
+see also: [claude tool-use limit](https://dusk.bot/guides/claude-tool-use-limit)
+
 ## how do i connect an app from claude’s directory?
 
 **search by the app’s name first.** the service may require a separate account or paid plan. [1]
@@ -240,9 +242,9 @@ extensions from the official directory update automatically by default. if a dev
 
 - [**how to add an mcp server to claude desktop** a file, a command or a remote url.](https://dusk.bot/guides/claude-desktop-mcp-servers)
 - [**claude for nonprofits: how much can our charity save?** what five staff would pay.](https://dusk.bot/guides/claude-for-nonprofits)
-- [**claude reached its tool-use limit for this turn. how do i resume?** pick up at the first unfinished step.](https://dusk.bot/guides/claude-tool-use-limit)
 - [**which apps can i connect to grok bot?** your bots share the apps you connect.](https://dusk.bot/guides/grok-bot-connectors)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
+- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

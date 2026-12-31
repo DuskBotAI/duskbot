@@ -84,8 +84,6 @@ for the account-wide install, enter this at the claude code prompt. [1]
 
 for another language, replace `typescript-lsp` with the plugin name in the table. keep `@claude-plugins-official`. [1]
 
-see also: [codex in claude code](https://dusk.bot/guides/codex-plugin-for-claude-code)
-
 ## how can i tell if the language server started?
 
 **look for a diagnostics line under an edit that introduces an error.** claude code starts the server the first time claude edits a file the plugin handles. [1]
@@ -108,6 +106,8 @@ in lsp-demo.ts, change "12" to 12. keep the number type and leave the receipt la
 ```
 
 claude receives the server’s warnings and errors after each edit. you don’t have to run a build to send those messages back to claude. [2]
+
+see also: [claude code for ios](https://dusk.bot/guides/claude-code-ios-app)
 
 ## when is lsp better than a text search?
 
@@ -232,9 +232,9 @@ open `/plugin` → **errors** to catch an invalid `.lsp.json` file. the plugin v
 
 - [**how do i use the frontend design skill in claude code?** give claude a reason to pick that layout.](https://dusk.bot/guides/claude-code-frontend-design-skill)
 - [**should i use superpowers in claude code?** what happens after you approve the plan.](https://dusk.bot/guides/claude-code-superpowers)
+- [**how to use the codex plugin for claude code** get a second opinion on the code.](https://dusk.bot/guides/codex-plugin-for-claude-code)
 - [**what is oh my claude code, and do i need it?** keep your own project instructions.](https://dusk.bot/guides/oh-my-claude-code)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

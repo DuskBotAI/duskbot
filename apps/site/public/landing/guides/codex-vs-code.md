@@ -117,7 +117,7 @@ return to the chat to review the result. use `/local` when you want codex workin
 
 in the sidebar, select **gear > codex settings > open config.toml** to edit the active configuration layer. [4] your personal defaults live in `~/.codex/config.toml` and a trusted project can override them in `.codex/config.toml` for that project. [4]
 
-use the codex config.toml guide for settings you want in both places. cloud tasks run in a managed environment and don't read your local configuration files. [4]
+use the [codex config.toml guide](https://dusk.bot/guides/codex-config-toml) for settings you want in both places. cloud tasks run in a managed environment and don't read your local configuration files. [4]
 
 for sidebar behaviour, open vs code settings and search for `@ext:openai.chatgpt` instead. the `chatgpt.*` settings belong to the editor. putting them in the shared file won't configure the extension. [4]
 
@@ -185,10 +185,10 @@ no. on chatgpt free, codex access is limited to the desktop app. [11] openai's m
 ## read next
 
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
+- [**antigravity vs codex** start with the plan you already pay for.](https://dusk.bot/vs/antigravity-vs-codex)
 - [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
+- [**is cursor now grok build?** same editor. the plan switch is optional.](https://dusk.bot/vs/cursor-vs-grok-build)
+- [**grok build cli vs claude code** which edits you can undo and who pays.](https://dusk.bot/vs/grok-build-vs-claude-code)
 - [**opencode vs cursor (now grok build)** what you keep when the owner changes.](https://dusk.bot/vs/opencode-vs-cursor)
-- [**claude.md vs agents.md** one set of rules, no symlink needed.](https://dusk.bot/guides/claude-md-vs-agents-md)
-- [**how to set up agents.md and see what codex read** write it once. see what codex read.](https://dusk.bot/guides/codex-agents-md)
-- [**how to skip permission prompts in codex** skip the prompts. keep the file limits.](https://dusk.bot/guides/codex-dangerously-skip-permissions)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

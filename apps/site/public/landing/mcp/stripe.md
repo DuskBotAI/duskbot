@@ -97,7 +97,7 @@ press **sign in** when it asks.
 
 in stripe, open **Workbench** → **Logs** → **MCP tool calls**. filter by your app to see requests and responses. [7]
 
-see also: [zapier](https://dusk.bot/mcp/zapier), [read an invoice in stripe](https://dusk.bot/integrations/stripe/retrieve-invoice), [salesforce](https://dusk.bot/mcp/salesforce)
+see also: [zapier](https://dusk.bot/mcp/zapier), [read an invoice in stripe](https://dusk.bot/integrations/stripe/retrieve-invoice)
 
 ## what it can read and change
 
@@ -197,10 +197,10 @@ switch to the live account. open **User settings** → **OAuth sessions**. besid
 ## read next
 
 - [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
+- [**how to connect salesforce mcp to your org** look up a deal without changing it.](https://dusk.bot/mcp/salesforce)
 - [**how to connect zendesk mcp for read-only ticket lookup** one ticket lookup, no write access.](https://dusk.bot/mcp/zendesk)
 - [**manus alternatives when you want a different ai bill** compare the allowance and the job.](https://dusk.bot/alternatives/manus)
 - [**how do i connect an ai agent to my apps?** find a free slot before you book it.](https://dusk.bot/guides/ai-agent-integration)
 - [**best mcp servers by job** pick the server that fits the job.](https://dusk.bot/guides/best-mcp-servers)
-- [**how do i cancel my chatgpt subscription?** your receipt tells you where to cancel.](https://dusk.bot/guides/cancel-chatgpt-subscription)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

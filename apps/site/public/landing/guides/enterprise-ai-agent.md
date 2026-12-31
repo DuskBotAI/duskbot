@@ -42,6 +42,8 @@ in salesforce, ask an employee agent to find both cases. sign in as someone who 
 
 in servicenow, ask the l1 specialist to investigate an incident it cannot fix. follow the handoff back to a person. look for the research the specialist already did, so the technician can pick up where it stopped. [14]
 
+see also: [ai customer service agents](https://dusk.bot/guides/ai-customer-service-agent)
+
 ## how much would 1,000 help desk tickets cost?
 
 **on agentforce, count what the agent does inside each ticket.** salesforce lists finding a contact by email, retrieving their cases and adding a case comment as separate actions. [6]
@@ -181,8 +183,8 @@ no. local cowork sessions keep their history on the employee's computer. enterpr
 - [**how to connect okta mcp and read group assignments** find apps assigned to everyone.](https://dusk.bot/mcp/okta)
 - [**what does ai agent architecture look like?** the model asks. the runtime decides.](https://dusk.bot/guides/ai-agent-architecture)
 - [**what are some real examples of ai agents?** nine real jobs, two you can try today.](https://dusk.bot/guides/ai-agent-examples)
+- [**what is ai agent orchestration?** split the work when you can name the limit.](https://dusk.bot/guides/ai-agent-orchestration)
+- [**what are ai agent swarms, and when do they help?** split the work before you pay for a swarm.](https://dusk.bot/guides/ai-agent-swarms)
 - [**can ai agents talk to each other?** the beeps were in the instructions.](https://dusk.bot/guides/ai-agents-talking-to-each-other)
-- [**which ai marketing agent should a small team use?** a week of drafts you can review.](https://dusk.bot/guides/ai-marketing-agent)
-- [**how do i build an ai agent?** give it one job and a stopping point.](https://dusk.bot/guides/how-to-build-an-ai-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

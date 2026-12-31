@@ -63,6 +63,8 @@ before installing, know what you’re granting. chrome’s `debugger` permission
 4. open a public page you trust. click the claude icon in the toolbar to bring up the side panel. [2]
 5. open the menu on the message box and select **manually approve** before giving claude a job. [11]
 
+see also: [openclaw browser relay](https://dusk.bot/guides/openclaw-browser-relay)
+
 ## what can claude do without asking me?
 
 **the cowork side panel starts on automatically approve.** it remembers a different choice for future sessions. [11]
@@ -76,8 +78,6 @@ if your panel shows **approve plan**, you’re using the classic experience. man
 in every mode, permanent deletions, permission changes, new authorisations and entering potentially sensitive information require your approval. [11] anthropic’s permissions guide rules out purchases, financial transactions, account creation and downloads from untrusted sources. it also prohibits handling sensitive card or id details. [11]
 
 don’t assume you’ll get a final prompt before a message goes out. ask for the draft in chat and send it yourself. [11]
-
-see also: [is it safe to let ai use your computer](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
 
 ## how do i get claude to compare two open tabs?
 
@@ -152,11 +152,11 @@ yes. create the scheduled task in claude desktop and turn on **require this comp
 
 ## read next
 
+- [**is it safe to let ai control your computer?** a signed-in browser can still send mail.](https://dusk.bot/guides/is-it-safe-to-let-ai-control-your-computer)
 - [**how do i install and use claude for excel?** follow a total back to its source cells.](https://dusk.bot/guides/claude-for-excel)
+- [**which claude code mode should i use?** six modes, six ways to handle approvals.](https://dusk.bot/guides/claude-code-modes)
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**how do i schedule tasks in claude and other ai apps?** what happens if you miss the 8 am run.](https://dusk.bot/scheduled-ai-tasks)
 - [**how much does claude cost?** when to upgrade and what costs extra.](https://dusk.bot/ai-plans/claude)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

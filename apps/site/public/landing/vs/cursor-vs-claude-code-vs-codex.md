@@ -39,7 +39,7 @@ all three coding agents work in an editor and a terminal. [35] [36] when cursor 
 | do shell commands run in a sandbox? [24] [34] [33] [28] | yes, on in desktop auto-review, off by default in the terminal | yes for shell commands, off until you turn it on | yes, on by default, with network access off |
 | minimum age for a personal account [10] [11] [12] | 18 or the age of majority where you live, whichever is higher | 18 | 13 or the local minimum if higher. under 18, you need a parent's or guardian's permission |
 
-see also: [grok cli](https://dusk.bot/guides/grok-cli), [opencode vs cursor](https://dusk.bot/vs/opencode-vs-cursor), [build an mcp server](https://dusk.bot/guides/how-to-build-an-mcp-server)
+see also: [cursor mcp](https://dusk.bot/guides/cursor-mcp), [grok build vs claude code](https://dusk.bot/vs/grok-build-vs-claude-code), [cursor vs grok build](https://dusk.bot/vs/cursor-vs-grok-build), [grok cli](https://dusk.bot/guides/grok-cli)
 
 ## how do i keep two without paying twice?
 
@@ -158,11 +158,11 @@ yes. openai plans to leave existing installations working. support for the chatg
 
 ## read next
 
+- [**opencode vs cursor (now grok build)** what you keep when the owner changes.](https://dusk.bot/vs/opencode-vs-cursor)
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
 - [**what are the best cursor alternatives after the move to grok build?** which plan pays for the next edit?](https://dusk.bot/alternatives/cursor)
+- [**what's the best ai for programming?** count the fixes you have to make.](https://dusk.bot/guides/best-ai-for-programming)
 - [**how to use codex in vs code** open the sidebar, even without the icon.](https://dusk.bot/guides/codex-vs-code)
-- [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
-- [**cline vs claude code** cline accounts close. your local tasks stay.](https://dusk.bot/vs/cline-vs-claude-code)
-- [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
+- [**cursor rules for grok build, with a .mdc example** find out when your rule reaches the agent.](https://dusk.bot/guides/cursor-rules)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

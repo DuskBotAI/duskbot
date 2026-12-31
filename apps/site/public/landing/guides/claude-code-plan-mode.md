@@ -29,7 +29,7 @@ from v2.1.283, new interactive terminal and vs code sessions default to auto whe
 | keep claude from changing generated code [1] [5] | a deny rule and a sandbox | block matching file edits and limit where shell commands can write |
 | review the finished fix [5] | a review prompt | ask a subagent to compare the changes with the plan and flag missing tests |
 
-see also: [claude code superpowers](https://dusk.bot/guides/claude-code-superpowers)
+see also: [claude code for ios](https://dusk.bot/guides/claude-code-ios-app), [claude code superpowers](https://dusk.bot/guides/claude-code-superpowers)
 
 ## how do i turn on plan mode in the terminal, vs code or desktop?
 
@@ -88,7 +88,7 @@ to review them yourself, open settings at the claude code prompt. [6]
 
 turn off **use auto mode during plan**. the setting is `useAutoModeDuringPlan`. claude then asks about commands outside its built-in read-only set. you get those prompts when auto mode is unavailable too. [1] [6]
 
-for a command you always want to approve yourself, add an `ask` rule in claude code permissions. [1]
+for a command you always want to approve yourself, add an `ask` rule in [claude code permissions](https://dusk.bot/guides/claude-code-permissions). [1]
 
 ## what should i type after /plan?
 
@@ -198,11 +198,11 @@ leave the approval prompt with Esc and open the plan before agreeing to anything
 
 ## read next
 
+- [**how does claude code turn a prompt into a file edit?** the model chooses. the tool edits.](https://dusk.bot/guides/claude-code-architecture)
 - [**what is the claude code harness?** how claude knew which line to change.](https://dusk.bot/guides/claude-code-harness)
 - [**which claude code rules can stop an edit?** a deny rule can stop a direct edit.](https://dusk.bot/guides/claude-code-rules)
 - [**what does the claude code sandbox block?** a read-only file can still give away a key.](https://dusk.bot/guides/claude-code-sandbox)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

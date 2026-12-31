@@ -29,8 +29,6 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 for a few coding sessions a week in your terminal or editor, start with plus and gpt-6.2 sol. plus also covers automatic github code reviews and the slack integration. [1]
 
-see also: [codex free trial](https://dusk.bot/guides/is-codex-free)
-
 ## how many codex messages does plus include?
 
 **there's no fixed message count.** on chatgpt plus, openai is rolling out a 5-hour limit and a weekly limit, shared with codex. [4] in the shorter window, openai estimates 17 to 180 local messages on gpt-6.2 sol. [1]

@@ -32,7 +32,7 @@ commands from the docs, read 28 december 2026. [1] [10]
 | only the vs code panel fails [2] [4] | update the extension and reload the window. for missing cloud credentials, reopen vs code from the working terminal |
 | no clear error yet [9] | start with `claude --debug` and look in `~/.claude/debug/` for the log from that launch |
 
-see also: [claude code in vs code](https://dusk.bot/guides/claude-code-vs-code)
+see also: [claude code prompt is too long](https://dusk.bot/guides/claude-code-prompt-is-too-long), [claude code in vs code](https://dusk.bot/guides/claude-code-vs-code)
 
 ## where do i find the real error message?
 
@@ -91,8 +91,6 @@ homebrew, npm and winget can install elsewhere. whichever method you used, a new
 ```
 claude --version
 ```
-
-see also: [claude code on windows](https://dusk.bot/guides/install-claude-code-windows)
 
 ## what if claude code closes before i can type anything?
 

@@ -133,7 +133,7 @@ open **Connected apps** → **Gmail**. link your free composio account once, the
 
 google lists tools before sign-in. run the search below to confirm mailbox access. [15]
 
-see also: [linkedin](https://dusk.bot/mcp/linkedin), [slack](https://dusk.bot/mcp/slack)
+see also: [google drive](https://dusk.bot/mcp/google-drive), [linkedin](https://dusk.bot/mcp/linkedin)
 
 ## what it can read and change
 
@@ -249,11 +249,11 @@ claude’s custom connectors request `offline_access` when google advertises it.
 
 ## read next
 
+- [**slack mcp setup and client ids by app** find the thread without posting.](https://dusk.bot/mcp/slack)
 - [**how do i use chatgpt to write and send emails?** write the reply before connecting your inbox.](https://dusk.bot/guides/chatgpt-email)
 - [**how do i connect gmail to openclaw?** let the reader read. you press send.](https://dusk.bot/guides/openclaw-gmail)
 - [**can ai draft gmail replies without sending them?** one draft per unanswered thread.](https://dusk.bot/integrations/gmail/create-email-draft)
 - [**how do i connect an ai agent to my apps?** find a free slot before you book it.](https://dusk.bot/guides/ai-agent-integration)
 - [**which ai sales agent should i use?** which emails wait for your approval?](https://dusk.bot/guides/ai-sales-agent)
-- [**best mcp servers by job** pick the server that fits the job.](https://dusk.bot/guides/best-mcp-servers)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

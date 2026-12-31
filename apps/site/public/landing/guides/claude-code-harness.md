@@ -28,7 +28,7 @@ a claude code turn starts with your message and ends with claude's final reply. 
 | stop hook [3] [7] | claude code can send feedback when the model tries to finish | a hook flags the unpublished commit. claude asks for approval to push it |
 | different harness [3] [8] | opencode, another coding agent, can use the same claude model with its own tools | opencode's claude agent connection leaves out the claude code hook that sent the reminder |
 
-see also: [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode), [claude code alternatives](https://dusk.bot/alternatives/claude-code)
+see also: [claude code architecture](https://dusk.bot/guides/claude-code-architecture), [openclaw vs opencode](https://dusk.bot/vs/openclaw-vs-opencode)
 
 ## how did claude know which file to change?
 
@@ -121,11 +121,11 @@ no. a claude code checkpoint can restore a file the built-in editor changed. a f
 
 ## read next
 
+- [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
 - [**cline vs claude code** cline accounts close. your local tasks stay.](https://dusk.bot/vs/cline-vs-claude-code)
+- [**github copilot cli vs claude code** same command, different starting branch.](https://dusk.bot/vs/copilot-cli-vs-claude-code)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 - [**devin vs claude code** count the time you spend reviewing the fix.](https://dusk.bot/vs/devin-vs-claude-code)
-- [**hermes agent vs opencode** choose who starts the work.](https://dusk.bot/vs/hermes-agent-vs-opencode)
-- [**kimi vs claude for coding and everyday work** what an hour of coding costs.](https://dusk.bot/vs/kimi-vs-claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

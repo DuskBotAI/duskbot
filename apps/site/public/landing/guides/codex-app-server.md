@@ -20,7 +20,7 @@ on macos, compare the desktop and terminal versions. [2] for remote projects, ve
 | `codex exec` [4] | a shell script needs a repository summary, release notes or a review | pass a prompt and collect the final answer. add `--json` for individual events. the default sandbox is read-only |
 | codex sdk [5] | you're automating a build pipeline or adding coding tasks to an internal tool | call library functions to start and resume conversations. use node.js 18 or later for typescript, or python 3.10 or later |
 
-see also: [claude code harness](https://dusk.bot/guides/claude-code-harness), [best mcp servers](https://dusk.bot/guides/best-mcp-servers)
+see also: [claude code harness](https://dusk.bot/guides/claude-code-harness), [best claude code mcp servers](https://dusk.bot/guides/best-mcp-servers-for-claude-code)
 
 ## what to try when the codex app server is not available
 
@@ -57,7 +57,7 @@ if the parent isn't visible, narrow down the likely programs below.
 - running a python integration? the python sdk controls the local codex app server. [5]
 - looking at the process list on an ssh host? the desktop app starts the remote codex app server through ssh. [3] that server runs on the remote machine. [3]
 
-closing the chatgpt desktop app on a mac or windows host interrupts remote access. [3] open **settings > connections** to review connected devices before closing it. [3]
+closing the chatgpt desktop app on a mac or windows host interrupts [remote access](https://dusk.bot/guides/codex-remote-control). [3] open **settings > connections** to review connected devices before closing it. [3]
 
 let active work finish, then quit one likely program at a time. after each one, refresh the process list and look for the original process id. if it remains and you can't confirm who owns it, leave it running.
 
@@ -130,7 +130,7 @@ to see which models your account can use, send this request next. [1]
 3. keep reading messages. if codex asks for approval, show the request in the right conversation and send back the decision. [1]
 4. wait for the matching `turn/completed` event and read its status. a failed turn also produces a completion event. [1]
 
-if initialization succeeds but starting or resuming a conversation fails, inspect any mcp servers you've marked as required. one that fails to start can block both operations. [1]
+if initialization succeeds but starting or resuming a conversation fails, inspect any [mcp servers](https://dusk.bot/guides/codex-mcp) you've marked as required. one that fails to start can block both operations. [1]
 
 ## which transport should i use?
 
@@ -185,7 +185,7 @@ codex app-server generate-json-schema --out ./schemas
 
 ### do i need to start codex app-server to use codex from my phone?
 
-no. start remote control setup in the chatgpt desktop app on your mac or windows pc. open **settings > connections > control this mac or pc**, choose **set up** or **add**, then scan the qr code. your workspace admin may need to enable remote control. [3]
+no. start [remote control setup](https://dusk.bot/guides/codex-remote-control) in the chatgpt desktop app on your mac or windows pc. open **settings > connections > control this mac or pc**, choose **set up** or **add**, then scan the qr code. your workspace admin may need to enable remote control. [3]
 
 ### why does the codex app server return 403 on a health request?
 

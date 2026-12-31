@@ -80,6 +80,8 @@ for a conversation you don’t want in your history, open a new chat outside a p
 
 deleting a regular chat removes it from your history immediately. anthropic normally clears it from its storage within 30 days. [11] it can keep chats flagged for possible policy violations for up to 2 years. disputes and legal requirements can also affect retention. [11]
 
+see also: [claude pronunciation](https://dusk.bot/guides/how-to-pronounce-claude)
+
 ## how can i make my free allowance last longer?
 
 **start by cutting the follow-up messages you could have avoided.** then look at what claude has to read and which tools it needs.
@@ -101,8 +103,6 @@ leave the draft here for me to review. don’t send it.
 
 [paste meeting notes]
 ```
-
-see also: [claude alternatives](https://dusk.bot/alternatives/claude)
 
 ## when is claude pro worth paying for?
 
@@ -164,6 +164,6 @@ yes. before sending the first message, open the **+** menu and turn off **memory
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**how much do claude team and enterprise cost?** what a seat buys and when usage costs extra.](https://dusk.bot/ai-plans/claude-team-and-enterprise)
 - [**which chatgpt alternatives are worth switching to?** what you can take with you when you switch.](https://dusk.bot/alternatives/chatgpt)
-- [**what are the best apps like grok?** where to get news and make a clip for free.](https://dusk.bot/alternatives/grok)
+- [**what should i use instead of claude?** when to switch and when to wait.](https://dusk.bot/alternatives/claude)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

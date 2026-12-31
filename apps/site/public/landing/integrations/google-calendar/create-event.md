@@ -22,8 +22,6 @@ ask for availability separately. google emails all guests by default; dusk treat
 
 this action books without looking for clashes. ask [query calendar availability](https://dusk.bot/integrations/google-calendar/query-calendar-availability) first. got a detail wrong after booking? fix it with [patch event](https://dusk.bot/integrations/google-calendar/create-event).
 
-see also: [calendly](https://dusk.bot/integrations/calendly)
-
 ## a routine to copy
 
 paste this into a chat with your bot
@@ -50,7 +48,7 @@ no guests, guest emails or meeting link.
 add this event?
 ```
 
-see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing), [google calendar outages, day by day](https://dusk.bot/status/google-calendar)
+see also: [daily briefing](https://dusk.bot/use-cases/daily-briefing), [ai executive assistant](https://dusk.bot/ai-executive-assistant), [google calendar outages, day by day](https://dusk.bot/status/google-calendar)
 
 ## good jobs for it
 
@@ -139,11 +137,11 @@ event creation is a change. ask to review before creation.
 
 ## read next
 
-- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
 - [**what can an ai assistant do for a startup founder?** see who you owe an answer today.](https://dusk.bot/for/founders)
 - [**how can real estate agents use ai between showings?** see which buyers still need an answer.](https://dusk.bot/for/real-estate-agents)
 - [**an ai agent for recruiting admin, with people deciding** prepare the process; people make the call.](https://dusk.bot/for/recruiters)
 - [**an ai assistant for the admin around your business** customer admin, ready for your decision.](https://dusk.bot/for/small-business-owners)
 - [**can i use dusk bot for free as a student?** quiz me on my notes, one question at a time.](https://dusk.bot/for/students)
+- [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

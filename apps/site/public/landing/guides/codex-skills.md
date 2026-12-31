@@ -22,7 +22,7 @@ for personal use, create `~/.agents/skills/write-release-notes/SKILL.md` with `n
 | mcp [6] | access to another system through the model context protocol | read the original issues in linear to see what changed |
 | hook [3] [4] | a command that runs when a configured event occurs | run a validation script at that point in the codex session |
 
-see also: [claude skills](https://dusk.bot/guides/claude-skills)
+see also: [claude skills](https://dusk.bot/guides/claude-skills), [codex in vs code](https://dusk.bot/guides/codex-vs-code)
 
 ## a complete release notes skill to paste
 
@@ -53,8 +53,6 @@ $skill-creator
 ```
 
 give it an example of what you start with and what you want back. tell it when to skip the task. the creator defaults to instructions alone, so you can leave scripts out of a writing job. [1] [2]
-
-see also: [retell ai voice agent](https://dusk.bot/guides/retell-ai-voice-agent)
 
 ## which codex skills folder should i use?
 
@@ -113,7 +111,7 @@ that's why `write-release-notes` gives codex a better clue than `release` alone.
 
 descriptions count toward the same limit as names and locations. including them can push skills off the initial list. [1]
 
-to give the model descriptions up front again, add this setting under `[features]` in your codex configuration file and restart codex. [1]
+to give the model descriptions up front again, add this setting under `[features]` in your [codex configuration file](https://dusk.bot/guides/codex-config-toml) and restart codex. [1]
 
 ```
 [features]
@@ -142,7 +140,7 @@ the first time you run a new skill on your project, open `/permissions` in the t
 
 for a plugin, open `/plugins` in the terminal, choose a marketplace tab and inspect the package before installing. start a new session to use its skills. [3] [4]
 
-review any bundled commands in the `/hooks` menu before trusting them. if the plugin uses an mcp connection, look at which account it connects and what it can do. the outside service's privacy terms apply to data sent through it. [3] [4]
+review any bundled commands in the `/hooks` menu before trusting them. if the plugin uses an [mcp connection](https://dusk.bot/guides/codex-mcp), look at which account it connects and what it can do. the outside service's privacy terms apply to data sent through it. [3] [4]
 
 ## how to turn off one skill without deleting it
 
@@ -209,10 +207,10 @@ no. keep a personal skill in `~/.agents/skills` to use it across repositories. c
 ## read next
 
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
+- [**antigravity vs codex** start with the plan you already pay for.](https://dusk.bot/vs/antigravity-vs-codex)
 - [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
+- [**what's the best ai for programming?** count the fixes you have to make.](https://dusk.bot/guides/best-ai-for-programming)
 - [**claude.md vs agents.md** one set of rules, no symlink needed.](https://dusk.bot/guides/claude-md-vs-agents-md)
-- [**how to skip permission prompts in codex** skip the prompts. keep the file limits.](https://dusk.bot/guides/codex-dangerously-skip-permissions)
-- [**how to use codex in vs code** open the sidebar, even without the icon.](https://dusk.bot/guides/codex-vs-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

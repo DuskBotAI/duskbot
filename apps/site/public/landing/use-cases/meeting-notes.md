@@ -64,7 +64,7 @@ open questions
 “should we switch to foil for the full run?”
 ```
 
-see also: [microsoft teams](https://dusk.bot/integrations/microsoft-teams), [miro](https://dusk.bot/integrations/miro)
+see also: [miro](https://dusk.bot/integrations/miro), [microsoft teams](https://dusk.bot/integrations/microsoft-teams)
 
 ## how do i tell if a date is a deadline?
 

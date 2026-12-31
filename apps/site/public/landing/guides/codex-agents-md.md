@@ -21,6 +21,8 @@ subfolders can have their own `AGENTS.md` or `AGENTS.override.md` files. codex r
 | approval for a command outside the sandbox [4] | an experimental command rule in a `.rules` file | ask each time a command starting with `gh pr view` needs to run outside the sandbox |
 | a command that runs when an event occurs [3] | a hook in `hooks.json` or `config.toml` | run a command when a session starts using the `SessionStart` event |
 
+see also: [gemini gems](https://dusk.bot/guides/gemini-gems)
+
 ## a short agents.md template you can paste
 
 **start with the instructions you keep typing into chat.** save these four lines in `AGENTS.md` at the root of your project. [5]
@@ -125,13 +127,13 @@ the payments override can have the right name and location and still never reach
 
 move service-specific details into the folders that need them. for a long review checklist, link to `code_review.md` from the main file. [5]
 
-you can also raise the limit in your codex configuration. in the chatgpt desktop app, open **settings > configuration > open config.toml**. [5] openai gives this example for `~/.codex/config.toml` and recommends restarting codex after the edit. [1]
+you can also raise the limit in [your codex configuration](https://dusk.bot/guides/codex-config-toml). in the chatgpt desktop app, open **settings > configuration > open config.toml**. [5] openai gives this example for `~/.codex/config.toml` and recommends restarting codex after the edit. [1]
 
 ```
 project_doc_max_bytes = 65536
 ```
 
-see also: [claude code best practices](https://dusk.bot/guides/claude-code-best-practices), [claude.md vs agents.md](https://dusk.bot/guides/claude-md-vs-agents-md)
+see also: [claude.md vs agents.md](https://dusk.bot/guides/claude-md-vs-agents-md)
 
 ## four lines that leave codex guessing
 
@@ -185,10 +187,10 @@ first, turn on codex **code review** for the repository. [6] add a `## Code Revi
 ## read next
 
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
+- [**antigravity vs codex** start with the plan you already pay for.](https://dusk.bot/vs/antigravity-vs-codex)
 - [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
+- [**what's the best ai for programming?** count the fixes you have to make.](https://dusk.bot/guides/best-ai-for-programming)
 - [**how to skip permission prompts in codex** skip the prompts. keep the file limits.](https://dusk.bot/guides/codex-dangerously-skip-permissions)
-- [**how to use codex in vs code** open the sidebar, even without the icon.](https://dusk.bot/guides/codex-vs-code)
-- [**which open source ai coding agent should i use?** your model, your key, and who can edit.](https://dusk.bot/guides/open-source-ai-coding-agent)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -60,7 +60,7 @@ a separate limit applies per minute. a negative balance blocks free models until
 
 look for **byok limits** in [openrouter's pricing table](https://openrouter.ai/pricing). once you pass that threshold, openrouter takes 5% of each additional request's list price from your credits. [2]
 
-see also: [kimi pricing](https://dusk.bot/ai-plans/kimi)
+see also: [deepseek api pricing](https://dusk.bot/ai-plans/deepseek)
 
 ## is openrouter cheaper than claude pro?
 
@@ -70,7 +70,7 @@ claude pro costs $20 a month. our example coding session costs $1.16 an hour on 
 
 our [cost calculator](https://dusk.bot/ai-plans/api-or-plan) assumes the model reads most of the input from cache. enter your own token counts to compare. pro doesn't guarantee a fixed number of coding hours. [3]
 
-see also: [claude code router](https://dusk.bot/guides/claude-code-router), [claude code with openrouter](https://dusk.bot/guides/claude-code-openrouter)
+see also: [claude code router](https://dusk.bot/guides/claude-code-router)
 
 ## how do i cap what a bot spends on openrouter?
 
@@ -108,7 +108,7 @@ openrouter doesn't charge for model tokens if a request fails. if another provid
 
 ## read next
 
-- [**how much does the deepseek api cost?** sunday evening can cost double in new york.](https://dusk.bot/ai-plans/deepseek)
+- [**how much does kimi cost?** even on a yearly plan, credits reset monthly.](https://dusk.bot/ai-plans/kimi)
 - [**what is the best model for openclaw?** compare the cost of the same job on each model.](https://dusk.bot/guides/best-model-for-openclaw)
 - [**claude api pricing by model** the same invoices for 50 cents or $5.](https://dusk.bot/guides/claude-api-pricing)
 - [**claude plan vs api: compare the bill you will pay** compare usage before comparing prices.](https://dusk.bot/guides/claude-subscription-vs-api)

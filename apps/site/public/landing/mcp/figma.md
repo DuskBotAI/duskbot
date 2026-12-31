@@ -130,7 +130,7 @@ on the remote server, ask your app to run figma’s `whoami` tool. compare the e
 
 on desktop, go straight to the `get_metadata` question below. [14]
 
-see also: [figma](https://dusk.bot/integrations/figma), [github](https://dusk.bot/mcp/github)
+see also: [github](https://dusk.bot/mcp/github), [figma](https://dusk.bot/integrations/figma)
 
 ## what it can read and change
 
@@ -150,8 +150,6 @@ blocking `use_figma` alone leaves other writes available. these include `upload_
 with a paid standalone weave account, `weave_run_tool` and `weave_run_model` spend weave credits. your agent asks you to confirm the cost first. [4] [7] you can’t undo `weave_cancel_tool_run`. [4]
 
 your app can call `send_feedback` on its own. reports to figma identify the file and describe the task. deny or turn off `send_feedback` for private work. [4]
-
-see also: [ai design agents](https://dusk.bot/guides/ai-design-agent)
 
 ## a safe first question
 
@@ -260,9 +258,9 @@ yes. claude code, codex and grok build support `generate_figma_design` on the re
 
 - [**how do i set up claude code mcp servers?** one project, every project or the team.](https://dusk.bot/guides/claude-code-mcp-servers)
 - [**how to set up playwright mcp without saving logins** choose which logins the browser keeps.](https://dusk.bot/mcp/playwright)
+- [**how do i send a page from claude code to figma and back?** capture the page. build from the edited frame.](https://dusk.bot/guides/claude-code-to-figma)
 - [**how do i connect an ai agent to my apps?** find a free slot before you book it.](https://dusk.bot/guides/ai-agent-integration)
-- [**best mcp servers by job** pick the server that fits the job.](https://dusk.bot/guides/best-mcp-servers)
-- [**how to install and remove claude code plugins** read the script before you install.](https://dusk.bot/guides/claude-code-plugins)
-- [**how to add an mcp server to claude desktop** a file, a command or a remote url.](https://dusk.bot/guides/claude-desktop-mcp-servers)
+- [**which ai design agent gives you a file you can edit?** keep the headline on its own layer.](https://dusk.bot/guides/ai-design-agent)
+- [**what's the best ai for web design?** a live site, a design file or the code.](https://dusk.bot/guides/best-ai-for-web-design)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

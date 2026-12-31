@@ -30,7 +30,7 @@ open anthropic’s extension when you want claude code beside your files. [1]
 | work at a shell prompt and see changes in the editor [2] | claude code cli with the extension | start `claude` in the integrated terminal. the connection also gives claude access to editor errors and warnings |
 | let both agents edit at once [17] | claude code cli | give claude a separate git worktree and leave cursor’s agent in the original folder |
 
-see also: [cursor alternatives](https://dusk.bot/alternatives/cursor), [cursor vs claude code vs codex](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
+see also: [cursor alternatives](https://dusk.bot/alternatives/cursor), [claude code in zed](https://dusk.bot/guides/claude-code-zed)
 
 ## how do i install the claude code extension in cursor?
 
@@ -196,11 +196,11 @@ yes. install the standalone cli, open editor settings with Cmd+, on mac or Ctrl+
 
 ## read next
 
+- [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
+- [**grok build cli vs claude code** which edits you can undo and who pays.](https://dusk.bot/vs/grok-build-vs-claude-code)
 - [**does claude code have a gui?** open a folder or bring your terminal chat.](https://dusk.bot/guides/claude-code-gui)
 - [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**should i use claude code or gemini cli?** personal google accounts now use antigravity.](https://dusk.bot/ai-plans/claude-code-vs-gemini-cli)
-- [**claude code vs github copilot: which should i pay for?** which plan pays when claude writes the fix?](https://dusk.bot/ai-plans/claude-code-vs-github-copilot)
-- [**claude code vs opencode: which should i use?** one claude plan, two coding tools, and the rules to check.](https://dusk.bot/ai-plans/claude-code-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

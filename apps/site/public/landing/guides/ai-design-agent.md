@@ -79,7 +79,7 @@ figma estimates about 300 credits or more to design a five-screen mobile checkou
 - **lovart** shows your balance beside your avatar. the model and task determine how much each request costs. [13]
 - **chatgpt** shows when you can try again after a limit. the percentage remaining doesn't give you an image count. [4]
 
-claude design draws from the same allowance as your other claude work. [19] if you need a whole deck, compare ai tools for powerpoint before buying more usage.
+claude design draws from the same allowance as your other claude work. [19] if you need a whole deck, compare [ai tools for powerpoint](https://dusk.bot/guides/best-ai-for-powerpoint) before buying more usage.
 
 ## can i turn a figma make prototype into editable layers?
 
@@ -93,7 +93,7 @@ the built-in copy tool requires professional, education (except k-12), organizat
 2. in the browser tab, choose **edit**, **copy designs**, then **whole page**.
 3. paste into a figma design file you can edit. repeat for the successful payment screen. [16]
 
-google stitch can also export screen designs to figma or give a developer front-end code. [17] for a live site, see ai tools for web design.
+google stitch can also export screen designs to figma or give a developer front-end code. [17] for a live site, see [ai tools for web design](https://dusk.bot/guides/best-ai-for-web-design).
 
 ## can i use an ai design in a paid ad or a logo?
 
@@ -122,8 +122,6 @@ for a us logo, the trademark office recommends searching its records and the wid
 - **claude** transfers personal data to the us or other countries. consumer accounts can opt out of model training, with exceptions for safety reviews and feedback. [33]
 - **chatgpt** stores personal data in the us and other countries. [34] training data sharing starts on for personal free, plus and pro workspaces. you can turn it off or use temporary chat. [44]
 - **stitch** links to its privacy notice from the menu beside your profile photo. [36] google operates servers worldwide. its general privacy policy gives no training default for stitch. [35] read the notice for your account before sharing a client file.
-
-see also: [figma](https://dusk.bot/integrations/figma)
 
 ## what should i check before printing or publishing?
 
@@ -219,11 +217,11 @@ one possible cause is age verification. a reply on google’s ai developers foru
 
 ## read next
 
+- [**a figma bot that gathers the handoff details** comments and components, ready for review.](https://dusk.bot/integrations/figma)
 - [**how do i use claude code for marketing?** does a $50 order qualify?](https://dusk.bot/guides/claude-code-for-marketing)
+- [**how do i send a page from claude code to figma and back?** capture the page. build from the edited frame.](https://dusk.bot/guides/claude-code-to-figma)
 - [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 - [**can an ai agent control my computer?** when to share your mouse and how to take it back.](https://dusk.bot/ai-agent-that-controls-your-computer)
 - [**what are ai employees and how much do they cost?** five jobs and the bill for a team of three.](https://dusk.bot/ai-employees)
-- [**what does an ai executive assistant do?** what do you owe before your first call?](https://dusk.bot/ai-executive-assistant)
-- [**can chatgpt, claude and gemini talk to each other in one group chat?** three rooms, with a reason to talk.](https://dusk.bot/ai-group-chat)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

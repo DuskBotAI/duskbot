@@ -25,7 +25,7 @@ cursor is now grok build, spacexsi's coding app. [10] you can keep your old curs
 - you want tab to catch a missing import or take you to the next file that needs an edit. [1]
 - you want a cloud agent to open a pull request while your computer is off. [18] for new individual customers, cloud agents start at premium. [19]
 
-see also: [grok cli](https://dusk.bot/guides/grok-cli)
+see also: [cursor vs grok build](https://dusk.bot/vs/cursor-vs-grok-build)
 
 ## how do opencode and cursor compare?
 
@@ -40,7 +40,7 @@ see also: [grok cli](https://dusk.bot/guides/grok-cli)
 | one catch [22] [19] | edits outside the project folder go ahead without a prompt | free and plus plans do not include cloud agents |
 | what you keep after a sale [4] [10] [2] | your copy of the agent, with permission to modify it under the mit licence | cursor users kept their sessions and legacy plans. switching to the x subscription ends the old allowance for third-party models |
 
-see also: [cursor vs claude code vs codex](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
+see also: [grok build vs claude code](https://dusk.bot/vs/grok-build-vs-claude-code)
 
 ## what did cursor users keep after the sale?
 
@@ -134,11 +134,11 @@ both can [work while your laptop sleeps](https://dusk.bot/agents-when-laptop-clo
 
 ## read next
 
+- [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
+- [**cursor rules for grok build, with a .mdc example** find out when your rule reaches the agent.](https://dusk.bot/guides/cursor-rules)
+- [**cursor vs windsurf, now grok build vs devin desktop** what your editor subscription covers.](https://dusk.bot/vs/cursor-vs-windsurf)
 - [**hermes agent vs opencode** choose who starts the work.](https://dusk.bot/vs/hermes-agent-vs-opencode)
 - [**openclaw vs opencode** openclaw can start opencode from chat.](https://dusk.bot/vs/openclaw-vs-opencode)
 - [**opencode vs pi for coding** both can edit before you say yes.](https://dusk.bot/vs/opencode-vs-pi)
-- [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
-- [**what are the best cursor alternatives after the move to grok build?** which plan pays for the next edit?](https://dusk.bot/alternatives/cursor)
-- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

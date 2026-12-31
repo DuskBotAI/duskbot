@@ -28,8 +28,6 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 on [claude enterprise](https://dusk.bot/ai-plans/claude-team-and-enterprise), the seat fee covers access only. anthropic bills usage separately at api rates. [4]
 
-see also: [claude code on ubuntu](https://dusk.bot/guides/install-claude-code-ubuntu), [lovable vs claude code](https://dusk.bot/vs/lovable-vs-claude-code)
-
 ## claude code cost calculator: api or subscription?
 
 | model | one hour by api | your month by api | next to a plan |
@@ -90,7 +88,7 @@ to stay within your plan, turn credits off and decline any offer to switch to ap
 
 in this example, the monthly price of pro ($20) buys 8 full hours on opus or 17 on sonnet. if you code occasionally, [estimate your monthly api bill](https://dusk.bot/ai-plans/api-or-plan) first. choose pro if it covers the same work for less.
 
-see also: [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code), [replit vs claude code](https://dusk.bot/vs/replit-vs-claude-code), [devin vs claude code](https://dusk.bot/vs/devin-vs-claude-code)
+see also: [cline vs claude code](https://dusk.bot/vs/cline-vs-claude-code), [kiro vs claude code](https://dusk.bot/vs/kiro-vs-claude-code), [replit vs claude code](https://dusk.bot/vs/replit-vs-claude-code)
 
 ## does it cost extra to run two sessions at once?
 
@@ -128,6 +126,8 @@ for continuous integration jobs and shared build servers, use an api key to trac
 we make dusk bot, a desktop app for running ai bots. a bot that runs anthropic's claude code app under your sign-in uses the same allowance. to keep that allowance for coding, use a local model for routine issue summaries. [10] [6]
 
 dusk bot is free for personal use on your computer. work requires a license. [11] local [routines](https://dusk.bot/docs/routines) need the app open and your computer awake. [dusk cloud plus](https://dusk.bot/pricing) costs extra and runs them while your computer sleeps. [12]
+
+see also: [claude code ultrareview](https://dusk.bot/guides/claude-code-ultrareview)
 
 ## questions
 

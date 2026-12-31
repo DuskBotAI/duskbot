@@ -26,7 +26,7 @@ can't remember where you paid? web invoices appear under **your subscription →
 | partner offer on your phone bill [1] | your carrier's billing service | cancel through your carrier |
 | enterprise, organization admin [5] | organization settings → billing → manage → view details | current subscription → cancel subscription → confirm |
 
-see also: [cancel gemini subscription](https://dusk.bot/guides/cancel-gemini-subscription), [cancel chatgpt](https://dusk.bot/guides/cancel-chatgpt-subscription)
+see also: [cancel gemini subscription](https://dusk.bot/guides/cancel-gemini-subscription)
 
 ## what do i click if perplexity offers me a discount?
 
@@ -37,6 +37,8 @@ on max, you might see an offer to switch to pro. click **no thanks, cancel my su
 **claim offer** keeps your subscription active and renewing. when the discount ends, perplexity charges the regular price again. [1]
 
 once you confirm, reopen **manage** under **your subscription** to verify the cancellation. [1] you can still use pro through the end of the billing cycle. [2]
+
+see also: [cancel cursor subscription](https://dusk.bot/guides/cancel-cursor-subscription)
 
 ## why is the cancel subscription button missing?
 
@@ -148,9 +150,9 @@ after your web subscription ends, open **your subscription → previous subscrip
 
 - [**how much does perplexity cost?** upgrading from pro to max means paying monthly.](https://dusk.bot/ai-plans/perplexity)
 - [**a stripe bot that reads billing before money moves** billing context before a money decision.](https://dusk.bot/integrations/stripe)
+- [**how do i cancel my chatgpt subscription?** your receipt tells you where to cancel.](https://dusk.bot/guides/cancel-chatgpt-subscription)
+- [**how do i cancel my claude subscription and keep my chats?** stop the renewal. keep your chats.](https://dusk.bot/guides/cancel-claude-subscription)
 - [**how do i cancel my grok subscription?** your receipt tells you where to cancel.](https://dusk.bot/guides/cancel-grok-subscription)
 - [**how do i cancel my copilot subscription?** find the charge before you cancel office.](https://dusk.bot/guides/cancel-copilot-subscription)
-- [**can i get a chatgpt free trial in 2026?** look for the first paid renewal.](https://dusk.bot/guides/chatgpt-free-trial)
-- [**where can i buy a chatgpt gift card?** give them the balance to choose a plan.](https://dusk.bot/guides/chatgpt-gift-card)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

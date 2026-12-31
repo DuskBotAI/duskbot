@@ -38,7 +38,7 @@ on your computer, personal use costs $0 and a work license costs $12 a month. [5
 | typical job [1] [4] | give a named bot the job of reviewing bids. it keeps its own chats and memory | turn research into slides or a website in the cloud. manus also makes images and video. [2] |
 | recurring work [16] [9] | runs on a schedule you set. pause a routine or see recent runs in the bot’s side panel | start on a schedule or an app event, such as a new gmail message. review a run in **Updates** |
 
-see also: [manus alternatives](https://dusk.bot/alternatives/manus), [genspark alternatives](https://dusk.bot/alternatives/genspark)
+see also: [manus alternatives](https://dusk.bot/alternatives/manus)
 
 ## how far do 300 free manus credits go?
 
@@ -158,8 +158,8 @@ no. manus said on 1 september 2026 that it had resumed independent operations, l
 - [**how much does manus cost?** what a chart costs in manus credits.](https://dusk.bot/ai-plans/manus)
 - [**manus vs claude** task credits or a weekly allowance.](https://dusk.bot/vs/manus-vs-claude)
 - [**openclaw vs manus for a week of small jobs** your machine or a cloud computer on credits.](https://dusk.bot/vs/openclaw-vs-manus)
+- [**what can i use instead of genspark?** claw still spends credits in local mode.](https://dusk.bot/alternatives/genspark)
 - [**lindy ai alternatives for a smaller team of bots** fit the team before comparing the bill.](https://dusk.bot/alternatives/lindy)
 - [**poke ai alternatives when you want an app for your bots** choose where the conversation belongs.](https://dusk.bot/alternatives/poke)
-- [**which ai agents keep running when i close my laptop?** what runs before you open the lid.](https://dusk.bot/agents-when-laptop-closed)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

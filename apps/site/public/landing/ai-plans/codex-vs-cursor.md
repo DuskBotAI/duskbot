@@ -38,7 +38,7 @@ these are list prices, as a visitor in the united states sees them. tax can come
 
 grok premium gives you 4 times the weekly allowance of grok plus. grok build shares that allowance with grok chat and, on premium, with xai's agent app grok bot. [5]
 
-see also: [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor), [codex in vs code](https://dusk.bot/guides/codex-vs-code)
+see also: [claude code vs cursor](https://dusk.bot/ai-plans/claude-code-vs-cursor), [cursor vs claude code vs codex](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 
 ## is chatgpt plus worth adding if i keep grok premium?
 
@@ -122,10 +122,10 @@ no. chatgpt plus includes [codex](https://dusk.bot/ai-plans/codex) in your termi
 ## read next
 
 - [**codex vs chatgpt** codex keeps its own chat history.](https://dusk.bot/vs/codex-vs-chatgpt)
-- [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**how to run codex cloud with your laptop closed** let the tests run while your laptop sleeps.](https://dusk.bot/guides/codex-cloud)
 - [**how to use plan mode in codex** spot the risky step before codex edits.](https://dusk.bot/guides/codex-plan-mode)
-- [**how do i set up perplexity mcp?** bring search into your editor or tools into chat.](https://dusk.bot/guides/perplexity-mcp)
+- [**how to use codex in vs code** open the sidebar, even without the icon.](https://dusk.bot/guides/codex-vs-code)
+- [**can students still get a free year of cursor pro?** the free year closed to new applicants.](https://dusk.bot/guides/cursor-student-discount)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

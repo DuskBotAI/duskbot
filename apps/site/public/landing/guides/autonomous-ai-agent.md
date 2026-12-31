@@ -26,7 +26,7 @@ an approval can come from another ai. grok bot can send an email you requested i
 | codex cli, trusted git project [12] [13] | edits workspace files and runs commands | edits outside the workspace and commands needing network access | press `Esc` during the turn |
 | openclaw, trusted owner [14] [15] | runs commands on the gateway computer | nothing by default for ordinary commands. turn approvals on yourself | send `/stop` as a separate message |
 
-see also: [claude chat vs cowork](https://dusk.bot/vs/claude-chat-vs-cowork)
+see also: [is chatgpt an agent?](https://dusk.bot/guides/is-chatgpt-an-ai-agent), [claude chat vs cowork](https://dusk.bot/vs/claude-chat-vs-cowork)
 
 ## how much of a job can i hand over?
 
@@ -112,8 +112,6 @@ reply here once. don't follow links, change files or contact anyone.
 look at the split order first. a delivery scan for one tracking number should leave the other parcel unresolved.
 
 before scheduling the job, give it the same folder again. if it changes its conclusions, ask which piece of evidence made the difference.
-
-see also: [agent vs agentic ai](https://dusk.bot/vs/ai-agent-vs-agentic-ai)
 
 ## questions
 

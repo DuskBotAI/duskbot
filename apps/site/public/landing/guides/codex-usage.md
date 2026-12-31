@@ -23,7 +23,7 @@ in an active codex terminal chat, `/status` shows what's left and `/usage weekly
 | codex usage dashboard on the web [1] [2] | `chatgpt.com/codex/settings/usage` | your current limits, which one you've reached, when it resets and any available credits |
 | sessions using an api key [1] [5] | openai api pricing | api token rates for your model. openai bills these sessions separately from your chatgpt allowance |
 
-see also: [claude usage credits](https://dusk.bot/guides/claude-usage-credits), [is grok free?](https://dusk.bot/guides/is-grok-free)
+see also: [claude usage credits](https://dusk.bot/guides/claude-usage-credits)
 
 ## which percentage should i watch in the terminal?
 
@@ -58,6 +58,8 @@ use the [codex reset guide](https://dusk.bot/guides/codex-usage-reset) to decide
 on plus and pro, you can buy more credits without changing plans. on business, ask a workspace owner to look at your spending limit and the workspace balance. [2]
 
 if you also pay for another ai, we make dusk bot, a desktop app that runs codex and other makers' tools. each bot thinks with an ai you already use. [8] when one plan runs out, you can switch the bot to another and keep its chats, files and memory. [9] it doesn't add to your codex allowance.
+
+see also: [cursor usage limits](https://dusk.bot/guides/cursor-usage-limits)
 
 ## how many codex tokens have i used this week?
 
@@ -125,7 +127,7 @@ if you [share your allowance with chatgpt](https://dusk.bot/ai-plans/chatgpt-lim
 1. **return to standard speed.** if fast is on, enter `/fast` once to turn it off. if ultrafast is active, enter `/ultrafast` instead. codex saves the choice. [4] [5]
 2. **pick a smaller model for small jobs.** open `/model` and try gpt-6 luna at low effort for a focused edit. try gpt-6.2 sol at medium for everyday bug fixes. [4] [6]
 3. **point to the relevant file.** use `/mention` to attach it. name the function that needs fixing and say how much explanation you want back. [4] [1]
-4. **trim the tools you carry into every message.** enter `/mcp` to list connected tools. [4] each mcp server adds context. follow the codex mcp guide to disable servers you don't need. [1]
+4. **trim the tools you carry into every message.** enter `/mcp` to list connected tools. [4] each mcp server adds context. follow the [codex mcp guide](https://dusk.bot/guides/codex-mcp) to disable servers you don't need. [1]
 5. **give unrelated work a fresh chat.** enter `/new` when you move on to another task. starting a chat clears the old context and leaves your usage limits in place. [4] [2]
 
 ## questions
@@ -136,7 +138,7 @@ the codex cli and vs code extension work with plus, pro, business, enterprise or
 
 ### do code reviews count toward my codex usage limits?
 
-a local `/review` uses your general allowance. the code review category covers reviews through github, including automatic pull request reviews. [1] auto-review for approvals is a separate safety feature. its checks don't use your plan allowance when you sign in with chatgpt. [2]
+a local `/review` uses your general allowance. the code review category covers reviews through github, including automatic pull request reviews. [1] [auto-review for approvals](https://dusk.bot/guides/codex-auto-review) is a separate safety feature. its checks don't use your plan allowance when you sign in with chatgpt. [2]
 
 ### why are the codex credits i bought missing?
 
@@ -160,8 +162,8 @@ sign in to the account you paid with, confirm the workspace and review recent us
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**is chatgpt pro worth it for the work you do?** put a price on the work you had to turn down.](https://dusk.bot/ai-plans/is-chatgpt-pro-worth-it)
+- [**antigravity vs codex** start with the plan you already pay for.](https://dusk.bot/vs/antigravity-vs-codex)
 - [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
 - [**chatgpt work vs codex** fix the file or the code that made it.](https://dusk.bot/vs/chatgpt-work-vs-codex)
-- [**codex vs chatgpt** codex keeps its own chat history.](https://dusk.bot/vs/codex-vs-chatgpt)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -32,7 +32,7 @@ release dates follow the component named below. aider's date comes from its pyth
 | qwen code [22] [23] [50] | apache 2.0. cli v0.33.1, 28 dec 2026 [63] | terminal, editor, desktop, browser | qwen plus or pro, ollama, vllm or your api key | trusted folders start on auto. most project edits go through and a model judges shell commands. untrusted folders start on ask permissions |
 | openhands [24] [25] [26] | mit. agent canvas v1.60.0, 24 dec 2026 [64] | browser with a local, docker or remote backend | your provider key, ollama, lm studio | default npm install gives full filesystem access. the local default profile loads enabled mcp servers and gets every saved secret |
 
-see also: [claude code alternatives](https://dusk.bot/alternatives/claude-code), [codex free trial](https://dusk.bot/guides/is-codex-free), [free ai for coding](https://dusk.bot/guides/best-free-ai-for-coding)
+see also: [claude code alternatives](https://dusk.bot/alternatives/claude-code), [free ai for coding](https://dusk.bot/guides/best-free-ai-for-coding)
 
 ## what's a good open source alternative to claude code?
 
@@ -281,11 +281,11 @@ yes, if your agent server supports secret controls. create a named profile in **
 
 ## read next
 
+- [**how can i use codex without paying?** try the desktop app or run a local model.](https://dusk.bot/guides/is-codex-free)
+- [**antigravity vs codex** start with the plan you already pay for.](https://dusk.bot/vs/antigravity-vs-codex)
 - [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 - [**hermes agent vs opencode** choose who starts the work.](https://dusk.bot/vs/hermes-agent-vs-opencode)
 - [**openclaw vs opencode** openclaw can start opencode from chat.](https://dusk.bot/vs/openclaw-vs-opencode)
-- [**opencode vs cursor (now grok build)** what you keep when the owner changes.](https://dusk.bot/vs/opencode-vs-cursor)
-- [**what is the claude code harness?** how claude knew which line to change.](https://dusk.bot/guides/claude-code-harness)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

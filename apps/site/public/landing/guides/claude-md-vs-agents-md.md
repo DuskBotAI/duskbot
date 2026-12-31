@@ -29,7 +29,7 @@ github copilot cli and devin cli read both files automatically. [6] [9] each row
 | lovable [10] | yes | yes | both with every message you send |
 | gemini cli [11] | no | no | neither. gemini cli looks for `GEMINI.md` unless you change `context.fileName` in settings |
 
-see also: [claude code best practices](https://dusk.bot/guides/claude-code-best-practices), [pi vs claude code](https://dusk.bot/vs/pi-vs-claude-code), [codex plan mode](https://dusk.bot/guides/codex-plan-mode)
+see also: [pi vs claude code](https://dusk.bot/vs/pi-vs-claude-code), [claude code best practices](https://dusk.bot/guides/claude-code-best-practices), [codex plan mode](https://dusk.bot/guides/codex-plan-mode)
 
 ## how do i get claude code to read both files?
 
@@ -76,8 +76,6 @@ if **project instructions** is missing, the session can't load `AGENTS.md` direc
 
 [update claude code](https://dusk.bot/guides/update-claude-code) if your version predates direct support. if you upgraded from v2.1.276 or earlier, you may need to start a second session before claude code picks up the file. [1]
 
-see also: [claude code rules](https://dusk.bot/guides/claude-code-rules)
-
 ## can i put an agents.md in a subfolder?
 
 yes. [claude code and codex](https://dusk.bot/ai-plans/claude-code-vs-codex) look for subfolder instructions at different times. [1] [2]
@@ -118,9 +116,9 @@ start with the correction you keep typing. include the exact test command and an
 
 - [**which claude code alternative should i use?** keep your project rules when you switch.](https://dusk.bot/alternatives/claude-code)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
+- [**what's the best ai for programming?** count the fixes you have to make.](https://dusk.bot/guides/best-ai-for-programming)
 - [**google antigravity vs claude code** when to switch and when to keep both.](https://dusk.bot/vs/antigravity-vs-claude-code)
+- [**antigravity vs codex** start with the plan you already pay for.](https://dusk.bot/vs/antigravity-vs-codex)
 - [**cline vs claude code** cline accounts close. your local tasks stay.](https://dusk.bot/vs/cline-vs-claude-code)
-- [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
-- [**devin vs claude code** count the time you spend reviewing the fix.](https://dusk.bot/vs/devin-vs-claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

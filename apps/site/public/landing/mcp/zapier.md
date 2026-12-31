@@ -24,7 +24,7 @@ a successful standard call costs 0 tasks until noon et on january 5, 2027, then 
 | read-only switch [18] | choose managed mode and keep only read actions |
 | cost [24] | 0 tasks per successful standard call during the offer |
 
-see also: [retell ai voice agent](https://dusk.bot/guides/retell-ai-voice-agent), [zapier pricing](https://dusk.bot/ai-plans/zapier)
+see also: [zapier pricing](https://dusk.bot/ai-plans/zapier)
 
 ## connect zapier
 
@@ -96,6 +96,8 @@ on that server, open **Settings** → **API token** → **Generate token**. copy
 open **Connect apps** → **MCP servers** → **Add server**. enter `https://mcp.zapier.com/api/v1/connect` and add the header `Authorization: Bearer YOUR_CONNECTION_TOKEN` with your token. [22] [17]
 
 refresh your tool list. look for your first gmail search in the server’s **History** tab. [5] [1]
+
+see also: [no-code ai agent builders](https://dusk.bot/guides/no-code-ai-agent-builder)
 
 ## what it can read and change
 

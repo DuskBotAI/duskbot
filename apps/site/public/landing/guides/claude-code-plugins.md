@@ -27,7 +27,7 @@ start with what runs on its own. even at local scope, a plugin's scripts can rea
 | team install [2] [5] | **project** | commit `.claude/settings.json` to share the setting. each teammate still installs the plugin |
 | removal [1] [4] | **installed** in `/plugin` | back up saved data before uninstalling at each scope. restart open sessions, then look for unused dependencies and cached files |
 
-see also: [claude code lsp](https://dusk.bot/guides/claude-code-lsp), [claude code superpowers](https://dusk.bot/guides/claude-code-superpowers), [frontend design skill](https://dusk.bot/guides/claude-code-frontend-design-skill), [claude code templates](https://dusk.bot/guides/claude-code-templates)
+see also: [claude code superpowers](https://dusk.bot/guides/claude-code-superpowers), [frontend design skill](https://dusk.bot/guides/claude-code-frontend-design-skill), [claude code lsp](https://dusk.bot/guides/claude-code-lsp), [claude code /simplify](https://dusk.bot/guides/claude-code-simplify)
 
 ## what can a claude code plugin change without asking?
 
@@ -177,11 +177,11 @@ no. removing the catalog from its last scope uninstalls all its plugins and can 
 
 ## read next
 
+- [**which mcp servers should i add to claude code?** pick the server that saves you a copy and paste.](https://dusk.bot/guides/best-mcp-servers-for-claude-code)
+- [**how do i use claude code game studios on my own?** play the first level before you plan the rest.](https://dusk.bot/guides/claude-code-game-studios)
+- [**how do i run /insights in claude code?** find the mistakes you keep correcting.](https://dusk.bot/guides/claude-code-insights)
 - [**how do i set up claude code mcp servers?** one project, every project or the team.](https://dusk.bot/guides/claude-code-mcp-servers)
-- [**how to build an mcp server in node.js** one tool, one file, no build step.](https://dusk.bot/guides/how-to-build-an-mcp-server)
-- [**how do i set up notebooklm mcp in claude code?** add sources straight from claude code.](https://dusk.bot/guides/notebooklm-mcp)
-- [**what is oh my claude code, and do i need it?** keep your own project instructions.](https://dusk.bot/guides/oh-my-claude-code)
-- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
+- [**should i use aitmpl or make my own claude code template?** read the files before you install them.](https://dusk.bot/guides/claude-code-templates)
+- [**how do i send a page from claude code to figma and back?** capture the page. build from the edited frame.](https://dusk.bot/guides/claude-code-to-figma)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

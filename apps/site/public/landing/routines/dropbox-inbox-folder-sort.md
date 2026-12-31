@@ -32,7 +32,7 @@ fridays at 3 pm, with moves waiting for your choice in chat
 
 dropbox folder listing and metadata reads. allow the move action only if you want the bot to carry out your choices. [3]
 
-see also: [move a file in google drive](https://dusk.bot/integrations/google-drive/move-file), [dropbox status](https://dusk.bot/status/dropbox)
+see also: [file organizer](https://dusk.bot/use-cases/file-organizer), [dropbox status](https://dusk.bot/status/dropbox)
 
 ## what comes back
 
@@ -83,7 +83,6 @@ if the only reliable filing clue is inside a scanned document, this filename rou
 
 ## read next
 
-- [**how do i use an ai file organizer on my computer?** two receipts, one proposed filename.](https://dusk.bot/use-cases/file-organizer)
 - [**how do i use ai to prepare an expense report?** two slips can still mean one train fare.](https://dusk.bot/use-cases/expense-reports)
 - [**claude code for non-developers** was saturday ever confirmed?](https://dusk.bot/guides/claude-code-for-non-developers)
 - [**how do i connect google drive to claude?** ask for the current copy in drive.](https://dusk.bot/integrations/google-drive)

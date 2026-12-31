@@ -158,7 +158,7 @@ yes. the account you redeem the gift on can have a different address from the on
 
 on a web subscription, max starts immediately and unused pro time becomes account credit. pro usually restarts when the gift ends. if your pro plan is yearly, it restarts with a charge for a full year, less any remaining account credit. [19]
 
-to avoid the next charge, cancel pro under **settings** → **billing** on claude.ai in a web browser at least 24 hours before the gift ends. you keep the remaining gift time. [19]
+to avoid the next charge, [cancel pro](https://dusk.bot/guides/cancel-claude-subscription) under **settings** → **billing** on claude.ai in a web browser at least 24 hours before the gift ends. you keep the remaining gift time. [19]
 
 ## sources
 

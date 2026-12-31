@@ -37,7 +37,7 @@ for research or a draft, stay in the chat that already has your sources. [1] bot
 | who shares one allowance [2] [3] | pro, plus accounts with shared usage, and standard or premium seats in eligible self-serve business workspaces | the same accounts when you sign in with chatgpt. openai bills api keys separately |
 | what uses that allowance [2] [3] | higher reasoning, image generation and voice, including voice in the desktop app. instant text replies don't count | codex tasks draw on the same allowance. codex chats don't offer instant |
 
-see also: [codex vs chatgpt](https://dusk.bot/vs/codex-vs-chatgpt)
+see also: [codex vs chatgpt](https://dusk.bot/vs/codex-vs-chatgpt), [chatgpt work vs dusk bot](https://dusk.bot/vs/chatgpt-agent)
 
 ## when should i switch from chatgpt work to codex?
 
@@ -56,8 +56,6 @@ text replies on instant don't count, even when you ask about an uploaded file. [
 open **usage** in **settings** to see when your [chatgpt and codex limits](https://dusk.bot/ai-plans/chatgpt-limits) reset. on plus, look for a 5-hour limit and a weekly limit, shared with codex. [10] you need room in both. waiting for the shorter one to reset won't help if you've spent the week's allowance. pro has only the weekly limit. [2]
 
 if you hit the limit, you can still start a new instant chat in chatgpt. that won't restart a paused codex task. [3]
-
-see also: [chatgpt work vs chat](https://dusk.bot/vs/chatgpt-work-vs-chat)
 
 ## which one can edit the original file on my computer?
 
@@ -113,11 +111,11 @@ no separate subscription is necessary. sign in with chatgpt to use [codex on you
 
 ## read next
 
+- [**antigravity vs codex** start with the plan you already pay for.](https://dusk.bot/vs/antigravity-vs-codex)
+- [**chatgpt work vs chat** where work went and what counts.](https://dusk.bot/vs/chatgpt-work-vs-chat)
 - [**codex vs copilot for writing and reviewing code** when your chatgpt plan is enough.](https://dusk.bot/vs/codex-vs-copilot)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**chatgpt plus vs pro: is it worth $80 more a month?** see which limit you hit before upgrading.](https://dusk.bot/ai-plans/chatgpt-plus-vs-pro)
-- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
-- [**claude pro vs chatgpt plus: which should i buy?** what counts against your coding allowance.](https://dusk.bot/ai-plans/claude-pro-vs-chatgpt-plus)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

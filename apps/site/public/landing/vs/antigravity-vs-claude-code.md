@@ -26,7 +26,7 @@ pick claude code if you want claude to watch a github pull request and fix faili
 - your team relies on claude code hooks and permission rules that google's importer skips. [4]
 - you want claude to follow up on review comments after you open a pull request. [6]
 
-see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatgpt-gemini-grok), [claude vs gemini](https://dusk.bot/vs/claude-vs-gemini)
+see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatgpt-gemini-grok)
 
 ## what changes if you switch?
 
@@ -42,6 +42,8 @@ see also: [claude vs chatgpt vs gemini vs grok](https://dusk.bot/vs/claude-chatg
 | how to keep edits separate [18] [19] | git worktrees on your machine, or remote agents | git worktrees on your machine, or cloud sessions |
 | can it commit changes? [20] [6] | yes, commit your changes from the review view | yes, commits and pull requests, with auto-fix in the cloud |
 | if you run both [2] [6] | give gemini the diff for a second opinion | keep the edits and github replies in claude code |
+
+see also: [antigravity vs codex](https://dusk.bot/vs/antigravity-vs-codex)
 
 ## did antigravity replace gemini cli?
 
@@ -137,10 +139,10 @@ yes, if you start a google remote agent or a claude code cloud session. [12] [6]
 ## read next
 
 - [**cline vs claude code** cline accounts close. your local tasks stay.](https://dusk.bot/vs/cline-vs-claude-code)
+- [**github copilot cli vs claude code** same command, different starting branch.](https://dusk.bot/vs/copilot-cli-vs-claude-code)
 - [**cursor vs claude code vs codex** the cheapest pair for edits and code review.](https://dusk.bot/vs/cursor-vs-claude-code-vs-codex)
 - [**devin vs claude code** count the time you spend reviewing the fix.](https://dusk.bot/vs/devin-vs-claude-code)
+- [**grok build cli vs claude code** which edits you can undo and who pays.](https://dusk.bot/vs/grok-build-vs-claude-code)
 - [**kiro vs claude code** one feature, two ways to start.](https://dusk.bot/vs/kiro-vs-claude-code)
-- [**pi vs claude code** same model. different permissions.](https://dusk.bot/vs/pi-vs-claude-code)
-- [**replit vs claude code: who hosts your app?** switch coding tools and keep your host.](https://dusk.bot/vs/replit-vs-claude-code)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

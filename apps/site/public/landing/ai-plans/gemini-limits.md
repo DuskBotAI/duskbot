@@ -40,8 +40,8 @@ look at the date as well as the time. once you reach the weekly limit, the short
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| the two clocks [1] | "Your limit refreshes every 5 hours until you reach your weekly limit." | 30 dec 2026 |
-| what counts [1] | "These limits factor in the complexity of your prompt, the models and features you use, and the length of your chat." | 30 dec 2026 |
+| the two clocks [1] | "Your limit refreshes every 5 hours until you reach your weekly limit." | 31 dec 2026 |
+| what counts [1] | "These limits factor in the complexity of your prompt, the models and features you use, and the length of your chat." | 31 dec 2026 |
 | after the limit [1] | "If you have a Google AI subscription and reach your limit, you can continue your conversation with Flash-Lite." | 30 dec 2026 |
 | buying more [1] | "If you have a Google AI Pro or Ultra plan, you can purchase AI credits." | 30 dec 2026 |
 | who gets cut first [1] | "If capacity changes, limits for users without a Google AI plan may be limited before users with a plan." | 30 dec 2026 |
@@ -107,12 +107,12 @@ google can temporarily restrict deep research on the free plan when demand is hi
 ## sources
 
 1. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 30 december 2026
-2. [google ai plans](https://gemini.google/subscriptions/), checked 30 december 2026
-3. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 30 december 2026
+2. [google ai plans](https://gemini.google/subscriptions/), checked 31 december 2026
+3. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 31 december 2026
 4. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 5. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-6. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 30 december 2026
-7. [antigravity pricing](https://antigravity.google/pricing), checked 30 december 2026
+6. [google one: google ai plans](https://one.google.com/about/google-ai-plans/), checked 31 december 2026
+7. [antigravity pricing](https://antigravity.google/pricing), checked 31 december 2026
 
 ## read next
 

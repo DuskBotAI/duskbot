@@ -139,8 +139,8 @@ no. `finance_results` includes source urls when available. [3] perplexity's exam
 11. [perplexity help on overnight stock prices and extended hours](https://www.perplexity.ai/help-center/en/articles/2026122801-overnight-stock-prices-on-perplexity-finance), checked 29 december 2026
 12. [perplexity help on internal knowledge search and choosing sources](https://www.perplexity.ai/help-center/en/articles/10352914-what-is-internal-knowledge-search), checked 29 december 2026
 13. [perplexity changelog on overnight stock coverage](https://www.perplexity.ai/changelog), checked 29 december 2026
-14. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 30 december 2026
-15. [perplexity help: perplexity max](https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max), checked 30 december 2026
+14. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 31 december 2026
+15. [perplexity help: perplexity max](https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max), checked 31 december 2026
 
 ## read next
 

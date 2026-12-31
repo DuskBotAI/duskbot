@@ -73,15 +73,15 @@ Für Einzeltarife bietet Anthropic keinen dauerhaften Studentenrabatt an. [10] F
 
 ## Quellen
 
-1. [Claude-Preisseite auf Deutsch](https://claude.com/de/pricing), abgerufen am 30. Dezember 2026
-2. [gradually.ai: Claude-Preise in Deutschland mit Mehrwertsteuer (nicht von Anthropic)](https://www.gradually.ai/claude-preise/), abgerufen am 30. Dezember 2026
+1. [Claude-Preisseite auf Deutsch](https://claude.com/de/pricing), abgerufen am 31. Dezember 2026
+2. [gradually.ai: Claude-Preise in Deutschland mit Mehrwertsteuer (nicht von Anthropic)](https://www.gradually.ai/claude-preise/), abgerufen am 31. Dezember 2026
 3. [Claude-Hilfe: Was ist der Pro-Plan?](https://support.claude.com/de/articles/8325606), abgerufen am 28. Dezember 2026
-4. [Claude-Hilfe: Nutzungsguthaben (Englisch)](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), abgerufen am 30. Dezember 2026
-5. [Claude-Hilfe: Claude Code mit dem Abo nutzen (Englisch)](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), abgerufen am 30. Dezember 2026
-6. [Claude-Preisseite (Englisch)](https://claude.com/pricing), abgerufen am 30. Dezember 2026
-7. [Claude-Hilfe: Was ist der Team-Plan? (Englisch)](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), abgerufen am 30. Dezember 2026
-8. [ChatGPT-Preisseite für die USA (Englisch)](https://chatgpt.com/pricing/), abgerufen am 30. Dezember 2026
-9. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 30. Dezember 2026
-10. [Claude-Hilfe: Was ist der Max-Plan? (Englisch)](https://support.claude.com/en/articles/11049741-what-is-the-max-plan), abgerufen am 30. Dezember 2026
+4. [Claude-Hilfe: Nutzungsguthaben (Englisch)](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), abgerufen am 31. Dezember 2026
+5. [Claude-Hilfe: Claude Code mit dem Abo nutzen (Englisch)](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), abgerufen am 31. Dezember 2026
+6. [Claude-Preisseite (Englisch)](https://claude.com/pricing), abgerufen am 31. Dezember 2026
+7. [Claude-Hilfe: Was ist der Team-Plan? (Englisch)](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), abgerufen am 31. Dezember 2026
+8. [ChatGPT-Preisseite für die USA (Englisch)](https://chatgpt.com/pricing/), abgerufen am 31. Dezember 2026
+9. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 31. Dezember 2026
+10. [Claude-Hilfe: Was ist der Max-Plan? (Englisch)](https://support.claude.com/en/articles/11049741-what-is-the-max-plan), abgerufen am 31. Dezember 2026
 
 Die Preise lesen wir jeden Tag automatisch von den verlinkten Quellen ab. Ändert sich dort ein Preis, ändert er sich auch hier. Die Europreise für Claude stammen von einer unabhängigen Website, nicht von Anthropic. Den Text hat eine KI geschrieben, zwei weitere haben Sprache und Fakten geprüft. Fehler gefunden? hello@dusk.bot

@@ -162,7 +162,7 @@ only a workspace owner can cancel a self-service business plan. on the web, swit
 7. [openai on finding the account that owns a subscription](https://help.openai.com/en/articles/20001056-troubleshooting-chatgpt-subscription-access-and-account-changes), checked 29 december 2026
 8. [openai on how long chatgpt keeps chats and files](https://help.openai.com/en/articles/8983778-chat-and-file-retention-in-chatgpt), checked 29 december 2026
 9. [openai on switching from plus or pro to chatgpt go](https://help.openai.com/en/articles/11989085-what-is-chatgpt-go), checked 29 december 2026
-10. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+10. [chatgpt pricing](https://chatgpt.com/pricing/), checked 31 december 2026
 
 ## read next
 

@@ -103,7 +103,7 @@ OpenAIのモデル選択ガイドでは、無料版の標準はGPT-6 Lunaです�
 ## 出典
 
 1. [OpenAI公式ヘルプ：アカウントを作成せずにChatGPTを使う方法](https://help.openai.com/ja-jp/articles/9125172-the-chatgpt-home-page)、確認日 2026年12月29日
-2. [ChatGPTの料金ページ（日本向け）](https://chatgpt.com/ja-JP/pricing/)、確認日 2026年12月30日
+2. [ChatGPTの料金ページ（日本向け）](https://chatgpt.com/ja-JP/pricing/)、確認日 2026年12月31日
 3. [OpenAI公式ヘルプ：ChatGPT無料版に関するよくある質問](https://help.openai.com/ja-jp/articles/9275245-chatgpt-free-tier-faq)、確認日 2026年12月29日
 4. [ChatGPT公式アプリのダウンロード](https://chatgpt.com/ja-JP/download/)、確認日 2026年12月29日
 5. [OpenAI公式ヘルプ：ファイルのアップロード回数とサイズの上限（英語）](https://help.openai.com/en/articles/8555545-file-uploads-faq)、確認日 2026年12月29日

@@ -151,9 +151,9 @@ no. google offers built-in research visuals on ai ultra, but excludes reports th
 19. [gemini help: attach files](https://support.google.com/gemini/answer/14903178?hl=en), checked 28 december 2026
 20. [perplexity help: perplexity for engineering](https://www.perplexity.ai/help-center/en/articles/2026121702-what-is-perplexity-for-engineering), checked 28 december 2026
 21. [gemini help: mobile app availability](https://support.google.com/gemini/answer/14579026?hl=en), checked 28 december 2026
-22. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 30 december 2026
-23. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 30 december 2026
-24. [perplexity help: perplexity max](https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max), checked 30 december 2026
+22. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 31 december 2026
+23. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 31 december 2026
+24. [perplexity help: perplexity max](https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max), checked 31 december 2026
 25. [perplexity help: generating videos](https://www.perplexity.ai/help-center/en/articles/11985060-generating-videos-with-perplexity), checked 28 december 2026
 26. [perplexity help: generating images](https://www.perplexity.ai/help-center/en/articles/10354781-generating-images-with-perplexity), checked 28 december 2026
 27. [perplexity help: computer](https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer), checked 28 december 2026

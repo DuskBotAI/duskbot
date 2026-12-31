@@ -214,7 +214,7 @@ run `openclaw telemetry show` to preview the request locally. the preview exclud
 25. [openclaw: local models](https://docs.openclaw.ai/gateway/local-models.md), checked 29 december 2026
 26. [openclaw: node compatibility](https://docs.openclaw.ai/install/node-compatibility.md), checked 29 december 2026
 27. [openclaw: gateway architecture](https://docs.openclaw.ai/concepts/architecture.md), checked 28 december 2026
-28. [openclaw docs: api usage and costs](https://docs.openclaw.ai/reference/api-usage-costs), checked 30 december 2026
+28. [openclaw docs: api usage and costs](https://docs.openclaw.ai/reference/api-usage-costs), checked 31 december 2026
 29. [openclaw: gateway status](https://docs.openclaw.ai/cli/gateway/query.md), checked 29 december 2026
 30. [openclaw: gateway resource profiles](https://docs.openclaw.ai/gateway/config-gateway.md), checked 29 december 2026
 31. [openclaw: cli reference](https://docs.openclaw.ai/gateway/troubleshooting.md), checked 28 december 2026

@@ -153,8 +153,8 @@ not straight away. your existing files stay in place when you run out of space. 
 9. [google play help on cancelling a subscription](https://support.google.com/googleplay/answer/7018481?hl=en&co=GENIE.Platform%3DAndroid), checked 29 december 2026
 10. [apple on cancelling a subscription apple bills](https://support.apple.com/en-us/118428), checked 29 december 2026
 11. [apple on requesting a refund](https://support.apple.com/en-us/118223), checked 29 december 2026
-12. [google ai plans](https://gemini.google/subscriptions/), checked 30 december 2026
-13. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 30 december 2026
+12. [google ai plans](https://gemini.google/subscriptions/), checked 31 december 2026
+13. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 31 december 2026
 
 ## read next
 

@@ -116,7 +116,7 @@ yes. on pro, max or ultra, open claude code in a browser and connect a github re
 14. [claude pricing and model training by plan](https://claude.com/pricing), checked 28 december 2026
 15. [claude: product overview](https://claude.com/product/overview), checked 28 december 2026
 16. [claude code docs: setup](https://code.claude.com/docs/en/setup), checked 28 december 2026
-17. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 30 december 2026
+17. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 31 december 2026
 18. [claude code docs: authentication](https://code.claude.com/docs/en/authentication), checked 28 december 2026
 19. [claude code docs: permission modes](https://code.claude.com/docs/en/permission-modes), checked 28 december 2026
 20. [claude code docs: worktrees](https://code.claude.com/docs/en/worktrees), checked 28 december 2026

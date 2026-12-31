@@ -176,9 +176,9 @@ if you upgraded from the legacy grok cli, run `grok update --legacy-stable`. [3]
 15. [current grok build sign-in address](https://docs.grok.com/x-subscription/sign-in-domains.md), checked 29 december 2026
 16. [grok build docs: permissions](https://docs.grok.com/build/features/permissions), checked 28 december 2026
 17. [grok build docs: sandbox](https://docs.grok.com/build/features/sandbox), checked 28 december 2026
-18. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 30 december 2026
-19. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 30 december 2026
-20. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 30 december 2026
+18. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 31 december 2026
+19. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 31 december 2026
+20. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 31 december 2026
 21. [grok build plans with paid third-party models](https://docs.grok.com/x-subscription/usage-limits.md), checked 29 december 2026
 22. [grok build charges for third-party models](https://docs.grok.com/x-subscription/overview), checked 29 december 2026
 

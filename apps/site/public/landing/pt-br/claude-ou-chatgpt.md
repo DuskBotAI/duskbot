@@ -80,15 +80,15 @@ Sim. No Claude, abra um chat incógnito fora de um projeto. Ele fica fora do his
 4. [Ajuda do Claude: comentários e revisões no Claude Docs (em inglês)](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs), acesso em 28 de dezembro de 2026
 5. [Ajuda da OpenAI: blocos de escrita no ChatGPT (em inglês)](https://help.openai.com/en/articles/20001246-working-with-writing-blocks-and-code-blocks-in-chatgpt), acesso em 28 de dezembro de 2026
 6. [Ajuda do Claude: tipos de imagem que o Claude cria (em inglês)](https://support.claude.com/en/articles/9002504-can-claude-produce-images), acesso em 28 de dezembro de 2026
-7. [Página de preços do ChatGPT no Brasil](https://chatgpt.com/pt-BR/pricing/), acesso em 30 de dezembro de 2026
+7. [Página de preços do ChatGPT no Brasil](https://chatgpt.com/pt-BR/pricing/), acesso em 31 de dezembro de 2026
 8. [Ajuda do Claude: projetos e compartilhamento (em inglês)](https://support.claude.com/en/articles/9517075-what-are-projects), acesso em 28 de dezembro de 2026
 9. [Ajuda do Claude: pesquisa na web (em inglês)](https://support.claude.com/en/articles/10684626-enable-and-use-web-search), acesso em 28 de dezembro de 2026
 10. [Ajuda da OpenAI: pesquisa na web (em inglês)](https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt), acesso em 28 de dezembro de 2026
-11. [Página de preços do Claude (em inglês)](https://claude.com/pricing), acesso em 30 de dezembro de 2026
+11. [Página de preços do Claude (em inglês)](https://claude.com/pricing), acesso em 31 de dezembro de 2026
 12. [Ajuda da OpenAI: envio de arquivos e leitura de PDFs (em inglês)](https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt), acesso em 28 de dezembro de 2026
-13. [Ajuda da OpenAI: anúncios no ChatGPT (em inglês)](https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt), acesso em 30 de dezembro de 2026
-14. [custosdeia.com.br: preços do Claude vistos do Brasil (site não é da Anthropic)](https://custosdeia.com.br/quanto-custa-claude/), acesso em 30 de dezembro de 2026
-15. [Ajuda do Claude: como funcionam os limites (em inglês)](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), acesso em 30 de dezembro de 2026
+13. [Ajuda da OpenAI: anúncios no ChatGPT (em inglês)](https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt), acesso em 31 de dezembro de 2026
+14. [custosdeia.com.br: preços do Claude vistos do Brasil (site não é da Anthropic)](https://custosdeia.com.br/quanto-custa-claude/), acesso em 31 de dezembro de 2026
+15. [Ajuda do Claude: como funcionam os limites (em inglês)](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), acesso em 31 de dezembro de 2026
 16. [Ajuda do Claude: uso de dados no treinamento (em inglês)](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training), acesso em 28 de dezembro de 2026
 17. [Ajuda da OpenAI: controles de dados, histórico e chats temporários (em inglês)](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt), acesso em 28 de dezembro de 2026
 18. [Ajuda do Claude: memória e conversas anteriores (em inglês)](https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context), acesso em 28 de dezembro de 2026

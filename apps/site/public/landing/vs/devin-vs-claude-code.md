@@ -123,7 +123,7 @@ yes. devin desktop offers claude alongside cognition's swe models, gpt and gemin
 14. [anthropic on accounts that include claude code](https://code.claude.com/docs/en/setup), checked 28 december 2026
 15. [claude code docs: remote control](https://code.claude.com/docs/en/remote-control), checked 28 december 2026
 16. [devin docs: hand off](https://docs.devin.ai/cli/handoff), checked 28 december 2026
-17. [devin pricing](https://devin.ai/pricing), checked 30 december 2026
+17. [devin pricing](https://devin.ai/pricing), checked 31 december 2026
 18. [claude code docs: llm gateway](https://code.claude.com/docs/en/llm-gateway), checked 28 december 2026
 
 ## read next

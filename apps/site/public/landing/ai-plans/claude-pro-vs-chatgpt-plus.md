@@ -21,7 +21,7 @@ paying for a full year up front saves $40. [1] pick chatgpt plus for images or f
 | usage | the base amount (1x), per 5 hours and per week | a 5-hour limit and a weekly limit, shared with codex |
 | coding tool | claude code | codex: web, cli, ide and ios |
 | runs in dusk bot | yes, signed in to claude code | yes, signed in to codex |
-| last read | 30 dec 2026 | 30 dec 2026 |
+| last read | 31 dec 2026 | 31 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -98,15 +98,15 @@ yes. if you cancel a monthly plan, you keep access through the paid period. if y
 
 ## sources
 
-1. [claude pricing](https://claude.com/pricing), checked 30 december 2026
+1. [claude pricing](https://claude.com/pricing), checked 31 december 2026
 2. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
-3. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 30 december 2026
-4. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 30 december 2026
-5. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 30 december 2026
+3. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 31 december 2026
+4. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 31 december 2026
+5. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 31 december 2026
 6. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 7. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 8. [dusk bot docs: faq](https://dusk.bot/docs/faq)
-9. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+9. [chatgpt pricing](https://chatgpt.com/pricing/), checked 31 december 2026
 
 ## read next
 

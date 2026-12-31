@@ -197,8 +197,8 @@ deleting the conversation leaves any copy saved separately in library or space. 
 32. [better analyst on its former name formula bot and excel formula generation](https://betteranalyst.com/), checked 29 december 2026
 33. [google on converting an excel workbook to sheets while keeping the original unchanged](https://support.google.com/docs/answer/9331167), checked 29 december 2026
 34. [microsoft: rows per excel worksheet](https://support.microsoft.com/en-us/excel/excel-specifications-and-limits), checked 29 december 2026
-35. [claude pricing](https://claude.com/pricing), checked 30 december 2026
-36. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+35. [claude pricing](https://claude.com/pricing), checked 31 december 2026
+36. [chatgpt pricing](https://chatgpt.com/pricing/), checked 31 december 2026
 37. [gptexcel: free plan](https://gptexcel.uk/pricing), checked 29 december 2026
 38. [google: size limits when converting a workbook to sheets](https://support.google.com/drive/answer/37603?hl=en), checked 29 december 2026
 

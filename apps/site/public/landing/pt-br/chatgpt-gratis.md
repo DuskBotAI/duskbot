@@ -117,7 +117,7 @@ A OpenAI prevê anúncios no Free e no Go em algumas regiões, mas a página de 
 
 1. [OpenAI: como usar o ChatGPT antes de criar uma conta](https://help.openai.com/pt-br/articles/9125172-the-chatgpt-home-page), acesso em 29 de dezembro de 2026
 2. [OpenAI: perguntas frequentes sobre o ChatGPT Free](https://help.openai.com/pt-br/articles/9275245-chatgpt-free-tier-faq), acesso em 29 de dezembro de 2026
-3. [Página de preços do ChatGPT no Brasil](https://chatgpt.com/pt-BR/pricing/), acesso em 30 de dezembro de 2026
+3. [Página de preços do ChatGPT no Brasil](https://chatgpt.com/pt-BR/pricing/), acesso em 31 de dezembro de 2026
 4. [OpenAI: como identificar e instalar o aplicativo oficial do ChatGPT](https://help.openai.com/pt-br/articles/8142208-using-the-chatgpt-mobile-app-classic-experience), acesso em 29 de dezembro de 2026
 5. [OpenAI: limites de envio de arquivos, imagens e gravações (em inglês)](https://help.openai.com/en/articles/8555545-file-uploads-faq), acesso em 29 de dezembro de 2026
 6. [OpenAI: envio de arquivos e consulta do armazenamento no ChatGPT](https://help.openai.com/pt-br/articles/8555545-uploading-files-audio-and-videos-to-chatgpt), acesso em 29 de dezembro de 2026

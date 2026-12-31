@@ -143,6 +143,6 @@ Ja, nach 30 Tagen kannst du mit derselben E-Mail-Adresse ein neues Konto anlegen
 4. [OpenAI-Hilfe zu Rückerstattungen und zur 14-Tage-Frist in der EU (Englisch)](https://help.openai.com/en/articles/7232895-how-do-i-request-a-refund-for-my-chatgpt-subscription), abgerufen am 29. Dezember 2026
 5. [OpenAI-Übersicht der kostenlosen und kostenpflichtigen ChatGPT-Tarife (Englisch)](https://chatgpt.com/pricing/), abgerufen am 29. Dezember 2026
 6. [OpenAI-Hilfe zur Kontolöschung und zum Umgang mit gespeicherten Daten (Englisch)](https://help.openai.com/en/articles/6378407-how-to-delete-your-account), abgerufen am 29. Dezember 2026
-7. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 30. Dezember 2026
+7. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 31. Dezember 2026
 
 Die Preise lesen wir jeden Tag automatisch von den verlinkten Quellen ab. Ändert sich dort ein Preis, ändert er sich auch hier. Die Europreise für Claude stammen von einer unabhängigen Website, nicht von Anthropic. Den Text hat eine KI geschrieben, zwei weitere haben Sprache und Fakten geprüft. Fehler gefunden? hello@dusk.bot

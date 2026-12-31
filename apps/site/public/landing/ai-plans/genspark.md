@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/genspark
 
 genspark plus starts at $24.99 a month for 10,000 credits. pro starts at $249.99 a month for 125,000 credits. [1] team costs $40 a month per seat. [2]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/ai-plans/genspark#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 31 dec 2026 · [how we made this](https://dusk.bot/ai-plans/genspark#how-made)
 
 genspark free gives you 100 credits a day up to a lifetime cap. you can present slides and share a link on free. exporting the deck requires a paid plan such as plus. [2]
 
@@ -16,10 +16,10 @@ genspark free gives you 100 credits a day up to a lifetime cap. you can present 
 
 | plan | a month | paid yearly | credits a month | last read |
 | --- | --- | --- | --- | --- |
-| free [1] [2] | free | - | daily credits, up to a lifetime cap | 30 dec 2026 |
-| plus [1] [2] | $24.99 | $239.99 a year ($20 a month) | 10,000 | 30 dec 2026 |
-| pro [1] [2] | $249.99 | $2,399.99 a year ($200 a month) | 125,000 | 30 dec 2026 |
-| team [1] [2] [4] | $40 | $420 a year ($35 a month) | 10,000 | 30 dec 2026 |
+| free [1] [2] | free | - | daily credits, up to a lifetime cap | 31 dec 2026 |
+| plus [1] [2] | $24.99 | $239.99 a year ($20 a month) | 10,000 | 31 dec 2026 |
+| pro [1] [2] | $249.99 | $2,399.99 a year ($200 a month) | 125,000 | 31 dec 2026 |
+| team [1] [2] [4] | $40 | $420 a year ($35 a month) | 10,000 | 31 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -106,10 +106,10 @@ genspark charges for a full year of plus at checkout if you select annual billin
 
 ## sources
 
-1. [genspark pricing](https://www.genspark.ai/business/pricing), checked 30 december 2026
-2. [genspark help: membership plans](https://www.genspark.ai/helpcenter/membership-plans), checked 30 december 2026
-3. [genspark help: super agent](https://www.genspark.ai/helpcenter/super-agent), checked 30 december 2026
-4. [genspark help: team and enterprise plans](https://www.genspark.ai/helpcenter/team-enterprise-plans), checked 30 december 2026
+1. [genspark pricing](https://www.genspark.ai/business/pricing), checked 31 december 2026
+2. [genspark help: membership plans](https://www.genspark.ai/helpcenter/membership-plans), checked 31 december 2026
+3. [genspark help: super agent](https://www.genspark.ai/helpcenter/super-agent), checked 31 december 2026
+4. [genspark help: team and enterprise plans](https://www.genspark.ai/helpcenter/team-enterprise-plans), checked 31 december 2026
 5. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 6. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 

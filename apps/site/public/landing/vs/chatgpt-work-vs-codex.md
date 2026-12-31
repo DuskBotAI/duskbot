@@ -106,7 +106,7 @@ no separate subscription is necessary. sign in with chatgpt to use [codex on you
 7. [chatgpt docs: work cloud security](https://learn.chatgpt.com/docs/enterprise/chatgpt-work-cloud-security), checked 28 december 2026
 8. [codex docs: codex on mobile](https://learn.chatgpt.com/docs/mobile), checked 28 december 2026
 9. [chatgpt docs: chat and work](https://learn.chatgpt.com/docs/whats-new/chat-and-work), checked 28 december 2026
-10. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
+10. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 31 december 2026
 11. [chatgpt docs: projects](https://learn.chatgpt.com/docs/projects), checked 28 december 2026
 12. [chatgpt docs: use chatgpt for work](https://learn.chatgpt.com/docs/use-chatgpt-for-work), checked 28 december 2026
 13. [codex docs: authentication](https://learn.chatgpt.com/docs/auth), checked 28 december 2026

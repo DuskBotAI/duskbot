@@ -16,12 +16,12 @@ pro includes 1,500 ai credits worth $15 for chat and agents. on paid plans, code
 
 | plan | a month | usage | last read |
 | --- | --- | --- | --- |
-| free [1] [2] | free | 2,000 completions a month, limited chat and agent use | 30 dec 2026 |
-| pro [1] [2] | $10 | 1,500 ai credits a month | 30 dec 2026 |
-| pro+ [1] [2] | $39 | 7,000 ai credits a month | 30 dec 2026 |
-| max [1] [2] | $100 | 20,000 ai credits a month | 30 dec 2026 |
-| business [1] | $19 | 1,900 ai credits per seat, pooled | 30 dec 2026 |
-| enterprise [1] | $39 | 3,900 ai credits per seat, pooled | 30 dec 2026 |
+| free [1] [2] | free | 2,000 completions a month, limited chat and agent use | 31 dec 2026 |
+| pro [1] [2] | $10 | 1,500 ai credits a month | 31 dec 2026 |
+| pro+ [1] [2] | $39 | 7,000 ai credits a month | 31 dec 2026 |
+| max [1] [2] | $100 | 20,000 ai credits a month | 31 dec 2026 |
+| business [1] | $19 | 1,900 ai credits per seat, pooled | 31 dec 2026 |
+| enterprise [1] | $39 | 3,900 ai credits per seat, pooled | 31 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -74,10 +74,10 @@ including flex, pro+ gives you about a fifth more credits per dollar than pro. m
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| uses credits [2] | "Agent mode, code review, Copilot in the cloud, Copilot CLI, and Copilot app consume GitHub AI Credits." | 30 dec 2026 |
-| completions on the $0 plan, a month [1] | 2,000 | 30 dec 2026 |
-| other agents, from pro [2] | "Access to 3rd party agents (Claude Code and Codex)" | 30 dec 2026 |
-| the flex part [2] | "Flex allotments may change over time." | 30 dec 2026 |
+| uses credits [2] | "Agent mode, code review, Copilot in the cloud, Copilot CLI, and Copilot app consume GitHub AI Credits." | 31 dec 2026 |
+| completions on the $0 plan, a month [1] | 2,000 | 31 dec 2026 |
+| other agents, from pro [2] | "Access to 3rd party agents (Claude Code and Codex)" | 31 dec 2026 |
+| the flex part [2] | "Flex allotments may change over time." | 31 dec 2026 |
 
 **asking copilot chat why a line of code fails uses credits.** accepting a suggested fix as you type costs none. a quick question can use a fraction of a credit. an agent tracing the bug across several files can spend more, depending on the model. [2]
 
@@ -129,9 +129,9 @@ we make dusk bot, a desktop app for running ai bots. it is free for personal use
 
 ## sources
 
-1. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 30 december 2026
-2. [github copilot plans](https://github.com/features/copilot/plans), checked 30 december 2026
-3. [claude pricing](https://claude.com/pricing), checked 30 december 2026
+1. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 31 december 2026
+2. [github copilot plans](https://github.com/features/copilot/plans), checked 31 december 2026
+3. [claude pricing](https://claude.com/pricing), checked 31 december 2026
 4. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
 5. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 6. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)

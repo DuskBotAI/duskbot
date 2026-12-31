@@ -154,7 +154,7 @@ yes. device assistance, phone, messages and whatsapp still work on android. [6] 
 22. [grok build plans with paid third-party models](https://docs.grok.com/x-subscription/usage-limits.md), checked 29 december 2026
 23. [grok build charges for third-party models](https://docs.grok.com/x-subscription/overview), checked 29 december 2026
 24. [gemini help: antigravity on mac](https://support.google.com/gemini/answer/18755601?hl=en), checked 28 december 2026
-25. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 30 december 2026
+25. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 31 december 2026
 
 ## read next
 

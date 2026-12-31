@@ -21,7 +21,7 @@ try max if limits regularly interrupt work or you'd save $80 a month in usage cr
 | usage | the base amount (1x), per 5 hours and per week | 5x pro, per 5 hours and per week | 10x pro per week, no 5-hour limit on verified accounts |
 | coding tool | claude code | claude code | claude code |
 | api credit a month | none | $100 | $200 |
-| last read | 30 dec 2026 | 30 dec 2026 | 30 dec 2026 |
+| last read | 31 dec 2026 | 31 dec 2026 | 31 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -115,14 +115,14 @@ no. on claude pro you pay for fable with usage credits. anthropic lists the max 
 
 ## sources
 
-1. [claude pricing](https://claude.com/pricing), checked 30 december 2026
-2. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 30 december 2026
-3. [claude help: holiday 2026 usage](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion), checked 30 december 2026
-4. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 30 december 2026
-5. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 30 december 2026
+1. [claude pricing](https://claude.com/pricing), checked 31 december 2026
+2. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 31 december 2026
+3. [claude help: holiday 2026 usage](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion), checked 31 december 2026
+4. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 31 december 2026
+5. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 31 december 2026
 6. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 30 december 2026
-7. [claude help: monthly api credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans), checked 30 december 2026
-8. [claude help: what is the max plan](https://support.claude.com/en/articles/11049741-what-is-the-max-plan), checked 30 december 2026
+7. [claude help: monthly api credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans), checked 31 december 2026
+8. [claude help: what is the max plan](https://support.claude.com/en/articles/11049741-what-is-the-max-plan), checked 31 december 2026
 9. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 
 ## read next

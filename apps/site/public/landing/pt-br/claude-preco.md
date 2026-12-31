@@ -82,17 +82,17 @@ No Brasil, o Claude Pro custa R$ 110 por mês, segundo o custosdeia.com.br. [1] 
 
 ## Fontes
 
-1. [custosdeia.com.br: preços do Claude vistos do Brasil (site não é da Anthropic)](https://custosdeia.com.br/quanto-custa-claude/), acesso em 30 de dezembro de 2026
-2. [Página de preços do Claude (em inglês)](https://claude.com/pricing), acesso em 30 de dezembro de 2026
-3. [Ajuda do Claude: o que é o plano Pro (em inglês)](https://support.claude.com/en/articles/8325606-what-is-the-pro-plan), acesso em 30 de dezembro de 2026
+1. [custosdeia.com.br: preços do Claude vistos do Brasil (site não é da Anthropic)](https://custosdeia.com.br/quanto-custa-claude/), acesso em 31 de dezembro de 2026
+2. [Página de preços do Claude (em inglês)](https://claude.com/pricing), acesso em 31 de dezembro de 2026
+3. [Ajuda do Claude: o que é o plano Pro (em inglês)](https://support.claude.com/en/articles/8325606-what-is-the-pro-plan), acesso em 31 de dezembro de 2026
 4. [gptprompts.ai: preços do Claude no Brasil (não é da Anthropic)](https://gptprompts.ai/pt-br/precos-claude), acesso em 29 de dezembro de 2026
 5. [Decreto nº 12.499/2025](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12499.htm), acesso em 28 de dezembro de 2026
-6. [Ajuda do Claude: como funcionam os limites (em inglês)](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), acesso em 30 de dezembro de 2026
+6. [Ajuda do Claude: como funcionam os limites (em inglês)](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), acesso em 31 de dezembro de 2026
 7. [Ajuda do Claude: contas Ultra verificadas (em inglês)](https://support.claude.com/en/articles/17728952), acesso em 29 de dezembro de 2026
-8. [Ajuda do Claude: o que é o plano Team (em inglês)](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), acesso em 30 de dezembro de 2026
+8. [Ajuda do Claude: o que é o plano Team (em inglês)](https://support.claude.com/en/articles/9266767-what-is-the-team-plan), acesso em 31 de dezembro de 2026
 9. [Ajuda do Claude: cobrança do Enterprise (em inglês)](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan), acesso em 30 de dezembro de 2026
-10. [Ajuda do Claude: créditos de uso (em inglês)](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), acesso em 30 de dezembro de 2026
-11. [Página de preços do ChatGPT no Brasil](https://chatgpt.com/pt-BR/pricing/), acesso em 30 de dezembro de 2026
-12. [Página de preços do ChatGPT nos EUA (em inglês)](https://chatgpt.com/pricing/), acesso em 30 de dezembro de 2026
+10. [Ajuda do Claude: créditos de uso (em inglês)](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), acesso em 31 de dezembro de 2026
+11. [Página de preços do ChatGPT no Brasil](https://chatgpt.com/pt-BR/pricing/), acesso em 31 de dezembro de 2026
+12. [Página de preços do ChatGPT nos EUA (em inglês)](https://chatgpt.com/pricing/), acesso em 31 de dezembro de 2026
 
 Os preços são lidos automaticamente todos os dias nas páginas citadas em Fontes. Se um deles muda lá, muda aqui também. Os preços do Claude em reais vêm de um site independente, não da Anthropic, e podem demorar mais para mudar. O texto foi escrito por uma IA, e outras duas revisaram o português e os fatos. Encontrou um erro? Escreva para hello@dusk.bot

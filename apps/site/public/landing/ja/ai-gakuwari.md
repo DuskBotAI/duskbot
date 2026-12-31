@@ -103,6 +103,6 @@ Perplexityの無料版は基本検索がほぼ無制限で、Pro検索は1日3�
 5. [GitHub Docs「学生がGitHub Copilotを無料で利用する方法」（英語）](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students)、確認日 2026年12月29日
 6. [Perplexityヘルプ「無料版・Pro・Education Proの料金と利用上限」（英語）](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you)、確認日 2026年12月29日
 7. [Anthropic「教育プランの問い合わせ窓口と学生向けプログラム」（英語）](https://claude.com/contact-sales/education-plan)、確認日 2026年12月29日
-8. [Google AIプランの料金ページ（日本向け）](https://gemini.google/jp/subscriptions/?hl=ja)、確認日 2026年12月30日
+8. [Google AIプランの料金ページ（日本向け）](https://gemini.google/jp/subscriptions/?hl=ja)、確認日 2026年12月31日
 
 表示している料金は、出典のページから毎日自動で読み取っています。出典の料金が変わると、このページの表示も変わります。本文はAIが書き、別の2つのAIが日本語と事実関係を確認しました。間違いを見つけたら、hello@dusk.botまでお知らせください。

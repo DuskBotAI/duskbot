@@ -173,7 +173,7 @@ verify the delivery address on your order and ask the recipient to look in their
 10. [openai help on canceling chatgpt through apple, google play or the web](https://help.openai.com/en/articles/7232927-canceling-your-chatgpt-subscription), checked 29 december 2026
 11. [openai on chatgpt usage, credit balances and automatic reloads](https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business), checked 29 december 2026
 12. [openai’s us privacy policy on minimum age and parental permission](https://openai.com/policies/us-privacy-policy/), checked 29 december 2026
-13. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+13. [chatgpt pricing](https://chatgpt.com/pricing/), checked 31 december 2026
 
 ## read next
 

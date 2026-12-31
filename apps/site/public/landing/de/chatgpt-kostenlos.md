@@ -112,7 +112,7 @@ Stand Dezember 2026 führt OpenAI Werbung bei Free und Go schrittweise in ausgew
 1. [OpenAI: ChatGPT ohne Anmeldung nutzen und Gespräche speichern](https://help.openai.com/de-de/articles/9125172-the-chatgpt-home-page), abgerufen am 29. Dezember 2026
 2. [OpenAI: Funktionen und Laufzeit von ChatGPT Free](https://chatgpt.com/de-DE/plans/free/), abgerufen am 29. Dezember 2026
 3. [OpenAI: Häufige Fragen zur kostenlosen Version von ChatGPT](https://help.openai.com/de-de/articles/9275245-chatgpt-free-tier-faq), abgerufen am 29. Dezember 2026
-4. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 30. Dezember 2026
+4. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 31. Dezember 2026
 5. [OpenAI: Offizielle ChatGPT-Apps herunterladen](https://chatgpt.com/de-DE/download/), abgerufen am 29. Dezember 2026
 6. [OpenAI: Die offizielle ChatGPT-App für iOS und Android erkennen](https://help.openai.com/de-de/articles/8142208-using-the-chatgpt-mobile-app-classic-experience), abgerufen am 29. Dezember 2026
 7. [OpenAI: Dateigrößen, Upload-Limits und Fehlermeldungen (Englisch)](https://help.openai.com/en/articles/8555545-file-uploads-faq), abgerufen am 29. Dezember 2026

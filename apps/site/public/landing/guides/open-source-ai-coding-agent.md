@@ -273,9 +273,9 @@ yes, if your agent server supports secret controls. create a named profile in **
 64. [openhands agent canvas release](https://github.com/OpenHands/OpenHands/releases/tag/v1.60.0), checked 29 december 2026
 65. [opencode docs: intro](https://opencode.ai/docs), checked 28 december 2026
 66. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
-67. [chatgpt pricing](https://chatgpt.com/pricing/), checked 30 december 2026
+67. [chatgpt pricing](https://chatgpt.com/pricing/), checked 31 december 2026
 68. [codex docs: codex cli](https://learn.chatgpt.com/docs/codex/cli), checked 28 december 2026
-69. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 30 december 2026
+69. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 31 december 2026
 70. [google on when individual gemini cli access moved to antigravity cli](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/), checked 29 december 2026
 71. [qwen code typescript sdk release](https://github.com/QwenLM/qwen-code/releases/tag/sdk-typescript-v0.1.63), checked 29 december 2026
 

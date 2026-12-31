@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/muse
 
 meta muse is free until you reach a weekly limit. power costs $20 a month for 500 million tokens a week. maximum costs $100 for 3 billion. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/ai-plans/muse#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 31 dec 2026 · [how we made this](https://dusk.bot/ai-plans/muse#how-made)
 
 so maximum is five times the price for six times the tokens. if you hit the free limit, you can wait for it to reset or [buy extra tokens](https://www.meta.com/help/subscriptions/28153473374286914/) without subscribing.
 
@@ -16,9 +16,9 @@ so maximum is five times the price for six times the tokens. if you hit the free
 
 | plan | a month | paid yearly | usage | last read |
 | --- | --- | --- | --- | --- |
-| free [1] | free | - | a weekly limit, size not published | 30 dec 2026 |
-| power [1] | $20 | monthly billing only | 500 million tokens a week, 10 phone calls a day | 30 dec 2026 |
-| maximum [1] | $100 | monthly billing only | 3 billion tokens a week, 20 phone calls a day | 30 dec 2026 |
+| free [1] | free | - | a weekly limit, size not published | 31 dec 2026 |
+| power [1] | $20 | monthly billing only | 500 million tokens a week, 10 phone calls a day | 31 dec 2026 |
+| maximum [1] | $100 | monthly billing only | 3 billion tokens a week, 20 phone calls a day | 31 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -48,10 +48,10 @@ calling is for power and maximum subscribers in the united states. muse can call
 
 | plan | a month | usage | last read |
 | --- | --- | --- | --- |
-| muse power [1] | $20 | 500 million tokens a week, 10 phone calls a day | 30 dec 2026 |
-| manus pro [7] | $20 | 4,000 credits a month | 30 dec 2026 |
-| hermes agent plus [8] | $20 | the base amount, one cloud agent, 4 gb ram | 30 dec 2026 |
-| grok premium [2] [9] | $30 | 4x plus, per week | 30 dec 2026 |
+| muse power [1] | $20 | 500 million tokens a week, 10 phone calls a day | 31 dec 2026 |
+| manus pro [7] | $20 | 4,000 credits a month | 31 dec 2026 |
+| hermes agent plus [8] | $20 | the base amount, one cloud agent, 4 gb ram | 31 dec 2026 |
+| grok premium [2] [9] | $30 | 4x plus, per week | 31 dec 2026 |
 
 **$20 a month is the going rate for a cloud agent.** manus pro and hermes agent plus cost the same as power. grok premium includes [grok bot](https://dusk.bot/vs/grok-bot-vs-muse), xai's agent app, for $30. [2] if you're already paying for premium, try it before adding another subscription.
 
@@ -81,15 +81,15 @@ yes. [cancel muse](https://www.meta.com/help/subscriptions/1348439670603568/) be
 
 ## sources
 
-1. [meta help: about muse subscriptions](https://www.meta.com/help/subscriptions/1021145227643680/), checked 30 december 2026
-2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 30 december 2026
-3. [meta: introducing muse](https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/), checked 30 december 2026
-4. [claude pricing](https://claude.com/pricing), checked 30 december 2026
+1. [meta help: about muse subscriptions](https://www.meta.com/help/subscriptions/1021145227643680/), checked 31 december 2026
+2. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 31 december 2026
+3. [meta: introducing muse](https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/), checked 31 december 2026
+4. [claude pricing](https://claude.com/pricing), checked 31 december 2026
 5. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 6. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-7. [manus help: membership pricing](https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus), checked 30 december 2026
-8. [hermes agent plans](https://hermesagent.com/), checked 30 december 2026
-9. [grok plans and pricing](https://grok.com/pricing), checked 30 december 2026
+7. [manus help: membership pricing](https://help.manus.im/en/articles/11711111-what-is-the-current-membership-pricing-for-manus), checked 31 december 2026
+8. [hermes agent plans](https://hermesagent.com/), checked 31 december 2026
+9. [grok plans and pricing](https://grok.com/pricing), checked 31 december 2026
 
 ## read next
 

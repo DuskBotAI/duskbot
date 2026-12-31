@@ -24,12 +24,12 @@ see also: [grok high demand](https://dusk.bot/guides/grok-high-demand), [grok vi
 
 | plan | a month | usage | last read |
 | --- | --- | --- | --- |
-| free [1] [4] | free | limited | 30 dec 2026 |
-| plus [1] [4] | $8 | the base weekly pool | 30 dec 2026 |
-| premium [1] [4] | $30 | 4x plus, per week | 30 dec 2026 |
-| super [1] [4] | $100 | 15x plus, per week | 30 dec 2026 |
-| ultra [1] [4] | $200 | 50x plus, per week | 30 dec 2026 |
-| team, premium seat [1] | $30 | same as the matching personal plan | 30 dec 2026 |
+| free [1] [4] | free | limited | 31 dec 2026 |
+| plus [1] [4] | $8 | the base weekly pool | 31 dec 2026 |
+| premium [1] [4] | $30 | 4x plus, per week | 31 dec 2026 |
+| super [1] [4] | $100 | 15x plus, per week | 31 dec 2026 |
+| ultra [1] [4] | $200 | 50x plus, per week | 31 dec 2026 |
+| team, premium seat [1] | $30 | same as the matching personal plan | 31 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -65,12 +65,12 @@ if you use up premium by wednesday, the same work at the same rates would take a
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| what shares it [2] | "It is shared across eligible Grok and Grok Build surfaces for that seat rather than split into separate product quotas." | 30 dec 2026 |
-| what it covers [2] | "The pool covers eligible first-party usage only." | 30 dec 2026 |
-| why it moves unevenly [2] | "Usage rates vary by product, so different activities can draw different amounts from the pool." | 30 dec 2026 |
-| other companies' models [1] | "Third-party models in Grok Build aren't part of the included usage, so they use these credits from the first use." | 30 dec 2026 |
-| automatic top-ups [3] | "Auto Top-up only runs after you turn it on and save it" | 30 dec 2026 |
-| your spending cap [3] | "Leave it unset for no cap." | 30 dec 2026 |
+| what shares it [2] | "It is shared across eligible Grok and Grok Build surfaces for that seat rather than split into separate product quotas." | 31 dec 2026 |
+| what it covers [2] | "The pool covers eligible first-party usage only." | 31 dec 2026 |
+| why it moves unevenly [2] | "Usage rates vary by product, so different activities can draw different amounts from the pool." | 31 dec 2026 |
+| other companies' models [1] | "Third-party models in Grok Build aren't part of the included usage, so they use these credits from the first use." | 31 dec 2026 |
+| automatic top-ups [3] | "Auto Top-up only runs after you turn it on and save it" | 31 dec 2026 |
+| your spending cap [3] | "Leave it unset for no cap." | 31 dec 2026 |
 
 **grok chat, grok build and grok bot draw on the same allowance at different rates.** to see how much a coding task uses, compare the meter before and after the task. look under **Cursor** for grok build activity from your terminal or desktop app. [2]
 
@@ -113,11 +113,11 @@ no. on a self-serve team, each paid seat has its own weekly allowance. the team 
 
 ## sources
 
-1. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 30 december 2026
-2. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 30 december 2026
-3. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 30 december 2026
-4. [grok plans and pricing](https://grok.com/pricing), checked 30 december 2026
-5. [claude pricing](https://claude.com/pricing), checked 30 december 2026
+1. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 31 december 2026
+2. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 31 december 2026
+3. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 31 december 2026
+4. [grok plans and pricing](https://grok.com/pricing), checked 31 december 2026
+5. [claude pricing](https://claude.com/pricing), checked 31 december 2026
 6. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
 7. [gemini help: limits and feature availability](https://support.google.com/gemini/answer/16275805?hl=en), checked 30 december 2026
 8. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)

@@ -65,7 +65,7 @@ see also: [claude code harness](https://dusk.bot/guides/claude-code-harness)
 | paid yearly | $200 a year ($16.67 a month) | $108 a year ($9 a month) | $432 a year ($36 a month) |
 | usage | the base amount (1x), per 5 hours and per week | 5-hour, weekly and monthly allowance | higher limits on the same models |
 | coding tool | claude code | opencode, and other coding agents | opencode, and other coding agents |
-| last read | 30 dec 2026 | 30 dec 2026 | 30 dec 2026 |
+| last read | 31 dec 2026 | 31 dec 2026 | 31 dec 2026 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -143,15 +143,15 @@ try a free model in opencode first. pay for go if you want one of its models for
 
 ## sources
 
-1. [claude pricing](https://claude.com/pricing), checked 30 december 2026
-2. [opencode docs: providers](https://opencode.ai/docs/providers), checked 30 december 2026
-3. [opencode go docs](https://opencode.ai/docs/go), checked 30 december 2026
-4. [claude code docs: legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), checked 30 december 2026
-5. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 30 december 2026
-6. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 30 december 2026
-7. [opencode docs](https://opencode.ai/docs), checked 30 december 2026
+1. [claude pricing](https://claude.com/pricing), checked 31 december 2026
+2. [opencode docs: providers](https://opencode.ai/docs/providers), checked 31 december 2026
+3. [opencode go docs](https://opencode.ai/docs/go), checked 31 december 2026
+4. [claude code docs: legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), checked 31 december 2026
+5. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 31 december 2026
+6. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 31 december 2026
+7. [opencode docs](https://opencode.ai/docs), checked 31 december 2026
 8. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 30 december 2026
-9. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 30 december 2026
+9. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 31 december 2026
 10. [dusk bot docs: faq](https://dusk.bot/docs/faq)
 11. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 

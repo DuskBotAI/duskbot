@@ -910,11 +910,12 @@ export function createLifecycle(deps: LifecycleDeps) {
 
   /** a blocked cloud nobody pays for: InstaBox bills a stopped machine's whole disk for as long as it exists, and snapshots
    *  are free. its home is saved without resuming the machine, so nothing it ran starts again, and the machine is deleted;
-   *  lifting the block boots a machine from the snapshot */
+   *  lifting the block boots a machine from the snapshot. one at a time, so a hundred of them hold up no customer's wake */
   async function archiveBlocked(c: StoredCloud, stoppedAt: number | null): Promise<void> {
     const b = state(c), serverId = c.serverId!, last = b.blockedSave;
     if (b.hold || c.setupStep !== null || c.suspended === "Account deleted" || deps.entitlement(c).active && deps.freeTrial?.(c) !== true) return;
-    if (now() - (last?.triedAt ?? stoppedAt ?? 0) < BLOCKED_SAVE_MS) return;
+    if (savingBlocked || now() - (last?.triedAt ?? stoppedAt ?? 0) < BLOCKED_SAVE_MS) return;
+    savingBlocked = true;
     // a name of its own for every block: a snapshot from an earlier one is older than the home
     const save = b.blockedSave = { ...last, name: last?.name ?? `${snapshotName(serverId)}-${now().toString(36)}`, triedAt: now() };
     deps.save(c);
@@ -934,8 +935,9 @@ export function createLifecycle(deps: LifecycleDeps) {
       const problem = error instanceof ProviderError ? error.code : "retry";
       if (save.problem !== problem) log(c, "archive_failed", "reconciler", problem);
       save.problem = problem;
-    }
+    } finally { savingBlocked = false; }
   }
+  let savingBlocked = false;
 
   /** the stored record wins where it is more careful: a hold, a suspension or an owner's cancel this process has not seen */
   function rereadStored(c: StoredCloud): boolean {

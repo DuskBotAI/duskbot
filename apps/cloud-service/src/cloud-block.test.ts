@@ -225,6 +225,23 @@ it("a block lifted while the home is being saved leaves the machine alone, and a
   expect(saved(f)).toHaveLength(1);
 });
 
+it("blocked homes are saved one at a time, until none holds a machine", async () => {
+  const f = await homeFixture({ freeTrial: () => true });
+  const clouds = [];
+  for (const account of ["acct_1", "acct_2", "acct_3"]) clouds.push((await f.paid(account)).c);
+  for (const c of clouds) { await f.service.suspend(c.id, "abuse_auto"); await applied(f, c); }
+  const archive = f.provider.archive.bind(f.provider);
+  let running = 0, most = 0;
+  vi.spyOn(f.provider, "archive").mockImplementation(async (...args) => {
+    most = Math.max(most, ++running);
+    try { await new Promise(resolve => setTimeout(resolve, 20)); return await archive(...args); } finally { running--; }
+  });
+  f.advance(2 * HOUR);
+  for (let n = 0; n < 6; n++) { f.advance(2 * MINUTE); for (const c of clouds) c.nextAttemptAt = 0; await f.service.reconcile(); }
+  expect(clouds.map(c => c.serverId)).toEqual([null, null, null]);
+  expect(most).toBe(1);
+});
+
 it("a machine the provider will not save is kept, tried again every hour and written down once", async () => {
   const f = await homeFixture({ freeTrial: () => true });
   const { c } = await f.paid();

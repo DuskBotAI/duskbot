@@ -676,9 +676,10 @@ export function createBillingService(options: BillingServiceOptions) {
     kickProviderCancels();
     return true;
   }
-  /** a free trial the trial rules act on: the mining guard looks after its cloud */
+  /** a free trial the trial rules act on, blocked or not: the mining guard looks after its cloud, and a blocked one's
+   *  machine is not kept */
   function freeTrial(cloud: StoredCloud): boolean {
-    const sub = guard?.mode === "on" && cloud.suspended === null ? freeTrialOf(cloud) : null;
+    const sub = guard?.mode === "on" ? freeTrialOf(cloud) : null;
     const email = sub && (state.customers.find(row => row.accountId === sub.accountId)?.email || state.checkouts.find(row => row.id === sub.checkoutId)?.email);
     return !!email && !guard!.exempt(email);
   }

@@ -538,7 +538,7 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
       const data = await call("GET", "/v1/usage");
       return workspaceCostOf(data?.cost);
     },
-    async archive(serverId, name) {
+    async archive(serverId, name, options = {}) {
       if (!SNAPSHOT_NAME.test(name)) throw new Error("Invalid InstaBox snapshot name.");
       let m = await get(serverId);
       if (!m) return null;
@@ -546,7 +546,10 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
       let snap = await snapshotNamed(name), resumed = false;
       if (!snap) {
         // a paused machine can be neither saved nor stopped: resumed first; a stopped one saves at once, with nothing copied
-        if (m.state === "suspended") { resumed = true; await call("POST", `/v1/machines/${serverId}/resume`, { body: {}, idempotent: true }); m = await settle(serverId, awake); }
+        if (m.state === "suspended" && options.cold) {
+          await call("POST", `/v1/machines/${serverId}/stop`, { body: { discardMemory: true }, idempotent: true });
+          m = await settle(serverId, x => x.state === "stopped");
+        } else if (m.state === "suspended") { resumed = true; await call("POST", `/v1/machines/${serverId}/resume`, { body: {}, idempotent: true }); m = await settle(serverId, awake); }
         if (m.state !== "stopped") {
           if (awake(m)) await exec(serverId, "sync", 30).catch(() => {});
           await call("POST", `/v1/machines/${serverId}/stop`, { body: {}, idempotent: true });
@@ -572,6 +575,10 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
     async deleteSnapshot(snapshotId) {
       if (!SNAPSHOT_ID.test(snapshotId)) throw new Error("Invalid InstaBox snapshot id.");
       await call("DELETE", `/v1/snapshots/${snapshotId}`, { headers: { "x-confirm-delete": snapshotId }, idempotent: `dusk-snap-delete-${snapshotId}`, missingOk: true });
+    },
+    async deleteSnapshotNamed(name) {
+      const snap = await snapshotNamed(name);
+      if (snap) await provider.deleteSnapshot(snap.id);
     },
     // the clouds service never reaches this: managed machines are deleted only by the gated reconciler, through requestDelete
     async destroy() { throw new Error("InstaBox machines are deleted only by the retention reconciler."); },

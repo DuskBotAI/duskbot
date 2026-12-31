@@ -223,6 +223,18 @@ it("restores a backup made on another host into the volume", async () => {
   await expect(provider.upload(server.id, "/etc/passwd", Buffer.from("x"))).rejects.toThrow("Invalid upload path");
 });
 
+it("a cold archive stops a paused machine as it lies and saves it, without ever resuming it", async () => {
+  const { api, provider } = await fixture();
+  const server = await provider.create(input);
+  await provider.power(server.id, "off");
+  const before = api.requests.length;
+  const snap = await provider.archive(server.id, "dusk-cold-save", { cold: true });
+  const asked = api.requests.slice(before);
+  expect(asked.filter(r => /\/(start|resume)$/.test(r.path))).toEqual([]);
+  expect(asked.find(r => r.path.endsWith("/stop"))?.body).toEqual({ discardMemory: true });
+  expect(api.snapshots.get(snap!.id)).toMatchObject({ status: "ready", source: server.id });
+});
+
 it("archives in one call when the save is accepted as an operation and the snapshot is listed only later", async () => {
   const { api, provider } = await fixture();
   const server = await provider.create(input);

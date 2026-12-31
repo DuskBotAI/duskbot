@@ -416,6 +416,17 @@ describe("a trial the operator blocks by hand", () => {
     expect(f.state().invoices.filter(row => row.accountId === bad.id && row.amountCents > 0)).toEqual([]); expect(mails()).toBe(before);
   });
 
+  it("keeps no machine past the block's first hour, while its trial still runs; one that ever paid keeps it", async () => {
+    const f = await fixture(), bad = await f.trial("hello@wikinime.com"), payer = await f.trial("maria.lopez@gmail.com");
+    f.state().invoices.push({ ...f.state().invoices[0]!, id: "inv_paid", providerPaymentId: "pay_earlier", accountId: payer.id, status: "paid", amountCents: 2000 }); f.billing.store.commit();
+    for (const t of [bad, payer]) { await f.up(t.cloud); await f.billing.clouds.suspend(t.cloud.id, "abuse"); f.billing.service.answerLocks(); await f.run(t.cloud, () => t.cloud.suspensionApplied === true, 10); }
+    await f.run(bad.cloud, () => false, 5, 10 * MINUTE); expect(bad.cloud.serverId).not.toBeNull();
+    await f.run(bad.cloud, () => false, 3, 10 * MINUTE); await vi.waitFor(() => expect(bad.cloud.serverId).toBeNull());
+    expect(planOf(f, bad.sub.id)).toMatchObject({ status: "active", trialEndsAt: expect.any(Number) }); expect(f.now()).toBeLessThan(planOf(f, bad.sub.id).trialEndsAt!);
+    expect([...f.api.snapshots.values()]).toHaveLength(1);
+    await f.run(payer.cloud, () => false, 5, HOUR); expect(payer.cloud.serverId).not.toBeNull();
+  });
+
   it("before this rule existed is picked up after a restart, once; one the operator unblocked and one that ever paid are not", async () => {
     const f = await fixture();
     const old = await f.trial("hello@wikinime.com"), lifted = await f.trial("budisantoso@gmail.com"), payer = await f.trial("maria.lopez@gmail.com");

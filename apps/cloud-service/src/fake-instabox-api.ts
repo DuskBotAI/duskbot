@@ -202,7 +202,8 @@ export async function startFakeInstaboxApi(options: { now?: () => number; key?: 
     }
     if (action === "start" && method === "POST" && stuckResume === m.id && stuckStarts) return send(res, 202, operation(m, "start"));
     if (action === "start" && method === "POST") return lifecycle("start", ["stopped", "suspended", "error"], () => { const fresh = m.state !== "suspended" || coldResume; run(m); m.processesPreserved = !fresh; if (fresh) m.memory.clear(); });
-    if (action === "stop" && method === "POST") return lifecycle("stop", ["running"], () => { settle(m); m.state = "stopped"; m.ready = false; m.memory.clear(); });
+    // a paused machine stops only when its memory may go (`discardMemory`), and is not resumed for it
+    if (action === "stop" && method === "POST") return lifecycle("stop", body?.discardMemory === true ? ["running", "suspended"] : ["running"], () => { settle(m); m.state = "stopped"; m.ready = false; m.memory.clear(); });
     if (action === "ports" && method === "GET") return send(res, 200, { enabled: true, ports: [...m.ports].map(([port, u]) => ({ port, url: u, machineId: m.id })) });
     if (action === "ports" && method === "POST") {
       const u = m.ports.get(body.port) ?? `https://${body.port}-${m.id.slice(2)}.instabox.tech`;

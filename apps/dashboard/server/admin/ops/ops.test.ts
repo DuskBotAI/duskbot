@@ -158,13 +158,13 @@ describe("ops alerts into incidents", () => {
     const usage = { runningSeconds: hours * 3600, vcpuSeconds: hours * 7200, memGiBSeconds: hours * 14_400, diskGiBSeconds: 40 * 86_400, egressBytes: egressGb * 1e9 };
     return { day, cloudId, accountId, serverId: `s-${cloudId}`, ...usage, ...costOf(usage), collectedAt: NOW };
   }
-  function fixture(env: NodeJS.ProcessEnv = {}, mailUsage: (() => Promise<MailUsage>) | null = null) {
+  function fixture(env: NodeJS.ProcessEnv = {}, mailUsage: (() => Promise<MailUsage>) | null = null, workspaceCost?: Parameters<typeof createOps>[0]["workspaceCost"]) {
     let time = NOW;
     const store = memoryOpsStore(), infra = memoryInfraStore();
     const reports: Array<{ key: string; name: string; message: string }> = [], recoveries: string[] = [];
     const ops = createOps({ store, env: { DUSK_OPS_CERT_HOSTS: " ", DUSK_OPS_PROBES: "x=x=https://x.test/", ...env }, now: () => time, fetch: (async () => json({ ok: true })) as unknown as typeof fetch,
       db: null, infra, clouds: () => [], egress: () => null, emails: () => new Map([["heavy", "heavy@example.test"]]), customers: () => [], ledger: () => [], invoices: () => [],
-      errors: createErrorCounter(() => time), selfUrl: null, environment: "production", host: false, mailUsage,
+      errors: createErrorCounter(() => time), selfUrl: null, environment: "production", host: false, mailUsage, workspaceCost,
       incidents: { report: input => { reports.push(input); return `inc-${reports.length}`; }, recovered: async id => { recoveries.push(id); return true; } } });
     return { ops, store, infra, reports, recoveries, at: (t: number) => { time = t; } };
   }
@@ -184,6 +184,52 @@ describe("ops alerts into incidents", () => {
     expect(f.recoveries).toEqual(["inc-1"]);
     const answer = await f.ops.answer();
     expect(answer.alerts.find(rule => rule.id === "outlier-heavy")).toMatchObject({ state: "ok", lastFiredAt: NOW });
+  });
+
+  it("mails once when a day on instabox costs more than a usual one, over midnight too, and once when a whole day is back to normal", async () => {
+    const f = fixture();
+    const disks = (day: string, gib: number) => {
+      const usage = { runningSeconds: 0, vcpuSeconds: 0, memGiBSeconds: 0, diskGiBSeconds: gib * 86_400, egressBytes: 0 };
+      return f.infra.put([{ day, cloudId: "c1", accountId: "a1", serverId: "s1", ...usage, ...costOf(usage), collectedAt: NOW }]);
+    };
+    await disks("2026-11-12", 3_000); await f.ops.evaluate();
+    expect(f.reports).toEqual([]);
+    await disks("2026-11-12", 8_000); await f.ops.evaluate(); await f.ops.evaluate();
+    expect(f.reports.map(r => r.name)).toEqual(["instabox cost"]);
+    expect(f.reports[0]!.message).toMatch(/\$21\.\d\d today, \$0\.00 yesterday/);
+    f.at(NOW + DAY); await disks("2026-11-13", 1_000); await f.ops.evaluate();
+    expect(f.reports).toHaveLength(1);
+    expect(f.recoveries).toEqual([]);
+    f.at(NOW + 2 * DAY); await f.ops.evaluate();
+    expect(f.recoveries).toEqual(["inc-1"]);
+  });
+
+  it("does not call a costly day on instabox normal, or mail it again, because a new month began", async () => {
+    const f = fixture();
+    const disks = (day: string, gib: number) => {
+      const usage = { runningSeconds: 0, vcpuSeconds: 0, memGiBSeconds: 0, diskGiBSeconds: gib * 86_400, egressBytes: 0 };
+      return f.infra.put([{ day, cloudId: "c1", accountId: "a1", serverId: "s1", ...usage, ...costOf(usage), collectedAt: NOW }]);
+    };
+    f.at(Date.parse("2026-11-30T23:00:00Z")); await disks("2026-11-30", 8_000); await f.ops.evaluate();
+    f.at(Date.parse("2026-12-01T00:05:00Z")); await f.ops.evaluate();
+    await disks("2026-12-01", 8_000); await f.ops.evaluate();
+    expect(f.reports).toHaveLength(1);
+    expect(f.recoveries).toEqual([]);
+    f.at(Date.parse("2026-12-03T12:00:00Z")); await f.ops.evaluate();
+    expect(f.recoveries).toEqual(["inc-1"]);
+  });
+
+  it("mails once when instabox's own bill is on course well past what the plan covers, never on a month's first days", async () => {
+    let dollars = 20;
+    const f = fixture({}, null, async time => ({ periodStart: Date.UTC(2026, 11, 1), periodEnd: Date.UTC(2027, 0, 1), ratedUntil: time, costCents: dollars * 100, computeCents: 0, storageCents: 0, egressCents: 0, egressGiB: 0, allowanceCents: 8_500 }));
+    const on = async (day: number, spent: number) => { dollars = spent; f.at(Date.UTC(2026, 11, day)); await f.ops.evaluate(); };
+    await on(2, 20); await on(10, 28);
+    expect(f.reports).toEqual([]);
+    await on(12, 60); await on(13, 66);
+    expect(f.reports.map(r => [r.name, r.message])).toEqual([["instabox bill", "$60 so far, $169 at this pace, the plan covers $85 (alert when on course for $25 more than the plan covers)"]]);
+    expect(f.recoveries).toEqual([]);
+    await on(21, 68);
+    expect(f.recoveries).toEqual(["inc-1"]);
   });
 
   it("mails once when brevo's day passes 80% of its limit", async () => {

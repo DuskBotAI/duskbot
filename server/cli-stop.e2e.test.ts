@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -51,7 +51,7 @@ describe.skipIf(process.platform === "win32")("Stop through the isolated server"
       const taskId = created.bot.activeTaskId;
       const target = ["--bot", botId, "--task", taskId];
       await control(["send", ...target, "--text", "Keep working until Stop"]);
-      await expect.poll(() => existsSync(pidFile), { timeout: 10_000 }).toBe(true);
+      await expect.poll(() => existsSync(pidFile) && statSync(pidFile).size > 0, { timeout: 10_000 }).toBe(true);
       pids.push(...JSON.parse(readFileSync(pidFile, "utf8")) as number[]);
       expect(pids.every(alive)).toBe(true);
       expect((await control(["wait", ...target, "--timeout", "1"])).status).toBe("timed-out");

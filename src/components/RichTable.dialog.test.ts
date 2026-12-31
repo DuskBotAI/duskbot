@@ -67,4 +67,27 @@ describe("the preview dialog", () => {
     await settle();
     expect(document.querySelector("dialog")).toBeNull();
   });
+
+  it("closes on a primary backdrop press, and ignores presses inside the dialog or secondary buttons", async () => {
+    act(() => root.render(createElement(StrictMode, null, createElement(Opener))));
+    act(() => host.querySelector("button")!.click());
+    await settle();
+    const dialog = document.querySelector("dialog")!;
+    expect(dialog.open).toBe(true);
+
+    // Pressing inside the dialog body or header must not dismiss it.
+    act(() => { dialog.querySelector("h2")!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 })); });
+    await settle();
+    expect(document.querySelector("dialog")?.open).toBe(true);
+
+    // Secondary button press on the backdrop must not dismiss it.
+    act(() => { dialog.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 2 })); });
+    await settle();
+    expect(document.querySelector("dialog")?.open).toBe(true);
+
+    // Primary button press directly on the dialog backdrop dismisses it.
+    act(() => { dialog.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 })); });
+    await settle();
+    expect(document.querySelector("dialog")).toBeNull();
+  });
 });

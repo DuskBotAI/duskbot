@@ -3072,7 +3072,7 @@
   "path": "/guides/claude-code-for-non-developers",
   "kind": "improve",
   "at": "2026-12-31",
-  "live_at": null,
+  "live_at": "2026-12-31",
   "before": "a4d1c1a9bd74ed96c4ccbd7c772208130b8e3d35",
   "file": "seo/pages/guide/claude-code-for-non-developers.json",
   "after": "354459eed2832cd3ca089c25ebeb8ead3ff8232e",
@@ -3083,7 +3083,7 @@
   "path": "/integrations/gmail/fetch-emails",
   "kind": "link",
   "at": "2026-12-31",
-  "live_at": null,
+  "live_at": "2026-12-31",
   "from": [
    "/routines/meeting-prep-brief",
    "/use-cases/email-triage",
@@ -3096,454 +3096,454 @@
   "path": "/guides/claude-code-architecture",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-game-studios",
   "path": "/guides/claude-code-game-studios",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--codex-mcp",
   "path": "/guides/codex-mcp",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-mcp--azure-devops",
   "path": "/mcp/azure-devops",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--best-ai-for-vibe-coding",
   "path": "/guides/best-ai-for-vibe-coding",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--codex-config-toml",
   "path": "/guides/codex-config-toml",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-btw",
   "path": "/guides/claude-code-btw",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-to-figma",
   "path": "/guides/claude-code-to-figma",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--best-ai-for-web-design",
   "path": "/guides/best-ai-for-web-design",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-environment-variables",
   "path": "/guides/claude-code-environment-variables",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--codex-linux",
   "path": "/guides/codex-linux",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--ai-agent-orchestration",
   "path": "/guides/ai-agent-orchestration",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-change-model",
   "path": "/guides/claude-code-change-model",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-fast-mode",
   "path": "/guides/claude-code-fast-mode",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-tasks",
   "path": "/guides/claude-code-tasks",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--best-ai-for-powerpoint",
   "path": "/guides/best-ai-for-powerpoint",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-advisor",
   "path": "/guides/claude-code-advisor",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-notifications",
   "path": "/guides/claude-code-notifications",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-slow",
   "path": "/guides/claude-code-slow",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-ultrathink",
   "path": "/guides/claude-code-ultrathink",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-vs--copilot-cli-vs-claude-code",
   "path": "/vs/copilot-cli-vs-claude-code",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-mcp--microsoft-learn",
   "path": "/mcp/microsoft-learn",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-simplify",
   "path": "/guides/claude-code-simplify",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--ai-voice-agent-for-business",
   "path": "/guides/ai-voice-agent-for-business",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-new-line",
   "path": "/guides/claude-code-new-line",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-vs--antigravity-vs-codex",
   "path": "/vs/antigravity-vs-codex",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--ai-booking-agent",
   "path": "/guides/ai-booking-agent",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--best-ai-for-programming",
   "path": "/guides/best-ai-for-programming",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-modes",
   "path": "/guides/claude-code-modes",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-insights",
   "path": "/guides/claude-code-insights",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--codex-auto-review",
   "path": "/guides/codex-auto-review",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-permissions",
   "path": "/guides/claude-code-permissions",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--ai-agent-swarms",
   "path": "/guides/ai-agent-swarms",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-conductor",
   "path": "/guides/claude-code-conductor",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-mcp--salesforce-dx",
   "path": "/mcp/salesforce-dx",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-prompt-is-too-long",
   "path": "/guides/claude-code-prompt-is-too-long",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-tui",
   "path": "/guides/claude-code-tui",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-output-styles",
   "path": "/guides/claude-code-output-styles",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-ultrareview",
   "path": "/guides/claude-code-ultrareview",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--is-chatgpt-an-ai-agent",
   "path": "/guides/is-chatgpt-an-ai-agent",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-vs--grok-build-vs-claude-code",
   "path": "/vs/grok-build-vs-claude-code",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--ai-customer-service-agent",
   "path": "/guides/ai-customer-service-agent",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-mcp--kubernetes",
   "path": "/mcp/kubernetes",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-vs--windsurf-vs-claude-code",
   "path": "/vs/windsurf-vs-claude-code",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-zed",
   "path": "/guides/claude-code-zed",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-for-video-editing",
   "path": "/guides/claude-code-for-video-editing",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-for-product-managers",
   "path": "/guides/claude-code-for-product-managers",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--codex-windows",
   "path": "/guides/codex-windows",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--best-mcp-servers-for-claude-code",
   "path": "/guides/best-mcp-servers-for-claude-code",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-ssh",
   "path": "/guides/claude-code-ssh",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-ios-app",
   "path": "/guides/claude-code-ios-app",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--claude-code-teleport",
   "path": "/guides/claude-code-teleport",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--codex-remote-control",
   "path": "/guides/codex-remote-control",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--self-improving-ai-agent",
   "path": "/guides/self-improving-ai-agent",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-mcp--google-drive",
   "path": "/mcp/google-drive",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--cancel-claude-subscription",
   "path": "/guides/cancel-claude-subscription",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--cancel-cursor-subscription",
   "path": "/guides/cancel-cursor-subscription",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--cursor-cloud-agents",
   "path": "/guides/cursor-cloud-agents",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--cursor-mcp",
   "path": "/guides/cursor-mcp",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--cursor-rules",
   "path": "/guides/cursor-rules",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--cursor-student-discount",
   "path": "/guides/cursor-student-discount",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--cursor-usage-limits",
   "path": "/guides/cursor-usage-limits",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-guides--is-cursor-free",
   "path": "/guides/is-cursor-free",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-vs--cursor-vs-grok-build",
   "path": "/vs/cursor-vs-grok-build",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  },
  {
   "id": "2026-12-31-new-vs--cursor-vs-windsurf",
   "path": "/vs/cursor-vs-windsurf",
   "kind": "new",
   "at": "2026-12-31",
-  "live_at": null
+  "live_at": "2026-12-31"
  }
 ]

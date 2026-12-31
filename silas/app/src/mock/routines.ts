@@ -191,6 +191,7 @@ function view(partial: Partial<RoutineView> & Pick<RoutineView, "id" | "name" | 
     consecutiveFailures: 0,
     pausedReason: null,
     running: false,
+    needsYou: false,
     autonomyOverride: null,
     waitingEvents: 0,
     eventNote: null,

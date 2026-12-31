@@ -665,6 +665,8 @@ export interface RoutineView {
   /** Why Silas turned the routine off, such as three failures in a row. */
   pausedReason: string | null;
   running: boolean;
+  /** Its run waits for the person's answer in the routine's chat. */
+  needsYou: boolean;
   /** Null uses the bot's own setting. */
   autonomyOverride: Autonomy | null;
   triggers: RoutineTriggers;

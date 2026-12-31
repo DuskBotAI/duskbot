@@ -51,8 +51,8 @@
   }
 
   function status(routine: RoutineView): { text: string; tone: string } {
+    if (routine.needsYou) return { text: STATUS_LABEL.needs_approval, tone: "needs_approval" };
     if (routine.running) return { text: "Running", tone: "running" };
-    if (routine.lastStatus === "needs_approval") return { text: STATUS_LABEL.needs_approval, tone: "needs_approval" };
     if (routine.pausedReason) return { text: "Paused by Silas", tone: "failed" };
     if (!routine.enabled) return { text: "Paused", tone: "idle" };
     if (routine.lastStatus === "failed") return { text: "Last run failed", tone: "failed" };

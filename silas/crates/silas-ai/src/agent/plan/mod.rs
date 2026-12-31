@@ -164,6 +164,7 @@ async fn answer<F: FnMut(AgentEvent) + Send>(
                 let result = if unread {
                     calls.record(interrupted(&call, transcript))
                 } else if since_message > calls.policy.max_steps {
+                    calls.hit_step_limit = true;
                     let limit = calls.policy.max_steps;
                     let output = format!("Not run: this reply reached its limit of {limit} steps. Tell the person what is done and what is left.");
                     calls.record(skipped(&call, output, transcript))

@@ -13,7 +13,7 @@ use silas_core::Store;
 use tauri::AppHandle;
 use tokio::sync::{oneshot, Notify};
 
-use super::{hooks, notify_changed, start_run};
+use super::{hooks, notify_changed, start_run, Started};
 use crate::state::{lock, now_ms, AppState};
 
 const LONGEST_SLEEP_MS: i64 = 60_000;
@@ -216,7 +216,7 @@ fn start(app: &AppHandle, state: &Arc<AppState>, routine: Routine, now: i64) -> 
         return Ok(false);
     }
     match state.store.events_take(&routine.id, now) {
-        Ok(Some((run, events))) => start_run(app.clone(), state.clone(), routine, run, events),
+        Ok(Some((run, events))) => start_run(app.clone(), state.clone(), routine, run, Started::Events(events)),
         Ok(None) => state.routines.release(&routine.id),
         Err(error) => {
             state.routines.release(&routine.id);

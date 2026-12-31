@@ -128,6 +128,8 @@ pub struct AgentOutcome {
     pub connected_task: Option<ConnectedTask>,
     /// Without items when the turn changed something and reported no check; `None` when nothing needed it.
     pub check: Option<Check>,
+    /// The step limit ended the turn, so the task may be unfinished.
+    pub hit_step_limit: bool,
 }
 
 /// Runs one bot turn. API and Ollama connections get native tool calling, subscription connections
@@ -248,11 +250,12 @@ struct Calls<'a> {
     failed: HashMap<String, String>,
     connected_task: Option<ConnectedTask>,
     work: Work,
+    hit_step_limit: bool,
 }
 
 impl<'a> Calls<'a> {
     fn new(policy: Policy, host: &'a dyn ToolHost, approver: &'a dyn Approver, inbox: &'a dyn Inbox) -> Self {
-        Self { policy, host, approver, inbox, steps: Vec::new(), failed: HashMap::new(), connected_task: None, work: Work::default() }
+        Self { policy, host, approver, inbox, steps: Vec::new(), failed: HashMap::new(), connected_task: None, work: Work::default(), hit_step_limit: false }
     }
 
     /// Runs the call at `position` in the model's step, or says why it did not run.
@@ -313,13 +316,15 @@ impl<'a> Calls<'a> {
     /// Reports the messages the model reads next and keeps the connection the text so far asked for.
     fn pick_up<F: FnMut(AgentEvent)>(&mut self, transcript: &mut Transcript<'_, F>, messages: Vec<Message>) {
         self.work.new_message();
+        self.hit_step_limit = false;
         let mut said = std::mem::take(&mut transcript.text);
         let marker = connector_request(&mut said).filter(|task| self.offered(task));
         self.connected_task = self.connected_task.take().or(marker);
         transcript.emit(AgentEvent::PickedUp { said: said.trim().to_owned(), messages });
     }
 
-    fn stop_at_limit<F: FnMut(AgentEvent)>(&self, transcript: &mut Transcript<'_, F>) {
+    fn stop_at_limit<F: FnMut(AgentEvent)>(&mut self, transcript: &mut Transcript<'_, F>) {
+        self.hit_step_limit = true;
         let separator = if transcript.text.is_empty() { "" } else { "\n\n" };
         transcript.push(&format!(
             "{separator}I stopped after {} steps before finishing. Send a message if you want me to continue.",
@@ -334,7 +339,7 @@ impl<'a> Calls<'a> {
             bail!("The provider returned an empty reply.");
         }
         let check = if self.policy.checks_work { self.work.finish() } else { None };
-        Ok(AgentOutcome { text: text.trim().to_owned(), steps: self.steps, connected_task, check })
+        Ok(AgentOutcome { text: text.trim().to_owned(), steps: self.steps, connected_task, check, hit_step_limit: self.hit_step_limit })
     }
 }
 

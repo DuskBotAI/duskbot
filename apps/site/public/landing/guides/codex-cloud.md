@@ -24,8 +24,6 @@ api keys don't include cloud access. [6] on the web or desktop, choose **work in
 | can you close the lid? [1] [3] | keep the computer awake, even if you use a separate git worktree | yes. the task can continue while your computer sleeps |
 | usage [6] | local messages use your chatgpt allowance. api keys have separate billing | shares your plan allowance. a cloud task can use more than a local message |
 
-see also: [codex vs chatgpt](https://dusk.bot/vs/codex-vs-chatgpt)
-
 ## start your first codex cloud task on the web
 
 **you can start without downloading a repository to your laptop.** [1]
@@ -74,7 +72,7 @@ if **ssh access** is enabled, you can also connect to the cloud files from your 
 
 in the desktop app, choose **set up ssh** next to **ssh**. [2] name the profile and select **create and copy command**. run the copied command in your terminal or select the profile in your editor. [2]
 
-see also: [claude scheduled tasks](https://dusk.bot/guides/claude-scheduled-tasks)
+see also: [claude scheduled tasks](https://dusk.bot/guides/claude-scheduled-tasks), [claude code around the clock](https://dusk.bot/run-claude-code-24-7)
 
 ## what is a codex cloud environment?
 
@@ -179,11 +177,11 @@ openai says codex cloud doesn't support changing its default model. workspace ow
 
 ## read next
 
+- [**codex vs chatgpt** codex keeps its own chat history.](https://dusk.bot/vs/codex-vs-chatgpt)
 - [**how much does chatgpt cost per month?** when to pay for more than text chat.](https://dusk.bot/ai-plans/chatgpt)
 - [**should you get chatgpt go or plus?** go buys more uploads. plus adds model choice.](https://dusk.bot/ai-plans/chatgpt-go-vs-plus)
 - [**what are the chatgpt plus limits?** your weekly allowance resets separately.](https://dusk.bot/ai-plans/chatgpt-limits)
 - [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
 - [**codex vs cursor: do i need to pay for both?** chatgpt plus covers codex inside cursor.](https://dusk.bot/ai-plans/codex-vs-cursor)
-- [**should i use codex or opencode with chatgpt plus?** switching tools won't reset your limit.](https://dusk.bot/ai-plans/codex-vs-opencode)
 
 drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

@@ -3066,5 +3066,16 @@
   "kind": "new",
   "at": "2026-12-30",
   "live_at": "2026-12-30"
+ },
+ {
+  "id": "2026-12-31-improve-guides--claude-code-for-non-developers",
+  "path": "/guides/claude-code-for-non-developers",
+  "kind": "improve",
+  "at": "2026-12-31",
+  "live_at": null,
+  "before": "a4d1c1a9bd74ed96c4ccbd7c772208130b8e3d35",
+  "file": "seo/pages/guide/claude-code-for-non-developers.json",
+  "after": "354459eed2832cd3ca089c25ebeb8ead3ff8232e",
+  "note": "Moved five non-coding tasks up front, verified desktop setup and added practical guidance on file recovery, privacy and reusable instructions."
  }
 ]

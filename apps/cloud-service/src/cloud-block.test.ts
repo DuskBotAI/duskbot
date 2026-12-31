@@ -7,8 +7,9 @@ import { DAY_MS } from "./retention.ts";
 import { homeFixture, plan } from "./test-fixture.ts";
 
 type Fixture = Awaited<ReturnType<typeof homeFixture>>;
-const MINUTE = 60_000;
-const starts = (f: Fixture) => f.api.requests.filter(r => r.method === "POST" && (r.path === "/v1/machines" || /\/(start|resume)$/.test(r.path))).length;
+const MINUTE = 60_000, HOUR = 60 * MINUTE;
+const saved = (f: Fixture) => [...f.api.snapshots.values()];
+const starts =(f: Fixture) => f.api.requests.filter(r => r.method === "POST" && (r.path === "/v1/machines" || /\/(start|resume)$/.test(r.path))).length;
 const machine = (f: Fixture, c: StoredCloud) => f.api.machines.get(c.serverId!)!;
 async function passes(f: Fixture, c: StoredCloud, count = 5, stepMs = 2 * MINUTE) {
   for (let n = 0; n < count; n++) { f.advance(stepMs); c.nextAttemptAt = 0; await f.service.reconcile(); }
@@ -165,13 +166,74 @@ it("an unblocked cloud stays asleep, past a routine it missed, until its owner w
   await expect(f.service.resume(c.id)).rejects.toMatchObject({ status: 409 });
 });
 
-it("keeps a blocked cloud's data past its plan's end and its retention", async () => {
+it("a paying customer's blocked cloud keeps its machine while the plan runs, and its data past the plan's end and its retention", async () => {
   const f = await homeFixture();
   const { c, sub } = await f.paid();
+  const serverId = c.serverId!;
   await f.service.suspend(c.id, "abuse"); await applied(f, c);
+  await passes(f, c, 4, HOUR);
+  expect(c.serverId).toBe(serverId);
+  expect(f.api.machineDeletes()).toEqual([]);
   Object.assign(sub, { status: "ended", currentPeriodEnd: f.now() });
   f.service.end(c.id, f.now() + DAY_MS);
   await passes(f, c, 6, 30 * DAY_MS);
-  expect(c.status).toBe("suspended");
+  expect(c).toMatchObject({ status: "suspended", serverId: null });
+  expect(saved(f)).toMatchObject([{ status: "ready", source: serverId }]);
+  expect(f.api.machineDeletes()).toHaveLength(1);
+});
+
+it("a blocked free trial's home is saved without starting it and its machine is deleted; lifting the block brings the home back", async () => {
+  const f = await homeFixture({ freeTrial: () => true });
+  const { c } = await f.paid();
+  const serverId = c.serverId!, data = new Map(machine(f, c).volume);
+  await f.service.suspend(c.id, "abuse_auto"); await applied(f, c);
+  const before = starts(f);
+  await passes(f, c, 5);
+  expect(c.serverId).toBe(serverId);
+  await passes(f, c, 3, 30 * MINUTE);
+  expect(c).toMatchObject({ status: "suspended", suspended: "abuse_auto", serverId: null });
+  expect(saved(f)).toMatchObject([{ status: "ready", source: serverId }]);
+  await passes(f, c, 3, 30 * DAY_MS);
+  expect(saved(f)).toHaveLength(1);
+  expect(f.api.machineDeletes()).toHaveLength(1);
+  expect(starts(f)).toBe(before);
+
+  f.subscriptions[0]!.currentPeriodEnd = f.now() + DAY_MS;
+  await f.service.resume(c.id);
+  await f.settle(c, x => x.status === "running", 40);
+  expect(c.serverId).not.toBe(serverId);
+  expect(new Map(machine(f, c).volume)).toEqual(data);
+  expect(saved(f)).toEqual([]);
+});
+
+it("a block lifted while the home is being saved leaves the machine alone, and a later block saves it anew", async () => {
+  const f = await homeFixture({ freeTrial: () => true });
+  const { c } = await f.paid();
+  const serverId = c.serverId!, archive = f.provider.archive.bind(f.provider);
+  await f.service.suspend(c.id, "abuse_auto"); await applied(f, c);
+  const lifted = vi.spyOn(f.provider, "archive").mockImplementationOnce(async (...args) => { const snap = await archive(...args); await f.service.resume(c.id); return snap; });
+  await passes(f, c, 1, 2 * HOUR);
+  expect(lifted).toHaveBeenCalledTimes(1);
+  expect(c).toMatchObject({ suspended: null, serverId });
+  expect(saved(f)).toEqual([]);
   expect(f.api.machineDeletes()).toEqual([]);
+
+  await f.service.suspend(c.id, "abuse_auto"); await applied(f, c);
+  await passes(f, c, 2, 2 * HOUR);
+  expect(c.serverId).toBeNull();
+  expect(lifted.mock.calls[1]![1]).not.toBe(lifted.mock.calls[0]![1]);
+  expect(saved(f)).toHaveLength(1);
+});
+
+it("a machine the provider will not save is kept, tried again every hour and written down once", async () => {
+  const f = await homeFixture({ freeTrial: () => true });
+  const { c } = await f.paid();
+  const serverId = c.serverId!;
+  await f.service.suspend(c.id, "abuse_auto"); await applied(f, c);
+  const archive = vi.spyOn(f.provider, "archive").mockRejectedValue(new Error("locked"));
+  await passes(f, c, 90, 2 * MINUTE);
+  expect(archive).toHaveBeenCalledTimes(3);
+  expect(c.serverId).toBe(serverId);
+  expect(f.api.machineDeletes()).toEqual([]);
+  expect(f.audit.entries(c.id).filter(e => e.action === "archive_failed")).toHaveLength(1);
 });

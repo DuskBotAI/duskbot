@@ -62,8 +62,9 @@ export interface MachineProvider extends CloudProvider {
   /** null when the provider does not say */
   workspaceCost?(): Promise<WorkspaceCost | null>;
   /** the machine stopped and saved whole (system disk and /data) as a provider snapshot named `name`; the same name again
-   *  finds the one already made. null: the machine is gone */
-  archive(serverId: string, name: string): Promise<{ id: string } | null>;
+   *  finds the one already made. null: the machine is gone. `cold`: a paused machine is stopped as it lies, without resuming
+   *  it: its memory is dropped, so nothing it was running starts again */
+  archive(serverId: string, name: string, options?: { cold?: boolean }): Promise<{ id: string } | null>;
   /** a snapshot deleted; one already gone is no error */
   deleteSnapshot(snapshotId: string): Promise<void>;
 }

@@ -215,6 +215,8 @@ export const WAKE_RETRY_MS = 5_000;
 
 /** a blocked cloud's machine is looked at this often, and stopped again if anything started it */
 export const BLOCKED_LOOK_MS = 60_000;
+/** how long a block stands before the machine under it is given up for a snapshot, and the wait to the next try after one failed */
+export const BLOCKED_SAVE_MS = 3_600_000;
 /** a cloud whose machine the provider locked: its held starts are looked at again this often, without asking the provider */
 export const LOCKED_LOOK_MS = 5 * MINUTE;
 
@@ -901,7 +903,38 @@ export function createLifecycle(deps: LifecycleDeps) {
       catch (error) { if (!(error instanceof ProviderLockedError)) throw error; }
     }
     if (!c.suspensionApplied) { c.suspensionApplied = true; log(c, "block_applied", "reconciler", s?.state ?? "no_machine"); }
+    if (s?.state === "stopped") await archiveBlocked(c, s.stoppedAt);
+    if (c.suspended === null) return;
     c.nextAttemptAt = now() + BLOCKED_LOOK_MS; deps.save(c);
+  }
+
+  /** a blocked cloud nobody pays for: InstaBox bills a stopped machine's whole disk for as long as it exists, and snapshots
+   *  are free. its home is saved without resuming the machine, so nothing it ran starts again, and the machine is deleted;
+   *  lifting the block boots a machine from the snapshot */
+  async function archiveBlocked(c: StoredCloud, stoppedAt: number | null): Promise<void> {
+    const b = state(c), serverId = c.serverId!, last = b.blockedSave;
+    if (b.hold || c.setupStep !== null || c.suspended === "Account deleted" || deps.entitlement(c).active && deps.freeTrial?.(c) !== true) return;
+    if (now() - (last?.triedAt ?? stoppedAt ?? 0) < BLOCKED_SAVE_MS) return;
+    // a name of its own for every block: a snapshot from an earlier one is older than the home
+    const save = b.blockedSave = { ...last, name: last?.name ?? `${snapshotName(serverId)}-${now().toString(36)}`, triedAt: now() };
+    deps.save(c);
+    try {
+      if (b.archive?.serverId !== serverId) {
+        const snap = await provider.archive(serverId, save.name, { cold: true });
+        if (c.suspended === null) { if (snap) await provider.deleteSnapshot(snap.id).catch(() => {}); return; }
+        if (!snap) return;
+        b.archive = { snapshotId: snap.id, at: now(), serverId, from: serverId }; spendMark(c, false);
+        log(c, "archived", "reconciler", "blocked", { snapshot: snap.id }); deps.save(c);
+      }
+      const answer = await provider.requestDelete(serverId);
+      log(c, "archive_machine_deleted", "reconciler", "blocked", { operation: answer.operationId });
+      b.archive!.serverId = null; delete b.blockedSave; if (deps.spend) spendNote(c, { e: "disk", rate: 0 });
+      c.serverId = null; c.origin = null; b.upstream = null; deps.save(c);
+    } catch (error) {
+      const problem = error instanceof ProviderError ? error.code : "retry";
+      if (save.problem !== problem) log(c, "archive_failed", "reconciler", problem);
+      save.problem = problem;
+    }
   }
 
   /** the stored record wins where it is more careful: a hold, a suspension or an owner's cancel this process has not seen */
@@ -1605,6 +1638,9 @@ export function createLifecycle(deps: LifecycleDeps) {
       b.nextDueAt = null; b.upcoming = null;
       b.setupHeld = c.setupStep !== null;
       if (b.providerLock) b.providerLock.retry = true;
+      // saved, but its machine is still there: it goes on from the machine, and a later save must not find this older one
+      delete b.blockedSave;
+      if (b.archive && b.archive.serverId !== null && b.archive.serverId === c.serverId) { const old = b.archive.snapshotId; b.archive = null; void provider.deleteSnapshot(old).catch(() => {}); }
       log(c, "unblocked", "operator", "admin_panel"); deps.save(c);
     },
     providerLocked,

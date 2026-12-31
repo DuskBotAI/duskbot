@@ -538,7 +538,7 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
       const data = await call("GET", "/v1/usage");
       return workspaceCostOf(data?.cost);
     },
-    async archive(serverId, name) {
+    async archive(serverId, name, options = {}) {
       if (!SNAPSHOT_NAME.test(name)) throw new Error("Invalid InstaBox snapshot name.");
       let m = await get(serverId);
       if (!m) return null;
@@ -546,7 +546,10 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
       let snap = await snapshotNamed(name), resumed = false;
       if (!snap) {
         // a paused machine can be neither saved nor stopped: resumed first; a stopped one saves at once, with nothing copied
-        if (m.state === "suspended") { resumed = true; await call("POST", `/v1/machines/${serverId}/resume`, { body: {}, idempotent: true }); m = await settle(serverId, awake); }
+        if (m.state === "suspended" && options.cold) {
+          await call("POST", `/v1/machines/${serverId}/stop`, { body: { discardMemory: true }, idempotent: true });
+          m = await settle(serverId, x => x.state === "stopped");
+        } else if (m.state === "suspended") { resumed = true; await call("POST", `/v1/machines/${serverId}/resume`, { body: {}, idempotent: true }); m = await settle(serverId, awake); }
         if (m.state !== "stopped") {
           if (awake(m)) await exec(serverId, "sync", 30).catch(() => {});
           await call("POST", `/v1/machines/${serverId}/stop`, { body: {}, idempotent: true });

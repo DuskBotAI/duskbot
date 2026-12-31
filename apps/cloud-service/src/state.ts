@@ -99,6 +99,8 @@ export interface HomeLifecycleState {
   /** the home saved as a provider snapshot after its plan ended, its machine (and the disk we paid for) deleted; a new
    *  plan within retention boots a machine from it. `serverId`: the machine it came from, until that one is deleted */
   archive?: { snapshotId: string; at: number; serverId: string | null; from?: string } | null;
+  /** a blocked cloud's save on its way: the snapshot's name, the same for every try, the last try and why it failed */
+  blockedSave?: { name: string; triedAt: number; problem?: string };
   /** the snapshot the next machine boots from (a revived archive) */
   restoreSnapshot?: string | null;
   /** this month's internet upload and what the egress guard did about it (egress.ts) */

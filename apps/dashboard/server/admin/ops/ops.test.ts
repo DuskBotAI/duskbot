@@ -186,6 +186,24 @@ describe("ops alerts into incidents", () => {
     expect(answer.alerts.find(rule => rule.id === "outlier-heavy")).toMatchObject({ state: "ok", lastFiredAt: NOW });
   });
 
+  it("mails once when a day on instabox costs more than a usual one, over midnight too, and once when a whole day is back to normal", async () => {
+    const f = fixture();
+    const disks = (day: string, gib: number) => {
+      const usage = { runningSeconds: 0, vcpuSeconds: 0, memGiBSeconds: 0, diskGiBSeconds: gib * 86_400, egressBytes: 0 };
+      return f.infra.put([{ day, cloudId: "c1", accountId: "a1", serverId: "s1", ...usage, ...costOf(usage), collectedAt: NOW }]);
+    };
+    await disks("2026-11-12", 3_000); await f.ops.evaluate();
+    expect(f.reports).toEqual([]);
+    await disks("2026-11-12", 8_000); await f.ops.evaluate(); await f.ops.evaluate();
+    expect(f.reports.map(r => r.name)).toEqual(["instabox cost"]);
+    expect(f.reports[0]!.message).toMatch(/\$21\.\d\d today, \$0\.00 yesterday/);
+    f.at(NOW + DAY); await disks("2026-11-13", 1_000); await f.ops.evaluate();
+    expect(f.reports).toHaveLength(1);
+    expect(f.recoveries).toEqual([]);
+    f.at(NOW + 2 * DAY); await f.ops.evaluate();
+    expect(f.recoveries).toEqual(["inc-1"]);
+  });
+
   it("mails once when brevo's day passes 80% of its limit", async () => {
     const f = fixture({ DUSK_BREVO_API_KEY: "k", DUSK_BREVO_DAILY_LIMIT: "300" });
     const brevo = (sent: number) => f.store.setLatest({ source: "brevo", at: NOW, ok: true, error: null, data: { today: { sent, delivered: sent, bounced: 0, blocked: 0 }, month: { sent }, plan: null } });

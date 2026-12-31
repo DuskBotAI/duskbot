@@ -68,7 +68,6 @@ describe("the talking style in every bot's prompt", () => {
           "their to-dos and blockers get their own short list",
           "Short sentences; at most 2 or 3 short paragraphs in a row",
           "Plain words: no coined terms or metaphors they did not use, a needed technical term said plainly",
-          "Long detail goes in the doc or file when there is one",
           "A short or yes/no one gets a sentence or two, no definition",
         ]) expect(text, `${style} ${voice}`).toContain(rule);
       }

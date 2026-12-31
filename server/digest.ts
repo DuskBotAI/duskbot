@@ -1,5 +1,6 @@
 // `hookCoverage`: "full" when a hook or protocol delivered untruncated results, "preview" when only the driver's bounded
 // preview, "none" when the turn showed no tool activity.
+import { cardsAsText } from "../shared/chat-card.ts";
 import type { MemoryJournalEntry } from "./memory-journal.ts";
 import type { Message } from "./store.ts";
 
@@ -75,7 +76,7 @@ export function buildTurnDigest(input: DigestInput): TurnDigest {
     memory,
     ...(input.memory.length > memory.length ? { memoryDropped: input.memory.length - memory.length } : {}),
     // The digest's copy of the reply is stored and replayed like the reply itself, so it is scrubbed the same way.
-    reply: firstSentence(redactSecretsInText(input.reply)),
+    reply: firstSentence(cardsAsText(redactSecretsInText(input.reply))),
     ...(input.usage ? { usage: input.usage } : {}),
     ...(input.model ? { model: input.model } : {}),
     ...(typeof input.firstReplyMs === "number" ? { firstReplyMs: input.firstReplyMs } : {}),

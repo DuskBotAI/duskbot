@@ -1,6 +1,8 @@
 // A reply's words revealed at a steady pace, each one fading in, however unevenly its text arrives. The pacer decides how
 // much of the text is shown; the rehype plugin wraps the words that are new in this render so CSS can fade them in.
 
+import { CARD_OPEN, isCardFence } from "../../shared/chat-card";
+
 /** Never slower than this, so a short answer still lands at a reading pace (chars per second). */
 export const REVEAL_MIN_CPS = 70;
 /** Whatever is still waiting is shown within about this long, so the reveal never trails the stream far behind. */
@@ -34,11 +36,25 @@ export function revealStep(count: number): number {
   return Math.max(6, Math.min(REVEAL_WORD_STEP_MS, Math.round(REVEAL_SPAN_MS / count)));
 }
 
+const OPEN_CARD = /^( {0,3}`{3,}[ \t]*)([^\s`]+)([^\n]*)$/;
+/** A card still being written shows its finished lines: the one the cut runs through would change shape as it grew. */
+function closeOpenCard(text: string): string | null {
+  const at = text.lastIndexOf("\n```") + 1;
+  const [first = "", ...body] = text.slice(text.startsWith("```", at) ? at : 0).split("\n");
+  const opened = OPEN_CARD.exec(first);
+  if (!body.length && first.startsWith("```")) return text.slice(0, at).trimEnd();
+  if (!opened || !isCardFence(opened[2]!)) return null;
+  const lines = body.slice(0, -1);
+  if (!lines.some((line) => line.trim())) return text.slice(0, at).trimEnd();
+  return `${text.slice(0, at)}${first.trimEnd()} ${CARD_OPEN}\n${lines.join("\n")}\n\`\`\``;
+}
+
 /** A prefix of a reply cut mid-markdown, closed so it draws as it will once whole: an open code fence, inline code or
  * bold is closed at the cut instead of showing its marks. */
 export function closeOpenMarks(text: string): string {
-  let out = text;
-  if ((out.match(/^```/gm)?.length ?? 0) % 2 === 1) return `${out}\n\`\`\``;
+  // the first marks of a fence on their way
+  let out = text.replace(/(^|\n)[ ]{0,3}`{1,2}$/, "$1");
+  if ((out.match(/^```/gm)?.length ?? 0) % 2 === 1) return closeOpenCard(out) ?? `${out}\n\`\`\``;
   const outsideFences = out.replace(/^```[\s\S]*?^```/gm, "");
   if ((outsideFences.match(/`/g)?.length ?? 0) % 2 === 1) out += "`";
   const bold = outsideFences.replace(/`[^`]*`?/g, "").match(/\*\*/g)?.length ?? 0;

@@ -57,3 +57,8 @@ test("a failed read shows nothing new and leaves the page's own chats alone", as
   assert.equal(told, 0);
   assert.deepEqual(filler.fill(snapshot).bots[0].chat, []);
 });
+
+test("a chat card reads as its lines", () => {
+  const reply = "Here:\n\n```card\n# Dinner\nBill: $20 to $200, $60\nTotal = Bill * 2\n- [x] Book\n[Split it]\n```";
+  assert.equal(chatText(reply), "Here: Dinner Bill: $60 ☑ Book");
+});

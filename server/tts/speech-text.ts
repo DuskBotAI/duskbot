@@ -1,3 +1,4 @@
+import { cardsAsText } from "../../shared/chat-card.ts";
 import { toolPhrase } from "../../shared/spoken-progress.ts";
 
 function describeCodeBlock(fence: string): string {
@@ -33,7 +34,7 @@ const ENDS_SENTENCE = /[.!?:;]\s*$/;
 
 export function speakable(input: string): string {
   if (!input) return "";
-  let text = input;
+  let text = cardsAsText(input, { buttons: false });
 
   // Fenced code first: nothing inside it may meet the rules below.
   text = text.replace(/```([^\n]*)\n[\s\S]*?(?:```|$)/g, (_m, fence: string) => describeCodeBlock(fence));

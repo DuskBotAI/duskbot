@@ -1,4 +1,5 @@
 import type { Notification, NotifyKind } from "../shared/notification.ts";
+import { cardsAsText } from "../shared/chat-card.ts";
 import { personMentionExcerpt } from "../shared/person-mention.ts";
 import { SILENT_LINE } from "../shared/routine-run.ts";
 import { plainPreviewText } from "../src/lib/plain-preview.ts";
@@ -7,7 +8,7 @@ import { conversationLanguage, serverLine, type ServerLineKey } from "./server-l
 export type { Notification, NotifyKind } from "../shared/notification.ts";
 
 export function summarize(text: string, max = 140, { markdown = false }: { markdown?: boolean } = {}): string {
-  const unfenced = text.replace(/```[\s\S]*?```/g, " ");
+  const unfenced = cardsAsText(text, { buttons: false }).replace(/```[\s\S]*?```/g, " ");
   const line = (markdown ? plainPreviewText(unfenced) : unfenced).replace(/\s+/g, " ").trim();
   return line.length > max ? `${line.slice(0, max - 1).trimEnd()}…` : line;
 }

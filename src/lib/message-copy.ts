@@ -1,6 +1,7 @@
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { plainMarkdownElements } from "@/components/ChatMarkdown";
+import { cardsAsText } from "../../shared/chat-card";
 import { copyRichText, type CopyResult } from "./copy-text";
 
 const BLOCKS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "div", "section", "pre", "table", "ul", "ol"]);
@@ -73,6 +74,6 @@ export function messageClipboard(markdown: string): { html: string; text: string
 
 export function copyMessage(markdown: string): Promise<CopyResult> {
   if (!markdown.trim()) return Promise.resolve("empty");
-  const { text, html } = messageClipboard(markdown);
+  const { text, html } = messageClipboard(cardsAsText(markdown));
   return copyRichText(text || markdown, html);
 }

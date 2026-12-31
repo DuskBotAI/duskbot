@@ -1,3 +1,4 @@
+import { cardsAsText } from "../../shared/chat-card";
 import type { Message } from "@/state/store";
 import { t } from "./i18n";
 import { peerLine } from "./peer-message";
@@ -5,7 +6,7 @@ import { withoutCitationMarkers } from "./citations";
 import { attachmentImageUrl, splitTranscriptAttachments } from "./composer-attachments";
 
 export function replySnippet(text: string, limit = 160): string {
-  const clean = withoutCitationMarkers(text)
+  const clean = cardsAsText(withoutCitationMarkers(text), { buttons: false })
     .replace(
       /<attached-(image|file)\s+path="[^"]*"(?:\s+name="[^"]*")?\s*\/>/g,
       (_tag, kind: "image" | "file") => (kind === "image" ? t("chat.reply.image") : t("chat.reply.file")),

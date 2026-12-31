@@ -2,6 +2,7 @@
 // message in, the bot's reply out; the turn it starts is outside work (the "api" trigger), so it never acts for the
 // person, is told the message came from outside, and anything that needs an approval waits for the person in the thread.
 // Inside: the app's routes to switch it on, mint a key and switch it off, open only to whoever may edit the bot.
+import { cardsAsText } from "../shared/chat-card.ts";
 import { z } from "zod";
 
 import { isErrorDump } from "../shared/failed-turn.ts";
@@ -103,7 +104,7 @@ function pendingCard(lines: readonly Message[]): boolean {
 
 function replyText(lines: readonly Message[]): string {
   return redactSecretsInText(lines.filter((line) => line.role === "bot" && line.kind === "text" && typeof line.text === "string" && line.text.trim() && !isErrorDump(line.text))
-    .map((line) => line.text!.trim()).join("\n\n"));
+    .map((line) => cardsAsText(line.text!).trim()).join("\n\n"));
 }
 
 export function createBotApiHost(deps: BotApiHostDeps) {

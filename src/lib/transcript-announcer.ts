@@ -1,5 +1,6 @@
 // The transcript is not a live region: a polite log would re-read every ticking timer and chip.
 import { t } from "@/lib/i18n";
+import { cardsAsText } from "../../shared/chat-card";
 import { failedTurnCause } from "../../shared/failed-turn";
 import type { Message } from "@/state/store";
 import { isCancelledTranscriptRow } from "../../shared/client-cancel";
@@ -101,7 +102,7 @@ function isUserStop(text: string): boolean {
 }
 
 export function replySummary(text: string): string {
-  const plain = text
+  const plain = cardsAsText(text, { buttons: false })
     .replace(/```[\s\S]*?(```|$)/g, " ")
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/[*_`#>~|]/g, "")

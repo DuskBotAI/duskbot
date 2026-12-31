@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Message } from "../store.ts";
-import { pageMessage, TOOL_OUTPUT_PREVIEW } from "./message-pages.ts";
+import { pageMessage, slimMessage, TOOL_OUTPUT_PREVIEW } from "./message-pages.ts";
 
 const step = (output: string | undefined, extra: Partial<Message> = {}): Message => ({
   id: "m1", role: "bot", kind: "activity", at: 1, text: "", turnId: "t1",
@@ -52,5 +52,20 @@ describe("pageMessage", () => {
   it("still drops a screen's picture", () => {
     const screen = { id: "s1", role: "bot", kind: "screen", at: 1, text: "", png: "iVBOR" } as Message;
     expect(pageMessage(screen)).toEqual({ id: "s1", role: "bot", kind: "screen", at: 1, text: "", hasImage: true });
+  });
+});
+
+describe("a reply holding a card", () => {
+  const card = "Here:\n\n```card\nGate: B12\n[Check in]\n```";
+  const said = (text: string, extra: Partial<Message> = {}) => ({ id: "m", role: "bot", kind: "text", at: 1, text, ...extra }) as Message;
+
+  it("goes out in plain lines, with what the bot wrote beside them", () => {
+    const stored = said(card);
+    expect(slimMessage(stored)).toEqual({ ...stored, text: "Here:\n\nGate: B12\n→ Check in", written: card });
+    expect(stored.text).toBe(card);
+  });
+
+  it("leaves every other message as it is, a person's own ```card included", () => {
+    for (const message of [said("Hi"), said("```js\nGate: 1\n```"), said(card, { role: "user" })]) expect(slimMessage(message)).toBe(message);
   });
 });

@@ -494,7 +494,7 @@ export interface WireMessage extends HelperIntroField, SetupCardFields, WaitLine
   card?: OptionCardData;
   /** widget rows (kind "widget"): a bot-authored UI tree. `text` is its
    * readable fallback for clients that do not know the kind. */
-  widget?: WidgetPayload;
+  widget?: WidgetPayload; written?: import("./chat-card.ts").WrittenReply;
   /** widget rows the server built from records (mail, calendar, other
    * bots' work) rather than the bot: replayed to the bot only as labelled
    * data, never as its own words, and never edited by a bot. */

@@ -35,7 +35,7 @@ export const ChatBusyContext = createContext(false);
 
 export const MESSAGE_ROW = "data-message-row";
 
-const INTERACTIVE = "a, button, input, textarea, select, summary, label, [role=button], [contenteditable=true]";
+const INTERACTIVE = "[role='slider'], [role='checkbox'], a, button, input, textarea, select, summary, label, [role=button], [contenteditable=true]";
 const LONG_PRESS_MS = 450;
 
 function focusVisible(target: EventTarget | null): boolean {
@@ -90,7 +90,7 @@ export function MessageActions({
     };
     const inside = (target: EventTarget | null) => target instanceof Element && Boolean(rootRef.current?.contains(target));
     const down = (event: PointerEvent) => {
-      if (event.pointerType !== "touch" || inside(event.target)) return;
+      if (event.pointerType !== "touch" || inside(event.target) || (event.target instanceof Element && event.target.closest("[role='slider']"))) return;
       if (press) clearTimeout(press.timer);
       press = { x: event.clientX, y: event.clientY, at: Date.now(), timer: setTimeout(() => setTapped(true), LONG_PRESS_MS) };
     };

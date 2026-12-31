@@ -1,9 +1,11 @@
 // What of a streaming reply reaches the chat: the words a person's Stop keeps, and a reply that is only "(pass)".
 import { assistantTranscript } from "../../shared/client-cancel.ts";
+import { cardsAsText } from "../../shared/chat-card.ts";
 import type { RuntimeEvent } from "../contracts.ts";
 import { isPassText } from "../room-reply.ts";
 import { isAckLine, isDirectPassText, PassStreamGate, stripTrailingPass } from "../silent-reply.ts";
 import type { Message, Store } from "../store.ts";
+import { createCardStream } from "./card-stream.ts";
 
 export interface StreamedReplyDeps {
   store: Pick<Store, "activePath" | "botByThread" | "groupByThread" | "messagesFor" | "patchMessage">;
@@ -35,6 +37,7 @@ export function createStreamedReply(deps: StreamedReplyDeps) {
   // A person's Stop keeps the words already streamed and nothing after: each thread's reply text since its last finished
   // item, and that text frozen at the first frame after the Stop (landed as the turn's last bubble, then cleared).
   const streamedReply = new Map<string, string>(), replyAtStop = new Map<string, string>();
+  const cardStream = createCardStream();
   const passStreamGate = new PassStreamGate(), silentPassTurns = new Set<string>();
   /** The streaming reply's words the person's app showed when they pressed Stop: what is kept ends there. */
   const replySaidAtStop = new Map<string, string>();
@@ -72,6 +75,7 @@ export function createStreamedReply(deps: StreamedReplyDeps) {
       replyAtStop.delete(threadId);
       replySaidAtStop.delete(threadId);
       passStreamGate.reset(threadId);
+      cardStream.reset(threadId);
       silentPassTurns.delete(threadId);
       owedPasses.delete(threadId);
     },
@@ -81,14 +85,16 @@ export function createStreamedReply(deps: StreamedReplyDeps) {
       const { threadId } = event;
       if (event.type === "content.delta" && event.streamKind === "assistant_text") {
         if (afterPersonStop) { freezeAtStop(threadId, event.turnId); return null; }
-        const delta = passStreamGate.delta(threadId, event.delta);
-        if (delta === null) return null;
+        const passed = passStreamGate.delta(threadId, event.delta);
+        if (passed === null) return null;
+        const delta = cardStream.delta(threadId, passed);
         streamedReply.set(threadId, (streamedReply.get(threadId) ?? "") + delta);
         return delta === event.delta ? event : { ...event, delta };
       }
       if (event.type === "item.completed" && event.itemType === "assistant_text") {
         if (afterPersonStop) { freezeAtStop(threadId, event.turnId); return null; }
         passStreamGate.reset(threadId);
+        cardStream.reset(threadId);
         streamedReply.delete(threadId);
         const spoken = assistantTranscript(event.text);
         if (spoken.kind === "stopped") return event;
@@ -97,11 +103,8 @@ export function createStreamedReply(deps: StreamedReplyDeps) {
         const stripped = canPass ? stripTrailingPass(spoken.text) : spoken.text;
         const pass = room ? Boolean(stripped.trim()) && isPassText(stripped) : canPass && isDirectPassText(stripped);
         if (pass) return null;
-        if (canPass) {
-          const cleaned = stripTrailingPass(event.text);
-          if (cleaned !== event.text) return { ...event, text: cleaned };
-        }
-        return event;
+        const text = cardsAsText(canPass ? stripTrailingPass(event.text) : event.text);
+        return text === event.text ? event : { ...event, text };
       }
       return event;
     },
@@ -119,6 +122,7 @@ export function createStreamedReply(deps: StreamedReplyDeps) {
       replyAtStop.delete(threadId);
       replySaidAtStop.delete(threadId);
       passStreamGate.reset(threadId);
+      cardStream.reset(threadId);
     },
     /** Strips a trailing standalone "(pass)" line when this thread allows silent passes. */
     stripTrailingPass(threadId: string, text: string): string {

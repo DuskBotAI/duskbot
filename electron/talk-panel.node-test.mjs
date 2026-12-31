@@ -295,3 +295,8 @@ test("a box that fails to place itself is not an unhandled rejection", async () 
     process.off("unhandledRejection", record);
   }
 });
+
+test("a chat card reads as its lines", () => {
+  const reply = "Here:\n\n```card\n# Dinner\nBill: $20 to $200, $60\nTotal = Bill * 2\n- [x] Book\n[Split it]\n```";
+  assert.equal(replyPreview(reply), "Here: Dinner Bill: $60 ☑ Book");
+});

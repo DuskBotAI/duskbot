@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { TranscriptStaging } from "@/components/transcript-staging";
+import { androidApp } from "@/lib/store-app";
 import { wakeSystemControls } from "@/lib/system-control";
 import { canScroll, ownsDrag, useDrag } from "./gesture";
 import { replyRowAt } from "./swipe-reply";
-import { prefersReducedMotion, settleTo, sheetNav, springPath, system } from "./motion";
+import { androidPage, prefersReducedMotion, settleTo, sheetNav, springPath, system } from "./motion";
 import { PlatformContext } from "./platform";
 
 const NavLeavingContext = createContext(false);
@@ -70,9 +71,11 @@ function useWidth(ref: RefObject<HTMLElement | null>): number {
   return width;
 }
 
+type Layers = { page: HTMLElement; base: HTMLElement | null; dim: HTMLElement | null };
+
 /** The page, the list under it and its dim, moved together as keyframes the compositor plays: a busy page thread (a chat
  * mounting, a reply streaming) never stalls the slide. On landing or `stop` the motion values take over where it is. */
-function slideLayers(layers: { page: HTMLElement; base: HTMLElement | null; dim: HTMLElement | null }, x: MotionValue<number>, width: number, path: SlidePath, onDone: () => void, onStopped?: () => void): Run {
+function slideLayers(layers: Layers, x: MotionValue<number>, width: number, path: SlidePath, onDone: () => void, onStopped?: () => void): Run {
   const options: KeyframeAnimationOptions = { duration: path.duration, fill: "forwards", easing: "linear" };
   const runs = [
     layers.page.animate(path.points.map((p) => ({ transform: `translateX(${p}px)` })), options),
@@ -98,6 +101,43 @@ function slideLayers(layers: { page: HTMLElement; base: HTMLElement | null; dim:
       hand(new DOMMatrixReadOnly(getComputedStyle(layers.page).transform).m41);
       onStopped?.();
       return speed;
+    },
+  };
+}
+
+/** A tapped page on Android: it moves a short way while it fades, and the list moves the same way with it. It starts from
+ * where the page is drawn, so one turned around halfway carries on from there; `stop` leaves the page as it is drawn. */
+export function fadeLayers(layers: Layers, x: MotionValue<number>, opacity: MotionValue<number>, width: number, target: number, onDone: () => void): Run {
+  const opening = target === 0;
+  const { ms, fade } = opening ? androidPage.open : androidPage.close;
+  const hidden = x.get() >= width;
+  const from = hidden ? androidPage.shift : x.get();
+  const to = opening ? 0 : androidPage.shift;
+  const travel: KeyframeAnimationOptions = { duration: ms, easing: androidPage.css, fill: "both" };
+  const move = (at: number) => ({ transform: `translateX(${at}px)` });
+  const runs = [
+    layers.page.animate([move(from), move(to)], travel),
+    layers.page.animate([{ opacity: hidden ? 0 : opacity.get() }, { opacity: opening ? 1 : 0 }], { ...fade, easing: "linear", fill: "both" }),
+    layers.base?.animate([move(from - androidPage.shift), move(to - androidPage.shift)], travel),
+    layers.dim?.animate([{ opacity: 0 }, { opacity: 0 }], travel),
+  ].filter((run): run is Animation => Boolean(run));
+  let over = false;
+  const hand = (at: number, shown: number) => {
+    over = true;
+    for (const run of runs) {
+      try { run.commitStyles(); } catch { /* an element already gone */ }
+      run.cancel();
+    }
+    x.set(at);
+    opacity.set(shown);
+  };
+  runs[0]!.onfinish = () => { if (!over) { hand(target, opening ? 1 : 0); onDone(); } };
+  return {
+    stop: () => {
+      if (over) return 0;
+      const drawn = getComputedStyle(layers.page);
+      hand(new DOMMatrixReadOnly(drawn.transform).m41, Number(drawn.opacity));
+      return 0;
     },
   };
 }
@@ -189,8 +229,9 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onKe
     },
   }), []);
 
-  /** `velocity` null: a tap, which pushes and pops at the system's speed, or carries on at the speed of a slide it interrupts. */
-  const go = useCallback((target: number, velocity: number | null, done?: () => void) => {
+  /** `velocity` null: a page nobody flung, which moves at the system's speed, or carries on at the speed of a slide it
+   * interrupts. `tapped`: no finger has moved the page, so Android fades it instead of sliding it the whole way. */
+  const go = useCallback((target: number, velocity: number | null, done?: () => void, tapped = false) => {
     const carried = run.current?.stop() ?? 0;
     setMoving(true);
     wakeSystemControls();
@@ -202,6 +243,11 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onKe
       return;
     }
     const page = pageRef.current;
+    if (tapped && androidApp() && page && typeof page.animate === "function" && (x.get() >= width || x.get() <= androidPage.shift)) {
+      run.current = fadeLayers({ page, base: baseRef.current, dim: dimRef.current }, x, pageOpacity, width, target, finish);
+      return;
+    }
+    pageOpacity.set(1);
     const springConfig = snappy ? SNAPPY_NAV : NAV;
     const pushSpeed = snappy ? sheetNav.push : system.push;
     const toward = Math.sign(target - x.get());
@@ -232,7 +278,7 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onKe
     const slideIn = () => {
       if (signal.cancelled) return;
       preparing.current = null;
-      go(0, null, () => { landed(); settled.current?.(true); });
+      go(0, null, () => { landed(); settled.current?.(true); }, true);
     };
     // a page that has what it shows starts in the frame that first draws it, as UIKit's push does; the compositor
     // starts the slide's clock at that frame, so the mount's cost is never skipped over
@@ -276,7 +322,7 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onKe
     setLeavingPage(true);
     leaving.current?.();
     setMoving(true);
-    go(width, null, popped);
+    go(width, null, popped, true);
   }, [go, lockSafeTop, popped, width]);
   const unpop = useCallback(() => {
     if (preparing.current) preparing.current.cancelled = true;
@@ -290,7 +336,7 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onKe
     requestAnimationFrame(() => {
       if (signal.cancelled) return;
       preparing.current = null;
-      go(0, null, () => { landed(); settled.current?.(true); });
+      go(0, null, () => { landed(); settled.current?.(true); }, true);
     });
   }, [go, landed, unlockSafeTop]);
 
@@ -313,6 +359,7 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onKe
 
   const takeHold = useCallback(() => {
     run.current?.stop();
+    if (!prefersReducedMotion()) pageOpacity.set(1);
     if (popping.current && shownNow.current) kept.current?.(shownNow.current);
     popping.current = false;
     setLeavingPage(false);
@@ -325,7 +372,7 @@ export function NavStack({ base, page, pageKey, entrance = "slide", onBack, onKe
     leaving.current?.();
     const active = document.activeElement;
     if (active instanceof HTMLElement && pageRef.current?.contains(active)) active.blur();
-  }, [lockSafeTop]);
+  }, [lockSafeTop, pageOpacity]);
 
   // Android 14+'s back gesture moves the page as a finger on it does, and lands or returns on the same spring
   const platform = useContext(PlatformContext);

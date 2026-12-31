@@ -3,8 +3,9 @@ import { feel, prefersReducedMotion, springKeyframes } from "./motion";
 /** Controls that already press in CSS (the shell's round buttons, the composer discs) or that move under the finger. */
 const OWN_PRESS = ".mobile-press, [data-long-press], [data-composer-send], [data-voice-mic], [data-composer-stop], [data-composer-plus], [role='slider'], [role='switch'], input, textarea, select";
 /** On Android: controls that answer with a ripple of their own (the composer's), press in CSS, or move under the finger,
- * and rows and menu items, where a ripple reads as the whole row flashing. */
-const OWN_RIPPLE = ".mobile-press, .mobile-row, [role='menuitem'], [role='menuitemradio'], [role='option'], [data-tour='composer'] button, [role='slider'], input, textarea, select";
+ * and rows and menu items, where a ripple reads as the whole row flashing. Home's chats are blocks of their own, so they
+ * take one, and so do the buttons in Home's bar. */
+const OWN_RIPPLE = ".mobile-press:not([data-home-bar] *), .mobile-row:not([data-home-row]), [role='menuitem'], [role='menuitemradio'], [role='option'], [data-tour='composer'] button, [role='slider'], input, textarea, select";
 const TAPPABLE = "button, a[href], [role='button'], [role='menuitem'], [role='option'], [role='tab'], [role='radio'], [role='switch'], label[for], summary";
 const CARD_CONTAINER = "[data-settings-card], [data-panel-card-surface], [data-settings-rows]";
 const CARD_ROW = "button, a[href], [data-select-row]";
@@ -13,6 +14,8 @@ const CARD_NO_HIGHLIGHT = "[data-segmented], [data-system-control], [data-no-pre
 const ROW_HIGHLIGHT_DELAY_MS = 90;
 const ROW_TAP_FLASH_MS = 70;
 const ROW_SCROLL_SLOP_PX = 8;
+/** Android's ViewConfiguration.getTapTimeout: a row in a list answers once the touch is not the start of a scroll. */
+const LIST_TAP_TIMEOUT_MS = 100;
 
 export function cardRowTarget(target: EventTarget | null, root: Element): HTMLElement | null {
   if (!(target instanceof Element)) return null;
@@ -157,6 +160,12 @@ export function installPress(root: HTMLElement): () => void {
 export function installRipple(root: HTMLElement): () => void {
   const running = new WeakMap<HTMLElement, Animation[]>();
   let held: HTMLElement | null = null;
+  let waiting: { timer: number; start: () => void } | null = null;
+
+  const drop = () => {
+    if (waiting) window.clearTimeout(waiting.timer);
+    waiting = null;
+  };
 
   const clear = (el: HTMLElement) => {
     for (const one of running.get(el) ?? []) one.cancel();
@@ -165,6 +174,7 @@ export function installRipple(root: HTMLElement): () => void {
   };
 
   const letGo = () => {
+    drop();
     const el = held;
     if (!el) return;
     held = null;
@@ -185,22 +195,32 @@ export function installRipple(root: HTMLElement): () => void {
     const reach = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y));
     el.style.setProperty("--m-rx", `${Math.round(x)}px`);
     el.style.setProperty("--m-ry", `${Math.round(y)}px`);
-    el.dataset.ripple = "";
-    running.set(el, [el.animate([{ "--m-ripple": "0px" }, { "--m-ripple": `${Math.ceil(reach)}px` }], {
-      duration: prefersReducedMotion() ? 1 : 450, easing: "cubic-bezier(.05,.7,.1,1)", fill: "forwards",
-    })]);
-    held = el;
+    const start = () => {
+      drop();
+      el.dataset.ripple = "";
+      running.set(el, [el.animate([{ "--m-ripple": "0px" }, { "--m-ripple": `${Math.ceil(reach)}px` }], {
+        duration: prefersReducedMotion() ? 1 : 450, easing: "cubic-bezier(.05,.7,.1,1)", fill: "forwards",
+      })]);
+      held = el;
+    };
+    if (el.matches("[data-home-row]")) waiting = { timer: window.setTimeout(start, LIST_TAP_TIMEOUT_MS), start };
+    else start();
+  };
+
+  const up = () => {
+    waiting?.start();
+    letGo();
   };
 
   root.addEventListener("pointerdown", down, { passive: true });
-  window.addEventListener("pointerup", letGo, { passive: true });
+  window.addEventListener("pointerup", up, { passive: true });
   window.addEventListener("pointercancel", letGo, { passive: true });
   root.addEventListener("scroll", letGo, { passive: true, capture: true });
   root.addEventListener("dusk-press-release", letGo);
   return () => {
     letGo();
     root.removeEventListener("pointerdown", down);
-    window.removeEventListener("pointerup", letGo);
+    window.removeEventListener("pointerup", up);
     window.removeEventListener("pointercancel", letGo);
     root.removeEventListener("scroll", letGo, { capture: true });
     root.removeEventListener("dusk-press-release", letGo);

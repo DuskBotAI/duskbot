@@ -5,7 +5,9 @@ import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { phoneApp } from "@/lib/store-app";
 import { systemMenu } from "@/lib/system-menu";
+import { QuickTileFace, quickTileCls } from "@/mobile/QuickTile";
 import { SheetPush } from "@/mobile/SheetPush";
+import { Share } from "../../icons";
 import { useStore, type Bot } from "@/state/store";
 import { BotAvatar } from "../Avatar";
 import { useChatMoreItems } from "../ChatMoreMenu";
@@ -54,12 +56,20 @@ function IconTile({ name }: { name: IconName }) {
 
 /** Grok's Share on the panel, one menu of rich items under the button's right edge: share the bot (a copy, or on a team
  * who can use it) and this chat (copy, download), then the chat's usage and Activity. */
-export function PanelShareMenu({ bot }: { bot: Bot }) {
+export function PanelShareMenu(props: ShareMenuProps) {
   // a "Copied" note never follows the panel into another conversation
-  return <ShareMenu key={bot.threadId} bot={bot} />;
+  return <ShareMenu key={props.bot.threadId} {...props} />;
 }
 
-function ShareMenu({ bot }: { bot: Bot }) {
+interface ShareMenuProps {
+  bot: Bot;
+  /** drawn as one of the page's quick action tiles instead of a round button */
+  tile?: boolean;
+  /** hands the chat to the phone's own share sheet, in place of downloading a file */
+  onShareChat?: () => void;
+}
+
+function ShareMenu({ bot, tile = false, onShareChat }: ShareMenuProps) {
   const { dispatch } = useStore();
   const team = useTeamName();
   const { items } = useChatMoreItems(bot);
@@ -102,7 +112,14 @@ function ShareMenu({ bot }: { bot: Bot }) {
           ),
           onSelect: () => dispatch({ type: "duplicateBot", botId: bot.id }),
         },
-    ...items.filter((item) => SHARE_KEYS.includes(item.key)).map((item): Entry => ({
+    ...items.filter((item) => SHARE_KEYS.includes(item.key)).map((item): Entry => item.key === "download" && onShareChat ? {
+      key: "share",
+      title: t("mobile.chat.shareChat"),
+      hint: null,
+      tile: <IconTile name="arrow-bracket-from-up" />,
+      disabled: item.disabled,
+      onSelect: onShareChat,
+    } : ({
       key: item.key,
       title: t(item.key === "copy" ? "botPanel.share.copyChat" : "botPanel.share.download"),
       hint: (item.key === "copy" && status("copy")) || t(item.key === "copy" ? "botPanel.share.copyChatHint" : "botPanel.share.downloadHint"),
@@ -216,7 +233,7 @@ function ShareMenu({ bot }: { bot: Bot }) {
       {entry.tile}
       <span className="relative flex min-w-0 flex-col">
         <span className="truncate font-medium">{entry.title}</span>
-        <span className="truncate text-[13px] leading-[18px] tracking-[0.015em] text-ink-secondary">{entry.hint}</span>
+        {entry.hint && <span className="truncate text-[13px] leading-[18px] tracking-[0.015em] text-ink-secondary">{entry.hint}</span>}
       </span>
     </button>
   );
@@ -239,9 +256,9 @@ function ShareMenu({ bot }: { bot: Bot }) {
             close();
           }
         }}
-        className={roundButtonCls}
+        className={tile ? quickTileCls : roundButtonCls}
       >
-        <Icon name="arrow-bracket-from-up" size={16} />
+        {tile ? <QuickTileFace icon={Share} label={t("chat.export.heading")} /> : <Icon name="arrow-bracket-from-up" size={16} />}
       </button>
       {typeof document !== "undefined" && createPortal(
         motion.shown && place && (

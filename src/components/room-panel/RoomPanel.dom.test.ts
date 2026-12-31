@@ -42,6 +42,7 @@ const bot = (id: string, name: string): Bot => ({
 const fixtureBots = [bot("lead", "Desk Manager"), bot("bench", "Vendor Bench"), bot("paper", "Paperwork"), bot("match", "Matcher")];
 
 const { RoomPanel } = await import("./RoomPanel");
+const { PlatformContext } = await import("@/mobile/platform");
 const { closeRoomPanel, openRoomPanel, useRoomPanel } = await import("@/lib/room-panel");
 
 const room = (patch: Partial<Group> = {}): Group => ({
@@ -498,6 +499,23 @@ describe("on the phone", () => {
     } finally {
       delete document.documentElement.dataset.mobileApp;
       shell.remove();
+    }
+  });
+
+  it("is one page on Android whose back arrow and new conversation close it", async () => {
+    document.documentElement.dataset.mobileApp = "android";
+    const onClose = vi.fn();
+    try {
+      flushSync(() => root.render(createElement(PlatformContext.Provider, { value: {} as never }, createElement(RoomPanel, { group: room(), onClose }))));
+      await settle();
+      expect($('[role="tab"]')).toBeNull();
+      click($("[data-page-back]"));
+      expect(onClose).toHaveBeenCalledTimes(1);
+      click($('[data-panel-row="new-conversation"]'));
+      expect(fixture.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "newGroupTask" }));
+      expect(onClose).toHaveBeenCalledTimes(2);
+    } finally {
+      delete document.documentElement.dataset.mobileApp;
     }
   });
 });

@@ -145,3 +145,26 @@ fn jobs_on_the_open_page_are_listed_once_each_with_a_clean_link() {
     assert.deepEqual(listJobs('https://elsewhere.example'), []);
     "#);
 }
+
+#[test]
+fn only_a_page_that_waits_for_an_approval_elsewhere_counts_as_one() {
+    let script = include_str!("../src/agent/approval.js");
+    run(&format!(
+        r#"{script}
+    globalThis.getComputedStyle = () => ({{ visibility: 'visible' }});
+    const on = (address, title, text, fields = 0) => {{
+        const [hostname, ...path] = address.split('/');
+        globalThis.location = {{ hostname, pathname: '/' + path.join('/') }};
+        globalThis.document = {{ title, body: {{ innerText: text }}, querySelectorAll: () => Array(fields).fill({{ getClientRects: () => [1] }}) }};
+        return awaitsApproval();
+    }};
+    assert.equal(on('www.linkedin.com/checkpoint/challengesV2/AQF', 'LinkedIn App Challenge', 'Check your LinkedIn app'), true);
+    assert.equal(on('accounts.google.com/v3/signin/challenge/dp', 'Google Account', 'Check your phone. Google sent a notification to your phone. Tap Yes on the notification to verify it’s you.'), true);
+    assert.equal(on('login.microsoftonline.com/common/login', 'Sign in', 'Approve sign in request. Open your Authenticator app, and approve the request.'), true);
+    assert.equal(on('www.linkedin.com/checkpoint/challengesV2/AQF', 'Security verification', 'Enter the code we sent to your email', 1), false);
+    assert.equal(on('www.linkedin.com/authwall', 'Sign In | LinkedIn', 'Join LinkedIn', 2), false);
+    assert.equal(on('www.linkedin.com/jobs/view/1', 'Engineer', 'Our users tap yes in the app'), false);
+    assert.equal(on('news.example/authors/30', 'Check your phone less', 'Check your phone less often'), false);
+    "#
+    ));
+}

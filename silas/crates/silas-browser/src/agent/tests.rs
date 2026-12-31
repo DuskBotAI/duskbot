@@ -321,3 +321,73 @@ async fn sign_up_saves_a_new_login_for_this_site_and_never_shows_its_password() 
     let (plain, _) = self::tools(driver);
     assert!(plain.call(&call("browser_sign_up", json!({}))).await.is_err());
 }
+
+/// A login whose click leads to a page that waits for an approval, which comes after `after` looks at it (never when `None`).
+fn approval_site(after: Option<usize>) -> Arc<FakeDriver> {
+    let looks = Mutex::new(0);
+    FakeDriver::new(move |name, _| {
+        let waiting = json!({"title": "LinkedIn App Challenge", "url": "https://shop.example/checkpoint/challengesV2/abc"});
+        match name {
+            "click" => json!({"line": "[e9] button \"Sign in\""}),
+            "state" => {
+                let mut looks = looks.lock().unwrap();
+                *looks += 1;
+                if after.is_some_and(|after| *looks > after) {
+                    json!({"page": {"title": "Feed", "url": "https://shop.example/feed", "ready": "complete"}})
+                } else {
+                    json!({"attention": "approval", "page": waiting})
+                }
+            }
+            "snapshot" if after.is_some_and(|after| *looks.lock().unwrap() > after) => {
+                json!({"lines": ["Your feed"], "page": {"title": "Feed", "url": "https://shop.example/feed"}})
+            }
+            "snapshot" => json!({"lines": ["Check your LinkedIn app"], "attention": "approval", "page": waiting}),
+            _ => json!({}),
+        }
+    })
+}
+
+fn asking(driver: Arc<FakeDriver>) -> (BrowserTools, Arc<Control>, Arc<Mutex<Vec<String>>>) {
+    let (tools, control) = tools(driver);
+    let asked = Arc::new(Mutex::new(Vec::new()));
+    let seen = asked.clone();
+    (tools.with_ask_approval(Arc::new(move |host: &str| seen.lock().unwrap().push(host.to_owned()))), control, asked)
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_sign_in_the_person_approves_on_their_phone_is_waited_for() {
+    let driver = approval_site(Some(30));
+    let (tools, _, asked) = asking(driver.clone());
+    let text = tools.call(&call("browser_click", json!({"ref": "e9"}))).await.unwrap();
+    assert!(text.contains("the page has moved on") && text.ends_with("Your feed"), "{text}");
+    assert_eq!(*asked.lock().unwrap(), ["shop.example"], "the person is told once");
+    assert!(!driver.log().iter().any(|line| line.starts_with("navigate")));
+}
+
+#[tokio::test(start_paused = true)]
+async fn an_approval_that_never_comes_is_reported_and_the_bot_can_go_on() {
+    let driver = approval_site(None);
+    let (tools, _, asked) = asking(driver.clone());
+    let started = tokio::time::Instant::now();
+    let text = tools.call(&call("browser_click", json!({"ref": "e9"}))).await.unwrap();
+    assert!(text.starts_with(SIGN_IN_NOT_FINISHED) && text.contains("Do not sign in to shop.example again"), "{text}");
+    assert!(started.elapsed() >= APPROVAL_WAIT);
+
+    let again = tokio::time::Instant::now();
+    let text = tools.call(&call("browser_snapshot", json!({}))).await.unwrap();
+    assert!(text.ends_with(APPROVAL_NOTE), "{text}");
+    assert!(again.elapsed() < Duration::from_secs(5), "the same page is not waited for twice");
+    assert_eq!(asked.lock().unwrap().len(), 1);
+}
+
+#[tokio::test(start_paused = true)]
+async fn taking_over_the_browser_ends_the_wait() {
+    let (tools, control, _) = asking(approval_site(None));
+    let take_over = async {
+        tokio::time::sleep(Duration::from_secs(10)).await;
+        control.take_over();
+    };
+    let click = call("browser_click", json!({"ref": "e9"}));
+    let (text, ()) = tokio::join!(tools.call(&click), take_over);
+    assert_eq!(text.unwrap(), USER_HAS_CONTROL);
+}

@@ -2,6 +2,7 @@
   import { untrack } from "svelte";
   import { api, errorText } from "../../lib/api";
   import { commandLine, draftOf, transportKeys } from "../../lib/connectors";
+  import { openExternal } from "../../lib/links";
   import { app } from "../../lib/state.svelte";
   import type { ConnectorDraft, ConnectorTest, ConnectorTool, ConnectorView, Risk, ToolOverride } from "../../lib/types";
   import Icon from "../Icon.svelte";
@@ -125,6 +126,13 @@
   <h3>Connection</h3>
   {#if connector.preset === "google"}
     {@const upgrade = upgradeReason(connector.status.message)}
+    {#if /google ends this sign-in/i.test(connector.status.message)}
+      <p class="note warn-text">
+        To stay signed in, open the
+        <button class="link" onclick={() => openExternal("https://console.cloud.google.com/auth/audience")}>Audience page</button>
+        of that Google Cloud project. If it says Testing, choose Publish app, then connect with Google here once more.
+      </p>
+    {/if}
     <GoogleSetup onChanged={runTest} connected={connector.status.state === "ok" || upgrade !== null} {upgrade} />
   {:else if connector.preset === "jobs" || connector.preset === "tracker"}
     <JobsSetup />
@@ -226,6 +234,11 @@
 {/if}
 
 <style>
+  .link {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
   .back {
     display: inline-flex;
     align-items: center;

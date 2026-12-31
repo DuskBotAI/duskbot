@@ -382,6 +382,7 @@ function pageState() {
 }
 
 function attention() {
+    if (awaitsApproval()) return 'approval';
     if (humanCheck()) return 'captcha';
     if (signInWall()) return 'sign_in';
     return null;

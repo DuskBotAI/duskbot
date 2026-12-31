@@ -12,7 +12,7 @@ use anyhow::{anyhow, bail, ensure, Context, Result};
 use async_trait::async_trait;
 use serde::Serialize;
 use serde_json::Value;
-use silas_browser::agent::{SignUp, CAPTURE_READ, CAPTURE_SCRIPT};
+use silas_browser::agent::{AskApproval, SignUp, CAPTURE_READ, CAPTURE_SCRIPT};
 use silas_browser::{BrowserTools, Control, PageDriver};
 use silas_connectors::vault::{self, Login, Vault};
 use silas_core::Store;
@@ -25,6 +25,7 @@ use url::Url;
 pub use bounds::{PaneBounds, Placement};
 use script::Outcome;
 
+use crate::routines::run::{notify, Note};
 use crate::state::{lock, new_id, Shared};
 use crate::vault_gate::{self, Remembered, VaultGate};
 
@@ -63,7 +64,7 @@ pub struct BrowserState {
     pub loading: bool,
     pub user_has_control: bool,
     pub bot_busy: bool,
-    /// `captcha` or `sign_in` when the page needs the person.
+    /// `approval`, `captcha` or `sign_in` when the page needs the person.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attention: Option<String>,
     /// The page at `url` could not be opened.
@@ -349,7 +350,7 @@ impl EmbeddedDriver {
     }
 
     async fn check_attention(&self) {
-        let found = match self.eval(script::ATTENTION).await {
+        let found = match self.eval(&script::attention()).await {
             Ok(Value::String(kind)) => Some(kind),
             _ => None,
         };
@@ -449,6 +450,28 @@ impl EmbeddedDriver {
     fn sign_up(&self) -> SignUp {
         let weak = self.me.clone();
         Arc::new(move |host: &str, email: Option<&str>| weak.upgrade().context("The browser closed.")?.make_login(host, email))
+    }
+
+    fn bot_name(&self) -> Option<String> {
+        let state = self.app.try_state::<Shared>()?.get().ok()?;
+        let ws = state.ws();
+        ws.bots.iter().find(|bot| bot.id == self.bot_id).map(|bot| bot.name.clone())
+    }
+
+    fn ask_approval(&self) -> AskApproval {
+        let weak = self.me.clone();
+        Arc::new(move |host: &str| {
+            let Some(driver) = weak.upgrade() else { return };
+            let bot = driver.bot_name().unwrap_or_else(|| "Your bot".into());
+            let site = vault::site_host(host);
+            notify(
+                &driver.app,
+                &Note {
+                    title: format!("Approve the sign-in to {site}"),
+                    body: format!("{bot} is signing in, and {site} wants your OK in its app or on your phone. {bot} waits 5 minutes for it."),
+                },
+            );
+        })
     }
 
     /// Starts loading `url` without waiting for it.
@@ -636,7 +659,8 @@ impl EmbeddedBrowsers {
                 let (logins, totp) = VaultGate::new(data_dir, store.clone(), bot_id).lookups();
                 let tools = BrowserTools::with_logins(driver.clone(), driver.control.clone(), logins)
                     .with_totp(totp)
-                    .with_sign_up(driver.sign_up());
+                    .with_sign_up(driver.sign_up())
+                    .with_ask_approval(driver.ask_approval());
                 BotBrowser { driver, tools: Arc::new(tools) }
             })
             .clone()

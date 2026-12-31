@@ -15,7 +15,7 @@ import { PanelSections } from "../ListRows";
 import { SettingsPage } from "./SettingsPage";
 import { PanelModal } from "./modals/PanelModals";
 import { usePanelLink } from "./panel-link";
-import { phoneApp } from "@/lib/store-app";
+import { onePagePanel, phoneApp } from "@/lib/store-app";
 import { SheetPush } from "@/mobile/SheetPush";
 
 // a link opens Settings once: a panel drawn again for the same link (it reads the link as it mounts) must not reopen it
@@ -54,14 +54,21 @@ export function AdvancedTab({ bot, derived, onOpen }: {
   }, [request, link, bot.id, dispatch]);
 
   const shownPage = phonePage ?? lastPhonePage.current;
-
-  return (
-    <PanelSections data-panel-tabpanel="advanced">
+  const onePage = onePagePanel();
+  const made = (
+    <>
       <FilesSection bot={bot} files={files} onOpen={onOpen} />
       <LibrarySection bot={bot} onOpen={onOpen} quietWhenEmpty={Boolean(files.documents?.length) || phoneApp() || (artifacts && conversationArtifacts(visibleMessages(bot)).length > 0)} />
       {artifacts && <ArtifactsSection bot={bot} />}
       <VoiceChatCard bot={bot} patch={derived.patch} />
-      <SettingsPage bot={bot} derived={derived} onOpen={openPage} />
+    </>
+  );
+
+  return (
+    <PanelSections data-panel-tabpanel="advanced">
+      {onePage
+        ? <SettingsPage bot={bot} derived={derived} onOpen={openPage} onRoutines={() => onOpen("routines")} afterBot={made} />
+        : <>{made}<SettingsPage bot={bot} derived={derived} onOpen={openPage} /></>}
       {shownPage && (
         <PhonePage
           open={Boolean(phonePage)}

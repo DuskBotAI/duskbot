@@ -53,7 +53,8 @@ import { ViewerHost } from "./viewers/ViewerHost";
 import { opensBrowserTakeoverDirectly, PhoneBrowserTakeover } from "./PhoneBrowserTakeover";
 import { usePlatform } from "./platform";
 import type { MobileSheet } from "./sheets";
-import { PanelDetailsTab } from "@/components/bot-panel/PanelShell";
+import { PanelAdvancedTab, PanelDetailsTab } from "@/components/bot-panel/PanelShell";
+import { onePagePanel } from "@/lib/store-app";
 import { loadLimits } from "@/lib/limit-resets";
 
 const SHEET_WARM_MS = 600;
@@ -109,16 +110,17 @@ function Shell() {
 
   // the status bar's clock and battery follow the look, when it is changed in Settings and when the system's changes
   const skin = useSyncExternalStore(subscribeSkin, readSkinChoice, () => "system");
+  const fullPage = onePagePanel() && (sheet?.kind === "profile" || sheet?.kind === "computer");
   useEffect(() => {
     // an open sheet steps the page back onto a dark ground, so the clock turns light over it
     // (the system's sheet dims the page itself and the status bar follows it)
-    const apply = () => platform.setStatusBar?.((sheetOpen && !platform.chrome) || document.documentElement.dataset.skin === THEME_SKINS.dark ? "light" : "dark");
+    const apply = () => platform.setStatusBar?.((sheetOpen && !platform.chrome && !fullPage) || document.documentElement.dataset.skin === THEME_SKINS.dark ? "light" : "dark");
     apply();
     const system = window.matchMedia?.("(prefers-color-scheme: dark)");
     const later = () => setTimeout(apply, 0);
     system?.addEventListener("change", later);
     return () => system?.removeEventListener("change", later);
-  }, [platform, skin, sheetOpen]);
+  }, [platform, skin, sheetOpen, fullPage]);
 
   useEffect(() => platform.setAppearance?.(skin === THEME_SKINS.dark ? "dark" : skin === THEME_SKINS.light ? "light" : "system"), [platform, skin]);
 
@@ -311,7 +313,7 @@ function Shell() {
   // landed, so the tap only has to draw it
   useEffect(() => {
     if (!chatId) return;
-    const warm = setTimeout(() => { void PanelDetailsTab.preload().catch(() => {}); void loadLimits(); }, SHEET_WARM_MS);
+    const warm = setTimeout(() => { void PanelDetailsTab.preload().catch(() => {}); if (onePagePanel()) void PanelAdvancedTab.preload().catch(() => {}); void loadLimits(); }, SHEET_WARM_MS);
     return () => clearTimeout(warm);
   }, [chatId]);
 

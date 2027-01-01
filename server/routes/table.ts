@@ -22,6 +22,8 @@ export interface RouteContext {
   auth: RequestAuth;
   json: typeof json;
   readBody: typeof readBody;
+  /** Release before a long poll only when no more workspace writes can follow. */
+  releaseWorkspaceRequest?: () => void;
 }
 
 /** Resolve with PASS to decline; anything else means the request was answered. */

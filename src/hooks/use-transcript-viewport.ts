@@ -25,6 +25,7 @@ import {
   resolveTranscriptWindow,
   tailWindowStart,
 } from "@/lib/transcript-window";
+import type { TranscriptPieces } from "@/lib/transcript-pieces";
 import { reducedMotion } from "@/lib/onboarding";
 import { pacedMs, pacedOut } from "@/lib/motion-speed";
 import { PHONE_SEND_FLOW, sendRowsEase, useArrivalFlow } from "@/hooks/use-arrival-flow";
@@ -48,6 +49,11 @@ function rowBox(row: Element, depth = 0): DOMRect | null {
   return null;
 }
 
+/** A chat's rows: its messages, and the lines that stand for several folded steps. */
+const ROWS = "[data-mid], [data-row]";
+const rowId = (row: HTMLElement) => row.dataset.mid ?? row.dataset.row;
+const rowSelector = (id: string) => `[${/^(turn|run):/.test(id) ? "data-row" : "data-mid"}=${JSON.stringify(id)}]`;
+
 /** `at` is the row's top in the scroller's content, so neither scrolling nor the column drawn `lift` px above its place
  * moves it: only rows above it mounting, going or changing height do. */
 type ScrollAnchor = { key: string; height: number; scroll: number; id?: string; at?: number; edge: "top" | "bottom" };
@@ -61,27 +67,27 @@ function scrollAnchor(el: HTMLElement, key: string, edge: "top" | "bottom" = "to
   if (typeof el.querySelectorAll !== "function") return anchor;
   const rect = el.getBoundingClientRect();
   const origin = contentOrigin(el, lift);
-  const rows = el.querySelectorAll<HTMLElement>("[data-mid]");
+  const rows = el.querySelectorAll<HTMLElement>(ROWS);
   if (edge === "bottom") {
     for (let i = rows.length - 1; i >= 0; i--) {
       const row = rows[i]!;
       const box = rowBox(row);
       if (!box || box.top >= rect.bottom) continue;
-      return { ...anchor, id: row.dataset.mid, at: box.top - origin };
+      return { ...anchor, id: rowId(row), at: box.top - origin };
     }
     return anchor;
   }
   for (const row of rows) {
     const box = rowBox(row);
     if (!box || box.bottom <= rect.top) continue;
-    return { ...anchor, id: row.dataset.mid, at: box.top - origin };
+    return { ...anchor, id: rowId(row), at: box.top - origin };
   }
   return anchor;
 }
 
 /** How far the anchor's row moved down the content, or null once it is no longer mounted. */
 function rowShift(el: HTMLElement, anchor: ScrollAnchor, lift: number): number | null {
-  const row = anchor.id && anchor.at !== undefined ? el.querySelector(`[data-mid=${JSON.stringify(anchor.id)}]`) : null;
+  const row = anchor.id && anchor.at !== undefined ? el.querySelector(rowSelector(anchor.id)) : null;
   const box = row && rowBox(row);
   return box ? box.top - contentOrigin(el, lift) - anchor.at! : null;
 }
@@ -127,7 +133,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
   transcriptShown = true,
   hasMore = false,
   latestVisibleIndex,
-  isVisible,
+  pieces = null,
 }: {
   ownerId: string;
   threadId: string;
@@ -136,8 +142,8 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
   transcriptShown?: boolean;
   hasMore?: boolean;
   latestVisibleIndex?: number;
-  /** When set, windowing counts and pages over visible rows while keeping the contiguous raw slice mounted. */
-  isVisible?: (message: T) => boolean;
+  /** When set, the window counts and pages by what the transcript draws, and never cuts a piece in two. */
+  pieces?: TranscriptPieces<T> | null;
 }) {
   const { state, dispatch } = useStore();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -153,18 +159,12 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
   const touchY = useRef(0);
   const touchX = useRef(0);
 
-  const visibleIndices = useMemo(() => {
-    if (!isVisible) return null;
-    const indices: number[] = [];
-    for (let i = 0; i < messages.length; i++) {
-      if (isVisible(messages[i]!)) indices.push(i);
-    }
-    return indices;
-  }, [messages, isVisible]);
-  const viewportMessages = useMemo(
-    () => (visibleIndices ? visibleIndices.map((index) => messages[index]!) : messages),
-    [messages, visibleIndices],
-  );
+  const viewportMessages = pieces?.leads ?? messages;
+  const pieceOf = (id: string | undefined) => {
+    if (id === undefined) return undefined;
+    const at = pieces ? pieces.index.get(id) ?? -1 : messages.findIndex((message) => message.id === id);
+    return at < 0 ? undefined : at;
+  };
 
   const transcriptKey = `${ownerId}:${threadId}`;
   const windowSize = phoneApp() ? PHONE_TRANSCRIPT_WINDOW_SIZE : TRANSCRIPT_WINDOW_SIZE;
@@ -172,7 +172,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
   const pageRows = windowSize * PAGE_SHARE;
   const tailStart = Math.min(
     tailWindowStart(viewportMessages.length, windowSize),
-    latestVisibleIndex !== undefined && !visibleIndices ? latestVisibleIndex : Infinity,
+    latestVisibleIndex !== undefined && !pieces ? latestVisibleIndex : Infinity,
   );
   const [transcriptWindow, setTranscriptWindow] = useState<{
     key: string;
@@ -184,16 +184,31 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
     end: null,
   }));
   const switched = transcriptWindow.key !== transcriptKey;
+  /** The pieces on screen and half a screen either side of it stay, however little the ones a page step brings in draw. */
+  const keepShown = (range: { start: number; end: number | null }) => {
+    const el = scrollRef.current;
+    if (!el || typeof el.querySelectorAll !== "function") return range;
+    const rect = el.getBoundingClientRect();
+    const room = el.clientHeight / 2;
+    let { start, end } = range;
+    for (const row of el.querySelectorAll<HTMLElement>(ROWS)) {
+      const piece = pieceOf(rowId(row));
+      const box = piece === undefined ? null : rowBox(row);
+      if (!box || box.bottom <= rect.top - room) continue;
+      if (box.top >= rect.bottom + room) break;
+      start = Math.min(start, piece!);
+      if (end !== null) end = Math.max(end, piece! + 1);
+    }
+    return { start, end: end !== null && end >= viewportMessages.length ? null : end };
+  };
   const olderFrom = useRef<string | null>(null);
-  const landed = olderFrom.current !== null && viewportMessages[0]?.id !== olderFrom.current
-    ? viewportMessages.findIndex((message) => message.id === olderFrom.current)
-    : -1;
+  const landed = olderFrom.current !== null && messages[0]?.id !== olderFrom.current ? pieceOf(olderFrom.current) ?? -1 : -1;
   if (landed >= 0) olderFrom.current = null;
   const next = switched
     ? { start: tailStart, end: null }
     : follow && transcriptWindow.end === null
       ? { start: Math.min(tailStart, followWindowStart(viewportMessages, transcriptWindow.start, windowSize)), end: null }
-      : landed > 0 ? olderPageWindow(transcriptWindow, landed, viewportMessages.length, pageRows, mountedRows) : transcriptWindow;
+      : landed > 0 ? keepShown(olderPageWindow(transcriptWindow, landed, viewportMessages.length, pageRows, mountedRows)) : transcriptWindow;
   if (switched || next.start !== transcriptWindow.start || next.end !== transcriptWindow.end) {
     setTranscriptWindow({ key: transcriptKey, ...next });
   }
@@ -208,13 +223,13 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
     [viewportMessages, transcriptWindow.start, transcriptWindow.end, windowSize],
   );
   const windowedMessages = useMemo(() => {
-    if (!visibleIndices) return visibleWindow;
-    if (visibleIndices.length === 0) return messages as T[];
-    if (startIndex >= endIndex) return [];
-    const rawStart = startIndex === 0 ? 0 : visibleIndices[startIndex - 1]! + 1;
-    const rawEnd = endIndex >= visibleIndices.length ? messages.length : visibleIndices[endIndex - 1]! + 1;
-    return messages.slice(rawStart, rawEnd);
-  }, [messages, visibleIndices, visibleWindow, startIndex, endIndex]);
+    if (!pieces) return visibleWindow;
+    if (startIndex === 0 && endIndex >= pieces.leads.length) return messages as T[];
+    return messages.filter((message) => {
+      const piece = pieces.index.get(message.id)!;
+      return piece >= startIndex && piece < endIndex;
+    });
+  }, [messages, pieces, visibleWindow, startIndex, endIndex]);
   // an observer's or a stale handler's page step reads the window as it is now, not as it was when it was made
   const shownWindow = useRef({ start: startIndex, end: endIndex, total: viewportMessages.length });
   shownWindow.current = { start: startIndex, end: endIndex, total: viewportMessages.length };
@@ -337,20 +352,13 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
   useEffect(() => {
     const focus = state.focusMessage;
     if (!focus || focus.consumed || focus.threadId !== threadId || appliedFocus.current === focus.nonce) return;
-    let targetIndex = viewportMessages.findIndex((message) => message.id === focus.messageId);
-    if (targetIndex < 0 && visibleIndices && visibleIndices.length > 0) {
-      const rawIndex = messages.findIndex((message) => message.id === focus.messageId);
-      if (rawIndex >= 0) {
-        const nextVisible = visibleIndices.findIndex((index) => index >= rawIndex);
-        targetIndex = nextVisible >= 0 ? nextVisible : visibleIndices.length - 1;
-      }
-    }
-    if (targetIndex < 0) return;
+    const targetIndex = pieceOf(focus.messageId);
+    if (targetIndex === undefined) return;
     appliedFocus.current = focus.nonce;
     const range = focusWindowRange(viewportMessages.length, targetIndex, windowSize);
     setBottomFollow(false);
     setTranscriptWindow({ key: transcriptKey, start: range.start, end: range.end });
-  }, [threadId, messages, viewportMessages, visibleIndices, setBottomFollow, state.focusMessage, transcriptKey, windowSize]);
+  }, [threadId, messages, pieces, viewportMessages, setBottomFollow, state.focusMessage, transcriptKey, windowSize]);
   useFocusMessage(threadId, messages.length > 0);
 
   // Shift scrollTop by the growth after commit (scroll anchoring is off here); a switch drops the capture.
@@ -364,7 +372,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
     stepPending.current = true;
     setBottomFollow(false);
   };
-  const oldestId = viewportMessages[0]?.id;
+  const oldestId = messages[0]?.id;
   useLayoutEffect(() => {
     const el = scrollRef.current;
     const captured = stepPending.current ? anchorRef.current : null;
@@ -441,18 +449,18 @@ export function useTranscriptViewport<T extends { id: string; role?: string; sen
   };
   const pageEarlier = () => {
     const { start, end, total } = shownWindow.current;
-    pageTo(boundedWindow({ start: expandWindowStart(start, pageRows), end: end >= total ? null : end }, total, mountedRows), "top");
+    pageTo(keepShown(boundedWindow({ start: expandWindowStart(start, pageRows), end: end >= total ? null : end }, total, mountedRows)), "top");
   };
   const pageLater = () => {
     const { start, end, total } = shownWindow.current;
-    pageTo(laterWindow({ start, end }, total, pageRows, mountedRows), "bottom");
+    pageTo(keepShown(laterWindow({ start, end }, total, pageRows, mountedRows)), "bottom");
   };
   const showEarlier = pageEarlier;
   const showLater = pageLater;
   const olderPending = Boolean(state.loadingOlder[threadId]);
   const loadOlder = () => {
     holdRowForPrepend("top");
-    olderFrom.current = viewportMessages[0]?.id ?? null;
+    olderFrom.current = messages[0]?.id ?? null;
     dispatch({ type: "loadOlderMessages", threadId });
   };
 

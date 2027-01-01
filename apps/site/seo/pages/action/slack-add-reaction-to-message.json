@@ -18,8 +18,7 @@
     "acknowledgement"
   ],
   "related": [
-    "/integrations/slack",
-    "/integrations/slack/search-messages"
+    "/integrations/slack"
   ],
   "og_line": "an acknowledgement with an agreed meaning.",
   "what": "**the reaction belongs on one exact message.** the bot finds it through search or channel history before adding the emoji.\n\ngive the workspace emoji's name without colons. it must already exist. if the connected account already added that reaction, slack reports success. the same account cannot stack copies of its reaction.",

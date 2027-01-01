@@ -1,0 +1,274 @@
+{
+  "path": "/vs/opencode-vs-cursor",
+  "type": "comparison",
+  "title": "OpenCode vs Cursor after the move to Grok Build",
+  "nav": "opencode vs cursor",
+  "h1": "opencode vs cursor (now grok build)",
+  "description": "Compare OpenCode’s free terminal agent with Cursor’s editor. See what happens to your models, project rules and old Pro plan after the SpaceX deal.",
+  "keyword": "opencode vs cursor",
+  "keywords": [
+    "cursor vs opencode"
+  ],
+  "tags": [
+    "opencode",
+    "cursor",
+    "grok build",
+    "coding agents",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/cursor",
+    "/ai-plans/chatgpt",
+    "/ai-plans/claude-code",
+    "/agents-when-laptop-closed"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenCode / Cursor",
+    "props": [
+      "s-key",
+      "p-laptop"
+    ],
+    "bubble": "keep my plan?"
+  },
+  "og_line": "what you keep when the owner changes.",
+  "answer": "pick opencode for a free terminal agent that works with your own model.[^agents.opencode.open_source][^agents.opencode.models] pick cursor for an editor that suggests your next edit as you type.[^1] cursor is now grok build, spacexsi's coding app.[^agents.cursor.what_it_is] you can keep your old cursor pro plan and its allowance for third-party models. if you switch to the x subscription, you lose that allowance and can't switch back.[^2]",
+  "verdict": {
+    "them_title": "opencode",
+    "them": [
+      "you want to keep a copy of the agent you can change yourself.[^agents.opencode.open_source]",
+      "you already pay for chatgpt plus or pro and want coding work to count against that plan.[^agents.opencode.sign_in]",
+      "you run models on your machine. opencode finds compatible models in ollama without an account.[^agents.opencode.models]"
+    ],
+    "dusk_title": "cursor (grok build)",
+    "dusk": [
+      "you want tab to catch a missing import or take you to the next file that needs an edit.[^1]",
+      "you want a cloud agent to open a pull request while your computer is off.[^agents.cursor.runs_where] for new individual customers, cloud agents start at premium.[^agents.cursor.known_limit]"
+    ]
+  },
+  "compare": {
+    "h": "how do opencode and cursor compare?",
+    "cols": [
+      "OpenCode",
+      "Cursor (Grok Build)"
+    ],
+    "rows": [
+      {
+        "label": "who it's for",
+        "cells": [
+          "you like your editor and want to run your own model in the terminal",
+          "you want an editor with a plan that covers suggestions as you type"
+        ],
+        "src": [
+          3,
+          7,
+          1,
+          6
+        ]
+      },
+      {
+        "fact": "agents.runs_on",
+        "of": [
+          "opencode",
+          "cursor"
+        ],
+        "label": "where you work"
+      },
+      {
+        "label": "what's free",
+        "cells": [
+          "the app, plus selected chat models for a limited time",
+          "limited use of the agent, chat and tab completions"
+        ],
+        "src": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "label": "your own model",
+        "cells": [
+          "a local model, a provider key, chatgpt plus or pro, or a claude plan through claude code",
+          "chat accepts keys on premium, super and ultra or legacy pro, pro+ and ultra. tab uses built-in models"
+        ],
+        "src": [
+          7,
+          8,
+          14
+        ]
+      },
+      {
+        "label": "what a new subscription covers",
+        "cells": [
+          "opencode go includes model usage. you can skip go if you pay a provider directly",
+          "grok and composer share a weekly allowance with grok chat. claude and gemini cost extra on premium, super and ultra"
+        ],
+        "src": [
+          5,
+          7,
+          9
+        ]
+      },
+      {
+        "fact": "agents.runs_where",
+        "of": [
+          "opencode",
+          "cursor"
+        ],
+        "label": "where the agent runs"
+      },
+      {
+        "fact": "agents.known_limit",
+        "of": [
+          "opencode",
+          "cursor"
+        ],
+        "label": "one catch"
+      },
+      {
+        "label": "what you keep after a sale",
+        "cells": [
+          "your copy of the agent, with permission to modify it under the mit licence",
+          "cursor users kept their sessions and legacy plans. switching to the x subscription ends the old allowance for third-party models"
+        ],
+        "src": [
+          4,
+          10,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what did cursor users keep after the sale?",
+      "md": "cursor users kept their editor, agent sessions and existing plans.[^agents.cursor.what_it_is][^2] spacex bought cursor in august 2026.[^11] on 30 november 2026, cursor became grok build.[^agents.cursor.what_it_is]\n\nyour old [cursor plan](/ai-plans/cursor) keeps its price and features until you change or cancel it.[^2] on legacy pro, pro+ and ultra, look at **other models** on your usage dashboard. that separate monthly allowance pays for third-party models.[^2]\n\nnew customers start on the x subscription.[^2] free and plus don't offer claude or gemini. on premium, super and ultra, grok build takes payment for claude and gemini from prepaid credit starting with your first request.[^agents.cursor.free_way_in] keep your old plan if you rely on its **other models** allowance.\n\nif opencode changes hands, you can keep running and modifying the copy you have. the mit licence also lets you share it as long as you include the copyright and permission notices.[^agents.opencode.open_source] model access is separate. opencode lists some free models for a limited time.[^agents.opencode.free_way_in]"
+    },
+    {
+      "h": "is opencode cheaper if i already pay for a model?",
+      "md": "opencode can save you a second subscription if you have room on a [chatgpt plus or pro plan](/ai-plans/chatgpt). sign in with chatgpt and the work counts against that plan. that's why opencode can show zero cost while your allowance falls.[^agents.opencode.sign_in]\n\nopencode also works with a claude subscription through [claude code](/ai-plans/claude-code). opencode's claude agent needs claude code version 2.1.248 or later on the same machine.[^14] that connection works in local workspaces only.[^14]\n\nanthropic lets you sign in to the unmodified claude code program with your own subscription. it doesn't let other apps offer claude.ai login themselves. check its current terms before you rely on this.[^17]\n\nin the grok build editor, plus doesn't let you bring your own api key.[^agents.cursor.free_way_in] on individual premium, super and ultra plans, your provider bills you directly for chats that use your key. those chats leave your grok build allowance and prepaid credit untouched.[^8]\n\nif all you want from cursor is autocomplete, start with the free plan. grok build includes limited tab suggestions there.[^6] adding a provider key won't get you more suggestions.[^8]"
+    },
+    {
+      "h": "can i use opencode and cursor together?",
+      "md": "yes. keep cursor open for tab suggestions and run opencode in a terminal in the same project.[^1][^3] if both agents need to edit the same files, give each a separate git worktree. that way each works on its own copy.[^agents.opencode.parallel_work][^agents.cursor.parallel_work]\n\nboth tools read `AGENTS.md` at the project root.[^agents.opencode.instructions_file][^agents.cursor.instructions_file] put your build and test instructions there. leave rules that depend on cursor's file patterns in `.cursor/rules` where the editor can apply them selectively.[^agents.cursor.instructions_file]\n\nif you already have a `CLAUDE.md` file at the root, copy over the instructions you still need. once opencode finds `AGENTS.md` in a folder, it skips that folder's `CLAUDE.md` file.[^agents.opencode.instructions_file]"
+    },
+    {
+      "h": "can opencode continue a chat i exported from the grok build terminal?",
+      "md": "no. the grok build terminal exports chats as markdown.[^12] opencode's session importer expects json.[^13]\n\nif you're halfway through a fix, keep the failing test in the project. give opencode the part of the transcript that explains what you've already ruled out."
+    }
+  ],
+  "method": "we read the makers' docs on 28 december 2026. we compared individual plans and kept legacy cursor accounts separate from new signups. for the change of ownership, we used cursor's announcement, spacexsi's release notes and opencode's licence.",
+  "faq": [
+    {
+      "q": "does running opencode locally keep my code on my computer?",
+      "a": "no. if you choose a hosted model, opencode sends your prompts to that provider. several of opencode's free models, including tidepool alpha free and iceman free, keep what you send and use it to improve the model.[^agents.opencode.free_way_in] to run the model on your computer too, connect opencode to a local ollama server.[^agents.opencode.models]"
+    },
+    {
+      "q": "does cursor send my provider key to its servers?",
+      "a": "yes. the grok build editor sends your key to grok build's servers over an encrypted connection with each request. grok build says it discards the key after the request.[^8]\n\nyour code goes through those servers too. with privacy mode off, cursor's data page says prompts and code can be stored and used to train its models.[^16] privacy mode is on by default for teams. on your own plan, check it under **settings**, then **general**.[^15]"
+    },
+    {
+      "q": "which terminal agent asks before every command?",
+      "a": "neither does by default. opencode's build agent can run shell commands without asking. set the shell permission to ask if you want to review them.[^agents.opencode.permission_default] grok build's terminal normally uses auto mode, which approves calls it considers safe.[^agents.cursor.permission_default]"
+    },
+    {
+      "q": "which can keep coding with my laptop closed?",
+      "a": "both can [work while your laptop sleeps](/agents-when-laptop-closed) if the job runs elsewhere. opencode's web app connects to the machine running opencode, so use a server that stays on.[^agents.opencode.runs_where] grok build can run a cloud agent on its own machine. new individual customers need premium or higher.[^agents.cursor.runs_where][^agents.cursor.known_limit]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok build tab suggestions across files",
+      "url": "https://docs.grok.com/build/agents-window/help/ai-features/tab",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "legacy cursor plans and what changes when you switch",
+      "url": "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode in a project terminal",
+      "url": "https://opencode.ai/docs/cli",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode's mit licence",
+      "url": "https://raw.githubusercontent.com/anomalyco/opencode/dev/LICENSE",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode console models, availability and privacy",
+      "url": "https://opencode.ai/docs/console/models",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok build features on the free plan",
+      "url": "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode providers, subscriptions and local models",
+      "url": "https://opencode.ai/docs/providers",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "using provider keys in the grok build editor",
+      "url": "https://docs.grok.com/build/agents-window/help/models-and-usage/api-keys",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok build models and pricing on the x subscription",
+      "url": "https://docs.grok.com/build/agents-window/models-and-pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "spacexsi on the move from cursor to grok build",
+      "url": "https://grok.com/news/cursor-is-now-grok-build",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "cursor on joining spacex",
+      "url": "https://cursor.com/blog/joining-spacex",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "saving conversations from the grok build terminal",
+      "url": "https://docs.grok.com/build/features/sessions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode session imports and exports",
+      "url": "https://opencode.ai/docs/cli/commands",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode claude agent requirements and billing",
+      "url": "https://opencode.ai/docs/claude-agent",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok build privacy mode",
+      "url": "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "cursor on what it uses when privacy mode is off",
+      "url": "https://cursor.com/data-use",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on using a claude subscription login",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

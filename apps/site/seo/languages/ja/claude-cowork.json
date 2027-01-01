@@ -1,0 +1,96 @@
+{
+ "path": "/ja/claude-cowork",
+ "title": "Claude Coworkとは？料金と使い方、チャットとの違い",
+ "nav": "Claude Cowork",
+ "h1": "Claude Coworkとは？料金と使い方",
+ "description": "Claude Coworkで会議メモから担当者と期限を抜き出し、Excelにまとめる手順を紹介します。日本でのProの税込料金や対応端末、ファイルの削除前に確認が出ないケースも解説します。",
+ "keywords": [
+  "Claude Cowork",
+  "Claude Coworkとは",
+  "Claude Cowork 料金",
+  "Claude Cowork 使い方",
+  "Claude Cowork 無料",
+  "Claude Codeとの違い",
+  "Claude Cowork Windows"
+ ],
+ "answer": "Claude Coworkは、複数の資料を読み比べて表を作るといった一連の作業をClaudeに任せられる機能です。個人なら有料のProから使えます。[^cowork-prod]まずはClaude Desktopで会議メモのコピーだけを入れたフォルダを選び、「担当者と期限をExcelにまとめて」と頼んでみましょう。[^cowork-ja]",
+ "sections": [
+  {
+   "h": "チャット、Cowork、Claude Codeの違い",
+   "md": "**手元のフォルダを指定して資料の整理から保存まで任せたいときは、Coworkが向いています。**[^cowork-prod]\n\n| 機能 | 依頼の例 |\n| --- | --- |\n| チャット | このメモの要点を教えて |\n| Cowork | 今月の会議メモを読み、担当者別に表を作って |\n| Claude Code | プログラムの不具合を調べて直して |\n\nCoworkはClaude Codeと同じ仕組みで作業を小さな手順に分け、必要なファイルを開いて処理を進めます。ターミナルの操作は不要です。[^cowork-ja]プログラムの開発やデバッグが目的なら、[Claude Codeのインストール](/ja/claude-code-install)から始めるとよいでしょう。[^cowork-prod]\n\n[Claudeの無料版](/ja/claude-muryo)でも、チャットやファイルの作成・編集はできます。[^claude-jp]たまに文章を要約したり、表を作ったりする程度なら、まずは無料版で十分です。"
+  },
+  {
+   "h": "Coworkの料金と利用上限",
+   "md": "**Coworkの利用料はProの料金に含まれています。**[^cowork-prod]\n\n公式サイトでProを月払いにすると、税抜きで{{claude.pro.month}}です。[^claude-jp]日本では2026年4月1日から消費税10%がかかるようになったため、税込みで{{tax claude.pro.month 10}}になります。[^jct-ja][^claude-jp]\n\nCoworkでの作業も、契約プランの利用枠にカウントされます。Proには5時間ごとと週ごとの上限があります。[^claude-jp][^cowork-ja]依頼は1回でも、コードの実行やファイルの作成など、各段階でトークンを使います。短い質問をするよりも早く上限に達するのはこのためです。[^cowork-en]\n\n使用量は「設定」→「使用状況」で確認します。日本語ヘルプのトラブルシューティング欄では、同じ確認先を「設定」→「使用量」と表記しています。[^cowork-ja]\n\n上限が気になるときは、関連する作業をまとめて依頼し、回答だけで済むときは「ファイルの作成は不要」と伝えましょう。[^cowork-ja]それでも頻繁に上限に達するなら、[Claudeの料金プラン](/ja/claude-ryokin)でMaxやUltraの利用枠を比較してみてください。"
+  },
+  {
+   "h": "対応端末とプランごとの利用条件",
+   "md": "**スマホからも依頼できますが、PC内のファイルを直接扱うにはClaude Desktopが必要です。**[^cowork-ja]\n\n- デスクトップ版はPro、Max、Ultra、Team、Enterpriseで使えます。対応OSはmacOS、Windows、Linux（ベータ版）です。[^cowork-ja]\n- Web版とモバイル版はPro、Max、Ultraに対応しています。Teamでは2026年12月時点でベータ版で、Enterpriseではオーナーによる有効化が必要です。[^cowork-ja]\n- Chromeのサイドパネルからは全有料プランで使えます。EnterpriseではオーナーがChrome内のClaudeとクラウド内のCoworkを両方有効にする必要があります。[^cowork-ja]\n\nLinux版でもCoworkは使えますが、公式ヘルプがローカルファイルへの直接アクセスの要件に挙げているのはmacOS版とWindows版です。[^cowork-ja]"
+  },
+  {
+   "h": "使い方：会議メモからExcelの一覧表を作る",
+   "md": "**表に元のファイル名も入れておくと、担当者や期限を後から確認しやすくなります。**\n\n1. 作業用のフォルダを新しく作り、機密情報を含まない会議メモのコピーだけを入れます。[^cowork-safe]\n2. MacかWindowsでClaude Desktopを開き、メッセージボックスで「Cowork」を選びます。「チャット」と「Cowork」の切り替えがない場合は、そのまま進みます。[^cowork-ja]\n3. 作業用のフォルダを選び、メッセージボックスの許可設定を「手動」にします。[^cowork-ja]\n4. 次の指示をコピーして送ります。\n\n> このフォルダの会議メモだけを読み、次回までにやることを1件ずつExcelにまとめてください。列は「作業内容」「担当者」「期限」「元のファイル名」とします。担当者や期限が書かれていない場合は「未記載」とし、推測で補わないでください。元のファイルは変更、移動、削除せず、同じフォルダに「作業一覧.xlsx」を新規作成してください。同名のファイルがあれば作業を止めてください。まず対象ファイルと保存先を示し、私の確認を待ってください。\n\nClaudeが示した計画を確認し、対象と保存先が合っていれば実行を指示します。途中でも指示を追加できます。[^cowork-ja]完成したら、期限が「未記載」の行から元のメモと照らし合わせてみましょう。"
+  },
+  {
+   "h": "ファイルの上書きや削除を防ぐには",
+   "md": "**原本は作業用フォルダの外に置き、不要なアプリの操作は許可しないでください。**[^cowork-safe]\n\nCoworkは接続したフォルダ内のファイルを読み書きし、名前の変更や削除も行えます。初期設定では、接続したフォルダ内のファイルを完全に削除する前に「許可」を求めます。ただし、タスクが自身の作業用に保持するファイル（クラウド上またはPC上）は、削除する前に確認を求めません。[^cowork-ja]\n\n特に注意したいのが、Claudeに画面を直接操作させる「コンピュータの使用」です。許可したアプリを通じて、接続したフォルダの外にあるファイルも変更・削除でき、先ほどの削除保護も働きません。[^cowork-safe]\n\n初回は「+」メニューで不要なコネクタを外し、頼んでいないサイトやファイルを開き始めたらタスクを停止しましょう。[^cowork-ja][^cowork-safe]PCから開いたファイルもAnthropicのサーバーで処理されるため、社外に出せない資料は作業対象から外してください。[^cowork-safe]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "有料プランなのに「Cowork」が表示されないのはなぜですか？",
+   "a": "チャットとCoworkが統合された画面では、切り替えボタンがなくなり、依頼内容に応じてClaudeがCoworkの機能を使います。TeamやEnterpriseでは統合の有無が組織の設定によって異なります。管理者がCowork自体を無効にしている場合もあります。[^cowork-ja][^cowork-prod]"
+  },
+  {
+   "q": "パソコンを閉じても作業は続きますか？",
+   "a": "クラウド上で完結する作業は続きます。PC内のファイルやブラウザが必要な場合は、Claude Desktopを開いたままオンラインにしておいてください。接続が切れると、ClaudeはそのPCにアクセスできません。[^cowork-ja][^cowork-safe]"
+  },
+  {
+   "q": "毎週決まった時間にレポートを作れますか？",
+   "a": "はい。ただし、スケジュール済みタスクはクラウドで実行され、PCから離れている間も動くため、その場で見守ることができません。機密ファイルを扱う作業や、メッセージの送信、購入など取り消しにくい操作は登録しないでください。[^cowork-safe]設定するには、Coworkのタスク内で`/schedule`と入力します。左サイドバーの「スケジュール済み」から表示や管理ができます。[^cowork-ja]最初は集計や要約だけを自動化し、実行のたびに結果を確認して、送信は自分で行うのがおすすめです。[^cowork-safe]"
+  },
+  {
+   "q": "Coworkが作ったファイルはどこにありますか？",
+   "a": "まずタスク完了時にClaudeが案内した保存先を確認してください。セッションに届いたファイルはプレビューしてダウンロードできます。指定したフォルダに見当たらない場合は、そのフォルダへのアクセスを許可しているか確認しましょう。[^cowork-ja]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "cowork-prod": {
+   "label": "Claude Coworkの機能と料金、Claude Codeとの違い",
+   "url": "https://claude.com/ja/product/cowork",
+   "checked": "2026-12-29"
+  },
+  "cowork-ja": {
+   "label": "Claude Coworkを始める",
+   "url": "https://support.claude.com/ja/articles/13345190",
+   "checked": "2026-12-29"
+  },
+  "cowork-en": {
+   "label": "Claude Coworkの使い方と使用制限（英語）",
+   "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+   "checked": "2026-12-29"
+  },
+  "cowork-safe": {
+   "label": "Claude Coworkを安全に使うためのガイド（英語）",
+   "url": "https://support.claude.com/en/articles/13364135-use-cowork-safely",
+   "checked": "2026-12-29"
+  },
+  "claude-jp": {
+   "label": "Claudeの料金プランと機能の比較",
+   "url": "https://claude.com/ja/pricing",
+   "checked": "2026-12-29"
+  },
+  "jct-ja": {
+   "label": "日本の顧客向け消費税（JCT）に関するお知らせ",
+   "url": "https://support.claude.com/ja/articles/14051822",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

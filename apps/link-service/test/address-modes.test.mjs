@@ -78,6 +78,15 @@ describe.skipIf(process.platform === "win32")("the line's way", () => {
     expect(relay.address).toMatchObject({ mode: "relay", via: "ssh" });
   });
 
+  it("runs its own cloudflared for a quick tunnel, apart from any the person already has on the server", async () => {
+    const stubs = `TMP=$STATE; HARDENING=; ETC=$STATE; put_file() { cat "$TMP/new"; }; systemctl() { :; }; x() { :; }; curl() { echo '{"hostname":"able-baker.trycloudflare.com"}'; }
+      sleep() { :; }; restart_for_address() { :; }; new_file() { :; }; fetch() { :; }; install() { :; }; apt_install() { echo "apt $*"; }; CLOUDFLARED=$STATE/usr-bin-cloudflared
+      printf() { case "$1" in deb*) ;; *) command printf "$@" ;; esac; }; command() { [ "$1" = -v ] && [ "$2" = cloudflared ] && return 0; builtin command "$@"; }`;
+    const ran = await sourced(`${stubs}\naddress_cloudflare`, [], "bash");
+    expect(ran.stdout).toContain("apt cloudflared");
+    expect(ran.stdout).toMatch(/ExecStart=\S+usr-bin-cloudflared --no-autoupdate tunnel --config \/dev\/null --metrics/);
+  });
+
   it("names a public address to the server only where it stays put", async () => {
     const unit = (via, named = "") => sourced(`TMP=$STATE; HARDENING=; NAME=box; put_file() { cat "$TMP/new"; }; state_set mode direct; state_set host h.example.com; state_set via ${via}; state_set cf-named "${named}"; server_unit`);
     expect((await unit("tailscale")).stdout).toContain("--public-url https://h.example.com");

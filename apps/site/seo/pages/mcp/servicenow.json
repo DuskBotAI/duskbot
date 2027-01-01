@@ -1,0 +1,365 @@
+{
+  "path": "/mcp/servicenow",
+  "type": "mcp",
+  "server": "servicenow",
+  "part": "work",
+  "title": "ServiceNow MCP server setup for ITSM tickets",
+  "nav": "servicenow",
+  "h1": "servicenow mcp server setup for read-only ticket lookups",
+  "description": "Connect the ServiceNow MCP server to Claude, Codex or Grok Build. Get the ITSM URL, admin roles, OAuth callbacks and a read-only ticket lookup.",
+  "keyword": "servicenow mcp",
+  "keywords": [
+    "servicenow mcp server",
+    "servicenow mcp server console",
+    "servicenow mcp server url",
+    "servicenow mcp oauth",
+    "servicenow mcp claude code",
+    "servicenow mcp codex",
+    "servicenow mcp cursor",
+    "servicenow mcp licensing"
+  ],
+  "tags": [
+    "mcp",
+    "servicenow",
+    "itsm",
+    "incident management"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/jira",
+    "/mcp/zendesk",
+    "/mcp/slack",
+    "/guides/claude-connectors"
+  ],
+  "art": {
+    "label": "ServiceNow",
+    "props": [
+      "s-server",
+      "p-magnifier"
+    ],
+    "bubble": "where’s my ticket?"
+  },
+  "og_line": "find your ticket without changing it.",
+  "answer": "servicenow’s official itsm mcp server normally runs at `{{mcp.servicenow.address}}` on your instance.[^4][^mcp.servicenow.address] an admin registers your app, then you sign in with your servicenow account through oauth 2.0.[^mcp.servicenow.registration][^mcp.servicenow.sign_in]\n\nthe server starts inactive. activation exposes all registered tools.[^1] even requesters can resolve their own active incidents through `incident.modify`.[^2]",
+  "before": "claude **Research** can run tools without asking again.[^7] for ticket status alone, ask your admin to limit tools before connecting.\n\n**read-only applies to the mcp tool list only.** without token restrictions, the app’s token can also read and change records through other rest apis wherever your permissions and api policies allow.[^3][^5]\n\n1. confirm your itsm entitlement. activate `sn_itsm_gen_ai`, `sn_mcp_server` and `sn_itsm_mcp_server`.[^1][^14]\n2. as `sn_mcp_server.admin` or `admin`, open **All** → **MCP Server Console** → **Configuration** → **Servers** → **ITSM MCP Server**. switch the application scope to **ITSM MCP Server**.[^1]\n3. under **Tools**, keep only `sn_itsm_mcp_server.requester.check_status` for this lookup. coordinate changes with anyone sharing the server.[^2][^16] if inactive, select **Activate** from the **Deactivate** list. copy **Server URL**.[^1][^16]\n4. as `oauth_admin` or `admin`, open **All** → **Machine Identity Console** → **Inbound integrations** → **New integration** → **OAuth - Authorization code grant**.[^1][^3]\n5. register your app’s redirect url below. for claude code, codex and grok build desktop, select **This is a public client**. public clients get no refresh token. you’ll sign in again after 30 minutes by default. admins can change **Access token lifespan** (1800 seconds).[^5][^mcp.servicenow.refresh]\n6. for claude web or desktop and dusk, use a separate confidential integration with a client secret. clear **This is a public client**. confidential clients get a refresh token that lasts 100 days by default.[^17][^mcp.servicenow.refresh_lifespan] admins can shorten **Refresh token lifespan** or clear **Active** to stop the integration processing requests.[^5]\n7. under **Advanced options**, set **Token Format** to `JWT`. leave **Allow access only to APIs in selected scope** clear for tool discovery.[^3]\n8. to limit the token to listed apis, select **Enforce token restriction** there too. the rest api access policy must then allow the mcp endpoint.[^5] servicenow’s mcp instructions don’t say how to allow it, so test discovery and the lookup before rollout.[^3][^5]\n9. for the lookup alone, choose **Skip for now** if prompted for **Auth scope**.[^3] servicenow calls for `a2aauthscope` to enable ai agent tools such as `incident.create`.[^1][^2]\n\nuse your regular account with `sn_mcp_server.viewer`.[^2] replace each example address below with the full **Server URL** from step 3. replace `YOUR_CLIENT_ID` with your app’s client id.[^4]",
+  "after": "for this lookup, expect only `sn_itsm_mcp_server.requester.check_status` in the tool list.[^2][^4]",
+  "apps": {
+    "steps": {
+      "claude-code": [
+        {
+          "text": "using a claude.ai login? look in `/mcp` for an existing itsm connection first.[^9]"
+        },
+        {
+          "text": "otherwise have your admin register `http://localhost:8080/callback` for this command.[^9]"
+        },
+        {
+          "code": "claude mcp add --transport http --client-id YOUR_CLIENT_ID --callback-port 8080 servicenow https://YOUR_INSTANCE.service-now.com/sncapps/mcp-server/mcp/sn_itsm_mcp_server_itsm_default",
+          "label": "run in your terminal with your server url"
+        },
+        {
+          "text": "open `/mcp`, select `servicenow` and sign in.[^9]"
+        }
+      ],
+      "claude": [
+        {
+          "text": "claude connects from anthropic’s cloud, even on desktop. if your instance filters incoming traffic, ask your admin to allow [anthropic’s outbound connector ip ranges](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses) on port 443 unless your organisation uses an mcp tunnel.[^7][^20]"
+        },
+        {
+          "text": "if your admin added itsm to [claude connectors](/guides/claude-connectors), choose **Connect**.[^7][^8]"
+        },
+        {
+          "text": "otherwise register `https://claude.ai/api/mcp/auth_callback` and choose **Connectors** → **+ Add** → **Add custom connector**. on team and enterprise, ask an owner to add it first.[^7]"
+        },
+        {
+          "code": "https://YOUR_INSTANCE.service-now.com/sncapps/mcp-server/mcp/sn_itsm_mcp_server_itsm_default",
+          "label": "paste the server url from step 3"
+        },
+        {
+          "text": "choose **Continue** → **OAuth** → **Your own OAuth client**. enter the confidential integration’s client id and secret. choose **Add**, then **Connect**.[^7]"
+        }
+      ],
+      "codex": [
+        {
+          "text": "pin the callback port before adding servicenow. these settings apply to all codex mcp servers.[^10]"
+        },
+        {
+          "code": "mcp_oauth_callback_port = 5555\nmcp_oauth_callback_url = \"http://127.0.0.1:5555/callback\"",
+          "label": "put at the top of ~/.codex/config.toml before any section"
+        },
+        {
+          "code": "codex mcp add servicenow --url https://YOUR_INSTANCE.service-now.com/sncapps/mcp-server/mcp/sn_itsm_mcp_server_itsm_default --oauth-client-id YOUR_CLIENT_ID",
+          "label": "run in your terminal with your server url"
+        },
+        {
+          "text": "have your admin register the full callback url codex prints. if it prints none, use the `redirect_uri` from the browser’s authorization request. copy only that value, decoded, including port `5555` and any id after `/callback`.[^10][^17]"
+        },
+        {
+          "code": "codex mcp login servicenow",
+          "label": "sign in through your browser unless already connected"
+        }
+      ],
+      "cursor": [
+        {
+          "text": "register `http://localhost:8787/callback` for grok build desktop. merge this entry into `~/.cursor/mcp.json` for all projects.[^11]"
+        },
+        {
+          "code": "{\n  \"mcpServers\": {\n    \"servicenow\": {\n      \"url\": \"https://YOUR_INSTANCE.service-now.com/sncapps/mcp-server/mcp/sn_itsm_mcp_server_itsm_default\",\n      \"auth\": { \"CLIENT_ID\": \"YOUR_CLIENT_ID\" }\n    }\n  }\n}",
+          "label": "or use .cursor/mcp.json for one project"
+        },
+        {
+          "text": "sign in through your browser. grok build asks before running tools by default.[^11]"
+        }
+      ],
+      "dusk": [
+        {
+          "text": "open **Connect apps** → **MCP servers** → **Add server**.[^12]"
+        },
+        {
+          "code": "https://YOUR_INSTANCE.service-now.com/sncapps/mcp-server/mcp/sn_itsm_mcp_server_itsm_default",
+          "label": "name the server servicenow and paste the url from step 3"
+        },
+        {
+          "text": "choose **Save**. have your admin register the **Redirect URL**. under **Sign-in app**, enter **Client ID** and **Client secret**. choose **Save** and **Sign in**.[^12]"
+        }
+      ]
+    }
+  },
+  "can": {
+    "intro": "these are the wider itsm tools. your admin chooses which ones appear. your servicenow roles still apply.[^6] `incident.create` is on by default and uses the create incident ai agent.[^2]",
+    "rows": [
+      {
+        "label": "incidents as a requester",
+        "cells": [
+          "read your ticket’s state and priority",
+          "comment, escalate or resolve your own active incident"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "incidents as a fulfiller",
+        "cells": [
+          "read work notes with `itil` or `sn_incident_read`",
+          "change any editable field on any incident with `itil` or `sn_incident_write`"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "requested items",
+        "cells": [
+          "see approval status and estimated delivery",
+          "add a customer-visible comment to your open item"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "change requests",
+        "cells": [
+          "find scheduling conflicts with `sn_change_read` and `itil`",
+          "create a change or planned outage with `itil`"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "approvals",
+        "cells": [
+          "list pending approvals on a change with `sn_change_read` and `itil`",
+          "approve or reject your oldest pending change or incident approval"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "knowledge",
+        "cells": [
+          "read a published article",
+          "link it to an incident"
+        ],
+        "src": [
+          2
+        ]
+      }
+    ]
+  },
+  "first": {
+    "ask": "use servicenow’s requester status tool to find my latest incident. return only its ticket number and state. make no changes.",
+    "why": "in service portal, open **My Requests**. search for the full number and compare the state. if the ticket is missing, switch **View** between open and closed requests.[^13]"
+  },
+  "sections": [
+    {
+      "h": "which release and licence do i need?",
+      "md": "mcp server console requires zurich patch 9 or australia patch 2 at minimum.[^mcp.servicenow.release] the console itself needs no separate licence.[^18]\n\nservicenow lists itsm foundation, advanced and prime. older itsm pro plus or enterprise plus contracts with now assist may qualify. tools vary by tier.[^14]"
+    },
+    {
+      "h": "does looking up a ticket use assists?",
+      "md": "yes. external mcp tool calls consume servicenow assists. one question can trigger several calls.[^mcp.servicenow.cost][^19]\n\nask your servicenow account team how your contract counts server calls and record reads.[^mcp.servicenow.cost]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "sign-in fails on the redirect",
+      "why": "the callback differs from the one your admin registered. codex chooses a port at sign-in by default.",
+      "fix": "match the host, port and path in **Redirect URLs**. in codex, pin both the listener and callback url to port `5555`. include any callback id after `/callback` in the registration.",
+      "src": [
+        3,
+        6,
+        10
+      ]
+    },
+    {
+      "see": "sign-in succeeds but no tools appear",
+      "why": "the oauth integration may restrict access to selected apis.",
+      "fix": "confirm the server is active. tool discovery requires **Allow access only to APIs in selected scope** to stay clear. if **Enforce token restriction** is on, ask your admin to verify that the rest api access policy allows the mcp endpoint.",
+      "src": [
+        1,
+        3,
+        5
+      ]
+    },
+    {
+      "see": "`incident.get_details` returns `404`",
+      "why": "requesters get this response for incidents they don’t own.",
+      "fix": "use an incident where you’re the caller.",
+      "src": [
+        2
+      ]
+    },
+    {
+      "see": "a tool returns `403`",
+      "why": "your role or an access rule blocks the operation.",
+      "fix": "ask your admin to review that tool’s permissions. for ticket status, request the lookup tool alone.",
+      "src": [
+        2,
+        4
+      ]
+    }
+  ],
+  "simpler": "writing one handoff? find the incident by number in **My Requests**. copy its state and a redacted short description into chat.[^13]",
+  "faq": [
+    {
+      "q": "why does my server url end in `sn_mcp_server_default`?",
+      "a": "that’s the quickstart server. its lookup and summary tools depend on installed apps. ask your admin for the itsm server url.[^4][^6]"
+    },
+    {
+      "q": "can the app read internal work notes?",
+      "a": "`incident.get_details` includes work notes for users with `itil` or `sn_incident_read`. requesters see only comments in their own incidents’ activity history.[^2]"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
+  "sources": [
+    {
+      "label": "servicenow: activate the itsm mcp server",
+      "url": "https://www.servicenow.com/docs/r/it-service-management/set-up-itsm-mcp-server.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "servicenow: itsm mcp server tools and roles",
+      "url": "https://www.servicenow.com/docs/r/it-service-management/itsm-mcp-server-tools-reference.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "servicenow: create an oauth inbound integration",
+      "url": "https://www.servicenow.com/docs/r/intelligent-experiences/create-oauth-inbound-integration-mcp-client.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "servicenow: connect an mcp client and troubleshoot tool calls",
+      "url": "https://www.servicenow.com/docs/r/intelligent-experiences/configure-client-connect-server.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "servicenow: configure an oauth authorization code grant",
+      "url": "https://www.servicenow.com/docs/r/platform-security/authentication/configure-an-oauth-authorization-code-grant.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "servicenow: mcp server console faq",
+      "url": "https://www.servicenow.com/community/servicenow-otto-articles/mcp-server-console-faq/ta-p/3550125",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: custom connectors using remote mcp",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: servicenow connector by servicenow",
+      "url": "https://claude.com/marketplace/plugins/servicenow",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code oauth credentials and callback ports",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp client registration and callbacks",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: static oauth and mcp tool approvals",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk: mcp server editor and sign-in fields",
+      "url": "https://raw.githubusercontent.com/DuskBotAI/duskbot/main/src/locales/en.json",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "servicenow: my requests widget and search filters",
+      "url": "https://www.servicenow.com/docs/r/platform-user-interface/service-portal/my-request-widget-portal.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "servicenow: itsm product team licensing clarification",
+      "url": "https://www.servicenow.com/community/itsm-blog/servicenow-launches-out-of-the-box-mcp-servers-for-claude/bc-p/3599421",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "aws: servicenow mcp integration and assists consumption",
+      "url": "https://docs.aws.amazon.com/quick/latest/userguide/servicenow-integration.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "servicenow: server tools and endpoint configuration",
+      "url": "https://www.servicenow.com/docs/r/intelligent-experiences/create-mcp-server.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "servicenow: public oauth clients and pkce",
+      "url": "https://www.servicenow.com/docs/r/platform-security/authentication/authorization-workflow.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "servicenow: mcp server console licensing",
+      "url": "https://www.servicenow.com/docs/r/intelligent-experiences/mcp-platform-manager-landing.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "servicenow: how the itsm mcp server handles requests",
+      "url": "https://www.servicenow.com/docs/r/it-service-management/itsm-mcp-server-overview.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: outbound ip addresses for mcp connections",
+      "url": "https://platform.claude.com/docs/en/api/ip-addresses",
+      "checked": "2026-12-29"
+    }
+  ]
+}

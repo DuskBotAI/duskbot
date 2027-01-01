@@ -105,6 +105,11 @@ export function dodoCart(cart: Cart, products: Record<string, string>, config: B
   const [base, ...addons] = keys;
   return [{ productId: products[base.key], quantity: 1, addons: addons.map(({ key, quantity }) => ({ addonId: products[key], quantity })) }];
 }
+/** the product a cart is sold as with a paid trial: the same plan, price and add-ons with a charge today. null where there is none */
+export function trialProduct(cart: Cart, config: BillingConfig = BILLING_CONFIG): string | null {
+  const [base] = dodoCartKeys(cart, config);
+  return config.trialPaid && base && trialCovers(cart) ? config.products[`trial_${base.key}`] ?? null : null;
+}
 /** the plans a free trial may run on: a dedicated machine is paid from its first day */
 export function trialCovers(cart: Pick<Cart, "desktop">) { return cart.desktop.kind !== "none" && cart.desktop.kind !== "dedicated"; }
 /** when a change from `from` to `to` takes effect and how the provider bills it. A smaller plan waits for the next

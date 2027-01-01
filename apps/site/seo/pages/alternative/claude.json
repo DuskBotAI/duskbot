@@ -1,0 +1,458 @@
+{
+  "path": "/alternatives/claude",
+  "type": "alternative",
+  "title": "Claude alternatives by price, usage limits and privacy",
+  "nav": "claude alternatives",
+  "h1": "what should i use instead of claude?",
+  "description": "Find out which Claude limit you hit, compare nine alternatives for chat, pictures and code, and see how to take your chats and memory with you.",
+  "keyword": "claude alternatives",
+  "keywords": [
+    "claude alternative",
+    "claude ai alternatives",
+    "claude ai alternative",
+    "best claude alternatives",
+    "alternatives to claude"
+  ],
+  "tags": [
+    "claude",
+    "alternatives",
+    "usage limits",
+    "claude code",
+    "privacy"
+  ],
+  "related": [
+    "/alternatives/chatgpt",
+    "/guides/best-private-ai",
+    "/guides/ai-assistant-for-linux",
+    "/guides/apps-that-use-your-ai-subscription",
+    "/alternatives/claude-cowork"
+  ],
+  "competitor": {
+    "key": "claude",
+    "name": "Claude",
+    "url": "https://claude.com"
+  },
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-clock",
+      "s-palette"
+    ],
+    "bubble": "how long until reset?"
+  },
+  "og_line": "when to switch and when to wait.",
+  "shot": {
+    "id": "models",
+    "at": "which claude limit did i hit?",
+    "caption": "in dusk bot, you pick the ai for each bot."
+  },
+  "answer": "it depends on why you're leaving. if you keep hitting the limit, chatgpt has no fixed cap on text chat at $0, and it makes pictures. gemini has a cheap paid step, $4.99 a month in the us. mistral's vibe hosts in the eu by default. jan works offline for $0. for coding, try codex or opencode. if you like claude but run out mid-chat, dusk bot, which we make, lets you switch models and carry on.",
+  "verdict": {
+    "them_title": "claude",
+    "them": [
+      "your session resets soon and you still have room this week.[^9]",
+      "you need gmail search or text from google docs. claude does both at $0.[^10]",
+      "you schedule cloud tasks in cowork on a paid plan. they run with your computer off. local files and browser tasks need claude desktop open and connected.[^11]"
+    ],
+    "dusk_title": "an alternative",
+    "dusk": [
+      "you want a friday morning reminder at $0. pick chatgpt.[^8][^28]",
+      "you need a cover illustration. ask chatgpt.[^1][^12]",
+      "you want to chat offline. download a model in jan.[^5]"
+    ]
+  },
+  "compare": {
+    "h": "which claude alternative is best for me?",
+    "intro": "we compared the makers' prices and limits on 28 december 2026. these are picks on paper: we compared what the makers state and did not run them side by side. we make dusk bot.",
+    "cols": [
+      "why switch?",
+      "monthly price",
+      "what to watch for"
+    ],
+    "rows": [
+      {
+        "label": "ChatGPT",
+        "cells": [
+          "gpt-6 text chat without a fixed message cap",
+          "$0, go $8 or plus $20",
+          "abuse limits apply. the $0 plan caps images, uploads and context"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "Google Gemini",
+        "cells": [
+          "gemini agent connects to gmail, calendar and drive where available",
+          "$0 or $4.99 for google ai plus in the us",
+          "google keeps human-reviewed chats up to three years even if you clear history"
+        ],
+        "src": [
+          3,
+          13,
+          14
+        ]
+      },
+      {
+        "label": "Mistral Vibe",
+        "cells": [
+          "eu hosting by default. some features temporarily send data outside the eu",
+          "$0 limits messages, searches and coding sessions. pro costs $14.99 before tax",
+          "training is on by default. ratings with comments bypass your opt-out"
+        ],
+        "src": [
+          4,
+          15,
+          16
+        ]
+      },
+      {
+        "label": "Codex",
+        "cells": [
+          "quick coding jobs",
+          "included in chatgpt's $0 plan",
+          "limited use on desktop, still rolling out"
+        ],
+        "src": [
+          2,
+          1
+        ]
+      },
+      {
+        "label": "OpenCode",
+        "cells": [
+          "choose your coding model in an mit-licensed app",
+          "$0 for a changing selection of models",
+          "by default it can edit files outside your project without asking"
+        ],
+        "src": [
+          17,
+          18,
+          19,
+          20
+        ]
+      },
+      {
+        "label": "Kimi",
+        "cells": [
+          "desktop file tasks and browser automation with kimi's extension",
+          "international plus costs $19",
+          "membership features share monthly credits. unused credits expire"
+        ],
+        "src": [
+          21,
+          38
+        ]
+      },
+      {
+        "label": "DeepSeek",
+        "cells": [
+          "chat on ios 15. claude needs ios 18 or later",
+          "$0 for the app",
+          "deepseek stores personal data in china"
+        ],
+        "src": [
+          23,
+          24,
+          37
+        ]
+      },
+      {
+        "label": "Jan",
+        "cells": [
+          "chat offline with a model you download",
+          "$0 under the apache 2.0 licence",
+          "macs need apple silicon and macos 13.6+. no memory across chats yet"
+        ],
+        "src": [
+          5,
+          25,
+          26,
+          41
+        ]
+      },
+      {
+        "label": "dusk bot",
+        "cells": [
+          "switch models mid-chat when you hit claude's limit",
+          "$0 for personal desktop use. work licence $12",
+          "no model of its own. your provider's limits still apply"
+        ],
+        "src": [
+          6,
+          7,
+          27
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which claude limit did i hit?",
+      "md": "open settings > usage for your reset times.[^9]\n\n- **current session** resets five hours after your first message. start at 9 am and it resets at 2 pm. verified ultra accounts skip this limit.[^9]\n- **weekly usage** resets at a fixed time each week. once you hit that cap, the session reset won't help.[^9]\n\nchat too long? start a new one. that won't reset your usage.[^9]\n\nclaude code and claude chat share an allowance.[^9] if you have codex on chatgpt's $0 plan, move quick jobs to the desktop app to save claude for writing.[^2]\n\n**started your draft in dusk bot?** switch models and keep your chat, files and memory.[^6] claude's cap stays. your provider sets the [sign-in rules](/guides/apps-that-use-your-ai-subscription) and bills you separately for paid ai usage.[^27]"
+    },
+    {
+      "h": "is chatgpt better than claude for what i do?",
+      "md": "running out of messages at $0? pick chatgpt. gpt-6 text chat has no fixed message cap. abuse limits still apply. it also limits how much text it can process at once.[^1] claude's $0 plan has five-hour and weekly caps.[^8]\n\ndetails chatgpt pulls from gmail can stay in your history. they may be used for training if you leave that setting on.[^43]\n\nchatgpt's $0 plan allows three active [scheduled tasks](/guides/chatgpt-scheduled-tasks), each at most once daily. friday morning works. choosing 9 am takes an eligible paid plan.[^28] claude can't schedule tasks at $0.[^8]\n\nfor a reminder when payroll emails you, connect gmail and create the task in **work**. eligible plus and pro accounts can do this. go can't.[^28]"
+    },
+    {
+      "h": "how much does a paid upgrade cost?",
+      "md": "google ai plus costs $4.99 a month in the us.[^3] gemini still has five-hour and weekly limits.[^29]\n\ngemini agent is rolling out at $0 in the us, canada, australia and south korea. you need a personal account and must be 18 or older.[^13]\n\nchatgpt plus and claude pro both cost $20 monthly. claude pro costs $200 if you pay for a year upfront.[^1][^8]"
+    },
+    {
+      "h": "when should i switch for images or screen control?",
+      "md": "for a watercolour of your wedding venue, pick chatgpt.[^1] claude can draw the seating chart in chat. charts and diagrams are in beta on web and desktop.[^12] gemini can edit an existing photo.[^3]\n\nyou must be 18 or older to edit photos in gemini, and availability depends on your app's supported countries and languages.[^44]\n\n**on linux**, neither the claude desktop beta nor the chatgpt desktop preview offers screen control.[^30][^31] dusk bot offers it in beta on ubuntu 24.04 with xorg.[^7][^32] see [ai assistants for linux](/guides/ai-assistant-for-linux).\n\na new dusk bot starts on full access. it can change files or click send on your screen without asking.[^32]"
+    },
+    {
+      "h": "how do i move my chats and memory out of claude?",
+      "md": "export before closing your account. use claude on web or desktop. keep your original uploads separately.[^33]\n\n1. **chats.** choose **settings > privacy > export data**. stay signed in to that account. the emailed link expires in 24 hours and may work only once. if you get `manifest.json`, open its links one at a time. let each download finish.[^33]\n2. **memory.** in **settings > your claude**, click **export** beside **export memory**. it only appears with memory on and exports allowed.[^34]\n3. **artifacts.** links stop working when you close the account. download each artifact if possible. saved data may be missing.[^33]\n\n**moving to gemini?** you need personal accounts and must be 18 or older. imports exclude the eea, switzerland and the uk.[^35] gemini saves imports in your history. your history settings control whether google can train models on them.[^14][^35]\n\nat gemini.google.com, open **settings > import memory to gemini**.[^35]\n\n- **memory.** paste gemini's prompt into claude. paste the reply into gemini's import field and click **add memory**.[^35]\n- **chats.** click **add** under **import chats**. upload each conversation zip, including any separate one for newer chats. the limit is five a day, 5 gb each.[^33][^35]"
+    }
+  ],
+  "method": "we used monthly prices, including kimi's international rates in dollars. its china plans use yuan.[^38][^22]",
+  "faq": [
+    {
+      "q": "does mistral keep my chats in europe?",
+      "a": "by default, yes. some vibe features temporarily send data outside the eu.[^4] mistral trains on personal chats unless you opt out. even then, rating a reply with a comment lets mistral use that exchange to improve its models.[^16] for [offline chat](/guides/best-private-ai), download a model in jan.[^5]"
+    },
+    {
+      "q": "what can i use instead of claude code without a subscription?",
+      "a": "try codex for quick jobs. limited desktop access is rolling out on chatgpt's $0 plan.[^1][^2] for more choice, type `/models` in opencode. the $0 selection changes.[^18][^19]"
+    },
+    {
+      "q": "can kimi replace claude cowork on a mac?",
+      "a": "yes for files and browser tasks on apple silicon. intel macs get chat only.[^21][^36] keep your mac awake and kimi work open for local schedules. it skips missed runs.[^39]\n\nkimi work and k3 chats share monthly credits.[^40]\n\nkimi may store prompts and submitted files abroad and use them for training, and you can request a training opt-out.[^42]\n\nin fully automatic mode, kimi can overwrite or delete files and change system settings without asking.[^39] optional pay-as-you-go top-ups start at $10 and cover usage beyond your plan, with no monthly spending cap by default.[^45]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2,
+  "connectors": [],
+  "sources": [
+    {
+      "label": "chatgpt prices and limits",
+      "url": "https://chatgpt.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "codex access by plan",
+      "url": "https://developers.openai.com/codex/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google ai plans and image editing",
+      "url": "https://gemini.google/subscriptions/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "where mistral hosts data",
+      "url": "https://help.mistral.ai/en/articles/347629-where-do-you-store-my-data-or-my-organization-s-data",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jan local models",
+      "url": "https://raw.githubusercontent.com/janhq/jan/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot model switching",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "dusk bot platforms and ai choices",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "claude pricing and limits",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude usage and chat length",
+      "url": "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude google workspace connectors",
+      "url": "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "cowork schedules and desktop access",
+      "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude images and charts",
+      "url": "https://support.claude.com/en/articles/9002504-can-claude-produce-images",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "gemini agent availability",
+      "url": "https://gemini.google/overview/agent/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "gemini privacy and retention",
+      "url": "https://support.google.com/gemini/answer/13594961?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mistral vibe plans and prices",
+      "url": "https://mistral.ai/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mistral training and feedback",
+      "url": "https://help.mistral.ai/en/articles/347617-do-you-use-my-user-data-to-train-your-artificial-intelligence-models",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode's mit licence",
+      "url": "https://raw.githubusercontent.com/anomalyco/opencode/dev/LICENSE",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode model selection",
+      "url": "https://opencode.ai/docs/models/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode console models and prices",
+      "url": "https://opencode.ai/docs/zen/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "opencode file permissions",
+      "url": "https://opencode.ai/docs/permissions/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kimi work on desktop",
+      "url": "https://www.kimi.com/en/products/kimi-work",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kimi china pricing",
+      "url": "https://www.kimi.com/en/help/membership/membership-pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek for iphone",
+      "url": "https://apps.apple.com/us/app/deepseek-ai-assistant/id6737597349",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "deepseek privacy policy",
+      "url": "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jan's apache 2.0 licence",
+      "url": "https://raw.githubusercontent.com/janhq/jan/main/LICENSE",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jan on pricing and memory across chats",
+      "url": "https://jan.ai/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot personal use and ai billing",
+      "url": "/docs/account-and-billing"
+    },
+    {
+      "label": "chatgpt schedules and triggers",
+      "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google on gemini usage limits",
+      "url": "https://support.google.com/gemini/answer/16275805?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude desktop linux beta",
+      "url": "https://code.claude.com/docs/en/desktop-linux",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chatgpt desktop linux preview",
+      "url": "https://learn.chatgpt.com/codex/linux/linux-app",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot screen control on ubuntu",
+      "url": "/docs/computer"
+    },
+    {
+      "label": "claude data exports",
+      "url": "https://support.claude.com/en/articles/9450526-export-your-claude-data",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude memory exports",
+      "url": "https://support.claude.com/en/articles/12123587-import-and-export-your-memory-from-claude",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "gemini chat and memory imports",
+      "url": "https://support.google.com/gemini/answer/16868299?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kimi work on mac",
+      "url": "https://www.kimi.com/en/products/download",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude for iphone",
+      "url": "https://apps.apple.com/us/app/claude-by-anthropic/id6473753684",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kimi international plans and credits",
+      "url": "https://www.kimi.ai/help/membership/membership-pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kimi work desktop schedules",
+      "url": "https://www.kimi.ai/help/kimi-work/kimi-work-faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kimi credit rules for work and chat",
+      "url": "https://www.kimi.ai/help/membership/update-rules",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "jan requirements for mac",
+      "url": "https://jan.ai/docs/desktop/mac",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kimi work: data and privacy",
+      "url": "https://platform.kimi.ai/docs/agreement/userprivacy",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "chatgpt: data and privacy",
+      "url": "https://help.openai.com/en/articles/10408842-google-app-data-controls-faq",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "google gemini: who can use it",
+      "url": "https://support.google.com/gemini/answer/14286560?hl=en",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "kimi work: charges and limits",
+      "url": "https://www.kimi.ai/help/membership/membership-extra-usage",
+      "checked": "2026-12-28"
+    }
+  ]
+}

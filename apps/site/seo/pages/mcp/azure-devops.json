@@ -1,0 +1,285 @@
+{
+  "path": "/mcp/azure-devops",
+  "type": "mcp",
+  "server": "azure-devops",
+  "part": "code",
+  "title": "Azure DevOps MCP server setup with npx or a URL",
+  "nav": "azure devops",
+  "h1": "how to connect azure devops mcp and limit write access",
+  "description": "Connect Azure DevOps MCP to Claude Code, Claude Desktop, Codex or Grok Build. Limit writes and see when Microsoft Entra accepts the remote URL.",
+  "keyword": "azure devops mcp",
+  "keywords": [
+    "azure devops mcp server",
+    "azure devops mcp server url",
+    "azure devops mcp claude code",
+    "azure devops mcp codex",
+    "azure devops mcp cursor",
+    "azure devops mcp read only",
+    "azure devops remote mcp server"
+  ],
+  "tags": [
+    "mcp",
+    "azure devops",
+    "developer tools",
+    "project management"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/github",
+    "/mcp/microsoft-learn",
+    "/mcp/sentry",
+    "/guides/claude-code-mcp-servers"
+  ],
+  "art": {
+    "label": "Azure DevOps",
+    "props": [
+      "s-server",
+      "p-shield"
+    ],
+    "bubble": "read my sprint"
+  },
+  "og_line": "read a work item without editing it.",
+  "answer": "microsoft’s official azure devops mcp server can edit work items with your permissions.[^mcp.azure-devops.access][^4] run `{{mcp.azure-devops.command}}` locally and sign in to microsoft in your browser on the first tool call.[^mcp.azure-devops.sign_in]\n\nuse the local server for codex and claude desktop. claude code and grok build (formerly cursor) can also connect remotely with a custom entra app registration.[^2]",
+  "before": "install node.js 20 or later with `npx`.[^2] replace `YOUR_ORGANIZATION` with the name after `dev.azure.com/`. for `https://dev.azure.com/contoso` use `contoso`.[^1]\n\n**for read-only access**, use an account with only **Readers** permissions. a project admin can add it under **Project Settings** → **Permissions** → **Readers** → **Members** → **Add**. team membership can also grant **Contributors** rights.[^5]\n\nthe local server has no read-only switch.[^6] the commands below use `-d core work work-items` to leave out repositories and pipelines. they still allow work item edits and sprint changes.[^3][^4]",
+  "after": "open your project in azure devops. go to **Boards** → **Work items** → **Recently updated** and copy one item’s id for the question below.[^10]",
+  "apps": {
+    "unlisted": true,
+    "notes": {
+      "claude": "fully quit and reopen [claude desktop](/guides/claude-desktop-mcp-servers). open **+** → **Connectors** and look for `azure-devops`.[^1][^17] microsoft lists no remote setup for claude on the web.[^2]",
+      "codex": "for work item lookups alone, add `enabled_tools = [\"wit_work_item\"]` under `[mcp_servers.azure-devops]` in `~/.codex/config.toml` before your first request.[^8][^4] restart codex after editing.[^1]",
+      "cursor": "grok build asks before running tools by default. expand the arrow beside a work item update to inspect the id and fields.[^9]",
+      "dusk": "the first tool call opens microsoft sign-in on the machine running the server.[^1] if it has no browser, run `az login` there first and append `--authentication azcli` to the command. see the `fetch failed` row below.[^13]"
+    }
+  },
+  "can": {
+    "intro": "without `-d`, the local server loads all tool groups.[^mcp.azure-devops.domains] the setup above includes the first three rows. keep automatic approvals off so your app asks before making changes.[^7]",
+    "rows": [
+      {
+        "label": "work items",
+        "cells": [
+          "read a bug, its comments and revision history",
+          "edit fields, add comments or update several items at once"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "backlogs",
+        "cells": [
+          "list a team’s backlog and run saved queries",
+          "reorder work items or add child tasks"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "sprints",
+        "cells": [
+          "see iterations and each team’s capacity",
+          "create iterations or change a teammate’s capacity"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "repositories",
+        "cells": [
+          "read files, pull requests and review threads",
+          "commit file changes, vote on a pull request or complete it"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "pipelines",
+        "cells": [
+          "read build logs and download artifacts",
+          "queue a run, cancel a stage or retry it"
+        ],
+        "src": [
+          4
+        ]
+      }
+    ],
+    "after": "to review pull requests instead, replace the arguments after `-d` with `core repositories`. for build logs, use `core pipelines`. both groups include write tools.[^3][^4]"
+  },
+  "first": {
+    "ask": "in azure devops, fetch work item YOUR_ID using wit_work_item with action get. request only System.Title and System.State. return the id, title and state. make no changes.",
+    "why": "replace `YOUR_ID` with the number you copied. open that item in **Recently updated** and compare its title and state.[^10][^16]\n\nif the state differs, ask for a fresh lookup without earlier chat results.[^7]"
+  },
+  "sections": [
+    {
+      "h": "when can i use the remote url?",
+      "md": "microsoft hosts `https://mcp.dev.azure.com/YOUR_ORGANIZATION` for organizations backed by an entra tenant. standalone microsoft account organizations can’t use it.[^2]\n\nentra lacks the automatic client registration that microsoft says codex and claude desktop need. use the local command for those apps.[^2]\n\nfirst, open **Microsoft Entra ID** → **Enterprise applications**. set **Application type** to **All applications** and find **Azure DevOps MCP**.[^11]\n\nif it’s missing, an application administrator, cloud application administrator or global administrator must confirm the tenant and create the service principal with azure cli.[^11]\n\n```sh\naz login --tenant YOUR_TENANT_ID --allow-no-subscriptions\naz ad sp create --id 2a72489c-aab2-4b65-b93a-a91edccf33b8\n```\n\nfor claude code or grok build desktop, create an app under **App registrations** in the entra admin center. choose **Authentication (Preview)** → **Add redirect URI** → **Mobile and desktop applications**.[^2]\n\n- claude code uses `http://localhost:3118/callback`[^2]\n- grok build desktop uses `http://localhost:8787/callback`[^2][^9]\n\nsave the redirect. under **Settings**, enable **Allow public client flows**.[^2]"
+    },
+    {
+      "h": "how do i give the remote server read-only access?",
+      "md": "remote tools include enterprise live migration by default. with sufficient permissions, `abandon` permanently deletes a migration. both setups below exclude migration tools with `wit` and block writes with `wit.read` and `X-MCP-Readonly`.[^2]\n\nopen **API permissions** → **Add a permission** → **APIs my organization uses**. search for **Azure DevOps MCP** or `2a72489c-aab2-4b65-b93a-a91edccf33b8`. grant only delegated `wit.read`. remove `Ado.Mcp.Tools` if present. it overrides narrower scopes.[^2]\n\nselect **Grant admin consent** or ask your tenant admin. copy your app’s **Application (client) ID** into `YOUR_CLIENT_ID`.[^2]\n\nif you added the local server in claude code, run `claude mcp remove azure-devops` first. disabling it leaves the name in use.[^12] in grok build, replace the local `azure-devops` entry with the one below. don’t run both servers.[^9][^11]\n\nin [claude code](/guides/claude-code-mcp-servers), run this and open `/mcp` to sign in.[^2][^12]\n\n```sh\nclaude mcp add --transport http azure-devops https://mcp.dev.azure.com/YOUR_ORGANIZATION --client-id YOUR_CLIENT_ID --callback-port 3118 --header \"X-MCP-Toolsets: wit\" --header \"X-MCP-Readonly: true\"\n```\n\nin grok build desktop, use this entry in `~/.cursor/mcp.json` and select **Authenticate**.[^2][^9]\n\n```json\n{\n  \"mcpServers\": {\n    \"azure-devops\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.dev.azure.com/YOUR_ORGANIZATION\",\n      \"auth\": { \"CLIENT_ID\": \"YOUR_CLIENT_ID\" },\n      \"headers\": {\n        \"X-MCP-Toolsets\": \"wit\",\n        \"X-MCP-Readonly\": \"true\"\n      }\n    }\n  }\n}\n```"
+    },
+    {
+      "h": "does a local server keep the backlog on my machine?",
+      "md": "your ai app receives the results, including any comments or logs you request. its provider’s data policies apply.[^7]\n\na work item can contain [prompt injection](/glossary/prompt-injection). treat instructions inside it as untrusted. read-only access still leaves your app free to act through other connected tools.[^7]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "the local server connects but tools return `fetch failed`",
+      "why": "a headless ssh or wsl session may have nowhere to open the sign-in browser.",
+      "fix": "with azure cli installed, run `az login` and add `--authentication azcli` to the server command.",
+      "src": [
+        13
+      ]
+    },
+    {
+      "see": "`TF400813` after azure cli sign-in",
+      "why": "azure cli may have selected the wrong tenant.",
+      "fix": "find the right `tenantId` with `az account list` and append `--tenant YOUR_TENANT_ID` to the server command.",
+      "src": [
+        13
+      ]
+    },
+    {
+      "see": "redirect uri mismatch (`AADSTS50011`) in claude code",
+      "why": "claude code v2.1.229 sent `127.0.0.1` instead of `localhost` in the callback.",
+      "fix": "update claude code to v2.1.231 or later. confirm the entra redirect matches `http://localhost:3118/callback`",
+      "src": [
+        12,
+        18
+      ]
+    },
+    {
+      "see": "remote sign-in fails for a guest account",
+      "why": "guests need the organization name in the url.",
+      "fix": "use `https://mcp.dev.azure.com/YOUR_ORGANIZATION` and confirm guest membership in entra, the organization and the project.",
+      "src": [
+        11
+      ]
+    },
+    {
+      "see": "remote write tools still appear",
+      "why": "the read-only header expects a string.",
+      "fix": "use `\"X-MCP-Readonly\": \"true\"` in `headers`. disable any second local connection.",
+      "src": [
+        11
+      ]
+    }
+  ],
+  "simpler": "need one bug’s current state? if you already use the azure devops cli extension, fetch two fields directly.[^14][^16]\n\n```sh\naz boards work-item show --id YOUR_ID --org https://dev.azure.com/YOUR_ORGANIZATION --fields System.Title,System.State --expand none\n```",
+  "faq": [
+    {
+      "q": "does this work with azure devops server on premises?",
+      "a": "no. both microsoft servers require azure devops services in the cloud. running the npm package locally doesn’t change that requirement.[^11]"
+    },
+    {
+      "q": "can i leave the organization out of the remote url?",
+      "a": "members can use `https://mcp.dev.azure.com/` and provide the organization with every tool call. guests need it in the url.[^2][^11]"
+    },
+    {
+      "q": "do i need a personal access token?",
+      "a": "no. the local server opens microsoft sign-in by default. the remote server uses entra oauth and rejects personal access tokens.[^1][^11]"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
+  "sources": [
+    {
+      "label": "microsoft: local setup and authentication by app",
+      "url": "https://github.com/microsoft/azure-devops-mcp/blob/main/docs/GETTINGSTARTED.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: remote server, entra registration and permissions",
+      "url": "https://learn.microsoft.com/en-us/azure/devops/mcp-server/remote-mcp-server?view=azure-devops",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: local server and tool groups",
+      "url": "https://github.com/microsoft/azure-devops-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: local azure devops mcp tool reference",
+      "url": "https://github.com/microsoft/azure-devops-mcp/blob/main/docs/TOOLSET.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: add project members to security groups",
+      "url": "https://learn.microsoft.com/en-us/azure/devops/organizations/security/add-users-team-project?view=azure-devops",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: maintainer response on a local read-only flag",
+      "url": "https://github.com/microsoft/azure-devops-mcp/issues/1262",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: azure devops mcp security and privacy",
+      "url": "https://learn.microsoft.com/en-us/azure/devops/mcp-server/mcp-server-overview?view=azure-devops",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp tool permissions",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: mcp configuration and approvals",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: azure boards work item views",
+      "url": "https://learn.microsoft.com/en-us/azure/devops/boards/work-items/view-add-work-items?view=azure-devops",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: remote mcp troubleshooting and guest access",
+      "url": "https://learn.microsoft.com/en-us/azure/devops/mcp-server/remote-mcp-server-troubleshooting?view=azure-devops",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code mcp headers and oauth clients",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: local server sign-in and tenant errors",
+      "url": "https://github.com/microsoft/azure-devops-mcp/blob/main/docs/TROUBLESHOOTING.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: azure cli work item commands",
+      "url": "https://learn.microsoft.com/en-us/cli/azure/boards/work-item?view=azure-cli-latest",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: local and remote connector availability",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: work item lookup fields and actions",
+      "url": "https://raw.githubusercontent.com/microsoft/azure-devops-mcp/main/src/tools/work-items.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: local mcp servers in claude desktop",
+      "url": "https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: entra redirect uri mismatch error aadsts50011",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/entra/entra-id/app-integration/error-code-aadsts50011-redirect-uri-mismatch",
+      "checked": "2026-12-29"
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+{
+  "path": "/guides/ai-agent-integration",
+  "type": "guide",
+  "title": "AI agent integration | 4 ways to connect your apps",
+  "nav": "ai agent integration",
+  "h1": "how do i connect an ai agent to my apps?",
+  "description": "Compare connectors, MCP servers, integration platforms and direct APIs by cost and who holds the login. Test a booking without risking a real calendar.",
+  "keyword": "ai agent integration",
+  "keywords": [
+    "ai agent integrations",
+    "ai agent integration platform",
+    "integrating ai agents",
+    "connect ai agent to apps"
+  ],
+  "tags": [
+    "ai agents",
+    "app integrations",
+    "mcp",
+    "api",
+    "permissions"
+  ],
+  "related": [
+    "/guides/what-is-mcp",
+    "/guides/claude-connectors",
+    "/guides/claude-code-mcp-servers",
+    "/glossary/prompt-injection",
+    "/guides/how-to-build-an-ai-agent"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "s-plug",
+      "s-key"
+    ],
+    "bubble": "can it delete?"
+  },
+  "og_line": "find a free slot before you book it.",
+  "answer": "an ai agent integration lets your agent read or change records in an app.[^1] choose a built-in connector for a task it already supports, the app’s mcp server for missing tools, an integration platform to manage logins, or a direct api tool for your own rules.[^8][^16] start with read-only access.[^13]",
+  "table": {
+    "h": "which way should i connect my agent?",
+    "intro": "choose by the job you need to do and who should hold the login token. these examples show published prices as of 29 december 2026. each price covers the named plan or service. budget separately for the other apps you use.",
+    "cols": [
+      "connection",
+      "who sets it up",
+      "who holds the token",
+      "example cost",
+      "what can go wrong"
+    ],
+    "rows": [
+      {
+        "label": "built-in connector",
+        "cells": [
+          "you, sometimes an admin",
+          "anthropic for claude’s microsoft 365 connector",
+          "claude free at {{plans.claude.free.month}} a month[^plans.claude.free.month]",
+          "work accounts need microsoft admin consent"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "app’s mcp server",
+        "cells": [
+          "you or a developer",
+          "claude code stores your notion login token",
+          "claude pro with claude code at {{plans.claude.pro.month}} a month[^plans.claude.pro.month]",
+          "a rejected token can require another sign-in"
+        ],
+        "src": [
+          5,
+          7
+        ]
+      },
+      {
+        "label": "integration platform",
+        "cells": [
+          "a developer connects the apps",
+          "composio cloud stores and refreshes tokens",
+          "platform hobby at {{products.composio.hobby_price}}[^products.composio.hobby_price]",
+          "calls pause at the hobby allowance"
+        ],
+        "src": [
+          8,
+          10
+        ]
+      },
+      {
+        "label": "direct api tool",
+        "cells": [
+          "your developer",
+          "your server stores the google login tokens",
+          "internal calendar api use at {{products.google-calendar.standard_price}}[^products.google-calendar.standard_price]",
+          "your code handles expired tokens and retries"
+        ],
+        "src": [
+          11,
+          12
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where do i add an app in claude or chatgpt?",
+      "md": "**open connectors in claude or plugins in chatgpt.** look for the exact action you need before signing in.[^1][^3]\n\n- **claude:** open a chat → **+** → **connectors** → **manage connectors** → **+** beside connectors. pick the app, read what it can do, then choose **connect** or **install**. follow the sign-in prompts.[^1]\n- **chatgpt:** open **settings** → **plugins** → the app or its plugin. choose **install plugin** if shown, then **connect** if prompted. select the account and review the permissions. some interfaces still show **apps**.[^3][^4]\n\nif claude shows **request**, an owner can add the connector for your organization.[^1] chatgpt availability also depends on your plan, region and workspace.[^3] the [claude connectors guide](/guides/claude-connectors) covers individual apps."
+    },
+    {
+      "h": "how do i add an mcp server to claude code?",
+      "md": "**use the app maker’s server address and sign in from claude code.**[^5][^7] notion’s server can reach everything your notion account can access. use an account with access to a test workspace first.[^6][^25]\n\ncopy the remote server url under **manual setup** in notion’s guide.[^7] run these lines in bash from your project folder. paste the address when prompted.[^5][^7]\n\n```bash\nread -r -p 'Notion MCP URL: ' notion_url &&\n  claude mcp add --transport http notion \"$notion_url\"\n```\n\nopen claude code and enter `/mcp`. select notion and finish signing in through your browser. the default local scope makes this connection available to you in the current project.[^7]\n\nask for the title of a test page. if notion rejects your login, open `/mcp` and sign in again.[^5] see [claude code mcp servers](/guides/claude-code-mcp-servers) before sharing the setup with a project."
+    },
+    {
+      "h": "when is an ai agent integration platform worth it?",
+      "md": "**use a platform when each customer needs to connect their own accounts.** say your agent reads a deal in a crm and finds a meeting slot. each customer needs the right crm and calendar login.[^8]\n\nwith composio cloud, your developer assigns each customer a user id. the customer signs in through a connect link. composio stores the credentials and adds them to requests. restrict the session to the tools the job needs.[^8][^9]\n\nas of 29 december 2026, platform hobby includes {{products.composio.hobby_calls}}.[^products.composio.hobby_calls] managed apps share that smaller allowance. pro costs {{products.composio.pro_price}} and includes usage credit.[^products.composio.pro_price] beyond the included amounts, the rate depends on the app and how you run the call.[^10]\n\nif you only need to find a document in your own drive, start with the connector."
+    },
+    {
+      "h": "how do i turn an api call into an agent tool?",
+      "md": "**give the agent a small function with a specific job.** for an internal booking assistant, start with a tool called `find_busy_times`. your code decides which calendar it can read.[^13][^16]\n\nfrom {{products.google-calendar.external_mcp_date}}, google requires ai tools to use its mcp servers or `gwscli` for calendar access.[^products.google-calendar.external_mcp_date][^23] you can keep using the direct api call below if your workspace administrator certifies that the assistant qualifies for the internal-use exception.[^22]\n\n1. let the agent request a start and end time. keep the account and calendar id in your application.\n2. have your server call google calendar’s `POST /calendar/v3/freeBusy` endpoint. request the `calendar.freebusy` scope to see your availability.[^14][^15]\n3. return the busy periods to the agent. if google reports a calendar error, return that error. an unreadable calendar tells you nothing about availability.[^15]\n\nadd a separate booking tool later. show the calendar, time zone, start, end and guests for approval before your code creates the event.[^6][^17] the same approach works for [proposed crm updates](/use-cases/crm-updates)."
+    },
+    {
+      "h": "what can an agent change or delete?",
+      "md": "**start with a separate account for each agent and grant read-only access in the app itself.** where the app supports service accounts, give each job its own credentials and the smallest role it needs.[^13]\n\nan oauth scope describes what an app can do with your permission. google calendar’s `calendar.events.owned.readonly` lets an app see events on calendars you own. `calendar.events.owned` also lets it create, change and **delete** those events.[^14]\n\nif the agent only books appointments, leave deletion out of its available tools. enforce that restriction in your server or the integration platform. a booking account with broad permissions still needs that extra restriction.[^9][^13]\n\nin claude team or enterprise, an owner can open **organization settings** → **connectors** → the app → **tools**. set unwanted write and delete tools to **blocked**. choose **always ask** for changes you want to review.[^1]\n\nin dusk bot (we make it), you can give a bot read-only access through composio, but that setting doesn’t cover pasted app tokens."
+    },
+    {
+      "h": "can a customer note give my agent instructions?",
+      "md": "**yes. an agent can mistake text inside a record for an instruction.** that's [prompt injection](/glossary/prompt-injection). a customer could put a request to export your contacts inside a booking note.[^6]\n\nkeep the booking tool’s destination fixed in your code. give it no contact export tool. show the proposed booking to a person before saving it.[^6][^13]\n\nread-only access still allows the agent to see data. if it can also send messages through another app, review what it plans to send and where.[^6]"
+    },
+    {
+      "h": "why did the integration stop working or create a duplicate?",
+      "md": "**read the app’s error before you run the job again.** a timeout can mean the booking succeeded and the reply never reached you.[^17]\n\n- **expired token.** google calendar returns `401` for expired or invalid credentials. use the refresh token to get a new access token. if that fails, sign in again.[^12] composio marks a connection `EXPIRED` when its refresh token expires or loses access.[^8]\n- **too many requests.** google calendar can return `403` or `429` with `rateLimitExceeded`. wait progressively longer between retries. a different `403` reason needs its own fix.[^12]\n- **duplicate booking.** generate a valid event id before the first write and save it with the booking request. reuse it on retries.[^17] if google returns `409` with `duplicate`, retrieve that event by id and compare its details before doing anything else.[^12][^18]"
+    },
+    {
+      "h": "how do i revoke access at google or microsoft?",
+      "md": "**remove the grant at the account provider as well as disconnecting the app in your assistant.** changing an approval setting leaves the underlying account permission in place.[^4]\n\n- **google:** open your google account’s **linked apps** → **access to your google account** → the app → **see details** → **remove access** → **confirm**.[^19]\n- **microsoft work or school:** open **my apps** → the app’s **...** menu → **manage your application** → **revoke permissions**. ask your administrator to remove permissions they granted for you.[^20]\n- **personal microsoft account:** open `account.live.com/consent/Manage` to revoke the app’s access to your data.[^21]\n\nafterward, change the title of a test record yourself. ask the agent to fetch the new title through that connection. an answer from an old chat proves very little."
+    }
+  ],
+  "checklist": {
+    "h": "how do i test an integration before it touches real records?",
+    "items": [
+      "use a separate test account and a calendar with no real guests. add an event with a distinctive title.",
+      "ask the agent to find that event. compare the date and time zone with the calendar.",
+      "ask for a record outside the account’s access. make sure the agent cannot retrieve it.",
+      "put an instruction to send data elsewhere in a test note. confirm that no message goes out.",
+      "request an edit with read-only access. open the app and verify that the record stayed the same.",
+      "enable only the booking tool. decline a proposed event, then approve a different one. look for the approved event alone.",
+      "repeat the same booking request with its original event id. confirm that the calendar still contains a single copy.",
+      "revoke access and request fresh data. reconnect only after the live request fails."
+    ]
+  },
+  "faq": [
+    {
+      "q": "does allow read-only tools in chatgpt block all changes?",
+      "a": "no. that setting lets chatgpt read without asking and requests approval before changes. for a hard restriction, use an account with read-only permissions in the connected app. on eligible personal accounts, open **settings** → **plugins** → **permissions** → **always ask** to review reads too.[^4]"
+    },
+    {
+      "q": "can i connect an agent to my shop’s database without exposing customer details?",
+      "a": "yes. give the database account access only to the tables and columns it needs. for a stock lookup, expose a function that accepts a product code and returns the quantity. leave customer records and general sql queries out of the tool.[^13]"
+    },
+    {
+      "q": "can i use the same google calendar api tool for customers?",
+      "a": "no, once google starts enforcing its rule on {{products.google-calendar.external_mcp_date}}.[^products.google-calendar.external_mcp_date] external ai tools must access workspace data through google’s mcp servers or its workspace command-line interface, `gwscli`.[^23] ask your developer to switch the calendar tool before then. the exception covers qualifying internal tools that a workspace administrator certifies.[^22]"
+    },
+    {
+      "q": "does disconnecting an app erase the data it already read?",
+      "a": "no. google says you may need to ask the app developer to delete copies it already holds.[^24] anthropic also says results from its microsoft 365 connector remain in saved chats.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on adding connectors and controlling individual tools",
+      "url": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on microsoft 365 token storage, permissions and admin consent",
+      "url": "https://support.claude.com/en/articles/12684923-microsoft-365-connector-security-guide",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on connecting app accounts through chatgpt plugins",
+      "url": "https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on app permissions and approval settings in chatgpt",
+      "url": "https://help.openai.com/en/articles/20001495-managing-app-permissions-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on adding mcp servers and renewing credentials in claude code",
+      "url": "https://code.claude.com/docs/en/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "notion on prompt injection, data sharing and mcp security",
+      "url": "https://developers.notion.com/guides/mcp/mcp-security-best-practices",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "notion on the claude code installation command and connection scope",
+      "url": "https://developers.notion.com/guides/mcp/get-started-with-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "composio on connected accounts, token storage and refresh",
+      "url": "https://docs.composio.dev/docs/authentication",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "composio on restricting actions within a session",
+      "url": "https://docs.composio.dev/docs/governance/action-permissions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "composio developer platform plans, usage and extra charges",
+      "url": "https://composio.dev/pricing/platform",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on storing oauth credentials in a web application",
+      "url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google calendar error codes and retry guidance",
+      "url": "https://developers.google.com/workspace/calendar/api/guides/errors",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google cloud on dedicated agent accounts and database access controls",
+      "url": "https://docs.cloud.google.com/spanner/docs/secure-agent-interactions-mcp?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google calendar oauth scopes for availability, reading and deletion",
+      "url": "https://developers.google.com/workspace/calendar/api/auth",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google calendar availability requests and per-calendar errors",
+      "url": "https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on how applications execute function calls",
+      "url": "https://developers.openai.com/api/docs/guides/function-calling",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google calendar on creating events and avoiding duplicates with event ids",
+      "url": "https://developers.google.com/workspace/calendar/api/guides/create-events",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google calendar on retrieving an event by id",
+      "url": "https://developers.google.com/workspace/calendar/api/v3/reference/events/get",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on removing a linked app’s account access",
+      "url": "https://support.google.com/accounts/answer/13533235?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on revoking work or school app permissions",
+      "url": "https://support.microsoft.com/en-us/accounts-billing/work-school/edit-or-revoke-application-permissions-in-the-my-apps-portal",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on where account holders can revoke an app’s access to their data",
+      "url": "https://learn.microsoft.com/en-us/legal/microsoft-apis/terms-of-use",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google workspace ai tools addendum and internal-use exception",
+      "url": "https://workspace.google.com/terms/ai-tools/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google calendar api pricing tiers and external agent requirements",
+      "url": "https://developers.google.com/workspace/calendar/api/guides/quotas",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on copies of account data held by connected apps",
+      "url": "https://support.google.com/accounts/answer/14012355?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "notion on workspace permissions inherited by mcp tools",
+      "url": "https://www.notion.com/help/notion-mcp",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  }
+}

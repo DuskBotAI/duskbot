@@ -1,0 +1,14 @@
+# the seo loop's day, as a systemd user service (seo/loop/README.md, "put it on the server")
+[Unit]
+Description=dusk.bot seo loop: measure, plan, write, check, release, judge
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/dusk-seo.env
+ExecStart=/bin/bash -lc '"$DUSK_SEO_REPO/apps/site/seo/loop/daily.sh"'
+# longer than a full day's work ever takes, shorter than the 12 hours after which a lock counts as dead
+TimeoutStartSec=8h
+Nice=10
+CPUQuota=100%
+MemoryMax=3G

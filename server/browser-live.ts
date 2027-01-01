@@ -9,6 +9,7 @@ import { SELECTED_TEXT } from "./browser/viewers/popups.ts";
 import { threadOfTabLabel } from "./browser-thread-tabs.ts";
 import { readFileSync } from "node:fs";
 import { browserDaemonFile, closeBrowserSession } from "./browser-engine.ts";
+import { streamingPort } from "./browser-stream-port.ts";
 import { DialogWatch, localDevToolsUrl } from "./browser-dialogs.ts";
 import type { Cdp, CdpListeners } from "./browser-sites.ts";
 import { relay } from "./browser-relay.ts";
@@ -632,12 +633,8 @@ export class BrowserLive {
     void reset.finally(() => { if (this.sessionResets.get(viewer.session) === reset) this.sessionResets.delete(viewer.session); });
   }
 
-  /**
-   * The daemon runs one command at a time, so a view's `stream status` waits behind the bot's command, for as long as the
-   * bot keeps it busy. A port this server confirmed for the session is used again at once while the daemon's `.stream`
-   * file still names it: the daemon deletes that file on exit, so another session's daemon on the same port never
-   * matches. Any reset, restart, idle close or failed stream forgets it.
-   */
+  /** A port this server confirmed for the session, while the daemon's `.stream` file (deleted on exit) still names it.
+   * Any reset, restart, idle close or failed stream forgets it. */
   private keptPort(viewer: Viewer): number | null {
     const kept = this.streamPorts.get(viewer.session);
     if (kept === undefined) return null;
@@ -653,8 +650,8 @@ export class BrowserLive {
     const resetting = this.sessionResets.get(viewer.session);
     if (resetting) await resetting;
     await this.runtime.settled(viewer.session);
-    const kept = this.keptPort(viewer);
-    if (kept !== null) return kept;
+    const kept = this.keptPort(viewer) ?? await streamingPort(browserRuntimeEnv({ ...viewer.spec.env, AGENT_BROWSER_SESSION: viewer.session }));
+    if (kept !== null) { this.streamPorts.set(viewer.session, kept); return kept; }
     await this.runtime.launchReady(viewer.spec).catch((error: unknown) => {
       throw new BrowserLiveError(error instanceof Error ? error.message : "The browser is not ready yet.", 503);
     });

@@ -9,8 +9,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 manifest=$(node --experimental-strip-types --no-warnings --input-type=module -e '
-  const { MODEL_FILES } = await import("./server/local-voice/models.ts");
-  for (const f of MODEL_FILES) console.log([f.sha256, f.path.split("/").pop(), f.bytes, f.url].join(" "));
+  const { MODEL_FILES, kokoroModelFor } = await import("./server/local-voice/models.ts");
+  for (const f of new Set([...MODEL_FILES, kokoroModelFor("linux"), kokoroModelFor("darwin")])) console.log([f.sha256, f.path.split("/").pop(), f.bytes, f.url].join(" "));
 ')
 echo "$manifest" | awk '{ s += $3 } END { printf "%d files, %d MB\n", NR, s / 1048576 }'
 

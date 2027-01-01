@@ -1,0 +1,264 @@
+{
+  "path": "/mcp/playwright",
+  "type": "mcp",
+  "server": "playwright",
+  "part": "code",
+  "title": "Playwright MCP server setup with an isolated profile",
+  "nav": "playwright",
+  "h1": "how to set up playwright mcp without saving logins",
+  "description": "Connect Playwright MCP to Claude Code, Claude Desktop, Codex or Grok Build. Start with a fresh profile and see when the CLI is a better fit.",
+  "keyword": "playwright mcp",
+  "keywords": [
+    "playwright mcp server",
+    "playwright mcp claude code",
+    "playwright mcp claude desktop",
+    "playwright mcp codex",
+    "playwright mcp cursor",
+    "playwright mcp isolated profile",
+    "playwright cli vs mcp"
+  ],
+  "tags": [
+    "mcp",
+    "playwright",
+    "browser automation",
+    "testing"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/chrome-devtools",
+    "/guides/claude-code-mcp-servers",
+    "/guides/claude-desktop-mcp-servers",
+    "/glossary/prompt-injection"
+  ],
+  "art": {
+    "label": "Playwright",
+    "props": [
+      "s-computer",
+      "p-shield"
+    ],
+    "bubble": "a fresh profile"
+  },
+  "og_line": "choose which logins the browser keeps.",
+  "answer": "microsoft’s official playwright mcp server can submit forms and run code on your machine by default.[^1][^mcp.playwright.unsafe_code] start it locally with `{{mcp.playwright.command}}` without signing in to the server.[^mcp.playwright.command][^mcp.playwright.sign_in]\n\nyou need node.js 20 or newer.[^mcp.playwright.needs] playwright keeps site logins by default. `--isolated` starts each session with a fresh profile.[^3]",
+  "before": "run `node --version` first. update node.js if you see a version below 20.[^mcp.playwright.needs]\n\nkeep both flags in the setup below. `--isolated` starts a fresh profile. `--no-webmcp` hides tools that websites add.[^mcp.playwright.isolated][^mcp.playwright.no_webmcp] neither makes playwright read-only. keep tool approvals on and use a view-only test account.[^mcp.playwright.read_only]",
+  "after": "ask playwright to open `https://playwright.dev/` with `browser_navigate` and stop. expect a browser download on first use, then a visible window and a page snapshot.[^4][^15]",
+  "apps": {
+    "notes": {
+      "claude-code": "open `/permissions` and add `mcp__playwright__browser_run_code_unsafe` under **Deny** to block code execution through that tool.[^7][^mcp.playwright.unsafe_code]",
+      "codex": "for the first question, set `enabled_tools = [\"browser_navigate\", \"browser_snapshot\"]` under `[mcp_servers.playwright]` in `~/.codex/config.toml` to allow only those tools.[^8][^2] before asking playwright to click, type or save a login, add the tools you need to `enabled_tools` or remove the list.[^8]",
+      "cursor": "grok build asks before running mcp tools by default. expand the arrow beside `browser_navigate` to inspect the destination before approving.[^9][^4]"
+    }
+  },
+  "can": {
+    "intro": "playwright lists no read-only switch.[^mcp.playwright.read_only] if your app approves clicks automatically, playwright can click a site’s delete button without asking again.[^2][^9]",
+    "rows": [
+      {
+        "label": "page",
+        "cells": [
+          "read headings, links and button names from an accessibility snapshot",
+          "follow links and click buttons"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "forms",
+        "cells": [
+          "read field labels and checkbox states",
+          "fill fields, upload files and submit forms"
+        ],
+        "src": [
+          1,
+          13
+        ]
+      },
+      {
+        "label": "tabs",
+        "cells": [
+          "list tabs in the session",
+          "open, switch or close tabs"
+        ],
+        "src": [
+          14
+        ]
+      },
+      {
+        "label": "network",
+        "cells": [
+          "inspect request and response headers and bodies",
+          "mock responses or simulate offline mode with `--caps=network`"
+        ],
+        "src": [
+          10
+        ]
+      }
+    ]
+  },
+  "first": {
+    "ask": "use only playwright mcp’s browser_snapshot on the open tab. which three browser engines appear below the main heading? list them in order without saving a file.",
+    "why": "expect chromium, firefox and webkit, in that order.[^6]\n\nif the names differ, compare the last navigation result with the address in playwright’s window.[^4]"
+  },
+  "sections": [
+    {
+      "h": "what does the browser remember?",
+      "md": "each project gets its own profile by default. it keeps site logins, cookies and local storage on disk.[^3]\n\n`--isolated` keeps the profile in memory. closing the browser discards that session’s cookies and storage. it won’t undo a form submission.[^2][^13]"
+    },
+    {
+      "h": "can i limit requests to one site?",
+      "md": "playwright allows all origins by default. add `--allowed-origins=https://playwright.dev` to limit direct requests to the playwright site. for multiple origins, separate them with semicolons and quote the value in your shell.[^2][^10]\n\n`--blocked-origins` wins if an origin appears on both lists. redirects bypass both lists. don’t rely on these filters or `--isolated` as a security boundary. keep tool approvals on.[^1][^10]"
+    },
+    {
+      "h": "why did a website add tools to my chat?",
+      "md": "by default, playwright adds `webmcp_` to the names of tools the active tab offers. the site controls their descriptions and results. treat instructions there as possible [prompt injection](/glossary/prompt-injection).[^1]\n\n`--no-webmcp` hides those tools. playwright’s own click and code tools stay available.[^1][^mcp.playwright.read_only]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "a second app can’t open the browser in the same project",
+      "why": "only one browser can use a persistent profile at a time.",
+      "fix": "add `--isolated` to the second app’s arguments. to keep its logins, use `--user-data-dir` with a separate directory instead.",
+      "src": [
+        1,
+        3
+      ]
+    },
+    {
+      "see": "playwright can’t find a button after the page changes",
+      "why": "the old snapshot’s element reference may have expired.",
+      "fix": "ask for a fresh `browser_snapshot` and find the button’s new reference before retrying.",
+      "src": [
+        5
+      ]
+    },
+    {
+      "see": "playwright refuses to open a local html file",
+      "why": "it blocks `file://` navigation by default.",
+      "fix": "open the page through your project’s local web server. keep the workspace file limits in place.",
+      "src": [
+        2,
+        4
+      ]
+    },
+    {
+      "see": "an isolated headless session loses its login after an idle hour",
+      "why": "playwright closes a headless browser it launched after an hour without tool calls. isolated sessions lose their cookies then. visible browsers have no default timeout.",
+      "fix": "sign in again. use `--storage-state` with the absolute path to a saved login or `--idle-timeout=0` to disable automatic closing.",
+      "src": [
+        1,
+        3
+      ]
+    }
+  ],
+  "simpler": "use playwright cli with skills when a coding agent keeps rerunning a checkout test. short commands leave more room for code and test output. choose mcp to explore an unfamiliar checkout one screen at a time.[^11]\n\nrun `npm install -g @playwright/cli@latest` once. in your project, run `playwright-cli install --skills=claude` for claude code or `playwright-cli install --skills` to put the skill in your project’s `.agents/skills` folder.[^11]",
+  "faq": [
+    {
+      "q": "can i use a chrome tab where i’m already signed in?",
+      "a": "yes. the ai can act as you in shared tabs using your real logins. keep approvals on. share only the tabs it needs. avoid accounts where a wrong click could cost money or data.[^1]\n\ninstall the playwright extension in chrome or edge. replace `--isolated` with `--extension` in the command. on the first tool call, choose which tabs to share. the app also controls tabs it opens.[^1]"
+    },
+    {
+      "q": "can i start an isolated session already signed in?",
+      "a": "yes. add `auth-state.json` to your project’s `.gitignore` first. keep its contents out of chat. its cookies could let someone use your account.[^12]\n\n`--caps=storage` lets the ai read, change and delete cookies, local storage and session storage. those values can reach the chat. approve only `browser_storage_state` among the storage tools.[^16][^17]\n\nuse the same absolute path inside your workspace for both steps. replace `/Users/you/project` with your project folder. relative filenames resolve from the workspace root when saving.[^2][^17]\n\nadd `--caps=storage` and restart the server. sign in once in playwright’s window. ask playwright to run `browser_storage_state` with `{\"filename\":\"/Users/you/project/auth-state.json\"}`.[^17]\n\nimmediately replace `--caps=storage` with `--storage-state=/Users/you/project/auth-state.json` and restart. keep `--isolated` on.[^3]"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
+  "sources": [
+    {
+      "label": "playwright: getting started with mcp",
+      "url": "https://playwright.dev/docs/getting-started-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: playwright mcp tools and flags",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "playwright: browser profiles and state",
+      "url": "https://playwright.dev/mcp/configuration/user-profile",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "playwright: navigation",
+      "url": "https://playwright.dev/mcp/tools/navigation",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "playwright: snapshots and element references",
+      "url": "https://playwright.dev/mcp/snapshots",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "playwright: browser engines",
+      "url": "https://playwright.dev/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code permission rules",
+      "url": "https://code.claude.com/docs/en/permissions.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp tool permissions",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: mcp tool approval",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "playwright: network requests and origin limits",
+      "url": "https://playwright.dev/mcp/tools/network-mocking",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft: playwright cli with skills",
+      "url": "https://github.com/microsoft/playwright-cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "playwright: protecting saved authentication state",
+      "url": "https://playwright.dev/docs/auth",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "playwright: form controls and submission",
+      "url": "https://playwright.dev/mcp/tools/forms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "playwright: managing browser tabs",
+      "url": "https://playwright.dev/mcp/tools/tabs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "playwright: mcp installation",
+      "url": "https://playwright.dev/mcp/installation",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "playwright: storage capability and tools",
+      "url": "https://playwright.dev/mcp/capabilities",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "playwright: storage and authentication",
+      "url": "https://playwright.dev/mcp/tools/storage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk bot: custom mcp servers",
+      "url": "https://github.com/DuskBotAI/duskbot/blob/main/docs/custom-mcp-servers.md",
+      "checked": "2026-12-29"
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "path": "/vs/codex-vs-chatgpt",
+  "type": "comparison",
+  "title": "Codex vs ChatGPT for coding on one subscription",
+  "nav": "codex vs chatgpt",
+  "h1": "codex vs chatgpt",
+  "description": "See which chat to open for six common jobs, what each can change on your computer and how switching affects your bill, usage and history.",
+  "keyword": "codex vs chatgpt",
+  "keywords": [
+    "chatgpt vs codex",
+    "is codex the same as chatgpt",
+    "difference between codex and chatgpt"
+  ],
+  "tags": [
+    "codex",
+    "chatgpt",
+    "coding",
+    "comparison"
+  ],
+  "related": [
+    "/vs/chatgpt-work-vs-codex",
+    "/ai-plans/codex",
+    "/vs/chatgpt-work-vs-chat"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Codex / ChatGPT",
+    "props": [
+      "p-bubbles",
+      "p-laptop"
+    ],
+    "bubble": "ask it or hand it over?"
+  },
+  "og_line": "codex keeps its own chat history.",
+  "answer": "codex is openai's coding agent, included in your chatgpt plan.[^agents.codex.what_it_is][^1] one account gives you two ways to work.[^1] talk through an error in regular chatgpt. choose **codex** in the desktop product selector.[^commands.codex-vs-chatgpt.desktop_selector] it can edit project files and show you the changed lines.[^agents.codex.permission_default][^2] codex also runs in your terminal or editor.[^agents.codex.what_it_is] it keeps its own chat history.[^1]",
+  "verdict": {
+    "them_title": "chatgpt",
+    "them": [
+      "you'd be done if someone explained why that line fails.[^2]",
+      "you want a short function you can read, adapt and paste into your code."
+    ],
+    "dusk_title": "codex",
+    "dusk": [
+      "you know what broke and need help finding every place in the project that needs fixing.[^3][^5]",
+      "you want to inspect a diff, a view of the lines a change adds or removes.[^commands.codex-vs-chatgpt.review_views]"
+    ]
+  },
+  "compare": {
+    "h": "which one should i open for this job?",
+    "cols": [
+      "ChatGPT chat",
+      "Codex"
+    ],
+    "rows": [
+      {
+        "label": "explain an error",
+        "cells": [
+          "start here. paste the error and the few lines around it",
+          "use it when finding the cause means following the code into other files"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "write a snippet",
+        "cells": [
+          "ask for a short function with an example of how to use it. chatgpt can also run code when the tool is available",
+          "choose this if you want the function added to an existing project"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "fix a bug across files",
+        "cells": [
+          "talk it through, or attach the project folder on desktop and chatgpt can read and change those files too",
+          "start here. open the project, ask for the fix and have codex run the relevant tests"
+        ],
+        "src": [
+          2,
+          3,
+          5
+        ]
+      },
+      {
+        "label": "review a pull request",
+        "cells": [
+          "paste the proposed code changes and ask what could break",
+          "use the pull requests pane when enabled. github reviews require a chatgpt sign-in on plus or higher. free, go and api-key sign-ins don't include them"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "build a small app without a repo",
+        "cells": [
+          "try sites if you want an app you can share and it's available on your plan. if chatgpt and codex share an allowance, building or editing a site draws from it",
+          "start a standalone chat if you want to work on the code without setting up a project"
+        ],
+        "src": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "label": "write a document",
+        "cells": [
+          "start with your notes, revise the draft in chat and download the file",
+          "use the project files to write a guide to the software you're building"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "is codex a different model?",
+      "md": "**codex is a coding agent. it can use the same model as chatgpt.**[^agents.codex.what_it_is][^4]\n\nfor example, on plus and pro you can use gpt-6.2 sol in both. your workspace settings can affect which models you see.[^4]\n\nin chatgpt, open the model control in the message box. in the codex terminal app, enter `/model` to see your choices.[^2][^commands.codex-slash-commands.model] the starting model in the terminal or code editor depends on your version and settings.[^commands.codex-vs-chatgpt.client_default]\n\nregular chat can also run code and inspect files, depending on your plan, platform, region, rollout and workspace settings.[^2] if chatgpt switches to higher reasoning, that step counts toward a shared allowance.[^4]\n\nthe useful difference shows up when you review the work. codex puts the changed lines in front of you.[^2]"
+    },
+    {
+      "h": "three requests for the same broken scorecard",
+      "md": "**ask chatgpt to explain the rule. hand the fix to codex when you want it applied across the app.**[^2][^5]\n\nsay you're building a scorecard for game night. a blank means the player hasn't taken a turn. zero means they played and missed.\n\n**send this to chatgpt** with the function that handles scores.[^2]\n\n```text\nwhy does this function say “score required” when i enter 0?\nwalk me through what happens with zero and with a blank.\n```\n\n**send this to codex** with the project folder open.[^5]\n\n```text\naccept zero on the score form and when saving a score.\nkeep rejecting blanks. add tests for both cases and run them.\nshow me which files changed.\n```\n\n**send this to codex for a pull request review** once you have a proposed change. for a review on github, sign in with chatgpt on plus or higher.[^4]\n\n```text\nreview this change without editing it. can someone still save\na blank score by editing an old game? point to the relevant\nlines and tell me which test would catch it.\n```"
+    },
+    {
+      "h": "what can each change on my computer?",
+      "md": "**both can change local files when the desktop app has permission to use the folder.**[^3][^agents.codex.permission_default]\n\non the web, a chatgpt project uses files you upload or connect. it has no direct access to the folder they came from.[^3]\n\nin a managed workspace, your admin controls where tasks run. if you have work cloud, your admin must enable **work cloud > allow local computer access** before chatgpt can use files on your computer.[^2]\n\non desktop, open the project's menu and choose **edit project > add folder**. chatgpt can read and change files in every folder you attach.[^3] keep the app open and the computer online while it needs those files.[^6]\n\nby default, local codex can edit files and run commands inside its workspace without asking each time.[^commands.codex-skip-permissions.auto_preset] its sandbox, which restricts what commands can access, starts with network access off.[^agents.codex.sandbox]\n\ngoing beyond the workspace requires approval by default.[^commands.codex-skip-permissions.auto_preset] in the terminal, codex asks you unless your settings or workspace policy say otherwise.[^commands.codex-dangerously-skip-permissions.cli_reviewer] on desktop, codex defaults to automatic review unless a previous choice or workspace policy applies.[^commands.codex-auto-review.desktop_default]\n\nwith **approve for me**, an automatic reviewer can approve eligible requests and codex can proceed without asking you.[^1] to review each request yourself, open the approvals menu in the desktop message box and turn **approve for me** off.[^1] or open **settings > configuration > open config.toml** and set `approvals_reviewer` to `user`.[^commands.codex-agents-md.desktop_config][^commands.codex-auto-review.reviewer_values]\n\nif all you need is an explanation, paste the relevant lines and leave the folder out."
+    },
+    {
+      "h": "can i build an app without a github repo?",
+      "md": "**yes. you can start before you have a repository, the place where you keep the project's code and its history.**[^3]\n\nsites is in public beta. building or editing a site in codex uses your codex allowance, shared with chatgpt on eligible accounts.[^4][^1] hosting is free through 31 january 2027. from 1 february 2027, openai plans to charge plus, pro and business customers for hosting above their monthly allowance.[^4]\n\nfor a little scorecard you can share, describe it in regular chat and try **sites** if it's available. access depends on your plan, region and workspace settings.[^2][^4]\n\nfor a coding task on desktop, select **codex**, then **new chat** beside **recents**. you can start without a project or folder.[^commands.codex-vs-chatgpt.projectless_chat]\n\n[codex cloud](/guides/codex-cloud) requires an eligible plus account, pro or a supported workspace. free and go don't include it.[^commands.codex-vs-chatgpt.cloud_access] to keep working while your laptop sleeps, choose **work in > cloud** on desktop or web.[^5][^commands.codex-cloud.works_asleep] the default environment lets you start without choosing a repo when available.[^commands.codex-cloud.without_repo]"
+    },
+    {
+      "h": "will i get a second bill for codex?",
+      "md": "**every chatgpt plan includes codex. the way you sign in matters.**[^1]\n\nfor free and go, openai lists gpt-6 luna at standard speed in the desktop app as it rolls out.[^4] its plan comparison lists codex on the web, in a terminal or code editor, and on ios starting with plus.[^4]\n\nopenai bills sessions that use an api key separately.[^plans.chatgpt.facts.key] on plus and pro, if you keep using codex after reaching your included limit, eligible requests can automatically spend credits you already have.[^commands.codex-usage.automatic_credits] you can also buy more credits without changing plans.[^4]\n\nto use [the codex access on your plan](/ai-plans/codex), choose **sign in with chatgpt**.[^1] if you already use codex in a terminal, this command tells you which sign-in method is active.[^commands.codex-sign-in.status]\n\n```sh\ncodex login status\n```\n\nif the command shows an api key and you meant to use your subscription, `codex logout` clears the saved login.[^commands.codex-sign-in.logout] run `codex login` to open the browser sign-in flow and use your chatgpt account.[^commands.codex-sign-in.cli_login][^1]"
+    },
+    {
+      "h": "do chatgpt and codex share a limit?",
+      "md": "**yes, on pro, on plus accounts with shared usage, and on business standard or premium seats in eligible self-serve workspaces.**[^commands.codex-vs-chatgpt.shared_accounts]\n\na text reply on **instant** leaves that allowance alone. if chatgpt switches to higher reasoning, that step counts. so does generating an image.[^4]\n\non plus with shared usage, you have {{plans.chatgpt.plus.usage}}.[^plans.chatgpt.plus.usage] business standard follows the same schedule. on pro and business premium, only the weekly limit applies.[^1] the shorter reset doesn't refill your weekly allowance.[^plans.chatgpt.facts.both]\n\nopen **settings > usage** to see what's left and when it resets.[^1] read the label beside the percentage. it can show either used or remaining allowance.[^commands.codex-usage.percentage_label]\n\n```text\nexample weekly meter\n80% used       100% - 80% = 20% left\n80% remaining               80% left\n```\n\nfor the shorter window on plus, openai estimates {{plans.chatgpt.facts.sol_low}} to {{plans.chatgpt.facts.sol_high}} local codex messages with gpt-6.2 sol.[^plans.chatgpt.facts.sol_low] a typical codex task with that model may use {{plans.chatgpt.facts.task_low}} to {{plans.chatgpt.facts.task_high}} credits.[^plans.chatgpt.facts.task_low]\n\nthe message count isn't fixed. the model, files and tools all affect [how much a task uses](/guides/codex-usage).[^4] in codex, {{commands.codex-usage.image_usage}}.[^commands.codex-usage.image_usage]"
+    },
+    {
+      "h": "where did my chat go when i switched?",
+      "md": "**chatgpt and codex keep separate conversation histories.**[^commands.codex-vs-chatgpt.separate_history]\n\nreturn to the side where you started. on desktop, open **search chats** in the sidebar and try a phrase you remember, such as “score required”. if you archived the chat, look under **settings > archived chats**.[^3]\n\nwhen you move from an explanation in chatgpt to a fix in codex, bring the error and the rule you settled on. syncing a conversation doesn't copy the whole project folder to another computer.[^commands.codex-vs-chatgpt.folder_sync]\n\nin the terminal, [resume the latest codex chat](/guides/codex-resume) from the same folder with this command.[^commands.codex-resume.last]\n\n```sh\ncodex resume --last\n```\n\nyou get the earlier conversation back. codex reads the files as they are now, so tell it about any edits you've made since then.[^3]"
+    }
+  ],
+  "method": "we used openai's desktop comparison and project guides for the six job recommendations. for billing and shared usage, we followed the account and seat distinctions in openai's codex help article.[^1] the scorecard and usage meter are examples.",
+  "faq": [
+    {
+      "q": "is codex the same as chatgpt?",
+      "a": "codex is the coding agent included in your chatgpt plan. it has its own tab and chat history in the desktop app.[^1] regular chatgpt can also write and review code. codex gives you dedicated views for inspecting changes.[^2]"
+    },
+    {
+      "q": "can i still use chatgpt after hitting my codex limit?",
+      "a": "open **settings > usage** to see which limit you hit and what's left.[^1] after a shared limit on plus, pro or an eligible business seat, you can still start a text chat on **instant**.[^1] that won't restart a codex task.[^commands.codex-vs-chatgpt.instant_fallback] for model or feature limits, follow the reset time in the notice.[^1]"
+    },
+    {
+      "q": "does openai train on the code i give codex?",
+      "a": "local tasks run on your device, cloud tasks on openai's computers.[^1] codex uses openai models by default.[^agents.codex.models] chatgpt training settings apply either way.[^commands.codex-vs-chatgpt.training_controls] openai may train on plus and pro chats unless you opt out in **data controls**.[^1] on free or go, check there. business, enterprise and edu data is excluded by default.[^1]"
+    },
+    {
+      "q": "do i need codex to turn my notes into a document?",
+      "a": "no. regular chatgpt can draft a document from your notes and let you revise it before downloading.[^2] if you're choosing where to make a finished file, see [chatgpt work vs codex](/vs/chatgpt-work-vs-codex)."
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai help on using codex with your chatgpt plan",
+      "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on chatgpt and codex on desktop",
+      "url": "https://learn.chatgpt.com/docs/get-started-with-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on projects and chat history",
+      "url": "https://learn.chatgpt.com/docs/projects",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on pricing and included usage",
+      "url": "https://learn.chatgpt.com/docs/pricing.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai chatgpt quickstart",
+      "url": "https://learn.chatgpt.com/docs/quickstart",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on using chatgpt for work",
+      "url": "https://learn.chatgpt.com/docs/use-chatgpt-for-work",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

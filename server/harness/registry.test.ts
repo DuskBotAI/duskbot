@@ -4,6 +4,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileS
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { botBox } from "../bot-box/box.ts";
 
 import type { ModelCatalog, ProviderSnapshot, StandaloneRelease } from "../contracts.ts";
 import { standalonePlatformKey } from "../engine-standalone.ts";
@@ -584,6 +585,32 @@ process.exit(0);
     expect(calls[0]).toEqual(["install", "-g", "--prefix", join(scratch, "data", "tools", "npm"), "--loglevel=error", "--include=optional", "--allow-scripts=fake-engine", "fake-engine@latest"]);
     expect(existsSync(join(scratch, "data", "tools", "npm", "bin", "fakebin"))).toBe(true);
     expect(await registry.installRuntime("missing")).toBe(false);
+  });
+
+  it.skipIf(process.platform === "win32")("goes on with the vendor's installer when npm cannot install it, unless that would fail the same way", async () => {
+    const binDir = withFakeNpm(true), script = "curl -fsSL https://vendor.test/install.sh | sh";
+    const fake = makeFakeDriver();
+    fake.driver.defaultConfig = () => ({ cli: "fakebin" });
+    Object.assign(fake.driver, { install: { command: { linux: "npm install -g fake-engine", darwin: "npm install -g fake-engine" }, installer: { linux: script, darwin: script }, needsNode: true } });
+    const ran: unknown[][] = [], warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const registry = new ProviderRegistry([fake.driver], { enginesBaseDir: join(scratch, "data"), installScript: async (...args) => { ran.push(args); } });
+    await registry.load({ a: { driver: "fake" } });
+    const npmSays = (code: string) => { writeFileSync(join(binDir, "npm"), `#!/bin/sh\necho "npm error code ${code}" >&2\nexit 1\n`, { mode: 0o755 }); };
+    npmSays("EPERM");
+    expect(await registry.installRuntime("a")).toBe(true);
+    expect(ran).toEqual([[{ url: "https://vendor.test/install.sh", shell: "sh" }, { cli: "fakebin" }]]);
+    expect(warned.mock.calls.flat().join("\n")).toContain("trying the vendor's installer");
+    for (const code of ["ENOTFOUND", "ENOSPC"]) { npmSays(code); await expect(registry.installRuntime("a")).rejects.toThrow(code); }
+    npmSays("EPERM");
+    // bots in the box would not see it
+    const boxed = vi.spyOn(botBox, "enabled").mockReturnValue(true);
+    await expect(registry.installRuntime("a")).rejects.toThrow("EPERM");
+    boxed.mockRestore();
+    // a failed update of a copy that is there: a second one would not be the one that runs
+    writeFileSync(join(binDir, "fakebin"), "#!/bin/sh\necho 1\n", { mode: 0o755 });
+    await expect(registry.installRuntime("a")).rejects.toThrow("EPERM");
+    expect(ran).toHaveLength(1);
+    warned.mockRestore();
   });
 
   function standaloneRelease(platform: string): StandaloneRelease {

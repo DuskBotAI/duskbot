@@ -1,0 +1,153 @@
+{
+  "path": "/guides/how-to-pronounce-claude",
+  "type": "guide",
+  "title": "How to pronounce Claude and why it’s called Claude",
+  "nav": "claude pronunciation",
+  "h1": "how do you pronounce claude?",
+  "description": "Say Claude out loud with a rhyme, compare British, American and French pronunciations, and see what’s reported about where the AI assistant got its name.",
+  "keyword": "how to pronounce claude",
+  "keywords": [
+    "how to pronounce claude",
+    "claude name meaning ai",
+    "why is claude called claude",
+    "claude pronunciation"
+  ],
+  "tags": [
+    "claude",
+    "pronunciation",
+    "name-origin"
+  ],
+  "related": [
+    "/ai-plans/claude",
+    "/vs/claude-vs-claude-code",
+    "/guides/claude-free-plan"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "p-megaphone",
+      "s-books"
+    ],
+    "bubble": "rhymes with awed"
+  },
+  "og_line": "say klawd. one syllable.",
+  "answer": "in english, pronounce claude **klawd**.[^commands.claude-name.english_pronunciation] it’s one syllable, so don’t say “clod-ay”.[^commands.claude-name.syllable_count] it rhymes with “awed” or “fraud” in many accents.[^2] avoid “cloud”.[^2][^3] stop at the d and leave the e silent. in american english, you may hear the vowel in “father”.[^commands.claude-name.us_vowel_example]",
+  "table": {
+    "h": "how do british and american pronunciations of claude differ?",
+    "intro": "the vowel can change. cambridge dictionary gives one british and one american pronunciation in the international phonetic alphabet (ipa).[^1] wiktionary adds a second american one.[^2] keep the same **kl** at the start and **d** at the end.[^1]",
+    "cols": [
+      "english accent",
+      "ipa",
+      "vowel to use"
+    ],
+    "rows": [
+      {
+        "label": "british",
+        "cells": [
+          "{{commands.claude-name.uk_ipa}}[^commands.claude-name.uk_ipa]",
+          "the vowel in “horse”[^commands.claude-name.uk_vowel_example]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "american",
+        "cells": [
+          "{{commands.claude-name.us_ipa}}[^commands.claude-name.us_ipa] or /klɔd/[^2]",
+          "the first vowel in “father”.[^commands.claude-name.us_vowel_example] some american accents use the vowel in “caught” instead (/klɔd/).[^2]"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i keep claude and cloud apart?",
+      "md": "**claude sounds like “clawed”. cloud rhymes with “loud”.**[^2][^3]\n\ntry saying **claude in the cloud** before your meeting. listen to the middle of each word.\n\nif you keep getting “cloud”, start with “awed”. put the **kl** from “clock” in front of it without a pause. now say the whole phrase at normal speed."
+    },
+    {
+      "h": "how do i say claude ai in a meeting?",
+      "md": "**say klawd, then the letters a and i separately.**\n\nif people on the call haven’t heard the name before, introduce it as **claude, the ai assistant from anthropic**.[^commands.claude-name.ai_assistant] after that, you can use **claude** for the rest of the meeting.\n\nwhen you’re giving out the web address **claude.ai**, say **klawd dot ay eye**.[^7] if someone on the call hears “cloud”, spell the name out as **c l a u d e**, including the silent **e** at the end.[^1]"
+    },
+    {
+      "h": "how do you say claude code and claude opus?",
+      "md": "**say klawd code for [claude code](/vs/claude-vs-claude-code) and klawd oh-puhs for [claude opus](/vs/claude-sonnet-vs-opus).**"
+    },
+    {
+      "h": "how do you pronounce claude in french?",
+      "md": "**in french, claude sounds roughly like klohd.** the ipa is /klod/.[^commands.claude-name.french_pronunciation]\n\nthink of the first name of the french painter claude monet.[^4]\n\nfor a meeting in english, you can stick with the english pronunciation."
+    },
+    {
+      "h": "why is claude called claude?",
+      "md": "**wikipedia says claude is reportedly named after claude shannon, citing a 2023 new york times article by kevin roose.**[^7] shannon was a mathematician whose work founded the field of information theory.[^commands.claude-name.claude_shannon]\n\nanthropic’s own launch announcement doesn’t say how it chose the name.[^5]"
+    },
+    {
+      "h": "what does the name claude mean?",
+      "md": "**claude is the french form of claudius, an ancient roman family name.**[^commands.claude-name.name_origin][^6]\n\nbehind the name gives the latin word **claudus**, meaning “lame”, as one possible root. the connection is uncertain.[^6]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "where can i hear claude pronounced out loud?",
+      "a": "cambridge dictionary has separate british and american recordings of claude.[^commands.claude-name.pronunciation_audio] you can also play the individual sounds to hear the difference between the two vowels.[^1]"
+    },
+    {
+      "q": "why do some americans pronounce claude like clod?",
+      "a": "if “cot” and “caught” sound the same in your accent, “claude” and “clod” can sound identical too. linguists call this the cot–caught merger.[^2]"
+    },
+    {
+      "q": "is claude a male or female name in french?",
+      "a": "both. in french, men and women can have the first name claude, with the same spelling.[^commands.claude-name.name_gender]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "cambridge dictionary on british and american pronunciation of claude",
+      "url": "https://dictionary.cambridge.org/pronunciation/english/claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wiktionary on claude, clawed and regional accents",
+      "url": "https://en.wiktionary.org/wiki/Claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wiktionary on english words that rhyme with cloud",
+      "url": "https://en.wiktionary.org/wiki/Rhymes:English/a%CA%8Ad",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "behind the name on claude in french and english",
+      "url": "https://www.behindthename.com/name/claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s original announcement introducing claude",
+      "url": "https://www.anthropic.com/news/introducing-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "behind the name on claudius and its possible latin root",
+      "url": "https://www.behindthename.com/name/claudius",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wikipedia on claude’s reported namesake, claude shannon",
+      "url": "https://en.wikipedia.org/wiki/Claude_(AI)",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (4 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

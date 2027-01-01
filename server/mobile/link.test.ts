@@ -146,6 +146,28 @@ describe("mobile link", () => {
     expect((await call(mobile, owner, "POST", "/api/mobile/pairing")).status).toBe(409);
   });
 
+  it("releases the workspace only when relay sync enters its idle wait", async () => {
+    const mobile = link();
+    const agent = { base: "https://link.test", tunnel: "abcdefghij", pub: "A".repeat(43), wait: 25 };
+    const releaseWorkspaceRequest = vi.fn();
+    const sync = (applied: number) => mobile.route({
+      req: fakeReq({ ...agent, applied }), res: fakeRes().res, path: "/api/mobile/relay/sync", method: "POST",
+      auth: owner, json, readBody, releaseWorkspaceRequest,
+    });
+    await sync(0);
+    expect(releaseWorkspaceRequest).not.toHaveBeenCalled();
+    const revision = mobile.state().rev;
+    const held = sync(revision);
+    expect(releaseWorkspaceRequest).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(releaseWorkspaceRequest).toHaveBeenCalledOnce());
+    expect(mobile.state().applied).toBe(revision);
+    const pairing = call(mobile, owner, "POST", "/api/mobile/pairing");
+    await held;
+    await call(mobile, owner, "POST", "/api/mobile/relay/sync", { ...agent, applied: mobile.state().rev, wait: 0 });
+    await pairing;
+    expect(releaseWorkspaceRequest).toHaveBeenCalledOnce();
+  });
+
   it("serves relay channels to the link agent and hands a phone its own channel", async () => {
     const mobile = link({ publicOrigin: () => null });
     const phonePub = generateKeyPairSync("x25519").publicKey.export({ format: "jwk" }).x!;

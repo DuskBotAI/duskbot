@@ -13,11 +13,15 @@ export function isDatabaseError(error: unknown): boolean {
   return typeof name === "string" && name.startsWith("Mongo");
 }
 
-export interface ReadCacheOptions { now?: () => number; deadlineMs?: number; maxEntries?: number }
+export interface ReadCacheOptions { now?: () => number; deadlineMs?: number; maxEntries?: number;
+  /** how long one heavy read may keep the next one waiting */
+  turnMs?: number }
 export interface ReadCache {
   /** the answer for `key`: a kept one younger than `ttlMs`, the one already being computed, or a new computation. with
-   *  `staleMs`, a kept one up to that much older is answered at once while a fresh one is computed behind it */
-  get<T>(key: string, ttlMs: number, work: () => Promise<T>, staleMs?: number): Promise<T>;
+   *  `staleMs`, a kept one up to that much older is answered at once while a fresh one is computed behind it; a `heavy` one is computed alone() */
+  get<T>(key: string, ttlMs: number, work: () => Promise<T>, staleMs?: number, heavy?: boolean): Promise<T>;
+  /** runs heavy work once every heavy read asked for before it is done: the service's customers share its one thread */
+  alone<T>(work: () => Promise<T>): Promise<T>;
   /** keeps an answer computed elsewhere, as of `at`; an answer from before the last clear() is not kept */
   put(key: string, value: unknown, at: number, generation: number): void;
   /** when the kept answer for `key` was computed, null without one */
@@ -32,10 +36,18 @@ export interface ReadCache {
 }
 
 export function createReadCache(options: ReadCacheOptions = {}): ReadCache {
-  const now = options.now ?? Date.now, deadlineMs = options.deadlineMs ?? 25_000, maxEntries = options.maxEntries ?? 200;
+  const now = options.now ?? Date.now, deadlineMs = options.deadlineMs ?? 25_000, maxEntries = options.maxEntries ?? 200, turnMs = options.turnMs ?? 60_000;
   const kept = new Map<string, { at: number; value: unknown }>();
   const running = new Map<string, Promise<unknown>>();
-  let generation = 0;
+  let generation = 0, last: Promise<unknown> = Promise.resolve();
+  function alone<T>(work: () => Promise<T>): Promise<T> {
+    const turn = last.then(work);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // the next one's wait starts with this one's turn, so a read that never ends holds the line for turnMs, not for good
+    last = last.then(() => Promise.race([turn.then(() => {}, () => {}), new Promise<void>(resolve => { timer = setTimeout(resolve, turnMs); timer.unref?.(); })]))
+      .then(() => { clearTimeout(timer); return new Promise<void>(resolve => { setImmediate(resolve); }); });
+    return turn;
+  }
   function asUnavailable(error: unknown): never {
     if (isDatabaseError(error)) throw new ReadUnavailable("admin_data_unavailable", "The analytics database can't be read right now. The page will try again.");
     throw error;
@@ -54,9 +66,9 @@ export function createReadCache(options: ReadCacheOptions = {}): ReadCache {
     kept.set(key, { at, value });
     while (kept.size > maxEntries) kept.delete(kept.keys().next().value!);
   }
-  function compute<T>(key: string, ttlMs: number, work: () => Promise<T>): Promise<T> {
+  function compute<T>(key: string, ttlMs: number, work: () => Promise<T>, heavy: boolean): Promise<T> {
     const started = generation;
-    const promise = work().then(value => {
+    const promise = (heavy ? alone(work) : work()).then(value => {
       // an answer computed before a change is not kept past it
       if (started === generation && ttlMs > 0) keep(key, now(), value);
       return value;
@@ -70,19 +82,20 @@ export function createReadCache(options: ReadCacheOptions = {}): ReadCache {
     get generation() { return generation; },
     put(key, value, at, from) { if (from === generation && (kept.get(key)?.at ?? -Infinity) < at) keep(key, at, value); },
     keptAt: key => kept.get(key)?.at ?? null,
-    get<T>(key: string, ttlMs: number, work: () => Promise<T>, staleMs = 0): Promise<T> {
+    get<T>(key: string, ttlMs: number, work: () => Promise<T>, staleMs = 0, heavy = false): Promise<T> {
       const hit = kept.get(key);
       if (hit && now() - hit.at < ttlMs) return Promise.resolve(hit.value as T);
       const inFlight = running.get(key) as Promise<T> | undefined;
       if (hit && ttlMs > 0 && now() - hit.at < ttlMs + staleMs) {
         // a failed refresh keeps the older answer; the next read tries again
-        if (!inFlight) compute(key, ttlMs, work);
+        if (!inFlight) compute(key, ttlMs, work, heavy);
         return Promise.resolve(hit.value as T);
       }
-      return withDeadline((inFlight ?? compute(key, ttlMs, work)) as Promise<T>);
+      return withDeadline((inFlight ?? compute(key, ttlMs, work, heavy)) as Promise<T>);
     },
     // a read already running started before the change, so the next caller starts a new one
     clear() { kept.clear(); running.clear(); generation++; },
     bounded: withDeadline,
+    alone,
   };
 }

@@ -7,6 +7,8 @@ const checkout = {
 };
 const agentBrowserSnapshot = { content: [{ type: "text", text: "https://shop.example/product/1\n- button \"Buy now\" [ref=e2]\n- button \"Add to cart\" [ref=e3]" }] };
 
+const scout = { botId: "scout", threadId: "t1" };
+
 function at(page: unknown, now = { t: 0 }) {
   const gate = new PurchaseGate(() => now.t);
   gate.observe("s1", page);
@@ -18,18 +20,31 @@ describe("the browser's purchase gate", () => {
     const { gate } = at(checkout);
     expect(gate.check("s1", "agent_browser_click", { ref: "e4" })).toBeNull();
     expect(gate.check("s1", "agent_browser_click", { ref: "e7" })).toBe(PURCHASE_REFUSAL);
-    gate.grant("s1");
-    expect(gate.check("s1", "agent_browser_click", { ref: "e7" })).toBeNull();
+    gate.grant("s1", scout);
+    expect(gate.check("s1", "agent_browser_click", { ref: "e7" }, scout)).toBeNull();
+    gate.settle("s1", scout, false);
     gate.observe("s1", { content: [{ type: "text", text: "Clicked e7." }] });
-    expect(gate.check("s1", "agent_browser_click", { ref: "e7" })).toBe(PURCHASE_REFUSAL);
+    expect(gate.check("s1", "agent_browser_click", { ref: "e7" }, scout)).toBe(PURCHASE_REFUSAL);
   });
 
-  it("gives the confirmation back when the click failed", () => {
+  it("gives the confirmation back only for a call refused before it reached the browser", () => {
     const { gate } = at(checkout);
-    gate.grant("s1");
-    expect(gate.check("s1", "agent_browser_click", { ref: "e7" })).toBeNull();
-    gate.observe("s1", { isError: true, content: [{ type: "text", text: "The element is covered." }] });
-    expect(gate.check("s1", "agent_browser_click", { ref: "e7" })).toBeNull();
+    gate.grant("s1", scout);
+    expect(gate.check("s1", "agent_browser_click", { ref: "e7" }, scout)).toBeNull();
+    gate.settle("s1", scout, true);
+    expect(gate.check("s1", "agent_browser_click", { ref: "e7" }, scout)).toBeNull();
+    gate.observe("s1", { isError: true, content: [{ type: "text", text: "The browser did not answer in time." }] });
+    gate.settle("s1", scout, false);
+    expect(gate.check("s1", "agent_browser_click", { ref: "e7" }, scout)).toBe(PURCHASE_REFUSAL);
+  });
+
+  it("keeps a confirmation to the bot and conversation it was given in, on one shared session", () => {
+    const { gate } = at(checkout);
+    gate.grant("s1", scout);
+    expect(gate.check("s1", "agent_browser_click", { ref: "e7" }), "a call with no conversation").toBe(PURCHASE_REFUSAL);
+    expect(gate.check("s1", "agent_browser_click", { ref: "e7" }, { botId: "scout", threadId: "t2" }), "the same bot's routine").toBe(PURCHASE_REFUSAL);
+    expect(gate.check("s1", "agent_browser_click", { ref: "e7" }, { botId: "basil", threadId: "t1" }), "another bot in the same chat").toBe(PURCHASE_REFUSAL);
+    expect(gate.check("s1", "agent_browser_click", { ref: "e7" }, scout)).toBeNull();
   });
 
   it("reads agent-browser's @refs, selectors and text, Enter on a checkout page and a batch step", () => {
@@ -74,9 +89,9 @@ describe("the browser's purchase gate", () => {
   it("a confirmation lasts ten minutes and stays with its own browser", () => {
     const { gate, now } = at(checkout);
     gate.observe("s2", checkout);
-    gate.grant("s1");
-    expect(gate.check("s2", "agent_browser_click", { ref: "e7" })).toBe(PURCHASE_REFUSAL);
+    gate.grant("s1", scout);
+    expect(gate.check("s2", "agent_browser_click", { ref: "e7" }, scout)).toBe(PURCHASE_REFUSAL);
     now.t = 11 * 60_000;
-    expect(gate.check("s1", "agent_browser_click", { ref: "e7" })).toBe(PURCHASE_REFUSAL);
+    expect(gate.check("s1", "agent_browser_click", { ref: "e7" }, scout)).toBe(PURCHASE_REFUSAL);
   });
 });

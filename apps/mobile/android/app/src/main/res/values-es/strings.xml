@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="notification_channel_messages">Mensajes</string>
+    <string name="notification_channel_messages_desc">Mensajes directos, menciones y resúmenes de tus bots</string>
+    <string name="notification_channel_approvals">Requiere tu intervención</string>
+    <string name="notification_channel_approvals_desc">Aprobaciones, preguntas, inicios de sesión y credenciales pendientes de ti</string>
+    <string name="notification_channel_alerts">Rutinas y alertas</string>
+    <string name="notification_channel_alerts_desc">Rutinas fallidas, errores, avisos de gasto y notificaciones</string>
+    <string name="notification_action_reply">Responder</string>
+    <string name="notification_action_reply_hint">Mensaje para %1$s</string>
+    <string name="notification_action_approve">Aprobar</string>
+    <string name="notification_action_deny">Denegar</string>
+    <string name="notification_action_answer">Contestar</string>
+</resources>

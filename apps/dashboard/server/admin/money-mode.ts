@@ -34,13 +34,22 @@ export const isOpsMade = (row: { source?: string | null; review?: boolean }) => 
 interface OpsRecords {
   subscriptions: ReadonlyArray<{ id: string; checkoutId: string; source?: string | null; review?: boolean }>;
   checkouts: ReadonlyArray<{ id: string; source: string | null; subscriptionId: string | null }>;
-  invoices: ReadonlyArray<{ providerPaymentId: string; subscriptionId: string | null; checkoutId: string | null }>;
+  invoices: ReadonlyArray<{ providerPaymentId: string; subscriptionId: string | null; checkoutId: string | null; trialFee?: true }>;
   refunds?: ReadonlyArray<{ paymentId: string }>;
   ledger?: ReadonlyArray<{ subscriptionId: string | null; providerPaymentId: string | null }>;
 }
+/** the records without the charge of a paid trial, its refund and its ledger rows: it makes nobody a customer, a payer or a
+ *  conversion, and is no revenue or mrr. a read-only copy */
+export function withoutTrialCharges<T extends Pick<OpsRecords, "invoices" | "refunds" | "ledger">>(state: T): T {
+  const charges = new Set(state.invoices.filter(row => row.trialFee).map(row => row.providerPaymentId));
+  if (!charges.size) return state;
+  return { ...state, invoices: state.invoices.filter(row => !row.trialFee), ...(state.refunds ? { refunds: state.refunds.filter(row => !charges.has(row.paymentId)) } : {}),
+    ...(state.ledger ? { ledger: state.ledger.filter(row => !(row.providerPaymentId && charges.has(row.providerPaymentId))) } : {}) };
+}
 /** the records without anything the operator made and the payments, refunds and ledger rows that hang off it, so a grant
- *  is never revenue, mrr, a customer or a conversion in any mode. a read-only copy */
-export function withoutOps<T extends OpsRecords>(state: T): T {
+ *  is never revenue, mrr, a customer or a conversion in any mode; nor is a paid trial's charge. a read-only copy */
+export function withoutOps<T extends OpsRecords>(all: T): T {
+  const state = withoutTrialCharges(all);
   const subs = new Set(state.subscriptions.filter(isOpsMade).map(row => row.id));
   const checkouts = new Set(state.checkouts.filter(row => isOpsMade(row) || (row.subscriptionId !== null && subs.has(row.subscriptionId))).map(row => row.id));
   for (const row of state.subscriptions) if (checkouts.has(row.checkoutId)) subs.add(row.id);

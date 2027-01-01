@@ -47,6 +47,25 @@ function clear(threadId: string): void {
   notify(threadId);
 }
 
+function show(threadId: string, text: string, startedAt: number): void {
+  cancelOrphan(threadId);
+  replies.delete(threadId);
+  replies.set(threadId, { text, startedAt });
+  if (replies.size > MAX_THREADS) {
+    const oldest = replies.keys().next().value!;
+    replies.delete(oldest);
+    notify(oldest);
+  }
+  notify(threadId);
+}
+
+/** A stream that opened mid-turn was told what the reply had streamed so far: it takes the bubble's place. */
+export function restoreLiveReply(threadId: string, text: string, now = Date.now()): void {
+  const current = replies.get(threadId);
+  if (!text || current?.cut || current?.text === text) return;
+  show(threadId, text, current?.startedAt ?? now);
+}
+
 export function noteReplyEvent(event: RuntimeEvent, now = Date.now()): void {
   const { threadId } = event;
   switch (event.type) {
@@ -54,15 +73,7 @@ export function noteReplyEvent(event: RuntimeEvent, now = Date.now()): void {
       if (event.streamKind !== "assistant_text" || !event.delta) return;
       const current = replies.get(threadId);
       if (current?.cut) return;
-      cancelOrphan(threadId);
-      replies.delete(threadId);
-      replies.set(threadId, { text: (current?.text ?? "") + event.delta, startedAt: current?.startedAt ?? now });
-      if (replies.size > MAX_THREADS) {
-        const oldest = replies.keys().next().value!;
-        replies.delete(oldest);
-        notify(oldest);
-      }
-      notify(threadId);
+      show(threadId, (current?.text ?? "") + event.delta, current?.startedAt ?? now);
       return;
     }
     case "turn.started":

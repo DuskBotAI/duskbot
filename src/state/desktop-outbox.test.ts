@@ -22,7 +22,7 @@ describe("the desktop's unsent messages", () => {
 
     const sent: Action[] = [];
     await outbox.flush((action) => { sent.push(action); outbox.hold(send); });
-    expect(sent).toEqual([{ type: "send", botId: "echo", threadId: "main", text: "plan my week", sendId: "s1" }]);
+    expect(sent, "a resend that fails for good goes back to the person").toEqual([{ type: "send", botId: "echo", threadId: "main", text: "plan my week", sendId: "s1", onError: expect.any(Function) }]);
     outbox.release("s1");
     expect(outbox.pending()).toEqual([]);
   });

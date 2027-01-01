@@ -98,9 +98,17 @@ export interface Catalog {
   /** a first cloud plan starts with this many free days (a card is taken, the first charge comes after); absent when
    *  there is no trial or this account already had one */
   trialDays?: number;
+  /** the desktops this account's trial covers, when that is not every shared one */
+  trialDesktops?: Array<Exclude<DesktopKind, "none">>;
+  /** instead of trialDays: a first plan on a shared desktop starts with this many days for `todayCents`, charged at the checkout
+   *  (tax on top), then its normal price. Never call it free; trialNote says the same in words */
+  trialPaid?: TrialPaid;
+  /** why this account's trial covers less, or none, in words for the person */
+  trialNote?: string;
   /** measured wake times per desktop kind (wake request to the desktop answering again), only once enough wakes were seen */
   wake?: Partial<Record<Exclude<DesktopKind, "none">, WakeStat>>;
 }
+export interface TrialPaid { days: number; todayCents: number }
 export interface WakeStat { medianMs: number; p90Ms: number; samples: number }
 
 export interface CartLine {
@@ -132,7 +140,11 @@ export const checkoutSource = (value: unknown): CheckoutSource | null =>
 export interface FunnelRow { source: CheckoutSource | "unknown"; started: number; paid: number; active: number }
 export interface FunnelView { v: typeof BILLING_API_VERSION; from: number; to: number; rows: FunnelRow[]; totals: Omit<FunnelRow, "source"> }
 
-export type CheckoutItem = { kind: "cart"; cart: Cart; name?: string; color?: CloudSwatch };
+/** `trialPaid`: the button that was pressed said what a paid trial charges today and after. Without it the first ask answers 409
+ *  trial_unavailable with those words, and the next one opens the page */
+export type CheckoutItem = { kind: "cart"; cart: Cart; name?: string; color?: CloudSwatch;
+  /** true: the page said what a paid trial charges today and after. "asked": its button said only the charge today. either way the full price never opens */
+  trialPaid?: true | "asked" };
 /** `revives`: paying brings back this account's paused cloud (`cloudId`) with its data instead of a new one. The same
  * cart while its checkout is still open answers that checkout again. */
 export interface CheckoutAnswer { v: typeof BILLING_API_VERSION; checkoutId: string; checkoutUrl: string; cloudId: string | null; revives: boolean }
@@ -154,6 +166,8 @@ export interface SubscriptionView {
   createdAt: number;
   /** a free trial: nothing is charged until then, the first charge comes at this time unless cancelled */
   trialEndsAt?: number;
+  /** with trialEndsAt: the trial was paid for (Catalog.trialPaid), so it is not a free one */
+  trialPaid?: true;
   /** a confirmed downgrade waiting for the next billing date */
   scheduledChange?: ScheduledChangeView;
   /** payment_problem only: a charge failed, so its cloud is stopped; its data is deleted then unless a payment goes through
@@ -161,6 +175,9 @@ export interface SubscriptionView {
   fixBy?: number;
   /** with fixBy: the charge that failed was the trial's first (upgrading brings the cloud back) */
   trialUnpaid?: true;
+  /** with trialUnpaid: the trial was paused early, at `since`. No charge was tried and none comes by itself; a new checkout
+   *  brings the cloud back with everything on it. Apps that do not know it show the trial-is-over screen */
+  trialHold?: { since: number };
 }
 
 export const LICENSE_STATUSES = ["active", "grace", "expired"] as const;
@@ -278,6 +295,10 @@ export interface ChangePreview {
   chargeNowCents: number;
   /** the tax inside `chargeNowCents` */
   taxCents: number;
+  /** it ends the free trial today */
+  endsTrial?: true;
+  /** the trial it is made in was paid for, so it is not a free one */
+  trialPaid?: true;
   /** when the new plan (and its machine) starts */
   effectiveAt: number;
   /** the next charge after this change, at the new plan's price before tax, and when */
@@ -376,10 +397,10 @@ export interface BillingOverview {
  *   POST /v1/clouds/:id/power       { action: PowerAction } -> { cloud: CloudDesktopView }
  * apps (Authorization: Bearer): GET /api/cloud/desktop/license -> LicenseCheck; the session carries it as `license`.
  * provider webhooks: POST /v1/billing/webhooks/dodo (standard webhooks signature).
- * errors: { error, code } with codes below.
+ * errors: { error, code } with codes below. `terms: true`: the answer is what this checkout charges, said before its page opens, not a failure
  */
 export const BILLING_ERROR_CODES = ["billing_active", "signed_out", "invalid_request", "not_found", "forbidden", "rate_limited", "already_subscribed", "checkout_open", "cap",
-  "confirmation_required", "price_changed", "not_subscribed", "already_on_plan", "plan_change_unavailable", "change_in_progress", "payment_failed", "seats_full", "invite_invalid", "invite_other_email", "already_in_team", "discount_used", "discount_unavailable", "unavailable", "checkout_soon", "bad_signature", "admin_owned", "failed"] as const;
+  "confirmation_required", "price_changed", "not_subscribed", "already_on_plan", "plan_change_unavailable", "change_in_progress", "payment_failed", "seats_full", "invite_invalid", "invite_other_email", "already_in_team", "discount_used", "discount_unavailable", "unavailable", "checkout_soon", "trial_unavailable", "trial_smaller", "bad_signature", "admin_owned", "failed"] as const;
 export interface DeletionBlocker { kind: "subscription" | "cloud_desktop"; id: string; label: string; status: string }
 export interface DeleteAccountOptions { cancelBilling?: boolean; destroyDesktopsNow?: boolean }
 export type BillingErrorCode = (typeof BILLING_ERROR_CODES)[number];

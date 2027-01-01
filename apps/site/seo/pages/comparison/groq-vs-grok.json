@@ -1,0 +1,231 @@
+{
+  "path": "/vs/groq-vs-grok",
+  "type": "comparison",
+  "title": "Groq vs Grok and how to tell them apart",
+  "nav": "groq vs grok",
+  "h1": "what's the difference between groq and grok?",
+  "description": "Groq runs AI models in the cloud. Grok is the chatbot. Find the right website, match your API key to the service and see which models Groq hosts.",
+  "keyword": "groq vs grok",
+  "keywords": [
+    "grok vs groq",
+    "is groq the same as grok",
+    "groq and grok difference"
+  ],
+  "tags": [
+    "groq",
+    "grok",
+    "groqcloud",
+    "ai inference",
+    "comparison"
+  ],
+  "related": [
+    "/glossary/what-does-grok-mean",
+    "/vs/grok-vs-chatgpt",
+    "/ai-plans/grok"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "groq",
+    "name": "Groq",
+    "url": "https://groq.com/"
+  },
+  "art": {
+    "label": "Groq / Grok",
+    "props": [
+      "s-server",
+      "p-bubbles"
+    ],
+    "bubble": "a q or a k?"
+  },
+  "og_line": "the chip, the cloud and the chatbot.",
+  "answer": "groq and grok are unrelated.[^9] groq with a q designed the lpu chip and runs open models like gpt-oss in the cloud.[^1][^3] grok with a k is spacexsi's chatbot and model family.[^2][^4] go to `grok.com` to chat.[^2] for groq's model list and api keys, open `console.groq.com`.[^3]",
+  "verdict": {
+    "them_title": "groq",
+    "them": [
+      "you're building an app that sends requests to an open model like gpt-oss.[^3]",
+      "you want dedicated hardware to run ai models yourself.[^5]"
+    ],
+    "dusk_title": "grok",
+    "dusk": [
+      "you want to find out what people are saying about a topic on x.[^products.grok.web_search]",
+      "you want to upload a pdf and ask questions about it in a conversation.[^2]"
+    ]
+  },
+  "compare": {
+    "h": "which service fits the job?",
+    "cols": [
+      "Groq",
+      "Grok"
+    ],
+    "rows": [
+      {
+        "label": "try a prompt",
+        "cells": [
+          "Playground in the groq console",
+          "chat on the web or phone"
+        ],
+        "src": [
+          3,
+          2
+        ]
+      },
+      {
+        "label": "pick a model for an app",
+        "cells": [
+          "`openai/gpt-oss-120b`, for example",
+          "`{{products.grok-api.grok_47_id}}` on the xai api"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "work with audio",
+        "cells": [
+          "transcribe recordings with whisper",
+          "talk hands-free or upload audio"
+        ],
+        "src": [
+          3,
+          9,
+          2
+        ]
+      },
+      {
+        "label": "search for information",
+        "cells": [
+          "browser search with gpt-oss",
+          "search connected gmail and drive accounts"
+        ],
+        "src": [
+          3,
+          2
+        ]
+      },
+      {
+        "label": "create media",
+        "cells": [
+          "text to speech with orpheus in preview",
+          "images in chat, videos on premium, super and ultra"
+        ],
+        "src": [
+          3,
+          2,
+          10
+        ]
+      },
+      {
+        "label": "read the usage limits",
+        "cells": [
+          "developer plan limits by model, in requests, tokens or audio time",
+          "weekly allowance on paid plans"
+        ],
+        "src": [
+          3,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "i typed groq and wanted grok. where are my chats?",
+      "md": "**look at the last letter before `.com`.** if you see **Playground** and **API Keys** together, you're in the groq developer console.[^3]\n\nopen [grok.com](https://grok.com) and sign in with the account you use on your phone. grok keeps your saved conversations, settings and subscription in sync across the web, iphone and android.[^2] private chats don't appear in your history.[^products.grok.private_chat_history]\n\nalready on x? select the **{{products.grok-on-x.navigation}}**.[^products.grok-on-x.navigation] if you're looking for an alternative to another chat app, compare [grok with chatgpt](/vs/grok-vs-chatgpt).\n\nwent the other way? if a tutorial asks for `GROQ_API_KEY`, open **API Keys** in the groq console.[^3] for the available models, follow **Docs → Getting Started → Models**.[^products.groq-cloud.models_path][^3]"
+    },
+    {
+      "h": "can you run grok on groq?",
+      "md": "**groqcloud lists no grok model as of 29 december 2026.** its production catalog includes gpt-oss and whisper. both listed llama models require enterprise access.[^3]\n\nxai has published the weights for grok-1 and grok-2.[^products.grok.open_weights] that makes those older models available to download. calling a model through groqcloud still requires an id from groq's catalog.[^3]\n\nif your shell already has `GROQ_API_KEY` set, use groq's command to get the current list. it asks for model names without sending a prompt.[^products.groq-cloud.models_endpoint]\n\n```sh\ncurl -X GET \"{{products.groq-cloud.models_endpoint}}\" \\\n  -H \"Authorization: Bearer $GROQ_API_KEY\" \\\n  -H \"Content-Type: application/json\"\n```\n\nsearch the result for `grok`. if you need grok 4.7 specifically, its public api id is `{{products.grok-api.grok_47_id}}` on the xai api.[^products.grok-api.grok_47_id]"
+    },
+    {
+      "h": "which api key goes where?",
+      "md": "**keep the key with the provider that issued it.** the keys aren't interchangeable.[^3][^products.grok-api.api_host] use `GROQ_API_KEY` with `api.groq.com` and `XAI_API_KEY` with `{{products.grok-api.api_host}}`.[^3][^products.grok-api.api_host]\n\nthere's a third name in groq's example that can throw you off. the address contains `/openai/`, and the model name can start with `openai/` too. the request still goes to `api.groq.com` and uses your groq key.[^3]\n\nif a request fails after you switch providers, look at the server address and model together. changing the model to `grok-4.7` leaves a request pointed at groq if you kept the old address.[^3][^4]\n\nif someone else set up the app, ask them this. leave the key itself out of the message.\n\n```text\nwhich provider should i select, what server address should i use, and what's the exact model id?\n```"
+    },
+    {
+      "h": "does a grok subscription pay for groqcloud?",
+      "md": "**no. groqcloud has its own console, api keys and prices.**[^3] the x subscription's weekly allowance covers eligible grok and grok build usage.[^plans.grok.facts.pool] once you use it up, further paid usage comes out of additional usage credits.[^products.grok-usage.weekly_overage]\n\n**for groq**, find the model on the bill. for `{{products.groq-cloud.gpt_oss_20b_id}}`, groq lists {{products.groq-cloud.gpt_oss_20b_rates}} per million tokens.[^products.groq-cloud.gpt_oss_20b_rates] for whisper large v3 turbo, the unit changes to audio time at {{products.groq-cloud.whisper_turbo_rate}}.[^products.groq-cloud.whisper_turbo_rate]\n\n**for grok**, open **{{products.grok-usage.usage_path}}** on the web or your phone.[^products.grok-usage.usage_path] the breakdown separates api activity from chat and shows your weekly reset date and time.[^products.grok-usage-meter.reset_details]\n\nbelow {{products.grok-api.grok_47_long_context_threshold}} prompt tokens, grok 4.7 api rates per million tokens are {{plans.grok.models.g47.in}} for input, {{plans.grok.models.g47.cached}} for cached input and {{plans.grok.models.g47.out}} for output.[^4]\n\nif you see an extra charge, look under **Billing** for automatic credit purchases.[^products.grok-usage.top_up_invoices] automatic top-ups start only after you turn them on and save the setting.[^plans.grok.facts.topup] compare [grok plans](/ai-plans/grok) before changing yours."
+    },
+    {
+      "h": "did nvidia buy groq?",
+      "md": "**not the whole company. nvidia licensed its chip design and hired its leaders.**[^7] nvidia told business insider that groq is still a separate, independent business.[^7]\n\non 24 december 2025, groq announced a non-exclusive license for its inference technology.[^6] business insider put the price at roughly $20 billion.[^7] cnbc calls the same deal a purchase of groq's assets, so you may see it described as an acquisition.[^8]\n\nthat explains why the name turns up on nvidia hardware. on 24 august 2026, cnbc reported that nvidia had started full production of its groq 3 lpx rack.[^8] groq says each rack is designed to connect {{products.groq-hardware.lpus_per_rack}} lpu accelerators to nvidia's vera rubin systems.[^products.groq-hardware.lpus_per_rack]"
+    }
+  ],
+  "method": "we read the makers' product guides and groq's hosted model list on 29 december 2026. we compared where requests go and what each service charges for. for the nvidia deal, we used groq's announcement and reporting from cnbc and business insider.",
+  "faq": [
+    {
+      "q": "did groq object to the name grok?",
+      "a": "morph reports that groq founder jonathan ross asked elon musk to rename the chatbot in november 2023 because the names sound alike.[^9] the original letter's address now opens groq's blog index.[^6]"
+    },
+    {
+      "q": "is groq faster than grok?",
+      "a": "groq lists 1,000 tokens per second for gpt-oss 20b and 500 for gpt-oss 120b.[^3] neither figure tells you how long grok takes to answer. the makers don't give a speed comparison on the same model and prompt.[^2][^3]"
+    },
+    {
+      "q": "can i start chatting with grok without paying for api access?",
+      "a": "yes. you can start chatting on the free plan.[^2] that plan leaves out grok api access.[^products.grok-api.free_access] the x subscription's plus plan costs {{plans.grok.plus.month}} a month and includes api access.[^plans.grok.plus.month][^products.grok-api.free_access]"
+    },
+    {
+      "q": "can i build my app around a groq preview model?",
+      "a": "groq recommends preview models for {{products.groq-cloud.preview_use}}. it can withdraw them at short notice.[^products.groq-cloud.preview_use] for an app that customers depend on, choose from **production models** instead.[^3]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "groq, the inference cloud and the lpu chip",
+      "url": "https://groq.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi, grok chat, phone apps and account sync",
+      "url": "https://docs.grok.com/grok/overview.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "groqcloud, supported models, api requests and rates",
+      "url": "https://console.groq.com/docs/models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi, grok 4.7 on the xai api",
+      "url": "https://docs.grok.com/developers/release-notes.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "groq, dedicated infrastructure and nvidia groq 3 lpx racks",
+      "url": "https://groq.com/platform",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "groq blog index, including the december 2025 licensing announcement",
+      "url": "https://groq.com/blog/hey-elon-its-time-to-cease-de-grok",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "business insider, the licensing deal and groq's remaining cloud business",
+      "url": "https://www.businessinsider.com/groq-navigates-ai-cloud-market-shift-after-nvidia-deal-2026-9",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cnbc, nvidia groq 3 lpx production announcement",
+      "url": "https://www.cnbc.com/2026/08/24/nvidia-says-groq-racks-will-be-online-this-year-after-20-billion-deal.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "morph, secondary account of groq's 2023 naming objection",
+      "url": "https://www.morphllm.com/groq-vs-grok",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok pricing, image and video generation by plan",
+      "url": "https://grok.com/pricing",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

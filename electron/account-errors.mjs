@@ -19,6 +19,10 @@ const text = (value, max) => typeof value === "string" ? value.slice(0, max) : "
 /** home folders, secrets, addresses and quoted text leave the device scrubbed, not only on the service */
 const cleanStack = stack => stackFrames(`Error\n${stack}`).reverse().map(frame => `    at ${frame.function} (${frame.filename}:${frame.lineno}:${frame.colno})`).join("\n");
 
+const CONTENTS_SURFACE = { window: "another window", browserView: "panel", webview: "embedded" };
+/** which of the app's pages a webContents is, in fixed words a crash report may carry */
+export const pageSurface = (contents, mainContents) => (contents && contents === mainContents ? "main window" : CONTENTS_SURFACE[contents?.getType?.()] ?? null);
+
 /** the desktop app's errors, main process and renderer, to the account service's POST /v1/errors */
 export function createAccountErrors({ origin, enabled, platform, release, version, fetch: fetcher = globalThis.fetch, now = Date.now }) {
   const endpoint = `${new URL(origin).origin}/v1/errors`;
@@ -59,11 +63,13 @@ export function createAccountErrors({ origin, enabled, platform, release, versio
     },
     capture,
     /** the main process's own fatal errors and its pages' and helpers' crashes */
-    /** `owned(details)`: a child whose own code reports its exits, with their cause, so it is not reported twice */
-    watch(app, proc = process, { ending = () => false, owned = ownUtility, platform = process.platform } = {}) {
+    /** `owned(details)`: a child whose own code reports its exits, with their cause, so it is not reported twice.
+     * `surface(contents)`: which of the app's pages crashed, a few fixed lowercase words */
+    watch(app, proc = process, { ending = () => false, owned = ownUtility, platform = process.platform, surface = () => null } = {}) {
       const gone = (what, details) => new Error(`${what} ${details.reason} (exit ${exitCodeText(details.exitCode, platform)})${ending() ? " while quitting" : ""}`);
+      const page = contents => { try { const name = surface(contents); return typeof name === "string" && /^[a-z][a-z -]{0,30}$/.test(name) ? `${name} page process` : "page process"; } catch { return "page process"; } };
       proc.on("uncaughtExceptionMonitor", error => capture(error));
-      app.on("render-process-gone", (_event, _contents, details) => { if (CRASHES.has(details?.reason)) capture(gone("page process", details)); });
+      app.on("render-process-gone", (_event, contents, details) => { if (CRASHES.has(details?.reason)) capture(gone(page(contents), details)); });
       app.on("child-process-gone", (_event, details) => { if (CRASHES.has(details?.reason) && !owned(details) && !audioRestart(details, platform)) capture(gone(`${details.type} process${details.name ? ` ${scrubText(details.name).slice(0, 40)}` : ""}`, details)); });
     },
   };

@@ -1,0 +1,82 @@
+{
+ "path": "/pt-br/gemini-preco",
+ "en": "/ai-plans/gemini",
+ "title": "Quanto custa o Gemini? Google AI Plus, Pro e Ultra",
+ "nav": "Preços do Gemini",
+ "h1": "Quanto custa o Gemini no Brasil?",
+ "description": "Compare os preços do Google AI Plus, Pro e Ultra em reais, veja os limites do Gemini e saiba o que acontece com o Gmail quando você cancela.",
+ "keywords": [
+  "Google AI Pro",
+  "Google AI Plus",
+  "Gemini planos",
+  "Gemini preço",
+  "Gemini Pro preço",
+  "Google AI Ultra",
+  "cancelar Gemini"
+ ],
+ "answer": "Em dezembro de 2026, o Google AI Pro custa {{local.br.gemini.pro.month}} por mês no Brasil, e o Google AI Plus custa {{local.br.gemini.plus.month}}. O Ultra começa em {{local.br.gemini.ultra_5x.month}}.[^google-plans-br] Para tirar dúvidas e revisar textos curtos, fique no Gemini grátis. Se a cota do plano grátis acaba antes da hora, comece pelo Plus. Considere o Pro se você analisa documentos extensos ou precisa dos 5 TB de armazenamento.[^gemlim-br][^google-plans-br]",
+ "sections": [
+  {
+   "h": "Planos do Gemini e preços em reais",
+   "md": "**O número ao lado de cada plano mostra quanto uso ele dá: no Plus e no Pro, em relação ao Gemini grátis; no Ultra, em relação ao Pro.**[^gemlim-br]\n\nA tabela mostra os preços das assinaturas individuais no Brasil em dezembro de 2026. A última coluna traz a janela de contexto em tokens, que indica quanto conteúdo o Gemini consegue ler de uma vez.[^google-plans-br][^gemlim-br]\n\n| Plano (uso) | Preço mensal | Espaço | Contexto |\n| --- | --- | --- | --- |\n| Grátis (base) | Sem custo | 15 GB | 32 mil |\n| Plus (2x) | {{local.br.gemini.plus.month}} | 400 GB | 128 mil |\n| Pro (4x) | {{local.br.gemini.pro.month}} | 5 TB | 1 milhão |\n| Ultra (5x) | {{local.br.gemini.ultra_5x.month}} | 20 TB+ | 1 milhão |\n| Ultra (20x) | {{local.br.gemini.ultra_20x.month}} | 20 TB+ | 1 milhão |\n\nO espaço vale para Gmail, Google Drive e Google Fotos juntos. Os 15 GB gratuitos já entram na conta. Para o Ultra, o Google informa que o armazenamento começa em 20 TB, sem detalhar o total de cada versão na página brasileira.[^google-plans-br]\n\nSe o objetivo é analisar documentos maiores, o Pro basta: a janela de contexto dele é a mesma das duas versões do Ultra. Segundo o Google, 1 milhão de tokens comporta até 1.500 páginas de texto ou 30 mil linhas de código.[^gemlim-br]"
+  },
+  {
+   "h": "Quando vale a pena assinar o Google AI Plus",
+   "md": "**Se você quer usar o Gemini dentro do Gmail, o Plus já resolve.**[^google-plans-br]\n\nFique na versão gratuita se você costuma pedir sugestões de texto, tirar dúvidas ou criar imagens de vez em quando. Ela também inclui edição de imagens, Gemini Live, Canvas e Deep Research.[^google-plans-br] Em períodos de muita procura, o Google pode suspender o Deep Research para quem usa o plano grátis.[^gemlim-br]\n\nO Plus faz sentido se você esbarra no limite com frequência ou se os 15 GB da conta estão acabando. Além dos 400 GB, você ganha acesso à geração de vídeos no app e recebe 200 créditos para criar cenas no Google Flow.[^google-plans-br]\n\nSe você está na faculdade, confira primeiro o [guia de IA grátis e descontos para estudantes](/pt-br/ia-para-estudantes) antes de contratar um plano individual."
+  },
+  {
+   "h": "O que o Google AI Pro inclui além do Gemini",
+   "md": "**Quem já assina o Plus paga {{diff local.br.gemini.pro.month local.br.gemini.plus.month}} a mais por mês ao passar para o Pro.**[^google-plans-br]\n\nPara decidir se a diferença compensa, veja quais benefícios você usaria fora do chat.\n\n- **Trabalho e estudo.** Você pode usar o Gemini diretamente no Gmail, no Documentos e no Vids. O Gemini no Gmail e no Vids também vem no Plus. Além disso, o pacote amplia o acesso ao Gemini Notebook, que ajuda a pesquisar e escrever com base nos arquivos enviados.[^google-plans-br]\n- **Vídeo.** O Pro inclui 1.000 créditos do Google Flow, contra 200 no Plus.[^google-plans-br]\n- **Programação.** O plano oferece acesso ao Gemini Neon no Google Antigravity e inclui 200 unidades de computação por mês no Google Colab. As unidades não garantem a disponibilidade dos recursos.[^google-plans-br]\n- **YouTube.** O plano individual do YouTube Premium Lite permite assistir à maioria dos vídeos sem anúncios, baixar vídeos e reproduzi-los em segundo plano.[^google-plans-br]\n\nAo comparar o Pro com os [planos do ChatGPT](/pt-br/chatgpt-preco), só conte os 5 TB como economia se eles substituírem um serviço de armazenamento pelo qual você já paga."
+  },
+  {
+   "h": "Como funcionam os limites de uso do Gemini",
+   "md": "**A cota se renova a cada 5 horas até você atingir o teto semanal.**[^gemlim-br]\n\nOs limites são calculados com base em computação, não em mensagens. O consumo depende do modelo, da complexidade do pedido, dos recursos usados e do tamanho da conversa.[^gemlim-br]\n\nPedir uma linha de assunto para um e-mail consome pouco. Já numa conversa longa, o Gemini precisa reler o histórico a cada nova pergunta. Relatórios do Deep Research e geração de vídeos estão entre as tarefas que mais consomem a cota.[^gemlim-br]\n\nPara consultar o uso da sua conta, siga o caminho correspondente ao dispositivo.\n\n- **No computador**, abra o Gemini e clique em “Configurações” no canto inferior esquerdo. Selecione “Limites de uso”.[^gemlim-br]\n- **No celular**, abra o app e toque em “Menu” no canto superior esquerdo. No canto inferior direito, toque em “Configurações” e depois em “Limites de uso”.[^gemlim-br]\n\nAo atingir o limite, você recebe um aviso com a previsão de renovação. Se já esgotou a cota semanal, esperar mais 5 horas pode não bastar. Quem assina um plano de IA pode continuar a conversa com o Flash-Lite.[^gemlim-br]"
+  },
+  {
+   "h": "Como cancelar a assinatura do Gemini",
+   "md": "**Antes de cancelar, confira no app Google One se o que você guarda cabe nos 15 GB gratuitos. Se não couber, o Gmail para de enviar e receber e-mails quando o ciclo terminar.**[^g1-br][^g1cancel-br]\n\nPara cancelar pelo computador, siga estes passos:\n\n1. Acesse o Google One e clique em “Configurações”.\n2. Clique em “Cancelar assinatura”.\n3. Clique novamente em “Cancelar assinatura” para confirmar. Você receberá uma confirmação do cancelamento.[^g1cancel-br]\n\nSe assinou pela App Store, abra a loja no iPhone ou iPad, toque no seu nome e siga por “Assinaturas” > “Google One” > “Cancelar assinatura”.[^g1cancel-br]\n\nVocê mantém o espaço extra e os benefícios até o fim do ciclo de cobrança. Depois, a conta volta aos 15 GB gratuitos.[^g1cancel-br]\n\nSe você estiver acima desse limite, o Gmail deixa de enviar e receber mensagens. Os e-mails que chegarem voltarão ao remetente. O Drive interrompe a sincronização e o envio de arquivos, e o Google Fotos para de fazer backup.[^g1cancel-br]\n\nPara evitar a interrupção, libere espaço antes do fim do ciclo ou mude para um plano de armazenamento que comporte seus arquivos.[^g1cancel-br]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Preciso pagar pelo Gemini para ter mais espaço no Google Fotos?",
+   "a": "Não. Se você só precisa de espaço, o Google One oferece opções mais baratas, como o Lite de 30 GB e o Basic de 100 GB. O total também inclui o que você usa no Gmail e no Drive.[^g1-br]"
+  },
+  {
+   "q": "Por que o YouTube Premium Lite não apareceu no meu Google AI Pro?",
+   "a": "O benefício não fica disponível durante o período de teste do Pro nem para quem já assina o YouTube Premium ou o Premium Lite. A disponibilidade também depende do país.[^g1-br][^google-plans-br]"
+  },
+  {
+   "q": "Dá para comprar créditos extras no Gemini sem mudar de plano?",
+   "a": "Sim, se você assina o Pro ou o Ultra. A Central de Ajuda só menciona esses dois planos para a compra de créditos de IA. O consumo varia conforme o modelo e a complexidade do pedido.[^gemlim-br]"
+  },
+  {
+   "q": "Por que o Gemini deixou passar informações do meu PDF?",
+   "a": "Uma possibilidade é que o conteúdo enviado tenha ultrapassado a janela de contexto do plano. Nesse caso, o Gemini pode perder detalhes ou deixar de relacionar informações que aparecem em partes diferentes do arquivo.[^gemlim-br]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "gemlim-br": {
+   "label": "Central de Ajuda do Gemini sobre limites de uso e janelas de contexto",
+   "url": "https://support.google.com/gemini/answer/16275805?hl=pt-BR",
+   "checked": "2026-12-29"
+  },
+  "g1-br": {
+   "label": "Planos, preços e benefícios do Google One no Brasil",
+   "url": "https://one.google.com/about/plans?hl=pt-BR",
+   "checked": "2026-12-29"
+  },
+  "g1cancel-br": {
+   "label": "Como cancelar o Google One e o que acontece com o armazenamento",
+   "url": "https://support.google.com/googleone/answer/9056360?hl=pt-BR&co=GENIE.Platform%3DDesktop",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

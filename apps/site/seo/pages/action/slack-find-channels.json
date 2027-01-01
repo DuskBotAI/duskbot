@@ -27,8 +27,7 @@
   ],
   "related": [
     "/integrations/slack",
-    "/integrations/slack/search-messages",
-    "/integrations/slack/fetch-conversation-history"
+    "/routines/slack-channel-digest"
   ],
   "art": {
     "logo": "slack",

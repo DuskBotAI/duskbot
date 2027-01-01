@@ -1,30 +1,29 @@
 {
   "path": "/alternatives/grok-bot",
   "type": "alternative",
-  "title": "Grok Bot alternatives for different jobs and budgets",
+  "title": "8 Grok Bot alternatives, from free apps to hosted bots",
   "nav": "grok bot alternatives",
-  "h1": "which grok bot alternative fits the job?",
-  "description": "Compare Grok Bot, OpenClaw, Hermes Agent, Poke and dusk bot on price, model choice, computer use and what you can take with you.",
-  "keyword": "grok bot alternative",
+  "h1": "what are the best free and paid grok bot alternatives?",
+  "description": "Compare eight Grok Bot alternatives by monthly cost. Find out which accept your ChatGPT or Claude plan and how to keep your chats, files and routines.",
+  "keyword": "grok bot alternatives",
   "keywords": [
-    "free grok bot alternative",
-    "best grok bot alternatives",
-    "grok bot alternatives",
-    "alternative to grok bot"
+    "grok bot alternative",
+    "open source grok bot",
+    "grok bot competitors",
+    "best grok bot alternatives"
   ],
-  "answer": "**if you already pay for an ai, dusk bot lets you use it for personal jobs without another subscription.** openclaw suits people who want their assistant in existing chats. hermes can make its own skills. poke works like a text contact. keep grok bot if your bots need the same signed-in browser after you close your laptop.[^2][^9][^13][^15][^19][^21]",
   "tags": [
     "grok bot",
     "alternatives",
-    "hosting",
-    "model choice"
+    "open source",
+    "hosting"
   ],
   "related": [
     "/vs/grok-bot",
+    "/vs/rakazo",
+    "/vs/openmausbot",
     "/guides/move-from-grok-bot",
-    "/guides/grok-bot-pricing",
-    "/alternatives/openclaw",
-    "/alternatives/hermes-agent"
+    "/alternatives/muse"
   ],
   "competitor": {
     "key": "grok-bot",
@@ -37,362 +36,455 @@
       "s-signpost",
       "p-binoculars"
     ],
-    "bubble": "keep the right parts"
+    "bubble": "what do you need?"
   },
-  "og_line": "keep the parts of grok bot you use.",
+  "og_line": "what it costs and which chats come with you.",
+  "answer": "dusk bot, which we make, is a grok bot alternative that costs $0 for personal use on windows, macos and ubuntu (beta).[^4][^6] dusk bot fits if you want several bots on your own chatgpt, claude, gemini or grok plan.[^7] it can import a grok bot with its skills, memories and routines, which arrive paused. bots stop when your computer sleeps.[^39] rakazo is open source, with hosting and ai for $20, billed monthly.[^23][^21] to keep your grok bot chats, use openmausbot's desktop connector.[^34]",
   "verdict": {
     "them_title": "grok bot",
     "them": [
-      "**your bots hand off work in one place.** they can coordinate in a group and use the same files and logins.[^1][^2]",
-      "**you move between devices all day.** grok bot has native mac, windows, linux, iphone and android apps. the cloud computer stays at work between them.[^3]"
+      "you’d keep the x subscription anyway. premium, super and ultra include grok bot at no extra charge.[^1]",
+      "your bots need the same files and browser logins on one cloud computer.[^36] you don’t have to host it or connect another ai account.[^2]"
     ],
+    "dusk_title": "an alternative",
     "dusk": [
-      "**you want a different ai for each job.** change a bot's model and keep its chats and memory.[^22]",
-      "**you already own the machine.** run personal jobs there for free. pay for hosting only if you need it.[^20][^21]"
+      "you want your sign-ins, files and memory to stay on your computer. **dusk bot** keeps them there. your ai provider still sees your prompts.[^40]",
+      "you want open source software to host yourself. **rakazo** costs $0.[^23][^21]",
+      "you hit grok’s weekly limit.[^3] **openmausbot** can switch to a backup provider until it resets.[^35]",
+      "you switch models mid-chat or use imessage on a mac. **turnstone** supports both.[^25]",
+      "you need a hosted personal assistant. **muse** costs $0 up to a usage limit.[^11][^12]"
     ]
   },
   "compare": {
-    "h": "what you get if you switch",
-    "intro": "**start with the row that made you look elsewhere.** grok bot facts are from 20 november 2026. openclaw, hermes and poke facts are from 12 november. prices below use monthly billing.",
+    "h": "which grok bot alternatives work with my laptop closed?",
+    "intro": "all eight can. use a hosted plan or run the app on another computer that stays on. prices are monthly in us dollars as of 28 december 2026.",
     "cols": [
-      "Grok Bot",
-      "OpenClaw",
-      "Hermes Agent",
-      "Poke",
-      "dusk bot"
+      "on your computer",
+      "with your laptop off",
+      "ai options"
     ],
     "rows": [
       {
-        "label": "what it is",
+        "label": "Grok Bot",
         "cells": [
-          "a team of bots with group chat and voice calls",
-          "an open-source assistant in your chat apps",
-          "an agent that builds reusable skills",
-          "a personal assistant you text like a contact",
-          "teammates with separate jobs, chats and memory"
+          "cloud only",
+          "premium $30, super $100, ultra $200",
+          "grok bot picks the model without showing it. no outside plans"
         ],
         "src": [
           1,
-          9,
-          13,
-          15,
-          22
+          2
         ]
       },
       {
-        "label": "where it runs",
+        "label": "dusk bot",
         "cells": [
-          "a dedicated cloud machine your bots share",
-          "your laptop or server",
-          "your hardware or nous portal",
-          "poke’s cloud",
-          "your computer, your server or dusk cloud"
+          "$0 personal, $12 for work",
+          "your server or dusk cloud plus at $20 for personal use[^5]",
+          "chatgpt, claude, gemini, grok, api keys or local models"
         ],
         "src": [
-          2,
-          9,
-          13,
-          16,
-          20
+          4,
+          6
         ]
       },
       {
-        "label": "with your computer off",
+        "label": "Rakazo",
         "cells": [
-          "cloud work continues",
-          "yes on a running server",
-          "yes on a server or nous cloud",
-          "yes",
-          "yes on dusk cloud or a running server"
+          "$0",
+          "your server or rakazo standard at $20 with ai",
+          "chatgpt, claude pro or max, api keys or local models"
         ],
         "src": [
-          3,
-          9,
-          13,
-          16,
-          20
-        ]
-      },
-      {
-        "label": "which ai and who pays",
-        "cells": [
-          "service picks the model within your plan",
-          "choose a provider and pay it, or run locally",
-          "connect a provider, run locally or pay nous",
-          "the plan covers ai",
-          "pick the ai per bot. your provider bills you"
-        ],
-        "src": [
-          3,
-          10,
-          14,
-          17,
           21,
           22
         ]
       },
       {
-        "label": "entry price and paid options",
+        "label": "OpenMausBot",
         "cells": [
-          "premium $30, super $100, ultra $200",
-          "free mit software, hosting costs extra if rented",
-          "free mit software, paid nous hosting from $20",
-          "free tier, pro $19, ultra $199",
-          "personal desktop $0, cloud plus $20, pro with work license $50"
+          "$0",
+          "your server or mausbot cloud from $15, ai separate",
+          "claude, chatgpt, grok, api keys or local models"
         ],
         "src": [
-          4,
-          9,
-          13,
-          17,
-          20,
-          21
+          19,
+          35
         ]
       },
       {
-        "label": "usage limits",
+        "label": "Muse",
         "cells": [
-          "weekly steps and tokens, then prepaid credits or legacy on-demand charges",
-          "depends on the model connection",
-          "depends on provider or nous tier",
-          "ultra allows paid usage beyond credits",
-          "your ai plan can run out. wait or switch models"
+          "cloud only",
+          "$0 with a usage limit. power $20, max $100",
+          "meta’s muse spark"
         ],
         "src": [
-          5,
-          10,
-          13,
-          14,
-          17,
-          22
-        ]
-      },
-      {
-        "label": "scheduled jobs",
-        "cells": [
-          "timed or event-based routines, five minutes minimum between scheduled runs",
-          "recurring jobs, webhooks and chat delivery",
-          "describe a schedule to its gateway",
-          "reminders and scheduled tasks",
-          "ask for a routine and review its next runs"
-        ],
-        "src": [
-          6,
           11,
-          13,
-          15,
-          23
+          12
         ]
       },
       {
-        "label": "computer use",
+        "label": "OpenBot by CopilotKit",
         "cells": [
-          "watch the cloud desktop or take the controls",
-          "browse, work on files and run commands",
-          "a terminal for each subagent",
-          "sources cover app connections only",
-          "watch a bot’s desktop and take over when needed"
+          "$0 for one person",
+          "your server or openbot cloud. first 500 completed runs $0, then from $5 per active user",
+          "your chatgpt or claude plan, api keys or self-hosted models"
         ],
         "src": [
-          2,
-          9,
           13,
-          15,
-          24
+          14
         ]
       },
       {
-        "label": "memory",
+        "label": "Turnstone",
         "cells": [
-          "ask in chat to read or change a bot’s notes",
-          "separate workspaces and sessions per agent",
-          "persistent memory",
-          "no memory details in the sources below",
-          "edit a bot’s markdown notes directly"
+          "$0",
+          "your ubuntu server or turnstone cloud from $49",
+          "chatgpt, claude, gemini, api keys or ollama. grok on mac only"
         ],
         "src": [
-          7,
-          12,
-          13,
-          15,
+          24,
           25
         ]
       },
       {
-        "label": "getting your setup out",
+        "label": "Hermes Agent",
         "cells": [
-          "download files. template copies omit history and memory",
-          "workspaces live on your host. export format unclear",
-          "can run locally. export format unclear",
-          "no export details in the sources below",
-          "export a password-protected backup. sign-ins and keys stay behind"
+          "$0",
+          "your server or nous portal plus at $20 with ai usage",
+          "chatgpt, claude max with extra credits, api keys, local models or a nous plan"
         ],
         "src": [
-          7,
           9,
-          12,
-          13,
-          15,
-          26
+          10
+        ]
+      },
+      {
+        "label": "OpenClaw",
+        "cells": [
+          "$0",
+          "any computer you leave on. you pay for ai and any server[^18]",
+          "chatgpt, claude command-line sign-in, api keys or local models"
+        ],
+        "src": [
+          16,
+          17
         ]
       }
     ]
   },
   "sections": [
     {
-      "h": "when the shared computer earns its price",
-      "md": "**keep grok bot if a handoff depends on the browser staying signed in.** each bot gets its own screen on the same cloud computer. one can pick up work using files another left there. the trade-off matters for private accounts too. separate bot names do not separate those logins.[^1][^2]\n\nif the only job is a reminder in apple messages, poke can do that without a new desktop to learn.[^15][^18]"
+      "h": "can i keep my grok bot chats when i switch?",
+      "md": "**openmausbot’s desktop connector copies individual chats, pages and files.** the file import skips all three. group chats, passwords and app sign-ins stay in grok bot either way.[^34]\n\n1. on the computer where you use grok bot, open mausbot’s **settings**, then **import & export**. click **start** beside **move from grok bot** and copy the link.\n2. in grok bot, choose **connect apps**, then **add a custom connector**. name it mausbot, paste the link into **server url** and select **add plugin**.\n3. follow mausbot’s prompt to add its bot. ask it to move your bots with their pages and files.\n4. in mausbot, select **use these**, review the list and click **import**.[^34]\n\nkeep the link private. anyone with it can send tasks to mausbot. when you finish, click **turn off** beside **mausbot mcp**.[^34]"
     },
     {
-      "h": "when the weekly pool changes the decision",
-      "md": "**a message count won't tell you how much grok bot you have left.** tool steps and tokens draw from a weekly pool shared with grok and cursor. usage limits fell in early november after elon musk said serving costs were too high for the revenue.[^5][^8]\n\nif you need to choose the model doing that work, consider openclaw, hermes or dusk. read your provider's sign-in terms before choosing a connection.[^10][^14][^22]"
+      "h": "will my grok bot routines run after the move?",
+      "md": "**openmausbot and rakazo pause scheduled routines on import.**[^34][^33] hermes agent does too, keeping the schedule and time zone.[^45]\n\n| app | what if a github issue starts the routine? |\n| --- | --- |\n| rakazo | the trigger comes over. point github at the new address rakazo gives you.[^33] |\n| openmausbot | the bot saves event-triggered routines as notes in memory. ask the bot to rebuild the routine.[^34] |\n| hermes agent | rebuild it from the trigger and instructions saved in a file.[^45] |\n\ngrok bot has no export button. send **rakazo’s** prompt to any grok bot for a zip file of the team’s setup. chats stay behind.[^33]\n\nin **hermes agent**, run `hermes migrate grok-bot` and send the prompt to your bot. save `grok-bot-export.json` in downloads and rerun the command for a preview.[^45]\n\nconnect **turnstone** to grok bot and ask your bots to recreate themselves there. turnstone also accepts public x.ai marketplace links.[^25]"
     },
     {
-      "h": "bring a grok bot into dusk",
-      "md": "**try the move while you still have the original.** save the setup file your grok bot writes in downloads, then open settings → **start import**. each bot comes over with its skills, memories and routines, paused. follow the [move guide](/guides/move-from-grok-bot) before touching your cursor account. deleting grok bot as a service means deleting that account too.[^3]"
+      "h": "is mausbot cloud cheaper than grok bot?",
+      "md": "**yes, if you keep claude pro and drop the x subscription.** mausbot cloud starter adds $15 a month for hosting. premium adds $30 with ai included.[^19][^1]\n\nhere’s the monthly bill if you already pay $20 for claude pro.[^37]\n\n```text\nclaude pro + premium    $20 + $30 = $50\nclaude pro + starter    $20 + $15 = $35\n```\n\nif you’d buy claude pro only for mausbot, grok bot wins on price. premium alone costs $30 a month.[^1]\n\nstarter includes 100 computer-hours a month. each hour on a small computer counts as half an hour. the allowance resets on the first of each month, utc.[^19]\n\nrakazo standard costs $20 a month. that includes $20 of credits, spent on ai and the bot’s computer. idle time doesn’t count.[^21]"
+    },
+    {
+      "h": "which alternatives work with my chatgpt or claude plan?",
+      "md": "**dusk bot and turnstone support both plans through codex and claude code.**[^8][^25] rakazo and openmausbot also accept both plans.[^22][^35] openbot supports chatgpt plus or pro and claude pro or max, among others.[^14]\n\nopenai lists openclaw and hermes agent for eligible chatgpt go, plus, pro and business subscribers. both use your existing allowance.[^38] to limit an app’s share, open **settings** in chatgpt and choose **usage**. under **app limits**, set a weekly percentage and click **save**.[^38]\n\nhermes agent won’t accept a claude pro sign-in. it requires max and spends only the extra credits you buy.[^10] anthropic can also charge extra for openclaw requests it treats as third-party use.[^47][^49]\n\nas of 28 december 2026, anthropic allows you to sign in to unmodified claude code, even on a hosted computer. developers can’t offer a claude.ai login in their own apps or route requests through your plan credentials.[^28] check your provider’s current terms before [connecting a plan](/guides/apps-that-use-your-ai-subscription)."
+    },
+    {
+      "h": "which grok bot alternatives are open source?",
+      "md": "**rakazo is open source under apache 2.0.**[^23] openclaw and hermes agent use mit.[^51][^9] grok bot and muse are closed source.[^2][^12] we found no open licence on turnstone’s site.[^25]\n\n- **openmausbot** uses apache 2.0 except for its enterprise folder. you need a licence key to run that code in production.[^20]\n- the **openbot** app uses mit. it needs copilotkit intelligence, free locally and paid in production.[^15]\n- **dusk bot** began as a fork of openmausbot.[^27] our own code is source-available under polyform noncommercial. it isn’t open source. you can read and change it for personal use. a work licence costs $12 a month.[^7][^6]"
+    },
+    {
+      "h": "which apps run on mac, windows and linux?",
+      "md": "**six of the eight run on all three.** openbot’s desktop app needs mac or windows. setup creates a copilotkit account.[^14]\n\n| app | what to know before installing |\n| --- | --- |\n| openmausbot | ubuntu package, or an appimage for other linux systems.[^42] |\n| hermes agent | macos 12 or later, windows 10 or 11, linux via terminal.[^9] |\n| dusk bot | macos 12 or later, 64-bit windows 10 or 11, or ubuntu 24.04 in beta.[^4] |\n| openclaw | the mac app needs macos 26.2 or later. on older macs, use the terminal installer.[^43] |\n| rakazo | local setup needs docker unless you have the bundled server on an apple silicon mac running macos 26 or later.[^23] also on the web, app store and google play.[^44] |\n| turnstone | linux and both phone apps are in beta. on a mac, bots can use native apps and imessage. their shared memory lives in plain files you can edit.[^25] |"
+    },
+    {
+      "h": "which alternatives work in whatsapp and telegram?",
+      "md": "**openclaw, hermes agent and rakazo support both.** pick openclaw for whatsapp groups. it waits for a mention by default.[^46] rakazo supports only direct messages on whatsapp.[^26]\n\n- **openclaw** lists the most chat apps here, including signal and imessage. imessage needs a mac.[^32][^18]\n- choose [hermes agent over openclaw](/vs/openclaw-vs-hermes-agent) for hosting from nous. hermes also supports discord, slack, signal and email.[^9]\n- **rakazo** supports seven chat apps, including teams, slack and imessage. each bot answers in one app at a time. the same conversation appears in rakazo.[^26]\n- **dusk bot** answers in telegram and discord. it doesn’t support whatsapp.[^50]"
+    },
+    {
+      "h": "how do i move a grok bot into dusk bot?",
+      "md": "**[import one grok bot at a time](/guides/move-from-grok-bot).** you don’t need to sign in.\n\n1. open **settings**, then **general** and **start import**. choose **grok bot**.\n2. copy the prompt and send it to that bot. save the file it creates in downloads.\n3. review the skills, memories and paused routines that came over.\n\nturn each routine off in grok bot before you turn it on in dusk bot. otherwise you may get the same report twice."
     }
   ],
-  "method": "**we compared what you can buy, operate and take with you.** we make dusk bot. the sources list carries the date for each outside product. a gap in a cell means the cited material did not settle that question. we did not time jobs or rank answer quality.",
+  "shot": {
+    "id": "import",
+    "at": "last",
+    "caption": "dusk bot finds each grok bot setup file in your downloads folder.",
+    "alt": "The Bring in from other apps screen in dusk bot settings shows how to copy the Grok Bot prompt and save the setup file."
+  },
+  "method": "we compared published monthly prices, licences and import instructions on 28 december 2026. local prices cover software only. we didn’t install the other apps or test their speed.",
   "faq": [
     {
-      "q": "which alternatives to grok bot can i host for free?",
-      "a": "**openclaw and hermes have free mit-licensed software.** dusk also runs on a computer or server you own for personal use. budget separately for any server you rent and any paid model you connect.[^9][^13][^20][^21]"
+      "q": "can i replace grok bot without paying for a subscription?",
+      "a": "yes. for personal use on your computer, dusk bot comes with free models and needs no account or card.[^4][^6] local routines stop when it sleeps.[^39]\n\nmeta’s muse costs $0 up to a limit, then you wait or upgrade.[^11] adults in the us and uk can use it.[^12][^29] it’s also available in the eu, india and other regions.[^30][^31]\n\nopenbot cloud covers the first 500 completed runs if you bring your own ai.[^13]"
     },
     {
-      "q": "can i bring an api key to grok bot instead of switching?",
-      "a": "**grok bot does not accept your key.** it chooses the model and does not show which one handled a task. dusk and both self-hosted open-source options support model keys.[^3][^10][^14][^19]"
+      "q": "can i keep my grok subscription if i switch apps?",
+      "a": "yes. dusk bot and openmausbot accept a grok sign-in.[^4][^35] turnstone supports grok on mac only.[^25] your x plan’s limits still apply. grok, grok bot and grok build share a weekly allowance for eligible usage.[^1][^3]\n\nin openmausbot, choose another provider under **model**, then **Backup AIs**. it takes over at the limit and switches back after the reset.[^35] in dusk bot, switch models yourself without losing chats, files or memory.[^48]"
+    },
+    {
+      "q": "which alternative asks before sending a message?",
+      "a": "openbot by copilotkit asks by default before sending, sharing, posting, deleting or paying. that covers its browser and connected apps.[^14] muse asks before important actions, such as sending an email or buying something.[^29]\n\nin dusk bot, new and imported bots start on **Full access**. by default, emails through connected apps wait for your yes. messages, comments and posts can go out without asking, up to 25 a day.[^41]\n\nset **Sending on your behalf** to **Ask every time** to review each send through a connected app. that setting doesn’t stop a bot from clicking send or post on a web page."
+    },
+    {
+      "q": "what happens if my laptop sleeps through a dusk bot routine?",
+      "a": "dusk bot runs a missed routine once if you return less than 12 hours late. reopen the app at 7:59 pm and an 8 am routine runs late. at 8 pm, dusk bot skips it.[^39]\n\ndusk cloud wakes to run routines on time and includes models.[^5][^7] you can also connect your own server with one command and bring your own ai.[^8]"
     }
   ],
-  "updated": "2026-11-20",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
-    "by": "lead agent, after four independent reviewers read every page against seo/facts (2026-11-20); every finding applied",
-    "at": "2026-11-20"
+    "by": "lead agent, after an independent reviewer checked the claims against live sources and the app code (2026-12-28); findings applied",
+    "at": "2026-12-28"
   },
   "voice": 2,
   "connectors": [],
   "sources": [
     {
-      "label": "grok bot overview",
-      "url": "https://docs.x.ai/grok-bot/overview.md",
-      "checked": "2026-11-20"
-    },
-    {
-      "label": "grok bot computer and apps",
-      "url": "https://docs.x.ai/grok-bot/computer-and-apps.md",
-      "checked": "2026-11-20"
+      "label": "x subscription prices",
+      "url": "https://docs.x.ai/x-subscription/pricing.md",
+      "checked": "2026-12-28"
     },
     {
       "label": "grok bot faq",
       "url": "https://docs.x.ai/grok-bot/faq.md",
-      "checked": "2026-11-20"
+      "checked": "2026-12-28"
     },
     {
-      "label": "x subscription prices",
-      "url": "https://docs.x.ai/x-subscription/pricing.md",
-      "checked": "2026-11-20"
-    },
-    {
-      "label": "x weekly usage and credits",
+      "label": "x subscription usage limits",
       "url": "https://docs.x.ai/x-subscription/usage-limits.md",
-      "checked": "2026-11-20"
+      "checked": "2026-12-28"
     },
     {
-      "label": "grok bot skills and routines",
-      "url": "https://docs.x.ai/grok-bot/skills-routines-and-automations.md",
-      "checked": "2026-11-20"
+      "label": "dusk bot: getting started",
+      "url": "/docs/getting-started"
     },
     {
-      "label": "grok bot memory and copies",
-      "url": "https://docs.x.ai/grok-bot/bots.md",
-      "checked": "2026-11-20"
+      "label": "dusk bot: dusk cloud",
+      "url": "/docs/dusk-cloud"
     },
     {
-      "label": "elon musk on serving costs, 1 november",
-      "url": "https://x.com/elonmusk/status/2116992258520064397",
-      "checked": "2026-11-20"
+      "label": "dusk bot: billing and licenses",
+      "url": "/docs/account-and-billing"
     },
     {
-      "label": "openclaw hosting and license",
-      "url": "https://openclaw.ai/",
-      "checked": "2026-11-12"
+      "label": "dusk bot: faq",
+      "url": "/docs/faq"
+    },
+    {
+      "label": "dusk bot: your own server",
+      "url": "/docs/your-own-server"
+    },
+    {
+      "label": "hermes agent and nous portal plans",
+      "url": "https://hermesagent.com/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes model providers",
+      "url": "https://hermesagent.com/docs/integrations/providers",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse plans, meta help centre",
+      "url": "https://www.meta.com/help/subscriptions/1021145227643680/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "meta introduces muse",
+      "url": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openbot pricing",
+      "url": "https://open.bot/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openbot on chatgpt and claude plans",
+      "url": "https://open.bot/guides/use-chatgpt-or-claude-plan-ai-agent",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openbot repository",
+      "url": "https://github.com/CopilotKit/OpenBot",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw faq: what it is and who funds it",
+      "url": "https://docs.openclaw.ai/help/faq/what-is-openclaw",
+      "checked": "2026-12-28"
     },
     {
       "label": "openclaw model sign-in",
       "url": "https://docs.openclaw.ai/concepts/oauth",
-      "checked": "2026-11-12"
+      "checked": "2026-12-28"
     },
     {
-      "label": "openclaw scheduler",
-      "url": "https://docs.openclaw.ai/automation/cron-jobs",
-      "checked": "2026-11-12"
+      "label": "openclaw faq: hardware and hosting",
+      "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting",
+      "checked": "2026-12-28"
     },
     {
-      "label": "openclaw agent workspaces",
-      "url": "https://docs.openclaw.ai/concepts/multi-agent",
-      "checked": "2026-11-12"
+      "label": "mausbot pricing",
+      "url": "https://mausbot.com/pricing",
+      "checked": "2026-12-28"
     },
     {
-      "label": "hermes agent and nous portal",
-      "url": "https://hermes-agent.nousresearch.com/",
-      "checked": "2026-11-12"
+      "label": "openmausbot licensing",
+      "url": "https://github.com/milind-soni/OpenMausBot/blob/main/LICENSING.md",
+      "checked": "2026-12-28"
     },
     {
-      "label": "hermes model providers",
-      "url": "https://hermes-agent.nousresearch.com/docs/integrations/providers",
-      "checked": "2026-11-12"
+      "label": "rakazo pricing",
+      "url": "https://rakazo.com/pricing",
+      "checked": "2026-12-29"
     },
     {
-      "label": "poke reminders and schedules",
-      "url": "https://poke.com/",
-      "checked": "2026-11-12"
+      "label": "rakazo model subscriptions",
+      "url": "https://rakazo.com/docs/model-subscriptions",
+      "checked": "2026-12-28"
     },
     {
-      "label": "cognition on where poke runs",
-      "url": "https://cognition.com/blog/interaction",
-      "checked": "2026-11-12"
+      "label": "rakazo repository",
+      "url": "https://github.com/elie222/rakazo",
+      "checked": "2026-12-28"
     },
     {
-      "label": "poke plans and credits",
-      "url": "https://poke.com/pricing",
-      "checked": "2026-11-12"
+      "label": "turnstone pricing",
+      "url": "https://turnstone.bot/pricing",
+      "checked": "2026-12-28"
     },
     {
-      "label": "poke messaging apps",
-      "url": "https://poke.com/docs",
-      "checked": "2026-11-12"
+      "label": "turnstone facts",
+      "url": "https://turnstone.bot/facts",
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot desktop setup",
-      "url": "/docs/getting-started"
+      "label": "rakazo chat apps",
+      "url": "https://rakazo.com/docs/messaging-apps",
+      "checked": "2026-12-28"
     },
     {
-      "label": "where dusk bots run",
-      "url": "/docs/dusk-cloud"
+      "label": "about dusk bot",
+      "url": "/about"
     },
     {
-      "label": "dusk billing and licenses",
-      "url": "/docs/account-and-billing"
+      "label": "claude code legal and compliance",
+      "url": "https://code.claude.com/docs/en/legal-and-compliance",
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk bot models",
-      "url": "/docs/bots"
+      "label": "muse in the uk",
+      "url": "https://about.fb.com/news/2026/11/introducing-muse-in-the-uk-a-personal-ai-agent-you-control/",
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk schedules",
+      "label": "muse in the eu",
+      "url": "https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "muse in india",
+      "url": "https://about.fb.com/news/2026/12/muse-is-now-available-in-india-the-worlds-first-personal-ai-agent-built-for-everyone/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw chat channels",
+      "url": "https://docs.openclaw.ai/channels",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo import",
+      "url": "https://rakazo.com/docs/import-an-agent",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mausbot's desktop and file imports from grok bot",
+      "url": "https://docs.openmausbot.com/docs/getting-started/move-from-grok-bot",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "mausbot ai plans and local models",
+      "url": "https://docs.openmausbot.com/docs/providers",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "grok bot's cloud computer and browser sessions",
+      "url": "https://docs.x.ai/grok-bot/computer-and-apps.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's claude pro pricing",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openai on signing in with chatgpt",
+      "url": "https://learn.chatgpt.com/docs/sign-in-with-chatgpt",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot routines",
       "url": "/docs/routines"
     },
     {
-      "label": "dusk computer controls",
+      "label": "dusk bot privacy and data",
+      "url": "/docs/privacy-and-data"
+    },
+    {
+      "label": "dusk bot computer permissions",
       "url": "/docs/computer"
     },
     {
-      "label": "dusk memory files",
-      "url": "/docs/memory"
+      "label": "mausbot desktop downloads",
+      "url": "https://mausbot.com/download",
+      "checked": "2026-12-28"
     },
     {
-      "label": "dusk backups",
-      "url": "/docs/privacy-and-data"
+      "label": "openclaw desktop requirements",
+      "url": "https://openclaw.ai/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "rakazo desktop and mobile apps",
+      "url": "https://rakazo.com/download",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "hermes agent import instructions for grok bot",
+      "url": "https://hermesagent.com/docs/user-guide/import-from-other-agents",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw settings for whatsapp groups",
+      "url": "https://docs.openclaw.ai/channels/whatsapp",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on claude billing",
+      "url": "https://docs.openclaw.ai/providers/anthropic",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "choosing and switching ai in dusk bot",
+      "url": "/docs/bots"
+    },
+    {
+      "label": "anthropic on third-party tools and usage credits",
+      "url": "https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "dusk bot messaging updates",
+      "url": "/changelog"
+    },
+    {
+      "label": "openclaw on github",
+      "url": "https://github.com/openclaw/openclaw",
+      "checked": "2026-12-28"
     }
   ]
 }

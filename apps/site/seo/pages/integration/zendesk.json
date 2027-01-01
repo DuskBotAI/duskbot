@@ -27,7 +27,6 @@
     "zendesk"
   ],
   "related": [
-    "/routines/zendesk-urgent-tickets",
     "/integrations/intercom",
     "/use-cases/customer-support-inbox"
   ],
@@ -96,7 +95,7 @@
       "output": "a technical handoff that preserves earlier troubleshooting"
     }
   ],
-  "asks": "**choose who can see the comment.** the ticket reply action defaults to public. both public and private comments through that action count as sends and ask first by default. for a handoff draft, stay in dusk chat. changing ticket tags is a write and can run without a prompt.\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.",
+  "asks": "**choose who can see the comment.** the ticket reply action defaults to public. both public and private comments through that action count as sends. for a handoff draft, stay in dusk chat. changing ticket tags is a write and can run without a prompt.\n\na new bot starts on **Full access**, where ticket comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.",
   "cannot": [
     "**recover missing comment text from the comments action.** some entries lack a body. report the gap before attributing a request to the customer.",
     "**find archived tickets in the account-wide audit list.** use the per-ticket audit action when investigating a known ticket.",

@@ -1,5 +1,5 @@
 import { isIP } from "node:net";
-import { request } from "node:http";
+import { Agent, request } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createHash, createPublicKey, randomBytes, timingSafeEqual, verify } from "node:crypto";
 import { accessSync, constants, readFileSync, realpathSync, statSync } from "node:fs";
@@ -39,7 +39,7 @@ import { clientIp, rateIp } from "./client-ip.ts";
 import { stateBackend } from "./persistence/backend.ts";
 import type { ErrorReporter } from "../../../electron/error-report.mjs";
 import type { EdgeSocketFactory } from "./slack-edge/service.ts";
-import { createAnalytics, readLimited } from "./analytics/index.ts";
+import { createAnalytics, declined, readLimited } from "./analytics/index.ts";
 import { APP_EVENTS_PATH, APP_NOTES_PATH, TRACK_PATH, handleAppNotes } from "./analytics/ingest.ts";
 import { memorySink, type AnalyticsSink } from "./analytics/sink.ts";
 import { isDevBuild, isTestInstall } from "./admin/test-accounts.ts";
@@ -54,6 +54,7 @@ import { memoryOpsStore, type OpsStore } from "./admin/ops/store.ts";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { mongoAiStashStore } from "./clouds/ai-stash.ts";
 import type { Db } from "mongodb";
+import { asTool, withSource } from "./admin/call-source.ts";
 import { AdminError, createAdmin, parseAdminEmails } from "./admin/index.ts";
 import { createErrorCounter } from "./admin/health.ts";
 import { churnThreshold, createAlerts, parseAlerts } from "./admin/alerts.ts";
@@ -62,13 +63,19 @@ import type { LedgerEntry } from "./billing/ledger.ts";
 import type { WaitlistSource } from "./admin/waitlist.ts";
 import type { LiveData } from "./admin/live.ts";
 import { workspaceTurns } from "./admin/metrics.ts";
+import { factWords } from "./admin/subscribers.ts";
+import { createClientActivity } from "./billing/client-activity.ts";
 import { createIncidents, type Incidents } from "./incidents/index.ts";
+import { createModelFeed, MODEL_FILE } from "./model-feed/index.ts";
+import type { ModelFeedStore } from "./model-feed/store.ts";
 import { memoryIncidentStore } from "./incidents/store.ts";
 import { createIncidentRoutes, IncidentRouteError } from "./incidents/routes.ts";
 import { BUG_REPORT_PATH, createBugReports } from "./bug-reports/index.ts";
 import { createDesktopLink } from "./email/desktop-link.ts";
 import { memoryBugReportStore, type BugReportStore } from "./bug-reports/store.ts";
 import { createSealer, parseSealKey } from "./clouds/seal.ts";
+import { isReservedAddress } from "./admin/test-accounts.ts";
+import type { MailResolver } from "./billing/trial-risk.ts";
 import { aliasLegacyCookies, aliasLegacyHeaders } from "../../../electron/legacy-names.mjs";
 import { LINK_GRANT_PATH, linkGrantSignerFromEnv, signLinkGrant } from "./link-grant.ts";
 import { screenIceMinterFromEnv } from "./screen-ice.ts";
@@ -99,8 +106,12 @@ export interface DashboardAppOptions {
   siteUpstream?: string | null;
   /** the link service beside this one (loopback): dusk.bot/s/<code>, the own-server short line, is its, behind Cloudflare */
   linkUpstream?: string | null;
+  /** keeps the site's model list current (model-feed/index.ts); only beside a site */
+  modelFeed?: { store: ModelFeedStore; on: boolean } | null;
   now?: () => number;
   fetch?: typeof fetch;
+  /** stands in for the DNS the trial rules ask for a domain's mail host */
+  mailResolver?: MailResolver;
   /** errors worth an operator's look: the service's own failures, and the page's (sent to POST /v1/client-error) */
   errors?: { service: ErrorReporter; page: ErrorReporter };
   version?: string;
@@ -136,6 +147,7 @@ const random = (bytes: number) => randomBytes(bytes).toString("base64url");
 const hourMs = 60 * 60_000;
 const sections = ["machine", "computers", "bots", "activity", "devices", "plans", "apps"] as const;
 const COMMAND_REDELIVER_MS = 10_000;
+const CLEANUP_EVERY_MS = 5_000;
 const MUTATIONS = ["POST", "PUT", "PATCH", "DELETE"];
 
 /** cloudflare's edge injects its web analytics beacon into every page it serves; only that script and where it reports */
@@ -202,10 +214,13 @@ function pageBaseOf(value: string | undefined) {
 function siteProxy(upstream: string, onError: (error: Error, res: ServerResponse) => void = () => {}) {
   const target = new URL(upstream);
   if (target.protocol !== "http:" || !["127.0.0.1", "localhost"].includes(target.hostname)) throw new Error("The site upstream must be a loopback http address.");
+  // node's default agent keeps idle sockets for exactly the 5 s after which a node server closes them, so a reused one
+  // can meet the site's close (read ECONNRESET), more so while this loop is busy; a loopback connect costs nothing
+  const agent = new Agent({ keepAlive: false });
   return (req: IncomingMessage, res: ServerResponse) => new Promise<void>(resolve => {
     const headers = { ...req.headers };
     delete headers.connection; delete headers["keep-alive"]; delete headers.upgrade;
-    const out = request({ host: target.hostname, port: target.port || 80, method: req.method, path: req.url, headers, timeout: 20_000 }, answer => {
+    const out = request({ host: target.hostname, port: target.port || 80, method: req.method, path: req.url, headers, timeout: 20_000, agent }, answer => {
       res.writeHead(answer.statusCode ?? 502, answer.headers);
       answer.pipe(res);
       answer.on("end", () => resolve());
@@ -259,7 +274,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
   const testMail = options.testMail ?? createTestMailbox({ readable: dev });
   const outbound = sinkTestMail(options.mailer, testMail);
   const mailer: Mailer = { send: message => { try { if (!isTestAddress(message.to)) noteMail(message); } catch { /* counting never stops an email */ } return outbound.send(message); } };
-  const auth = createAuth({ dataDir: options.dataDir, publicUrl, pageBase, mailPerHour: options.mailPerHour, mailPerDay: options.mailPerDay, mailer: mailer, isAdmin: account => admin.roleOf(account) !== null,
+  const auth = createAuth({ dataDir: options.dataDir, publicUrl, pageBase, mailPerHour: options.mailPerHour, mailPerDay: options.mailPerDay, mailer: mailer, isAdmin: account => admin.roleOf(account) !== null, isOwner: account => admin.isAdmin(account.email),
     // one incident a day, whichever limit it was: someone (or a bot) is asking for sign-in codes faster than we will send them
     onMailLimit: kind => incidents.report({ source: "server", name: "SignInMailLimit", key: `auth-mail-${new Date(now()).toISOString().slice(0, 10)}`,
       message: `sign-in emails reached ${mailLimitSay[kind]} limit, so more codes are refused until it resets. a spike of signups or someone spraying addresses; check admin > health for rate-limited ips` }), now, fetch: options.fetch, oauth: options.oauth,
@@ -293,6 +308,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
   const ownIncidents = options.incidents ? null : createIncidents({ env: options.admin?.environment ?? "development", store: memoryIncidentStore(), to: () => [], mailers: [],
     email: emailCfg, panelUrl: `${publicUrl}${ADMIN_PATH}/health`, mail: false, timers: false, now });
   const incidents = options.incidents ?? ownIncidents!;
+  const modelFeed = options.modelFeed && options.siteUpstream ? createModelFeed({ ...options.modelFeed, siteUpstream: options.siteUpstream, publicFile: `${publicUrl}${MODEL_FILE}`, incidents, now, fetch: options.fetch }) : null;
   const usage = createUsage({ store: options.analytics?.usage ?? memoryUsageStore(now), now, optedOut: id => analytics.optedOut(id), notesOn: id => analytics.notesOf(id),
     isTest: (accountId, workspaceId, ran) => isTestInstall(workspaceId) || isDevBuild(ran?.version) || (!!accountId && isTestAccount(auth.account(accountId)?.email ?? "")),
     newProblem: group => {
@@ -305,7 +321,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
   analytics.onUsageChange(id => { for (const ws of state.workspaces) if (ws.ownerAccountId === id) waits.get(ws.id)?.finish(); });
   analytics.carryOver(options.analytics?.notesCarryOver ?? null);
   const send = (to: string | null | undefined, message: Rendered) => {
-    if (to) void mailer.send({ to, ...message }).catch(error => console.warn(`account: an email failed (${mailFailure(error)})`));
+    if (to) void mailer.send({ to, ...message }).catch(error => console.warn(`account: an email failed (${mailFailure(error, message)})`));
   };
   const emailOf = (accountId: string) => auth.account(accountId)?.email;
   const sendTo = (accountId: string, kind: "required" | keyof NotificationPrefs, message: Rendered) => {
@@ -330,7 +346,8 @@ export function createDashboardApp(options: DashboardAppOptions) {
   auth.onAccountDeleted((_id, email) => { if (courtesy(email)) send(email, accountDeletedEmail(emailCfg, { email: email ?? "" })); });
   function billingNotice(notice: BillingNotice) {
     const cloud = notice.kind !== "receipt" && notice.cloudId ? billing.clouds.get(notice.cloudId) : null;
-    if (notice.kind === "receipt" && !opsPayment(notice.invoiceId)) analytics.track("checkout_paid", { accountId: notice.accountId, props: { amountCents: notice.amountCents } });
+    // a paid trial's charge is no payment for a plan: the plan's own first one is
+    if (notice.kind === "receipt" && !notice.trialCharge && !opsPayment(notice.invoiceId)) analytics.track("checkout_paid", { accountId: notice.accountId, props: { amountCents: notice.amountCents } });
     if (notice.kind === "receipt") { if (courtesy(emailOf(notice.accountId))) sendTo(notice.accountId, "required", receiptEmail(emailCfg, { ...notice, receiptId: notice.invoiceId, cloud: notice.cloudId !== null })); }
     else if (!courtesy(emailOf(notice.accountId))) return;
     else if (notice.kind === "payment_failed") sendTo(notice.accountId, "required", paymentFailedEmail(emailCfg, { ...notice, cloudName: cloud?.name ?? null }));
@@ -370,7 +387,24 @@ export function createDashboardApp(options: DashboardAppOptions) {
   }
   const adminEmails = options.admin?.emails ?? parseAdminEmails(process.env.DUSK_ADMIN_EMAILS);
   const growthEmails = options.admin?.growthEmails ?? parseAdminEmails(process.env.DUSK_GROWTH_ADMIN_EMAILS);
-  const billing = createBilling({ adminEmails: [...adminEmails, ...growthEmails], ...(options.analytics?.db ? { aiStash: mongoAiStashStore(options.analytics.db, now) } : {}), accountExists: id => auth.account(id) !== null,
+  const requestIp = new AsyncLocalStorage<string>();
+  const trialExempt = new Set([...adminEmails, ...growthEmails, process.env.DUSK_REVIEW_EMAIL ?? ""].map(email => email.trim().toLowerCase()).filter(Boolean));
+  /** what the trial rules may know of an account's use of our own pages and apps: event names, never their content */
+  const clientActivity = createClientActivity({ now, events: query => analytics.sink.events(query), optedOut: id => analytics.optedOut(id), bots: id => state.workspaces.some(ws => ws.ownerAccountId === id && workspaceTurns(ws) > 0) });
+  analytics.onTrack((name, input = {}) => clientActivity.saw(name, input.accountId));
+  auth.onAccountDeleted(id => clientActivity.forget(id));
+  const billing = createBilling({ trials: { secret: auth.derivedKey("trial-checks"), address: () => requestIp.getStore() ?? null, ...(options.mailResolver ? { resolver: options.mailResolver } : {}),
+      person: id => { const owner = auth.account(id); return owner && { createdAt: owner.createdAt, identities: auth.directory().identities.filter(item => item.accountId === id).map(item => `${item.provider}:${item.subject}`),
+        email: owner.email, app: owner.signedUpFrom !== undefined || auth.directory().sessions.some(session => session.accountId === id && session.kind !== "web") }; },
+      // security: the public repository names the e2e runs' address shape, so only domains nobody else can receive mail at are exempt
+      exempt: email => isTestAddress(email) || isReservedAddress(email) || trialExempt.has(email.trim().toLowerCase()),
+      desktops: () => auth.directory().sessions.filter(session => session.kind === "desktop"), client: clientActivity,
+      onPause: pause => incidents.report({ source: "server", name: "TrialPaused", key: `trial-paused-${pause.cloudId}-${pause.since}`, route: "/admin",
+        message: `a free trial was paused, cloud ${pause.cloudId.slice(0, 8)}: ${pause.score} points of ${pause.line}, ${pause.percent}% of its machine busy. ${factWords(pause.signals)}. nothing was charged and its files are kept. if that is wrong, allow the account in admin: the trial goes on with the time it lost` }),
+      onDecision: ({ action, accountId, cloudId, ...detail }) => { void analytics.sink.audit({ id: `aud_${random(12)}`, at: now(), actor: "system", action, target: cloudId ?? accountId, detail: { ...(cloudId ? { accountId } : {}), ...detail } }).catch(() => {}); },
+      onSurge: count => incidents.report({ source: "server", name: "TrialSurge", key: `trial-surge-${new Date(now()).toISOString().slice(0, 10)}`, route: "/admin",
+        message: `${count} free trials started within an hour. ordinary ones still start; high-risk ones get none. look at the newest in admin > subscribers` }) },
+    adminEmails: [...adminEmails, ...growthEmails], ...(options.analytics?.db ? { aiStash: mongoAiStashStore(options.analytics.db, now) } : {}), accountExists: id => auth.account(id) !== null,
     findAccount: email => { const found = auth.accountByEmail(email); return found ? { id: found.id, email: found.email } : null; },
     mail: (cloud, letter) => {
       if (!courtesy(emailOf(cloud.accountId))) return;
@@ -411,7 +445,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
     inviteMail: message => send(message.to, artifactInviteEmail(emailCfg, { from: message.from, title: message.title,
       link: `${pagesUrl}/sign-in?next=${encodeURIComponent(`/artifacts?artifact=${message.artifactId}`)}` })),
     plan: id => { const owner = auth.account(id); return owner && billing.appRoutes && billing.service.appState(owner).entitlement.status === "active" ? "paid" : "free"; },
-    sessionLive: (sessionId, accountId) => auth.directory().sessions.some(item => item.id === sessionId && item.accountId === accountId && item.expiresAt > now()), now, fetch: options.fetch });
+    sessionLive: (sessionId, accountId) => auth.sessionLive(sessionId, accountId), now, fetch: options.fetch });
   const artifactsRoutes = createArtifactsLinkRoutes(artifactsLink, { pageBase, pagesUrl, fromBearer: req => auth.appSession(req)?.account ?? null, fromCookie: req => auth.webSession(req)?.account ?? null,
     webSessionOf: req => auth.webSession(req)?.session.id ?? null });
   auth.onAccountDeleted(id => { void artifactsLink?.accountDeleted(id); });
@@ -426,7 +460,11 @@ export function createDashboardApp(options: DashboardAppOptions) {
   auth.extendSession(async accountId => {
     const owner = auth.account(accountId);
     // the app session must survive a billing failure; it then reads as the free plan
-    try { return owner && billing.appRoutes ? await billing.sessionFields(owner) : {}; } catch { console.warn("billing: session fields failed"); return {}; }
+    try {
+      if (!owner || !billing.appRoutes) return {};
+      await billing.service.trialReady(owner).catch(() => {});
+      return await billing.sessionFields(owner);
+    } catch { console.warn("billing: session fields failed"); return {}; }
   });
   const managedRoutes = createManagedRoutes({ clouds: billing.clouds, publicUrl: pagesUrl, now, json, readJson: async req => bodyObject(await readBody(req)),
     owner: req => {
@@ -448,7 +486,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
   const alertsEnv = options.admin?.environment ?? (dev ? "development" : "production");
   const alerts = createAlerts({ kinds: alertsEnv === "production" ? parseAlerts((options.admin?.env ?? process.env).DUSK_ADMIN_ALERTS) : new Set(), emails: () => adminEmails, mailer: outbound, sink: analytics.sink, now, email: emailCfg,
     panelUrl: `${publicUrl}${ADMIN_PATH}`, totals: (from, to) => ({ accounts: auth.directory().accounts.length, signups: auth.directory().accounts.filter(account => account.createdAt >= from && account.createdAt < to).length,
-      paid: billing.store.state.invoices.filter(invoice => invoice.status === "paid" && invoice.createdAt >= from && invoice.createdAt < to).length, waitlist: null,
+      paid: billing.store.state.invoices.filter(invoice => invoice.status === "paid" && !invoice.trialFee && invoice.createdAt >= from && invoice.createdAt < to).length, waitlist: null,
       money: moneyDigestOf({ ...ledgerState(), accounts: new Map(auth.directory().accounts.map(account => [account.id, { email: account.email, createdAt: account.createdAt }])) }, from, to),
       clouds: cloudDigest(billing.clouds.all?.() ?? [], from, to, id => isTestAccount(emailOf(id))) }),
     churnCents: churnThreshold((options.admin?.env ?? process.env).DUSK_ALERT_CHURN_CENTS) });
@@ -459,6 +497,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
     emails: () => new Map(auth.directory().accounts.map(account => [account.id, account.email])), customers: () => admin.customers(),
     ledger: () => billing.store.state.ledger ?? [], invoices: () => billing.store.state.invoices, errors: errorsSeen,
     incidents: options.incidents ? { report: input => incidents.report(input), recovered: (id, note) => incidents.recovered(id, note) } : null,
+    modelFeed: () => modelFeed?.status() ?? null,
     selfUrl: dev ? null : new URL(publicUrl).origin, environment: options.admin?.environment ?? (dev ? "development" : "production"),
     fixture: options.admin?.opsFixture ? () => opsFixture(now()) : undefined, host: !options.admin?.opsFixture && !!options.analytics?.ops,
     mailUsage: "usage" in options.mailer && typeof options.mailer.usage === "function" ? () => (options.mailer as RoutedMailer).usage() : null });
@@ -487,22 +526,35 @@ export function createDashboardApp(options: DashboardAppOptions) {
     if (account) ops.noteMail(account.id, CODE_SUBJECT.test(message.subject));
   };
   auth.onAccountCreated(owner => !isTestAddress(owner.email) && ops.noteSignup(requestIp.getStore() ?? null, owner.id));
+  // the app's install id is sent for usage counts: it counts here only once the privacy page says so
+  if (process.env.DUSK_TRIAL_DEVICE === "1") analytics.onTrack((name, input = {}) => {
+    const install = input.ctx?.install;
+    if (name === "identify" && input.accountId && install && !isTestInstall(install)) billing.service.seenDevice(input.accountId, install);
+  });
   analytics.onTrack((name, input = {}) => {
     if (name === "checkout_paid" && input.accountId && !isTestAccount(auth.account(input.accountId)?.email)) alerts.paid(input.accountId, auth.account(input.accountId)?.email ?? null, Number(input.props?.amountCents) || 0);
   });
+  const ownerId = (req: IncomingMessage, mutation: boolean) => {
+    const { account: owner } = auth.requireAdminCaller(req, { mutation });
+    if (!admin.isAdmin(owner.email)) throw new AdminError(403, "not_admin", "This account is not an admin.");
+    return owner.id;
+  };
+  const auditAs = (actor: string, action: string, target: string, detail: Record<string, string | number | boolean | null>) => {
+    void analytics.sink.audit({ id: `aud_${random(12)}`, at: now(), actor, action, target, detail: withSource(detail) }).catch(() => { analytics.stats.failed++; });
+  };
+  auth.onAdminGrant((event, grant) => auditAs(grant.accountId, `admin.access.${event}`, grant.accountId, { name: grant.name, grant: grant.id }));
+  auth.dropStaleAdminGrants();
   const incidentRoutes = createIncidentRoutes({ incidents, json, readBody, bodyObject, rate, onClientError: (error, page) => { errorsSeen.note("page"); options.errors?.page.capture(error, { tags: { page } }); },
-    admin: (req, mutation) => { const owner = auth.requireWeb(req, { mutation }); if (!admin.isAdmin(owner.email)) throw new AdminError(403, "not_admin", "This account is not an admin."); } });
+    admin: ownerId, audit: auditAs });
   const reportMail = options.bugReports?.mail;
   const cloudSealer = createSealer((options.admin?.env ?? process.env).DUSK_CLOUD_SEAL_KEY ? parseSealKey((options.admin?.env ?? process.env).DUSK_CLOUD_SEAL_KEY!) : null);
   const desktopLink = createDesktopLink({ mailer, email: emailCfg, json, readJson: async req => bodyObject(await readBody(req)), ip: req => rateIp(clientIp(req, options.trustProxy ?? false)),
     now, daily: Number(process.env.DUSK_DESKTOP_LINK_DAILY) || undefined });
   const bugReports = createBugReports({ store: bugReportStore, now, json, bodyObject, ip: req => rateIp(clientIp(req, options.trustProxy ?? false)),
-    admin: (req, mutation) => { const owner = auth.requireWeb(req, { mutation }); if (!admin.isAdmin(owner.email)) throw new AdminError(403, "not_admin", "This account is not an admin."); return owner.id; },
-    audit: (actor, action, target, detail) => { void analytics.sink.audit({ id: `aud_${random(12)}`, at: now(), actor, action, target, detail }).catch(() => {}); },
+    admin: ownerId, audit: auditAs,
     clouds: { get: id => billing.clouds.get(id), unseal: sealed => cloudSealer.unseal(sealed) },
     // test addresses (@qa.dusk.test) never leave this service, whichever mailer is first
     mail: reportMail ? { on: reportMail.on, to: reportMail.to, mailers: reportMail.mailers.map(mailer => sinkTestMail(mailer, testMail)), email: emailCfg, panelUrl: `${publicUrl}${ADMIN_PATH}/bug-reports` } : undefined });
-  const requestIp = new AsyncLocalStorage<string>();
   const limits = new Map<string, { count: number; until: number }>();
   const watching = new Map<string, number>();
   const lastWatching = new Map<string, boolean>();
@@ -535,16 +587,19 @@ export function createDashboardApp(options: DashboardAppOptions) {
   function fail(status: number, code: string, message: string): never { throw new RequestError(status, code, message); }
   function saveCommands() { state.commands = [...commands.values()].flat(); store.changed(); }
   const commandView = ({ workspaceId: _workspace, purgeAt: _purge, ...view }: StoredCommand): CommandView => view;
+  let cleanedAt = -Infinity;
   function cleanup() {
     const time = now();
+    if (time >= cleanedAt && time - cleanedAt < CLEANUP_EVERY_MS) return;
+    cleanedAt = time;
     for (const [key, limit] of limits) if (limit.until <= time) limits.delete(key);
     for (const [signature, expiry] of replays) if (expiry < time) replays.delete(signature);
     for (const [id, until] of watching) if (until <= time) watching.delete(id);
     for (const [id, ring] of pulses) if ((ring.last()?.t ?? 0) < time - 5 * PULSE_WINDOW_MS) pulses.delete(id);
-    const workspaces = state.workspaces.filter(ws => ws.ownerAccountId !== null || time - ws.connectedAt < 24 * hourMs);
-    if (workspaces.length !== state.workspaces.length) {
-      for (const ws of state.workspaces) if (!workspaces.includes(ws)) forget(ws);
-      state.workspaces = workspaces;
+    const unclaimedTooLong = (ws: StoredWorkspace) => ws.ownerAccountId === null && !(time - ws.connectedAt < 24 * hourMs);
+    if (state.workspaces.some(unclaimedTooLong)) {
+      for (const ws of state.workspaces) if (unclaimedTooLong(ws)) forget(ws);
+      state.workspaces = state.workspaces.filter(ws => !unclaimedTooLong(ws));
       store.changed();
     }
     let expired = false, purged = false;
@@ -553,14 +608,20 @@ export function createDashboardApp(options: DashboardAppOptions) {
         if ((command.status === "queued" || command.status === "sent") && command.expiresAt <= time) { command.status = "expired"; command.doneAt = time; expired = true; }
         if (command.status !== "sent") deliveredAt.delete(command.id);
       }
+      if (!queue.some(command => command.purgeAt <= time)) continue;
       const kept = queue.filter(command => command.purgeAt > time);
-      if (kept.length !== queue.length) { purged = true; if (kept.length) commands.set(id, kept); else commands.delete(id); }
+      purged = true;
+      if (kept.length) commands.set(id, kept); else commands.delete(id);
     }
     if (purged) saveCommands(); else if (expired) store.changed();
   }
+  function liveLimit(key: string) {
+    const current = limits.get(key);
+    return current && current.until > now() ? current : { count: 0, until: now() + hourMs };
+  }
   function rate(req: IncomingMessage, kind: string, max: number) {
     const key = `${kind}:${rateIp(clientIp(req, options.trustProxy ?? false))}`;
-    const current = limits.get(key) ?? { count: 0, until: now() + hourMs };
+    const current = liveLimit(key);
     if (++current.count > max) fail(429, "rate_limited", "Try again later.");
     limits.set(key, current);
   }
@@ -580,7 +641,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
   }
   /** a limit on a key of its own (a workspace, not an address) */
   function limitKey(key: string, max: number, message = "Try again later.") {
-    const current = limits.get(key) ?? { count: 0, until: now() + hourMs };
+    const current = liveLimit(key);
     if (++current.count > max) fail(429, "rate_limited", message);
     limits.set(key, current);
   }
@@ -693,9 +754,18 @@ export function createDashboardApp(options: DashboardAppOptions) {
     if (!valid) fail(401, "bad_signature", "Signature is invalid.");
     replays.set(signature, time + SIGNATURE_SKEW_MS);
   }
+  // workspaces change only by push or by a new array, so an index rebuilt on either is never stale
+  let workspaceIndex = new Map<string, StoredWorkspace>(), indexed: StoredWorkspace[] | null = null, indexedLength = -1;
+  function workspaceById(id: string) {
+    if (indexed !== state.workspaces || indexedLength !== state.workspaces.length) {
+      workspaceIndex = new Map(state.workspaces.map(ws => [ws.id, ws]));
+      indexed = state.workspaces; indexedLength = state.workspaces.length;
+    }
+    return workspaceIndex.get(id);
+  }
   function signed(req: IncomingMessage, body: Buffer): StoredWorkspace {
     const id = req.headers["x-dusk-workspace"];
-    const ws = typeof id === "string" ? state.workspaces.find(item => item.id === id) : undefined;
+    const ws = typeof id === "string" ? workspaceById(id) : undefined;
     if (!ws) fail(401, "unknown_workspace", "Workspace is unknown.");
     verifySignature(req, body, ws.publicKey);
     seen.set(ws.id, now());
@@ -778,7 +848,10 @@ export function createDashboardApp(options: DashboardAppOptions) {
     // someone signed in lands on their dashboard, not the marketing home; /?home still shows the home page
     if (site && pageBase && (method === "GET" || method === "HEAD") && path === "/" && !url.searchParams.has("home") && auth.webSession(req)) return moved(res, 302, `${pageBase}/`);
     if (site && !ACCOUNT_PREFIXES.some(prefix => path.startsWith(prefix)) && !(path === pageBase || path.startsWith(`${pageBase}/`))
-      && !(method === "GET" && PAGE_ROUTES.some(route => path === route || path.startsWith(`${route}/`)))) { analytics.crawlerVisit(req, new URL(publicUrl).hostname); return site(req, res); }
+      && !(method === "GET" && PAGE_ROUTES.some(route => path === route || path.startsWith(`${route}/`)))) {
+      if (modelFeed && path === MODEL_FILE && await modelFeed.serve(req, res)) return;
+      analytics.crawlerVisit(req, new URL(publicUrl).hostname); return site(req, res);
+    }
     if ((method === "GET" || method === "HEAD") && path === MCP_CLIENT_METADATA_PATH) {
       res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=3600", "access-control-allow-origin": "*" });
       res.end(method === "HEAD" ? undefined : JSON.stringify(MCP_CLIENT_METADATA));
@@ -915,6 +988,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
     }
     if (path === APP_NOTES_PATH) return handleAppNotes(req, res, { now, readBody: readLimited, rate, appAccount: request => auth.appSession(request)?.account.id ?? null,
       save: (accountId, workspaceId, notes, ran) => usage.ingestNotes(accountId, workspaceId, notes, ran), forget: ids => usage.forgetShared(null, { notes: ids, records: false }) });
+    if (path.startsWith("/v1/") && declined(req)) { const owner = auth.webSession(req)?.account; if (owner) clientActivity.declined(owner.id); }
     if (await analytics.handle(req, res, url, { readBody, bodyObject, json, rate, appAccount: request => auth.appSession(request)?.account.id ?? null,
       isOwner: isAdminRequest, account: (request, strict) => {
       try { return auth.requireWeb(request, { mutation: strict }); } catch (error) { if (error instanceof AuthError && error.code === "signed_out") return null; throw error; }
@@ -1229,7 +1303,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
         if (res.statusCode >= 500 && !reported.has(res) && !(res.statusCode === 503 && (closed || HOME_DID_NOT_ANSWER.test(req.url ?? ""))))
           incidents.report({ source: "server", name: `Http${res.statusCode}`, message: `${req.method ?? "GET"} answered ${res.statusCode}`, key: `http-${res.statusCode}`, route: req.url, status: res.statusCode, requestId });
       });
-      return requestIp.run(clientIp(req, options.trustProxy ?? false), () => route(req, res)).catch(error => {
+      return requestIp.run(clientIp(req, options.trustProxy ?? false), () => { const grant = auth.adminGrantId(req); return grant ? asTool(grant, () => route(req, res)) : route(req, res); }).catch(error => {
         if (error instanceof RequestError || error instanceof AuthError || error instanceof AdminError || error instanceof IncidentRouteError) json(res, error.status, req.url?.startsWith("/api/cloud/") ? { error: error.code } : { error: error.message, code: error.code });
         else {
           reported.add(res);
@@ -1246,6 +1320,7 @@ export function createDashboardApp(options: DashboardAppOptions) {
       ops.close();
       healthWatch.close();
       edgeHost.close();
+      modelFeed?.close();
       billing.close();
       closed = true;
       for (const wait of Array.from(waits.values())) wait.cancel();

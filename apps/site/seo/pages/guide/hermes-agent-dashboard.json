@@ -1,0 +1,188 @@
+{
+  "path": "/guides/hermes-agent-dashboard",
+  "type": "guide",
+  "title": "How to open the Hermes Agent dashboard now",
+  "nav": "hermes agent dashboard",
+  "h1": "how do i open the hermes agent dashboard?",
+  "description": "Open the Hermes Webapp, find your chats and scheduled jobs, preview a dashboard migration and sign in from another computer over HTTPS.",
+  "keyword": "hermes agent dashboard",
+  "keywords": [
+    "hermes dashboard",
+    "hermes webapp"
+  ],
+  "tags": [
+    "hermes",
+    "dashboard",
+    "gateway",
+    "how to"
+  ],
+  "related": [
+    "/guides/hermes-agent-vps",
+    "/guides/hermes-agent-mobile",
+    "/guides/best-model-for-hermes-agent",
+    "/guides/hermes-agent-plugins",
+    "/guides/uninstall-hermes-agent"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Hermes Agent",
+    "props": [
+      "s-computer",
+      "s-key"
+    ],
+    "bubble": "where did it move?"
+  },
+  "og_line": "your old port can open the new webapp.",
+  "answer": "run `hermes webapp` on the computer running hermes agent to open the desktop workspace in your browser.[^commands.hermes-dashboard.replacement][^2] hermes is retiring the standalone `hermes dashboard` command.[^commands.hermes-dashboard.status] new installs use port `9120` by default.[^commands.hermes-mobile.port] a migration keeps your old port, usually `9119`.[^commands.hermes-dashboard.migrated_address][^4] from another computer, use tailscale serve with nous portal sign-in.[^commands.hermes-mobile.remote_access]",
+  "table": {
+    "h": "which hermes interface should i open?",
+    "intro": "you can use the webapp or desktop without moving an existing dashboard. if you still need its admin pages, leave the old server in place until you've reviewed the move.[^1][^2]",
+    "cols": [
+      "interface",
+      "how to open it",
+      "what happens to the old dashboard",
+      "from another computer"
+    ],
+    "rows": [
+      {
+        "label": "gateway webapp",
+        "cells": [
+          "run `hermes webapp` for the desktop workspace in a browser",
+          "a fresh install needs no migration. moving an old server gives the webapp its address",
+          "register an https address and sign in"
+        ],
+        "src": [
+          1,
+          2,
+          5
+        ]
+      },
+      {
+        "label": "hermes desktop",
+        "cells": [
+          "open the native app or run `hermes desktop` from a source install",
+          "desktop connects to the gateway without needing the standalone dashboard",
+          "add a **Remote machine** and choose **Sign in** for nous portal"
+        ],
+        "src": [
+          2,
+          7
+        ]
+      },
+      {
+        "label": "standalone dashboard, retiring",
+        "cells": [
+          "run `hermes dashboard` for a local link on port `9119` by default",
+          "the old admin pages stay until you confirm a move",
+          "a network address requires a sign-in provider. use the webapp for new setups"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "why does my local bookmark show sign-in instructions?",
+      "md": "**run `hermes webapp` again to give a new browser tab its own sign-in link.**[^commands.hermes-dashboard.local_link]\n\nthe webapp starts off by default. the command saves `webapp.enabled: true` in `config.yaml` and starts or restarts the gateway if needed.[^3][^4]\n\nif your old dashboard was running chats alone, opening the webapp also brings your configured messaging channels and scheduled jobs online.[^commands.hermes-dashboard.full_gateway]\n\nopen a terminal on the computer running hermes and run this.[^2]\n\n```sh\nhermes webapp\n```\n\nthe default local address is `http://127.0.0.1:9120` and the link works once within 60 seconds. once you're in, you can reload that tab even after a gateway restart.[^2][^commands.hermes-dashboard.local_link]\n\nif no browser opens, run `hermes webapp --no-open` to print the link in your terminal. keep it private. it signs a browser in as you.[^4]"
+    },
+    {
+      "h": "where did sessions, cron and logs go?",
+      "md": "**open Chats for conversations and Routines for scheduled jobs.** the webapp uses the desktop layout. after a move, the old dashboard pages disappear from that address.[^2][^1]\n\n- find a conversation under its agent in **Chats**. pinned conversations appear only under **Pinned**.[^2]\n- open **Capabilities** for **Skills** and **Plugins**. use **Agent settings** to choose what that agent can use.[^2]\n- choose the [default model](/guides/best-model-for-hermes-agent) in **Settings → Model → Main model** and click **Apply**.[^2]\n\nif you used **Logs** to see why a message didn't arrive, read the last 100 lines of gateway activity in a terminal.[^4]\n\n```sh\nhermes logs gateway -n 100\n```\n\nfor the token use and activity you looked up in **Analytics**, run `hermes insights` in the terminal. it covers the last 30 days by default.[^4]"
+    },
+    {
+      "h": "how do i preview the move without stopping my dashboard?",
+      "md": "**run the migration command without adding `--apply` to it.** if `hermes update` mentions an old dashboard or `hermes serve` process, that's a notice. the update doesn't move it.[^1]\n\non the host, preview the move for the current hermes profile.[^commands.hermes-dashboard.migrate_backend]\n\n```sh\nhermes gateway migrate --backends\n```\n\nthe preview leaves your services and their settings alone. compare the current and proposed addresses, the sign-in requirement and any replies still running. the old dashboard also shows the plan under **System → Move to a single Hermes** when that card appears.[^1]\n\n| what the preview reports | what to do next |\n| --- | --- |\n| exit `0` | read the plan. this can also mean there's no old server to move.[^1] |\n| exit `3` | fix the blocker it names. if a reply is running, let it finish and preview again.[^1] |\n| exit `6` on windows, nix, containers or a system-wide systemd service | follow the printed steps in order. hermes can't automate the move on these setups.[^1] |\n| missing `/api/health` on a backend older than `v2026.7.30` | restart that backend with the updated hermes and preview again.[^1] |\n\nhermes cloud keeps its dashboard because the portal uses it. the preview exits with `6` there and leaves the agent in place.[^1]"
+    },
+    {
+      "h": "what changes when i confirm the move?",
+      "md": "**the gateway takes over the old address.** if the dashboard used `9119` and the webapp already used `9120`, the webapp moves to `9119`. a custom port carries over too.[^commands.hermes-dashboard.migrated_address]\n\nwait for active work to finish. an automatic move backs up `config.yaml` and `.env` before stopping the old backend. hermes disables the old service if you had one, starts the gateway and verifies the webapp.[^1]\n\nreview the plan before confirming the first command. the second shows the current or last run.[^commands.hermes-dashboard.apply_backend][^1]\n\n```sh\nhermes gateway migrate --backends --apply\nhermes gateway migrate --backends --status\n```\n\nreload any dashboard tab left open during the move. each browser needs to sign in again at the same remote address. for a private local address, run `hermes webapp` to get back in.[^1]\n\nstill need **Config**, **Keys** or **Logs**? run `hermes dashboard --port 8080` if that port is free. the dashboard runs its own chats separately from the gateway.[^commands.hermes-dashboard.parallel_port][^1]\n\nto undo a finished automatic move, run `hermes gateway migrate --backends --restore` on the host. it restores the old server and settings. if you edited either backed-up file since the move, hermes refuses to overwrite it and prints manual steps. a move by hand has no automatic undo.[^commands.hermes-dashboard.restore_backend][^1]"
+    },
+    {
+      "h": "how do i open the hermes webapp safely from another computer?",
+      "md": "**use tailscale serve for private https access and nous portal for sign-in.** anyone who signs in can read your chats and run commands as your computer account. never forward the plain http port directly to the internet. that can expose your session tokens.[^5][^commands.hermes-vps.public_exposure]\n\non the host, run `hermes gateway status`. if the service is missing, run `hermes gateway install` then `hermes gateway start`.[^commands.hermes-dashboard.gateway_service][^6] in desktop, you can turn on **Settings → System → Startup → Run Hermes in the background at login**.[^2]\n\non linux with systemd, the installer tries to enable lingering so the gateway survives logout and starts at boot. on macos and windows, sign in after a reboot to start it.[^6]\n\ninstall tailscale and sign in to the same private network on both computers. these steps assume tailscale and hermes run on the same host, outside docker.[^5][^6]\n\non the hermes host, find the active webapp address and any existing tailscale routes.[^commands.hermes-dashboard.webapp_status][^6]\n\n```sh\nhermes webapp --status\ntailscale serve status\n```\n\nstop if another app already uses tailscale's port `443` route. if your webapp uses a different port, replace `9120` in both commands below with the port hermes reported. the `--port` option saves your choice.[^5][^4]\n\n```sh\ntailscale serve --bg 9120\n```\n\nif tailscale prints an approval link, open it, approve and rerun the command. copy the https address it prints. the certificate puts your hostname in public logs, though only your private network can reach the site.[^6][^5]\n\nif you're signed out of nous portal on the host, run `hermes auth add nous` first. replace the entire example url below with your tailscale address. save any work in webapp terminals before restarting the gateway. a restart ends those shells.[^5][^2]\n\n```sh\nhermes webapp register --public-url https://<machine>.<tailnet>.ts.net\nhermes webapp --host 127.0.0.1 --port 9120 --no-open\nhermes gateway restart --detach\nhermes webapp --status\n```\n\nthe registration sets `webapp.public_url` and the restart loads it if the gateway was already running.[^commands.hermes-dashboard.register_url][^5]\n\nlook for `Serving at http://127.0.0.1:9120` with your chosen port. on the other computer, open the tailscale https address without adding the port. click **Continue with Nous Research** and use the account that registered the webapp.[^6][^5]\n\n**without tailscale**, use a named cloudflare tunnel on a domain that uses cloudflare dns. on the hermes host, point the tunnel's **Service URL** at `http://127.0.0.1:9120` using your webapp port. register the tunnel's https address with nous portal in place of the tailscale address above.[^5][^commands.hermes-mobile.remote_access]\n\n**plain http is a fallback for trusted private networks only.** traffic is unencrypted. browsers disable **Agent Screen**, the microphone, clipboard reads and system notifications.[^2][^5] lan registration clears `webapp.public_url`. sign in to nous portal, then run `hermes webapp register --lan` followed by `hermes webapp --host 0.0.0.0`.[^commands.hermes-dashboard.register_lan][^5]"
+    },
+    {
+      "h": "why does desktop work when the webapp won't open?",
+      "md": "**the gateway can keep desktop connected while refusing browser access.** a network address or an external `webapp.public_url` requires a sign-in provider, even when the tunnel connects locally.[^3][^commands.hermes-dashboard.webapp_remote]\n\nthe old dashboard ignores its `--insecure` flag. the webapp has no equivalent for opening a public address without authentication.[^commands.hermes-dashboard.insecure_flag][^5]\n\nrun `hermes webapp --status` on the host. if it reports a missing provider or an invalid address, fix the registration and run `hermes gateway restart` when idle. if the port is taken, free it and open the webapp again for a fresh link.[^2][^3]\n\nto verify sign-in with `curl` and `jq` on the host, replace `<host>` with `127.0.0.1` and use your webapp port.[^commands.hermes-dashboard.sign_in_check]\n\n```sh\ncurl -s http://<host>:9120/api/status | jq '.auth_required, .auth_providers'\n```\n\nlook for `true` and a list containing `\"nous\"`. if you see `false`, the gateway is serving a local address without a public url. register your https address and restart. the gateway reads `webapp.public_url` and ignores the old `dashboard.public_url` setting.[^5]"
+    },
+    {
+      "h": "can i use hermes desktop instead?",
+      "md": "**yes. the native app uses the same agent, chats and settings.** the mac package needs apple silicon and macos 13 or later. the windows package needs windows 11 22h2 or later.[^commands.hermes-install.macos_requirement][^commands.hermes-install.windows_requirement] on linux, run `hermes desktop` after a source install.[^2][^8]\n\nto connect to your [hermes server](/guides/hermes-agent-vps), open **Settings → Machines → Saved connections → Add connection → Remote machine**. enter a unique **Name** and paste the https address into **Machine URL**. change **Authentication** from **Session token** to **Sign in**.[^7]\n\nfinish signing in, click **Save connection**, then **Test**. look for **Reachable**. if http passes but the websocket fails, look for a proxy or firewall blocking `/api/ws` on the way to the gateway.[^2][^7]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why can i read an old chat but can't reply to it?",
+      "a": "some chats predate the gateway taking over conversations. open the chat once in native desktop or run `hermes sessions adopt` on the host to bring that agent's older chats under the gateway. old cron and subagent runs stay read-only, as do chats a separate webui wrote with its own agent.[^commands.hermes-dashboard.adopt_chats][^2]"
+    },
+    {
+      "q": "where is web access in hermes settings?",
+      "a": "in the native app on its local connection, open **Settings → Providers → Accounts**. sign in to **Nous Portal** and look for **Connected**.[^6]\n\nopen **Settings → Machines → Web access** (**Settings → Web access** in the classic layout). choose **My own URL**, paste your https tunnel address and click **Start**. look for **Running**. remote browsers can't change this.[^2][^6]"
+    },
+    {
+      "q": "can i sign out a browser i left open on another computer?",
+      "a": "yes. run `hermes webapp --sign-out` on the host. it closes active webapp connections, revokes unused launch links and signs out every browser. native desktop and mobile apps that signed in separately stay signed in.[^commands.hermes-dashboard.sign_out][^2]"
+    },
+    {
+      "q": "does hermes send usage data to nous?",
+      "a": "shared usage metrics are opt-in. choose **No thanks** to leave collection and sending off. closing the dashboard banner leaves the question open. to change your choice later, run `hermes setup telemetry` or open **Settings → Safety → Privacy & network** in desktop.[^9]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "hermes web dashboard retirement, migration and recovery",
+      "url": "https://hermesagent.com/docs/user-guide/features/web-dashboard",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes desktop and the browser workspace",
+      "url": "https://hermesagent.com/docs/user-guide/desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes webapp defaults, addresses and port conflicts",
+      "url": "https://hermesagent.com/docs/user-guide/configuration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes commands for the webapp, gateway, logs and analytics",
+      "url": "https://hermesagent.com/docs/reference/cli-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes webapp authentication and tailscale serve setup",
+      "url": "https://hermesagent.com/docs/user-guide/features/webapp-auth",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes remote access setup and expected connection status",
+      "url": "https://hermesagent.com/docs/user-guide/mobile",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes desktop saved connections and connection tests",
+      "url": "https://hermesagent.com/docs/user-guide/multi-connection-desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes desktop package requirements and source installs",
+      "url": "https://hermesagent.com/docs/getting-started/installation",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes shared usage metrics and consent settings",
+      "url": "https://hermesagent.com/docs/developer-guide/relay-shared-metrics",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

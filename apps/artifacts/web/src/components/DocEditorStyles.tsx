@@ -78,6 +78,7 @@ export const DOC_EDITOR_CSS = String.raw`
   width: max-content; max-width: min(calc(100vw - 32px), 1040px); margin: 12px 0 0 50%; translate: -50% 0;
   padding: 4px; border-radius: 14px;
   background: var(--de-dock);
+  box-shadow: 0 -12px 0 0 var(--de-ground);
   overflow-x: auto; scrollbar-width: none;
 }
 .de-dock::-webkit-scrollbar { display: none; }

@@ -1,0 +1,384 @@
+{
+  "path": "/guides/best-ai-for-vibe-coding",
+  "type": "guide",
+  "title": "Best AI for vibe coding without wasting credits",
+  "nav": "vibe coding tools",
+  "h1": "what's the best ai for vibe coding?",
+  "description": "Compare five app builders by price, hosting and code export. Copy a first prompt and learn how to stop spending credits on the same bug.",
+  "keyword": "best ai for vibe coding",
+  "keywords": [
+    "best vibe coding tools",
+    "best vibe coding ai",
+    "vibe coding tools",
+    "best ai for vibe coding for beginners",
+    "free vibe coding"
+  ],
+  "tags": [
+    "vibe coding",
+    "app builders",
+    "coding agents",
+    "lovable",
+    "replit"
+  ],
+  "related": [
+    "/vs/lovable-vs-claude-code",
+    "/vs/replit-vs-claude-code",
+    "/guides/best-free-ai-for-coding",
+    "/guides/best-ai-for-programming",
+    "/guides/best-ai-for-web-design"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "p-laptop",
+      "s-coins"
+    ],
+    "bubble": "another fix?"
+  },
+  "og_line": "keep your credits for the next feature.",
+  "answer": "start with lovable for a first web app with logins and a database, or claude artifacts for a personal calculator.[^1][^2] if you already have project files, use codex in the chatgpt desktop app.[^3] as of 29 december 2026, lovable's free plan includes {{products.lovable.free_build}}.[^4]",
+  "table": {
+    "h": "what do the vibe coding tools cost, and can i take my code with me?",
+    "intro": "we chose five builders whose makers publish starting prices and say when editing allowances reset. nobody here ran them side by side. prices are for new accounts as of 29 december 2026. a credit buys a different amount of work in each app.",
+    "cols": [
+      "app builder",
+      "starting price and limit",
+      "what uses the allowance?",
+      "host, database and login",
+      "can i take the code?"
+    ],
+    "rows": [
+      {
+        "label": "lovable",
+        "cells": [
+          "{{products.lovable.free_price}}.[^products.lovable.free_price] {{products.lovable.free_build}}.[^4]",
+          "the work each change takes",
+          "lovable hosts. both built in",
+          "yes, github sync on every plan"
+        ],
+        "src": [
+          1,
+          4,
+          5
+        ]
+      },
+      {
+        "label": "bolt",
+        "cells": [
+          "{{products.bolt.free_price}}.[^products.bolt.free_price] {{products.bolt.free_tokens}}.[^products.bolt.free_tokens]",
+          "reading files and prompts, planning and writing code",
+          "bolt cloud. both built in",
+          "yes, download or github"
+        ],
+        "src": [
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "label": "base44",
+        "cells": [
+          "{{products.base44.free_price}}.[^products.base44.free_price] {{products.base44.free_month}}, {{products.base44.free_day}}.[^products.base44.free_month]",
+          "work per message. separate credits for app actions",
+          "base44 hosts. both built in",
+          "zip or github on {{products.base44.export_plan}}.[^products.base44.export_plan] the backend stays"
+        ],
+        "src": [
+          9,
+          10,
+          11
+        ]
+      },
+      {
+        "label": "v0",
+        "cells": [
+          "{{products.v0.free_price}}.[^products.v0.free_price] {{products.v0.free_messages}}.[^products.v0.free_messages]",
+          "messages on free. paid credits cover model input and output",
+          "vercel. connect a database and add login",
+          "yes, github sync on free"
+        ],
+        "src": [
+          12,
+          13
+        ]
+      },
+      {
+        "label": "replit core",
+        "cells": [
+          "{{products.replit.core_month}}.[^products.replit.core_month] free mode refreshes {{products.replit.free_mode_reset}}.[^products.replit.free_mode_reset]",
+          "paid work by effort. publishing and databases draw on credits too",
+          "replit hosts. both built in",
+          "yes, push to github"
+        ],
+        "src": [
+          14,
+          15,
+          16
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which vibe coding tool should i use if i've never coded?",
+      "md": "**pick lovable if someone else needs to sign in and see what you saved.** it can build that whole app from a description. you can keep a copy of the code on github from the start.[^1][^5]\n\nsay you run a tool library. someone returns a drill at the desk. the volunteer on the next shift needs to see that it's available, even on a different phone. that's a good reason to start with a database.\n\n- **bolt** also gives you hosting and sign-in.[^6] on desktop, both bolt and lovable let you preview an earlier version before undoing a change.[^8][^24] on mobile, bolt restores without a preview.[^8]\n- **base44** suits an internal tool you're happy to leave there. it handles hosting. its free message credits go to your personal workspace.[^11][^products.base44.free_month]\n- **v0** suits a first draft where you want to move things around visually. you can connect a database such as supabase once the screen works.[^12][^13]\n- **replit core** lets you plan a fix in free mode without spending monthly credits. replit asks before starting paid work.[^15] {{agents.replit.known_limit}}. eligible newcomers can get a {{products.replit.core_trial}} of core.[^products.replit.core_trial]\n\nif you need a site with no saved records, start with [ai tools for web design](/guides/best-ai-for-web-design)."
+    },
+    {
+      "h": "what if i know a little code and want to talk through changes?",
+      "md": "**open the project you already have in codex or claude code desktop.** in chatgpt desktop, choose **codex**, then **local** to work in your folder. choose **worktree** to keep edits separate in a git project.[^3]\n\nchatgpt free includes limited desktop access to codex.[^plans.chatgpt.free.tool] on plus, look for **start new voice chat** to talk through a task. voice availability depends on your account and workspace.[^28]\n\nclaude pro includes claude code at {{plans.claude.pro.month}} a month.[^plans.claude.pro.month] if **talk to claude** appears, you can speak your request and answer approvals on screen. ask claude to open a preview so you can follow along.[^18]\n\ngoogle ai studio's build mode can set up a firestore database and firebase sign-in from a prompt. it also syncs both ways with github. we left it out of the table because google's build guide gives no reset schedule for free edits.[^30]\n\ngoogle antigravity is another option if you want to watch a browser repeat the clicks that broke your app.[^19] its free tier has an {{products.antigravity.free_quota}}.[^products.antigravity.free_quota] you need to be {{products.antigravity.minimum_age}} with an account in a supported country.[^29]\n\nfor regular work across an existing codebase, see [ai tools for programming](/guides/best-ai-for-programming)."
+    },
+    {
+      "h": "what should i put in my first prompt?",
+      "md": "**name the person using the app and the one thing they need to finish on one screen.** give them something specific to click. leave the rest out.\n\n```text\nbuild a lending desk for volunteers at a tool library.\nuse one screen with a list of loans and a return button on each row.\nuse fake borrowers and two identical drills tagged a and b.\nreturning a drill should move it to the available list.\nskip sign-in, permanent storage, emails and payments for now.\n```\n\nreturn drill a yourself. drill b should still be on loan. once that works, send these prompts separately, in order.\n\n1. `let me lend the returned drill again. refuse a new loan if that drill is already out.`\n2. `add staff sign-in. give each library its own private list of tools and loans.`\n3. `save loans in a database. identify each drill by its tag. enforce library membership when reading or changing records.`\n4. `show me how to test a return from another phone and confirm that another library cannot see the loan.`\n\nstop after each change and repeat the original return. that's how you find which request broke it."
+    },
+    {
+      "h": "how do i stop burning credits on the same bug?",
+      "md": "**when the same click fails again, stop asking for another fix.** give the builder a way to reproduce the problem and ask it to explain the cause before it edits anything.\n\n```text\ni click return beside drill a. both drills move to available.\nonly a should move. the problem started after we added storage.\ntrace the click through to the database update.\ntell me which records it changes and why. make no edits yet.\n```\n\nif it finds a cause, ask for the smallest change that fixes it. then repeat the return in both directions. try a first, reload, then try b first with fresh sample loans.\n\nif it can't explain the failure, go back to the last working screen. in lovable, open the menu below a reply and look at **credits used** before you send another request.[^4] in bolt on desktop, choose **version history**, preview the earlier screen and select **restore this version**.[^8]"
+    },
+    {
+      "h": "do i pay when the ai fixes its own mistake?",
+      "md": "**the button you press matters.** a repair button, a new chat message and an undo can have different prices.\n\n- **lovable** gives your account {{products.lovable.free_fixes}} across projects, shared between **try to fix** on build errors and fixes for security findings. each returns {{products.lovable.fix_reset}}.[^products.lovable.free_fixes] further attempts spend build credits.[^5]\n- **base44** charges message credits for **fix it** on free. the paid plan's **fix for free** button covers preview errors. automatic crash repairs immediately after a change cost nothing on either plan.[^9]\n- **bolt** uses {{products.bolt.restore_cost}} to restore an earlier version.[^products.bolt.restore_cost] asking it to rewrite the change costs tokens, including the ones it uses to read project files.[^7]\n- **replit** bills planning in power and max modes even if the plan changes no code. use free mode while you work out what went wrong.[^15]\n\nfor a sense of scale, lovable's own example puts adding login at {{products.lovable.login_example}}. your project can cost more or less.[^4]"
+    },
+    {
+      "h": "will my app keep working if i run out of credits?",
+      "md": "**on lovable, you can have build credits left and still lose access to your database.** the free plan includes {{products.lovable.free_cloud}} for the built-in backend.[^4]\n\nwhen the cloud grant and general credits both run out, lovable pauses the database, storage and sign-in. daily build credits can't cover them. once you have eligible credits again, open **more → database** and select **wake up**.[^20]\n\non replit core, open **settings → usage → account usage → manage limits**. set a ceiling on spending beyond your credits. reaching the shutdown limit can suspend your running services too.[^17]\n\nif you want to choose your host separately, compare [replit and claude code](/vs/replit-vs-claude-code) before you put real records in the app."
+    },
+    {
+      "h": "what should i check before sharing the link with strangers?",
+      "md": "**use fake records until you know who can read them, who can change them and how to get them back.** run the builder's security scan, then try the app yourself.[^21]\n\n- **keep private keys out of the browser.** visitors can read the code it runs. put keys in **secrets** and make the call from the server.[^21]\n- **try a second account.** create a loan in one library. sign into another and open the first loan's link. it should refuse to show or change the record. review the database's row-level rules if it doesn't.[^21]\n- **review automatic edits.** lovable can change database rules and delete records without asking by default. under **account settings → permissions**, set **modify database** and **change data** to **ask each time**.[^22]\n- **save a separate backup.** in lovable, open **more → database → manage → settings → export project data**. download the export and save uploaded files separately. practise restoring a copy away from the live app.[^23]\n\nrestoring an old screen in lovable or bolt leaves the database as it is. a deleted loan won't come back with the old button.[^24][^8]\n\nlovable keeps daily database backups for {{products.lovable.backup_retention}}.[^products.lovable.backup_retention] a backup that contains the deleted loan can bring it back. restoring it permanently erases all later changes across the database. export your current data first, then look under **more → database → manage → backups**.[^23]"
+    },
+    {
+      "h": "when should i stop and pay a developer?",
+      "md": "**pay for a review before a mistake could expose someone's records, charge them twice or lose data you can't replace.** if one library can see another's loans, keep the app private until someone can explain and fix the access rules.\n\nhand the developer the working version, the exact clicks that fail and the result you expected. ask for a test that catches the bug and a demonstration of how to restore your data.\n\nmoving off a builder can also take real work. base44's builder plan costs {{products.base44.builder_year_month}}.[^products.base44.builder_year_month] even after you download the code, it still calls base44 for login and data. leaving completely means replacing those parts.[^10]\n\nif the code is ready for someone else to maintain, see [when to move from lovable to claude code](/vs/lovable-vs-claude-code)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i vibe code for free without publishing an app?",
+      "a": "yes. use claude artifacts on the {{plans.claude.free.month}} plan for a personal calculator or a small interactive tool.[^plans.claude.free.month][^2] ask for an artifact that takes the dimensions of a room and shows how much flooring you need. you can use it beside the chat.[^2]"
+    },
+    {
+      "q": "can i sell an app i made with ai?",
+      "a": "lovable says you can use your app commercially, subject to third-party rights such as software licences.[^5] bolt also permits commercial use of the code you create.[^27] review the licences of any packages and assets you include. ask a lawyer if ownership is unclear."
+    },
+    {
+      "q": "which app builders train on my prompts, and where do they keep my data?",
+      "a": "**lovable** can train on free and pro prompts, code and project files unless you opt out. turn off **use my lovable content for model training** under **account settings → preferences**.[^5] customers' submissions stay outside training.[^25] choose the americas, europe or asia pacific before enabling the backend. you can't change the region afterwards.[^22]\n\n**bolt** excludes accounts in the eea, uk and switzerland from training. stackblitz may store personal data in the us and elsewhere.[^31] elsewhere, bolt can train on new chats and projects by default. you can turn off **model training** in account settings.[^32]\n\n**base44** stores app data in the us by default. it can train on workspace data, including prompts, on every plan except enterprise.[^33][^34]\n\n**v0** lists no data opt-out on free or plus.[^35] vercel separately lets you exclude prompts from training in its team settings.[^36] training defaults to on for v0 free with vercel hobby and off for v0 plus.[^37] vercel may store data in the us and other countries.[^38]\n\n**replit** hosts its services mainly in the us.[^39] on core, replit uses prompts and replies to improve its models. pro lets you opt out for future content. replit excludes enterprise content from training.[^40]"
+    },
+    {
+      "q": "who came up with the term vibe coding?",
+      "a": "andrej karpathy coined the term in 2025 for describing software in everyday language and letting ai handle the code.[^26]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "lovable on building and hosting apps with a database and sign-in",
+      "url": "https://docs.lovable.dev/introduction/welcome",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on interactive artifacts and free plan access",
+      "url": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on local folders and separate worktrees in codex",
+      "url": "https://learn.chatgpt.com/docs/environments/modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovable on build costs, illustrative examples and the cost of each reply",
+      "url": "https://docs.lovable.dev/introduction/credits-and-usage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovable on code ownership, git sync, repairs and training preferences",
+      "url": "https://docs.lovable.dev/introduction/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "bolt cloud hosting, databases and account sign-in",
+      "url": "https://support.bolt.new/bolt-cloud",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "bolt on the tokens used to read and change project files",
+      "url": "https://support.bolt.new/account/tokens",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "bolt on downloads, github, version history and database restores",
+      "url": "https://support.bolt.new/managing-projects/rollback-backup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "base44 on message credits, integration credits and preview repairs",
+      "url": "https://docs.base44.com/Account-and-billing/Credits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "base44 on what exported code still needs from its backend",
+      "url": "https://docs.base44.com/documentation/building-your-app/developer-tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "base44 on building, hosting and exporting an app",
+      "url": "https://docs.base44.com/Getting-Started/Quick-start-guide",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "vercel on v0 plans, visual edits, github and model pricing",
+      "url": "https://v0.app/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "vercel on adding a database and authentication to v0 apps",
+      "url": "https://v0.app/docs/full-stack-apps",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "replit on building, publishing, hosting and account services",
+      "url": "https://replit.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "replit on effort-based billing, planning and cloud service credits",
+      "url": "https://docs.replit.com/billing/ai-billing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "replit on moving project code to github",
+      "url": "https://docs.replit.com/learn/projects-and-artifacts/version-control",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "replit on setting spending limits and when services stop",
+      "url": "https://docs.replit.com/billing/managing-spend",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on voice calls and app previews in claude code desktop",
+      "url": "https://code.claude.com/docs/en/desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on reproducing app problems in the antigravity browser",
+      "url": "https://antigravity.google/docs/browser/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovable on which services pause and how to wake the database",
+      "url": "https://docs.lovable.dev/introduction/out-of-credits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovable on browser secrets, security scans and database access rules",
+      "url": "https://docs.lovable.dev/features/security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovable on default database permissions and data hosting regions",
+      "url": "https://docs.lovable.dev/features/cloud",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovable on daily database backups, restores, exports and saving uploaded files separately",
+      "url": "https://docs.lovable.dev/features/database-backups",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovable on what reverting a project leaves unchanged",
+      "url": "https://docs.lovable.dev/features/projects/history",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lovable privacy policy on training and app customers' records",
+      "url": "https://lovable.dev/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "andrej karpathy on coining the term vibe coding",
+      "url": "https://karpathy.bearblog.dev/year-in-review-2025/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "bolt on code ownership and commercial use",
+      "url": "https://support.bolt.new/account/corporate-commercial",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on starting a voice conversation in codex and eligible plans",
+      "url": "https://learn.chatgpt.com/docs/features/voice",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google antigravity account requirements and supported countries",
+      "url": "https://antigravity.google/docs/faq/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on ai studio build mode, firebase, github sync and starter tier limits",
+      "url": "https://aistudio.google.com/docs/aistudio-build-mode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "stackblitz privacy policy on bolt training exclusions and international data storage",
+      "url": "https://stackblitz.com/privacy-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "bolt on the model training preference for projects and chats",
+      "url": "https://support.bolt.new/settings/account-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "base44 on training by plan and where it stores app data",
+      "url": "https://docs.base44.com/Community-and-support/Privacy-and-security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "base44 privacy policy on prompts, instructions and generated content",
+      "url": "https://base44.com/about-us/legal/privacy-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "v0 plan comparison showing data opt-out availability",
+      "url": "https://v0.app/docs/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "v0 on prompt training and vercel team data preferences",
+      "url": "https://v0.app/docs/faqs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "vercel on training defaults for v0 users by account and plan",
+      "url": "https://vercel.com/changelog/updates-to-terms-of-service-march-2026",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "vercel on data storage and international processing locations",
+      "url": "https://vercel.com/legal/dpa",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "replit privacy policy on hosting and international data storage",
+      "url": "https://replit.com/privacy-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "replit on using prompts to improve models and the pro opt-out",
+      "url": "https://docs.replit.com/legal-and-security-info/model-improvement",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  }
+}

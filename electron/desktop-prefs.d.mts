@@ -48,6 +48,9 @@ export interface DesktopPrefs {
   /** True until the person turns the window's frame off. */
   windowFrame(): boolean;
   setWindowFrame(on: boolean): void;
+  /** True once the person hid This computer from the Server menu. */
+  hideLocal(): boolean;
+  setHideLocal(hidden: boolean): void;
 }
 /** The window's frame, this desktop's choice, as Settings reads and changes it. */
 export interface WindowFrameState {
@@ -72,3 +75,9 @@ export declare function registerDesktopPrefs(options: {
    * the app to start again; `changed()`, the pages hear it. */
   frame?: { made(): boolean | null; restarts: boolean; changed(): void } | null;
 }): null;
+export declare function registerLocalInMenu(options: {
+  ipcMain: { handle(channel: string, handler: (event: unknown, ...args: unknown[]) => unknown): void };
+  guard(handler: (event: unknown, ...args: unknown[]) => unknown): (event: unknown, ...args: unknown[]) => unknown;
+  prefs(): DesktopPrefs | null;
+  offered(): boolean;
+}): { hidden(): boolean };

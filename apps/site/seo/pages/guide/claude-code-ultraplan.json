@@ -1,0 +1,157 @@
+{
+  "path": "/guides/claude-code-ultraplan",
+  "type": "guide",
+  "title": "What replaced Claude Code Ultraplan? Local and cloud planning",
+  "nav": "claude code ultraplan",
+  "h1": "what happened to claude code ultraplan?",
+  "description": "Anthropic removed /ultraplan in Claude Code 2.1.222 on August 4, 2026. Here's how to review a plan in your browser and bring it back to your terminal.",
+  "keyword": "claude code ultraplan",
+  "keywords": [
+    "ultraplan",
+    "ultraplan claude code"
+  ],
+  "tags": [
+    "claude-code",
+    "plan mode",
+    "cloud sessions"
+  ],
+  "related": [
+    "/claude-code-from-your-phone",
+    "/ai-plans/claude",
+    "/guides/claude-code-ultracode"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-cloud",
+      "s-notebook"
+    ],
+    "bubble": "review before edits"
+  },
+  "og_line": "plan in the cloud, finish in your terminal.",
+  "answer": "claude code ultraplan was a cloud planning command that anthropic removed on 4 august 2026 in version 2.1.222.[^1][^commands.claude-code-ultraplan.status] {{commands.claude-code-ultraplan.replacement}}.[^2] to review the plan in your browser, open `claude.ai/code` and choose **plan** before sending the task.[^3] to work locally, start claude code with `--permission-mode plan` in your project folder.[^commands.claude-code-modes.plan]",
+  "table": {
+    "h": "what can i use instead of /ultraplan?",
+    "intro": "if claude needs to see changes you haven't pushed, plan in your terminal. a new session in the browser starts from the branch you pick on github.[^3]\n\ncommands from the docs, read 28 december 2026.[^4][^commands.claude-code-modes.plan]",
+    "cols": [
+      "what you want",
+      "command or menu",
+      "what to expect"
+    ],
+    "rows": [
+      {
+        "label": "the old cloud shortcut",
+        "cells": [
+          "{{commands.claude-code-ultraplan.status}}",
+          "claude code 2.1.222 (4 august 2026) also dropped the `ultraplan` keyword and the **refine with ultraplan** option"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "a local plan",
+        "cells": [
+          "`claude --permission-mode plan`",
+          "review the proposal locally. press [[Ctrl G]] to edit the plan yourself"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "browser review",
+        "cells": [
+          "at `claude.ai/code`, pick the repository and branch, then **+**, **permission mode**, **plan**",
+          "claude drafts the plan in the cloud. approve it there to start editing on the cloud branch"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "a local copy of the cloud session",
+        "cells": [
+          "`claude --teleport` from the same repository",
+          "pick the conversation. further messages in your terminal stay local"
+        ],
+        "src": [
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i get the old ultraplan browser review?",
+      "md": "the closest match is a cloud session in **plan** mode.[^2] ultraplan used to send your task from the terminal to the cloud.[^commands.claude-code-ultraplan.replacement] now you can start in the browser and close your laptop while claude drafts the plan.[^4]\n\n1. sign in at `claude.ai/code` and connect github if asked. for a private repository, install the claude github app on the account or organization that owns it.[^3]\n2. if a form asks you to create your first cloud environment, keep the defaults and select **create & finish**.[^3]\n3. choose the repository below the message box. if the box sits in the middle of the window, open the folder menu and pick **repositories**. select the branch that has your changes.[^3]\n4. open **+** in the message box. choose **permission mode**, then **plan**. if that option is missing, use the mode dropdown in the box.[^5]\n5. describe what should change and what must keep working. press [[Enter]].[^3]\n\nfor example, say a payment retry sends a duplicate receipt. ask claude to plan a fix that still lets customers request another copy. if the proposal blocks every repeat send, ask for a revision.\n\ndecide where you want the edits **before you approve**. approve in the browser to start work in the cloud. to make the changes on your computer, leave the proposal open and bring the conversation back to your terminal.[^3][^4]"
+    },
+    {
+      "h": "how do i bring a cloud plan back to my terminal?",
+      "md": "use teleport to copy the conversation. sign in to the same claude account and open the same repository in your terminal. a fork won't work. commit local changes first or stash them when prompted.[^4]\n\n```sh\nclaude --teleport\n```\n\npick the session with your plan. to skip the picker, open the session menu in your browser instead. choose **open in**, then **terminal (copy command)**. paste the command in your terminal.[^4]\n\nbefore asking for edits, look for the plan and confirm the branch.\n\n- **missing details?** claude may have summarized earlier messages in a long conversation. copy the exact wording you need from the browser.[^4]\n- **wrong branch?** teleport can only fetch a branch the cloud session has pushed. if you see `was not checked out` in the terminal, stop any running commands in that checkout and follow the instructions claude prints.[^4]\n\nto [follow the local session from your phone](/claude-code-from-your-phone), use remote control and keep your computer awake. the original cloud chat won't show your local work.[^3][^4]"
+    },
+    {
+      "h": "how do i use plan mode without leaving my terminal?",
+      "md": "start claude code in plan mode from your project folder. claude reads the files there and proposes changes. its file tools usually wait for approval, though shell commands can still change files during planning.[^commands.claude-code-modes.plan]\n\n```sh\nclaude --permission-mode plan\n```\n\nalready in a session? at the regular prompt, press [[Shift Tab]] to cycle through modes. look for **plan mode on** in the status bar. if the cycle skips plan, use the command above in a new session.[^commands.claude-code-modes.switch]\n\ndescribe the task. when the plan appears, you can edit the proposal or let claude start work.[^5]\n\n- choose **no, keep planning** to tell claude what to change.\n- press [[Ctrl G]] to rewrite a step in your editor.\n- choose **yes, manually approve edits** to review each edit individually.\n\nto leave without approving, press [[Esc]] at the approval prompt first. then press [[Shift Tab]] to switch modes. pressing [[Shift Tab]] while the approval prompt is open **approves the plan**.[^5]"
+    },
+    {
+      "h": "does /plan always switch claude code into plan mode?",
+      "md": "no. if the command opens a sidebar, claude keeps its current permissions. that can include editing files while you read the plan. in these sessions, [[Shift Tab]] skips plan mode too.[^5]\n\nwhere there's no sidebar, you can enter plan mode at the claude code prompt with this command. you can also put it at the start of your request.[^commands.claude-code-modes.plan][^commands.claude-code-ultraplan.replacement]\n\n```sh\n/plan\n```\n\nthe sidebar can appear in claude code 2.1.346 or later if you start in fullscreen with at least 110 columns.[^5]\n\nto comment on a step there, leave the input empty and press [[→]]. pick a line with the up or down arrow, type your comment and press [[Enter]]. pressing [[Enter]] on an empty prompt starts the work.[^5]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need the claude ultra plan to get ultraplan?",
+      "a": "no. ultra is a [claude subscription](/ai-plans/claude). upgrading won't bring back the removed command.[^6][^2] you can already plan in the cloud on pro, max, ultra or team. enterprise users need a seat that includes claude code. your organization can also restrict cloud access.[^4]"
+    },
+    {
+      "q": "did anthropic rename ultraplan to ultracode?",
+      "a": "no. [ultracode](/guides/claude-code-ultracode) is {{commands.claude-code-ultracode.what}}.[^commands.claude-code-ultracode.what] if you want to read and revise a proposal before claude starts, choose plan mode.[^commands.claude-code-ultraplan.replacement]"
+    },
+    {
+      "q": "can i move a plan i've already started in the terminal to the cloud?",
+      "a": "you can move the plan by saving it in the repository and pushing it to your branch. start a new cloud session on that branch and tell claude which file to read. the terminal can't transfer the whole conversation to the cloud.[^4]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code changelog for version 2.1.222, 4 august 2026",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's ultraplan removal notice",
+      "url": "https://code.claude.com/docs/en/ultraplan",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code cloud setup, branch selection and plan mode",
+      "url": "https://code.claude.com/docs/en/web-quickstart",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's cloud session and teleport instructions",
+      "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code permission modes, plan approval and sidebar controls",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code features by subscription, including ultra",
+      "url": "https://code.claude.com/docs/en/feature-availability",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

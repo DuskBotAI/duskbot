@@ -3,6 +3,7 @@ import { act, createElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { fixtureCatalog } from "../data/fixtures";
+import { setRefusal } from "../lib/checkout-problem";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -204,4 +205,18 @@ test("with no name from the sign-in, the field offers one from the email address
   state.query = "step=name"; state.profileName = "";
   const host = await open();
   expect(host.querySelector<HTMLInputElement>("#onb-name")!.value).toBe("Sam");
+});
+
+test("what the payment page's opening said about a picked plan waits for the plan step; the name field is not marked wrong", async () => {
+  sessionStorage.clear(); state.query = "plan=plus&step=name"; state.profileName = ""; state.checkout.mockResolvedValueOnce(false); setRefusal("this starts plus with 3 days for $1.", true);
+  const host = await open();
+  expect(state.checkout).toHaveBeenCalled(); expect(host.querySelector("#onb-name")!.getAttribute("aria-invalid")).toBe("false"); expect(host.textContent).not.toContain("3 days for $1");
+  const { Onboarding } = await import("./Onboarding"); state.query = "plan=plus&step=plan"; await act(async () => roots.at(-1)!.render(createElement(Onboarding)));
+  const said = host.querySelector("[role=status]")!; expect(said.textContent).toBe("this starts plus with 3 days for $1."); expect(said.className).toContain("text-ink-3"); expect(said.className).not.toContain("text-bad"); setRefusal(null);
+});
+
+test("a checkout that really failed stays red", async () => {
+  setRefusal("this starts plus with 3 days for $1.", true); setRefusal(null); state.checkout.mockResolvedValueOnce(false);
+  const host = await open(); await act(async () => press(host, "checkout").click());
+  const failed = host.querySelector("[role=alert]")!; expect(failed.textContent).toBe("checkout didn't open. try again."); expect(failed.className).toContain("text-bad");
 });

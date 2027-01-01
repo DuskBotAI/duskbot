@@ -1,0 +1,350 @@
+{
+  "path": "/guides/claude-code-student-discount",
+  "type": "guide",
+  "title": "Claude Code student discount and campus access",
+  "nav": "claude code student discount",
+  "h1": "can students get a discount on claude code?",
+  "description": "Anthropic has no standard student rate for Claude Pro. See how to find campus access, activate Copilot Student and avoid separate API charges.",
+  "keyword": "claude code student discount",
+  "keywords": [
+    "claude student discount",
+    "claude pro student discount",
+    "claude code for students",
+    "claude code free for students"
+  ],
+  "tags": [
+    "claude code",
+    "student discounts",
+    "github copilot"
+  ],
+  "related": [
+    "/guides/use-claude-code-free",
+    "/ai-plans/claude",
+    "/ai-plans/claude-code",
+    "/ai-plans/github-copilot"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-cap",
+      "s-coins"
+    ],
+    "bubble": "does campus cover it?"
+  },
+  "og_line": "ask your school before you pay for pro.",
+  "answer": "anthropic offers no standard student discount on claude pro, which includes claude code.[^commands.claude-code-student-discount.student_rate][^2] before you pay, ask your university’s help desk if your student account includes claude code.[^commands.claude-code-student-discount.campus_access] if you need your own subscription, pro costs {{plans.claude.pro.month}} a month in the us.[^1]",
+  "table": {
+    "h": "which coding tools can i get as a student?",
+    "intro": "if your assignment requires the `claude` command, look for claude code by name. github’s student offer covers copilot. you still need a separate way to sign in to claude code.[^8][^16]\n\noffers and application dates as of 29 december 2026.",
+    "cols": [
+      "route",
+      "who qualifies",
+      "what you get",
+      "the catch"
+    ],
+    "rows": [
+      {
+        "label": "claude for education",
+        "cells": [
+          "students at a participating university",
+          "a school account with the tools your university enables",
+          "ask specifically about claude code and course api credits"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "claude pro, monthly",
+        "cells": [
+          "individuals 18 or older in supported regions",
+          "claude code and chat in one subscription",
+          "both count toward the same five-hour and weekly limits"
+        ],
+        "src": [
+          1,
+          17,
+          19
+        ]
+      },
+      {
+        "label": "claude pro, yearly",
+        "cells": [
+          "anyone eligible for monthly pro",
+          "a lower effective monthly rate",
+          "you pay for the year up front"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "claude campus ambassador",
+        "cells": [
+          "students 18 or older who can work where they study",
+          "a stipend for leading campus activities",
+          "fall 2026 applications have closed"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "claude builder club",
+        "cells": [
+          "members of a campus builder club",
+          "workshops and possible api credits",
+          "ask your club which projects qualify"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "claude team for scientists",
+        "cells": [
+          "graduate students a verified lab lead invites",
+          "claude code and pooled api credits",
+          "the 12-month offer has reached capacity in several fields"
+        ],
+        "src": [
+          7
+        ]
+      },
+      {
+        "label": "github copilot student",
+        "cells": [
+          "students verified by github education",
+          "code completions, copilot cli and limited agent use",
+          "copilot picks the model and excludes third-party agents"
+        ],
+        "src": [
+          8,
+          9
+        ]
+      },
+      {
+        "label": "camber student",
+        "cells": [
+          "github student developer pack members",
+          "a browser agent that can run data analysis",
+          "40 cpu hours a month and no gpu access"
+        ],
+        "src": [
+          8,
+          12
+        ]
+      },
+      {
+        "label": "codex cli",
+        "cells": [
+          "chatgpt free users",
+          "a coding agent in the terminal",
+          "usage limits apply. codex cloud requires another plan"
+        ],
+        "src": [
+          13
+        ]
+      },
+      {
+        "label": "claude free",
+        "cells": [
+          "individuals 18 or older in supported regions",
+          "chat that can create files and run code",
+          "no claude code access on this plan"
+        ],
+        "src": [
+          2,
+          19
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "does claude for education include claude code?",
+      "md": "**anthropic’s pricing page doesn’t list claude code under the education plan.**[^2] your university decides which claude services and features you can use.[^4]\n\n1. sign in at `claude.ai` with your university email. choose the university account if you see both a personal and a school account.[^3]\n2. already in a personal chat? if your school added you to single sign-on, click your initials at the bottom left. select your university account.[^24]\n\nif the account is missing or sign-in fails, contact the campus help desk.[^3] ask whether students can use claude code in the terminal. if your course provides api credits, ask which account holds them. anthropic lists education credits at the university level.[^2]\n\nanthropic’s education contact form puts schools in touch with sales. your university handles sign-in problems.[^6][^3]"
+    },
+    {
+      "h": "can i still apply for student builder api credits?",
+      "md": "**anthropic’s student builder link now leads to the campus program, which has closed applications for fall 2026.**[^6][^26]\n\n**for project credits**, ask your campus claude builder club about its next workshop or hackathon. anthropic originally invited students to apply for project funding.[^27] today it lists api credits among the resources club leaders can share.[^5] these credits won’t lower your pro bill. anthropic bills api use separately.[^1]\n\n**for a campus role**, the deadline was 12 september for the school year ending in june 2027.[^commands.claude-code-student-discount.campus_deadline][^5] undergraduates lead builder clubs. master’s students host discussions. phd students and postdocs run research workshops.[^5]\n\nstudents worldwide could apply, though the graduate programs may draw from fewer schools. participants must be at least 18 and have permission to work where they study.[^5]"
+    },
+    {
+      "h": "how do i activate github copilot student?",
+      "md": "**verify your enrollment, then activate copilot separately.**[^commands.claude-code-student-discount.copilot_activation] github offers copilot student at no charge to verified students.[^10] you need a personal github account, a minimum age of 13 and enrollment in a degree or diploma program.[^11]\n\n1. go to `github.com/settings/education/benefits` → `GitHub Education` → `Start an application`.[^10][^11]\n2. attach a class schedule or transcript. if github requests a school email, verify it first. select `Submit application`.[^11]\n3. after approval, return to `Education benefits` → `Free GitHub developer resources for students and teachers` → `Learn more`. follow the activation prompts.[^10]\n\n**only see a trial or a paid plan?** leave without paying. look for the activation prompt in `Copilot settings`. if only paid options appear, wait a few days. contact github support if the student offer still hasn’t appeared.[^10]\n\n[github copilot student](/ai-plans/github-copilot) puts no cap on code completions. you get github ai credits for limited chat and agent use.[^commands.claude-code-student-discount.copilot_student] copilot picks the model. you can’t choose a specific claude model or assign work to github’s third-party claude agent.[^9][^21]"
+    },
+    {
+      "h": "should i pay for claude pro monthly or yearly?",
+      "md": "**choose monthly for one course. paying yearly saves money if you’ll use pro all year.** compare the full annual charge with what you’d spend for the months you need. both options renew automatically.[^1][^14]\n\n**starting from claude free.** on the web, click your initials → `Settings` → `Billing` → `Upgrade plan` → `Get Pro plan`. choose a billing period and review the total before selecting `Subscribe`.[^14] the lower monthly rate in [claude pricing](/ai-plans/claude) assumes one payment up front.[^2]\n\n**already paying monthly.** the switch takes effect immediately. anthropic credits unused time to your first annual invoice.[^15] open `Settings` → `Billing` → `Adjust plan` → `Get Pro annual plan`. review the charge before selecting `Confirm subscription`.[^15]\n\nstudying abroad? you must be in a supported region. creating an account also requires a phone number from a supported region.[^14][^25]"
+    },
+    {
+      "h": "how do i know which account claude code will bill?",
+      "md": "**look at the active login before sending a coding request.** an api key you approved for a class project can take priority over pro. requests then incur separate api charges.[^16][^17]\n\nat the claude code prompt, type this to see which login or key the session uses.[^commands.claude-code-student-discount.billing_status]\n\n```text\n/status\n```\n\nseeing `ANTHROPIC_API_KEY` alone doesn’t mean you’re paying for api use. in v2.1.326, claude code began naming an unused key in the status display too.[^18]\n\n**if the key is active**, open settings from the claude code prompt. turn off `Use custom API key` for interactive sessions. the switch appears only while `ANTHROPIC_API_KEY` is set.[^commands.claude-code-student-discount.key_setting]\n\n```text\n/config\n```\n\n**if you chose claude console**, switch accounts at the claude code prompt. sign in with the account that holds your subscription.[^17]\n\n```text\n/login\n```\n\nrun `/status` again before your next request. if you meant to use class credits, confirm the console account with your instructor. use the [claude code cost calculator](/ai-plans/claude-code) to estimate api charges.\n\nscripts need a separate precaution. the `-p` flag uses the key whenever it’s present, even if you declined it interactively.[^16] to remove the variable from your current bash or zsh session, run this in the shell before starting claude code.[^16]\n\n```sh\nunset ANTHROPIC_API_KEY\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can a graduate student get claude code through a research lab?",
+      "a": "yes, if the lab qualifies for the claude team plan for scientists. the principal investigator applies and can invite graduate students after verification.[^commands.claude-code-student-discount.lab_invites] every seat includes claude code. the lab shares its monthly api credits.[^7]\n\nas of 29 december 2026, the promotion is full for computer science, ai and machine learning, data science and informatics, and software, computer and electrical engineering. other eligible labs should confirm the offer at signup. after 12 months, seats renew at the rate then in effect.[^7]"
+    },
+    {
+      "q": "can i use a claude pro coupon or buy a discounted account?",
+      "a": "skip coupon sites and resold accounts. anthropic announces occasional promotions through its own channels. support can’t issue a personal coupon.[^1] its consumer terms prohibit sharing a login or reselling access.[^19]\n\nif an offer says `This promotion is not available for your account`, a past or current subscription can explain it. subscribers who pay through the ios or android app store can’t use these promotions.[^20]"
+    },
+    {
+      "q": "what can i use for coding without buying pro?",
+      "a": "for terminal work, use codex cli with a chatgpt free account or try copilot free with limited agent use.[^13][^9] for data analysis, the student pack also offers camber. its browser agent runs code in the cloud. open `Account settings` → `Billing & Usage` to see your allowance.[^8][^12]\n\nfor a single error, paste the relevant lines into claude chat. claude free can run code in chat.[^2] see [ways to try claude code](/guides/use-claude-code-free) if you need the terminal tool itself."
+    },
+    {
+      "q": "can my university read my personal claude chats?",
+      "a": "your school can access material you move into its account. if you can keep both accounts, leave personal chats where they are. if your school claims your account, you can’t keep both.[^3]\n\nfor education accounts, the university’s primary owner can request data exports. anthropic disables those exports by default.[^4] anthropic stores commercial data in the us and doesn’t train models on it by default.[^22][^23]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude pro discounts and usage limits",
+      "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude plans and the features each includes",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "using claude through your university",
+      "url": "https://support.claude.com/en/articles/11139144-use-claude-for-education-at-your-university",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "who controls a claude for education account",
+      "url": "https://support.claude.com/en/articles/11732894-who-owns-and-manages-the-data-of-my-claude-for-education-account",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude campus programs and application dates",
+      "url": "https://claude.com/programs/campus",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s education contact form and student links",
+      "url": "https://claude.com/contact-sales/education-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude team plan for scientists and fields at capacity",
+      "url": "https://support.claude.com/en/articles/16634237-claude-team-plan-for-scientists",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github student developer pack offers",
+      "url": "https://education.github.com/pack",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "copilot plans, agents and model selection",
+      "url": "https://docs.github.com/en/copilot/get-started/plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "activating copilot student after verification",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "student eligibility and proof of enrollment",
+      "url": "https://docs.github.com/en/education/about-github-education/github-education-for-students/apply-to-github-education-as-a-student",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "camber student compute limits",
+      "url": "https://docs.cambercloud.com/docs/plans-pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "codex access with a chatgpt account",
+      "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "signing up for pro and choosing a billing period",
+      "url": "https://support.claude.com/en/articles/8325609-how-do-i-sign-up-for-the-pro-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "switching from monthly to annual pro billing",
+      "url": "https://support.claude.com/en/articles/10185996-how-to-change-your-pro-plan-from-monthly-to-annual-billing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code sign-in and api key settings",
+      "url": "https://code.claude.com/docs/en/authentication",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "using claude code on an individual subscription",
+      "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code v2.1.326 sign-in messages",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s rules for personal accounts",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "who can redeem a claude promotion",
+      "url": "https://support.claude.com/en/articles/11107691-why-is-a-coupon-or-promotion-not-available-for-my-account",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "third-party coding agents on github",
+      "url": "https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-third-party-coding-agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "where anthropic stores commercial data",
+      "url": "https://privacy.claude.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "model training on commercial accounts",
+      "url": "https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "switching accounts with university single sign-on",
+      "url": "https://support.claude.com/en/articles/11139094-get-started-with-claude-for-education-at-your-university-for-owners-admins",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "countries where anthropic offers claude",
+      "url": "https://www.anthropic.com/legal/supported-regions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "where the student builder link leads",
+      "url": "https://www.anthropic.com/contact-sales/for-student-builders",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s original student project credit offer",
+      "url": "https://www.anthropic.com/news/introducing-claude-for-education",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

@@ -1,0 +1,202 @@
+{
+  "path": "/guides/chatgpt-unusual-activity",
+  "type": "guide",
+  "title": "Unusual activity detected in ChatGPT? What to do",
+  "nav": "chatgpt unusual activity",
+  "h1": "why does chatgpt say “unusual activity detected”?",
+  "description": "Tell a ChatGPT device error from an account security alert. Follow the fixes in order, sign out everywhere and find out how long restrictions last.",
+  "keyword": "unusual activity detected chatgpt",
+  "keywords": [
+    "unusual activity detected chatgpt",
+    "our systems have detected unusual activity",
+    "chatgpt unusual activity detected from your device",
+    "chatgpt suspicious activity detected",
+    "chatgpt unusual activity try again later",
+    "chatgpt unusual activity iphone",
+    "how long does chatgpt suspicious activity last"
+  ],
+  "answer": "**if chatgpt detects unusual activity from your device, turn off your vpn or proxy and try another trusted network.**[^1][^3] if a suspicious activity alert warns that someone may be using your account, change your password, log out of all devices and turn on multi-factor authentication. review any openai api keys you use.[^5]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "troubleshooting",
+    "account-security",
+    "login"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/chatgpt-not-working",
+    "/guides/is-chatgpt-safe",
+    "/guides/why-is-chatgpt-so-slow",
+    "/ai-plans/chatgpt-limits",
+    "/guides/chatgpt-without-login"
+  ],
+  "art": {
+    "props": [
+      "s-mobile",
+      "p-shield"
+    ],
+    "bubble": "was that you?"
+  },
+  "og_line": "two warnings with different fixes.",
+  "table": {
+    "h": "is chatgpt flagging my connection or my account?",
+    "intro": "**look for what chatgpt says about your device or account.** the word “suspicious” alone can mislead you. openai lists “we detect suspicious activity” as a traffic error too.[^1]",
+    "cols": [
+      "what you see",
+      "what it means",
+      "where to start"
+    ],
+    "rows": [
+      {
+        "label": "“unusual activity has been detected from your device. try again later”",
+        "cells": [
+          "chatgpt has stopped the request because the traffic looks unusual or automated",
+          "your connection, browser or app"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "a suspicious activity alert about your account",
+        "cells": [
+          "an unexpected sign-in, a settings change or more simultaneous logins than usual may have triggered it. some features may be limited",
+          "your password and signed-in devices"
+        ],
+        "src": [
+          2,
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i fix unusual activity detected from my device?",
+      "md": "**start with your connection and change one thing at a time.** a vpn or proxy can send your requests through an internet address that openai has flagged.[^1]\n\n1. temporarily turn off your personal vpn, proxy or private relay.[^2] on a work device or managed network, ask your it team before changing those settings.[^4]\n2. compare wi-fi with mobile data on the same device. if only one connection fails, tell whoever manages that network.[^3]\n3. wait before trying again. don’t keep pressing retry. openai gives no fixed waiting time for this device error.\n4. restart your browser or device. open a private browser window and sign in with your usual account.[^1][^4]\n5. turn off browser extensions that automate requests or change what loads in chatgpt. stop any automation tools running alongside it.[^1][^2]\n\nif the error disappears in a private window, try clearing your usual browser’s cookies and cache.[^2] if chatgpt still won’t load, work through the [other chatgpt connection errors](/guides/chatgpt-not-working)."
+    },
+    {
+      "h": "what should i do about a suspicious activity alert on my account?",
+      "md": "**change your password first. turning on multi-factor authentication leaves existing sessions open.**[^5]\n\n1. on the web, go to **Settings** → **Security and login** → **Password**. select **Change** or the hidden password and choose a strong password you use nowhere else.[^6][^5]\n2. open **Settings** → **Security and login** → **Active sessions**. under **Log out of all sessions**, select **Log out all** and confirm **Log out of all devices**.[^7]\n3. sign back in. open **Settings** → **Security and login** → **Multi-factor authentication (MFA)**. choose a method and finish setup.[^8] the options depend on your device, country, plan and how you created your account.[^8]\n4. if you use the openai api, look at your keys and recent usage. if you suspect someone got into your account, delete your api keys.[^5] replace the keys in any apps that use them.[^9]\n\ncan’t sign in? open a private window, select **Log in**, enter your email and choose **Continue** → **Forgot password?**. follow the email instructions.[^6]\n\nif you signed up through google, microsoft or apple and never added an openai password, sign in with **Continue with Google**, **Continue with Microsoft** or **Continue with Apple**.[^6] change your password with that provider if you think it may have been exposed.[^6]"
+    },
+    {
+      "h": "what if the warning only appears in the chatgpt iphone app?",
+      "md": "**open chatgpt in safari on the same iphone and sign in to the same account.** that gives you a useful comparison before you change anything else.[^3]\n\nif safari works, sign out of the app and back in. openai also recommends reinstalling the official app, disconnecting a personal vpn temporarily and updating both chatgpt and ios.[^3]\n\nstill seeing the error? follow the link to apple’s app attest test in [openai’s iphone instructions](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps).[^3]\n\n- if safari shows an error, repeat the test on wi-fi and mobile data. note which connection fails.[^3]\n- if safari shows **OK** and the app still fails, use safari for now. openai asks paying subscribers to send support the exact error and the safari result.[^3]"
+    },
+    {
+      "h": "how long does a chatgpt suspicious activity alert last?",
+      "md": "**openai gives no fixed end time for a security restriction.** it can temporarily limit access to models or features after unusual sign-in activity.[^10]\n\nopenai doesn’t say which models or features every alert affects.[^2] secure your account, then see whether access returns.[^10]\n\nlogging out of all sessions signs out your current session too.[^7] other devices can take **up to 30 minutes** to be signed out.[^5] that tells you when other logins should end, not when a model will return.\n\nif a disabled model shows a usage limit or reset time, read that notice.[^10] on plus, pro and business plans with shared usage, open **Settings** → **Usage** to see your [chatgpt and codex allowance](/ai-plans/chatgpt-limits) and reset times.[^11]\n\nif you still see the security banner, clear your browser’s cookies and cache. sign back in on one trusted device and network.[^2]"
+    },
+    {
+      "h": "how can i tell if someone else used my chatgpt account?",
+      "md": "**look at past sign-ins as well as the devices still signed in.** an alert alone doesn’t prove someone got into your account.[^2]\n\non the web, open **Settings** → **Security and login** → **Security history**. look for sign-ins, password changes or changes to your verification methods that you didn’t make.[^5]\n\ncompare the time and device with what you were doing. locations can be approximate.[^5]\n\n**Active sessions** leaves out sessions that already ended. it also leaves out third-party app sessions, connected apps, **Sign in with ChatGPT** sessions used only for other services and codex command-line sessions.[^7] keep that in mind if you use [other apps with your chatgpt account](/guides/apps-that-use-your-ai-subscription).\n\nif you find activity you didn’t authorise, use [openai’s reporting form](https://openai.com/form/appeal/).[^13] choose **Report fraudulent activity involving my account**.[^12][^5] describe what happened and when. leave out passwords, verification codes and full api keys.[^5]"
+    },
+    {
+      "h": "what should i send openai if the warning keeps coming back?",
+      "md": "**send the exact warning and the results of your comparisons.** open the chat bubble at the bottom right of openai’s help centre.[^14]\n\nuse this message and replace the brackets. remove any lines that don’t apply.\n\n```\ni’m getting this message in chatgpt: [exact wording]\n\nit first appeared on [date, time and time zone].\nmy account email and plan are [email and plan].\ni sign in with [sign-in method].\ni’m using [device, operating system and browser or app version].\n\nwhat i was doing when it appeared: [action]\non wi-fi: [result]\non mobile data: [result]\nin a private browser window or safari: [result]\nsteps i’ve already taken: [steps]\nwhat still fails: [feature or action]\n\ncan you help me find out why the warning persists?\n```\n\nremove private details from any screenshot before attaching it.[^14] if support suggests a fix that fails, reply in the same conversation with the result.[^14]\n\ndon’t install anything a warning page offers. don’t pay anyone to clear the warning. open the help centre yourself.\n\nkeep your sign-in codes private.[^5]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "should i wait an hour before trying chatgpt again?",
+      "a": "openai recommends waiting up to one hour for a separate sign-in warning, “we have detected suspicious login behavior”. repeated failed logins can trigger temporary restrictions.[^4] openai gives no one-hour rule for the unusual activity error from your device.[^3]"
+    },
+    {
+      "q": "why can’t i find active sessions in chatgpt?",
+      "a": "look under **Settings** → **Security** if you don’t see **Security and login**. accounts linked to an organisation’s single sign-on don’t have **Active sessions**, even if you used another method to sign in today.[^7]"
+    },
+    {
+      "q": "will reinstalling chatgpt remove an account restriction?",
+      "a": "no. reinstalling the iphone or android app can help with app problems. it leaves account restrictions, workspace permissions and usage limits in place.[^15]"
+    },
+    {
+      "q": "can sharing my chatgpt account trigger a suspicious activity alert?",
+      "a": "yes. openai says account sharing can trigger an alert. it also flags unexpected sign-in locations and more simultaneous sessions than usual.[^2] stop sharing your login and change any password you shared.[^5]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai help on unusual activity and chatgpt error messages",
+      "url": "https://help.openai.com/en/articles/7996703-troubleshooting-chatgpt-error-messages",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on suspicious activity alerts",
+      "url": "https://help.openai.com/en/articles/10471992-why-am-i-receiving-a-suspicious-activity-alert",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on network errors and unusual activity on iphone",
+      "url": "https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on sign-in errors and suspicious login behaviour",
+      "url": "https://help.openai.com/en/articles/7426629-why-cant-i-log-in-to-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on securing your account and reviewing security history",
+      "url": "https://help.openai.com/en/articles/8304786-keeping-your-openai-account-secure",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on changing or resetting your chatgpt password",
+      "url": "https://help.openai.com/en/articles/4936828-resetting-or-changing-your-chatgpt-password",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on managing active sessions and signing out everywhere",
+      "url": "https://help.openai.com/en/articles/20001257-managing-active-sessions-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on setting up multi-factor authentication",
+      "url": "https://help.openai.com/en/articles/7967234-managing-multi-factor-authentication-mfa",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on unrecognised account activity and exposed api keys",
+      "url": "https://help.openai.com/en/articles/8485685-im-seeing-unrecognized-activity-on-my-openai-account",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on temporary restrictions on models and features",
+      "url": "https://help.openai.com/en/articles/10258669-troubleshooting-model-feature-access",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on shared chatgpt and codex usage limits",
+      "url": "https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on reporting fraud or suspicious activity",
+      "url": "https://help.openai.com/en/articles/7242626-how-can-i-report-fraud-or-suspicious-activity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai form for reporting unauthorised activity",
+      "url": "https://openai.com/form/appeal/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on contacting support and what to include",
+      "url": "https://help.openai.com/en/articles/6614161-how-can-i-contact-support",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on troubleshooting the chatgpt mobile app",
+      "url": "https://help.openai.com/en/articles/7910461-troubleshooting-the-chatgpt-mobile-app",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

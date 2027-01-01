@@ -1,0 +1,75 @@
+{
+ "path": "/de/claude-code-kosten",
+ "en": "/ai-plans/claude-code",
+ "title": "Was kostet Claude Code in Deutschland? Abo und API im Vergleich",
+ "nav": "Claude-Code-Kosten",
+ "h1": "Was kostet Claude Code in Deutschland?",
+ "description": "Was Claude Code in Deutschland inklusive Mehrwertsteuer kostet, warum /usage einen Betrag anzeigt und wie du Zusatzkosten vermeidest.",
+ "keywords": [
+  "claude code kosten",
+  "claude code preis",
+  "claude code kostenlos",
+  "claude code pro abo",
+  "claude code api kosten"
+ ],
+ "answer": "In Deutschland bekommst du Claude Code mit Claude Pro für {{local.de.claude.pro.month}} im Monat, inklusive 19 % Mehrwertsteuer. Diesen Preis nennt gradually.ai.[^claude-de-street] Pro ist das günstigste Abo mit Claude Code.[^claude-pricing-de] Wenn du schon Pro, Max oder Ultra hast, melde dich in Claude Code mit deinem Claude-Konto an. Mit einem API-Schlüssel zahlst du separat pro Token, auch wenn das Kontingent deines Abos noch nicht ausgeschöpft ist.[^claude-code-plan]",
+ "sections": [
+  {
+   "h": "Was kosten Pro, Max und Ultra mit Mehrwertsteuer?",
+   "md": "**Claude Code ist in jedem bezahlten Abo für Einzelpersonen enthalten.**[^claude-pricing-de] Bei Pro kannst du monatlich oder jährlich zahlen. Max und Ultra gibt es nur im Monatsabo.[^claude-pricing-de]\n\n| Abo mit Claude Code | Deutschland mit MwSt.[^claude-de-street] | Listenpreis ohne Steuern[^claude-pricing-de] |\n| --- | --- | --- |\n| Pro, monatlich | {{local.de.claude.pro.month}} | {{claude.pro.month}} |\n| Pro, jährlich | {{local.de.claude.pro.year}} im Jahr | {{claude.pro.year}} im Jahr |\n| Max, monatlich | {{local.de.claude.max.month}} | {{claude.max.month}} |\n| Ultra, monatlich | {{local.de.claude.ultra.month}} | {{claude.ultra.month}} |\n\nDie Europreise stammen von gradually.ai, das als Quelle die deutsche Preisseite von Anthropic angibt.[^claude-de-street] Als wir diese Seite aus Deutschland abgerufen haben, standen dort nur Dollarpreise ohne Steuern.[^claude-pricing-de] Für Pro im Jahresabo ergeben sich rechnerisch {{local.de.claude.pro.peryear}} im Monat. Du zahlst das ganze Jahr im Voraus.[^claude-de-street]\n\nBei Claude Team reicht für Claude Code ein Standardplatz.[^claude-code-page] Bei Enterprise deckt der Preis pro Platz nur den Zugang ab. Die Nutzung rechnet Anthropic extra ab, und zwar zu API-Preisen.[^claude-enterprise]"
+  },
+  {
+   "h": "Abo oder API-Schlüssel?",
+   "md": "**Mit Pro, Max oder Ultra brauchst du für Claude Code keinen API-Schlüssel.**[^claude-code-plan] Melde dich im Terminal und in der Erweiterung für VS Code mit deinem Claude-Konto an. Beide nutzen das Kontingent deines Abos.[^claude-code-plan]\n\nOhne Abo kannst du Claude Code mit einem API-Schlüssel nach Verbrauch bezahlen.[^claude-code-costs] Je nach Modell gelten unterschiedliche Preise für Eingabe- und Ausgabetoken. Für Eingaben aus dem Cache zahlst du weniger.[^claude-api]\n\nDas monatliche API-Guthaben von Max und Ultra ist für eigene Anwendungen gedacht. Du kannst damit weder Claude Code bezahlen noch dein Nutzungsguthaben aufladen.[^claude-code-plan]"
+  },
+  {
+   "h": "Warum zeigt /usage trotz Abo Kosten an?",
+   "md": "**„Estimated cost“ zeigt bei Pro, Max und Ultra, was deine Sitzung zu API-Preisen kosten würde.** Auch wenn dein Abo die ganze Sitzung abdeckt, kann dort ein Betrag stehen. An den Balken unter `/usage` erkennst du, wie viel von deinem Kontingent du verbraucht hast.[^claude-code-costs]\n\nMit `/usage-credits` öffnest du „Einstellungen > Nutzung“. Dort siehst du, wie viel du diesen Monat tatsächlich für Nutzungsguthaben ausgegeben hast. Hast du keine monatliche Obergrenze festgelegt, zeigt `/usage` diese Summe nicht an.[^claude-code-costs]"
+  },
+  {
+   "h": "So vermeidest du Zusatzkosten",
+   "md": "**Prüfe vor dem Start, ob in deinem Terminal die Umgebungsvariable `ANTHROPIC_API_KEY` gesetzt ist.** Wenn ja, hat der API-Schlüssel Vorrang vor deinem Abo.[^claude-code-plan]\n\n- Entferne die Variable für diese Terminalsitzung, bevor du Claude Code startest. Falls du über die Claude Console angemeldet bist, gib in Claude Code `/login` ein und wähle dein Abo.[^claude-code-plan]\n- Lass das Nutzungsguthaben unter „Einstellungen > Nutzung“ ausgeschaltet. Mit aktivem Guthaben zahlst du nach Erreichen des Limits zu API-Preisen.[^claude-credits]\n- Wähle bei Pro ein Modell wie Sonnet. Für Fable brauchst du schon ab der ersten Anfrage kostenpflichtiges Nutzungsguthaben.[^claude-pricing-de]\n- Wenn du dein Limit erreichst, lehne den Wechsel zur API-Abrechnung ab und warte, bis dein Kontingent wieder verfügbar ist.[^claude-code-plan][^claude-limits-de]"
+  },
+  {
+   "h": "Wie lange reicht Claude Pro zum Programmieren?",
+   "md": "**Eine feste Zahl an Programmierstunden gibt es bei Pro nicht.**[^claude-pricing-de] Mit deiner ersten Nachricht beginnt ein Zeitfenster von fünf Stunden.[^claude-limits-de] Wie schnell du das Limit erreichst, hängt unter anderem vom Modell, der Länge des Chats und der Größe deiner Dateien ab.[^claude-pricing-de]\n\nLässt du dir im Chat eine Fehlermeldung erklären und behebst den Fehler danach mit Claude Code, zählt beides zum selben Kontingent.[^claude-limits-de]\n\nUnter „Einstellungen > Nutzung“ siehst du, wann dein Sitzungslimit und dein [Wochenlimit](/de/claude-limit) zurückgesetzt werden. Sind beide Kontingente aufgebraucht, musst du bis zum späteren der beiden Zeitpunkte warten.[^claude-limits-de]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Ist Claude Code kostenlos?",
+   "a": "Nein. Im kostenlosen Tarif Claude Free kannst du im Chat Code ausführen, aber Claude Code ist erst ab Pro dabei.[^claude-pricing-de] Du kannst Claude Code auch ohne Abo nutzen. Dann zahlst du über die API nach Verbrauch.[^claude-code-costs]"
+  },
+  {
+   "q": "Was ist der Unterschied zwischen Claude und Claude Code?",
+   "a": "Claude ist ein KI-Assistent für Fragen, Texte und Programmieraufgaben.[^claude-ueberblick] Claude Code ist das Programmierwerkzeug von Anthropic. Damit kannst du direkt im Terminal oder in deinem Editor am Projekt arbeiten.[^claude-code-docs]"
+  },
+  {
+   "q": "Warum ist Claude so teuer?",
+   "a": "Bei Max und Ultra zahlst du vor allem für höhere Limits. Laut Preisliste kostet Max im Monat {{ratio claude.max.month claude.pro.month}}-mal so viel wie Pro. Das Kontingent pro Sitzung und pro Woche ist jeweils {{claude.max.usage_x}}-mal so groß.[^claude-pricing-de] Bei Ultra ist das Wochenkontingent {{claude.ultra.usage_x}}-mal so groß wie bei Pro. Für verifizierte Ultra-Konten entfällt außerdem das Fünf-Stunden-Limit.[^claude-pricing-de]"
+  },
+  {
+   "q": "Ist Claude günstiger als ChatGPT?",
+   "a": "Für Claude Pro nennt gradually.ai in Deutschland {{local.de.claude.pro.month}} im Monat inklusive Mehrwertsteuer.[^claude-de-street] Für ChatGPT Plus gibt OpenAI {{local.de.chatgpt.plus.month}} an, ohne zu sagen, ob die Mehrwertsteuer enthalten ist.[^chatgpt-pricing-de] Mit [ChatGPT Free](/de/chatgpt-kosten) kannst du das Programmierwerkzeug Codex auf dem Desktop in begrenztem Umfang kostenlos nutzen.[^chatgpt-pricing-de]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its live source, both read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "claude-limits-de": {
+   "label": "Claude-Hilfe zu Nutzungs- und Längenbeschränkungen",
+   "url": "https://support.claude.com/de/articles/11647753-wie-funktionieren-nutzungs-und-langenbeschrankungen",
+   "checked": "2026-12-28"
+  },
+  "claude-ueberblick": {
+   "label": "Anthropics Produktübersicht zu Claude (Englisch)",
+   "url": "https://claude.com/product/overview",
+   "checked": "2026-12-28"
+  }
+ },
+ "published": "2026-12-29"
+}

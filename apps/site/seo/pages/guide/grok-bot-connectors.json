@@ -1,0 +1,270 @@
+{
+  "path": "/guides/grok-bot-connectors",
+  "type": "guide",
+  "title": "Grok Bot connectors for Slack, Drive and custom MCP servers",
+  "nav": "grok bot connectors",
+  "h1": "which apps can i connect to grok bot?",
+  "description": "Connect Gmail, Drive or Slack, fix a stalled sign-in and add an MCP server. See who holds the token and what Grok Bot says about Discord.",
+  "keyword": "grok bot connectors",
+  "keywords": [
+    "grok bot mcp",
+    "grok bot slack",
+    "grok bot discord"
+  ],
+  "tags": [
+    "grok-bot",
+    "connectors",
+    "mcp",
+    "slack"
+  ],
+  "related": [
+    "/guides/grok-bot-for-teams",
+    "/guides/grok-bot-marketplace",
+    "/guides/what-is-mcp",
+    "/guides/grok-tasks",
+    "/vs/grok-bot-vs-grok"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Grok Bot",
+    "props": [
+      "s-plug",
+      "s-key"
+    ],
+    "bubble": "who holds the token?"
+  },
+  "og_line": "your bots share the apps you connect.",
+  "answer": "in grok bot, choose **Connect apps**, add gmail, google drive, slack, notion or microsoft teams, then sign in.[^1][^2] grok build keeps your oauth token off the bot computer.[^1] for mcp servers, choose **Add a custom connector** on desktop.[^commands.grok-bot-mcp.custom_setup] a team admin sets up slack chat.[^3] grok bot lists no discord install steps.[^4][^5]",
+  "table": {
+    "h": "which grok bot connector do i need?",
+    "intro": "**if you see New Connector, switch from grok chat to grok bot.**[^14][^commands.grok-bot-what-it-is.versus_grok_app]\n\n[Browse all apps](https://cursor.com/marketplace) for the full catalog.[^commands.grok-bot-connectors.app_catalog]\n\nas of 29 december 2026, [the x subscription](/guides/grok-bot-pricing) includes grok bot on premium, super and ultra. plus doesn't include it.[^4]",
+    "cols": [
+      "what you want to do",
+      "who sets it up",
+      "what to expect"
+    ],
+    "rows": [
+      {
+        "label": "manage email and meetings",
+        "cells": [
+          "you connect gmail and google calendar",
+          "label mail, draft replies or find time for a meeting"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "find or edit drive files",
+        "cells": [
+          "you connect google drive to find files, docs or sheets to edit them",
+          "a sheet shared with you as a viewer stays read-only"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "use notion or microsoft teams",
+        "cells": [
+          "you sign in to the workspace",
+          "notion takes multiple accounts. teams may need microsoft 365 admin approval"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "post to slack",
+        "cells": [
+          "you connect your slack workspace",
+          "posts carry your name and go only to channels you can post in"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "chat in slack",
+        "cells": [
+          "your team admin installs the app, then you link your account",
+          "your main bot takes requests by direct message or thread"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "chat in discord",
+        "cells": [
+          "no install steps in the chat guide",
+          "the enterprise logging reference mentions discord as a possible destination"
+        ],
+        "src": [
+          4,
+          5
+        ]
+      },
+      {
+        "label": "connect a remote mcp server",
+        "cells": [
+          "you enter a server url and any required credentials",
+          "streamable http by default, with legacy http + sse as a fallback"
+        ],
+        "src": [
+          1,
+          6
+        ]
+      },
+      {
+        "label": "run a local mcp server",
+        "cells": [
+          "you enter a command and its arguments",
+          "`stdio` runs on the shared cloud computer for every bot on your account"
+        ],
+        "src": [
+          1,
+          6
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i connect an app and know it works?",
+      "md": "**look for Connected, then try a read-only task.**[^7]\n\n1. choose **Connect apps** in the sidebar. on your phone, tap your avatar at the top left first.[^1]\n2. find the app and add it. choose **Authorize** or **Authenticate** when prompted. finish signing in through your browser.[^1]\n3. find the app under **Installed**. type `@` in chat to attach it to your task.[^1]\n\nfor google drive, pick a document you can open. give the bot its title and ask for the first heading. compare the answer with the original before asking for edits.[^1]"
+    },
+    {
+      "h": "why is an app still missing after i added it?",
+      "md": "**Added confirms installation. you may still need to sign in.**[^commands.grok-bot-connectors.added_status]\n\nin **Connect apps**, select the connected count beside the title and open the app.[^7]\n\n- **Needs auth** or **Disconnected**. choose **Authenticate** on desktop or **Authorize** on mobile.[^7]\n- **Finish setting up**. enter the missing details, such as the server url, before signing in.[^7]\n- **Connected**. ask again in a new message. the app's tools are ready on your next message.[^1][^7]\n\nlost the sign-in window? choose **Reopen** on the chat card or **Reconnect** on the app. after about 10 minutes, start again from the card.[^commands.grok-bot-connectors.sign_in_window][^7]\n\nif google says **Your admin needs to review Grok**, request access from your google workspace admin. wait for approval before choosing **Authorize** again. switching browsers won't clear that block.[^1]"
+    },
+    {
+      "h": "how do i message grok bot in slack?",
+      "md": "**a team admin installs the grok bot slack app once.**[^commands.grok-bot-slack.setup]\n\n1. the admin goes to `https://cursor.com/v2/grok-bot?focus=grok-bot-slack` and chooses **Enable** on **Enable Slack for main Bots**.[^3]\n2. slack offers **Allow** or **Request to install**. if the row says **Waiting for a Slack admin**, choose **Finish install** after approval.[^3]\n3. message `@Bot` privately or tag it in a thread. your first message prompts you to link slack to your grok bot account.[^commands.grok-bot-slack.how][^commands.grok-bot-slack.account_link]\n\nwhen you ask grok bot to post through the slack connector, it posts as you.[^commands.grok-bot-slack.posting_identity] outgoing messages start as drafts by default. on desktop, review the **Needs approval** card and choose **Send message** or **Discard**.[^commands.grok-bot-connectors.draft_default][^8]\n\n**Disable drafts for Bot** lets that bot send directly, subject to **Auto-review**. only the owner sees this option under **Needs approval** on a draft outside group chats.[^commands.grok-bot-connectors.disable_drafts][^8]"
+    },
+    {
+      "h": "can i invite grok bot to a discord server?",
+      "md": "**grok bot's chat guides give no discord invite or install steps.**[^4][^2]\n\ngrok build's enterprise logging reference mentions discord channels, threads and direct messages reached through a connector. it doesn't say who can install one or where to get it.[^5]\n\nif you need a shared chat today, [team bots](/guides/grok-bot-for-teams) work in slack and microsoft teams. you need a team or enterprise plan and at least one teammate.[^commands.grok-bot-teams.surfaces][^commands.grok-bot-teams.requirement]"
+    },
+    {
+      "h": "how do i add my own mcp server?",
+      "md": "**choose Remote HTTPS for a server url. interactive cards in chat need a remote http server.**[^1][^6]\n\nyou can ask a bot to add an [mcp server](/guides/what-is-mcp) by url. the bot asks for approval first if the server is on a private network or uses a private certificate authority.[^1]\n\nto enter the details yourself, use the desktop app.[^1]\n\n1. choose **Add a custom connector** at the bottom of **Connect apps**. enter a **Name**.[^commands.grok-bot-mcp.custom_setup]\n2. set **Type** to **Remote HTTPS** and fill in **Server URL**.[^commands.grok-bot-mcp.remote_fields]\n3. use **HTTP headers** for a static bearer token if required. entering an oauth **Client ID** reveals **Client secret**.[^1][^6]\n4. choose **Add plugin** to save.[^1]\n\n**got a command instead?** every bot on your account can use a local `stdio` server on the shared cloud computer.[^commands.grok-bot-mcp.stdio] review the program and its tools first. choose **Command** as the **Type**, fill in **Command** and **Arguments**, then choose **Add plugin**.[^1][^12]\n\ntry a read-only lookup. if it fails, turn on **Developer mode** in desktop settings. **View logs** shows mcp calls, failure reasons and redacted connector logs.[^commands.grok-bot-mcp.developer_logs]"
+    },
+    {
+      "h": "why can't i save a custom connector?",
+      "md": "**grok bot won't save a server that team policy blocks.**[^1]\n\nfor **Disabled by team admin**, ask your admin to enable the connector on **Plugins & MCPs** at `grok.com/dashboard/plugins` and restart grok bot afterward. admins can allow all tools, read-only tools or individual tools.[^10][^11]\n\non enterprise, if your team uses **MCP Configuration** > **Team MCP Allowlist**, grok bot follows the **Cloud list**. the admin can add the server url or command with **Cloud only** or **Local and Cloud**.[^12]\n\n| empty setting | what grok bot can use |\n| --- | --- |\n| **Cloud list** | no mcp servers. even group rules can't add any.[^commands.grok-bot-mcp.empty_cloud_list] |\n| **Tools** on an approved server | every tool on that server. list individual tools to narrow access.[^commands.grok-bot-mcp.empty_tools] |\n\nblocking a connector leaves the service's website reachable. the cloud computer has internet access by default. restricting websites takes **Network Controls** on enterprise.[^11]"
+    },
+    {
+      "h": "who holds the token and what runs without asking?",
+      "md": "**grok build holds your oauth token on its connector backend. the bot can use the app without seeing the token.**[^1][^commands.grok-bot-connectors.tokens]\n\nevery bot on your account can use a connected app.[^commands.grok-bot-connectors.account_wide] your primary bot can read it during check-ins without asking. muting notifications leaves those reads on. disconnecting the app removes access for every bot.[^commands.grok-bot-initiative.app_reads][^commands.grok-bot-privacy.check_ins]\n\nwhen a bot removes an app, everything the app added goes with it and you’re signed out. you can't remove apps your team requires.[^commands.grok-bot-connectors.app_removal]\n\n**Auto-review** starts on. it can let a connector call run, ask you or block it.[^15] on desktop, go to **Settings → General → Bot** and choose **Custom rules** to add an **Ask first** rule.[^7][^16]\n\nthe user guide says every match gets an approval card.[^16] the admin guide says a model decides what matches and the rule isn't a hard block.[^15] for a firm limit, ask your admin for read-only tools.[^15][^11]\n\ngrok bot computers run in the us. with **Privacy Mode** on, grok bot data stays out of training.[^13] grok build turns it on by default for teams and enterprise.[^commands.grok-bot-privacy.team_default] on an individual plan, your account and privacy settings control the training opt-out.[^16]\n\nconnected services can run in other regions. review their terms before sending client files. those terms cover the data they receive.[^commands.grok-bot-connectors.third_party_terms][^13]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why can grok bot post in slack but miss a routine trigger?",
+      "a": "[slack triggers](/guides/grok-tasks) use a separate grok build connection. invite the grok build app to the channel, or the bot itself if it has a slack app. triggers only hear new channel activity. for direct messages, the bot checks at intervals.[^9][^commands.grok-bot-slack.trigger_invite]"
+    },
+    {
+      "q": "why did grok bot save a second copy in google drive?",
+      "a": "saving to drive creates a new file even if the name matches.[^commands.grok-bot-connectors.drive_same_name] ask for an edit in place with google docs. if only drive is connected, grok bot adds docs and shows a **Connect** card if you need to sign in.[^1]"
+    },
+    {
+      "q": "can i connect a second gmail account?",
+      "a": "gmail takes one mailbox at a time. disconnect it before authorizing another. for apps that take multiple accounts, such as notion, select the app in **Connect apps**, then choose **Accounts** > **Add Another Account**. give it a label and choose **Authorize**.[^1]"
+    },
+    {
+      "q": "does grok bot support mcp prompts or sampling?",
+      "a": "no. grok bot supports `tools/list` and `tools/call`. it doesn't expose mcp prompts. use plugin skills for reusable instructions.[^6][^commands.grok-bot-mcp.prompts] grok bot doesn't support `sampling/createMessage` either.[^commands.grok-bot-mcp.sampling]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok bot app connections, account permissions and custom connector setup",
+      "url": "https://docs.grok.com/grok-bot/computer-and-apps",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot supported apps and chat options",
+      "url": "https://docs.grok.com/grok-bot/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot slack installation and account linking",
+      "url": "https://docs.grok.com/grok-bot/slack",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot plans, devices and places to chat",
+      "url": "https://docs.grok.com/grok-bot/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build enterprise message delivery records for slack and discord",
+      "url": "https://docs.grok.com/build/agents-window/enterprise/opentelemetry-export/wire",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot mcp transports, authentication, tools and logs",
+      "url": "https://docs.grok.com/grok-bot/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot fixes for apps that won't install or sign in",
+      "url": "https://docs.grok.com/grok-bot/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot message drafts and slack approval cards",
+      "url": "https://docs.grok.com/grok-bot/chat-and-collaboration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot slack routine triggers and channel invitations",
+      "url": "https://docs.grok.com/grok-bot/routine-triggers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot team connector policy and admin access",
+      "url": "https://docs.grok.com/grok-bot/teams-and-enterprises",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot network defaults and per-connector tool permissions",
+      "url": "https://docs.grok.com/grok-bot/security/network-and-connectivity",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build enterprise mcp cloud list and tool restrictions",
+      "url": "https://docs.grok.com/build/agents-window/enterprise/model-and-integration-management",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot token storage, training and connected service terms",
+      "url": "https://docs.grok.com/grok-bot/security/data-and-privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "connector setup in the separate grok chat app",
+      "url": "https://docs.grok.com/grok/connectors",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot automatic review and approval rules",
+      "url": "https://docs.grok.com/grok-bot/security/approvals-and-auto-review",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok bot use of grok build account data settings",
+      "url": "https://docs.grok.com/grok-bot/approvals-security-and-privacy",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

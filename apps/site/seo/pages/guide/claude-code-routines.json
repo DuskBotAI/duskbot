@@ -58,7 +58,7 @@
     },
     {
       "h": "dusk routines start with a message",
-      "md": "**tell the bot what should repeat and read its card.** dusk returns the schedule and next runs. edit, pause or undo it there. automations shows a calendar and run history.[^5]\n\na connected-app event can start a routine too. local dusk routines stop while the app closes or the computer sleeps. missed by less than 12 hours? they run once when you return. older runs skip. dusk cloud runs them on time.[^5]\n\n[scheduled ai tasks](/scheduled-ai-tasks) compares those homes. decide whether a delayed result is still useful before paying for an always-on machine."
+      "md": "**tell the bot what should repeat and read its card.** dusk returns the schedule and next runs. edit, pause or undo it there. the bot's side panel shows recent runs.[^5]\n\nfor something that happens in an app, ask for a schedule that looks for it. local dusk routines stop while the app closes or the computer sleeps. missed by less than 12 hours? they run once when you return. older runs skip. dusk cloud runs them on time.[^5]\n\n[scheduled ai tasks](/scheduled-ai-tasks) compares those homes. decide whether a delayed result is still useful before paying for an always-on machine."
     },
     {
       "h": "fix the job before repeating it",

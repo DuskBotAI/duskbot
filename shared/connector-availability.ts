@@ -39,3 +39,14 @@ const NEEDS_AUTH_CONFIG = /needs your own OAuth app|has no Composio-managed sign
 export function needsComposioAuthConfig(message: string): boolean {
   return NEEDS_AUTH_CONFIG.test(message);
 }
+
+const KEY_REFUSED = "Composio did not accept the project key";
+
+/** Composio answered 401 for the person's own project key: it was deleted, replaced or mistyped, so no retry can work. */
+export function composioKeyRefusedReason(said: string): string {
+  return `${KEY_REFUSED}. Add a working one under Connect apps. Composio said: ${said}`;
+}
+
+export function composioKeyRefused(message: string): boolean {
+  return message.startsWith(KEY_REFUSED);
+}

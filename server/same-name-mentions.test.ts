@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { roomPostRefusal, sameNameRefusal, sameNameRefusalForBots, sharedNamesNote, unreachedMentionLines } from "./same-name-mentions.ts";
-import { mentionedBots, roomResponders } from "./store.ts";
+import { roomRespondersFor } from "./replies.ts";
+import { mentionedBots, roomResponders, type Message } from "./store.ts";
 
 const analyst = { id: "quill-analyst", name: "Quill", title: "Analyst" };
 const chief = { id: "quill-chief", name: "Quill", title: "", chiefOfStaff: true };
@@ -46,6 +47,24 @@ describe("room routing with picks", () => {
     expect(roomResponders("@everyone standup", room, { kind: "mentions" }, [chief.id])).toEqual(room);
     expect(roomResponders("@Scout look", room, { kind: "member", botId: analyst.id })).toEqual([scout]);
     expect(roomResponders("hello", room, { kind: "member", botId: analyst.id }, [chief.id])).toEqual([analyst]);
+  });
+});
+
+describe("a reply to one bot's message", () => {
+  const from = (botId: string) => ({ id: "m1", at: 0, role: "bot", kind: "text", text: "draft", from: { botId, name: "x", color: "#000" } }) as Message;
+
+  it("goes to the bot that wrote it, whatever the room's default", () => {
+    expect(roomRespondersFor("thoughts?", room, { kind: "member", botId: analyst.id, leader: true }, [], from(scout.id))).toEqual([scout]);
+    expect(roomRespondersFor("thoughts?", room, { kind: "everyone" }, [], from(scout.id))).toEqual([scout]);
+    expect(roomRespondersFor("thoughts?", room, { kind: "auto", fallbackBotId: analyst.id }, [], from(scout.id))).toEqual([scout]);
+    expect(roomRespondersFor("thoughts?", room, { kind: "mentions" }, [], from(scout.id))).toEqual([scout]);
+  });
+
+  it("still lets the line's own tags win, and falls back to the default when the writer left the room", () => {
+    expect(roomRespondersFor("@Scout and @Quill look", room, { kind: "member", botId: scout.id }, [chief.id], from(analyst.id))).toEqual([scout, chief]);
+    expect(roomRespondersFor("@everyone look", room, { kind: "member", botId: scout.id }, [], from(analyst.id))).toEqual(room);
+    expect(roomRespondersFor("thoughts?", room, { kind: "member", botId: analyst.id }, [], from("gone"))).toEqual([analyst]);
+    expect(roomRespondersFor("thoughts?", room, { kind: "member", botId: analyst.id }, [], { ...from(scout.id), role: "user" })).toEqual([analyst]);
   });
 });
 

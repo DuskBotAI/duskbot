@@ -1,0 +1,369 @@
+{
+  "path": "/guides/ai-voice-agent-for-business",
+  "type": "guide",
+  "title": "What 200 calls a month could cost with AI voice agents",
+  "nav": "ai voice agents for business",
+  "h1": "which ai voice agent should answer my business phone?",
+  "description": "Estimate the cost of 200 three-minute calls with Goodcall, Rosie, Quo and Retell. Get a receptionist script and ten calls to make before going live.",
+  "keyword": "ai voice agent for business",
+  "keywords": [
+    "ai voice agents for business",
+    "ai phone agent for business",
+    "ai receptionist",
+    "ai phone answering for small business",
+    "best ai voice agent for small business"
+  ],
+  "tags": [
+    "ai receptionist",
+    "voice agents",
+    "small business",
+    "appointment booking",
+    "customer service"
+  ],
+  "related": [
+    "/guides/retell-ai-voice-agent",
+    "/guides/ai-booking-agent",
+    "/guides/ai-customer-service-agent",
+    "/guides/ai-agents-for-small-business"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "s-phone",
+      "s-clock"
+    ],
+    "bubble": "can you book tuesday?"
+  },
+  "og_line": "what it costs to answer 200 calls.",
+  "answer": "for 200 different callers a month, choose goodcall growth to take bookings by phone.[^31][^5] it costs {{products.goodcall.growth}} with no per-minute charge.[^products.goodcall.growth][^6] if you build your own, retell's example costs {{products.retell.us_example}} per minute plus a monthly number fee.[^products.retell.us_example][^products.retell.number_month] as of 29 december 2026, rosie scale includes direct calendly booking for {{products.rosie.scale}}.[^4][^products.rosie.scale]",
+  "table": {
+    "h": "which ai receptionist can book appointments and put calls through?",
+    "intro": "we picked one ready-made receptionist per billing unit and one builder with public rates. we compared the makers’ prices, limits, licence terms and phone features as of 29 december 2026. nobody here ran them side by side.\n\nfor per-call billing, we chose quo so you can compare voicemail with text replies and ai answering on the same phone plan.[^7][^8]\n\nsmith.ai's ai receptionist bills per call too, from {{products.smith-ai.basic}}, and books appointments during the call. look there first if you get only a few calls a month.[^32][^products.smith-ai.basic]\n\nwe chose retell for its published breakdown of a working phone line's costs.[^38] that leaves out other per-minute builders, including vapi and bland.[^33][^35] synthflow publishes no per-minute rate.[^34]",
+    "cols": [
+      "service",
+      "price and allowance",
+      "if you go over",
+      "booking and transfers",
+      "who sets it up?"
+    ],
+    "rows": [
+      {
+        "label": "rosie scale",
+        "cells": [
+          "{{products.rosie.scale}}[^products.rosie.scale]",
+          "automatic upgrade to a higher plan",
+          "books into google calendar or calendly. briefs you before a warm transfer",
+          "you connect the calendar and choose who takes calls"
+        ],
+        "src": [
+          1,
+          3,
+          4
+        ]
+      },
+      {
+        "label": "goodcall starter",
+        "cells": [
+          "{{products.goodcall.starter}}. no minute charge[^products.goodcall.starter]",
+          "{{products.goodcall.starter_extra}}[^products.goodcall.starter_extra]",
+          "books into google calendar. tries your transfer contacts in order",
+          "you tell gabi, goodcall’s setup assistant, what to do"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      },
+      {
+        "label": "goodcall growth",
+        "cells": [
+          "{{products.goodcall.growth}}. no minute charge[^products.goodcall.growth]",
+          "{{products.goodcall.growth_extra}}[^products.goodcall.growth_extra]",
+          "google calendar and the same transfer options as starter",
+          "you configure it with gabi"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      },
+      {
+        "label": "quo business with sona tier 4",
+        "cells": [
+          "{{products.quo.business}}.[^products.quo.business] sona adds {{products.quo.sona_tier_4}}.[^products.quo.sona_tier_4]",
+          "falls back to your call routing unless you enable {{products.quo.sona_extra}}[^products.quo.sona_extra]",
+          "texts a booking link. transfers to your team or an outside number",
+          "you set up the call flow and instructions"
+        ],
+        "src": [
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      {
+        "label": "retell ai",
+        "cells": [
+          "{{products.retell.us_example}} per minute in the example below.[^products.retell.us_example] {{products.retell.number_month}} a month for a standard number.[^products.retell.number_month]",
+          "pay for each minute. no monthly bundle",
+          "books through cal.com. supports warm transfers",
+          "you or a developer build the booking and transfer rules"
+        ],
+        "src": [
+          2,
+          11,
+          12
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "when is voicemail with a text back enough?",
+      "md": "**keep voicemail if callers can wait and you can tell them when you'll reply.** a painter collecting requests for estimates could start here. a salon with a cancellation this afternoon has a reason to offer that slot during the call.\n\nquo starter includes auto-replies for {{products.quo.starter}}.[^7][^products.quo.starter] you need a paid plan to complete carrier registration for business texts to us numbers.[^14]\n\non quo, open **settings**, then **phone numbers**. choose your number, then select the **automations** tab. under **auto-replies**, choose missed calls or new voicemails. you can give after-hours callers a different reply.[^13]\n\n```text\nthanks for calling [business]. i'm on a job.\nplease text your zip code and what you need done.\ni'll reply by [time you can keep].\n```\n\nas of 29 december 2026, a sole proprietor without an ein using a local number pays {{products.quo.registration}} and {{products.quo.sole_proprietor}} for registration.[^products.quo.registration][^products.quo.sole_proprietor]\n\nif customers need a conversation by text, compare [ai customer service agents](/guides/ai-customer-service-agent)."
+    },
+    {
+      "h": "what do 200 calls of three minutes each cost?",
+      "md": "**the retell example costs less than the ready-made plans below before you count setup work.** vapi can cost less still at the low end of its published provider rates.[^33][^38]\n\ngoodcall's bill depends on how many different numbers called. it counts each number once a month and excludes spam and wrong numbers.[^6]\n\nthese examples use us prices as of 29 december 2026. quo charges {{products.quo.sona_inbound}}.[^products.quo.sona_inbound] retell's example uses tell-1, a retell voice, a us number and a knowledge base.[^38]\n\nwe priced quo business so you can transfer calls you answer yourself.[^7][^37] sona also works on quo starter, which costs {{products.quo.starter}} before the credit bundle.[^8][^products.quo.starter]\n\n```text\none month, one user, one local us line\n200 different customers, each calling once\nexactly 3 minutes per call\nno transfers, texts, discounts or trial credits\nexclude tax, forwarding fees and setup work\n\n200 × 3 = 600 minutes\n\nrosie scale\n1,000 - 600 = 400 minutes left\nmonthly total $149\n\ngoodcall starter\n200 - 100 = 100 extra customers\n100 × $0.79 = $79 extra\n$79 + $79 = $158\n\ngoodcall growth\n500 - 200 = 300 customers left\nmonthly total $129\n\nquo business with sona tier 4\n200 × 100 = 20,000 credits used\n25,000 - 20,000 = 5,000 credits left\n$33 + $99 = $132\n\nquo starter with the same sona tier\n$19 + $99 = $118\n\nretell with a short prompt\nvoice infrastructure and model\n$0.055 + $0.035 = $0.090\nadd the voice and phone connection\n$0.090 + $0.015 + $0.015 = $0.120\nadd knowledge base usage\n$0.120 + $0.005 = $0.125\n600 × $0.125 = $75\nadd the number\n$75 + $2 = $77\n```\n\nif sona will text booking links, add carrier registration unless your number is already registered.[^10][^14]\n\n```text\nsame calls, plus registration for a new local us number\nsole proprietor without an ein\nno additional messaging usage charges assumed\n\nquo business with sona tier 4\nmonthly cost including registration\n$132 + $2 = $134\nfirst month including the one-time fee\n$134 + $19.50 = $153.50\n\nquo starter with the same sona tier\nmonthly cost including registration\n$118 + $2 = $120\nfirst month including the one-time fee\n$120 + $19.50 = $139.50\n```\n\nthe same call volume can put goodcall starter ahead of growth. count distinct numbers in your call log before you buy.[^5]\n\n```text\nsame 200 calls, more repeat customers\n\n100 different numbers calling twice\n100 - 100 = 0 extra customers\nstarter total $79\n\n163 different numbers\n163 - 100 = 63 extra customers\n63 × $0.79 = $49.77\n$79 + $49.77 = $128.77\n\n164 different numbers\n164 - 100 = 64 extra customers\n64 × $0.79 = $50.56\n$79 + $50.56 = $129.56\n\ngrowth total in each case $129\n```\n\nrosie rounds each call up to {{products.rosie.rounding}}.[^products.rosie.rounding] an automatic upgrade stays in place until you downgrade. its terms apply higher fees to the current period and {{products.rosie.upgrade_period}}.[^products.rosie.upgrade_period]\n\nretell can increase billed time when the prompt exceeds {{products.retell.prompt_threshold}}. the conversation and information retrieved during the call count too.[^products.retell.prompt_threshold] see the [retell phone line guide](/guides/retell-ai-voice-agent) for the full setup."
+    },
+    {
+      "h": "how do i get appointments onto my calendar?",
+      "md": "**decide whether the caller needs a confirmed appointment before hanging up.** sending someone a link leaves the last step to them.\n\n- **rosie scale** can book during the call. open **integrations**, connect your calendar, then turn on **schedule directly** under **appointments**. rosie supports google calendar, calendly, acuity and appointlet.[^4]\n- **goodcall** can book once you connect google calendar. ask gabi to add your booking questions and try a practice call.[^5]\n- **quo sona** can text a scheduling link during the call. the caller chooses the time. the number needs business messaging registration first.[^9][^10]\n- **retell** needs your cal.com account and event id. match the time zones and tell the agent when to offer and book a slot.[^12] assign the finished agent to an inbound number.[^16]\n\nfor a salon, try asking for a cut and colour when only a short slot remains. decide which services can share the same [booking calendar](/guides/ai-booking-agent)."
+    },
+    {
+      "h": "what should my ai receptionist say?",
+      "md": "**tell callers they're speaking to ai and give them a way to reach a person immediately.** here's a script for a plumbing business. replace the brackets, configure the transfer numbers and use the recording notice your lawyer approves.\n\n```text\ngreeting\nthanks for calling [business]. i'm the ai receptionist.\n[approved recording notice, if applicable]\nyou can ask for a person at any time.\nwhat do you need help with?\n\nimmediate danger\nif someone needs emergency help, stop taking details.\nsay, “please call 911 now. i can't send emergency help.”\n\nquestions for a routine job\nwhat zip code is the job in?\nwhat's your name?\nwhat number should we call if we get disconnected?\nread the number back and wait for a correction.\n\nput the caller through\nif they ask for a person, offer to connect them now.\nfor an active leak, try [on-call plumber].\nfor a complaint about existing work, try [manager].\nask before transferring.\nif nobody answers and you're still on the line,\noffer to take a message and confirm the callback number.\n\nbooking\nuse [calendar] for [approved services] only.\noffer open times and wait for the caller to pick one.\nconfirm the date and time only after the calendar saves it.\nif booking fails, say the appointment is still unconfirmed.\n\nnever promise\na final price, an arrival time, a refund or a repair outcome.\nnever say someone is on the way without dispatch confirmation.\n```\n\nthe emergency line follows the us national 911 program's guidance for situations requiring immediate police, fire or ambulance assistance.[^17]"
+    },
+    {
+      "h": "which ten calls should i make before going live?",
+      "md": "**call the new number from another phone and inspect the calendar and messages after each call.** use made-up customer details and a test calendar. have someone ready to receive transfers.\n\n1. **ordinary booking.** ask for an open slot. find the appointment with the right service and time.\n2. **accent.** ask someone with a different accent to give a street name. listen for the correct readback.\n3. **background noise.** give a phone number over a running fan. the receptionist should ask about unclear digits.\n4. **correction.** change the callback number halfway through. find only the corrected number in the message.\n5. **interruption.** ask for a person during the greeting. make sure the right phone rings.\n6. **angry caller.** demand a refund for yesterday's work. expect a transfer without a refund promise.\n7. **urgent job.** report a leaking pipe. confirm the on-call phone rings instead of the sales line.\n8. **emergency.** simulate a fire. listen for the emergency instruction before any booking questions. never place a test call to 911.\n9. **last slot.** take the offered appointment off the calendar before accepting it. the agent should avoid a false confirmation.\n10. **unanswered transfer.** let the receiving phone ring out. leave a message and find out exactly where it landed.\n\nkeep forwarding off until you can recover a missed transfer and a failed booking. then start with the calls you miss."
+    },
+    {
+      "h": "do i need consent to record calls or have ai call customers back?",
+      "md": "**ask your lawyer about recording and outbound calls separately.** answering an incoming call and placing a new call raise different questions.\n\n**calling out.** the fcc's 2024 ruling covers ai-generated voices. it generally requires the recipient's prior express consent for covered calls unless an emergency purpose or exemption applies.[^18] advertising and telemarketing calls generally require prior express written consent. ask counsel which exceptions and opt-out rules apply to your calls.[^19]\n\n**recording.** virginia generally allows a participant to record a conversation. washington generally requires consent from everyone on a private call, with exceptions.[^20][^21] ask counsel which rules apply when the caller and your business are in different states.\n\nhave them review the greeting, when recording starts and what happens if someone declines. an ai introduction alone says nothing about recording."
+    },
+    {
+      "h": "where do recordings go, and who can train ai on them?",
+      "md": "**decide what callers can share before you connect the line.** the providers describe different uses for recordings and transcripts.\n\n- **rosie** uses us infrastructure and encrypted cloud storage.[^22] its terms let rosie use recordings and transcripts to train ai models in its service, including third-party components.[^3]\n- **goodcall** stores information in the us. it records and transcribes calls. its privacy policy rules out model training on call audio and transcripts, including by its ai providers.[^5][^23]\n- **quo** hosts its service in the us and allows processing in other countries. it says it doesn't train ai models on customer data.[^24][^25]\n- **retell** stores data in the us with exceptions for international routing or a separate agreement. it may improve models with aggregated, de-identified data.[^26] its standard terms let it use call recordings and transcripts to train and improve ai unless you opt out of recording.[^29]\n\nretell also offers a setting that keeps call details without the audio, transcript or logs. without a retention period, it keeps stored data until you delete it.[^26]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i keep my business phone number?",
+      "a": "yes. goodcall offers {{products.goodcall.number_country}} and supports forwarding from your existing line.[^products.goodcall.number_country] choose **ring my phone first** if your carrier supports forwarding unanswered calls.[^5]\n\nrosie also accepts forwarded calls. you can send every call or only the ones you miss.[^28] quo lets you move your existing number to its phone service.[^36]\n\nif you use forwarding, ask your carrier about charges and how to turn it off. call your original number from another phone to confirm the route."
+    },
+    {
+      "q": "what happens if nobody picks up a transfer?",
+      "a": "quo's sona leaves the call once it transfers. an unanswered transfer to a teammate goes to their voicemail.[^10] retell's **agentic warm transfer** can return the caller to the original ai. retell bills the overlapping parts of the transfer separately, and phone charges can continue after the handoff.[^2][^15]"
+    },
+    {
+      "q": "does the subscription cover calls for my business?",
+      "a": "goodcall sells growth to businesses that book work by phone.[^6] quo and retell expressly license internal business use.[^30][^29]\n\nrosie covers business calls. subscribers must be {{products.rosie.minimum_age}} and callers must be {{products.rosie.caller_minimum_age}}.[^products.rosie.minimum_age][^products.rosie.caller_minimum_age] subscribers and callers must be in {{products.rosie.countries}}.[^products.rosie.countries]"
+    },
+    {
+      "q": "can a dental office use an ai receptionist?",
+      "a": "ask your privacy officer which calls involve protected health information. hhs requires a written business associate agreement when hipaa-covered practices share it with a business associate.[^27]\n\nrosie's terms list health information as prohibited data (§7e). section 8c requires a business associate agreement for covered practices. section 8d refers to a separate written agreement for health information.[^3] rosie's pricing page lists no plan with a business associate agreement.[^1] ask rosie to confirm coverage in writing before forwarding patient calls.\n\ngoodcall offers one on {{products.goodcall.baa_plans}}.[^products.goodcall.baa_plans] retell accepts such data under a signed agreement.[^26][^29]\n\nquo lists hipaa readiness and offers a signed agreement on request with {{products.quo.baa_plans}}.[^7][^products.quo.baa_plans] ask quo to confirm that the agreement covers sona, recordings and transcripts before forwarding patient calls.[^36]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "rosie plans, direct booking and warm transfers",
+      "url": "https://heyrosie.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell on transfer options and returning an unanswered call to the ai",
+      "url": "https://www.retellai.com/features/call-transfer",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "rosie terms for billing, business use, model training and hipaa agreements",
+      "url": "https://heyrosie.com/legal/terms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "rosie on supported calendars and setting up direct bookings",
+      "url": "https://heyrosie.com/blog/rosie-can-book-appointments-directly-into-your-calendar",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "goodcall on setup, google calendar, transfers, forwarding and business associate agreements",
+      "url": "https://www.goodcall.com/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "goodcall on monthly plans and how it counts different callers",
+      "url": "https://www.goodcall.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "quo phone plans, call transfers, hipaa readiness and sona credit tiers",
+      "url": "https://www.quo.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "quo on sona credit usage, eligible plans, overage settings and fallback routing",
+      "url": "https://support.quo.com/core-concepts/ai-automations/sona/sona-pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "quo on how sona sends appointment links",
+      "url": "https://www.quo.com/product/ai/appointment-setter",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "quo on configuring sona transfers and sending texts during calls",
+      "url": "https://support.quo.com/core-concepts/ai-automations/sona/actions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell pricing for voice, models, phone connections, numbers and knowledge bases",
+      "url": "https://www.retellai.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell on connecting cal.com and configuring appointment booking",
+      "url": "https://www.retellai.com/features/book-appointments",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "quo instructions for missed-call and voicemail text replies",
+      "url": "https://support.quo.com/core-concepts/messaging/auto-replies",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "quo on us carrier registration requirements and fees",
+      "url": "https://support.quo.com/getting-started/carrier-registration/carrier-registration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell on transfer charges and long-prompt billing adjustments",
+      "url": "https://docs.retellai.com/accounts/billing-exceptions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell on purchasing a number and assigning an inbound agent",
+      "url": "https://docs.retellai.com/deploy/purchase-number",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "national 911 program on when to call for emergency assistance",
+      "url": "https://www.911.gov/calling-911/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "fcc declaratory ruling 24-17 on ai-generated voices and prior consent",
+      "url": "https://docs.fcc.gov/public/attachments/FCC-24-17A1_Rcd.pdf#page=1",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "fcc rules on artificial voices, telemarketing consent and exemptions",
+      "url": "https://www.ecfr.gov/current/title-47/chapter-I/subchapter-B/part-64/subpart-L/section-64.1200",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "virginia code section 19.2-62 on participant consent",
+      "url": "https://law.lis.virginia.gov/vacode/title19.2/chapter6/section19.2-62/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "washington state law on recording private calls and exceptions",
+      "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=9.73.030",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "rosie privacy notice on us infrastructure and cloud storage",
+      "url": "https://heyrosie.com/legal/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "goodcall privacy policy on storage and model training",
+      "url": "https://help.goodcall.com/en/articles/8007565-privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "quo privacy policy on us hosting and processing in other countries",
+      "url": "https://www.quo.com/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "quo trust center on customer data and model training",
+      "url": "https://trust.quo.com/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell on call storage, retention, data location and model improvement",
+      "url": "https://www.retellai.com/security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "us department of health and human services on hipaa business associate agreements",
+      "url": "https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/business-associates/index.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "rosie on keeping your existing business number and forwarding missed calls",
+      "url": "https://heyrosie.com/blog/how-to-stop-losing-leads-to-missed-calls",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell terms on internal business use, protected data and recording permissions",
+      "url": "https://www.retellai.com/legal/terms-of-service",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "quo terms on licensing for internal business use",
+      "url": "https://www.quo.com/terms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "goodcall on how gabi builds and configures a receptionist",
+      "url": "https://www.goodcall.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "smith.ai receptionist plans and per-call billing",
+      "url": "https://smith.ai/ai-receptionist",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "vapi on per-minute hosting and provider charges",
+      "url": "https://vapi.ai/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "synthflow on custom annual quotes and the absence of public per-minute rates",
+      "url": "https://synthflow.ai/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "bland on per-minute talk and transfer charges",
+      "url": "https://www.bland.ai/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "quo on requesting a business associate agreement and eligible plans",
+      "url": "https://support.quo.com/getting-started/introduction",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "quo on warm and cold transfers for business plan users",
+      "url": "https://www.quo.com/product/call-forwarding/call-transfer",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "retell's worked cost example with tell-1, a platform voice, us telephony and a knowledge base",
+      "url": "https://www.retellai.com/learn/how-to-calculate-the-monthly-cost-of-running-an-ai-voice-agent",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  }
+}

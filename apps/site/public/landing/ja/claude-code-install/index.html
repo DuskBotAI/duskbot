@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Codeのインストール方法（Windows・Mac）</title>
+<meta name="description" content="Windows、Mac、Linux、WSLで使えるClaude Codeのインストールコマンドを掲載。PowerShellとCMDの見分け方、初回ログイン、PATHの直し方、アップデートの手順を解説します。">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://dusk.bot/ja/claude-code-install">
+<link rel="alternate" type="text/markdown" href="/ja/claude-code-install.md">
+<link rel="alternate" hreflang="en" href="https://dusk.bot/guides/install-claude-code">
+<link rel="alternate" hreflang="x-default" href="https://dusk.bot/guides/install-claude-code">
+<link rel="alternate" hreflang="de" href="https://dusk.bot/de/claude-code-installieren">
+<link rel="alternate" hreflang="pt-BR" href="https://dusk.bot/pt-br/instalar-claude-code">
+<link rel="alternate" hreflang="ja" href="https://dusk.bot/ja/claude-code-install">
+<meta property="og:site_name" content="dusk bot">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://dusk.bot/ja/claude-code-install">
+<meta property="og:title" content="Claude Codeのインストール方法（Windows・Mac）">
+<meta property="og:description" content="Windows、Mac、Linux、WSLで使えるClaude Codeのインストールコマンドを掲載。PowerShellとCMDの見分け方、初回ログイン、PATHの直し方、アップデートの手順を解説します。">
+<meta property="og:image" content="https://dusk.bot/art/og6/home.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="meet dusk bot, with the purple cat bot standing in the title between the words, and five pixel bots on a hill under a blue pixel sky">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Claude Codeのインストール方法（Windows・Mac）">
+<meta name="twitter:description" content="Windows、Mac、Linux、WSLで使えるClaude Codeのインストールコマンドを掲載。PowerShellとCMDの見分け方、初回ログイン、PATHの直し方、アップデートの手順を解説します。">
+<meta name="twitter:image" content="https://dusk.bot/art/og6/home.jpg">
+<meta name="twitter:image:alt" content="meet dusk bot, with the purple cat bot standing in the title between the words, and five pixel bots on a hill under a blue pixel sky">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/art/icon-192.png?v=c9cc753c" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/art/apple-touch-icon.png?v=ee212480">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/general-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=46e9899c">
+<link rel="stylesheet" href="/pages.css?v=2e36529d">
+<link rel="stylesheet" href="/seo.css?v=b888888d">
+<link rel="stylesheet" href="/plans.css?v=d2d513b9">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"dusk bot","item":"https://dusk.bot/"},{"@type":"ListItem","position":2,"name":"Claude Codeの導入","item":"https://dusk.bot/ja/claude-code-install"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Claude Codeのインストールから初回ログインまで","description":"Windows、Mac、Linux、WSLで使えるClaude Codeのインストールコマンドを掲載。PowerShellとCMDの見分け方、初回ログイン、PATHの直し方、アップデートの手順を解説します。","inLanguage":"ja","image":"https://dusk.bot/art/og6/home.jpg","datePublished":"2026-12-29","dateModified":"2026-12-29","author":{"@type":"Organization","@id":"https://dusk.bot/#organization","name":"dusk bot","url":"https://dusk.bot/","logo":"https://dusk.bot/art/icon-512.png","sameAs":["https://github.com/DuskBotAI/duskbot","https://x.com/duskbot_hq","https://www.producthunt.com/products/dusk-bot"]},"publisher":{"@type":"Organization","@id":"https://dusk.bot/#organization","name":"dusk bot","url":"https://dusk.bot/","logo":"https://dusk.bot/art/icon-512.png","sameAs":["https://github.com/DuskBotAI/duskbot","https://x.com/duskbot_hq","https://www.producthunt.com/products/dusk-bot"]},"mainEntityOfPage":"https://dusk.bot/ja/claude-code-install"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ja","mainEntity":[{"@type":"Question","name":"WindowsでClaude Codeを使うにはGitやWSLが必要ですか？","acceptedAnswer":{"@type":"Answer","text":"どちらも必須ではありません。Git for Windowsがない場合、Claude CodeはPowerShellでコマンドを実行します。Bashツールを使いたい場合はGit for Windowsを入れてください。"}},{"@type":"Question","name":"Node.jsを先にインストールする必要はありますか？","acceptedAnswer":{"@type":"Answer","text":"ネイティブ版なら不要です。npm経由でインストールする場合はNode.js 18以上が必要です。"}},{"@type":"Question","name":"Claude ProでもAPIキーの発行は必要ですか？","acceptedAnswer":{"@type":"Answer","text":"不要です。Proを契約したClaudeアカウントでログインしてください。環境変数 ANTHROPIC_API_KEY を設定済みの場合、そのキーの使用を承認するとブラウザでのログインが省略され、Proのログインよりもそのキーが優先して使われます。Proで使う場合は、確認時にキーを承認しないでください。"}},{"@type":"Question","name":"Claude Codeで別のアカウントにログインし直すには？","acceptedAnswer":{"@type":"Answer","text":"Claude Codeの起動中に /login と入力します。初回設定からやり直したい場合は、 /logout でログアウトしてから再度 claude を起動してください。"}}]}</script>
+</head>
+<body>
+<!--email_off-->
+<a class="skip" href="#main">本文へ移動</a>
+<header class="bar"><a class="brand" href="/"><img src="/art/logo-96.webp" alt="" width="28" height="28">dusk bot</a><nav aria-label="メインナビゲーション"><a href="/download">ダウンロード</a><a href="/docs">ドキュメント</a><a href="/pricing">料金</a><a class="cta" href="/dashboard/">ログイン</a></nav><details class="menu"><summary><span class="vh">メニュー</span><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span></summary><nav aria-label="すべてのページ"><a href="/download">ダウンロード</a><a href="/docs">ドキュメント</a><a href="/pricing">料金</a><a href="/changelog">更新情報</a><a href="/about">運営者について</a><a href="/contact">お問い合わせ</a><a class="cta" href="/dashboard/">ログイン</a></nav></details></header>
+<main id="main" class="inner p-doc p-seo p-seo-plan">
+<div class="docs wrap seo">
+<aside class="docs-side"><nav class="docs-nav" aria-label="日本語のガイド"><div role="group" aria-label="日本語のガイド"><p class="nh" aria-hidden="true">日本語のガイド</p><ul><li><a href="/ja/ai-gakuwari">AIの学割比較</a></li><li><a href="/ja/chatgpt-go-plus">GoとPlusの違い</a></li><li><a href="/ja/chatgpt-kaiyaku">ChatGPTの解約方法</a></li><li><a href="/ja/chatgpt-muryo">ChatGPT無料版の制限</a></li><li><a href="/ja/chatgpt-ryokin">ChatGPTの料金</a></li><li><a href="/ja/claude-code-install" aria-current="page">Claude Codeの導入</a></li><li><a href="/ja/claude-code-ryokin">Claude Codeの料金</a></li><li><a href="/ja/claude-cowork">Claude Cowork</a></li><li><a href="/ja/claude-muryo">Claude無料版の制限</a></li><li><a href="/ja/claude-ryokin">Claudeの料金</a></li><li><a href="/ja/codex-ryokin">Codexの料金</a></li><li><a href="/ja/github-copilot-ryokin">GitHub Copilotの料金</a></li><li><a href="/ja/google-ai-pro-ryokin">Google AI Proの料金</a></li><li><a href="/ja/openclaw-toha">OpenClawの使い方</a></li></ul></div></nav></aside>
+<details class="docs-jump"><summary><span>ガイド</span><b>Claude Codeの導入</b></summary><nav class="docs-nav" aria-label="日本語のガイド"><div role="group" aria-label="日本語のガイド"><p class="nh" aria-hidden="true">日本語のガイド</p><ul><li><a href="/ja/ai-gakuwari">AIの学割比較</a></li><li><a href="/ja/chatgpt-go-plus">GoとPlusの違い</a></li><li><a href="/ja/chatgpt-kaiyaku">ChatGPTの解約方法</a></li><li><a href="/ja/chatgpt-muryo">ChatGPT無料版の制限</a></li><li><a href="/ja/chatgpt-ryokin">ChatGPTの料金</a></li><li><a href="/ja/claude-code-install" aria-current="page">Claude Codeの導入</a></li><li><a href="/ja/claude-code-ryokin">Claude Codeの料金</a></li><li><a href="/ja/claude-cowork">Claude Cowork</a></li><li><a href="/ja/claude-muryo">Claude無料版の制限</a></li><li><a href="/ja/claude-ryokin">Claudeの料金</a></li><li><a href="/ja/codex-ryokin">Codexの料金</a></li><li><a href="/ja/github-copilot-ryokin">GitHub Copilotの料金</a></li><li><a href="/ja/google-ai-pro-ryokin">Google AI Proの料金</a></li><li><a href="/ja/openclaw-toha">OpenClawの使い方</a></li></ul></div></nav></details>
+<article class="doc prose seo-page">
+<p class="crumb"><a href="/">dusk bot</a><span aria-hidden="true">/</span>日本語<span aria-hidden="true">/</span><a href="/guides/install-claude-code" hreflang="en" lang="en">English</a></p>
+<header class="seo-top"><h1>Claude Codeのインストールから初回ログインまで</h1>
+<p class="lede seo-answer">Claude CodeはPowerShellなら<code>irm https://claude.ai/install.ps1 | iex</code>、MacやLinuxなら<code>curl -fsSL https://claude.ai/install.sh | bash</code>でインストールします。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup>新しいターミナルで<code>claude</code>を起動し、ブラウザでログインします。⁠<sup><a href="#src-2" aria-label="出典 2">2</a></sup></p>
+<p class="seo-meta seo-boiler">執筆 <a href="/about">dusk bot</a> · 更新日 <time datetime="2026-12-29">2026年12月29日</time> · 出典の確認日 <time datetime="2026-12-29">2026年12月29日</time></p></header>
+<section class="seo-sec" aria-labelledby="section-1"><h2 id="section-1">必要なアカウントと動作環境</h2>
+<p><strong>すでにClaude Proを契約していれば、追加契約は不要です。</strong>⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<p>個人向けではPro、Max、Ultraが対象で、<a href="/ja/claude-muryo">Claude無料版</a>にはClaude Codeが含まれません。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup>勤務先のTeamプランやEnterpriseプランに招待されている場合は、そのアカウントを使いましょう。⁠<sup><a href="#src-2" aria-label="出典 2">2</a></sup></p>
+<p>月額プランを契約せず、Claude Consoleで前払いのAPIクレジットを使う方法もあります。⁠<sup><a href="#src-3" aria-label="出典 3">3</a></sup>使い方に合う支払い方法は<a href="/ja/claude-code-ryokin">Claude Codeの料金</a>で比較できます。</p>
+<p>対応OSの最低バージョンは次のとおりです。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<div class="table"><table><thead><tr><th>OS</th><th>最低バージョン</th></tr></thead><tbody><tr><td>Windows 10</td><td>1809</td></tr><tr><td>Windows Server</td><td>2019</td></tr><tr><td>macOS</td><td>13.0</td></tr><tr><td>Ubuntu</td><td>20.04</td></tr><tr><td>Debian</td><td>10</td></tr><tr><td>Alpine Linux</td><td>3.19</td></tr></tbody></table></div>
+<p>ほかに、x64またはARM64のCPU、4GB以上のメモリ、インターネット接続が必要です。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+</section>
+<section class="seo-sec" aria-labelledby="section-2"><h2 id="section-2">VS Codeやデスクトップアプリで使う場合</h2>
+<p><strong>VS Codeの中で使うだけなら、拡張機能を入れれば十分です。</strong>⁠<sup><a href="#src-4" aria-label="出典 4">4</a></sup></p>
+<p>Claude Codeの拡張機能には専用のコマンドライン版（CLI）が含まれています。ただし、拡張機能を入れてもターミナルから<code>claude</code>を呼び出せるようにはなりません。ターミナルでも使う場合は、以下の手順でCLIも入れてください。⁠<sup><a href="#src-4" aria-label="出典 4">4</a></sup></p>
+<p>画面上で操作したい場合は、ターミナルを使わずにClaude Codeを使えるデスクトップアプリもあります。Mac、Windows、Linux向けに配布されています。⁠<sup><a href="#src-5" aria-label="出典 5">5</a></sup></p>
+</section>
+<section class="seo-sec" aria-labelledby="section-3"><h2 id="section-3">環境別のインストールコマンド</h2>
+<p><strong>Windowsでは、入力欄の左端に<code>PS</code>があるかを確認してください。</strong>⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<p>以下から環境に合うコマンドを1つ選びます。公式の推奨は、自動更新に対応したネイティブインストールです。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<p><strong>Windows PowerShell</strong></p>
+<p><code>PS C:\</code>で始まる画面では次のコマンドを使います。管理者権限は不要です。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<div class="code"><pre><code>irm https://claude.ai/install.ps1 | iex</code></pre><button class="copy" type="button" data-copy>copy</button></div>
+<p><strong>Windowsのコマンドプロンプト（CMD）</strong></p>
+<p><code>PS</code>がなく、<code>C:\</code>で始まる画面ではこちらです。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<div class="code"><pre><code>curl -fsSL https://claude.ai/install.cmd -o install.cmd &amp;&amp; install.cmd &amp;&amp; del install.cmd</code></pre><button class="copy" type="button" data-copy>copy</button></div>
+<p><strong>Mac、Linux、WSL</strong></p>
+<p>WSLを使う場合は、インストールも起動もWSL内のターミナルで行います。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<div class="code"><pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre><button class="copy" type="button" data-copy>copy</button></div>
+<p>Alpine Linuxでは先に<code>apk add bash curl</code>を実行してください。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<p><strong>Homebrew</strong></p>
+<p>Homebrewで安定版を管理する場合は、次のコマンドを使います。Homebrew版は自動更新されないため、定期的に手動で更新してください。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<div class="code"><pre><code>brew install --cask claude-code</code></pre><button class="copy" type="button" data-copy>copy</button></div>
+<p><strong>WinGet</strong></p>
+<p>Windowsのパッケージ管理ツールを使う場合はこちらです。WinGet版も自動更新されないため、定期的に手動で更新してください。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<div class="code"><pre><code>winget install Anthropic.ClaudeCode</code></pre><button class="copy" type="button" data-copy>copy</button></div>
+</section>
+<section class="seo-sec" aria-labelledby="section-4"><h2 id="section-4">動作確認と初回ログイン</h2>
+<p><strong>バージョン番号が表示されれば、インストールは成功です。</strong>⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<p>ダウンロード中は進捗が表示されません。完了したら新しいターミナルを開き、次の2行を順に実行します。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<div class="code"><pre><code>claude --version
+claude doctor</code></pre><button class="copy" type="button" data-copy>copy</button></div>
+<p>2行目の<code>claude doctor</code>は、設定を変更せずにインストール状況や設定ファイルの問題を調べ、修正案を表示します。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<ol><li>作業したいプロジェクトのフォルダで<code>claude</code>を実行します。⁠<sup><a href="#src-3" aria-label="出典 3">3</a></sup></li><li>自動で開いたブラウザで、契約中のClaudeアカウントかConsoleアカウントにログインします。⁠<sup><a href="#src-2" aria-label="出典 2">2</a></sup></li><li>ターミナルに<code>Login successful</code>と表示されたらEnterキーを押します。⁠<sup><a href="#src-2" aria-label="出典 2">2</a></sup></li></ol>
+<p>ブラウザに認証コードが表示された場合は、ターミナルの<code>Paste code here if prompted</code>と表示された欄に貼り付けてください。⁠<sup><a href="#src-2" aria-label="出典 2">2</a></sup></p>
+<p>最初は「このプロジェクトのフォルダ構成を教えて」と入力してみましょう。Claudeが必要なファイルを読み、構成を説明します。⁠<sup><a href="#src-3" aria-label="出典 3">3</a></sup></p>
+</section>
+<section class="seo-sec" aria-labelledby="section-5"><h2 id="section-5">インストールとログインでよくある5つのエラー</h2>
+<p><strong>インストール直後に<code>claude</code>が見つからなければ、まずターミナルを開き直します。</strong>⁠<sup><a href="#src-4" aria-label="出典 4">4</a></sup></p>
+<div class="table"><table><thead><tr><th>エラー・症状</th><th>対処法</th></tr></thead><tbody><tr><td><code>command not found</code></td><td>インストール先を<code>PATH</code>に追加。⁠<sup><a href="#src-4" aria-label="出典 4">4</a></sup></td></tr><tr><td><code>&amp;&amp;</code>でエラー</td><td>PowerShell用の<code>irm</code>で始まる行を実行。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></td></tr><tr><td><code>irm</code>が認識されない</td><td>CMD用の<code>install.cmd</code>を含む行を実行。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></td></tr><tr><td><code>403</code>または<code>&lt;</code>の構文エラー</td><td>通信制限を確認し、数分後に再試行。⁠<sup><a href="#src-4" aria-label="出典 4">4</a></sup></td></tr><tr><td>ブラウザが開かない</td><td><code>c</code>キーでログインURLをコピーし、ブラウザに貼り付ける。⁠<sup><a href="#src-2" aria-label="出典 2">2</a></sup></td></tr></tbody></table></div>
+<p>ネイティブ版のインストール後もコマンドが見つからない場合、Windowsではユーザー環境変数の「Path」に<code>%USERPROFILE%\.local\bin</code>を追加します。⁠<sup><a href="#src-4" aria-label="出典 4">4</a></sup></p>
+<p>MacのZshなら<code>~/.zshrc</code>、LinuxのBashなら<code>~/.bashrc</code>に次の1行を追記し、ターミナルを開き直します。⁠<sup><a href="#src-4" aria-label="出典 4">4</a></sup></p>
+<div class="code"><pre><code>export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre><button class="copy" type="button" data-copy>copy</button></div>
+<p><code>syntax error near unexpected token '&lt;'</code>は、スクリプトの代わりにHTMLが返ったときに出るエラーです。社内回線で<code>403</code>が続く場合は、プロキシやファイアウォールが<code>downloads.claude.ai</code>への接続を遮断していないか確認してください。⁠<sup><a href="#src-4" aria-label="出典 4">4</a></sup></p>
+</section>
+<section class="seo-sec" aria-labelledby="section-6"><h2 id="section-6">アップデートとアンインストール</h2>
+<p><strong>ネイティブ版は自動で更新され、次回の起動時に反映されます。</strong>⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<p>今すぐ更新するには、ターミナルで次のコマンドを実行します。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<div class="code"><pre><code>claude update</code></pre><button class="copy" type="button" data-copy>copy</button></div>
+<p>HomebrewとWinGetは初期設定では手動更新です。インストールに使ったツールで更新や削除を行います。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<ul><li>Homebrew：更新は<code>brew upgrade claude-code</code>、削除は<code>brew uninstall --cask claude-code</code>。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></li><li>WinGet：更新は<code>winget upgrade Anthropic.ClaudeCode</code>、削除は<code>winget uninstall Anthropic.ClaudeCode</code>。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></li></ul>
+<p>ネイティブ版を削除する場合は、ホームフォルダ内の<code>.local/bin/claude</code>（Windowsでは<code>.local\bin\claude.exe</code>）と、バージョンの保存先<code>.local/share/claude</code>を削除します。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<p>設定や会話履歴は<code>~/.claude</code>と<code>~/.claude.json</code>に保存されています。残したい場合は、これらを削除しないでください。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+</section>
+<section class="seo-sec seo-faq" aria-labelledby="questions"><h2 id="questions">よくある質問</h2><h3 id="question-1">WindowsでClaude Codeを使うにはGitやWSLが必要ですか？</h3>
+<p>どちらも必須ではありません。Git for Windowsがない場合、Claude CodeはPowerShellでコマンドを実行します。Bashツールを使いたい場合はGit for Windowsを入れてください。⁠<sup><a href="#src-1" aria-label="出典 1">1</a></sup></p>
+<h3 id="question-2">Node.jsを先にインストールする必要はありますか？</h3>
+<p>ネイティブ版なら不要です。npm経由でインストールする場合はNode.js 18以上が必要です。⁠<sup><a href="#src-5" aria-label="出典 5">5</a></sup></p>
+<h3 id="question-3">Claude ProでもAPIキーの発行は必要ですか？</h3>
+<p>不要です。Proを契約したClaudeアカウントでログインしてください。環境変数<code>ANTHROPIC_API_KEY</code>を設定済みの場合、そのキーの使用を承認するとブラウザでのログインが省略され、Proのログインよりもそのキーが優先して使われます。Proで使う場合は、確認時にキーを承認しないでください。⁠<sup><a href="#src-2" aria-label="出典 2">2</a></sup></p>
+<h3 id="question-4">Claude Codeで別のアカウントにログインし直すには？</h3>
+<p>Claude Codeの起動中に<code>/login</code>と入力します。⁠<sup><a href="#src-3" aria-label="出典 3">3</a></sup>初回設定からやり直したい場合は、<code>/logout</code>でログアウトしてから再度<code>claude</code>を起動してください。⁠<sup><a href="#src-2" aria-label="出典 2">2</a></sup></p></section>
+<aside class="seo-cta seo-boiler" aria-label="dusk bot"><svg class="bot c-violet" viewBox="0 0 100 100" shape-rendering="crispEdges" aria-hidden="true" data-px="kit"><g class="px" transform="translate(10 10) scale(5)"><path class="px-b" fill="currentColor" d="M2 2h2v1h-2zM12 2h2v1h-2zM2 3h3v2h-3zM11 3h3v2h-3zM2 5h4v1h-4zM10 5h4v1h-4zM2 6h12v2h-12zM1 8h14v1h-14zM1 9h3v3h-3zM6 9h4v3h-4zM12 9h3v3h-3zM1 12h14v1h-14zM2 13h12v2h-12zM3 15h10v1h-10z"/><path class="px-e" fill="#fff" d="M4 9h2v3h-2zM10 9h2v3h-2z"/></g></svg><div><p>dusk botは、契約中のAIプランを使ってAIボットに仕事を任せられる、Mac・Windows・Linux向けのデスクトップアプリです。開発元は当サイトです。アプリは日本語で使えますが、ダウンロードページとドキュメントは英語です。</p><a class="btn dark" href="/download">ダウンロードページへ</a></div></aside>
+<section class="seo-sources seo-boiler" aria-labelledby="sources"><h2 id="sources">出典</h2><ol><li id="src-1"><a href="https://code.claude.com/docs/ja/setup" rel="nofollow noopener">Claude Code公式ドキュメント：高度なセットアップ</a>、確認日 <time datetime="2026-12-29">2026年12月29日</time></li><li id="src-2"><a href="https://code.claude.com/docs/en/authentication" rel="nofollow noopener">Claude Code公式ドキュメント：ログインと認証方法（英語）</a>、確認日 <time datetime="2026-12-29">2026年12月29日</time></li><li id="src-3"><a href="https://code.claude.com/docs/en/quickstart" rel="nofollow noopener">Claude Code公式クイックスタート（英語）</a>、確認日 <time datetime="2026-12-29">2026年12月29日</time></li><li id="src-4"><a href="https://code.claude.com/docs/en/troubleshoot-install" rel="nofollow noopener">Claude Code公式ドキュメント：インストールとログインのトラブル対処法（英語）</a>、確認日 <time datetime="2026-12-29">2026年12月29日</time></li><li id="src-5"><a href="https://code.claude.com/docs/en/setup" rel="nofollow noopener">Claude Code公式ドキュメント：動作環境とインストール方法（英語）</a>、確認日 <time datetime="2026-12-29">2026年12月29日</time></li></ol></section>
+<p class="seo-made seo-boiler" id="how-made">表示している料金は、出典のページから毎日自動で読み取っています。出典の料金が変わると、このページの表示も変わります。本文はAIが書き、別の2つのAIが日本語と事実関係を確認しました。間違いを見つけたら、hello@dusk.botまでお知らせください。</p>
+</article>
+<aside class="doc-toc"><nav aria-label="このページの内容"><h2>このページの内容</h2><ol><li><a href="#section-1">必要なアカウントと動作環境</a></li><li><a href="#section-2">VS Codeやデスクトップアプリで使う場合</a></li><li><a href="#section-3">環境別のインストールコマンド</a></li><li><a href="#section-4">動作確認と初回ログイン</a></li><li><a href="#section-5">インストールとログインでよくある5つのエラー</a></li><li><a href="#section-6">アップデートとアンインストール</a></li><li><a href="#questions">よくある質問</a></li><li><a href="#sources">出典</a></li></ol></nav></aside>
+</div>
+</main>
+<footer class="foot">
+<div class="foot-in">
+<div class="foot-brand"><a class="brand" href="/"><img src="/art/logo-96.webp" alt="" width="28" height="28">dusk bot</a><p>好きな場所で動く、AIボットのチーム。</p><a class="foot-mail" href="mailto:hello@dusk.bot">hello@dusk.bot</a></div>
+<div><h2>製品</h2><a href="/download">ダウンロード</a><a href="/pricing">料金</a><a href="/changelog">更新情報</a><a href="/dashboard/">ログイン</a></div>
+<div><h2>使い方</h2><a href="/docs">ドキュメント</a><a href="/docs/getting-started">はじめに</a><a href="/docs/your-own-server">自分のサーバーで使う</a><a href="/docs/faq">よくある質問</a><a href="/status">AIの稼働状況</a><a href="/status/all">every status</a></div>
+<div><h2>ガイド</h2><a href="/guides">ガイド</a><a href="/alternatives">代替ツール</a><a href="/integrations">連携アプリ</a><a href="/use-cases">活用例</a><a href="/routines">ルーティン</a><a href="/glossary">用語集</a><a href="/ai-plans">AIの料金プラン</a><a href="/mcp">MCPサーバー</a><a href="/tools">無料ツール</a></div>
+<div><h2>dusk bot</h2><a href="/about">運営者について</a><a href="/facts">基本情報</a><a href="/contact">お問い合わせ</a><a href="/brand">ブランド</a><a href="/security">セキュリティ</a></div>
+<div><h2>規約とポリシー</h2><a href="/terms">利用規約</a><a href="/privacy">プライバシー</a><a href="/cookies">Cookie</a><a href="/refunds">返金</a><a href="/acceptable-use">利用上のルール</a><a href="/subprocessors">再委託先</a><a href="/license">ライセンス</a></div>
+</div>
+<p class="foot-fine"><span>リンク先のページは英語です。</span></p>
+</footer>
+<script src="/a.js?v=d62f6938" data-api="/v1/t" defer></script>
+<script src="/mascot.js?v=d75a43e6" defer></script>
+<script src="/site.js?v=b335c16d" defer></script>
+<script src="/pages.js?v=286197ec" defer></script>
+<!--/email_off-->
+</body>
+</html>

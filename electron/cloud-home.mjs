@@ -183,7 +183,7 @@ export function parseCloudOffer(input) {
   if (!offer) return null;
   const open = record(input.checkout) && offer.plans.some(plan => plan.tier === input.checkout.plan) && moment(input.checkout.openUntil)
     ? { plan: input.checkout.plan, openUntil: input.checkout.openUntil } : null;
-  const refused = input.trialRefused === "card_used" || input.trialRefused === "prepaid" ? input.trialRefused : null;
+  const refused = ["card_used", "prepaid", "card_region"].includes(input.trialRefused) ? input.trialRefused : null;
   return { ...offer, ...(open ? { checkout: open } : {}), ...(refused ? { trialRefused: refused } : {}) };
 }
 

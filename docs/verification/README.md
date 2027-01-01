@@ -52,6 +52,7 @@ Use only mapped, tested commands:
 - [Chat turns](chat-turns.md)
 - [Reply while working: quick replies, steers and stops mid-turn](reply-while-working.md)
 - [Conversation context compaction](context-compaction.md)
+- [Context size: what a turn sends each engine](context-size.md)
 - [Work summaries and engine hooks](digests.md)
 - [OpenAI-compatible structured tools](openai-tools.md)
 - [Per-bot tool selection and local-model checks](tool-selection.md)

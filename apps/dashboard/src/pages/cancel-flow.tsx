@@ -302,7 +302,7 @@ export function CancelFlow({ open, onClose, catalog }: { open: boolean; onClose(
           {missing && <p role="alert" className="mt-2 text-13 text-bad">pick one, or choose prefer not to say.</p>}
           <label htmlFor={noteId} className="mt-4 mb-1.5 block text-13 text-ink-2">anything else you'd like us to know? (optional)</label>
           <textarea id={noteId} value={note} maxLength={2000} rows={2} onChange={(e) => setNote(e.target.value)} className="field !h-auto min-h-[72px] resize-y !py-3 !text-14" />
-          {sub.status === "past_due" && <button type="button" className="text-link mt-3 h-9 text-13" onClick={() => void updateCard()}>update your card instead</button>}
+          {sub.status === "past_due" && !sub.trialHold && <button type="button" className="text-link mt-3 h-9 text-13" onClick={() => void updateCard()}>update your card instead</button>}
         </>
       )}
 

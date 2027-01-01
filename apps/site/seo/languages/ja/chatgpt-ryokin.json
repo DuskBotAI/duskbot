@@ -1,0 +1,102 @@
+{
+ "path": "/ja/chatgpt-ryokin",
+ "en": "/ai-plans/chatgpt",
+ "title": "ChatGPTの料金を日本円で比較｜無料版・Go・Plus・Pro",
+ "nav": "ChatGPTの料金",
+ "h1": "ChatGPTの料金プランと無料版・有料版の違い",
+ "description": "ChatGPTの無料版、Go、Plus、Proの料金を日本円で比較。画像生成やファイル添付の上限、広告の有無、Plusを12か月使った合計額、Businessの月払いと年払いの違いを解説します。",
+ "keywords": [
+  "ChatGPT 料金",
+  "ChatGPT 有料",
+  "ChatGPT Plus 料金",
+  "ChatGPT Pro 料金",
+  "ChatGPT 料金プラン",
+  "ChatGPT Business 料金",
+  "ChatGPT 有料 無料 違い",
+  "ChatGPT 支払い方法"
+ ],
+ "answer": "ChatGPTは無料で使えます。有料プランの月額は、Goが{{local.jp.chatgpt.go.month}}、Plusが{{local.jp.chatgpt.plus.month}}、Proが{{local.jp.chatgpt.pro_100.month}}からです。[^chatgpt-pricing-jp]文章の下書きや推敲なら無料版で十分です。画像生成やファイル添付の回数を増やすならGo、複雑な調査を重ねるならPlus、その上限にも頻繁に達するならProが向いています。[^chatgpt-pricing-jp]",
+ "sections": [
+  {
+   "h": "ChatGPTの個人向け料金一覧",
+   "md": "**通常のテキストチャットは、無料版でも不正利用防止の制限内で無制限に使えます。**\n\n日本向けの公式料金と、GPT Instantに一度に入力できる文章量の目安をまとめました。Proの料金は、3段階のうち最も安いPro 100の金額です。[^chatgpt-pricing-jp]\n\n| プラン | 月額 | 入力の目安 |\n| --- | --- | --- |\n| 無料版 | 無料 | 約12ページ |\n| Go | {{local.jp.chatgpt.go.month}} | 約40ページ |\n| Plus | {{local.jp.chatgpt.plus.month}} | 約40ページ |\n| Pro | {{local.jp.chatgpt.pro_100.month}}から | 約250ページ |\n\n入力できる量は、使用中の機能やメモリの内容によって変わります。テキストチャットにも不正利用防止のための制限があります。[^chatgpt-pricing-jp]\n\nメールの文面を整えたり、短い議事録を要約したりする程度なら、毎日使う人でも無料版で間に合います。画像生成や音声会話も、利用枠の範囲内で試せます。[^chatgpt-pricing-jp]課金する前に、[ChatGPT無料版の制限](/ja/chatgpt-muryo)を確認しておきましょう。"
+  },
+  {
+   "h": "GoとPlusで何が変わる？",
+   "md": "**ファイルをもっと添付したいだけなら、Goで足ります。**\n\nGoでは、無料版より多くのファイルをアップロードでき、画像生成や音声会話、データ分析の利用枠も増えます。複数の表計算ファイルを順に読み込ませて集計する人には、使い勝手の差が出るところです。[^chatgpt-pricing-jp][^chatgpt-go]\n\nただし、Goは有料でも広告が表示される場合があります。2026年12月時点で、OpenAIは一部地域の無料版とGoで広告をテストしています。日本での表示対象や頻度は明記していません。PlusとProには広告がありません。[^chatgpt-ads]\n\nGoからPlusに替えると、料金の差は{{diff local.jp.chatgpt.plus.month local.jp.chatgpt.go.month}}です。GPT-6.3を含む高度な推論モデルが使え、Deep ResearchやCodexの利用枠も広がります。[^chatgpt-pricing-jp]\n\n例えば、資料を要約してから、その内容を基にスライドまで作る作業を繰り返すなら、Plusが候補になります。[^chatgpt-plus]用途別の選び方は[ChatGPT GoとPlusの違い](/ja/chatgpt-go-plus)で詳しく紹介しています。"
+  },
+  {
+   "h": "PlusからProに替える目安",
+   "md": "**Proには5時間ごとの上限がなく、週単位で利用枠が決まります。**\n\nPlusでは、ChatGPTとCodexの利用枠の共通化が順次進んでいます。共通化後は、5時間ごとの枠と週ごとの枠の両方に残りがないと、共有の利用枠を使えません。Instantでのテキストチャットは、上限に達した後も続けられます。5時間分の枠が回復しても、週間の枠を使い切っていれば、高度な推論などは引き続き制限されます。[^chatgpt-plus]\n\nProは「Pro 100」「Pro 200」「Pro 500」の3段階です。主な違いは週間の利用枠と、超高速モードのUltrafastに対応するモデルです。Pro 100ではUltrafastを使えません。[^chatgpt-pro]\n\n同じ1回の依頼でも、短い文章の要約と長い資料数点の比較では、消費する利用枠が変わります。残りの割合から、あと何回質問できるかを正確に割り出すことはできません。[^chatgpt-pro]\n\nPlusでたまに上限に達する程度なら、利用枠の回復を待てば追加料金はかかりません。対象の作業には、クレジットを使って続ける方法もあります。[^chatgpt-plus]開発作業が多い場合は、[Codexの料金](/ja/codex-ryokin)も確認しておくと判断しやすくなります。"
+  },
+  {
+   "h": "Plusを1年使うといくらかかる？",
+   "md": "**2026年12月時点で、Go、Plus、Proには年払いも、数か月分の前払いもありません。**\n\n個人向けの3プランは月払いです。[^chatgpt-go]Plusを現在の料金で12か月続けた場合の合計は、次のとおりです。[^chatgpt-pricing-jp]\n\n**{{local.jp.chatgpt.plus.month}}×12か月＝{{times local.jp.chatgpt.plus.month 12}}**\n\nまとまった調査や資料作りがある月だけPlusを使う選択肢もあります。更新を止める手続きは、ウェブ、App Store、Google Playのうち、契約した場所で行います。アプリを削除しても解約にはなりません。[^chatgpt-plus][^chatgpt-pro]\n\n次回の請求を止めたいときは、契約先別の[ChatGPTの解約方法](/ja/chatgpt-kaiyaku)を参照してください。"
+  },
+  {
+   "h": "Businessの月払いと年払い",
+   "md": "**Businessは利用者ごとにシートの種類を選べます。**\n\n次の表は1シートあたりの料金です。年払いの欄には、年間契約の料金を1か月あたりに換算した金額を載せています。[^chatgpt-business-jp]\n\n| シート | 月払い | 年払いの月額換算 |\n| --- | --- | --- |\n| Standard | {{local.jp.chatgpt.business.month}} | {{local.jp.chatgpt.business.year_month}} |\n| Premium | {{local.jp.chatgpt.business_premium.month}} | {{local.jp.chatgpt.business_premium.year_month}} |\n\n例えば、Standardを3人で月払いにすると、合計は{{times local.jp.chatgpt.business.month 3}}です。PremiumはStandardより利用枠が大きく、5時間ごとの上限がありません。両方のシートを組み合わせられるので、利用量の多い人だけPremiumにすることもできます。[^chatgpt-business-jp]\n\nBusinessでは請求や利用状況をまとめて管理でき、業務データは初期設定でモデルの学習に使われません。社内でこうした管理が必要かどうかも、個人向けプランとの比較材料になります。[^chatgpt-business-jp]"
+  },
+  {
+   "h": "ChatGPTとAPIの料金は別",
+   "md": "**GoやPlusを契約しても、APIの利用料は別途かかります。**\n\n自作のアプリからOpenAIのAPIを呼び出す場合、GoやPlusの月額料金にAPIの利用分は含まれません。[^chatgpt-go][^chatgpt-plus]\n\n一方、ProとBusinessには、条件を満たして有効化すると使えるAPIクレジットの特典があります。初回の付与額は日割りで、使い残した分は請求期間の終了時に失効します。Businessの年払いでは、クレジットも年単位で付与されます。この特典は、付与額や今後の更新時の扱いを含めて変更または終了される場合があります。[^chatgpt-pricing-jp][^chatgpt-business-jp]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "日本でChatGPTに使える支払い方法は？",
+   "a": "OpenAIは、利用できる支払い方法が国によって異なると案内しています。Goの公式ヘルプには日本向けの決済手段の一覧がないため、ウェブで申し込む際は購入画面で確認してください。App StoreやGoogle Playで契約した場合は、購入に使ったストアの支払い設定を確認します。[^chatgpt-go][^chatgpt-pro]"
+  },
+  {
+   "q": "ChatGPT Plusの領収書はどこで確認できますか？",
+   "a": "ウェブで契約した場合は、プロフィールから請求画面を開きます。英語表示では「Settings」→「Billing」→「Invoices」と進み、該当する請求書の「View」を選びます。アプリ内で購入した場合は、App StoreまたはGoogle Playの購入履歴を確認してください。[^chatgpt-plus]"
+  },
+  {
+   "q": "PlusからGoに変更すると差額は返金されますか？",
+   "a": "差額の返金はありません。現在の請求期間が終わるまではPlusを使えます。次の請求期間からGoに切り替わり、Goの料金が適用されます。[^chatgpt-go]"
+  },
+  {
+   "q": "課金したのに無料版のままなのはなぜですか？",
+   "a": "まず個人用ワークスペースを開き、購入時と同じアカウント、同じログイン方法を使っているか確認してください。請求先とログイン用のメールアドレスが異なる場合があります。解決しなければ、再契約する前に購入日、購入先、注文番号を添えてOpenAIのサポートに問い合わせましょう。カード番号の全桁やセキュリティコードは伝えないでください。[^chatgpt-plus]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "chatgpt-pricing-jp": {
+   "label": "ChatGPTの個人向け料金と機能比較",
+   "url": "https://chatgpt.com/ja-JP/pricing/",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-business-jp": {
+   "label": "ChatGPT Businessの料金とシートの種類",
+   "url": "https://chatgpt.com/ja-JP/business/pricing/",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-go": {
+   "label": "ChatGPT Goの機能と支払い方法（英語）",
+   "url": "https://help.openai.com/en/articles/11989085-what-is-chatgpt-go",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-plus": {
+   "label": "ChatGPT Plusの利用上限と契約管理（英語）",
+   "url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-pro": {
+   "label": "ChatGPT Proの3段階の料金プランと利用枠（英語）",
+   "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-ads": {
+   "label": "ChatGPTの広告表示とプライバシー設定（英語）",
+   "url": "https://help.openai.com/en/articles/20001047",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

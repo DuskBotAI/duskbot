@@ -1,0 +1,149 @@
+{
+  "path": "/ai-plans/cursor",
+  "type": "plan-price",
+  "title": "Cursor pricing ({{asof grok}}): Grok Build plans and limits",
+  "nav": "cursor (grok build) pricing",
+  "h1": "how much does cursor cost now?",
+  "description": "Cursor is now Grok Build. Plus costs {{grok.plus.month}} a month and Premium costs {{grok.premium.month}}. Claude costs extra on Premium. See what you give up if you leave Cursor Pro.",
+  "keyword": "cursor pricing",
+  "keywords": [
+    "cursor pricing",
+    "cursor pro price",
+    "cursor cost",
+    "cursor pro limits",
+    "cursor ultra price"
+  ],
+  "answer": "cursor, now called grok build, has a {{grok.free.month}} plan with limited agent requests.[^cursor-pricing] monthly prices are {{grok.plus.month}} for plus, {{grok.premium.month}} for premium, {{grok.super.month}} for super and {{grok.ultra.month}} for ultra.[^x-pricing] new subscribers need premium or higher to use claude or gpt. both cost extra from the first request.[^x-limits] you can keep an existing cursor pro plan.[^x-pricing]",
+  "tags": [
+    "cursor",
+    "grok build",
+    "pricing",
+    "coding"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/grok",
+    "/ai-plans/claude-code-vs-cursor",
+    "/ai-plans/codex-vs-cursor",
+    "/ai-plans/github-copilot"
+  ],
+  "art": {
+    "label": "Cursor",
+    "props": [
+      "s-computer",
+      "s-signpost"
+    ],
+    "bubble": "where did pro go?"
+  },
+  "og_line": "what you give up when you leave cursor pro.",
+  "sections": [
+    {
+      "h": "should i choose plus or premium for cursor?",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "grok.free",
+          "grok.plus",
+          "grok.premium",
+          "grok.super",
+          "grok.ultra"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "usage",
+          "read"
+        ]
+      },
+      "md": "**choose plus if you code with grok or composer and keep running out on the free plan.** pick premium for cloud agents or access to claude in the editor.[^grok-pricing][^x-limits]\n\npremium gives you {{grok.premium.usage_x}} times the weekly allowance of plus.[^x-pricing] grok chat and grok build share that allowance. a long debugging session in chat on monday leaves less for edits on tuesday.[^x-limits]"
+    },
+    {
+      "h": "which grok plan do i need for cursor?",
+      "show": {
+        "t": "fit",
+        "plans": [
+          "grok.plus",
+          "grok.premium",
+          "grok.super",
+          "grok.ultra"
+        ],
+        "used": 100,
+        "days": 3,
+        "note": "open usage in the grok dashboard. use the percentage spent since your last reset. nothing leaves your browser."
+      },
+      "md": "**if plus runs out on day three, premium would last the week at that pace.**[^x-pricing]\n\nuse the whole weekly pool. grok chat, grok build and grok bot share it. if you’ve run out, enter 100% and the day it happened. a week of coding can use a different amount than a week of chat.[^x-limits]\n\nthe estimate covers grok and composer only. claude and gpt need premium or higher, and cost extra credit from the first request.[^x-pricing]\n\nif you run out only a day early, waiting or buying a little credit can cost less than upgrading."
+    },
+    {
+      "h": "how much does claude add to my cursor bill?",
+      "md": "**in our example, an hour of code review with claude opus 5.6 costs about {{job claude-opus-5-6 coding}}.** grok build charges by the token at api rates.[^x-credit][^claude-api]\n\nsay you ask opus to review code for an hour on monday. what if you repeat that review every day through friday? assume all your other work that month fits within the weekly allowance for grok 4.7.[^x-pricing]\n\n```text\nmonthly cost on premium\ngrok 4.7 only             {{grok.premium.month}}\nopus on monday            {{withhours grok.premium.month claude-opus-5-6 1}}\nopus monday to friday     {{withhours grok.premium.month claude-opus-5-6 5}}\n```\n\neach total includes premium and the credit you use. grok charges your card when you buy credit.[^x-credit]\n\nwe assume 3 million input tokens per hour, 92% from cache, and 40,000 output tokens. the estimates use unrounded rates and leave out cache writes."
+    },
+    {
+      "h": "should i keep my old cursor pro plan?",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "grok.facts.cursor_page",
+            "cursor's pricing page today"
+          ],
+          [
+            "grok.facts.old",
+            "your current plan"
+          ],
+          [
+            "grok.facts.switch",
+            "if you switch"
+          ],
+          [
+            "grok.facts.apple",
+            "if apple bills you"
+          ],
+          [
+            "grok.facts.cursor_line",
+            "where usage shows up"
+          ]
+        ]
+      },
+      "md": "**keep cursor pro if you rely on its included claude usage.** look under **Other Models** in your editor settings. [legacy cursor pro, pro+ and ultra](https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans) include that allowance. if you switch to the x subscription, you lose it permanently.\n\nyou pay the full price of the new plan at checkout. any refund for unused time arrives separately.\n\non-demand usage you haven't been billed for yet goes on one final invoice, which you must pay before the switch goes through. if apple bills you for grok build, cancel that subscription in your iphone or ipad settings to avoid paying twice.[^x-pricing]"
+    },
+    {
+      "h": "why does cursor ask for credits when i have usage left?",
+      "md": "**the weekly allowance excludes claude, gpt and gemini, even on ultra.** upgrading from premium to super won't cover those requests.[^x-pricing]\n\n- to use the allowance you have left, choose **Grok** or **Composer** in the model picker.[^x-limits]\n- on a team, set **Auto** to **Cost**. the **Balance** and **Intelligence** modes can pick a model that spends credit.[^x-limits]\n- to stay on claude, open [Billing & invoices](https://grok.com/dashboard/billing). if you've hit your monthly spending cap, buying credit won't help. raise the cap or wait until next month.[^x-credit]"
+    },
+    {
+      "h": "do i need cursor if i already pay for claude?",
+      "md": "**no. claude pro costs {{claude.pro.month}} a month and includes [claude code](/ai-plans/claude-code-vs-cursor).** if your work fits within that plan's limits, you can skip the editor subscription.[^claude-pricing]\n\nfor jobs outside the editor, we make dusk bot, a desktop app for running ai bots. you can [schedule a morning summary of github issues](/docs/routines) using your own claude code, codex or grok sign-in.[^dusk-start]\n\npersonal use on your computer is free. routines stop while it sleeps. your ai provider handles usage charges.[^dusk-billing]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i still buy cursor pro?",
+      "a": "no. cursor's pricing page now takes you to grok. new customers choose an x subscription plan. the free plan limits agent requests and plus costs {{grok.plus.month}} a month.[^grok-pricing][^x-pricing]"
+    },
+    {
+      "q": "how do i stop automatic charges for extra cursor usage?",
+      "a": "on the x subscription, prepaid credit replaces on-demand billing. open **Billing & invoices**, then **Additional usage credits**. leave **Auto Top-up** off to prevent automatic purchases. grok build can still spend credit you already bought.[^x-credit]"
+    },
+    {
+      "q": "where can i see how much cursor usage i have left?",
+      "a": "open [usage in the grok dashboard](https://grok.com/dashboard) for your remaining allowance and next reset date. look under **Cursor** for grok build activity from both the desktop app and the terminal.[^x-limits]"
+    },
+    {
+      "q": "how much does cursor cost for a team?",
+      "a": "a premium seat costs {{grok.team.month}} a month. teams can mix premium, super and ultra seats. there's no annual billing for teams.[^x-pricing] each seat gets its own weekly allowance. the team shares prepaid credit for extra usage. on eligible third-party model requests, teams also pay {{grok.facts.team_rate}} per million tokens on top of the model's api price.[^grok-token-rate][^x-limits]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the changed claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2,
+  "holds": [
+    [
+      "grok.premium.usage_x",
+      "4"
+    ]
+  ]
+}

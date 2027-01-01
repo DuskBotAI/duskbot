@@ -842,6 +842,10 @@ test("My Cloud's line in the server menus says what is true now: the trial's end
   for (const state of [connected({ entitlement: inactive, trial: { state: "ended", endsAt: ends }, machine: { status: "stopped" } }),
     connected({ entitlement: inactive, trial: { state: "late", endsAt: ends } }), connected({ entitlement: inactive, machine: { status: "payment-problem" } }),
     connected({ entitlement: { plan: "free", status: "inactive", expiresAt: null, version: 3 }, machine: { status: "stopped" } })]) assert.equal(cloudMenuSublabel(state, date), "Stopped");
+  // a renewal on its way leaves the plan's date behind while the machine runs; a blocked cloud is stopped whatever is paid
+  assert.equal(cloudMenuSublabel(connected({ entitlement: inactive, machine: { status: "ready", power: { state: "awake", sleeps: true } } }), date), "Sleeps when idle");
+  assert.equal(cloudMenuSublabel(connected({ entitlement: inactive, machine: { status: "ready" } }), date), null);
+  assert.equal(cloudMenuSublabel(connected({ machine: { status: "stopped" } }), date), "Stopped");
   for (const state of [null, { status: "signed-out" }, { status: "reauth-required", message: "expired", lastPlan: { tier: "pro", active: true } }, { status: "unavailable" },
     connected({ entitlement: { plan: "free", status: "inactive", expiresAt: null, version: 1 } })]) assert.equal(cloudMenuSublabel(state, date), null);
 });

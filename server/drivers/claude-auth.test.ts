@@ -201,8 +201,12 @@ describe("claudeApiErrorMessage", () => {
     }
   });
 
+  it("says a refused model in one plain sentence, not as a terminal command", () => {
+    const text = "There's an issue with the selected model (claude-fixture). It may not exist or you may not have access to it. Run /model to pick a different model.";
+    expect(claudeApiErrorMessage({ error: "model_not_found" }, text)).toBe("Claude says this model is not available to your account. Choose another model for this bot, or update Claude if it is an older version.");
+  });
+
   it("keeps Claude's own words for a cause it does not name", () => {
-    const text = "There's an issue with the selected model (claude-fixture). It may not exist or you may not have access to it.";
-    expect(claudeApiErrorMessage({ error: "model_not_found" }, `${text} `)).toBe(text);
+    expect(claudeApiErrorMessage({ error: "unknown" }, "Something Claude alone can explain. ")).toBe("Something Claude alone can explain.");
   });
 });

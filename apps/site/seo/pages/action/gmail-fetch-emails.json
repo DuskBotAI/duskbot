@@ -18,11 +18,10 @@
     "email retrieval"
   ],
   "related": [
-    "/integrations/gmail",
-    "/integrations/gmail/search-people"
+    "/integrations/gmail"
   ],
   "og_line": "the message behind the detail you remember.",
-  "what": "**start with the clue you still have.** “the hotel confirmation before the conference” gives the bot somewhere to look. it returns subjects, senders and dates you can recognise.\n\nlabels narrow the search. ask for two labels and the email must have both.\n\na quick search gives basic details. for a booking reference or promise, ask it to open the full email. the subject alone cannot answer that.\n\n**the search feeds the next step.** once it finds the email, the bot can [download its attachment](/integrations/gmail/get-gmail-attachment) or [reply in the same thread](/integrations/gmail/reply-to-email-thread).",
+  "what": "**start with the clue you still have.** “the hotel confirmation before the conference” gives the bot somewhere to look. it returns subjects, senders and dates you can recognise.\n\nlabels narrow the search. ask for two labels and the email must have both.\n\na quick search gives basic details. for a booking reference or promise, ask it to open the full email. the subject alone cannot answer that.\n\n**the search feeds the next step.** once it finds the email, the bot can [download its attachment](/integrations/gmail/get-gmail-attachment) or [reply in the same thread](/integrations/gmail/create-email-draft).",
   "uses": [
     "**find the tracking reference.** recover a delivery confirmation before calling the courier.",
     "**rebuild the conversation.** gather a venue’s emails from the month you booked.",

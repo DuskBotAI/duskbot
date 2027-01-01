@@ -175,6 +175,7 @@ const support: AcpSupport = {
   driverKind: "droidAgent",
   displayName: "Droid",
   models: MODELS,
+  modelCatalogKey: "droid",
   defaultCli: "droid",
   nativeSource: "droid.acp",
   loginNote: "Droid needs you to sign in again.",

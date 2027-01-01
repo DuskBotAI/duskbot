@@ -2,6 +2,321 @@
   "v": 1,
   "releases": [
     {
+      "version": "0.2.51",
+      "date": "2026-12-29",
+      "title": "New AI models show up by themselves, safer Claude updates, and Android notifications you can answer",
+      "items": [
+        {
+          "text": "New AI models show up in your picker by themselves soon after they come out, without an app update.",
+          "area": "all",
+          "kind": "new",
+          "icon": "spark",
+          "pr": 822
+        },
+        {
+          "text": "Updating Claude from the app changes the copy your bots really use, on your own server too. If something goes wrong, the old one comes back.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 827
+        },
+        {
+          "text": "When Claude turns down the model you picked or is overloaded, your bot goes on with the next one that costs no more, and says so.",
+          "area": "all",
+          "kind": "better",
+          "icon": "bolt",
+          "pr": 827
+        },
+        {
+          "text": "ChatGPT connects on computers where installing it kept failing: on Windows with Git's tools, and on a Mac or Linux computer without npm.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 835
+        },
+        {
+          "text": "Scrolling back through a long chat keeps your place. It no longer jumps or lands on an almost empty screen.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 845
+        },
+        {
+          "text": "New chats start lighter: bots load the tools they rarely need only when they need them, which uses less of your plan.",
+          "area": "all",
+          "kind": "better",
+          "icon": "bolt",
+          "pr": 812
+        },
+        {
+          "text": "On Android, each bot has its own notifications with its icon and color, and you can answer or approve right there.",
+          "area": "phone",
+          "kind": "new",
+          "icon": "bell",
+          "pr": 810
+        },
+        {
+          "text": "Voice calls work on phones, and a pasted image is attached once.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "phone",
+          "pr": 782
+        },
+        {
+          "text": "Claude and Pi bots ask before they click, type or act on your computer or phone, unless you gave them full access.",
+          "area": "all",
+          "kind": "better",
+          "icon": "eye"
+        },
+        {
+          "text": "Gemini CLI bots can use their computer and your team's tools.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 810
+        },
+        {
+          "text": "A bot's browser on a shared computer that is asleep says so, and wakes it when you open it.",
+          "area": "all",
+          "kind": "better",
+          "icon": "moon",
+          "pr": 810
+        },
+        {
+          "text": "Bots you move from your computer to a server or a cloud keep working: they switch to Auto by themselves.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "cloud",
+          "pr": 810
+        },
+        {
+          "text": "New bots stay on the same AI when the model they were set to is gone.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 827
+        },
+        {
+          "text": "Long chats stay quick when you switch between versions of an answer or open the Library.",
+          "area": "all",
+          "kind": "better",
+          "icon": "bolt",
+          "pr": 810
+        },
+        {
+          "text": "A one-time routine that has passed no longer shows up as needing you.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "bell",
+          "pr": 810
+        },
+        {
+          "text": "The settings pages are in Japanese.",
+          "area": "all",
+          "kind": "new",
+          "icon": "file",
+          "pr": 810
+        },
+        {
+          "text": "The built-in voice works on Linux servers with ARM processors.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "chat",
+          "pr": 810
+        },
+        {
+          "text": "Setting up your own server works next to a Cloudflare tunnel you already have.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "cloud",
+          "pr": 810
+        },
+        {
+          "text": "dusk cloud is locked down further. Tools inside a chat app still reach the web, but can no longer connect straight to a database.",
+          "area": "all",
+          "kind": "better",
+          "icon": "key"
+        }
+      ]
+    },
+    {
+      "version": "0.2.50",
+      "date": "2026-12-26",
+      "title": "Windows starts reliably, messages never vanish, and fixes from your reports",
+      "items": [
+        {
+          "text": "Fixed dusk bot refusing to open on Windows with \"previous server process is still shutting down\".",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 771
+        },
+        {
+          "text": "A message that can't be sent after a reconnect comes back as Not sent, with its words, instead of disappearing.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "chat",
+          "issue": 732,
+          "pr": 735
+        },
+        {
+          "text": "A purchase you confirm goes through on the first try, and only for the bot and chat you confirmed it in.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 737
+        },
+        {
+          "text": "Connect apps asks for a new Composio key when the old one stopped working, instead of failing every time.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "key",
+          "pr": 772
+        },
+        {
+          "text": "Pi says when it isn't signed in and which command to run. Before, every message quietly went to the backup model.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "key",
+          "pr": 772
+        },
+        {
+          "text": "The bots' browser restarts by itself after a tab crashes, and opens right away while a bot is busy in it.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "bolt",
+          "issue": 698,
+          "pr": 735
+        },
+        {
+          "text": "Forms inside a page keep what was typed when a bot's browser checks for a human test.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 769
+        },
+        {
+          "text": "Replying to a bot's message in a group gets the answer from that bot.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "chat",
+          "pr": 735
+        },
+        {
+          "text": "Voice calls on Windows use the speech service you picked in Settings, so your words come out right.",
+          "area": "desktop",
+          "kind": "fixed",
+          "icon": "chat",
+          "issue": 701,
+          "pr": 735
+        },
+        {
+          "text": "Antigravity stays connected after it updates itself, and the same Google account can't be added twice.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "key",
+          "pr": 735
+        },
+        {
+          "text": "The Vault stops asking for a key you already gave.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "key",
+          "pr": 735
+        },
+        {
+          "text": "A bot corrects its notes properly when you tell it something is not true.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "pr": 769
+        },
+        {
+          "text": "Backups work while your phone is linked, and no longer stop on Codex's temporary files.",
+          "area": "server",
+          "kind": "fixed",
+          "icon": "file",
+          "issue": 738,
+          "pr": 769
+        },
+        {
+          "text": "Waits that have ended leave the Routines panel.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "check",
+          "issue": 741,
+          "pr": 769
+        },
+        {
+          "text": "A routine that fails three times in a row pauses and tells you once.",
+          "area": "all",
+          "kind": "better",
+          "icon": "bell",
+          "pr": 735
+        },
+        {
+          "text": "Settings can hide the Connect apps button in the sidebar.",
+          "area": "all",
+          "kind": "new",
+          "icon": "eye",
+          "issue": 745,
+          "pr": 770
+        },
+        {
+          "text": "Settings can hide This Mac, or This computer, from the server menu.",
+          "area": "desktop",
+          "kind": "new",
+          "icon": "eye",
+          "issue": 568,
+          "pr": 770
+        },
+        {
+          "text": "You can raise how many one-time routines a bot may have waiting.",
+          "area": "server",
+          "kind": "new",
+          "icon": "bell",
+          "issue": 535,
+          "pr": 770
+        },
+        {
+          "text": "Connect Mint, QuestionPunk, Roam and Taskade from Connect apps.",
+          "area": "all",
+          "kind": "new",
+          "icon": "spark",
+          "pr": 770
+        },
+        {
+          "text": "On the phone, the box for an AI key stays above the keyboard.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "phone",
+          "pr": 735
+        },
+        {
+          "text": "The model list scrolls on Android.",
+          "area": "phone",
+          "kind": "fixed",
+          "icon": "phone",
+          "issue": 752,
+          "pr": 769
+        },
+        {
+          "text": "The phone says when a computer is on but can't be reached, instead of saying it isn't running.",
+          "area": "phone",
+          "kind": "better",
+          "icon": "phone",
+          "pr": 735
+        },
+        {
+          "text": "Transcript exports no longer include file paths from your computer.",
+          "area": "all",
+          "kind": "fixed",
+          "icon": "file",
+          "pr": 769
+        }
+      ]
+    },
+    {
       "version": "0.2.49",
       "date": "2026-12-22",
       "title": "Paused clouds that say so, steadier browser sign-ins, and fixes",

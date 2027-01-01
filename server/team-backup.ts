@@ -3,7 +3,8 @@ import { botBodyId } from "../shared/bot-body.ts";
 import { chiefTaken } from "../shared/bot-owner.ts";
 import { takeImportName } from "../shared/import-name.ts";
 import { MAX_TEAM_BACKUP_BYTES, parseTeamBackup, type BackupTask, type TeamBackup } from "../shared/team-backup.ts";
-import { helperModelAllowed, type BotVisibility } from "../shared/wire.ts";
+import { helperModelAllowed, isMausColor, type BotVisibility } from "../shared/wire.ts";
+import { freshLook } from "./bot-look.ts";
 import type { BotRecord, GroupRecord, Message, Store, TaskRecord } from "./store.ts";
 import type { Routine, RoutineManager } from "./routines.ts";
 import { redactSecretsInText } from "./redact.ts";
@@ -49,6 +50,13 @@ function messageText(message: Message): string {
 
 /** `shown`: on a Team Cloud someone else's private chat is never in the exporting person's backup. */
 export function createTeamBackup(store: Store, routines: Routine[], name: string, shown: (threadId: string) => boolean = () => true): TeamBackup {
+  // a turn's digest is the server's own record, never a chat line: what hung under one hangs under its parent
+  const shownId = (threadId: string, id: string | null): string | null => {
+    const byId = new Map(store.messagesFor(threadId).map((message) => [message.id, message]));
+    let at = id;
+    while (at && byId.get(at)?.kind === "digest") at = byId.get(at)!.parentId ?? null;
+    return at;
+  };
   const warnings: string[] = [];
   const history = (record: BotRecord | GroupRecord): BackupTask[] => {
     const tasks = record.tasks?.length ? record.tasks : [{ threadId: record.threadId, title: "Conversation", createdAt: record.createdAt }];
@@ -67,10 +75,10 @@ export function createTeamBackup(store: Store, routines: Routine[], name: string
       turnTimeoutMinutes: "turnTimeoutMinutes" in task && typeof task.turnTimeoutMinutes === "number"
         ? task.turnTimeoutMinutes
         : undefined,
-      activeLeafId: store.activeLeaf(task.threadId),
-      messages: store.messagesFor(task.threadId).map((message) => ({
+      activeLeafId: shownId(task.threadId, store.activeLeaf(task.threadId)),
+      messages: store.messagesFor(task.threadId).filter((message) => message.kind !== "digest").map((message) => ({
         id: message.id, role: message.role, text: messageText(message), at: message.at,
-        parentId: message.parentId ?? null, replyToId: message.replyToId,
+        parentId: shownId(task.threadId, message.parentId ?? null), replyToId: message.replyToId,
         from: message.from, peerPost: message.peerPost, ...(message.serverCard ? { serverCard: true as const } : {}),
       })),
     }));
@@ -157,6 +165,8 @@ export function importTeamBackup(store: Store, routines: RoutineManager, input: 
     if (!sections.has(key)) sections.set(key, takeImportName(section?.trim() || "Imported bots", takenSections, 60));
     return sections.get(key)!;
   };
+  const postColor = (from: { botId: string; color: string }) =>
+    isMausColor(from.color) ? from.color : store.bot(botIds.get(from.botId)!)!.color;
   const restore = (task: BackupTask, threadId: string) => {
     const ids = new Map(task.messages.map((message) => [message.id, newId()]));
     const messages: Message[] = task.messages.map((message) => ({
@@ -165,7 +175,7 @@ export function importTeamBackup(store: Store, routines: RoutineManager, input: 
       replyToId: message.replyToId ? ids.get(message.replyToId) : undefined,
       // A removed sender keeps its name in the text, never a link to an unrelated local bot with a colliding key.
       ...(message.from && botIds.has(message.from.botId)
-        ? { from: { ...message.from, botId: botIds.get(message.from.botId)! } }
+        ? { from: { ...message.from, botId: botIds.get(message.from.botId)!, color: postColor(message.from) } }
         : message.from ? { text: `${message.from.name}:\n${message.text}` } : {}),
       peerPost: message.peerPost,
       ...(message.serverCard && message.role === "bot" ? { serverCard: true as const } : {}),
@@ -177,7 +187,7 @@ export function importTeamBackup(store: Store, routines: RoutineManager, input: 
     for (const source of backup.bots) {
       const bot = store.createBot({
         name: takeImportName(source.name, takenNames), title: source.title, description: source.description, soul: source.soul,
-        color: source.color, mascotExpression: source.mascotExpression,
+        color: source.color ?? freshLook(store.bots).color, mascotExpression: source.mascotExpression,
         mascotBody: botBodyId(source.mascotBody),
         mascotFaceColor: source.mascotFaceColor,
         modelSelection: selection, section: sectionFor(source.section),

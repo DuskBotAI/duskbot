@@ -1,0 +1,202 @@
+{
+  "path": "/guides/claude-code-advisor",
+  "type": "guide",
+  "title": "Claude Code advisor is deprecated. What replaces it?",
+  "nav": "claude code /advisor",
+  "h1": "when does claude code turn off /advisor?",
+  "description": "Find your January 2027 cutoff, see whether Claude Code called the advisor and turn it off. Choose a replacement for planning or code reviews.",
+  "keyword": "claude code advisor",
+  "keywords": [
+    "claude code /advisor",
+    "claude advisor tool",
+    "claude code advisor deprecated"
+  ],
+  "tags": [
+    "claude code",
+    "models",
+    "subagents"
+  ],
+  "related": [
+    "/guides/claude-code-change-model",
+    "/guides/claude-code-subagents",
+    "/guides/codex-plugin-for-claude-code",
+    "/guides/claude-code-settings"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-bubbles",
+      "s-clock"
+    ],
+    "bubble": "did it weigh in?"
+  },
+  "og_line": "a saved advisor can sit out the whole chat.",
+  "answer": "the claude code advisor is deprecated and starts turning off on january 5, 2027 utc.[^2][^commands.claude-code-advisor.account_cutoff] it lets your main model ask a second model for advice mid-task.[^1] type `/advisor` in claude code to see your selection or `/advisor off` to stop calls.[^1] anthropic recommends choosing one strong model with `/model`.[^1]",
+  "table": {
+    "h": "how can i get a second opinion now?",
+    "intro": "if you need a review before the next edit, give a [subagent](/guides/claude-code-subagents) that job. with the advisor, claude decides when to ask.[^1] each advisor call adds to your usage, even when the reply is short.[^commands.claude-code-advisor.cost]\n\nthe first three options work without the claude code advisor. the last two use anthropic’s separate api tool.[^1][^5]",
+    "cols": [
+      "what you want",
+      "what to choose",
+      "who does the work"
+    ],
+    "rows": [
+      {
+        "label": "another model to take a look at a failed fix",
+        "cells": [
+          "`/model` in claude code",
+          "pick a different model and ask it to review the fix. it takes over from your next request"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "opus to plan and sonnet to make the edits",
+        "cells": [
+          "`opusplan` in `/model`",
+          "enter plan mode for opus. if your settings allow no suitable opus version, sonnet plans too"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "a separate review of one file",
+        "cells": [
+          "a subagent with its own `model` setting",
+          "ask the subagent to review `retry.ts`. it uses that model for the whole review"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "occasional help when the same test keeps failing",
+        "cells": [
+          "sonnet 5.6 with an opus 5 advisor",
+          "sonnet can ask opus for advice and carry on with the fix while the advisor is available"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "a second opus to question the first one’s plan",
+        "cells": [
+          "opus 5 with an opus 5 advisor",
+          "the advisor can suggest a test. the main opus model runs it"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "a limit on advisor calls in an app you build",
+        "cells": [
+          "the messages api advisor tool",
+          "set `max_uses` to cap calls per turn. with a resumption token, the cap applies per request"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "advice inside a claude managed agents session",
+        "cells": [
+          "`advisor` under `multiagent`",
+          "the primary thread can ask for advice mid-turn. this setting takes no `max_uses` option"
+        ],
+        "src": [
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which january cutoff applies to my account?",
+      "md": "**claude subscriptions and anthropic console accounts lose the advisor by default on january 5, 2027 utc, with one billing exception.**[^commands.claude-code-advisor.account_cutoff]\n\n- **enterprise through aws marketplace.** if your organization pays through aws marketplace, your date is january 20, 2027 utc.[^commands.claude-code-advisor.account_cutoff]\n- **claude platform on aws and claude models on google cloud (anthropic managed).** the advisor turns off on january 20, 2027 utc with claude code v2.1.353 or later. on an earlier version, turn it off yourself.[^commands.claude-code-advisor.cloud_cutoff]\n\nboth cloud services require at least v2.1.300 for the advisor. amazon bedrock, google cloud’s agent platform and microsoft foundry don’t offer it.[^1]"
+    },
+    {
+      "h": "how do i know if claude used the advisor?",
+      "md": "**look for `Advising` and a model name in the transcript. a saved model name alone tells you which advisor you chose.**[^1]\n\nto see your selection, open the model picker at the claude code prompt in your terminal.[^commands.claude-code-advisor.picker]\n\n```text\n/advisor\n```\n\nsince v2.1.295, the picker also opens on `No advisor` when your saved model is no longer available.[^6]\n\nwhen claude asks for advice, follow the `Advising` line to see what came back.[^1]\n\n- **reviewed.** the advisor read the conversation. press [[Ctrl+O]] to read any guidance it shared.[^1]\n- **declined.** the transcript says `Advisor declined to advise on this request`. press [[Ctrl+O]] for a reason if the advisor gave one.[^1]\n- **unavailable.** the call failed. look for the error code in `Advisor unavailable (<error_code>)`.[^1]"
+    },
+    {
+      "h": "how do i turn off /advisor and switch to one model?",
+      "md": "**at the claude code prompt, open `/advisor` and choose `No advisor`, or type the following command.**[^commands.claude-code-advisor.off]\n\n```text\n/advisor off\n```\n\nthen [choose your main model](/guides/claude-code-change-model) at the same prompt. it takes over on the next request.[^1]\n\n```text\n/model\n```\n\nif sonnet added a retry to an order form, for example, ask the new model to trace a timeout. what happens if the shop accepts the order but the reply never reaches the browser?\n\nto disable the tool entirely, set `CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1` in your environment. claude code removes the `/advisor` command and ignores `advisorModel`. it still accepts the `--advisor` flag, which now does nothing.[^1]"
+    },
+    {
+      "h": "can i keep using the advisor after my cutoff?",
+      "md": "**yes. claude code v2.1.353 or later lets you opt back in.** set `CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR` to `1` and restart claude code.[^commands.claude-code-advisor.opt_in]\n\neach call gives the advisor the full conversation, including every tool call and result. turning it off later won’t undo the usage from earlier calls.[^1][^commands.claude-code-advisor.cost]\n\nin bash or zsh, you can opt in for one launch and choose opus at the same time. run this in your shell.[^commands.claude-code-advisor.opt_in][^commands.claude-code-advisor.session_flag]\n\n```sh\nCLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1 claude --advisor opus\n```\n\nthe flag overrides `advisorModel` for that session without changing your saved choice. `claude --help` leaves the flag out.[^commands.claude-code-advisor.session_flag]\n\nto make opus your usual advisor, type this inside claude code.[^1]\n\n```text\n/advisor opus\n```\n\nlook for `Advisor set to` followed by the model name. claude code normally saves the choice under `advisorModel` in your [user settings](/guides/claude-code-settings).[^1]"
+    },
+    {
+      "h": "why did claude save my advisor but never call it?",
+      "md": "**claude can save an advisor that your main model can’t use. even with a valid pair, claude chooses when to ask.**[^1]\n\n- **the advisor ranks too low.** sonnet 5.6 can take advice from opus 5 or later. if you saved opus 4.8, pick a newer opus in `/advisor`.[^1]\n- **your settings exclude the model.** choose a model that `availableModels` allows. specifying an excluded model with `--advisor` stops an interactive launch. a background session starts without the advisor.[^3]\n- **the api refused the pairing.** since v2.1.337, claude code retries the request without the advisor.[^6] choose a compatible pair and start a new session. in the existing chat, the advisor stays off until `/compact` or `/clear`.[^1]\n\nif the pair works and you want advice on a particular decision, ask at the claude code prompt. the call still adds usage, and claude code has no setting to force it.[^commands.claude-code-advisor.cost][^commands.claude-code-advisor.call_limit]\n\n```text\nbefore editing retry.ts, ask the advisor whether retrying a timed-out order could place it twice.\n```"
+    },
+    {
+      "h": "what does an advisor call cost?",
+      "md": "**each call uses extra tokens at the advisor model’s rates. the advisor reads the whole conversation again each time.**[^commands.claude-code-advisor.cost][^1]\n\nwith api billing, you pay the advisor’s [input and output rates](/guides/claude-api-pricing) alongside the main model’s usage.[^1]\n\non a subscription, advisor calls normally count toward your [claude usage limits](/ai-plans/claude-limits). if your plan charges usage credits for fable, a fable advisor uses those credits instead of counting toward your plan’s limits.[^1]\n\nfor a long refactor, occasional opus advice can cost less than running opus throughout. for a short edit, there may be little for a second model to plan.[^1]\n\nto see the session total, including advisor usage, type this inside claude code.[^1]\n\n```text\n/usage\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is the claude api advisor tool deprecated too?",
+      "a": "anthropic’s january shutdown dates apply to claude code.[^1] as of december 29, 2026, anthropic still lists the api advisor tool as a beta on select models.[^commands.claude-code-advisor.api_status] in the messages api, add `advisor_20260301` to `tools`. the api accepts limits on calls and advisor output. claude code has no setting to cap calls.[^5][^commands.claude-code-advisor.call_limit]"
+    },
+    {
+      "q": "why does /advisor print model names instead of opening a menu?",
+      "a": "claude code v2.1.260 added a text version for the desktop app, remote control, the agent sdk and sessions using `-p`.[^6] there, `/advisor` prints the current model and the names you can pass to the command. `/advisor off` works without a menu.[^1]"
+    },
+    {
+      "q": "can i use codex as the claude code advisor?",
+      "a": "no. claude code accepts compatible versions of fable, opus, sonnet and haiku 5.5. haiku 4.5 can ask for advice but can’t give it.[^1] for codex, see the [codex plugin for claude code](/guides/codex-plugin-for-claude-code)."
+    },
+    {
+      "q": "does turning the advisor on or off clear the prompt cache?",
+      "a": "no. the main model keeps its prompt cache when you change the advisor. the advisor’s own reading of the conversation gets no cache reuse in claude code.[^1] v2.1.347 fixed a misleading cache miss that `/cost` and the status line could report after a consultation.[^6]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code advisor setup, shutdown dates and billing",
+      "url": "https://code.claude.com/docs/en/advisor",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code commands and advisor deprecation",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code model selection and opusplan",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s advisor strategy and which model runs tools",
+      "url": "https://claude.com/blog/the-advisor-strategy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "advisor tool in the claude api and managed agents",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code changelog and advisor fixes",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

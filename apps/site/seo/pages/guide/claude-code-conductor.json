@@ -1,0 +1,325 @@
+{
+  "path": "/guides/claude-code-conductor",
+  "type": "guide",
+  "title": "Claude Code with Conductor on Mac, from setup to merge",
+  "nav": "claude code and conductor",
+  "h1": "do i need conductor to run claude code in parallel?",
+  "description": "Run Claude Code and Codex side by side on Mac. See which account pays, what goes to the cloud and what you lose when you delete a workspace.",
+  "keyword": "claude code conductor",
+  "keywords": [
+    "conductor claude code",
+    "conductor.build",
+    "conductor mac app claude code"
+  ],
+  "tags": [
+    "claude code",
+    "conductor",
+    "git worktrees",
+    "parallel agents"
+  ],
+  "related": [
+    "/guides/claude-code-agent-view",
+    "/guides/claude-code-gui",
+    "/guides/claude-code-agent-teams",
+    "/guides/claude-code-tmux"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-folder",
+      "s-computer"
+    ],
+    "bubble": "a branch each"
+  },
+  "og_line": "give each fix its own branch.",
+  "answer": "conductor is a third-party mac app from meta that runs claude code and codex side by side.[^1] for parallel claude sessions alone, claude code already has git worktrees.[^3] in conductor, give each independent task its own workspace so it gets a separate branch and copy of the files.[^commands.claude-code-conductor.separate_workspaces]",
+  "table": {
+    "h": "when should i use conductor or claude code on its own?",
+    "intro": "if you’d merge one change and reject the other, give them separate branches. if you want codex to review claude’s unfinished edit, open both chats in the same conductor workspace.[^2]",
+    "cols": [
+      "what you want",
+      "where to start",
+      "what to do"
+    ],
+    "rows": [
+      {
+        "label": "claude code and codex on independent fixes",
+        "cells": [
+          "conductor",
+          "create a workspace for each fix. review the branches separately"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "a second opinion on an unfinished change",
+        "cells": [
+          "one conductor workspace",
+          "open another chat there. both agents can read and edit the same files"
+        ],
+        "src": [
+          2,
+          13
+        ]
+      },
+      {
+        "label": "separate files in each terminal",
+        "cells": [
+          "claude code worktrees",
+          "start each session with `--worktree` from the same git repository"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "one list of local background jobs",
+        "cells": [
+          "claude code agent view",
+          "open `claude agents` to see which jobs need a reply"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "claude chats side by side without a terminal",
+        "cells": [
+          "claude desktop",
+          "open the `Code` tab. right-click a session and choose `Open in` > `Split view`"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "separate branches in claude desktop",
+        "cells": [
+          "the `Worktree` switch under the prompt box, or at the bottom of `Runs on` if the box is centered",
+          "turn it on before starting each session. it starts off by default"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "claude working with your laptop shut",
+        "cells": [
+          "claude code cloud sessions",
+          "choose `Cloud` in the desktop app. usage counts against your claude plan"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      },
+      {
+        "label": "a shared workspace where teammates can prompt agents",
+        "cells": [
+          "conductor cloud",
+          "use a github repository and a conductor plan with cloud access"
+        ],
+        "src": [
+          7,
+          25
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what do i need to install conductor?",
+      "md": "**you need a mac, a github sign-in and an account for the coding agent you want to run.**[^8] conductor bundles claude code and codex. its desktop app doesn’t support windows or linux.[^8][^9]\n\ndownload conductor from `conductor.build`, drag the app into `Applications` and open it. follow the setup prompts for github and your agent.[^8]\n\nthe similarly named `superbasicstudio/claude-conductor` organizes project documentation. `gemini-cli-extensions/conductor` is a plugin for planning and implementing features from specifications.[^26][^27]\n\neven for a local project, confirm your github sign-in from the mac terminal.[^8]\n\n```sh\ngh auth status\n```\n\nif that fails, sign in from the same terminal, then restart conductor.[^11]\n\n```sh\ngh auth login\n```\n\nalready have a local git project with no remote? since conductor v0.102.1, you can add it without creating a github repository.[^commands.claude-code-conductor.local_git] conductor cloud still requires a github repository.[^7]"
+    },
+    {
+      "h": "is conductor free if i already pay for claude?",
+      "md": "**the local app is free to use. your coding account pays for the model usage.**[^commands.claude-code-conductor.billing] conductor can use your claude pro or max subscription.[^12] codex can use an openai api key or an existing subscription.[^22]\n\n1. open `Settings` > `Agents` > `Claude Code` and choose `CLI auth` to use your existing login.[^10]\n2. look at the sign-in status in that panel. for codex, open `Settings` > `Agents` > `Codex` and choose its sign-in method separately.[^10]\n\n**an api key can put the work on a separate bill.** look for `ANTHROPIC_API_KEY` in `Settings` > `Environment` and in the shell that launched conductor. claude code can use that key even when you have a subscription.[^10][^12]\n\nat the claude code prompt, see which account is active before starting more work.[^commands.claude-code-conductor.account_status]\n\n```text\n/status\n```\n\ncompare [claude subscription and api costs](/guides/claude-subscription-vs-api) if you have both.\n\nconductor cloud requires conductor pro, teams or enterprise.[^commands.claude-code-conductor.cloud_plans] as of 29 december 2026, conductor lists no extra compute fee on those plans. it plans to charge for cloud compute based on usage.[^7] team access requires an invitation. you still bring a subscription or key for the agent.[^7]"
+    },
+    {
+      "h": "how do i start my first claude code workspace?",
+      "md": "**open a git repository in conductor and it creates the first workspace for you.**[^2] use a project you trust. local agents can run commands and change files with your mac account’s permissions.[^16]\n\n1. choose `Open project` for a local repository or `Open GitHub project` for one on github.[^2]\n2. find the new branch in the sidebar. for a repository with a remote, conductor fetches from `origin` and starts from the configured base branch. your unfinished local edits won’t be there.[^13]\n3. open `Settings`, select the repository and choose `Scripts`. put the project’s dependency installation command in `Setup script` for future workspaces.[^14]\n4. open the workspace and start a claude code chat. mention the file that needs the fix and say how to verify it.[^2]\n\nfor example, type this in the workspace chat after confirming which account will pay for the request.\n\n```text\nfix the receipt date in Receipt.tsx. use the customer’s time zone. add a test for a purchase just before midnight. run that test and show me the diff. leave the changes uncommitted.\n```\n\nfor an unrelated search bug, press [[Cmd+Shift+N]] to create another workspace. to start from an existing branch, choose `...` beside `New workspace` > `Branches` and select it.[^2][^13]"
+    },
+    {
+      "h": "what can conductor see on my mac and in the cloud?",
+      "md": "**local chats stay on your mac, while conductor stores cloud chats and can access the code in cloud workspaces.**[^17][^18]\n\n- **local.** model requests go straight to your provider. conductor keeps chat history in `~/Library/Application Support/com.conductor.app.production`. anyone with access to your mac account can reach that history.[^17]\n- **cloud.** the workspace runs in a vercel sandbox in `us-east-1`.[^7] conductor can access code, logs and chat history.[^18] agents can read secrets you give the workspace.[^16]\n- **analytics.** conductor sends feature usage and error information to posthog. an optional chat title feature can send your first message to another ai provider.[^17][^18]\n\non your mac, `Settings` > `Account` > `Enterprise data privacy` disables features including generated chat titles and custom mcp servers. that setting doesn’t work in cloud workspaces.[^17]\n\nmelty, inc., the company named in conductor’s privacy notice, says it doesn’t use customer data from the app to train models. your model provider has its own terms.[^18][^17]\n\nquitting conductor ends local sessions. cloud jobs can keep running, but the sandbox sleeps after 20 minutes without activity and stops after 23 hours and 50 minutes even when busy. files and chats survive sleep. restart interrupted builds and resend unfinished requests.[^7][^19]"
+    },
+    {
+      "h": "how do i merge a fix or throw away a workspace?",
+      "md": "**merge the branch to keep the fix. archive the workspace to put it aside.** you can restore an archive from `History` in the sidebar, including its chat.[^21]\n\n**to merge**, press [[Cmd+Shift+D]] to review the diff. run the project’s tests in the workspace terminal. leave a comment on any line you want the agent to revisit.[^21]\n\ncreating a pull request shares your change on github. remove secrets and unrelated edits first. press [[Cmd+Shift+P]] to create the request. open `Checks` and wait for approval, passing tests and resolved comments before merging.[^21]\n\n**before archiving**, open `Settings` > your repository > `Git`. inspect `Delete branch on archive` and `Archive on merge`. the first can remove the branch. the second can start cleanup as soon as you merge.[^20]\n\nconductor v0.44.0 added a commit for uncommitted changes on archive.[^commands.claude-code-conductor.archive_commit] the archive excludes the agent’s scratch folder. copy out anything you need there, then click the workspace’s archive button in the sidebar.[^23]\n\n**deleting a workspace also deletes its chat messages and attachments** as of v0.105.0.[^commands.claude-code-conductor.delete_workspace] if archiving fails, avoid `Delete anyway` while you still need those files. fix the archive script first.[^24][^11]"
+    },
+    {
+      "h": "how do i run parallel claude code sessions without conductor?",
+      "md": "**use a worktree for separate files or agent view to manage background jobs.** if you prefer a window, [claude desktop](/guides/claude-code-gui) also supports both parallel sessions and worktrees.[^5]\n\nclaude code added `--worktree` in v2.1.49.[^commands.claude-code-conductor.worktree_flag] from a trusted git repository, run this in each terminal. leaving out the name gives each new worktree a generated name.[^3]\n\n```sh\nclaude --worktree\n```\n\nbefore exiting, copy out any ignored files you need. claude code can remove a clean worktree even when it contains your only copy of an ignored `.env` file.[^3]\n\n[agent view](/guides/claude-code-agent-view) arrived in v2.1.139 as a research preview.[^commands.claude-code-conductor.agent_view] each background session consumes your claude allowance. by default, claude can commit and push its worktree changes. tell it you’ll handle commits and pushes yourself if you want to review first.[^4]\n\nopen agent view from your shell.\n\n```sh\nclaude agents\n```\n\neach new prompt at the bottom starts another session. to reply to an existing one, select its row and press [[Space]]. interactive chats in other terminals appear only after you move them to the background.[^4]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why is my .env.local file missing in conductor?",
+      "a": "open `Settings` > your repository > `Misc` > `Files to copy`. conductor defaults to `.env*` for new local workspaces. a `.worktreeinclude` file at the repository root takes precedence, and custom patterns replace the default.[^15]\n\ninclude `.env.local` if git ignores it and the workspace needs it. use development credentials. local agents can read the copied file.[^15][^16]"
+    },
+    {
+      "q": "why can’t i open the same branch in another workspace?",
+      "a": "git allows one working tree per checked-out branch. from a terminal in the repository, list the folders and branches to find the one already using it.[^3][^11]\n\n```sh\ngit worktree list\n```\n\nopen that workspace to continue the work. for an independent experiment, create a new branch based on the existing one.[^11]"
+    },
+    {
+      "q": "why does the second workspace say the port is in use?",
+      "a": "both copies of the app may be asking for the same port. open `Settings` > your repository > `Actions` and use `CONDUCTOR_PORT` if your server accepts a custom port.[^14]\n\nfor a project that starts with `pnpm dev` and accepts `--port`, put this in the action’s command field.[^14]\n\n```sh\npnpm dev --port $CONDUCTOR_PORT\n```"
+    },
+    {
+      "q": "what does new conductor in the sidebar do?",
+      "a": "since conductor v0.107.0, `New Conductor` starts a chat that can create workspaces, assign work to other agents and bring decisions back to you.[^28] if you want claude to coordinate the work inside claude code, see how [agent teams](/guides/claude-code-agent-teams) differ from independent sessions."
+    }
+  ],
+  "sources": [
+    {
+      "label": "conductor from meta and the agents it runs",
+      "url": "https://www.conductor.build/docs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "creating a first conductor workspace and sharing a branch",
+      "url": "https://www.conductor.build/docs/first-workspace",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code worktrees, file isolation and cleanup",
+      "url": "https://code.claude.com/docs/en/worktrees",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code agent view, background edits and usage",
+      "url": "https://code.claude.com/docs/en/agent-view",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "parallel sessions and worktrees in claude desktop",
+      "url": "https://code.claude.com/docs/en/desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code cloud sessions and eligible plans",
+      "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor cloud plans, hosting and compute fees",
+      "url": "https://www.conductor.build/docs/cloud/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "installing conductor and signing in on macos",
+      "url": "https://www.conductor.build/docs/installation",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor’s included agents and who bills for usage",
+      "url": "https://www.conductor.build/docs/reference/harnesses",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "choosing a claude code or codex login in conductor",
+      "url": "https://www.conductor.build/docs/guides/providers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "fixing conductor sign-in, branch and archive failures",
+      "url": "https://www.conductor.build/docs/troubleshooting/issues",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code subscriptions and api billing in conductor",
+      "url": "https://www.conductor.build/docs/reference/harnesses/claude-code",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor workspace branches and starting commits",
+      "url": "https://www.conductor.build/docs/concepts/workspaces-and-branches",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor setup scripts and workspace ports",
+      "url": "https://www.conductor.build/docs/guides/configure-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "which ignored files conductor copies into local workspaces",
+      "url": "https://www.conductor.build/docs/reference/files-to-copy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor local permissions and cloud sandbox access",
+      "url": "https://www.conductor.build/docs/reference/security-and-permissions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor chat storage, analytics and privacy settings",
+      "url": "https://www.conductor.build/docs/reference/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "melty’s conductor privacy notice and model training policy",
+      "url": "https://www.conductor.build/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor cloud sleep and maximum sandbox lifetime",
+      "url": "https://www.conductor.build/docs/cloud/working-with-cloud-workspaces",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor repository settings for branch deletion and archiving",
+      "url": "https://www.conductor.build/docs/reference/settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "reviewing, merging and restoring conductor workspaces",
+      "url": "https://www.conductor.build/docs/concepts/workflow",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "codex subscriptions and openai api keys in conductor",
+      "url": "https://www.conductor.build/docs/reference/harnesses/codex",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor v0.105.0 changes to scratch files and deleted chats",
+      "url": "https://www.conductor.build/changelog/0.105.0-gpt-6-3-astra",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor v0.50.0 deletion option after an archive failure",
+      "url": "https://www.conductor.build/changelog/0.50.0-steering",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "sharing conductor cloud workspaces with teammates",
+      "url": "https://www.conductor.build/docs/cloud/collaboration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "superbasic studio’s claude conductor documentation framework",
+      "url": "https://github.com/superbasicstudio/claude-conductor",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "the conductor plugin for working from specifications",
+      "url": "https://github.com/gemini-cli-extensions/conductor",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor v0.107.0 and the new conductor sidebar action",
+      "url": "https://www.conductor.build/changelog/0.107.0-introducing-conductors",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

@@ -1,0 +1,312 @@
+{
+  "path": "/mcp/home-assistant",
+  "type": "mcp",
+  "server": "home-assistant",
+  "part": "home",
+  "title": "Home Assistant MCP server setup with read-only tools",
+  "nav": "home assistant",
+  "h1": "how to limit home assistant mcp tools to exposed devices",
+  "description": "Connect Home Assistant MCP to Claude or Codex. Limit tools to exposed devices and see what the app’s sign-in token can still control.",
+  "keyword": "home assistant mcp",
+  "keywords": [
+    "home assistant mcp server",
+    "home assistant mcp claude",
+    "home assistant mcp claude code",
+    "home assistant mcp codex",
+    "home assistant mcp cursor",
+    "home assistant mcp read only",
+    "ha-mcp vs home assistant mcp"
+  ],
+  "tags": [
+    "mcp",
+    "home assistant",
+    "smart home",
+    "home automation"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/claude-connectors",
+    "/guides/claude-code-mcp-servers",
+    "/guides/claude-desktop-mcp-servers"
+  ],
+  "art": {
+    "label": "Home Assistant",
+    "props": [
+      "p-house",
+      "p-shield"
+    ],
+    "bubble": "is the porch light on?"
+  },
+  "og_line": "see which lights you left on.",
+  "answer": "home assistant runs its official mcp server at `{{mcp.home-assistant.address}}` on your own instance.[^mcp.home-assistant.address] sign in with your home assistant account through browser oauth.[^mcp.home-assistant.sign_in]\n\nnew setups require an admin and enable every tool set.[^mcp.home-assistant.needs] admin tools can control unexposed devices and delete areas without asking first. your ai app may ask separately.[^2][^1]",
+  "before": "read-only tools need home assistant 2026.11 or later.[^15] even one lighting question can send your ai provider every exposed device’s state.[^1][^2]\n\n**Read-only** limits the mcp tools. the app keeps a token that also works with home assistant’s api.[^1][^18] a regular non-admin account still lets that token read and control every entity, including an unexposed garage door. it blocks admin settings.[^20]\n\ntreat the app’s sign-in like a home assistant login. delete its refresh token when you stop using it.[^11]\n\n1. as an admin, open **Settings** → **Voice assistants**. on **Assist**, turn off **Expose new entities**. select the exposed entity count to open **Expose**. garage doors can already appear here.[^3]\n2. keep one light for your first question. to remove others, choose **Enter selection mode**, select them and confirm **Unexpose** twice. this also changes voice access.[^3]\n3. open **Settings** → **System** → **AI**. select **Enable** on **Model Context Protocol** if shown. beside **Main URL**, select **Configure**.[^1]\n4. turn off **Expose all AI tools**. select only **Device control** under **AI tools**. turn on **Read-only**. turn off **Require an administrator account** to allow non-admin sign-in.[^1]\n5. select **Copy URL** beside **Main URL**. replace the entire example address below with yours. avoid `/api/mcp/assist` because it ignores **Read-only**.[^1]\n6. under **Settings** → **People** → **Add person**, enable **Allow login** and leave **Administrator** off.[^21] when your app opens the home assistant login, sign in with this new non-admin account to keep admin settings out of reach.[^20]\n\n[claude connectors](/guides/claude-connectors) require https on port 443. claude rejects addresses with another port, including `:8123`.[^6] opening a router port alone leaves your connection at risk.[^7] home assistant link avoids opening ports. it’s a paid nabu casa subscription with a free trial.[^7][^11]",
+  "after": "look for `homeassistant__GetLiveContext` among your tools. if `intent__HassTurnOn` appears, review your address and read-only setting before continuing.[^1][^4]",
+  "apps": {
+    "unlisted": true,
+    "notes": {
+      "claude-code": "use your https address. for terminal sign-in, run `claude mcp login home-assistant` after adding the server.[^1][^16]",
+      "claude": "on team or enterprise, open **Organization settings** → **Connectors**.[^6] choose **OAuth** → **Claude's OAuth client (CIMD)**. home assistant calls this **Use Claude’s published identity** and doesn't support **Automatic registration (DCR)**.[^6][^1]",
+      "codex": "on your home network, codex can use `http://homeassistant.local:8123/api/mcp` (or your own local address).[^1]",
+      "dusk": "dusk bot, which we make, uses its published client id metadata document when the server offers no registration endpoint.[^22][^23] use https when home assistant runs on another machine. browser sign-in accepts plain http only on loopback addresses.[^14]"
+    },
+    "steps": {
+      "cursor": [
+        {
+          "text": "home assistant uses client id metadata instead of dynamic registration. grok build’s docs show dynamic registration or a fixed `CLIENT_ID`, but no confirmed sign-in route for this server.[^1][^13]"
+        },
+        {
+          "text": "use codex or claude code for the built-in server.[^1]"
+        }
+      ]
+    }
+  },
+  "can": {
+    "intro": "the device rows cover entities you expose to assist. admin rows require the **Home Assistant** tool set. the setup above excludes admin tools and write tools from the main mcp url.[^mcp.home-assistant.exposure][^1]",
+    "rows": [
+      {
+        "label": "lights",
+        "cells": [
+          "on or off",
+          "switch lights, adjust brightness or change color"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "garage door sensor",
+        "cells": [
+          "open or closed",
+          "no"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "garage door cover",
+        "cells": [
+          "open or closed",
+          "open or close the garage"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "areas (admin)",
+        "cells": [
+          "names, floors and aliases",
+          "create, rename or delete areas"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "automations (admin)",
+        "cells": [
+          "triggers, conditions and run traces",
+          "can’t edit rules, but **Call action** can run or disable automations"
+        ],
+        "src": [
+          4,
+          2,
+          19
+        ]
+      }
+    ],
+    "after": "back up before allowing changes. deleting an area leaves its devices unassigned and can break automations that target it.[^2][^4]"
+  },
+  "first": {
+    "ask": "in home assistant, pick one light you can see. return only its name and current state. if none appear, say so. change nothing.",
+    "why": "as an admin, open **Settings** → **Tools** → **States**. enter the name in **Filter entities** and compare its state.[^5]\n\nif no light appears, review the **Expose** tab for **Assist**.[^3]"
+  },
+  "sections": [
+    {
+      "h": "when would i use ha-mcp?",
+      "md": "with the admin **Home Assistant** tool set, the built-in server can read traces to explain why an automation ran.[^4]\n\nto write automations or build dashboards, homeassistant-ai publishes ha-mcp, a free open-source community server. its integration requires an admin and home assistant 2026.12.1 or later.[^9][^17]\n\nha-mcp sends device states and automation details to your ai app. the server acts for every client with one admin token stored in its configuration entry. keep it out of chat and git.[^9][^10]\n\nif you pasted your own token, revoke it under **User profile** → **Security** → **Long-lived access tokens**. if ha-mcp created **HA-MCP Server** from a separate account’s login, removing the integration entry revokes that token.[^10]\n\nwith **Home Assistant sign-in**, each app also keeps the signing admin’s token, usually a refresh token. it grants access to home assistant’s api. delete it from that admin’s **User profile** → **Security** → **Refresh tokens**.[^10][^11]\n\nwith **Secret URL**, the connect url itself grants admin access. paste it only into your ai app’s server settings. keep it out of chat and git.[^9][^10]"
+    },
+    {
+      "h": "can i keep home assistant off the internet?",
+      "md": "yes, with codex on your home network.[^1] even claude desktop runs its custom connector from anthropic’s cloud. claude enterprise customers can ask their anthropic account team for an mcp tunnel. hipaa-ready organizations can’t use tunnels.[^6]\n\nalready have home assistant link? enable **Remote access** under **Settings** → **Home Assistant Link**. append `/api/mcp` to the https address shown there.[^8][^1]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "write tools still appear after enabling read-only",
+      "why": "individual tool urls ignore the main settings.",
+      "fix": "copy **Main URL** again. it should end in `/api/mcp`",
+      "src": [
+        1
+      ]
+    },
+    {
+      "see": "claude desktop can’t reach your local address or a url with `:8123`",
+      "why": "claude connects from the cloud and accepts only https on port 443.",
+      "fix": "use your external https address on port 443 or connect locally with codex.",
+      "src": [
+        1,
+        6
+      ]
+    },
+    {
+      "see": "oauth discovery fails behind a reverse proxy",
+      "why": "home assistant may see a different hostname or protocol, or block an untrusted proxy.",
+      "fix": "under **Settings** → **System** → **Network**, match **Internet** to your external address. under **HTTP server**, turn on **Trust X-Forwarded-For** and add your proxy to **Trusted proxies**. verify the proxy forwards `X-Forwarded-Host` and `X-Forwarded-Proto` correctly.",
+      "src": [
+        1,
+        7
+      ]
+    },
+    {
+      "see": "a non-admin gets `403`",
+      "why": "the main url requires an admin by default.",
+      "fix": "select only **Device control**. disable **Require an administrator account** if you want other users to connect.",
+      "src": [
+        1,
+        15
+      ]
+    }
+  ],
+  "simpler": "left the kitchen lights on? select **Assist** at the top right of your home assistant dashboard and ask there.[^12]",
+  "faq": [
+    {
+      "q": "do i need model context protocol client?",
+      "a": "no. **Model Context Protocol Client** lets home assistant use another server’s tools. choose **Model Context Protocol** to let your app reach home assistant.[^1]"
+    },
+    {
+      "q": "how do i disconnect one app?",
+      "a": "sign in with the account you used for that app. open **User profile** → **Security** → **Refresh tokens**. delete the entry for that app to sign it out.[^11]"
+    },
+    {
+      "q": "what switched my light off?",
+      "a": "open **Settings** → **Tools** → **Action history**. find the light and read **Cause** to identify the user, script or automation behind the action.[^5]"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
+  "sources": [
+    {
+      "label": "home assistant: model context protocol server",
+      "url": "https://www.home-assistant.io/integrations/mcp_server/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "home assistant: configuring your home with ai",
+      "url": "https://www.home-assistant.io/common-tasks/general/configuring-with-ai/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "home assistant: exposing entities to voice assistants",
+      "url": "https://www.home-assistant.io/voice_control/voice_remote_expose_devices/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "home assistant: device control and administrator tools",
+      "url": "https://www.home-assistant.io/integrations/llm/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "home assistant: states and action history",
+      "url": "https://www.home-assistant.io/docs/tools/dev-tools/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: custom connectors using remote mcp",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "home assistant: remote access and port forwarding",
+      "url": "https://www.home-assistant.io/docs/configuration/remote/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "nabu casa: enabling remote access to home assistant",
+      "url": "https://support.nabucasa.com/hc/en-us/articles/26474279202973-Enabling-remote-access-to-Home-Assistant",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "homeassistant-ai: ha-mcp features and setup",
+      "url": "https://github.com/homeassistant-ai/ha-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "homeassistant-ai: integration credentials and security",
+      "url": "https://github.com/homeassistant-ai/ha-mcp/blob/master/docs/in-process-server.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "home assistant: authentication and refresh tokens",
+      "url": "https://www.home-assistant.io/docs/authentication/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "home assistant: using assist from your dashboard",
+      "url": "https://www.home-assistant.io/voice_control/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: mcp configuration and oauth registration",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk: mcp oauth discovery and allowed addresses",
+      "url": "https://raw.githubusercontent.com/DuskBotAI/duskbot/main/server/mcp-oauth-discovery.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "home assistant: 2026.11 read-only option and mcp permission failures",
+      "url": "https://www.home-assistant.io/changelogs/core-2026.11/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code mcp sign-in",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "homeassistant-ai: ha-mcp features, license and requirements",
+      "url": "https://homeassistant-ai.github.io/ha-mcp/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "home assistant: authentication api and token lifecycle",
+      "url": "https://contributors.home-assistant.io/core/internals/auth-api/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "home assistant: actions to trigger and disable automations",
+      "url": "https://www.home-assistant.io/actions/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "home assistant: user groups and entity permissions",
+      "url": "https://contributors.home-assistant.io/core/internals/permissions/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "home assistant: adding a person and choosing administrator rights",
+      "url": "https://www.home-assistant.io/integrations/person/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk: oauth sign-in without a registration endpoint",
+      "url": "https://raw.githubusercontent.com/DuskBotAI/duskbot/main/server/mcp-oauth.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk: oauth client id metadata document and callback",
+      "url": "https://raw.githubusercontent.com/DuskBotAI/duskbot/main/shared/mcp-client-metadata.ts",
+      "checked": "2026-12-29"
+    }
+  ]
+}

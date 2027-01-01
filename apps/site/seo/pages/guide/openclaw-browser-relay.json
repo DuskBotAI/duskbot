@@ -1,0 +1,194 @@
+{
+  "path": "/guides/openclaw-browser-relay",
+  "type": "guide",
+  "title": "How to pair the OpenClaw browser relay and share one Chrome tab",
+  "nav": "openclaw browser relay",
+  "h1": "how do i set up the openclaw browser relay?",
+  "description": "Pair the OpenClaw Chrome extension, switch from All tabs to Selected tabs and see which signed-in tabs your agent can use before you give it a task.",
+  "keyword": "openclaw browser relay",
+  "keywords": [
+    "openclaw chrome extension",
+    "openclaw browser extension"
+  ],
+  "tags": [
+    "openclaw",
+    "chrome",
+    "browser control",
+    "security"
+  ],
+  "related": [
+    "/guides/is-openclaw-safe",
+    "/guides/restart-openclaw",
+    "/guides/openclaw-telegram"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "OpenClaw",
+    "props": [
+      "s-plug",
+      "p-laptop"
+    ],
+    "bubble": "only this tab"
+  },
+  "og_line": "see which tabs your agent can use.",
+  "answer": "the openclaw browser relay lets your ai agent click and type in your signed-in chrome profile. by default, {{commands.openclaw-browser-relay.default_access}}.[^commands.openclaw-browser-relay.default_access] run setup where you use chrome, then enable the openclaw chrome extension.[^commands.openclaw-browser-relay.current_name] to share just one tab, choose **selected tabs** in the extension's settings. move that tab into the **openclaw** group.[^1]",
+  "table": {
+    "h": "which openclaw browser extension do i need?",
+    "intro": "look for **openclaw** by **openclaw foundation** in the chrome web store. the extension needs chrome 125 or newer.[^2]",
+    "cols": [
+      "openclaw browser relay",
+      "setup and tab access"
+    ],
+    "rows": [
+      {
+        "fact": "commands.current_name",
+        "of": [
+          "openclaw-browser-relay"
+        ],
+        "label": "current name"
+      },
+      {
+        "label": "pair on mac or linux",
+        "cells": [
+          "run setup on the computer with chrome, then enable openclaw. the extension pairs automatically on supported setups"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "pair on windows",
+        "cells": [
+          "add openclaw from the chrome web store after setup. for windows, the store directs you to pair manually"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "default access",
+        "cells": [
+          "new automatic pairings start with **all tabs**. the agent can act as you in any eligible tab in that chrome profile"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "share one tab",
+        "cells": [
+          "choose **selected tabs** and put only that tab in the **openclaw** group. move it out to revoke access"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "confirm access",
+        "cells": [
+          "list tabs with openclaw's `chrome` profile. in **selected tabs** mode, only tabs in the group should appear"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "keep logins separate",
+        "cells": [
+          "skip the extension and use the default `openclaw` browser profile. it has its own sign-ins"
+        ],
+        "src": [
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i pair the openclaw chrome extension?",
+      "md": "run setup on the computer with chrome. local pairing needs either openclaw or an openclaw browser node there. a node lets a gateway on another computer send commands to this browser.[^1][^7]\n\nchoose a separate chrome profile before you pair. openclaw can use accounts that are already signed in there. leave sync and password managers off.[^3]\n\nall commands are from the docs, read 28 december 2026.[^1][^4]\n\n1. open chrome in that profile. on windows, setup needs the helper `OpenClaw.BrowserBootstrap.exe` from the package or the windows companion app.[^1]\n2. run this command in a terminal. leave it running while you finish in chrome.[^commands.openclaw-browser-relay.setup]\n   ```sh\n   openclaw browser extension install\n   ```\n3. on **mac**, quit google chrome completely, reopen it and approve openclaw. if there's no prompt, use the store. on **linux or windows**, or if you use **chromium**, add openclaw from the chrome web store once setup succeeds.[^commands.openclaw-browser-relay.store][^2]\n4. enable openclaw in that profile and open the extension popup. on mac and linux, pairing should happen automatically. on windows, expect to pair manually. if you see **manual setup required**, use the manual steps below.[^1][^2]\n5. choose **selected tabs** in the extension's **settings**. move only the tab you want to share into the **openclaw** group.[^1]"
+    },
+    {
+      "h": "how can i tell if openclaw sees only the tab i shared?",
+      "md": "list the tabs openclaw can reach through the extension. a setup result of `ready` tells you only that the extension connected.[^commands.openclaw-browser-relay.check]\n\nkeep the gateway running. `chrome` in this command is openclaw's name for the extension connection. the profile you picked in google chrome determines whose tabs you share.[^4][^5]\n\nbefore signing in anywhere, open a train timetable and a weather forecast in the same chrome profile. with **selected tabs** on, put only the timetable in the **openclaw** group. the command below should list the timetable and leave out the forecast.[^1]\n\n```sh\nopenclaw browser --browser-profile chrome tabs\n```\n\nnow move the shared tab out of the group and run the command again. the tab should disappear from the list while staying open in chrome.[^1]\n\nif you see extra tabs, look at the access mode in the popup. existing pairings keep their old setting. in **all tabs** mode, **pause on this tab** hides one tab temporarily. restarting chrome clears every pause.[^1]"
+    },
+    {
+      "h": "can i limit openclaw to one website with selected tabs?",
+      "md": "no. the group limits which tabs openclaw can control. the agent can follow a link in a shared tab and reach another site where you're signed in.[^3][^4]\n\na web page can contain [instructions that trick openclaw](/guides/is-openclaw-safe) into taking an action. keep personal accounts in a different chrome profile even if you never add your inbox to the group.[^6][^3]"
+    },
+    {
+      "h": "how do i pair manually on windows or with a remote gateway?",
+      "md": "use **advanced manual pairing** in the extension settings if you see **manual setup required**. the command prints a pairing string that works like a password. keep it out of logs, chat and screenshots. stick with automatic pairing if it works.[^commands.openclaw-browser-relay.manual_pairing]\n\nfor a **local relay**, keep the gateway or browser node running on the computer with chrome. generate the string there.[^1]\n\n```sh\nopenclaw browser extension pair\n```\n\nif your laptop has chrome but no openclaw or browser node, pair directly with a **remote gateway**. run this command on the gateway computer. keep the gateway on a private network. replace the example address with the gateway's secure `wss://` address. the gateway must accept connections at `/browser/extension` without an extra prefix.[^1][^3]\n\n```sh\nopenclaw browser extension pair --gateway-url wss://gateway.example.com\n```\n\npaste the result under **advanced manual pairing** and choose **pair manually**. changing the address creates a new connection, so choose the tab access mode again.[^1][^4]"
+    },
+    {
+      "h": "why is the relay unavailable or the tab list empty?",
+      "md": "an empty list can mean the connection works and no tabs qualify. open an ordinary web page in the shared group. the extension skips incognito tabs, internal chrome pages and existing blank tabs.[^1]\n\nfor a connection error, use the first command to see whether chrome enabled the extension. the second diagnoses the `chrome` profile.[^1]\n\n```sh\nopenclaw browser extension status --json\nopenclaw browser doctor --browser-profile chrome\n```\n\n- if `storeDiscovered` shows `awaitingApproval`, enable openclaw in chrome.[^1]\n- for **waiting for local openclaw**, look for a missing helper. if you ran setup before opening chrome for the first time, launch chrome and repeat the install step.[^1]\n- for **relay unavailable**, look at the end of the pairing address. if it ends in `/browser/extension`, [see if the gateway is answering](/guides/restart-openclaw). for a direct local `/extension` connection on mac or linux, allow a minute for a retry before running browser doctor again.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need to open a port for the openclaw browser relay?",
+      "a": "no. the extension manages its own relay port. port 18791 belongs to openclaw's browser control service by default and only accepts local connections.[^commands.openclaw-browser-relay.control_port] keep browser control off the public internet.[^3]"
+    },
+    {
+      "q": "why does openclaw open a different browser when chrome is paired?",
+      "a": "openclaw uses its own isolated browser by default. ask the agent to use the `chrome` profile for that task. the extension works without a remote debugging prompt, so you can ask from [telegram](/guides/openclaw-telegram) while you're away.[^5]"
+    },
+    {
+      "q": "how do i disconnect the openclaw chrome extension?",
+      "a": "in the extension settings, choose **disconnect and disable automatic setup** to revoke the pairing. turning off **use automatic local setup** alone keeps a working pairing. if you suspect a leak, replacing the relay key disconnects every client that uses it.[^commands.openclaw-browser-relay.relay_token]"
+    },
+    {
+      "q": "where did the chat in the openclaw extension go?",
+      "a": "openclaw retired tab copilot. the current extension has no chat. if settings says an old copilot session is blocking automation, make sure its runs have finished. choose **disconnect and disable automatic setup**, then **use local openclaw**.[^commands.openclaw-browser-relay.retired_copilot]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw chrome extension setup, tab access and recovery",
+      "url": "https://docs.openclaw.ai/tools/chrome-extension.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw foundation extension in the chrome web store",
+      "url": "https://chromewebstore.google.com/detail/openclaw/kcdjddhmeafeomebliikmbpblkmkfoig",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw browser security and signed-in accounts",
+      "url": "https://docs.openclaw.ai/gateway/security/browser-control.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw browser commands and remote pairing",
+      "url": "https://docs.openclaw.ai/cli/browser.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw browser profiles and when to use each",
+      "url": "https://docs.openclaw.ai/tools/browser/profiles.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw on hidden instructions in web pages",
+      "url": "https://docs.openclaw.ai/gateway/security/prompt-injection.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw remote browser control through a node",
+      "url": "https://docs.openclaw.ai/tools/browser/remote.md",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

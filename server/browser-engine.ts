@@ -12,6 +12,7 @@ import { declaredPart } from "./app-parts.ts";
 import { browserProcessesRunning, browserProcessTree, releaseBrowserProfile, stopBrowserProcesses } from "./browser-processes.ts";
 import { BROWSER_VIEWPORT, viewportArgs, type PageSize } from "./browser-page-size.ts";
 import { browserRuntimeEnv, ownsBrowserViewport } from "./browser-runtime.ts";
+import { guardsPrograms, programPlace } from "./host-programs.ts";
 import { spawnBotWork } from "./oom-score.ts";
 import { SIGN_IN_PROMPT } from "./system-prompt.ts";
 import { gateChromeSettings } from "./browser/egress/gate.ts";
@@ -196,9 +197,10 @@ export async function inRunningBrowser(binaryPath: string, env: NodeJS.ProcessEn
   throw new Error("The browser did not answer. Try again when the bot has finished.");
 }
 
-/** Where agent-browser 0.36/0.37 keeps a running daemon's `<session>.pid` and `<session>.stream` (deleted on exit):
- * AGENT_BROWSER_SOCKET_DIR, else `$XDG_RUNTIME_DIR/agent-browser` or `~/.agent-browser`, plus `namespaces/<name>/run`. */
-export function browserDaemonFile(env: NodeJS.ProcessEnv, suffix: ".pid" | ".stream"): string {
+/** Where agent-browser 0.36/0.37 keeps a running daemon's `<session>.pid` and `<session>.stream` (deleted on exit) and
+ * `<session>.target`, the tab it drives (kept): AGENT_BROWSER_SOCKET_DIR, else `$XDG_RUNTIME_DIR/agent-browser` or
+ * `~/.agent-browser`, plus `namespaces/<name>/run`. */
+export function browserDaemonFile(env: NodeJS.ProcessEnv, suffix: ".pid" | ".stream" | ".target"): string {
   const session = env.AGENT_BROWSER_SESSION ?? "";
   if (env.AGENT_BROWSER_SOCKET_DIR) return join(env.AGENT_BROWSER_SOCKET_DIR, `${session}${suffix}`);
   const home = (process.platform === "win32" ? env.USERPROFILE : env.HOME) || homedir();
@@ -361,7 +363,8 @@ function onPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform, exists: (p: s
     const dir = part.trim().replace(/^"|"$/gu, "");
     if (!dir) continue;
     const candidate = resolve(dir, executableName(platform));
-    if (exists(candidate)) return candidate;
+    // security: on a Cloud home a copy in a folder bots write to is none of the server's
+    if (exists(candidate) && (!guardsPrograms() || programPlace(candidate))) return candidate;
   }
   return null;
 }

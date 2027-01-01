@@ -1,6 +1,7 @@
 // The one Tiptap schema for doc artifacts. The browser editor and the artifacts service both build from this list,
 // so a document written by a bot on the server always opens in the editor and the reverse.
 import { getSchema, mergeAttributes, Node, type AnyExtension, type JSONContent } from "@tiptap/core";
+import CodeBlock from "@tiptap/extension-code-block";
 import Highlight from "@tiptap/extension-highlight";
 import Image from "@tiptap/extension-image";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
@@ -74,6 +75,21 @@ export const Callout = Node.create<{ HTMLAttributes: Record<string, unknown> }>(
   },
 });
 
+/** A fence longer than any run of backticks in the code, so a fence inside the code never ends the block. */
+export function codeFence(code: string): string {
+  const longest = Math.max(0, ...(code.match(/`+/g) ?? []).map((run) => run.length));
+  return "`".repeat(Math.max(3, longest + 1));
+}
+
+const FencedCodeBlock = CodeBlock.extend({
+  renderMarkdown: (node, h) => {
+    const language = node.attrs?.language || "";
+    const code = node.content ? h.renderChildren(node.content) : "";
+    const fence = codeFence(code);
+    return `${fence}${language}\n${code}\n${fence}`;
+  },
+});
+
 /** The content extensions: everything that shapes the schema. The editor adds collaboration, carets and placeholder. */
 export function docExtensions(): AnyExtension[] {
   return [
@@ -87,7 +103,9 @@ export function docExtensions(): AnyExtension[] {
         isAllowedUri: (url) => isSafeLink(url) || isSafeLink(`https://${url}`),
       },
       heading: { levels: [1, 2, 3] },
+      codeBlock: false,
     }),
+    FencedCodeBlock,
     TaskList,
     TaskItem.configure({ nested: true }),
     Table.configure({ resizable: false }),

@@ -20,7 +20,7 @@ export function hearStateOf(status: DownloadState, ready: boolean, total: number
 
 export function localVoiceRoutes({ busy, prefetch, models = new ModelStore(), parakeet = new ModelStore({ dir: models.dir, files: PARAKEET_FILES }), engine = createVoiceProcess({ modelDir: models.dir, log: (line) => console.warn(line) }), installed = ortInstalled() }: {
   busy: () => boolean;
-  /** Fetch the models in the background while nothing is going on (the desktop app's own harness, a Cloud). */
+  /** Fetch the models in the background while the host is idle. */
   prefetch: boolean;
   models?: ModelStore;
   /** The multilingual hearing model, fetched only when someone picks it. */
@@ -29,7 +29,14 @@ export function localVoiceRoutes({ busy, prefetch, models = new ModelStore(), pa
   installed?: boolean;
 }): RouteHandler {
   const halves = () => ({ hear: models.ready("hear"), speak: models.ready("speak") });
-  if (installed && engine.usable() && prefetch && process.env.DUSK_VOICE_PREFETCH !== "0" && !process.env.VITEST) {
+  const unavailable = () => {
+    if (!installed) return `The built-in voice needs ONNX Runtime for ${process.platform}-${process.arch}, which is missing from this installation.`;
+    if (!engine.usable()) return "The built-in voice is unavailable until dusk bot updates because its ONNX Runtime process crashed.";
+    return null;
+  };
+  const problem = unavailable();
+  if (problem && process.platform === "linux") console.warn(problem);
+  if (!problem && prefetch && process.env.DUSK_VOICE_PREFETCH !== "0" && !process.env.VITEST) {
     startPrefetch({ models, busy, onBattery: () => onBattery(), warm: () => engine.warm(halves()) });
   }
   const hearModels = (): HearModelInfo[] => [
@@ -37,7 +44,7 @@ export function localVoiceRoutes({ busy, prefetch, models = new ModelStore(), pa
     { id: "parakeet-v3", bytes: PARAKEET_BYTES, languages: PARAKEET_LANGUAGES, state: hearStateOf(parakeet.status(), parakeet.ready("hear"), PARAKEET_BYTES) },
   ];
   return createLocalVoiceRoutes({
-    available: async () => installed && engine.usable(),
+    unavailable,
     status: () => models.status(),
     prepare: async () => {
       await engine.warm(halves());

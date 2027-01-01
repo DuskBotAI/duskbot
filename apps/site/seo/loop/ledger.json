@@ -3545,5 +3545,16 @@
   "kind": "new",
   "at": "2026-12-31",
   "live_at": "2026-12-31"
+ },
+ {
+  "id": "2027-01-01-improve-routines--github-issue-triage",
+  "path": "/routines/github-issue-triage",
+  "kind": "improve",
+  "at": "2027-01-01",
+  "live_at": null,
+  "before": "168f7da7050338995de801a5357b28f7d7c24dc7",
+  "file": "seo/pages/routine/github-issue-triage.json",
+  "after": "ad5b76fea1860776156855bb8148a274809b3e1f",
+  "note": "Reworked the prompt around actionable next steps, clarified duplicate detection and explained when GitHub Actions is a better fit."
  }
 ]

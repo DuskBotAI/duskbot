@@ -11,7 +11,7 @@ a routine is a job a bot does on a schedule, or when something happens. each one
 ## routines
 
 - [**sort a dropbox inbox without guessing where files belong** see both paths before a file moves.](https://dusk.bot/routines/dropbox-inbox-folder-sort)
-- [**how do i triage github issues with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
+- [**how do i automate github issue triage with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
 - [**see which github pull requests still need your review** the reviews that still have your name on them.](https://dusk.bot/routines/github-pr-review-reminder)
 - [**see what is holding up open gitlab merge requests** see which change needs another pair of eyes.](https://dusk.bot/routines/gitlab-merge-request-digest)
 - [**draft the weekly report from the work log in google docs** let dated notes carry the weekly report.](https://dusk.bot/routines/google-docs-weekly-report-draft)

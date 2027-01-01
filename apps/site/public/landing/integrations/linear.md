@@ -155,7 +155,7 @@ look at the description and comments. a label can hide the question that matters
 - [**claude connectors: connect the job you actually need** pick a task before you connect an app.](https://dusk.bot/guides/claude-connectors)
 - [**how do i use claude code plan mode?** leave without approving the plan.](https://dusk.bot/guides/claude-code-plan-mode)
 - [**how to use plan mode in codex** spot the risky step before codex edits.](https://dusk.bot/guides/codex-plan-mode)
-- [**how do i triage github issues with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
+- [**how do i automate github issue triage with ai?** two similar reports, one useful question.](https://dusk.bot/routines/github-issue-triage)
 - [**a sunday evening preview of next week's calendar** clashes and crunch days, flagged every sunday.](https://dusk.bot/routines/weekly-calendar-preview)
 - [**how do i use claude as a google calendar bot?** find 90 minutes without moving a meeting.](https://dusk.bot/integrations/google-calendar)
 

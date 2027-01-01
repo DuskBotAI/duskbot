@@ -54,7 +54,7 @@ draft a short update here: confirmed shipped work, open rollout questions and fa
 
 **name the release boundary.** keep unrelated teams out by choosing the project and release label.
 
-see also: [reddit](https://dusk.bot/integrations/reddit), [github issue triage](https://dusk.bot/routines/github-issue-triage)
+see also: [reddit](https://dusk.bot/integrations/reddit), [asana](https://dusk.bot/integrations/asana)
 
 ## choose one home for each fact
 

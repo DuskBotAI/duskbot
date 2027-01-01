@@ -130,7 +130,7 @@ on the remote server, ask your app to run figma’s `whoami` tool. compare the e
 
 on desktop, go straight to the `get_metadata` question below. [14]
 
-see also: [github](https://dusk.bot/mcp/github), [figma](https://dusk.bot/integrations/figma)
+see also: [playwright](https://dusk.bot/mcp/playwright), [figma](https://dusk.bot/integrations/figma)
 
 ## what it can read and change
 
@@ -257,7 +257,7 @@ yes. claude code, codex and grok build support `generate_figma_design` on the re
 ## read next
 
 - [**how do i set up claude code mcp servers?** one project, every project or the team.](https://dusk.bot/guides/claude-code-mcp-servers)
-- [**how to set up playwright mcp without saving logins** choose which logins the browser keeps.](https://dusk.bot/mcp/playwright)
+- [**how to connect github mcp to one repo** review the diff without a merge button.](https://dusk.bot/mcp/github)
 - [**how do i send a page from claude code to figma and back?** capture the page. build from the edited frame.](https://dusk.bot/guides/claude-code-to-figma)
 - [**how do i connect an ai agent to my apps?** find a free slot before you book it.](https://dusk.bot/guides/ai-agent-integration)
 - [**which ai design agent gives you a file you can edit?** keep the headline on its own layer.](https://dusk.bot/guides/ai-design-agent)

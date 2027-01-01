@@ -1,0 +1,123 @@
+{
+  "path": "/ai-plans/gemini-limits",
+  "type": "plan-limits",
+  "title": "Gemini usage limits and resets for Free, Plus, Pro and Ultra",
+  "nav": "gemini usage limits",
+  "h1": "what are gemini's usage limits and when do they reset?",
+  "description": "Gemini has no fixed daily prompt count for personal accounts. Compare plans, find your reset time and see when buying credits costs less than upgrading.",
+  "keyword": "gemini usage limits",
+  "keywords": [
+    "gemini usage limits",
+    "gemini pro limits",
+    "google ai pro limits",
+    "gemini weekly limit",
+    "gemini daily limit"
+  ],
+  "answer": "gemini measures the computing power you use. google says, {{quote gemini.facts.windows}} there's no fixed daily prompt count. on personal accounts, google ai plus gives you {{gemini.plus.usage_x}}x the free plan's allowance. pro gives you {{gemini.pro.usage_x}}x for {{gemini.pro.month}} a month.[^google-plans] ultra gives you {{gemini.ultra_5x.usage_x}}x or {{gemini.ultra_20x.usage_x}}x the pro allowance. paid subscribers can keep chatting with flash-lite after they hit the limit.[^gemini-limits]",
+  "tags": [
+    "gemini",
+    "google",
+    "usage limits"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/gemini",
+    "/ai-plans/antigravity",
+    "/ai-plans/claude-limits",
+    "/ai-plans/chatgpt-limits"
+  ],
+  "art": {
+    "label": "Gemini",
+    "props": [
+      "s-clock",
+      "p-chart"
+    ],
+    "bubble": "video costs the most"
+  },
+  "og_line": "find your reset time before buying credits.",
+  "sections": [
+    {
+      "h": "how much more gemini do i get if i upgrade?",
+      "show": {
+        "t": "value",
+        "plans": [
+          "gemini.plus",
+          "gemini.pro",
+          "gemini.ultra_5x",
+          "gemini.ultra_20x"
+        ]
+      },
+      "md": "**pro gives you {{ratio gemini.pro.usage_x gemini.plus.usage_x}}x the usage of plus for {{diff gemini.pro.month gemini.plus.month}} more a month.** if you can finish your work in flash-lite while you wait for a reset, keep plus.[^gemini-limits][^google-plans]\n\nthe table compares every paid plan with plus. google uses pro as the starting point for ultra. that's why ultra {{gemini.ultra_20x.usage_x}}x gives you {{ultra20}}x the free plan's allowance."
+    },
+    {
+      "h": "where can i see when my gemini limit resets?",
+      "md": "**gemini shows your reset time when you hit a limit.** it also warns you when you're getting close.[^gemini-limits]\n\n- **on the web**, open [gemini](https://gemini.google.com). choose **settings** at the bottom left, then **usage limits**.\n- **on your phone or tablet**, tap **menu** at the top left. tap **settings** at the bottom right, then **usage limits**.\n\nlook at the date as well as the time. once you reach the weekly limit, the shorter resets stop until your new week begins."
+    },
+    {
+      "h": "what can i still do when i hit my gemini limit?",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "gemini.facts.windows",
+            "the two clocks"
+          ],
+          [
+            "gemini.facts.factors",
+            "what counts"
+          ],
+          [
+            "gemini.facts.fallback",
+            "after the limit"
+          ],
+          [
+            "gemini.facts.credits",
+            "buying more"
+          ],
+          [
+            "gemini.facts.first_cut",
+            "who gets cut first"
+          ]
+        ]
+      },
+      "md": "**on a paid plan, you can switch to flash-lite in the same conversation.** on the free plan, wait for the reset or upgrade.[^gemini-limits]\n\nfor a report due friday, run deep research first. if you reach your weekly limit on thursday, a paid plan still lets you ask flash-lite to shorten the draft."
+    },
+    {
+      "h": "how many prompts a day do i get with gemini pro?",
+      "md": "**google no longer lists a daily prompt count for personal accounts.** even a short question can use more of your allowance in a long chat. gemini rereads the thread to understand what you mean.[^gemini-limits]\n\n| what you ask gemini to do | relative usage |\n| --- | --- |\n| answer a short question in a new chat | very low |\n| revise a draft over a long conversation | medium |\n| analyse a large file | medium |\n| run deep research | high |\n| generate a video | high, usually the most |\n\ngoogle doesn't say how many questions equal a video.[^gemini-limits]\n\nwhen you need an email subject line for the finished report, paste the summary into a new chat. gemini can skip all the earlier drafts."
+    },
+    {
+      "h": "should i buy ai credits or upgrade from pro to ultra?",
+      "md": "**for gemini alone, keep pro if you use less than {{diff gemini.ultra_5x.month gemini.pro.month}} in extra credits a month.** that's the monthly price difference between pro and [ultra {{gemini.ultra_5x.usage_x}}x](/ai-plans/gemini). above that amount, switching saves money only if the extra allowance covers enough of those requests.[^google-plans]\n\ngoogle deducts credits at standard api rates. the amount depends on the model and the work each request takes.[^gemini-limits]\n\nopen **ai credits activity** in google one. count only the credits you used in gemini last month. leave out any you spent in antigravity or flow.\n\nif you subscribed through apple billing, pixel pass or another third party, [google one won't let you buy extra credits](https://support.google.com/googleone/answer/16287445)."
+    },
+    {
+      "h": "does antigravity use my gemini app allowance?",
+      "md": "**on paid google ai pro, plan as if it does.** google's docs for [antigravity](/ai-plans/antigravity) put pro's gemini models {{quote gemini.facts.shared_quota}}. on free and plus, antigravity has a weekly coding limit of its own.[^antigravity-plans]\n\nantigravity can still spend your ai credits automatically when you run out of coding quota. to wait for a reset instead, open **settings**, then **usage** in antigravity. under **model credits**, turn off **enable ai credit overages**.[^antigravity-plans]"
+    },
+    {
+      "h": "what if a bot runs out of gemini usage?",
+      "md": "**wait for the reset or [switch the bot to another model](/docs/bots).** we make dusk bot, a desktop app for running ai bots. switching models there keeps your chats, files and memory intact.\n\na routine using your google sign-in draws on your google plan.[^dusk-start] check google's current terms before connecting it. for frequent runs, consider an api key. your ai provider bills you separately.[^dusk-billing]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "does starting a new chat reset my gemini limit?",
+      "a": "no. a new chat saves gemini the work of rereading an unrelated conversation. the weekly limit still applies.[^gemini-limits]"
+    },
+    {
+      "q": "does the gemini agent have its own allowance?",
+      "a": "the ongoing agent chat shares its allowance with tasks in gemini. it manages the conversation history automatically.[^gemini-limits]"
+    },
+    {
+      "q": "why did deep research disappear from my free plan?",
+      "a": "google can temporarily restrict deep research on the free plan when demand is high. it can change gemini limits without notice.[^gemini-limits]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

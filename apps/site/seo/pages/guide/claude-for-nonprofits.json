@@ -1,0 +1,240 @@
+{
+  "path": "/guides/claude-for-nonprofits",
+  "type": "guide",
+  "title": "Claude for nonprofits | Pricing, eligibility and setup",
+  "nav": "claude for nonprofits",
+  "h1": "claude for nonprofits: how much can our charity save?",
+  "description": "See what five Claude Team seats cost after the nonprofit discount, who qualifies, how Goodstack verifies your charity and what the Free plan includes.",
+  "keyword": "claude for nonprofits",
+  "keywords": [
+    "claude for nonprofits",
+    "claude nonprofit discount",
+    "claude nonprofit pricing",
+    "anthropic nonprofit"
+  ],
+  "tags": [
+    "claude",
+    "nonprofits",
+    "pricing",
+    "discounts",
+    "connectors"
+  ],
+  "related": [
+    "/ai-plans/claude-team-and-enterprise",
+    "/guides/claude-discount",
+    "/guides/claude-for-small-business",
+    "/guides/claude-free-plan",
+    "/guides/claude-for-teachers"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "p-megaphone",
+      "p-bag"
+    ],
+    "bubble": "does our charity qualify?"
+  },
+  "og_line": "what five staff would pay.",
+  "answer": "**verified nonprofits pay less for claude team.** for five seats, the monthly total is $40 on nonprofit standard, or $15 on nonprofit access, which is for charities based in low- or middle-income countries.[^commands.claude-nonprofits.team_pricing_tiers] compared with standard team seats billed monthly, five staff save $85 or $110 before tax.[^1][^commands.claude-nonprofits.five_staff_comparison] anthropic doesn’t state the nonprofit billing period.[^1] apply through goodstack for team or contact sales for enterprise.[^1]",
+  "table": {
+    "h": "which organisations qualify for claude for nonprofits?",
+    "intro": "as of 29 december 2026, a private k-12 school can qualify. a university can’t.[^commands.claude-nonprofits.school_eligibility][^2] look up the organisation that will hold the account.",
+    "cols": [
+      "organisation",
+      "eligible?",
+      "what matters"
+    ],
+    "rows": [
+      {
+        "label": "registered charity",
+        "cells": [
+          "yes",
+          "us 501(c)(3) registration or its equivalent abroad[^commands.claude-nonprofits.registered_charity_eligibility]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "k-12 school",
+        "cells": [
+          "yes",
+          "both public and private schools qualify[^commands.claude-nonprofits.school_eligibility]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "healthcare provider",
+        "cells": [
+          "some",
+          "eligible providers include rural health clinics, federally qualified health centers, rural emergency hospitals and independent critical access hospitals[^commands.claude-nonprofits.healthcare_eligibility]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "healthcare system or higher education institution",
+        "cells": [
+          "no",
+          "claude academy excludes both from the nonprofit programme"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "government agency or political campaign",
+        "cells": [
+          "no",
+          "neither qualifies for nonprofit pricing"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "unregistered community group",
+        "cells": [
+          "cannot verify through goodstack",
+          "goodstack requires registration even where a group can operate without it"
+        ],
+        "src": [
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how much is the claude nonprofit discount for five staff?",
+      "md": "**if you’d otherwise pay for five standard team seats monthly, nonprofit standard cuts that bill by $85 before tax.** nonprofit access saves $110 on the same comparison.[^1][^commands.claude-nonprofits.five_staff_comparison]\n\nanthropic announced up to 75% off team and enterprise in december 2025.[^commands.claude-nonprofits.launch_discount] its current offer lists two discounted team rates, nonprofit standard and nonprofit access.[^commands.claude-nonprofits.team_pricing_tiers] it gives neither a percentage nor a nonprofit enterprise price.[^commands.claude-nonprofits.discounted_plans]\n\nhere’s the monthly cost for five people before tax. the first two lines use regular team standard seats.[^7] the nonprofit rates already include the discount.[^commands.claude-nonprofits.team_pricing_tiers] the percentages below are calculated against regular monthly billing.[^1][^plans.claude.team.month]\n\n```text\nregular team, billed monthly\n5 × {{plans.claude.team.month}} = $125\n\nregular team, billed annually\n5 × {{plans.claude.team.year_month}} = $100\n\nnonprofit standard\n5 × $8 = $40\n\nnonprofit access\n5 × $3 = $15\n\nstandard saving against monthly billing\n$125 − $40 = $85\n$85 ÷ $125 = 68% off\n\naccess saving against monthly billing\n$125 − $15 = $110\n$110 ÷ $125 = 88% off\n```\n\nagainst regular monthly billing, the access rate works out to 88% off, more than the launch figure.[^1][^plans.claude.team.month]\n\nif you already pay annually, your monthly saving is $60 on standard or $85 on access.[^1][^plans.claude.team.year_month] anthropic quotes nonprofit rates per month without saying how long you have to commit. confirm the billing period before approving the purchase.[^1]\n\ncount the people who need to sign in. each seat belongs to one person. staff and volunteers can’t take turns using it.[^commands.claude-nonprofits.seat_sharing]"
+    },
+    {
+      "h": "how do we apply for the nonprofit discount?",
+      "md": "**start with the email address your charity will use for claude.** using the same address for verification and setup matters, especially if you already pay for team.[^2]\n\nclaude users must be at least 18 and in a supported location.[^4] goodstack says it doesn’t accept applications from crimea, cuba, iran, north korea, sudan or syria.[^5]\n\n1. open anthropic’s claude for nonprofits offer. under **team**, select **verify via goodstack**.[^commands.claude-nonprofits.team_application_start]\n2. find your charity in goodstack’s register. if it’s missing, have an official registration certificate, tax exemption letter or registry extract ready.[^3]\n3. complete verification. goodstack checks your connection to the charity, its standing with the regulator and whether it operates for public benefit without making a profit for its owners.[^6] anthropic estimates 2 to 3 minutes for team verification.[^commands.claude-nonprofits.team_verification_time]\n4. if you’re starting a new team subscription, follow the setup email after approval to register at the discounted rate.[^commands.claude-nonprofits.approval_email] if you don’t have a claude account under the verification email, create one within 30 days of approval or you’ll need to reapply.[^2]\n5. if you already pay for team, approval alone won’t lower your bill. an owner must sign in with the email used for verification and open `claude.ai/upgrade/nonprofit` to apply nonprofit pricing.[^2] existing enterprise customers should contact support.[^2]\n\nneed more than 150 seats? contact anthropic’s sales team. for [enterprise](/ai-plans/claude-team-and-enterprise), the nonprofit sales team handles verification directly.[^commands.claude-nonprofits.enterprise_verification]"
+    },
+    {
+      "h": "what can i use for free if i run the charity alone?",
+      "md": "start with the individual free plan and the free ai fluency for nonprofits course.[^7][^commands.claude-nonprofits.free_nonprofit_training] nonprofit team requires at least two seats.[^commands.claude-nonprofits.team_seat_range]\n\non the [claude free plan](/guides/claude-free-plan), you can search the web, create files and work in claude’s own docs, sheets and slides.[^commands.claude-nonprofits.free_plan_tools] web, desktop and mobile share usage limits every five hours and every week.[^commands.claude-nonprofits.solo_free_plan]\n\nstart with a public grant notice and your published annual report. the course covers grant writing, donor engagement and programme evaluation.[^commands.claude-nonprofits.free_nonprofit_training] claude academy also has a tutorial on finding funders and preparing a grant report.[^8]\n\non free, anthropic lists model training as opt-out.[^7] its consumer privacy policy says personal data can travel to servers in the us or other countries outside the uk and european economic area.[^9] keep private donor records out of that first exercise."
+    },
+    {
+      "h": "can we put our donor list into claude?",
+      "md": "**read your charity’s ai policy before uploading a list or connecting a donor database.**[^commands.claude-nonprofits.donor_thank_you_list] if it doesn’t cover donor records, get a decision from whoever is responsible for them first.\n\nanthropic doesn’t train its models on nonprofit plan data by default.[^commands.claude-nonprofits.nonprofit_training_default] it stores commercial customer data in the us and can process it in other countries. connected services handle data separately under their own terms.[^10][^11]\n\nclaude can use a connected app without you naming it.[^11] in cowork’s auto mode, some actions can run without asking you first.[^12]\n\nanthropic is rolling out auto as the default for new tasks on team.[^15] on enterprise, new tasks start in manual except in cowork’s chrome side panel, where they start in auto. your admin can turn auto off on either plan.[^15]\n\nif you set one tool to **Always ask**, claude may still reach the same data through another tool or connector without asking.[^12] set every other tool that can reach the same data to **Always ask** as well, if they have this option.[^12]\n\nfor a read-only trial, have an owner open **Organization settings** → **Connectors**, select the service and open **Tools**.[^11] if the list is empty, the owner needs to connect the service to their own account first.[^11] set any tools that send messages, change records or delete data to **Blocked**.[^11]\n\nif your charity needs to choose how long claude keeps data, enterprise adds custom retention controls.[^commands.claude-nonprofits.enterprise_retention]"
+    },
+    {
+      "h": "what do the nonprofit plugin and connectors do?",
+      "md": "**the nonprofit plugin gives claude 14 skills for fundraising, marketing, staffing and learning how your charity works.** it installs automatically on verified nonprofit team and enterprise plans at no extra charge.[^commands.claude-nonprofits.plugin_skills][^commands.claude-nonprofits.plugin_installation]\n\nstart by mapping where you keep information. the other skills can use that map.[^commands.claude-nonprofits.plugin_first_step]\n\n```\nhelp me map where we keep grant applications, approved budgets, programme reports and our writing guide. ask me where each lives and who owns it. leave donor records out of the map.\n```\n\nchoose a [claude connector](/guides/claude-connectors) for the job you have in front of you.\n\n- **candid** helps you find foundations and grants using funder and nonprofit data.[^commands.claude-nonprofits.candid_connector]\n- **blackbaud** connects fundraising and campaign records. with raiser’s edge nxt, you can look up gift history.[^commands.claude-nonprofits.blackbaud_connector][^2]\n- **benevity** helps you find verified nonprofits for donations or volunteering.[^commands.claude-nonprofits.benevity_connector]"
+    },
+    {
+      "h": "how do we draft a grant, thank donors and prepare a board pack?",
+      "md": "**start each job with the smallest set of records you can use.** a grant draft needs the current funding rules. a thank-you template doesn’t need anyone’s address.\n\n**grant application.** claude can draft a proposal from your charity’s own material.[^commands.claude-nonprofits.grant_draft] give it this year’s call and a copy of last year’s proposal with personal details removed.\n\n```\nlist this year’s requirements and word limits. match each one to a section of last year’s application. draft the new answers using only evidence in the files. flag old dates, budgets and outcomes that need replacing. list missing evidence separately.\n```\n\ncompare the draft with the funder’s original questions before submitting it.\n\n**donor thank-you list.** if your policy permits it, prepare a spreadsheet with temporary row codes, campaign, gift type and acknowledgement status. keep names, contact details and the key to those codes in your donor system.\n\n```\nlist the row codes still awaiting thanks, grouped by campaign and gift type. flag unclear or duplicate entries for review. draft a short thank-you for each group. don’t send anything or change any records.\n```\n\nmatch the codes back to names locally. honour contact preferences and review each letter before sending.\n\n**board pack.** claude for microsoft 365 can turn a programme budget into a presentation using excel and powerpoint.[^commands.claude-nonprofits.board_pack] the free plan doesn’t include it.[^7] give it the approved budget and actual spending for the same period.\n\n```\ndraft a board pack showing budget against actual spending. lead with decisions the board needs to make. cite the worksheet and cell range behind each figure. flag unexplained differences and leave out donor names.\n```\n\nhave the treasurer reconcile the totals against the spreadsheet before circulating the pack."
+    }
+  ],
+  "faq": [
+    {
+      "q": "what if the person who verified our charity isn’t a team owner?",
+      "a": "the staff member who verified the charity needs owner access before they can apply nonprofit pricing. they must sign in with the email used for verification.[^2]"
+    },
+    {
+      "q": "how long does the claude nonprofit discount last?",
+      "a": "claude academy says the discount continues while your organisation keeps its nonprofit status.[^2]"
+    },
+    {
+      "q": "does the nonprofit discount cover claude pro or max?",
+      "a": "no. anthropic offers its nonprofit rates on team and enterprise. it has no standing discount for individual pro, max or ultra subscriptions.[^commands.claude-nonprofits.discounted_plans][^14]"
+    },
+    {
+      "q": "will our team bill drop when a volunteer leaves?",
+      "a": "removing the volunteer frees the seat for someone else. an owner must also reduce the number of seats you pay for. the reduction takes effect at renewal, with no prorated refund for the remaining term.[^13]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic’s nonprofit rates, eligibility and goodstack application",
+      "url": "https://claude.com/solutions/nonprofits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude academy on exclusions, approval deadlines and existing subscriptions",
+      "url": "https://academy.claude.com/tutorials/getting-started-with-claude-for-nonprofits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "goodstack on registration documents and missing registry entries",
+      "url": "https://help.goodstack.org/what-documents-does-percent-require-to-verify-my-organizations-nonprofit-status",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude help on minimum age and supported locations",
+      "url": "https://support.claude.com/en/articles/8114491-get-started-with-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "goodstack on locations it cannot accept applications from",
+      "url": "https://help.goodstack.org/which-type-of-nonprofits-can-sign-up-to-percent",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "goodstack’s nonprofit and applicant verification process",
+      "url": "https://help.goodstack.org/what-is-percents-verification-process",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s plan comparison and model training defaults",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude academy courses and practical tutorials for charities",
+      "url": "https://academy.claude.com/collections/nonprofits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s consumer privacy policy on international data transfers",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic privacy center on commercial data storage and processing",
+      "url": "https://privacy.claude.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude help on connector access, permissions and third-party data handling",
+      "url": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude help on automatic approvals and connector tools in cowork",
+      "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude help on removing members and reducing team seat purchases",
+      "url": "https://support.claude.com/en/articles/12004354-purchase-and-manage-seats-on-team-plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude help on discounts for individual subscriptions",
+      "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude help on cowork’s default approval modes for team and enterprise",
+      "url": "https://support.claude.com/en/articles/13455879-use-claude-cowork-on-team-and-enterprise-plans",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (4 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

@@ -216,8 +216,9 @@ export interface CloudsService {
   reopen?(cloudId: string, until: number, destroyAt: number): boolean;
   /** a checkout that never completed */
   abandon(cloudId: string): void;
-  /** an ended cloud whose data is still kept, so a new plan of this placement (and backend) brings it back */
-  revivable(cloudId: string, plan: DesktopPlan): boolean;
+  /** an ended cloud whose data is still kept, so a new plan of this placement (and backend) brings it back. `paused`: its trial was
+   *  paused, so it counts like an ended one */
+  revivable(cloudId: string, plan: DesktopPlan, options?: { paused?: boolean }): boolean;
   /** a new subscription brings an ended cloud back with its data; false when it no longer can (deleted meanwhile) */
   revive(cloudId: string, subscriptionId: string, plan: DesktopPlan): boolean;
   scrubAccount(accountId: string, anonId: string): void;
@@ -236,7 +237,8 @@ export interface CloudsService {
   /** the operator's "retry setup now" for a managed cloud whose first setup is in its error state; refused ("busy") while
    *  a step of that cloud runs, and otherwise as the backend decides */
   retrySetup?(cloudId: string, reason: string): import("./managed.ts").RetrySetupAnswer;
-  /** operator action against abuse (pool and dedicated alike) */
+  /** operator action against abuse (pool, dedicated and managed alike): its owner cannot undo it. A managed cloud's `resume`
+   *  leaves it asleep and is refused ("still_stopping") until its machine was seen stopped */
   suspend(cloudId: string, reason: string): Promise<void>;
   resume(cloudId: string): Promise<void>;
   hide(accountId: string, cloudId: string): StoredCloud;

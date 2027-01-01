@@ -79,6 +79,9 @@ const UPKEEP_CONCURRENCY = 4;
 const UPKEEP_STEP_WAIT_MS = 20_000;
 const WAKE_LOOK = { fast: 1_000, fastForMs: 90_000, calm: 3_000, patienceMs: 10 * 60_000 };
 const PAIR_RETRY_MS = [15_000, 30_000, 60_000, 120_000], PAIR_SLOW_RETRY_MS = [3_000, 15_000, 30_000, 60_000, 120_000];
+/** a retryable failure (a provider 5xx, a timeout, a busy machine) is logged only once this many tries in a row failed */
+const QUIET_RETRYABLE_FAILURES = 3;
+const retryableError = (error: unknown) => error instanceof RetryableCloudError || !!error && typeof error === "object" && "retryable" in error && error.retryable === true;
 const failureOf = (error: unknown) => error instanceof Error ? `${error.name}: ${error.message}`.replace(/\s+/g, " ").slice(0, 300) : String(error).slice(0, 300);
 const KIND_DISK_RANK: Record<DesktopPlan["kind"], number> = { shared_s: 1, shared_m: 2, dedicated: 3 };
 const sameSpec = (a: MachineSpec, b: MachineSpec) => a.vcpu === b.vcpu && a.ramGb === b.ramGb && a.diskGb === b.diskGb;
@@ -126,6 +129,8 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
   function exclusive<T>(fn: () => Promise<T>): Promise<T> { const result = pending.then(fn); pending = result.then(() => {}, () => {}); return result; }
   function save(c: StoredCloud) {
     c.updatedAt = now();
+    // a step that was already running when the operator blocked the cloud must not store it as running or wanted on
+    if (c.backend && c.suspended !== null && !["checkout", "destroying", "destroyed"].includes(c.status)) { c.status = "suspended"; c.wantPower = "off"; }
     const events: CloudEventKind[] = [];
     if (c.status === "running" && !c.mailed?.ready) { (c.mailed ??= {}).ready = now(); events.push("ready"); }
     if (c.status === "destroyed" && c.provisionedAt !== undefined && c.backend !== "managed" && !c.mailed?.deleted) { (c.mailed ??= {}).deleted = now(); events.push("deleted"); }
@@ -220,7 +225,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     if (wasHurried) return;
     const step = () => {
       const c = get(cloudId), until = hurried.get(cloudId) ?? 0;
-      if (closed || !c || Date.now() > until) { hurried.delete(cloudId); return; }
+      if (closed || !c || c.suspended !== null || managed?.providerLocked?.(c) || Date.now() > until) { hurried.delete(cloudId); return; }
       if (c.status === "running" && c.wantPower === "on" && !managed?.resizing(c)) { hurried.delete(cloudId); kick(); return; }
       c.nextAttemptAt = Math.min(c.nextAttemptAt, now());
       const own = Boolean(c.backend) && !detached.has(c.id);
@@ -229,12 +234,27 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     };
     step();
   }
+  /** the cause each failing cloud's streak was logged with: one line when a streak starts or changes cause, one when it ends */
+  const failing = new Map<string, string>();
+  function noteFailure(c: StoredCloud, error: unknown) {
+    if (error instanceof PoolFullError) return;
+    const cause = failureOf(error), attempt = c.attempts + 1;
+    // a provider blip that the next try gets past is no incident (InstaBox, 2026-11 to 12: about 18 a day across the fleet, a 5xx
+    // or a timeout on one call, each gone on the next try)
+    if (retryableError(error) && attempt < QUIET_RETRYABLE_FAILURES || failing.get(c.id) === cause) return;
+    failing.set(c.id, cause);
+    console.warn(`clouds: cloud ${c.id} step failed (attempt ${attempt}): ${cause}`);
+  }
+  function streakEnded(c: StoredCloud) {
+    if (!failing.delete(c.id)) return;
+    console.warn(`clouds: cloud ${c.id} works again after ${c.attempts} failed attempts`);
+  }
   function retry(c: StoredCloud, error: unknown) {
     // the backend's own timing first (a provider limit backs off and never counts against the cloud, even in setup)
     const backendAt = c.backend ? managed?.retryAt(c, error) ?? null : null;
     if (backendAt !== null) { c.nextAttemptAt = backendAt; save(c); return; }
     const cause = failureOf(error);
-    if (!(error instanceof PoolFullError)) console.warn(`clouds: cloud ${c.id} step failed (attempt ${c.attempts + 1}): ${cause}`);
+    noteFailure(c, error);
     if (c.backend && c.status !== "provisioning") {
       c.attempts++; c.nextAttemptAt = now() + Math.min(15_000 * 2 ** Math.min(c.attempts - 1, 6), 900_000);
       if (c.attempts === 8) console.warn(`clouds: ALERT cloud ${c.id}: its lifecycle step failed 8 times in a row (${cause}); it is tried again every 15 min`);
@@ -246,8 +266,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
       else c.nextAttemptAt = now() + 30_000;
     } else {
       c.attempts++;
-      const retryable = error instanceof RetryableCloudError || (error && typeof error === "object" && "retryable" in error && error.retryable === true);
-      if (!retryable || c.attempts >= (config.maxAttempts ?? 8)) { c.status = "error"; c.error = "Setup failed. We are on it."; }
+      if (!retryableError(error) || c.attempts >= (config.maxAttempts ?? 8)) { c.status = "error"; c.error = "Setup failed. We are on it."; }
       else c.nextAttemptAt = now() + Math.min(30_000 * 2 ** (c.attempts - 1), 900_000);
     }
     if (c.suspended !== null && (c.destroyAt === null || c.destroyAt > now())) {
@@ -282,7 +301,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     try { await home.entitle(c.origin, sealer.unseal(c.bootstrapSecret), token, options.linkGrant?.(c) ?? null); c.entitledAt = now(); save(c); }
     catch (error) { console.warn(`clouds: the entitlement push to ${c.id} failed (${homeFailure(error)}); it is tried again`); }
   }
-  function succeeded(c: StoredCloud) { c.attempts = 0; c.nextAttemptAt = 0; c.poolFullSince = undefined; c.error = null; save(c); }
+  function succeeded(c: StoredCloud) { streakEnded(c); c.attempts = 0; c.nextAttemptAt = 0; c.poolFullSince = undefined; c.error = null; save(c); }
   /** a cloud past the time its plan (or an operator's reopen) paid it to: ended from then */
   function lapse(c: StoredCloud) {
     if (c.ended || c.endsAt === undefined || c.endsAt > now()) return;
@@ -295,6 +314,9 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
       if (c.reopenedUntil !== undefined) lapse(c);
       await managed.reconcile(c);
       if (c.status === "running" || c.status === "sleeping") succeeded(c);
+      // a step that ran through ends a failing streak whatever the status (an ended plan's home stays stopped); a setup's
+      // tries still count up to its limit
+      else if (c.attempts && c.status !== "provisioning") { streakEnded(c); c.attempts = 0; save(c); }
       return;
     }
     const provider = providers[c.placement];
@@ -310,6 +332,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     }
     if (c.status === "destroyed") return;
     lapse(c);
+    if (c.status === "checkout") return;
     if (c.ended && c.status === "provisioning") {
       if (!c.serverId) c.serverId = (await provider.find(c.id))?.id ?? null;
       if (c.serverId) await provider.power(c.serverId, "off");
@@ -329,7 +352,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
       }
       return;
     }
-    if (c.status === "checkout" || c.status === "error" || c.status === "suspended") return;
+    if (c.status === "error" || c.status === "suspended") return;
     if (c.status === "provisioning") {
       if (c.setupStep === "reserving") {
         let server = await provider.find(c.id);
@@ -418,7 +441,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
       const keys = linkKeys();
       c.workspaceId = workspaces.register({ accountId: c.accountId, name: c.name, publicKey: keys.publicKey });
       c.linkPublicKey = keys.publicKey; c.sealedLinkPrivateKey = sealer.seal(keys.privateKey); c.bootstrapSecret = sealer.seal(random(32).toString("base64url"));
-      c.spec = { ...c.desiredSpec }; c.status = "provisioning"; c.setupStep = "reserving"; c.provisionedAt = now(); save(c); kick();
+      c.spec = { ...c.desiredSpec }; c.status = "provisioning"; c.setupStep = "reserving"; c.error = null; c.provisionedAt = now(); save(c); kick();
     },
     changePlan(id, plan, options) {
       const c = requireCloud(id); if (c.status === "destroyed" || c.status === "destroying" || c.ended) throw new CloudError(409, "unavailable");
@@ -450,9 +473,9 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     },
     abandon(id) { const c = requireCloud(id); if (c.status === "checkout") { c.status = "destroyed"; save(c); } },
     movable(id, plan) { const c = get(id); return !!c && movable(c, plan); },
-    revivable(id, plan) {
+    revivable(id, plan, options) {
       const c = get(id);
-      if (!c || !c.ended && c.reopenedUntil === undefined || c.status === "destroyed" || c.status === "destroying" || c.suspended !== null || c.placement !== plan.placement) return false;
+      if (!c || !c.ended && c.reopenedUntil === undefined && !options?.paused || c.status === "destroyed" || c.status === "destroying" || c.suspended !== null || c.placement !== plan.placement) return false;
       if (c.backend) return !!managed && managed.kinds.includes(plan.kind) && managed.revivable(c);
       return !managed?.kinds.includes(plan.kind) && (c.destroyAt === null || c.destroyAt > now());
     },
@@ -499,6 +522,15 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
       save(c); return c;
     },
     async suspend(id, reason) {
+      const hosted = requireCloud(id);
+      if (hosted.backend) {
+        if (["checkout", "destroyed", "destroying"].includes(hosted.status)) throw new CloudError(409, "unavailable");
+        if (hosted.suspended !== null) return;
+        hosted.suspended = reason; hosted.suspensionApplied = false; hosted.error = null; hosted.attempts = 0; hosted.nextAttemptAt = 0;
+        delete hosted.wakeRequestedAt; delete hosted.pauseRequestedAt;
+        save(hosted); managed?.blocked?.(hosted, reason);
+        return;
+      }
       await exclusive(async () => {
         const c = requireCloud(id); if (c.status === "destroyed" || c.status === "destroying") throw new CloudError(409, "unavailable");
         c.suspended = reason; c.status = "suspended"; c.wantPower = "off"; c.suspensionApplied = false; c.nextAttemptAt = 0; save(c);
@@ -508,6 +540,15 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
       });
     },
     async resume(id) {
+      const hosted = requireCloud(id);
+      if (hosted.backend) {
+        if (hosted.suspended === null || hosted.suspended === "Account deleted" || ["destroyed", "destroying"].includes(hosted.status)) throw new CloudError(409, "unavailable");
+        if (!hosted.suspensionApplied) throw new CloudError(409, "still_stopping");
+        hosted.suspended = null; hosted.suspensionApplied = undefined; hosted.wantPower = "off"; hosted.attempts = 0; hosted.nextAttemptAt = 0;
+        hosted.status = hosted.ended ? "stopped" : "sleeping";
+        managed?.unblocked?.(hosted); save(hosted);
+        return;
+      }
       await exclusive(async () => {
         const c = requireCloud(id); if (c.status !== "suspended" || c.ended || c.destroyAt !== null && c.destroyAt <= now()) return;
         if (c.serverId) { if (c.placement === "pool") await providers.pool.resume(c.serverId); else await providers.dedicated.power(c.serverId, "on"); }
@@ -526,6 +567,7 @@ export function createCloudsService(options: CloudsServiceOptions): CloudsServic
     hide(accountId, id) { const c = requireOwned(accountId, id); if (!["stopped", "destroyed", "error", "checkout"].includes(c.status)) throw new CloudError(409, "not_removable"); c.hidden = true; save(c); return c; },
     async power(accountId, id, action) { const c = requireOwned(accountId, id);
       if (c.backend) {
+        if (action === "on" && managed?.providerLocked?.(c)) throw new CloudError(409, "cloud_paused");
         // each wake is a provider start: an owner, a page or the slack edge gets 60 power changes an hour per cloud
         const recent = (powerChanges.get(c.id) ?? []).filter(t => t > now() - 3_600_000);
         if (recent.length >= 60) throw new CloudError(429, "rate_limited");

@@ -1,0 +1,224 @@
+{
+  "path": "/guides/claude-code-ultrareview",
+  "type": "guide",
+  "title": "Claude Code ultrareview commands, cost and free runs",
+  "nav": "claude code ultrareview",
+  "h1": "when should i use ultrareview in claude code?",
+  "description": "Run Claude Code ultrareview on a branch or pull request. See what gets uploaded, when a free run counts and how to get findings in CI.",
+  "keyword": "claude code ultrareview",
+  "keywords": [
+    "claude code /ultrareview",
+    "ultrareview cost",
+    "claude code review ultra"
+  ],
+  "tags": [
+    "claude code",
+    "code review",
+    "github"
+  ],
+  "related": [
+    "/guides/claude-code-simplify",
+    "/guides/claude-code-tasks",
+    "/guides/update-claude-code",
+    "/ai-plans/claude-code"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-cloud",
+      "p-magnifier"
+    ],
+    "bubble": "before you merge"
+  },
+  "og_line": "save the cloud review for the bigger change.",
+  "answer": "claude code ultrareview uses several cloud agents to find and reproduce bugs, typically for {{commands.claude-code-ultrareview-guide.cost}} after any free runs.[^1][^commands.claude-code-ultrareview-guide.cost] at the claude code prompt, type `/code-review ultra` for your branch or add a github pull request number.[^1] `/ultrareview` still works as an alias.[^commands.claude-code-ultrareview-guide.command]",
+  "table": {
+    "h": "when is a local code review enough?",
+    "intro": "start locally while you’re editing a function or fixing a known bug. a local review uses your normal plan allowance or api billing. it leaves your free ultrareviews intact.[^2][^1]\n\nsave a cloud run for a change that crosses several parts of the app. a password reset that also signs out existing sessions is a good example.\n\ntype the slash commands below inside claude code. a cloud branch review uploads your repository. the managed github service charges your organization and posts comments on pull requests.[^1][^8]",
+    "cols": [
+      "what you need",
+      "which review to use",
+      "what happens"
+    ],
+    "rows": [
+      {
+        "label": "quick feedback as you work",
+        "cells": [
+          "local `/code-review`",
+          "claude looks for bugs in your changes on any plan. allow seconds to a few minutes"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "one directory",
+        "cells": [
+          "local `/code-review src/auth`",
+          "claude takes the path as the review target"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "a teammate’s pull request",
+        "cells": [
+          "local `/code-review high 1234`",
+          "you get a review at high effort in your conversation"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "a deeper pass before merging",
+        "cells": [
+          "ultrareview `/code-review ultra`",
+          "agents work in parallel in the cloud and independently verify each reported bug"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "a branch that will merge into `develop`",
+        "cells": [
+          "`/code-review ultra develop`",
+          "claude compares your current branch with `develop` instead of the default branch"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "a cloud review without local edits",
+        "cells": [
+          "`/code-review ultra 1234`",
+          "the cloud sandbox clones the pull request from `github.com`"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "inline comments after every push",
+        "cells": [
+          "managed github code review",
+          "a team or enterprise owner or claude ship admin enables reviews for the repository"
+        ],
+        "src": [
+          6,
+          7
+        ]
+      },
+      {
+        "label": "managed reviews only on request",
+        "cells": [
+          "github code review on `Manual`",
+          "someone with write access comments `@claude review` on the pull request to start one"
+        ],
+        "src": [
+          6,
+          7
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how much does ultrareview cost, and do free runs reset?",
+      "md": "**pro, max and ultra get 3 free runs per account. they never reset.**[^commands.claude-code-ultrareview-guide.free_runs] team and enterprise get none. the organization pays from the first review.[^1]\n\nas of 29 december 2026, anthropic lists a typical paid review at {{commands.claude-code-ultrareview-guide.cost}}, depending on the size of the change.[^commands.claude-code-ultrareview-guide.cost] ultrareview remains a research preview.[^1]\n\npaid reviews use credits outside your [claude code plan allowance](/ai-plans/claude-code). claude blocks paid reviews when usage credits are off. if you can manage billing for your account, claude links you to the billing settings to turn them on.[^1]\n\nat the claude code prompt, use this command to configure usage credits. if you’re on team or enterprise without billing access, it sends a request to your admin instead.[^3]\n\n```text\n/usage-credits\n```\n\nthe run counts when the cloud session starts. stopping it early or having it fail still costs a free run. on a paid run, you pay for the work up to that point.[^1]"
+    },
+    {
+      "h": "how do i run ultrareview on my branch, and what gets uploaded?",
+      "md": "**a branch review uploads more than the lines you changed.** a full clone can send the history of every branch and uncommitted edits to tracked files. untracked files stay behind.[^1][^5]\n\n- **macos, linux and wsl.** claude leaves out uncommitted edits to files named like credentials, including `.env` and `*.tfvars`. the cloud session can still get the committed versions.[^5]\n- **native windows.** claude uploads uncommitted edits to tracked files regardless of their names. set sensitive edits aside before launching, or review a github pull request instead.[^5][^1]\n\ninside your git repository, type this at the claude code prompt. the cloud run uses a free review or usage credits.[^1]\n\n```text\n/code-review ultra\n```\n\nthe launch dialog shows the file and line counts, plus your remaining free runs or estimated cost. confirm if the scope looks right. claude compares your branch with the default branch, including staged and uncommitted changes.[^1]\n\nclaude code introduced `/ultrareview` in v2.1.111. in v2.1.223, `/review` became an alias for the local `/code-review` command. anthropic now recommends `/code-review ultra` for the cloud review.[^4][^commands.claude-code-ultrareview-guide.command]"
+    },
+    {
+      "h": "how do i review a github pull request without posting anything?",
+      "md": "**pass the pull request number and leave posting off.** claude gets the code from `github.com` and uploads nothing from your computer.[^commands.claude-code-ultrareview-guide.pr_source]\n\nat the claude code prompt, connect a github account that can read the repository.[^1]\n\n```text\n/web-setup\n```\n\nreplace `1234` with the pull request number. confirm the cost or free run in the launch dialog.[^1]\n\n```text\n/code-review ultra 1234\n```\n\nif you want to share the findings, claude will publish one comment under your github account. in v2.1.227 or later, choose `Run and post the findings to the PR as me` in the launch dialog. the comment carries no approval.[^1]\n\nkeep that session open until the findings arrive. closing it cancels the post, even if you resume the conversation later.[^1]\n\non github enterprise server, use a branch review instead. ultrareview’s pull request mode requires `github.com`.[^1]"
+    },
+    {
+      "h": "how long does ultrareview take, and how do i stop it?",
+      "md": "**allow {{commands.claude-code-ultrareview-guide.duration}} for a typical review.**[^commands.claude-code-ultrareview-guide.duration] keep coding in the same session. claude sends a notification with file locations and an explanation of each bug when it finishes.[^1]\n\nat the claude code prompt, open the [background task list](/guides/claude-code-tasks) and select the review to see its details.[^1]\n\n```text\n/tasks\n```\n\nstopping the review archives its cloud session. you get no partial findings and you lose the free run if you used one.[^commands.claude-code-ultrareview-guide.stop][^1] to stop anyway, select the running review in the task list and stop it there.[^1]\n\nif claude says it can’t find the session after you switched accounts, sign back into the original account. while the review is still running, resume the conversation from your shell.[^1]\n\n```sh\nclaude --resume\n```"
+    },
+    {
+      "h": "why did claude code run a local review or refuse to start?",
+      "md": "**start with your account and version.** at the claude code prompt, open `Settings` > `Status` with this command.[^3]\n\n```text\n/status\n```\n\n- **api key.** ultrareview needs a claude.ai sign-in. unset `ANTHROPIC_API_KEY` or the credential taking precedence, restart claude code and run `/login` inside it.[^1]\n- **team or enterprise.** [update claude code](/guides/update-claude-code) to v2.1.321 or later. earlier versions run locally. your organization also needs cloud sessions and usage credits enabled.[^commands.claude-code-ultrareview-guide.team_version][^1]\n- **amazon bedrock, google cloud’s agent platform or microsoft foundry.** the command runs locally on these providers.[^1]\n- **organization settings.** zero data retention, the hipaa configuration for claude code and cowork, and customer-managed encryption keys each rule out ultrareview. turning on `Allow self-hosted environments` also blocks it.[^1]\n- **missing feature flags.** `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` stops claude from fetching the flags ultrareview needs.[^1]\n\nif those restrictions apply, use the local review within your usual session allowance.[^2]\n\n```text\n/code-review\n```"
+    },
+    {
+      "h": "how do i get ultrareview findings in ci?",
+      "md": "**use the shell subcommand that waits for the findings.** claude code added it in v2.1.120.[^4] running the slash command through `claude -p` can leave you with a cloud review running and no findings in your script.[^1]\n\nthe shell subcommand accepts billing and terms without asking. on a branch with no shared history, it also accepts a review of every tracked file. use a pull request number to target that change instead.[^1]\n\nonly use the trust flag below on a checkout you trust. a ci job can’t answer the trust question, so the command stops without it.[^1] run this in your ci shell with the same claude.ai sign-in and credit settings as an interactive review.[^commands.claude-code-ultrareview-guide.ci][^1]\n\n```sh\nclaude ultrareview 1234 --json --trust-workspace\n```\n\nread the findings from `stdout` and progress from `stderr`. exit code `0` means the review finished, even if it found bugs. `1` includes launch failures and timeouts.[^1]\n\nthe default timeout is 45 minutes. the cloud review can keep running afterward. retrying starts another review and can cost another run.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i ask ultrareview to look at one folder?",
+      "a": "use a local review for a folder. in ultrareview, a single word can mean a base branch. a longer request such as `look at the login changes` becomes a note. the review still covers your branch.[^2][^1]\n\nif you want cleanup rather than bug reports, [claude code’s simplify command](/guides/claude-code-simplify) can target a path and apply edits.[^3]"
+    },
+    {
+      "q": "what if my repository or diff is too large?",
+      "a": "if the repository bundle is too large, a `github.com` pull request avoids the upload. opening a draft pull request shares the pushed changes with people who can read the repository. use that route only if you’re ready to share them.[^1]\n\nif the diff itself is too large, split the change. the default branch limits are 500 changed files and 8,000 changed lines.[^commands.claude-code-ultrareview-guide.diff_limits] the refusal shows the current limits. switching to a pull request won’t get around them.[^1]"
+    },
+    {
+      "q": "why does ci say `Error: Workspace not trusted`?",
+      "a": "claude can’t ask for folder approval in a ci job. trusting the folder allows git and claude code to run programs named in its configuration. use a branch you trust and let the cloud clone the pull request.[^1]\n\nfrom v2.1.309, the following shell command grants trust for one run without prompting. it also accepts the review charge or uses a free run.[^1]\n\n```sh\nclaude ultrareview 1234 --trust-workspace\n```"
+    },
+    {
+      "q": "how do i get automatic reviews on github?",
+      "a": "use the managed code review service on team or enterprise. it posts inline findings and bills your organization for token usage. new repositories default to reviews after every push.[^6][^8]\n\nan owner or claude ship admin opens `Organization settings` > `Claude Ship` > `Review`, turns on the switch and adds the repositories.[^7]\n\nto limit spending, open `Repositories` > `Edit` > `Review runs` and choose `Once after PR creation` or `Manual (@claude review)`.[^7]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic’s ultrareview commands, requirements and pricing",
+      "url": "https://code.claude.com/docs/en/ultrareview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "local code review targets, effort and billing",
+      "url": "https://code.claude.com/docs/en/code-review-local",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code commands and aliases",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code changelog and review command versions",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what claude code uploads from a local repository",
+      "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "managed github code review and plan requirements",
+      "url": "https://code.claude.com/docs/en/code-review",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github code review setup and review frequency",
+      "url": "https://code.claude.com/docs/en/code-review-setup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "managed code review billing and spending limits",
+      "url": "https://code.claude.com/docs/en/code-review-costs",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

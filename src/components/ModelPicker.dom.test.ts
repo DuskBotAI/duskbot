@@ -541,3 +541,28 @@ describe("a ChatGPT plan account that can't sign in here", () => {
     expect(await menuText()).toContain("GPT-6 Sol");
   });
 });
+
+describe("presented mobile sheet layout (asRow)", () => {
+  it("constrains the presented picker container with min-h-0 flex-1 so the model list scrolls on Android", () => {
+    fixture.instances = [claude(numbered(25))];
+    flushSync(() => root.render(createElement(ModelPicker, {
+      bot: scout(),
+      threadId: "thread-scout",
+      contained: true,
+      asRow: {
+        className: "row",
+        present: ({ open, content }) => (open ? createElement("div", { className: "flex min-h-0 flex-1 flex-col overflow-hidden" }, content) : null),
+      },
+    })));
+    const trigger = host.querySelector<HTMLButtonElement>("[data-tour=model]")!;
+    flushSync(() => trigger.click());
+    const presented = host.querySelector<HTMLElement>("[data-model-picker-content][data-presented]")!;
+    expect(presented).not.toBeNull();
+    expect(presented.className).toContain("min-h-0");
+    expect(presented.className).toContain("flex-1");
+    const scroller = presented.querySelector<HTMLElement>("[data-simple-models]")!;
+    expect(scroller.className).toContain("min-h-0");
+    expect(scroller.className).toContain("flex-1");
+    expect(scroller.className).toContain("overflow-y-auto");
+  });
+});

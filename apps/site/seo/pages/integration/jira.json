@@ -89,7 +89,7 @@
       "output": "questions for the release owner, without changing the candidate"
     }
   ],
-  "asks": "**read the workflow, then choose whether the bot can change it.** read-only access lets it inspect transitions and propose a next step. moving issues, assigning work and creating tickets need change access.\n\nthose edits don't wait for sending approval. if you enable writes, restrict the actions and put \"ask me before you change anything\" in the routine.\n\ncomments count as sends and ask unless you grant a daily amount.\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.[^3]",
+  "asks": "**read the workflow, then choose whether the bot can change it.** read-only access lets it inspect transitions and propose a next step. moving issues, assigning work and creating tickets need change access.\n\nthose edits don't wait for sending approval. if you enable writes, restrict the actions and put \"ask me before you change anything\" in the routine.\n\ncomments count as sends.\n\na new bot starts on **Full access**, where comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^3]",
   "cannot": [
     "**move an issue with read-only access.** listing available transitions is a read; applying one is a change.",
     "**invent why a bug reopened.** comments and history provide evidence. missing explanations should remain questions.",

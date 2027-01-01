@@ -1,0 +1,147 @@
+{
+  "path": "/ai-plans/zapier",
+  "type": "plan-price",
+  "vendor": "zapier",
+  "title": "Zapier pricing, task limits and when to pay yearly",
+  "nav": "zapier pricing",
+  "h1": "how much does zapier cost?",
+  "description": "Zapier Professional starts at {{zapier.pro.month}} a month or {{zapier.pro.year_month}} a month billed yearly. See how a week of extra leads can push you past {{zapier.pro.tasks}} tasks.",
+  "keyword": "zapier pricing",
+  "keywords": [
+    "zapier pricing",
+    "zapier cost",
+    "zapier task limit",
+    "zapier free plan",
+    "zapier professional price"
+  ],
+  "answer": "zapier free includes {{zapier.free.tasks}} tasks a month. professional starts at {{zapier.pro.month}} a month for {{zapier.pro.tasks}} tasks, and team at {{zapier.team.month}} for {{zapier.team.tasks}} tasks.[^zapier-pricing][^zapier-monthly] if you pay yearly, the monthly rates start at {{zapier.pro.year_month}} for professional and {{zapier.team.year_month}} for team.[^zapier-pricing] zapier counts successful app actions. a zap that logs a lead in google sheets and alerts you in slack uses two tasks.[^zapier-pricing]",
+  "tags": [
+    "zapier",
+    "automation",
+    "pricing"
+  ],
+  "connectors": [],
+  "related": [
+    "/ai-plans/n8n",
+    "/alternatives/zapier-agents",
+    "/ai-plans/openclaw",
+    "/guides/how-much-does-an-ai-agent-cost"
+  ],
+  "art": {
+    "label": "Zapier",
+    "props": [
+      "s-plug",
+      "p-chart"
+    ],
+    "bubble": "4 steps, 4 tasks"
+  },
+  "og_line": "one lead can use several tasks.",
+  "sections": [
+    {
+      "h": "which zapier plan do i need?",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "zapier.free",
+          "zapier.pro",
+          "zapier.team"
+        ],
+        "cols": [
+          "year",
+          "usage",
+          "seats",
+          "read"
+        ]
+      },
+      "md": "**free works for a form that sends each response to google sheets.** the form submission triggers the zap. adding the row uses a task. at three responses a day, that's 90 tasks in 30 days.[^zapier-pricing]\n\n**add a slack alert to the same zap and you'll need professional.** free doesn't cover multi-step zaps, even if you have tasks to spare. you also need a paid plan if either app is premium or you use webhooks.[^zapier-pricing]\n\n**choose team to share zaps and app connections.** up to {{zapier.team.max_seats}} people share the monthly task allowance. for enterprise pricing, ask zapier for a quote.[^zapier-pricing]"
+    },
+    {
+      "h": "how many zapier tasks will i use in a month?",
+      "md": "**multiply each zap's monthly runs by the tasks it uses per run.** add the totals for all your zaps.[^zapier-pricing]\n\nsay six leads a day fill out your form. your zap adds a row to google sheets, creates a contact in your crm, posts to slack and emails the lead. if all four actions succeed, each lead uses four tasks.\n\n```text\n6 leads a day × 7 days × 4 tasks = 168 tasks\n6 leads a day × 30 days × 4 tasks = 720 tasks\n7 extra leads × 4 tasks = 28 extra tasks\n```\n\none extra lead each day for a week brings the monthly total to 748 tasks. if this is your only zap, that's still within professional's allowance of {{zapier.pro.tasks}} tasks. the next lead would take you to 752.[^zapier-pricing]\n\n**if the spreadsheet is only a log, try zapier tables.** writing the row there uses no tasks.[^zapier-pricing] the original 180 leads would use 540 tasks instead of 720."
+    },
+    {
+      "h": "should i pay for zapier monthly or yearly?",
+      "md": "**at the starting rates, a year up front costs about as much as eight monthly payments.**[^zapier-pricing][^zapier-monthly]\n\n| starting plan | eight monthly payments | full year up front |\n| --- | --- | --- |\n| professional | {{times zapier.pro.month 8}} | {{yearly zapier.pro}} |\n| team | {{times zapier.team.month 8}} | {{yearly zapier.team}} |\n\nzapier shows yearly rates first. for a shorter project, select **pay monthly** on the [pricing page](https://zapier.com/pricing) and choose the number of tasks you need.[^zapier-monthly]"
+    },
+    {
+      "h": "how much does zapier cost per task?",
+      "md": "**a task averages {{cents zapier.pro}} on professional and {{cents zapier.team}} on team.** those figures assume yearly billing and full use of the starting allowance.[^zapier-pricing]\n\nteam costs more per task at those rates. if you work alone and need more tasks, compare higher professional tiers first."
+    },
+    {
+      "h": "what happens if i go over my zapier task limit?",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "zapier.facts.task",
+            "what counts"
+          ],
+          [
+            "zapier.facts.over",
+            "at the limit"
+          ],
+          [
+            "zapier.facts.mcp",
+            "zapier for ai agents"
+          ]
+        ]
+      },
+      "md": "**with pay-per-task billing on, your zaps keep running at a higher rate.** zapier emails you as you approach the limit and again when you reach it.[^zapier-pricing]\n\nwith pay-per-task off, your zaps pause as soon as you use the included tasks. with it on, they pause at a separate maximum. in either case, they resume at the start of the next usage period.[^zapier-pricing]"
+    },
+    {
+      "h": "when does it make sense to switch from zapier?",
+      "md": "**compare [n8n pricing](/ai-plans/n8n) if you run the same long zap hundreds of times a month.** n8n counts each workflow run once, however many steps it takes.[^n8n-pricing]\n\nsuppose each order starts a workflow with five billable actions.\n\n```text\n20 orders a day × 30 days = 600 orders\nzapier    600 orders × 5 tasks = 3,000 tasks\nn8n       600 orders × 1 run   = 600 runs\n```\n\nthe zap exceeds zapier team's starting allowance of {{zapier.team.tasks}} tasks.[^zapier-pricing] if you only need a spreadsheet row for each order, keep zapier. those 600 tasks fit professional.\n\nwe make dusk bot, a desktop app for running ai bots. a bot can read a customer's complaint about an order and draft a reply using your existing ai plan.[^dusk-start]\n\nwe don't charge per task, but your ai plan's limits still apply. personal use is free on your computer. work requires a license.[^dusk-billing]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is zapier free after the trial?",
+      "a": "yes. zapier free costs {{zapier.free.month}} and includes {{zapier.free.tasks}} tasks a month. new accounts start with a professional trial. a multi-step zap that works during the trial won't run on free.[^zapier-pricing]"
+    },
+    {
+      "q": "does every step in a zap count as a task?",
+      "a": "no. triggers and checks for new data use no tasks. zapier's built-in filter and formatter steps don't count either. an ai by zapier step can use more than one task.[^zapier-pricing]"
+    },
+    {
+      "q": "do failed zaps count as tasks?",
+      "a": "a failed action uses no tasks. if your zap adds a spreadsheet row and the slack alert fails, the row still counts.[^zapier-pricing]"
+    },
+    {
+      "q": "does zapier mcp use tasks?",
+      "a": "{{zapier.facts.mcp}} after that, each successful zapier mcp call uses one task from the same allowance as your zaps.[^zapier-pricing]"
+    }
+  ],
+  "holds": [
+    [
+      "zapier.free.tasks - 3 * 30",
+      "10"
+    ],
+    [
+      "zapier.pro.tasks - (6 * 30 + 7) * 4",
+      "2"
+    ],
+    [
+      "20 * 30 * 5 - zapier.team.tasks",
+      "1000"
+    ],
+    [
+      "8 * zapier.pro.month - 12 * zapier.pro.year_month",
+      "0.04"
+    ],
+    [
+      "8 * zapier.team.month",
+      "12 * zapier.team.year_month"
+    ],
+    [
+      "zapier.team.year_month / zapier.team.tasks",
+      "1.2944 * zapier.pro.year_month / zapier.pro.tasks"
+    ]
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

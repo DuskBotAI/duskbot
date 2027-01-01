@@ -23,3 +23,14 @@ it("says the cloud is stopped and until when its data is kept, with its one acti
   expect(host.querySelector("[data-payment-notice]")).not.toBeNull();
   expect(host.querySelector("button")).toBeNull();
 });
+
+it("a trial paused early is said as that, and starts its plan only where the dashboard may be linked", () => {
+  const onUpdate = vi.fn(), held = { ...payment, trial: true as const, trialHold: { since: 5 } };
+  act(() => root.render(createElement(PaymentLine, { payment: held, onUpdate })));
+  expect(host.querySelector("[role=status]")!.textContent).toBe("Your free trial is paused. Nothing was lost. You weren't charged.");
+  act(() => host.querySelector("button")!.click());
+  expect(onUpdate).toHaveBeenCalledOnce();
+  act(() => root.render(createElement(PaymentLine, { payment: held, onUpdate: null })));
+  expect(host.querySelector("button")).toBeNull();
+  expect(host.textContent).not.toMatch(/\bplan\b|upgrade|card/i);
+});

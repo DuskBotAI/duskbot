@@ -53,12 +53,12 @@ vi.mock("@/lib/mcp-servers", () => ({ useMcpServers: () => ({ servers: fixture.m
 vi.mock("../McpServersPanel", () => ({ McpServersPanel: () => null }));
 vi.mock("../XCard", () => ({ XCard: () => null }));
 vi.mock("../EmailCard", () => ({ EmailCard: () => null }));
-vi.mock("./connector-helpers", () => ({ botsUsingService: () => [], connectorSetupNotice: () => null }));
+vi.mock("./connector-helpers", async (original) => ({ ...await original<typeof import("./connector-helpers")>(), botsUsingService: () => [], connectorSetupNotice: () => null }));
 
 import { ConnectAppsWindow } from "./ConnectAppsWindow";
 import { markConnectAppsReturn } from "../SidebarTemplates";
 import { ApiError } from "@/state/api";
-import { managedCustomAuthReason } from "../../../shared/connector-availability";
+import { composioKeyRefusedReason, managedCustomAuthReason } from "../../../shared/connector-availability";
 
 // server/composio-project.ts noAuthConfigReason, as an app with its own Composio key hears it
 const noAuthConfigReason = 'attio has no Composio-managed sign-in. In your Composio project, create an auth config for "attio" '
@@ -384,7 +384,7 @@ describe("the Connect Apps window", () => {
         if (path === "/api/connectors/catalog") {
           return keySaved
             ? { configured: true, mode: "self-hosted", setup: "ready", source: "api", cards: CARDS }
-            : { configured: mode === "managed", mode, setup: mode === "managed" ? "ready" : "needs-setup", source: "curated", cards: CARDS };
+            : { configured: mode !== "unavailable", mode, setup: mode === "unavailable" ? "needs-setup" : "ready", source: "curated", cards: CARDS };
         }
         if (path === "/api/config" && init?.method === "PUT") {
           const sent = JSON.parse(String(init.body)) as { composio?: { apiKey?: string } };
@@ -792,6 +792,21 @@ describe("the Connect Apps window", () => {
       await flush();
       expect(fixture.opened, "no Composio tab the broker could not use").toEqual([]);
       expect(dialog().querySelector("[data-composio-key]")?.textContent).toContain("Attio connects through your own free Composio account.");
+      await paste("ak_good");
+      expect(fixture.opened).toEqual(["https://connect.example/attio"]);
+    });
+
+    it("a saved key Composio stopped accepting opens the Composio step instead of failing every Connect", async () => {
+      await remount({ kind: "detail", id: "attio" }, "self-hosted");
+      const base = fixture.api.getMockImplementation()!;
+      const said = composioKeyRefusedReason("Invalid API key: ak_**N8Tr");
+      fixture.api.mockImplementation(async (path: string, init?: unknown) => {
+        if (!keySaved && path.endsWith("/authorize")) throw new ApiError(said, 409, { error: said });
+        return base(path, init);
+      });
+      await act(async () => { dialog().querySelector<HTMLButtonElement>("[data-app-page] .ca-primary")!.click(); });
+      await flush();
+      expect(dialog().querySelector("[data-composio-key]")).not.toBeNull();
       await paste("ak_good");
       expect(fixture.opened).toEqual(["https://connect.example/attio"]);
     });

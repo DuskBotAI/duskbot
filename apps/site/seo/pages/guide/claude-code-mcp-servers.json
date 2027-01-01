@@ -1,0 +1,246 @@
+{
+  "path": "/guides/claude-code-mcp-servers",
+  "type": "guide",
+  "title": "How to add Claude Code MCP servers and choose a scope",
+  "nav": "claude code mcp servers",
+  "h1": "how do i set up claude code mcp servers?",
+  "description": "Add a Claude Code MCP server by URL, local command or JSON. See why it disappears in another folder, who gets your data and how much context it uses.",
+  "keyword": "claude code mcp servers",
+  "keywords": [
+    "claude code mcp",
+    "add mcp server claude code",
+    "claude mcp add"
+  ],
+  "tags": [
+    "claude code",
+    "mcp",
+    "developer tools"
+  ],
+  "related": [
+    "/guides/what-is-mcp",
+    "/guides/claude-connectors",
+    "/guides/claude-code-cheat-sheet"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-plug",
+      "p-folder"
+    ],
+    "bubble": "which folder?"
+  },
+  "og_line": "one project, every project or the team.",
+  "answer": "claude code mcp servers are programs that let claude search docs, read issues or use a browser. in your project folder, use `claude mcp add` for a trusted url or launch command, or `claude mcp add-json` for saved settings.[^1][^2] the default `local` scope means only you, only in this project. use `--scope user` to keep the connection when you switch projects on this computer.[^commands.claude-code-mcp.default_scope]",
+  "table": {
+    "h": "which mcp setup should i use in claude code?",
+    "intro": "a remote server can have `local` scope. the url tells claude code where to connect. the scope decides which projects get that connection.[^1]",
+    "cols": [
+      "what you need",
+      "what to use",
+      "what to look for"
+    ],
+    "rows": [
+      {
+        "label": "a hosted server",
+        "cells": [
+          "`claude mcp add` with `--transport http`",
+          "verify the full url against the maker's instructions"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "a program on your computer",
+        "cells": [
+          "`claude mcp add` with `--transport stdio`",
+          "put the launch command after `--`"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "a block of json",
+        "cells": [
+          "`claude mcp add-json`",
+          "pass one server's settings from inside `mcpServers`"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "only me in this project",
+        "cells": [
+          "`local` (default)",
+          "the entry under your project's path in `~/.claude.json`"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "only me in every project",
+        "cells": [
+          "`--scope user`",
+          "the top-level `mcpServers` entry in `~/.claude.json`"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "everyone on this project",
+        "cells": [
+          "`--scope project`",
+          "commit `.mcp.json` at the project root without secrets"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "connection status",
+        "cells": [
+          "`claude mcp list` in the terminal",
+          "for browser sign-in, open `/mcp` inside claude code"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "context use",
+        "cells": [
+          "`/context` inside claude code",
+          "tool names and server instructions take space even before the first call"
+        ],
+        "src": [
+          8,
+          9
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i know which mcp servers to trust?",
+      "md": "match the url or package name to the publisher's instructions. the server name is yours to choose, so anyone can call a server `notion`.[^1] anthropic reviews directory listings but doesn't audit servers for security.[^3]\n\nfor the maker's own address of linear, github, figma and others, see [mcp servers, one at a time](/mcp).\n\nwhen claude calls a tool over the [model context protocol (mcp)](/guides/what-is-mcp), the server gets the inputs. those can include a private search query or a piece of code.[^4] even a trusted server can return a malicious instruction buried in an issue. that's prompt injection.[^commands.claude-code-mcp.trust]\n\nclaude code defaults to auto mode in interactive terminals where it's available. tools can run without asking you.[^5] give the server read-only access where possible. set an `ask` rule for tools that publish or delete data.[^5][^6]"
+    },
+    {
+      "h": "how do i add an mcp server from a url?",
+      "md": "open a terminal in your project folder, outside claude code. use `--transport http` followed by a name and the url. anthropic's docs server lets you search the claude code manual without signing in.[^1]\n\nall commands here come from the docs, read 28 december 2026.[^1][^commands.claude-code-mcp.add_http]\n\n```sh\nclaude mcp add --transport http claude-code-docs https://code.claude.com/docs/mcp\n```\n\nif you change the name `claude-code-docs`, use your new name in the commands below.[^1]"
+    },
+    {
+      "h": "what if the setup instructions start with npx?",
+      "md": "put `--` before `npx` so the flags that follow go to the local program. you can leave out `--transport stdio` because claude code uses it by default.[^1][^commands.claude-code-mcp.add_stdio]\n\nmicrosoft's playwright mcp server needs node.js 20 or later.[^7] claude can read pages and click buttons through playwright. use a test account because playwright saves sign-ins in a local browser profile by default.[^7]\n\nwatch for look-alikes of `@playwright/mcp`. the `-y` below lets `npx` install without asking. even without that flag, npm can assume yes outside an interactive terminal.[^1][^11] for more control, point claude code at a local copy you've reviewed.[^2]\n\n```sh\nclaude mcp add playwright -- npx -y @playwright/mcp@latest\n```\n\na local server can run with the same access you have on your computer, even with bash sandboxing on.[^12] limit the folders the program can access. claude code's `Read` and `Edit` rules don't cover files an mcp server opens itself.[^6]"
+    },
+    {
+      "h": "how do i add a server from json?",
+      "md": "give `add-json` the object under the server's name. in this bash template, replace `<name>` and `<json>` including the angle brackets. keep the single quotes.[^2]\n\n```sh\nclaude mcp add-json <name> '<json>'\n```\n\nif you already added the docs server by url, skip this step. otherwise, use `claude-code-docs` for the name and put this object between the quotes.[^1]\n\n```json\n{\n  \"type\": \"http\",\n  \"url\": \"https://code.claude.com/docs/mcp\"\n}\n```\n\nleave out the surrounding `mcpServers` block. keep `\"type\": \"http\"` even if the url looks obvious. without a type, claude code expects a local program and skips the url entry.[^2]"
+    },
+    {
+      "h": "how can i tell if claude code used the server?",
+      "md": "look for the server's name on the tool call in claude's reply. claude could answer the same question from a web search.[^1]\n\nthe **added** message confirms that claude code saved your settings. to see whether the server connected, run this in the terminal.[^1][^commands.claude-code-mcp.list]\n\n```sh\nclaude mcp list\n```\n\n- **connected** means the server is ready. ask claude to look up `MCP_TIMEOUT` using `claude-code-docs`.[^1]\n- for **failed to connect**, read the error on that line. compare the url or local command with the publisher's instructions.[^1][^2]\n- **pending approval** points to a server in `.mcp.json`. start claude code in that project and review the entry before you approve it.[^2]\n- **needs authentication** means the server wants credentials. for browser sign-in, open the mcp menu inside claude code.[^1][^commands.claude-code-mcp.session_command]\n\n```text\n/mcp\n```\n\nselect the server, choose **authenticate** and finish in your browser. if no tab opens, copy the link from the terminal.[^1]"
+    },
+    {
+      "h": "why did my mcp server disappear in another folder?",
+      "md": "claude code ties the default `local` scope to the project's path. look up the docs server's scope in the folder where it worked.[^commands.claude-code-mcp.default_scope][^1]\n\n```sh\nclaude mcp get claude-code-docs\n```\n\nif you see `local` and only need one other project, add the server there too. you can't edit the scope in place.[^1]\n\nsave the settings first. removing a remote entry clears its saved oauth credentials from claude code. the docs server has no login to lose.[^1][^2]\n\nto move the docs server, remove the local entry from the original project.[^1]\n\n```sh\nclaude mcp remove claude-code-docs --scope local\n```\n\nadd the server back with one of these commands. choose **user** to keep it private across projects.[^1]\n\n```sh\nclaude mcp add --scope user --transport http claude-code-docs https://code.claude.com/docs/mcp\n```\n\nchoose **project** to share the setup with teammates.[^1]\n\n```sh\nclaude mcp add --scope project --transport http claude-code-docs https://code.claude.com/docs/mcp\n```\n\nreplace any keys with environment references like `${API_KEY}` before you commit `.mcp.json` to the repository. claude code normally asks teammates to approve the server in an interactive session. noninteractive runs can load project servers without asking.[^commands.claude-code-mcp.project_file]"
+    },
+    {
+      "h": "how much context do mcp servers use?",
+      "md": "there's no fixed token cost per server. in anthropic's example session, all the mcp tool names together take 120 tokens before you type anything.[^8] server instructions take space too. with tool search on (the default), {{commands.claude-code-mcp.tool_search}}.[^commands.claude-code-mcp.tool_search]\n\na single result can take up much more room. claude code's transcript viewer warns you when one mcp result exceeds 10,000 tokens.[^2] ask for matching issue titles first. fetch the comments only on the issue you need.\n\nto see how much room you have left, use this [claude code command](/guides/claude-code-cheat-sheet) before and after a search.[^8][^10]\n\n```text\n/context\n```\n\ndisable idle servers in the mcp menu to keep their settings for later. if a command-line tool already does the job, you can skip the server and its tool list.[^2][^9]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need to add my claude.ai connectors again in claude code?",
+      "a": "no. claude code picks up your [claude connectors](/guides/claude-connectors) when you use your claude.ai subscription login. if an api key or a third-party provider is active instead, claude code skips those connectors.[^2]"
+    },
+    {
+      "q": "why does claude code keep using the old server url?",
+      "a": "look for the same server name in multiple scopes. claude code takes the entire local entry first, then falls back to project, then user. a private entry can hide the new url your team committed.[^2]"
+    },
+    {
+      "q": "should i use sse or http for a remote mcp server?",
+      "a": "use http when the provider offers it. sse is deprecated. claude code 2.1.265 and later can fall back to sse automatically if the server refuses http.[^commands.claude-code-mcp.sse]"
+    },
+    {
+      "q": "does removing an mcp server revoke its access?",
+      "a": "no. the service can still accept credentials after claude code clears its copy. if the service supports revocation, sign out of the server in claude code before you remove it.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on adding, verifying and moving an mcp server",
+      "url": "https://code.claude.com/docs/en/mcp-quickstart",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code mcp reference",
+      "url": "https://code.claude.com/docs/en/mcp",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on mcp security and prompt injection",
+      "url": "https://code.claude.com/docs/en/security",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "model context protocol specification for tool calls",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code permission modes and automatic approvals",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on file access and mcp tool permissions",
+      "url": "https://code.claude.com/docs/en/permissions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft's playwright mcp requirements and browser profiles",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's example of what fills a claude code context window",
+      "url": "https://code.claude.com/docs/en/context-window",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on reducing mcp context use",
+      "url": "https://code.claude.com/docs/en/costs",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code commands for connections and context",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "npm on installation prompts when a program runs without a terminal",
+      "url": "https://docs.npmjs.com/cli/v11/commands/npm-exec/",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic: bash sandboxing reference",
+      "url": "https://code.claude.com/docs/en/sandbox-reference",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

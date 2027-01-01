@@ -1,0 +1,204 @@
+{
+  "path": "/guides/claude-certification",
+  "type": "guide",
+  "title": "Claude certification | Exams, cost and eligibility",
+  "nav": "claude certification",
+  "h1": "how do i get a claude certification?",
+  "description": "Compare all five Claude certification exams, find out who can register, where to see the fee and how to prepare for free.",
+  "keyword": "claude certification",
+  "keywords": [
+    "claude certification",
+    "claude architect exam",
+    "claude certified architect",
+    "claude certification cost",
+    "anthropic certification"
+  ],
+  "tags": [
+    "claude",
+    "certification",
+    "training",
+    "careers"
+  ],
+  "related": [
+    "/guides/claude-prompts",
+    "/guides/claude-api-key",
+    "/guides/claude-skills",
+    "/guides/claude-for-legal-work",
+    "/guides/claude-for-teachers"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "p-cap",
+      "p-shield"
+    ],
+    "bubble": "which exam fits?"
+  },
+  "og_line": "your firm needs to be a partner.",
+  "answer": "only **members of the claude partner network** can take claude certification exams.[^commands.claude-certification.exam_eligibility][^5] register through anthropic partner academy, then book and pay through pearson.[^commands.claude-certification.exam_payment] partner training is free.[^commands.claude-certification.free_partner_training] as of 29 december 2026, neither anthropic nor pearson lists an exam fee amount on its public program page.[^1][^2]",
+  "table": {
+    "h": "which claude certification exam should i take?",
+    "intro": "match the exam to the work you’ll do. if a client asks for a claude certified architect, get the level in writing before you book. pearson lists five exams, including developer professional.[^1] anthropic’s july announcement names four.[^2]",
+    "cols": [
+      "exam",
+      "code",
+      "who it’s for"
+    ],
+    "rows": [
+      {
+        "label": "claude certified architect - foundations",
+        "cells": [
+          "ccar-f[^commands.claude-certification.architect_foundations_exam]",
+          "solution architects who design and build agent systems with claude.[^commands.claude-certification.architect_foundations_audience]"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "claude certified architect - professional",
+        "cells": [
+          "ccar-p[^commands.claude-certification.architect_professional_exam]",
+          "advanced architects working on integration architecture, governance and evaluation at large enterprises.[^commands.claude-certification.architect_professional_audience]"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "claude certified associate - foundations",
+        "cells": [
+          "ccao-f[^commands.claude-certification.associate_foundations_exam]",
+          "consultants, project leads and business or technical staff who use claude in their daily work.[^commands.claude-certification.associate_foundations_audience]"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "claude certified developer - foundations",
+        "cells": [
+          "ccdv-f[^commands.claude-certification.developer_foundations_exam]",
+          "engineers building apps and agents with the claude api and connecting them to tools.[^commands.claude-certification.developer_foundations_audience]"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "claude certified developer - professional",
+        "cells": [
+          "ccdv-p[^commands.claude-certification.developer_professional_exam]",
+          "experienced engineers who keep live claude applications reliable and secure, manage costs and respond to failures.[^3]"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what if my company isn’t a claude partner?",
+      "md": "**your firm can apply to join the claude partner network for free and register its staff.**[^commands.claude-certification.non_partner_registration] anthropic’s application sets out who qualifies.[^4]\n\nas of 29 december 2026, applicants must be registered businesses with at least 10 employees.[^4] they should operate in a supported region and provide consulting, implementation or managed services to customers.[^4]\n\nanthropic also asks new applicants to commit to having at least 10 certified practitioners.[^6] pearson says developer and architect certifications count toward network eligibility. it doesn’t say whether associate counts.[^1] send the application to whoever handles partnerships at your firm.\n\nonly companies in the partner network can register staff for the exams.[^5] if you work alone as a sole trader, you can’t join because the network requires at least 10 employees.[^4] you can still take public claude academy courses and earn completion badges with a personal account.[^5]\n\nif the certification is in a job description, send the recruiter this before spending money on preparation.\n\n```\nwhich claude exam code does the role require? do i need to hold the badge when i apply, or can i take the exam through your firm after joining? does the firm cover the exam fee and any retakes?\n```"
+    },
+    {
+      "h": "how much does claude certification cost?",
+      "md": "**the certification exam carries a fee.** free network membership and free training are separate from the cost of sitting it.[^5][^2]\n\nnew applicants start at registered, the entry level.[^6] anthropic names three partner tiers, select, preferred and global premier.[^6] it lists first-attempt discounts for tiered partners. its announcement gives no percentage.[^6] if your firm is still at registered, don’t budget for a discount.\n\nfor an expense request, open the exact exam through partner academy and use the amount pearson shows before payment.[^commands.claude-certification.exam_payment] ask your employer how it handles a second attempt before budgeting for one. pearson’s public program page doesn’t give a retake price.[^1]"
+    },
+    {
+      "h": "can i take the claude architect exam online?",
+      "md": "**yes. you can take it online through pearson’s onvue service or at a test center.**[^commands.claude-certification.exam_delivery_options] pearson verifies your identity and supervises every certification exam.[^commands.claude-certification.exam_supervision]\n\nbefore choosing online, know that pearson records the session. at check-in you photograph yourself and your id and show the room with a full camera scan.[^7]\n\n- onvue prohibits corporate networks, vpns and public or shared networks.[^7] run and pass pearson’s system test on the computer and network you plan to use for the exam.[^7]\n- use a private room where you can stay alone. you’ll need a webcam, microphone, speaker and a single screen. no headphones or headsets.[^7]\n- start online check-in 30 minutes early. failing the requirements can cancel your exam on the spot and cost you the fee.[^7]\n\npearson restricts online delivery in belarus, cuba, iran, north korea, russia, syria and restricted regions of ukraine. it also excludes ids from those locations.[^7] candidates under 18 need their own id and a parent or guardian at online check-in to show id and consent.[^7]\n\nthe public program pages don’t give the exam duration, question count, question types or passing score.[^1][^2] before booking, use **contact us** on pearson’s claude certification program page to ask for those details for your exam code.[^1]"
+    },
+    {
+      "h": "how do i register for a claude certification exam?",
+      "md": "**start in anthropic partner academy with your company login.**[^commands.claude-certification.registration_path] it signs you into pearson automatically, so you won’t need a separate pearson password.[^commands.claude-certification.pearson_login]\n\nget your government-issued id out before confirming your profile. an unreported name mismatch can cost you both your appointment and the fee.[^commands.claude-certification.exam_id_requirement]\n\n1. open the exam that matches your code and select **register**.[^commands.claude-certification.registration_path]\n2. enter your name in latin letters, including accents. if your legal name is one word, enter it as your first name and tick **my id has no last name**.[^1] pearson allows one name change per year. confirming the profile locks the name even if you were only updating your phone number.[^commands.claude-certification.profile_name_changes]\n3. look for a middle name added by browser autofill. keep it only if your id shows it.[^1]\n4. confirm your exam profile and select **continue to pearson**.[^commands.claude-certification.registration_path]\n5. choose your appointment, review the fee and pay through pearson.[^commands.claude-certification.exam_payment]\n\nif you spot a name error before exam day, open your partner academy profile and select **update exam profile**.[^1] if you can’t correct it, use **contact us** on pearson’s claude certification program page to report the mismatch before you arrive.[^1]"
+    },
+    {
+      "h": "how can i prepare for claude certification for free?",
+      "md": "**start with the free training in anthropic partner academy.**[^commands.claude-certification.free_partner_training] members can work through the preparation course for their chosen certification at their own pace.[^commands.claude-certification.official_exam_preparation]\n\nwhile you’re waiting for partner access, claude academy’s public courses are free. sign in with a personal claude account to save your progress and earn course badges.[^5]\n\nhere’s how we’d pair the public courses with each role for extra practice.\n\n- **associate:** start with claude 101.[^8] take a [prompt for a familiar task](/guides/claude-prompts) and write down what would make you reject the answer.\n- **developer:** building with the claude api has 67 lessons and 8 quizzes. the academy estimates 9 hours of study.[^commands.claude-certification.public_api_course] follow it with the course on tool use.[^8]\n- **architect:** try introduction to model context protocol and introduction to evals.[^8] sketch how an agent would [connect to a tool](/guides/what-is-mcp) and where you’d require [human approval](/glossary/human-in-the-loop).\n\nfor a practice project, design a support assistant that can look up an order and draft a refund request. explain what happens if the lookup fails or the customer asks twice. show how you’d prevent a duplicate refund.\n\nindependent practice-question sites aren’t anthropic. treat their scores as a way to find gaps in your study. use partner academy for official exam preparation.[^commands.claude-certification.official_exam_preparation]"
+    },
+    {
+      "h": "how soon can i retake a claude certification exam?",
+      "md": "**after your first failed attempt, wait 14 days.** the wait rises to 30 days after the second failure and 90 days after the third.[^commands.claude-certification.retake_waiting_periods]\n\nyou get up to 4 attempts at the same exam in any rolling 12 months. failing one track leaves you eligible to register for another.[^commands.claude-certification.exam_attempt_limit]\n\nif a client needs the badge by a fixed date, leave room for the waiting period when you book. a first attempt in the final week leaves no time for a retake before that deadline.[^commands.claude-certification.retake_waiting_periods]"
+    },
+    {
+      "h": "what does a claude certificate prove to an employer?",
+      "md": "**a claude certification shows you demonstrated the skills assessed for your role in a supervised exam.**[^commands.claude-certification.credential_meaning] passing earns you a digital badge through credly by pearson.[^commands.claude-certification.certification_badge]\n\na claude academy completion badge shows you passed the required course quizzes.[^5] list it under training on your cv. reserve the claude certified title for the exam you passed.\n\nthe exam can’t tell a client how many systems you’ve deployed or how they performed. pair the badge with a project you can discuss without disclosing client information. explain what you built, where it failed and how you knew the fix worked."
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i have to pass architect foundations before architect professional?",
+      "a": "anthropic says certification paths begin at foundations and progress to professional.[^commands.claude-certification.certification_progression] the public program pages don’t say which foundations exam qualifies you for each professional exam.[^1][^2] before paying, confirm whether ccar-p has a prerequisite in partner academy."
+    },
+    {
+      "q": "can i cancel or reschedule without losing the exam fee?",
+      "a": "yes. cancel or reschedule at least 48 hours before a test center appointment or 1 hour before an onvue appointment. missing the deadline or the appointment costs you the fee.[^commands.claude-certification.cancellation_deadlines] in partner academy, select **go to my pearson account**. after rescheduling, look for the confirmation email and verify the new date if it doesn’t arrive.[^1]"
+    },
+    {
+      "q": "what happens to my discount if i switch between onvue and a test center?",
+      "a": "you pay the price in effect when you rebook, with any partner discount you qualify for that day.[^commands.claude-certification.delivery_change_discount] anthropic lists first-attempt discounts for tiered partners, with none listed for registered.[^6]\n\ncancel at least 48 hours before a test center appointment or 1 hour before an onvue appointment.[^commands.claude-certification.cancellation_deadlines] then open your exam’s page in partner academy and select **continue to pearson** to rebook.[^1] booking from the cancelled appointment on your pearson dashboard gives you no partner discount.[^1]"
+    },
+    {
+      "q": "can i put a badge from a free course at claude academy on linkedin?",
+      "a": "yes. open **your journey** in claude academy, select the badge and choose **add to linkedin**. public course badges also have a verification link you can share with a recruiter. private course badges don’t offer either option.[^5]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "pearson on claude exam codes, registration, identification and retakes",
+      "url": "https://www.pearsonvue.com/us/en/anthropic.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on certification eligibility, roles and partner training",
+      "url": "https://claude.com/resources/articles/four-role-based-claude-certifications",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s credly badge description for developer professional",
+      "url": "https://www.credly.com/org/anthropic/badge/claude-certified-developer-professional",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s application and eligibility criteria for the claude partner network",
+      "url": "https://claude.com/form/cpn-partner-application",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude academy on free courses, completion badges and paid certification exams",
+      "url": "https://academy.claude.com/help/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on partner commitments and first-attempt exam discounts",
+      "url": "https://www.anthropic.com/news/services-track-partner-hub",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "pearson’s online testing rules for anthropic exams",
+      "url": "https://www.pearsonvue.com/us/en/anthropic/onvue.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude academy course catalog and study times",
+      "url": "https://academy.claude.com/courses",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (4 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

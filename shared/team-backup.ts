@@ -105,10 +105,11 @@ const backupSchema = z.object({
     soul: z.string().refine((value) => new TextEncoder().encode(value).byteLength <= 24_000, {
       error: "standing instructions must be at most 24000 bytes",
     }).optional(),
-    color,
+    /** A colour or face colour this version has no palette entry for is dropped, and the import gives the bot a fresh one. */
+    color: color.optional().catch(undefined),
     mascotExpression: z.string().max(80).optional(),
     mascotBody: z.string().max(40).optional(),
-    mascotFaceColor: mascotFaceColorSchema.optional(),
+    mascotFaceColor: mascotFaceColorSchema.optional().catch(undefined),
     chiefOfStaff: z.boolean(),
     hidden: z.boolean(),
     playbooks: z.array(playbook).max(200),

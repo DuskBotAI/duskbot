@@ -1,0 +1,71 @@
+{
+ "path": "/de/claude-kosten",
+ "en": "/ai-plans/claude",
+ "title": "Claude-Kosten in Deutschland: Pro, Max, Ultra und Team",
+ "nav": "Claude-Kosten",
+ "h1": "Was kostet Claude in Deutschland?",
+ "description": "Claude Pro kostet {{claude.pro.month}} im Monat ohne Steuern, in Deutschland laut gradually.ai {{local.de.claude.pro.month}} mit Mehrwertsteuer. Alle Tarife im Überblick.",
+ "keywords": [
+  "claude kosten",
+  "claude preise",
+  "claude ai kosten",
+  "claude pro kosten",
+  "claude max kosten",
+  "claude abo"
+ ],
+ "answer": "Claude ist in der Grundversion kostenlos. Claude Pro kostet laut Anthropic {{claude.pro.month}} im Monat, Max {{claude.max.month}} und Ultra {{claude.ultra.month}}, jeweils ohne Steuern.[^claude-pricing-de] Für Deutschland nennt gradually.ai {{local.de.claude.pro.month}}, {{local.de.claude.max.month}} und {{local.de.claude.ultra.month}} inklusive Mehrwertsteuer.[^claude-de-street]",
+ "sections": [
+  {
+   "h": "Alle Claude-Tarife für Einzelpersonen",
+   "md": "| Tarif | Listenpreis ohne Steuern | In Deutschland mit MwSt. | Nutzung |\n| --- | --- | --- | --- |\n| Free | {{claude.free.month}} | kostenlos | begrenzt, ohne Claude Code |\n| Pro, monatlich | {{claude.pro.month}} | {{local.de.claude.pro.month}} | Basiskontingent |\n| Pro, jährlich | {{claude.pro.year}} im Jahr | {{local.de.claude.pro.year}} im Jahr | Basiskontingent |\n| Max | {{claude.max.month}} | {{local.de.claude.max.month}} | {{claude.max.usage_x}}-mal so viel wie Pro |\n| Ultra | {{claude.ultra.month}} | {{local.de.claude.ultra.month}} | pro Woche {{claude.ultra.usage_x}}-mal so viel wie Pro |\n\nDie Europreise stammen von gradually.ai, das als Quelle die deutsche Preisseite von Anthropic angibt.[^claude-de-street] Als wir diese Seite aus Deutschland abgerufen haben, standen dort nur Dollarpreise ohne Steuern.[^claude-pricing-de] Verbindlich ist der Betrag, den dir [claude.ai/upgrade](https://claude.ai/upgrade) vor dem Bezahlen anzeigt."
+  },
+  {
+   "h": "Warum findest du so viele verschiedene Claude-Preise?",
+   "md": "**Weil manche Seiten Nettopreise nennen, andere Bruttopreise und wieder andere Dollarpreise.** Zur letzten Gruppe gehört auch die deutsche Preisseite von Anthropic, und Steuern sind dort nicht enthalten.[^claude-pricing-de]\n\nAnthropic schreibt außerdem, dass der Preis je nach Region in der Landeswährung angezeigt wird. In manchen Regionen ist die Steuer darin schon enthalten, in anderen kommt sie erst beim Bezahlen dazu.[^claude-pro-hilfe]\n\nAchte deshalb bei jedem Europreis auf das Wort „netto“ oder „brutto“. Am Ende zählt der Betrag, der dir vor dem Bezahlen angezeigt wird."
+  },
+  {
+   "h": "Lohnt sich das Jahresabo von Claude Pro?",
+   "md": "**Ja, wenn du Pro länger als {{months claude.pro}} Monate behältst.** Das Jahresabo kostet laut Preisliste {{claude.pro.year}}, zwölf einzelne Monate kosten {{year12 claude.pro}}. Du sparst also {{save claude.pro}} vor Steuern.[^claude-pricing-de]\n\nWenn du unsicher bist, buche Pro erst einmal monatlich. Den Jahresbetrag zahlst du auf einmal. Max und Ultra gibt es nur monatlich.[^claude-pricing-de]"
+  },
+  {
+   "h": "Pro, Max oder Ultra: Welcher Tarif reicht?",
+   "md": "**Fang mit Pro an.** Das ist der günstigste Tarif mit Claude Code, dem Programmierwerkzeug von Anthropic.[^claude-pricing-de]\n\n- **Max** passt, wenn du bei Pro regelmäßig ans Fünf-Stunden-Limit oder ans Wochenlimit stößt.\n- **Ultra** lohnt sich, wenn dir auch Max nicht reicht. Für verifizierte Konten entfällt dort das Fünf-Stunden-Limit, das Wochenlimit bleibt.[^claude-pricing-de]\n\nRechne nach, bevor du wechselst: Max kostet {{ratio claude.max.month claude.pro.month}}-mal so viel wie Pro und bietet {{claude.max.usage_x}}-mal so viel Nutzung. Wie die Limits genau funktionieren, liest du unter [Claude-Limits](/de/claude-limit)."
+  },
+  {
+   "h": "Können bei Claude Zusatzkosten entstehen?",
+   "md": "**Ja, wenn du Nutzungsguthaben einschaltest oder Claude Code mit einem API-Schlüssel nutzt.**[^claude-credits][^claude-code-plan] Mit Guthaben kannst du nach Erreichen des Limits weiterarbeiten und zahlst dafür API-Preise.[^claude-credits] Eine monatliche Obergrenze legst du unter „Einstellungen > Nutzung“ fest.[^claude-credits]\n\nFür das Modell Fable brauchst du bei Pro schon ab der ersten Anfrage Guthaben. Bei Max und Ultra ist Fable bis zur Hälfte deines Wochenlimits enthalten.[^claude-pricing-de]"
+  },
+  {
+   "h": "Was kostet Claude für ein Team?",
+   "md": "**Ein Standardplatz im Team-Tarif kostet {{claude.team.month}} im Monat, bei jährlicher Zahlung {{claude.team.year_month}}, jeweils ohne Steuern.** Du musst mindestens {{claude.team.min_seats}} Plätze buchen.[^claude-pricing]\n\nZwei Standardplätze kosten also {{times claude.team.month 2}} im Monat. Ein Premiumplatz mit deutlich mehr Nutzung kostet {{claude.team_premium.month}}. Du kannst beide Platzarten kombinieren.[^claude-team]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Ist Claude kostenlos?",
+   "a": "Ja, die Grundversion kostet nichts. Du kannst chatten, im Web suchen und Dateien erstellen. Die Nutzung ist pro Fünf-Stunden-Fenster und pro Woche begrenzt, Claude Code ist nicht dabei.[^claude-pricing-de]"
+  },
+  {
+   "q": "Ist Claude teurer als ChatGPT?",
+   "a": "Laut Preisliste kostet Claude Pro {{claude.pro.month}} im Monat ohne Steuern, ChatGPT Plus in den USA {{chatgpt.plus.month}}.[^claude-pricing-de][^chatgpt-pricing] Für Deutschland gibt OpenAI bei Plus {{local.de.chatgpt.plus.month}} an, ohne zu sagen, ob die Mehrwertsteuer enthalten ist.[^chatgpt-pricing-de] Mit Go für {{local.de.chatgpt.go.month}} hat ChatGPT außerdem einen kleineren Tarif. Mehr dazu unter [ChatGPT-Kosten](/de/chatgpt-kosten)."
+  },
+  {
+   "q": "Gibt es bei Claude einen Studentenrabatt?",
+   "a": "Für Einzeltarife bietet Anthropic keinen dauerhaften Studentenrabatt an.[^claude-max] Frag deine Hochschule, ob sie Claude for Education nutzt."
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its live source, both read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "claude-pro-hilfe": {
+   "label": "Claude-Hilfe: Was ist der Pro-Plan?",
+   "url": "https://support.claude.com/de/articles/8325606",
+   "checked": "2026-12-28"
+  }
+ },
+ "published": "2026-12-29"
+}

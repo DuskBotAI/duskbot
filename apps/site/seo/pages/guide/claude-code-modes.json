@@ -1,0 +1,125 @@
+{
+  "path": "/guides/claude-code-modes",
+  "type": "guide",
+  "title": "Claude Code modes and what runs without asking",
+  "nav": "claude code modes",
+  "h1": "which claude code mode should i use?",
+  "description": "Compare all six Claude Code permission modes, set Manual as your default and learn when Shift+Tab approves a plan instead of switching modes.",
+  "keyword": "claude code modes",
+  "keywords": [
+    "claude code modes"
+  ],
+  "answer": "claude code’s six permission modes are **Manual**, **Accept edits**, **Plan**, **Auto**, **Don’t ask** and **Bypass permissions**. **a fresh interactive terminal session normally starts in Auto**, so claude can edit files and run commands without asking you.[^1] press [[Shift Tab]] once at the chat prompt to switch from **Auto** to **Manual** and approve most edits yourself.[^1]",
+  "tags": [
+    "claude-code",
+    "permissions",
+    "terminal",
+    "coding",
+    "safety"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/claude-code-cheat-sheet",
+    "/guides/claude-code-settings",
+    "/guides/claude-code-rules",
+    "/guides/claude-code-sandbox",
+    "/guides/claude-code-dangerously-skip-permissions"
+  ],
+  "art": {
+    "props": [
+      "p-laptop",
+      "p-shield"
+    ],
+    "bubble": "ask before editing?",
+    "label": "Claude Code"
+  },
+  "og_line": "six modes, six ways to handle approvals.",
+  "sections": [
+    {
+      "h": "what are the six claude code permission modes?",
+      "md": "**start with Manual if you want to read a change before claude makes it.**\n\nsay a receipt shows the shipping fee twice. you ask claude to fix `receipt.js` and run `npm test`.\n\nhere’s what each mode allows in a local terminal as of 30 december 2026. assume an ordinary project file, no extra permission rules or add-ons, and the bash sandbox off.[^1][^2]\n\n| mode and setting | edit `receipt.js` with the file editor | run `npm test` |\n| --- | --- | --- |\n| **Manual** `default` | asks you first | asks you first |\n| **Accept edits** `acceptEdits` | edits without asking | asks you first |\n| **Plan** `plan` | normally waits for approval | auto can review the command during planning |\n| **Auto** `auto` | can edit without asking | a second model can approve or block it |\n| **Don’t ask** `dontAsk` | denies the edit | denies the command |\n| **Bypass permissions** `bypassPermissions` | edits without asking | runs without asking |\n\n**Don’t ask** still permits ordinary project reads and tools you approved in advance. choose it for a script that should refuse unfamiliar actions when nobody’s there to answer.[^1]\n\n**Bypass permissions** skips most safety checks. keep it to an isolated container or virtual machine without internet access.[^1] use [the claude code sandbox](/guides/claude-code-sandbox) to limit what commands can reach."
+    },
+    {
+      "h": "how do i switch modes in claude code?",
+      "md": "**press [[Shift Tab]] at the chat prompt, with no approval question open.** from **Auto**, the first press takes you to **Manual**. the next takes you to **Accept edits**.[^1]\n\nkeep going for **Plan** where available, then **Auto**. **Don’t ask** stays out of the cycle. you’ll see **Bypass permissions** only if you enabled it at launch.[^1]\n\nif you know which mode you want, start there from your terminal.\n\n- `claude --permission-mode default` starts in **Manual**.\n- `claude --permission-mode plan` starts in **Plan**.\n- `claude --permission-mode dontAsk` refuses actions that would normally need your approval.[^2]\n\nin vs code, click the mode name at the bottom of the prompt box. in the desktop app’s **Code** tab, look below the prompt box or open the **+** menu.[^1]"
+    },
+    {
+      "h": "why does claude code start in auto if manual is called default?",
+      "md": "**`default` is the settings name for Manual. a fresh interactive terminal session normally starts in Auto.** that’s the built-in choice from version 2.1.283 onwards. if your model doesn’t support auto or your organisation disables it, claude falls back to manual.[^1]\n\nin **Auto**, claude can change project files and run commands before you see them. a separate model looks for actions that go beyond your request.[^1] it won’t tell you if the receipt still charges for shipping twice.\n\nfor a non-interactive `claude -p` run, the built-in starting mode is **Manual** from version 2.1.302. without a way to get approval, claude denies commands that need it.[^1]"
+    },
+    {
+      "h": "how do i make claude code start in manual or plan mode?",
+      "md": "**set `permissions.defaultMode` in `~/.claude/settings.json` for your terminal sessions.** if the file is empty, this starts you in **Manual**.[^1]\n\n```json\n{\n  \"permissions\": {\n    \"defaultMode\": \"default\"\n  }\n}\n```\n\nfor **Plan**, replace `\"default\"` with `\"plan\"`. if you already have a `permissions` section, add the setting there and keep your other rules.\n\nwant the change for one project only? use `.claude/settings.local.json` in that project. the [settings file you choose](/guides/claude-code-settings) matters. project settings take priority over your personal settings.[^3]\n\nin vs code, set `claudeCode.initialPermissionMode` to `default` or `plan` in your editor’s user settings. the extension ignores the project’s starting mode.[^1]"
+    },
+    {
+      "h": "how do i leave plan mode without approving the plan?",
+      "md": "**press [[Esc]] first if claude is asking you to approve the plan.** at that question, [[Shift Tab]] approves it. once you’re back at the chat prompt, use [[Shift Tab]] to leave plan mode.[^1]\n\nif the proposed fix changes how much the customer pays, choose **No, keep planning**. tell claude to leave the order total alone and fix the duplicate line on the receipt.\n\nwhen the plan looks right, choose **Yes, manually approve edits** to review each change before it lands.[^1]\n\none catch with `/plan` is that it can open a sidebar and leave your current permissions in place.[^1] look for `plan mode on` in the status bar. even in plan mode, a shell command that runs during research can change files.[^1]"
+    },
+    {
+      "h": "can claude delete files in accept edits mode?",
+      "md": "**yes. Accept edits can approve `rm` and `rmdir` inside your working folders.** protected locations and recognised attempts to remove critical directories still prompt you.[^1]\n\nbefore a cleanup, save a copy of anything you can’t replace, including files you haven’t committed.\n\nif an edit goes wrong, run `/rewind`, select the prompt before the change and choose **Restore code**. you keep the conversation.[^4]\n\nthere’s a limit. if a shell command deleted a file that claude’s editor never touched in that conversation, `/rewind` has no copy to restore.[^4]"
+    },
+    {
+      "h": "will auto mode ask before a git push?",
+      "md": "**claude can push to the current repository’s default branch without asking you.** if you want to approve ordinary pushes, add an `ask` rule to your `permissions` settings.[^5]\n\n```json\n{\n  \"permissions\": {\n    \"ask\": [\"Bash(git push *)\"]\n  }\n}\n```\n\nthat catches commands beginning with `git push`. a command written as `git -C project push` falls outside the pattern. anthropic recommends a `PreToolUse` hook if you need to inspect the full command.[^5]\n\nrun `/permissions` to see your [permission rules](/guides/claude-code-rules) and which file each came from. claude applies matching rules in this order: deny, ask, allow.[^2]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "what’s the difference between auto and accept edits in claude code?",
+      "a": "both can edit project files without asking. in a local terminal, **Accept edits** normally asks before running `npm test`. **Auto** can let a second model approve that command for you. in most cloud sessions, **Accept edits** also allows most shell commands without asking.[^1]"
+    },
+    {
+      "q": "why can’t i find plan mode with shift+tab?",
+      "a": "claude code skips **Plan** in sessions where `/plan` opens a sidebar. the sidebar keeps your current permissions. start a new session with `claude --permission-mode plan` to enter plan mode directly.[^1]"
+    },
+    {
+      "q": "does don’t ask mean claude can do everything?",
+      "a": "no. **Don’t ask** usually refuses actions that need your approval. project reads and pre-approved tools can still run. **Bypass permissions** skips most approval checks, which is why it belongs on an isolated machine.[^1]"
+    },
+    {
+      "q": "is code mode another claude code permission mode?",
+      "a": "no. **Code Mode** is an experimental feature that lets claude write javascript to make several tool calls together. it’s off by default. if you turn it on alongside **Auto**, the safety model reviews the javascript as a whole instead of reviewing each call inside it.[^6]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic’s guide to choosing and switching claude code permission modes",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on permission prompts, tools and rule priority",
+      "url": "https://code.claude.com/docs/en/permissions",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on personal and project settings files",
+      "url": "https://code.claude.com/docs/en/settings",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on checkpoints and which files /rewind can restore",
+      "url": "https://code.claude.com/docs/en/checkpointing",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on requiring approval for git pushes in auto mode",
+      "url": "https://code.claude.com/docs/en/auto-mode-config",
+      "checked": "2026-12-30"
+    },
+    {
+      "label": "anthropic on code mode and permission checks in javascript",
+      "url": "https://code.claude.com/docs/en/code-mode",
+      "checked": "2026-12-30"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-30",
+  "updated": "2026-12-30",
+  "review": {
+    "status": "approved",
+    "by": "the seo loop: written by codex, then checked claim by claim by a separate claude that did not see how it was written",
+    "at": "2026-12-30"
+  }
+}

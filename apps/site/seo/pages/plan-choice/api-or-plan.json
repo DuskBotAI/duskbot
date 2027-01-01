@@ -1,0 +1,112 @@
+{
+  "path": "/ai-plans/api-or-plan",
+  "type": "plan-choice",
+  "title": "Claude API vs subscription cost calculator",
+  "nav": "api or subscription",
+  "h1": "is the claude api cheaper than a subscription?",
+  "description": "Compare Claude API costs with Claude Pro, ChatGPT Plus ({{chatgpt.plus.month}}) and Claude Max ({{claude.max.month}}). Try a daily briefing or enter your own token counts.",
+  "keyword": "claude api vs subscription",
+  "keywords": [
+    "claude api vs subscription",
+    "ai api cost calculator",
+    "api vs subscription",
+    "llm cost calculator",
+    "chatgpt api vs plus"
+  ],
+  "answer": "for a daily briefing alone, use the claude api. our example costs {{runs claude-sonnet-5-6 30}} for 30 briefings on sonnet versus {{claude.pro.month}} a month for claude pro.[^claude-api][^claude-pricing] at {{up1 claude-opus-5-6 coding claude.pro.month}} hours a month in our opus coding example, pro costs less if you stay within its limits. if you only need help coding, use claude code directly.",
+  "tags": [
+    "api",
+    "pricing",
+    "calculator",
+    "plans"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/claude-subscription-vs-api",
+    "/ai-plans/openrouter",
+    "/ai-plans/deepseek",
+    "/guides/how-much-does-an-ai-agent-cost"
+  ],
+  "art": {
+    "label": "Api",
+    "props": [
+      "p-chart",
+      "s-coins"
+    ],
+    "bubble": "small jobs like the api"
+  },
+  "og_line": "compare your api bill with claude pro.",
+  "sections": [
+    {
+      "h": "how many hours of coding does {{claude.pro.month}} buy on the claude api?",
+      "md": "**in our example, {{claude.pro.month}} buys {{jobs claude-opus-5-6 coding claude.pro.month}} full hours on opus or {{jobs claude-sonnet-5-6 coding claude.pro.month}} on sonnet.** anthropic charges by the token, a small piece of text. the cost of an hour depends on how much claude reads and writes.[^claude-api]\n\n| example job | api cost per run | runs for {{claude.pro.month}} |\n| --- | --- | --- |\n| an hour of coding on opus | {{job claude-opus-5-6 coding}} | {{jobs claude-opus-5-6 coding claude.pro.month}} |\n| an hour of coding on sonnet | {{job claude-sonnet-5-6 coding}} | {{jobs claude-sonnet-5-6 coding claude.pro.month}} |\n| a morning briefing on sonnet | {{job claude-sonnet-5-6 briefing}} | {{jobs claude-sonnet-5-6 briefing claude.pro.month}} |\n\nthese examples assume claude reads most of the input from cache. the calculator rounds the monthly total only after it adds up the runs."
+    },
+    {
+      "h": "how do i estimate my own monthly api bill?",
+      "md": "**use the token counts from one typical job.** in claude code, run `/usage` at the end of a session. under **session**, find **usage by model**. on pro, **estimated cost** shows what the session would cost at api rates. it doesn't mean you owe that amount.[^claude-code-costs]\n\n1. enter the total tokens read, including cache reads. give the share read from cache as a percentage.\n2. put the output tokens under **tokens written in one run**.\n3. set **runs a month**. for the coding example, enter hours here. switching examples keeps the previous count."
+    },
+    {
+      "h": "what would the same job cost on another model?",
+      "show": {
+        "t": "calc",
+        "plans": [
+          "chatgpt.plus",
+          "claude.max"
+        ],
+        "models": [
+          "claude-fable-5-2",
+          "claude-opus-5-6",
+          "claude-sonnet-5-6",
+          "claude-haiku-5-5",
+          "gpt-6.3-astra",
+          "gpt-6.2-sol",
+          "gpt-6-luna",
+          "gemini-4-carbon",
+          "gemini-helium",
+          "grok-4.7",
+          "kimi-k3.1-pro",
+          "deepseek-flash",
+          "deepseek-v4-pro"
+        ]
+      },
+      "md": "**compare the models under “a month of runs”.** “runs for {{chatgpt.plus.month}}” shows how many api runs the monthly fee for chatgpt plus would buy. “runs for {{claude.max.month}}” uses the price of claude max. neither plan promises that many runs.\n\na coding agent can send the same files back to claude at each step. on sonnet, a cache read costs {{share claude.models.sonnet.cached claude.models.sonnet.in}} of the usual input price.[^claude-api] set **percent of those from cache** to zero to see what repeated reading would cost without caching."
+    },
+    {
+      "h": "what if i already pay for claude pro?",
+      "md": "**use the plan first if you have room.** if you'd keep pro for chat, files or voice anyway, a briefing that fits costs you nothing extra.[^claude-pricing]\n\nclaude chat and claude code share [session and weekly limits](/ai-plans/claude-limits). suppose you hit your weekly limit on wednesday and your week resets on friday. starting a new session on thursday won't help. **settings > usage** shows your reset time.[^claude-limits]\n\nif you need to finish today, usage credits let you keep working at api rates. choose **adjust limit** under **settings > usage** to cap the extra spend.[^claude-credits] compare that extra spend with the cost of moving the briefing to the api."
+    },
+    {
+      "h": "why did claude code charge me for the api?",
+      "md": "**if `ANTHROPIC_API_KEY` is set, claude code uses that key even when you have a subscription.** to use your plan, unset that variable before starting claude code. if you signed in through claude console, run `/login` in claude code and choose your subscription.[^claude-code-plan]\n\nto stay within the monthly fee, turn off **usage credits** in **settings > usage**. decline the offer to switch to api billing when you reach a limit.[^claude-code-plan]"
+    },
+    {
+      "h": "can i use a plan for coding and an api key for briefings?",
+      "md": "**yes. we make dusk bot, a desktop app where you choose the ai for each bot.** sign in to claude code with your plan for the coding bot. add an anthropic key under **settings > api keys** for the briefing bot.[^dusk-start]\n\nthe briefing then uses your api budget. your requests go straight to your provider, who bills your account. dusk bot adds no fee to ai usage.[^dusk-billing] if your computer runs the briefing, it needs to be awake at the scheduled time."
+    }
+  ],
+  "faq": [
+    {
+      "q": "does claude pro include api credits?",
+      "a": "no. claude max includes {{claude.max.api_credit}} a month in api credits and ultra includes {{claude.ultra.api_credit}}.[^claude-pricing] you can claim them after seven days on the plan, and unused credits expire each billing cycle.[^claude-api-credits] those credits can't pay for extra time in claude code or the claude apps.[^claude-code-plan]"
+    },
+    {
+      "q": "does chatgpt plus cover openai api calls?",
+      "a": "no. openai bills api calls separately from the {{chatgpt.plus.month}} monthly chatgpt plus fee.[^chatgpt-plus] eligible chatgpt pro subscribers can activate monthly api credits.[^chatgpt-pricing]"
+    },
+    {
+      "q": "can i use my claude subscription to run an app for customers?",
+      "a": "no. use the claude api for customer requests. anthropic bars developers from routing other people's requests through a personal subscription. check anthropic's current terms before you build.[^claude-code-legal]"
+    },
+    {
+      "q": "why might my api bill differ from the calculator?",
+      "a": "the calculator leaves out cache writes, web searches and other tool fees. it uses deepseek's off-peak rates.\n\nclaude haiku 5.5, grok and gpt charge more when a single prompt is long, so set **longest single prompt** to match your job. haiku costs {{longrate claude haiku}} times as much past {{longfrom claude haiku}} tokens.[^claude-api]\n\ncurrent prices come from each vendor. older models at the bottom use our own price list and its short prompt rates. the last column dates each rate."
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

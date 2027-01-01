@@ -1,0 +1,313 @@
+{
+  "path": "/vs/hermes-agent-vs-opencode",
+  "type": "comparison",
+  "title": "Hermes Agent vs OpenCode for daily briefs and code fixes",
+  "nav": "hermes vs opencode",
+  "h1": "hermes agent vs opencode",
+  "description": "Compare a scheduled Hermes brief with an OpenCode session. Use the same local model in both and see which file changes need your approval.",
+  "keyword": "hermes vs opencode",
+  "keywords": [
+    "opencode vs hermes agent"
+  ],
+  "tags": [
+    "hermes",
+    "opencode",
+    "coding agents",
+    "comparison"
+  ],
+  "related": [
+    "/guides/hermes-agent-vps",
+    "/guides/hermes-agent-kanban",
+    "/guides/best-model-for-hermes-agent",
+    "/vs/opencode-vs-pi",
+    "/vs/openclaw-vs-opencode"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "hermes-agent",
+    "name": "Hermes Agent",
+    "url": "https://hermesagent.com/"
+  },
+  "art": {
+    "label": "Hermes Agent / OpenCode",
+    "props": [
+      "s-clock",
+      "p-laptop"
+    ],
+    "bubble": "who starts the work?"
+  },
+  "og_line": "choose who starts the work.",
+  "answer": "choose hermes agent for a morning brief in chat. its gateway starts the job on schedule.[^3] choose opencode to trace a failing test and edit your project from the terminal.[^9][^12] both are open source.[^1][^2] both let you choose a hosted model or run one locally.[^6][^7]",
+  "verdict": {
+    "them_title": "hermes agent",
+    "them": [
+      "you want one catch-up report when the gateway comes back after an outage.[^commands.hermes-use-cases.missed_runs]",
+      "you want a review to wait until the tasks it depends on are done.[^8]"
+    ],
+    "dusk_title": "opencode",
+    "dusk": [
+      "you want to move from a plan to a patch in the same terminal session.[^9][^12]",
+      "you want to undo a change and get your original request back to edit.[^12]"
+    ]
+  },
+  "compare": {
+    "h": "what changes if i use the same model in both?",
+    "cols": [
+      "Hermes Agent",
+      "OpenCode"
+    ],
+    "rows": [
+      {
+        "label": "who starts the work",
+        "cells": [
+          "the gateway runs your saved brief when it's due",
+          "you open the project or a script sends a prompt"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "built-in scheduling",
+        "cells": [
+          "yes, ask in chat or use a cron expression",
+          "unknown for v2. the github actions schedule example is for v1"
+        ],
+        "src": [
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "label": "starting folder",
+        "cells": [
+          "the gateway's working directory unless you set `--workdir`",
+          "the folder where you start opencode"
+        ],
+        "src": [
+          3,
+          12
+        ]
+      },
+      {
+        "label": "model choice",
+        "cells": [
+          "choose a provider or your own server with `hermes model`",
+          "use `/connect` for a provider or select a local model with `/models`"
+        ],
+        "src": [
+          6,
+          7,
+          23
+        ]
+      },
+      {
+        "label": "parallel work",
+        "cells": [
+          "kanban tasks can run in separate git worktrees",
+          "background subagents report back to the main session"
+        ],
+        "src": [
+          8,
+          9
+        ]
+      },
+      {
+        "label": "file access by default",
+        "cells": [
+          "file tools can write outside the project, with some protected paths",
+          "`build` can edit files outside the project without asking"
+        ],
+        "src": [
+          10,
+          11
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i get a morning brief from hermes?",
+      "md": "**ask in the chat where you want the brief and leave the hermes gateway running.[^3][^commands.hermes-use-cases.gateway_required]**\n\nrun `hermes gateway setup` and choose your messaging app.[^25] to make a chat your home channel, send `/sethome` there.[^commands.hermes-use-cases.home_channel]\n\nsay your nightly tests save a report on the gateway computer. give hermes the full path in a connected messaging app. ask for each failed test and its first error every morning at 9. include the report date so an old file is easy to spot.[^3]\n\n- request file access for the job. confirm the time and recipient on the approval card.[^3]\n- run `hermes cron list` and look for `[active]` beside the job. times default to the agent's time zone.[^13][^3]\n- run `hermes cron status` to see when the scheduler last ran.[^commands.hermes-use-cases.cron_status]\n\nif the gateway is down, run `hermes gateway` in the foreground or [keep it running on a server](/guides/hermes-agent-vps).[^13]\n\non linux, `hermes gateway install` installs a user service. on macos it installs a launchd service.[^commands.hermes-use-cases.gateway_service] for a linux server that should start the gateway at boot, use `sudo hermes gateway install --system` instead.[^commands.hermes-vps.boot_service]\n\nby default, a recurring brief catches up once after an outage. add `--catch-up off` to `hermes cron create` to skip that job's missed runs past the grace period.[^3][^commands.hermes-use-cases.catch_up_off]\n\ncommand-line jobs skip the approval card and save results in `~/.hermes/cron/output/` by default. hermes keeps the newest 50 files per job.[^3][^commands.hermes-use-cases.output_retention]"
+    },
+    {
+      "h": "why did my brief go missing or cover the wrong project?",
+      "md": "**each run starts fresh. give the job its own project folder and tell it where to send the result.[^commands.hermes-use-cases.fresh_session][^13]**\n\nrun `hermes cron doctor` to separate timing problems from failed deliveries.[^3]\n\n| what you see | what to do |\n| --- | --- |\n| ignored `AGENTS.md` | set `--workdir` to the project's absolute path. the folder must exist.[^commands.hermes-use-cases.cron_workdir][^3] |\n| `Overdue:` | look for a stopped gateway before starting another run.[^3] |\n| `delivery_failed` | the job ran. read the reason in `hermes cron list` and verify the destination.[^commands.hermes-use-cases.delivery_failed][^13] |\n\nan early manual run can send another message or change files. the scheduled run still happens.[^commands.hermes-use-cases.manual_run]"
+    },
+    {
+      "h": "can opencode start work on a schedule too?",
+      "md": "**a script can start opencode. the v2 terminal guide doesn't say if opencode has a built-in scheduler.[^4]**\n\nby default, opencode v2 can edit files outside your project and run shell commands without asking.[^11] for an unattended report, set `edit` and `shell` to `deny` for `*` in `opencode.jsonc` first.[^11]\n\nif you already schedule scripts, run `opencode run \"Explain this repository\"` from the project directory. it prints the answer without opening the interactive session.[^commands.opencode-cli.run]\n\nthe github actions guide covers opencode v1. a scheduled workflow requires a `prompt` and runs without a user permission check. look in the logs and pull requests for results.[^5]"
+    },
+    {
+      "h": "how do i trace a failing test in opencode?",
+      "md": "**use `plan` to investigate, then switch to `build` for edits.[^9]**\n\n1. run `opencode` in the project folder. it defaults to **Build**. use `/agents` to choose **Plan**.[^12][^9]\n2. type `@` and select the test file. use a range like `@src/auth.ts#20-45` to narrow it down.[^12]\n3. ask opencode to use **Explore** to trace the code the test calls.[^9]\n\n**Explore** reports back from a separate session. a subagent has its own permissions and can have more access than its parent.[^9][^commands.opencode-cli.child_permissions]\n\nto work in a separate git worktree, press **Ctrl+O**, then **Right** on the project. press **Ctrl+N** to create it.[^12] choose [hermes kanban](/guides/hermes-agent-kanban) for tasks that need to survive restarts or wait for a reviewer.[^8]"
+    },
+    {
+      "h": "can opencode edit files outside my project without asking?",
+      "md": "**yes. opencode v2 allows outside edits and shell commands by default in `build` mode.[^agents.opencode.known_limit][^11]**\n\nthe read tool asks before opening `*.env` or `*.env.*` files and allows `*.env.example` files. **Plan** blocks ordinary edits through file tools. shell commands still have your file and network access.[^11]\n\nto get a prompt for outside access and shell commands, add these rules to your project's `opencode.jsonc` file. put these broad rules first in `permissions`. keep exceptions like a `git push *` deny after them. the last match wins.[^20][^commands.opencode-cli.rule_order]\n\n```json\n{\n  \"permissions\": [\n    { \"action\": \"external_directory\", \"resource\": \"*\", \"effect\": \"ask\" },\n    { \"action\": \"shell\", \"resource\": \"*\", \"effect\": \"ask\" }\n  ]\n}\n```\n\nkeep both rules. opencode can't always tell which folders a shell command will touch. choose **Allow once** to approve only the pending request.[^commands.opencode-cli.outside_prompt][^11]\n\nin hermes, a separate model call reviews risky local commands in the default `smart` mode.[^commands.hermes-permissions.default_mode] by default, scheduled jobs block commands that need human approval. they can still push to branches other than `main` or `master` if they have access.[^10][^commands.hermes-permissions.cron_push]"
+    },
+    {
+      "h": "can both use the same local model without an api key?",
+      "md": "**yes. both can use the same local ollama server.[^6][^7]**\n\nwith ollama running, use `ollama list` to find a model you've downloaded. pick one with tool support for file edits.[^24][^6]\n\n- in a terminal, run `hermes model` and choose **Custom endpoint (self-hosted / VLLM / etc.)**. enter `http://localhost:11434/v1` as the address. skip the key, leave api mode blank for automatic detection and enter the model name.[^6]\n- in opencode, run `/models` to find it. opencode lists only ollama models that report the `completion` capability.[^commands.opencode-cli.ollama_discovery][^7]\n\nif opencode lists it but hermes refuses to start, look at the `CONTEXT` column in `ollama ps` while the model is loaded. hermes needs at least 64,000 tokens for tool use.[^6][^commands.hermes-vps.model_context]\n\na larger window needs more memory. if you start ollama by hand, use `OLLAMA_CONTEXT_LENGTH=64000 ollama serve` to set the window on the server.[^14]\n\nfor that setup, enter `64000` as the context length in the hermes custom endpoint wizard. ollama's `/api/show` reports the model's maximum, which can exceed the `num_ctx` you're running.[^1][^commands.hermes-models.ollama_context]"
+    },
+    {
+      "h": "does choosing opencode in hermes start the coding agent?",
+      "md": "**no. choosing an opencode provider in `hermes model` routes model requests to opencode. hermes still runs the task.[^22][^23]**\n\n**OpenCode Zen** charges by usage. **OpenCode Go** uses a subscription. opencode's free-tier chat models work only inside opencode.[^22][^15]\n\nfor code reviews, hermes ships a separate `opencode` skill that calls the opencode command line. it's off by default.[^commands.hermes-commands.opencode_skill][^17]\n\nfind it with `hermes skills browse --source official` in your terminal.[^18] the install command is `hermes skills install official/<category>/<skill>` with `autonomous-ai-agents` as the category and `opencode` as the skill.[^17]"
+    }
+  ],
+  "method": "we compared reporting a failed test with fixing it. we read both projects' guides on 29 december 2026 and separated opencode's v1 github example from v2. we didn't run either app.",
+  "faq": [
+    {
+      "q": "what happens if the main hermes model fails?",
+      "a": "backups are optional. after repeated rate limits or server errors, hermes tries them in the order you set. a cloud backup can receive the conversation and charge for reading it again.[^16] use `hermes fallback add` to choose a backup and `hermes fallback check` to verify credentials without a model request.[^commands.hermes-models.fallback][^commands.hermes-models.fallback_check]"
+    },
+    {
+      "q": "does undo restore my files in both apps?",
+      "a": "in hermes, `/undo` rewinds chat only. v2 checkpoints are off by default. use `hermes chat --checkpoints` before edits and `/rollback` to list saved versions.[^19][^commands.hermes-commands.checkpoints] opencode uses snapshots for file recovery. `/undo` reverts the last prompt and its work. use `/redo` before sending another prompt to restore it.[^12][^20]"
+    },
+    {
+      "q": "where do my prompts go and can they train a model?",
+      "a": "hermes stores chats locally in `~/.hermes/` and sends prompts to your chosen provider.[^1] opencode console hosts models in the us and eu. openai, anthropic and xai keep api requests for 30 days.[^15] google keeps them for up to 55 days.[^commands.opencode-console.google_retention]\n\nduring their free periods, tidepool alpha free and iceman free keep your data and use it to improve their models.[^commands.opencode-console.free_model_data] big pickle and flint 1.1 free may also use it for model improvement.[^15]"
+    },
+    {
+      "q": "does hermes share usage statistics?",
+      "a": "sending usage metrics to nous is off by default. choose **No thanks** during terminal setup to keep it off. use `hermes setup telemetry` to change your choice later.[^21]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "hermes agent license and local data",
+      "url": "https://hermesagent.com/docs/reference/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode introduction",
+      "url": "https://opencode.ai/docs/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes job setup, folders and delivery",
+      "url": "https://hermesagent.com/docs/user-guide/features/cron",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode in the terminal and in scripts",
+      "url": "https://opencode.ai/docs/cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode v1 github actions events",
+      "url": "https://opencode.ai/docs/github",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes providers and local ollama setup",
+      "url": "https://hermesagent.com/docs/integrations/providers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode providers and local model discovery",
+      "url": "https://opencode.ai/docs/providers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes kanban workspaces and dependencies",
+      "url": "https://hermesagent.com/docs/user-guide/features/kanban",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode agents and background work",
+      "url": "https://opencode.ai/docs/agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes command approvals and file access",
+      "url": "https://hermesagent.com/docs/user-guide/security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode v2 permissions and saved approvals",
+      "url": "https://opencode.ai/docs/permissions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode project folders, file references and undo",
+      "url": "https://opencode.ai/docs/tui",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes job status and delivery problems",
+      "url": "https://hermesagent.com/docs/guides/cron-troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ollama context size and memory requirements",
+      "url": "https://docs.ollama.com/context-length",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode console billing and data use",
+      "url": "https://opencode.ai/docs/zen",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes backup providers and retry rules",
+      "url": "https://hermesagent.com/docs/user-guide/features/fallback-providers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes optional opencode skill",
+      "url": "https://hermesagent.com/docs/reference/optional-skills-catalog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "browsing official hermes skills",
+      "url": "https://hermesagent.com/docs/user-guide/features/skills",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes checkpoints and file recovery",
+      "url": "https://hermesagent.com/docs/user-guide/checkpoints-and-rollback",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode project settings and snapshots",
+      "url": "https://opencode.ai/docs/config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes metrics and consent",
+      "url": "https://hermesagent.com/docs/developer-guide/relay-shared-metrics",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes setup and opencode provider keys",
+      "url": "https://hermesagent.com/docs/getting-started/quickstart",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes model setup and command reference",
+      "url": "https://hermesagent.com/docs/reference/cli-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes local models and tool support",
+      "url": "https://hermesagent.com/docs/guides/local-ollama-setup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes messaging setup and home channels",
+      "url": "https://hermesagent.com/docs/user-guide/messaging",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

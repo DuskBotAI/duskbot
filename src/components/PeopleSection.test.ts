@@ -34,7 +34,23 @@ describe("people helpers", () => {
     expect(renderToStaticMarkup(createElement(PeopleTable, { people: estimated, busy: false, onRole() {}, onRemove() {}, onLink() {} }))).toContain("~$1.50");
     expect(lastSeenLabel(null)).toBe("Never");
     expect(lastSeenLabel(Date.now() - 60_000)).toBe("Today");
-    expect(lastSeenLabel(Date.parse("2026-09-01T12:00:00Z"), Date.parse("2026-09-10T12:00:00Z"))).toBe("2026-09-01");
+    expect(lastSeenLabel(new Date(2026, 8, 1, 12).getTime(), new Date(2026, 8, 10, 12).getTime())).toBe("2026-09-01");
+  });
+  it("reads last seen by the viewer's own calendar day, so yesterday stops being Today at their midnight", () => {
+    const seen = new Date(2026, 8, 9, 23, 55).getTime();
+    expect(lastSeenLabel(seen, new Date(2026, 8, 9, 23, 59).getTime())).toBe("Today");
+    expect(lastSeenLabel(seen, new Date(2026, 8, 10, 0, 5).getTime())).toBe("2026-09-09");
+    expect(lastSeenLabel(new Date(2026, 8, 10, 0, 30).getTime(), new Date(2026, 8, 10, 23, 0).getTime())).toBe("Today");
+  });
+  it("uses the local date where it differs from the UTC one, on both sides of local midnight", () => {
+    const zone = process.env.TZ;
+    process.env.TZ = "Asia/Kolkata";
+    try {
+      expect(lastSeenLabel(Date.parse("2026-09-09T23:30:00Z"), Date.parse("2026-09-10T00:30:00Z"))).toBe("Today");
+      expect(lastSeenLabel(Date.parse("2026-09-09T18:25:00Z"), Date.parse("2026-09-09T18:35:00Z"))).toBe("2026-09-09");
+    } finally {
+      if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone;
+    }
   });
 });
 

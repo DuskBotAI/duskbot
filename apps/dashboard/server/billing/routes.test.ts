@@ -1,5 +1,5 @@
 import { createHash, createPrivateKey, sign } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { Server } from "node:http";
 import { tmpdir } from "node:os";
@@ -361,6 +361,34 @@ it("keeps the account on provider failure and resumes without cancelling complet
   expect(cancel).toHaveBeenCalledTimes(3);
   expect(f.billing.fake!.cancelCalls).toEqual(f.saved().subscriptions.map(sub => ({ subscriptionId: sub.providerSubscriptionId, cancel: true })));
   expect(f.app.auth.account(owner.account.id)).toBeNull();
+});
+
+it("a start withdraws a stuck old deletion of an account still here, so its leftover test plan can become a comp and its cloud runs on; deleting it later still works", async () => {
+  const f = await fixture(), owner = await f.login();
+  const checkout = await f.answer<CheckoutAnswer>("/v1/billing/checkout", { kind: "cart", cart: bundle("pro") }, owner.cookie);
+  await f.complete(checkout.checkoutId); await f.reconcile();
+  f.app.close();
+  const saved = f.saved(), sub = saved.subscriptions[0]!, accountId = owner.account.id;
+  // made in the provider's other mode, its period over; the deletion failed at that provider's cancel
+  sub.mode = "live"; sub.currentPeriodStart = f.now() - 40 * 86_400_000; sub.currentPeriodEnd = f.now() - 10 * 86_400_000;
+  saved.closures = [{ id: `closure_${createHash("sha256").update(accountId).digest("hex")}`, accountId, anonId: `anon_${"a".repeat(22)}`, startedAt: f.now() - 39 * 86_400_000, completedAt: null, destroyDesktopsNow: true, steps: ["checkouts"] }];
+  writeFileSync(join(f.dir, "billing.json"), JSON.stringify(saved));
+  const cloudOf = () => (JSON.parse(readFileSync(join(f.dir, "clouds.json"), "utf8")) as { clouds: Array<Record<string, unknown>> }).clouds.find(cloud => cloud.id === checkout.cloudId)!;
+  const cloud = cloudOf(), warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const restarted = createDashboardApp({ dataDir: f.dir, publicUrl: "http://127.0.0.1", mailer: memoryMailer(), staticDir: null, now: f.now });
+  cleanup.push(() => restarted.close());
+  expect(f.saved().closures).toEqual([]);
+  expect(warn.mock.calls.filter(call => String(call[0]).includes("withdrew the unfinished deletion"))).toHaveLength(1);
+  expect(cloudOf()).toEqual(cloud);
+  const account = { id: accountId, email: owner.account.email };
+  expect(restarted.billing.service.compLeftover(account, sub.id)).toMatchObject({ status: "active", totalCents: 0 });
+  const { updatedAt: _then, ...before } = cloud, { updatedAt: _now, ...after } = cloudOf();
+  expect(after).toEqual(before);
+  await restarted.billing.beforeAccountDelete(account, { cancelBilling: true, destroyDesktopsNow: true });
+  expect(restarted.billing.clouds.get(checkout.cloudId!)).toMatchObject({ ended: true, wantPower: "off" });
+  expect(f.saved().closures![0]).toMatchObject({ completedAt: f.now(), steps: ["checkouts", "desktops", "licenses"] });
+  restarted.billing.accountDeleted(accountId);
+  expect(restarted.billing.clouds.get(checkout.cloudId!)!.destroyAt).toBe(f.now());
 });
 
 it("records late renewal payments anonymously without reviving a closed account", async () => {

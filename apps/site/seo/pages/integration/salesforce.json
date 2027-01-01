@@ -89,7 +89,7 @@
       "output": "unfinished follow-ups and unclear links in your chat"
     }
   ],
-  "asks": "**keep the review read only until you want record changes.** that blocks task creation and opportunity edits. if you later allow writes, put \"ask me before you change anything\" in the job. the sending setting does not hold record changes.\n\nsends ask by default unless you set a daily amount. careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.[^3]",
+  "asks": "**keep the review read only until you want record changes.** that blocks task creation and opportunity edits. if you later allow writes, put \"ask me before you change anything\" in the job. the sending setting does not hold record changes.\n\na new bot starts on **Full access**, where sends other than single emails can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^3]",
   "cannot": [
     "**it cannot change stages, owners or tasks with read-only access.** allow specific writes only if record maintenance becomes part of the job.",
     "**it cannot fill gaps without evidence.** report an empty field as empty and ask its owner.",

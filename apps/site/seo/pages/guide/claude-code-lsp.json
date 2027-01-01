@@ -1,0 +1,374 @@
+{
+  "path": "/guides/claude-code-lsp",
+  "type": "guide",
+  "title": "Claude Code LSP setup, install commands and fixes",
+  "nav": "claude code lsp",
+  "h1": "how do i enable lsp in claude code?",
+  "description": "Match your language to its Claude Code plugin and server command. Use one TypeScript edit to verify LSP and find out why diagnostics are missing.",
+  "keyword": "claude code lsp",
+  "keywords": [
+    "claude code language server",
+    "enable lsp in claude code",
+    "claude code code intelligence",
+    "typescript lsp claude code"
+  ],
+  "tags": [
+    "claude code",
+    "plugins",
+    "language servers"
+  ],
+  "related": [
+    "/guides/claude-code-plugins",
+    "/guides/claude-code-vs-code",
+    "/guides/update-claude-code",
+    "/guides/reduce-claude-code-token-usage"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-server",
+      "p-magnifier"
+    ],
+    "bubble": "which total?"
+  },
+  "og_line": "find the code behind the name.",
+  "answer": "claude code uses lsp to jump to definitions, find references and catch type errors after edits.[^2] install your language server first, then add its plugin in a claude code terminal session.[^commands.claude-code-lsp.setup] you can skip the `ENABLE_LSP_TOOL` setting in older guides.[^1][^6] cloud sessions leave the `LSP` tool inactive.[^commands.claude-code-lsp.cloud]",
+  "table": {
+    "h": "which language server and plugin do i need?",
+    "intro": "pick your language and run its install command in your shell. if the shell already finds the program in the last column, go straight to the plugin.[^1]\n\nfor c and c++ on macos, the second command adds llvm’s `bin` directory to `PATH`. use the path shown if homebrew installed llvm under `/opt/homebrew/opt/llvm`. start `claude` from that same shell.[^14][^1]\n\nclaude code starts language servers outside its sandbox. compare the package name with the linked instructions before installing.[^8] the npm commands below install packages globally.[^10][^11]\n\nanthropic maintains these plugins except `liquid-lsp`, which shopify maintains.[^1] shopify’s command line tool collects usage data by default. set `SHOPIFY_CLI_NO_ANALYTICS=1` in your environment to opt out.[^23]",
+    "cols": [
+      "language",
+      "claude code plugin",
+      "server install command",
+      "program on `PATH`"
+    ],
+    "rows": [
+      {
+        "label": "typescript and javascript",
+        "cells": [
+          "`typescript-lsp`",
+          "`npm install -g typescript-language-server typescript`",
+          "`typescript-language-server`"
+        ],
+        "src": [
+          1,
+          10
+        ]
+      },
+      {
+        "label": "python",
+        "cells": [
+          "`pyright-lsp`",
+          "`npm install -g pyright`",
+          "`pyright-langserver`"
+        ],
+        "src": [
+          1,
+          11
+        ]
+      },
+      {
+        "label": "go",
+        "cells": [
+          "`gopls-lsp`",
+          "`go install golang.org/x/tools/gopls@latest`, then add `$HOME/go/bin` or `$GOPATH/bin` to your `PATH`",
+          "`gopls`"
+        ],
+        "src": [
+          1,
+          12
+        ]
+      },
+      {
+        "label": "rust",
+        "cells": [
+          "`rust-analyzer-lsp`",
+          "`rustup component add rust-analyzer`",
+          "`rust-analyzer`"
+        ],
+        "src": [
+          1,
+          13
+        ]
+      },
+      {
+        "label": "c and c++ on macos",
+        "cells": [
+          "`clangd-lsp`",
+          "`brew install llvm` then `export PATH=\"/opt/homebrew/opt/llvm/bin:$PATH\"`",
+          "`clangd`"
+        ],
+        "src": [
+          1,
+          14
+        ]
+      },
+      {
+        "label": "c#",
+        "cells": [
+          "`csharp-lsp`",
+          "`dotnet tool install --global csharp-ls`",
+          "`csharp-ls`"
+        ],
+        "src": [
+          1,
+          15
+        ]
+      },
+      {
+        "label": "java on macos",
+        "cells": [
+          "`jdtls-lsp`",
+          "`brew install jdtls`",
+          "`jdtls`"
+        ],
+        "src": [
+          1,
+          16
+        ]
+      },
+      {
+        "label": "kotlin with homebrew",
+        "cells": [
+          "`kotlin-lsp`",
+          "`brew install JetBrains/utils/kotlin-lsp`",
+          "`kotlin-lsp`"
+        ],
+        "src": [
+          1,
+          17
+        ]
+      },
+      {
+        "label": "lua on macos",
+        "cells": [
+          "`lua-lsp`",
+          "`brew install lua-language-server`",
+          "`lua-language-server`"
+        ],
+        "src": [
+          1,
+          18
+        ]
+      },
+      {
+        "label": "php",
+        "cells": [
+          "`php-lsp`",
+          "`npm install -g intelephense`",
+          "`intelephense`"
+        ],
+        "src": [
+          1,
+          19
+        ]
+      },
+      {
+        "label": "ruby",
+        "cells": [
+          "`ruby-lsp`",
+          "`gem install ruby-lsp`",
+          "`ruby-lsp`"
+        ],
+        "src": [
+          1,
+          20
+        ]
+      },
+      {
+        "label": "swift on macos",
+        "cells": [
+          "`swift-lsp`",
+          "`brew install swift`",
+          "`sourcekit-lsp`"
+        ],
+        "src": [
+          1,
+          21
+        ]
+      },
+      {
+        "label": "liquid",
+        "cells": [
+          "`liquid-lsp`",
+          "`npm install -g @shopify/cli`",
+          "`shopify`"
+        ],
+        "src": [
+          1,
+          22
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i set up typescript lsp in claude code?",
+      "md": "**install the server in your shell and the plugin at the claude code prompt.** the plugin tells claude which program to start for files such as `.ts` and `.js`.[^1][^10]\n\nclaude code added the language server protocol (lsp) tool in v2.0.74.[^commands.claude-code-lsp.introduced] to see your version, run this in your shell.[^9]\n\n```sh\nclaude --version\n```\n\nif you need the server, install both typescript packages in that shell.[^commands.claude-code-lsp.typescript_server]\n\n```sh\nnpm install -g typescript-language-server typescript\n```\n\nconfirm the shell can find the server. in bash or zsh, run this.[^1]\n\n```sh\nwhich typescript-language-server\n```\n\nin powershell, use this instead.[^1]\n\n```sh\nGet-Command typescript-language-server\n```\n\nonce you get a path, start claude code from the same shell in your project.[^1]\n\n```sh\nclaude\n```\n\n**from v2.1.339, the next command installs the plugin for your account without asking first.** that makes it available across projects on this machine.[^commands.claude-code-lsp.install_scope][^4]\n\nif you want to review it first, open `/plugin` → **discover**, search for `typescript-lsp` and press [[Enter]]. read **will install**. choose **install for you, in this repo only** to limit it to this repository.[^4] the [claude code plugins guide](/guides/claude-code-plugins) covers the other scopes.\n\nfor the account-wide install, enter this at the claude code prompt.[^commands.claude-code-lsp.typescript_plugin]\n\n```text\n/plugin install typescript-lsp@claude-plugins-official\n```\n\nfor another language, replace `typescript-lsp` with the plugin name in the table. keep `@claude-plugins-official`.[^1]"
+    },
+    {
+      "h": "how can i tell if the language server started?",
+      "md": "**look for a diagnostics line under an edit that introduces an error.** claude code starts the server the first time claude edits a file the plugin handles.[^commands.claude-code-lsp.first_edit]\n\nin a typescript project, give claude this prompt. it creates a small file with a string where typescript expects a number.[^24]\n\n```text\nif lsp-demo.ts already exists, stop. otherwise create it with exactly these two lines:\nexport const total: number = \"12\"\nexport const receipt = { label: \"total\", amount: total }\nleave the error in place and stop. don't edit any other files.\n```\n\nlook under the edit for `Found N new diagnostic issues in M files`. press [[Ctrl+O]] to read the errors. that summary means the language server started.[^1]\n\nnow ask claude to fix the file at the same prompt.\n\n```text\nin lsp-demo.ts, change \"12\" to 12. keep the number type and leave the receipt label alone.\n```\n\nclaude receives the server’s warnings and errors after each edit. you don’t have to run a build to send those messages back to claude.[^2]"
+    },
+    {
+      "h": "when is lsp better than a text search?",
+      "md": "**use text search for words and lsp for the code a name refers to.** the `LSP` tool reads definitions and references without editing your files.[^1][^2]\n\nlook at the receipt in `lsp-demo.ts`. the word `total` appears twice on the same line. one occurrence labels the receipt. the other sets its amount.\n\n- **change the wording on the receipt.** search for the text `\"total\"`.\n- **change how the amount works.** ask for references to the variable `total`.\n- **find out what the amount can hold.** ask claude for the type at that position.[^2]\n\nat the claude code prompt, point to the occurrence you care about.\n\n```text\nuse the LSP tool on total after amount: in lsp-demo.ts. show me its definition and references. don't edit anything.\n```\n\nclaude can also look up implementations of an interface and trace which functions call each other.[^2]"
+    },
+    {
+      "h": "why is claude code lsp not working?",
+      "md": "**open the plugin manager and look at both installed and errors.** the first tab tells you whether the plugin is on. the second tells you why a server failed to load.[^5]\n\nat the claude code prompt, type this.\n\n```text\n/plugin\n```\n\n- **the plugin is off.** press [[Tab]] to reach **installed**, select your plugin and press [[Space]] to enable it.[^4]\n- **`Executable not found in $PATH`.** install the program named in the error if it’s missing. for python, the package is `pyright` and the program claude needs is `pyright-langserver`.[^1][^11]\n- **the program exists in another terminal.** start a new session from the shell that can find it. if the existing session already has the right `PATH`, claude tries again on the next matching edit.[^commands.claude-code-lsp.retry][^1]\n- **two servers claim the same extension.** claude uses the first one it registered. open **errors** to see which one it skipped. disable the competing plugin if you want the other server.[^7]\n- **imports work but the server flags them.** in a monorepo, review the language server’s workspace configuration for your internal packages. these warnings don’t prevent claude from editing.[^5]\n\nif installation stopped at `Marketplace \"claude-plugins-official\" not found`, add anthropic’s marketplace at the claude code prompt. then repeat the plugin install.[^5]\n\n```text\n/plugin marketplace add anthropics/claude-plugins-official\n```\n\nif a plugin reload briefly reports no server for a file, claude code v2.1.334 fixed that error.[^3]"
+    },
+    {
+      "h": "why does lsp use so much memory?",
+      "md": "**pyright and rust-analyzer index the whole project.** that work can raise memory use even when you’re editing one file.[^commands.claude-code-lsp.indexing][^1]\n\nif you mainly search for messages or filenames, turn off the plugin and use claude’s search tools. for python, enter this at the claude code prompt.[^5]\n\n```text\n/plugin disable pyright-lsp\n```\n\nif memory keeps growing while the session sits idle, [update claude code](/guides/update-claude-code). v2.1.333 fixed a memory problem that occurred when a language server kept sending diagnostics during idle periods or long commands.[^3]\n\nif you’re trying to [reduce token usage](/guides/reduce-claude-code-token-usage), open the official plugin from the **marketplaces** tab in `/plugin` and look at **context cost**. those estimates describe what the plugin adds to messages. they don’t measure the server’s memory use.[^4]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need to set `ENABLE_LSP_TOOL=1`?",
+      "a": "no. anthropic’s current instructions take you from installing the server to installing the plugin. the environment variable reference has no entry for `ENABLE_LSP_TOOL`.[^1][^6] if a script starts claude with `--bare`, remove that flag when you need lsp. claude code introduced it in v2.1.81 for scripted calls that skip lsp and other startup work.[^3]"
+    },
+    {
+      "q": "how do i install an lsp plugin in vs code?",
+      "a": "open the [claude code panel in vs code](/guides/claude-code-vs-code). type the following in its prompt box.[^4]\n\n```text\n/plugins\n```\n\nunder **plugins**, search for the plugin name, click **install** and choose a scope. if the list is empty, open **marketplaces** and add `anthropics/claude-plugins-official`.[^4] you still need the language server program on your machine.[^1]"
+    },
+    {
+      "q": "why did claude code stop recommending lsp plugins?",
+      "a": "claude code offers a matching plugin at most once per session. it needs to find the server program on `PATH` first.[^1] after five ignored dialogs, it stops making recommendations across sessions.[^1]\n\nto bring them back, remove `lspRecommendationDisabled` and `lspRecommendationIgnoredCount` from `~/.claude.json`. if you chose **never for this plugin**, remove that plugin’s entry from `lspRecommendationNeverPlugins` instead.[^1]"
+    },
+    {
+      "q": "can i use a language server that has no official plugin?",
+      "a": "yes. create a plugin with an `.lsp.json` file at its root. put the server executable in `command` and map file extensions to languages in `extensionToLanguage`.[^7] load the plugin for one session with `--plugin-dir`.[^1]\n\nonly load a plugin you trust. its servers run outside the sandbox.[^8] from your shell, give claude the path to your plugin folder.[^5]\n\n```sh\nclaude --plugin-dir ./my-language-plugin\n```\n\nopen `/plugin` → **errors** to catch an invalid `.lsp.json` file. the plugin validation command can pass even when that file has an error.[^7]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code language servers and official plugins",
+      "url": "https://code.claude.com/docs/en/plugins/code-intelligence",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code lsp and text search tools",
+      "url": "https://code.claude.com/docs/en/tools-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code lsp releases and fixes",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "installing and managing claude code plugins",
+      "url": "https://code.claude.com/docs/en/plugins/install",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "fixing plugin errors and language server problems",
+      "url": "https://code.claude.com/docs/en/plugins/troubleshooting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code environment variable reference",
+      "url": "https://code.claude.com/docs/en/env-vars",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "language server configuration and extension conflicts",
+      "url": "https://code.claude.com/docs/en/plugins/components",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code plugin permissions and trust",
+      "url": "https://code.claude.com/docs/en/plugins/security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code command line flags",
+      "url": "https://code.claude.com/docs/en/cli-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "typescript and javascript server installation",
+      "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/typescript-lsp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "python and pyright installation",
+      "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/pyright-lsp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "go language server installation",
+      "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/gopls-lsp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "rust analyzer installation",
+      "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/rust-analyzer-lsp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "clangd installation for c and c++",
+      "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/clangd-lsp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "c# language server installation",
+      "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/csharp-lsp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "java language server installation",
+      "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/jdtls-lsp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kotlin language server installation",
+      "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/kotlin-lsp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lua language server installation",
+      "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/lua-lsp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "php and intelephense installation",
+      "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/php-lsp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ruby language server installation",
+      "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ruby-lsp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "swift toolchain and sourcekit installation",
+      "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/swift-lsp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "shopify liquid language server installation",
+      "url": "https://github.com/Shopify/liquid-skills/tree/main/plugins/liquid-lsp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "shopify command line usage data and opt-out",
+      "url": "https://shopify.dev/docs/api/shopify-cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "typescript handbook on variable types",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

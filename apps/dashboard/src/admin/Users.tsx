@@ -50,6 +50,7 @@ export function UsersPage({ tabs }: { tabs?: ReactNode }) {
                     <Link to={`/admin/users/${encodeURIComponent(user.id)}`} className="text-link block min-w-0 rounded-[6px]">
                       <span className="block truncate text-14 text-ink">{user.email}</span>
                       <span className="block truncate text-12 text-ink-3">{user.name ?? "no name"} · {user.methods.join(", ")}{user.optOut ? " · opted out" : ""}</span>
+                      {user.trialRisk && <span data-trial-risk="" className="block truncate text-12 text-ink-3" title={user.trialRisk}>{user.trialRisk}</span>}
                     </Link>
                   </Td>
                   <Td>{user.plan ? <Status value={user.plan.trial ? "trial" : user.plan.status} label={`${user.plan.plan ?? "custom"}${user.plan.trial ? ", trial" : user.plan.status === "active" ? "" : `, ${user.plan.status.replace(/_/g, " ")}`}`} /> : <span className="text-13 text-ink-3">free</span>}</Td>

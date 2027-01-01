@@ -1,0 +1,100 @@
+{
+ "path": "/de/chatgpt-kuendigen",
+ "title": "ChatGPT kündigen und Konto löschen: Web, iPhone, Android",
+ "nav": "ChatGPT kündigen",
+ "h1": "So kündigst du dein ChatGPT-Abo",
+ "description": "So kündigst du ChatGPT Plus im Web, bei Apple oder Google Play und löschst bei Bedarf dein Konto. Mit Kündigungsformular ohne Anmeldung, Fristen und Erstattung.",
+ "keywords": [
+  "ChatGPT kündigen",
+  "ChatGPT Abo kündigen",
+  "ChatGPT Plus kündigen",
+  "ChatGPT kündigen ohne Anmeldung",
+  "ChatGPT Konto löschen",
+  "ChatGPT Account löschen",
+  "ChatGPT Rückerstattung"
+ ],
+ "answer": "Kündige dein ChatGPT-Abo mindestens 24 Stunden vor der nächsten Verlängerung dort, wo du es abgeschlossen hast.[^cancel-de] Im Web findest du „Kündigen“ unter „Einstellungen“ → „Abrechnung“ → „Plan kündigen“.[^cancel-de] Bei Apple oder Google Play wählst du unter „Abonnements“ erst „ChatGPT“, dann „Abonnement kündigen“ und bestätigst die Kündigung.[^cancel-de]",
+ "sections": [
+  {
+   "h": "ChatGPT Plus im Browser kündigen",
+   "md": "**Auf deiner Kaufbestätigung siehst du, wer dein Abo abrechnet.**[^cancel-de]\n\nHast du Plus direkt auf `chatgpt.com` gebucht, kündigst du es dort auch dann, wenn du ChatGPT inzwischen nur noch auf dem Handy nutzt. Das Abo taucht weder bei Apple noch bei Google Play auf.[^cancel-de]\n\n1. Melde dich bei ChatGPT mit dem Konto an, mit dem du das Abo abgeschlossen hast.\n2. Öffne das Kontomenü und wähle „Einstellungen“.\n3. Klicke auf „Abrechnung“.\n4. Wähle unter „Plan kündigen“ die Schaltfläche „Kündigen“.[^cancel-de]\n\nFehlt der Menüpunkt „Abrechnung“, melde dich in einem anderen Browser mit demselben ChatGPT-Konto an und öffne die Einstellungen erneut.[^cancel-de]\n\nPrüfe anschließend im Abonnementstatus, ob die automatische Verlängerung tatsächlich gestoppt ist.[^cancel-de]"
+  },
+  {
+   "h": "Auf dem iPhone oder unter Android kündigen",
+   "md": "**Wenn du die ChatGPT-App löschst, läuft dein Abo weiter.**[^cancel-de]\n\n**iPhone und iPad**\n\n1. Öffne die „Einstellungen“ auf dem Gerät und tippe auf deinen Namen.\n2. Tippe auf „Abonnements“ und dann auf „ChatGPT“.\n3. Wähle „Abonnement kündigen“ und bestätige die Kündigung.[^cancel-de]\n\nSiehst du ein Ablaufdatum, aber keine Schaltfläche zum Kündigen mehr? Dann ist das Abo laut OpenAI möglicherweise schon gekündigt.[^cancel-de]\n\n**Android**\n\n1. Öffne den Google Play Store mit dem Google-Konto, über das du bezahlt hast.\n2. Öffne „Abonnements“ und wähle „ChatGPT“.\n3. Tippe auf „Abonnement kündigen“ und folge den Anweisungen zur Bestätigung.[^cancel-de]\n\nDu kannst auch im Browser deine Google-Play-Abonnements öffnen. Wähle neben „ChatGPT“ erst „Verwalten“, dann „Abonnement kündigen“. Falls Google nach einem Grund fragt, wähle einen aus und klicke auf „Weiter“.[^cancel-de]\n\nFehlt ChatGPT in der Liste, prüfe bei Google alle Konten auf deinem Gerät. Bei Apple muss der Apple Account angemeldet sein, den du beim Kauf verwendet hast.[^cancel-de]"
+  },
+  {
+   "h": "ChatGPT ohne Anmeldung kündigen",
+   "md": "**Wenn du in Deutschland wohnst, kannst du laut OpenAI auch ohne Anmeldung kündigen.**[^cancel-de][^cancel-en]\n\nDas deutsche Formular von OpenAI findest du unter dieser Adresse.[^cancel-form]\n\n`openai.com/form/cancel-chatgpt-subscription`\n\nGib dort an, ob du das Abo bei Apple, Google Play oder auf chatgpt.com abgeschlossen hast. OpenAI prüft bei Bedarf, ob das Konto dir gehört, und meldet sich per E-Mail. Dein Konto bleibt dabei bestehen.[^cancel-form]\n\nHast du keinen Zugriff mehr auf deine alte E-Mail-Adresse, kann dir bei einem direkt abgerechneten Abo auch der OpenAI-Support helfen. Nenne die E-Mail-Adresse des Kontos oder die E-Mail-Adresse für Rechnungen und dazu zwei der folgenden Angaben:[^cancel-de]\n\n- Die letzten vier Ziffern deiner Zahlungskarte\n- Das Ablaufdatum der Karte\n- Die Rechnungsanschrift\n- Das Datum der letzten Abbuchung\n\nSchicke niemals die vollständige Kartennummer.[^cancel-de]\n\nBei einem Kauf über den App Store oder Google Play brauchst du Zugriff auf das jeweilige Store-Konto. Wende dich zur Wiederherstellung direkt an Apple oder Google.[^cancel-de]"
+  },
+  {
+   "h": "Wann du Geld zurückbekommst",
+   "md": "**Eine Kündigung allein löst keine Rückerstattung aus.**[^cancel-de]\n\nWohnst du in der EU und kündigst innerhalb von 14 Tagen nach dem Kauf, hast du laut OpenAI Anspruch auf eine anteilige Rückerstattung. Ob die Frist bei jeder automatischen Verlängerung neu beginnt, erklärt OpenAI in seiner Hilfe nicht.[^refund-en]\n\nWo du die Erstattung beantragst, hängt vom Kauf ab.\n\n| Abo abgeschlossen über | Erstattung beantragen bei |\n|---|---|\n| ChatGPT im Web | OpenAI-Support |\n| Google Play | OpenAI-Support |\n| Apple App Store | Apple | \n\nFür einen Antrag bei OpenAI meldest du dich mit dem belasteten Konto bei ChatGPT und auf `help.openai.com` an. Öffne dort den Hilfechat und bitte um eine Rückerstattung.[^refund-en]\n\nFindet der Chat dein Abo nicht oder erscheint `requires_login`, melde dich im Hilfecenter erneut mit dem Konto an, über das der Kauf lief. Öffne danach den Chat und stelle den Antrag noch einmal.[^refund-en]\n\nBewilligt OpenAI die Erstattung, endet der Zugriff auf die erstatteten Leistungen in der Regel vorzeitig, vorbehaltlich des geltenden Rechts.[^cancel-de][^refund-en]"
+  },
+  {
+   "h": "Was nach der Kündigung kostenlos bleibt",
+   "md": "**Bei einer regulären Kündigung behältst du die bezahlten Funktionen bis zum Ende des laufenden Abrechnungszeitraums.**[^cancel-de]\n\nDanach kannst du ChatGPT mit deinem bestehenden Konto kostenlos zum Chatten nutzen. Bleib angemeldet, wenn du Gespräche speichern möchtest. Ohne Anmeldung kannst du jeweils nur ein Gespräch führen.[^chatgpt-pricing][^delete-en]\n\nWenn du gelegentlich Fragen stellst und deine Gespräche später wieder aufrufen möchtest, probiere erst einmal die Gratisversion aus. Welche Grenzen dabei gelten, liest du unter [ChatGPT kostenlos nutzen](/de/chatgpt-kostenlos).\n\nFür Plus zahlst du in Deutschland laut OpenAI-Preisseite {{local.de.chatgpt.plus.month}} im Monat (Stand: Dezember 2026). Bleibst du drei Monate bei der Gratisversion, sparst du {{times local.de.chatgpt.plus.month 3}}.[^chatgpt-pricing-de]\n\nFalls du regelmäßig an die kostenlosen Nutzungsgrenzen stößt, lohnt sich vor einem neuen Abo der [Vergleich von ChatGPT Go und Plus](/de/chatgpt-go-oder-plus)."
+  },
+  {
+   "h": "Dein ChatGPT-Konto endgültig löschen",
+   "md": "**Wenn du nur die Abbuchungen stoppen willst, kannst du dein Konto behalten.**[^cancel-de]\n\nDie Kontolöschung ist endgültig. Du verlierst mit diesem Konto auch den Zugang zu anderen OpenAI-Diensten wie der API.[^delete-en]\n\nEin direkt über ChatGPT abgerechnetes Abo endet mit der Kontolöschung. Ein Apple-Abo läuft dagegen weiter. Prüfe deshalb vor dem Löschen deine Abos bei Apple und Google Play und kündige sie im jeweiligen Store.[^cancel-de] Nutzt du die E-Mail-Adresse deines OpenAI-Kontos auch für ein Werbekonto im Ads Manager, verlierst du durch die Löschung womöglich den Zugriff darauf. Laufende Kampagnen werden dabei nicht unbedingt pausiert und können weiter Kosten verursachen. Pausiere oder beende sie deshalb vorher.[^delete-en]\n\nSo löschst du dein persönliches Konto im Browser. In Workspaces von ChatGPT Business, Enterprise oder Edu kannst du dein Konto nicht selbst löschen. Wende dich dort an deine Organisation.[^delete-en]\n\n1. Melde dich bei ChatGPT an und öffne über das Kontomenü die „Einstellungen“.\n2. Wechsle zum Bereich für dein Konto und wähle die Option zum Löschen des Kontos.\n3. Gib auf Aufforderung deine E-Mail-Adresse oder Telefonnummer ein und tippe `DELETE`.\n4. Bestätige die endgültige Löschung.[^delete-en]\n\nOpenAI löscht die Daten innerhalb von 30 Tagen. Einzelne Daten darf oder muss das Unternehmen nach eigenen Angaben aus gesetzlichen Gründen länger aufbewahren.[^delete-en]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Warum hat ChatGPT trotz Kündigung noch einmal abgebucht?",
+   "a": "Vergleiche deine Kündigungsbestätigung mit dem nächsten Abrechnungsdatum. Hast du weniger als 24 Stunden vorher gekündigt, war die Abbuchung möglicherweise schon erfolgt. Prüfe außerdem, ob unter einem anderen ChatGPT-, Apple- oder Google-Konto ein zweites Abo läuft.[^cancel-de]"
+  },
+  {
+   "q": "Wie lange dauert eine Rückerstattung bei ChatGPT?",
+   "a": "Für bewilligte Erstattungen nennt OpenAI bei Webkäufen 5 bis 7 Werktage, bei Google Play bis zu 10 Werktage. Das ist die Bearbeitungszeit bei OpenAI. Bis das Geld auf deinem Konto erscheint, kann deine Bank noch länger brauchen.[^refund-en]"
+  },
+  {
+   "q": "Muss ich ChatGPT auf jedem Gerät einzeln kündigen?",
+   "a": "Nein. Wenn du auf mehreren Geräten mit demselben ChatGPT-Konto angemeldet bist, gilt dein Abo auf allen diesen Geräten. Du kündigst es einmal auf der Plattform, über die du es gekauft hast.[^cancel-de]"
+  },
+  {
+   "q": "Kann ich nach dem Löschen dieselbe E-Mail-Adresse wieder verwenden?",
+   "a": "Ja, nach 30 Tagen kannst du mit derselben E-Mail-Adresse ein neues Konto anlegen, sofern das alte vollständig gelöscht wurde. Das gelöschte Konto selbst lässt sich nicht wiederherstellen.[^delete-en]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "cancel-de": {
+   "label": "OpenAI-Hilfe zur Kündigung eines ChatGPT-Abonnements",
+   "url": "https://help.openai.com/de-de/articles/7232927-canceling-your-chatgpt-subscription",
+   "checked": "2026-12-29"
+  },
+  "cancel-en": {
+   "label": "OpenAI-Hilfe zur Kündigung ohne Anmeldung für Personen mit Wohnsitz in Deutschland (Englisch)",
+   "url": "https://help.openai.com/en/articles/7232927-canceling-your-chatgpt-subscription",
+   "checked": "2026-12-29"
+  },
+  "delete-en": {
+   "label": "OpenAI-Hilfe zur Kontolöschung und zum Umgang mit gespeicherten Daten (Englisch)",
+   "url": "https://help.openai.com/en/articles/6378407-how-to-delete-your-account",
+   "checked": "2026-12-29"
+  },
+  "refund-en": {
+   "label": "OpenAI-Hilfe zu Rückerstattungen und zur 14-Tage-Frist in der EU (Englisch)",
+   "url": "https://help.openai.com/en/articles/7232895-how-do-i-request-a-refund-for-my-chatgpt-subscription",
+   "checked": "2026-12-29"
+  },
+  "chatgpt-pricing": {
+   "label": "OpenAI-Übersicht der kostenlosen und kostenpflichtigen ChatGPT-Tarife (Englisch)",
+   "url": "https://chatgpt.com/pricing/",
+   "checked": "2026-12-29"
+  },
+  "cancel-form": {
+   "label": "OpenAI: Formular zur Kündigung des ChatGPT-Abonnements ohne Anmeldung",
+   "url": "https://openai.com/form/cancel-chatgpt-subscription/",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

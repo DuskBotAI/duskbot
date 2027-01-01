@@ -1,0 +1,183 @@
+{
+  "path": "/guides/turn-off-gemini-in-google-docs",
+  "type": "guide",
+  "title": "Turn off Gemini in Google Docs or hide the bottom bar",
+  "nav": "turn off gemini in google docs",
+  "h1": "how do i turn off gemini in google docs?",
+  "description": "Hide the Gemini bar or turn off Workspace smart features. See what changes in Gmail and Calendar, plus the steps for work and school admins.",
+  "keyword": "turn off gemini in google docs",
+  "keywords": [
+    "turn off gemini in google docs",
+    "remove gemini from google docs",
+    "hide gemini bar google docs",
+    "turn off ai in google docs"
+  ],
+  "answer": "to hide the prompt in google docs, choose gemini → bottom bar preferences → turn off.[^2] to disable gemini across workspace, open google drive → settings → settings → privacy → manage workspace smart feature settings.[^products.google-workspace-smart-features.drive_path] turn off smart features in google workspace and click save.[^1] you also lose automatic calendar events from gmail and personalized drive search.[^1]",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a claude that did not write it, then every changed line checked against its source by a second claude that had not seen the page",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "gemini",
+    "google docs",
+    "google workspace",
+    "privacy"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/turn-off-gemini",
+    "/guides/cancel-gemini-subscription",
+    "/ai-plans/gemini"
+  ],
+  "art": {
+    "props": [
+      "s-notebook",
+      "s-button"
+    ],
+    "bubble": "let me write",
+    "label": "Google Docs"
+  },
+  "og_line": "hide the bar or turn off gemini.",
+  "sections": [
+    {
+      "h": "how do i hide the gemini bar in google docs?",
+      "md": "**start with the gemini menu above your document.**[^2] the **ask gemini** button at the top right opens the side panel.[^3]\n\n1. open a document on your computer and click **gemini** in the menu bar.[^2]\n2. hover over **bottom bar preferences** and choose **turn off**.[^2]\n3. look at the bottom of the window. the box inviting you to write with gemini should disappear.[^6]\n\nwant to keep a conversation open while you write? choose **{{products.gemini-docs.side_panel}}** instead.[^products.gemini-docs.side_panel] click **close** when you're done.[^3]\n\ntech nerdiness reports that the bar stays off across documents on the same account.[^5] google doesn't say whether that preference follows you to every browser. open another doc, then open it in a different browser with the same account to see what carries over."
+    },
+    {
+      "h": "how do i turn off gemini without losing gmail suggestions?",
+      "md": "**leave the gmail, chat and meet checkbox alone.** it controls features like smart compose, smart reply and inbox categories.[^1]\n\nhere's the route through gmail if you already have your inbox open.\n\n1. click **settings** at the top right, then **see all settings**. open the **general** tab.[^1]\n2. scroll to **{{products.gmail-smart-features.workspace_menu}}**.[^products.gmail-smart-features.workspace_menu]\n3. turn off **smart features in google workspace**. click **save** at the bottom right.[^1]\n\nif gmail stops sorting mail into primary, social and promotions, return to **general → smart features**.[^1] select **{{products.gmail-smart-features.gmail_checkbox}}** again.[^products.gmail-smart-features.gmail_checkbox] you can leave the workspace switch off.[^1]\n\none other cost of that workspace switch is easy to miss. drive loses personalized search results, including suggestions for files and keywords.[^1]"
+    },
+    {
+      "h": "does the setting carry over to my phone?",
+      "md": "**google says smart feature changes apply across {{products.google-workspace-smart-features.scope}}.**[^products.google-workspace-smart-features.scope] that includes the account you use in another browser.[^1]\n\non a phone, use the gmail app. google supports changing smart feature settings there on {{products.google-workspace-smart-features.mobile_devices}}.[^products.google-workspace-smart-features.mobile_devices]\n\non android, open **gmail → menu → settings → data privacy → google workspace smart features**.[^9] uncheck **smart features in google workspace**.[^9]\n\non iphone or ipad, open **gmail → menu → settings → data privacy → google workspace smart features**. turn off **smart features in google workspace** and tap **done**.[^10]\n\nif gmail didn't notify you about the change, update the app.[^1] google warns that some changes you make on a computer don't show up in mobile gmail.[^1]"
+    },
+    {
+      "h": "what if the switch is missing at work or school?",
+      "md": "**ask your administrator about gemini in workspace.** turning off access to the standalone gemini app leaves the ai features inside workspace alone.[^4]\n\nhere's a request you can copy.\n\n```\ni can't find the workspace smart features switch. could you turn off gemini in google docs for my group? please tell me which other apps that would affect before you make the change.\n```\n\n**for the administrator**, google requires a super administrator for these steps.[^4] the feature access panel covers {{products.gemini-workspace-admin.supported_editions}}.[^products.gemini-workspace-admin.supported_editions]\n\nbusiness plans aren't on that list. an admin there can set workspace smart features to off by default, but people can turn them back on in their own settings.[^11]\n\n1. in the google admin console, open **{{products.gemini-workspace-admin.console_path}}**.[^products.gemini-workspace-admin.console_path]\n2. click **feature access**. to limit the change to certain people, select an organizational unit or configuration group.[^4]\n3. find the service listing drive and docs. google groups them with sheets, slides, forms, drawings, vids and apps script.[^4]\n4. click **edit** beside the service, choose **off**, then click **save**.[^4]\n\nif someone in the department still has access, look at their configuration group. {{products.gemini-workspace-admin.group_priority}}.[^products.gemini-workspace-admin.group_priority]"
+    },
+    {
+      "h": "how do i know gemini is off?",
+      "md": "**look at what gemini can still do in a document.** the bottom prompt, the side panel and the floating **refine** button are different ways to reach it.[^3][^5]\n\n- **the bar is gone, but refine appears.** select a paragraph to see the floating controls.[^3] hiding the bottom bar leaves refine available.[^5]\n- **you turned off workspace smart features.** reopen the settings and confirm the workspace switch still says off.[^1] zdnet found that gemini buttons could stay visible with the switch off.[^8]\n- **a gemini button remains.** click it in a document with no private text. if google asks you to turn smart features back on, decline. gemini needs them to run.[^8]\n- **gemini returns a summary.** summarizing is one of the features google says the workspace switch disables.[^1] confirm you changed the setting for the account you use in docs. on a work account, ask your admin to review feature access.[^4]\n\nbefore refreshing a document, copy any gemini reply you want to keep. google's docs help warns that refreshing can cost you the conversation history.[^3]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can gemini in gmail still read a file if my admin turns it off in drive?",
+      "a": "yes. google gives that exact example. someone using gemini in gmail can still ask about a drive file when their admin has turned gemini off for drive.[^4] ask your admin to review the other services too if file access is your concern."
+    },
+    {
+      "q": "should i turn off smart features in other google products too?",
+      "a": "that's a separate choice. on personal accounts it covers things like suggested tickets in wallet and restaurant reservations in maps.[^1] it also covers {{products.gmail-smart-features.personal_intelligence}}.[^products.gmail-smart-features.personal_intelligence] you can leave that switch on while turning off workspace smart features.[^1]"
+    },
+    {
+      "q": "why were my smart features already off?",
+      "a": "google starts with smart feature settings off if you live in {{products.google-workspace-smart-features.off_by_default}}.[^products.google-workspace-smart-features.off_by_default] check that **smart features in google workspace** is off in settings.[^1] an upgrade prompt alone doesn't confirm that.[^5] gemini in docs requires {{products.gemini-docs.eligible_plan}} or access through workspace experiments.[^3]"
+    },
+    {
+      "q": "should i install a chrome extension to remove the remaining gemini buttons?",
+      "a": "read its permissions first. techcrunch describes a chrome extension that hides gemini buttons with css.[^6] gemini stays enabled, and the buttons can reappear in another browser or on another device.[^5] if an extension asks to read your private drafts, i'd keep the buttons."
+    }
+  ],
+  "sources": [
+    {
+      "label": "google help on workspace smart features and what each switch controls",
+      "url": "https://support.google.com/mail/answer/15604322?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "wired on the bottom bar preferences menu in google docs",
+      "url": "https://www.wired.com/story/how-to-disable-the-gemini-ai-features-in-gmail-and-google-docs/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google docs help on ask gemini, refine and conversation history",
+      "url": "https://support.google.com/docs/answer/14206696?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google workspace admin help on managing gemini access by service",
+      "url": "https://knowledge.workspace.google.com/admin/generative-ai/workspace-with-gemini/manage-access-to-gemini-features-in-workspace-services",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tech nerdiness on the bottom bar preference across documents",
+      "url": "https://www.technerdiness.com/gemini/turn-off-gemini-google-docs/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "techcrunch on how chrome extensions hide gemini controls",
+      "url": "https://techcrunch.com/2026/06/18/how-to-turn-off-ai-in-your-google-docs/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "fello ai on workspace smart feature settings in gmail for android",
+      "url": "https://felloai.com/how-to-turn-off-google-gemini/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zdnet on gemini buttons that remain after turning off smart features",
+      "url": "https://www.zdnet.com/article/turn-off-gemini-in-google-apps-gmail-photos-chrome/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help, smart feature steps in the gmail app on android",
+      "url": "https://support.google.com/mail/answer/15604322?hl=en&co=GENIE.Platform%3DAndroid",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google help, smart feature steps in the gmail app on iphone and ipad",
+      "url": "https://support.google.com/mail/answer/15604322?hl=en&co=GENIE.Platform%3DiOS",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google workspace admin help on smart feature defaults",
+      "url": "https://knowledge.workspace.google.com/admin/security/manage-google-workspace-smart-features-for-your-users",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "table": {
+    "h": "which gemini setting should i change?",
+    "intro": "if you count on gmail to put flights on your calendar, start with the bottom bar.[^1][^2]",
+    "cols": [
+      "what to turn off",
+      "what you lose",
+      "what can stay"
+    ],
+    "rows": [
+      {
+        "label": "docs bottom bar",
+        "cells": [
+          "the prompt below your document",
+          "ask gemini and refine"
+        ],
+        "src": [
+          2,
+          5
+        ]
+      },
+      {
+        "label": "workspace smart features",
+        "cells": [
+          "gemini in workspace and automatic calendar events from gmail",
+          "gmail smart compose and smart reply"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "admin feature access for drive and docs",
+        "cells": [
+          "gemini in that group of apps",
+          "gemini in gmail if your admin allows it"
+        ],
+        "src": [
+          4
+        ]
+      }
+    ]
+  }
+}

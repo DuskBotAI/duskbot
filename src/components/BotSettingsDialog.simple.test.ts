@@ -1219,6 +1219,12 @@ describe("the drill-in pages", () => {
     await settle();
     expect(fixture.skills.putAssignments).toHaveBeenCalledWith("triage", true);
 
+    fixture.skills.skills = [skill("from-computer", true, "imported"), skill("built-in", true, "native")];
+    const theirs = body("skills");
+    expect(has(theirs, "data-panel-action", "remove-skill:from-computer")).toBe(false);
+    expect(has(theirs, "data-panel-action", "remove-skill:built-in")).toBe(false);
+    fixture.skills.skills = [shared, off];
+
     (find(rendered, "data-panel-form", "skill-import").props.onChange as (value: string) => void)("owner/repo");
     (find(body("skills"), "data-panel-form", "skill-import").props.onSubmit as () => void)();
     await Promise.resolve();

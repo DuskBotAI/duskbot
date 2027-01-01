@@ -1,0 +1,239 @@
+{
+  "path": "/guides/claude-desktop-download",
+  "type": "guide",
+  "title": "Claude Desktop download for Mac, Windows and Linux",
+  "nav": "claude desktop download",
+  "h1": "where do i download claude desktop?",
+  "description": "Get the official Claude Desktop installer, pick the right Windows ARM download, copy the Linux commands and see what the app adds over the browser.",
+  "keyword": "claude desktop download",
+  "keywords": [
+    "claude desktop download",
+    "claude desktop mac",
+    "claude desktop windows",
+    "claude app download",
+    "claude desktop linux"
+  ],
+  "tags": [
+    "claude",
+    "desktop",
+    "installation",
+    "linux"
+  ],
+  "related": [
+    "/guides/claude-chrome-extension",
+    "/guides/claude-mcp",
+    "/guides/claude-cowork-windows",
+    "/vs/claude-vs-claude-code",
+    "/guides/claude-tool-use-limit"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "p-laptop",
+      "s-parcel"
+    ],
+    "bubble": "which installer?"
+  },
+  "og_line": "one mac download, two windows installers.",
+  "answer": "get claude desktop directly from **https://claude.com/download**.[^commands.claude-desktop-app.official_download] under **desktop**, pick the mac or windows download, use the microsoft store link, or choose **linux → see docs** for ubuntu and debian.[^1] skip download portals and look-alike claude sites. malwarebytes found a fake windows installer that opened claude normally while giving attackers remote access.[^2]",
+  "table": {
+    "h": "which claude desktop download do i need?",
+    "intro": "these are the minimum requirements as of 29 december 2026.[^4] you must be at least 18 and in a country or region where anthropic offers claude.[^3] before removing or reinstalling the app, save anything you keep only in cowork. reinstalling can put local data at risk, especially on windows.[^4][^8]",
+    "cols": [
+      "system",
+      "minimum version",
+      "which download",
+      "how it updates",
+      "how to remove it"
+    ],
+    "rows": [
+      {
+        "label": "mac",
+        "cells": [
+          "macos 13 ventura[^commands.claude-desktop-app.macos_requirement]",
+          "the same macos installer for intel and apple silicon[^commands.claude-desktop-app.macos_installer]",
+          "automatic by default.[^6] to update now, choose **claude → check for updates…**[^commands.claude-desktop-app.macos_update]",
+          "quit claude. in finder, open **applications**. use the uninstaller if present, otherwise drag claude to the trash.[^5] anthropic doesn’t say whether uninstalling removes local cowork sessions or settings on mac.[^4][^6]"
+        ],
+        "src": [
+          4,
+          5,
+          6,
+          10
+        ]
+      },
+      {
+        "label": "windows",
+        "cells": [
+          "windows 10[^commands.claude-desktop-app.windows_requirement]",
+          "standard download for x64 and windows 11 arm64.[^commands.claude-desktop-app.windows_installer] separate arm64 installer for windows 10 arm64.[^commands.claude-desktop-app.windows_arm_installer]",
+          "automatic by default for the direct download.[^8] press **alt** → **help → check for updates…** or update the store edition in microsoft store.[^commands.claude-desktop-app.windows_update]",
+          "find claude in **start**, right-click it and choose **uninstall**.[^7]"
+        ],
+        "src": [
+          4,
+          7,
+          8,
+          10
+        ]
+      },
+      {
+        "label": "linux (beta)",
+        "cells": [
+          "ubuntu 22.04 lts or debian 12 bookworm, on x64 or arm64[^commands.claude-desktop-app.linux_requirement]",
+          "anthropic’s apt repository, or the matching `.deb` if apt setup fails[^commands.claude-desktop-app.linux_deb_install]",
+          "through apt or your system updater with the repository registered[^commands.claude-desktop-app.linux_update]",
+          "remove the package with apt.[^commands.claude-desktop-app.linux_uninstall] then remove any repository entry you added yourself.[^commands.claude-desktop-app.linux_remove_manual_repository] anthropic doesn’t say whether this removes local cowork sessions or settings.[^9] commands below."
+        ],
+        "src": [
+          4,
+          9
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what does claude desktop add over the website?",
+      "md": "**install desktop if you want to call up claude while working in another app.**[^commands.claude-desktop-app.desktop_quick_entry] you can also give it access to tools on your computer.[^commands.claude-desktop-app.desktop_extensions]\n\nif your files live in google drive and your conversations happen in slack, you can use both connectors in the browser already.[^1]\n\n- **on a mac**, quick entry opens a small chat box over the app you’re using. you can attach a screenshot or a window.[^12]\n- **for local files**, [desktop extensions](/guides/claude-mcp) can connect claude to folders and installed apps.[^commands.claude-desktop-app.desktop_extensions]\n- **for coding**, the [claude code tab](/vs/claude-vs-claude-code) puts a running app preview beside your conversation. you can review local changes and follow pull requests there.[^commands.claude-desktop-app.desktop_code_features]\n\nchat works on free, pro, max, ultra, team and enterprise. cowork and claude code require one of those paid plans.[^commands.claude-desktop-app.plan_availability]"
+    },
+    {
+      "h": "how do i install claude on a mac or windows pc?",
+      "md": "**windows 10 on arm64 needs a separate installer.** open anthropic’s desktop reference and follow the **arm64 installer** link beneath the download buttons.[^commands.claude-desktop-app.windows_arm_installer] on windows 11 with the same chip, use the ordinary windows button.[^commands.claude-desktop-app.windows_installer]\n\nunsure which windows installer to pick? go to **settings → system → about**. look under **device specifications** for your processor and **windows specifications** for your windows version.[^11]\n\non windows, the individual installer asks for administrator approval (uac).[^8] if you decline, you can still install claude, but desktop cowork won’t be available.[^commands.claude-desktop-app.windows_admin_access]\n\n**open the downloaded file, finish setup and launch claude from applications on mac or start on windows.** sign in with the account you use on the web.[^commands.claude-desktop-app.mac_windows_first_launch]\n\nyour chats, projects, memory and preferences follow your account. local cowork sessions stay on the computer where you started them.[^commands.claude-desktop-app.account_sync]"
+    },
+    {
+      "h": "what should i do in the first five minutes?",
+      "md": "**start with a text chat and leave your folders disconnected until you know which ones claude needs.**\n\n1. **review privacy.** anthropic receives device and connection information automatically and can process personal data in the us and other countries.[^13] model training is opt-out on free, pro, max and ultra. team and enterprise exclude your content from training by default.[^14]\n2. on a personal account, open **settings → privacy → help improve our ai models** to opt out. conversations flagged for safety review can still help improve safety systems.[^15]\n3. open a recent web conversation in desktop to confirm you signed in to the right account.[^commands.claude-desktop-app.account_sync] then try a new chat with something you can judge yourself.\n\n```\nrewrite this as a short calendar invitation. keep the date and location unchanged. ask me for anything missing.\n\nfriday at the library, bring the draft agenda for the book club meeting.\n```\n\non mac, quick entry needs accessibility permission. sharing screenshots or windows also needs screen recording permission.[^12] check **turn on shortcut**, then click **continue**. switch to another app and tap **option** twice. leave claude running in the background.[^12]\n\nas of 29 december 2026, cowork’s **auto** mode is rolling out as the default on pro, max, ultra and team. enterprise starts in **manual**, except in the cowork side panel in chrome.[^17]\n\nauto skips the prompt for connector tools set to **needs approval** unless its automated check flags the action. it can overlook risks.[^17] choose **manual** in the message box to review those actions first.[^17]\n\nbefore connecting a folder, copy a few files into a separate working folder. cowork can edit them, and cloud tasks process files they open on anthropic’s servers. by default, cowork asks before permanently deleting connected files. that protection doesn’t cover computer use.[^16]\n\nto browse extensions, open **settings → desktop app** and choose **manage** beside **extensions**. older layouts use **settings → extensions**.[^commands.claude-desktop-app.extensions_menu]"
+    },
+    {
+      "h": "why won’t claude install or update on my work computer?",
+      "md": "**on windows, the option to install without cowork applies only to the individual installer.**[^8] the fix depends on what you see.\n\n- **error `0x80073D28`.** the company’s msix installer needs permission to register the cowork service. ask your administrator to approve setup or deploy the package across the machine.[^8]\n- **error `0x80073CF6`.** save any cowork-only files you can reach first. automatic repair removes local app settings, your saved sign-in and those files. chat history and files in your own folders survive this repair.[^8] restart windows, then run the current installer with administrator approval. if the error comes back, contact anthropic support with `ClaudeSetup.log` from your `Temp` folder.[^8]\n- **mac permissions.** updating claude in `/Applications` requires administrator access. a copy in your own `~/Applications` folder can update without it.[^6]\n- **no check for updates option.** if your employer disabled automatic updates, your administrator has to provide the new version.[^commands.claude-desktop-app.managed_update_fix]\n- **microsoft store edition.** update claude in the microsoft store.[^commands.claude-desktop-app.windows_update]\n\n**stable** is the default release channel. a feature can arrive a few days later than on **latest**. the channel selector is absent on store installations, linux and computers with a claude policy set by your employer.[^commands.claude-desktop-app.release_channel_default]\n\nif chat works but cowork reports missing virtualization services, follow the [windows cowork setup guide](/guides/claude-cowork-windows). windows needs virtual machine platform enabled and a restart.[^8]"
+    },
+    {
+      "h": "how do i install claude desktop on linux?",
+      "md": "**use anthropic’s apt repository on ubuntu or debian so your regular system updates include claude.**[^commands.claude-desktop-app.linux_update] other debian-based distributions haven’t been officially tested. for fedora or arch, anthropic points developers to the [claude code terminal app](/guides/install-claude-code).[^9]\n\nif either `curl` or `gpg` is missing, install both first.[^9]\n\n```bash\nsudo apt install curl gnupg\n```\n\ndownload the signing key and display its fingerprint before trusting the repository.[^commands.claude-desktop-app.linux_signing_key][^commands.claude-desktop-app.linux_verify_key]\n\n```bash\nsudo curl -fsSLo /usr/share/keyrings/claude-desktop-archive-keyring.asc https://downloads.claude.ai/claude-desktop/key.asc\ngpg --show-keys /usr/share/keyrings/claude-desktop-archive-keyring.asc\n```\n\ncontinue only if the sole fingerprint matches this one.[^4]\n\n```text\n31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE\n```\n\nif the key is missing or invalid, confirm your network can reach `downloads.claude.ai` and download it again.[^9]\n\nregister the repository.[^commands.claude-desktop-app.linux_register_repository] refresh apt and install the app.[^commands.claude-desktop-app.linux_install]\n\n```bash\necho \"deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/claude-desktop-archive-keyring.asc] https://downloads.claude.ai/claude-desktop/apt/stable stable main\" | sudo tee /etc/apt/sources.list.d/claude-desktop.list\nsudo apt update && sudo apt install claude-desktop\n```\n\nlaunch as your regular user and sign in.[^commands.claude-desktop-app.linux_launch]\n\n```bash\nclaude-desktop\n```\n\n**if cowork won’t start**, allow about 25 gb of disk space and at least 8 gb of ram for its workspace. running commands locally needs hardware virtualization (kvm). if it’s off, enable it in your bios or uefi settings and restart.[^4]\n\nthe `kvm` group gives your account access to the virtualization devices cowork needs. join it even if you already have access to `/dev/kvm`.[^9]\n\n```bash\nsudo usermod -aG kvm $USER\n```\n\nlog out and back in. if you installed with `--no-install-recommends`, install the missing qemu and firmware packages for your processor, then restart claude.[^9]\n\nubuntu 22.04 has no `virtiofsd` package. claude includes its own copy there, so omit `virtiofsd` from the command on that version.[^9]\n\n**x64**[^4][^9]\n\n```bash\nsudo apt install qemu-system-x86 ovmf virtiofsd\n```\n\n**arm64**[^4][^9]\n\n```bash\nsudo apt install qemu-system-arm qemu-efi-aarch64 virtiofsd\n```\n\nif cowork asks for the `vhost_vsock` kernel module, load it with the command below, then restart claude. this loads the module for the current boot only.[^9]\n\n```bash\nsudo modprobe vhost_vsock\n```\n\nto load it on every boot, run this once. it creates or replaces `/etc/modules-load.d/vhost_vsock.conf`.[^9]\n\n```bash\necho vhost_vsock | sudo tee /etc/modules-load.d/vhost_vsock.conf\n```\n\ncomputer use is unavailable in the linux beta. the quick entry shortcut works on x11. native wayland needs your desktop’s globalshortcuts portal.[^1]"
+    },
+    {
+      "h": "what if apt can’t find claude-desktop?",
+      "md": "**look for a missing repository entry, an unsupported processor or an error fetching the package list.**[^9]\n\n```bash\ncat /etc/apt/sources.list.d/claude-desktop.list\ndpkg --print-architecture\nsudo apt update\n```\n\nthe first command should print the `deb` line above. the second should return `amd64` or `arm64`. if the last command reports `NO_PUBKEY BAA929FF1A7ECACE`, go back to the signing key step.[^9]\n\nif the repository is reachable but apt still can’t find the package, download the newest `.deb` for your processor from anthropic’s package index.[^9]\n\n```bash\ncurl -fLO \"https://downloads.claude.ai/claude-desktop/apt/stable/$(curl -s \"https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-$(dpkg --print-architecture)/Packages\" | grep '^Filename: pool/main/c/claude-desktop/claude-desktop_' | sort -V | tail -n 1 | cut -d' ' -f2)\"\n```\n\nif you see `Remote file name has no length`, the lookup found no package path. confirm your network can reach `downloads.claude.ai` and that your architecture is `amd64` or `arm64`.[^9]\n\nrun this from the folder containing the download.[^commands.claude-desktop-app.linux_deb_install] an `unsupported file` error can mean you’re in the wrong folder.[^9]\n\n```bash\nsudo apt install ./claude-desktop_*.deb\n```\n\n**will that file get updates?** anthropic’s linux guide says the package registers the repository by default. its help center says downloading the file won’t enroll you in regular updates.[^9][^4] run the first command in this section again. if the entry is missing, add the repository before relying on apt for updates."
+    },
+    {
+      "h": "how do i update or uninstall claude desktop on linux?",
+      "md": "**use apt for both.** claude desktop has no built-in linux updater.[^commands.claude-desktop-app.linux_update]\n\nthe following command upgrades other installed packages too. review the proposed changes before confirming.\n\n```bash\nsudo apt update && sudo apt upgrade\n```\n\nto uninstall claude, remove the package. apt also removes the signing key and repository entry the package registered itself.[^commands.claude-desktop-app.linux_uninstall]\n\n```bash\nsudo apt remove claude-desktop\n```\n\nif you added the repository manually and its entry remains, delete that entry separately.[^commands.claude-desktop-app.linux_remove_manual_repository]\n\n```bash\nsudo rm /etc/apt/sources.list.d/claude-desktop.list\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why is there no cowork tab even though i pay for claude?",
+      "a": "in the newer claude layout, you can start cowork tasks from an ordinary conversation. tasks run in the cloud. keep desktop open if the task needs files or apps on your computer.[^4]\n\non windows, installing without administrator approval leaves desktop cowork unavailable.[^commands.claude-desktop-app.windows_admin_access] ask your administrator to approve the full installation.[^8]"
+    },
+    {
+      "q": "why does claude desktop make me sign in every time on linux?",
+      "a": "claude needs access to your desktop keyring to remember your sign-in. if gnome keyring or kde wallet is locked, enter its password.[^9]\n\noutside kde plasma, a minimal installation or `--no-install-recommends` can leave you without a keyring. if yours is missing, install gnome keyring.[^9]\n\n```bash\nsudo apt install gnome-keyring\n```\n\non kde plasma, gnome keyring can conflict with kde wallet. if both are installed, remove gnome keyring with the command below, then restart your computer.[^9]\n\n```bash\nsudo apt remove gnome-keyring\n```\n\nrestart claude and sign in again. quit and reopen the app to confirm it remembers you.[^9]"
+    },
+    {
+      "q": "should i install the linux version of claude desktop inside wsl?",
+      "a": "no. for wsl 2, install claude desktop on windows. you can run claude code sessions inside your linux distribution from the windows app.[^9]"
+    },
+    {
+      "q": "does updating claude desktop update claude code in my terminal?",
+      "a": "no. desktop maintains its own copy of claude code. the terminal installation has a separate version and update process. after updating desktop, start a new local session to use its newer copy.[^10]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic’s official claude downloads and desktop features",
+      "url": "https://claude.com/download",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "malwarebytes investigation of a fake claude windows installer",
+      "url": "https://www.malwarebytes.com/blog/scams/2026/04/fake-claude-site-installs-malware-that-gives-attackers-access-to-your-computer",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on minimum age and supported locations",
+      "url": "https://support.claude.com/en/articles/8114491-get-started-with-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on desktop installation, requirements and release channels",
+      "url": "https://support.claude.com/en/articles/10065433-install-claude-desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "apple on uninstalling mac apps",
+      "url": "https://support.apple.com/en-us/102610",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on automatic updates for claude desktop on mac",
+      "url": "https://support.claude.com/en/articles/12611117-deploy-claude-desktop-for-macos",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on removing windows apps",
+      "url": "https://support.microsoft.com/en-us/windows/apps/uninstall-or-remove-apps-and-programs-in-windows",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on windows installation errors, administrator access and local data",
+      "url": "https://support.claude.com/en/articles/12622703-deploy-claude-desktop-for-windows",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s linux installation, troubleshooting and removal commands",
+      "url": "https://code.claude.com/docs/en/desktop-linux",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s desktop reference and separate windows arm64 installer",
+      "url": "https://code.claude.com/docs/en/desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on finding your processor and windows version",
+      "url": "https://support.microsoft.com/en-us/windows/experience/find-information-about-your-windows-device",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on mac quick entry shortcuts and permissions",
+      "url": "https://support.claude.com/en/articles/12626668-use-quick-entry-with-claude-desktop-on-mac",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s privacy policy on device information and international data transfers",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s model training defaults by plan",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on changing model improvement privacy settings",
+      "url": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on cowork file access, cloud processing and deletion protection",
+      "url": "https://support.claude.com/en/articles/13364135-use-claude-cowork-safely",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on automatic and manual approvals in cowork",
+      "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (3 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

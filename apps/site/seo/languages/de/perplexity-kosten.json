@@ -1,0 +1,130 @@
+{
+ "path": "/de/perplexity-kosten",
+ "title": "Perplexity Pro in Deutschland: Kosten und Kündigung",
+ "nav": "Perplexity im Preisvergleich",
+ "h1": "Was kostet Perplexity und wann lohnt sich Pro?",
+ "description": "Was Perplexity Pro und Max im Web und im deutschen App Store kosten, wie viele Suchen kostenlos sind und wie du dein Abo kündigst.",
+ "keywords": [
+  "Perplexity Pro",
+  "Perplexity Kosten",
+  "Perplexity kostenlos",
+  "Perplexity Pro Kosten",
+  "Perplexity kündigen",
+  "Perplexity Education Pro",
+  "Perplexity Max"
+ ],
+ "answer": "Perplexity Pro kostet im Web {{perplexity.pro.month}} im Monat oder {{perplexity.pro.year}} im Jahr.[^perplexity-hub] Für einfache Fragen mit Quellenangaben reicht die kostenlose Version. Du kannst praktisch unbegrenzt suchen und hast zusätzlich drei Pro-Suchen am Tag sowie eine ausführliche Recherche im Monat.[^perplexity-plans] Wer regelmäßig längere Dokumente auswertet, profitiert von Pro.[^ppl-pro]",
+ "sections": [
+  {
+   "h": "Die Preise im Web und im deutschen App Store",
+   "md": "**Perplexity zeigt seine Webpreise auch in Deutschland in US-Dollar an.**\n\nAuf der deutschen Preisseite steht bei Pro {{perplexity.pro.year_month}}. Das ist der Monatsbetrag bei jährlicher Abrechnung.[^perplexity-pricing] Für ein einzeln gebuchtes Monatsabo gilt der höhere Preis aus der Tabelle.[^perplexity-hub]\n\n| Tarif | Monatlich | Jährlich |\n| --- | --- | --- |\n| Free | Kostenlos | Kostenlos |\n| Pro | {{perplexity.pro.month}} | {{perplexity.pro.year}} |\n| Max | {{perplexity.max.month}} | {{perplexity.max.year}} |\n\nDie Preise gelten für Einzelpersonen.[^perplexity-pricing] Für Unternehmen gibt es Enterprise Pro ab {{perplexity.ent_pro.month}} im Monat oder {{perplexity.ent_pro.year}} im Jahr pro Platz.[^perplexity-plans] Die Max-Preise stammen aus der Max-Hilfe von Perplexity. Das Max-Jahresabo bekommst du nur beim Neuabschluss im Web. Beim Wechsel von Pro auf Max gibt es nur monatliche Abrechnung.[^perplexity-max]\n\nZwölf einzelne Pro-Monate kosten zusammen {{year12 perplexity.pro}}. Mit dem Jahresabo sparst du also {{save perplexity.pro}}.[^perplexity-hub] Brauchst du Pro nur für eine Abschlussarbeit, bleib lieber beim Monatsabo.\n\nIm deutschen App Store stehen unter „In-App-Käufe“ für Pro {{local.de.perplexity_app.pro.month}} und {{local.de.perplexity_app.pro.year}}, für Max {{local.de.perplexity_app.max.month}}. Apple nennt dort keine Laufzeiten.[^perplexity-app-de] Gemessen an den Webpreisen dürften die beiden Pro-Beträge zum Monats- und zum Jahresabo gehören, der Max-Betrag zum Monatsabo.[^perplexity-hub][^perplexity-max]\n\nWenn du im Web neu abschließt, kannst du an der Kasse zwischen deiner Landeswährung und US-Dollar wählen. Ob dabei Euro angeboten wird, sagt die Hilfeseite nicht. Prüfe den Betrag deshalb, bevor du bestätigst.[^ppl-currency-de]"
+  },
+  {
+   "h": "Wie weit du mit Perplexity Free kommst",
+   "md": "**Die Grenze von drei Suchen am Tag gilt nur für Pro-Suchen.**\n\nMit Free bekommst du schon bei der einfachen Suche Quellenangaben und kannst auf deinen Suchverlauf zugreifen. Welches KI-Modell antwortet, entscheidet Perplexity.[^perplexity-pricing][^perplexity-plans]\n\n| Funktion | Kostenlos verfügbar |\n| --- | --- |\n| Einfache Suche | Praktisch unbegrenzt |\n| Pro-Suche | 3 pro Tag |\n| Deep Research | 1 pro Monat |\n| Dateien hochladen | Begrenzt |\n| Bilder erzeugen | Nein |\n\nFür kostenlose Datei-Uploads nennt Perplexity im Tarifvergleich keine genaue Zahl. Auch bei Pro bleiben Grenzen bestehen. Für Pro-Suchen gelten Wochenlimits, für ausführliche Recherchen Monatslimits. Konkrete Zahlen für beide nennt die Übersicht bei privaten Pro-Abos ebenfalls nicht.[^perplexity-plans]\n\nWenn du gelegentlich eine Behauptung nachprüfst oder die Originalquelle zu einer Nachricht suchst, bleib bei Free. Für einzelne Dokumente lohnt sich auch ein Blick darauf, [was ChatGPT kostenlos bietet](/de/chatgpt-kostenlos).\n\nPro lohnt sich eher, wenn du regelmäßig PDFs und CSV-Dateien auswertest oder selbst zwischen Modellen von OpenAI, Anthropic und Google wählen willst. Anfragen an die erweiterten Modelle zählen zum Wochenlimit für Pro-Suchen.[^ppl-pro]\n\nMax lohnt sich erst, wenn du mit Pro regelmäßig an Grenzen stößt, etwa beim Erstellen umfangreicher Berichte, Tabellen und Webanwendungen.[^perplexity-plans]"
+  },
+  {
+   "h": "Education Pro für Studium und Lehre",
+   "md": "**Studierende und Lehrkräfte bekommen die Pro-Funktionen günstiger.**\n\nEducation Pro kostet {{perplexity.facts.edu}} US-Dollar im Monat und umfasst zusätzlich Hinweise zum Lernen und Lehren. Den Status prüft SheerID.[^perplexity-plans]\n\n1. Öffne unten links „Upgrade“ und wechsle zum Bildungstarif.\n2. Klicke als Student auf „Als Student bestätigen“. Lehrkräfte nutzen das gesonderte SheerID-Formular für Lehrkräfte.\n3. Schließe das Abo nach der Bestätigung direkt auf der Perplexity-Website ab.[^ppl-edu-de]\n\nEin bestehendes Abo über PayPal, Apple oder Google Play musst du zuerst kündigen und auslaufen lassen. Danach kannst du mit demselben verifizierten Konto im Web buchen.[^ppl-edu-de] Weitere Angebote findest du im Vergleich der [KI-Studentenrabatte](/de/ki-studentenrabatt)."
+  },
+  {
+   "h": "Wofür Perplexity Credits verbraucht",
+   "md": "**Die normale Suche verbraucht keine Credits.**\n\nCredits sind Guthaben für Perplexity Computer. Der KI-Assistent erledigt Aufgaben in mehreren Schritten. Für einen Recherchebericht veranschlagt Perplexity beispielsweise 350 bis 950 Credits. Der tatsächliche Verbrauch hängt vom Aufwand ab.[^ppl-credits-de]\n\n- **Pro** enthält ein wöchentliches Kontingent für Computer. Erst wenn es aufgebraucht ist, greift Computer auf deine Credits zurück. Ein festes monatliches Guthaben gibt es bei Pro nicht.[^ppl-credits-de]\n- **Max** enthält jeden Monat {{perplexity.max.credits}} Credits.[^perplexity-pricing]\n\nStand 29. Dezember 2026 nennt Perplexity für neue Abonnenten einen einmaligen Bonus von {{perplexity.pro.bonus_credits}} Credits bei Pro und {{perplexity.max.bonus_credits}} bei Max. Der Bonus verfällt nach etwa 30 Tagen. Jedes Konto bekommt den Bonus nur einmal.[^perplexity-pricing][^ppl-credits-de]\n\nIst dein Pro-Kontingent ausgeschöpft und das Guthaben leer, kannst du bis zur nächsten wöchentlichen Freigabe warten. Das automatische Aufladen ist standardmäßig aus. Schaltest du es ein, kauft Perplexity über deine Zahlungsmethode neue Credits, sobald das Guthaben knapp wird. Lass es ausgeschaltet, wenn du keine zusätzlichen Credits kaufen möchtest.[^ppl-credits-de]"
+  },
+  {
+   "h": "So kündigst du Perplexity Pro oder Max",
+   "md": "**Kündige dort, wo du das Abo abgeschlossen hast.**\n\n- **Web:** Öffne „Alle Einstellungen“ → „Konto“ → „Ihr Abonnement“ → „Verwalten“. Öffne erneut das Menü „Verwalten“ und wähle „Abonnement kündigen“.[^ppl-cancel-de]\n- **iPhone und iPad:** Öffne „Einstellungen“ → dein Name → „Abonnements“ → „Perplexity“ → „Abo kündigen“.[^ppl-cancel-de]\n- **Google Play:** Tippe oben rechts auf dein Profilbild und dann auf „Zahlungen & Abos“ → „Abos“ → „Perplexity“ → „Abo kündigen“.[^ppl-cancel-de]\n- **Samsung Galaxy Store:** Öffne mit dem beim Kauf verwendeten Samsung-Konto das Menü → „Abonnements“ → „Perplexity“ → „Abbestellen“.[^ppl-cancel-de]\n\nErscheint im Web ein Rabattangebot, wähle „Ablehnen“, bei Max „Nein danke, Abo kündigen“. Nimmst du das Angebot an, läuft dein Abo weiter.[^ppl-cancel-de]\n\nDu kannst jederzeit kündigen. Nach dem bezahlten Zeitraum wechselt dein Konto zurück zu Free. Wenn du dein Konto löschst, endet das Abo nicht. Kündige deshalb, bevor du dein Konto löschst.[^ppl-cancel-de]"
+  },
+  {
+   "h": "So beantragst du eine Rückerstattung",
+   "md": "**Für Deutschland nennt Perplexity eine Frist von 14 Tagen ab Kauf.**\n\nKündige innerhalb dieser Frist und beantrage die Erstattung. Die Regel gilt laut Perplexity für Monats- und Jahresabos.[^ppl-refund-de][^perplexity-max]\n\n- **Web:** Wähle beim Kündigen „Abonnement sofort beenden und eine Rückerstattung erhalten“. Fehlt die Option, gehe auf „Hilfe“ → „Support kontaktieren“.[^ppl-refund-de][^ppl-cancel-de]\n- **Apple:** Melde dich bei `reportaproblem.apple.com` an. Wähle „Ich möchte“ → „Eine Rückerstattung beantragen“, gib den Grund an und wähle nach „Weiter“ dein Abo aus. Bestätige mit „Senden“.[^apple-refund-de]\n- **Google Play:** Kontaktiere den Perplexity-Support und gib die E-Mail-Adresse deines Google-Play-Kontos an.[^ppl-refund-de]\n- **Galaxy Store:** Öffne „Menü“ → „Meine Seite“ → „Kaufverlauf“. Wähle beim Abo „Rückerstattung“ oder „Problem melden“. Diese Optionen gibt es meist nur etwa 48 Stunden nach dem Kauf.[^ppl-refund-de]\n\nVerbrauchte Bonus-Credits und monatliche Credits mindern die Erstattung. Bei Max kann ein hoher Verbrauch die Erstattung ganz ausschließen. Wo genau die Grenze liegt, sagt Perplexity nicht.[^ppl-refund-de]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Muss ich die Pro-Suche jedes Mal einschalten?",
+   "a": "Nein. Mit Pro erkennt Perplexity bei der Suche automatisch, wann eine Frage mehrere Rechercheschritte erfordert, und setzt dafür die Pro-Suche ein, solange dein Kontingent reicht.[^ppl-pro]"
+  },
+  {
+   "q": "Warum fehlt bei Perplexity der Button zum Kündigen?",
+   "a": "Bei einem Kauf über Apple, Google Play oder Samsung erscheint er nur im jeweiligen Store. Hast du über PayPal bezahlt, schau in den Perplexity-Einstellungen nach. Prüfe dort auch, ob du mit der beim Kauf verwendeten E-Mail-Adresse angemeldet bist.[^ppl-cancel-de]"
+  },
+  {
+   "q": "Verlängert sich ein kostenloses Perplexity-Pro-Probeabo automatisch?",
+   "a": "Ja. Bei einem Probeabo mit hinterlegter Zahlungsmethode gilt nach Ablauf der reguläre Preis des gewählten Tarifs. Kündigst du vorher über die Einstellungen, kannst du Pro bis zum Ende der Aktion weiterverwenden.[^perplexity-plans][^ppl-cancel-de]"
+  },
+  {
+   "q": "Wie lange dauert die Rückerstattung bei Perplexity?",
+   "a": "Nach der Genehmigung dauert es laut Perplexity meist 5 bis 10 Werktage, bis das Geld auf dem ursprünglichen Zahlungsmittel eingeht. Bei Apple und Samsung hängt die Dauer vom jeweiligen Store ab.[^ppl-refund-de]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "perplexity-hub": {
+   "label": "Perplexity mit Monats- und Jahrespreis für Pro (Englisch)",
+   "url": "https://www.perplexity.ai/hub",
+   "checked": "2026-12-29"
+  },
+  "perplexity-pricing": {
+   "label": "Perplexity-Preise und enthaltene Credits in der deutschen Ansicht",
+   "url": "https://www.perplexity.ai/hub/pricing",
+   "checked": "2026-12-29"
+  },
+  "perplexity-plans": {
+   "label": "Perplexity-Hilfe zum Tarifvergleich und zu den Nutzungslimits (Englisch)",
+   "url": "https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you",
+   "checked": "2026-12-29"
+  },
+  "perplexity-max": {
+   "label": "Perplexity-Hilfe zu Max, Preisen und Tarifwechsel (Englisch)",
+   "url": "https://www.perplexity.ai/help-center/en/articles/11680686-perplexity-max",
+   "checked": "2026-12-29"
+  },
+  "perplexity-app-de": {
+   "label": "Perplexity und seine In-App-Käufe im deutschen App Store",
+   "url": "https://apps.apple.com/de/app/perplexity-ask-anything/id1668000334",
+   "checked": "2026-12-29"
+  },
+  "ppl-pro": {
+   "label": "Perplexity-Hilfe zu Pro-Suche, Modellen und Dateianalyse (Englisch)",
+   "url": "https://www.perplexity.ai/help-center/en/articles/10352901-what-is-perplexity-pro",
+   "checked": "2026-12-29"
+  },
+  "ppl-currency-de": {
+   "label": "Perplexity-Hilfe zur Zahlung in lokaler Währung",
+   "url": "https://www.perplexity.ai/help-center/de/articles/13182759-in-lokaler-wahrung-bezahlen",
+   "checked": "2026-12-29"
+  },
+  "ppl-edu-de": {
+   "label": "Perplexity-Hilfe zu Education Pro und zur Verifizierung",
+   "url": "https://www.perplexity.ai/help-center/de/articles/12590157-was-ist-education-pro",
+   "checked": "2026-12-29"
+  },
+  "ppl-credits-de": {
+   "label": "Perplexity-Hilfe zu Credits, Wochenkontingenten und Bonusguthaben",
+   "url": "https://www.perplexity.ai/help-center/de/articles/13838041-so-funktionieren-credits-auf-perplexity",
+   "checked": "2026-12-29"
+  },
+  "ppl-cancel-de": {
+   "label": "Perplexity-Hilfe zur Kündigung im Web und in den App-Stores",
+   "url": "https://www.perplexity.ai/help-center/de/articles/10354283-abonnement-kundigen",
+   "checked": "2026-12-29"
+  },
+  "ppl-refund-de": {
+   "label": "Perplexity-Hilfe zu Rückerstattungen und Fristen",
+   "url": "https://www.perplexity.ai/help-center/de/articles/10354288-ruckerstattungen",
+   "checked": "2026-12-29"
+  },
+  "apple-refund-de": {
+   "label": "Apple-Support zur Rückerstattung von App-Käufen und Abos",
+   "url": "https://support.apple.com/de-de/118223",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

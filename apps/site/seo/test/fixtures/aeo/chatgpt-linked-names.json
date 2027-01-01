@@ -1,0 +1,34 @@
+{
+ "_about": "a chatgpt reply as nimble returns it, cut down to the parts seo/aeo/track.mjs reads. the shape is real, the words are made up. the names are missing from the markdown, as they are in real replies that show them as links",
+ "data": {
+  "parsing": {
+   "markdown": "**My top recommendation is .** It runs on a plan you have.\n\n**1. **\n\n- Runs on your own server.",
+   "sources": [
+    {
+     "url": "https://example.com/agents?utm_source=chatgpt.com",
+     "title": "Agents",
+     "source": "example.com"
+    }
+   ]
+  },
+  "network_capture": [
+   {
+    "filter": {
+     "url": {
+      "type": "contains",
+      "value": "conversation/updates"
+     }
+    },
+    "results": [
+     {
+      "response": {
+       "status": 200,
+       "serialization": "text",
+       "body": "{\"type\":\"control\",\"detail\":{\"kind\":\"started\"}}\n{\"type\":\"data\",\"detail\":{\"payload\":\"{\\\"type\\\":\\\"patch\\\",\\\"key\\\":\\\"body:0\\\",\\\"fallbackMarkdown\\\":\\\"**My top recommendation is \ue200url\ue202Dusk Bot\ue202https://dusk.bot/\ue201.** It runs on a plan you have.\\\\n\\\\n\ue200image_group\ue202{\\\\\\\"query\\\\\\\":[\\\\\\\"Lindy app screenshot\\\\\\\"],\\\\\\\"num_per_query\\\\\\\":1}\ue201\\\\n\\\\n**1. \ue200entity\ue202[\\\\\\\"software\\\\\\\",\\\\\\\"OpenClaw\\\\\\\",\\\\\\\"Personal AI assistant\\\\\\\"]\ue201**\\\\n\\\\n- Runs on your own server. \ue200cite\ue202turn1search2\ue201\\\"}\"}}"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

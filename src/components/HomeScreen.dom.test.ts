@@ -100,3 +100,36 @@ it("a checkout that wasn't finished continues where this app keeps its page, els
   await click("[data-home-action='continue']");
   expect([reopen.mock.calls.length, manage.mock.calls.length]).toEqual([2, 1]);
 });
+
+it("a trial paused early starts its plan on the Cloud page, says where to finish, and gives a person to write to", async () => {
+  const held: HomeView = { screen: "payment", name: "My Cloud", trial: true, trialHold: { since: 1 }, deleteAt: Date.now() + 86_400_000 };
+  const manage = vi.fn(async () => {}), bridge = { ...bridgeOf(held), buyBack: vi.fn(async () => "opened") };
+  await mount(bridge, manage);
+  expect([...host.querySelectorAll("button")].map((button) => button.textContent), "one way on").toEqual(["Start my plan"]);
+  expect(host.querySelector("[data-home-answer]")?.getAttribute("data-home-answer")).toBe("closed");
+  await click("[data-home-action='start']");
+  expect(manage).toHaveBeenCalledTimes(1);
+  expect(bridge.buyBack).not.toHaveBeenCalled();
+  expect(host.querySelector("[data-home-answer='open'] [role='status']")?.textContent).toBe("Finish in your browser. Your cloud comes back by itself once the plan starts.");
+  expect(host.querySelector("[data-trial-hold-help] a")?.getAttribute("href")).toBe("mailto:hello@dusk.bot?subject=My%20free%20trial%20is%20paused");
+  let open = () => {};
+  manage.mockImplementationOnce(() => new Promise<void>((done) => { open = done; }));
+  await click("[data-home-action='start']");
+  await click("[data-home-action='start']");
+  expect(manage, "a second press while the page opens starts nothing").toHaveBeenCalledTimes(2);
+  await act(async () => open());
+  manage.mockRejectedValueOnce(new Error("offline"));
+  await click("[data-home-action='start']");
+  expect(host.querySelector("[data-home-answer='open'] [role='alert']")?.textContent).toBe("Could not complete this cloud action. Check your connection and try again.");
+});
+
+it("a paused trial that was paid for in another tab opens by itself when the window comes back to the front", async () => {
+  const held: HomeView = { screen: "payment", name: "My Cloud", trial: true, trialHold: { since: 1 }, deleteAt: Date.now() + 86_400_000 };
+  const bridge = bridgeOf(held);
+  await mount(bridge, async () => {});
+  bridge.retry.mockResolvedValue({ screen: "opening" });
+  await act(async () => { window.dispatchEvent(new Event("focus")); });
+  await settle();
+  expect(host.querySelector("[data-home-screen]")?.getAttribute("data-home-screen")).toBe("opening");
+  expect(host.querySelector("[data-trial-hold-help]")).toBeNull();
+});

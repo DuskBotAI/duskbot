@@ -1,0 +1,91 @@
+{
+ "path": "/pt-br/codex-preco",
+ "en": "/ai-plans/codex",
+ "title": "Preço do Codex da OpenAI em reais e limites por plano",
+ "nav": "Preço do Codex",
+ "h1": "Quanto custa o Codex da OpenAI no Brasil?",
+ "description": "Compare os preços do ChatGPT Free, Go, Plus e Pro em reais, veja quantas mensagens o Codex permite em 5 horas e aprenda a instalar a ferramenta.",
+ "keywords": [
+  "codex openai",
+  "codex preço",
+  "o que é codex",
+  "instalar codex",
+  "codex grátis",
+  "limites do codex",
+  "codex cli"
+ ],
+ "answer": "O Codex, o agente de programação da OpenAI, já vem incluído no ChatGPT, sem mensalidade própria.[^codex-page-br] Dá para começar de graça pelo Free, no computador.[^chatgpt-pricing-br] O Go também tem acesso limitado ao Codex, e o Plus amplia o uso por {{local.br.chatgpt.plus.month}}.[^codex-page-br] Se você entrar com uma chave de API, a cobrança é separada.[^codex-pricing]",
+ "sections": [
+  {
+   "h": "O que é o Codex?",
+   "md": "**O Codex é a ferramenta da OpenAI que lê, altera e executa código no seu projeto.**[^cli-codex]\n\nVocê abre a pasta de um projeto e pede que ele explique uma função, encontre a causa de um erro, altere o código ou rode os testes com as ferramentas instaladas no seu computador.[^codex-quick][^cli-codex]"
+  },
+  {
+   "h": "Qual plano do ChatGPT vale a pena para programar?",
+   "md": "**Não vale assinar o Go só pelo Codex.**\n\nA OpenAI descreve o acesso ao Codex no Free e no Go como “acesso de teste limitado”. A página brasileira não informa quantas mensagens cada um desses planos inclui.[^codex-page-br]\n\n| Plano | Preço no Brasil | Acesso ao Codex |\n| --- | --- | --- |\n| Free | Grátis | Teste limitado |\n| Go | {{local.br.chatgpt.go.month}} | Teste limitado |\n| Plus | {{local.br.chatgpt.plus.month}} | Uso ampliado |\n| Pro | A partir de {{local.br.chatgpt.pro_100.month}} | Mais tarefas e sessões mais longas |\n\nOs valores são os dos planos individuais do ChatGPT no Brasil.[^chatgpt-pricing-br][^codex-page-br]\n\n- **Free:** comece por aqui se quer entender um projeto ou corrigir um erro de vez em quando. O acesso ao GPT-6 Luna no aplicativo para computador está em liberação gradual, tanto no Free quanto no Go.[^codex-pricing]\n- **Go:** vale considerar se você também precisa enviar mais arquivos e usar mais ferramentas no ChatGPT. Veja a comparação entre [ChatGPT Go e Plus](/pt-br/chatgpt-go-ou-plus).[^chatgpt-pricing-br]\n- **Plus:** é o plano indicado para algumas sessões de programação por semana. Inclui o Codex no terminal, na extensão do editor e na web, além de revisões automáticas de código no GitHub.[^codex-pricing]\n- **Pro:** faz sentido se você passa horas programando todos os dias e esgota o Plus com frequência. Há três níveis de uso, todos com uma franquia semanal maior que a do Plus.[^chatgpt-pricing-br]\n\nSe você já paga o Go, passar para o Plus acrescenta {{diff local.br.chatgpt.plus.month local.br.chatgpt.go.month}} à mensalidade.[^chatgpt-pricing-br] Para avaliar o que mais você ganha com a troca, confira os [preços e recursos do ChatGPT](/pt-br/chatgpt-preco)."
+  },
+  {
+   "h": "Quantas mensagens o Codex permite em 5 horas?",
+   "md": "**No Plus, o número de mensagens varia conforme o modelo e a tarefa.**[^codex-pricing]\n\nA OpenAI publica estas estimativas para mensagens locais, enviadas pelo computador, em um período de 5 horas. Não são limites fixos: confira o painel de uso para ver os valores atuais. Em 29 de dezembro de 2026, o Pro não tinha limite de 5 horas.[^codex-pricing]\n\n| Modelo | Mensagens no Plus |\n| --- | --- |\n| GPT-6.3 Astra | {{chatgpt.facts.astra_low}} a {{chatgpt.facts.astra_high}} |\n| GPT-6.2 Sol | {{chatgpt.facts.sol_low}} a {{chatgpt.facts.sol_high}} |\n| GPT-6 Luna | {{chatgpt.facts.luna_low}} a {{chatgpt.facts.luna_high}} |\n\nA página brasileira do Codex lista versões anteriores do Astra e do Sol. As faixas acima vêm da documentação técnica em inglês. Para conferir quais modelos já estão disponíveis na sua conta, digite `/model` no Codex CLI.[^codex-page-br][^codex-pricing]\n\nUm pedido curto como “corrija o teste que falhou” pode exigir a leitura de uma função ou de vários arquivos. O histórico da conversa, o raciocínio do modelo e as ferramentas que ele precisa usar também pesam no consumo.[^codex-pricing]\n\nAs conversas locais e as tarefas na nuvem consomem a mesma franquia. Uma tarefa na nuvem pode consumir mais, e ainda pode haver um limite semanal.[^codex-pricing]"
+  },
+  {
+   "h": "O que fazer quando o limite está acabando",
+   "md": "**Confira quanto resta antes de comprar créditos.**\n\nDurante uma sessão no terminal, digite `/status` para consultar o saldo de uso. Na interface em inglês, abra **Settings** > **Usage** para ver também quando a franquia será renovada.[^codex-pricing]\n\n1. **Se ainda há saldo**, escolha um modelo mais econômico, como o GPT-6 Luna, para tarefas simples. Indique os arquivos relevantes e diga exatamente o que precisa mudar.[^codex-pricing]\n2. **Se a franquia acabou e a tarefa pode esperar**, aguarde o horário de renovação indicado no painel.[^codex-pricing]\n3. **Se precisa terminar agora**, o Plus e o Pro permitem comprar créditos sem trocar de plano. Se você já tiver créditos, o Codex pode usá-los automaticamente nas solicitações elegíveis depois que a franquia acabar.[^codex-pricing]\n\nPara ter uma referência, a OpenAI estima que uma tarefa típica com o GPT-6.2 Sol consuma de {{chatgpt.facts.task_low}} a {{chatgpt.facts.task_high}} créditos. O consumo varia conforme o trabalho necessário.[^codex-pricing]"
+  },
+  {
+   "h": "Como instalar o Codex no computador",
+   "md": "**Para começar sem usar o terminal, instale o aplicativo do ChatGPT.**[^codex-quick]\n\nO aplicativo está disponível para macOS, Windows e Linux. Entre com a conta do ChatGPT, abra a pasta do projeto e escolha **Codex** no seletor de produtos.[^codex-quick]\n\nSe você prefere o terminal e já tem o npm instalado, pode instalar o Codex CLI com o comando abaixo. A OpenAI também oferece instaladores próprios para macOS, Linux e Windows, além do Homebrew.[^cli-codex]\n\n```sh\nnpm install -g @openai/codex\n```\n\nO Codex pode editar arquivos e executar comandos no seu computador. Antes de cada tarefa, crie um checkpoint no Git para poder desfazer as mudanças e use `/permissions` para definir quando ele pode agir sem pedir confirmação. Depois, abra a pasta do projeto no terminal e execute o comando abaixo.[^cli-codex]\n\n```sh\ncodex\n```\n\nNa primeira execução, escolha **Sign in with ChatGPT**, como aparece no guia em inglês.[^cli-codex] Para conhecer o projeto antes de alterar arquivos, experimente pedir “Explique como este projeto está organizado e onde ficam os testes”."
+  },
+  {
+   "h": "Como funciona a cobrança pela API",
+   "md": "**Para usar a franquia da assinatura, entre com a conta do ChatGPT.**[^codex-pricing]\n\nSe você usar uma chave de API no terminal ou na extensão do editor, a OpenAI cobra o consumo pelas tarifas da API. Entram na conta os tokens do pedido, dos arquivos, do histórico, dos resultados das ferramentas e da resposta.[^codex-pricing]\n\nA chave pode ser útil para automatizar tarefas de programação. Essa modalidade deixa de fora recursos na nuvem, como a integração com o Slack e a revisão de código pelo GitHub.[^codex-pricing]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "O Codex é ilimitado no ChatGPT Pro?",
+   "a": "Não. Segundo a documentação da OpenAI consultada em 29 de dezembro de 2026, o Pro não tem limite de 5 horas. Ainda há uma franquia de uso semanal, que varia conforme o nível do Pro contratado.[^codex-pricing][^chatgpt-pricing-br]"
+  },
+  {
+   "q": "Dá para usar o Codex no celular?",
+   "a": "Sim. O Plus inclui acesso ao Codex no celular. Para iniciar uma tarefa de programação na nuvem, abra o aplicativo do ChatGPT e selecione **Codex**.[^chatgpt-pricing-br][^codex-quick]"
+  },
+  {
+   "q": "Posso continuar usando o ChatGPT se o limite do Codex acabar?",
+   "a": "Sim. Se o seu Plus ou Pro compartilhar a franquia entre os dois produtos, você ainda pode conversar por texto no modo Instant. Se o ChatGPT precisar recorrer a um raciocínio mais avançado ou gerar uma imagem, essa etapa consome a franquia compartilhada.[^codex-pricing]"
+  },
+  {
+   "q": "Como voltar a uma conversa anterior do Codex no terminal?",
+   "a": "Na pasta do projeto, execute `codex resume` para reabrir uma conversa recente do repositório ou procurar outra sessão salva no computador.[^cli-codex]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "codex-page-br": {
+   "label": "OpenAI: preços e limites do Codex no Brasil",
+   "url": "https://chatgpt.com/pt-BR/codex/pricing/",
+   "checked": "2026-12-29"
+  },
+  "codex-pricing": {
+   "label": "OpenAI: limites por modelo, créditos e cobrança do Codex (em inglês)",
+   "url": "https://learn.chatgpt.com/docs/pricing.md",
+   "checked": "2026-12-29"
+  },
+  "codex-quick": {
+   "label": "OpenAI: primeiros passos com o ChatGPT e o Codex (em inglês)",
+   "url": "https://learn.chatgpt.com/docs/quickstart.md",
+   "checked": "2026-12-29"
+  },
+  "cli-codex": {
+   "label": "OpenAI: instalação e comandos do Codex CLI (em inglês)",
+   "url": "https://learn.chatgpt.com/docs/codex/cli.md",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

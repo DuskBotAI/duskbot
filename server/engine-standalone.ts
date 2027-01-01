@@ -24,6 +24,7 @@ import { DATA_DIR, stripControlPlaneEnv } from "./config.ts";
 import { standaloneEnginesRoot } from "./engine-roots.ts";
 import type { StandaloneAsset, StandaloneRelease } from "./contracts.ts";
 import { findCliCandidates, registerFallbackPathDir, resetPathCache } from "./env-path.ts";
+import { moveFolder } from "./move-folder.ts";
 import { extractZip, safeArchivePath } from "./zip-archive.ts";
 
 export const STANDALONE_DOWNLOAD_TIMEOUT_MS = 20 * 60_000;
@@ -750,11 +751,11 @@ async function installOnce(release: StandaloneRelease, options: StandaloneInstal
     // Proven, so it takes the version's folder. Whatever held it (a changed or partial copy) steps aside, and comes
     // back if anything below fails.
     const aside = existsSync(versionDir) ? join(engineDir, `${OLD_PREFIX}${tag}`) : null;
-    if (aside) await rename(versionDir, aside);
+    if (aside) await moveFolder(versionDir, aside);
     try {
-      await rename(staging, versionDir);
+      await moveFolder(staging, versionDir);
     } catch (error) {
-      if (aside) await rename(aside, versionDir).catch(() => {});
+      if (aside) await moveFolder(aside, versionDir).catch(() => {});
       throw error;
     }
     let installed: StandaloneInstalled;
@@ -763,7 +764,7 @@ async function installOnce(release: StandaloneRelease, options: StandaloneInstal
     } catch (error) {
       if (aside) {
         await removeDir(versionDir).catch(() => {});
-        await rename(aside, versionDir).catch(() => {});
+        await moveFolder(aside, versionDir).catch(() => {});
       }
       throw error;
     }

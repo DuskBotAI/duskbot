@@ -1,0 +1,365 @@
+{
+  "path": "/guides/claude-code-gui",
+  "type": "guide",
+  "title": "Claude Code GUI options for desktop, web and editors",
+  "nav": "claude code gui",
+  "h1": "does claude code have a gui?",
+  "description": "Compare seven Claude Code interfaces by where the work runs. Open a folder, approve edits and move a terminal session into Claude Desktop.",
+  "keyword": "claude code gui",
+  "keywords": [
+    "claude code desktop app",
+    "gui for claude code",
+    "claude code ui",
+    "claude code web ui"
+  ],
+  "tags": [
+    "claude code",
+    "desktop",
+    "code editors"
+  ],
+  "related": [
+    "/vs/claude-vs-claude-code",
+    "/guides/claude-code-vs-code",
+    "/guides/claude-code-conductor",
+    "/claude-code-from-your-phone"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-computer",
+      "p-folder"
+    ],
+    "bubble": "show me the changes"
+  },
+  "og_line": "open a folder or bring your terminal chat.",
+  "answer": "yes, use the `Code` tab in claude desktop for anthropic’s official claude code gui.[^1] select the first entry under `Local`, then click the folder button and choose `Open folder…`.[^1] you can review each edit without installing node.js or the command-line tool.[^commands.claude-code-gui.desktop_bundle]",
+  "table": {
+    "h": "which claude code gui should i use?",
+    "intro": "pick desktop for files on your computer, the vs code extension for edits beside your code, or the web for work that should continue with your laptop closed.[^4] keep the command-line interface (cli) for scripts that call claude code.[^4]\n\nsystems, features and releases as of 29 december 2026.",
+    "cols": [
+      "gui and maker",
+      "where you open it",
+      "where the work runs",
+      "what changes from the terminal"
+    ],
+    "rows": [
+      {
+        "label": "claude desktop, `Code` tab (anthropic)",
+        "cells": [
+          "macos 13+, windows 10+ or linux beta",
+          "your computer, wsl 2, an ssh server or the cloud",
+          "review edits and preview your app side by side. use the cli for scripts and agent teams"
+        ],
+        "src": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "label": "`claude.ai/code` (anthropic)",
+        "cells": [
+          "web browser",
+          "a cloud machine, or your computer through remote control",
+          "cloud sessions lack `Manual` mode. a local session can ask before each edit"
+        ],
+        "src": [
+          5,
+          6,
+          13
+        ]
+      },
+      {
+        "label": "vs code extension (anthropic)",
+        "cells": [
+          "vs code 1.94.0+ on macos, windows or linux",
+          "your local project in the editor",
+          "review changes beside your files. the `!` shell shortcut needs the cli"
+        ],
+        "src": [
+          7,
+          8
+        ]
+      },
+      {
+        "label": "jetbrains plugin (anthropic)",
+        "cells": [
+          "intellij idea, pycharm and other supported editors on macos, windows or linux",
+          "the editor’s terminal",
+          "the editor shows the changes. you still need a separate cli installation"
+        ],
+        "src": [
+          9
+        ]
+      },
+      {
+        "label": "opcode (winfunc)",
+        "cells": [
+          "macos and linux downloads. windows 10 or 11 from source",
+          "your computer, through the installed cli",
+          "browse past sessions and checkpoints. v0.2.0 requests a bypass of most permission prompts"
+        ],
+        "src": [
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      {
+        "label": "cloudcli ui, formerly called claude code ui (siteboon)",
+        "cells": [
+          "desktop or mobile browser",
+          "your computer, your server or cloudcli cloud",
+          "browse files and git changes. switch to the built-in shell for flags the chat leaves out"
+        ],
+        "src": [
+          14,
+          15
+        ]
+      },
+      {
+        "label": "conductor (melty labs at meta)",
+        "cells": [
+          "macos desktop app",
+          "your mac for local workspaces",
+          "each task gets its own workspace. closing the app ends local sessions"
+        ],
+        "src": [
+          16,
+          17,
+          33
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i open a folder and approve my first edit?",
+      "md": "**choose a local folder and switch to `Manual` before you send your first message.** claude will ask before editing files or running commands.[^commands.claude-code-gui.manual_review]\n\n1. download claude from `claude.com/download` and sign in. open `Code` at the top of the sidebar. hover over the icons if you can’t see their names.[^1][^2]\n2. under the prompt box, select the first entry in `Local`. click the folder control beside it and choose `Open folder…`.[^1]\n3. open the mode selector or choose `+ > Permission mode > Manual`. desktop remembers a local mode choice per folder, though your personal or organization settings can change the starting mode.[^2]\n\nif the prompt box sits in the middle of the window, the controls come in a different order. choose `Open a folder` from the first menu, then `Runs on > Local` from the second.[^2]\n\nfor a project with a `README.md` file, try this in the desktop prompt box.\n\n```text\nread @README.md and fix the first spelling mistake. leave everything else alone.\n```\n\nread the proposed change before you approve it. after an edit, click the line counts in `Changes` to see the diff. hover over a line and click `+` to leave a comment. send your comments together with [[Cmd+Enter]] on mac or [[Ctrl+Enter]] on windows.[^2]"
+    },
+    {
+      "h": "how do i open claude code desktop from the terminal?",
+      "md": "**use `claude --desktop` for the folder and `/desktop` for the conversation you already have open.** the first goes in your shell. the second goes inside claude code.[^2]\n\n**open a project.** in your terminal, go to the project directory and run this. claude code added the flag in v2.1.285.[^commands.claude-code-gui.desktop_flag][^19]\n\n```sh\nclaude --desktop\n```\n\n**move a live conversation.** at the claude code prompt in your terminal, enter the following. with a claude subscription, claude code saves the session, opens it in desktop and exits the cli.[^commands.claude-code-gui.move_session]\n\n```text\n/desktop\n```\n\n**reopen the last conversation.** with a claude subscription, run this in your project’s shell after closing the terminal session.[^2]\n\n```sh\nclaude --desktop --continue\n```\n\n**find an older conversation.** close it in the terminal first. in a local desktop session, type this in the prompt box.[^commands.claude-code-gui.resume_local]\n\n```text\n/resume\n```\n\nsearch by title, folder or branch. desktop continues the same conversation with its history. a session still running in another terminal or in the background won’t move.[^2]"
+    },
+    {
+      "h": "why won’t the desktop command work?",
+      "md": "**look at the version of claude code in your terminal.** desktop maintains its own copy. updating the app leaves your terminal installation alone.[^2]\n\nrun this in your shell to see the cli version.[^20]\n\n```sh\nclaude --version\n```\n\n- **unknown flag.** [update claude code](/guides/update-claude-code) to v2.1.285 or later for `--desktop`. windows on arm64 needs v2.1.334 or later.[^2]\n- **linux.** both commands need {{commands.claude-code-gui.linux_handoff}}.[^commands.claude-code-gui.linux_handoff] they won’t open desktop from docker, an ssh connection or a background session.[^2]\n- **wsl.** open the windows desktop app and select your wsl 2 distribution. the handoff commands don’t work inside wsl.[^1][^2]\n- **console account or api key.** use v2.1.347 or later, or v2.1.339 with feature-flag fetching on. these sign-ins offer a copy or a new session. the commands don’t work through an llm gateway.[^2]\n\nif your shell can’t find `claude`, you can still open the app directly. [install the cli](/guides/install-claude-code) separately if you want the terminal commands.[^1]"
+    },
+    {
+      "h": "can i use the claude code web ui with my laptop closed?",
+      "md": "**yes, start a cloud session at `claude.ai/code`.** the work continues when you close your laptop.[^commands.claude-code-gui.cloud_session] it counts against your claude usage limits. anthropic doesn’t charge separately for the cloud machine.[^5]\n\nfor a private github repository, connect github and give the claude github app access to that repository. the cloud session works on its own copy. a file you edited locally can still differ from the one claude reads there.[^5]\n\ncloud sessions need pro, max, ultra, team or an enterprise seat that includes claude code. organizations with custom roles can also require permission to start cloud sessions.[^5]\n\n**need the files exactly as they are on your laptop?** open the local session’s details panel and turn on `Environment > Remote Control`. sign in to the same account in your browser or [on your phone](/claude-code-from-your-phone). keep the computer awake and the session running.[^2][^6]\n\nremote control needs a claude subscription. on team and enterprise, an owner must enable it first. an api key won’t work.[^6]"
+    },
+    {
+      "h": "which claude code extension should i install?",
+      "md": "**choose anthropic’s vs code extension if you want a chat panel without a separate terminal installation.** the jetbrains plugin opens the cli inside your editor.[^7][^commands.claude-code-gui.jetbrains_cli]\n\n**vs code.** use version {{commands.claude-code-gui.vscode_minimum}}.[^commands.claude-code-gui.vscode_minimum] look for anthropic’s `anthropic.claude-code` extension. open a file and click the orange claude icon at the top right. the [vs code setup guide](/guides/claude-code-vs-code) covers a missing icon or a panel that won’t open.[^7][^8]\n\nfrom claude code v2.1.283, new terminal and vs code conversations normally start in `Auto` when the model and your settings allow it. claude can edit files without asking. choose `Manual` to review them first.[^13]\n\n**jetbrains.** install the cli and anthropic’s plugin, then restart the editor. press [[Cmd+Esc]] on mac or [[Ctrl+Esc]] on windows and linux. if you get `Cannot launch Claude Code`, open `Settings > Tools > Claude Code [Beta] > Claude command` and enter the full path to the executable.[^9]"
+    },
+    {
+      "h": "when is a third-party claude code gui worth installing?",
+      "md": "**choose cloudcli for a browser interface you host yourself, or conductor for separate workspaces on a mac.** if you want to approve every edit, look closely at opcode’s launch settings first.[^14][^16]\n\n**opcode.** winfunc’s latest github release is v0.2.0, dated 31 august 2025. it uses the agpl v3 license.[^11][^21] the release passes your prompt to claude code and requests a permission bypass for new, continued and resumed conversations.[^12]\n\nthat can let commands change files without asking. claude code’s rewind can’t restore a file that only shell commands changed.[^22] anthropic recommends an isolated machine without internet access for this mode. use desktop’s `Manual` mode for your working folder.[^13][^2]\n\nopcode v0.2.0 also includes posthog analytics. turn off `Settings > General > Enable Analytics` to disable collection.[^23][^24]\n\n**cloudcli ui.** the `siteboon/claudecodeui` repository uses agpl v3 or later with additional section 7 terms.[^25] its latest release is v1.37.15, dated 27 december 2026.[^26] the self-hosted interface costs nothing. bring your own ai account and node.js 22 or later.[^14]\n\nkeep that login private. anyone using it can see the same projects and conversations and use the agent accounts on that machine.[^27] changes to claude settings in the interface also affect your local cli.[^14]\n\n**conductor.** melty labs’ public release repository lists no license file or github releases.[^28][^29] the maker’s terms give the mac app a proprietary license for personal or internal business use.[^30] the latest entry in its mac changelog has 0.107.1 in the title.[^31][^34]\n\nin a [local conductor workspace](/guides/claude-code-conductor), your messages go straight to your model provider. conductor keeps local chat history on your mac and collects usage and crash data through posthog.[^32]\n\nconductor announced a shutdown of conductor cloud, then withdrew the notice.[^18][^35] to move an existing cloud workspace to your mac, right-click it and choose `Transfer to local`.[^18]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is claude code free in the desktop app?",
+      "a": "the free plan includes chat. for the `Code` tab with a claude subscription, you need pro, max, ultra, team or enterprise.[^3] [claude chat and claude code](/vs/claude-vs-claude-code) do different jobs. signing in with a console account or api key has separate billing and setup requirements.[^1][^7]"
+    },
+    {
+      "q": "why does the code tab show a 403 error?",
+      "a": "sign out from the desktop app menu and sign back in. confirm that your subscription includes claude code. if the terminal works, quit desktop completely and reopen it. on a work account, ask an owner to look at the `Desktop` toggle under `Organization settings > Claude Code`.[^2]"
+    },
+    {
+      "q": "does the desktop app read my existing project instructions?",
+      "a": "yes. local sessions in desktop, the cli and the editor extensions read the same project settings, `CLAUDE.md` and `.mcp.json` files.[^4] desktop also loads local servers from `claude_desktop_config.json`. the standalone cli doesn’t read that file automatically.[^2]"
+    },
+    {
+      "q": "can i work on two changes to the same project at once?",
+      "a": "yes. start separate sessions in the desktop sidebar and give each its own git worktree so the edits have separate working folders.[^1] with a centered prompt box, select one local git repository, open `Runs on` and turn on `Worktree` at the bottom.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic’s first session in claude desktop",
+      "url": "https://code.claude.com/docs/en/desktop-quickstart",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude desktop menus, permissions and terminal handoff",
+      "url": "https://code.claude.com/docs/en/desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude desktop plans and operating system requirements",
+      "url": "https://support.claude.com/en/articles/10065433-install-claude-desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s comparison of claude code interfaces",
+      "url": "https://code.claude.com/docs/en/platforms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code cloud sessions and github access",
+      "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code remote control requirements",
+      "url": "https://code.claude.com/docs/en/remote-control",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s vs code extension and sign-in options",
+      "url": "https://code.claude.com/docs/en/vs-code",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "vs code extension settings and differences from the cli",
+      "url": "https://code.claude.com/docs/en/vs-code-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s jetbrains plugin setup and shortcuts",
+      "url": "https://code.claude.com/docs/en/jetbrains",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "winfunc opcode features and build requirements",
+      "url": "https://github.com/winfunc/opcode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opcode releases and downloads",
+      "url": "https://github.com/winfunc/opcode/releases",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how opcode v0.2.0 starts and resumes claude code",
+      "url": "https://github.com/winfunc/opcode/blob/v0.2.0/src-tauri/src/commands/claude.rs#L840-L927",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code permission defaults and bypass risks",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "siteboon’s cloudcli ui repository and self-hosting options",
+      "url": "https://github.com/siteboon/claudecodeui",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cloudcli chat and shell controls",
+      "url": "https://cloudcli.ai/docs/features/chat-interface",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor’s mac app and separate workspaces",
+      "url": "https://www.conductor.build/docs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "where conductor runs local and cloud workspaces",
+      "url": "https://www.conductor.build/docs/cloud",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor’s updated shutdown notice and workspace transfer instructions",
+      "url": "https://www.conductor.build/announcement",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code releases adding desktop launch and goals",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "finding the installed claude code cli version",
+      "url": "https://code.claude.com/docs/en/quickstart",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opcode v0.2.0 license",
+      "url": "https://github.com/winfunc/opcode/blob/v0.2.0/LICENSE",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "which file changes claude code can rewind",
+      "url": "https://code.claude.com/docs/en/checkpointing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opcode v0.2.0 analytics setting",
+      "url": "https://github.com/winfunc/opcode/blob/v0.2.0/src/components/Settings.tsx#L652-L694",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opcode v0.2.0 posthog consent and opt-out",
+      "url": "https://github.com/winfunc/opcode/blob/v0.2.0/src/lib/analytics/index.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cloudcli ui v1.37.15 license and additional terms",
+      "url": "https://github.com/siteboon/claudecodeui/blob/v1.37.15/LICENSE",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "siteboon’s cloudcli ui releases",
+      "url": "https://github.com/siteboon/claudecodeui/releases",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cloudcli self-hosted account access",
+      "url": "https://cloudcli.ai/docs/configuration/login-and-accounts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "melty labs’ public conductor release repository",
+      "url": "https://github.com/meltylabs/conductor-releases",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor’s github release list",
+      "url": "https://github.com/meltylabs/conductor-releases/releases",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor’s client software license",
+      "url": "https://www.conductor.build/terms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor’s current mac release notes",
+      "url": "https://www.conductor.build/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor chat storage and analytics",
+      "url": "https://www.conductor.build/docs/reference/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "when local conductor sessions end",
+      "url": "https://www.conductor.build/docs/cloud/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor’s 0.107.1 mac changelog entry",
+      "url": "https://www.conductor.build/changelog/0.107.1-claude-opus-5-6-and-sonnet-5-6",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "conductor’s correction to its shutdown announcement",
+      "url": "https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

@@ -88,9 +88,8 @@ export function createHumanCheckWatch(deps: HumanCheckWatchDeps) {
   return { watch, watching: (messageId: string) => watching.has(messageId) };
 }
 
-/** Fields the page's own markup did not fill: a reload empties them, so a page holding one is never reloaded. */
-const TYPED_INPUT = `[...document.querySelectorAll("input, textarea, select")].some((field) => {
-  if (field.disabled || field.type === "hidden" || field.type === "submit" || field.type === "button" || field.type === "reset" || field.type === "image") return false;
+const CHANGED_FIELD = `(field) => {
+  if (field.type === "hidden" || field.type === "submit" || field.type === "button" || field.type === "reset" || field.type === "image") return false;
   if (field.type === "checkbox" || field.type === "radio") return field.checked !== field.defaultChecked;
   if (field.type === "file") return field.files.length > 0;
   if (field.tagName === "SELECT") {
@@ -99,7 +98,21 @@ const TYPED_INPUT = `[...document.querySelectorAll("input, textarea, select")].s
     return options.some((option, index) => option.selected !== (option.defaultSelected || (first && index === 0)));
   }
   return field.value !== field.defaultValue;
-})`;
+}`;
+
+const TYPED_INPUT = `(() => {
+  const changed = ${CHANGED_FIELD};
+  const roots = [document];
+  for (const root of roots) {
+    for (const element of root.querySelectorAll("*")) {
+      if (element.shadowRoot) roots.push(element.shadowRoot);
+      if (element.localName === "iframe" && element.contentDocument) roots.push(element.contentDocument);
+      if (element.hasAttribute("contenteditable") && element.isContentEditable && element.textContent.trim()) return true;
+      if ((element.localName === "input" || element.localName === "textarea" || element.localName === "select") && changed(element)) return true;
+    }
+  }
+  return false;
+})()`;
 
 /** A reload as a person presses it, answered before the page goes so the eval is not cut off; "kept" when the page holds
  * input someone typed. */

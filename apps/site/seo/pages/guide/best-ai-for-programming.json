@@ -1,0 +1,466 @@
+{
+  "path": "/guides/best-ai-for-programming",
+  "type": "guide",
+  "title": "Best AI for programming by task, price and permissions",
+  "nav": "ai for programming",
+  "h1": "what's the best ai for programming?",
+  "description": "Compare seven coding tools by price, models and what they can run without asking. Use three tasks from your repo to see which leaves fewer fixes.",
+  "keyword": "best ai for programming",
+  "keywords": [
+    "best ai for coding",
+    "best ai coding assistant",
+    "best ai coding tool",
+    "best ai for developers",
+    "which ai is best for coding"
+  ],
+  "tags": [
+    "coding agents",
+    "claude code",
+    "codex",
+    "github copilot",
+    "ai models"
+  ],
+  "related": [
+    "/guides/best-free-ai-for-coding",
+    "/guides/open-source-ai-coding-agent",
+    "/ai-plans/claude-code-vs-codex",
+    "/vs/codex-vs-copilot",
+    "/vs/cursor-vs-claude-code-vs-codex"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "p-laptop",
+      "s-notebook"
+    ],
+    "bubble": "who fixes less?"
+  },
+  "og_line": "count the fixes you have to make.",
+  "answer": "for a large refactor, pick claude code on claude pro at {{plans.claude.pro.month}} a month.[^plans.claude.pro.month][^1] for inline suggestions and github pull request reviews, pick github copilot pro at {{plans.copilot.pro.month}} a month.[^plans.copilot.pro.month][^2] if you already pay for chatgpt plus, start with codex before buying another plan.[^3]",
+  "table": {
+    "h": "which ai coding tool should i pay for?",
+    "intro": "we chose examples for each job from us monthly plans open to new subscribers as of 29 december 2026. we compared each maker's published prices, limits, licence and features. nobody here ran them side by side.\n\nto keep the list short, we left out kiro and jetbrains junie, which overlap with claude code on planning changes.[^32][^51] we left out zed because copilot covers inline suggestions.[^52] cline closed account signups.[^45]\n\nthe last column covers terminal defaults in a trusted git repo unless marked desktop.",
+    "cols": [
+      "coding tool",
+      "monthly plan and limits",
+      "platforms and software licence",
+      "model examples",
+      "what runs without asking"
+    ],
+    "rows": [
+      {
+        "label": "claude code",
+        "cells": [
+          "pro {{plans.claude.pro.month}}[^plans.claude.pro.month]. {{plans.claude.pro.usage}}[^plans.claude.pro.usage]",
+          "terminal, editor, desktop, web[^agents.claude-code.runs_on]. proprietary[^46]",
+          "claude opus, sonnet, haiku",
+          "edits and commands under automatic review[^agents.claude-code.permission_default]"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "codex",
+        "cells": [
+          "chatgpt go {{plans.chatgpt.go.month}}[^3] for light use. plus {{plans.chatgpt.plus.month}}[^3], {{products.codex.plus_windows}}[^products.codex.plus_windows]",
+          "go desktop access rolling out. plus adds terminal, editor and web[^agents.codex.runs_on]. cli under apache 2.0[^47]",
+          "gpt astra, sol, luna on plus",
+          "workspace edits and commands. network access needs approval[^agents.codex.permission_default]"
+        ],
+        "src": [
+          3,
+          5
+        ]
+      },
+      {
+        "label": "github copilot",
+        "cells": [
+          "pro {{plans.copilot.pro.month}}[^plans.copilot.pro.month]. {{plans.copilot.pro.usage}}[^plans.copilot.pro.usage], including {{products.github-copilot.pro_flex}} that can change[^products.github-copilot.pro_flex]",
+          "editor, terminal, github, mobile[^agents.github-copilot.runs_on]. proprietary cli[^48]",
+          "gpt, claude, gemini, grok",
+          "reads and read-only commands. edits normally need approval[^agents.github-copilot.permission_default]"
+        ],
+        "src": [
+          2,
+          6
+        ]
+      },
+      {
+        "label": "grok build (formerly cursor)",
+        "cells": [
+          "the x subscription's plus plan {{plans.grok.plus.month}}[^plans.grok.plus.month]. {{plans.grok.plus.usage}}[^plans.grok.plus.usage]",
+          "proprietary desktop editor[^49] and terminal. no cloud agents on plus[^8]",
+          "grok and composer at fixed settings",
+          "calls a model judges safe, where automatic review is available[^agents.cursor.permission_default]"
+        ],
+        "src": [
+          7,
+          8
+        ]
+      },
+      {
+        "label": "google antigravity",
+        "cells": [
+          "google ai pro {{plans.gemini.pro.month}}[^9]. {{products.antigravity.paid_pro_limits}}[^products.antigravity.paid_pro_limits]",
+          "desktop, terminal, editor, mobile. personal licence under google's terms[^36][^50]",
+          "gemini and claude on paid pro",
+          "where available, automatic edits and sandboxed commands. some outside edits too"
+        ],
+        "src": [
+          9,
+          10
+        ]
+      },
+      {
+        "label": "devin desktop (formerly windsurf)",
+        "cells": [
+          "pro {{plans.devin.pro.month}}[^plans.devin.pro.month]. {{products.devin.pro_reset}}[^products.devin.pro_reset]",
+          "desktop editor. separate terminal app. proprietary[^43]",
+          "swe, claude and gpt[^agents.devin.models]",
+          "desktop code mode edits workspace files. shell commands normally need approval"
+        ],
+        "src": [
+          11,
+          12
+        ]
+      },
+      {
+        "label": "opencode",
+        "cells": [
+          "optional go plan {{products.opencode.go_price}}[^products.opencode.go_price]. {{products.opencode.go_windows}}[^products.opencode.go_windows]",
+          "terminal, desktop, web[^agents.opencode.runs_on]. mit licence[^28]",
+          "go includes gpt and kimi. local models via ollama",
+          "commands and file edits, even outside the project[^agents.opencode.known_limit]"
+        ],
+        "src": [
+          13,
+          14
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which ai model is best for coding?",
+      "md": "**start with opus for work across several packages and sonnet for a small, well-defined change.**[^4]\n\nclaude code is the tool. it opens files and runs commands. opus and sonnet are models you can choose inside it.[^1][^4] github copilot also offers claude models, alongside models from other makers.[^2]\n\non {{products.anthropic-benchmarks.publication_date}}, anthropic, the maker of opus and sonnet, published its own {{products.anthropic-benchmarks.terminal_version}} comparison. these scores use each model's highest reported effort setting.[^15]\n\n- **{{products.anthropic-benchmarks.opus}}** scored 73.0%.[^15]\n- **{{products.anthropic-benchmarks.sonnet}}** scored 67.9%.[^15]\n- **{{products.anthropic-benchmarks.astra}}** scored 67.3%.[^15]\n\nscores depend on the harness, the software that gives the model instructions and tools and feeds results back to it.[^16] a different editor can give the same model different information. those scores can't tell you which editor will leave you less work."
+    },
+    {
+      "h": "which ai should i use to refactor a large codebase?",
+      "md": "**start with claude code in plan mode and ask for a list of callers before you approve edits.**[^1]\n\nthat's a judgement call. antigravity and devin desktop also let you review a plan before editing.[^10][^12]\n\nsay you're changing a function that returns an empty string when a customer has no middle name. you want it to return `null` instead. give it this first job.\n\n```text\nfind every caller that assumes the result is a string.\nshow the file and the assumption each caller makes.\ninclude exports, background jobs and tests.\npropose the smallest change that keeps old exports working.\nwait for me before editing.\n```\n\nlook for the caller that writes a csv file. if the plan covers the form and the database but misses the export, correct it now.\n\npro has the smallest allowance among claude's individual plans that include claude code.[^29] claude chat and claude code draw from the same allowance.[^plans.claude.facts.shared] if you already pay for chatgpt plus, give codex the same job first. compare [claude code and codex](/ai-plans/claude-code-vs-codex) before you add a subscription."
+    },
+    {
+      "h": "is github copilot pro worth it for autocomplete and code review?",
+      "md": "**yes if you want suggestions in your existing editor and reviews on github. the two jobs use different parts of the plan.**[^2][^6]\n\ncompletions and next edit suggestions leave your pro credits untouched. chat and code review spend them.[^6][^17]\n\npro includes {{plans.copilot.pro.base_credits}} base credits and {{products.github-copilot.pro_flex}}.[^plans.copilot.pro.base_credits][^products.github-copilot.pro_flex] github can change the flex amount, currently worth {{products.github-copilot.pro_flex_value}}.[^products.github-copilot.pro_flex_value]\n\nhere's how many reviews the full pro allowance covers at github's estimated average.[^plans.copilot.facts.pro_dollars][^products.github-copilot.balanced_review]\n\n```text\nassume the current flex allowance stays the same.\nassume all monthly credits go to balanced reviews.\nmonthly credit value = {{plans.copilot.facts.pro_dollars}}\naverage cost = {{products.github-copilot.balanced_review}}\nmonthly credit value / average cost ≈ 10 reviews\n```\n\nlarger pull requests can cost more. a review can also use github actions minutes to gather context.[^17]\n\nopen a pull request. under **reviewers**, click **request** beside copilot. by default, its comments don't count towards required approvals.[^18]\n\nalready have chatgpt plus? connect the repository to codex and enable code review. comment `@codex review` on a pull request.[^3][^19] that may cover the reason you were considering [copilot alongside codex](/vs/codex-vs-copilot)."
+    },
+    {
+      "h": "which coding assistant should i use on windows?",
+      "md": "**codex and antigravity cli both sandbox commands on windows. start with whichever your subscription covers.**[^20][^10]\n\ncodex uses a native windows sandbox in powershell. inside wsl2 it uses the linux sandbox.[^20] in a trusted git folder, the usual setup allows project edits and commands. it asks before going online or writing outside the workspace.[^agents.codex.permission_default]\n\nantigravity cli's native sandbox requires {{products.antigravity.windows_sandbox}}.[^products.antigravity.windows_sandbox] personal accounts can use `auto` mode. business and enterprise accounts can't.[^10]\n\n`auto` mode can approve some commands outside the sandbox without asking. for more control, choose `default` mode and enable **sandbox mode** in `/config`. sandboxed commands start offline unless you allow specific domains.[^31]\n\nclaude code also runs on windows. its bash sandbox has a catch, though. there's {{agents.claude-code.known_limit}}.[^agents.claude-code.known_limit] if your build already runs in wsl2, that distinction matters less."
+    },
+    {
+      "h": "which ai can i use if my code has to stay on my computer?",
+      "md": "**choose opencode with a local ollama model and keep the project off hosted models.**[^14][^23]\n\nollama says it never sees prompts sent to a local model. disable its cloud features to remove cloud models and web search.[^23] opencode normally keeps its database on your disk at `~/.local/share/opencode/opencode.db`.[^24]\n\nopencode's shell still has your account's file and network access. restrict shell commands and require approval for outside folders.[^25] if no source code may leave, block outbound connections for the coding environment too.\n\nif your employer permits cloud processing but forbids training, ask which accounts it approves. opting out of training can still leave copies on a provider's servers. here's how the individual plans handle data as of 29 december 2026.\n\n- **claude code.** claude pro lists training as opt-out.[^29] claude code keeps local transcripts and sends prompts to anthropic.[^21]\n- **codex.** openai and its providers store content in the us and other countries.[^33] on personal chatgpt accounts, turn off **improve the model for everyone** in **data controls** to opt out of training on new codex tasks.[^34]\n- **github copilot.** github stores personal data in the us and other countries.[^35] github can use individual subscribers' prompts and code snippets for training. you can opt out in copilot settings.[^22]\n- **antigravity.** google stores interactions and may process them outside your country.[^36][^37] with telemetry on, google can use them to improve its models. to opt out, turn off **enable telemetry** under **settings**, **account**. google still uses data for safety.[^38][^36] on personal accounts, some third-party models require telemetry, including {{products.antigravity.telemetry_models}}.[^products.antigravity.telemetry_models]\n- **grok build.** the editor temporarily caches encrypted files on its servers. it processes personal data in the us and elsewhere.[^39][^40] turn on **privacy mode** under **general** to keep your code out of training. with it off, grok build may store code and train on it.[^41][^39]\n- **devin desktop.** cognition may store personal data in the us, uk, eu and elsewhere.[^42] its terms allow training on customer data. they offer an opt-out on pro and other paid plans, with none listed for free.[^43]"
+    },
+    {
+      "h": "what's the cheapest way to get coding help this month?",
+      "md": "**for autocomplete, start with github copilot free if it supports your current editor.** you get {{plans.copilot.free.completions}} completions a month without a credit card.[^2]\n\nif you're willing to change editors, devin desktop's free plan costs {{plans.devin.free.month}}.[^plans.devin.free.month][^11] use it for tab completions and inline edits, and save the agent for occasional jobs.[^30] if you want more work from the agent, devin pro lets you buy extra usage at api rates after your allowance runs out.[^30]\n\nchatgpt go includes codex for light coding tasks at {{plans.chatgpt.go.month}} a month.[^3] openai is rolling out access in the desktop app.[^3]\n\ngrok build matches that price on the x subscription's plus plan at {{plans.grok.plus.month}} a month.[^plans.grok.plus.month] you get grok and composer at fixed settings. moving up to premium brings third-party models, which cost extra from the first request.[^8]\n\nif you already have a suitable subscription, use that first. for occasional work, compare the [coding tools with a free plan](/guides/best-free-ai-for-coding) before paying."
+    },
+    {
+      "h": "how can i compare coding assistants on my own repo in one afternoon?",
+      "md": "**give each tool the same three jobs from your repository and count the corrections you make.**\n\npick a pair of tools. use fresh copies of the same starting commit for each job. keep the permissions, test commands and time budget alike. use the same model and effort setting where both tools offer them.\n\n1. **fix a regression.** find a closed bug and start from the commit before the fix. give each tool the original report. keep the regression test from the finished fix aside for scoring.\n2. **refactor a shared function.** pick duplicate logic in separate packages. ask for a shared implementation that preserves the public interface. run the existing tests and inspect the callers.\n3. **review a pull request.** choose an old change where a reviewer caught a real bug. give each tool the original diff without the discussion. see whether it finds the bug and explains how to reproduce it.\n\npaste the same instructions into each fresh session. fill in the job and test command once per task.\n\n```text\njob: [paste the issue, refactor request or review brief]\nwork only on this job. leave unrelated files alone.\nfor a review, report findings without editing files.\nfor a change, run [test command] and show what failed.\nlist anything you could not verify. do not commit or push.\n```\n\ncopy this sheet for each tool. record the first result before you give it hints.\n\n```text\ntool and version | model and effort | starting commit\njob        | passed first time | fixes | hints | my minutes | extra cost\nregression |                   |       |       |            |\nrefactor   |                   |       |       |            |\nreview     |                   |       |       |            |\n```\n\ncount each distinct mistake you had to correct. include missed callers, broken tests and false review findings. record your own reading and repair time under `my minutes`.\n\nrule out a tool that misses a requirement you can't compromise on. if both pass, keep the cheaper one unless the other saves enough of your time to justify the difference."
+    },
+    {
+      "h": "what happened to cursor, windsurf, gemini cli and roo code?",
+      "md": "**look for grok build if you used cursor, and devin desktop if you used windsurf.**[^7][^11]\n\n- **cursor** became the grok build desktop app. the editor and existing agent sessions carried over.[^7] new subscriptions use [grok build pricing](/ai-plans/cursor).[^8]\n- **windsurf** became devin desktop. the editor remains, alongside a view for managing local and cloud work.[^11] desktop code mode can edit workspace files immediately. devin cli normally asks before editing.[^12][^agents.devin.permission_default]\n- **gemini cli.** google moved free individual access and google ai pro and ultra subscriptions to antigravity cli. eligible code assist customers can keep using gemini cli.[^plans.gemini.facts.cli_moved]\n- **roo code.** the team shut down the extension and archived its repository.[^44] the shutdown also covered roo code cloud and router. the team recommends cline as an open source replacement for the extension.[^26] cline still supports local models without an account.[^45]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need to pay for opencode go if i already have chatgpt plus?",
+      "a": "no. connect openai in opencode and choose **sign in with chatgpt**. requests then count against your chatgpt plan.[^14] go is a separate subscription with its own model selection and allowance.[^13] opencode publishes its code under the mit licence.[^28] compare [open source coding agents](/guides/open-source-ai-coding-agent) if you want to change the tool itself."
+    },
+    {
+      "q": "why did i hit my codex limit after only a few messages?",
+      "a": "openai counts the work behind each request. a large input or a task with many steps can use more of your allowance.[^5] as of 29 december 2026, openai is rolling out shared usage to plus accounts. once it reaches yours, higher reasoning in chatgpt can spend the same allowance as codex.[^5]"
+    },
+    {
+      "q": "does google ai pro include antigravity on my work account?",
+      "a": "the personal google ai pro subscription requires a personal gmail account in a supported country. you must be {{products.antigravity.minimum_age}}.[^27] ask your administrator about access through a managed work account. paid personal pro includes claude models, while trial access can differ.[^9]"
+    },
+    {
+      "q": "can a coding assistant change files outside my project?",
+      "a": "yes. opencode allows outside edits by default. set its `external_directory` permission to `ask` and restrict shell commands separately.[^25] antigravity cli can approve some edits in other repositories automatically. switch to `default` mode for a review before file changes.[^10] keep a separate copy of anything git doesn't track."
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on planning, refactoring and testing in claude code",
+      "url": "https://code.claude.com/docs/en/common-workflows",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github copilot plans, model choices and included features",
+      "url": "https://github.com/features/copilot/plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on us dollar prices, codex access and models with chatgpt go and plus",
+      "url": "https://learn.chatgpt.com/docs/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on choosing opus or sonnet in claude code",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on shared usage, task size and plus limits",
+      "url": "https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-chatgpt-and-codex",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github on individual ai credits, chat and code completions",
+      "url": "https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-individuals",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "spacexsi on cursor becoming grok build",
+      "url": "https://grok.com/news/cursor-is-now-grok-build",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build on included models, plan differences and prepaid credit",
+      "url": "https://docs.grok.com/build/agents-window/models-and-pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on antigravity us prices, paid models and trial differences",
+      "url": "https://antigravity.google/pricing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on antigravity cli defaults, windows requirements and outside file edits",
+      "url": "https://antigravity.google/docs/cli/modes/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cognition on windsurf becoming devin desktop",
+      "url": "https://devin.ai/blog/windsurf-is-now-devin-desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cognition on devin desktop code mode and command approvals",
+      "url": "https://docs.devin.ai/desktop/devin-local/modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode go models, allowances and billing",
+      "url": "https://opencode.ai/docs/console/go/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode on chatgpt subscriptions and local ollama models",
+      "url": "https://opencode.ai/docs/providers/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic's published terminal-bench results and effort settings",
+      "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on how an agent harness affects evaluation scores",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github on review effort, average credit costs and actions minutes",
+      "url": "https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github on requesting a copilot review and required approvals",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/copilot-code-review",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on requesting codex reviews in github",
+      "url": "https://learn.chatgpt.com/docs/third-party/github",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on native windows and linux sandboxing",
+      "url": "https://learn.chatgpt.com/docs/sandboxing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude code transcripts, network traffic and training",
+      "url": "https://code.claude.com/docs/en/data-usage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github on individual copilot data use and training preferences",
+      "url": "https://github.com/features/copilot",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ollama on local inference and disabling cloud features",
+      "url": "https://docs.ollama.com/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode on its local database location",
+      "url": "https://opencode.ai/docs/troubleshooting/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode on shell access and permissions outside the project",
+      "url": "https://opencode.ai/docs/permissions/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "roo code's shutdown notice and recommendation to move to cline",
+      "url": "https://raw.githubusercontent.com/RooCodeInc/Roo-Code-Docs/main/docs/sunset.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on antigravity age, country and account requirements",
+      "url": "https://antigravity.google/docs/faq/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opencode's mit licence",
+      "url": "https://raw.githubusercontent.com/anomalyco/opencode/dev/LICENSE",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic's training defaults for individual claude plans",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cognition on devin allowances and additional usage charges",
+      "url": "https://devin.ai/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on antigravity cli sandbox settings, network access and command approvals",
+      "url": "https://antigravity.google/docs/sandbox/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "kiro on planning changes and breaking specifications into implementation tasks",
+      "url": "https://kiro.dev/docs/specs/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on where it stores consumer content",
+      "url": "https://help.openai.com/en/articles/7039943-how-openai-handles-data-in-consumer-services",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on opting out of training for personal codex tasks",
+      "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github on personal data storage and international transfers",
+      "url": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google's antigravity terms on storing interactions, training and required telemetry",
+      "url": "https://antigravity.google/terms/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on processing personal information across countries",
+      "url": "https://policies.google.com/privacy?hl=en-US",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on antigravity telemetry and model improvement settings",
+      "url": "https://antigravity.google/docs/settings/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cursor's data use policy on encrypted file caching and training with privacy mode off",
+      "url": "https://cursor.com/data-use",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cursor's privacy policy on where it processes personal data",
+      "url": "https://cursor.com/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build on enabling privacy mode and excluding code from training",
+      "url": "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cognition on devin personal data storage and international transfers",
+      "url": "https://cognition.com/legal/privacy-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cognition's platform terms on software restrictions, model training and the paid plan opt-out",
+      "url": "https://cognition.com/legal/platform-terms-of-service",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "roo code's archived repository and extension shutdown notice",
+      "url": "https://github.com/RooCodeInc/Roo-Code",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cline on closing account signups, its open source licence and local models",
+      "url": "https://cline.bot/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic's claude code software licence",
+      "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/LICENSE.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on the apache 2.0 licence for codex cli",
+      "url": "https://raw.githubusercontent.com/openai/codex/main/README.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github's copilot cli licence and restrictions on modification",
+      "url": "https://raw.githubusercontent.com/github/copilot-cli/main/LICENSE.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cursor's terms on copying and modifying the editor",
+      "url": "https://cursor.com/terms-of-service",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google's software licence for downloadable applications",
+      "url": "https://policies.google.com/terms?hl=en-US",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "jetbrains on how junie plans and implements code changes",
+      "url": "https://junie.jetbrains.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zed on edit predictions and code suggestions as you type",
+      "url": "https://zed.dev/docs/ai/edit-prediction",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  }
+}

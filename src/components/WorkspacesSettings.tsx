@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "@/state/store";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
@@ -11,7 +11,7 @@ import { Trash2 } from "../icons";
 import { CloudMoveRow } from "./CloudMoveSettings";
 import { askConfirm } from "./ConfirmDialog";
 import { openServerMenu, useWorkspacePlace } from "./DesktopWorkspaceSwitcher";
-import { NavRow, NoteRow } from "./ListRows";
+import { NavRow, NoteRow, SwitchRow } from "./ListRows";
 import { Icon } from "./Icon";
 import { PixelIcon, type PixelIconName } from "./ui/PixelIcon";
 import type { SettingGlyphName } from "./ui/SettingGlyph";
@@ -120,6 +120,20 @@ export function withThisComputer(places: RailPlace[], desktop: boolean): RailPla
   return [{ id: LOCAL_PLACE, name: kindWord("computer"), color: null, opens: true, kind: "computer" }, ...places];
 }
 
+type LocalInMenu = { offered: boolean; hidden: boolean };
+
+/** This computer in the Server menu: shown unless the person hid it, offered only while there is another place to list. */
+function useLocalInMenu(places: number): [LocalInMenu | null, (hidden: boolean) => void] {
+  const [said, setSaid] = useState<LocalInMenu | null>(null);
+  useEffect(() => {
+    let live = true;
+    void window.duskDesktop?.workspaces?.localInMenu?.().then((next) => { if (live) setSaid(next); }).catch(() => {});
+    return () => { live = false; };
+  }, [places]);
+  const set = (hidden: boolean) => { void window.duskDesktop?.workspaces?.hideLocal?.(hidden).then(setSaid).catch(() => {}); };
+  return [said, set];
+}
+
 /** Settings → Computer's first group: every workspace the bots can live in, with the current one marked and one click to
  * switch, then moving to dusk cloud (or getting one) and adding another (only on this computer's own page, never in a
  * dusk cloud or server window). */
@@ -140,6 +154,7 @@ export function WorkspacesGroup({ onAdd }: { onAdd: () => void }) {
   // a server of the person's own on screen: main answers the move's view only there, so an answer means it can move
   const serverMove = useVpsCloudMove(desktopShowsOtherServer() && state.config?.cloudHome !== true).view;
   const moveServer = () => { dispatch({ type: "toggleSettings", open: false }); openCloudMove("cloud"); };
+  const [localInMenu, hideLocal] = useLocalInMenu(places.length);
 
   const open = (place: RailPlace) => {
     const bridge = window.duskDesktop?.workspaces;
@@ -164,6 +179,10 @@ export function WorkspacesGroup({ onAdd }: { onAdd: () => void }) {
           <WorkspaceRow key={place.id} place={place} busy={busy} onOpen={() => open(place)}
             onRemove={place.removable ? () => void remove(place) : undefined} />
         ))}
+        {localInMenu?.offered && desktopWindow() && (
+          <SwitchRow data-panel-row="local-in-menu" title={window.duskDesktop?.platform === "darwin" ? t("settings.docs.ws.showThisMac") : t("settings.docs.ws.showThisComputer")}
+            checked={!localInMenu.hidden} onChange={() => hideLocal(!localInMenu.hidden)} />
+        )}
         <CloudMoveRow otherwise={!hasCloud && canBuy
           ? <NavRow data-settings-open="get-cloud" pixel={<PixelIcon name="cloud" size={24} />} title={t("settings.docs.ws.getCloud")} hint={t("settings.docs.ws.getCloudHint")}
               onClick={() => dispatch({ type: "openCloudAdd", source: "app_settings" })} />

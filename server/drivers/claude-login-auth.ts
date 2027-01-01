@@ -10,6 +10,7 @@ import { homedir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 import type { ProviderAuthenticationStart, ProviderAuthenticationStatus } from "../contracts.ts";
+import { claudeFree, trackClaude } from "../claude-in-use.ts";
 import { killCliTree, spawnCli } from "../procs.ts";
 import { canonicalPath } from "./device-auth.ts";
 import { browserRecorder, checkLoopbackCallback, forwardLoopbackCallback, isLoopbackCallback, loopbackOf, type Loopback } from "./loopback-callback.ts";
@@ -94,6 +95,8 @@ export class ClaudeLoginController {
   }
 
   async start(): Promise<ProviderAuthenticationStart> {
+    // before the time for the link starts to count
+    await claudeFree(this.options.cli);
     if (this.disposed) throw new Error("This provider was removed. Refresh Settings before signing in.");
     if (this.flow?.status.phase === "waiting") {
       if (this.flow.ready) return { ...this.flow.status, phase: "waiting" };
@@ -139,12 +142,13 @@ export class ClaudeLoginController {
       flow.expiryTimer.unref();
       this.flow = flow;
       // Never replace a working login because the button was clicked twice.
-      void this.signedIn(env).then((already) => {
+      void this.signedIn(env).then(async (already) => {
         if (flow.status.phase !== "waiting") return;
         if (already) {
           this.finish(flow, "succeeded");
           return;
         }
+        await claudeFree(this.options.cli);
         this.login(flow);
       });
     });
@@ -250,6 +254,7 @@ export class ClaudeLoginController {
     }
     authenticatingHomes.add(homeKey);
     try {
+      await claudeFree(this.options.cli);
       await this.logout(env);
       if (this.disposed) throw new Error("This provider was removed. Refresh Settings before signing out.");
       const status = await this.authStatus(env);
@@ -272,7 +277,7 @@ export class ClaudeLoginController {
       }
       let child: ReturnType<typeof spawnCli>;
       try {
-        child = spawnCli(this.options.cli, ["auth", "logout"], { env: { ...env, NO_COLOR: "1" }, stdio: ["pipe", "pipe", "pipe"] });
+        child = trackClaude(this.options.cli, spawnCli(this.options.cli, ["auth", "logout"], { env: { ...env, NO_COLOR: "1" }, stdio: ["pipe", "pipe", "pipe"] }));
       } catch {
         rejectDone(new Error("Claude Code could not start on this server. Install or update the configured Claude CLI, then try again."));
         return;
@@ -350,10 +355,11 @@ export class ClaudeLoginController {
       // it instead of opening anything on a server.
       flow.recorder = browserRecorder();
       const browserless = flow.recorder?.env ?? {};
-      child = spawnCli(this.options.cli, ["auth", "login"], {
+      child = trackClaude(this.options.cli, spawnCli(this.options.cli, ["auth", "login"], {
         env: { ...flow.env, ...browserless, NO_COLOR: "1" },
         stdio: ["pipe", "pipe", "pipe"],
-      });
+        helper: { net: "shared", ...(flow.recorder ? { rw: [flow.recorder.dir] } : {}) },
+      }));
     } catch {
       this.finish(flow, "failed", "Claude Code could not start on this server. Install or update the configured Claude CLI, then try again.");
       return;

@@ -27,7 +27,6 @@
     "sentry"
   ],
   "related": [
-    "/routines/sentry-error-digest",
     "/use-cases/bug-triage",
     "/integrations/github"
   ],

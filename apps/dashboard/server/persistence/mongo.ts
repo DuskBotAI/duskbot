@@ -60,16 +60,20 @@ async function load(db: Db, layouts: Record<string, StoreLayout>): Promise<Loade
 export async function openMongoBackend(options: { uri: string; db: string; layouts?: Record<string, StoreLayout>; acquireWaitMs?: number; onLeaseLost?: (error: LeaseLostError) => void; log?: (line: string) => void }) {
   const layouts = options.layouts ?? STORE_LAYOUTS, log = options.log ?? (line => console.warn(`persistence: ${line}`));
   const client = new MongoClient(options.uri, { ignoreUndefined: true, maxPoolSize: 10, serverSelectionTimeoutMS: 10_000, appName: "dusk-account" });
-  await client.connect();
-  const db = client.db(options.db);
-  const hello = await db.admin().command({ hello: 1 });
-  if (!hello.setName) { await client.close(); throw new Error("MongoDB must run as a replica set (transactions): see docs/mongodb.md."); }
-  const locks = db.collection<{ _id: string; owner: string; host: string; pid: number; expiresAt: Date }>("locks");
+  // the state writer and its lease get connections of their own: every acknowledged write holds one until the journal
+  // syncs, so a burst of analytics writes on the shared pool would queue each step of the write answers wait on
+  const own = new MongoClient(options.uri, { ignoreUndefined: true, maxPoolSize: 4, serverSelectionTimeoutMS: 10_000, appName: "dusk-account-state" });
+  const closeAll = () => Promise.all([client.close(), own.close()]);
+  try { await Promise.all([client.connect(), own.connect()]); } catch (error) { await closeAll().catch(() => {}); throw error; }
+  const db = client.db(options.db), stateDb = own.db(options.db);
+  const hello = await stateDb.admin().command({ hello: 1 });
+  if (!hello.setName) { await closeAll(); throw new Error("MongoDB must run as a replica set (transactions): see docs/mongodb.md."); }
+  const locks = stateDb.collection<{ _id: string; owner: string; host: string; pid: number; expiresAt: Date }>("locks");
   const owner = `${hostname()}:${process.pid}:${randomBytes(6).toString("hex")}`;
   try {
     await acquireLease(locks as unknown as LeaseCollection, { owner, waitMs: options.acquireWaitMs ?? ACQUIRE_WAIT_MS, log });
   } catch (error) {
-    await client.close();
+    await closeAll();
     throw error;
   }
   let lost = false;
@@ -86,13 +90,13 @@ export async function openMongoBackend(options: { uri: string; db: string; layou
   }, RENEW_MS);
   renew.unref();
 
-  await ensureIndexes(db, layouts);
-  const loaded = await load(db, layouts);
+  await ensureIndexes(stateDb, layouts);
+  const loaded = await load(stateDb, layouts);
   const expiring = new Map(Object.values(layouts).flatMap(layout => Object.values(layout)).filter(spec => spec.expireAt).map(spec => [spec.collection, spec.expireAt!]));
   const writer = {
     async write(batch: WriteBatch) {
       if (lost) throw new LeaseLostError();
-      const session = client.startSession();
+      const session = own.startSession();
       try {
         await session.withTransaction(async () => {
           const held = await locks.findOne({ _id: LEASE_ID, owner }, { session });
@@ -105,12 +109,12 @@ export async function openMongoBackend(options: { uri: string; db: string; layou
               const at = expireAt ? Number(doc[expireAt]) : NaN;
               writes.push({ replaceOne: { filter: { _id }, replacement: Number.isFinite(at) ? { ...doc, [EXPIRE_FIELD]: new Date(at) } : doc, upsert: true } });
             }
-            if (writes.length) await db.collection<Row>(name).bulkWrite(writes, { session, ordered: true }).catch(tagged(name));
+            if (writes.length) await stateDb.collection<Row>(name).bulkWrite(writes, { session, ordered: true }).catch(tagged(name));
           }
-          for (const { _id, doc } of batch.roots) await db.collection<Document & { _id: string }>("stores").replaceOne({ _id }, doc, { session, upsert: true }).catch(tagged("stores"));
+          for (const { _id, doc } of batch.roots) await stateDb.collection<Document & { _id: string }>("stores").replaceOne({ _id }, doc, { session, upsert: true }).catch(tagged("stores"));
           const byLog = new Map<string, Document[]>();
           for (const { log: name, entry } of batch.appends) byLog.set(name, [...(byLog.get(name) ?? []), entry]);
-          for (const [name, entries] of byLog) await db.collection(name).insertMany(entries.map(entry => ({ ...entry })), { session }).catch(tagged(name));
+          for (const [name, entries] of byLog) await stateDb.collection(name).insertMany(entries.map(entry => ({ ...entry })), { session }).catch(tagged(name));
         }, { readConcern: { level: "snapshot" }, writeConcern: { w: "majority" } });
       } finally {
         await session.endSession();
@@ -128,7 +132,7 @@ export async function openMongoBackend(options: { uri: string; db: string; layou
       clearInterval(renew);
       try { await backend.flush(flushMs); } catch { log("state was not fully written before shutdown"); }
       await locks.deleteOne({ _id: LEASE_ID, owner }).catch(() => {});
-      await client.close();
+      await closeAll();
     },
     async ping() { await db.command({ ping: 1 }); },
   };

@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="notification_channel_messages">Tin nhắn</string>
+    <string name="notification_channel_messages_desc">Tin nhắn trực tiếp, lượt nhắc và bản tóm tắt từ các bot</string>
+    <string name="notification_channel_approvals">Cần bạn phản hồi</string>
+    <string name="notification_channel_approvals_desc">Yêu cầu phê duyệt, câu hỏi, đăng nhập và thông tin xác thực đang chờ bạn</string>
+    <string name="notification_channel_alerts">Tác vụ định kỳ và cảnh báo</string>
+    <string name="notification_channel_alerts_desc">Tác vụ thất bại, lỗi, cảnh báo chi tiêu và thông báo</string>
+    <string name="notification_action_reply">Trả lời</string>
+    <string name="notification_action_reply_hint">Nhắn tin cho %1$s</string>
+    <string name="notification_action_approve">Phê duyệt</string>
+    <string name="notification_action_deny">Từ chối</string>
+    <string name="notification_action_answer">Trả lời câu hỏi</string>
+</resources>

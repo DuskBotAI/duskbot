@@ -1,0 +1,406 @@
+{
+  "path": "/guides/best-ai-for-powerpoint",
+  "type": "guide",
+  "title": "Best AI for PowerPoint with editable text and charts",
+  "nav": "ai for powerpoint",
+  "h1": "what's the best ai for an editable powerpoint?",
+  "description": "Compare PowerPoint tools by price, template support and what stays editable in a .pptx. Get a two-step prompt and a 10-second export test.",
+  "keyword": "best ai for powerpoint",
+  "keywords": [
+    "ai for powerpoint",
+    "best ai for making powerpoint presentations",
+    "ai powerpoint generator",
+    "best ai presentation maker",
+    "free ai for powerpoint"
+  ],
+  "tags": [
+    "powerpoint",
+    "presentations",
+    "copilot",
+    "claude",
+    "chatgpt"
+  ],
+  "related": [
+    "/guides/best-ai-for-excel",
+    "/vs/claude-vs-copilot",
+    "/vs/copilot-vs-chatgpt",
+    "/vs/notebooklm-vs-chatgpt",
+    "/alternatives/genspark"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "p-chart",
+      "p-magnifier"
+    ],
+    "bubble": "can i edit that?"
+  },
+  "og_line": "click the title before you send the deck.",
+  "answer": "choose claude for powerpoint to build editable charts in your company template.[^1] if you already have copilot in powerpoint, open that template and ask for a new deck from your word report.[^3] as of 29 december 2026, claude pro costs {{plans.claude.pro.month}} a month.[^plans.claude.pro.month]",
+  "table": {
+    "h": "which ai gives me an editable powerpoint file?",
+    "intro": "we chose these tools by price, limits, licence and features on the makers' own pages as of 29 december 2026. nobody here ran them side by side. where the maker leaves editing unclear, the table says what to test. prices are in us dollars.",
+    "cols": [
+      "tool",
+      "text and charts in .pptx",
+      "your company template",
+      "price",
+      "free use and limits"
+    ],
+    "rows": [
+      {
+        "label": "claude for powerpoint",
+        "cells": [
+          "editable text and native charts",
+          "reads the slide master and layouts",
+          "pro at {{plans.claude.pro.month}} a month[^plans.claude.pro.month]",
+          "starts on pro. shares your claude allowance. won't run on ipad or {{products.claude-powerpoint.unsupported_editions}}[^products.claude-powerpoint.unsupported_editions]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "copilot in powerpoint",
+        "cells": [
+          "rewrites text and updates existing native charts",
+          "uses your template's layouts for new decks",
+          "business add-on {{products.copilot-business.standard_price}}[^products.copilot-business.standard_price]. offer {{products.copilot-business.intro_price}}[^products.copilot-business.intro_price] through {{products.copilot-business.offer_end}}[^products.copilot-business.offer_end]",
+          "{{products.copilot-business.trial}}[^products.copilot-business.trial]. trial subscriptions don't qualify for the discount.[^4] office apps separate"
+        ],
+        "src": [
+          2,
+          3,
+          4,
+          33
+        ]
+      },
+      {
+        "label": "chatgpt",
+        "cells": [
+          "editable slides. test chart data",
+          "the upgraded add-in supports existing templates. styling can vary. slides can follow an example deck with {{products.chatgpt-slides.access}}[^products.chatgpt-slides.access]",
+          "plus at {{plans.chatgpt.plus.month}} a month[^plans.chatgpt.plus.month]",
+          "{{products.chatgpt-powerpoint.free_access}}[^products.chatgpt-powerpoint.free_access]. slides and the upgraded add-in are rolling out. either may be missing from your account. space requires {{products.chatgpt-slides.minimum_age}}[^products.chatgpt-slides.minimum_age]"
+        ],
+        "src": [
+          5,
+          6
+        ]
+      },
+      {
+        "label": "gemini canvas",
+        "cells": [
+          "via google slides. test text and charts",
+          "apply the company layout in powerpoint",
+          "{{products.gemini-canvas.account_access}}[^products.gemini-canvas.account_access]",
+          "{{plans.gemini.free.usage}}[^plans.gemini.free.usage]"
+        ],
+        "src": [
+          9,
+          10
+        ]
+      },
+      {
+        "label": "gemini notebook",
+        "cells": [
+          "downloads .pptx. test text and charts",
+          "use the outline in your template",
+          "{{products.notebooklm.gmail_access}}[^products.notebooklm.gmail_access]",
+          "{{products.notebooklm.slide_age}}. {{products.notebooklm.usage_window}}[^products.notebooklm.slide_age][^products.notebooklm.usage_window]"
+        ],
+        "src": [
+          11
+        ]
+      },
+      {
+        "label": "gamma",
+        "cells": [
+          "editable text and tables. test charts",
+          "can reuse an imported design. the exported slide master is blank",
+          "{{products.gamma.free_credits}}[^products.gamma.free_credits]",
+          "{{products.gamma.free_slides}}. export carries a badge[^products.gamma.free_slides]"
+        ],
+        "src": [
+          12,
+          13
+        ]
+      },
+      {
+        "label": "beautiful.ai",
+        "cells": [
+          "editable export requires {{products.beautiful-ai.editable_plans}}[^products.beautiful-ai.editable_plans]. test chart data",
+          "imports slides. choose which fonts to keep",
+          "pro {{products.beautiful-ai.pro_monthly}}[^products.beautiful-ai.pro_monthly]",
+          "{{products.beautiful-ai.trial}} with a card[^products.beautiful-ai.trial]"
+        ],
+        "src": [
+          14,
+          15
+        ]
+      },
+      {
+        "label": "canva",
+        "cells": [
+          "test text. import skips powerpoint charts",
+          "fonts can change on import",
+          "canva free",
+          "{{products.canva.free_allowance}}[^products.canva.free_allowance]"
+        ],
+        "src": [
+          16
+        ]
+      },
+      {
+        "label": "plus ai",
+        "cells": [
+          "native slides and editable charts",
+          "custom powerpoint templates require enterprise. team imports basic templates only in google slides",
+          "basic {{products.plus-ai.basic_monthly}}[^products.plus-ai.basic_monthly]",
+          "{{products.plus-ai.trial}}[^products.plus-ai.trial]"
+        ],
+        "src": [
+          18,
+          19
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which ai will keep my company's powerpoint template?",
+      "md": "**start with a copy of a deck your company has already approved.** for a new presentation, open the company template first. copilot uses its existing layouts to build the slides.[^3]\n\nfor a monthly report, ask copilot to shorten the text in last month's deck.[^2] it can also update the data and styling of native powerpoint charts in your template.[^33] to verify the figures, select a chart and choose **chart design > edit data**.[^21]\n\nfor a new chart, claude for powerpoint can build one using your data. it reads the fonts, colours and layouts in the open deck.[^1] if the figures still need work, start with the [excel comparison](/guides/best-ai-for-excel).\n\nplus ai makes native slides inside powerpoint.[^18] you need enterprise for a custom powerpoint template.[^19] setup typically takes {{products.plus-ai.template_setup}}.[^products.plus-ai.template_setup]\n\nthe team plan imports basic templates only in google slides, with {{products.plus-ai.team_template_limit}}.[^19][^products.plus-ai.team_template_limit] that import skips charts, tables and diagrams.[^19]"
+    },
+    {
+      "h": "how do i know in 10 seconds if the slides are editable?",
+      "md": "**open the downloaded file in desktop powerpoint and click inside the title.** try selecting a single word.[^20]\n\n- **you can type between letters.** the title is editable. try the body text too.\n- **the entire slide selects as one picture.** ask for an editable export before you spend time polishing the deck.[^14]\n- **the title works.** select a chart separately. look for **chart design > edit data** and open the worksheet.[^21]\n\na slide can pass the title test and still have a picture where the chart should be. claude slides exports exactly that combination.[^7]"
+    },
+    {
+      "h": "which ai can turn a document into a powerpoint?",
+      "md": "**for a single report, give chatgpt slides the report and an example deck.** you need {{products.chatgpt-slides.access}}.[^products.chatgpt-slides.access] both slides and the upgraded powerpoint add-in are rolling out. confirm you have the feature you need before counting on it for tomorrow.[^5][^6]\n\nask for a `.pptx` by name. chatgpt can also make a presentation you edit in its own workspace before exporting.[^6]\n\n**claude slides** takes a memo and a past deck as a design reference. powerpoint keeps the text boxes, tables and speaker notes editable. charts, icons and shapes come across as pictures.[^7] choose the powerpoint add-in instead if the figures will change.[^1]\n\n**gemini canvas** can draft slides from an uploaded source.[^31] choose **export to slides**, then **file > download > microsoft powerpoint** in google slides.[^9][^10]\n\n**gemini notebook** is my pick for several reports. ask its chat for the passage behind each claim using its inline citations.[^30] turn on **review outline notes** before generating the deck. the download menu includes powerpoint.[^11]\n\nsee [gemini notebook vs chatgpt](/vs/notebooklm-vs-chatgpt) if the hard part is finding the right passage."
+    },
+    {
+      "h": "what prompt should i use to make a powerpoint?",
+      "md": "**ask for the slide titles first.** you should be able to read them in order and understand the decision. here's a prompt for a meeting about expanding a pilot.\n\n```text\nread the attached pilot report. use the example deck for layout only.\nour directors need to decide whether to expand the pilot.\ngive me an outline first. do not make slides yet.\nfor each slide, write a title that states the finding.\nunder it, give the evidence and the report page it came from.\nflag missing figures and conflicting dates. never fill a gap with an estimate.\nend with the decision and the strongest reason to wait.\nstop for my approval.\n```\n\nread the outline against the report. if the report gives no reason to expand, change the recommendation before you ask for slides.\n\n```text\nbuild the approved outline as a .pptx using the attached company template.\nreuse its layouts and title placeholders. leave the footer alone.\nmake every title and paragraph editable in powerpoint.\nuse native charts with editable data. if you can't, give me the source table.\nput the report name and page beside each figure.\nput one sentence i can say aloud in each slide's speaker notes.\nlist anything i still need to fix before presenting.\n```"
+    },
+    {
+      "h": "which powerpoint export should i choose?",
+      "md": "**in beautiful.ai, choose editable powerpoint.** you'll need {{products.beautiful-ai.editable_plans}}.[^products.beautiful-ai.editable_plans] the pro trial includes it.[^29] the regular powerpoint export puts a static picture on each slide. both exports include speaker notes, so seeing your notes proves little about the slide itself.[^14]\n\n**gamma** suits a deck you'll share by link and occasionally download. leave **editable tables** on for powerpoint. the free plan puts a badge on the export.[^13] its starter credits have {{products.gamma.free_refill}}.[^products.gamma.free_refill]\n\n**canva** works for a visual draft. keep your original powerpoint file if it contains charts or smartart. canva skips both on import and may substitute a different font.[^16] the [canva guide](/integrations/canva) covers handling design files and exports."
+    },
+    {
+      "h": "what should i fix by hand before sending the deck?",
+      "md": "**fix the slide most likely to change during the meeting first.** if someone asks for a different date range, you need the underlying figures.\n\n1. **rebuild picture charts.** in desktop powerpoint, choose **insert > chart**. replace the sample worksheet values with the figures from your report.[^22]\n2. **restore the layout.** select **home > slide layout** and choose the matching company layout. **home > reset** restores the layout without deleting your content.[^23]\n3. **read the smallest labels.** compare units and date ranges with the source. look for a percentage that lost its denominator.\n4. **run the slide show.** shorten any title that wraps over the chart. look at the footer on the busiest slide."
+    },
+    {
+      "h": "where should the speaker notes and sources go?",
+      "md": "**put the source beside the claim and the explanation in the notes.** someone reading the deck without you should still be able to find the original figure.\n\nfor a chart, include the report name, page and reporting period. for a spreadsheet, give the sheet name and cell range. open the source and follow the reference yourself.\n\nin powerpoint, select **notes** beneath the slide to add what you'll say.[^24] use that space for the caveat a chart can't show, such as which customers the report left out."
+    },
+    {
+      "h": "can i use ai for a confidential powerpoint?",
+      "md": "**use the account and add-in your company approved for that material.** if approval is unclear, give the ai a blank outline with the names and figures removed. put the real data back in powerpoint yourself.\n\n**microsoft 365 copilot at work** stores prompts and replies with your organisation's microsoft 365 data. microsoft says it doesn't use those interactions to train its foundation models.[^25]\n\n**claude for powerpoint** keeps chat history in your browser. a direct anthropic connection also sends the slide content it reads and your attachments to anthropic. clearing local history leaves the server copy intact.[^1]\n\non personal plans, including pro, you can opt out of model training in privacy settings.[^17] by default, anthropic doesn't train its models on team or enterprise data.[^26] compare [claude and copilot for office work](/vs/claude-vs-copilot) before choosing an account.\n\nthe upgraded **chatgpt for powerpoint** add-in saves new chats in your chatgpt history.[^5] on personal free, go, plus and pro plans, openai may train on your chats unless you opt out.[^34][^35] on business and enterprise, training is off by default.[^34]\n\nto opt out before starting a new chat, turn off **improve the model for everyone** under **settings > data controls**. if you submit feedback, openai may still use that whole conversation for training.[^34]\n\nbefore sending outside the company, save a copy. in powerpoint for windows, open **file > info > check for issues > inspect document**. review comments, off-slide content and notes. keep the original because you can't always undo what the inspector removes.[^27]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "what's the best free ai for making a powerpoint?",
+      "a": "for a text-heavy deck, use claude slides on the {{plans.claude.free.month}} plan.[^plans.claude.free.month][^8] its powerpoint export keeps text and notes editable, but charts become pictures.[^7] to work inside an existing deck, chatgpt offers {{products.chatgpt-powerpoint.free_access}}.[^products.chatgpt-powerpoint.free_access] the upgraded add-in may not have reached your account yet.[^5]"
+    },
+    {
+      "q": "can i add a chart in powerpoint for the web?",
+      "a": "microsoft lists chart insertion for powerpoint on windows and mac. its web editor lacks that feature.[^32] if you only have a browser, include the figures in a table so whoever finishes the deck can build the chart."
+    },
+    {
+      "q": "which presentation tools charge me after the trial?",
+      "a": "beautiful.ai and plus ai require a card and charge automatically unless you cancel.[^28][^29] as of 29 december 2026, beautiful.ai pro costs {{products.beautiful-ai.pro_annual}} on the annual option.[^products.beautiful-ai.pro_annual] plus ai puts document uploads on pro at {{products.plus-ai.pro_monthly}} with monthly billing.[^28][^products.plus-ai.pro_monthly]"
+    },
+    {
+      "q": "does the copilot business price include powerpoint?",
+      "a": "no. microsoft sells the copilot business add-on separately from the microsoft 365 apps. its trial converts to a paid subscription unless you cancel.[^4] as of 29 december 2026, the first-year discount ends {{products.copilot-business.offer_end}} and excludes trial subscriptions.[^products.copilot-business.offer_end]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic on claude for powerpoint, native charts, templates and data storage",
+      "url": "https://claude.com/docs/office-agents/powerpoint",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on rewriting and shortening selected text with copilot in powerpoint",
+      "url": "https://support.microsoft.com/en-us/powerpoint/copilot/elevate-your-presentation-game-with-copilot-s-text-rewrite-feature-in-powerpoint",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on starting a copilot presentation from a company template",
+      "url": "https://support.microsoft.com/en-us/powerpoint/copilot/create-a-new-presentation-with-copilot-in-powerpoint",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on copilot business licences, discounts and trial renewal",
+      "url": "https://www.microsoft.com/en-us/copilot/pricing/business",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on chatgpt for powerpoint, the add-in rollout, templates and chat history",
+      "url": "https://help.openai.com/en/articles/20001242-chatgpt-for-powerpoint",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on chatgpt slides availability, creating slides from files and exporting an editable powerpoint",
+      "url": "https://help.openai.com/en/articles/20001605-creating-and-collaborating-on-slides-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on which claude slides elements become pictures in powerpoint",
+      "url": "https://academy.claude.com/tutorials/using-claude-design-for-presentations-and-slide-decks",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude slides availability across plans",
+      "url": "https://claude.com/changelog/docs-slides-design-out-of-beta",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on creating slides in gemini canvas and exporting to google slides",
+      "url": "https://support.google.com/gemini/answer/16047321?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on downloading presentations in powerpoint format",
+      "url": "https://support.google.com/drive/answer/2423534?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on reviewing gemini notebook outlines and downloading slide decks",
+      "url": "https://support.google.com/gemininotebook/answer/16757456?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gamma on powerpoint template imports and editable text exports",
+      "url": "https://gamma.app/explore/content/guides/best-ai-presentation-templates-for-powerpoint",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gamma on editable tables, blank slide masters and export branding",
+      "url": "https://help.gamma.app/en/articles/8022861-what-s-the-easiest-way-to-export-my-gamma",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "beautiful.ai on eligible plans for editable powerpoint and the difference between export formats",
+      "url": "https://support.beautiful.ai/hc/en-us/articles/30629528652685-Exporting-your-slides-and-presentations",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "beautiful.ai on importing powerpoint slides and fonts",
+      "url": "https://support.beautiful.ai/hc/en-us/articles/360059654532-How-can-I-import-my-PowerPoint",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "canva on powerpoint imports, font matching and unsupported charts and smartart",
+      "url": "https://www.canva.com/help/powerpoint-import/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on opting out of model training on personal claude plans",
+      "url": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "plus ai on native powerpoint slides and editable charts",
+      "url": "https://plusai.com/ai-powerpoint-maker",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "plus ai on team template imports in google slides and enterprise conversion for powerpoint",
+      "url": "https://plusai.com/contact-enterprise",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on selecting and editing powerpoint text and placeholders",
+      "url": "https://support.microsoft.com/en-us/powerpoint/add-text-to-a-slide",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on opening and changing a powerpoint chart's data",
+      "url": "https://support.microsoft.com/en-gb/powerpoint/change-the-data-in-an-existing-chart",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on inserting a chart and replacing the sample data",
+      "url": "https://support.microsoft.com/en-us/powerpoint/training/use-charts-and-graphs-in-your-presentation",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on applying and resetting a slide layout",
+      "url": "https://support.microsoft.com/en-us/powerpoint/training/apply-a-slide-layout",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on adding speaker notes in powerpoint",
+      "url": "https://support.microsoft.com/en-us/powerpoint/training/add-speaker-notes-to-your-slides",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on work copilot interaction storage and model training",
+      "url": "https://learn.microsoft.com/en-us/copilot/plan/microsoft-365-copilot-privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on model training defaults for claude team and enterprise",
+      "url": "https://support.claude.com/en/articles/16634237-claude-team-plan-for-scientists",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on inspecting powerpoint notes, comments and hidden content",
+      "url": "https://support.microsoft.com/en-us/office/collab-files/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "plus ai on file uploads, trial cards and automatic charges",
+      "url": "https://guide.plusai.com/plus-ai/plans-and-billing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "beautiful.ai on monthly and annual plans and trial renewal",
+      "url": "https://www.beautiful.ai/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on gemini notebook answers with citations to source passages",
+      "url": "https://support.google.com/gemininotebook/answer/16164461?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on turning an uploaded source into slides in canvas",
+      "url": "https://blog.google/products-and-platforms/products/gemini/gemini-drop-october-2025/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on chart insertion across powerpoint platforms",
+      "url": "https://support.microsoft.com/en-us/powerpoint/compare-powerpoint-features-on-different-platforms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on how copilot updates native charts in powerpoint templates",
+      "url": "https://support.microsoft.com/en-us/powerpoint/copilot/build-templates-that-work-well-with-copilot",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on chatgpt training defaults, opting out and the feedback exception",
+      "url": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on model training and opting out on chatgpt go",
+      "url": "https://help.openai.com/en/articles/11989085-what-is-chatgpt-go",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  }
+}

@@ -1,0 +1,308 @@
+{
+  "path": "/vs/openclaw-vs-nemoclaw",
+  "type": "comparison",
+  "title": "OpenClaw vs NemoClaw | What does NVIDIA add?",
+  "nav": "openclaw vs nemoclaw",
+  "h1": "openclaw vs nemoclaw",
+  "description": "NemoClaw runs OpenClaw inside NVIDIA's OpenShell sandbox. See which files and sites it can reach, when you need a GPU and why the alpha label matters.",
+  "keyword": "openclaw vs nemoclaw",
+  "keywords": [
+    "nemoclaw vs openclaw",
+    "what is nemoclaw"
+  ],
+  "tags": [
+    "openclaw",
+    "nemoclaw",
+    "sandboxing",
+    "comparison"
+  ],
+  "related": [
+    "/guides/is-openclaw-safe",
+    "/guides/best-model-for-openclaw",
+    "/alternatives/openclaw-hosting",
+    "/guides/openclaw-docker"
+  ],
+  "connectors": [],
+  "competitor": {
+    "key": "openclaw",
+    "name": "OpenClaw",
+    "url": "https://openclaw.ai/"
+  },
+  "art": {
+    "label": "OpenClaw / NemoClaw",
+    "props": [
+      "p-shield",
+      "s-key"
+    ],
+    "bubble": "what gets through?"
+  },
+  "og_line": "same assistant. what can it reach?",
+  "answer": "use openclaw alone for a personal assistant you can message on telegram or whatsapp.[^1] add nvidia's nemoclaw if you want to run openclaw itself in a sandbox that limits which files and sites it can reach.[^2][^3] openclaw already lets you isolate commands while the assistant runs outside the sandbox.[^4] nvidia's new setup, nemoclaw agent configs, is still in alpha.[^7]",
+  "verdict": {
+    "them_title": "openclaw",
+    "them": [
+      "you want to keep your assistant on a small virtual server.[^5]",
+      "you want to keep your chat connections and plugins where they are while you isolate commands.[^4]"
+    ],
+    "dusk_title": "nemoclaw",
+    "dusk": [
+      "you want to limit which sites the whole assistant can reach and what it can do there.[^3][^8]",
+      "you want to review the model choice and access rules in one file before you change a running setup.[^2]"
+    ]
+  },
+  "compare": {
+    "h": "what changes when you add nemoclaw?",
+    "cols": [
+      "OpenClaw alone",
+      "OpenClaw with NemoClaw Agent Configs"
+    ],
+    "rows": [
+      {
+        "label": "what you get",
+        "cells": [
+          "an {{agents.openclaw.what_it_is}}",
+          "the same assistant inside openshell, nvidia's sandbox"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "what the sandbox covers",
+        "cells": [
+          "{{commands.openclaw-sandbox.default}}. with the openshell plugin, commands can run inside while the agent stays outside",
+          "the openclaw agent and the programs it starts"
+        ],
+        "src": [
+          3,
+          4,
+          9
+        ]
+      },
+      {
+        "label": "internet access",
+        "cells": [
+          "openclaw's optional docker sandbox gives commands no network access by default",
+          "the isolated setting allows the model and services you specify. other sites need permission"
+        ],
+        "src": [
+          8,
+          10
+        ]
+      },
+      {
+        "label": "protecting api keys",
+        "cells": [
+          "you can turn on a proxy to hide a key from commands on your machine",
+          "openshell adds the key only when a request goes to the registered service"
+        ],
+        "src": [
+          3,
+          11
+        ]
+      },
+      {
+        "label": "operating systems",
+        "cells": [
+          "macos, linux and windows",
+          "docker on linux or an apple silicon mac. for the full setup on windows, nvidia points to ubuntu under wsl2"
+        ],
+        "src": [
+          1,
+          6
+        ]
+      },
+      {
+        "label": "server size",
+        "cells": [
+          "openclaw needs at least 1 virtual cpu and 1 gb of ram on a virtual server. allow 2 gb or more for regular use",
+          "nvidia's agent configs guide lists what each machine needs without giving a single ram minimum"
+        ],
+        "src": [
+          5,
+          12
+        ]
+      },
+      {
+        "label": "do you need a gpu?",
+        "cells": [
+          "no local gpu for a hosted model",
+          "no local gpu for a hosted model. if nemoclaw manages ollama for you, the model server needs an nvidia gpu"
+        ],
+        "src": [
+          5,
+          12
+        ]
+      },
+      {
+        "label": "updates",
+        "cells": [
+          "stable releases and an extended stable option with manual updates",
+          "alpha. a new release can require a fresh setup"
+        ],
+        "src": [
+          7,
+          13
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what is nemoclaw?",
+      "md": "nemoclaw is nvidia's software for running assistants like openclaw inside openshell, a sandbox.[^2] nvidia's build file shows exactly which assistant you get. it copies the app from openclaw's own container into the one nemoclaw runs.[^14]\n\nopenclaw reads your messages and calls the model. in nemoclaw agent configs, you choose the model and set access rules in the same file. openshell enforces those rules while openclaw works.[^15]\n\nyou can also use openshell without nemoclaw. openclaw's openshell plugin sends commands to a sandbox. the gateway, which connects your chat apps, keeps running the agent and plugins on your machine.[^1][^4]"
+    },
+    {
+      "h": "does nemoclaw make openclaw safer?",
+      "md": "nemoclaw can block a request to an unapproved site even if a message tricks openclaw into sending it.[^3] with openclaw alone, {{agents.openclaw.known_limit}}.[^agents.openclaw.known_limit]\n\nnvidia's example lets openclaw search with brave. openshell keeps the key and adds it when openclaw sends a search to brave.[^16] the search results can come back even when openclaw can't visit the sites they link to.[^8]\n\nbrave still sees the search terms. a hosted model still gets the prompts you send it.[^3] nemoclaw also sends usage telemetry to nvidia by default, without asking. set `NEMOCLAW_DISABLE_TELEMETRY=1` where you run it to turn that off.[^19] if a file must stay private, leave it out of the folders you share and [review openclaw's tool permissions](/guides/is-openclaw-safe).\n\nfile rules also depend on the machine. if the host lacks landlock, a linux security feature, openshell can't enforce those file restrictions inside the sandbox.[^3]"
+    },
+    {
+      "h": "what hardware does nemoclaw need?",
+      "md": "you don't need an nvidia gpu to run nemoclaw with a hosted model. in nvidia's starter setup, docker runs the sandbox on your computer and the provider runs the model.[^6] on windows, nvidia sends you to ubuntu under wsl2 but says its recorded wsl2 test does not cover the openclaw release tutorial.[^12]\n\nnvidia's 8 gb ram minimum applies to nemoclaw classic, the older version.[^17] the agent configs guide lists requirements separately for each machine, since you can run the sandbox and model on different computers.[^12]\n\n| nemoclaw classic[^17] | minimum | recommended |\n| --- | --- | --- |\n| virtual cpus | 4 | 4 or more |\n| ram | 8 gb | 16 gb |\n| free disk space | 20 gb | 40 gb |\n\n[choose your openclaw model](/guides/best-model-for-openclaw) before buying a graphics card. a local model needs room in memory for both the model and the conversation.[^18]\n\nfor agent configs, nvidia lists the geforce rtx 4090 and dgx spark as options for its vllm model server.[^18] its standard vllm hardware profiles require linux. the model server must see exactly one gpu, even if the computer has more.[^18]"
+    },
+    {
+      "h": "is nemoclaw ready for production?",
+      "md": "i'd wait if you depend on openclaw for daily work. as of 28 december 2026, nvidia calls nemoclaw agent configs an alpha release.[^7] the readme for classic, the older version, also calls nemoclaw an alpha project.[^23]\n\na new version can refuse to read the setup saved by an older one. keep the original software bundle so you can still manage that setup.[^7]\n\nthe risk goes beyond upgrades. changing which files the agent can access can cause nemoclaw to replace the sandbox. you lose any files and chats stored only inside the old sandbox.[^19] keep important files on a storage volume you attach to the sandbox. keep a backup too.[^22]\n\nif you want someone else to handle updates and recovery, neither self-managed setup fits. compare [managed openclaw hosting](/alternatives/openclaw-hosting) instead."
+    }
+  ],
+  "method": "we read openclaw's docs and nvidia's agent configs guide on 28 december 2026. we used the source revision listed for nemoclaw v0.1.2 to see where nvidia gets the openclaw app.[^20][^14] the brave search example comes from the same revision.[^16]",
+  "faq": [
+    {
+      "q": "do i have to install openclaw before nemoclaw?",
+      "a": "no. choose openclaw during nemoclaw setup and docker downloads a copy of the assistant that nvidia packaged for the sandbox.[^6][^14]"
+    },
+    {
+      "q": "does nemoclaw require a nemotron model?",
+      "a": "no. nvidia's guide offers openrouter and servers that accept requests in openai's format. a hosted provider can bill you for those requests.[^6]"
+    },
+    {
+      "q": "does moving from nemoclaw classic to agent configs bring my chats along?",
+      "a": "no. nvidia's migration guide lets you carry over some settings. keep classic separate if you still need access to your old conversations.[^21]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openclaw repository and supported chat apps",
+      "url": "https://raw.githubusercontent.com/openclaw/openclaw/main/README.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nvidia's nemoclaw repository and agent configs",
+      "url": "https://github.com/NVIDIA/NemoClaw",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nvidia on what the sandbox protects and where it falls short",
+      "url": "https://docs.nvidia.com/nemoclaw/v1/threat-model",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw's openshell plugin and where the gateway runs",
+      "url": "https://docs.openclaw.ai/gateway/openshell.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw's virtual server requirements and model providers",
+      "url": "https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nvidia's first openclaw setup with docker and a model provider",
+      "url": "https://docs.nvidia.com/nemoclaw/v1/get-started",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nvidia on compatibility between alpha releases",
+      "url": "https://docs.nvidia.com/nemoclaw/v1/compatibility",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nvidia's rules for files and network access",
+      "url": "https://docs.nvidia.com/nemoclaw/v1/sandbox-network",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw sandbox defaults",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw's docker network defaults",
+      "url": "https://docs.openclaw.ai/gateway/sandboxing/docker-backend.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw's optional proxy for api keys",
+      "url": "https://docs.openclaw.ai/gateway/secrets/secret-store-and-egress.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nvidia's agent configs prerequisites by machine and model service",
+      "url": "https://docs.nvidia.com/nemoclaw/v1/prerequisites",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "openclaw release channels",
+      "url": "https://docs.openclaw.ai/install/development-channels.md",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nvidia's build file for the openclaw container",
+      "url": "https://github.com/NVIDIA/NemoClaw/blob/a2e1c279ee18dd364b4a387e8a2737eb1950e87b/image/fabric/Dockerfile",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nvidia on the jobs of openclaw, nemoclaw and openshell",
+      "url": "https://docs.nvidia.com/nemoclaw/v1/ecosystem",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nvidia's openclaw example with the brave search rule",
+      "url": "https://github.com/NVIDIA/NemoClaw/blob/a2e1c279ee18dd364b4a387e8a2737eb1950e87b/examples/features/web-search-openclaw.yaml",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nvidia's hardware table for nemoclaw classic",
+      "url": "https://docs.nvidia.com/nemoclaw/v0/user-guide/openclaw/get-started/prerequisites",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nvidia's gpu profiles and memory requirements for managed models",
+      "url": "https://docs.nvidia.com/nemoclaw/v1/models",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nvidia on changes that replace a sandbox and erase local files",
+      "url": "https://docs.nvidia.com/nemoclaw/v1/security",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nvidia's nemoclaw v0.1.2 release and source revision",
+      "url": "https://github.com/NVIDIA/NemoClaw/releases/tag/v0.1.2",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nvidia on moving from classic to agent configs",
+      "url": "https://docs.nvidia.com/nemoclaw/v1/migration",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nvidia on separate storage and backups",
+      "url": "https://docs.nvidia.com/nemoclaw/v1/out-of-scope",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "nvidia's nemoclaw classic readme",
+      "url": "https://github.com/NVIDIA/NemoClaw/blob/v0/README.md",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

@@ -1,0 +1,288 @@
+{
+  "path": "/mcp/godot",
+  "type": "mcp",
+  "server": "godot",
+  "part": "home",
+  "title": "Godot MCP server setup and safer scene edits",
+  "nav": "godot",
+  "h1": "how to connect godot mcp without a plugin",
+  "description": "Connect Godot MCP to Claude Code, Claude Desktop, Codex or Grok Build. Verify the engine version and review script access before editing scenes.",
+  "keyword": "godot mcp",
+  "keywords": [
+    "godot mcp server",
+    "godot mcp claude code",
+    "godot mcp claude desktop",
+    "godot mcp codex",
+    "godot mcp cursor",
+    "godot mcp grok build",
+    "godot mcp without plugin"
+  ],
+  "tags": [
+    "mcp",
+    "godot",
+    "game development"
+  ],
+  "connectors": [],
+  "related": [
+    "/mcp/unity",
+    "/mcp/blender",
+    "/guides/claude-code-mcp-servers",
+    "/guides/claude-desktop-mcp-servers"
+  ],
+  "art": {
+    "label": "Godot",
+    "props": [
+      "s-computer",
+      "p-magnifier"
+    ],
+    "bubble": "which godot build?"
+  },
+  "og_line": "find the engine before editing a scene.",
+  "answer": "godot has no known official mcp server, and coding-solo’s community server can overwrite scenes.[^4][^3] it runs locally with `{{mcp.godot.command}}` and needs no login or api key.[^mcp.godot.command][^mcp.godot.sign_in]\n\nyou need godot 4, node.js 18 or later and npm on the same machine.[^4][^mcp.godot.needs] npm `0.1.1` lacks a security fix for two scene tools.[^mcp.godot.npm_build][^5]",
+  "before": "keep automatic approvals off. coding-solo offers no read-only switch.[^mcp.godot.read_only] allow only `get_godot_version` to start. it needs no project path.[^2]\n\non npm `0.1.1`, decline `add_node` and `create_scene`. either tool can run a script through a node type.[^4][^5] the github fix below covers node types only.[^mcp.godot.scene_fix]\n\nuse `add_node`, `save_scene`, `load_sprite` and `export_mesh_library` only on projects you trust. even saving a copy can run scripts attached to the scene’s nodes.[^3][^17]\n\neven on github, decline `add_node` if `properties` contains any `res://` path you didn’t choose. the server loads every such resource.[^3] a script or a resource with a script attached can run code.[^17][^18]\n\nthe codex setup below allows only the version lookup. to read one project’s name later, add `get_project_info` to `enabled_tools` and give it the project folder.[^6][^2]\n\nin dusk bot, which we make, existing bots get new servers by default. before adding godot, stop each bot’s running tasks. under **Tools** → **Access** → **MCP servers**, choose the servers each bot needs.[^11]\n\ntool approvals depend on the engine and approval mode.[^11]",
+  "apps": {
+    "unlisted": true,
+    "notes": {
+      "claude-code": "run the add command from your game folder. [claude code](/guides/claude-code-mcp-servers) loads it only there by default, but the server can still edit other projects.[^8][^2] restart claude code and open `/mcp` to see the server.[^1][^8]",
+      "cursor": "grok build asks by default. expand the arrow beside `run_project` to inspect `projectPath` and `scene` before you approve.[^7][^2]",
+      "dusk": "install godot, node.js and npm where the bot runs. on cloud, the command runs inside the bot’s own box.[^1][^11] after setup, enable godot only for one bot that needs it under **Tools** → **Access** → **MCP servers** [^11]"
+    },
+    "steps": {
+      "codex": [
+        {
+          "text": "in a trusted game project, add this section to `.codex/config.toml` or replace the existing godot section.[^6]"
+        },
+        {
+          "code": "[mcp_servers.godot]\ncommand = \"npx\"\nargs = [\"@coding-solo/godot-mcp\"]\nenabled_tools = [\"get_godot_version\"]\ndefault_tools_approval_mode = \"prompt\"",
+          "label": "allow only the version lookup and ask before each call"
+        },
+        {
+          "text": "open codex in the project and use `/mcp` to see active servers. codex will ask before each godot tool call, including tools you enable later.[^6]"
+        }
+      ]
+    }
+  },
+  "can": {
+    "intro": "at startup, the server looks for godot and runs `--version`. it waits for a tool call to run your game. it returns project paths, names or debug output to your app on request.[^2]\n\nthe server can edit any godot project your account can write to. check `projectPath` on each call and `directory` for `list_projects` [^2][^3]\n\n`run_project` runs the project’s own scripts with your permissions.[^2][^4] `add_node`, `save_scene`, `load_sprite` and `export_mesh_library` instantiate the scene in headless godot. that can run `_init()` in scripts attached to its nodes.[^3][^17]\n\nwith automatic approval, a tool can save changes without another prompt.[^3][^7]",
+    "rows": [
+      {
+        "label": "projects",
+        "cells": [
+          "find projects in a folder, read their names and count files by type",
+          "open a project in the editor"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "game",
+        "cells": [
+          "read console output and errors",
+          "start or stop a debug run"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "scenes",
+        "cells": [
+          "none. no tool returns scene contents or the node tree",
+          "create or overwrite a scene, add nodes, set a sprite texture, save a variant or export a `MeshLibrary` `.res` file"
+        ],
+        "src": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "label": "resource ids",
+        "cells": [
+          "look up a companion `.uid` file",
+          "resave every `.tscn` scene and any `.gd`, `.shader` or `.gdshader` file missing a `.uid` file with `update_project_uids`"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      }
+    ],
+    "after": "both uid tools need godot 4.4 or later.[^mcp.godot.uid_tools] commit your project before running `update_project_uids` [^3][^4]"
+  },
+  "first": {
+    "ask": "using only get_godot_version on the godot server, which engine version do you find? return the full version string. don’t open a project.",
+    "why": "compare the version number with **Help** → **About Godot...** in the editor. on mac, look in the app menu.[^9][^10]\n\nif they differ, set `GODOT_PATH` as shown below.[^2]"
+  },
+  "sections": [
+    {
+      "h": "how do i point it at the right godot build?",
+      "md": "replace `/path/to/godot` with the executable’s full path. on mac, that’s often `/Applications/Godot.app/Contents/MacOS/Godot` [^1][^2]\n\nin claude code, run these from your game folder.[^1][^8]\n\n```sh\nclaude mcp remove godot\nclaude mcp add godot -e GODOT_PATH=\"/path/to/godot\" -- npx @coding-solo/godot-mcp\n```\n\n- in claude desktop and grok build, add `\"env\": {\"GODOT_PATH\": \"/path/to/godot\"}` alongside `\"args\"` in the godot entry. separate the fields with a comma.[^1][^4]\n- in codex, add `env = { GODOT_PATH = \"/path/to/godot\" }` under `[mcp_servers.godot]` [^6]\n- in dusk, open **Edit details** → **Run a command**. add an environment row named `GODOT_PATH` with the executable’s full path.[^11][^1]\n\nrestart your app and ask for the version again.[^1] in dusk, switch the server off and on instead.[^11]"
+    },
+    {
+      "h": "how do i get the fix for scene edits?",
+      "md": "coding-solo patched `nodeType` and `rootNodeType` on github in april 2026.[^5] `add_node` still loads resources from `properties` [^3]\n\nbuild the server from source.[^1] the last line prints the full path in quotes.[^14][^15]\n\n```sh\ngit clone https://github.com/Coding-Solo/godot-mcp.git\ncd godot-mcp\nnpm install\nnpm run build\nnode -p \"JSON.stringify(require('node:path').resolve('build/index.js'))\"\n```\n\nfor claude code, return to your game folder. replace both example paths with your godot executable and the path you printed.[^4][^8]\n\n```sh\nclaude mcp remove godot\nclaude mcp add godot -e GODOT_PATH=\"/path/to/godot\" -- node \"/full/path/to/godot-mcp/build/index.js\"\n```\n\nfor automatic detection, omit `-e GODOT_PATH=\"/path/to/godot\"` [^1]\n\nin dusk, open **Edit details** → **Run a command**. enter `node` as the executable and the full path without quotes as its only argument.[^11][^1]\n\nin other apps, replace `npx` with `node` and the package name with the quoted path. in json or toml, make that path the only item in `args` [^1]\n\nrestart your app.[^1] in codex, keep `default_tools_approval_mode = \"prompt\"` and add only the tools you need to `enabled_tools` [^6]"
+    },
+    {
+      "h": "which scene will it edit?",
+      "md": "coding-solo loads `scenePath` from disk. it won’t see unsaved changes in the editor.[^3]\n\ngive `create_scene` an unused `scenePath`. otherwise it can replace your scene with a single root node. choose an unused `outputPath` for `export_mesh_library` too.[^3]\n\n`add_node` saves the scene as soon as it adds the node. to keep the original, call `save_scene` first with an unused `newPath` like `scenes/player_draft.tscn` and target that copy for edits.[^2][^3]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "`spawn npx ENOENT` or `command not found`",
+      "why": "your desktop app may use a different `PATH` from your terminal.",
+      "fix": "run `which npx` in a terminal, or `which node` for the source build. put the full path it returns in `command`",
+      "src": [
+        4
+      ]
+    },
+    {
+      "see": "the server connects but the version lookup fails",
+      "why": "the server can fall back to a path that doesn’t exist.",
+      "fix": "follow the `GODOT_PATH` steps above. on mac, select the executable inside the app bundle.",
+      "src": [
+        1,
+        2
+      ]
+    },
+    {
+      "see": "the server rejects the project path",
+      "why": "the tool expects a folder containing `project.godot`",
+      "fix": "pass that folder as `projectPath` and give `scenePath` relative to it.",
+      "src": [
+        1,
+        2
+      ]
+    },
+    {
+      "see": "`get_debug_output` finds no active game",
+      "why": "the server tracks only its own run. the game may have exited.",
+      "fix": "start a trusted project with `run_project` and request output while it runs.",
+      "src": [
+        2
+      ]
+    },
+    {
+      "see": "uid tools report an older engine version",
+      "why": "the server requires godot 4.4 or later for uid operations.",
+      "fix": "use resource paths on older versions or select a newer executable with `GODOT_PATH`",
+      "src": [
+        1,
+        2
+      ]
+    }
+  ],
+  "simpler": "debugging one scene? if `godot` is on your path, run `godot -d scene.tscn` from the project folder with your scene’s filename. share only the relevant error lines.[^12]",
+  "faq": [
+    {
+      "q": "can i run two copies of my game for multiplayer?",
+      "a": "each `run_project` call stops the previous game that server instance started. launch the second copy from a terminal.[^2][^12]"
+    },
+    {
+      "q": "why does my scene have a uid that `get_uid` can’t find?",
+      "a": "the tool looks for a separate `.uid` file. open the `.tscn` file as text and read `uid` in the first `[gd_scene]` line.[^3][^13]"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
+  "sources": [
+    {
+      "label": "coding-solo: godot mcp setup and tools",
+      "url": "https://github.com/Coding-Solo/godot-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "coding-solo: startup, tool arguments and debug output",
+      "url": "https://raw.githubusercontent.com/Coding-Solo/godot-mcp/main/src/index.ts",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "coding-solo: scene saves, node properties and uid files",
+      "url": "https://raw.githubusercontent.com/Coding-Solo/godot-mcp/main/src/scripts/godot_operations.gd",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "voyager: godot mcp servers and the npm release",
+      "url": "https://voyager.so/blog/godot-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "coding-solo: april fix for scene and node tools",
+      "url": "https://github.com/Coding-Solo/godot-mcp/pull/99",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: project settings and tool access in codex",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: project settings and mcp approvals",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: managing servers in claude code",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "godot: help and app menus",
+      "url": "https://raw.githubusercontent.com/godotengine/godot/master/editor/editor_node.cpp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "godot: version in the about window",
+      "url": "https://raw.githubusercontent.com/godotengine/godot/master/editor/gui/editor_about.cpp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk: custom mcp commands, environment variables and permissions",
+      "url": "https://github.com/DuskBotAI/duskbot/blob/main/docs/custom-mcp-servers.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "godot: command line debugging",
+      "url": "https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "godot: scene file headers and uids",
+      "url": "https://docs.godotengine.org/en/stable/engine_details/file_formats/tscn.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "node.js: print an expression",
+      "url": "https://nodejs.org/api/cli.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "node.js: resolve an absolute path",
+      "url": "https://nodejs.org/api/path.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "godot: how setting the script property works",
+      "url": "https://raw.githubusercontent.com/godotengine/godot/master/core/object/object.cpp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "godot: attaching and instantiating scripts",
+      "url": "https://docs.godotengine.org/en/stable/classes/class_object.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "godot: resources with attached scripts",
+      "url": "https://docs.godotengine.org/en/stable/tutorials/scripting/resources.html",
+      "checked": "2026-12-29"
+    }
+  ]
+}

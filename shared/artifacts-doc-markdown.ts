@@ -2,7 +2,6 @@
 // artifacts-doc-schema.ts. Callouts travel as GitHub alerts (`> [!NOTE]`).
 import type { JSONContent } from "@tiptap/core";
 import { MarkdownManager } from "@tiptap/markdown";
-import { fromMarkdown } from "mdast-util-from-markdown";
 import { CALLOUT_TONES, cleanDoc, docExtensions, type CalloutTone } from "./artifacts-doc-schema.ts";
 
 export const DOC_MARKDOWN_MAX_BYTES = 4 * 1024 * 1024;
@@ -51,33 +50,26 @@ export function markdownToDoc(md: string): JSONContent {
   return cleanDoc(fromMarkdownTree(parsed));
 }
 
-function normalizeMarkdownSpacing(text: string): string {
-  const collapse = (part: string) => part.replace(/\n{3,}/g, "\n\n");
-  const bomLength = text.startsWith("\uFEFF") ? 1 : 0;
-  let out = "";
-  let end = 0;
-  const visit = (node: ReturnType<typeof fromMarkdown>["children"][number]): void => {
-    if ("children" in node) node.children.forEach(visit);
-    if (node.type !== "code") return;
-    const start = bomLength + node.position!.start.offset!;
-    if (!text.startsWith("```", start) && !text.startsWith("~~~", start)) return;
-    out += collapse(text.slice(end, start));
-    end = bomLength + node.position!.end.offset!;
-    out += text.slice(start, end);
-  };
-  if (/```|~~~/.test(text) && (text.includes("\n\n\n") || /\s$/.test(text))) {
-    // mdast-util-from-markdown 2 counts offsets after the BOM and includes the final newline in an unclosed fence's range.
-    fromMarkdown(`${text}\n`).children.forEach(visit);
+const FENCE = /^[ \t>]*(`{3,}|~{3,})/;
+
+/** One blank line between blocks, while the lines of a fenced code block stay exactly as written. */
+function collapseBlankLines(md: string): string {
+  const out: string[] = [];
+  let open: string | null = null;
+  for (const line of md.split("\n")) {
+    const fence = FENCE.exec(line)?.[1];
+    if (open === null && fence) open = fence;
+    else if (open !== null && fence && fence[0] === open[0] && fence.length >= open.length && !line.slice(line.indexOf(fence) + fence.length).trim()) open = null;
+    else if (open === null && !line.trim() && out.length && !out[out.length - 1].trim()) continue;
+    out.push(line);
   }
-  out = (out + collapse(text.slice(end))).trimStart();
-  if (end <= text.length) out = out.trimEnd();
-  return out.endsWith("\n") ? out : `${out}\n`;
+  return out.join("\n");
 }
 
 export function docToMarkdown(doc: JSONContent): string {
   const out = markdown().serialize(toMarkdownTree(doc))
     .replace(new RegExp(`${CALLOUT_SENTINEL}(${CALLOUT_TONES.join("|")})`, "g"), (_, tone: string) => `[!${tone.toUpperCase()}]`);
-  return normalizeMarkdownSpacing(out);
+  return collapseBlankLines(out).trim().concat("\n");
 }
 
 /** The visible text of a document, blocks separated by newlines. */

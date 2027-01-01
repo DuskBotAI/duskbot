@@ -1,0 +1,207 @@
+{
+  "path": "/guides/cursor-mcp",
+  "type": "guide",
+  "title": "Cursor MCP setup with mcp.json and fixes for missing tools",
+  "nav": "cursor mcp",
+  "h1": "how to add an mcp server to cursor",
+  "description": "Connect a local or remote MCP server in Grok Build, copy the right Cursor mcp.json settings and find out why tools are missing from chat.",
+  "keyword": "cursor mcp",
+  "keywords": [
+    "cursor mcp",
+    "cursor mcp servers",
+    "cursor mcp.json",
+    "cursor mcp settings",
+    "cursor mcp setup"
+  ],
+  "tags": [
+    "cursor",
+    "grok build",
+    "mcp"
+  ],
+  "related": [
+    "/guides/what-is-mcp",
+    "/guides/codex-mcp",
+    "/guides/claude-code-mcp-servers"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Cursor",
+    "props": [
+      "s-plug",
+      "s-server"
+    ],
+    "bubble": "no tools showing?"
+  },
+  "og_line": "connect a server and find its tools in chat.",
+  "answer": "cursor is now grok build.[^agents.cursor.what_it_is] to add an mcp server, open **customize > mcps** in the sidebar.[^1] find your service, click **add to grok build** and sign in if asked.[^commands.cursor-mcp.one_click] for a custom server, save `.cursor/mcp.json` in your project and restart grok build.[^1] if tools are missing, open **output > mcp logs**.[^commands.cursor-mcp.logs]",
+  "table": {
+    "h": "why aren't my cursor mcp tools showing up?",
+    "cols": [
+      "what you see",
+      "what could explain it",
+      "what to do"
+    ],
+    "rows": [
+      {
+        "label": "the whole server is missing from chat",
+        "cells": [
+          "disabled servers don't load",
+          "open **customize > mcps** and turn on the server"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "one tool is missing",
+        "cells": [
+          "each tool has its own switch",
+          "click the tool name in the list at the top of chat"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "one project still uses the old address",
+        "cells": [
+          "a project entry with the same name overrides your global entry",
+          "compare the server names in both files and edit the project's entry"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "a local server won't start",
+        "cells": [
+          "grok build needs to find the program on your system path",
+          "put the program's full path in `command` if it isn't on that path"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "a remote server can't find your key",
+        "cells": [
+          "remote servers don't support `envFile`",
+          "set the variable in your shell profile or system environment, then restart grok build"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "mcp logs say sandboxing is required on windows",
+        "cells": [
+          "with admin network controls on, windows can't start command servers that require this sandbox",
+          "the exception runs the server without command or network sandboxing. ask your admin to review the server and, if they approve, add a **command** entry for it with the **no sandbox** network mode"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "the first launch times out in the terminal",
+        "cells": [
+          "an `npx` server can take longer while it downloads packages",
+          "increase `startup_timeout_sec` for that server in the terminal configuration"
+        ],
+        "src": [
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "one click or an mcp.json file?",
+      "md": "**{{commands.cursor-mcp.server_access}}.**[^commands.cursor-mcp.server_access]\n\nthe [model context protocol (mcp)](/guides/what-is-mcp) connects grok build to external tools and data.[^2] a tool is an action the agent can call in chat, like fetching an issue.[^2]\n\nbefore installing a server, verify who made it and what data it can access. give its key the fewest permissions it needs.[^2]\n\n- **one click.** search **customize > mcps** for the service and choose **add to grok build**.[^1] if the provider gives you a `cursor://` install link, opening it brings up an installation prompt.[^6]\n- **file.** if the provider gives you a command to run or a server address, use `mcp.json` to enter it yourself.[^1]"
+    },
+    {
+      "h": "where does cursor look for mcp.json?",
+      "md": "**{{commands.cursor-mcp.precedence}}.**[^commands.cursor-mcp.precedence]\n\n- **one project.** create `.cursor/mcp.json` inside the project folder.[^commands.cursor-mcp.project_file] keep real keys out of git by using environment variables.[^2] you can then commit this file to share the setup with teammates.[^1]\n- **all your projects.** create `~/.cursor/mcp.json` in your home directory.[^commands.cursor-mcp.global_file]\n\nan environment variable is a named value grok build reads from your computer.[^2] the examples below put the variable name in the file.\n\ngrok build merges the two server lists.[^1] say your home file contains `local-server` and `remote-server` and your project defines `remote-server` again. you still get two servers, `local-server` from home and `remote-server` from the project.\n\nto change the remote address for that project, edit its project file. leave the home entry alone."
+    },
+    {
+      "h": "local mcp.json example for a python server",
+      "md": "**use a local server when grok build should start a program on your computer.**[^2]\n\nthis connection is called `stdio` and takes a command to start the server.[^2] the example assumes you already have a python mcp server in your project's `tools` folder. replace the script path with yours.\n\n```json\n{\n  \"mcpServers\": {\n    \"local-server\": {\n      \"type\": \"stdio\",\n      \"command\": \"python\",\n      \"args\": [\"${workspaceFolder}/tools/mcp_server.py\"],\n      \"env\": {\n        \"API_KEY\": \"${env:API_KEY}\"\n      }\n    }\n  }\n}\n```\n\n`${workspaceFolder}` means the project folder containing `.cursor/mcp.json` and `${env:API_KEY}` reads the value of `API_KEY` from your environment.[^2]\n\nset that variable before starting grok build. if the program needs no key, leave out the `env` entry and the comma before it. the `env` field is optional.[^2]"
+    },
+    {
+      "h": "remote mcp.json example and sign-in",
+      "md": "**if the service runs the server for you, use its mcp address.**[^1]\n\nthis example sends a token in the `Authorization` header.[^2] replace the example address with your service's address and set `MY_SERVICE_TOKEN` in your shell profile or system environment.\n\n```json\n{\n  \"mcpServers\": {\n    \"remote-server\": {\n      \"url\": \"https://api.example.com/mcp\",\n      \"headers\": {\n        \"Authorization\": \"Bearer ${env:MY_SERVICE_TOKEN}\"\n      }\n    }\n  }\n}\n```\n\nonly local `stdio` servers can load variables through `envFile`.[^commands.cursor-mcp.env_file] remote servers can read environment variables directly in `headers` or `url`.[^2]\n\nif the service uses oauth, you can grant access by signing in.[^2] for a provider that gives you only a url, remove the `headers` block and the comma after the address. save the file, restart grok build and follow the sign-in prompts.[^1]"
+    },
+    {
+      "h": "how to find missing tools and read mcp logs",
+      "md": "**look for the server first, then the individual tool.**\n\n1. open **customize > mcps** and make sure the server is on.[^1] a disabled server stays out of chat.[^2]\n2. open the tools list at the top of chat. {{commands.cursor-mcp.tool_toggle}}.[^commands.cursor-mcp.tool_toggle]\n3. open **output** with `Cmd+Shift+U` on mac or `Ctrl+Shift+U` on windows and linux.[^1] select **mcp logs** from the dropdown.[^commands.cursor-mcp.logs]\n\nthe logs show server startup, tool calls and errors.[^2] look for the first failure. if the program never starts, look at the command. if the service rejects the login, turn to the key or sign-in settings.\n\nonce the tool appears under **available tools**, you can ask for it by name.[^2] try a read you can verify, such as “look up issue 42 and tell me its title. leave it unchanged.”"
+    },
+    {
+      "h": "will cursor ask before running an mcp tool?",
+      "md": "**not always. {{commands.cursor-mcp.auto_review}}.[^commands.cursor-mcp.auto_review] it runs allowlisted tools immediately and sends the rest to a safety classifier.**[^1]\n\nyour allowlist names the tools you've cleared to run automatically.[^1] the classifier can approve an action you would have blocked.[^4]\n\non desktop, open **settings > agents > approvals & execution**.[^4] to get a prompt for every mcp call, choose **allowlist** and leave the mcp allowlist empty.[^4] team controls take priority over your settings.[^5]\n\nwhen a call asks for approval, click the arrow beside its name. inspect the arguments, the values the agent wants to send, before choosing **run tool** or **skip**.[^2]"
+    },
+    {
+      "h": "how to use cursor mcp in the grok build terminal",
+      "md": "**the terminal gives `config.toml` priority over `.cursor/mcp.json` when it loads servers.**[^commands.cursor-mcp.terminal_priority]\n\nif you're unsure which [grok build terminal](/vs/cursor-vs-grok-build) you're running, {{commands.cursor-vs-grok-build.unified_version}}.[^commands.cursor-vs-grok-build.unified_version]\n\nrun these commands to list configured servers, see which file each came from and diagnose connection problems.[^3]\n\n```sh\ngrok mcp list\ngrok inspect\ngrok mcp doctor\n```\n\ninside a session, type `/mcps` to open the server list. press `Space` to toggle a server, `r` to refresh after edits or `i` to sign in with oauth.[^commands.cursor-mcp.terminal_menu]\n\nfor terminal settings, use `~/.grok/config.toml` in your home directory.[^3] adding `--scope project` to `grok mcp add` writes `.grok/config.toml` in the current folder.[^3]\n\nif a local server starts but fails to connect, run `grok mcp doctor` for diagnostics.[^commands.cursor-mcp.doctor] find the program's error output in `~/.grok/logs/mcp/<server>.stderr.log` on your machine.[^3]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why does my cursor mcp server keep asking me to sign in?",
+      "a": "if the service issues an expiring access token without a refresh token, you'll need to sign in again when it expires.[^2] some providers require the `offline_access` scope for refresh tokens.[^2]\n\nif yours does, get a fixed client id from your provider first. the `auth` object for static oauth requires `CLIENT_ID`, so you can't set `auth.scopes` without one.[^2]\n\nif your provider gives you a fixed client id, put `auth` beside `url` and add `offline_access` to `scopes` alongside any other scopes you need.[^2] a minimal example is `\"auth\": {\"CLIENT_ID\": \"${env:MCP_CLIENT_ID}\", \"scopes\": [\"offline_access\"]}`"
+    },
+    {
+      "q": "why can't i edit the mcp allowlist in cursor settings?",
+      "a": "a team admin can control the allowlist.[^5] otherwise, an `mcpAllowlist` entry in `permissions.json` replaces the in-app list and makes its editor read-only.[^5] look in both `~/.cursor/permissions.json` and the project's `.cursor/permissions.json` file. grok build combines their entries.[^5]"
+    },
+    {
+      "q": "why can't my cloud agent see a server that works locally?",
+      "a": "hosted [cloud agents](/guides/cursor-cloud-agents) don't read your home folder's `~/.cursor/mcp.json` file. they use servers configured in the web app and eligible team servers.[^2] cloud agents also keep separate sign-ins, so signing out on your computer leaves the cloud connection active.[^2]"
+    },
+    {
+      "q": "which callback url should i register for mcp sign-in?",
+      "a": "with dynamic client registration, the desktop app registers both addresses and can send the web callback.[^2] allow both even if you only sign in on desktop.\n\nregister `http://localhost:8787/callback` for desktop and `https://www.cursor.com/agents/mcp/oauth/callback` for web and grok build agents.[^2] register both if people sign in from both places.[^2]\n\nto use only the desktop callback, set `MCP_CLIENT_ID` to your provider's fixed client id and put `\"auth\": {\"CLIENT_ID\": \"${env:MCP_CLIENT_ID}\"}` beside `url` in the remote server entry.[^2] if your provider requires a secret, add `\"CLIENT_SECRET\": \"${env:MCP_CLIENT_SECRET}\"` inside `auth`.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok build mcp setup and troubleshooting",
+      "url": "https://docs.grok.com/build/agents-window/help/customization/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build mcp settings in the agents window",
+      "url": "https://docs.grok.com/build/agents-window/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build mcp servers in the terminal",
+      "url": "https://docs.grok.com/build/features/mcp-servers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build run modes and approvals",
+      "url": "https://docs.grok.com/build/agents-window/agent/security/run-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build permissions and allowlists",
+      "url": "https://docs.grok.com/build/agents-window/reference/permissions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build mcp install links",
+      "url": "https://docs.grok.com/build/agents-window/mcp/install-links",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

@@ -2,7 +2,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { engineInstallRoots } from "../engine-roots.ts";
-import { BOX_MUTATIONS, CPU_LIST_FILES, argvPaths, bwrapArgs, planBox, taskWorkspaceIds, visibleInBox, type BoxMutation, type BoxSetup } from "./plan.ts";
+import { resolverFile } from "./resolver.ts";
+import { BOX_MUTATIONS, BoxFenceError, CPU_LIST_FILES, argvPaths, boundFrom, bwrapArgs, planBox, serverOwned, taskWorkspaceIds, visibleInBox, type BoxMutation, type BoxSetup } from "./plan.ts";
 
 const home = "/data";
 const dataDir = "/data/.duskbot";
@@ -226,5 +227,100 @@ linuxBox("the box plan", () => {
     expect(taskWorkspaceIds(join(dataDir, "task-workspaces"), dataDir)).toBeNull();
     expect(taskWorkspaceIds(join(dataDir, "task-workspaces", "../../etc", "x"), dataDir)).toBeNull();
     expect(argvPaths(["-p", "--mcp-config", "/tmp/a/mcp.json", "--additional-mcp-config", "@/tmp/copilot/mcp.json", "--settings=/tmp/b/s.json", "/", "relative/file", "--model", "x"])).toEqual(["/tmp/a/mcp.json", "/tmp/copilot/mcp.json", "/tmp/b/s.json"]);
+  });
+});
+
+linuxBox("a Cloud home's box", () => {
+  const guarded: BoxSetup = { ...setup(), engineRoots: [...engineInstallRoots(dataDir), "/data/.local/share/cursor-agent"], guard: true };
+  const box = (request: Partial<Parameters<typeof planBox>[1]>) => planBox(guarded, { command: "claude", args: [], env: {}, ...request });
+
+  it("never takes a folder the server runs or reads as a working, account or shared folder", () => {
+    const folders = ["/", "/data/..", dataDir, `${dataDir}/`, join(dataDir, "tools"), join(dataDir, "tools", "agent-browser"), join(dataDir, "ssh"), join(dataDir, "workspaces", "..", "ssh"),
+      join(dataDir, "models", "x"), join(dataDir, "host"), join(dataDir, "workspaces"), join(dataDir, "task-workspaces"), join(dataDir, "providers"), "/run/duskbot-docker", "/proc", "/data/.agent-browser/default"];
+    for (const folder of folders) {
+      expect(() => box({ cwd: folder }), `cwd ${folder}`).toThrow(BoxFenceError);
+      expect(() => box({ rw: [folder] }), `rw ${folder}`).toThrow(BoxFenceError);
+      // an account folder the box has its own empty copy of is left empty rather than refused
+      let account: "rw" | "ro" | "none" = "none";
+      try { account = visibleInBox(box({ env: { CLAUDE_CONFIG_DIR: folder } }), folder === "/proc" ? "/run/x" : folder); } catch (error) { expect(error).toBeInstanceOf(BoxFenceError); }
+      expect(account, `account folder ${folder}`).toBe("none");
+    }
+  });
+
+  it("still takes a person's project, a bot's own folders, an account's home and a hook's read-only folder", () => {
+    for (const folder of [home, "/data/projects/site", cwd, join(dataDir, "workspaces", "bot-a"), "/srv/site", "/tmp/dusk-claude-background-x"]) {
+      expect(visibleInBox(box({ cwd: folder }), folder), folder).toBe("rw");
+    }
+    const account = join(dataDir, "providers", "claude", "work");
+    expect(visibleInBox(box({ env: { CLAUDE_CONFIG_DIR: account } }), account)).toBe("rw");
+    const token = join(dataDir, "hook-tokens", "abc");
+    expect(visibleInBox(box({ ro: [token] }), token)).toBe("ro");
+  });
+
+  it("binds a folder inside a bot's from the bot's folder down, so a link left there leads nowhere", () => {
+    expect(boundFrom(join(dataDir, "workspaces", "bot-b", "a", "b"), dataDir)).toBe(join(dataDir, "workspaces", "bot-b"));
+    expect(boundFrom(join(cwd, "a"), dataDir)).toBe(cwd);
+    expect(boundFrom("/data/projects/site", dataDir)).toBe("/data/projects/site");
+    const chats = join(dataDir, "task-workspaces", "bot-a");
+    const sources = box({ cwd, rw: [chats] }).mounts.flatMap((mount) => (mount.kind === "bind" ? [mount.source] : []));
+    expect(sources).toContain(chats);
+    expect(sources, "the conversation's folder comes with the bot's, never by itself").not.toContain(cwd);
+  });
+
+  it("has none of the browser engine's folder in HOME", () => {
+    expect(visibleInBox(box({}), "/data/.agent-browser/default.sock")).toBe("none");
+    expect(visibleInBox(box({}), "/data/.claude/settings.json")).toBe("rw");
+    expect(visibleInBox(turn(), "/data/.agent-browser/default.sock"), "elsewhere HOME is as it was").toBe("rw");
+  });
+
+  it("lets only an installer write a vendor's engine folder, and none the app's", () => {
+    const vendor = "/data/.local/share/cursor-agent/versions";
+    expect(visibleInBox(box({}), vendor)).toBe("ro");
+    expect(visibleInBox(box({ installs: true }), vendor)).toBe("rw");
+    expect(visibleInBox(box({ installs: true }), join(dataDir, "tools", "npm", "bin"))).toBe("ro");
+  });
+
+  it("gives a program the server's own folder only when the server itself says so, and a network only when asked", () => {
+    const shadow = join(dataDir, "checkpoints", "bot-a", "k");
+    const plan = box({ cwd, own: [shadow], net: "none" });
+    expect(visibleInBox(plan, join(shadow, ".git"))).toBe("rw");
+    expect(visibleInBox(plan, join(dataDir, "checkpoints", "bot-b"))).toBe("none");
+    expect(plan.options).toContain("--unshare-net");
+    expect(visibleInBox(plan, "/run/omb/egress.sock")).toBe("none");
+    expect(visibleInBox(box({}), "/run/omb/egress.sock")).toBe("rw");
+  });
+
+  it("knows the server's folders by where they are", () => {
+    expect(serverOwned("/data/x", dataDir, home)).toBe(false);
+    expect(serverOwned("/home", "/home/me/.duskbot", "/home/me")).toBe(true);
+    // HOME is in the box already; one that has another home never gets it, since the data folder is inside
+    expect(serverOwned(home, dataDir, home)).toBe(false);
+    expect(() => box({ cwd: home, home: join(dataDir, "engine-homes", "a") })).toThrow(BoxFenceError);
+  });
+});
+
+linuxBox("the resolver's file in a box", () => {
+  /** /etc/resolv.conf as each manager leaves it, and the path a box must have for it. */
+  const kinds: Array<[string, Record<string, string>, string | null]> = [
+    ["a plain file", {}, null],
+    ["no file", {}, null],
+    ["systemd-resolved's stub", { "/etc/resolv.conf": "../run/systemd/resolve/stub-resolv.conf" }, "/run/systemd/resolve/stub-resolv.conf"],
+    ["systemd-resolved's full file", { "/etc/resolv.conf": "/run/systemd/resolve/resolv.conf" }, "/run/systemd/resolve/resolv.conf"],
+    ["resolvconf", { "/etc/resolv.conf": "/etc/resolvconf/run/resolv.conf", "/etc/resolvconf/run": "/run/resolvconf" }, "/run/resolvconf/resolv.conf"],
+    ["NetworkManager", { "/etc/resolv.conf": "/var/run/NetworkManager/resolv.conf", "/var/run": "/run" }, "/var/run/NetworkManager/resolv.conf"],
+    ["a link inside /etc", { "/etc/resolv.conf": "resolv.conf.static" }, null],
+    ["systemd's own static file", { "/etc/resolv.conf": "../usr/lib/systemd/resolv.conf" }, null],
+    ["a loop", { "/etc/resolv.conf": "resolv.conf" }, null],
+  ];
+  it.each(kinds)("%s", (_kind, links, file) => {
+    const resolver = resolverFile((path) => links[path] ?? null);
+    expect(resolver).toBe(file);
+    for (const net of ["shared", "isolated"] as const) {
+      const plan = planBox({ ...setup(), resolver, guard: true }, { command: "claude", args: [], env: {}, net });
+      const from = plan.mounts.filter((mount) => "source" in mount && /^\/(?:var\/)?run\//.test(mount.source));
+      expect(from).toEqual(file ? [{ kind: "ro", source: file, target: file, optional: true }] : []);
+      if (file) expect(visibleInBox(plan, file)).toBe("ro");
+      for (const beside of ["/run/systemd/resolve/io.systemd.Resolve", "/run/dbus/system_bus_socket", "/run/docker.sock", "/run/systemd/private"]) expect(visibleInBox(plan, beside), beside).toBe("none");
+    }
   });
 });

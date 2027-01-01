@@ -200,6 +200,8 @@ export function createSecretCards(deps: SecretCardsDeps) {
   // which Vault secrets were handed to which bot in which conversation, and when: only a use proven there can remove one
   const issued = new Map<string, number>();
   const issuedKey = (threadId: string, botId: string, secretId: string) => `${threadId}\n${botId}\n${secretId}`;
+  /** Cards opened because a secret failed: the person answering one already gave it again, so a second failure asks no more. */
+  const askedAfterFailure = new Set<string>();
   /** Saved where the card says: a named key in the settings or Logins, a custom secret behind its card. */
   const secretSaved = (secret: SecretRequestCardData): boolean =>
     secret.target === CUSTOM_SECRET_TARGET ? secret.savedAt !== undefined : credentialIsConfigured(botLogins.credentialConfig(cfg), secret.target);
@@ -643,6 +645,10 @@ export function createSecretCards(deps: SecretCardsDeps) {
       if (vaulted.answer) return vaulted.answer;
     }
     const path = store.activePath(threadId);
+    if (failed && path.some((message) => askedAfterFailure.has(message.id) && message.secret?.savedAt !== undefined && !message.secret.superseded &&
+      message.secret.label.toLowerCase() === asked.label.toLowerCase() && (!room || message.from?.botId === from.id))) {
+      return { status: 200, body: { label: asked.label, text: `The person already gave ${asked.label} again after it failed, and it still fails, so another card would not help. Do not ask for it again: say in one line that ${asked.label} is not working, with what the service said, and continue without it.` } };
+    }
     // the one that failed is never handed back
     const earlier = failed ? undefined : [...path].reverse().find((message) => message.kind === "secret" && message.secret && custom(message.secret) &&
       message.secret.savedAt !== undefined && !message.secret.superseded && message.secret.label.toLowerCase() === asked.label.toLowerCase() &&
@@ -682,6 +688,10 @@ export function createSecretCards(deps: SecretCardsDeps) {
         requestKey: randomUUID(),
       },
     });
+    if (failed) {
+      askedAfterFailure.add(message.id);
+      if (askedAfterFailure.size > 500) askedAfterFailure.delete(askedAfterFailure.values().next().value!);
+    }
     for (const prior of path) {
       if (!prior.secret || !isPendingCustomSecretRequest(prior, asked.label, from.id, room)) continue;
       store.patchMessage(threadId, prior.id, { secret: { ...prior.secret, superseded: true } });

@@ -112,7 +112,7 @@ const systemNotes = (): Message[] => [
   row("compaction", { compaction: { by: "harness", awayHours: 7, summary: "", firstKeptId: "", foldedThroughId: "", tokensBefore: 0 } }),
   row("activity", { tool: { name: "recovery: Claude did not answer, so Codex took over.", ok: true } }),
   row("activity", { tool: { name: "notice: Hermes can't run Kimi K2 anymore, so this chat uses Hermes' default model. Pick another model to stop seeing this.", ok: true } }),
-  row("activity", { tool: { name: "notice: Paused “Morning inbox sweep” after 3 runs failed the same way: the site asked for a code. Turn it back on once that is fixed.", ok: true } }),
+  row("activity", { tool: { name: "notice: Paused “Morning inbox sweep” after 3 failed runs in a row: the site asked for a code. Turn it back on once that is fixed.", ok: true } }),
   row("activity", { tool: { name: "notice: Gmail stayed on Sidd's MacBook when your bots moved to my cloud, so bots here can't read or send mail through it.", ok: true } }),
   row("activity", { tool: { name: "notice: Routines are paused. Sign in to your AI to turn them back on.", ok: true, signIn: true } }),
   row("activity", { tool: { name: "error: The model provider is overloaded.", partial: true } }),

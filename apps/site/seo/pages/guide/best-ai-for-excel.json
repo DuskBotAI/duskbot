@@ -1,0 +1,365 @@
+{
+  "path": "/guides/best-ai-for-excel",
+  "type": "guide",
+  "title": "Best AI for Excel formulas, charts and workbook edits",
+  "nav": "ai for excel",
+  "h1": "what's the best ai for excel?",
+  "description": "Compare Copilot, Claude, ChatGPT, GPTExcel and Gemini by price, edit controls and file limits. Copy an XLOOKUP prompt without sharing payroll.",
+  "keyword": "best ai for excel",
+  "keywords": [
+    "ai for excel",
+    "best ai tool for excel",
+    "ai excel",
+    "best ai for excel formulas",
+    "best ai for spreadsheets",
+    "free ai for excel"
+  ],
+  "tags": [
+    "excel",
+    "spreadsheets",
+    "copilot",
+    "claude",
+    "chatgpt",
+    "google sheets"
+  ],
+  "related": [
+    "/vs/claude-vs-copilot",
+    "/vs/copilot-vs-chatgpt",
+    "/guides/best-ai-for-data-analysis",
+    "/integrations/google-sheets",
+    "/integrations/excel"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "p-chart",
+      "p-magnifier"
+    ],
+    "bubble": "which cells changed?"
+  },
+  "og_line": "get the formula without sharing payroll.",
+  "answer": "use copilot to edit, clean up and chart the workbook you have open if your microsoft 365 plan includes it.[^1][^31] without it, chatgpt for excel starts at {{plans.chatgpt.free.month}} with limited use and asks before it changes cells.[^9][^2] claude for excel does similar work on a paid plan, so pick it if you already pay for claude.[^3] for a single formula, any chat ai can work from cell addresses alone.",
+  "table": {
+    "h": "which ai tools can edit the workbook i have open?",
+    "intro": "copilot, claude and chatgpt edit workbooks in excel. gemini edits in google sheets. we chose tools using makers' published prices, limits, licences and features. nobody here ran them side by side. gptexcel covers formulas, so we omitted better analyst (formerly formula bot).[^4][^32] us prices for adults as of 29 december 2026. add-ins assume you have excel.",
+    "cols": [
+      "tool and platform",
+      "plan and price",
+      "cell edits and review",
+      "published limits",
+      "where your data goes"
+    ],
+    "rows": [
+      {
+        "label": "copilot in excel (windows, mac, web)",
+        "cells": [
+          "microsoft 365 personal includes copilot for the subscription owner at {{products.excel.personal_month}}.[^products.excel.personal_month] save to onedrive. microsoft recommends leaving autosave on.[^31]",
+          "edits immediately by default. plan mode lets you approve the approach first",
+          "up to {{products.excel.copilot_cells}} per table. sorting and filtering are exempt.[^products.excel.copilot_cells] excel allows {{products.excel.worksheet_rows}} per worksheet[^products.excel.worksheet_rows]",
+          "microsoft keeps activity history. no foundation model training"
+        ],
+        "src": [
+          1,
+          6,
+          10,
+          31
+        ]
+      },
+      {
+        "label": "claude for excel (windows, mac, web)",
+        "cells": [
+          "pro, {{plans.claude.pro.month}} a month[^plans.claude.pro.month]",
+          "highlights cells, warns before overwrites and asks before risky edits",
+          "shares your claude allowance. no separate row limit listed",
+          "anthropic receives workbook content. pro training is opt-out"
+        ],
+        "src": [
+          3,
+          7,
+          8
+        ]
+      },
+      {
+        "label": "chatgpt for excel (desktop, web)",
+        "cells": [
+          "starts at {{plans.chatgpt.free.month}} a month[^plans.chatgpt.free.month]",
+          "asks before changes and links to affected cells",
+          "{{products.chatgpt-excel.free_access}}[^products.chatgpt-excel.free_access]. very large workbooks can give partial answers[^2]",
+          "openai processes relevant cells. microsoft may also read workbook content"
+        ],
+        "src": [
+          2,
+          9
+        ]
+      },
+      {
+        "label": "gptexcel formulas (web)",
+        "cells": [
+          "starts at {{products.gptexcel.free_price}}[^products.gptexcel.free_price]",
+          "you paste the formula into excel",
+          "{{products.gptexcel.daily_runs}}.[^products.gptexcel.daily_runs] this plan includes {{products.gptexcel.free_credits}}[^products.gptexcel.free_credits]",
+          "send the description alone. training requires opt-in"
+        ],
+        "src": [
+          4,
+          15,
+          30
+        ]
+      },
+      {
+        "label": "chatgpt file upload (web)",
+        "cells": [
+          "starts at {{plans.chatgpt.free.month}} a month[^plans.chatgpt.free.month]",
+          "analyzes a copy. inspect the calculation or chart in chat",
+          "{{products.chatgpt.spreadsheet_upload}}, depending on row size[^products.chatgpt.spreadsheet_upload]",
+          "openai and providers in the us and elsewhere. personal training is opt-out"
+        ],
+        "src": [
+          11,
+          12,
+          13,
+          14
+        ]
+      },
+      {
+        "label": "gemini in google sheets (web)",
+        "cells": [
+          "google ai pro, {{plans.gemini.pro.month}} a month, or ultra from {{plans.gemini.ultra_5x.month}} a month.[^5]",
+          "open the `.xlsx` in sheets. choose **file**, then **save as google sheets**. preview, apply or undo edits in the copy.[^16][^33]",
+          "you must be {{products.google-sheets.gemini_age}}.[^products.google-sheets.gemini_age] {{products.google-sheets.conversion_limit}} for a converted sheet[^products.google-sheets.conversion_limit]",
+          "stays in workspace by default. no training on sheet content"
+        ],
+        "src": [
+          5,
+          16,
+          17,
+          18,
+          33
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i get an excel formula for free without uploading my file?",
+      "md": "**give your usual ai chat the cell addresses and the rule. keep the records in excel.** gptexcel's formulas tool lets you save your excel version and argument separator. it can also explain a formula you paste in.[^4]\n\nin gptexcel, choose **generate** and **microsoft excel**. here's a prompt for finding the shelf where an item belongs.\n\n```text\nwrite an excel formula for f2 using xlookup and commas.\nfind the item code in e2 in a2:a100.\nreturn the shelf from b2:b100 for the first exact match.\nreturn \"missing\" if there is no match.\nkeep both lookup ranges fixed when i fill down.\n```\n\nthe formula should look like this.[^19][^20]\n\n```text\n=XLOOKUP(E2,$A$2:$A$100,$B$2:$B$100,\"missing\",0)\n```\n\ntry it on a blank sheet with these example entries.\n\n- put `tea` in both `A2` and `A3`. put `top` in `B2` and `bottom` in `B3`.\n- enter `tea` in `E2` and `coffee` in `E3`. paste the formula into `F2` and fill down to `F3`.\n- expect `top` and `missing`. now change `E3` to `tea`. both answers should read `top`.[^19]\n\nif the second answer says `bottom`, look at the dollar signs. the search range may have slipped down a row.[^20]"
+    },
+    {
+      "h": "which ai should i use to clean up a messy excel sheet?",
+      "md": "**use chatgpt for excel if you want to see proposed edits before they happen.** it asks permission and links its answers to the cells it changes.[^2]\n\nwork on a copy. an order number can appear twice because the customer bought different items. give the tool a rule for spotting duplicates before asking it to remove anything.\n\n```text\nflag rows where order id, item code and quantity all match.\nput the flag in a new column.\nkeep every original row and show me the matching pairs.\n```\n\nalready have copilot? choose **plan mode** to review and confirm its approach before it edits. choose **chat only** to discuss the problem without changing cells. copilot opens in edit mode by default and can change the workbook immediately.[^1]\n\nwhere available, select **review edits** below its reply. you can jump to a changed range or undo the request. some undo options disappear as the workbook changes.[^21]"
+    },
+    {
+      "h": "which ai can explain a spreadsheet model i inherited?",
+      "md": "**start with claude for excel if you already pay for pro.** ask it to follow a result back through the sheets. its answers include clickable cell references.[^3]\n\n```text\ntrace the units forecast in summary!f12 back to its inputs.\nlist each sheet and cell along the way.\nwhich inputs are typed numbers and which are formulas?\nleave the workbook unchanged.\n```\n\nopen each cited cell. change an input in a copy and see whether the forecast moves as expected.\n\nchatgpt for excel can also explain formulas across tabs.[^2] keep it if that solves the problem. claude for excel doesn't support macros, vba operations or excel data tables.[^3]\n\non a mac, the claude add-in needs {{products.claude-excel.macos}}. older macs can use excel on the web.[^products.claude-excel.macos] see [claude vs copilot for excel](/vs/claude-vs-copilot) for setup and plan differences."
+    },
+    {
+      "h": "can i use ai on a payroll workbook without sharing it?",
+      "md": "**keep payroll out of the prompt and the add-in unless your employer approves that tool and account.** a blank sheet with invented records is enough to work out a formula.\n\nan add-in can send data elsewhere even when you never click upload. with a direct claude sign-in, anthropic receives the workbook content claude reads. clearing the local chat leaves the server copy intact.[^3] anthropic can transfer personal data to the us and other countries.[^8]\n\nopenai's excel add-in processes your prompt and relevant workbook content. microsoft may also be able to read your workbook, attachments and prompts.[^9] for personal chatgpt conversations, turn off **improve the model for everyone** under **settings**, **data controls** to opt out of training.[^11]\n\non microsoft 365 personal, save the workbook to onedrive. microsoft's pricing page says copilot in excel requires autosave.[^10] its excel tutorial says copilot also works with autosave off for cloud workbooks.[^31]\n\nmicrosoft keeps copilot activity history. it excludes prompts, responses and file content from foundation model training in its home apps.[^6] work accounts have separate controls, including retention policies your administrator can set.[^22]\n\nfor a formula alone, even a service with opt-in training can process your prompt overseas. gptexcel's policy allows storage in the us and other countries.[^15]"
+    },
+    {
+      "h": "what should i use for a large excel file?",
+      "md": "**use power query to reduce a large export before asking ai to explain it.** for a sales report, keep the original rows and make a separate summary by region and month.\n\n1. in the power query editor, choose **home**, then **group by**.\n2. choose **advanced** and group by your region and month columns.\n3. add **sum** for sales and **count rows** for the number of records in each group.[^23]\n\ncompare the grouped row counts with the source export. include a group for blank regions so missing labels stay visible.\n\nfor a chart or an explanation, chatgpt can analyze an approved copy and show its calculation method.[^14] its spreadsheet upload allowance is {{products.chatgpt.spreadsheet_upload}}.[^products.chatgpt.spreadsheet_upload] the excel add-in has a different problem. a very large workbook can give an incomplete answer.[^2]\n\nask which sheets and rows it used. for work across several files or a database, see [ai for data analysis](/guides/best-ai-for-data-analysis)."
+    },
+    {
+      "h": "which ai makes a chart that updates when the numbers change?",
+      "md": "**copilot in excel can link an editable chart to the source cells.** it can do the same for pivottables.[^1] chatgpt for excel can also build charts in the workbook.[^9]\n\nask for a column chart of monthly orders using the existing month and order columns. change a source value in your copy. the corresponding bar should move.\n\nin google sheets, gemini puts a generated chart and its underlying data on a new tab. the chart follows that tab. changes to the original range won't flow through automatically for an ordinary sheet.[^16]\n\nfor personal accounts, google lists sheets analysis on google ai pro and ultra.[^17] chatgpt also offers a [google sheets add-on](/integrations/google-sheets) with {{products.chatgpt-excel.free_access}}.[^products.chatgpt-excel.free_access]\n\ngoogle says gemini in sheets doesn't use your workspace content for model training. on google ai plans, it needs your permission to store the prompt or generated answer.[^18]"
+    },
+    {
+      "h": "what does ai get wrong in excel?",
+      "md": "**look for fixed answers, hidden rows and dates that excel reads as text.** each can leave you with a convincing result that breaks next month.\n\n- **a fixed answer.** enter `=ISFORMULA(F2)` in a spare cell. `FALSE` means the cell contains no formula.[^25] if it returns `TRUE`, change an input too. a formula can still contain a fixed number.\n- **hidden rows.** if you asked for visible sales only, compare the answer with the formula below. it skips filtered rows and rows you hid manually.[^26]\n\n```text\nsales amounts occupy d2:d100\nsum only the visible amounts\n=SUBTOTAL(109,D2:D100)\n```\n\n- **dates stored as text.** try `=ISTEXT(C2)` on a date you expect excel to recognize.[^27] if it returns `TRUE`, try `=DATEVALUE(C2)` in a spare column and format the result as a date. confirm the day and month against the original export before filling down.[^28]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "do i need to buy copilot separately for excel?",
+      "a": "microsoft 365 personal includes copilot in excel for the subscription owner, with usage limits.[^10] at work, look for **microsoft 365 copilot (basic)**. that licence includes in-app access without a separate copilot add-on. **copilot chat (basic)** alone doesn't include it.[^29]"
+    },
+    {
+      "q": "can i make an excel chart without installing an ai add-in?",
+      "a": "yes. with a microsoft 365 subscription, select a cell in your table and choose **home**, then **analyze data**. you can insert a suggested chart or pivottable.[^24] the tool supports datasets of up to {{products.excel.analyze_cells}}.[^products.excel.analyze_cells]"
+    },
+    {
+      "q": "how many excel files can i upload to chatgpt for free?",
+      "a": "as of 29 december 2026, chatgpt's {{plans.chatgpt.free.month}} plan allows {{products.chatgpt.free_uploads}}.[^plans.chatgpt.free.month][^products.chatgpt.free_uploads] openai can lower the allowance during busy periods. failed uploads can count too.[^13] you can ask for a formula using column names alone without spending an upload."
+    },
+    {
+      "q": "does deleting a chatgpt conversation delete my spreadsheet?",
+      "a": "deleting the conversation leaves any copy saved separately in library or space. remove that file separately too.[^13] openai says it stores consumer content on its systems and its providers' systems in the us and elsewhere.[^12]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "microsoft on copilot editing modes and charts linked to source data",
+      "url": "https://support.microsoft.com/en-us/excel/copilot/get-started-with-copilot-in-excel",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on spreadsheet edit approvals, cell links and large workbooks",
+      "url": "https://chatgpt.com/apps/spreadsheets/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude for excel plans, model tracing and data handling",
+      "url": "https://claude.com/docs/office-agents/excel",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gptexcel on generating formulas and saving version and separator settings",
+      "url": "https://gptexcel.uk/docs/guides/formulas",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on us monthly prices for google ai pro and ultra",
+      "url": "https://gemini.google/us/subscriptions/?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on copilot activity history and training in home subscriptions",
+      "url": "https://support.microsoft.com/en-us/privacy/copilot-in-microsoft-365-apps-for-home-your-data-and-privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on highlighted cells in excel",
+      "url": "https://claude.com/claude-for-microsoft-365",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on consumer training choices and international data transfers",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on chatgpt for excel and google sheets plans and privacy",
+      "url": "https://help.openai.com/en/articles/20001063-chatgpt-for-excel-and-google-sheets",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on personal plan usage limits, subscription ownership and the onedrive and autosave requirements",
+      "url": "https://www.microsoft.com/en-us/microsoft-365/buy/compare-all-microsoft-365-products",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on personal training preferences and business defaults",
+      "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on where it stores consumer content",
+      "url": "https://help.openai.com/en/articles/7039943-how-openai-handles-data-in-consumer-services",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on spreadsheet upload limits and deleting saved files",
+      "url": "https://help.openai.com/en/articles/8555545-uploading-files-audio-and-videos-to-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on inspecting calculations and analyzing uploaded spreadsheets",
+      "url": "https://help.openai.com/en/articles/8437071-data-analysis-with-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gptexcel on model training and international storage",
+      "url": "https://gptexcel.uk/policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on gemini action previews and where generated charts get their data",
+      "url": "https://support.google.com/docs/answer/14356410?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on which personal plans include sheets analysis",
+      "url": "https://support.google.com/docs/answer/13952129",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on workspace content, prompt storage and model training",
+      "url": "https://support.google.com/docs/answer/14615114?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on xlookup exact matches, search order and missing values",
+      "url": "https://support.microsoft.com/en-us/excel/functions/xlookup-function",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on keeping cell references fixed when copying formulas",
+      "url": "https://support.microsoft.com/en-us/excel/switch-between-relative-absolute-and-mixed-references",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on reviewing and undoing copilot edits",
+      "url": "https://support.microsoft.com/en-us/excel/copilot/copilot-in-excel-review-undo",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on work account activity history and administrator retention policies",
+      "url": "https://learn.microsoft.com/en-us/copilot/plan/microsoft-365-copilot-privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on grouping and counting rows in excel power query",
+      "url": "https://support.microsoft.com/en-us/excel/group-rows-of-data-power-query",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on analyze data in excel and its chart suggestions",
+      "url": "https://support.microsoft.com/en-us/excel/analyze-data-in-excel",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on detecting a formula with isformula",
+      "url": "https://support.microsoft.com/en-us/excel/functions/isformula-function",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on subtotal and manually hidden or filtered rows",
+      "url": "https://support.microsoft.com/en-us/excel/functions/subtotal-function",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on finding text values with istext",
+      "url": "https://support.microsoft.com/en-us/excel/functions/is-functions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on datevalue and regional date settings",
+      "url": "https://support.microsoft.com/en-us/excel/functions/datevalue-function",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on the difference between copilot chat basic and microsoft 365 copilot basic",
+      "url": "https://learn.microsoft.com/en-us/copilot/plan/copilot-overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gptexcel on its browser tools and credit system",
+      "url": "https://gptexcel.uk/docs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on copilot support for cloud workbooks with autosave off",
+      "url": "https://support.microsoft.com/en-us/accessibility/copilot/copilot-with-excel-tutorial-for-screen-reader-users",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "better analyst on its former name formula bot and excel formula generation",
+      "url": "https://betteranalyst.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on converting an excel workbook to sheets while keeping the original unchanged",
+      "url": "https://support.google.com/docs/answer/9331167",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  }
+}

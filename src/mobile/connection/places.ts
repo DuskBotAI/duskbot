@@ -137,7 +137,7 @@ export type PlacesState = {
   open(place: Place): Promise<PlaceOutcome>;
   rename(place: Place, name: string): Promise<boolean>;
   remove(place: Place): Promise<{ ok: boolean; reload: boolean }>;
-  payment: { name: string; fixBy: number; trial?: true } | null;
+  payment: { name: string; fixBy: number; trial?: true; trialHold?: { since: number } } | null;
 };
 
 /** The places list for Settings: null until both the saved links and the account's answer are in, so the rows draw once

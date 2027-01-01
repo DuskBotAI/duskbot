@@ -1,0 +1,361 @@
+{
+  "path": "/vs/windsurf-vs-claude-code",
+  "type": "comparison",
+  "title": "Windsurf vs Claude Code after the Devin Desktop rename",
+  "nav": "windsurf vs claude code",
+  "h1": "windsurf vs claude code",
+  "description": "Windsurf is now Devin Desktop. Compare models, prices and command approvals. See how to run Claude Code in the editor and bring your rules along.",
+  "keyword": "windsurf vs claude code",
+  "keywords": [
+    "claude code vs windsurf",
+    "windsurf or claude code",
+    "devin desktop vs claude code"
+  ],
+  "tags": [
+    "windsurf",
+    "devin desktop",
+    "claude code",
+    "coding agents",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/devin",
+    "/vs/devin-vs-claude-code",
+    "/ai-plans/claude-code-vs-cursor",
+    "/guides/claude-md-vs-agents-md"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Windsurf / Claude Code",
+    "props": [
+      "p-laptop",
+      "p-receipt"
+    ],
+    "bubble": "keep the editor?"
+  },
+  "og_line": "one editor, two ways to pay for claude.",
+  "answer": "pick windsurf, now cognition's devin desktop, for an editor with tab completions and a choice of models.[^1][^2] pick claude code to keep your editor and run claude from the terminal.[^3] if you already pay for claude pro, you can pair it with devin free and skip a second subscription.[^2][^4]",
+  "verdict": {
+    "them_title": "windsurf (devin desktop)",
+    "them": [
+      "you want [[Tab]] to add a missing import or jump to the next place you need to edit.[^5]",
+      "you want to switch between claude, gemini and openai models on one devin pro plan.[^2]",
+      "you have a collection of `.windsurf/rules/` files and want to keep using them as they are.[^14]"
+    ],
+    "dusk_title": "claude code",
+    "dusk": [
+      "you already pay for claude pro and want that subscription to cover your coding sessions.[^4]",
+      "you want to keep your jetbrains editor and review changes through anthropic's plugin.[^3]",
+      "you want to pass a build log straight from a shell script to claude for an explanation.[^3]"
+    ]
+  },
+  "compare": {
+    "h": "what changes when you switch?",
+    "cols": [
+      "Windsurf (Devin Desktop)",
+      "Claude Code"
+    ],
+    "rows": [
+      {
+        "label": "what you install",
+        "cells": [
+          "a code editor with devin local built in",
+          "a coding agent you can run alongside your existing editor"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "while you type",
+        "cells": [
+          "accept a suggestion, add an import or jump to the next edit with [[Tab]]",
+          "ask for a change and review the diff in vs code or jetbrains"
+        ],
+        "src": [
+          5,
+          3
+        ]
+      },
+      {
+        "label": "models",
+        "cells": [
+          "cognition's swe models, plus claude, gemini and openai models on pro",
+          "claude models including sonnet, opus, haiku and fable"
+        ],
+        "src": [
+          2,
+          7,
+          8
+        ]
+      },
+      {
+        "label": "where to start",
+        "cells": [
+          "devin free includes tab completions and a small agent allowance",
+          "claude pro includes claude code. you can also pay through claude console"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "when pro usage resets",
+        "cells": [
+          "daily and weekly",
+          "every five hours and weekly, shared with claude chat"
+        ],
+        "src": [
+          2,
+          4
+        ]
+      },
+      {
+        "label": "ordinary file edits",
+        "cells": [
+          "code mode approves edits inside the workspace",
+          "auto mode can edit files in the working directory without asking you"
+        ],
+        "src": [
+          11,
+          13
+        ]
+      },
+      {
+        "label": "a shell command with no matching rule",
+        "cells": [
+          "code mode asks you first",
+          "auto mode lets a model decide whether the command can run"
+        ],
+        "src": [
+          16,
+          13
+        ]
+      },
+      {
+        "label": "project instructions",
+        "cells": [
+          "`AGENTS.md`, `.devin/rules/` and legacy windsurf rules",
+          "`CLAUDE.md`, or `AGENTS.md` when no project claude instructions take precedence"
+        ],
+        "src": [
+          14,
+          15
+        ]
+      },
+      {
+        "label": "if you keep both",
+        "cells": [
+          "use the editor for completions and small changes as you type",
+          "run claude code in the project terminal for a change across several files"
+        ],
+        "src": [
+          5,
+          3,
+          16
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "can i still buy windsurf under that name?",
+      "md": "**no. cognition owns windsurf and now sells the editor as devin desktop.**[^commands.windsurf-vs-claude-code.ownership][^2]\n\nthe name changed on 2 june 2026 with version `3.0.12`.[^6] existing windsurf customers kept their plans and settings. the old windsurf pricing address now lists devin plans.[^1][^2]\n\nthe agent changed too. version `3.9.19` removed cascade on 8 september 2026.[^6] devin desktop no longer opens old cascade conversations or starts new ones. start a session with devin local instead.[^commands.windsurf-vs-claude-code.cascade_chats]\n\nyou can keep working locally without starting a cloud agent.[^1] for work you want to hand off to a remote machine, see [devin vs claude code](/vs/devin-vs-claude-code)."
+    },
+    {
+      "h": "does choosing claude in windsurf give me claude code?",
+      "md": "**no. you can choose a claude model and still have devin local decide which commands need approval.**[^7][^16]\n\ndevin pro gives you models from several providers.[^2] open the model selector to see which ones your account can use. on devin free, for example, you can select `SWE-2 Flash` at `Medium`. `High` and `Max` require a paid plan.[^7]\n\nanthropic supports claude models in claude code. it doesn't support routing the agent to another model family through a gateway.[^9]\n\nyou can still change models for different jobs. the `opusplan` setting uses opus to plan and sonnet to carry out the plan.[^8] if you prefer cursor (now grok build),[^agents.cursor.what_it_is] you can [keep cursor and use claude code](/ai-plans/claude-code-vs-cursor) through anthropic's extension.[^3]"
+    },
+    {
+      "h": "which subscription should i pay for?",
+      "md": "**pay for the agent you want doing the work. devin free covers tab completions even if claude code handles every larger change.**[^2][^4]\n\non 29 december 2026, the [devin plans](/ai-plans/devin) list pro at {{commands.windsurf-vs-claude-code.devin_pro_month}} and max at {{commands.windsurf-vs-claude-code.devin_max_month}}.[^commands.windsurf-vs-claude-code.devin_pro_month][^commands.windsurf-vs-claude-code.devin_max_month] pro has daily and weekly allowances. max has a larger weekly allowance without the daily cap.[^2][^26]\n\ndevin charges for extra usage at the model's api rates. an expensive model can use up your allowance sooner.[^2][^27]\n\n[claude code](/ai-plans/claude-code) comes with claude pro at {{plans.claude.pro.month}} a month or max at {{plans.claude.max.month}} a month.[^plans.claude.pro.month][^plans.claude.max.month] both share their five-hour and weekly limits with claude chat.[^4]\n\nfable changes the bill. pro requires usage credits for fable. max includes it up to half your weekly allowance.[^10] if you hit a limit, you can wait for the reset or enable paid usage credits.[^4]"
+    },
+    {
+      "h": "which one asks before running a command?",
+      "md": "**devin local's default code mode asks before a shell command unless a rule allows it. claude code can approve the command for you.**[^commands.windsurf-vs-claude-code.devin_code][^13]\n\ndevin's `Code` mode can create, edit and delete workspace files. choose `Ask` below the input box to explore without changing code.[^11] in `Smart` mode, a model reviews commands. those reviews count toward your usage.[^11]\n\nclaude code `2.1.284` extended the `Auto` default to every plan and provider.[^commands.windsurf-vs-claude-code.auto_start] eligible interactive terminal and vs code sessions start in `Auto` unless you set a permission mode.[^13] a model reviews actions that would normally need your approval. it can miss a risk.[^13]\n\nsay you want to approve every npm build or test script yourself. the two tools spell that rule differently.\n\n- in devin, open `Devin Local settings` → `Ask` and add `Exec(npm run)`. that prefix covers both build and test scripts.[^16][^17]\n- in claude code, add `Bash(npm run *)` as an ask rule. without the wildcard, the rule misses commands with a script name after `run`.[^12]"
+    },
+    {
+      "h": "how do i run claude code inside windsurf?",
+      "md": "**open your project in devin desktop and start claude code in the editor's terminal.**[^3][^16]\n\nfirst [install claude code](/guides/install-claude-code). if you want your subscription to pay, decline the prompt to use `ANTHROPIC_API_KEY`. approving that key puts requests on your api bill.[^4][^commands.windsurf-vs-claude-code.api_choice]\n\nin the terminal, from your project folder, run this to review most edits and shell commands yourself. version `2.1.200` added `manual` as a name for this mode.[^12][^commands.windsurf-vs-claude-code.manual_flag]\n\n```sh\nclaude --permission-mode manual\n```\n\nsign in with the account that holds your claude subscription. before sending a task, type this inside claude code to see which login it's using.[^4][^18]\n\n```text\n/status\n```\n\nif the api key won, type this inside claude code and turn off `Use custom API key`. the switch appears while the environment variable exists.[^18]\n\n```text\n/config\n```\n\nleave devin local in `Ask` while claude edits. you can still ask devin to explain a change without giving both agents the same file to rewrite.[^11]"
+    },
+    {
+      "h": "how do i move my windsurf rules to claude code?",
+      "md": "**keep one `AGENTS.md` if you use both tools. for a one-time move, claude code can read your windsurf rules and propose a `CLAUDE.md`.**[^14][^15]\n\n**to keep both**, put common instructions in `AGENTS.md` at the project root. devin local reads it alongside your existing rules.[^14] claude code added direct support in `2.1.277`.[^15]\n\nif claude ignores the shared file, look for `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` in your working folder or above it. add `@AGENTS.md` on its own line in a `CLAUDE.md` beside the shared file.[^15] here's [which instructions take precedence](/guides/claude-md-vs-agents-md).\n\n**to move once**, skip claude code's import menu. it lists codex, gemini cli and cursor.[^19] the interactive setup can also read `.windsurf/rules/` and `.windsurfrules`.[^commands.windsurf-vs-claude-code.rule_import]\n\nsetup uses your claude allowance or api balance and can write project files. review the proposal before accepting it.[^4][^15] start a fresh session from the project root in bash or zsh.\n\n```sh\nCLAUDE_CODE_NEW_INIT=1 claude --permission-mode manual\n```\n\nthen type this inside claude code and choose the `CLAUDE.md` setup.[^15]\n\n```text\n/init\n```\n\nreview any rule that used to apply only to certain files. a rule for `*.test.ts` belongs with your test instructions. putting it in the root file without that condition gives it a much wider reach.[^14][^15]"
+    }
+  ],
+  "method": "we read cognition's and anthropic's pricing pages, release notes and setup guides on 29 december 2026. we compared individual plans, devin local in the editor and interactive claude code sessions with their original settings. the comparison covers who pays for a request and who approves an edit. it doesn't score the quality of generated code.",
+  "faq": [
+    {
+      "q": "why is devin local missing from the agent menu?",
+      "a": "first look for `Restricted Mode`. devin desktop disables local agents in a restricted workspace.[^commands.windsurf-vs-claude-code.cascade_chats] otherwise press [[Cmd+Shift+P]] on mac or [[Ctrl+Shift+P]] on windows and linux. open `Devin User Settings` → `Agents`, turn on `Devin Local` and restart the editor.[^20]"
+    },
+    {
+      "q": "can i undo an agent's edits without losing my own?",
+      "a": "in devin desktop `3.18.13` and later, `Reject File` keeps your edits on other lines when it removes the agent's changes.[^6] claude code can rewind files it edited with its file tools. a file that only a shell command changed stays that way.[^21] save a separate copy of work you can't recover from git before either agent starts."
+    },
+    {
+      "q": "can either company use my code for training?",
+      "a": "cognition can train on individual account data by default. paid users can turn off `Settings` → `General` → `Data controls & privacy` → `Allow training`.[^22] cognition can store personal information worldwide, including in the us, uk and eu.[^23]\n\nanthropic lists model training as opt-out on individual plans. it stores personal data in the us and other countries. use claude's privacy settings to change your choice.[^10][^24]"
+    },
+    {
+      "q": "why does windsurf say my account is unavailable?",
+      "a": "devin may restrict your account or region. entering an api key won't fix `Account unavailable`.[^25] claude code also requires a supported country or region.[^28] both companies require individual users to be at least 18.[^23][^29]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "devin desktop faq on the windsurf rename and existing plans",
+      "url": "https://docs.devin.ai/desktop/devin-desktop-faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "windsurf pricing and current devin plans",
+      "url": "https://windsurf.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code in the terminal, editors and desktop app",
+      "url": "https://code.claude.com/docs/en/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code subscriptions, shared limits and api charges",
+      "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "devin desktop tab suggestions, jumps and imports",
+      "url": "https://docs.devin.ai/desktop/tab/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "devin desktop release notes and cascade removal",
+      "url": "https://docs.devin.ai/desktop/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "devin desktop models and availability",
+      "url": "https://docs.devin.ai/desktop/models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code model choices and planning settings",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic's model support through gateways",
+      "url": "https://code.claude.com/docs/en/llm-gateway",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude individual plans, fable and training preferences",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "devin local modes and automatic approvals",
+      "url": "https://docs.devin.ai/desktop/devin-local/modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code permission rules and command matching",
+      "url": "https://code.claude.com/docs/en/permissions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code starting modes and automatic review",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "devin local rules and legacy windsurf files",
+      "url": "https://docs.devin.ai/desktop/devin-local/customizations",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code project instructions and migration",
+      "url": "https://code.claude.com/docs/en/memory",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "devin desktop terminal and command approvals",
+      "url": "https://docs.devin.ai/desktop/terminal",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "devin command prefixes and permission syntax",
+      "url": "https://docs.devin.ai/cli/reference/permissions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code login and api key precedence",
+      "url": "https://code.claude.com/docs/en/authentication",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code import and setup commands",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "enabling devin local in desktop settings",
+      "url": "https://docs.devin.ai/desktop/devin-local/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code rewind and shell command limits",
+      "url": "https://code.claude.com/docs/en/checkpointing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cognition training preferences by plan",
+      "url": "https://docs.devin.ai/admin/security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "cognition privacy policy and international transfers",
+      "url": "https://cognition.com/legal/privacy-policy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic privacy settings and international data storage",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "devin desktop setup and account availability",
+      "url": "https://docs.devin.ai/desktop/getting-started",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "devin individual allowances and on-demand credits",
+      "url": "https://docs.devin.ai/admin/billing/self-serve",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "devin desktop quota and extra usage rates",
+      "url": "https://docs.devin.ai/desktop/accounts/quota",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic supported countries and regions",
+      "url": "https://www.anthropic.com/legal/supported-regions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic consumer terms and minimum age",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

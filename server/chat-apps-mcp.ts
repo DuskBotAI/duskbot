@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
 import { approvalModeFor } from "../shared/approval-mode.ts";
 import { APP_LIMITS, APP_MIME, appBlockedText, mcpAppFallbackText, oneLine, type AppBlockedReason, type AppCan, type AppDocument, type AppPayload, type AppToolResult } from "../shared/app.ts";
 import { mcpAppNetwork } from "../shared/app-frame/csp.ts";
@@ -105,6 +108,12 @@ export function createChatAppsMcp(deps: ChatAppsMcpDeps): ChatAppsMcp {
   const log = deps.log ?? ((line: string) => console.info(`chat apps: ${line}`));
   const catalog = deps.catalog ?? new McpAppCatalog(deps.dataDir ? `${deps.dataDir}/mcp-app-catalog.json` : null);
   const connections = deps.connections ?? new AppConnections({
+    placeOf: (name) => {
+      const server = storedServer(name, deps.storedServers()[name]), botId = server && !isRemoteMcpServer(server) ? server.bot : undefined;
+      if (!botId || !deps.dataDir) return {};
+      const cwd = join(deps.dataDir, "workspaces", botId);
+      return { botId, ...(existsSync(cwd) ? { cwd } : {}) };
+    },
     onTools: (name, server, tools, extensions) => {
       if (storedServer(name, deps.storedServers()[name])?.apps === false) return;
       catalog.recordList(name, server, tools, extensions);

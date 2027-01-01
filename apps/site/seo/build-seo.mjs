@@ -7,9 +7,13 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { plan, seoDir, HUBS, TYPES } from './records.mjs';
 import { templates, connector, day } from './templates.mjs';
+import { assign, composed, readPicks } from './art/picks.mjs';
+import { ownScene } from './art/own-scenes.mjs';
 import { scene, sceneHtml, signature, altText, sceneId, PROPS } from './art/scene.mjs';
 const webpDims = (file) => { const b = fs.readFileSync(file), k = b.toString('ascii', 12, 16); if (k === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)]; if (k === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]; const n = b.readUInt32LE(21); return [1 + (n & 0x3fff), 1 + ((n >> 14) & 0x3fff)]; };
 import { checkPages } from './quality.mjs';
+import { allPlans, plansCsv } from './plans/data.mjs';
+import { withDataset, loadDataset, datasetCsv, datasetLd } from './datasets.mjs';
 
 // the footer's links to the hubs, read before any page is written. live hubs only, so it never points at nothing
 export function seoFooter() {
@@ -19,13 +23,16 @@ export function seoFooter() {
 
 const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 
+// the staging of every composed page, in hub order. the build only reads the remembered ones; seo/art/scenes.mjs saves new ones
+export const scenePicks = (records) => assign(records.filter((r) => composed(r) && !ownScene(r.path)).sort((a, b) => a.type.localeCompare(b.type)), readPicks());
+
 // every scene, kept unique: a page whose picture would repeat another's gets a salted one
 export function buildScenes(records, kitDir) {
-  const seen = new Map(), out = [];
+  const seen = new Map(), out = [], picks = scenePicks(records);
   const hubRecords = Object.values(HUBS).map((h) => ({ path: h.at, kind: 'guide', h1: h.h1, og_line: h.lede.split('. ')[0].replace(/\.$/, '') + '.', art: h.art }));
   for (const r of [...hubRecords, ...records]) {
     let s, salt = '';
-    for (let n = 0; n < 50; n++) { s = scene(r, kitDir, salt); if (!seen.has(signature(s))) break; salt = `#${n + 1}`; }
+    for (let n = 0; n < 50; n++) { s = scene(r, kitDir, salt, picks[r.path]); if (!seen.has(signature(s))) break; salt = `#${n + 1}`; }
     seen.set(signature(s), r.path);
     s.alt = altText(s);
     out.push(s);
@@ -33,6 +40,7 @@ export function buildScenes(records, kitDir) {
   return out;
 }
 
+// a scene's hash leaves out where this checkout lives, so the same picture has the same hash on every machine.
 // the scene for every page and hub, laid out for render.py in seo/art/scenes.json; sets each page's alt text
 export function writeScenes(site, records) {
   const kitDir = path.join(site, 'art');
@@ -42,23 +50,25 @@ export function writeScenes(site, records) {
   for (const h of Object.values(HUBS)) h.alt = byScene.get(h.at).alt;
   const fileUrl = (f) => 'file://' + f;
   const art = { base: fileUrl(kitDir) + '/', font: fileUrl(path.join(site, 'fonts', 'general-sans.woff2')), mark: fileUrl(path.join(kitDir, 'mark-320.webp')) };
-  const out = scenes.map((s) => { const hero = sceneHtml(s, 'hero', art); return { id: s.id, path: s.path, alt: s.alt, hash: hash(hero), hero }; });
+  const out = scenes.map((s) => { const hero = sceneHtml(s, 'hero', art); return { id: s.id, path: s.path, alt: s.alt, hash: hash(hero.replaceAll(fileUrl(site), '')), hero }; });
   fs.writeFileSync(path.join(seoDir, 'art', 'scenes.json'), JSON.stringify(out));
   return scenes;
 }
 
 // the og6 cards (art-src/og6) that take over a seo page or hub, by address
-// every seo page's and hub's share card (art-src/og6), by address; a page without a drawn one stops the build
+// every seo page's and hub's share card (art-src/og6), by address; a page without a drawn one stops the build.
+// DUSK_SEO_DRAFT=1 lends an undrawn page the brand card, so its words can be checked first; deploys refuse it
 function og6Cards(site) {
   const list = JSON.parse(fs.readFileSync(path.join(seoDir, 'art', 'og6.json'), 'utf8'));
   const cards = new Map(list.filter((c) => c.seo).map((c) => [c.seo, { image: `/art/og6/${c.id}.jpg`, alt: c.alt, file: path.join(site, 'art', 'og6', `${c.id}.jpg`) }]));
-  return (at) => { const c = cards.get(at); if (!c) throw new Error(`${at}: no share card (art-src/og6/cards.mjs)`); if (!fs.existsSync(c.file)) throw new Error(`${at}: share card not drawn (python3 art-src/og6/render.py)`); return c; };
+  return (at) => { const c = cards.get(at); if (process.env.DUSK_SEO_DRAFT === '1' && !(c && fs.existsSync(c.file))) return [...cards.values()].find((x) => fs.existsSync(x.file)); if (!c) throw new Error(`${at}: no share card (art-src/og6/cards.mjs)`); if (!fs.existsSync(c.file)) throw new Error(`${at}: share card not drawn (python3 art-src/og6/render.py)`); return c; };
 }
 
 export function buildSeo(ctx) {
   const { site, layout, write, SITE_URL, release: downloads } = ctx;
   const p = plan();
   const { config, records, hubs, preview } = p;
+  for (const r of records) if (r.dataset) Object.assign(r, withDataset(r));
   // integration pages carry the catalog they were built from as a source
   for (const r of records) if (r.kind === 'action') {
     const app = records.find((o) => o.kind === 'integration' && o.app?.toolkit === r.action.toolkit);
@@ -78,7 +88,7 @@ export function buildSeo(ctx) {
   // each kit object's size, for the spot pictures
   const kitSizes = Object.fromEntries(Object.keys(PROPS).map((k) => { const f = path.join(site, 'art', k.startsWith('p-') ? `kit/${k}.webp` : `${k}.webp`); return [k, fs.existsSync(f) ? webpDims(f) : [420, 420]]; }));
   const plannedPaths = new Set(JSON.parse(fs.readFileSync(path.join(seoDir, 'planned.json'), 'utf8')).paths);
-  const t = templates({ ...ctx, records, byPath, config, cta, preview, hubs, kitSizes, plannedPaths });
+  const t = templates({ ...ctx, records, byPath, config, cta, preview, hubs, kitSizes, plannedPaths, imageSize: (at) => webpDims(path.join(site, at)) });
   const crumb = (list) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(([name, at], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE_URL}${at}` })) });
   // the same organisation as the home page's (build-pages.mjs orgLd), by @id
   const org = { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'dusk bot', url: `${SITE_URL}/`, logo: `${SITE_URL}/art/icon-512.png`, ...(ctx.sameAs ? { sameAs: ctx.sameAs } : {}) };
@@ -93,9 +103,9 @@ export function buildSeo(ctx) {
     const updated = r.updated || r.verified;
     const jsonld = [crumb([['dusk bot', '/'], [hub.nav[0].toUpperCase() + hub.nav.slice(1), hub.at], ...(r.parent ? [[r.parent.nav, r.parent.path]] : []), [r.nav || r.h1, r.path]]),
       { '@context': 'https://schema.org', '@type': 'Article', headline: r.h1, description: r.description, image: `${SITE_URL}/art/seo/${sceneId(r.path)}.webp`,
-        datePublished: r.state.live_at || r.created || updated, dateModified: updated, author: org, publisher: org, mainEntityOfPage: `${SITE_URL}${r.path}` }, ...faqLd(r)];
+        datePublished: r.state.live_at || r.created || updated, dateModified: updated < (r.state.live_at || '') ? r.state.live_at : updated, author: org, publisher: org, mainEntityOfPage: `${SITE_URL}${r.path}` }, ...faqLd(r), ...(r.dataset ? [datasetLd(loadDataset(r.dataset.id), { siteUrl: SITE_URL, org })] : [])];
     const html = layout({ title: r.title, description: r.description, body, page: r.path.slice(1), at: r.path, section: r.hub, kind: `p-doc p-seo p-seo-${r.kind}`,
-      og: 'seo', ogImage: og6(r.path).image, ogType: 'article', ogAlt: og6(r.path).alt, scripts: r.kind === 'tool' ? [`tools/${r.tool}.js`] : [], styles: ['seo.css'], jsonld, noindex: !r.indexable });
+      og: 'seo', ogImage: og6(r.path).image, ogType: 'article', ogAlt: og6(r.path).alt, scripts: r.kind === 'tool' ? [`tools/${r.tool}.js`] : r.kind === 'plan' || r.sections?.some((s) => s.show) ? ['plans.js'] : [], styles: r.kind === 'plan' || r.sections?.some((s) => s.show) ? ['seo.css', 'plans.css'] : ['seo.css'], jsonld, noindex: !r.indexable });
     rendered.push({ r, html, related });
   }
   // a hub with only a page or two is a thin list, so it stays out of search until it has three (or the hub's own min)
@@ -103,7 +113,7 @@ export function buildSeo(ctx) {
   const hubPages = hubs.map((h) => {
     const { body, pages } = t.hubPage(h);
     const html = layout({ title: h.title, description: h.description, body, page: h.id, at: h.at, section: h.id, kind: 'p-seo-hub', og: 'seo', ogImage: og6(h.at).image, ogAlt: og6(h.at).alt,
-      styles: ['seo.css'], jsonld: [crumb([['dusk bot', '/'], [h.nav[0].toUpperCase() + h.nav.slice(1), h.at]])], noindex: !hubIndexable(pages, h) });
+      ...(h.id === 'plans' ? { scripts: ['plans.js'], styles: ['seo.css', 'plans.css'] } : { styles: ['seo.css'] }), jsonld: [crumb([['dusk bot', '/'], [h.nav[0].toUpperCase() + h.nav.slice(1), h.at]]), ...(h.id === 'plans' ? [t.planDataset(SITE_URL)] : [])], noindex: !hubIndexable(pages, h) });
     return { h, html, pages };
   });
 
@@ -115,6 +125,8 @@ export function buildSeo(ctx) {
     const only = (process.env.SEO_CHECK_ONLY || '').split(',').filter(Boolean);
     const mine = (line) => !only.length || only.some((at) => line.startsWith(`${at}:`) || line.includes(` ${at} `) || line.startsWith(`${at} `));
     const shown = problems.filter(mine), notes = warnings.filter(mine);
+    // SEO_CHECK_HTML=<folder>: also write the checked pages there, to look at a draft before it has a release state
+    if (process.env.SEO_CHECK_HTML) for (const { r, html } of rendered) if (only.includes(r.path)) { const at = path.join(process.env.SEO_CHECK_HTML, r.path); fs.mkdirSync(at, { recursive: true }); fs.writeFileSync(path.join(at, 'index.html'), html); }
     for (const w of notes) console.log(`warning: ${w}`);
     for (const p of shown) console.log(`problem: ${p}`);
     console.log(shown.length ? `${shown.length} problems` : 'all checks pass');
@@ -131,8 +143,15 @@ export function buildSeo(ctx) {
   const gonePaths = [...JSON.parse(fs.readFileSync(path.join(seoDir, 'planned.json'), 'utf8')).paths, ...Object.keys(fs.existsSync(rejectedFile) ? JSON.parse(fs.readFileSync(rejectedFile, 'utf8')).paths : {})];
   for (const at of gonePaths) if (!byPath.has(at)) unwrite(at);
   for (const h of Object.values(HUBS)) if (!hubs.some((x) => x.at === h.at)) unwrite(h.at);
-  for (const { r, html } of rendered) if (r.built) write(r.path, html, { index: r.indexable, group: r.state.cohort, lastmodKey: hash(JSON.stringify({ ...r, state: undefined, alt: undefined })) });
-  for (const { h, html, pages } of hubPages) write(h.at, html, { index: hubIndexable(pages, h), group: 'hubs' });
+  for (const { r, html } of rendered) if (r.built) write(r.path, html, { index: r.indexable, group: r.state.cohort, // a plan page's sources carry the day they were last read, which moves daily and is not a change to the page
+    lastmodKey: hash(JSON.stringify({ ...r, state: undefined, alt: undefined, ...(r.kind === 'plan' ? { sources: r.srcIds } : {}) })) });
+  for (const { h, html, pages } of hubPages) write(h.at, html, { index: hubIndexable(pages, h), group: 'hubs', ...(h.id === 'plans' ? { lastmodKey: hash(JSON.stringify([pages.map((o) => o.path), allPlans().map((x) => [x.ref, x.month?.value, x.year?.value, x.year_month?.value, x.usage?.value])])) } : {}) });
+  // the plan index as a file, beside the page that shows it
+  const csv = path.join(site, 'ai-plans.csv');
+  if (hubs.some((h) => h.id === 'plans')) fs.writeFileSync(csv, plansCsv()); else fs.rmSync(csv, { force: true });
+
+  // each dataset as a csv, at the address its page links to
+  for (const r of records) if (r.dataset) { const d = loadDataset(r.dataset.id), file = path.join(site, d.file); if (r.built) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, datasetCsv(d, SITE_URL)); } else fs.rmSync(file, { force: true }); }
 
   // pruned pages: merged ones send people on, removed ones answer 410
   const redirects = {}, gone = [];

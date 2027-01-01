@@ -25,11 +25,11 @@ const LITERAL_ROUTES = [...new Set([...SOURCE.matchAll(/route === "(\/[^"]*)"/g)
 const PATTERN_ROUTES: Array<[method: string, route: string]> = [
   ["GET", "/v2/people/acct_someone1"], ["GET", "/users/acct_someone1"], ["GET", `/clouds/${CLOUD}/usage`], ["GET", "/journeys/acct_someone1"],
   ["PATCH", "/notes/note_abcdef12"], ["DELETE", "/notes/note_abcdef12"], ["PUT", "/ops/relays/cloudflare/limits"],
-  ["POST", "/users/acct_someone1/plan"], ["POST", "/users/acct_someone1/plan/preview"], ["POST", "/users/acct_someone1/admin-role"],
+  ["POST", "/users/acct_someone1/plan"], ["POST", "/users/acct_someone1/plan/preview"], ["POST", "/users/acct_someone1/admin-role"], ["POST", "/users/acct_someone1/trial-allow"],
   ["POST", `/clouds/${CLOUD}/pause`], ["POST", `/clouds/${CLOUD}/resume`], ["POST", `/clouds/${CLOUD}/delete`], ["POST", `/clouds/${CLOUD}/end-trial`], ["POST", `/clouds/${CLOUD}/update-now`], ["POST", `/clouds/${CLOUD}/retry-setup`],
   ["POST", `/clouds/${CLOUD}/reopen`],
 ];
-const PATTERN_COUNT = 11;
+const PATTERN_COUNT = 12;
 const ALLOWED_GETS = ["/me", "/overview", "/web", "/web/country", "/funnel", "/realtime", "/retention", "/waitlist", "/revenue", "/subscribers"];
 /** what cloud spend, cost per customer, margins and machines answer on; none of it is the growth role's */
 const CLOUD_ROUTES = ["/revenue/infra", "/clouds", "/clouds?status=all", `/clouds/${CLOUD}/usage`, "/ops", "/ops/accounts", "/ops/relays", "/ops/sharing"];

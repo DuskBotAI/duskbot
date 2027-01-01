@@ -1,0 +1,208 @@
+{
+  "path": "/guides/hermes-agent-discord",
+  "type": "guide",
+  "title": "Hermes Agent Discord setup and fixes for a silent bot",
+  "nav": "hermes on discord",
+  "h1": "how do i set up hermes agent on discord?",
+  "description": "Connect Hermes Agent to Discord, pick the right intents and fix a bot that answers direct messages but ignores your channel.",
+  "keyword": "hermes agent discord",
+  "keywords": [
+    "hermes discord bot",
+    "hermes discord setup"
+  ],
+  "tags": [
+    "hermes",
+    "discord",
+    "permissions",
+    "how to"
+  ],
+  "related": [
+    "/guides/best-model-for-hermes-agent",
+    "/guides/hermes-agent-vps",
+    "/guides/openclaw-discord",
+    "/vs/hermes-agent-vs-claude-code",
+    "/guides/hermes-agent-review"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Hermes Agent",
+    "props": [
+      "p-bubbles",
+      "s-key"
+    ],
+    "bubble": "was that for me?"
+  },
+  "og_line": "a mention can bring earlier messages along.",
+  "answer": "to connect hermes agent, create an app in the discord developer portal.[^1] enable **Message Content Intent** and, for usernames or roles, **Server Members Intent**.[^1][^2] run `hermes gateway setup` and choose **Discord**.[^commands.hermes-discord.setup] paste your bot token, allow your account and invite the bot.[^1] start the gateway, then tag the bot in a server channel.[^4][^commands.hermes-discord.mention_default]",
+  "table": {
+    "h": "which settings can keep hermes from replying?",
+    "intro": "if the bot stays offline, start with the discord switches. if it comes online but ignores you, start with the hermes settings.[^1]",
+    "cols": [
+      "setting",
+      "where to set it",
+      "what it controls",
+      "if off or empty"
+    ],
+    "rows": [
+      {
+        "label": "Message Content Intent",
+        "cells": [
+          "**Bot** > **Privileged Gateway Intents**",
+          "message text. discord doesn't state the switch default",
+          "discord rejects the connection because hermes always requests it"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "Server Members Intent",
+        "cells": [
+          "**Bot** > **Privileged Gateway Intents**",
+          "member lookup. member events are off by default",
+          "numeric user ids alone work. username or role rules can block the connection"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "`DISCORD_ALLOWED_USERS`",
+        "cells": [
+          "`~/.hermes/.env`",
+          "who can use the agent",
+          "no one gets access through this list. other access rules still apply"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "`DISCORD_REQUIRE_MENTION`",
+        "cells": [
+          "`~/.hermes/.env`",
+          "whether new channel posts need a tag. defaults to `true`",
+          "ordinary posts from allowed users can start work across channels"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where do i create the discord bot?",
+      "md": "**create an application in the discord developer portal. discord adds the bot automatically.**[^1]\n\nif you need to [install hermes](https://hermesagent.com/docs/getting-started/installation), review the script first. the command-line installers run a remote script directly in your shell.[^commands.hermes-install.unix_script][^commands.hermes-install.windows_script]\n\nrun `hermes chat` in your terminal and ask a question.[^7][^commands.hermes-commands.chat] if you get no answer, exit the chat and run `hermes model` to set up your [model provider](/guides/best-model-for-hermes-agent) in the terminal.[^8]\n\n1. sign in at `https://discord.com/developers/applications` and choose **New Application**.[^1]\n2. give it a name, accept the developer terms and click **Create**. find the **Application ID** on **General Information**.[^1]\n3. choose **Bot** in the sidebar. under **Authorization Flow**, set **Public Bot** to **ON** as hermes recommends. leave **Require OAuth2 Code Grant** off.[^1]"
+    },
+    {
+      "h": "do i need both discord intents?",
+      "md": "**with numeric user ids alone, you only need Message Content Intent.**[^1][^2]\n\nthe hermes setup table lists both switches as required.[^commands.hermes-discord.server_members_intent] under **Bot** > **Privileged Gateway Intents**, follow the rules hermes uses when it connects.[^1]\n\n**Message Content Intent** must be on. discord makes exceptions for direct messages and mentions, but hermes always requests this intent at login. discord rejects the connection if it's off.[^3][^commands.hermes-discord.message_content_intent]\n\n**Server Members Intent** must be on if you use usernames or allowed roles. skip **Presence Intent**. click **Save Changes**.[^1]\n\nanyone with the token can control your bot. under **Token**, choose **Reset Token** and enter your two-factor code if asked. discord shows the token once. copy it straight into a password manager.[^1]"
+    },
+    {
+      "h": "how do i invite the bot from hermes?",
+      "md": "**use the invite link that hermes prints after it verifies your bot token.**[^1]\n\nrun this in a terminal on the computer that runs hermes.[^commands.hermes-discord.setup]\n\n```sh\nhermes gateway setup\n```\n\nchoose **Discord** with the arrow keys. paste the bot token at the prompt. hermes rejects stale tokens and links to the switch if message content is off. put your account on the allowed list when offered.[^1][^4]\n\nthe wizard's link asks for **Connect** and **Speak** in voice channels too.[^commands.hermes-discord.invite_permissions] use this manual link for text and threads without voice. if **Public Bot** is off, use it instead of the **Installation** tab.[^commands.hermes-discord.public_bot] replace `YOUR_APP_ID` with the **Application ID** from the portal.[^1][^2]\n\n```text\nhttps://discord.com/oauth2/authorize?client_id=YOUR_APP_ID&scope=bot+applications.commands&permissions=309237763136\n```\n\nopen your chosen link. pick your server in **Add to Server**, then choose **Continue** and **Authorize**. complete the CAPTCHA if prompted.[^1] if the server is missing, ask someone with **Manage Server** to open the invite. the bot should appear offline in the member list until the gateway starts.[^1]"
+    },
+    {
+      "h": "who can use hermes if the allowed list is empty?",
+      "md": "**nobody, unless another rule grants access. that's the default since hermes 0.18.**[^commands.hermes-discord.empty_access]\n\nif someone outside the list gets through, look for approved pairings, `GATEWAY_ALLOWED_USERS` and `DISCORD_ALLOWED_ROLES` in your settings. by default, roles grant access in their own server only.[^1][^5]\n\na nonempty `DISCORD_ALLOWED_CHANNELS` list can grant access in those server channels. both `DISCORD_ALLOW_ALL_USERS` and `GATEWAY_ALLOW_ALL_USERS` default to `false`.[^1]\n\nstart with your own account. anyone you allow can use the agent's tools, including the terminal.[^commands.hermes-discord.allowed_users][^4] the default `smart` mode lets low-risk commands run without asking.[^commands.hermes-permissions.default_mode][^5]\n\nby default, each person in a shared channel gets a separate session (`group_sessions_per_user: true`).[^commands.hermes-discord.group_sessions_per_user] every allowed user can run every slash command.[^commands.hermes-discord.slash_access]\n\nin `~/.hermes/config.yaml` under `gateway.platforms.discord.extra`, list admin ids in `group_allow_admin_from` for server channels and `allow_admin_from` for direct messages.[^1][^5] an empty list (`[]`) means no admins. non-admins get `/help`, `/whoami` and any commands you allow in `group_user_allowed_commands` or `user_allowed_commands` respectively.[^1]\n\nif setup added you as the owner, skip this edit. otherwise, in discord choose **Settings** > **Advanced** > **Developer Mode** and turn it on. right-click your name and choose **Copy User ID**.[^1]\n\nin `~/.hermes/.env` replace `your-user-id` below with that number. separate additional ids with commas. hermes never matches server nicknames or display names.[^1][^2]\n\n```text\nDISCORD_ALLOWED_USERS=your-user-id\n```\n\nif the gateway is already running, use `hermes gateway restart` after editing the file.[^1]"
+    },
+    {
+      "h": "how do i get my first reply in a channel?",
+      "md": "**start the gateway, then try the same question privately and in a regular text channel.**[^1][^4]\n\naccept the wizard's offer to start or restart it. if it asks about running at login, **Yes** is the default.[^4][^9] the gateway also runs scheduled jobs and connects your other configured chats.[^4]\n\nif you skipped startup and have no service, run this and leave the terminal open.[^4][^commands.hermes-commands.gateway]\n\n```sh\nhermes gateway\n```\n\n**direct message.** once the bot comes online, open its profile and choose **Message**. ask which month follows june. expect a reply without a tag.[^2]\n\n**channel.** send the same question as a new post. expect silence. now type `@` and select the bot user. a role can have the same name.[^2][^commands.hermes-discord.mention_default]\n\n**thread.** send the tagged question. look for the reply in a new thread. by default, you can ask a follow-up there without tagging hermes again.[^commands.hermes-discord.auto_thread][^commands.hermes-discord.thread_followups]"
+    },
+    {
+      "h": "why is my hermes discord bot offline or silent?",
+      "md": "**the gateway log tells you if discord refused the connection or hermes refused the sender.**[^1]\n\nin another terminal, read the last 100 lines.[^commands.hermes-commands.gateway_log]\n\n```sh\nhermes logs gateway -n 100\n```\n\n**offline.** if `hermes gateway status` shows a stopped service, run `hermes gateway start` to bring it online.[^4] if you reset the token, update `DISCORD_BOT_TOKEN` in `~/.hermes/.env` and run `hermes gateway restart` to load it.[^1]\n\n**`PrivilegedIntentsRequired` or `4014`** means discord refused an intent. enable the switch named in the log, click **Save Changes** and restart the gateway.[^1][^3]\n\n**online, silent everywhere.** look for `No Discord access policy configured` in the log. add your user id and restart the gateway.[^1]\n\n**only one channel fails.** in the channel's **Permissions**, give the bot's role **View Channel**, **Read Message History** and **Send Messages**. a channel in `DISCORD_IGNORED_CHANNELS` stays silent even when tagged.[^1]\n\n**error `50001` when creating a thread.** check **Create Public Threads** and **Send Messages in Threads** in the parent channel. a category or channel can override the server role.[^1]"
+    },
+    {
+      "h": "should i require a mention in a busy server?",
+      "md": "**yes. keep mentions on and limit who can use the bot first.**[^1]\n\nordinary messages from allowed people can trigger hermes across the server if you set `DISCORD_REQUIRE_MENTION=false` globally.[^commands.hermes-discord.mentions]\n\nfor a dedicated help channel, right-click it with **Developer Mode** on and choose **Copy Channel ID**. put that id in `DISCORD_FREE_RESPONSE_CHANNELS` in your `.env` file and restart the gateway.[^1][^commands.hermes-discord.free_response_channels]\n\nthe list starts empty, with no exceptions. listed channels get inline replies by default, and their threads inherit the exception.[^1]\n\na mention can also bring in earlier messages from other people. by default, hermes scans back up to 50 messages, stopping at its last reply.[^commands.hermes-discord.history_backfill][^1]\n\nto require tags even in active threads and stop automatic history lookup, leave `DISCORD_FREE_RESPONSE_CHANNELS` empty. merge this block into `~/.hermes/config.yaml` and restart the gateway. matching settings in `~/.hermes/.env` take priority.[^1]\n\n```yaml\ndiscord:\n  require_mention: true\n  thread_require_mention: true\n  history_backfill: false\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "where is the official hermes agent discord server?",
+      "a": "nous research lists `https://discord.gg/NousResearch` as its community invite. keep your bot token out of support messages.[^10][^1]"
+    },
+    {
+      "q": "when does discord require a review for privileged intents?",
+      "a": "discord reviews continued access at 10,000 unique users who can access your app across servers. the owner gets a notice and has 90 days to apply.[^commands.discord-intents.review_threshold][^6] separately, discord requires app verification at 100 servers. verified apps need approval for privileged intents.[^commands.discord-intents.verification_threshold][^3]"
+    },
+    {
+      "q": "can someone else approve a command i asked for?",
+      "a": "yes. by default, any admitted member of a shared chat can answer a pending approval.[^commands.hermes-permissions.shared_approvals] set `approvers: []` under `approvals` in `~/.hermes/config.yaml` to limit that to the requester and the admins for that chat.[^5]"
+    },
+    {
+      "q": "does hermes send usage metrics to nous by default?",
+      "a": "no. the terminal defaults to **No thanks**. if you previously chose **Share with Nous**, run `hermes setup telemetry` to turn sharing off.[^11]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "hermes discord setup, permissions and troubleshooting",
+      "url": "https://hermesagent.com/docs/user-guide/messaging/discord",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes on numeric discord ids and selecting the bot in a mention",
+      "url": "https://hermesagent.com/docs/user-guide/features/voice-mode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "discord gateway intents, verification and close code 4014",
+      "url": "https://docs.discord.com/developers/events/gateway",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes messaging setup, gateway commands and discord tools",
+      "url": "https://hermesagent.com/docs/user-guide/messaging",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes user access, pairing and command approvals",
+      "url": "https://hermesagent.com/docs/user-guide/security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "discord on who counts toward privileged intent review",
+      "url": "https://support-dev.discord.com/hc/en-us/articles/4404772028055-Message-Content-Privileged-Intent-FAQ",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes quickstart and how to verify a model before connecting chat",
+      "url": "https://hermesagent.com/docs/getting-started/quickstart",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes terminal commands and gateway logs",
+      "url": "https://hermesagent.com/docs/reference/cli-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes on the choice to run at login",
+      "url": "https://hermesagent.com/docs/developer-guide/gateway-internals",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "official hermes sites and the nous research discord invite",
+      "url": "https://hermesagent.com/docs/getting-started/official-domains",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes usage metrics and consent",
+      "url": "https://hermesagent.com/docs/developer-guide/relay-shared-metrics",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

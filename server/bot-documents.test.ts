@@ -1,7 +1,7 @@
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DOCUMENT_MAX_BYTES, DOCUMENT_VERSIONS_KEPT, documentCard, documentFileName, markdownLines, parseSheet, sheetExportCsv } from "../shared/documents.ts";
 import { BotDocuments } from "./bot-documents.ts";
@@ -33,6 +33,20 @@ describe("a bot's documents", () => {
     expect(documents.list("bot2")).toEqual([]);
     expect(documents.get("bot1", plan.id)?.content).toBe("# Plan\n\nShip it.");
     expect(documents.get("bot2", plan.id)).toBeNull();
+  });
+
+  it("logs a damaged document once, without its text, and says nothing about a missing one", () => {
+    const { documents, root } = store();
+    const doc = created(documents.create("bot1", { title: "Plan", kind: "markdown", content: "x" }, "bot"));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      expect(documents.get("bot1", "d_000000000000")).toBeNull();
+      expect(warn).not.toHaveBeenCalled();
+      writeFileSync(join(root, "bot1", `${doc.id}.json`), "private words");
+      expect(documents.get("bot1", doc.id)).toBeNull();
+      expect(documents.list("bot1")).toEqual([]);
+      expect(warn.mock.calls).toEqual([[`bot document ${doc.id} of bot1 could not be read: SyntaxError`]]);
+    } finally { warn.mockRestore(); }
   });
 
   it("refuses a bad title, kind, size or path", () => {

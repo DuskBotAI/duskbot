@@ -1,0 +1,167 @@
+{
+  "path": "/guides/cursor-rules",
+  "type": "guide",
+  "title": "How to write Cursor rules and fix ignored ones",
+  "nav": "cursor rules",
+  "h1": "cursor rules for grok build, with a .mdc example",
+  "description": "Paste a complete Cursor rule, choose when it applies and find out why Grok Build might read the same file differently in chat and the terminal.",
+  "keyword": "cursor rules",
+  "keywords": [
+    "cursor rules",
+    "cursor rules files",
+    "cursor rules examples",
+    "cursor rules vs agents.md",
+    "cursor rules vs skills",
+    ".cursorrules"
+  ],
+  "tags": [
+    "cursor",
+    "grok build",
+    "coding agents",
+    "project rules"
+  ],
+  "related": [
+    "/guides/claude-md-vs-agents-md",
+    "/guides/claude-code-rules",
+    "/ai-plans/cursor"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Cursor",
+    "props": [
+      "s-notebook",
+      "s-signpost"
+    ],
+    "bubble": "why did it ignore me?"
+  },
+  "og_line": "find out when your rule reaches the agent.",
+  "answer": "cursor rules are saved instructions for the agent.[^1] save project rules as `.mdc` files in `.cursor/rules/`.[^commands.cursor-rules.project_files] the settings at the top decide when each rule applies.[^1] cursor is now grok build.[^agents.cursor.what_it_is] in the agents window, open **customize > rules** and click **new** beside your project.[^1] the root `.cursorrules` file is legacy.[^commands.cursor-rules.legacy_file]",
+  "table": {
+    "h": "when does each cursor project rule apply?",
+    "cols": [
+      "type in the agents window",
+      "settings at the top of the file",
+      "when agent gets the instructions"
+    ],
+    "rows": [
+      {
+        "label": "always apply",
+        "cells": [
+          "`alwaysApply: true`",
+          "every chat. agent ignores any file patterns and description"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "apply to specific files",
+        "cells": [
+          "`alwaysApply: false` with `globs`",
+          "a file in the conversation matches the pattern"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "apply intelligently",
+        "cells": [
+          "`alwaysApply: false` with a `description` and no `globs`",
+          "agent reads the description and decides the task calls for the rule"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "apply manually",
+        "cells": [
+          "`alwaysApply: false` alone",
+          "you mention the rule in chat, for example by typing `@my-rule` in your message"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "a cursor rules example you can paste",
+      "md": "**start with a mistake you can spot in one edit.**\n\nsay agent keeps giving new react components default exports. you want a named export and a separate style file beside each component.\n\nin **customize > rules**, click **new** beside your project and enter `react-patterns` as the name. grok build opens `.cursor/rules/react-patterns.mdc` for editing.[^2]\n\npaste this example into the new file and save it.\n\n```text\n---\nglobs: src/components/**/*.tsx\nalwaysApply: false\n---\n\n- use a named export for each new component.\n- name the component after its file without the extension.\n- keep its styles in a css module beside the component.\n- for `PriceTag.tsx` export `PriceTag` and put its styles in `PriceTag.module.css`.\n```\n\nthe settings between the two `---` lines are called frontmatter. they control when the rule applies.[^1] a glob is a pattern for matching file paths. the `**` part matches any number of directories.[^1]\n\nhere the rule covers components buried several folders deep. a `.tsx` file outside the components folder falls outside this example."
+    },
+    {
+      "h": "why is cursor ignoring my rule?",
+      "md": "**try the same request with a matching file in agent chat.**\n\na file rule attaches when a matching file is in context, meaning the current conversation includes that file.[^commands.cursor-rules.pattern_match]\n\nfor the example above, include `src/components/cart/Total.tsx` in chat. ask how agent would export the component and where it would put the styles. ask it to leave the files untouched.\n\nlook for a named export called `Total` and a neighbouring `Total.module.css` file. repeat in a separate chat with `src/pages/cart/Total.tsx` instead. the second path misses the pattern even though the filename is identical.\n\nif the first answer looks wrong, open **customize > rules** to see the rule's status.[^1] then look at three things.\n\n- **file extension.** the agents window ignores plain `.md` files in the project rules folder. the terminal reads them.[^commands.cursor-rules.plain_markdown]\n- **missing settings.** with `alwaysApply: false` alone, you've made a manual rule. add a description for **apply intelligently** or a file pattern for **apply to specific files**.[^1]\n- **instructions in another file.** a reference like `@service-template.ts` tells agent where to look. it reads that file when needed.[^commands.cursor-rules.file_reference] put any instruction you need every time directly in the rule."
+    },
+    {
+      "h": "does grok build read cursor rules in the terminal?",
+      "md": "**yes. the terminal reads `.mdc` rules directly inside `.cursor/rules/` and skips subfolders.**[^1]\n\n- **always apply** loads the full rule every session.[^3]\n- **rules with `globs` or a `description`** give the terminal a pointer to the rule file.[^commands.cursor-rules.terminal_loading]\n- **manual rules** don't load in the terminal.[^1]\n\nrun this from the folder where you start grok build.\n\n```sh\ngrok inspect\n```\n\nthe output lists each rules file grok found, its path and an estimate of how much text it takes up in tokens.[^commands.cursor-rules.inspect_rules]\n\nif your file is missing, look at the directory. inside a git repository, grok reads global rules first, then searches from the repository root down to your working directory. it skips files ignored by git.[^3]\n\nthere's another difference if you share [claude code rules](/guides/claude-code-rules). the terminal loads plain markdown files directly inside `.claude/rules/` and `.cursor/rules/` every session. it strips their frontmatter, so their file patterns have no effect.[^3]"
+    },
+    {
+      "h": "which rule wins when instructions clash?",
+      "md": "**in the agents window, team rules come first, then project rules, then user rules.**[^commands.cursor-rules.precedence]\n\nagent combines the applicable instructions. the order decides which direction wins when two disagree.[^1]\n\nsay your personal preference asks for default exports. the project rule above asks for named exports. for a matching component, expect a named export. a team rule requiring default exports would reverse that choice.\n\non [team and enterprise plans](/ai-plans/cursor), administrators can enforce a rule through the grok dashboard. you can turn off optional team rules in **customize > rules**. enforced ones stay on.[^2]\n\nrenaming a rule won't give it priority. the agents window identifies rules by their full paths. files with identical names in different folders can both apply.[^2]"
+    },
+    {
+      "h": "should i use agents.md, cursor rules or skills?",
+      "md": "**choose based on when you want the instructions to show up.**\n\n- **use `AGENTS.md` for everyday project conventions.** grok build reads plain markdown at the project root.[^2] put the build steps there, along with the test command you want agent to use.\n- **use a project rule for a narrower choice.** an `.mdc` file can apply based on a file path pattern, its description, or a mention in chat.[^1] keep the component export example here if it should only affect certain files.\n- **use a skill for a repeatable job.** skills can bundle scripts, templates and reference material.[^commands.cursor-rules.skill_resources] preparing a release from a checklist and a release notes template is a good candidate.\n\nin the agents window, agent uses a skill's description to decide when it's relevant.[^4] to pick one for a single message, type `/` in chat and select the skill by name.[^4] skills load their supporting files as needed.[^4]\n\nin grok build 2.4, `/migrate-to-skills` converts **apply intelligently** rules into skills.[^4] eligible rules have no `globs` and either omit `alwaysApply` or set it to `false`.[^4] the command skips rules with `alwaysApply: true` or file patterns.[^4]\n\nif a whole folder has its own conventions, give it a nested `AGENTS.md` file. the agents window combines those instructions with the parent's. the more specific instructions win on conflicts.[^commands.cursor-rules.nested_agents]\n\nalready have instructions for claude code? grok build also picks up a root `CLAUDE.md` file automatically.[^2] in the agents window, it applies to every conversation, even with `alwaysApply: false`.[^2] put conditional instructions in an `.mdc` file under `.cursor/rules/`.[^2] compare [claude.md and agents.md](/guides/claude-md-vs-agents-md) before maintaining two copies."
+    },
+    {
+      "h": "how do i move off the old .cursorrules file?",
+      "md": "**move the instructions into an `.mdc` rule and choose always apply to keep the old behaviour.**[^2]\n\ngrok plans to deprecate the root `.cursorrules` file.[^commands.cursor-rules.legacy_file] there's no announced cutoff date in the migration instructions.[^2] the terminal's list of rule files doesn't include `.cursorrules`.[^3]\n\nkeep a copy of the original until you've confirmed that every instruction you need made it into the new file.\n\n1. open the command palette with `Cmd+Shift+P` or `Ctrl+Shift+P` and select **open rules**.[^2]\n2. click **new** beside your project and copy the old instructions into the new rule body.[^2]\n3. choose **always apply** and save the file. once you've verified the copy, remove the old `.cursorrules` file from the project root.[^2]\n\nleave the instructions together for the first move. split out folder-specific conventions once you're happy with the result."
+    }
+  ],
+  "faq": [
+    {
+      "q": "do cursor rules affect tab autocomplete?",
+      "a": "no. agent rules have no effect on tab completion or bugbot pull request reviews.[^commands.cursor-rules.chat_only] tab bases its suggestions on recent edits, nearby code and errors from your linter. to change its settings, open **grok build settings > tab**.[^5]"
+    },
+    {
+      "q": "can i create a cursor rule from chat?",
+      "a": "yes. type `/create-rule` in agent chat and describe the behaviour you want. agent writes the settings and saves the rule in your project's `.cursor/rules/` folder.[^commands.cursor-rules.create_rule]"
+    },
+    {
+      "q": "do my cursor rules follow me to another computer?",
+      "a": "user rules saved in **customize > rules** sync with your grok build account. files in your home folder's `~/.cursor/rules` directory stay on that machine.[^2] commit project rules to git to share them with teammates and your other computers.[^2]"
+    },
+    {
+      "q": "how do i apply a cursor rule to multiple file types?",
+      "a": "separate the patterns in `globs` with commas.[^1] for example, use `docs/**/*.md, docs/**/*.mdx` to cover both markdown file types under the docs folder. keep `alwaysApply: false` so the patterns control when the rule applies.[^1]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok build rules in the agents window",
+      "url": "https://docs.grok.com/build/agents-window/rules",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build help on writing and migrating rules",
+      "url": "https://docs.grok.com/build/agents-window/help/customization/rules",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build terminal project rules and discovery",
+      "url": "https://docs.grok.com/build/features/project-rules",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build agent skills",
+      "url": "https://docs.grok.com/build/agents-window/skills",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build tab completion settings",
+      "url": "https://docs.grok.com/build/agents-window/help/ai-features/tab",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

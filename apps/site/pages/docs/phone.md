@@ -6,7 +6,7 @@ order: 3
 art: s-mobile
 ---
 
-your bots keep running where they live. your phone is a window onto them: send messages, watch replies arrive, stop a bot, and tap **allow** on an approval without walking back to your desk.
+your bots keep running where they live. your phone is a window onto them: send messages, watch replies arrive, stop a bot, and tap **allow** on an approval without walking back to your desk. for claude code by itself, see [claude code remote control](/claude-code-from-your-phone).
 
 ## get the app
 
@@ -34,7 +34,7 @@ paired with your computer, the phone only works while that computer is on and ru
 
 ## notifications
 
-the app tells you when a reply, a question or an approval arrives. a notification shows the bot's name and "new message", never the text.
+the app tells you when a reply, a question or an approval arrives. a notification shows the bot's name and what it said, sealed so only your phone can read it. on android before 12, or an older app, it just says "new message".
 
 ## paired devices
 

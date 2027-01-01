@@ -1,8 +1,7 @@
 # Agents tool bridge
 
-Every turn of every bot is sent dusk bot's own tool catalog: 27 to 39 tools,
-43 to 57 KB of JSON, though most turns call two or three of them. With the
-bridge on, a turn is listed a short set of tools it needs in most turns, plus
+dusk bot's own tool catalog is about 60 tools and 80 KB of JSON (2026-12), though
+most turns call two or three of them. With the bridge on, a turn is listed a short set of tools it needs in most turns, plus
 two more:
 
 - `find_tool({ query })` searches the rest of that turn's tools and returns, for
@@ -12,17 +11,55 @@ two more:
   results apply. Nothing about a tool is checked by `use_tool` that a direct
   call is not checked for.
 
-The list is then 14.5 to 15.4 KB, 65 to 74% smaller. What a turn may call does
+The list is then about 30 KB for a local model. A hosted API model gets a wider one,
+about 54 KB: every tool a person can ask for in plain words stays listed, the big ones
+in short, and only the nine in `RARELY_ASKED_TOOL_NAMES`
+(`server/drivers/agents-bridge.ts`) are hidden. What a turn may call does
 not change: the tools behind `use_tool` are exactly the ones the turn would
 have been listed.
 
-It is off by default, except for a bot on a local model: one picked from a local
-server, or one on an OpenAI-compatible engine whose URL is on this machine or
-network. A small window cannot spare the full list, so those bots get the bridge
-without the switch. `DUSK_AGENTS_TOOL_BRIDGE=0` turns that off too, and the rules
-under "Which bots and engines get it" still apply.
+It is on by default for the API models (the chat runtime's engines in the table
+below) and for a bot on a local model: their providers have no tool search, so the
+whole catalog, about 20,000 tokens, would ride every request.
+`{ "features": { "agentsToolBridge": false } }` turns it off for hosted API models,
+and `DUSK_AGENTS_TOOL_BRIDGE=0` for local ones too. The rules under "Which bots and
+engines get it" still apply.
 
-## Why it stays off by default
+It is off by default on Claude Code, which has a tool search of its own: there the
+rarely used tools wait behind that, under their own names
+(`server/drivers/claude-tool-search.ts`). Pi 0.99 and later hides the same nine tools as
+a hosted API model behind its `tool_search` (`server/drivers/pi-mcp-extension.ts`); an
+older Pi is listed every tool.
+On both, `trigger` is listed in short and `trigger_info` with `action=guide` gives
+its whole description. What each engine is sent, and the check that every group of
+tools is still reachable: [Context size](verification/context-size.md).
+
+## Why a hosted model's list is wide
+
+`scripts/context-tool-choice.ts` on 2026-12-28: 16 everyday asks that each need a tool the
+short list hides, 2 runs each (the wide list on claude-haiku-5-5: 1 run), through the
+hosted API path, no browser. Runs cut by a network error are left out. Tokens are the
+provider's own count of input over the whole turn, averaged per ask.
+
+| Model | List | Right tool | Model calls | Input tokens a turn | Input tokens, no tool needed |
+|---|---|---|---|---|---|
+| claude-haiku-5-5 | full | 31 of 32 | 3.1 | 142,100 | 44,800 |
+| claude-haiku-5-5 | short | 30 of 32 | 3.7 | 102,700 | 26,200 |
+| claude-haiku-5-5 | **wide** | 16 of 16 | 3.6 | 129,600 | 35,500 |
+| grok-4.3 | full | 26 of 32 | 2.2 | 68,500 | 30,800 |
+| grok-4.3 | short | 13 of 28 | 2.8 | 51,900 | 18,300 |
+| grok-4.3 | **wide** | 26 of 32 | 2.3 | 55,400 | 24,300 |
+
+With the short list grok-4.3 answered "None yet" to "list the documents you have made for
+me" and "None installed" about its skills, without looking. A weaker model does not search
+for a tool it cannot see, so a tool belongs in `RARELY_ASKED_TOOL_NAMES` only when a
+person's plain words would not call for it, or when a run shows that models look it up
+(`mcp_server` and `x_search`: 2 of 2 on both). Local models keep the short list for the
+sake of their windows and probably miss the same way; that has not been measured.
+On Pi 1.12.0 with grok-4.3 (6 asks, 1 run) both lists reached 6 of 6, with whole-turn
+tokens level.
+
+## What it costs
 
 A live run of `evals/tool-choice` (6 requests that went wrong in real use, each picking a tool the bridge hides, one real Sonnet
 turn each) reached the right tool every time, bridged or not, but did not save money on those turns:
@@ -35,10 +72,10 @@ turn each) reached the right tool every time, bridged or not, but did not save m
 A hidden tool costs one more model call, and `find_tool` brings up to three full schemas into the conversation. A bridged first
 request is 13k tokens smaller, which matters most on a turn that uses no hidden tool, but once new threads and new bots
 read a shared prompt cache, those 13k tokens cost only about $0.003 a call. By our estimate the saving and the extra calls roughly cancel out on a
-busy day, so the small-window case above is the reason to use it, not cost. These are 6 runs on one model, chosen as the bridge's
+busy day, so the size of the request is the reason to use it, not cost: a smaller window fills later, and a person on a key or a plan sees fewer tokens per message. These are 6 runs on one model, chosen as the bridge's
 worst case. Run the eval again before changing this.
 
-## Turning it on
+## Turning it on for Claude Code
 
 In `~/.duskbot/config.json`:
 
@@ -87,7 +124,7 @@ name can be read by dusk bot too:
 | Claude Code | Yes, with the exceptions below | The agents server is pre-allowed as a whole (`--allowedTools mcp__agents`, `server/drivers/claude.ts:1673`), and the settings the CLI reads for the turn are checked. |
 | API models: OpenAI-compatible, Cerebras, Greenference, Grok API, Groq, Meta, MiniMax, Mistral | Yes | The chat runtime never asks for the agents server (`server/drivers/chat-mcp-tools.ts:371`) and reads no configuration of the person's about a tool. |
 | Codex, including the ChatGPT plan | No | Codex reads a layered configuration of its own: `config.toml` under `CODEX_HOME` or `~/.codex`, a Company engine's own home under dusk bot's data, a trusted project's `.codex/config.toml`, `/etc/codex/config.toml` and `/etc/codex/managed_config.toml`; and it has `PreToolUse` and `PermissionRequest` hooks of its own. Any of these can take a rule about a tool by name, and this version does not examine them. |
-| Pi | No | pi is launched with `-e` for dusk bot's extension and nothing that keeps the person's own extensions out (`server/drivers/pi.ts`, `PI_ARGS`), in the person's home. Pi loads the extensions it finds there, and an extension's `tool_call` handler can block a call by the name it sees, as dusk bot's own does (`server/drivers/pi-mcp-extension.ts`). This version does not examine them. |
+| Pi | No, it uses Pi's own tool search | pi is launched with `-e` for dusk bot's extension and nothing that keeps the person's own extensions out (`server/drivers/pi.ts`, `PI_ARGS`), in the person's home. Pi loads the extensions it finds there, and an extension's `tool_call` handler can block a call by the name it sees, as dusk bot's own does (`server/drivers/pi-mcp-extension.ts`). This version does not examine them. |
 | ACP agents: Grok, Kimi, Droid, Cursor, Antigravity, OpenCode, Qwen, Hermes, Cline, Gemini, custom | No | They keep their own permissions. "Always allow this session" hands the agent its own remembered approval ([approval levels](approval-levels.md)); given once for a harmless `use_tool` call it would cover every hidden tool. A reviewer would also lose the read-only marks the hidden reads carry, and Grok has native tools named `use_tool` and `search_tool`. |
 | Muse Code, and any engine not named above | No | Not shown to qualify. |
 

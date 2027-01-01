@@ -1,0 +1,91 @@
+{
+ "path": "/ja/github-copilot-ryokin",
+ "en": "/ai-plans/github-copilot",
+ "title": "GitHub Copilotの料金と無料版の上限、Proの選び方",
+ "nav": "GitHub Copilotの料金",
+ "h1": "GitHub Copilotの料金プランと無料版でできること",
+ "description": "GitHub Copilotの無料版とPro・Pro+・Maxの月額、AIクレジット数を比較。Proの円換算例、追加課金を防ぐ設定、学生・教員の無料特典、法人向けの料金も紹介します。",
+ "keywords": [
+  "GitHub Copilot 料金",
+  "GitHub Copilot Pro",
+  "GitHub Copilot 無料",
+  "GitHub Copilot Pro+ 違い",
+  "GitHub Copilot AIクレジット",
+  "GitHub Copilot 学生",
+  "GitHub Copilot 法人料金"
+ ],
+ "answer": "GitHub Copilotは無料で月{{copilot.free.completions}}件までコードを補完できます。[^copilot-plans]毎月この上限を超えるなら、コード補完が無制限のPro（月額{{copilot.pro.month}}）がおすすめです。[^copilot-pricing]ただし、Proでもチャットやエージェントには毎月の利用枠があり、追加利用には料金がかかります。[^gh-price-ja]",
+ "sections": [
+  {
+   "h": "個人向け4プランの料金と円換算例",
+   "md": "**Pro以上のプランを選ぶ際は、月額とAIクレジットの総数を見比べましょう。**\n\nここで扱うのは、ソフトウェアの記述や変更のレビューを支援するAIコーディングエージェントのGitHub Copilotです。[^copilot-pricing]\n\n個人向けの月額と、毎月使えるAIクレジットの合計は次のとおりです。[^copilot-plans][^copilot-pricing]\n\n| プラン | 月額（米ドル） | AIクレジット |\n| --- | --- | --- |\n| Free | {{copilot.free.month}} | 制限あり |\n| Pro | {{copilot.pro.month}} | {{copilot.pro.credits}} |\n| Pro+ | {{copilot.pro_plus.month}} | {{copilot.pro_plus.credits}} |\n| Max | {{copilot.max.month}} | {{copilot.max.credits}} |\n\nProを日本円に換算すると、{{yen copilot.pro.month 160 10}}です（1ドル＝160円、消費税10%と仮定した税込みの例）。[^copilot-plans]\n\n有料プランの合計には、基本クレジットに上乗せされる「Flex割り当て」が含まれます。Proなら基本の{{copilot.pro.base_credits}}クレジットに500クレジットが加わります。Flexの割り当ては今後変わる場合があります。[^gh-plans-ja][^copilot-pricing]"
+  },
+  {
+   "h": "Free、Pro、Pro+、Maxの選び方",
+   "md": "**エディターでコードの続きを提案してほしいだけなら、まずはFreeで十分です。**\n\n公式料金ページの「個人向け」で、Freeの「使い始める」を選びます。VS Codeを使っている場合は「VS Code で開く」からも始められます。クレジットカードは不要です。[^copilot-pricing]\n\n- **Free**：個人開発やプログラミングの学習で、月{{copilot.free.completions}}件のコード補完に収まる人向けです。モデルは自動選択です。[^copilot-plans]\n- **Pro**：毎日コードを書き、補完の残り回数を気にせず作業したい人向けです。チャットでモデルを選んだり、GitHub上のプルリクエストをレビューさせたりできます。[^copilot-pricing]\n- **Pro+**：Claude Opusなどのプレミアムモデルを使いたい人や、複数のファイルにまたがる修正を頻繁に任せる人向けです。[^copilot-pricing]\n- **Max**：エージェントに長時間の作業を繰り返し任せ、Pro+の利用枠でも毎月足りない人向けです。[^copilot-plans]\n\nProからPro+に上げると、月額は{{diff copilot.pro_plus.month copilot.pro.month}}増えます。[^copilot-plans]使いたいモデルがProにあり、毎月の追加利用料がこの差額を下回るなら、Proを続けるほうが安く済みます。\n\nターミナルでの作業が中心なら、[Claude Codeの料金](/ja/claude-code-ryokin)や[Codexの料金](/ja/codex-ryokin)とも比べてみてください。"
+  },
+  {
+   "h": "AIクレジットを消費する操作",
+   "md": "**同じ1回の質問でも、選んだモデルと処理するデータ量で消費量が変わります。**\n\nGitHub AIクレジットは、AIの利用料を表す単位です。入力、出力、キャッシュに使ったトークン数にモデルごとの単価を掛け、合計額をクレジットに換算します。[^gh-price-ja]Proの{{copilot.pro.credits}}クレジットを金額に換算すると{{copilot.facts.pro_dollars}}ドル分です。[^copilot-pricing][^copilot-plans]\n\n| 操作 | クレジットの消費 |\n| --- | --- |\n| 入力中のコード補完 | なし |\n| 次の編集箇所の提案 | なし |\n| チャットでの質問 | あり |\n| エージェントへの作業依頼 | あり |\n| Copilot CLIでのAI利用 | あり |\n| コードレビュー | あり |\n\nコード補完と次の編集箇所の提案は、すべての有料プランで無制限です。[^gh-price-ja]一方、軽量モデルにエラーの意味を尋ねる場合に比べ、高性能なモデルに多数のファイルを読ませて修正を任せると、クレジットを多く消費します。[^copilot-pricing]\n\nコードレビューでは、AIクレジットに加えてGitHub Actionsの実行時間も消費します。レビューを自動化する際は、こちらの使用量も確認しておきましょう。[^gh-price-ja]"
+  },
+  {
+   "h": "上限に達したときの対処と追加課金の防ぎ方",
+   "md": "**月額料金だけで使いたい場合は、追加利用の予算をゼロにして自動停止を有効にします。**\n\nGitHubの公式ヘルプでは、次の設定を案内しています。[^gh-price-ja]この設定にすると、利用枠を使い切った時点でチャットやエージェントなどクレジットを使う機能が止まります。インラインのコード補完と次の編集箇所の提案は、予算がゼロでも引き続き使えます。[^copilot-plans]\n\n1. 「AI クレジット予算」を作成するか、既存の予算を編集します。\n2. 予算の金額欄に`0`を入力します。\n3. 「予算制限に達したときに使用停止」を有効にします。\n\n利用枠を使い切ったら、次のリセット日まで待ちます。有料プランなら、追加利用の予算を設定して作業を続けることもできます。Freeではクレジットを追加購入できません。[^copilot-pricing]\n\n有料プランのコード補完は、クレジットを使い切った後も利用できます。[^gh-price-ja]残りが少なくなったら、簡単な質問では軽量モデルに切り替えると消費を抑えられます。[^copilot-pricing]\n\nCopilotの設定画面では、使用量と次のリセット日を確認できます。予算の75%、90%、100%に達した時点で通知を受け取る設定もあります。[^copilot-pricing]"
+  },
+  {
+   "h": "学生と教員が無料で使えるプラン",
+   "md": "**学生と教員は、有料プランを申し込む前に無料特典の対象か確認しましょう。**\n\nGitHubの認証を受けた学生は、Copilot Studentを無料で利用できます。AIクレジットの利用枠があり、モデルは自動選択です。サードパーティー製のエージェントは対象外です。[^copilot-plans]\n\n認証済みの教員や、人気のあるオープンソースプロジェクトのメンテナーは、Copilot Proを無料で利用できる場合があります。GitHubは、認証済みの教員全員に適用されるとは明記していません。[^copilot-plans]\n\nほかのサービスも含めて学生向けの特典を探すなら、[AIの学割](/ja/ai-gakuwari)も参考にしてください。"
+  },
+  {
+   "h": "法人向けBusinessとEnterpriseの料金",
+   "md": "**BusinessとEnterpriseは割り当てたシート数に応じて課金され、AIクレジットは組織内で共有します。**\n\n1シートあたりの月額と、毎月の共有枠に加算されるクレジット数は次のとおりです。[^gh-plans-ja]\n\n| プラン | 1シートの月額 | AIクレジット |\n| --- | --- | --- |\n| Business | {{copilot.business.month}} | {{copilot.business.credits}} |\n| Enterprise | {{copilot.enterprise.month}} | {{copilot.enterprise.credits}} |\n\nたとえば、Businessを3人に割り当てると、基本料金は{{times copilot.business.month 3}}、共有枠は合計5,700クレジットです。[^copilot-plans]\n\nメンバーの利用権限やポリシーを一括管理するならBusinessが候補です。GitHub Enterprise Cloudを利用中で、より大きな共有枠や新モデルへの優先アクセスが必要ならEnterpriseが向いています。[^gh-plans-ja]\n\n共有枠を超えた分は別途課金されます。管理者が追加利用を許可していない場合は、次のリセットまでクレジットを使う機能が停止します。[^copilot-pricing][^copilot-plans]\n\n対象となる企業向けには、クレジットを含まない「Copilot アクセス」もあります。GitHub Enterprise Cloudのライセンスを持つユーザーはシート料金がかからず、ライセンスがないユーザーはCopilot Standaloneとして1人あたり月{{copilot.facts.standalone}}ドルです。どちらも利用量は最初から従量課金です。同じ企業内でBusinessやEnterpriseのシートと併用することはできません。[^copilot-plans]"
+  }
+ ],
+ "faq": [
+  {
+   "q": "GitHub Copilotの無料版は月に何回チャットできますか？",
+   "a": "GitHubの料金表には、Freeのチャットとエージェントに利用制限があると記載されていますが、具体的な回数やクレジット数は公表されていません。月{{copilot.free.completions}}件という数字はコード補完の上限です。[^copilot-pricing][^copilot-plans]"
+  },
+  {
+   "q": "GitHub Copilot Freeでもクラウドで作業を任せられますか？",
+   "a": "公式の説明が分かれています。GitHub DocsではFreeを含む全プランで利用できるとしていますが、公式料金ページの機能比較表ではFreeは対象外です。この機能が目的なら、契約前に自分のアカウントで利用可否を確認してください。[^gh-plans-ja][^copilot-pricing]"
+  },
+  {
+   "q": "スマホのアプリから契約しても追加料金は発生しますか？",
+   "a": "発生する場合があります。App StoreやGoogle Playで追加クレジットは購入できませんが、GitHubアカウントに支払い方法を登録している場合、予算設定に応じてそちらに追加利用分が請求されます。[^gh-price-ja]"
+  },
+  {
+   "q": "会社でGitHub Copilotを契約していても個人でFreeを使えますか？",
+   "a": "Copilot Freeの対象は、組織や企業を通じてCopilotの利用権を付与されていない個人開発者です。勤務先からすでに利用権を付与されている場合は対象外です。[^copilot-plans]"
+  }
+ ],
+ "updated": "2026-12-29",
+ "review": {
+  "status": "approved",
+  "by": "one agent edited the language, another checked every claim against its source, a third read the corrected page again",
+  "at": "2026-12-29"
+ },
+ "sources": {
+  "copilot-pricing": {
+   "label": "GitHub Copilotの公式料金表・機能比較・よくある質問（日本語表示）",
+   "url": "https://github.com/features/copilot/plans",
+   "checked": "2026-12-29"
+  },
+  "copilot-plans": {
+   "label": "GitHub Docs：GitHub Copilotのプランと月間利用枠（英語）",
+   "url": "https://docs.github.com/en/copilot/get-started/plans",
+   "checked": "2026-12-29"
+  },
+  "gh-plans-ja": {
+   "label": "GitHub Docs：GitHub Copilotの個人向け・法人向けプラン",
+   "url": "https://docs.github.com/ja/copilot/get-started/plans",
+   "checked": "2026-12-29"
+  },
+  "gh-price-ja": {
+   "label": "GitHub Docs：GitHub Copilotのモデル別料金と追加課金の設定",
+   "url": "https://docs.github.com/ja/copilot/reference/copilot-billing/models-and-pricing",
+   "checked": "2026-12-29"
+  }
+ },
+ "published": "2026-12-29"
+}

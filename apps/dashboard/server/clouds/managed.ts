@@ -77,6 +77,13 @@ export interface ManagedCloud {
   resizing(cloud: StoredCloud): boolean;
   /** its owner has the dashboard open on it: a hint that keeps an awake home up a while, never a wake */
   noteView?(cloud: StoredCloud): void;
+  /** the operator just blocked it (`suspended` is stored): its machine is asked to stop at once, and every step keeps it stopped */
+  blocked?(cloud: StoredCloud, reason: string): void;
+  /** the operator lifted the block: asleep until somebody wakes it, a setup the block cut off included */
+  unblocked?(cloud: StoredCloud): void;
+  /** the provider paused its machine for abuse and refuses to start it: no wake is taken until the operator allows a try */
+  providerLocked?(cloud: StoredCloud): boolean;
+  allowLockedTry?(cloud: StoredCloud): void;
   /** an operator hold: nothing is deleted while it is set */
   setHold(cloud: StoredCloud, hold: boolean): void;
   /** the operator ends a home package's trial early, once its self-test passed (preview's test clouds) */
@@ -91,6 +98,8 @@ export interface ManagedCloud {
    *  scheduled retry's guards (a paying plan, not suspended, no deletion, its setup script not failed every time) */
   retrySetup?(cloud: StoredCloud, reason: string): RetrySetupAnswer;
   /** the operator's egress allowance: the month's pause `gb` later; `lifted`: a home paused for reaching it may wake again */
+  /** one look at the machine's use, scored while it is on a free trial (billing/trial-use.ts); true when that paused it */
+  trialUse?(cloud: StoredCloud, use: import("../billing/trial-use.ts").MachineUse): boolean;
   egressAllow?(cloud: StoredCloud, gb: number, who: string): { extraGb: number; lifted: boolean };
   /** its owner's export from a home paused for its upload: one wake at full speed with a one-off allowance, then paused again */
   exportWake?(cloud: StoredCloud): { state: "waking" | "awake" } | { refused: "not_paused" | "spent" };

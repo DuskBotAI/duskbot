@@ -11,4 +11,9 @@ describe("the call bar's status", () => {
     expect(statusText(blocked, "Nova", true)).toBe("Microphone is off");
     expect(statusText(blocked, "Nova")).toBe("Microphone access is off for dusk bot");
   });
+
+  it("names the speech service that stopped hearing the call", () => {
+    const failed = { phase: "error", error: { kind: "service-failed", service: "whisper.cpp" } } as unknown as Parameters<typeof statusText>[0];
+    expect(statusText(failed, "Nova")).toBe("whisper.cpp couldn't transcribe that. Try again.");
+  });
 });

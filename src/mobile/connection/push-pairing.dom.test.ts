@@ -171,4 +171,23 @@ describe("a saved push registration", () => {
   it("is left alone when the phone has no key to send", async () => {
     expect((await registeredBefore(null, { previewKey: false })).calls).toEqual(["GET /api/mobile/device"]);
   });
+
+  it("is sent again on Android when the phone draws notifications and the workspace stored draws: false", async () => {
+    const { platform, prefs, id } = phone({ deviceId: "dev-1" });
+    platform.kind = "android";
+    platform.pushDraws = true;
+    platform.registerPush = vi.fn(async () => ({ token: "fcm-token-0123456789", platform: "fcm" as const }));
+    prefs.set(`dusk.mobile.push.${id}`, JSON.stringify({ service: "fcm", token: "fcm-token-0123456789", draws: true }));
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit = {}) => {
+      const method = init.method ?? "GET";
+      calls.push(`${method} ${url}`);
+      if (url === "/api/mobile/device") return Response.json({ device: { id: "dev-1", push: "fcm" }, delivering: true, draws: false });
+      if (url === "/api/mobile/push" && method === "PUT") return Response.json({ ok: true, delivering: true });
+      return new Response("{}", { status: 404 });
+    }));
+    await registerPushForConnection(platform);
+    expect(calls).toEqual(["GET /api/mobile/device", "PUT /api/mobile/push"]);
+    expect(JSON.parse(String(vi.mocked(fetch).mock.calls[1][1]!.body))).toMatchObject({ service: "fcm", draws: true });
+  });
 });

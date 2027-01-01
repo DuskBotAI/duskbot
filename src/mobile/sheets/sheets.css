@@ -541,10 +541,10 @@ html[data-mobile-glass] .dusk-mobile [data-settings-card] .mobile-row[aria-press
   color: var(--color-accent);
 }
 
-html[data-mobile-glass] .dusk-mobile [data-phone-pushed-page] {
+.dusk-mobile [data-phone-pushed-page] {
   --simple-menu-bg: var(--m-sheet-page);
 }
-html[data-mobile-glass] .dusk-mobile [data-phone-pushed-page] [data-model-picker-content][data-presented] {
+.dusk-mobile [data-phone-pushed-page] [data-model-picker-content][data-presented] {
   flex: 1 1 0%;
   min-height: 0;
 }

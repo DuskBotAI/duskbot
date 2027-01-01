@@ -6,7 +6,7 @@
 //   node seo/jobs/release.mjs --snapshot=f.json    use a saved search console snapshot instead of asking google
 //   node seo/jobs/release.mjs --today=2026-12-20   pretend it is another day (for trying the gate)
 // with no search console connected (DUSK_GSC_CREDENTIALS, DUSK_GSC_SITE) and no snapshot, the gate holds: nothing after
-// the seed cohort goes out until there is real indexing data. seo/jobs/daily.sh runs this, then the build, then indexnow.
+// the seed cohort goes out until there is real indexing data. the daily loop (seo/loop) runs this, then the build, then indexnow.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -66,7 +66,8 @@ async function takeSnapshot(urls, today) {
   return snap;
 }
 
-export async function run({ apply = false, today = localDay(), snapshotFile, siteUrl = (process.env.SITE_URL || 'https://dusk.bot').replace(/\/+$/, ''), log = console.log } = {}) {
+// limit is the caller's own ceiling on today's pages, under the caps in seo/growth.json (the loop, seo/loop, sets it)
+export async function run({ apply = false, limit = Infinity, today = localDay(), snapshotFile, siteUrl = (process.env.SITE_URL || 'https://dusk.bot').replace(/\/+$/, ''), log = console.log } = {}) {
   const growth = JSON.parse(fs.readFileSync(path.join(seoDir, 'growth.json'), 'utf8'));
   const { release, records } = plan({ preview: false });
   const inCohort = (id, status) => records.filter((r) => r.state.cohort === id && (!status || r.state.status === status));
@@ -106,7 +107,7 @@ export async function run({ apply = false, today = localDay(), snapshotFile, sit
   const indexedTotal = records.filter((r) => r.indexable).length;
   const lastSize = last ? inCohort(last.id).length : waiting.length;
   const n = last ? sliceSize({ waiting: waiting.length, growth, indexedTotal, lastCohortSize: lastSize }) : waiting.length;
-  const today_ = waiting.slice(0, n);
+  const today_ = waiting.slice(0, Math.min(n, limit));
   log(`${apply ? 'releasing' : 'would release'} ${today_.length} of ${waiting.length} waiting in cohort ${next.id}: ${today_.map((r) => r.path).join(', ') || 'none'}`);
   if (apply && today_.length) {
     if (!next.released) next.released = today;

@@ -1,0 +1,304 @@
+{
+  "path": "/vs/perplexity-computer-vs-claude-cowork",
+  "type": "comparison",
+  "title": "Perplexity Computer vs Claude Cowork for research and local files",
+  "nav": "perplexity computer vs claude cowork",
+  "h1": "perplexity computer vs claude cowork",
+  "description": "Both agents can edit files on your laptop. See when Claude sends a copy to the cloud and when Perplexity can keep the work on your machine.",
+  "keyword": "perplexity computer vs claude cowork",
+  "keywords": [
+    "claude cowork vs perplexity computer"
+  ],
+  "tags": [
+    "perplexity computer",
+    "claude cowork",
+    "perplexity",
+    "claude",
+    "comparison"
+  ],
+  "related": [
+    "/agents-when-laptop-closed",
+    "/guides/claude-cowork-windows",
+    "/ai-plans/perplexity",
+    "/guides/claude-cowork-pricing"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Perplexity / Claude",
+    "props": [
+      "s-cloud",
+      "p-folder"
+    ],
+    "bubble": "whose computer?"
+  },
+  "og_line": "both can edit the original file.",
+  "answer": "pick perplexity computer for research when you want to see where different ai models disagree.[^9] pick claude cowork to turn an existing claude chat into a report or spreadsheet.[^2] both agents can edit files on your laptop.[^4][^5] perplexity can keep the whole job on a compatible machine.[^4] in unified claude, cowork sends a copy of each local file it opens to anthropic's cloud.[^5][^8]",
+  "verdict": {
+    "them_title": "perplexity computer",
+    "them": [
+      "you want each model's full report alongside the points they agree on.[^9]",
+      "you want to try an agent before you pay. some free perplexity accounts get a few free computer turns.[^agents.perplexity-computer.free_way_in]",
+      "your files have to stay on a machine that can run one of perplexity's local models.[^4]"
+    ],
+    "dusk_title": "claude cowork",
+    "dusk": [
+      "your claude chat already has the figures. you need a spreadsheet with working formulas.[^2]",
+      "you want a cloud task to update a file in a folder you connect on your mac.[^5]",
+      "you need an agent to click through a windows program with no web version.[^10]"
+    ]
+  },
+  "compare": {
+    "h": "how do perplexity computer and claude cowork differ?",
+    "cols": [
+      "Perplexity Computer",
+      "Claude Cowork"
+    ],
+    "rows": [
+      {
+        "label": "best fit",
+        "cells": [
+          "comparing independent reports from several ai models",
+          "working from a claude chat or inside an installed windows app"
+        ],
+        "src": [
+          9,
+          2,
+          10
+        ]
+      },
+      {
+        "label": "what to look for on the web",
+        "cells": [
+          "search and computer in the us. instant replaces search for some free and pro accounts outside the us",
+          "chat and cowork share a conversation in unified claude. some accounts still show both options"
+        ],
+        "src": [
+          3,
+          1,
+          2
+        ]
+      },
+      {
+        "label": "who runs a new task",
+        "cells": [
+          "perplexity's cloud by default, or a computer you choose on a paid plan",
+          "anthropic's cloud in unified claude, even from the desktop app"
+        ],
+        "src": [
+          6,
+          5,
+          8
+        ]
+      },
+      {
+        "label": "can a cloud task edit a file on my mac?",
+        "cells": [
+          "no. for local files, use **this mac** in personal computer, perplexity's desktop app",
+          "yes, while claude desktop is open and has access to the folder"
+        ],
+        "src": [
+          7,
+          4,
+          6,
+          5
+        ]
+      },
+      {
+        "label": "can the ai model run on my machine?",
+        "cells": [
+          "yes, with local mode on a supported mac or portable computer on a supported pc. requires pro, max or enterprise",
+          "no. anthropic runs the model for new tasks in unified claude"
+        ],
+        "src": [
+          4,
+          13,
+          8
+        ]
+      },
+      {
+        "label": "control of installed apps",
+        "cells": [
+          "supported mac apps only. the windows app can edit files",
+          "mac and windows on pro, max and ultra. owner approval needed for the limited team and enterprise beta"
+        ],
+        "src": [
+          4,
+          10
+        ]
+      },
+      {
+        "label": "with the laptop off",
+        "cells": [
+          "cloud research can continue without the laptop's folders",
+          "cloud work continues. a scheduled task that needs a local folder can't run"
+        ],
+        "src": [
+          3,
+          6,
+          12
+        ]
+      },
+      {
+        "label": "what pro covers",
+        "cells": [
+          "weekly usage on paid consumer pro, then credits. without credits, tasks run at light effort only. model council in computer costs credits",
+          "cowork draws on the same usage limits as chat"
+        ],
+        "src": [
+          11,
+          15,
+          2
+        ]
+      },
+      {
+        "fact": "agents.runs_on",
+        "of": [
+          "perplexity-computer",
+          "claude-cowork"
+        ],
+        "label": "where to start a task"
+      },
+      {
+        "fact": "agents.free_way_in",
+        "of": [
+          "perplexity-computer",
+          "claude-cowork"
+        ],
+        "label": "can i try it on a free account?",
+        "src": [
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where did the computer and cowork buttons go?",
+      "md": "perplexity still shows search and computer separately on the web in the us.[^1][^agents.perplexity-computer.what_it_is] in unified claude, you can give cowork a task in a regular chat.[^agents.claude-cowork.what_it_is]\n\noutside the us, perplexity is combining search and computer for some free and pro accounts on the web. **instant** replaces search in that layout. on pro, you can raise the effort level mid-conversation and keep the files you've already added.[^1]\n\nif claude still shows **chat** and **cowork** side by side, choose cowork for longer tasks. on team and enterprise, your organisation decides when to combine them.[^2]"
+    },
+    {
+      "h": "can a cloud task edit the original file on my mac?",
+      "md": "claude cowork can, as long as you connect the folder and keep claude desktop open.[^5] perplexity computer can't while the task runs in the cloud.[^7]\n\nconnecting a folder doesn't upload the whole folder. claude fetches individual files through the desktop app as the task needs them.[^5] anthropic processes those copies on its servers.[^8]\n\nperplexity's cloud desktop has its own browser, separate from your mac.[^14] for files on your machine, look for **run on** in the perplexity desktop app. paid plans with computer let you choose **this mac** or **this pc** there.[^6]\n\nsay you want a supplier comparison by morning. either agent can research prices in the cloud [with the laptop shut](/agents-when-laptop-closed). neither can write those prices into a workbook that lives only on that sleeping laptop.[^6][^5]"
+    },
+    {
+      "h": "does picking a folder keep other files out of reach?",
+      "md": "no. with **this mac** selected, perplexity computer can change or delete files outside the folder you picked. a deleted file may not go to the trash, so back up first.[^16] by default, the limits come from your mac account and the permissions you gave the app.[^7]\n\nin perplexity's mac app, version 26.50.0 or later, you can restrict changes under **allowed folders**.[^7] the limit is off by default. even with it on, computer can still read other files.[^7] on windows, perplexity limits changes to selected folders and temporary folders by default.[^16]\n\nclaude cowork normally asks before permanently deleting files in a connected folder. one yes covers the whole folder for the rest of the session.\n\nthat safeguard doesn't cover screen control, desktop extensions or local mcp servers. through an app you approve, claude can change or delete files outside the folder.[^8] for a spreadsheet edit, give claude a working folder and leave screen control off."
+    },
+    {
+      "h": "can i keep the whole job on my computer?",
+      "md": "perplexity can keep the whole task on your machine with a local model on pro, max or enterprise. enterprise admins have to allow local models.[^4]\n\n**this mac** tells perplexity computer where to work with your files.[^6] **local** mode runs the model there too. in **hybrid** mode, the cloud still directs the work.[^4]\n\n| local option | what you need |\n| --- | --- |\n| local mode on mac | apple silicon, at least 32 gb of unified memory, macos 15 or later and perplexity app version 26.42.0 or later[^4] |\n| portable computer on windows or ubuntu with nvidia rtx | a geforce rtx or rtx pro card with at least 24 gb of video memory[^13] |\n| portable computer on windows with amd | a ryzen ai max series processor with at least 24 gb of memory the graphics chip can use[^4] |\n| portable computer on nvidia dgx spark | dgx os. the machine already meets the memory requirement[^4][^13] |\n\nperplexity charges no computer credits for work the local model does. portable computer asks before sending a step to the cloud, where it costs credits.[^13]\n\non claude pro, max and ultra, new cowork conversations run in the cloud. tasks you started locally on those plans before 6 october can finish on your machine.[^5][^8] team and enterprise accounts with separate chat and cowork options can still run sessions on a member's computer.[^5]"
+    },
+    {
+      "h": "if i pay for both pro plans, which should i keep?",
+      "md": "keep claude pro if your reports start in claude chats. [cowork comes with the plan](/guides/claude-cowork-pricing) and shares your chat limits.[^5][^2] a long research job can leave less room for the next conversation.[^2]\n\nkeep [perplexity pro](/ai-plans/perplexity) if you want to compare independent answers to a research question. claude cowork can split a job among several agents too.[^agents.claude-cowork.subagents] perplexity computer's model council gives you each model's full report so you can look into disagreements.[^9]\n\non the web, perplexity pro and max let you compare 2 to 8 models in computer's model council.[^15][^9] each extra model costs more credits.[^9]\n\nfor a single report, deep research on pro and max uses your included research allowance first. picking the model yourself or changing the effort on a follow-up costs credits.[^15]"
+    }
+  ],
+  "method": "we read perplexity's help centre and anthropic's cowork docs on 28 december 2026. we looked at where each agent runs and how it reaches a file on your computer. the recommendations cover access and plan limits. we didn't compare writing quality or speed.",
+  "faq": [
+    {
+      "q": "can perplexity computer and claude cowork both use windows apps?",
+      "a": "no. perplexity's windows app can edit files, but it can't operate installed apps.[^4] [claude cowork on windows](/guides/claude-cowork-windows) can click and type in apps you approve on pro, max and ultra. some team and enterprise organisations can also use it in unified claude if an owner enables the beta.[^10]"
+    },
+    {
+      "q": "can i start a job from my phone?",
+      "a": "yes. start a cloud task in the claude phone app. anthropic has retired dispatch.[^agents.claude-cowork.remote_or_phone] perplexity computer works on ios and android.[^agents.perplexity-computer.remote_or_phone] if you need perplexity to use a particular computer, choose the device on the web or desktop first. you can follow up from your phone.[^6]"
+    },
+    {
+      "q": "why did perplexity computer stop halfway through a free task?",
+      "a": "some accounts get a one-time allowance of free computer turns. {{agents.perplexity-computer.known_limit}}.[^agents.perplexity-computer.known_limit] even a reply to a question from perplexity computer uses a turn. when you run out, computer stops. changes to connected apps stay in place.[^agents.perplexity-computer.free_way_in]"
+    },
+    {
+      "q": "what if the computer i picked in perplexity is offline?",
+      "a": "on a mac, perplexity starts the new session in the cloud without the offline device's folders. on windows, perplexity tells you the device is offline. you can turn it on or choose another device.[^6]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "perplexity's rollout of instant and higher effort levels",
+      "url": "https://www.perplexity.ai/help-center/en/articles/2026121508-search-and-computer-are-now-one-in-perplexity",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on chat and cowork in unified claude",
+      "url": "https://claude.com/docs/cowork/overview",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity computer, cloud tasks and free turns",
+      "url": "https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity personal computer and local model requirements",
+      "url": "https://www.perplexity.ai/help-center/en/articles/14659663-what-is-personal-computer",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on where cowork tasks run and how they reach files",
+      "url": "https://claude.com/docs/cowork/surfaces",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity's device picker and remote access",
+      "url": "https://www.perplexity.ai/help-center/en/articles/19800009-use-remote-access",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity's mac folder permissions",
+      "url": "https://www.perplexity.ai/help-center/en/articles/2026121701-control-folder-access-on-your-mac",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on file access, app permissions and cloud processing",
+      "url": "https://claude.com/docs/cowork/safety",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on model council reports and credits",
+      "url": "https://www.perplexity.ai/help-center/en/articles/13641704-what-is-model-council",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on computer use in cowork for windows and mac",
+      "url": "https://support.claude.com/en/articles/14128542-let-claude-use-your-computer-in-cowork",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity pro weekly usage and credit purchases",
+      "url": "https://www.perplexity.ai/help-center/en/articles/13838041-how-credits-work-on-perplexity",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on scheduled tasks that need your computer",
+      "url": "https://claude.com/docs/cowork/scheduled-tasks",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on portable computer and local processing",
+      "url": "https://www.perplexity.ai/help-center/en/articles/20260915-what-is-portable-computer",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on using the cloud desktop from a phone",
+      "url": "https://www.perplexity.ai/help-center/en/articles/2026111201-using-the-cloud-desktop-in-computer",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on deep research and model council in computer",
+      "url": "https://www.perplexity.ai/help-center/en/articles/2026102603-deep-research-and-model-council-in-computer",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "perplexity on local files and folders on mac and windows",
+      "url": "https://www.perplexity.ai/help-center/en/articles/19800004-work-with-local-files-and-folders",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

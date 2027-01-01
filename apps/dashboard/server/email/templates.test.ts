@@ -8,6 +8,16 @@ const hrefs = (html: string) => [...html.matchAll(/href="([^"]*)"/g)].map(match 
 const BILLING = new Set(["05-payment-failed", "05a-payment-reminder", "05b-payment-final", "05d-trial-unpaid"]);
 
 describe("account emails", () => {
+  it("say what kind of mail they are, for a log line that holds no subject", () => {
+    for (const sample of all) expect(sample.email.kind, sample.id).toMatch(/^[a-z][a-z ]{1,23}$/);
+    expect(new Set(all.map(sample => sample.email.kind))).toContain("welcome");
+  });
+  it("mark the notices a person must get, which may take the codes' provider when the other one cannot send", () => {
+    const required = all.filter(sample => sample.email.required).map(sample => sample.id).sort();
+    expect(required).toEqual(["03b-cloud-back", "05-payment-failed", "05a-payment-reminder", "05b-payment-final", "05d-trial-unpaid", "06-cancelled",
+      "07-deletion-warning", "07a-deletion-last-day", "07b-deletion-confirm", "07c-deletion-scheduled", "08-cloud-deleted", "09-account-deleted"]);
+    for (const sample of all) if (sample.email.required) expect(sample.email.transactional, sample.id).toBeUndefined();
+  });
   it.each(all.map(sample => [sample.id, sample.email] as const))("%s renders whole, in html and text", (_id, email) => {
     expect(email.subject.length).toBeGreaterThan(3);
     for (const part of [email.subject, email.html, email.text]) {

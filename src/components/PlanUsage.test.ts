@@ -9,10 +9,33 @@ vi.mock("react", async (original) => ({
 }));
 vi.mock("@/state/store", () => ({ api: vi.fn() }));
 import { setUsageDisplay } from "@/lib/usage-display";
+import { loadLocale, setLocale } from "@/lib/i18n";
 import { PlanUsage } from "./PlanUsage";
 
 describe("Plan usage presentation", () => {
-  afterEach(() => setUsageDisplay("used"));
+  afterEach(() => {
+    setUsageDisplay("used");
+    setLocale("en");
+  });
+
+  it("translates duration windows in Japanese and preserves custom labels", async () => {
+    await loadLocale("ja");
+    const window = { available: true, remainingPercent: 70, usedPercent: 30, resetsAt: null };
+    fixture.report = {
+      fetchedAt: "2026-10-02T09:00:00Z",
+      providers: [{
+        id: "fixture", name: "Codex", driver: "codex", plan: "Pro", ok: true, error: null,
+        fiveHour: window, weekly: window,
+        extra: ["30-day", "2-hour", "15-minute", "30-day bonus"].map((label) => ({ ...window, label })),
+      }],
+    };
+    const html = renderToStaticMarkup(createElement(PlanUsage));
+    expect(html).toContain("週間");
+    expect(html).toContain("30 日間");
+    expect(html).toContain("2 時間");
+    expect(html).toContain("15 分");
+    expect(html).toContain("30-day bonus");
+  });
 
   it("shows the share of each window used, per-model usage, and unavailable windows", () => {
     fixture.report = {

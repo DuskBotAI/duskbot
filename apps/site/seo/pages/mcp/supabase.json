@@ -1,0 +1,406 @@
+{
+  "path": "/mcp/supabase",
+  "type": "mcp",
+  "server": "supabase",
+  "part": "data",
+  "title": "Supabase MCP server setup with read-only access",
+  "nav": "supabase",
+  "h1": "how to connect supabase mcp to one project",
+  "description": "Connect Supabase MCP to Claude Code, Claude, Codex or Grok Build. Get the read-only URL for one project and verify access without reading customer rows.",
+  "keyword": "supabase mcp",
+  "keywords": [
+    "supabase mcp server",
+    "supabase mcp url",
+    "supabase mcp read only",
+    "supabase mcp project_ref",
+    "supabase mcp claude code",
+    "supabase mcp codex",
+    "supabase mcp cursor"
+  ],
+  "tags": [
+    "mcp",
+    "supabase",
+    "postgres",
+    "databases"
+  ],
+  "connectors": [],
+  "related": [
+    "/integrations/supabase",
+    "/mcp/postgres",
+    "/mcp/grafana",
+    "/mcp/terraform"
+  ],
+  "art": {
+    "logo": "supabase",
+    "label": "Supabase",
+    "props": [
+      "s-server",
+      "p-shield"
+    ],
+    "bubble": "one project, no writes"
+  },
+  "og_line": "read the schema without changing it.",
+  "answer": "supabase runs its official mcp server at `{{mcp.supabase.address}}`.[^mcp.supabase.made_by][^mcp.supabase.address] sign in with oauth in your browser and choose the organization that owns your project.[^mcp.supabase.sign_in][^15]\n\nby default, your app can change rows or drop tables across authorized projects.[^1][^2] start with one read-only development project. creating projects or branches can cost money.[^1]",
+  "before": "keep manual approval on. destructive sql can otherwise run without asking you.[^1][^4]\n\nopen your development project. copy **Project ID** from **Project Settings** → **General**. replace `YOUR_PROJECT_REF` before connecting.[^3]\n\n`https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_REF&read_only=true&features=database`\n\n`project_ref` removes account tools and limits the session to one project. `read_only=true` runs sql as a read-only postgres user. `features=database` excludes other groups.[^1]\n\nyou normally approve access yourself. automatic registration can leave other projects within reach of the oauth token.[^mcp.supabase.needs][^2] for a one-project token, use the alternatives below before signing in.",
+  "after": "look for `list_tables` and `execute_sql` among the supabase tools. if `list_projects` appears, review the address and any other supabase connections.[^1]",
+  "apps": {
+    "notes": {
+      "claude-code": "using a claude.ai login? open `/mcp` first and turn off any existing supabase connection with broader access.[^5]",
+      "claude": "free allows one custom connector. on team or enterprise, ask an owner to add it under **Organization settings** → **Connectors** → **Add** → **Custom** → **Web**.[^8]",
+      "cursor": "grok build asks before running tools by default. expand the arrow beside `execute_sql` to read the query.[^7]"
+    },
+    "steps": {
+      "claude-code": [
+        {
+          "code": "claude mcp add --transport http supabase \"https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_REF&read_only=true&features=database\"",
+          "label": "run in your project folder"
+        },
+        {
+          "code": "claude /mcp",
+          "label": "run in a regular terminal"
+        },
+        {
+          "text": "select **supabase** → **Authenticate** and finish signing in through your browser.[^1][^5]"
+        }
+      ],
+      "claude": [
+        {
+          "text": "claude’s directory connector uses the base url and includes write tools.[^9] already connected it? remove it under **Connectors** or disable its tools under **Search and tools**.[^8]"
+        },
+        {
+          "text": "on web or desktop, open **Connectors** → **+ Add** → **Add custom connector**.[^8]"
+        },
+        {
+          "code": "https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_REF&read_only=true&features=database",
+          "label": "paste as the server url"
+        },
+        {
+          "text": "choose **Continue** → **OAuth** → **Automatic registration (DCR)** → **Add**. click **Connect** to sign in.[^8]"
+        }
+      ],
+      "codex": [
+        {
+          "code": "codex mcp add supabase --url \"https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_REF&read_only=true&features=database\"",
+          "label": "run in your terminal"
+        },
+        {
+          "code": "codex mcp login supabase",
+          "label": "run if you still need to sign in"
+        },
+        {
+          "text": "open `/mcp` inside codex to confirm the connection.[^1][^6]"
+        }
+      ],
+      "cursor": [
+        {
+          "text": "use `.cursor/mcp.json` for one repository or `~/.cursor/mcp.json` for every project.[^7]"
+        },
+        {
+          "code": "{\n  \"mcpServers\": {\n    \"supabase\": {\n      \"url\": \"https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_REF&read_only=true&features=database\"\n    }\n  }\n}",
+          "label": "add supabase to mcpServers"
+        },
+        {
+          "text": "save and enable supabase under **Customize**. finish browser sign-in.[^7]"
+        }
+      ],
+      "dusk": [
+        {
+          "text": "open **Connect apps** → **MCP servers** → **Add server**. name it `supabase`"
+        },
+        {
+          "code": "https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_REF&read_only=true&features=database",
+          "label": "paste as the server url"
+        },
+        {
+          "text": "choose **Add**. when the row shows **Needs sign-in**, choose **Sign in** and authorize the organization that owns your project.[^21][^15]"
+        }
+      ]
+    }
+  },
+  "can": {
+    "intro": "the base url enables every supported group except storage.[^mcp.supabase.default_tools] the setup above keeps only database reads. the last column shows what broader access adds.[^1]",
+    "rows": [
+      {
+        "label": "tables and migrations",
+        "cells": [
+          "list tables and migrations, query rows",
+          "change or delete rows, drop tables and apply migrations"
+        ],
+        "src": [
+          1,
+          4,
+          11
+        ]
+      },
+      {
+        "label": "projects and branches",
+        "cells": [
+          "list organizations, projects and branches",
+          "create billable projects or branches, pause or restore projects, delete branches or merge into production"
+        ],
+        "src": [
+          1,
+          17
+        ]
+      },
+      {
+        "label": "logs and advisors",
+        "cells": [
+          "query logs and find security or performance issues",
+          "no"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "development",
+        "cells": [
+          "get the project url, publishable keys and typescript types",
+          "no"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "edge functions",
+        "cells": [
+          "inspect deployed functions",
+          "deploy functions or request secret entry in the dashboard when available"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "hosted notebooks",
+        "cells": [
+          "read notebooks and run query cells",
+          "change data or schemas, create or permanently delete a notebook for everyone"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "feedback",
+        "cells": [
+          "no",
+          "send feedback to supabase or delete it with its returned token"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ],
+    "after": "for billable `create_project` and `create_branch` calls, supabase requests confirmation through a supported form. if forms are unavailable or skipped, the agent quotes the cost in chat.[^1]\n\nread-only mode disables feedback. notebooks can run sql even with database tools off. `skip_elicitations` can bypass notebook confirmations.[^1]"
+  },
+  "first": {
+    "ask": "use supabase mcp to read only pg_tables. which table comes first by name in the public schema? return tablename and rowsecurity, or say if there are no tables.",
+    "why": "in **Table Editor**, choose `public` from the schema dropdown and find the table.[^12] `false` means row level security is off. look for the warning on that table.[^11][^13]\n\nif the name is missing, compare `project_ref` with **Project ID**.[^3]"
+  },
+  "sections": [
+    {
+      "h": "can a database row trick my app into running sql?",
+      "md": "a customer can put instructions in a support ticket. your app might follow them and query another customer’s data. that’s [prompt injection](/glossary/prompt-injection).[^1]\n\nread-only queries can still leak data. reject unrelated queries and review replies before sending them.[^1]"
+    },
+    {
+      "h": "does project_ref limit the oauth token?",
+      "md": "no. automatic registration skips scoped grants.[^2]\n\nopen **Account Settings** → **Access Tokens** → **Generate new token**. **Expires in** defaults to 7 days. rotate the token before then or choose a longer expiry.[^3]\n\nunder **Resource access** → **Project**, choose your organization and project. set **Database** to **Read only**. add **Migrations** → **Read only** for migration history. leave everything else off. choose **Review access** → **Create token**.[^3][^20]\n\n**Database** → **Read only** still lets the token run sql through `execute_sql`.[^20] keep `read_only=true` in the url so postgres blocks writes on this connection.[^1]\n\nthe token acts as you within its permissions. keep it out of chat and git. revoke it under **Access Tokens**.[^20]\n\nkeep the read-only url and use a bearer header instead of oauth.[^1]\n\n- claude: **API key** → **Send as** → **Authorization: Bearer**. paste the token alone. shared connectors share its access.[^8]\n- claude code: already added supabase? log out with `claude mcp logout supabase` then run `claude mcp remove supabase` first. set `SUPABASE_ACCESS_TOKEN` in your environment. append `--header 'Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}'` to the add command.[^5]\n- codex: set the same variable. add `bearer_token_env_var = \"SUPABASE_ACCESS_TOKEN\"` under `[mcp_servers.supabase]` in `~/.codex/config.toml`[^6]\n- grok build: add `\"headers\": {\"Authorization\": \"Bearer ${env:SUPABASE_ACCESS_TOKEN}\"}` beside `url` in the server entry.[^7]\n- dusk: add an `Authorization` header with the value `Bearer YOUR_ACCESS_TOKEN`[^21]"
+    },
+    {
+      "h": "how do i limit oauth itself to one project?",
+      "md": "an organization owner or administrator must create the app.[^23] open organization settings → **OAuth Apps** → **Publish OAuth app**. scoped access is in private beta. missing settings? [open a support ticket](https://supabase.com/dashboard/support/new) with your client id.[^19]\n\nuse a staging app first. you can’t turn off either setting after saving.[^18]\n\n- **Which projects can it reach?** → **Let them choose** lets you select one project.[^18]\n- **Who approves access?** → **Each member, for themselves** lets you approve access within your role. otherwise an owner or administrator must approve it.[^18]\n\nrequest `projects:read` and `database:read`.[^2]\n\n- claude code: register `http://localhost:8080/callback` and use the command below. it prompts for the secret.[^5]\n- claude: register `https://claude.ai/api/mcp/auth_callback` and enter credentials under **Your own OAuth client**.[^8]\n- codex: run `codex mcp add supabase --url \"https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_REF&read_only=true&features=database\" --oauth-client-id YOUR_CLIENT_ID --oauth-client-secret \"$SUPABASE_OAUTH_SECRET\"` and register the callback it prints. codex saves the secret in `config.toml` so keep it private and out of git.[^6]\n- grok build: register `http://localhost:8787/callback` for desktop or `https://www.cursor.com/agents/mcp/oauth/callback` for web. add `\"auth\": {\"CLIENT_ID\": \"YOUR_CLIENT_ID\", \"CLIENT_SECRET\": \"${env:SUPABASE_OAUTH_SECRET}\"}` beside `url` and keep the literal secret out of `.cursor/mcp.json`[^7]\n- dusk bot, which we make: enter **Client ID** and **Client secret** under **Sign-in app**. save and register the exact callback url the editor shows.[^21]\n\nalready added supabase in claude code? run `claude mcp logout supabase` then `claude mcp remove supabase` first.[^5]\n\n```bash\nclaude mcp add --transport http --client-id YOUR_CLIENT_ID --client-secret --callback-port 8080 supabase \"https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_REF&read_only=true&features=database\"\n```\n\nselect one project at sign-in.[^2]"
+    },
+    {
+      "h": "when can i connect production?",
+      "md": "only when you need production evidence. keep all three url limits. ask for counts and exclude secrets or unrelated personal data.[^1]\n\nchange schemas in development or on a branch. branching requires a paid plan. new branches start without production data by default.[^1][^17]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "no supabase tools appear after sign-in",
+      "why": "your app may need to reload its tool list.",
+      "fix": "restart the app and look for `list_tables`",
+      "src": [
+        1
+      ]
+    },
+    {
+      "see": "the app can’t find `list_projects`",
+      "why": "`project_ref` disables account tools.",
+      "fix": "ask it to call `list_tables` directly on the connected project.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "see": "`query_logs` is missing",
+      "why": "`features=database` excludes debugging tools.",
+      "fix": "for logs alone, use `features=debugging` and keep the other limits. using a personal access token? also give it **Logs** → **Read only**. add **Advisors** → **Read only** if you need advisors.",
+      "src": [
+        1,
+        20
+      ]
+    },
+    {
+      "see": "`403 Forbidden` with a project-scoped oauth grant",
+      "why": "the grant may exclude the project in your url.",
+      "fix": "verify the project id. sign in again and select that project. supabase won’t prompt you automatically.",
+      "src": [
+        2,
+        3
+      ]
+    },
+    {
+      "see": "`401 Unauthorized` after a personal access token worked before",
+      "why": "the token may have expired or someone revoked it.",
+      "fix": "create a new token with the same limits. update the bearer header or its environment variable.",
+      "src": [
+        3,
+        20,
+        22
+      ]
+    }
+  ],
+  "simpler": "comparing migrations with a linked project? run `supabase migration list --remote` in your repository. compare timestamps in the local and **Remote** columns.[^14]",
+  "faq": [
+    {
+      "q": "can i connect to supabase running locally?",
+      "a": "the supabase cli normally serves mcp at `http://localhost:54321/mcp` with fewer tools and no oauth 2.1.[^15] for multiple stacks, get the address from `supabase status`[^1]\n\nuse claude code locally. claude’s remote connectors run from anthropic’s cloud and can’t reach your localhost.[^8]"
+    },
+    {
+      "q": "why did claude skip the supabase sign-in screen?",
+      "a": "claude auto-connect skips individual sign-in and consent. you keep your existing supabase permissions.[^10]\n\nauto-connect uses claude’s supabase connector at the base url. it includes write tools across projects where your role allows writes.[^9][^10] need read-only access? turn off the broader connector’s tools under **Search and tools** and use the read-only url above.[^8][^1] a claude owner can remove the broader connector for the whole organization.[^8]\n\nboth services need team or enterprise plans and admin setup. your emails must match. sign in through supabase sso at least once.[^10]"
+    },
+    {
+      "q": "where can i review or revoke access?",
+      "a": "open supabase organization settings → **OAuth Apps** → **Authorized apps** → **Manage app** → **View access**.[^16]\n\nrevoke a grant tied to you under account settings → **OAuth Apps**. only an owner or administrator can revoke an organization-wide grant. choosing **Revoke access** for the organization ends every grant for that app.[^16]"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
+  "sources": [
+    {
+      "label": "supabase: mcp setup, tools and security",
+      "url": "https://supabase.com/docs/guides/ai-tools/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "supabase: mcp with scoped oauth access",
+      "url": "https://supabase.com/docs/guides/integrations/build-a-supabase-oauth-integration/mcp-scoped-access",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "supabase: finding your project reference and scoping access tokens",
+      "url": "https://supabase.com/docs/guides/observability/metrics/vendor-agnostic",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "supabase: missing sql confirmation prompts",
+      "url": "https://supabase.com/kb/troubleshooting/sql-confirmations-do-not-appear-in-your-mcp-client-sQf7Kp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code mcp and inherited connectors",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp setup and authentication",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: mcp configuration and tool approval",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: custom connectors using remote mcp",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: supabase connector and server url",
+      "url": "https://claude.com/marketplace/plugins/supabase-connector",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "supabase: enterprise-managed mcp authorization",
+      "url": "https://supabase.com/docs/guides/platform/sso/enterprise-mcp-authorization",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "supabase: verifying tables and row level security",
+      "url": "https://supabase.com/docs/guides/database/tables",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "supabase: selecting a schema in table editor",
+      "url": "https://supabase.com/docs/guides/ai/google-colab",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "supabase: table editor warnings for disabled row level security",
+      "url": "https://supabase.com/blog/supabase-security-2025-retro",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "supabase: cli migration list",
+      "url": "https://supabase.com/docs/reference/cli/supabase-migration-list",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "supabase: local mcp server and cli limitations",
+      "url": "https://github.com/supabase/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "supabase: review and revoke oauth app access",
+      "url": "https://supabase.com/docs/guides/integrations/build-a-supabase-oauth-integration/manage-oauth-app-access",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "supabase: development branches and production data",
+      "url": "https://supabase.com/docs/guides/deployment/branching",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "supabase: project selection and irreversible oauth settings",
+      "url": "https://supabase.com/docs/guides/integrations/build-a-supabase-oauth-integration/scoped-access",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "supabase: creating an oauth app and private beta access",
+      "url": "https://supabase.com/docs/guides/integrations/build-a-supabase-oauth-integration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "supabase: personal access token permissions for each mcp tool",
+      "url": "https://supabase.com/docs/guides/platform/personal-access-tokens#mcp-tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk: custom mcp servers, sign-in apps and callback ports",
+      "url": "https://github.com/DuskBotAI/duskbot/blob/main/docs/custom-mcp-servers.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ietf: expired and invalid bearer tokens",
+      "url": "https://www.rfc-editor.org/rfc/rfc6750#section-3.1",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "supabase: organization roles and oauth app creation permissions",
+      "url": "https://supabase.com/docs/guides/platform/access-control.md",
+      "checked": "2026-12-29"
+    }
+  ]
+}

@@ -109,7 +109,7 @@
       "output": "a rename proposal against your written naming guide"
     }
   ],
-  "asks": "**one of canva's two export actions counts as a send and asks first. the other doesn't.** limit the bot to post exports, or keep \"ask me before you start an export\" in the routine. a daily sending amount skips individual approvals. canva comments use sending controls too.[^3]\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.[^3]\n\nasset renames, moves and upload jobs do not automatically ask. keep an inventory bot on inspection actions; tell a writer to ask before making those changes. preparing an export leaves commenting, sharing and publishing as separate jobs.",
+  "asks": "**one of canva's two export actions counts as a send. the other doesn't.** limit the bot to post exports, or keep \"ask me before you start an export\" in the routine. a daily sending amount skips individual approvals. canva comments use sending controls too.[^3]\n\na new bot starts on **Full access**, where comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^3]\n\nasset renames, moves and upload jobs do not automatically ask. keep an inventory bot on inspection actions; tell a writer to ask before making those changes. preparing an export leaves commenting, sharing and publishing as separate jobs.",
   "cannot": [
     "**edit any canvas element you point at.** this action list covers designs, jobs, assets, folders and comments. it has no general action for rewriting individual elements.",
     "**promise every export format.** read the design’s available formats before choosing a file.",
@@ -132,7 +132,7 @@
     },
     {
       "q": "can it automatically export a set of designs?",
-      "a": "**it can start exports and follow their results.** name the designs and choose from their available formats. the send-type export asks by default. the other export action doesn't, so say \"ask me first\".[^3]"
+      "a": "**it can start exports and follow their results.** name the designs and choose from their available formats. the send-type export waits for you once the bot is on **Ask every time**. the other export action never does, so say \"ask me first\".[^3]"
     },
     {
       "q": "do canva routines keep running when my laptop closes?",

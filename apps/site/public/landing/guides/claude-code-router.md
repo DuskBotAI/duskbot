@@ -1,0 +1,182 @@
+---
+title: "Claude Code Router setup and when you can skip CCR"
+description: "Set up Claude Code Router, see which model answered and learn when Claude Code can switch models or connect to OpenRouter without CCR."
+url: https://dusk.bot/guides/claude-code-router
+---
+
+# what is claude code router and do i need it?
+
+claude code router (ccr) is an open-source app that runs on your computer and sends claude code requests to different model providers. [1]
+
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 28 dec 2026 · [how we made this](https://dusk.bot/guides/claude-code-router#how-made)
+
+use ccr to choose a provider by model name or switch providers after a rate limit. [2] if you only need openrouter, connect directly with `ANTHROPIC_BASE_URL` and your openrouter key. [5] anthropic doesn't support routing claude code to non-claude models through any gateway. [4]
+
+## when do i need claude code router?
+
+use ccr to share routing rules across coding tools. point claude code and codex at the same local address once, then change providers in ccr. [1]
+
+| what you want | what to use | what to watch for |
+| --- | --- | --- |
+| pick a provider based on the request [1] [2] | claude code router on your computer | ccr uses the first enabled rule that matches. put specific rules above broader ones |
+| plan with opus and write code with sonnet [3] | claude code's built-in `opusplan` setting | leaving plan mode switches you to sonnet. you need access to both models |
+| try a backup when a model is overloaded [3] [2] | claude code's `--fallback-model` option | claude code won't switch on a rate limit. ccr can |
+| use a company gateway [4] | `ANTHROPIC_BASE_URL` and the key your company issues | if you change only the address, requests can still count against your claude plan |
+| spend openrouter credits [5] | connect claude code directly to `https://openrouter.ai/api` with an openrouter key | openrouter only guarantees compatibility when anthropic serves the model directly |
+| run a model locally [6] [4] | ollama's claude code launcher. pick a local model with tool support | anthropic doesn't support non-claude models through any gateway, including a local one |
+
+see also: [claude code with ollama](https://dusk.bot/guides/claude-code-ollama), [claude code for free](https://dusk.bot/guides/use-claude-code-free)
+
+## how do i set up claude code router with npm?
+
+ccr is made by musistudio, not anthropic. anthropic says it doesn't endorse, maintain or audit third-party gateways. [4] every prompt and piece of code you send through ccr passes through it. copy the package name exactly: `claude-code-router` without `@musistudio/` is someone else's package.
+
+if you already have claude code, install the package below and create a separate profile. the package requires node.js 22 or newer. [1] [7]
+
+leave the host set to `127.0.0.1` so only your computer can reach ccr. the browser link contains a key to your ccr settings. keep it out of screenshots. [8] [9]
+
+all commands below are from the docs, read 28 december 2026. [1]
+
+```
+npm install -g @musistudio/claude-code-router@latest
+ccr ui
+```
+
+by default, ccr opens the settings page on port `3458` and takes model requests at `http://127.0.0.1:3456`. the settings page can open even when the gateway is down. [9]
+
+1. in **providers**, choose **add provider**. pick a preset, enter the provider's api key and choose a model. **check connection** sends a real request that can count against your quota. save the provider once it connects. [10]
+2. under **api keys**, create a ccr client key. this key lets claude code reach ccr. ccr stores the provider key on your computer, in `~/.claude-code-router` on mac and linux or `%APPDATA%\claude-code-router` on windows. protect that folder and its backups. uninstalling the npm package leaves it there. [8]
+3. open **server**. if the gateway isn't running, select **start**. [9]
+4. in **agent config**, add a claude code profile. name it `Claude Code - Work` to match the command below. choose **only opened from ccr** and **cli only**. pick your model, enable the profile and save. [7]
+
+launch this profile from your project folder. opening claude code directly keeps your usual settings. [7]
+
+```
+ccr "Claude Code - Work"
+```
+
+## how can i tell which model answered?
+
+look at **resolved provider** and **resolved model** in ccr's request logs. **request model** tells you what claude code asked for before ccr applied any rules. [11]
+
+ccr can save the full prompt and reply in those logs. use a project without private code for the first request. in **settings**, open **logs & observability** and turn on **request logs**. send a short message through the profile, then open the matching entry in **logs**. [11]
+
+empty log? confirm the gateway is running and you launched the profile. [7] [9]
+
+## how do i send requests for one model to another provider?
+
+add a rule in **routing** that matches the model name from the request log. a rule can override a model you picked in claude code. the profile default can't override a model ccr recognizes. [2]
+
+1. choose **add** and name the rule. under **condition**, select `request.body`, enter `model` as the field and choose `==` for an exact match. [2]
+2. paste the **request model** name as the value. under **rewrite request parameters**, choose **set** for `request.body.model`. enter the new provider and model as `provider/model`. [2]
+3. enable the rule and save. send another message with the original model selected. the log should now show the same **request model** and a different **resolved provider**. [2]
+
+## can claude code switch to a backup model without ccr?
+
+yes. for this session, claude code can try sonnet and then haiku if your main model is unavailable. [3]
+
+```
+claude --fallback-model sonnet,haiku
+```
+
+claude code tries your main model again on your next message. a rate limit won't trigger that list. [3]
+
+a backup provider can receive your code. choose backups you trust. [2]
+
+when a provider returns `429` for a rate limit, ccr can retry the same model or switch. in **routing**, open **default on failure**. choose **retry** to stay on the model or **fallback targets** to list backups in order. a matching rule's **on failure** setting takes priority. [2]
+
+## can i use claude code with deepseek or other models?
+
+yes. ccr can send claude code requests to deepseek or gemini. [1] anthropic doesn't support either setup, even through a gateway that accepts claude code's request format. [4]
+
+ollama, an app for running local and cloud models, can launch claude code without ccr. to run the model on your computer, choose a local model with tool support. [6]
+
+```
+ollama launch claude
+```
+
+ollama recommends you use a 64k or larger context window for bigger repositories. [6] the window determines how much code and conversation the model can see at once. [12]
+
+## how do i use openrouter without claude code router?
+
+point claude code at openrouter's api and use your openrouter key. the hosted gateway charges those requests to your [openrouter credits](https://dusk.bot/ai-plans/openrouter). [5]
+
+if you previously signed in with anthropic, openrouter asks you to sign out once in claude code. this clears the saved login. [5]
+
+```
+/logout
+```
+
+quit claude code. open a bash or zsh terminal where you've already loaded `OPENROUTER_API_KEY`. otherwise `ANTHROPIC_AUTH_TOKEN` will be empty. [5] leave `ANTHROPIC_API_KEY` blank on purpose so an old anthropic key won't interfere. [5]
+
+the last export is optional. it adds openrouter models to the picker. [5]
+
+```
+export ANTHROPIC_BASE_URL="https://openrouter.ai/api"
+export ANTHROPIC_AUTH_TOKEN="$OPENROUTER_API_KEY"
+export ANTHROPIC_API_KEY=""
+export CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1
+claude
+```
+
+inside claude code, open the status screen. [5]
+
+```
+/status
+```
+
+look for `https://openrouter.ai/api` under **anthropic base url** and `ANTHROPIC_AUTH_TOKEN` under **auth token**. if you see a claude.ai login instead, relaunch from the terminal where you set the key. [5]
+
+a `404` can mean the address contains `/v1` twice. end the address at `/api` because claude code adds `/v1/messages` itself. [5]
+
+## does changing the base url change who pays?
+
+no. if you set only `ANTHROPIC_BASE_URL`, claude code can still send your saved claude.ai login through that gateway. your plan limits and billing then apply. anthropic doesn't allow other developers to collect, store or pass along claude.ai logins, so give ccr an api key instead. [13] use only a gateway you trust. [4]
+
+a gateway key takes those requests off your [claude subscription](https://dusk.bot/guides/claude-subscription-vs-api). the provider bills whoever owns the api key it receives from the gateway. [4]
+
+## questions
+
+### do i need ccr to switch between sonnet and opus?
+
+no. in claude code's `/model` picker, highlight [sonnet or opus](https://dusk.bot/vs/claude-sonnet-vs-opus). press `s` for this session or `enter` to save your choice. for automatic switching, set the model to `opusplan`. claude code uses opus in plan mode and sonnet for edits if your account allows both. [3]
+
+### why does ccr say it can't find my profile?
+
+enable the profile in **agent config**. for duplicate names, use the profile id. the npm launcher is `ccr` and the desktop launcher is `ccr-app`. [8]
+
+### can i choose an openrouter model that's missing from the picker?
+
+yes. for sonnet requests, set `ANTHROPIC_DEFAULT_SONNET_MODEL` to the openrouter model id. openrouter's activity dashboard shows which model answered. [5]
+
+### can i use claude code remote control with a gateway key?
+
+no. remote control and voice dictation are unavailable with a gateway key. to [use claude code from your phone](https://dusk.bot/claude-code-from-your-phone) with remote control, remove the gateway key and `ANTHROPIC_BASE_URL` from the session and sign in with claude.ai. [14]
+
+## sources
+
+1. [musistudio's claude code router repository and quick start](https://github.com/musistudio/claude-code-router), checked 28 december 2026
+2. [ccr routing rules, retries and fallback targets](https://ccrdesk.top/en/routing/), checked 28 december 2026
+3. [anthropic on model selection, opusplan and fallback models](https://code.claude.com/docs/en/model-config), checked 28 december 2026
+4. [anthropic on gateway support and subscription billing](https://code.claude.com/docs/en/llm-gateway), checked 28 december 2026
+5. [openrouter's claude code setup and compatibility notes](https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration.md), checked 28 december 2026
+6. [ollama's claude code launcher and model requirements](https://docs.ollama.com/integrations/claude-code), checked 28 december 2026
+7. [ccr profiles for claude code](https://ccrdesk.top/en/configuration/agents/claude-code/), checked 28 december 2026
+8. [ccr command reference and browser access](https://ccrdesk.top/en/guides/cli/), checked 28 december 2026
+9. [ccr server addresses and client keys](https://ccrdesk.top/en/configuration/server/), checked 28 december 2026
+10. [ccr provider setup and connection checks](https://ccrdesk.top/en/guides/provider/), checked 28 december 2026
+11. [ccr request logs and model details](https://ccrdesk.top/en/guides/observability/), checked 28 december 2026
+12. [anthropic on what fits in the context window](https://code.claude.com/docs/en/context-window), checked 28 december 2026
+13. [anthropic on claude.ai logins and third-party tools](https://code.claude.com/docs/en/legal-and-compliance), checked 28 december 2026
+14. [claude code help: llm gateway connect](https://code.claude.com/docs/en/llm-gateway-connect), checked 28 december 2026
+
+## read next
+
+- [**how do i use claude code with openrouter?** one key goes in. one stays blank.](https://dusk.bot/guides/claude-code-openrouter)
+- [**how do i change the model in openclaw?** try it in one chat before you set the default.](https://dusk.bot/guides/openclaw-change-model)
+- [**run ai agents on the chatgpt or claude plan you already pay for** your bot, an ai you choose.](https://dusk.bot/use-your-ai-subscription)
+- [**how much does claude code cost?** what your plan covers and when you pay extra.](https://dusk.bot/ai-plans/claude-code)
+- [**claude code vs codex: which should i pay for?** some chats count against your coding time.](https://dusk.bot/ai-plans/claude-code-vs-codex)
+- [**claude code vs cursor: which one should i pay for?** one editor, two ways to pay for claude.](https://dusk.bot/ai-plans/claude-code-vs-cursor)
+
+drafted with ai help from the dusk bot docs and the sources listed on this page, then checked against them. if something here is wrong or out of date, write to hello@dusk.bot.

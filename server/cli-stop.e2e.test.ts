@@ -30,7 +30,8 @@ describe.skipIf(process.platform === "win32")("Stop through the isolated server"
         "import { spawn } from 'node:child_process';",
         "import { once } from 'node:events';",
         "import { writeFileSync } from 'node:fs';",
-        "if (process.argv.includes('--input-format')) {",
+        // a turn, not the question which models this CLI offers
+        "if (process.argv.includes('--input-format') && !process.argv.includes('--no-session-persistence')) {",
         stubbornRoot ? "process.on('SIGTERM', () => {});" : "",
         `const child = spawn(process.execPath, ['-e', ${JSON.stringify(helper)}], { stdio: ['ignore', 'pipe', 'ignore'] });`,
         "await once(child.stdout, 'data');",

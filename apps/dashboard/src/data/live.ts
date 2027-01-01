@@ -38,6 +38,9 @@ export function catalogFromWire(catalog: Catalog): PlanCatalog {
     yearlyDiscount: catalog.yearlyDiscountPercent / 100,
     workFreeUntil: catalog.freeWorkUntil,
     ...(catalog.trialDays ? { trialDays: catalog.trialDays } : {}),
+    ...(catalog.trialDesktops ? { trialDesktops: catalog.trialDesktops.map((kind) => desktopIds[kind]) } : {}),
+    ...(catalog.trialPaid ? { trialPaid: { days: catalog.trialPaid.days, today: catalog.trialPaid.todayCents / 100 } } : {}),
+    ...(catalog.trialNote ? { trialNote: catalog.trialNote } : {}),
   };
 }
 
@@ -89,7 +92,7 @@ export function subscriptionFromWire(subscription: SubscriptionView, catalog: Pl
   const statuses = { pending: "pending", active: "active", payment_problem: "past_due", cancelled: "canceled", ended: "canceled" } as const;
   return { id: subscription.id, bundle: subscription.bundle, selection: selectionFromCart(subscription.cart, catalog), status: statuses[subscription.status], amountUsd: subscription.totalCents / 100, currentPeriodEnd: subscription.currentPeriodEnd ?? 0, cancelAt: subscription.cancelAtPeriodEnd ? subscription.currentPeriodEnd : null,
     ...(subscription.trialEndsAt ? { trialEndsAt: subscription.trialEndsAt } : {}),
-    ...(subscription.status === "payment_problem" && subscription.fixBy ? { fixBy: subscription.fixBy, ...(subscription.trialUnpaid ? { trialUnpaid: true as const } : {}) } : {}),
+    ...(subscription.status === "payment_problem" && subscription.fixBy ? { fixBy: subscription.fixBy, ...(subscription.trialUnpaid ? { trialUnpaid: true as const } : {}), ...(subscription.trialHold ? { trialHold: subscription.trialHold } : {}) } : {}),
     ...(subscription.scheduledChange ? { scheduled: { bundle: subscription.scheduledChange.bundle, selection: selectionFromCart(subscription.scheduledChange.cart, catalog), amountUsd: subscription.scheduledChange.totalCents / 100, at: subscription.scheduledChange.at } } : {}) };
 }
 

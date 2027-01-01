@@ -11,8 +11,8 @@
     "ai agents team",
     "ai coworker"
   ],
-  "answer": "**hand off the prep and arrive with something ready to decide.** give a dusk bot a narrow job and a person who accepts the result. bots keep separate names, chats, memory and ai choices. bring them into a group when their jobs need each other. choose which apps each can reach and what it may remember. work use needs a work license.",
-  "updated": "2026-11-12",
+  "answer": "dusk bot, which we make, is a desktop app for running a team of ai agents that work together. each bot has a name, a job, its own memory and the ai you pick for it.[^1] in a group, dusk bots hand work to each other by @mention. you choose who answers: everyone, only the bots you mention, or a leader that hands out tasks.[^2] personal use costs $0. a work license is $12 a month for one person, or $30 for a team with 2 seats.[^5]",
+  "updated": "2026-12-29",
   "review": {
     "status": "approved",
     "by": "lead agent: independent reviewer pass against seo/facts (4 reviewers), every finding applied, automated gate",
@@ -54,11 +54,11 @@
     },
     {
       "h": "a shared room doesn't mean shared access",
-      "md": "**each bot keeps its own ai and permissions.** a reviewer may only need attached files. a preparer might need one connected app. make that choice separately for each bot.\n\n- apps can be off, read only, or read and write\n- an exact action list narrows access further\n- dusk blocks forbidden changes before they reach the app[^3]\n\nsends ask first unless you set a daily amount. careful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.[^8]\n\nfor app edits, keep read only access or add 'ask me before changing anything'. those changes don't automatically ask.[^3] group learning stays off until you enable it for that bot. agree what should carry forward, then review notes in **memory** when jobs change.[^4]"
+      "md": "**each bot keeps its own ai and permissions.** a reviewer may only need attached files. a preparer might need one connected app. make that choice separately for each bot.\n\n- apps can be off, read only, or read and write\n- an exact action list narrows access further\n- dusk blocks forbidden changes before they reach the app[^3]\n\na new bot starts on **Full access**. emails still wait for your yes there, but messages and posts can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.[^8]\n\nfor app edits, keep read only access or add 'ask me before changing anything'. those changes don't automatically ask.[^3] bots don't learn from group chats. to make something stick, tell the bot directly, then review its notes in **memory** when jobs change.[^4]"
     },
     {
       "h": "work use has a license and an ai bill",
-      "md": "**budget for the work license and the ai your team will use.** dusk is source-available under polyform noncommercial. personal use on your own computer is free; work needs a work license.[^5][^6]\n\nas of 12 november 2026:\n\n- cloud pro costs $50 monthly or $500 yearly, including one person's work license\n- team plans start at $100 monthly, with a dedicated machine and shared bots\n- write to hello@dusk.bot about team plans and who needs access[^7]\n\nyour provider bills ai usage separately. ongoing work spends that allowance too. compare the [buying options](/ai-employees) with both costs in mind. ask about seats, roles, approvals and activity history before buying if your team needs them."
+      "md": "**budget for the work license and the ai your team will use.** dusk is source-available under polyform noncommercial. personal use on your own computer is free; work needs a work license.[^5][^6]\n\nas of 12 november 2026:\n\n- cloud pro costs $50 monthly or $500 yearly, including one person's work license\n- a team license is $30 monthly with 2 seats, and $20 for each extra member\n- with a dedicated cloud machine it's $119 monthly; write to hello@dusk.bot to set that machine up[^7]\n\nyour provider bills ai usage separately. ongoing work spends that allowance too. compare the [buying options](/ai-employees) with both costs in mind. ask about seats, roles, approvals and activity history before buying if your team needs them."
     },
     {
       "h": "keep it only if the handoff gets easier",
@@ -72,7 +72,7 @@
     },
     {
       "q": "can a small team share bots?",
-      "a": "**yes, on team plans.** they start at $100 monthly with shared bots and a dedicated machine. ask hello@dusk.bot about the arrangement, seats and roles you need."
+      "a": "**yes, on team plans.** a team license is $30 monthly with 2 seats. with a dedicated cloud machine it's $119. write to hello@dusk.bot about how sharing would work for you."
     },
     {
       "q": "do i need a work license if i run it on my own laptop?",
@@ -97,7 +97,7 @@
       "url": "/docs/files-and-apps"
     },
     {
-      "label": "dusk bot docs: group learning and memory settings",
+      "label": "dusk bot docs: memory and group chats",
       "url": "/docs/memory"
     },
     {
@@ -145,12 +145,15 @@
       "the job fills a real gap",
       "a person owns the brief and acceptance",
       "the bot reaches only the apps it needs",
-      "group learning is a deliberate choice",
+      "anything worth remembering is told to the bot directly",
       "work licenses and ai costs fit the team"
     ]
   },
   "tip": {
     "text": "if you can't say what a reviewer adds in a sentence, improve the first job before adding a role."
   },
-  "voice": 2
+  "voice": 2,
+  "figures": [
+    {"kind":"route","at":"put a person at both ends","h":"a handoff with a person at both ends","items":[{"pic":"work","name":"you give the brief","text":"with the current notes attached."},{"pic":"file","name":"the bot prepares","text":"and a reviewer can compare it with the source."},{"pic":"looking","name":"a person accepts it","text":"or says what to fix."}]}
+  ]
 }

@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, linkSync, mkdirSync, readdirSync, readFileSync, readlinkSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { hostname, uptime } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 const LEASE_NAME = SERVER_LEASE_NAME;
 const DELEGATED_CHILD_DIR = SERVER_CHILD_DIR;
@@ -240,12 +240,6 @@ function parseWmiDateTime(value) {
   return ms - offsetMinutes * 60 * 1000;
 }
 
-/** Windows: when a process started, in ms since the epoch; null when it has exited or neither probe can read it. */
-function processCreationTimeMs(pid) {
-  if (process.platform !== "win32") return null;
-  return wmicCreationTimeMs(pid) ?? cimCreationTimeMs(pid);
-}
-
 /** A Windows probe's stdout, its window hidden; throws when it fails or runs past `timeout`. */
 function windowsOutput(file, args, timeout) {
   return execFileSync(file, args, { encoding: "utf8", timeout, windowsHide: true, stdio: ["ignore", "pipe", "ignore"] });
@@ -287,6 +281,44 @@ function cimCreationTimeMs(pid) {
   }
 }
 
+// The server runs as the app's own program, or as node from the command line and in development.
+const SERVER_PROGRAMS = new Set(["dusk bot.exe", "duskbot.exe", "openmausbot.exe", "electron.exe", "node.exe"]);
+
+/** `tasklist /FO CSV /NH` for one pid: the program's name, null when no such process, undefined when it can't be read. */
+export function parseTasklistProgram(output, pid) {
+  for (const line of String(output).split(/\r?\n/)) {
+    const row = /^"([^"]+)","(\d+)"/.exec(line.trim());
+    if (row && Number(row[2]) === pid) return row[1].toLowerCase();
+  }
+  // Its "no tasks" line is translated, so only an answer with no table row at all counts as no such process.
+  return String(output).trim() && !/^\s*"/m.test(output) ? null : undefined;
+}
+
+function tasklistProgram(pid) {
+  try {
+    const tasklist = join(process.env.SystemRoot || "C:\\Windows", "System32", "tasklist.exe");
+    return parseTasklistProgram(windowsOutput(tasklist, ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"], 5_000), pid);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Whether a live Windows pid still belongs to the server that wrote `owner`. A creation time needs wmic or an unlocked
+ * PowerShell, which many PCs lack; the program's name alone already rules out a pid Windows gave to another app.
+ */
+export function windowsOwnerMatches(owner, {
+  program = tasklistProgram,
+  createdAt = (pid) => wmicCreationTimeMs(pid) ?? cimCreationTimeMs(pid),
+  ownProgram = basename(process.execPath).toLowerCase(),
+} = {}) {
+  const name = program(owner.pid);
+  if (name === null) return false;
+  if (name !== undefined && name !== ownProgram && !SERVER_PROGRAMS.has(name)) return false;
+  const created = createdAt(owner.pid);
+  return created === null || created < owner.createdAt;
+}
+
 /** Pids are reused within a boot: a process that started at another moment, or after the lease, is not its owner. */
 function ownerIdentityMatches(owner) {
   if (process.platform === "linux") {
@@ -294,10 +326,7 @@ function ownerIdentityMatches(owner) {
     const started = processStartTicks(owner.pid);
     return started === null || started === owner.start;
   }
-  if (process.platform !== "win32") return true;
-  const created = processCreationTimeMs(owner.pid);
-  if (created === null) return true;
-  return created < owner.createdAt;
+  return process.platform !== "win32" || windowsOwnerMatches(owner);
 }
 
 function unlinkExact(path, message) {
@@ -409,7 +438,17 @@ function prepareDataDir(dataDir, legacyDataDir) {
   return join(dataDir, LEASE_NAME);
 }
 
-function assertNoLiveDelegatedChild(dataDir) {
+/** Waits, without returning to the event loop, for a pid to exit; true once it has. */
+function exitedWithin(pid, waitMs) {
+  const until = Date.now() + waitMs;
+  while (processIsAlive(pid)) {
+    if (Date.now() >= until) return false;
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+  }
+  return true;
+}
+
+function assertNoLiveDelegatedChild(dataDir, waitMs = 0) {
   const childLeasePath = join(dataDir, DELEGATED_CHILD_DIR, LEASE_NAME);
   const child = readOwner(childLeasePath);
   if (!child) return;
@@ -418,9 +457,9 @@ function assertNoLiveDelegatedChild(dataDir) {
       `This dusk bot data directory still has a delegated server on another machine. Delegated server lease: ${JSON.stringify(childLeasePath)}.${otherMachineAdvice(childLeasePath)}`,
     );
   }
-  if (ownerIsAlive(child)) {
+  if (ownerIsAlive(child) && !exitedWithin(child.pid, waitMs)) {
     throw leaseError(
-      `dusk bot's previous server process ${child.pid} is still shutting down. Try again shortly.`,
+      `dusk bot's previous server process ${child.pid} is still shutting down. Try again shortly. If it keeps happening, restart this computer. If dusk bot is not running, you can also delete ${JSON.stringify(childLeasePath)} and start again.`,
     );
   }
 }
@@ -484,7 +523,7 @@ function validateChildDelegation(dataDir, encoded) {
 
 function acquireDataDirLeaseInternal(dataDir, options = {}) {
   const leasePath = prepareDataDir(dataDir, options.legacyDataDir);
-  if (options.guardDelegatedChild !== false) assertNoLiveDelegatedChild(dataDir);
+  if (options.guardDelegatedChild !== false) assertNoLiveDelegatedChild(dataDir, options.previousServerWaitMs);
   const owner = {
     version: 1,
     pid: process.pid,

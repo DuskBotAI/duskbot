@@ -51,15 +51,15 @@ import {
   attachmentUnsent,
   clipboardHasImages,
   clipboardImageFiles,
+  copiedDocuments,
   composeMessage,
   discardUnsentUpload,
   composerShouldRefocus,
   composerTakesFocusOnOpen,
   imageBytesLeft, imageSentAsFile, imageSlotsLeft,
   replyTargetTakesFocus,
-  isImageFile, isLongPaste,
   optimisticImageAttachment,
-  attachedPaste, attachmentBackspaced, pasteAttachment,
+  attachedPaste, attachmentBackspaced, isLongPaste, pasteAttachment,
   pastedTextFile,
   pendingFileAttachment,
   releaseAttachmentImagePreview,
@@ -812,8 +812,8 @@ export const Composer = memo(function Composer({
   }, [recording]);
 
   const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
-    const copiedFiles = Array.from(e.clipboardData.files ?? []);
-    if (copiedFiles.some((file) => !isImageFile(file))) {
+    const copiedFiles = copiedDocuments(e.clipboardData.files);
+    if (copiedFiles.length > 0) {
       // a file copied in Finder, such as the dusk-bot-notes.md another AI made
       e.preventDefault();
       void pickFiles(copiedFiles);

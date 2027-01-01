@@ -28,7 +28,7 @@
   "related": [
     "/integrations/gmail",
     "/integrations/gmail/get-draft",
-    "/integrations/gmail/list-drafts"
+    "/integrations/gmail/create-email-draft"
   ],
   "art": {
     "logo": "gmail",

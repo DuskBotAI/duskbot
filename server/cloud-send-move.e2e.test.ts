@@ -101,6 +101,8 @@ function everythingArrived(report: Awaited<ReturnType<CloudSendFixture["check"]>
 /** As a Bring in 0.1.117 to 0.1.119 left a computer's chats on My Cloud: its owner's lines there name nobody. My Cloud
  * starts again over its own data with those lines stripped of who wrote them, before anything reads them. */
 async function asABringLeftThem(threadIds: string[]) {
+  // The fixture owner declined the daily watch. Its minute timer must not create a routine between manifest snapshots.
+  writeFileSync(join(fx.root, "cloud", ".duskbot", "watch.json"), JSON.stringify({ version: 1, notNowAt: Date.now() }));
   const strip = `import { DatabaseSync } from "node:sqlite"; import { join } from "node:path";
 const db = new DatabaseSync(join(process.env.DUSK_DATA_DIR, "messages.db"));
 const forget = db.prepare("UPDATE messages SET json = json_remove(json, '$.sender') WHERE thread_id = ? AND role = 'user'");

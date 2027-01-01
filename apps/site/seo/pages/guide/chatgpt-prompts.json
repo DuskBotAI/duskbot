@@ -1,0 +1,122 @@
+{
+  "path": "/guides/chatgpt-prompts",
+  "type": "guide",
+  "title": "17 ChatGPT prompts for work you can copy and reuse",
+  "nav": "chatgpt prompts",
+  "h1": "what are the best chatgpt prompts for work?",
+  "description": "Copy 17 ChatGPT prompts for decisions, emails, meetings, spreadsheets and more. Learn where to save them and what to ask when the answer sounds bland.",
+  "keyword": "chatgpt prompts",
+  "keywords": [
+    "chatgpt prompts",
+    "best chatgpt prompts",
+    "chatgpt prompts for work",
+    "good chatgpt prompts",
+    "useful chatgpt prompts"
+  ],
+  "answer": "**good chatgpt prompts name the job, the reader and the form the answer should take.**[^1] for a meeting recap, ask for a table of agreed actions with owners and deadlines taken only from your notes. copy one of these 17 prompts and replace the words in brackets.",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against the makers' pages by a separate claude that did not write it, then read by the lead",
+    "at": "2026-12-29"
+  },
+  "tags": [
+    "chatgpt",
+    "prompts",
+    "writing",
+    "productivity"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/chatgpt-email",
+    "/guides/chatgpt-for-brainstorming",
+    "/guides/chatgpt-resume-prompts",
+    "/guides/chatgpt-for-small-business",
+    "/guides/how-much-water-does-chatgpt-use"
+  ],
+  "art": {
+    "props": [
+      "s-notebook",
+      "p-bubbles"
+    ],
+    "bubble": "what happens next?"
+  },
+  "og_line": "give it the job and the finish line.",
+  "sections": [
+    {
+      "h": "what’s a good chatgpt prompt for almost any task?",
+      "md": "**tell chatgpt what you’ll do with the answer.** that helps it choose the right length, level of detail and order.[^1]\n\n```\nuse [notes or source material] to [task] for [audience].\nthey need to [next action]. give me [format and length].\nkeep [important detail] unchanged. if a missing fact would change the result, ask me for it first.\n```\n\nthe last line gives you a chance to fill a gap before you get a draft.\n\n**our invented example** shows what changes when you replace “tidy up this email” with a clear job. the job is to get the buyer’s approval by noon and keep friday delivery conditional.\n\n- **before** “following up to see if you’ve had a chance to review the print proof.”\n- **after** “can you approve the proof by noon today? that gives the printer a chance to deliver on friday.”"
+    },
+    {
+      "h": "how do i make a decision and plan my week?",
+      "md": "**start with whatever could rule out an option.** a cheap print quote won’t help if the posters arrive after the show.\n\n**compare offers.** keep unanswered questions separate from failed requirements.\n\n```\ncompare [offers] against [requirements]. mark each requirement met, missed or unknown. quote the relevant line.\namong the offers that qualify, recommend one based on [priority]. if none qualify, explain why.\n```\n\n**challenge your first choice.** ask for something you can find out before committing.\n\n```\ni’m leaning toward [choice] because [reason]. use [evidence] to make the strongest case against it.\nwhat finding would change the decision? how could i find out by [deadline]?\n```\n\nstill choosing between options you dislike? try [brainstorming a different approach](/guides/chatgpt-for-brainstorming).\n\n**plan the week.** give unfinished work somewhere to go.\n\n```\nfit [tasks, time estimates and deadlines] around [fixed commitments] within [working hours].\nleave [amount of time] open for surprises. show start and finish times each day. list what won’t fit.\n```\n\n**rescue the week.** use this when a new request eats the afternoon.\n\n```\nrevise [weekly plan] now that [change] has taken [time]. protect [commitments].\nshow only what moves, the earliest new finish dates and who needs to hear about each change.\n```"
+    },
+    {
+      "h": "what should i ask before a meeting and write afterward?",
+      "md": "**go in with a decision to make. leave with a record of who agreed to what.**\n\n**prepare the agenda.** move routine updates out of the meeting.\n\n```\ni have [minutes] with [attendees] to settle [decision]. turn [notes] into a timed agenda.\nput anything we can read beforehand in a separate paragraph. end with the exact question we need to answer.\n```\n\n**sort the notes.** a suggestion can sound remarkably like a deadline by the next morning.\n\n```\nusing only [meeting notes], separate decisions, suggestions and open questions.\nput each agreed task in a table with its owner and due date. mark gaps “unassigned” or “no date”. quote the words showing agreement.\n```\n\n**write the follow-up.** lead with the question the reader is waiting on.\n\n```\ndraft a reply to [email thread] using [confirmed facts]. answer the last unanswered question first.\nask for [action] by [deadline]. avoid promising [unconfirmed detail]. leave it as a draft.\n```\n\nsee the [email prompts](/guides/chatgpt-email) for other kinds of replies.\n\n**hand over unfinished work.** give the person covering you a place to start.\n\n```\nturn [work notes] into a handover for [colleague]. open with where i stopped.\nfor each unfinished task, give the next action, the file to open and the point at which to ask for help. flag missing details.\n```"
+    },
+    {
+      "h": "how do i read a long document or make sense of a spreadsheet?",
+      "md": "**ask for an answer you can trace back to a passage or a row.** chatgpt can invent quotes and references. compare important ones with the original.[^2]\n\n**read for a question.** an exception buried at the end could change your answer.\n\n```\nuse only [document] to answer [question]. give the short answer first, then the section heading and a supporting quote.\nlook elsewhere in the document for exceptions. say if it doesn’t cover my case.\n```\n\n**compare drafts.** skip wording changes that leave the work untouched.\n\n```\ncompare [old version] with [new version] for [team]. show each old rule beside its replacement and explain what we now need to do differently.\ninclude rules that disappeared entirely.\n```\n\n**find the gap in a total.** keep possible duplicates visible until you know why they’re there.\n\n```\ncompare the sum of [rows with item ids and amounts] with [reported total]. show the difference.\nlist repeated ids and missing amounts separately. include every row in the first calculation.\n```\n\n**get a spreadsheet formula.** try it on a task due exactly on the cutoff date. that task should stay unflagged.\n\n```\nin [spreadsheet app], write a formula for [cell] that flags open tasks due before [cutoff date cell].\ndue dates are in [column] and status in [column]. skip blank dates and [closed status]. keep the cutoff fixed when i fill down.\n```"
+    },
+    {
+      "h": "how can i learn something new and review my work?",
+      "md": "**give yourself a chance to spot the mistake before you read the solution.**\n\n**learn a tricky distinction.** changing a single detail makes the difference easier to see.\n\n```\nexplain [concept] through [a task i know]. show an example that fits the definition and a near miss.\nchange only one detail between them. explain why it matters.\n```\n\n**practice on a fresh problem.** leave the answer out of the question.\n\n```\nusing [study notes], give me a new situation where i need to apply [skill]. wait for my attempt.\nif i’m wrong, give me a hint and let me try again before showing the solution.\n```\n\n**review against the brief.** find missing work before spending time on wording.\n\n```\ncompare [draft] with [brief]. for each requirement, quote the line that meets it or mark it missing.\nrank the fixes by their effect on [goal]. leave the draft unchanged.\n```\n\n**catch overstatements.** look for the small edits that change what you’re claiming.\n\n```\ncompare [draft] with [original notes]. flag any sentence where a possibility became a promise or a team result became my personal achievement.\nshow the smallest edit that restores the original meaning.\n```\n\nfor a job application, use the [resume prompts](/guides/chatgpt-resume-prompts) to pin down your contribution. then build your [cover letter](/guides/chatgpt-cover-letter) around an example you can explain in an interview."
+    },
+    {
+      "h": "how do i save a chatgpt prompt so i can reuse it?",
+      "md": "**save the instructions that stay the same. bring fresh notes each time.**\n\n| what you keep repeating | where to save it | who can use it |\n| --- | --- | --- |\n| a preference for short replies across chats | custom instructions | all plans on web, desktop, ios and android[^3] |\n| one client’s writing rules and reference files | a project | signed-in free, go, plus, pro, business, enterprise and edu users, subject to workspace settings[^4] |\n| a repeatable job like turning notes into a task table | a skill | eligible business, enterprise, healthcare and edu users, depending on workspace settings and availability[^5] |\n\n**custom instructions on web and desktop.** open **Settings** → **Personalization** → **Custom instructions** → **ChatGPT**. select **Enable custom instructions** if prompted. enter your rule in **ChatGPT instructions** and select **Save**.[^3]\n\n**on ios and android**, open **Settings** → **Customize ChatGPT**. turn on **Enable customization** and fill in **Custom Instructions**.[^3]\n\n**projects on the web.** hover over **Projects** and select **+** for **New project**. name it and select **Create project**. inside, open **•••** → **Project settings** → **Instructions**. these instructions override your general ones within that project.[^4]\n\n**skills.** open **Plugins** → **Skills** → **Add** → **Create with chat**. give it your prompt, explain when to use it and follow the installation steps. chatgpt can then use the skill automatically.[^5]"
+    },
+    {
+      "h": "what if chatgpt’s answer sounds bland?",
+      "md": "**pick the sentence you’d hesitate to send and ask for one change.** try one of these three follow-ups in the same chat.[^1]\n\n**too vague?** give the claim a fact to stand on.\n\n```\nreplace [vague claim] with a detail from [notes] that only fits this job. if there isn’t one, cut it.\n```\n\n**too formal?** give it a sample of your own writing.\n\n```\nrewrite [passage] to match the rhythm and formality of [something i wrote]. keep the facts from the passage.\n```\n\n**too much background?** tell it what the reader already knows.\n\n```\n[reader] already knows [background]. open with [decision they face] and cut anything that won’t help them choose.\n```"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i ask chatgpt to remember a prompt word for word?",
+      "a": "keep the exact wording in custom instructions or project instructions. chatgpt’s memory can miss details from earlier conversations, and what it remembers can change over time.[^6]"
+    },
+    {
+      "q": "how long can my chatgpt custom instructions be?",
+      "a": "free and go allow 1,500 characters. plus, pro, business, enterprise and education allow 5,000 characters. changes apply to new replies in chats that use those instructions, including existing conversations.[^3]"
+    },
+    {
+      "q": "can i save a good chatgpt answer as an example for next time?",
+      "a": "yes. in a project chat, open the response’s message menu and choose **Add to project sources**. in a later project chat, point to that example and say which parts to keep.[^4]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai’s guide to writing and refining chatgpt prompts",
+      "url": "https://learn.chatgpt.com/docs/prompting",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on incorrect answers and invented references",
+      "url": "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on custom instructions and character limits",
+      "url": "https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on projects, instructions and saved responses",
+      "url": "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on creating and installing chatgpt skills",
+      "url": "https://help.openai.com/en/articles/20001066-skills-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai help on what chatgpt memory retains",
+      "url": "https://help.openai.com/en/articles/8590148-memory-in-chatgpt",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2
+}

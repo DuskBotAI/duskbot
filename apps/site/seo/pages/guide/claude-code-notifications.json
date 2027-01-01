@@ -1,0 +1,228 @@
+{
+  "path": "/guides/claude-code-notifications",
+  "type": "guide",
+  "title": "Claude Code notifications when it’s done or needs you",
+  "nav": "claude code notifications",
+  "h1": "how do i get notified when claude code finishes?",
+  "description": "Get a sound when Claude Code finishes or an alert when it needs permission. Copy a hook for Mac, Linux or Windows, or send alerts to your phone.",
+  "keyword": "claude code notifications",
+  "keywords": [
+    "claude code notification when done",
+    "claude code sound when finished",
+    "claude code notify hook"
+  ],
+  "tags": [
+    "claude code",
+    "notifications",
+    "terminal",
+    "hooks"
+  ],
+  "related": [
+    "/claude-code-from-your-phone",
+    "/guides/best-terminal-for-claude-code",
+    "/guides/claude-code-tmux",
+    "/guides/claude-code-settings"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-mobile",
+      "p-laptop"
+    ],
+    "bubble": "waiting for approval"
+  },
+  "og_line": "hear when claude needs an answer.",
+  "answer": "in claude code, open `/config` → `Config` → `Local notifications` for alerts when work finishes or needs approval.[^7][^commands.claude-code-notifications.local_setting] use `auto` for desktop alerts in ghostty, kitty or iterm2, or `terminal_bell` to send a bell signal in any terminal.[^2] for phone alerts, connect remote control and turn on push in `/config`.[^5]",
+  "table": {
+    "h": "where will you be when claude finishes?",
+    "intro": "claude code sends its built-in local alerts when you appear to be away from the terminal.[^1] switch to another app while you wait. if you’re choosing a [terminal for claude code](/guides/best-terminal-for-claude-code), the difference is what happens without a hook.\n\nsettings from the makers’ docs, read 29 december 2026.",
+    "cols": [
+      "where you are",
+      "what to use",
+      "what to expect"
+    ],
+    "rows": [
+      {
+        "label": "in another app, with ghostty or kitty open",
+        "cells": [
+          "`auto`",
+          "a desktop alert when claude code detects the terminal"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "in another window on a mac with iterm2",
+        "cells": [
+          "`auto` and iterm2’s alert settings",
+          "a desktop alert once you allow alerts from terminal escape sequences"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "within earshot of apple terminal",
+        "cells": [
+          "`terminal_bell` and `Audible bell`",
+          "a sound. the default setting stays silent"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "working in warp or the vs code integrated terminal",
+        "cells": [
+          "`terminal_bell` or a `Notification` hook",
+          "the default sends no desktop alert in these terminals"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "away from the vs code extension’s chat window",
+        "cells": [
+          "`claudeCode.systemNotifications`",
+          "the extension’s new look can send system alerts when claude needs you from v2.1.354"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "connected to a server over ssh without tmux",
+        "cells": [
+          "`auto` from v2.1.326",
+          "ghostty, kitty or iterm2 can show the alert on the computer in front of you"
+        ],
+        "src": [
+          1,
+          6
+        ]
+      },
+      {
+        "label": "working in a visible tmux pane",
+        "cells": [
+          "`allow-passthrough` on",
+          "the alert reaches a supported outer terminal. switching to another tmux window stops it"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "away from your computer with your phone",
+        "cells": [
+          "remote control and mobile push",
+          "get questions and permission requests, or let claude decide when to send an update"
+        ],
+        "src": [
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i make claude code play a sound when it finishes?",
+      "md": "**choose `terminal_bell` and make sure your terminal plays the bell aloud.** claude code sends the signal. your terminal decides what you hear.[^commands.claude-code-notifications.terminal_bell][^1]\n\nat the claude code prompt, open settings and find `Local notifications` on the `Config` tab.[^7][^2]\n\n```text\n/config\n```\n\nyou can also put this in `~/.claude/settings.json`. if you already have [claude code settings](/guides/claude-code-settings), add the key alongside the others.[^1]\n\n```json\n{\n  \"preferredNotifChannel\": \"terminal_bell\"\n}\n```\n\n- **apple terminal.** open `Settings` → `Profiles` → `Advanced` and turn on `Audible bell`. on `auto`, claude code sends a bell character only when the audible bell is off. the window flashes if the profile’s `Visual bell` is on. with dock bounce on in that profile, the icon bounces while terminal is in the background.[^1]\n- **iterm2.** for sound and a desktop alert together, choose `iterm2_with_bell`.[^2] open `Settings` → `Profiles` → `Terminal`. turn on `Notification Center Alerts`, then open `Filter Alerts` and enable `Send escape sequence-generated alerts`.[^1]\n- **ghostty.** if desktop alerts disappeared, look for `desktop-notifications = false` in your ghostty configuration. change it to `true`, the default.[^8] also allow your terminal to send notifications in your operating system’s settings.[^1]"
+    },
+    {
+      "h": "why does claude code wait a minute to notify me?",
+      "md": "**the idle alert gives you about 60 seconds to reply. use a `Stop` hook if you want a sound as soon as claude finishes responding.**[^commands.claude-code-notifications.idle_wait][^commands.claude-code-notifications.stop_event]\n\n- `idle_prompt` fires if you haven’t typed since the reply and no background agent is still working.[^4]\n- `permission_prompt` waits about six seconds in the terminal. each keystroke postpones the alert.[^commands.claude-code-notifications.permission_wait][^4]\n- `Stop` runs after each completed reply, even a short answer. interrupting claude or hitting an api error triggers a different event.[^4]\n\nfor a sound after each reply on macos, put this hook in `~/.claude/settings.json`. it plays the system’s glass sound.[^1][^3]\n\n```json\n{\n  \"hooks\": {\n    \"Stop\": [{\n      \"hooks\": [{\n        \"type\": \"command\",\n        \"command\": \"afplay /System/Library/Sounds/Glass.aiff\"\n      }]\n    }]\n  }\n}\n```\n\nif claude finishes a reply explaining why a test failed, you’ll hear the same sound as when it passes. `Stop` tells you the reply ended.[^4]"
+    },
+    {
+      "h": "how do i get a desktop alert only when claude needs permission?",
+      "md": "**use a `Notification` hook with `permission_prompt` as its matcher.** claude code added notification matchers in v2.0.37.[^3][^6]\n\npick the example for your computer and put it in `~/.claude/settings.json`. hooks run shell commands automatically. read the command before saving it. if you already have a `hooks` object, add the event inside it and keep your existing hooks.[^3]\n\n**macos** uses script editor to display the alert.[^3]\n\n```json\n{\n  \"hooks\": {\n    \"Notification\": [{\n      \"matcher\": \"permission_prompt\",\n      \"hooks\": [{\n        \"type\": \"command\",\n        \"command\": \"osascript -e 'display notification \\\"Claude Code needs your attention\\\" with title \\\"Claude Code\\\"'\"\n      }]\n    }]\n  }\n}\n```\n\n**linux** uses your desktop’s notification service.[^3]\n\n```json\n{\n  \"hooks\": {\n    \"Notification\": [{\n      \"matcher\": \"permission_prompt\",\n      \"hooks\": [{\n        \"type\": \"command\",\n        \"command\": \"notify-send 'Claude Code' 'Claude Code needs your attention'\"\n      }]\n    }]\n  }\n}\n```\n\n**windows** opens a dialog box. it can appear behind the terminal window.[^3]\n\n```json\n{\n  \"hooks\": {\n    \"Notification\": [{\n      \"matcher\": \"permission_prompt\",\n      \"hooks\": [{\n        \"type\": \"command\",\n        \"command\": \"powershell.exe -Command \\\"[System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms'); [System.Windows.Forms.MessageBox]::Show('Claude Code needs your attention', 'Claude Code')\\\"\"\n      }]\n    }]\n  }\n}\n```\n\nto include the idle reminder, change the matcher to `permission_prompt|idle_prompt`. an empty matcher also catches unrelated events such as a successful sign-in.[^3][^4]\n\nfor an alert after every reply on linux or windows, change `Notification` to `Stop` and remove the `matcher` line. keep the command for your system.[^3]"
+    },
+    {
+      "h": "why isn’t my notification hook working?",
+      "md": "**first find out whether claude code loaded the hook.** at the claude code prompt, open the hooks browser.[^commands.claude-code-notifications.hooks_menu]\n\n```text\n/hooks\n```\n\nlook under `Notification` or `Stop`. select the hook to see its command and the file it came from.[^4] if it’s missing, look for a second `hooks` key or a spelling error. matchers care about capital letters.[^3]\n\nfor the permission example, press [[Esc]] to return to the prompt. press [[Shift+Tab]] until the status bar shows `manual mode on`. ask claude to make an edit that needs permission, then switch windows and leave the prompt unanswered.[^3]\n\n**macos shows nothing.** run this once in your mac’s terminal.[^3]\n\n```sh\nosascript -e 'display notification \"test\"'\n```\n\nopen `System Settings` → `Notifications` → `Script Editor` → `Allow Notifications`. run the command again. macos can silently block the first alert without asking you for permission.[^3]\n\n**linux shows nothing.** run this in a shell on the same machine as claude code.[^3]\n\n```sh\nnotify-send 'Claude Code' 'test'\n```\n\nif the shell can’t find the command, debian and ubuntu provide it in `libnotify-bin`. a headless server usually lacks the desktop service that displays the alert. use terminal forwarding over ssh instead.[^3][^1]\n\n**windows shows nothing.** look behind the terminal for the dialog. inside wsl, windows interop needs to make `powershell.exe` available on your `PATH`.[^3]"
+    },
+    {
+      "h": "how do i get notifications over ssh or inside tmux?",
+      "md": "**over ssh, leave `auto` on for ghostty, kitty or iterm2 from claude code v2.1.326. inside tmux, also turn on passthrough.**[^1][^6]\n\nrun this in the shell on the machine where claude code runs to find its version.[^1]\n\n```sh\nclaude --version\n```\n\nwith tmux 3.3 or later, passthrough lets programs in a visible pane send escape sequences directly to your terminal.[^1][^9] use it with programs you trust. add this line to `~/.tmux.conf` on the machine running tmux.[^1]\n\n```tmux\nset -g allow-passthrough on\n```\n\nreload the file from your shell, then restart claude code.[^1]\n\n```sh\ntmux source-file ~/.tmux.conf\n```\n\nleave the pane visible. a pane in another tmux window sends no alert with this setting.[^commands.claude-code-notifications.tmux_visible] you can switch to another desktop app while keeping that window selected.\n\nbefore claude code v2.1.326, or with tmux older than 3.3, set `preferredNotifChannel` to `\"ghostty\"`, `\"kitty\"` or `\"iterm2\"` on the machine running claude code.[^1] the [tmux and ssh guide](/guides/claude-code-tmux) covers reconnecting to the session."
+    },
+    {
+      "h": "how do i get claude code notifications on my phone?",
+      "md": "**connect remote control and choose which alerts should reach the claude app.** your computer must stay on with claude code running.[^5]\n\nremote control supports pro, max, ultra, team and enterprise. an api key won’t work.[^commands.claude-code-notifications.remote_plans] on team and enterprise, an owner must enable remote control first.[^5]\n\n1. install the claude app on ios or android. sign in with the same account and organization as your terminal. allow notifications when your phone asks.[^5]\n2. connect your current conversation. connected devices can see its history and send messages to the local session.[^5] type this at the claude code prompt and select `Enable Remote Control` if asked.[^5]\n\n```text\n/remote-control\n```\n\nopen `/config` in the terminal and turn on either switch or both.[^commands.claude-code-notifications.push_switches]\n\n- `Push when actions required` covers permission requests and questions.\n- `Push when Claude decides` lets claude send an update when it judges one useful, such as after a long task. claude code added this push tool in v2.1.110.[^6]\n\nyou can also ask for an alert in your prompt. claude code offers no separate switch for each event.[^5]\n\n```text\nnotify me when the tests finish\n```\n\nif `/config` says `No mobile registered`, open the app on your phone. the warning clears the next time remote control connects.[^5] see [using claude code from your phone](/claude-code-from-your-phone) to continue the conversation there."
+    }
+  ],
+  "faq": [
+    {
+      "q": "why do i get two notifications from claude code?",
+      "a": "a hook runs alongside the built-in alert.[^1] if you prefer the hook, set `preferredNotifChannel` to `\"notifications_disabled\"` to silence the built-in local alert.[^2] if you prefer the terminal’s alert, use `/hooks` to find the file containing the extra command.[^4]"
+    },
+    {
+      "q": "can i hide claude’s reply from desktop notifications?",
+      "a": "yes. open `/config` and turn off `Show previews in local notifications`. you’ll get a generic message instead of the session name and opening words of the reply.[^2] the setting requires v2.1.348 or later and rolls out gradually. v2.1.353 turned previews on for most claude.ai accounts.[^2][^6]"
+    },
+    {
+      "q": "why is my phone quiet when push is on?",
+      "a": "claude code skips pushes while you type in the connected terminal. on ios, look under `Settings` → `Notifications` → `Claude` and review focus modes and notification summaries. on android, battery optimization can delay alerts.[^5]\n\nif you set `inputNeededNotifEnabled` in your settings file, change `Push when actions required` in `/config` and change it back. that saves the choice to your account, which controls delivery.[^2] v2.1.354 also fixed the two push switches overwriting each other across devices.[^6]"
+    },
+    {
+      "q": "can i get an alert the instant claude asks for permission?",
+      "a": "yes. use a `PermissionRequest` hook for a tool approval. the `permission_prompt` notification waits about six seconds.[^4] in the hook examples, change the event name to `PermissionRequest` and remove the `matcher` line. that event filters by tool name, so `permission_prompt` won’t match it.[^3][^4]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code terminal alerts, bells and tmux",
+      "url": "https://code.claude.com/docs/en/terminal-config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "local notification channels, previews and push settings",
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code notification hooks for mac, linux and windows",
+      "url": "https://code.claude.com/docs/en/hooks-guide",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hook timing, matchers and permission requests",
+      "url": "https://code.claude.com/docs/en/hooks",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "remote control requirements and mobile push notifications",
+      "url": "https://code.claude.com/docs/en/remote-control",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code notification changes by version",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opening claude code settings in the terminal",
+      "url": "https://code.claude.com/docs/en/settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ghostty desktop notification setting",
+      "url": "https://ghostty.org/docs/config/reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "tmux passthrough and pane visibility",
+      "url": "https://github.com/tmux/tmux/blob/master/tmux.1",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

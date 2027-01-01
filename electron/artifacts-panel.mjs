@@ -161,10 +161,12 @@ export function createArtifactsPanel({ createView, session, shell, send, frameFr
       try { if (new URL(url).protocol === "https:") void Promise.resolve(shell.openExternal(url)).catch(() => {}); } catch {}
       return { action: "deny" };
     });
+    const askOf = (url) => (origins && base ? panelAsk(url, base) : null);
+    const refusedTop = (url) => Boolean(askOf(url)) || !origins || !artifactsNavigationAllowed(url, origins);
     const guardTop = (event, url) => {
-      const ask = origins && base ? panelAsk(url, base) : null;
+      const ask = askOf(url);
       if (ask) { event.preventDefault(); answer(ask); return; }
-      if (!origins || !artifactsNavigationAllowed(url, origins)) event.preventDefault();
+      if (refusedTop(url)) event.preventDefault();
     };
     page.on("will-navigate", guardTop);
     page.on("will-redirect", (event, url, _inPlace, isMainFrame) => { if (isMainFrame !== false) guardTop(event, url); else event.preventDefault(); });
@@ -177,11 +179,15 @@ export function createArtifactsPanel({ createView, session, shell, send, frameFr
     });
     page.on("will-attach-webview", (event) => event.preventDefault());
     page.on("did-start-navigation", (details, ...rest) => {
-      // electron passes (details) or (event, url, isInPlace, isMainFrame)
+      // electron passes (details) or (event, url, isInPlace, isMainFrame); Electron 43 sends this before will-navigate,
+      // so a navigation the guard is about to refuse starts here too and must not take the drawn page away
       const mainFrame = typeof details?.isMainFrame === "boolean" ? details.isMainFrame : rest[2];
       const inPlace = typeof details?.isSameDocument === "boolean" ? details.isSameDocument : rest[1];
-      if (mainFrame && !inPlace) newDocument();
+      const url = typeof details?.url === "string" ? details.url : rest[0];
+      if (mainFrame && !inPlace && !refusedTop(String(url ?? ""))) newDocument();
     });
+    // a navigation stopped before it landed (a refused redirect) ends with no new load: the page that stayed shows again
+    page.on("did-stop-loading", () => { if (shown && !drawn && !failed && !probe) watchDrawn(); });
     page.on("dom-ready", () => { void Promise.resolve(page.insertCSS?.(REVEAL_CSS)).catch(() => {}); });
     page.on("did-fail-load", (_event, code, _description, _url, mainFrame, frameProcessId, frameRoutingId) => {
       if (!mainFrame) {

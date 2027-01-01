@@ -1,0 +1,359 @@
+{
+  "path": "/mcp/zendesk",
+  "type": "mcp",
+  "server": "zendesk",
+  "part": "work",
+  "title": "Zendesk MCP server setup and early access",
+  "nav": "zendesk",
+  "h1": "how to connect zendesk mcp for read-only ticket lookup",
+  "description": "Find your Zendesk MCP URL, join early access and limit Claude, Codex or Grok Build to ticket lookups. See what to use without Bridge.",
+  "keyword": "zendesk mcp",
+  "keywords": [
+    "zendesk mcp server",
+    "zendesk bridge mcp",
+    "zendesk mcp server url",
+    "zendesk mcp claude",
+    "zendesk mcp claude code",
+    "zendesk mcp codex",
+    "zendesk mcp cursor"
+  ],
+  "tags": [
+    "mcp",
+    "zendesk",
+    "customer support",
+    "tickets"
+  ],
+  "connectors": [],
+  "related": [
+    "/integrations/zendesk",
+    "/mcp/servicenow",
+    "/mcp/jira",
+    "/mcp/slack"
+  ],
+  "art": {
+    "label": "Zendesk",
+    "props": [
+      "p-receipt",
+      "p-magnifier"
+    ],
+    "bubble": "find my ticket"
+  },
+  "og_line": "one ticket lookup, no write access.",
+  "answer": "zendesk’s official mcp server uses `{{mcp.zendesk.address}}`.[^mcp.zendesk.address] sign in through zendesk bridge with oauth 2.1.[^mcp.zendesk.sign_in]\n\nyour admin must join the free external ai early access program.[^2] zendesk plans to run it through 26 february 2027.[^mcp.zendesk.eap_end] pricing and plan packaging may change at general availability.[^2][^3] admins and agents with access to the connection can use it.[^1]",
+  "before": "zendesk lists suite team, growth, professional, enterprise and enterprise plus. support plans include team, professional and enterprise.[^1]\n\nnew custom and pre-built connections start active with no tools.[^mcp.zendesk.active][^2] your app controls confirmation prompts.[^mcp.zendesk.changes] claude’s **Research** can skip them. grok build’s **Auto-review** runs allowlisted tools immediately.[^8][^12]\n\n1. admins join under **Admin Center** → **AI** → **External AI** → **External AI early access**. review the terms, then **I agree** → **Submit**.[^2]\n2. choose **Add connection** → **Use a pre-built provider** → **Next** for **Claude Code**, **Claude** or **Codex**. zendesk handles client registration.[^1] during early access, each account gets one connection per pre-built provider. if yours already exists, use **Bring your own provider** below.[^1]\n3. name the connection, describe the lookup and select admins or your group. for read-only access, select only **Look up ticket** under **Add tools**. click **Next** → **Save**.[^1][^4]\n4. replace `YOUR_MCP_URL` below with the full address from **Setup** → **Tools**. keep any extra path.[^1][^9]\n\n**other apps and second connections** need a separate client before step 2. open **Admin Center** → **Apps and integrations** → **APIs** → **OAuth clients** → **Add OAuth client**. choose **Public** for pkce. leave **Allowed scopes** blank as bridge requires. this lets the client request any scope, including write.[^1][^6]\n\nchoose **Add connection** → **Bring your own provider** with that client. continue at step 3.[^1]\n\n**second claude connection?** choose **Your own OAuth client** in claude and enter that client’s **Identifier**. reusing claude’s published identity gives you the existing connection’s tools, including any write tools, even with a different url.[^9]\n\n**marketplace plugins** have fixed tools. grok build’s can update tickets.[^5][^11] claude’s can create and update tickets and help center articles, and edit translations.[^19] if you accept that access, complete step 1 and follow the plugin instructions below.",
+  "after": "plugin connections start admins-only. after authorization, open the connection under **External AI** → **Basic information**. choose **Admins and agents in select groups**, select the groups and click **Save**.[^5]\n\nafter a lookup, admins can open **Admin Center** → **Account** → **Logs** → **Transaction log**. find your name under **Actor** and **Successful** under **Outcome**.[^14]",
+  "apps": {
+    "unlisted": true,
+    "steps": {
+      "claude-code": [
+        {
+          "text": "use the client id from **Setup**. for **Bring your own provider**, use your oauth client’s **Identifier**. run this in your project to limit access to that project.[^1][^7]"
+        },
+        {
+          "text": "for **Bring your own provider**, register `http://localhost:8080/callback` under the zendesk client’s **Redirect URLs**. add `--callback-port 8080` before `--transport` below. otherwise claude code picks a random port.[^6][^7]"
+        },
+        {
+          "code": "claude mcp add --client-id 'YOUR_CLIENT_ID' --transport http zendesk 'YOUR_MCP_URL'",
+          "label": "run in your terminal"
+        },
+        {
+          "text": "open `/mcp` in claude code and complete browser sign-in.[^7]"
+        }
+      ],
+      "claude": [
+        {
+          "text": "on free, pro, max and ultra, open **Connectors** → **+ Add** → **Add custom connector**. free allows one custom connector.[^8]"
+        },
+        {
+          "text": "on team and enterprise, an owner adds it under **Organization settings** → **Connectors** → **Add** → **Custom** → **Web**. enterprise also allows custom roles with **Manage access to Libraries**. members then find it under **Connectors** and click **Connect**. **Auto-connect** skips individual sign-in when configured.[^8]"
+        },
+        {
+          "text": "paste the tools url. choose **Continue** → **OAuth**. for a pre-built connection, select **Claude's OAuth client (CIMD)**.[^8][^9]"
+        },
+        {
+          "text": "for **Bring your own provider**, register `https://claude.ai/api/mcp/auth_callback` under the zendesk client’s **Redirect URLs**.[^6][^8] choose **Your own OAuth client** and enter that client’s **Identifier** to keep the tool lists separate.[^9] select **Add**, then **Connect**.[^8]"
+        },
+        {
+          "text": "for the marketplace plugin, admins can choose **Zendesk MCP Bridge** → **Add to Claude** and authorize zendesk.[^19][^5]"
+        }
+      ],
+      "codex": [
+        {
+          "text": "for a pre-built connection, use the codex command in **Setup** when available. otherwise run this.[^1][^10]"
+        },
+        {
+          "code": "codex mcp add zendesk --url 'YOUR_MCP_URL'",
+          "label": "pre-built provider"
+        },
+        {
+          "text": "for **Bring your own provider**, use this command instead. replace `YOUR_CLIENT_ID` with your oauth client’s **Identifier**.[^1][^6]"
+        },
+        {
+          "code": "codex mcp add zendesk --url 'YOUR_MCP_URL' --oauth-client-id 'YOUR_CLIENT_ID'",
+          "label": "custom provider"
+        },
+        {
+          "text": "copy the callback that codex prints into **Redirect URLs** and click **Save**. codex can add a different port at each sign-in.[^6][^10]"
+        },
+        {
+          "text": "if zendesk rejects the redirect, open `~/.codex/config.toml` and set `callback_port = 8080` under `[mcp_servers.zendesk.oauth]`. add `:8080` after `127.0.0.1` in both `callback_url` and zendesk’s **Redirect URLs**. keep the full callback path.[^10][^6]"
+        },
+        {
+          "code": "codex mcp login zendesk",
+          "label": "sign in if needed"
+        }
+      ],
+      "cursor": [
+        {
+          "text": "for read-only desktop access, choose **Bring your own provider**. register `http://localhost:8787/callback` under **Redirect URLs**. replace `YOUR_CLIENT_ID` with the client’s **Identifier**.[^6][^12]"
+        },
+        {
+          "code": "{\n  \"mcpServers\": {\n    \"zendesk\": {\n      \"url\": \"YOUR_MCP_URL\",\n      \"auth\": {\n        \"CLIENT_ID\": \"YOUR_CLIENT_ID\"\n      }\n    }\n  }\n}",
+          "label": "merge into ~/.cursor/mcp.json and sign in"
+        },
+        {
+          "text": "the optional plugin can update tickets and draft internal notes. you can’t remove those tools in zendesk.[^11][^5] grok build asks before running tools by default.[^12]"
+        },
+        {
+          "code": "/add-plugin zendesk",
+          "label": "install only if you want ticket updates"
+        },
+        {
+          "text": "authorize the plugin as an admin in both services.[^11][^5]"
+        }
+      ],
+      "dusk": [
+        {
+          "text": "paste the tools url under **Connect apps** → **MCP servers** → **Add server**. save the custom client’s **Identifier** under **Sign-in app** → **Client ID**.[^13][^6]"
+        },
+        {
+          "text": "copy the displayed callback into the zendesk client’s **Redirect URLs** before choosing **Sign in**.[^13][^6]"
+        }
+      ]
+    }
+  },
+  "can": {
+    "intro": "each action needs its tool under **Tools and Agents**. grant only **Look up ticket** and this connection can only read tickets you can access.[^3][^18] bridge enforces that limit through tool grants. blank oauth scopes still allow write requests, so keep your token private.[^2][^6] early access excludes destructive actions and bulk exports.[^2]",
+    "rows": [
+      {
+        "label": "tickets",
+        "cells": [
+          "look up a ticket by number",
+          "create tickets or change their status and assignee"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "comments",
+        "cells": [
+          "search ticket conversations",
+          "add a private note or update a comment"
+        ],
+        "src": [
+          3,
+          4
+        ]
+      },
+      {
+        "label": "macros",
+        "cells": [
+          "preview changes to a ticket",
+          "create or apply a shared reply"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "triggers",
+        "cells": [
+          "inspect routing conditions",
+          "create a trigger that routes tickets to a group"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "admin settings",
+        "cells": [
+          "search settings and review usage",
+          "no"
+        ],
+        "src": [
+          2
+        ]
+      }
+    ]
+  },
+  "first": {
+    "ask": "ask me for a zendesk ticket number. look up only that ticket. return its number, subject and status. make no changes.",
+    "why": "search the same number in support. under **Tickets**, compare **ID**, **Subject** and the status icon.[^15][^16]\n\nif they differ, open the ticket. search results can lag behind recent changes.[^16]"
+  },
+  "sections": [
+    {
+      "h": "what works without zendesk bridge?",
+      "md": "reminia publishes an [unofficial local server](https://github.com/reminia/zendesk-mcp-server). ticket data passes through it to your app. it requests write access by default.[^17]\n\ncreate a separate **Public** oauth client. register `http://localhost:4567/callback` under **Redirect URLs**. set **Allowed scopes** to `tickets:read users:read hc:read`.[^17]\n\n`users:read` adds requester and assignee details. omit `hc:read` from both settings if you don’t need help center articles.[^17]\n\nclone and build the server with git and uv.[^17]\n\n```sh\ngit clone https://github.com/reminia/zendesk-mcp-server.git\ncd zendesk-mcp-server\nuv venv && uv pip install -e .\ncp .env.example .env\n```\n\nin `.env` set `ZENDESK_SUBDOMAIN` to your subdomain, `ZENDESK_CLIENT_ID` to the client’s **Identifier** and `ZENDESK_OAUTH_SCOPES` to the same scopes. then run `uv run zendesk-auth` to sign in.[^17]\n\nit keeps your tokens in `~/.config/zendesk-mcp/tokens.json` by default. keep that file and `.env` out of chat and git.[^17]\n\nreplace `/path/to/zendesk-mcp-server` with the repository’s absolute path. run the claude code command from your project. it adds the server to that project only.[^7] codex adds it to `~/.codex/config.toml` for every project by default.[^10]\n\n```sh\nclaude mcp add zendesk -- uv --directory \"/path/to/zendesk-mcp-server\" run zendesk\n```\n\n```sh\ncodex mcp add zendesk -- uv --directory \"/path/to/zendesk-mcp-server\" run zendesk\n```\n\nfor claude desktop, merge the entry below into your config file. save, then quit and reopen claude desktop.[^17][^20]\n\n- macos: `~/Library/Application Support/Claude/claude_desktop_config.json`\n- windows: `%APPDATA%\\Claude\\claude_desktop_config.json`\n- linux: `~/.config/Claude/claude_desktop_config.json`\n\nfor grok build, merge the same entry into `~/.cursor/mcp.json` for every project.[^12]\n\n```json\n{\n  \"mcpServers\": {\n    \"zendesk\": {\n      \"command\": \"uv\",\n      \"args\": [\"--directory\", \"/path/to/zendesk-mcp-server\", \"run\", \"zendesk\"]\n    }\n  }\n}\n```\n\nin dusk bot, which we make, choose **Connect apps** → **MCP servers** → **Add server**. paste the `mcpServers` json block above into the box.[^13]"
+    },
+    {
+      "h": "why does claude list a different zendesk address?",
+      "md": "the **Zendesk MCP Bridge** plugin uses `https://mcp.zendesk.com/integrations/mcp`. its fixed tools can create and update tickets and help center articles, and update translations.[^19][^5]\n\nuse a [custom connector](/guides/claude-connectors) with your account’s tools url to choose which actions zendesk exposes.[^1]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "setup shows `0/150`",
+      "why": "the connection has no tools yet.",
+      "fix": "under **Tools and Agents**, add **Look up ticket** and click **Save**.",
+      "src": [
+        1,
+        4,
+        18
+      ]
+    },
+    {
+      "see": "sign-in works but the ticket lookup fails",
+      "why": "your role, group or connection permissions can block the request.",
+      "fix": "open the ticket in support. if you can read it there, ask your admin to inspect **Policy decision** in the transaction log.",
+      "src": [
+        3,
+        14
+      ]
+    },
+    {
+      "see": "two claude connections show identical tools",
+      "why": "both connections can resolve to the same published claude identity.",
+      "fix": "use **Bring your own provider** for the second connection. register `https://claude.ai/api/mcp/auth_callback` under its own oauth client’s **Redirect URLs**. remove the second connector in claude. add it again using **Your own OAuth client** and that client’s **Identifier**.",
+      "src": [
+        1,
+        6,
+        8,
+        9
+      ]
+    }
+  ],
+  "simpler": "looking for your open queue? search `assignee:me status:open` in support. select **Tickets** and sort by **Updated**. no connection needed.[^15][^16]",
+  "faq": [
+    {
+      "q": "do i need the zendesk mcp client?",
+      "a": "no. the client lets zendesk call outside tools in action flows. bridge lets your ai app call zendesk tools.[^1]"
+    },
+    {
+      "q": "how do i pause access for everyone?",
+      "a": "under **External AI**, open the connection and choose **Actions** → **Deactivate**. access stops immediately. choose **Activate** to resume.[^18]"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
+  "sources": [
+    {
+      "label": "zendesk: external ai setup and supported plans",
+      "url": "https://support.zendesk.com/hc/en-us/articles/11400026079130-Connecting-external-AI-agents-to-the-Zendesk-MCP-server-or-Zendesk-AI-agents-EAP",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk: bridge permissions and enrollment",
+      "url": "https://support.zendesk.com/hc/en-us/articles/11398710406554-Understanding-Zendesk-Bridge-and-allowing-external-AI-agents-to-perform-actions-in-Zendesk-EAP",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk: bridge faq and troubleshooting",
+      "url": "https://support.zendesk.com/hc/en-us/articles/11458059060250-Zendesk-Bridge-FAQ-EAP",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk: ticket, macro and trigger playbooks",
+      "url": "https://support.zendesk.com/hc/en-us/articles/11469226584986-Using-Zendesk-playbooks-with-external-AI-agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk: partner plugins and group access",
+      "url": "https://support.zendesk.com/hc/en-us/articles/11469397822746-Using-partner-AI-plugins-with-Zendesk",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk: registering an oauth client for pkce",
+      "url": "https://support.zendesk.com/hc/en-us/articles/4408845965210-Using-OAuth-authentication-with-your-application",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code mcp scopes and sign-in",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: custom web connectors",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk staff: claude identity and duplicate tools",
+      "url": "https://community.zendesk.com/zendesk-eap-zendesk-bridge-173/having-issues-connecting-zdb-to-claude-desktop-and-official-external-ai-connectors-22923",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp client registration",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk: cursor plugin installation",
+      "url": "https://support.zendesk.com/hc/en-us/articles/11662655046682-Announcing-new-supported-AI-plugins-for-Zendesk-Bridge",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: oauth callbacks and tool approval",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk: custom mcp servers and registered clients",
+      "url": "https://github.com/DuskBotAI/duskbot/blob/main/docs/custom-mcp-servers.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk: transaction log fields and filters",
+      "url": "https://support.zendesk.com/hc/en-us/articles/11400455464090-Monitoring-external-AI-agents-and-tracking-their-activity-in-Zendesk-EAP",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk: ticket search syntax",
+      "url": "https://support.zendesk.com/hc/en-us/articles/4408882086298-Search-reference-for-tickets",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk: support search filters and columns",
+      "url": "https://support.zendesk.com/hc/en-us/articles/4408894221594-Searching-Zendesk-Support-data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "reminia: local server, scopes and token storage",
+      "url": "https://github.com/reminia/zendesk-mcp-server",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zendesk: editing and deactivating connections",
+      "url": "https://support.zendesk.com/hc/en-us/articles/11400523951642-Editing-and-managing-external-AI-agents-in-Zendesk-EAP",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: zendesk mcp bridge plugin and tools",
+      "url": "https://claude.com/marketplace/plugins/zendesk-mcp-bridge",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "model context protocol: claude desktop config paths and restart",
+      "url": "https://modelcontextprotocol.io/docs/develop/connect-local-servers",
+      "checked": "2026-12-29"
+    }
+  ]
+}

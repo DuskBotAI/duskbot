@@ -112,8 +112,8 @@ export interface CloudOffer {
   refundDays?: number;
   /** Signed in: a checkout of theirs still open, and until when. */
   checkout?: { plan: string; openUntil: number };
-  /** Signed in: their last free trial was ended before it ran, because the card already had one or is prepaid. */
-  trialRefused?: "card_used" | "prepaid";
+  /** Signed in: their last free trial was ended before it ran, because the card already had one, is prepaid or is of a kind none runs on. */
+  trialRefused?: "card_used" | "prepaid" | "card_region";
 }
 export interface CloudHomeGrant { origin: string; code: string; expiresAt: number; linkKey?: string }
 export interface CloudHomeTarget { origin: string; grant: CloudHomeGrant | null }

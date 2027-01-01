@@ -2,9 +2,9 @@ import { useSyncExternalStore } from "react";
 
 import { api } from "@/state/api";
 import { chiefScope, type OwnedBot } from "../../shared/bot-owner";
-import { defaultBotPerson, viewersDefaultBot, type DefaultBotFields } from "../../shared/default-bot";
+import { hiddenFromSidebar, viewersDefaultBot, type DefaultBotFields } from "../../shared/default-bot";
 
-export { DEFAULT_BOT_NAME } from "../../shared/default-bot";
+export { DEFAULT_BOT_NAME, hiddenFromSidebar, someoneElsesDefaultBot } from "../../shared/default-bot";
 
 let email: string | null | undefined;
 const listeners = new Set<() => void>();
@@ -26,16 +26,6 @@ export function useViewerEmail(): string | null | undefined {
     ask();
     return () => listeners.delete(listener);
   }, () => email, () => undefined);
-}
-
-/** Someone else's Dusk on a Team Cloud: an Admin may open it, but it is never in their sidebar. */
-export function someoneElsesDefaultBot(bot: DefaultBotFields, viewer: string | null | undefined): boolean {
-  const person = defaultBotPerson(bot);
-  return Boolean(bot.defaultBot && person && person !== (viewer ?? ""));
-}
-
-export function hiddenFromSidebar(bot: DefaultBotFields, viewer: string | null | undefined): boolean {
-  return Boolean(bot.sidebarHidden) || someoneElsesDefaultBot(bot, viewer);
 }
 
 export function myDefaultBot<T extends DefaultBotFields>(bots: readonly T[], viewer: string | null | undefined): T | undefined {

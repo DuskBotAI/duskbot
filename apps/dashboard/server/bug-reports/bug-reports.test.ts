@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createDashboardApp } from "../app.ts";
-import { createTestMailbox, memoryMailer } from "../auth/mail.ts";
+import { createTestMailbox, memoryMailer, type Mailer } from "../auth/mail.ts";
 import { memorySink } from "../analytics/sink.ts";
 import { CSRF_HEADER } from "../../../../shared/account-api.ts";
 import { askReportStatus, bugReportsHomeSignature as desktopSignature, sendDevsReport } from "../../../../server/devs-report-send.ts";
@@ -81,6 +81,27 @@ describe("bug reports", () => {
     time += 1000;
     await settle();
     expect(testMail.latest(ALERT, first + 1)).toBeNull();
+  });
+
+  it("mails each alert address once when only some of them went through the first mailer", async () => {
+    const one = "ops-a@example.test", two = "ops-b@example.test", got: string[] = [];
+    const halfway: Mailer = { async send(message) { if (message.to === two) throw new Error("capped"); got.push(message.to); } };
+    const whole: Mailer = { async send(message) { got.push(message.to); } };
+    const otherDir = mkdtempSync(join(tmpdir(), "dusk-bug-reports-test-"));
+    const other = createDashboardApp({ dataDir: otherDir, publicUrl: origin, mailer, testMail, staticDir: null, now: () => time, analytics: { sink: memorySink(() => time) }, admin: { emails: [ADMIN], env: {} },
+      bugReports: { store: memoryBugReportStore(), mail: { on: true, to: () => [one, two], mailers: [halfway, whole] } } });
+    const otherServer = createServer(other.handle);
+    await new Promise<void>(resolve => otherServer.listen(0, "127.0.0.1", resolve));
+    try {
+      const address = otherServer.address() as { port: number };
+      expect(await sendDevsReport(`http://127.0.0.1:${address.port}/api/bug-reports`, payload())).toMatchObject({ ok: true });
+      await settle();
+      expect(got.sort()).toEqual([one, two]);
+    } finally {
+      other.close();
+      await new Promise<void>(resolve => { otherServer.close(() => resolve()); otherServer.closeAllConnections(); });
+      rmSync(otherDir, { recursive: true, force: true });
+    }
   });
 
   it("takes feedback the app sends itself from its own page, with no cookie", async () => {

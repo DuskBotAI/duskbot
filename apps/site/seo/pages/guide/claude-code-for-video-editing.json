@@ -1,0 +1,324 @@
+{
+  "path": "/guides/claude-code-for-video-editing",
+  "type": "guide",
+  "title": "Claude Code for video editing with FFmpeg and Remotion",
+  "nav": "claude code for video editing",
+  "h1": "how do i edit a video with claude code?",
+  "description": "Cut an MP4 without overwriting it, find silences and time captions to the final edit. Add titles in Remotion or send a timeline to DaVinci Resolve.",
+  "keyword": "claude code for video editing",
+  "keywords": [
+    "claude code video editing",
+    "claude code edit videos",
+    "claude code ffmpeg",
+    "claude code remotion"
+  ],
+  "tags": [
+    "claude code",
+    "video editing",
+    "ffmpeg",
+    "remotion"
+  ],
+  "related": [
+    "/guides/claude-skills",
+    "/guides/claude-code-permissions",
+    "/guides/claude-code-for-marketing",
+    "/guides/install-claude-code"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-clock",
+      "p-folder"
+    ],
+    "bubble": "keep that pause"
+  },
+  "og_line": "cut a preview. keep the original.",
+  "answer": "claude code can run ffmpeg to cut your footage and use remotion to animate titles.[^1][^2] it doesn’t watch the video on its own, so give it a transcript or ask it to extract still frames.[^3][^commands.claude-code-for-video-editing.frames] start with a copy and save a short preview under a new name.",
+  "table": {
+    "h": "which video edits can i give claude code?",
+    "intro": "give claude code the cuts you can describe precisely. keep the decisions about timing and meaning for yourself. a pause before someone answers a question can be worth keeping.\n\nthe requests below assume you’re working on copies of your footage.",
+    "cols": [
+      "job",
+      "tool",
+      "what to ask claude code",
+      "what you decide"
+    ],
+    "rows": [
+      {
+        "label": "trim an interview",
+        "cells": [
+          "ffmpeg",
+          "keep `00:05` to `00:15` with the first audio track",
+          "does the clip start and end on whole words?"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "cut silences",
+        "cells": [
+          "ffmpeg `silencedetect`",
+          "list quiet stretches with start and end times. wait before cutting",
+          "which pauses should stay?"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "write captions",
+        "cells": [
+          "openai whisper",
+          "transcribe the finished audio into an `.srt` subtitle file",
+          "are names and numbers right?"
+        ],
+        "src": [
+          7,
+          8
+        ]
+      },
+      {
+        "label": "resize a screen recording",
+        "cells": [
+          "ffmpeg `scale`",
+          "make a smaller copy and preserve the picture’s proportions",
+          "can you still read the button labels?"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "join takes",
+        "cells": [
+          "ffmpeg `concat`",
+          "compare the tracks, codecs and time bases before joining the files in my order",
+          "does the sound jump between takes?"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "choose a thumbnail",
+        "cells": [
+          "ffmpeg and claude code",
+          "extract stills from the moments i marked and compare the facial expressions",
+          "which frame represents the story?"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "add motion graphics",
+        "cells": [
+          "remotion",
+          "animate the guest’s name over the opening shot",
+          "does the title cover the guest or the captions?"
+        ],
+        "src": [
+          9,
+          23
+        ]
+      },
+      {
+        "label": "finish in another editor",
+        "cells": [
+          "remotion and opentimelineio",
+          "export an `.otio` timeline and list which elements i can still edit",
+          "do you need to change any titles that came through as rendered clips?"
+        ],
+        "src": [
+          10
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "what do i need to install for video editing?",
+      "md": "**start with claude code and ffmpeg for a simple cut.** add whisper for transcription or remotion for animated graphics.[^2]\n\n[install claude code](/guides/install-claude-code) and sign in. on the ffmpeg download site, open `Get packages & executable files`. choose `Windows EXE Files`, `macOS` or `Linux Packages`. the large download button gives you source code. the links below it lead to ready-made builds.[^11]\n\non a mac with homebrew, run this in your terminal.[^12]\n\n```sh\nbrew install ffmpeg\n```\n\nin the same terminal, confirm that both video tools are available and read your build’s licence.[^4][^14]\n\n```sh\nffmpeg -version\nffprobe -version\nffmpeg -L\n```\n\nffmpeg uses the lgpl 2.1 or later. including certain optional components puts the whole build under the gpl.[^13] homebrew lists its ffmpeg package under the gpl 3.0 or later.[^12] the distinction matters if you plan to distribute the software with an app."
+    },
+    {
+      "h": "how do i cut a clip without overwriting the original?",
+      "md": "**put a copy in an empty folder and keep the original on a disconnected drive.** claude code’s `/rewind` can’t restore a file that only shell commands changed.[^commands.claude-code-for-video-editing.shell_undo]\n\nfor this example, name the copy `interview.mp4`. pick a recording with sound that runs longer than 15 seconds.\n\nin current versions, interactive terminal sessions start in auto mode by default where available.[^16] for this edit, use [manual permissions](/guides/claude-code-permissions). claude code added the `manual` spelling in v2.1.200.[^15]\n\nopen a terminal in the folder with the copy. manual mode asks before most edits and shell commands.[^commands.claude-code-for-video-editing.manual_mode]\n\n```sh\nclaude --permission-mode manual\n```\n\npaste this at the claude code prompt.\n\n```text\nmake a ten-second clip starting five seconds into interview.mp4.\nuse ffmpeg with -n. require the first video and first audio track.\nre-encode both. write only preview.mp4.\nnever change interview.mp4. if preview.mp4 exists, stop.\nshow me the command and wait for my approval.\n```\n\ncompare claude’s proposal with this command. you can also run it yourself in a second terminal in the same folder.[^4]\n\n```sh\nffmpeg -n -ss 5 -i interview.mp4 -t 10 -map 0:v:0 -map 0:a:0 preview.mp4\n```\n\n`-ss` sets the start. `-t` sets the length. `-n` makes ffmpeg stop if the output already exists.[^commands.claude-code-for-video-editing.no_overwrite] for another attempt, change the output name to `preview-2.mp4`."
+    },
+    {
+      "h": "how do i check that claude code made the right cut?",
+      "md": "**read the file details, then play the clip with sound.** ffprobe can tell you which tracks made it into the export.[^14] you’ll need to listen for a missing syllable.\n\nrun this in your terminal alongside `preview.mp4`.[^14][^18]\n\n```sh\nffprobe -v error -show_entries stream=codec_type,width,height:format=duration,size preview.mp4\n```\n\nlook for a `video` stream, an `audio` stream and a duration close to ten seconds. play the original from `00:05` and compare the opening words.\n\n- **the clip starts too early.** look for `-c copy` in the proposed command. when seeking before the input, stream copying can keep footage from an earlier seek point. use the re-encoding command above.[^4]\n- **the audio track is missing.** run the same ffprobe command on `interview.mp4`. the example requires an audio track and stops if it can’t find one.[^4]\n- **you hear the wrong microphone.** if the recording has two audio tracks, try `-map 0:a:1` for the second one. save another preview.[^4]"
+    },
+    {
+      "h": "how do i remove silences and keep captions in sync?",
+      "md": "**cut the picture and sound together, then transcribe the finished cut.** captions timed to the original recording will fall behind after you remove a pause.\n\nfirst, run this in your terminal to list quiet stretches without writing a video file.[^5][^6]\n\n```sh\nffmpeg -i interview.mp4 -map 0:a:0 -af silencedetect -f null -\n```\n\nby default, ffmpeg looks for audio at or below `-60dB` for at least two seconds.[^5][^commands.claude-code-for-video-editing.silence_duration] listen around each reported start and end. if room noise hides the pauses, raise the noise threshold. if quiet words disappear into the list, lower it.\n\nat the claude code prompt, give it the ranges you approved.\n\n```text\nremove only the ranges i approved from both picture and sound.\nkeep a little room around each spoken word.\nshow the proposed cuts before running ffmpeg.\nuse -n and write a new file called cut.mp4.\n```\n\nonce you like the cut, install openai’s whisper in a python environment. it also needs ffmpeg.[^7] run this in your terminal.\n\n```sh\npip install -U openai-whisper\n```\n\nwhisper can replace an existing subtitle file with the same name. save any corrections elsewhere first. use a new output folder for each pass.[^19]\n\nrun these commands in the folder containing `cut.mp4`. the second one requests only the subtitle file.[^7][^8]\n\n```sh\nffmpeg -n -i cut.mp4 -map 0:a:0 cut.wav\nwhisper cut.wav --model turbo --output_format srt --output_dir captions\n```\n\nopen `captions/cut.srt` and compare the words with the audio near the beginning and end.[^19] if you change the cut again, redo the timing."
+    },
+    {
+      "h": "how do i use claude code with remotion?",
+      "md": "**use remotion when you want to change a title or animation between videos.** its [claude skills](/guides/claude-skills) give claude code instructions for working on a video project.[^9]\n\nremotion’s free licence covers individuals and teams of up to three people.[^commands.claude-code-for-video-editing.remotion_team] companies with four or more people generally need a company licence, even if one person edits. qualifying nonprofits and evaluations have exceptions.[^20]\n\ninstall node.js 16 or later for this setup. on a mac, remotion requires macos 15 or later.[^21]\n\nstart outside a git repository. `--yes` skips the setup questions and fails inside an existing repository. remotion added it in v4.0.439.[^22] run these lines in a terminal, stopping if one fails.\n\n```sh\nnpx create-video@latest --yes --blank my-video\ncd my-video\nnpx remotion skills add\nnpm run dev\n```\n\nthe skills command dates to v4.0.411.[^commands.claude-code-for-video-editing.remotion_skills] open the address the terminal prints and leave remotion studio running.[^9]\n\ncopy `cut.mp4` into `my-video/public/`.[^23] open a second terminal from the same starting folder and run these lines.\n\n```sh\ncd my-video\nclaude --permission-mode manual\n```\n\nat the claude code prompt, describe what should move.\n\n```text\n/remotion-best-practices use public/cut.mp4 as the full video.\nkeep its sound and duration. fade in the guest’s name, maya,\nat the lower left during the opening shot. leave room for captions.\nlet me preview it before rendering.\n```\n\nin studio, play the opening shot. choose `Render`, review the settings and choose `Render video`.[^24] for a series of [campaign videos](/guides/claude-code-for-marketing), ask claude to make the guest’s name a field you can change."
+    },
+    {
+      "h": "what does a long video cost in claude code?",
+      "md": "**budget for the transcript claude reads and the copies you keep on disk.** claude code includes conversation history and tool results in later requests. api billing counts tokens, and subscription usage draws on your plan limits.[^17]\n\nfor a single disputed cut, give claude the nearby transcript lines and their timestamps. keep the full transcript in a file until you need it.\n\nat the claude code prompt, open the usage report.[^commands.claude-code-for-video-editing.usage] claude code added `/usage` for plan limits in v2.0.0. it merged `/cost` and `/stats` into `/usage` in v2.1.118.[^15]\n\n```text\n/usage\n```\n\nif you use the api, look under `Session` for your token usage. on pro, max and ultra, `Estimated cost` isn’t your bill.[^17]\n\non disk, allow room for the working copy, previews, extracted audio and final render. the `size` field in the ffprobe command helps you compare exports.[^18] finish one clip before asking for a folder full of them."
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i finish a claude code edit in davinci resolve?",
+      "a": "yes. remotion added opentimelineio export in v4.0.544. with its agent skills installed, select your composition in studio. open the arrow beside `Render` and choose `Export as OpenTimeline...`. copy the suggested prompt into claude code.[^10]\n\nin davinci resolve, choose `File` → `Import` → `Timeline...` and select the `.otio` file. keep its media folder with it. if clips appear offline, relink them to that folder.[^10]\n\nsome effects and titles may come through as rendered media. read the agent’s report before promising an editable handoff.[^commands.claude-code-for-video-editing.timeline]"
+    },
+    {
+      "q": "why aren’t the captions visible in my mp4?",
+      "a": "whisper wrote a separate subtitle file.[^8][^19] to put the words directly on the picture, use a build of ffmpeg with the `subtitles` filter and `libass` support.[^5]\n\nin your terminal, look for `subtitles` in the filter list.[^4]\n\n```sh\nffmpeg -filters\n```\n\ncorrect the text first. viewers can’t turn off captions drawn into the picture. keep the uncaptioned cut and run this in the same folder.[^5]\n\n```sh\nffmpeg -n -i cut.mp4 -vf subtitles=captions/cut.srt -c:a copy captioned.mp4\n```"
+    },
+    {
+      "q": "does my client’s staff count toward the remotion licence?",
+      "a": "if your client receives only the finished video and has no access to the project, count your agency’s staff. if the client owns or operates the remotion project, combine both companies’ headcounts. contractors who help run the same project count too.[^20]"
+    },
+    {
+      "q": "does the footage stay on my computer?",
+      "a": "a local ffmpeg command can work on your files, but claude code sends prompts and tool results to the model.[^17][^25] for confidential material, ask for commands with example filenames in an empty folder. run them yourself where the footage lives. keep private transcripts and frames out of chat.\n\nremotion also reports successful command-line renders when you set a licence key. its report includes the machine’s ip address and excludes the video content and metadata.[^26]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code shell commands and supported image files",
+      "url": "https://code.claude.com/docs/en/tools-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s video editing example with ffmpeg, whisper and remotion",
+      "url": "https://claude.com/resources/articles/a-field-guide-to-claude-fable-finding-your-unknowns",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude model input and output types",
+      "url": "https://platform.claude.com/docs/en/models/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ffmpeg trimming, stream selection and output options",
+      "url": "https://ffmpeg.org/ffmpeg.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ffmpeg silence detection, resizing and subtitle filters",
+      "url": "https://ffmpeg.org/ffmpeg-filters.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ffmpeg joining requirements and output without a file",
+      "url": "https://ffmpeg.org/ffmpeg-formats.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai whisper installation and transcription",
+      "url": "https://github.com/openai/whisper",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "whisper command-line options and subtitle formats",
+      "url": "https://github.com/openai/whisper/blob/main/whisper/transcribe.py",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "remotion projects and skills for claude code",
+      "url": "https://www.remotion.dev/docs/agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "remotion timeline export and davinci resolve import",
+      "url": "https://www.remotion.dev/docs/opentimeline/export",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ffmpeg downloads for mac, windows and linux",
+      "url": "https://www.ffmpeg.org/download.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "homebrew ffmpeg package and licence",
+      "url": "https://formulae.brew.sh/formula/ffmpeg",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ffmpeg licensing and optional components",
+      "url": "https://www.ffmpeg.org/legal.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ffprobe file and stream inspection",
+      "url": "https://ffmpeg.org/ffprobe.html",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code releases and permission mode changes",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code starting permission modes",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code token usage and cost estimates",
+      "url": "https://code.claude.com/docs/en/costs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ffprobe output fields for dimensions, duration and file size",
+      "url": "https://github.com/FFmpeg/FFmpeg/blob/master/doc/ffprobe.xsd",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "how whisper names and writes subtitle files",
+      "url": "https://github.com/openai/whisper/blob/main/whisper/utils.py",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "remotion licence eligibility and client work",
+      "url": "https://www.remotion.dev/docs/license/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "remotion installation and system requirements",
+      "url": "https://www.remotion.dev/docs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "remotion project setup flags and defaults",
+      "url": "https://www.remotion.dev/docs/cli/create-video",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "using local video and audio files in remotion",
+      "url": "https://www.remotion.dev/docs/video-and-audio",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "rendering a video from remotion studio",
+      "url": "https://www.remotion.dev/docs/render",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "what claude code sends over the network",
+      "url": "https://code.claude.com/docs/en/data-usage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "remotion render reporting and collected information",
+      "url": "https://www.remotion.dev/docs/telemetry",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

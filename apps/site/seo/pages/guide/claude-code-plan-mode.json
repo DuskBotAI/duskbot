@@ -1,0 +1,224 @@
+{
+  "path": "/guides/claude-code-plan-mode",
+  "type": "guide",
+  "title": "Claude Code plan mode and how to exit without approval",
+  "nav": "claude code plan mode",
+  "h1": "how do i use claude code plan mode?",
+  "description": "Start Claude Code in plan mode, edit the plan and leave without approving it. See when /plan opens a sidebar that keeps your current permissions.",
+  "keyword": "claude code plan mode",
+  "keywords": [
+    "claude code /plan",
+    "claude plan mode",
+    "how to use plan mode in claude code"
+  ],
+  "tags": [
+    "claude code",
+    "permissions",
+    "planning"
+  ],
+  "related": [
+    "/guides/claude-code-ultraplan",
+    "/guides/claude-code-permissions",
+    "/guides/claude-code-dangerously-skip-permissions",
+    "/guides/claude-code-settings"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-notebook",
+      "p-magnifier"
+    ],
+    "bubble": "keep planning"
+  },
+  "og_line": "leave without approving the plan.",
+  "answer": "run `claude --permission-mode plan` in your shell to have claude code propose changes before coding.[^commands.claude-code-plan-mode.start] to leave without approving, press [[Esc]] if the approval prompt is open, then press [[Shift+Tab]].[^commands.claude-code-plan-mode.exit] shell commands can still change files during planning.[^commands.claude-code-plan-mode.writes] `/plan` can open a sidebar that keeps your current permissions.[^commands.claude-code-plan-mode.sidebar]",
+  "table": {
+    "h": "when is claude code plan mode worth using?",
+    "intro": "use plan mode when you want to review the approach before claude starts work.[^2] since v2.1.345, claude suggests plan mode only when the approach is unclear.[^4] for a typo in vs code, ask for the fix directly in manual mode and review the edit.[^8]\n\nfrom v2.1.283, new interactive terminal and vs code sessions default to auto when available. claude can edit files without asking you first.[^1][^8]",
+    "cols": [
+      "what you need",
+      "what to use",
+      "what to ask for or review"
+    ],
+    "rows": [
+      {
+        "label": "find where a cart loses items",
+        "cells": [
+          "a question in chat",
+          "ask claude to trace what happens to the cart at sign-in and name the files involved"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "fix a typo in `Cart.tsx`",
+        "cells": [
+          "manual mode",
+          "give claude the replacement text and review the edit directly"
+        ],
+        "src": [
+          1,
+          8
+        ]
+      },
+      {
+        "label": "decide how to combine two carts",
+        "cells": [
+          "plan mode",
+          "compare what happens when the same book appears in both carts"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "change how the app stores carts",
+        "cells": [
+          "plan mode",
+          "ask which files read the old format and how to test existing carts"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "comment on one step in a draft",
+        "cells": [
+          "the plan sidebar, if available",
+          "select the line and leave feedback. your current permissions still apply"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "review each edit in a larger fix",
+        "cells": [
+          "plan mode, then manual approval",
+          "agree on the approach first. approve individual edits as claude works"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "keep claude from changing generated code",
+        "cells": [
+          "a deny rule and a sandbox",
+          "block matching file edits and limit where shell commands can write"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "review the finished fix",
+        "cells": [
+          "a review prompt",
+          "ask a subagent to compare the changes with the plan and flag missing tests"
+        ],
+        "src": [
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i turn on plan mode in the terminal, vs code or desktop?",
+      "md": "**in the terminal, look for `⏸ plan mode on` below the prompt.** that tells you which permission mode you're in.[^2]\n\nfor a new session, run this in your shell from the project folder.[^commands.claude-code-plan-mode.start]\n\n```sh\nclaude --permission-mode plan\n```\n\nin a running session, [[Shift+Tab]] cycles through modes at the regular prompt. from auto, you pass through manual and accept edits before reaching plan, where available.[^1]\n\nsince v2.1.0, you can also type this at the claude code prompt. it enters plan mode unless your session uses the sidebar.[^4][^1]\n\n```text\n/plan\n```\n\n- **vs code.** open a file and click the claude icon at the top right.[^8] click the mode indicator at the bottom of the prompt box → **plan**.[^1] v2.1.280 added support for typing `/plan` in the extension.[^4]\n- **desktop.** open the **code** tab → mode selector under the prompt → **plan**. if your prompt box has a **permission mode** menu, use **+** → **permission mode** → **plan**.[^1]\n\nin either app, pick another mode from the same menu to leave.[^1]"
+    },
+    {
+      "h": "why does /plan open a sidebar instead?",
+      "md": "**the sidebar keeps your current permission mode.** if that mode allows edits, claude can make them while it plans.[^commands.claude-code-plan-mode.sidebar]\n\nthe sidebar requires v2.1.346 or later. your session must start in fullscreen mode in a terminal at least 110 columns wide. [[Shift+Tab]] skips plan mode in these sessions.[^1]\n\nwhen the plan is ready, [[Enter]] at an empty prompt starts the work. to comment first, press [[→]], pick a line with [[↑]] or [[↓]], type your comment and press [[Enter]].[^1]\n\nfor one session, use the launch flag above. to bring back both ways of entering plan mode, type this inside a session with the sidebar.[^1]\n\n```text\n/plugin\n```\n\nopen the **built-in** tab, find `cc-plugin-plan` and disable it. both `/plan` and [[Shift+Tab]] can now take you into plan mode.[^1]\n\nif you wanted claude to plan in the cloud, see [what replaced ultraplan](/guides/claude-code-ultraplan)."
+    },
+    {
+      "h": "can claude code change files in plan mode?",
+      "md": "**yes. a shell command can change files before you approve the plan.** claude code usually blocks edits through its file tools until you approve the edit or the plan.[^commands.claude-code-plan-mode.writes] checkpoints can't restore a file that only a bash command changed.[^5]\n\nin an interactive terminal, even having [bypass permissions](/guides/claude-code-dangerously-skip-permissions) available matters. file edits and shell commands can run without a prompt or a classifier review. start without that option if you want to review commands.[^1]\n\notherwise, when auto mode is available, a classifier reviews most shell commands for you by default.[^1]\n\nto review them yourself, open settings at the claude code prompt.[^6]\n\n```text\n/config\n```\n\nturn off **use auto mode during plan**. the setting is `useAutoModeDuringPlan`. claude then asks about commands outside its built-in read-only set. you get those prompts when auto mode is unavailable too.[^1][^6]\n\nfor a command you always want to approve yourself, add an `ask` rule in [claude code permissions](/guides/claude-code-permissions).[^1]"
+    },
+    {
+      "h": "what should i type after /plan?",
+      "md": "**give claude a decision to make and a case the proposed fix must handle.** name the relevant file if you know it.[^5]\n\nv2.1.72 added the option to put the task after `/plan`.[^4] type this example at the claude code prompt to start planning right away.[^commands.claude-code-plan-mode.plan_prompt]\n\n```text\n/plan trace how we merge a guest cart into a saved cart at sign-in. if a book appears in both, compare adding the quantities with keeping the larger quantity. name the files each option would change. propose a test for a sign-in request that reaches the server twice.\n```\n\na plan that says to merge the carts still leaves you with a decision. should the shopper end up with more copies of the book?\n\nif you want to keep the larger quantity, choose **no, keep planning** at the approval prompt.[^1] give claude this feedback.\n\n```text\nkeep the larger quantity for each book. add a test that repeats the sign-in request and expects the cart to stay the same. leave checkout alone.\n```"
+    },
+    {
+      "h": "how do i edit, approve or exit a plan?",
+      "md": "**at the approval prompt, [[Shift+Tab]] approves the plan.** to leave without approving it, press [[Esc]] first, then [[Shift+Tab]]. with no approval prompt open, [[Shift+Tab]] alone takes you out of plan mode.[^commands.claude-code-plan-mode.exit]\n\nto rewrite a step yourself, press [[Ctrl+G]] at the approval prompt. claude code opens the proposed plan in your default text editor.[^commands.claude-code-plan-mode.edit_plan]\n\nevery yes starts work and leaves plan mode. read the rest of the label to see which permissions apply next.[^1]\n\n- **no, keep planning.** stay in plan mode and tell claude what to change.[^1]\n- **yes, manually approve edits.** switch to manual mode and review each edit individually.[^1]\n- **yes, and use auto mode.** switch to auto. claude can edit without waiting for you while the classifier reviews actions.[^1]\n- **yes, auto-accept edits.** this replaces the auto option when auto is unavailable. `acceptEdits` allows file edits and common filesystem commands, including some deletions, without asking.[^1]\n- **yes, and switch to bypass permissions (no further prompts) for this session.** this replaces the automatic option if you started with bypass enabled. `bypassPermissions` skips most safeguards. explicit `ask` rules still apply.[^1]\n- **yes, clear context and …** this optional choice clears the conversation context. claude starts from the plan alone, in the mode named at the end of the label.[^6]"
+    },
+    {
+      "h": "how do i make plan mode the default?",
+      "md": "**set `permissions.defaultMode` to `plan` for new terminal sessions.** use `.claude/settings.json` for one project or `~/.claude/settings.json` for your machine.[^commands.claude-code-plan-mode.project_default][^1]\n\nadd this to the settings file. if it already has a `permissions` section, put `defaultMode` inside that section.\n\n```json\n{\n  \"permissions\": {\n    \"defaultMode\": \"plan\"\n  }\n}\n```\n\na launch flag takes priority. project and managed settings also outrank your personal file. if a new session starts in another mode, see [which claude code settings file to edit](/guides/claude-code-settings).[^1]\n\n**vs code** ignores project settings when choosing the starting mode. set `claudeCode.initialPermissionMode` to `plan` in vs code's user or remote settings.[^1]\n\n**desktop** reads the same settings files as the terminal for local sessions. a mode you previously picked for that folder can override the project setting. choosing plan from the menu lasts for that session only.[^1]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "where does claude code save plans?",
+      "a": "claude code normally keeps plan files in `~/.claude/plans/`.[^1] set `plansDirectory` to choose another folder. claude code resolves the path from the project root, so `./plans` puts the files inside your project.[^6]\n\nto find the current plan without looking through filenames, type this inside a local claude code terminal session.[^commands.claude-code-plan-mode.open_plan]\n\n```text\n/plan open\n```\n\nit opens the plan in the sidebar or your editor. opening it in your editor also turns on plan mode.[^3]"
+    },
+    {
+      "q": "which model does claude code use for plan mode?",
+      "a": "your model setting determines which model plans. to see it, type this inside claude code. v2.1.329 fixed the missing planning model names for `opusplan` and `haiku`.[^7][^4]\n\n```text\n/status\n```\n\nto use opus for planning and sonnet for implementation, select `opusplan` at the claude code prompt.[^commands.claude-code-plan-mode.opusplan] the option first appeared in the model picker in v1.0.77.[^4]\n\n```text\n/model opusplan\n```\n\nmodel restrictions can change that pairing. on the anthropic api, `opusplan` can fall back to sonnet for planning if no permitted opus version qualifies.[^7]"
+    },
+    {
+      "q": "where did the clear context option go?",
+      "a": "claude code v2.1.81 hid it by default.[^4] to bring it back, set `showClearContextOnPlanAccept` to `true` in your settings file.[^6]\n\nbefore choosing it, put any decisions you still need into the plan. claude starts implementation without the earlier conversation context.[^6]"
+    },
+    {
+      "q": "why is claude code asking me to approve a blank plan?",
+      "a": "leave the approval prompt with [[Esc]] and open the plan before agreeing to anything.[^1][^3] v2.1.352 fixed a case where claude asked for approval without saving the plan to its file.[^4] if you're on an older version, [update claude code](/guides/update-claude-code) and ask it to write the plan again."
+    }
+  ],
+  "sources": [
+    {
+      "label": "claude code permission modes, the plan sidebar and approval choices",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "starting plan mode and tracing code through a project",
+      "url": "https://code.claude.com/docs/en/common-workflows",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code commands and how to open a plan",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code command releases and plan mode fixes",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "writing a specific prompt, restricting edits and reviewing changes",
+      "url": "https://code.claude.com/docs/en/best-practices",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "plan files, shell command review and context settings",
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code model selection and opusplan",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "opening claude code in vs code and reviewing edits",
+      "url": "https://code.claude.com/docs/en/vs-code",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

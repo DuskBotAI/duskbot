@@ -1,0 +1,284 @@
+{
+  "path": "/mcp/figma",
+  "type": "mcp",
+  "server": "figma",
+  "part": "code",
+  "title": "Figma MCP server setup, seat limits and read-only access",
+  "nav": "figma",
+  "h1": "how to connect the figma mcp server and limit edits",
+  "description": "Connect Figma MCP to Claude, Claude Code, Codex or Grok Build. See how many reads your seat gets and which tools can change your canvas.",
+  "keyword": "figma mcp",
+  "keywords": [
+    "figma mcp server",
+    "figma mcp setup",
+    "figma mcp claude code",
+    "figma mcp codex",
+    "figma mcp cursor",
+    "figma mcp remote url",
+    "figma mcp rate limits",
+    "figma mcp write to canvas"
+  ],
+  "tags": [
+    "mcp",
+    "figma",
+    "design systems",
+    "design to code"
+  ],
+  "connectors": [],
+  "related": [
+    "/integrations/figma",
+    "/mcp/playwright",
+    "/mcp/github",
+    "/guides/claude-code-mcp-servers"
+  ],
+  "art": {
+    "logo": "figma",
+    "label": "Figma",
+    "props": [
+      "s-palette",
+      "p-magnifier"
+    ],
+    "bubble": "read this frame"
+  },
+  "og_line": "read one frame without changing it.",
+  "answer": "figma hosts its official mcp server at `{{mcp.figma.address}}`.[^mcp.figma.address] sign in to figma with oauth and click **Allow access**.[^mcp.figma.sign_in][^1]\n\nonly apps in figma’s catalog can connect.[^mcp.figma.needs] these include claude, claude code, codex and cursor, now grok build.[^2][^3] with write access, `use_figma` can edit or delete layers.[^4]",
+  "before": "for handoff, use an account with **Can view** access to the design.[^5] a frame link tells your app where to look. it doesn’t limit which files your account can reach.[^1][^mcp.figma.file_access]\n\nin claude code, add these rules under `/permissions` → **Deny** for the manual setup.[^18] they cover figma’s 19 listed write tools and all listed weave tools.[^4] they also block `send_prompt`, which spends figma ai credits when figma make creates or changes code.[^6]\n\n```text\nmcp__figma__add_code_connect_map\nmcp__figma__create_branch\nmcp__figma__create_generative_plugin\nmcp__figma__create_new_file\nmcp__figma__create_shader\nmcp__figma__generate_diagram\nmcp__figma__generate_figma_design\nmcp__figma__generate_image\nmcp__figma__generate_vector_illustration\nmcp__figma__html_to_figma\nmcp__figma__save_file_version\nmcp__figma__send_code_to_figma\nmcp__figma__send_code_connect_mappings\nmcp__figma__send_feedback\nmcp__figma__send_prompt\nmcp__figma__set_comment_resolved_state\nmcp__figma__update_generative_plugin\nmcp__figma__update_shader\nmcp__figma__upload_assets\nmcp__figma__use_figma\nmcp__figma__weave_list_tools\nmcp__figma__weave_get_tool_inputs\nmcp__figma__weave_run_tool\nmcp__figma__weave_upload_asset\nmcp__figma__weave_get_tool_run_output\nmcp__figma__weave_cancel_tool_run\nmcp__figma__weave_find_model\nmcp__figma__weave_run_model\nmcp__figma__weave_get_model_run_output\n```\n\nthese rules only cover the server named `figma`. open `/mcp` before prompting. if you also connected figma in claude, claude code imports it automatically. it hides duplicates with the same url.[^18][^20]\n\nusing figma for government? follow the desktop steps below. figma’s fedramp audit excludes mcp services. check with your compliance team first.[^14][^15]",
+  "after": "on the remote server, ask your app to run figma’s `whoami` tool. compare the email, plan and seat with the team that owns your design. this call uses no reads.[^4][^6]\n\non desktop, go straight to the `get_metadata` question below.[^14]",
+  "apps": {
+    "notes": {
+      "claude-code": "for canvas work, `claude plugin install figma@claude-plugins-official` bundles the server with figma’s skills. skip manual setup if you install it.[^1] for the plugin, replace `mcp__figma__` in every deny rule with `mcp__plugin_figma_figma__`.[^18][^20]\n\nif `/mcp` shows an active claude.ai figma connector, disable it for this project or repeat the rules with its exact prefix, such as `mcp__claude_ai_Figma__`.[^18][^20]",
+      "claude": "on web or desktop, find **Figma** in the [claude connectors](/guides/claude-connectors) directory and click **Connect** to keep your free plan’s custom connector slot available.[^9][^10] for read-only handoff, open **Search and tools** and leave only `whoami`, `get_metadata`, `get_design_context` and `get_variable_defs` on for figma.[^10][^4]",
+      "codex": "for read-only access on this connection, add `enabled_tools = [\"whoami\", \"get_metadata\", \"get_design_context\", \"get_variable_defs\"]` under `[mcp_servers.figma]` in `~/.codex/config.toml` before prompting.[^4][^8]",
+      "cursor": "save the file, open **Customize** or **Tools & MCP**, click **Connect** next to figma and choose **Allow access**.[^1][^11] keep the default approval prompts on and decline write tools.[^4][^11]"
+    },
+    "skip": {
+      "dusk": "figma’s catalog doesn’t list dusk bot, the app we make. use claude or codex for this connection.[^mcp.figma.needs][^2]"
+    }
+  },
+  "can": {
+    "intro": "signing in leaves the canvas alone. your app picks tools as you chat. automatic approval can let it change files without asking again.[^4][^11]",
+    "rows": [
+      {
+        "label": "frames",
+        "cells": [
+          "read layer names, dimensions and positions",
+          "create, resize or delete frames"
+        ],
+        "src": [
+          4,
+          12
+        ]
+      },
+      {
+        "label": "design tokens",
+        "cells": [
+          "list the variables and styles a frame uses",
+          "create color variables or change spacing"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "comments",
+        "cells": [
+          "read replies without marking them as read",
+          "resolve or reopen threads you can manage"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "figjam",
+        "cells": [
+          "read a diagram’s shapes and connections",
+          "add sticky notes or build a flowchart"
+        ],
+        "src": [
+          4
+        ]
+      }
+    ],
+    "after": "blocking `use_figma` alone leaves other writes available. these include `upload_assets`, `create_new_file`, `html_to_figma`, `generate_figma_design`, `save_file_version`, `set_comment_resolved_state` and `send_code_to_figma`.[^4]\n\n`generate_image` and `generate_vector_illustration` spend the destination file’s figma ai credits.[^4][^6]\n\nwith a paid standalone weave account, `weave_run_tool` and `weave_run_model` spend weave credits. your agent asks you to confirm the cost first.[^4][^7] you can’t undo `weave_cancel_tool_run`.[^4]\n\nyour app can call `send_feedback` on its own. reports to figma identify the file and describe the task. deny or turn off `send_feedback` for private work.[^4]"
+  },
+  "first": {
+    "ask": "call figma’s get_metadata once. what are this frame’s name, width and height? use no other tools. change nothing. [frame link]",
+    "why": "right-click a small card frame and choose **Copy link to selection**. replace `[frame link]` above.[^12]\n\ncompare the name in **Layers** and dimensions in the right sidebar’s **Properties** tab for viewers or **Design** tab for editors.[^19] a list of pages suggests a missing or invalid node id.[^4]"
+  },
+  "sections": [
+    {
+      "h": "how many reads does my seat get?",
+      "md": "figma counts tool calls. one prompt can use several reads.[^4][^6]\n\n- starter users and anyone with a view or collab seat get up to 20 a month.[^6]\n- dev seats get up to 200 daily on professional, education and organization, or 600 on enterprise and government.[^6][^7]\n- full seats get up to 5,000 daily on professional and education, 7,500 on organization and 10,000 on enterprise and government.[^6][^7]"
+    },
+    {
+      "h": "can i edit a shared design?",
+      "md": "canvas writes require edit access on professional, education, organization or enterprise. dev seats can write in drafts. outside your drafts, you need a full seat.[^7][^12]\n\nuse the `figma-use` skill on a duplicate first. canvas writes are free during beta.[^12][^mcp.figma.cost]\n\nin figma design, choose **Save to Version History** before edits. ask your app to run `save_file_version` afterward.[^13][^4]\n\nlost a layer? open the file name menu → **Show Version History**. choose **Duplicate** on an earlier version. copy the layer back to keep everyone’s later edits. drafts and starter files show up to 30 days of history.[^13]"
+    },
+    {
+      "h": "when do i need the desktop server?",
+      "md": "use it to work from your current selection without pasting links. you need a dev or full seat on professional, education, organization, government or enterprise. desktop can’t write to the canvas.[^4][^14]\n\nopen a design in the figma desktop app. deselect everything and press `Shift D`. click **Enable desktop MCP server** in the right sidebar. keep the file open.[^14]\n\nfor claude code, run this in your terminal, then restart claude code and open `/mcp`.[^14]\n\n```sh\nclaude mcp add --transport http figma-desktop http://127.0.0.1:3845/mcp\n```\n\nin other local clients, use `figma-desktop` with `http://127.0.0.1:3845/mcp` and keep `figma` for the remote server.[^14][^17]\n\nfigma for government requires its own desktop app. it has no `whoami`, canvas writes or live ui capture with `generate_figma_design`. `add_code_connect_map` can still change component mappings.[^15][^4]"
+    },
+    {
+      "h": "why did claude skip figma sign-in?",
+      "md": "if your organization enabled claude auto-connect, matching accounts skip individual sign-in and consent. with okta cross app access, signing in through okta skips the separate figma login.[^mcp.figma.sign_in][^6]\n\nteam and enterprise owners can block writes for everyone. open **Organization settings** → **Connectors** → **Figma** → **Tools** and set write and delete permissions to **Blocked**.[^9]"
+    }
+  ],
+  "errors": [
+    {
+      "see": "figma shows **Request access**",
+      "why": "your organization may require approval for the app or its new permissions.",
+      "fix": "click **Request access** or contact your figma admin.",
+      "src": [
+        7
+      ]
+    },
+    {
+      "see": "your app can’t open the frame",
+      "why": "you may have connected another figma account.",
+      "fix": "on remote, compare the `whoami` email with the account that opens the file. reconnect if they differ.",
+      "src": [
+        6,
+        7
+      ]
+    },
+    {
+      "see": "`use_figma` is missing",
+      "why": "your app may have loaded the desktop server’s tools.",
+      "fix": "if you need canvas writes and your plan supports them, disable the desktop entry and restart your app. if you keep both servers, name the remote one in your prompt.",
+      "src": [
+        7,
+        17
+      ]
+    },
+    {
+      "see": "you asked for colors and got code",
+      "why": "your app may have chosen `get_design_context`.",
+      "fix": "ask it to run `get_variable_defs` for the frame’s color variable names and values.",
+      "src": [
+        4,
+        7
+      ]
+    }
+  ],
+  "simpler": "want feedback on a card’s layout? right-click the frame, choose **Copy as PNG** and paste it into chat. you share only the image.[^16]",
+  "faq": [
+    {
+      "q": "can i capture a running app on starter?",
+      "a": "yes. claude code, codex and grok build support `generate_figma_design` on the remote server. you get editable layers without connections to your component libraries.[^17]"
+    },
+    {
+      "q": "why do i keep getting react and tailwind?",
+      "a": "`get_design_context` defaults to both. name your stack and component folder. for example, `build this card in vue using components from src/ui`.[^4]"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked every claim against the makers' own pages (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2,
+  "sources": [
+    {
+      "label": "figma: remote server setup and frame links",
+      "url": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma: mcp client catalog",
+      "url": "https://www.figma.com/mcp-catalog/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok: cursor is now grok build",
+      "url": "https://grok.com/news/cursor-is-now-grok-build",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma: mcp tools and prompts",
+      "url": "https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma: sharing and file permissions",
+      "url": "https://help.figma.com/hc/en-us/articles/1500007609322-Guide-to-sharing-and-permissions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma: mcp rate limits and access",
+      "url": "https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma: mcp server questions and troubleshooting",
+      "url": "https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai: codex mcp configuration and tool permissions",
+      "url": "https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: connecting services to claude",
+      "url": "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: figma and interactive connectors",
+      "url": "https://support.claude.com/en/articles/13454812-use-interactive-connectors-in-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build: mcp tool approval",
+      "url": "https://docs.grok.com/build/agents-window/mcp.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma: write to canvas",
+      "url": "https://developers.figma.com/docs/figma-mcp-server/write-to-canvas/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma: recover layers from version history",
+      "url": "https://help.figma.com/hc/en-us/articles/360038006754-View-a-file-s-version-history",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma: desktop server setup",
+      "url": "https://developers.figma.com/docs/figma-mcp-server/local-server-installation/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma: mcp for government accounts",
+      "url": "https://help.figma.com/hc/en-us/articles/44773643044759-Use-the-Figma-MCP-server-with-Figma-for-Government",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma: copy a selection as png",
+      "url": "https://help.figma.com/hc/en-us/articles/4409078832791-Copy-and-paste-objects",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma: code to canvas and conflicting servers",
+      "url": "https://developers.figma.com/docs/figma-mcp-server/code-to-canvas/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code permission rules for mcp tools",
+      "url": "https://code.claude.com/docs/en/permissions.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "figma: layers and properties in design files",
+      "url": "https://help.figma.com/hc/en-us/articles/15297425105303-Explore-design-files",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic: claude code plugin and connector precedence",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "checked": "2026-12-29"
+    }
+  ]
+}

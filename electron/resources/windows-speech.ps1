@@ -10,7 +10,8 @@
 # No speechStart is sent: every text is already the whole session, and a timing
 # jump would make electron/speech-transcript.mjs prepend the last phrase twice.
 #
-# -EndpointMs N   finish once N ms pass with no transcript change, after something was said
+# -EndpointMs N   finish once N ms pass with no transcript change after a recognized phrase
+#                 (three times that while a phrase is still only hypothesized)
 # -Locale en-US   prefer an installed recognizer for that language, else the default one
 # -StopFile p     exit 0 at once when p exists (mute, hang-up, replacement)
 # -FinishFile p   when p exists, stop listening, emit the final line and exit 0
@@ -189,7 +190,11 @@ while (-not $done) {
     Write-Line ('{"level":' + $level.ToString("0.###", $invariant) + '}')
   }
   # never end an empty turn: a call may stay quiet as long as the person needs
-  if ($EndpointMs -gt 0 -and $lastText -ne "" -and $sinceChange.ElapsedMilliseconds -ge $EndpointMs) { Begin-Finish }
+  # a phrase SAPI is still hypothesizing is speech in progress: stopping then cuts the sentence and loses the rest
+  if ($EndpointMs -gt 0 -and $lastText -ne "") {
+    $wait = if ($pending -eq "") { $EndpointMs } else { [Math]::Min(5000, $EndpointMs * 3) }
+    if ($sinceChange.ElapsedMilliseconds -ge $wait) { Begin-Finish }
+  }
   # a recognizer that never confirms the stop must not hold the microphone
   if ($finishing -and $finishClock.ElapsedMilliseconds -ge 2000) { $done = $true }
   if (-not $done) { Start-Sleep -Milliseconds 20 }

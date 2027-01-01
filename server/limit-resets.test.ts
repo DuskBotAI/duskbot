@@ -488,6 +488,33 @@ describe("LimitResetClock and the turns that follow a refusal", () => {
     }
   });
 
+  it.each([0, 30_000])("keeps a Codex refusal when its 30-day window resets at the same time (%i ms apart)", (difference) => {
+    const held = NOW + HOUR;
+    const free = row("codex", "codex", parseCodexUsage({
+      plan_type: "free",
+      rate_limit: { primary_window: { used_percent: 22, limit_window_seconds: 30 * 86400, reset_at: (held + difference) / 1000 } },
+    }));
+    const { instance } = clock();
+    instance.noteRefusal("codex", held);
+    instance.noteUsage(report(free));
+    expect(instance.blockedUntil("codex")).toBe(held);
+    expect(instance.resetAt("codex")).toBe(held);
+    expect(instance.limit("codex")).toMatchObject({
+      blocked: true, window: "monthly", windows: [{ window: "monthly", usedPercent: 22, resetsAt: held + difference }],
+    });
+  });
+
+  it("ends a Codex hold if fresh monthly usage shows room and an unrelated reset", () => {
+    const { instance } = clock();
+    instance.noteRefusal("codex", NOW + HOUR);
+    instance.noteUsage(report(row("codex", "codex", parseCodexUsage({
+      plan_type: "free",
+      rate_limit: { primary_window: { used_percent: 22, limit_window_seconds: 30 * 86400, reset_at: (NOW + 2 * HOUR) / 1000 } },
+    }))));
+    expect(instance.blockedUntil("codex")).toBeNull();
+    expect(instance.limit("codex")).toMatchObject({ blocked: false, window: "monthly", usedPercent: 22 });
+  });
+
   it("keeps a Codex hold when the usage was read before the refusal, as a cached read can be", () => {
     const { instance } = clock();
     instance.noteRefusal("codex", NOW + 23 * HOUR);

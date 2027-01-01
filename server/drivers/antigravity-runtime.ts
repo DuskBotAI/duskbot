@@ -23,6 +23,8 @@ import { writeFileAtomic } from "../atomic.ts";
 import { DATA_DIR } from "../config.ts";
 import { antigravityRuntimesRoot } from "../engine-roots.ts";
 import { augmentedPath } from "../env-path.ts";
+import { guardsPrograms } from "../host-programs.ts";
+import { execCli } from "../procs.ts";
 import { InstallFailure, installFailureReason } from "../install-failure.ts";
 import { downloadMeter, type ProgressSink } from "../install-progress.ts";
 import {
@@ -135,7 +137,9 @@ async function executableFile(path: string, bytes?: number): Promise<boolean> {
   }
 }
 
-async function inspectManagedRelease(directory: string, expectedReleaseId: string): Promise<AntigravityRuntime | null> {
+/** `selfUpdated`: the environment to probe a binary the CLI rewrote with, when resolving one to use; an install
+ * replaces such a file instead. */
+async function inspectManagedRelease(directory: string, expectedReleaseId: string, selfUpdated?: NodeJS.ProcessEnv): Promise<AntigravityRuntime | null> {
   try {
     if (await isSymlink(directory)) return null;
     const recordPath = join(directory, INSTALL_RECORD);
@@ -151,14 +155,28 @@ async function inspectManagedRelease(directory: string, expectedReleaseId: strin
     }
     const executablePath = join(directory, record.executable.name);
     if (await isSymlink(executablePath)) return null;
-    if (!(await executableFile(executablePath, record.executable.bytes))) return null;
-    return { executablePath, source: "managed", version: record.version };
+    if (await executableFile(executablePath, record.executable.bytes)) return { executablePath, source: "managed", version: record.version };
+    return selfUpdated ? await selfUpdatedRelease(executablePath, selfUpdated) : null;
   } catch {
     return null;
   }
 }
 
-async function activeManagedRelease(baseDir = DATA_DIR): Promise<AntigravityRuntime | null> {
+/** The CLI's own updater rewrote the managed binary in place (Windows has no read-only lock on it), so its size no longer
+ * matches the install record. It is still this install's Antigravity when it runs and reports an ACP-capable version;
+ * a cut-short or foreign file does not, and reads as missing. */
+async function selfUpdatedRelease(executablePath: string, env: NodeJS.ProcessEnv): Promise<AntigravityRuntime | null> {
+  if (!(await executableFile(executablePath))) return null;
+  const version = await versionProbe(executablePath, env);
+  if (!version || compareSemver(version, ANTIGRAVITY_MIN_ACP_VERSION) < 0) return null;
+  if (!warnedSelfUpdated.has(executablePath)) {
+    warnedSelfUpdated.add(executablePath);
+    console.warn(`antigravity: the managed runtime updated itself to ${version}; using it`);
+  }
+  return { executablePath, source: "managed", version };
+}
+
+async function activeManagedRelease(env: NodeJS.ProcessEnv, baseDir = DATA_DIR): Promise<AntigravityRuntime | null> {
   const root = runtimeRoot(baseDir);
   const versions = join(root, "versions");
   const activePath = join(root, ACTIVE_RECORD);
@@ -166,7 +184,7 @@ async function activeManagedRelease(baseDir = DATA_DIR): Promise<AntigravityRunt
   try {
     const active = JSON.parse(await readFile(activePath, "utf8")) as Partial<ActiveRecord>;
     if (typeof active.releaseId !== "string" || !RELEASE_ID_PATTERN.test(active.releaseId)) return null;
-    return inspectManagedRelease(join(versions, active.releaseId), active.releaseId);
+    return inspectManagedRelease(join(versions, active.releaseId), active.releaseId, env);
   } catch {
     return null;
   }
@@ -205,6 +223,7 @@ export const ANTIGRAVITY_MIN_ACP_VERSION = "1.5.0";
 const VERSION_PROBE_MS = 60_000;
 const versionProbes = new Map<string, Promise<string | null>>();
 const warnedOld = new Set<string>();
+const warnedSelfUpdated = new Set<string>();
 const refusedAcp = new Set<string>();
 
 /** A CLI dusk bot did not install that turned `agy acp --login` away as an unknown command is skipped from now on,
@@ -233,12 +252,10 @@ const probeVersion: AntigravityVersionProbe = async (executablePath, env) => {
   const running = new Promise<string | null>((resolveProbe) => {
     // Node throws from spawn itself, not through the callback, for some failures (a file Windows cannot run as a program)
     try {
-      execFile(executablePath, ["--version"], {
-        env: { ...env, AGY_CLI_DISABLE_AUTO_UPDATE: "1" },
-        timeout: VERSION_PROBE_MS,
-        windowsHide: true,
-        maxBuffer: 64 * 1024,
-      }, (error, stdout) => resolveProbe(error ? null : parseAntigravityVersion(String(stdout))));
+      const options = { env: { ...env, AGY_CLI_DISABLE_AUTO_UPDATE: "1" }, timeout: VERSION_PROBE_MS, maxBuffer: 64 * 1024 };
+      const read = (error: Error | null, stdout: unknown) => resolveProbe(error ? null : parseAntigravityVersion(String(stdout)));
+      if (guardsPrograms()) execCli(executablePath, ["--version"], options, read);
+      else execFile(executablePath, ["--version"], { ...options, windowsHide: true }, read);
     } catch {
       resolveProbe(null);
     }
@@ -302,7 +319,7 @@ export async function resolveAntigravityRuntime(
     }
   }
 
-  const managed = await activeManagedRelease(baseDir);
+  const managed = await activeManagedRelease(env, baseDir);
   if (managed) return managed;
 
   for (const name of pathExecutableNames()) {

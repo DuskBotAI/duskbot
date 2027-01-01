@@ -27,7 +27,9 @@
   "related": [
     "/guides/claude-cowork-pricing",
     "/guides/claude-code-for-non-developers",
-    "/agents-when-laptop-closed"
+    "/agents-when-laptop-closed",
+    "/guides/claude-desktop-download",
+    "/guides/claude-chrome-extension"
   ],
   "art": {
     "label": "Claude",

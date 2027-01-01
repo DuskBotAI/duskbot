@@ -1,0 +1,456 @@
+{
+  "path": "/guides/no-code-ai-agent-builder",
+  "type": "guide",
+  "title": "No-code AI agent builders for 20 requests a day",
+  "nav": "no-code ai agent builders",
+  "h1": "which no-code ai agent builder fits your job?",
+  "description": "Compare nine options for website chat, inbox drafts and work across apps. See what 20 requests a day cost and which free plans let you publish.",
+  "keyword": "no-code ai agent builder",
+  "keywords": [
+    "no code ai agent builder",
+    "no-code ai agent platforms",
+    "ai agent builder",
+    "best no code ai agent builder",
+    "free ai agent builder"
+  ],
+  "tags": [
+    "no-code",
+    "ai agents",
+    "workflow automation",
+    "make",
+    "zapier"
+  ],
+  "related": [
+    "/guides/how-to-build-an-ai-agent",
+    "/guides/best-free-ai-agent",
+    "/alternatives/zapier-agents",
+    "/ai-plans/n8n",
+    "/guides/chatgpt-scheduled-tasks"
+  ],
+  "connectors": [],
+  "art": {
+    "props": [
+      "s-plug",
+      "p-receipt"
+    ],
+    "bubble": "what counts as a run?"
+  },
+  "og_line": "price the job you repeat every day.",
+  "answer": "start with make for a no-code ai agent that turns requests into google sheets rows, or lindy for inbox drafts.[^1][^2] choose botpress for website chat or microsoft copilot studio for a helper in teams.[^3][^4] at one run per request, n8n starter covers 20 requests a workday.[^11] on make free, polling alone can exhaust your credits.[^35]",
+  "table": {
+    "h": "what can i build for free, and what costs extra?",
+    "intro": "we chose one example per job using the makers' prices, limits, licence terms and features as of 29 december 2026. nobody here ran them side by side. pickaxe ranks itself first for agencies.[^5] we're makers too.\n\nselling access through pickaxe portals falls outside these jobs.[^5] we skipped voiceflow because botpress covers website chat here.[^32] n8n represents multi-step workflows, so we left out activepieces and stack ai.[^36][^37] dify and google workspace studio cover workflows too.[^38][^39] openai retired agent builder.[^40]\n\nif your form often sits idle, activepieces charges {{products.activepieces.empty_poll}} and {{products.activepieces.run}}.[^products.activepieces.empty_poll][^products.activepieces.run]",
+    "cols": [
+      "what you want to build",
+      "builder",
+      "free allowance",
+      "first paid option",
+      "what counts and the catch"
+    ],
+    "rows": [
+      {
+        "label": "a form that fills a spreadsheet",
+        "cells": [
+          "make",
+          "{{products.make.free}}[^products.make.free]",
+          "core, {{products.make.core}}[^products.make.core]",
+          "each ordinary step costs a credit, even an empty poll. make's ai adds token charges"
+        ],
+        "src": [
+          1,
+          7,
+          9,
+          35
+        ]
+      },
+      {
+        "label": "an inbox helper that drafts replies",
+        "cells": [
+          "lindy",
+          "{{products.lindy.free_credits}} for {{products.lindy.free_days}} if eligible[^products.lindy.free_credits]",
+          "team, from {{products.lindy.team}}[^products.lindy.team]",
+          "the work determines the credits. everyone draws from the same pool"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "chat on your website",
+        "cells": [
+          "botpress",
+          "{{products.botpress.free}}, no top-ups[^products.botpress.free]",
+          "plus, {{products.botpress.plus}} a month billed yearly[^products.botpress.plus]",
+          "a chat counts at {{products.botpress.threshold}}. paid plans add packs automatically[^products.botpress.threshold]"
+        ],
+        "src": [
+          3,
+          10
+        ]
+      },
+      {
+        "label": "a helper inside microsoft teams",
+        "cells": [
+          "microsoft copilot studio",
+          "trial, {{products.copilot-studio.trial}}.[^products.copilot-studio.trial] select microsoft 365 plans include teams publishing",
+          "{{products.copilot-studio.payg}} through azure[^products.copilot-studio.payg]",
+          "the included teams plan has {{products.copilot-studio.teams_connectors}}.[^products.copilot-studio.teams_connectors] answers and actions have different rates"
+        ],
+        "src": [
+          4,
+          20,
+          21
+        ]
+      },
+      {
+        "label": "a workflow with many steps per request",
+        "cells": [
+          "n8n",
+          "cloud, {{products.n8n.trial_runs}} over {{products.n8n.trial}}[^products.n8n.trial_runs][^products.n8n.trial]",
+          "starter, {{plans.n8n.starter.year_month}} a month billed yearly[^plans.n8n.starter.year_month]",
+          "one execution covers the workflow. ai uses gateway credits or your own key. community edition needs your own server"
+        ],
+        "src": [
+          11,
+          12,
+          33
+        ]
+      },
+      {
+        "label": "an agent that chooses which app to use",
+        "cells": [
+          "ai by zapier, the successor to zapier agents",
+          "{{products.ai-by-zapier.free}}[^products.ai-by-zapier.free]",
+          "professional, from {{plans.zapier.pro.year_month}} a month billed yearly[^plans.zapier.pro.year_month]",
+          "the ai step and each tool call use tasks at the chosen model's rate"
+        ],
+        "src": [
+          13,
+          14
+        ]
+      },
+      {
+        "label": "a lead list from emails and forms",
+        "cells": [
+          "gumloop",
+          "{{products.gumloop.trial}} for eligible newcomers.[^products.gumloop.trial] payment method required[^17]",
+          "pro, {{products.gumloop.pro}}[^products.gumloop.pro]",
+          "credits pay for model use, tools and active time. a fee goes on top"
+        ],
+        "src": [
+          17,
+          30
+        ]
+      },
+      {
+        "label": "a sales agent with reusable tools",
+        "cells": [
+          "relevance ai",
+          "{{products.relevance-ai.free}}[^products.relevance-ai.free]",
+          "docs list pro at {{products.relevance-ai.pro}}. confirm availability with sales[^products.relevance-ai.pro]",
+          "one tool run uses an action, even if it fails. vendor credits cover model and tool costs"
+        ],
+        "src": [
+          18,
+          19,
+          31
+        ]
+      },
+      {
+        "label": "an internal app for reviewing requests",
+        "cells": [
+          "remy, from mindstudio",
+          "{{products.remy.trial}}[^products.remy.trial]",
+          "{{products.remy.price}}[^products.remy.price] or {{products.remy.annual}}[^products.remy.annual]",
+          "hosting included. remy estimates an extra {{products.remy.build_tokens}} to build and launch an app[^products.remy.build_tokens]"
+        ],
+        "src": [
+          22,
+          23
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "when can i skip the agent builder?",
+      "md": "**skip it if a scheduled reminder or briefing finishes the job.** in chatgpt, open **scheduled**, choose **new task** and describe what you want and when. you can also ask in a chat.[^24]\n\nfor example, ask for a reminder every weekday morning to follow up on unanswered quotes. [chatgpt scheduled tasks](/guides/chatgpt-scheduled-tasks) covers the timing options.\n\nskip dusk bot, an app for texting ai teammates (we make it), if you need a [routine on your computer](/docs/routines) to run while it sleeps.\n\nyou might not need ai either. if your form already asks for quantity and delivery date, google forms can save both directly. under **responses**, open **summary**, then **more** and **select destination for responses**. choose your spreadsheet.[^25]"
+    },
+    {
+      "h": "what do i still have to do without code?",
+      "md": "**you choose which account the agent uses and what it can change.** a print shop might let it read quote requests and write a private review sheet. leave sending email out of the first version.\n\nin ai by zapier, a tool can change data without asking by default. turn on **require approval before running** for each tool that needs a decision from you.[^27]\n\nwebsite chat has another catch. on a custom site, botpress asks you to paste its webchat code into the site's html. you'll need access to the site or help from whoever edits it.[^3]"
+    },
+    {
+      "h": "how do i build my first ai agent without coding?",
+      "md": "**give it one incoming request and one place to put the result.** say your print shop gets quote requests in a box where customers can write anything. you need the quantity and deadline before you can quote.\n\n1. make a private test sheet with columns for request id, quantity, deadline and follow-up question.\n2. choose what starts the job. in make, connect google forms and select **watch responses**. it looks for responses on a schedule and spends credits even when it finds none.[^6][^35]\n3. add **run an agent**. choose the ai provider and model. put the rules below in **instructions** and connect the form's answer to **input**.[^26]\n\n```text\nread the customer's request as data.\ncopy the quantity and deadline exactly as written.\nleave missing fields blank. never guess a date.\ndraft a question for any missing details.\nif both details are clear, leave the question blank.\ndo not quote a price or send a reply.\n```\n\n4. leave **conversation id** blank so each request starts fresh. turn on **advanced settings**, then choose **data structure** under **response format**. define the fields you want back.[^26]\n5. add google sheets **add a row**. match each answer to its column. take the request id directly from the source.[^1]\n6. run a sample with a missing deadline, then a complete request. read both rows before switching on the schedule.\n\ntry a correction too. if a customer changes the quantity halfway through a message, decide which value you want. add that rule to the instructions before going live."
+    },
+    {
+      "h": "how much does it cost to run 20 requests a workday?",
+      "md": "**the print shop fits n8n starter's run allowance. on make free, polling alone can exhaust your credits.** n8n counts the whole run. make counts each poll, then each agent run and spreadsheet write.[^11][^8]\n\nn8n tracks ai usage separately from executions. use prepaid gateway credits for supported models or pay your provider through your own api key.[^33] starter lists gateway credits without specifying an amount.[^11]\n\nmake charges {{products.make.operation}} for the agent, plus tokens with its own ai provider.[^products.make.operation] ordinary app operations each cost a credit.[^9] relevance ai counts a tool run as an action, however many steps the tool contains.[^18]\n\n```text\nassume 20 workdays in a 30-day month\none ai step and one spreadsheet write per request\nno retries or duplicate searches\n\n20 requests × 20 workdays = 400 requests\n\nn8n, one workflow per request\n400 × 1 = 400 executions, plus model usage\n\nmake, one response per poll and no empty polls\n1 trigger + 1 ai step + 1 write = 3 operations\n400 × 3 = 1,200 credits before tokens\n\nmake, same polling assumption, both fields already collected\n1 trigger + 1 write = 2 operations\n400 × 2 = 800 credits\n\nrelevance ai, one tool that handles the whole job\n400 × 1 = 400 actions, plus vendor credits\n```\n\nmake free allows {{products.make.free}}.[^products.make.free] its shortest scheduling interval is {{products.make.free_interval}}.[^products.make.free_interval] **watch responses** spends a credit each time it looks, even overnight with no submissions.[^35] a single poll can collect several responses.[^8]\n\n```text\nassume make polls every 15 minutes, day and night\nassume all 400 requests arrive within the month\n\n60 ÷ 15 = 4 polls per hour\n4 × 24 = 96 polls per day\n96 × 30 = 2,880 polls\n2,880 × 1 = 2,880 credits for polling\n400 × 2 = 800 credits for agent runs and writes\n2,880 + 800 = 3,680 credits before tokens\n```\n\nif quotes can wait, look for submissions less often. the coin icon above each module shows its credit use.[^35][^8] use that total to choose a credit tier and billing cycle.[^34]\n\nn8n starter includes {{plans.n8n.starter.usage}}.[^plans.n8n.starter.usage] relevance ai lists {{products.relevance-ai.actions}} on annual pro.[^products.relevance-ai.actions] confirm that offer before budgeting for it. its public pricing page directs buyers to sales.[^19]"
+    },
+    {
+      "h": "does zapier charge for the trigger?",
+      "md": "**zapier agents counts the trigger. a zap doesn't.** zapier is moving agents into ai by zapier, where you pay in tasks.[^15][^13]\n\nbefore migration, agents free includes {{products.zapier-agents.free}}. tests count too.[^products.zapier-agents.free] after migration, the free zapier plan lets you preview the ai step but won't let you publish it.[^14]\n\non a paid plan, standard uses {{products.ai-by-zapier.standard}} and can't call tools.[^products.ai-by-zapier.standard] premium, the default for new paid ai steps, uses {{products.ai-by-zapier.premium}} for the step and again for each successful tool call.[^products.ai-by-zapier.premium]\n\n```text\nassume 400 requests with all the text in the trigger\nsave one row per request, no searches or retries\n\nzapier agents before migration\n1 trigger + 1 action = 2 activities\n400 × 2 = 800 activities\n800 ÷ 400 included = twice the free allowance\n\nai by zapier, premium with a tool that saves the row\n5 tasks for the step + 5 for the tool = 10 tasks\n400 × 10 = 4,000 tasks\n\nai by zapier, standard with a separate sheets step\n1 task for the step + 1 for the write = 2 tasks\n400 × 2 = 800 tasks\n```\n\nif every request goes to the same sheet, put the write in a separate action.[^13][^16] even that version exceeds the starting professional allowance of {{plans.zapier.pro.tasks}} tasks a month.[^plans.zapier.pro.tasks] see [zapier pricing](/ai-plans/zapier) before choosing a task allowance."
+    },
+    {
+      "h": "how many credits does a draft reply use?",
+      "md": "**lindy gives a range. gumloop lets you price the parts of a run.** lindy puts drafting replies among everyday requests costing {{products.lindy.everyday}}.[^products.lindy.everyday] that range is too wide to predict your bill from the number of emails alone.\n\nhere's the budget per request for a single active lindy user on the starting team plan. other work draws on the same credits.[^2]\n\n```text\nassume the entire monthly allowance goes to drafts\n5,000 credits ÷ 400 requests = 12.5 credits per request\n```\n\nfor gumloop, use the price of the model work from a sample run. google sheets costs {{products.gumloop.connector}}.[^products.gumloop.connector] standard pro adds {{products.gumloop.compute}} and an orchestration fee of {{products.gumloop.fee}}.[^products.gumloop.fee]\n\n```text\nassume a draft saved to a sheet in one call\nassume one active minute and 6 model credits\nuse standard pricing without your own model key\n\n6 model + 5 compute + 1 write = 12 credits\n12 × 8% = 0.96 credit\nround the fee up to 1 credit\n12 + 1 = 13 credits per request\n400 × 13 = 5,200 credits\n20,000 included − 5,200 used = 14,800 credits left on pro\n```\n\nthat fits within standard pro's allowance.[^products.gumloop.pro] those are example inputs. in gumloop, open a task's title and select **credits**. replace the model and processing figures with yours.[^17]"
+    },
+    {
+      "h": "what would the same job cost in microsoft teams?",
+      "md": "**first ask who already has a microsoft 365 copilot licence.** microsoft includes eligible employee interactions when the agent uses that person's signed-in identity. an unattended workflow can still incur charges.[^20]\n\nfor a metered staff chat, assume someone pastes the request. the agent returns a draft and saves a row through the google sheets connector.[^29] a generative answer uses {{products.copilot-studio.answer}} and an agent action uses {{products.copilot-studio.action}}.[^products.copilot-studio.action]\n\n```text\nassume 400 metered requests on pay as you go\none answer and one agent action per request\nno extra searches, flows or reasoning charges\n\n2 + 5 = 7 copilot credits per request\n400 × 7 = 2,800 copilot credits\nmonthly usage at the azure rate\n2,800 × $0.01 = $28\n```\n\nazure bills for the credits you consume.[^21] a trial lets you use the test chat. select microsoft 365 subscriptions include copilot studio for teams, which can publish to teams.[^4] that plan lacks the direct power platform connector the spreadsheet step uses here.[^4][^29]"
+    },
+    {
+      "h": "what if the requests come through website chat?",
+      "md": "**budget for conversations that go beyond the first message.** botpress counts separate anonymous sessions separately. a conversation that crosses a billing month can count in both months.[^10]\n\nplus includes {{products.botpress.plus_chats}}.[^products.botpress.plus_chats] botpress automatically adds a pack at {{products.botpress.recharge}}, at {{products.botpress.pack}} on plus.[^products.botpress.recharge][^products.botpress.pack]\n\n```text\nassume each request starts a separate web chat\nassume each visitor sends at least two messages\nall chats finish in the same billing month\nassume no extra ai spend or existing packs\n\n20 chats × 20 workdays = 400 conversations\n400 − 250 included = 150 extra conversations\n150 ÷ 100 = 1.5 packs\nround up to 2 packs\n2 × $65 = $130 in extra packs\nmonthly equivalent with annual plus billing\n$150 + $130 = $280\n```\n\npaid conversation packs stay on the bill until you remove them. unused conversations expire each month. botpress also has a separate automatic top-up for ai spend.[^10]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i use a free ai agent builder at work?",
+      "a": "yes. n8n says you can use its self-hosted community edition for internal workflows your organisation builds and edits. you still provide the server. if customers can change the workflows themselves, ask n8n about a commercial licence.[^12] compare [n8n cloud and self-hosting costs](/ai-plans/n8n) before deciding who will maintain it."
+    },
+    {
+      "q": "how do i stop an agent from adding the same request twice?",
+      "a": "in make, use google sheets **search rows** to match the original request id.[^28] add an **array aggregator** with **search rows** as its source. leave **stop processing after an empty aggregation** off or new requests stop here.[^41] filter **add a row** to run only when the array length is zero.[^42][^43]\n\noverlapping runs could both find no match. turn on **process data in order**. incomplete runs then block later ones until you resolve them.[^44] replay the same request id. you should see one row."
+    },
+    {
+      "q": "what happened to mindstudio?",
+      "a": "as of 29 december 2026, mindstudio directs new visitors to remy and still lists legacy mindstudio plans.[^22] remy builds and hosts applications. consider it if staff need their own review screen and sign-in. a spreadsheet is enough if they only need to read drafts.[^23]"
+    },
+    {
+      "q": "do i need my own ai api key?",
+      "a": "not for make. make offers its ai provider on every plan. on a paid plan, you can connect your own provider instead. make then charges for the operations and your provider bills you directly for the tokens.[^9]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "make ai agents and google sheets, including add a row",
+      "url": "https://www.make.com/integrations/ai-agent/google-sheets",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "lindy inbox drafts, team billing and example credit ranges",
+      "url": "https://www.lindy.ai/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "botpress instructions for putting webchat on a website",
+      "url": "https://docs.botpress.com/webchat/get-started/quick-start/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft on copilot studio trials and publishing to teams",
+      "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "pickaxe's ranking of no-code builders for agencies",
+      "url": "https://pickaxe.co/post/best-no-code-ai-agent-builders",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make on watching new google forms responses",
+      "url": "https://www.make.com/integrations/ai-agent/google-forms",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make on agent operations and token charges",
+      "url": "https://help.make.com/credit-usage-for-ai-agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make on how triggers count and where to see operations",
+      "url": "https://help.make.com/operations",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make on ordinary app credits and using your own ai provider",
+      "url": "https://help.make.com/credits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "botpress conversation pricing, automatic packs and ai spending",
+      "url": "https://botpress.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "n8n cloud plans, trial limits and whole workflow executions",
+      "url": "https://n8n.io/pricing/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "n8n on community edition and who can edit workflows",
+      "url": "https://support.n8n.io/article/can-i-use-your-license-for-my-use-case",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier on moving agents into zaps and separating tool actions",
+      "url": "https://help.zapier.com/hc/en-us/articles/47402591569805-Migrating-from-Agents-to-AI-by-Zapier",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "ai by zapier model rates, tool charges and publishing restrictions",
+      "url": "https://help.zapier.com/hc/en-us/articles/46425475442829-AI-by-Zapier-model-tier-pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier agents activities before migration",
+      "url": "https://help.zapier.com/hc/en-us/articles/26559132765325-How-is-Zapier-Agents-usage-measured",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier on tasks for successful actions and triggers",
+      "url": "https://help.zapier.com/hc/en-us/articles/8496196837261-How-is-task-usage-measured-in-Zapier",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gumloop credit rates, pro eligibility and the cost breakdown for a task",
+      "url": "https://docs.gumloop.com/core-concepts/credits",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "relevance ai on tool runs, failed actions and vendor credits",
+      "url": "https://relevanceai.com/docs/admin/subscriptions/plans",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "relevance ai public enterprise pricing and sales contact",
+      "url": "https://relevanceai.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft copilot credit rates and employee licence exceptions",
+      "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-messages-management",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft azure pay-as-you-go price per copilot credit",
+      "url": "https://learn.microsoft.com/en-us/power-platform/admin/pay-as-you-go-meters",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "mindstudio on remy and the legacy plans",
+      "url": "https://www.mindstudio.ai/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "remy on application hosting, sign-in and separately billed ai tokens",
+      "url": "https://goremy.ai/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on creating scheduled tasks in chatgpt",
+      "url": "https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on saving form responses directly to a spreadsheet",
+      "url": "https://support.google.com/docs/answer/2917686?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make on agent instructions, inputs, conversation ids and structured responses",
+      "url": "https://help.make.com/create-your-first-ai-agent",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "zapier on the default for tool approvals and how to change it",
+      "url": "https://help.zapier.com/hc/en-us/articles/45863491098893-Add-tools-to-your-AI-by-Zapier-step",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make academy on filtering google sheets search rows by column and returning matching rows",
+      "url": "https://academy-content.make.com/courses/make-basics-modules/02-search-modules/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "microsoft google sheets connector and insert row action",
+      "url": "https://learn.microsoft.com/en-us/connectors/googlesheet/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "gumloop on collecting leads from forms and email in google sheets",
+      "url": "https://www.gumloop.com/connectors/gsheets-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "relevance ai on making reusable tools without coding",
+      "url": "https://relevanceai.com/docs/get-started/core-concepts/tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "voiceflow on its website chat widget",
+      "url": "https://www.voiceflow.com/ai-info",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "n8n on prepaid gateway credits and using your own ai provider key",
+      "url": "https://support.n8n.io/article/can-i-use-my-own-ai-api-key-on-n-8-n-cloud",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make on choosing a credit tier and monthly or annual billing",
+      "url": "https://help.make.com/change-your-subscription",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make academy on scheduling limits and the cost of polling empty google forms",
+      "url": "https://academy-content.make.com/courses/make-foundation-operations-credits/05-using-credits-effectively-in-scenarios/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "activepieces on building workflows across apps",
+      "url": "https://www.activepieces.com/product/workflow-builder",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "stack ai on its visual workflows",
+      "url": "https://www.stackai.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "dify on workflow studio",
+      "url": "https://dify.ai/",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "google on building multi-step flows in workspace studio",
+      "url": "https://support.google.com/a/users/answer/16430397?hl=en",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on the retirement of agent builder",
+      "url": "https://developers.openai.com/api/docs/guides/agent-builder",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make on array aggregators and continuing when a search finds nothing",
+      "url": "https://help.make.com/aggregator",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make on filtering which results reach the next module",
+      "url": "https://help.make.com/filtering",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make on counting items in an array with length",
+      "url": "https://help.make.com/array-functions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "make on processing runs in order and what happens to incomplete runs",
+      "url": "https://help.make.com/scenario-settings",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "written by codex, checked claim by claim against its sources by a separate claude that did not write it, then read by the agents track lead (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  }
+}

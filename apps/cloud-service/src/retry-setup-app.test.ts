@@ -145,3 +145,37 @@ it("refuses the panel's retry on a suspended cloud and on one whose plan ended, 
   expect(f.managedAudit(cloud.id).map(e => e.action)).not.toContain("setup_retry_asked");
   expect((await f.sink.auditLog(100)).find(e => e.action === "cloud.retry_setup")).toMatchObject({ detail: { ok: false, code: "no_plan" } });
 });
+
+it("blocks and unblocks a running cloud from the panel for the admin only, audited, and its owner cannot wake it", async () => {
+  const f = await fixture();
+  const cloud = await f.erroredCloud("someone@example.test"), owner = await f.login("someone@example.test");
+  const admin = await f.login("admin@example.test"), growth = await f.login("growth@example.test");
+  const at = (action: string) => `/v1/admin/clouds/${cloud.id}/${action}`, body = { confirm: cloud.name };
+  f.health.homeDown = false;
+  await f.page(at("retry-setup"), body, admin);
+  for (let n = 0; n < 30 && cloud.status !== "running"; n++) await f.reconcile(cloud);
+  const subscription = structuredClone(f.billing.store.state.subscriptions.find(s => s.cloudId === cloud.id));
+  expect((await f.page(at("block"), body)).status).toBe(401);
+  for (const other of [owner, growth]) expect((await f.page(at("block"), body, other)).status).toBe(403);
+  expect((await f.page(at("block"), {}, admin)).status).toBe(400);
+  expect((await f.page(at("unblock"), body, admin)).status).toBe(409);
+  expect(cloud.suspended).toBeNull();
+
+  const blocked = await f.page(at("block"), body, admin);
+  expect(blocked.status).toBe(200);
+  expect(await blocked.json()).toMatchObject({ cloud: { status: "suspended", suspended: true, actions: { block: false, unblock: true, pause: false, resume: false, delete: false } } });
+  for (let n = 0; n < 10 && !cloud.suspensionApplied; n++) await f.reconcile(cloud);
+  expect((await f.page(`/v1/clouds/${cloud.id}/power`, { action: "on" }, owner)).status).toBe(409);
+  const dash = JSON.stringify(await (await f.page(`/v1/clouds/${cloud.id}`, undefined, owner)).json());
+  expect(dash).toContain('"status":"suspended"');
+  expect(dash).not.toContain("abuse");
+  await f.reconcile(cloud);
+  expect(cloud.status).toBe("suspended");
+  expect(f.billing.store.state.subscriptions.find(s => s.cloudId === cloud.id)).toEqual(subscription);
+
+  const lifted = await f.page(at("unblock"), body, admin);
+  expect(lifted.status).toBe(200);
+  expect(await lifted.json()).toMatchObject({ cloud: { status: "sleeping", suspended: false, actions: { block: true, unblock: false, resume: true } } });
+  const panel = (await f.sink.auditLog(100)).filter(e => /^cloud\.(un)?block$/.test(e.action));
+  expect(panel.map(e => [e.action, e.target, e.detail.ok])).toEqual(expect.arrayContaining([["cloud.block", cloud.id, true], ["cloud.unblock", cloud.id, true]]));
+});

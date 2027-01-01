@@ -1,0 +1,135 @@
+{
+  "path": "/ai-plans/manus",
+  "type": "plan-price",
+  "vendor": "manus",
+  "title": "Manus pricing and what {{manus.pro.credits}} credits buy on Pro",
+  "nav": "manus pricing",
+  "h1": "how much does manus cost?",
+  "description": "Manus Pro starts at {{manus.pro.month}} a month for {{manus.pro.credits}} credits. See what a chart or web app costs, when credits reset and why hosting can cost extra.",
+  "keyword": "manus pricing",
+  "keywords": [
+    "manus pricing",
+    "manus credits",
+    "manus pro price",
+    "manus ai cost",
+    "is manus free"
+  ],
+  "answer": "manus pro starts at {{manus.pro.month}} a month for {{manus.pro.credits}} credits. manus free gives you daily credits for manus 2.0 lite only, up to {{manus.free.credits}} a month.[^manus-credits] manus used {{manus.facts.chart}} credits to chart nba scoring and {{manus.facts.app}} to build a web app.[^manus-examples] at those rates, pro's monthly credits cover about {{per manus.pro.credits manus.facts.chart}} charts or {{per manus.pro.credits manus.facts.app}} web apps. unused monthly credits expire.[^manus-credits]",
+  "tags": [
+    "manus",
+    "pricing",
+    "credits"
+  ],
+  "connectors": [],
+  "related": [
+    "/vs/manus",
+    "/ai-plans/genspark",
+    "/ai-plans/best-ai-subscription"
+  ],
+  "art": {
+    "label": "Manus",
+    "props": [
+      "p-receipt",
+      "s-parcel"
+    ],
+    "bubble": "900 credits for one app"
+  },
+  "og_line": "what a chart costs in manus credits.",
+  "sections": [
+    {
+      "h": "how do i know if i need manus pro?",
+      "show": {
+        "t": "plans",
+        "plans": [
+          "manus.free",
+          "manus.pro",
+          "manus.pro_plus",
+          "manus.team"
+        ],
+        "cols": [
+          "month",
+          "year",
+          "credits",
+          "read"
+        ]
+      },
+      "md": "**try the whole job on manus free first, including the edits.** stay on free if the daily lite credits cover it. you can't save monday's [daily credits](https://help.manus.im/en/articles/11985189-what-should-i-do-if-my-daily-refresh-credits-have-not-refreshed) for a bigger job on friday.\n\nif the first draft fits but the edits have to wait until tomorrow, consider pro. you get the month's credits up front. pro also lifts the monthly cap on daily lite credits.[^manus-credits]\n\npro also comes with {{manus.pro_plus.credits}} credits for {{manus.pro_plus.month}} a month. you pay the same per credit, so buy the size you'll use. annual billing takes {{manus.facts.yearly_off}}% off either one.[^manus-plans]"
+    },
+    {
+      "h": "how much does manus charge per task?",
+      "md": "**manus has no fixed price per task.** longer or more complex jobs use more credits. we used manus's own examples to calculate each task's share of the monthly pro fee.[^manus-examples]\n\n| manus example | credits | share of credits (rounded) | share of pro fee |\n| --- | --- | --- | --- |\n| nba scoring chart, 15 minutes | {{manus.facts.chart}} | {{share manus.facts.chart manus.pro.credits}} | {{part manus.pro.month manus.facts.chart manus.pro.credits}} |\n| wedding invitation page, 25 minutes | {{manus.facts.invite}} | {{share manus.facts.invite manus.pro.credits}} | {{part manus.pro.month manus.facts.invite manus.pro.credits}} |\n| stargazing web app, 80 minutes | {{manus.facts.app}} | {{share manus.facts.app manus.pro.credits}} | {{part manus.pro.month manus.facts.app manus.pro.credits}} |\n\nthe wedding invitation used {{part manus.pro.month manus.facts.invite manus.pro.credits}} worth of pro credits. if that's all you make, you still pay {{manus.pro.month}} for the month.[^manus-credits]"
+    },
+    {
+      "h": "when do manus credits expire?",
+      "show": {
+        "t": "facts",
+        "facts": [
+          [
+            "manus.facts.rollover",
+            "unused credits"
+          ],
+          [
+            "manus.facts.addon",
+            "credits you bought on top"
+          ],
+          [
+            "manus.facts.idle",
+            "when nothing runs"
+          ],
+          [
+            "manus.facts.refund",
+            "when manus breaks"
+          ]
+        ]
+      },
+      "md": "**manus clears unused subscription credits every month, even if you pay yearly.** credits reset on the day of the month you signed up for pro.[^manus-credits]\n\nupgrading a few days before the reset won't move that date. manus prorates the extra credits based on how much of the month you have left.[^manus-credits]"
+    },
+    {
+      "h": "will manus pro cover a report every weekday?",
+      "md": "**at the rate for manus's nba chart, pro's monthly credits cover four weeks of weekday reports.**[^manus-examples][^manus-credits]\n\n```text\n5 reports a week × 4 weeks × {{manus.facts.chart}} credits\n= {{manus.pro.credits}} credits\n```\n\nthat leaves no monthly credits for a fifth monday or an extra chart for friday's meeting.\n\nto budget for your own report, run it once with the model you'll use. open [settings > usage](https://help.manus.im/en/articles/12520235-where-can-i-check-my-credit-consumption-usage) and find the task. multiply its credit cost by the number of weekdays in your billing cycle.\n\non lite, note your balance before and after the run. [daily credits don't appear in the transaction details](https://help.manus.im/en/articles/11985189-what-should-i-do-if-my-daily-refresh-credits-have-not-refreshed)."
+    },
+    {
+      "h": "does manus charge extra to keep a website online?",
+      "md": "**manus bills separately for hosting beyond the included allowance.** the {{manus.facts.app}} credits in the web app example covered the build.[^manus-examples] once the app goes live, hosting draws on your webdev balance. see each site's costs under [usage > website usage & billing](https://help.manus.im/en/articles/13885710-how-does-webdev-billing-work).\n\nif you cancel pro, a site on your own domain goes offline when the subscription ends. a site on `manus.space` can stay online while its webdev balance or allowance lasts."
+    },
+    {
+      "h": "when would i use dusk bot instead of manus?",
+      "md": "**try dusk bot for a weekday research brief if you already pay for an ai plan.** we make dusk bot, a desktop app that [runs ai bots on a schedule](/docs/routines). we don't charge per run, but your ai plan's limits still apply.[^dusk-start]\n\npersonal use is free on your computer. work requires a license.[^dusk-billing] keep your computer awake and the app open when the brief is due. [dusk cloud plus](/pricing) costs extra and runs the brief even when your computer is off.[^dusk-cloud]\n\nfor a one-off job like building and publishing a wedding invitation, pick [manus over dusk bot](/vs/manus).[^manus-examples]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "is manus free?",
+      "a": "yes. manus free costs {{manus.free.month}} a month. sign in each day to claim credits for manus 2.0 lite only. once you spend {{manus.free.credits}} credits from [daily refills](https://help.manus.im/en/articles/11985189-what-should-i-do-if-my-daily-refresh-credits-have-not-refreshed), they stop until the next calendar month.[^manus-credits]"
+    },
+    {
+      "q": "do manus credits roll over?",
+      "a": "monthly subscription credits don't roll over. add-on credits do. new packs expire on the anniversary of purchase. if you switch to free, manus freezes your add-ons. you can use them again if you renew before they expire.[^manus-credits]"
+    },
+    {
+      "q": "why do i see different prices for manus pro?",
+      "a": "manus offers pro in more than one size. it starts at {{manus.pro.month}} a month for {{manus.pro.credits}} credits, and the next is {{manus.pro_plus.month}} for {{manus.pro_plus.credits}}.[^manus-plans] the [pricing page](https://manus.im/pricing) may show no figures while you're signed out. for a single busy week, paid subscribers can also buy an add-on pack.[^manus-credits]"
+    },
+    {
+      "q": "do reviewers need a paid manus team seat?",
+      "a": "no. a paid seat starts at {{manus.team.month}} a month.[^manus-plans] on [manus team](https://manus.im/team), invite reviewers as guests. they can download files and leave comments without a paid seat. guests can't start tasks or give manus instructions."
+    }
+  ],
+  "holds": [
+    [
+      "manus.pro.credits",
+      "5 * 4 * manus.facts.chart"
+    ],
+    [
+      "manus.pro_plus.credits / manus.pro_plus.month",
+      "manus.pro.credits / manus.pro.month"
+    ]
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

@@ -1,0 +1,226 @@
+{
+  "path": "/guides/uninstall-hermes-agent",
+  "type": "guide",
+  "title": "How to uninstall Hermes Agent and choose what to keep",
+  "nav": "uninstall hermes",
+  "h1": "how to uninstall hermes agent",
+  "description": "Preview a Hermes uninstall, verify your backup and see which option keeps your chats, removes the desktop app or deletes your data.",
+  "keyword": "uninstall hermes agent",
+  "keywords": [
+    "hermes uninstall",
+    "remove hermes agent"
+  ],
+  "tags": [
+    "hermes",
+    "uninstall",
+    "backups"
+  ],
+  "related": [
+    "/alternatives/hermes-agent",
+    "/guides/hermes-agent-vps",
+    "/guides/uninstall-claude-code",
+    "/vs/hermes-agent-vs-opencode",
+    "/vs/grok-bot-vs-hermes-agent"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Hermes Agent",
+    "props": [
+      "p-folder",
+      "s-parcel"
+    ],
+    "bubble": "keep my chats?"
+  },
+  "og_line": "the app can go and your chats can stay.",
+  "answer": "to uninstall hermes agent from source, run `hermes uninstall --dry-run` first.[^commands.hermes-uninstall.dry_run] `hermes uninstall` keeps chats, settings and secrets by default.[^commands.hermes-uninstall.default_keeps_data][^3] to delete data too, back up before running `hermes uninstall --full` from the default agent.[^commands.hermes-uninstall.full] named profiles stay unless you agree to remove them.[^1] removing a desktop package through windows settings or the mac trash leaves your data intact.[^1]",
+  "table": {
+    "h": "which hermes uninstall option should i use?",
+    "intro": "if you're deleting data, make a private backup first. do the data cleanup while you still have the hermes command.[^1][^7] {{commands.hermes-uninstall.shared_home}}.[^commands.hermes-uninstall.shared_home]",
+    "cols": [
+      "your goal",
+      "what to run or choose",
+      "what goes",
+      "what to check"
+    ],
+    "rows": [
+      {
+        "label": "preview a source uninstall",
+        "cells": [
+          "`hermes uninstall --dry-run`",
+          "nothing",
+          "the preview covers the right install"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "keep the agent",
+        "cells": [
+          "`hermes uninstall --gui` on a source build",
+          "the desktop app and its own data",
+          "your agent still has its settings and chats"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "keep chats for a reinstall",
+        "cells": [
+          "`hermes uninstall` on a source install",
+          "the app and agent",
+          "your settings, chats and secrets stay"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "start fresh from source",
+        "cells": [
+          "after backing up, run `hermes uninstall --full`",
+          "the app, agent and user data",
+          "whether you kept any named profiles"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "remove the windows package",
+        "cells": [
+          "**Windows Settings → Apps → Installed apps**",
+          "the store or msix app",
+          "look for saved data in `%LOCALAPPDATA%\\hermes` unless you changed it"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      },
+      {
+        "label": "remove the mac package",
+        "cells": [
+          "quit hermes and move the app to **Trash**",
+          "the app you picked",
+          "look for saved data in `~/.hermes` unless you changed it"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how can i tell which copy of hermes i installed?",
+      "md": "**run `hermes update --plan` to see the install type and running services without changing anything.** a package can show its own update command instead.[^commands.hermes-uninstall.install_plan][^2]\n\n`install.sh` on linux, macos or wsl2 and `install.ps1` on windows install from source. so does `Hermes-Setup.exe` even though it builds a desktop app.[^4][^5]\n\nthe current mac bundle needs macos 13 or later on apple silicon. microsoft store and `.appinstaller` packages need windows 11 22h2 or later on x64 or arm64.[^4]\n\nfor docker, nix or termux, use the same manager that installed hermes. the source uninstaller leaves those packages alone.[^1]"
+    },
+    {
+      "h": "how do i preview the uninstall and find my data?",
+      "md": "**find your agent's data folder before you review the dry run.**[^1][^6]\n\nrun `hermes profile list` and find the `*` beside the active agent. replace `<name>` in `hermes profile show <name>` with that name and look for `Path` in the output.[^6]\n\nif you meant to select the base agent, `hermes profile use default` switches subsequent commands back to it.[^6] preview the source uninstall in a terminal or in powershell on native windows.[^commands.hermes-uninstall.dry_run][^5]\n\n```sh\nhermes uninstall --dry-run\n```\n\nfor the desktop app alone, this preview lists its targets without prompting or removing anything.[^commands.hermes-uninstall.gui_preview]\n\n```sh\nhermes uninstall --gui --dry-run\n```\n\n`HERMES_HOME` selects your data folder.[^4] if hermes rejects it before starting, it removes nothing. it refuses your entire home folder and folders without recognizable hermes data. a project's own `config.yaml` doesn't count.[^1]"
+    },
+    {
+      "h": "how do i know my backup is complete?",
+      "md": "**exit code `0` means every selected file made it into the zip.** hermes can leave a zip even when files are missing.[^commands.hermes-commands.backup_exit][^8]\n\nsave it privately outside the folder you're removing. it includes chats, memory, skills, scheduled jobs and settings across profiles. it also holds your keys and logins from `.env` and `auth.json` files.[^7]\n\nby default, after a successful full backup, hermes keeps the newest 3 `hermes-backup-*.zip` files in the output folder. it deletes older matches automatically and leaves custom names alone.[^commands.hermes-commands.backup_retention]\n\nrun this in your terminal. look for `~/hermes-backup-<timestamp>.zip` in your home folder.[^commands.hermes-commands.backup][^2]\n\n```sh\nhermes backup\n```\n\n- **exit code `1`** means the backup is incomplete. read the skipped-file report, save anything missing and retry before uninstalling.[^2][^8]\n- **exit code `2`** means another backup was running. let it finish first.[^2]\n\neven a complete zip leaves out browser profiles, downloaded models and the source checkout. save any code changes separately.[^8]\n\nin desktop, go to **Settings ▸ Backup & Transfer** and choose **Back up**. hermes asks where to save the zip.[^7]"
+    },
+    {
+      "h": "do i need to stop the gateway first?",
+      "md": "**yes, if you're deleting data.** quitting desktop leaves the gateway running, so messages and scheduled jobs can keep going.[^5][^9]\n\nstopping the shared gateway takes every agent it serves offline. from the default agent, stop it and list the gateways. if hermes asks about interrupting work, let that work finish first.[^10][^2]\n\n```sh\nhermes gateway stop\nhermes gateway list\n```\n\nlook for any gateway still running.\n\nif you installed the gateway as a service, disable it after stopping it and before removing hermes manually.[^1]\n\n- **linux.** run `systemctl --user disable hermes-gateway`[^commands.hermes-uninstall.disable_linux]\n- **macos.** run `launchctl remove ai.hermes.gateway`[^commands.hermes-uninstall.disable_macos]\n\n on windows, stop every hermes process using the selected data folder before you erase it.[^10][^5]"
+    },
+    {
+      "h": "how do i uninstall from source with or without my chats?",
+      "md": "**choose the default uninstall to keep your chats for a reinstall.**[^commands.hermes-uninstall.command][^3]\n\non windows it also removes this install's launchers and service entries.[^5]\n\n```sh\nhermes uninstall\n```\n\n**for a clean start, the next command permanently deletes user data too.** verify your backup first, then use it instead of the default uninstall.[^commands.hermes-uninstall.full]\n\nfrom the default agent, hermes keeps `profiles/` unless you agree to delete the named agents. keep the prompts if you want that choice. skipping confirmation with `--yes --full` always leaves them behind.[^commands.hermes-uninstall.named_profiles][^2]\n\n```sh\nhermes uninstall --full\n```\n\nif `HERMES_HOME` is a symbolic link, full removal stops. point it at the real directory and preview again. if removal starts but can't finish, hermes exits with a nonzero code and lists what remains.[^1]\n\n**if the `hermes` command is broken or gone**, you can remove a source install manually on linux or macos. save any code changes first.[^1][^8]\n\nrun `rm -f ~/.local/bin/hermes` to remove the launcher, then delete the source checkout, normally `~/.hermes/hermes-agent/`[^commands.hermes-uninstall.manual_launcher][^4]\n\nkeep `~/.hermes` for a reinstall. delete it only if you've backed up and want to erase your data too.[^1]"
+    },
+    {
+      "h": "where are the uninstall buttons in hermes desktop?",
+      "md": "**look in Settings → About → Danger zone on installs that hermes manages.** the app closes to finish the job.[^3]\n\n- **Uninstall Chat GUI only** removes the desktop app and its data but keeps the agent and chats. on a source build, `hermes uninstall --gui` does the same job.[^commands.hermes-uninstall.gui_only]\n- **Uninstall GUI + agent, keep my data** keeps your settings, chats and secrets for later.[^3]\n- to delete the app, agent and data, back up first and choose **Uninstall everything**.[^3]\n\nhermes hides these buttons for bundles and when it can't tell who manages the install. without a local agent, it hides the options that remove one.[^3]"
+    },
+    {
+      "h": "how do i remove a desktop package and its data?",
+      "md": "**delete the data separately before you remove the package.** skip that step if you want your chats back after a reinstall.[^commands.hermes-uninstall.desktop_packages][^1]\n\nif stable and canary share a hermes home, deleting shared agents and chats removes them from both apps.[^commands.hermes-uninstall.shared_home][^1]\n\npreview data removal with `hermes uninstall --data --dry-run`[^commands.hermes-uninstall.data_preview]\n\nverify your backup and stop the gateway first.[^5][^9] while the package is still installed, use `hermes uninstall` with `--data` to delete the data separately.[^commands.hermes-uninstall.data_only]\n\nthe `.hermes-data-removed` file lets a later uninstall recognize the folder it cleaned.[^commands.hermes-uninstall.data_marker]\n\n- **macos.** quit hermes. move `Hermes Agent.app` for stable or `Hermes Agent Canary.app` for canary to **Trash**. `Hermes.app` is the source build.[^1]\n- **windows.** remove the store or msix package through **Windows Settings → Apps → Installed apps**. if `hermes` still works, run `Get-Command hermes -All` in powershell to find another installation or alias.[^5]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i get my chats back after a full uninstall?",
+      "a": "if you saved a full backup, reinstall hermes and stop the gateway. importing overwrites matching files, so save any new work first. run `hermes import <zip>` with the path to your private backup.[^7][^2]"
+    },
+    {
+      "q": "can i remove a named agent without uninstalling hermes?",
+      "a": "yes. back up first. this permanently deletes that agent's settings, memories, sessions and skills. use `hermes profile delete <name>` with the agent's name. you can't delete the default agent this way.[^6]"
+    },
+    {
+      "q": "will removing desktop also stop hermes on my server?",
+      "a": "no. a [hermes gateway on a vps](/guides/hermes-agent-vps) runs on that server. removing the app on your computer leaves the remote process running.[^9]"
+    },
+    {
+      "q": "why did hermes leave `node_modules` behind?",
+      "a": "on a source build, the terminal and dashboard share the top-level `node_modules` folder. desktop removal clears its own build files and dependencies. run `hermes desktop` to rebuild the app later.[^3]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "hermes on removal, shared data and named profiles",
+      "url": "https://hermesagent.com/docs/getting-started/updating",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes command reference for uninstall, backup and import",
+      "url": "https://hermesagent.com/docs/reference/cli-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes desktop removal options and local files",
+      "url": "https://hermesagent.com/docs/user-guide/desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes installers, package requirements and data folders",
+      "url": "https://hermesagent.com/docs/getting-started/installation",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes on windows, execution aliases and uninstalling",
+      "url": "https://hermesagent.com/docs/user-guide/windows-native",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes profile selection and home directories",
+      "url": "https://hermesagent.com/docs/reference/profile-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes desktop backup and transfer",
+      "url": "https://hermesagent.com/docs/user-guide/backup-and-transfer",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes on incomplete backups and excluded files",
+      "url": "https://hermesagent.com/docs/reference/faq",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes on local and remote gateways after quitting desktop",
+      "url": "https://hermesagent.com/docs/user-guide/bot-mode",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "hermes gateway status and the effect of stopping the host",
+      "url": "https://hermesagent.com/docs/user-guide/multi-profile-gateways",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "lead of the assistants track, after a separate model that did not write it checked the claims against the makers’ docs read that day (2026-12-29); findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

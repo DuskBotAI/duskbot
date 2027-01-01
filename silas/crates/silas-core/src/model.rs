@@ -129,8 +129,6 @@ pub enum Provider {
 }
 
 impl Provider {
-    pub const CLOUD: [Self; 4] = [Self::OpenAi, Self::Anthropic, Self::Gemini, Self::Xai];
-
     pub fn is_plan(self) -> bool {
         matches!(self, Self::ChatGptPlan | Self::ClaudePlan)
     }

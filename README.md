@@ -11,8 +11,8 @@ a schedule, and works with other bots in rooms. Risky steps wait for your approv
 It is a Tauri 2 app: all logic is Rust, the screens are Svelte + TypeScript. Nothing needs Node.js
 at runtime. Silas's code is in [`silas/`](silas/); file paths below are relative to that folder, except those under `.github/`.
 
-Silas started from [dusk bot](https://github.com/DuskBotAI/duskbot), whose app also lives in this
-repository (outside `silas/`). Its README is in [DUSKBOT.md](DUSKBOT.md).
+Silas started from [dusk bot](https://github.com/DuskBotAI/duskbot), whose license and copyright
+notice are in [LICENSE](LICENSE).
 
 ## What it does
 
@@ -197,7 +197,7 @@ silas/
 
 Dependencies point one way: the app uses the AI, browser and connector crates, and they all use
 `silas-core`. Each crate's `lib.rs` is the source of truth for its API;
-[`silas/docs/architecture.md`](silas/docs/architecture.md) records the plan and contracts phase by phase.
+[`silas/docs/architecture.md`](silas/docs/architecture.md) describes each part and its contracts.
 
 The front end talks to Rust only through Tauri commands and events (`app/src/lib/api.ts`). Each
 bot's browser is a separate webview with no access to those commands.
@@ -230,4 +230,4 @@ Release builds read these repository secrets:
 
 `.github/workflows/silas-ci.yml` runs clippy, the Rust tests and the front-end build on Windows
 for every pull request that changes `silas/`; "Run workflow" takes a `platforms` list for a run
-elsewhere. Dusk bot's own CI skips pull requests that change only Silas.
+elsewhere.

@@ -3567,5 +3567,18 @@
   "file": "seo/pages/tool/always-on-cost.json",
   "after": "a9f2e0679ffb0990ee0f72e1ff220e1aa208ffbd",
   "note": "Added verified Python sandbox and browser cost examples so readers can compare monthly bills, recurring credits and isolation trade-offs alongside hosting costs."
+ },
+ {
+  "id": "2027-01-01-link-integrations--google-calendar--create-event",
+  "path": "/integrations/google-calendar/create-event",
+  "kind": "link",
+  "at": "2027-01-01",
+  "live_at": null,
+  "from": [
+   "/integrations/google-calendar",
+   "/for/students",
+   "/integrations/google-calendar/find-event"
+  ],
+  "note": "linked from 3 related pages"
  }
 ]

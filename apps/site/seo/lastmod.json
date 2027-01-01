@@ -464,8 +464,8 @@
   "lastmod": "2026-12-31"
  },
  "/for/students": {
-  "hash": "e7b487bc04561943",
-  "lastmod": "2026-12-28"
+  "hash": "b6a41554250d35bd",
+  "lastmod": "2027-01-01"
  },
  "/glossary/agent-memory": {
   "hash": "744cc86490fcbe0b",
@@ -1968,16 +1968,16 @@
   "lastmod": "2026-12-30"
  },
  "/integrations/google-calendar": {
-  "hash": "a3482ffb6fee0963",
-  "lastmod": "2026-12-28"
+  "hash": "c1f11154cc9b9e34",
+  "lastmod": "2027-01-01"
  },
  "/integrations/google-calendar/create-event": {
   "hash": "7462670ba527c69f",
   "lastmod": "2026-12-28"
  },
  "/integrations/google-calendar/find-event": {
-  "hash": "b365178a78839575",
-  "lastmod": "2026-12-28"
+  "hash": "193f961b11474917",
+  "lastmod": "2027-01-01"
  },
  "/integrations/google-calendar/query-calendar-availability": {
   "hash": "07a02818e233cb5e",

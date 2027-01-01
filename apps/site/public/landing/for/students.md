@@ -54,6 +54,8 @@ if a time is missing or unclear, ask me. never move events or mark work complete
 
 open **Connect apps** and link google calendar through your own composio account. give your study bot read-only access. [1] replace “study” with your calendar's name. without a calendar name, **List Events** defaults to your main calendar. [6]
 
+see also: [create event in google calendar](https://dusk.bot/integrations/google-calendar/create-event)
+
 ## which study bot should i use for flashcards?
 
 **choose gemini notebook if you want to repeat only the cards you missed.** upload your notes and select **Flashcards** in **Studio**. mark each card as you go. at the end, choose **Only cards you missed**. gemini notebook saves your progress. [9]
@@ -105,8 +107,6 @@ can't tell. ask the tutor for the area of each plot.
 ```
 
 an illustration with made-up names and numbers.
-
-see also: [cursor student discount](https://dusk.bot/guides/cursor-student-discount)
 
 ## questions
 

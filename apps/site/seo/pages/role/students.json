@@ -30,7 +30,8 @@
   "related": [
     "/personal-ai-agent",
     "/routines/weekly-calendar-preview",
-    "/scheduled-ai-tasks"
+    "/scheduled-ai-tasks",
+    "/integrations/google-calendar/create-event"
   ],
   "art": {
     "props": [

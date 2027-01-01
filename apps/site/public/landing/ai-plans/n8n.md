@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/n8n
 
 n8n cloud starter costs €24 a month for 2,500 workflow runs. pro starts at €60 a month for 10,000 runs. [1]
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 31 dec 2026 · [how we made this](https://dusk.bot/ai-plans/n8n#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 1 jan 2027 · [how we made this](https://dusk.bot/ai-plans/n8n#how-made)
 
 with yearly billing, starter works out to €20 a month and pro to €50. a four-step workflow uses one execution per run. community edition costs €0, and you pay for hosting. [2]
 
@@ -16,10 +16,10 @@ with yearly billing, starter works out to €20 a month and pro to €50. a four
 
 | plan | paid yearly | usage | last read |
 | --- | --- | --- | --- |
-| community (self-hosted) [2] | - | no limit from n8n; you pay for the server | 31 dec 2026 |
-| starter [1] [2] | €240 a year (€20 a month) | 2,500 workflow runs a month, any number of steps | 31 dec 2026 |
-| pro [1] [2] | €600 a year (€50 a month) | 10,000 workflow runs a month | 31 dec 2026 |
-| business (self-hosted) [1] [2] | €8,000 a year (€666.67 a month) | 40,000 workflow runs a month | 31 dec 2026 |
+| community (self-hosted) [2] | - | no limit from n8n; you pay for the server | 1 jan 2027 |
+| starter [1] [2] | €240 a year (€20 a month) | 2,500 workflow runs a month, any number of steps | 1 jan 2027 |
+| pro [1] [2] | €600 a year (€50 a month) | 10,000 workflow runs a month | 1 jan 2027 |
+| business (self-hosted) [1] [2] | €8,000 a year (€666.67 a month) | 40,000 workflow runs a month | 1 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -71,8 +71,8 @@ see also: [openclaw cost](https://dusk.bot/ai-plans/openclaw)
 
 | the rule | in their words | last read |
 | --- | --- | --- |
-| users and workflows [2] | "All plans include unlimited users and workflows and every integration." | 31 dec 2026 |
-| what a run is [2] | "monthly workflow executions, regardless of complexity." | 31 dec 2026 |
+| users and workflows [2] | "All plans include unlimited users and workflows and every integration." | 1 jan 2027 |
+| what a run is [2] | "monthly workflow executions, regardless of complexity." | 1 jan 2027 |
 
 **no. adding a teammate or a step won't use another execution.** to see how many runs you've used, look for production executions in n8n insights. the number of runs saved in your history can be lower because n8n removes older records. [2]
 
@@ -110,9 +110,9 @@ your workflows keep running, but n8n may charge for extra executions. if you use
 
 ## sources
 
-1. [n8n pricing](https://n8n.io/pricing/), checked 31 december 2026
-2. [n8n pricing](https://n8n.io/pricing/), checked 31 december 2026
-3. [zapier pricing](https://zapier.com/pricing), checked 31 december 2026
+1. [n8n pricing](https://n8n.io/pricing/), checked 1 january 2027
+2. [n8n pricing](https://n8n.io/pricing/), checked 1 january 2027
+3. [zapier pricing](https://zapier.com/pricing), checked 1 january 2027
 4. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 5. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 6. [dusk bot docs: dusk cloud](https://dusk.bot/docs/dusk-cloud)

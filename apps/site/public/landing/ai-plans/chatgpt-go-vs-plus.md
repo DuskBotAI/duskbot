@@ -19,7 +19,7 @@ choose plus at $20 a month for advanced models, ad-free chat or tasks across app
 | a month | $8 | $20 |
 | usage | more messages with tools, uploads and images than free | a 5-hour limit and a weekly limit, shared with codex |
 | coding tool | codex, "limited trial access" | codex: web, cli, ide and ios |
-| last read | 31 dec 2026 | 31 dec 2026 |
+| last read | 1 jan 2027 | 1 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -141,13 +141,13 @@ if the right account still shows free or go, contact openai support with your re
 
 ## sources
 
-1. [chatgpt pricing](https://chatgpt.com/pricing/), checked 31 december 2026
-2. [openai help: ads in chatgpt](https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt), checked 31 december 2026
-3. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 31 december 2026
+1. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
+2. [openai help: ads in chatgpt](https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt), checked 1 january 2027
+3. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 1 january 2027
 4. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
 5. [openai help: choosing a model](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt), checked 29 december 2026
-6. [openai help: what is chatgpt go](https://help.openai.com/en/articles/11989085-what-is-chatgpt-go), checked 31 december 2026
-7. [codex pricing](https://chatgpt.com/codex/pricing/), checked 31 december 2026
+6. [openai help: what is chatgpt go](https://help.openai.com/en/articles/11989085-what-is-chatgpt-go), checked 1 january 2027
+7. [codex pricing](https://chatgpt.com/codex/pricing/), checked 1 january 2027
 8. [openai help: about chatgpt pro tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
 
 ## read next

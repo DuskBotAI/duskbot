@@ -184,8 +184,8 @@ give a single agent and a swarm the same starting files and the same acceptance 
 20. [anthropic on local claude code transcripts, network traffic and training choices](https://code.claude.com/docs/en/data-usage), checked 29 december 2026
 21. [openai on api data storage and model training](https://developers.openai.com/api/docs/guides/your-data), checked 29 december 2026
 22. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
-23. [kimi help: international pricing](https://www.kimi.ai/help/membership/membership-pricing), checked 31 december 2026
-24. [kimi help: membership pricing](https://www.kimi.com/en/help/membership/membership-pricing), checked 30 december 2026
+23. [kimi help: international pricing](https://www.kimi.ai/help/membership/membership-pricing), checked 1 january 2027
+24. [kimi help: membership pricing](https://www.kimi.com/en/help/membership/membership-pricing), checked 1 january 2027
 25. [openai: model id and function calling support](https://developers.openai.com/api/docs/models/gpt-5.4-mini), checked 29 december 2026
 26. [openai's standard price per million uncached input tokens for gpt-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini.md), checked 29 december 2026
 

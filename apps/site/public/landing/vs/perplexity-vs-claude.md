@@ -122,7 +122,7 @@ perplexity says its agreement bars anthropic from training on that data. [16] pe
 17. [perplexity pricing for individuals](https://www.perplexity.ai/hub/pricing), checked 28 december 2026
 18. [claude help on editing drafts in artifacts](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them), checked 28 december 2026
 19. [perplexity help: perplexity for engineering](https://www.perplexity.ai/help-center/en/articles/2026121702-what-is-perplexity-for-engineering), checked 28 december 2026
-20. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 31 december 2026
+20. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 1 january 2027
 21. [claude help: incorrect responses](https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on), checked 28 december 2026
 22. [perplexity help: data collection](https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity), checked 28 december 2026
 

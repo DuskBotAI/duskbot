@@ -209,8 +209,8 @@ andrej karpathy coined the term in 2025 for describing software in everyday lang
 44. [replit on the monthly price of core](https://replit.com/blog/pro-plan), checked 29 december 2026
 45. [replit free mode allowance on core and pro](https://docs.replit.com/chat/agent-modes.md), checked 29 december 2026
 46. [replit core trial for eligible new customers](https://docs.replit.com/billing/plans/starter-plan), checked 29 december 2026
-47. [chatgpt pricing](https://chatgpt.com/pricing/), checked 31 december 2026
-48. [claude pricing](https://claude.com/pricing), checked 31 december 2026
+47. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
+48. [claude pricing](https://claude.com/pricing), checked 1 january 2027
 49. [google on the individual antigravity allowance](https://antigravity.google/pricing/), checked 29 december 2026
 50. [lovable on the shared allowance for build and security fixes](https://docs.lovable.dev/features/projects/chat), checked 29 december 2026
 51. [bolt on restoring an earlier version without spending tokens](https://support.bolt.new/prompting/maximizing-token-efficiency), checked 29 december 2026

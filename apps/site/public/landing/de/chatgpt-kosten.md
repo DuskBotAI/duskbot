@@ -75,12 +75,12 @@ Plus lohnt sich vor allem, wenn du regelmäßig mit Deep Research Quellen vergle
 
 ## Quellen
 
-1. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 31. Dezember 2026
-2. [OpenAI-Hilfe: die drei Pro-Stufen, aus Deutschland gelesen (Englisch)](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), abgerufen am 31. Dezember 2026
-3. [ChatGPT-Preisseite für Teams in Deutschland](https://chatgpt.com/de-DE/pricing/?type=team), abgerufen am 31. Dezember 2026
-4. [OpenAI-Hilfe: Werbung in ChatGPT (Englisch)](https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt), abgerufen am 31. Dezember 2026
-5. [ChatGPT-Preisseite für die USA (Englisch)](https://chatgpt.com/pricing/), abgerufen am 31. Dezember 2026
-6. [OpenAI-Doku: Preise für ChatGPT und Codex (Englisch)](https://learn.chatgpt.com/docs/pricing.md), abgerufen am 31. Dezember 2026
+1. [ChatGPT-Preisseite für Deutschland](https://chatgpt.com/de-DE/pricing/), abgerufen am 1. Januar 2027
+2. [OpenAI-Hilfe: die drei Pro-Stufen, aus Deutschland gelesen (Englisch)](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), abgerufen am 1. Januar 2027
+3. [ChatGPT-Preisseite für Teams in Deutschland](https://chatgpt.com/de-DE/pricing/?type=team), abgerufen am 1. Januar 2027
+4. [OpenAI-Hilfe: Werbung in ChatGPT (Englisch)](https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt), abgerufen am 1. Januar 2027
+5. [ChatGPT-Preisseite für die USA (Englisch)](https://chatgpt.com/pricing/), abgerufen am 1. Januar 2027
+6. [OpenAI-Doku: Preise für ChatGPT und Codex (Englisch)](https://learn.chatgpt.com/docs/pricing.md), abgerufen am 1. Januar 2027
 7. [OpenAI-Hilfe: die drei Pro-Stufen (Englisch)](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), abgerufen am 29. Dezember 2026
 8. [OpenAI-Hilfe: Was ist ChatGPT Plus? (Englisch)](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), abgerufen am 30. Dezember 2026
 9. [OpenAI-Hilfe zur Websuche in ChatGPT (Englisch)](https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt), abgerufen am 28. Dezember 2026

@@ -194,7 +194,7 @@ chatgpt's training controls also apply to codex. [31] you can opt out of antigra
 12. [google antigravity account and country eligibility](https://antigravity.google/docs/faq/), checked 28 december 2026
 13. [dusk bot docs: what a bot may do on your computer](https://dusk.bot/docs/computer)
 14. [dusk bot docs: bots](https://dusk.bot/docs/bots)
-15. [chatgpt pricing](https://chatgpt.com/pricing/), checked 31 december 2026
+15. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
 16. [codex docs: codex on mobile](https://learn.chatgpt.com/docs/mobile), checked 28 december 2026
 17. [antigravity docs: rules](https://antigravity.google/docs/rules/), checked 28 december 2026
 18. [codex docs: agents.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md), checked 28 december 2026
@@ -208,14 +208,14 @@ chatgpt's training controls also apply to codex. [31] you can opt out of antigra
 26. [antigravity docs: projects](https://antigravity.google/docs/projects/), checked 28 december 2026
 27. [codex docs: worktrees](https://learn.chatgpt.com/docs/environments/git-worktrees), checked 28 december 2026
 28. [antigravity docs: review changes](https://antigravity.google/docs/review-changes/), checked 28 december 2026
-29. [google ai plans](https://gemini.google/subscriptions/), checked 31 december 2026
-30. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 31 december 2026
+29. [google ai plans](https://gemini.google/subscriptions/), checked 1 january 2027
+30. [antigravity docs: plans and ai credits](https://antigravity.google/docs/plans), checked 1 january 2027
 31. [openai help: 11369540 using codex with your chatgpt plan](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan), checked 28 december 2026
 32. [codex permission profiles](https://learn.chatgpt.com/docs/permissions), checked 29 december 2026
 33. [openai developer commands](https://learn.chatgpt.com/docs/developer-commands), checked 29 december 2026
 34. [chatgpt remote connections](https://learn.chatgpt.com/docs/remote-connections), checked 29 december 2026
 35. [codex help: codex manual](https://learn.chatgpt.com/docs/codex-manual.md), checked 28 december 2026
-36. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 31 december 2026
+36. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 1 january 2027
 37. [codex help: auth](https://learn.chatgpt.com/docs/auth), checked 28 december 2026
 
 ## read next

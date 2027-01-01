@@ -228,13 +228,13 @@ cognition gives conflicting minimum ages for devin. its platform terms say 13 or
 50. [opencode on which files snapshots can restore and when git is required](https://opencode.ai/docs/snapshots/), checked 29 december 2026
 51. [kilo on checkpoints and file recovery when rewinding a conversation](https://kilo.ai/docs/code-with-ai/features/checkpoints), checked 29 december 2026
 52. [ollama on the codegemma instruct variant and its chat command](https://ollama.com/library/codegemma:instruct), checked 29 december 2026
-53. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 31 december 2026
+53. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 1 january 2027
 54. [devin on what the free plan includes](https://devin.ai/pricing), checked 29 december 2026
 55. [grok build on free plan features and usage limits](https://docs.grok.com/build/agents-window/help/account-and-billing/pricing), checked 29 december 2026
 56. [kiro on the recurring free allowance](https://kiro.dev/docs/billing/), checked 29 december 2026
 57. [google on the individual antigravity allowance](https://antigravity.google/pricing/), checked 29 december 2026
 58. [devin on the free plan's access to swe-2 flash](https://docs.devin.ai/desktop/models), checked 29 december 2026
-59. [chatgpt pricing](https://chatgpt.com/pricing/), checked 31 december 2026
+59. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
 60. [kiro on models available to free accounts](https://kiro.dev/faq/), checked 29 december 2026
 61. [ollama on eligibility to use its services](https://ollama.com/terms), checked 29 december 2026
 62. [zed on the default context length sent to ollama](https://zed.dev/docs/ai/use-a-local-model.md), checked 29 december 2026

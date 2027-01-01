@@ -164,10 +164,10 @@ turn off **settings → preferences → artificial intelligence → ai data rete
 18. [gemini notebook help: overview](https://support.google.com/gemininotebook/answer/16164461?hl=en), checked 28 december 2026
 19. [google help on questions that notebook sources cannot answer](https://support.google.com/gemininotebook/answer/16269187?hl=en), checked 29 december 2026
 20. [gemini notebook help: video overviews](https://support.google.com/gemininotebook/answer/16454555?hl=en), checked 28 december 2026
-21. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 31 december 2026
-22. [chatgpt pricing](https://chatgpt.com/pricing/), checked 31 december 2026
-23. [claude pricing](https://claude.com/pricing), checked 31 december 2026
-24. [google ai plans](https://gemini.google/subscriptions/), checked 31 december 2026
+21. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 1 january 2027
+22. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
+23. [claude pricing](https://claude.com/pricing), checked 1 january 2027
+24. [google ai plans](https://gemini.google/subscriptions/), checked 1 january 2027
 25. [google help on the size limit for uploaded notebook files](https://support.google.com/gemininotebook/answer/16215270?hl=en), checked 29 december 2026
 26. [perplexity terms on minimum age and legal adulthood](https://www.perplexity.ai/hub/legal/terms-of-service), checked 29 december 2026
 27. [openai: us privacy policy](https://openai.com/policies/us-privacy-policy/), checked 28 december 2026

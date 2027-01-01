@@ -178,7 +178,7 @@ a failed or unfinished task can still use your allowance or credits. [3] open th
 8. [open source components of codex](https://learn.chatgpt.com/docs/open-source), checked 29 december 2026
 9. [dusk bot docs: questions](https://dusk.bot/docs/faq)
 10. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 31 december 2026
+11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
 12. [openai projects and chats](https://learn.chatgpt.com/docs/projects), checked 29 december 2026
 13. [openai chatgpt quickstart](https://learn.chatgpt.com/docs/quickstart), checked 29 december 2026
 14. [codex docs: approvals and security](https://learn.chatgpt.com/docs/agent-approvals-security), checked 28 december 2026

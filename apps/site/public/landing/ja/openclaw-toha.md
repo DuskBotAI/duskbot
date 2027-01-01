@@ -120,7 +120,7 @@ iPhone版とAndroid版は、起動済みのGatewayに接続して使うアプリ
 7. [ChatGPTの無料版と有料プランの比較（英語）](https://chatgpt.com/pricing/)、確認日 2026年12月29日
 8. [Claudeの無料版と有料プランの比較（英語）](https://claude.com/pricing)、確認日 2026年12月29日
 9. [OpenClaw公式の初期設定ガイド（英語）](https://docs.openclaw.ai/start/getting-started)、確認日 2026年12月29日
-10. [ChatGPTの料金ページ（日本向け）](https://chatgpt.com/ja-JP/pricing/)、確認日 2026年12月31日
+10. [ChatGPTの料金ページ（日本向け）](https://chatgpt.com/ja-JP/pricing/)、確認日 2027年1月1日
 11. [OpenClawのAI提供元とサーバー費用に関する公式FAQ（英語）](https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting)、確認日 2026年12月29日
 12. [OpenClawが対応するAIサービスとローカルモデル（英語）](https://docs.openclaw.ai/concepts/model-providers)、確認日 2026年12月29日
 13. [Windows Hubの導入方法と動作環境（英語）](https://docs.openclaw.ai/platforms/windows)、確認日 2026年12月29日

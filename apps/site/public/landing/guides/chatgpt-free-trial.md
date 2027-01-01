@@ -144,7 +144,7 @@ for an apple purchase, request the refund from apple. canceling alone doesn’t 
 13. [chatgpt free plan and study mode](https://chatgpt.com/plans/free), checked 29 december 2026
 14. [openai on the three chatgpt pro subscription tiers](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), checked 29 december 2026
 15. [openai’s free referral campaign rewards and closing date](https://help.openai.com/en/articles/20001479-chatgpt-free-referral-campaign), checked 29 december 2026
-16. [chatgpt pricing](https://chatgpt.com/pricing/), checked 31 december 2026
+16. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
 
 ## read next
 

@@ -174,7 +174,7 @@ no. on chatgpt free, codex access is limited to the desktop app. [11] openai's m
 8. [codex help: auth](https://learn.chatgpt.com/docs/auth), checked 28 december 2026
 9. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 29 december 2026
 10. [codex help: cli](https://learn.chatgpt.com/docs/codex/cli), checked 28 december 2026
-11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 31 december 2026
+11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
 12. [codex docs: approvals and security](https://learn.chatgpt.com/docs/agent-approvals-security), checked 28 december 2026
 13. [codex cloud](https://learn.chatgpt.com/docs/cloud), checked 29 december 2026
 14. [openai help on codex plans](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan), checked 29 december 2026

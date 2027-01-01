@@ -294,7 +294,7 @@ not for make. make offers its ai provider on every plan. on a paid plan, you can
 47. [make core monthly price and credit allowance with annual billing](https://www.make.com/blog/best-ai-agent-platforms), checked 29 december 2026
 48. [botpress definition of a conversation](https://botpress.com/blog/pricing-update-may-2026), checked 29 december 2026
 49. [n8n cloud trial duration](https://support.n8n.io/article/can-i-get-n-8-n-for-free), checked 29 december 2026
-50. [zapier pricing](https://zapier.com/pricing), checked 31 december 2026
+50. [zapier pricing](https://zapier.com/pricing), checked 1 january 2027
 51. [relevance ai free plan status](https://relevanceai.com/docs/admin/subscriptions/new-pricing), checked 29 december 2026
 52. [relevance ai pro price in the plan guide](https://relevanceai.com/docs/get-started/pricing.md), checked 29 december 2026
 

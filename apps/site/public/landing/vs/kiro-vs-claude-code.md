@@ -130,7 +130,7 @@ no. both work in the terminal. [21] [20] if you use vs code, kiro's extension ca
 19. [kiro docs: models](https://kiro.dev/docs/models), checked 28 december 2026
 20. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 28 december 2026
 21. [kiro docs: installation](https://kiro.dev/docs/getting-started/installation), checked 28 december 2026
-22. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 31 december 2026
+22. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 1 january 2027
 23. [kiro: about](https://kiro.dev/about), checked 28 december 2026
 24. [kiro docs: web](https://kiro.dev/docs/web), checked 28 december 2026
 

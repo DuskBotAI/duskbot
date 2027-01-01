@@ -177,7 +177,7 @@ yes. your primary bot can read connected apps during its check-ins without a req
 28. [grok bot: saving payment cards](https://docs.grok.com/grok-bot/vault.md), checked 29 december 2026
 29. [grok bot: routines and usage](https://docs.grok.com/grok-bot/skills-routines-and-automations.md), checked 29 december 2026
 30. [the x subscription: prepaid balance](https://docs.grok.com/x-subscription/prepaid-balance.md), checked 29 december 2026
-31. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 31 december 2026
+31. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 1 january 2027
 32. [grok docs: data and privacy](https://docs.grok.com/grok-bot/security/data-and-privacy.md), checked 28 december 2026
 33. [chatgpt help: data controls](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt), checked 28 december 2026
 34. [grok docs: faq](https://docs.grok.com/grok-bot/faq.md), checked 28 december 2026

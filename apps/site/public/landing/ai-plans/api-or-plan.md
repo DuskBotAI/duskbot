@@ -38,19 +38,19 @@ see also: [openrouter pricing](https://dusk.bot/ai-plans/openrouter)
 
 | model | one run | a month of runs | runs for $20 | runs for $100 | price read |
 | --- | --- | --- | --- | --- | --- |
-| claude fable 5.2 [1] | $0.38 | $11.52 | 52 | 260 | 30 dec 2026 |
-| claude opus 5.6 [1] | $0.20 | $6.12 | 98 | 490 | 30 dec 2026 |
-| claude sonnet 5.6 [1] | $0.10 | $3.06 | 196 | 980 | 30 dec 2026 |
-| claude haiku 5.5 [1] | $0.03 (long prompt rate) | $0.86 | 701 | 3,508 | 31 dec 2026 |
-| gpt-6.3 astra [14] | $0.41 | $12.24 | 49 | 245 | 31 dec 2026 |
-| gpt-6.2 sol [14] | $0.10 | $3.06 | 196 | 980 | 31 dec 2026 |
-| gpt-6 luna [14] | under a cent | $0.17 | 3,508 | 17,543 | 31 dec 2026 |
-| gemini carbon [15] | $0.20 | $6.12 | 98 | 490 | 31 dec 2026 |
-| gemini helium [15] | $0.08 | $2.29 | 261 | 1,307 | 31 dec 2026 |
-| grok 4.7 [16] | $0.14 | $4.14 | 144 | 724 | 31 dec 2026 |
-| kimi k3.1 pro [17] | $0.11 | $3.42 | 175 | 877 | 31 dec 2026 |
-| deepseek flash, off-peak [18] | under a cent | $0.20 | 3,003 | 15,015 | 31 dec 2026 |
-| deepseek v4 pro, off-peak [18] | $0.03 | $0.85 | 704 | 3,523 | 31 dec 2026 |
+| claude fable 5.2 [1] | $0.38 | $11.52 | 52 | 260 | 1 jan 2027 |
+| claude opus 5.6 [1] | $0.20 | $6.12 | 98 | 490 | 1 jan 2027 |
+| claude sonnet 5.6 [1] | $0.10 | $3.06 | 196 | 980 | 1 jan 2027 |
+| claude haiku 5.5 [1] | $0.03 (long prompt rate) | $0.86 | 701 | 3,508 | 1 jan 2027 |
+| gpt-6.3 astra [14] | $0.41 | $12.24 | 49 | 245 | 1 jan 2027 |
+| gpt-6.2 sol [14] | $0.10 | $3.06 | 196 | 980 | 1 jan 2027 |
+| gpt-6 luna [14] | under a cent | $0.17 | 3,508 | 17,543 | 1 jan 2027 |
+| gemini carbon [15] | $0.20 | $6.12 | 98 | 490 | 1 jan 2027 |
+| gemini helium [15] | $0.08 | $2.29 | 261 | 1,307 | 1 jan 2027 |
+| grok 4.7 [16] | $0.14 | $4.14 | 144 | 724 | 1 jan 2027 |
+| kimi k3.1 pro [17] | $0.11 | $3.42 | 175 | 877 | 1 jan 2027 |
+| deepseek flash, off-peak [18] | under a cent | $0.20 | 3,003 | 15,015 | 1 jan 2027 |
+| deepseek v4 pro, off-peak [18] | $0.03 | $0.85 | 704 | 3,523 | 1 jan 2027 |
 | gpt 5.5 | $0.30 | $9 | 66 | 333 | 23 sep 2026 |
 | gpt 5.4 mini | $0.04 | $1.35 | 444 | 2,222 | 23 sep 2026 |
 | claude haiku 4.5 | $0.06 | $1.71 | 350 | 1,754 | 23 sep 2026 |
@@ -122,24 +122,24 @@ current prices come from each vendor. older models at the bottom use our own pri
 
 ## sources
 
-1. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 30 december 2026
-2. [claude pricing](https://claude.com/pricing), checked 31 december 2026
-3. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 31 december 2026
-4. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 31 december 2026
-5. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 31 december 2026
-6. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 31 december 2026
+1. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 1 january 2027
+2. [claude pricing](https://claude.com/pricing), checked 1 january 2027
+3. [claude code docs: manage costs](https://code.claude.com/docs/en/costs), checked 1 january 2027
+4. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 1 january 2027
+5. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 1 january 2027
+6. [claude help: use claude code with your plan](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), checked 1 january 2027
 7. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 8. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
-9. [claude help: monthly api credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans), checked 31 december 2026
+9. [claude help: monthly api credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans), checked 1 january 2027
 10. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
-11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 31 december 2026
-12. [claude code docs: legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), checked 31 december 2026
-13. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 31 december 2026
-14. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 31 december 2026
-15. [gemini api pricing](https://aistudio.google.com/docs/pricing.md), checked 31 december 2026
-16. [xai api pricing](https://docs.x.ai/developers/pricing), checked 31 december 2026
-17. [kimi api pricing](https://platform.kimi.ai/docs/pricing/chat-k3), checked 31 december 2026
-18. [deepseek api: models and pricing](https://api-docs.deepseek.com/quick_start/pricing), checked 31 december 2026
+11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
+12. [claude code docs: legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), checked 1 january 2027
+13. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 1 january 2027
+14. [openai api pricing](https://developers.openai.com/api/docs/pricing.md), checked 1 january 2027
+15. [gemini api pricing](https://aistudio.google.com/docs/pricing.md), checked 1 january 2027
+16. [xai api pricing](https://docs.x.ai/developers/pricing), checked 1 january 2027
+17. [kimi api pricing](https://platform.kimi.ai/docs/pricing/chat-k3), checked 1 january 2027
+18. [deepseek api: models and pricing](https://api-docs.deepseek.com/quick_start/pricing), checked 1 january 2027
 
 ## read next
 

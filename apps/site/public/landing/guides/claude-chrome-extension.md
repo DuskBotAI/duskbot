@@ -148,7 +148,7 @@ yes. create the scheduled task in claude desktop and turn on **require this comp
 13. [anthropic on fixing claude in chrome connection and access problems](https://support.claude.com/en/articles/12902405-claude-in-chrome-troubleshooting), checked 29 december 2026
 14. [anthropic on claude code browser support and what signing out of the extension removes](https://code.claude.com/docs/en/chrome), checked 29 december 2026
 15. [claude: claude in chrome](https://claude.com/claude-in-chrome), checked 29 december 2026
-16. [claude help: what is the enterprise plan](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan), checked 30 december 2026
+16. [claude help: what is the enterprise plan](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan), checked 1 january 2027
 
 ## read next
 

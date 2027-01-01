@@ -173,7 +173,7 @@ yes. [codex mcp servers](https://dusk.bot/guides/codex-mcp) can live in a truste
 8. [openai best practices for codex](https://learn.chatgpt.com/guides/best-practices), checked 29 december 2026
 9. [codex help: codex manual](https://learn.chatgpt.com/docs/codex-manual.md), checked 28 december 2026
 10. [codex permission profiles](https://learn.chatgpt.com/docs/permissions), checked 29 december 2026
-11. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 31 december 2026
+11. [openai docs: chatgpt and codex pricing](https://learn.chatgpt.com/docs/pricing.md), checked 1 january 2027
 12. [codex help: mcp](https://learn.chatgpt.com/docs/extend/mcp), checked 28 december 2026
 
 ## read next

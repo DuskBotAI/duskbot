@@ -162,7 +162,7 @@ yes. remove secrets, then paste the error and the smallest piece of code that re
 27. [qwen3.5 model downloads and tool support in ollama](https://ollama.com/library/qwen3.5), checked 28 december 2026
 28. [ollama help: claude code](https://docs.ollama.com/integrations/claude-code), checked 28 december 2026
 29. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 28 december 2026
-30. [openrouter pricing](https://openrouter.ai/pricing), checked 31 december 2026
+30. [openrouter pricing](https://openrouter.ai/pricing), checked 1 january 2027
 
 ## read next
 

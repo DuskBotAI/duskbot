@@ -16,10 +16,10 @@ super ($100 a month) and ultra ($200) raise the usage limits. [1] hostinger's ma
 
 | plan | a month | usage | last read |
 | --- | --- | --- | --- |
-| free [1] | free | free models only, no hosting | 31 dec 2026 |
-| plus [1] | $20 | the base amount, one cloud agent, 4 gb ram | 31 dec 2026 |
-| super [1] | $100 | 5x plus, one cloud agent, 4 gb ram | 31 dec 2026 |
-| ultra [1] | $200 | 10x plus, one cloud agent, 8 gb ram | 31 dec 2026 |
+| free [1] | free | free models only, no hosting | 1 jan 2027 |
+| plus [1] | $20 | the base amount, one cloud agent, 4 gb ram | 1 jan 2027 |
+| super [1] | $100 | 5x plus, one cloud agent, 4 gb ram | 1 jan 2027 |
+| ultra [1] | $200 | 10x plus, one cloud agent, 8 gb ram | 1 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -43,7 +43,7 @@ every paid plan includes a single cloud agent. if you need more ram, skip super.
 
 | plan | first 24 months | after that | usage | last read |
 | --- | --- | --- | --- | --- |
-| hostinger managed, vm 1 [2] | $4.99 a month, $119.76 up front | $9.99 a month | 1 vcpu, 4 gb ram, 40 gb disk; no model use | 31 dec 2026 |
+| hostinger managed, vm 1 [2] | $4.99 a month, $119.76 up front | $9.99 a month | 1 vcpu, 4 gb ram, 40 gb disk; no model use | 1 jan 2027 |
 
 **hostinger charges $119.76 up front for its managed hermes agent server.** the advertised $4.99 a month is the average over the first term. the renewal is another 24 months, also paid up front, so expect a $239.76 bill. you supply the model separately. [2]
 
@@ -107,10 +107,10 @@ nous lists "4 GB RAM, 25 GB disk" [1] for the hermes agent plus cloud server. us
 
 ## sources
 
-1. [hermes agent plans](https://hermesagent.com/), checked 31 december 2026
-2. [hostinger: managed hermes agent](https://www.hostinger.com/managed-hermes-agent), checked 30 december 2026
-3. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 31 december 2026
-4. [chatgpt pricing](https://chatgpt.com/pricing/), checked 31 december 2026
+1. [hermes agent plans](https://hermesagent.com/), checked 1 january 2027
+2. [hostinger: managed hermes agent](https://www.hostinger.com/managed-hermes-agent), checked 1 january 2027
+3. [openai docs: sign in with chatgpt](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), checked 1 january 2027
+4. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
 5. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 30 december 2026
 6. [dusk bot docs: account and billing](https://dusk.bot/docs/account-and-billing)
 7. [dusk bot docs: dusk cloud](https://dusk.bot/docs/dusk-cloud)

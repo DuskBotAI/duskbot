@@ -124,10 +124,10 @@ you must be at least 18 and a legal adult where you live. [21]
 14. [perplexity help on search and computer merging, instant and weekly usage](https://www.perplexity.ai/help-center/en/articles/2026121508-search-and-computer-are-now-one-in-perplexity), checked 29 december 2026
 15. [perplexity help on credits and weekly computer usage](https://www.perplexity.ai/help-center/en/articles/13838041-how-credits-work-on-perplexity), checked 29 december 2026
 16. [perplexity privacy policy, processing and storage in other countries](https://www.perplexity.ai/hub/legal/privacy-policy), checked 29 december 2026
-17. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 31 december 2026
+17. [perplexity faq: how much does it cost](https://www.perplexity.ai/hub), checked 1 january 2027
 18. [perplexity help on free file size limits](https://www.perplexity.ai/help-center/en/articles/10354807-file-uploads), checked 29 december 2026
 19. [perplexity help on computer task credit usage](https://www.perplexity.ai/help-center/en/articles/13837784-what-is-computer), checked 29 december 2026
-20. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 31 december 2026
+20. [perplexity pricing](https://www.perplexity.ai/hub/pricing), checked 1 january 2027
 21. [perplexity terms on minimum age and legal adulthood](https://www.perplexity.ai/hub/legal/terms-of-service), checked 29 december 2026
 
 ## read next

@@ -141,8 +141,8 @@ yes, if the warning names opus alone. switching models won't restore a shared se
 12. [claude docs: claude opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview), checked 28 december 2026
 13. [claude docs: claude sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview), checked 28 december 2026
 14. [claude docs: claude haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), checked 28 december 2026
-15. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 31 december 2026
-16. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 31 december 2026
+15. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 1 january 2027
+16. [claude help: usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), checked 1 january 2027
 
 ## read next
 

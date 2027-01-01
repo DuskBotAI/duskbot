@@ -117,7 +117,7 @@ Na pasta do projeto, execute `codex resume` para reabrir uma conversa recente do
 ## Fontes
 
 1. [OpenAI: preços e limites do Codex no Brasil](https://chatgpt.com/pt-BR/codex/pricing/), acesso em 29 de dezembro de 2026
-2. [Página de preços do ChatGPT no Brasil](https://chatgpt.com/pt-BR/pricing/), acesso em 31 de dezembro de 2026
+2. [Página de preços do ChatGPT no Brasil](https://chatgpt.com/pt-BR/pricing/), acesso em 1 de janeiro de 2027
 3. [OpenAI: limites por modelo, créditos e cobrança do Codex (em inglês)](https://learn.chatgpt.com/docs/pricing.md), acesso em 29 de dezembro de 2026
 4. [OpenAI: instalação e comandos do Codex CLI (em inglês)](https://learn.chatgpt.com/docs/codex/cli.md), acesso em 29 de dezembro de 2026
 5. [OpenAI: primeiros passos com o ChatGPT e o Codex (em inglês)](https://learn.chatgpt.com/docs/quickstart.md), acesso em 29 de dezembro de 2026

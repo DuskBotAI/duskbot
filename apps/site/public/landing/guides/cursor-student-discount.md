@@ -145,10 +145,10 @@ hobby is the older free plan. [6] it works the same way as the current free plan
 5. [grok build pricing and subscription management](https://docs.grok.com/build/agents-window/help/account-and-billing/pricing), checked 29 december 2026
 6. [legacy grok build plans and extra usage charges](https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans), checked 29 december 2026
 7. [spacexsi: cursor is now grok build](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
-8. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 31 december 2026
+8. [openai help: what is chatgpt plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus), checked 1 january 2027
 9. [grok build usage limits and reset dates](https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits), checked 29 december 2026
-10. [github copilot plans](https://github.com/features/copilot/plans), checked 31 december 2026
-11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 31 december 2026
+10. [github copilot plans](https://github.com/features/copilot/plans), checked 1 january 2027
+11. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
 
 ## read next
 

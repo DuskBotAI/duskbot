@@ -203,7 +203,7 @@ yes. in gemini notebook, open **studio**, choose **flashcards** and mark each ca
 40. [github privacy statement on personal data storage locations](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), checked 29 december 2026
 41. [openai on finishing a previously verified student plus claim](https://help.openai.com/en/articles/20001493-chatgpt-back-to-school-offer-for-students), checked 29 december 2026
 42. [openai on false positives in ai writing detectors](https://help.openai.com/en/articles/8313351-how-can-educators-respond-to-students-presenting-ai-generated-content-as-their-own), checked 29 december 2026
-43. [chatgpt pricing](https://chatgpt.com/pricing/), checked 31 december 2026
+43. [chatgpt pricing](https://chatgpt.com/pricing/), checked 1 january 2027
 44. [chatgpt help: free tier](https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq), checked 28 december 2026
 45. [microsoft support: copilot app](https://support.microsoft.com/en-us/microsoft-365-copilot/what-is-microsoft-copilot-app), checked 28 december 2026
 46. [microsoft support: web search](https://support.microsoft.com/en-us/microsoft-365-copilot/how-web-search-works-in-microsoft-365-copilot-chat-and-agents), checked 28 december 2026

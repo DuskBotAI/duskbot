@@ -120,14 +120,14 @@ yes. ask for public posts on x mentioning your product, with links you can open.
 16. [grok bot referral trial eligibility and billing](https://docs.grok.com/x-subscription/referral-program), checked 29 december 2026
 17. [grok bot routine triggers and scheduling limits](https://docs.grok.com/grok-bot/routine-triggers), checked 29 december 2026
 18. [grok docs: faq](https://docs.grok.com/grok-bot/faq.md), checked 28 december 2026
-19. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 31 december 2026
+19. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 1 january 2027
 20. [grok bot: computer and apps](https://docs.grok.com/grok-bot/computer-and-apps.md), checked 29 december 2026
 21. [grok bot: initiative](https://docs.grok.com/grok-bot/initiative.md), checked 29 december 2026
 22. [grok docs: auto-review](https://docs.grok.com/grok-bot/security/approvals-and-auto-review.md), checked 28 december 2026
 23. [grok docs: data and privacy](https://docs.grok.com/grok-bot/security/data-and-privacy.md), checked 28 december 2026
 24. [grok bot: routines and usage](https://docs.grok.com/grok-bot/skills-routines-and-automations.md), checked 29 december 2026
 25. [grok bot: settings and notifications](https://docs.grok.com/grok-bot/settings-and-notifications.md), checked 29 december 2026
-26. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 31 december 2026
+26. [the x subscription: prepaid balance](https://docs.x.ai/x-subscription/prepaid-balance.md), checked 1 january 2027
 27. [the x subscription: prepaid balance](https://docs.grok.com/x-subscription/prepaid-balance.md), checked 29 december 2026
 28. [grok docs: mobile](https://docs.grok.com/grok-bot/mobile.md), checked 28 december 2026
 29. [grok bot: hiding bots](https://docs.grok.com/grok-bot/bots.md), checked 29 december 2026

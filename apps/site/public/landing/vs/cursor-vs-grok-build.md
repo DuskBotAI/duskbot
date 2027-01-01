@@ -177,7 +177,7 @@ if you used the install script on macos or linux, run `curl -fsSL https://x.ai/c
 10. [grok build project rules on desktop and terminal](https://docs.grok.com/build/agents-window/rules), checked 29 december 2026
 11. [grok build customization and home folders](https://docs.grok.com/build/agents-window/customize-cursor), checked 29 december 2026
 12. [grok build terminal command reference](https://docs.grok.com/build/cli/reference), checked 29 december 2026
-13. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 31 december 2026
+13. [the x subscription: usage limits](https://docs.x.ai/x-subscription/usage-limits.md), checked 1 january 2027
 
 ## read next
 

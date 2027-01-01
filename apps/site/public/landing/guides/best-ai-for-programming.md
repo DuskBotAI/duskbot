@@ -246,7 +246,7 @@ yes. opencode allows outside edits by default. set its `external_directory` perm
 50. [google's software licence for downloadable applications](https://policies.google.com/terms?hl=en-US), checked 29 december 2026
 51. [jetbrains on how junie plans and implements code changes](https://junie.jetbrains.com/), checked 29 december 2026
 52. [zed on edit predictions and code suggestions as you type](https://zed.dev/docs/ai/edit-prediction), checked 29 december 2026
-53. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 31 december 2026
+53. [github docs: plans for copilot](https://docs.github.com/en/copilot/get-started/plans), checked 1 january 2027
 54. [claude code docs: overview](https://code.claude.com/docs/en/overview), checked 28 december 2026
 55. [claude code docs: permission modes](https://code.claude.com/docs/en/permission-modes), checked 28 december 2026
 56. [codex docs: codex cloud](https://learn.chatgpt.com/docs/cloud), checked 28 december 2026
@@ -254,17 +254,17 @@ yes. opencode allows outside edits by default. set its `external_directory` perm
 58. [github on copilot pro's base credits and variable monthly flex allotment](https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing), checked 29 december 2026
 59. [github docs: copilot in the cloud](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent), checked 28 december 2026
 60. [github docs: allowing tools in copilot cli](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools), checked 28 december 2026
-61. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 31 december 2026
-62. [grok plans and pricing](https://grok.com/pricing), checked 31 december 2026
+61. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 1 january 2027
+62. [grok plans and pricing](https://grok.com/pricing), checked 1 january 2027
 63. [grok build docs: permissions](https://docs.grok.com/build/features/permissions), checked 28 december 2026
 64. [google on antigravity quotas for paid google ai pro accounts](https://antigravity.google/docs/plans/), checked 29 december 2026
 65. [devin docs: desktop models](https://docs.devin.ai/desktop/models), checked 28 december 2026
 66. [opencode docs: intro](https://opencode.ai/docs), checked 28 december 2026
 67. [opencode docs: permissions](https://opencode.ai/docs/permissions), checked 28 december 2026
-68. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 31 december 2026
+68. [claude help: how usage and length limits work](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), checked 1 january 2027
 69. [claude code docs: sandboxing](https://code.claude.com/docs/en/sandboxing), checked 28 december 2026
 70. [devin docs: cli permissions](https://docs.devin.ai/cli/reference/permissions), checked 28 december 2026
-71. [gemini cli readme](https://github.com/google-gemini/gemini-cli), checked 31 december 2026
+71. [gemini cli readme](https://github.com/google-gemini/gemini-cli), checked 1 january 2027
 
 ## read next
 

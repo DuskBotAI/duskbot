@@ -8,7 +8,7 @@ url: https://dusk.bot/ai-plans/openrouter
 
 openrouter charges 5.5% on card top-ups for standard ($0.80 minimum) and 8% for business. [1] [2] neither plan has a monthly fee.
 
-by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 30 dec 2026 · [how we made this](https://dusk.bot/ai-plans/openrouter#how-made)
+by [the dusk bot team](https://dusk.bot/about) · edited 28 dec 2026 · sources read 1 jan 2027 · [how we made this](https://dusk.bot/ai-plans/openrouter#how-made)
 
 paid requests draw on your credits at the model provider's list price. on standard, 10 credits cost $10.80 by card. that purchase raises your daily limit on free models from 50 to 1,000 requests. [2]
 
@@ -16,9 +16,9 @@ paid requests draw on your credits at the model provider's list price. on standa
 
 | plan | a month | usage | last read |
 | --- | --- | --- | --- |
-| free [2] | free | 50 requests a day on free models | 31 dec 2026 |
-| standard [1] [2] | no monthly fee: a cut of each top-up | the model's own price, plus a fee when you buy credit | 31 dec 2026 |
-| business [2] | no monthly fee: a cut of each top-up | as standard, with admin controls | 31 dec 2026 |
+| free [2] | free | 50 requests a day on free models | 1 jan 2027 |
+| standard [1] [2] | no monthly fee: a cut of each top-up | the model's own price, plus a fee when you buy credit | 1 jan 2027 |
+| business [2] | no monthly fee: a cut of each top-up | as standard, with admin controls | 1 jan 2027 |
 
 these are list prices, as a visitor in the united states sees them. tax can come on top.
 
@@ -100,10 +100,10 @@ openrouter doesn't charge for model tokens if a request fails. if another provid
 
 ## sources
 
-1. [openrouter faq](https://openrouter.ai/docs/faq), checked 31 december 2026
-2. [openrouter pricing](https://openrouter.ai/pricing), checked 31 december 2026
-3. [claude pricing](https://claude.com/pricing), checked 31 december 2026
-4. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 30 december 2026
+1. [openrouter faq](https://openrouter.ai/docs/faq), checked 1 january 2027
+2. [openrouter pricing](https://openrouter.ai/pricing), checked 1 january 2027
+3. [claude pricing](https://claude.com/pricing), checked 1 january 2027
+4. [claude api pricing](https://platform.claude.com/docs/en/about-claude/pricing.md), checked 1 january 2027
 5. [dusk bot docs: getting started](https://dusk.bot/docs/getting-started)
 
 ## read next

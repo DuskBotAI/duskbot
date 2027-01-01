@@ -167,9 +167,9 @@ grok build keeps encrypted conversations and demos on its servers indefinitely b
 8. [grok build models and pricing](https://docs.grok.com/build/agents-window/models-and-pricing), checked 29 december 2026
 9. [grok build agents window](https://docs.grok.com/build/agents-window/agent/agents-window), checked 29 december 2026
 10. [grok on the cursor name change and new mentions](https://grok.com/news/cursor-is-now-grok-build), checked 29 december 2026
-11. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 31 december 2026
-12. [the x subscription: grok build token rate](https://docs.x.ai/x-subscription/cursor-token-rate), checked 31 december 2026
-13. [xai api pricing](https://docs.x.ai/developers/pricing), checked 31 december 2026
+11. [the x subscription: pricing](https://docs.x.ai/x-subscription/pricing.md), checked 1 january 2027
+12. [the x subscription: grok build token rate](https://docs.x.ai/x-subscription/cursor-token-rate), checked 1 january 2027
+13. [xai api pricing](https://docs.x.ai/developers/pricing), checked 1 january 2027
 
 ## read next
 

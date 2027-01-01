@@ -179,7 +179,7 @@ you can’t remove a skill that’s part of an installed plugin or one your orga
 17. [anthropic’s github instructions for installing skill collections in claude code](https://raw.githubusercontent.com/anthropics/skills/main/README.md), checked 29 december 2026
 18. [claude help: what are skills](https://support.claude.com/en/articles/12512176-what-are-skills), checked 29 december 2026
 19. [claude help: browse skills](https://support.claude.com/en/articles/14328846-browse-skills-connectors-and-plugins-in-one-directory), checked 29 december 2026
-20. [claude help: what is the enterprise plan](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan), checked 30 december 2026
+20. [claude help: what is the enterprise plan](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan), checked 1 january 2027
 
 ## read next
 

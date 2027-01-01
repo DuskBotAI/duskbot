@@ -209,6 +209,7 @@ describe("live frames for a member", () => {
       { kind: "group.deleted", groupId: "room-mixed" },
       { kind: "notify", notification: { botId: "hr", threadId: "t-hr" } },
       { kind: "runtime", event: { type: "content.delta", threadId: "t-hr" } },
+      { kind: "reply.sofar", threadId: "t-hr", text: "private words", status: [] },
       { kind: "screen", botId: "hr", threadId: "t-hr", png: "…" },
       { kind: "computer", botId: "adm", state: "waking" },
       { kind: "computer-control", botId: "adm", held: true },
@@ -228,6 +229,8 @@ describe("live frames for a member", () => {
     const ctx = context(bob);
     const message = { kind: "message", threadId: "t-pub-2", message: { id: "x" } };
     expect(frameForMember(message, ctx, seen())).toBe(message);
+    const sofar = { kind: "reply.sofar", threadId: "t-pub-2", text: "Hello", status: [] };
+    expect(frameForMember(sofar, ctx, seen())).toBe(sofar);
     const hook = { kind: "webhook.attempt", attempt: { webhookId: "hook-pub" } };
     expect(frameForMember(hook, ctx, seen())).toBe(hook);
     expect(frameForMember({ kind: "sections", sections: ["Ops", "People"] }, ctx, seen())).toEqual({ kind: "sections", sections: ["Ops"] });

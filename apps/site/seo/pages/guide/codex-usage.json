@@ -1,0 +1,209 @@
+{
+  "path": "/guides/codex-usage",
+  "type": "guide",
+  "title": "How to check Codex usage and make your allowance last",
+  "nav": "codex usage",
+  "h1": "how much codex usage do i have left?",
+  "description": "Find your Codex usage dashboard, see which chats spent your credits and learn how to make your weekly allowance last longer.",
+  "keyword": "codex usage",
+  "keywords": [
+    "codex usage",
+    "codex usage dashboard",
+    "codex usage limits",
+    "codex tokens",
+    "codex usage check",
+    "codex tokens used"
+  ],
+  "tags": [
+    "codex",
+    "chatgpt",
+    "usage limits",
+    "tokens",
+    "credits"
+  ],
+  "connectors": [],
+  "related": [
+    "/guides/codex-usage-reset",
+    "/ai-plans/codex",
+    "/ai-plans/chatgpt-limits"
+  ],
+  "art": {
+    "label": "Codex",
+    "props": [
+      "p-chart",
+      "s-coins"
+    ],
+    "bubble": "how much is left?"
+  },
+  "og_line": "see what's left before your next task.",
+  "answer": "open the codex usage dashboard at `chatgpt.com/codex/settings/usage` to see your limits.[^1] in an active codex terminal chat, `/status` shows what's left and `/usage weekly` shows your account's weekly token activity.[^commands.codex-usage-reset.cli_check][^commands.codex-usage.weekly_tokens] on free and go, codex runs only in the chatgpt desktop app.[^1] open **settings > usage** there for your remaining allowance, reset times and credit balance.[^2] **0% used** means you have the full allowance left. **0% remaining** means you've hit that limit.[^commands.codex-usage.percentage_label]",
+  "table": {
+    "h": "where to look for your codex usage",
+    "cols": [
+      "where",
+      "what to open",
+      "what you'll see"
+    ],
+    "rows": [
+      {
+        "label": "terminal, current session",
+        "cells": [
+          "`/status`",
+          "remaining limits, active model, tokens used in this session and room left in the chat"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "terminal, whole account",
+        "cells": [
+          "`/usage`",
+          "daily, weekly or cumulative token activity for your chatgpt account"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "terminal footer",
+        "cells": [
+          "open `/statusline` and select **rate limits**",
+          "your limits below the chat while you work. you can add token counters alongside them"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "chatgpt (web or app)",
+        "cells": [
+          "**settings > usage**",
+          "remaining allowance and credit balance on a personal plan"
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "codex usage dashboard on the web",
+        "cells": [
+          "`chatgpt.com/codex/settings/usage`",
+          "your current limits, which one you've reached, when it resets and any available credits"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "sessions using an api key",
+        "cells": [
+          "openai api pricing",
+          "api token rates for your model. openai bills these sessions separately from your chatgpt allowance"
+        ],
+        "src": [
+          1,
+          5
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which percentage should i watch in the terminal?",
+      "md": "**a full chat and an empty plan allowance need different fixes.**[^3][^4]\n\n**context** is the information the model can hold in the current chat. when room runs low, enter `/compact` to summarize the conversation and free up space.[^4]\n\n**rate limits** tell you how much more work your plan covers. on plus and business standard, chatgpt has {{plans.chatgpt.plus.usage}}. you need usage left in both periods to keep using the included allowance.[^3]\n\non pro and business premium, only the weekly limit applies to shared usage. a model or feature can still have its own limit.[^3]\n\nto keep both kinds of numbers in sight, enter this at the codex prompt.[^4]\n\n```text\n/statusline\n```\n\nselect **rate limits** and **context stats**, put limits first and confirm. codex saves your choices in `config.toml` for future sessions.[^commands.codex-usage.footer_fields]"
+    },
+    {
+      "h": "what do i do when codex says 0% left?",
+      "md": "**on plus and pro, eligible requests can automatically spend credits you already have after you reach your included limit.**[^commands.codex-usage.automatic_credits]\n\nsee how far codex got before you repeat the request. even an unfinished task can use your allowance or credits.[^2]\n\non plans with included usage or credit billing, codex can continue the current request under fair-use limits.[^commands.codex-usage.current_turn] if it stops, look for a pending approval. enter `/diff` to see the files it changed, including new files git isn't tracking yet.[^2][^4]\n\nif the warning names a particular model or feature, follow the limit in that notice. switching models won't restore an empty shared allowance.[^3]\n\nuse the [codex reset guide](/guides/codex-usage-reset) to decide whether to wait for your next refill or spend a banked reset.[^3]\n\non plus and pro, you can buy more credits without changing plans. on business, ask a workspace owner to look at your spending limit and the workspace balance.[^2]\n\nif you also pay for another ai, we make dusk bot, a desktop app that runs codex and other makers' tools. each bot thinks with an ai you already use.[^8] when one plan runs out, you can switch the bot to another and keep its chats, files and memory.[^9] it doesn't add to your codex allowance."
+    },
+    {
+      "h": "how many codex tokens have i used this week?",
+      "md": "**use the account view to count tokens across chats.** enter this inside codex for the weekly figures.[^commands.codex-usage.weekly_tokens]\n\n```text\n/usage weekly\n```\n\nfor a closer look at a particular day, use `/usage daily`. for the running total, use `/usage cumulative`. both open the requested view directly.[^4]\n\nif `/usage` asks you to sign in, the account view needs a chatgpt sign-in. an api key alone won't open it.[^4] to see which sign-in method is active, run this in your regular terminal.[^commands.codex-sign-in.status]\n\n```sh\ncodex login status\n```\n\nan api key puts that session on a separate bill. the [codex plans and api pricing guide](/ai-plans/codex) explains what you'll pay.[^1][^5]"
+    },
+    {
+      "h": "how do tokens, credits and percentages fit together?",
+      "md": "**the token total alone can't tell you how much of your week you've spent.** openai publishes estimates for messages, with no fixed number of tasks per allowance.[^1][^3]\n\n- **tokens** are small units of information codex reads and writes. your prompt, files, chat history and tool results all add input tokens. the answer uses output tokens.[^1]\n- **credits** pay for eligible extra usage. the rate depends on the model and speed. input that codex can reuse from its cache has a separate rate.[^1]\n- **percent** tells you the share of an allowance used or remaining for the period shown.[^commands.codex-usage.percentage_label]\n\nsay you're spending credits on gpt-6.2 sol at standard speed. the example uses 20,000 input tokens, none cached, and 4,000 output tokens. openai quotes each rate per million tokens.[^commands.codex-usage.sol_standard_rates]\n\n```text\ninput   20,000 × 50 / 1,000,000 = 1 credit\noutput   4,000 × 250 / 1,000,000 = 1 credit\ntotal   1 + 1 = 2 credits\n```\n\nopenai puts a typical gpt-6.2 sol task at {{plans.chatgpt.facts.task_low}} to {{plans.chatgpt.facts.task_high}} credits.[^1]"
+    },
+    {
+      "h": "which chat used up my credits?",
+      "md": "**open codex in the chatgpt desktop app, then go to settings > usage & billing > analytics.**[^2]\n\nstart with **credits history**. pick a period that includes the day your balance dropped. the chart groups spending by product.[^2]\n\nunder **usage history**, choose **by model** to see which models drew on your plan allowance and credits.[^commands.codex-usage.by_model]\n\nif **top chats** appears, sort by **credits used**. expand a chat to see its model, reasoning effort and speed where available.[^2]\n\nthere's a catch when you compare the figures. top chats shows recent chats on this device. each total covers the chat's entire lifetime, including work by subagents, even when the chart covers a shorter period.[^commands.codex-usage.top_chats_scope]"
+    },
+    {
+      "h": "why did a short prompt use so much?",
+      "md": "**a short request can give codex a lot to read.** tracing a bug across several files takes more context than editing a single function.[^1][^7]\n\n- **model and reasoning effort** both matter. reasoning controls how much work the model puts into thinking. higher effort uses more tokens and doesn't guarantee a better answer.[^3][^7]\n- **fast mode** usually spends more of your allowance for the same model. through 31 december 2026, business standard and premium seats get the standard rate for fast on supported models. after that, the usual fast rates apply.[^commands.codex-usage.business_fast]\n- **[cloud tasks](/guides/codex-cloud)** share your local allowance and can use more of it.[^1] **ultra** uses [subagents](/guides/codex-subagents) to work on parts of a task in parallel. their work counts toward the chat's total in **top chats**.[^7][^2]\n- **image generation** uses 3 to 5 times as much allowance on average as a similar request without an image. size and quality affect the difference.[^commands.codex-usage.image_usage]\n\nif you [share your allowance with chatgpt](/ai-plans/chatgpt-limits), voice, image generation and higher reasoning draw from it too. text replies on instant don't count. a switch to higher reasoning during that chat does.[^2][^3]"
+    },
+    {
+      "h": "how to make your weekly allowance last longer",
+      "md": "**save the expensive settings for work that needs them.** start with a small edit you can verify and keep the lightest settings that give you a usable result.[^6]\n\n1. **return to standard speed.** if fast is on, enter `/fast` once to turn it off. if ultrafast is active, enter `/ultrafast` instead. codex saves the choice.[^commands.codex-usage.fast_toggle][^commands.codex-usage.ultrafast_toggle]\n2. **pick a smaller model for small jobs.** open `/model` and try gpt-6 luna at low effort for a focused edit. try gpt-6.2 sol at medium for everyday bug fixes.[^4][^6]\n3. **point to the relevant file.** use `/mention` to attach it. name the function that needs fixing and say how much explanation you want back.[^4][^1]\n4. **trim the tools you carry into every message.** enter `/mcp` to list connected tools.[^4] each mcp server adds context. follow the [codex mcp guide](/guides/codex-mcp) to disable servers you don't need.[^1]\n5. **give unrelated work a fresh chat.** enter `/new` when you move on to another task. starting a chat clears the old context and leaves your usage limits in place.[^4][^2]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i see codex usage in vs code?",
+      "a": "the codex cli and vs code extension work with plus, pro, business, enterprise or an api key.[^1] in the extension, `/status` shows the chat id, context usage and rate limits. the cli also shows the active model and session token usage.[^4] on free and go, open **settings > usage** in the chatgpt desktop app.[^1][^2]"
+    },
+    {
+      "q": "do code reviews count toward my codex usage limits?",
+      "a": "a local `/review` uses your general allowance. the code review category covers reviews through github, including automatic pull request reviews.[^1] [auto-review for approvals](/guides/codex-auto-review) is a separate safety feature. its checks don't use your plan allowance when you sign in with chatgpt.[^2]"
+    },
+    {
+      "q": "why are the codex credits i bought missing?",
+      "a": "sign in to the account you paid with, confirm the workspace and review recent usage. a negative balance can also affect a later purchase. if the credits are still missing, contact openai support with the purchase date and receipt reference.[^2]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "openai on codex usage and credit rates",
+      "url": "https://learn.chatgpt.com/docs/pricing.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on using codex with a chatgpt plan",
+      "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on managing shared usage and credits",
+      "url": "https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-chatgpt-and-codex",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai codex terminal and editor commands",
+      "url": "https://learn.chatgpt.com/docs/developer-commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on fast and ultrafast modes",
+      "url": "https://learn.chatgpt.com/docs/agent-configuration/speed",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai model selection by task",
+      "url": "https://learn.chatgpt.com/docs/model-selection",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "openai on codex models and reasoning effort",
+      "url": "https://learn.chatgpt.com/docs/models",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "dusk bot docs: getting started",
+      "url": "/docs/getting-started"
+    },
+    {
+      "label": "dusk bot docs: bots",
+      "url": "/docs/bots"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

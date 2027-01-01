@@ -27,7 +27,7 @@
     "googletasks"
   ],
   "related": [
-    "/routines/todoist-evening-plan",
+    "/integrations/todoist",
     "/integrations/google-calendar",
     "/integrations/asana"
   ],

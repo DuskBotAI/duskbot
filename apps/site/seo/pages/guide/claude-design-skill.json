@@ -1,0 +1,220 @@
+{
+  "path": "/guides/claude-design-skill",
+  "type": "guide",
+  "title": "Claude design skill or Claude Design? How to choose",
+  "nav": "claude design skills",
+  "h1": "do i need claude design or a claude design skill?",
+  "description": "Compare Claude Design, frontend-design and canvas-design. Find the install menu and copy a complete SKILL.md for your own brand.",
+  "keyword": "claude design skill",
+  "keywords": [
+    "claude design skill",
+    "claude frontend design skill",
+    "claude design",
+    "claude skills for design",
+    "claude canvas design skill"
+  ],
+  "tags": [
+    "claude",
+    "skills",
+    "design",
+    "claude-code"
+  ],
+  "related": [
+    "/guides/claude-skills",
+    "/guides/best-claude-skills",
+    "/guides/can-claude-generate-images",
+    "/guides/claude-slides"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-palette",
+      "s-notebook"
+    ],
+    "bubble": "keep the colours"
+  },
+  "og_line": "a canvas to edit or rules to reuse.",
+  "answer": "**use claude design in the app to make a prototype or a one-pager.**[^commands.claude-design-skill.claude_design_use] a design skill is a folder of instructions claude loads when your request matches its description.[^commands.claude-design-skill.skill_structure] pick `frontend-design` for a web interface or `canvas-design` for a poster.[^1][^2]",
+  "table": {
+    "h": "which claude design skill should i use?",
+    "intro": "start with the job. take a cinema that needs a booking screen, a poster and a fresh programme every week. anthropic publishes `frontend-design` and `canvas-design` as separate examples in its public skills repository.[^commands.claude-design-skill.frontend_design_skill]",
+    "cols": [
+      "what you want",
+      "what to use",
+      "what to ask for"
+    ],
+    "rows": [
+      {
+        "label": "a booking flow you can click through",
+        "cells": [
+          "claude design",
+          "mock up the seat picker, then edit it on the canvas beside your chat.[^3]"
+        ],
+        "src": [
+          3
+        ]
+      },
+      {
+        "label": "a better layout for the booking website",
+        "cells": [
+          "`frontend-design`",
+          "plan the type, colours and layout around the film listings before writing the code."
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "a poster for the foyer",
+        "cells": [
+          "`canvas-design`",
+          "make a static piece of artwork with minimal text, as a png or pdf."
+        ],
+        "src": [
+          2
+        ]
+      },
+      {
+        "label": "a weekly programme in the cinema’s house style",
+        "cells": [
+          "your own design skill",
+          "keep the type and spacing the same when the films change.[^commands.claude-design-skill.design_skill_use]"
+        ],
+        "src": [
+          4
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "where do i find claude design?",
+      "md": "**open a chat and choose output → design in the message box.**[^commands.claude-design-skill.design_chat_menu] the separate site closed on 14 december 2026. its old address now opens claude.[^commands.claude-design-skill.design_standalone_closure]\n\nas of 29 december 2026, claude design is on by default on free, pro, max, ultra, team and enterprise.[^commands.claude-design-skill.design_availability] on team and enterprise, your organization also needs to have artifacts turned on.[^13] if your enterprise organization uses custom roles, your role needs access to artifacts too.[^13] you can start without installing a skill.\n\ntry a brief that gives you something to click.\n\n```\nmock up a mobile booking screen for a small cinema. show the cinema screen at the top of the seating plan. when i pick a seat, put its row and number on the booking button. let me switch showings if the film is sold out.\n```\n\nthe design opens as an [artifact](/guides/claude-artifacts). leave a comment on the button to change its wording. use chat to change the whole booking flow. if claude misses a comment, paste it into chat.[^3]\n\nneed a poster file? claude design can export a png or pdf too, under **share → export**.[^3] pick `canvas-design` when you want the skill’s approach to composition and artwork.[^2]"
+    },
+    {
+      "h": "what should i check before adding someone else’s skill?",
+      "md": "**read the whole folder before you turn it on.** a skill can carry code and tell claude to install other software.[^6]\n\n- start with the author. for anthropic’s examples, look for `anthropics/skills` on github. open `SKILL.md` and read when the skill wants to run.[^4]\n- inspect the scripts, the packages they need and any bundled images. follow references to other files.[^commands.claude-design-skill.third_party_skill_review]\n- look for web addresses and instructions to send files elsewhere. a rule about headline spacing has no reason to upload your client’s deck.[^commands.claude-design-skill.third_party_network_review]\n\nin claude chat, the skill folder goes into claude’s isolated computing environment.[^4] code there can still reach the internet if network settings allow it. hidden instructions could trick claude into sending out data it can read. that’s one risk of [prompt injection](/glossary/prompt-injection).[^7]\n\non free, pro, max and ultra, network access is on for package installs from approved sources.[^7] **allow network egress** under **settings → capabilities** controls access to external data sources.[^7]\n\nby default, team allows access only to package managers and enterprise has network access off.[^7] on team and enterprise, an owner can block internet access for code by turning off **allow network egress** under **organization settings → capabilities**.[^7] connectors and artifacts can still send data.[^7]\n\nbefore you use a confidential brief, look at your training settings. as of 29 december 2026, anthropic lists model training as opt-out on free, pro, max and ultra, and “None by default” on team and enterprise.[^8] on free, pro and max, the switch is under **settings → privacy → help improve our ai models**.[^9]"
+    },
+    {
+      "h": "how do i add a design skill in the claude app?",
+      "md": "**look in your skills list first.** on free, pro, max and ultra, you can turn on example skills and upload your own.[^6] anthropic’s repository readme says all its examples are available on paid claude plans.[^commands.claude-design-skill.repository_skills_availability] if you’re on the free plan and don’t see `frontend-design`, use the zip instructions in step 2.[^6]\n\n**step 1.** make sure code execution is on for your plan.[^commands.claude-design-skill.skills_availability]\n\n- on an individual plan, open **settings → capabilities**. turn on **code execution and file creation**, called **create and edit files** in the newer layout.[^commands.claude-design-skill.individual_skill_settings]\n- on team and enterprise, an owner must make sure **cloud code execution and file creation** and **skills** are on under **organization settings → plugins & skills → policy**.[^commands.claude-design-skill.organization_skill_settings] on team, skills are on by default for the organization.[^6]\n- if you have custom roles on enterprise, at least one must include **code execution and file creation**.[^5]\n\n**step 2.** open **plugins** in the sidebar, or **customize → skills** in the older layout.[^4] if the skill is already there, select **turn on** or **enable**. if it’s in the directory, choose **add** on its listing.[^5]\n\nif it’s missing, open `github.com/anthropics/skills` and choose **code → download zip**.[^14][^15] unzip it, then zip only the `frontend-design` or `canvas-design` folder inside `skills/` and upload it in step 3.[^commands.claude-design-skill.skill_zip_structure]\n\nbefore uploading on team or enterprise, ask an owner to make sure **user-created skills** or **members can create plugins** is on.[^4] if you have custom roles on enterprise, at least one must also include **create skills**.[^4]\n\n**step 3.** for a downloaded skill or your own file, choose **add → upload skill**. if that choice is missing, use **add → upload plugin** and select the zip containing your skill folder.[^4][^commands.claude-design-skill.skill_upload_menu]\n\n> note: if your sidebar still says **customize**, use **customize → skills → + → + create skill → upload a skill** in step 3 instead.[^commands.claude-design-skill.legacy_skill_upload_menu]\n\n**step 4.** turn the uploaded skill on. to pick it yourself in a chat, type `/` in the message box and select its name.[^5]\n\nas of 29 december 2026, claude’s free plan doesn’t include claude code.[^8] in claude code, add anthropic’s marketplace once, then install its example skills as a set.[^14]\n\n```text\n/plugin marketplace add anthropics/skills\n/plugin install example-skills@anthropic-agent-skills\n```"
+    },
+    {
+      "h": "how do i write a design skill for my own brand?",
+      "md": "**write down the corrections you keep making.** put them in `SKILL.md` below a short header that tells claude when to use them.[^commands.claude-design-skill.skill_file_format]\n\nhere’s a complete example for a fictional cinema. it borrows colours from anthropic’s brand example. the layout rules and bans are choices for this programme.[^commands.claude-design-skill.brand_example_colours]\n\n```markdown\n---\nname: lantern-programme\ndescription: Apply Lantern Cinema's house style when creating or revising its weekly film programme.\n---\n\n# lantern cinema weekly programme\n\n## colours\n- use white paper and charcoal #2e2e2e for body text.\n- set film titles in navy #004e89.\n- reserve coral #ff6b35 for the rule below the cinema name.\n\n## type\n- cinema name: montserrat bold, 32pt.\n- film titles: montserrat bold, 24pt.\n- times and notes: open sans regular, 11pt.\n\n## spacing and layout\n- leave a 0.5 inch margin on every side.\n- align all film titles to the same left edge.\n- leave a blank line between listings.\n- keep each time and booking status with its film title.\n- wrap long titles before reducing the type size.\n\n## bans\n- no gradients, drop shadows or extra typefaces.\n- never use colour alone to indicate a sold-out showing.\n- never invent a screening time or a film description.\n\nbefore delivery, compare every listing with the original brief.\n```\n\nsave it as `lantern-programme/SKILL.md`. if you rename the folder, change `name` to match. use lowercase letters, digits and hyphens, up to 64 characters.[^commands.claude-design-skill.skill_name_rules]\n\nthe skill uploader accepts a single `.md` file with `name` and `description`, a `.skill` file or a zip.[^commands.claude-design-skill.skill_upload_formats] for a zip, compress the folder itself. when you open the archive, you should see `lantern-programme/` first, with `SKILL.md` inside.[^commands.claude-design-skill.skill_zip_structure]\n\nfor a personal skill in [claude code](/guides/claude-skills), save the file at `~/.claude/skills/lantern-programme/SKILL.md`.[^commands.claude-design-skill.claude_code_skill_location]"
+    },
+    {
+      "h": "how can i tell if the design skill helped?",
+      "md": "**give claude the same brief in separate chats, once with the skill off and once with it on.** leave the house rules out of the prompt so you can see what the skill contributes.\n\n```\nmake a one-page pdf of this week’s lantern cinema programme using these sample listings.\n\nafternoon: low tide\nevening: the last train from the end of the world, sold out\n```\n\nlook at the longer title first. does it wrap cleanly? can you tell which film sold out if you print in black and white? did claude add a time you never gave it?\n\nif claude overlooks the skill, select it by name and repeat the brief. if that works, revise the `description` to include the words you normally use for the job.[^commands.claude-design-skill.skill_description_rules][^5] if it loads and still shrinks the title, tighten the rule about wrapping."
+    }
+  ],
+  "faq": [
+    {
+      "q": "what licence do anthropic’s design skills use?",
+      "a": "anthropic says many skills in its public repository use the apache 2.0 licence.[^commands.claude-design-skill.repository_licence] the individual `LICENSE.txt` files for `frontend-design` and `canvas-design` both list apache 2.0.[^10][^11] read the licence in another skill’s folder before assuming the same terms apply."
+    },
+    {
+      "q": "do i need a brand skill if i have a claude design system?",
+      "a": "you can skip the skill if your design system already covers the colours, type and components you want in new designs and [slide decks](/guides/claude-slides).[^12] a skill can still carry job-specific rules, such as how to mark a sold-out film.\n\nas of 29 december 2026, design systems are in beta on pro, max, ultra, team and enterprise. an enterprise owner has to enable them. free includes claude design but leaves out design systems.[^commands.claude-design-skill.design_system_availability][^3]"
+    },
+    {
+      "q": "does claude design have its own weekly limit?",
+      "a": "no. as of 29 december 2026, design work shares usage limits with your other claude work, including claude code.[^commands.claude-design-skill.design_usage_limits] if you run out of included usage, wait for the reset or use usage credits if you’ve enabled them.[^3]\n\non usage-based enterprise plans, the seat fee includes no usage. anthropic bills all usage separately at api rates, so there’s no included allowance to reset.[^16] older enterprise plans with standard or premium seats still include an allowance.[^16]"
+    },
+    {
+      "q": "can i edit a design skill from the directory?",
+      "a": "directory skills are view-only. if the skill’s menu offers **download**, save a copy, edit its instructions and upload it as your own skill.[^5]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "anthropic’s frontend-design instructions for web interfaces, typography and layout",
+      "url": "https://raw.githubusercontent.com/anthropics/skills/main/skills/frontend-design/SKILL.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s canvas-design instructions for static png and pdf artwork",
+      "url": "https://raw.githubusercontent.com/anthropics/skills/main/skills/canvas-design/SKILL.md",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on starting, editing and exporting a claude design",
+      "url": "https://support.claude.com/en/articles/14604416-get-started-with-claude-design",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on writing, packaging, uploading and testing custom skills",
+      "url": "https://claude.com/docs/skills/how-to",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on finding, enabling and selecting skills in the app",
+      "url": "https://claude.com/docs/skills/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on skill availability, upload permissions and security risks",
+      "url": "https://support.claude.com/en/articles/12512180-use-skills-in-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on network access and data risks during code execution",
+      "url": "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s plan comparison and model training defaults",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on changing the model improvement privacy setting",
+      "url": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s apache 2.0 licence for frontend-design",
+      "url": "https://raw.githubusercontent.com/anthropics/skills/main/skills/frontend-design/LICENSE.txt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s apache 2.0 licence for canvas-design",
+      "url": "https://raw.githubusercontent.com/anthropics/skills/main/skills/canvas-design/LICENSE.txt",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on applying a design system to designs and decks",
+      "url": "https://support.claude.com/en/articles/14604397-set-up-your-design-system-in-claude-design",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on the artifacts requirement for claude design on team and enterprise",
+      "url": "https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s public skills repository and claude code installation commands",
+      "url": "https://github.com/anthropics/skills",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github on downloading a repository as a zip",
+      "url": "https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on enterprise usage billing and older seat allowances",
+      "url": "https://support.claude.com/en/articles/11526368-how-am-i-billed-for-my-enterprise-plan",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (4 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

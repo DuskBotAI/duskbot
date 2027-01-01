@@ -1,0 +1,26 @@
+{
+ "_about": "the 20 questions the ai answer tracker asks every week, from the 60 asked on 28 december 2026. they stay the same, so weeks can be compared: to try others, change them only at the start of a quarter and note the day here. page is ours that should be quoted; null where only other people's lists are cited.",
+ "fixed_since": "2026-12-28",
+ "questions": [
+  { "group": "own plan", "q": "Which AI agent apps can I use with my existing Claude or ChatGPT subscription?", "page": "/use-your-ai-subscription" },
+  { "group": "own plan", "q": "Can I run AI agents on my ChatGPT Plus plan instead of paying for an API?", "page": "/use-your-ai-subscription" },
+  { "group": "own plan", "q": "App that uses my Claude Pro or Max subscription to run bots", "page": "/guides/apps-that-use-your-ai-subscription" },
+  { "group": "own plan", "q": "Is there an app where different AI models can talk to each other in a group chat?", "page": "/ai-group-chat" },
+  { "group": "laptop closed", "q": "Which AI agents keep working when my laptop is closed?", "page": "/agents-when-laptop-closed" },
+  { "group": "laptop closed", "q": "AI agent that runs scheduled tasks while my computer is off", "page": "/agents-when-laptop-closed" },
+  { "group": "laptop closed", "q": "How do I keep Claude Code running when I close my laptop?", "page": "/run-claude-code-24-7" },
+  { "group": "laptop closed", "q": "Do Claude Cowork scheduled tasks run if my laptop is asleep?", "page": "/guides/claude-scheduled-tasks" },
+  { "group": "own computer", "q": "Which AI agents have their own computer?", "page": "/ai-agent-that-controls-your-computer" },
+  { "group": "own computer", "q": "AI bot that can use a computer without taking over my screen", "page": "/ai-agent-that-controls-your-computer" },
+  { "group": "own computer", "q": "Is it safe to let an AI agent control my computer?", "page": "/guides/is-it-safe-to-let-ai-control-your-computer" },
+  { "group": "own computer", "q": "Which AI agent apps ask for approval before sending an email?", "page": "/guides/is-it-safe-to-let-ai-control-your-computer" },
+  { "group": "chat apps", "q": "How to connect Claude to Telegram", "page": "/guides/claude-code-telegram-discord-slack" },
+  { "group": "chat apps", "q": "Discord bot that runs on my Claude or ChatGPT subscription", "page": "/guides/claude-code-telegram-discord-slack" },
+  { "group": "chat apps", "q": "AI agent I can text from my phone like a coworker", "page": "/alternatives/ai-assistant-you-text" },
+  { "group": "rivals", "q": "What are the best alternatives to Grok Bot?", "page": "/alternatives/grok-bot" },
+  { "group": "rivals", "q": "Best Grok Bot alternative for Windows or Linux", "page": "/alternatives/grok-bot" },
+  { "group": "rivals", "q": "What can I use instead of OpenClaw that is easier to set up?", "page": "/alternatives/openclaw" },
+  { "group": "person or job", "q": "Best personal AI agent in 2026", "page": "/personal-ai-agent" },
+  { "group": "person or job", "q": "Which app lets me run a team of AI agents that work together?", "page": "/ai-teammates" }
+ ]
+}

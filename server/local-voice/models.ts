@@ -24,12 +24,22 @@ const KITTEN = "https://huggingface.co/KittenML/kitten-tts-2-mini/resolve/8e89ae
 
 const voice = (id: string, sha256: string): ModelFile => ({ path: `kokoro/voices/${id}.bin`, url: `${KOKORO}/voices/${id}.bin`, bytes: 522240, sha256 });
 
+const KOKORO_FP16: ModelFile = { path: "kokoro/model_q8f16.onnx", url: `${KOKORO}/onnx/model_q8f16.onnx`, bytes: 86033585, sha256: "04c658aec1b6008857c2ad10f8c589d4180d0ec427e7e6118ceb487e215c3cd0" };
+const KOKORO_QUANTIZED: ModelFile = { path: "kokoro/model_quantized.onnx", url: `${KOKORO}/onnx/model_quantized.onnx`, bytes: 92361116, sha256: "fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478" };
+
+// ONNX Runtime 1.31.1 returned non-finite audio on Linux arm64 and crashed on emulated Linux x64 with the FP16 export.
+export function kokoroModelFor(platform: NodeJS.Platform): ModelFile {
+  return platform === "linux" ? KOKORO_QUANTIZED : KOKORO_FP16;
+}
+
+export const KOKORO_MODEL = kokoroModelFor(process.platform);
+
 /** Hearing first: it is the smaller half, and a call can speak with the computer's own voice until the rest lands. */
 export const MODEL_FILES: readonly ModelFile[] = [
   { path: "moonshine/encoder_model_quantized.onnx", url: `${MOONSHINE}/onnx/encoder_model_quantized.onnx`, bytes: 20513063, sha256: "1dd9ab0a7f987113d30affcba5a068d11c8f90fa0223caa3e491ade431ad9751" },
   { path: "moonshine/decoder_model_merged_quantized.onnx", url: `${MOONSHINE}/onnx/decoder_model_merged_quantized.onnx`, bytes: 42498870, sha256: "cc9f3cd6698a369c6008b41aa60aa3fb3322e7f03c9bdf19d8e6b7200afca4f3" },
   { path: "moonshine/tokenizer.json", url: `${MOONSHINE}/tokenizer.json`, bytes: 3761754, sha256: "7b913404bdd039af4756783218af4440bc07fb7d6d8258d677e34f95b3ec416f" },
-  { path: "kokoro/model_q8f16.onnx", url: `${KOKORO}/onnx/model_q8f16.onnx`, bytes: 86033585, sha256: "04c658aec1b6008857c2ad10f8c589d4180d0ec427e7e6118ceb487e215c3cd0" },
+  KOKORO_MODEL,
   { path: "kokoro/tokenizer.json", url: `${KOKORO}/tokenizer.json`, bytes: 3497, sha256: "77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34" },
   voice("af_heart", "d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b"),
   voice("af_bella", "f69d836209b78eb8c66e75e3cda491e26ea838a3674257e9d4e5703cbaf55c8b"),

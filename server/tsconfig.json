@@ -23,6 +23,7 @@
   },
   "include": [
     "../apps/dashboard/server",
+    "../apps/dashboard/admin-mcp",
     "../apps/cloud-service",
     ".",
     "../apps/companion"

@@ -1,0 +1,209 @@
+{
+  "path": "/guides/claude-code-themes",
+  "type": "guide",
+  "title": "Claude Code themes and dark mode, with a custom theme to copy",
+  "nav": "claude code themes",
+  "h1": "how do i change claude code themes?",
+  "description": "Pick a built-in Claude Code theme, paste a custom JSON file for blue and amber code changes, and fix washed-out colors in your terminal.",
+  "keyword": "claude code themes",
+  "keywords": [
+    "claude code theme",
+    "claude code dark mode",
+    "change claude code colors"
+  ],
+  "tags": [
+    "claude code",
+    "themes",
+    "terminal",
+    "how to"
+  ],
+  "related": [
+    "/guides/update-claude-code",
+    "/claude-code-from-your-phone"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "s-palette",
+      "p-laptop"
+    ],
+    "bubble": "blue for additions"
+  },
+  "og_line": "pick a theme you can read.",
+  "answer": "claude code themes change the colors of prompts, replies and edits in your terminal. type `/theme` in claude code and choose `dark`, `light` or `auto`.[^commands.claude-code-themes.variants] {{commands.claude-code-themes.auto}}.[^commands.claude-code-themes.auto] if you pick `dark` and the window stays white, switch your terminal app to a dark profile too.[^commands.claude-code-themes.command]",
+  "table": {
+    "h": "which claude code themes are built in?",
+    "intro": "claude code has six built-in presets plus `auto`.[^3] the picker also lists your own themes and any that came with plugins.[^commands.claude-code-themes.variants]\n\ntype this where you'd normally ask claude code a question. commands are from the docs, read 28 december 2026.[^commands.claude-code-themes.command][^2]\n\n```\n/theme\n```",
+    "cols": [
+      "what you want",
+      "what to choose",
+      "how it works"
+    ],
+    "rows": [
+      {
+        "label": "switch with your terminal",
+        "cells": [
+          "`auto`",
+          "claude code follows system dark mode only if your terminal switches too"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "a fixed light or dark theme",
+        "cells": [
+          "`dark` or `light`",
+          "pick `dark` for a dark background and `light` for a light one"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "help telling colors apart",
+        "cells": [
+          "`dark-daltonized` or `light-daltonized`",
+          "each preset uses a colorblind-friendly palette"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "your terminal's palette",
+        "cells": [
+          "`dark-ansi` or `light-ansi`",
+          "claude code uses your terminal's shades of red, blue and the other ansi colors"
+        ],
+        "src": [
+          2,
+          3
+        ]
+      },
+      {
+        "label": "your own colors",
+        "cells": [
+          "**new custom theme**",
+          "choose colors in the picker or save a json file in `~/.claude/themes/` and select it by name"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "a darker window",
+        "cells": [
+          "a dark profile in your terminal app",
+          "claude code leaves the window background alone"
+        ],
+        "src": [
+          1
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i make a custom claude code theme?",
+      "md": "paste this example into a text editor and save `~/.claude/themes/blue-amber.json` as plain text. if the `themes` folder is missing, create it inside the `.claude` folder in your home directory.[^commands.claude-code-themes.custom_location][^10]\n\nthis dark theme gives added lines a blue background and removed lines an amber one. a brighter shade marks the words that changed within each line.[^1]\n\n```json\n{\n  \"name\": \"blue and amber\",\n  \"base\": \"dark\",\n  \"overrides\": {\n    \"claude\": \"#7dd3fc\",\n    \"claudeShimmer\": \"#c9efff\",\n    \"promptBorder\": \"#7dd3fc\",\n    \"inactive\": \"#a9bace\",\n    \"diffAdded\": \"#102f4c\",\n    \"diffAddedWord\": \"#18517a\",\n    \"diffRemoved\": \"#432b0d\",\n    \"diffRemovedWord\": \"#704414\"\n  }\n}\n```\n\nopen `/theme` and choose **blue and amber**. {{commands.claude-code-themes.live_reload}}.[^commands.claude-code-themes.live_reload] if your first file doesn't appear in the picker, restart claude code once.[^1]\n\nto change the label in the picker, edit `name`. keep the filename the same. claude code uses the filename to remember your choice as `custom:blue-amber`.[^1]"
+    },
+    {
+      "h": "how do i change one color and keep the rest?",
+      "md": "highlight a custom theme in the claude code picker and press [[Ctrl E]] to preview each change. to start from a preset, choose **new custom theme** at the bottom of the list.[^1]\n\n- for faint hints and timestamps, change `inactive`. leave `text` alone if replies look fine.[^1]\n- for the outline around your input, change `promptBorder`. the border around a permission request uses `permission` instead.[^1]\n- if the spinner flashes the old color, change `claudeShimmer` alongside `claude`.[^1]\n- if the lines in an edit look right but individual words disappear, adjust `diffAddedWord` and `diffRemovedWord`.[^1]\n\nin the file, put only the colors you want to change under `overrides`. `base` fills in the rest. choose any of the six presets for `base`.[^1] you can't use `auto` here. without a `base`, claude code uses `dark`.[^1]\n\nif one change doesn't show up, compare the spelling with the picker. claude code skips unknown names and invalid colors.[^1]"
+    },
+    {
+      "h": "why do claude code colors look wrong in my terminal?",
+      "md": "if the background looks wrong even at a regular shell prompt, change your terminal profile. if only the ansi colors clash, try `dark` in place of `dark-ansi` or `light` in place of `light-ansi`. that takes your terminal's palette out of the picture.[^1][^3]\n\n- in **terminal on mac**, open **settings**, then **profiles**. select your profile and open **text**. use **background** for the whole window or **ansi colors** for individual shades.[^5]\n- in **windows terminal**, change **color scheme** in your profile's **appearance** settings. for automatic switching, set a light and a dark scheme under `colorScheme` in that profile.[^6]\n- in **vs code**, the built-in terminal can wash out colors as it adjusts text for contrast. to see the original shades, set `terminal.integrated.minimumContrastRatio` to `1` in vs code settings. restore the default if the text gets harder to read.[^7]\n\nif only code blocks look wrong, press [[Ctrl T]] inside the claude code theme picker to toggle syntax highlighting.[^4] to turn off highlighting in file previews and edits too, set `syntaxHighlightingDisabled` to `true` in claude code settings.[^3]"
+    },
+    {
+      "h": "why do the same colors look different inside tmux?",
+      "md": "inside tmux, claude code uses at most 256 colors by default.[^8] compare the same theme outside tmux before changing your hex colors.\n\nif your terminal supports 24-bit color, add this line to your `~/.tmux.conf` file so tmux can pass those colors through.[^8]\n\n```tmux\nset -ga terminal-overrides ',*:Tc'\n```\n\nonce tmux has loaded the setting, set `CLAUDE_CODE_TMUX_TRUECOLOR` to `1` in the shell that starts claude code.[^8] unset the variable to restore the default. even `0` and `false` turn truecolor on.[^8]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "how do i turn on claude code dark mode without opening the menu?",
+      "a": "set the theme directly at the claude code prompt. the same command works in the claude mobile app when you use [remote control](/claude-code-from-your-phone).[^2]\n\n```\n/config theme=dark\n```"
+    },
+    {
+      "q": "why does my claude code theme change when i open another project?",
+      "a": "a project can override your personal theme. look for `theme` in `.claude/settings.local.json` first, then in the project's `.claude/settings.json` file. both take priority over the choice in your `~/.claude/settings.json` file.[^10][^3]"
+    },
+    {
+      "q": "why does claude code ignore my custom diff colors?",
+      "a": "if the accent changes but the lines in an edit keep their old colors, look at your version. claude code 2.1.246 fixed a bug that ignored custom line backgrounds in edits and the theme preview.[^9] on an older version, [update claude code](/guides/update-claude-code) before rewriting your theme."
+    },
+    {
+      "q": "can i use an animated claude code theme in the terminal?",
+      "a": "no. claude code can't draw animated backdrops in the terminal. those come from mods in the code tab of the claude desktop app.[^11]"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2,
+  "sources": [
+    {
+      "label": "claude code terminal themes and custom colors",
+      "url": "https://code.claude.com/docs/en/terminal-config",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code commands for themes and settings",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code theme values and syntax highlighting",
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code shortcuts in the theme picker",
+      "url": "https://code.claude.com/docs/en/interactive-mode",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "apple terminal profile colors",
+      "url": "https://support.apple.com/guide/terminal/change-profiles-text-settings-trmltxt/mac",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on windows terminal profile colors",
+      "url": "https://learn.microsoft.com/en-us/windows/terminal/customize-settings/profile-appearance",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "microsoft on vs code terminal contrast",
+      "url": "https://code.visualstudio.com/docs/terminal/appearance",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code on truecolor inside tmux",
+      "url": "https://code.claude.com/docs/en/env-vars",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code release notes for custom diff colors",
+      "url": "https://code.claude.com/docs/en/changelog",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code settings files and which one takes priority",
+      "url": "https://code.claude.com/docs/en/settings",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code desktop mods and animated backgrounds",
+      "url": "https://code.claude.com/docs/en/plugins/mods/interface",
+      "checked": "2026-12-28"
+    }
+  ]
+}

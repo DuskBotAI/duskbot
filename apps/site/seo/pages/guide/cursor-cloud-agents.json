@@ -1,0 +1,199 @@
+{
+  "path": "/guides/cursor-cloud-agents",
+  "type": "guide",
+  "title": "Where to find Cursor background agents and what they cost",
+  "nav": "cursor background agents",
+  "h1": "where did cursor background agents go?",
+  "description": "Find the Cloud menu in Grok Build, see which Cursor plans include it and work out what an agent can access and when it spends prepaid credit.",
+  "keyword": "cursor background agents",
+  "keywords": [
+    "cursor background agents",
+    "cursor cloud agents",
+    "cursor agents",
+    "cursor background agent pricing",
+    "cursor agents window"
+  ],
+  "tags": [
+    "cursor",
+    "grok build",
+    "cloud agents",
+    "background agents"
+  ],
+  "related": [
+    "/glossary/background-agent",
+    "/ai-plans/cursor",
+    "/agents-when-laptop-closed"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Cursor",
+    "props": [
+      "s-cloud",
+      "p-laptop"
+    ],
+    "bubble": "where did it go?"
+  },
+  "og_line": "find the cloud button and price a run.",
+  "answer": "cursor background agents are now called **cloud agents**.[^commands.cursor-cloud-agents.rename] cursor is now grok build.[^10] on the x subscription, individual access starts at premium.[^commands.cursor-cloud-agents.eligible_plans] in the editor, press `Cmd+Shift+P` or `Ctrl+Shift+P` and choose `Open Agents Window` in the command palette.[^commands.cursor-cloud-agents.open_window] select **cloud** below the agent input.[^commands.cursor-cloud-agents.cloud_menu] you can close your laptop once the run starts.[^3]",
+  "table": {
+    "h": "should i use a local worktree or a cloud agent?",
+    "cols": [
+      "what matters",
+      "local git worktree",
+      "cloud agent"
+    ],
+    "rows": [
+      {
+        "label": "where edits go",
+        "cells": [
+          "a separate working copy of the project on your computer, with its own files and changes",
+          "a separate branch on a remote computer dedicated to the task"
+        ],
+        "src": [
+          9,
+          1
+        ]
+      },
+      {
+        "label": "which files it starts with",
+        "cells": [
+          "the files in that worktree",
+          "a clean copy from your git host. local uncommitted edits stay behind"
+        ],
+        "src": [
+          9,
+          2
+        ]
+      },
+      {
+        "label": "when you leave",
+        "cells": [
+          "local commands, file edits and tests run on your computer. keep it awake",
+          "close your laptop and let the tests finish remotely"
+        ],
+        "src": [
+          10,
+          3
+        ]
+      },
+      {
+        "label": "how to review the work",
+        "cells": [
+          "open **diffs** in the agents window to review and commit edits",
+          "review the proposed changes in a pull request or try the app on the agent's desktop"
+        ],
+        "src": [
+          9,
+          6
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which cursor plans include cloud agents?",
+      "md": "**everyone gets the agents window. cloud access depends on your plan.**[^9][^2]\n\nfree and plus plans do not include cloud agents.[^agents.cursor.known_limit] the x subscription's premium plan costs {{plans.grok.premium.month}} a month.[^plans.grok.premium.month] super, ultra, teams and enterprise also include cloud agents.[^2][^8]\n\nstill paying for a legacy start, pro, pro+ or ultra plan? you already have cloud access.[^2] compare [cursor plans](/ai-plans/cursor) before switching."
+    },
+    {
+      "h": "how much does a cursor background agent cost?",
+      "md": "**on premium, super and ultra, third-party models like claude and gemini spend prepaid credit from the first request.**[^8]\n\ngrok build publishes rates by model, with no flat price per cloud run.[^commands.cursor-cloud-agents.model_billing] on the x subscription, included models such as grok 4.7 and composer 2.5 use your weekly allowance first.[^8] you share that allowance with the editor and grok chat.[^8]\n\nindividual subscribers pay the model's api list price for third-party requests.[^8] teams and enterprise pay another {{plans.grok.facts.team_rate}} per million tokens on eligible third-party requests.[^plans.grok.facts.team_rate]\n\nwhen you buy usage beyond the weekly allowance, grok 4.7 rates depend on your settings.[^8] choosing a larger context window can also increase the number of tokens a run uses.[^1]\n\n- **standard grok 4.7 with fast off** costs {{plans.grok.models.g47.in}} per million uncached input tokens.[^plans.grok.models.g47.in] cached input costs {{plans.grok.models.g47.cached}} per million tokens.[^plans.grok.models.g47.cached] output costs {{plans.grok.models.g47.out}} per million tokens.[^plans.grok.models.g47.out]\n- **grok 4.7 with the 500k context window and fast off** doubles all three standard rates.[^8]\n\n**fast with the standard window** costs the same as 500k with fast off.[^8] using fast and 500k together costs more again.[^8]\n\nhere's how uncached input alone could cost {{plans.grok.models.g47.in}} on standard grok 4.7 with fast off, after your weekly allowance runs out. count the text the model reads across the whole conversation, including the follow-up.\n\n```text\nfirst task       720,000 uncached input tokens\nfollow-up      + 280,000 uncached input tokens\ntotal          1,000,000 uncached input tokens\n```\n\ngrok build asks for a spend limit when you first use cloud agents.[^1] under **billing > additional usage credits**, set a **monthly additional usage limit** to cap extra spending. on teams, an admin sets the shared cap.[^8]"
+    },
+    {
+      "h": "what can the agent do without asking?",
+      "md": "**cloud agents run terminal commands without waiting for your approval at each step.**[^commands.cursor-cloud-agents.auto_commands]\n\nthe agent gets its own virtual machine, a remote computer separate from your laptop.[^3] internet access is on by default.[^commands.cursor-cloud-agents.internet_default] instructions hidden in a file it reads could trick it into sending code to an outside server.[^7]\n\nopen the environment under **cloud agents > environments** and review its network access.[^5]\n\n- **allow all network access** puts no restrictions on domains.[^5]\n- **default + allowlist** permits grok build's default domains and any you add.[^5]\n- **allowlist only** permits just the domains you enter. an empty list permits none.[^5]\n\nkeep credentials out of the repository. mark sensitive values as **runtime secrets** to keep them out of the model, conversation, tool output and commits.[^7]"
+    },
+    {
+      "h": "how do i set up the cloud machine?",
+      "md": "**give the agent what it needs to run the test that proves the fix.**\n\nthe machine has a terminal and browser. you can use ubuntu, windows in beta or macos in beta.[^4]\n\nbefore anyone can start a cloud agent from a repository, a grok build account admin must connect github, gitlab, bitbucket cloud or azure devops.[^1]\n\nfor github or gitlab, setup requires admin privileges on both grok build and your git provider.[^7] that admin installs the cursor app on your git organization and chooses which repositories it can reach.[^7]\n\nconnect your own git account afterward.[^7] you need read and write access to the repository and any dependent repositories or submodules.[^1]\n\n1. open `grok.com/dashboard/cloud-agents` and choose **new environment > start agent**. the desktop shortcut is **new agent > set up environment**.[^4]\n2. select the repositories and add any secrets the installation needs.[^4]\n3. review the proposed `baseInstall` script for system tools, where available, and `install` for project dependencies. save the environment.[^4]\n4. open **builds** and confirm the new build succeeded. a failed build leaves agents using the last successful one.[^commands.cursor-cloud-agents.build_fallback]\n\nonce a single-repository environment reads its configuration from `.cursor/environment.json`, its dashboard settings become read-only.[^4] you change scripts by committing the updated file.[^4]\n\nto share the setup through git, commit the configuration the setup agent proposed.[^4] keep every script you rely on. for a pnpm project, the `install` script can run this command.[^4]\n\n```sh\npnpm install\n```\n\nif tests need a running database, put its startup command in `start` instead. a build keeps files on disk, but running services don't survive into the next agent session.[^4]"
+    },
+    {
+      "h": "how do i start a cloud agent from desktop, web or chat?",
+      "md": "**give the agent a way to tell when it's finished.** for a broken checkout, try a request like this.\n\n```text\nreproduce the duplicate order when i click pay twice.\nfix it, add a test and open a draft pull request.\ninclude a recording of the same steps after the fix.\n```\n\n- **desktop**. in the agents window, select **cloud** under the input and send the task.[^1]\n- **web**. open `cursor.com/agents` in your browser to start or manage a run.[^1]\n- **phone**. start a cloud agent in the grok build app for ios or android.[^1]\n- **slack**. once your workspace admin installs the grok build app, mention `@Build` with the task.[^1]\n- **github**. the cloud agent instructions use `@cursor` on an issue or pull request.[^2] grok also announced a switch to `@Build` for github from 7 december.[^10] look for an active run before trying the other mention."
+    },
+    {
+      "h": "can i close my laptop while the agent works?",
+      "md": "**yes, once the task runs in the cloud.**[^commands.cursor-cloud-agents.close_laptop]\n\nsteering a local terminal session from your phone still leaves commands, edits and tests running on your computer.[^10] the difference matters when you [close your laptop](/agents-when-laptop-closed).\n\n**move to cloud** carries over the conversation and its context. uncommitted changes stay on your computer.[^commands.cursor-cloud-agents.move_to_cloud]\n\nsay you've written a test that reproduces the duplicate order. commit it and push it to the branch the agent will use before moving the conversation. otherwise the agent starts without your new test.[^2]"
+    },
+    {
+      "h": "where do i find the finished work?",
+      "md": "**look for a pull request, a proposed change you can review before merging.**[^commands.cursor-cloud-agents.review_handoff]\n\nthe agent pushes its own branch and opens the pull request ready for review unless you ask for a draft.[^7] screenshots, recordings and links to logs show what it tested.[^6]\n\nfor the checkout fix, try clicking pay twice yourself. you can take control of the agent's desktop and hand it back afterward without downloading the branch.[^6]\n\nanyone with the link can view media embedded in a github pull request description without signing in.[^6] leave **post artifacts to github** off for demos that show sensitive data."
+    }
+  ],
+  "faq": [
+    {
+      "q": "why won't my cursor cloud agent start even though i'm on premium?",
+      "a": "sign in and confirm your git account has read and write access to the project and its dependencies.[^1] if you've hit your plan's limit on simultaneous cloud runs, archive finished agents to free their slots.[^1] archiving only hides a run from the dashboard.[^7] the **delete agent api** removes its transcript and artifacts.[^7]"
+    },
+    {
+      "q": "why can't my cloud agent see the api key i added?",
+      "a": "secrets belong to a workspace or team. make sure you added the key under **secrets** in the right account.[^1] start a new agent after saving it. a running agent won't pick up the new value.[^commands.cursor-cloud-agents.secret_timing]"
+    },
+    {
+      "q": "does a cloud run count as one request on an old cursor plan?",
+      "a": "on legacy request-based plans, cloud agents always use max mode. grok build converts the model's api cost plus the max mode surcharge into the equivalent number of included requests. on-demand billing takes over when those requests run out.[^2]"
+    },
+    {
+      "q": "does grok build keep my code or train on it?",
+      "a": "encrypted snapshots of cloned code expire 30 days after the last start or resume.[^7] you can't delete them on demand.[^7]\n\ngrok build keeps encrypted conversations and demos on its servers indefinitely by default.[^7] the **delete agent api** removes an agent's transcript and artifacts on demand.[^7] enterprise teams can cap conversation retention.[^7] with privacy mode on, grok build doesn't train on your code, prompts or responses.[^7]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "grok build cloud agent reference",
+      "url": "https://docs.grok.com/build/agents-window/cloud-agent",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build cloud agent plans and handoff",
+      "url": "https://docs.grok.com/build/agents-window/help/ai-features/cloud-agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build background agents",
+      "url": "https://docs.grok.com/build/agents-window/help/ai-features/background-agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build cloud environment setup",
+      "url": "https://docs.grok.com/build/agents-window/cloud-agent/setup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build cloud agent settings",
+      "url": "https://docs.grok.com/build/agents-window/cloud-agent/settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build cloud agent capabilities",
+      "url": "https://docs.grok.com/build/agents-window/cloud-agent/capabilities",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build cloud agent security and data retention",
+      "url": "https://docs.grok.com/build/agents-window/cloud-agent/security",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build models and pricing",
+      "url": "https://docs.grok.com/build/agents-window/models-and-pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok build agents window",
+      "url": "https://docs.grok.com/build/agents-window/agent/agents-window",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "grok on the cursor name change and new mentions",
+      "url": "https://grok.com/news/cursor-is-now-grok-build",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "a separate claude opus run that did not write the page checked every claim against the makers pages read on 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  }
+}

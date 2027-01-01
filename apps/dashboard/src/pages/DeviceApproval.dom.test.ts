@@ -8,18 +8,21 @@ import { afterEach, expect, test, vi } from "vitest";
 const state = vi.hoisted(() => ({
   found: { device: { name: "Siddharth's Mac", platform: "macOS" }, userCode: "ABCD-1234", expiresAt: 0 } as Record<string, unknown>,
   approve: vi.fn(async (_code: string) => ({})),
+  approveAdmin: vi.fn(async (_code: string, _typed: string) => ({})),
+  signOut: vi.fn(async () => ({})),
+  setAccount: vi.fn(),
   deny: vi.fn(async (_code: string) => ({})),
   moved: [] as string[],
   query: "code=ABCD-1234",
   hop: vi.fn(async (_code: string) => ({ url: "http://127.0.0.1:49321/dusk-signin?code=ABCD-1234&grant=g" })),
   skipped: vi.fn(async (_code: string, _why: string) => ({})),
 }));
-vi.mock("../data/session", () => ({ useSession: () => ({ account: { id: "a", email: "person@qa.dusk.test" }, toast: () => {} }) }));
+vi.mock("../data/session", () => ({ useSession: () => ({ account: { id: "a", email: "person@qa.dusk.test" }, setAccount: state.setAccount, toast: () => {} }) }));
 vi.mock("../data/cloud", () => ({ useCloud: () => ({ account: null, finishOnboarding: async () => {} }) }));
 vi.mock("../lib/flow-note", () => ({ setFlowNote: () => {} }));
 vi.mock("../lib/router", () => ({ useLocation: () => ({ query: new URLSearchParams(state.query) }), navigate: (path: string) => void state.moved.push(path) }));
 vi.mock("../lib/api", () => ({
-  api: { deviceLookup: async () => state.found, deviceApprove: state.approve, deviceDeny: state.deny, deviceHop: state.hop, deviceHopSkipped: state.skipped },
+  api: { deviceLookup: async () => state.found, deviceApprove: state.approve, deviceApproveAdmin: state.approveAdmin, signOut: state.signOut, deviceDeny: state.deny, deviceHop: state.hop, deviceHopSkipped: state.skipped },
   ApiError: class extends Error { status = 410 },
 }));
 
@@ -126,5 +129,47 @@ test("a hop the app refused, or a phone, gets the approve page and tells the ser
   expect(state.skipped).toHaveBeenCalledWith("ABCD-1234", "mobile");
   expect(state.hop).not.toHaveBeenCalled();
   expect(press(host, "approve")).toBeTruthy();
+  state.found = plain;
+});
+
+const adminAsk = { ...plain, device: { name: "dusk admin mcp on mac", platform: "darwin" }, scope: "admin" };
+const type = async (host: HTMLElement, value: string) => {
+  const input = host.querySelector<HTMLInputElement>("#approval-code")!;
+  await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value); input.dispatchEvent(new Event("input", { bubbles: true })); });
+};
+
+test("admin access says what it gives, never shows a code, and approves only with the one typed from the terminal", async () => {
+  state.found = adminAsk;
+  const host = await open();
+  expect(host.textContent).toContain("give this tool admin access?");
+  expect(host.textContent).toContain("change plans, money and clouds as person@qa.dusk.test");
+  expect(host.textContent).not.toContain("ABCD-1234");
+  expect(host.querySelector("[data-network-warning]")).toBeNull();
+  expect((press(host, "approve") as HTMLButtonElement).disabled).toBe(true);
+  await type(host, "k7m2qx");
+  await act(async () => press(host, "approve").click());
+  expect(state.approveAdmin).toHaveBeenCalledWith("ABCD-1234", "k7m2qx");
+  expect(state.approve).not.toHaveBeenCalled();
+  expect(host.textContent).toContain("admin access is on");
+  expect(host.querySelector("[data-back-to-app]")).toBeNull();
+  state.found = plain;
+});
+
+test("admin access warns unless it was asked for from this same network", async () => {
+  state.found = { ...adminAsk, network: "other" };
+  expect((await open()).querySelector("[data-network-warning]")?.textContent).toContain("a different network than yours");
+  state.found = { ...adminAsk, network: "unknown" };
+  expect((await open()).querySelector("[data-network-warning]")?.textContent).toContain("can't tell");
+  state.found = plain;
+});
+
+test("admin access asks an old sign-in to sign in again first", async () => {
+  state.found = { ...adminAsk, reauth: true };
+  const host = await open();
+  expect(host.querySelector("#approval-code")).toBeNull();
+  expect(press(host, "approve")).toBeUndefined();
+  await act(async () => press(host, "sign in again").click());
+  expect(state.signOut).toHaveBeenCalled();
+  expect(state.setAccount).toHaveBeenCalledWith(null);
   state.found = plain;
 });

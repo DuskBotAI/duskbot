@@ -102,7 +102,7 @@
       "output": "a project communication checklist with gaps left visible"
     }
   ],
-  "asks": "**keep the planning bot read only so the review leaves your plan intact.** creating issues and changing priority, owner or state are writes that can happen without asking. creating a project update works the same way.\n\nfor maintenance later, restrict the action list and write \"ask me before you change anything\".\n\ncomments count as sends and wait for **allow** unless you set a daily amount.\n\ncareful with **Full access**: a bot there with no sending rule can send up to 25 a day without asking. give it **Ask every time**.",
+  "asks": "**keep the planning bot read only so the review leaves your plan intact.** creating issues and changing priority, owner or state are writes that can happen without asking. creating a project update works the same way.\n\nfor maintenance later, restrict the action list and write \"ask me before you change anything\".\n\ncomments count as sends.\n\na new bot starts on **Full access**, where comments can go out without asking, up to 25 a day. set **Sending on your behalf** to **Ask every time** to see each one first.",
   "cannot": [
     "**assign work or change priority under read-only access.** an issue outline here needs no tracker writes.",
     "**tell you work is finished from its state name alone.** ask for the description and comments too. leave unclear readiness for a person.",

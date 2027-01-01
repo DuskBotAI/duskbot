@@ -13,6 +13,7 @@ import { removeTempDir } from "../testing/cleanup.ts";
 import { ProcessRegistry } from "./chrome/processes.ts";
 import { browserRoot } from "./chrome/profile.ts";
 import { CHROME_ENGINE, ChromeEngine, chromeTarget, LiveRouter, profileKey, RuntimeRouter, type RuntimeRouterOptions } from "./engines.ts";
+import { PURCHASE_REFUSAL, purchaseGate } from "../purchase-gate.ts";
 
 const AGENT_BROWSER = { command: "/opt/agent-browser", args: ["--session", "s"], env: { AGENT_BROWSER_SESSION: "s" } };
 const CHROME = { command: CHROME_ENGINE, args: ["bot:a"], env: {} };
@@ -75,6 +76,59 @@ describe("the runtime router", () => {
     await expect(runtime.agentRpc("s", AGENT_BROWSER, "tools/list", {})).resolves.toBe("agent-browser");
     expect(old.agentRpc).toHaveBeenCalledOnce();
     expect(chrome.service.agentRpc).toHaveBeenCalledOnce();
+  });
+
+  describe("a confirmed purchase's pass", () => {
+    const checkout = { content: [{ type: "text", text: 'Page t1: "Checkout" at https://shop.example/checkout\n- button "Place order" [ref=e9]' }] };
+    const turnIn = (threadId: string, botId = "scout") => ({ botId, botName: botId, threadId, generation: "g1", turnId: () => null, record: false });
+    const place = { name: "agent_browser_click", arguments: { ref: "e9" } };
+    const onCheckout = async (session: string) => {
+      const { old, runtime, chrome } = engines();
+      old.agentRpc.mockResolvedValueOnce(checkout as never);
+      await runtime.agentRpc(session, AGENT_BROWSER, "tools/call", { name: "agent_browser_snapshot", arguments: {} });
+      purchaseGate.grant(session, { botId: "scout", threadId: "t1" });
+      return { old, runtime, chrome };
+    };
+    const passLeft = (session: string) => purchaseGate.check(session, "agent_browser_click", { ref: "e9" }, { botId: "scout", threadId: "t1" }) === null;
+    afterEach(() => { for (const session of ["pass-s", "pass-sent", "pass-lost", "pass-claim", "pass-thread"]) purchaseGate.forget(session); });
+
+    it("takes the confirmed chat's step once and refuses another chat's on the same session", async () => {
+      const { old, runtime } = await onCheckout("pass-thread");
+      const other = await runtime.agentRpc("pass-thread", AGENT_BROWSER, "tools/call", place, undefined, turnIn("t2"));
+      expect(other).toEqual({ isError: true, content: [{ type: "text", text: PURCHASE_REFUSAL }] });
+      await expect(runtime.agentRpc("pass-thread", AGENT_BROWSER, "tools/call", place, undefined, turnIn("t1"))).resolves.toBe("agent-browser");
+      expect(old.agentRpc).toHaveBeenCalledTimes(2);
+      expect(await runtime.agentRpc("pass-thread", AGENT_BROWSER, "tools/call", place, undefined, turnIn("t1"))).toEqual({ isError: true, content: [{ type: "text", text: PURCHASE_REFUSAL }] });
+    });
+
+    it("comes back when the engine throws before the step was sent", async () => {
+      const { old, runtime } = await onCheckout("pass-s");
+      old.agentRpc.mockRejectedValueOnce(new Error("selector must be a string"));
+      await expect(runtime.agentRpc("pass-s", AGENT_BROWSER, "tools/call", place, undefined, turnIn("t1"))).rejects.toThrow(/selector/);
+      expect(passLeft("pass-s")).toBe(true);
+    });
+
+    it("comes back when the turn's claim refuses the step", async () => {
+      const { runtime } = engines({ afterClaim: () => "another thread is using this browser" });
+      purchaseGate.observe("pass-claim", checkout);
+      purchaseGate.grant("pass-claim", { botId: "scout", threadId: "t1" });
+      expect(await runtime.agentRpc("pass-claim", AGENT_BROWSER, "tools/call", place, undefined, turnIn("t1"))).toEqual({ isError: true, content: [{ type: "text", text: "another thread is using this browser" }] });
+      expect(passLeft("pass-claim")).toBe(true);
+    });
+
+    it("is spent when the engine fails after the step was sent", async () => {
+      const { old, runtime } = await onCheckout("pass-sent");
+      old.agentRpc.mockImplementationOnce(async (_session, _spec, _method, _params, beforeDispatch) => { beforeDispatch?.(); throw new Error("Target closed"); });
+      await expect(runtime.agentRpc("pass-sent", AGENT_BROWSER, "tools/call", place, undefined, turnIn("t1"))).rejects.toThrow(/Target closed/);
+      expect(passLeft("pass-sent")).toBe(false);
+    });
+
+    it("is spent when the step was sent and its answer is an error", async () => {
+      const { old, runtime } = await onCheckout("pass-lost");
+      old.agentRpc.mockImplementationOnce(async (_session, _spec, _method, _params, beforeDispatch) => { beforeDispatch?.(); return { isError: true, content: [{ type: "text", text: "The browser did not answer in time." }] } as never; });
+      await runtime.agentRpc("pass-lost", AGENT_BROWSER, "tools/call", place, undefined, turnIn("t1"));
+      expect(passLeft("pass-lost")).toBe(false);
+    });
   });
 
   it("takes a preview frame from the engine the spec names", async () => {

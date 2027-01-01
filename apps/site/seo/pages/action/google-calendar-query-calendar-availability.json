@@ -28,7 +28,6 @@
   ],
   "related": [
     "/integrations/google-calendar",
-    "/integrations/google-calendar/get-event-instances",
     "/routines/weekly-calendar-preview"
   ],
   "art": {
@@ -45,7 +44,7 @@
     "toolkit": "googlecalendar",
     "slug": "GOOGLECALENDAR_FREE_BUSY_QUERY"
   },
-  "what": "**busy times can answer the question without exposing the meeting.** this reads accessible calendars or groups within an exact window. it returns busy stretches and any access errors. it doesn't name appointments or calculate openings.\n\nname the calendars or let the bot list them first. it needs at least free-busy access to each one. ask it to explain the intervals here; use **find free slots** for calculated openings.\n\npicked a slot? [create event](/integrations/google-calendar/create-event) books it. need titles as well? [list events from all calendars](/integrations/google-calendar/list-events-from-all-calendars) shows the meetings themselves.",
+  "what": "**busy times can answer the question without exposing the meeting.** this reads accessible calendars or groups within an exact window. it returns busy stretches and any access errors. it doesn't name appointments or calculate openings.\n\nname the calendars or let the bot list them first. it needs at least free-busy access to each one. ask it to explain the intervals here; use **find free slots** for calculated openings.\n\npicked a slot? [create event](/integrations/google-calendar/create-event) books it. need titles as well? [list events from all calendars](/integrations/google-calendar) shows the meetings themselves.",
   "uses": [
     "**choose between workshop rooms.** compare two calendars without collecting their meeting subjects.",
     "**find an interview window.** compare the busy periods for the colleagues you name.",

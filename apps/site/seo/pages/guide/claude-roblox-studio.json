@@ -1,0 +1,239 @@
+{
+  "path": "/guides/claude-roblox-studio",
+  "type": "guide",
+  "title": "Connect Claude to Roblox Studio on Windows or Mac",
+  "nav": "claude and roblox studio",
+  "h1": "how do i connect claude to roblox studio?",
+  "description": "Connect Claude Desktop or Claude Code through Quick connect, test it safely and fix connection problems. Includes the exact Windows and Mac JSON.",
+  "keyword": "connect claude to roblox studio",
+  "keywords": [
+    "connect claude to roblox studio",
+    "claude roblox studio mcp",
+    "how to use claude with roblox studio",
+    "roblox studio mcp server"
+  ],
+  "tags": [
+    "claude",
+    "roblox-studio",
+    "mcp",
+    "claude-code",
+    "setup"
+  ],
+  "related": [
+    "/guides/claude-mcp",
+    "/guides/claude-desktop-download",
+    "/guides/what-is-mcp",
+    "/guides/install-claude-code"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude",
+    "props": [
+      "s-plug",
+      "s-button"
+    ],
+    "bubble": "skip the json"
+  },
+  "og_line": "the switch is already in studio.",
+  "answer": "to connect claude to roblox studio you must be **18 or older**, and save a version first, because claude can change any place you can open.[^commands.claude-roblox.minimum_age][^commands.claude-roblox.access_scope] in studio, open **Assistant** → **…** → **Manage MCP Servers**, turn on **Enable Studio as MCP server**, then enable **Claude Desktop** or **Claude Code** under **Quick connect**.[^commands.claude-roblox.enable_studio_mcp] restart claude and look for the green indicator.[^1]",
+  "table": {
+    "h": "why won’t claude connect to roblox studio?",
+    "intro": "start with what you see in studio. a missing app and a missing connection have different fixes.",
+    "cols": [
+      "what you see",
+      "what to do"
+    ],
+    "rows": [
+      {
+        "label": "claude isn’t in quick connect",
+        "cells": [
+          "install the claude app you want to use, then close and reopen roblox studio. expand **Quick connect** again.[^commands.claude-roblox.claude_missing_from_list]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "no green light",
+        "cells": [
+          "restart both studio and claude. if you set it up manually, make sure the server file exists at the path you entered. look for a missing comma or bracket in the json.[^commands.claude-roblox.no_green_indicator]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "two studio windows are open",
+        "cells": [
+          "ask claude to list the windows with `list_roblox_studios`. use the place id to tell matching names apart when available. give local copies different names.[^1] give claude the studio instance id for the window you want. get a fresh list after closing a place.[^commands.claude-roblox.multiple_studio_windows]"
+        ],
+        "src": [
+          1
+        ]
+      },
+      {
+        "label": "the light is green but the tools are missing",
+        "cells": [
+          "in claude desktop, open **+** → **Connectors** below the chat box and look for the studio tools.[^commands.claude-roblox.desktop_tool_check] in claude code, open the `/mcp` panel and look for a failed connection or a server waiting for approval.[^2]"
+        ],
+        "src": [
+          15,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "which claude app do i need?",
+      "md": "**start with desktop chat if you don’t want to pay.** as of 29 december 2026, claude’s free plan includes desktop chat, connectors and desktop extensions. anthropic doesn’t promise access to roblox studio by name.[^commands.claude-roblox.free_plan_access]\n\nthe free plan doesn’t include claude code, so choose **Claude Desktop** under **Quick connect**.[^9][^commands.claude-roblox.quick_connect_clients]\n\nyou must be **18 or older** to create or use a claude account.[^commands.claude-roblox.minimum_age] if you’re younger, ask a parent to do the work themselves on their own account. or choose a tool that allows people your age.\n\nyou also need to be in a country where anthropic offers claude.[^3]\n\ninstall the latest roblox studio and your chosen claude app on the same computer.[^commands.claude-roblox.prerequisites]\n\n- [claude desktop](/guides/claude-desktop-download) needs windows 10 or later, or macos 13 ventura or later.[^commands.claude-roblox.desktop_requirements]\n- [claude code](/guides/install-claude-code) is included in every paid claude plan. it shares your usage allowance with chat.[^commands.claude-roblox.claude_code_plan]\n\nthe studio server runs on your computer.[^1] anthropic processes personal data on servers in the us and other countries. its individual plans list model training as opt-out.[^8][^9]\n\nanthropic excludes raw mcp results from model training, though code copied directly into a conversation can be included.[^10] to opt out, open **Settings** → **Privacy** and turn off **Help Improve our AI models**.[^11]\n\nclaude can send roblox a short report about a tool problem without asking first. it tells you when it does and will stop if you ask.[^1]"
+    },
+    {
+      "h": "how do i save a copy before i connect?",
+      "md": "**save a version of your place, then open a separate copy for the first job.** claude can open, read and change other places you have access to, even ones you’ve left closed.[^commands.claude-roblox.access_scope]\n\nteam create automatically saves to the cloud every four minutes.[^16] closing the place keeps those changes.[^1]\n\n1. open your original place and choose **File** → **Save**. for a place opened from roblox, that creates a new version. for a local file, it writes back to that file.[^commands.claude-roblox.save_before_editing] if the place has never been saved, you must save it once yourself before claude can save it.[^commands.claude-roblox.save_behavior]\n2. choose **File** → **Download a Copy** or **Save to File**. give the copy a name you’ll recognise, such as `coin-test.rbxl`.[^4]\n3. close the original. open `coin-test.rbxl` from the studio start page.[^1]\n\nclaude can write scripts, run luau and start a playtest.[^commands.claude-roblox.editing_capabilities] luau can also delete objects in your game.[^5] opening a copy doesn’t restrict which places claude can reach.[^commands.claude-roblox.access_scope]\n\nif you see **Always allow**, avoid it for `execute_luau` and `multi_edit`. one runs code and the other can change or create scripts.[^1]\n\navoid it for `save_place` and `upload_image` too. `save_place` saves without a studio confirmation window. it never publishes those changes to players.[^commands.claude-roblox.save_behavior] `upload_image` sends images to roblox’s asset server.[^1]\n\nin desktop chat, choose **Allow once** if offered or decline the request.[^17]"
+    },
+    {
+      "h": "where is quick connect in roblox studio?",
+      "md": "**the mcp server comes with studio.**[^commands.claude-roblox.built_in_server] you don’t need a separate plugin. only connect apps you trust.[^1]\n\non a fresh install of claude code v2.1.283 or later, interactive terminal and vs code sessions start in auto mode.[^6] claude code can take any action without asking, subject to background safety checks. that includes running `execute_luau`, `multi_edit` and `save_place` in studio.[^6][^1]\n\n1. click **Assistant** near the top right of studio.[^7]\n2. click **…** → **Manage MCP Servers**. turn on **Enable Studio as MCP server**.[^commands.claude-roblox.enable_studio_mcp]\n3. under **Assistant Settings** → **MCP Servers**, expand **Quick connect**.[^commands.claude-roblox.quick_connect_steps]\n4. turn on **Claude Desktop** for the chat app or **Claude Code** for the coding client. studio supports both.[^commands.claude-roblox.quick_connect_clients]\n5. quit and reopen the claude app you selected.[^commands.claude-roblox.apply_configuration]\n\nin the claude code terminal, press **Shift + Tab** once from `auto mode on`. look for `manual mode on` before sending a prompt.[^6]"
+    },
+    {
+      "h": "how do i know claude can see my game?",
+      "md": "**look for a green indicator under Enable Studio as MCP server.** the number beside it counts connected apps.[^commands.claude-roblox.connection_indicator]\n\nif another app is already connected, watch whether the number goes up when you open claude.[^commands.claude-roblox.connection_indicator] send this in claude to ask for a read-only result.[^commands.claude-roblox.first_read_only_message]\n\n```text\nuse get_studio_state to tell me whether roblox studio is in play mode. don’t start or stop a test, run code or change anything. if you can’t reach studio, say so.\n```\n\ncompare the answer with what’s happening in studio. `get_studio_state` reads the current play state. starting or stopping a test takes a different tool.[^1]"
+    },
+    {
+      "h": "what should i ask claude to do first?",
+      "md": "**ask it to find one script on the copy and explain it before editing.** that gives you a script path you can look up yourself.[^commands.claude-roblox.first_job_on_copy]\n\nif your game has collectible coins, try this on the copy. swap in its name and the feature you want to understand.\n\n```text\nwork only in the open copy called coin-test. if you can’t identify it, stop and tell me which places you see.\n\nfind the script that gives a player a coin when they touch it. show me its full path. explain what stops the same coin from paying twice. if nothing does, point to the lines that worry you.\n\ndon’t edit anything, run code or save. don’t send feedback to roblox.\n```\n\nonce you recognise the script, ask for the smallest proposed change. read it before asking claude to apply it to the copy."
+    },
+    {
+      "h": "where do i paste the roblox studio mcp json on windows or mac?",
+      "md": "**use the config file only if quick connect fails.** the file you edit belongs to claude. the path inside the json points to the program roblox installed.[^commands.claude-roblox.json_fallback]\n\non windows, try **Settings** → **Developer** → **Edit Config** in claude desktop first. the button creates the file if it’s missing.[^12]\n\nthese are the claude desktop config files.[^12]\n\n- **windows** `%APPDATA%\\Claude\\claude_desktop_config.json`[^12]\n- **mac** `~/Library/Application Support/Claude/claude_desktop_config.json`[^12]\n\nif you don’t see that button on windows, paste `%APPDATA%\\Claude` into the file explorer address bar and press **Enter**. open `claude_desktop_config.json` in notepad. if the file is missing, create it in that folder with the exact name above. make sure the filename ends in `.json` without an extra `.txt`.\n\nfor claude code, a project config goes in `.mcp.json` at the top of your project folder. claude code asks you to approve a new project server before first use.[^2]\n\nsave a backup of your config first. if it’s empty, use the whole block for your computer. if `mcpServers` already exists, add only the `Roblox_Studio` entry inside it. put a comma between server entries.[^commands.claude-roblox.existing_json_config]\n\n**windows** runs `mcp.bat` through `cmd.exe`.[^commands.claude-roblox.windows_json] keep the doubled backslashes inside the json, even though file explorer uses single ones.\n\n```json\n{\n  \"mcpServers\": {\n    \"Roblox_Studio\": {\n      \"command\": \"cmd.exe\",\n      \"args\": [\"/c\", \"%LOCALAPPDATA%\\\\Roblox\\\\mcp.bat\"]\n    }\n  }\n}\n```\n\n**mac** points to `StudioMCP` inside the roblox studio app.[^commands.claude-roblox.macos_json]\n\n```json\n{\n  \"mcpServers\": {\n    \"Roblox_Studio\": {\n      \"command\": \"/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP\"\n    }\n  }\n}\n```\n\nsave the config and restart claude.[^commands.claude-roblox.apply_configuration] repeat the play mode question before asking for an edit."
+    },
+    {
+      "h": "what if claude runs out of messages halfway through?",
+      "md": "**open Settings → Usage before changing your mcp setup.** a usage limit can stop the conversation even when studio is connected.[^commands.claude-roblox.usage_limit_options]\n\nas of 29 december 2026, claude’s free plan has a limit every 5 hours and another each week. there’s no fixed message count.[^commands.claude-roblox.free_usage_limits]\n\nyou can wait for the [usage allowance to reset](/ai-plans/claude-limits) or upgrade. paid plans also offer usage credits at standard api rates. those cost extra.[^commands.claude-roblox.usage_limit_options]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "can i connect roblox studio to claude in my browser?",
+      "a": "the local mcp servers you set up in claude desktop aren’t available in the browser version of claude.[^13] use claude desktop or claude code on the computer running studio.[^commands.claude-roblox.quick_connect_clients]"
+    },
+    {
+      "q": "do i need an anthropic api key for quick connect?",
+      "a": "no. you can sign in to claude desktop with your claude account.[^18] to sign in to claude code with a subscription, you need a paid plan (pro, max, ultra, team or enterprise).[^19][^commands.claude-roblox.claude_code_plan]\n\nif `ANTHROPIC_API_KEY` is set and you approve the key when claude code asks, it skips sign-in and bills usage to that key instead of your subscription.[^19][^plans.claude.facts.key_wins]\n\nroblox’s quick connect instructions don’t ask for an api key. you select your installed claude app in studio. neither of roblox’s json examples has a field for an anthropic key.[^1]"
+    },
+    {
+      "q": "how do i get an earlier version of my roblox place back?",
+      "a": "in studio, open **Window** → **Version History**. click **⋮** beside the version you want and choose **Open Local Copy**. inspect it before overwriting anything.[^14] in the new session, choose **File** → **Save to Roblox As**, select the game and place to overwrite, then confirm. restoring creates a new version without publishing it to players.[^14]"
+    },
+    {
+      "q": "where are the claude desktop mcp error logs?",
+      "a": "on windows, look in `%LOCALAPPDATA%\\Claude\\logs` first.[^15] if you can’t find the logs there, try `%APPDATA%\\Claude\\logs`.[^12] on mac, open `~/Library/Logs/Claude`. start with `mcp.log` for connection problems. the `mcp-server-NAME.log` files contain errors from individual servers.[^commands.claude-roblox.mcp_diagnostic_logs]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "roblox creator hub on the studio mcp server, tools and connection settings",
+      "url": "https://create.roblox.com/docs/studio/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude code mcp commands, installation scopes, status and approvals",
+      "url": "https://code.claude.com/docs/en/mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s list of countries where claude is available",
+      "url": "https://support.claude.com/en/articles/8461763-where-can-i-access-claude",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "roblox creator hub on saving local copies of places",
+      "url": "https://create.roblox.com/docs/projects/place-files",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "roblox scripting tutorial on destroying objects with luau",
+      "url": "https://create.roblox.com/docs/tutorials/fundamentals/coding-2/use-parameters-and-events",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on claude code’s starting permission mode and manual approvals",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "roblox creator hub on where to find assistant in studio",
+      "url": "https://create.roblox.com/docs/studio/overview",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s privacy policy on data processing and international transfers",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic’s individual plans and model training defaults",
+      "url": "https://claude.com/pricing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on model training and raw data from local mcp tools",
+      "url": "https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on changing model improvement settings",
+      "url": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "model context protocol guide to claude desktop config files on windows and mac",
+      "url": "https://modelcontextprotocol.io/docs/develop/connect-local-servers",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on the difference between local mcp servers and web connectors",
+      "url": "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "roblox creator hub on opening and restoring earlier place versions",
+      "url": "https://create.roblox.com/docs/projects/version-history",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on checking local mcp connections and finding claude desktop logs",
+      "url": "https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "roblox creator hub on team create, shared edits and live scripting",
+      "url": "https://create.roblox.com/docs/projects/collaboration",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on approval settings for individual connector tools in chat and cowork",
+      "url": "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on installing and signing in to claude desktop",
+      "url": "https://support.claude.com/en/articles/10065433-install-claude-desktop",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic on signing in to claude code with a claude subscription",
+      "url": "https://code.claude.com/docs/en/quickstart",
+      "checked": "2026-12-29"
+    }
+  ],
+  "voice": 2,
+  "updated": "2026-12-29",
+  "created": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track claude: written by codex, then checked claim by claim against the makers' own pages by a separate claude that did not see how it was written (9 rounds); findings applied",
+    "at": "2026-12-29"
+  }
+}

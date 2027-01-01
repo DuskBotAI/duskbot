@@ -13,7 +13,7 @@ import { connectorConnect } from "@/lib/product-events";
 import { lacksAdminScope } from "@/lib/admin-scope";
 import { accountAliasTaken, accountToReconnect, hasActiveConnection, requiresAccountAlias, type ConnectorAccount, type ConnectorInventoryPhase, type ConnectorStatus } from "@/lib/connector-status";
 import { mergeCompleteConnectorStatus, mergeCurrentConnectorStatus, onlyLatestConnectorResponses } from "@/lib/connector-status-merge";
-import { COMPOSIO_AUTH_CONFIGS_URL, managedConnectorUnavailableReason, needsComposioAuthConfig } from "../../../shared/connector-availability";
+import { COMPOSIO_AUTH_CONFIGS_URL, composioKeyRefused, managedConnectorUnavailableReason, needsComposioAuthConfig } from "../../../shared/connector-availability";
 import type { ToolkitCard } from "../ServiceIcon";
 import { cachedComposioSnapshot, loadComposioSnapshot, mergeCatalog } from "./composio-snapshot";
 import { plainConnectError } from "./connector-helpers";
@@ -613,10 +613,12 @@ export function useConnectors(): Connectors {
       if (opening.current.get(slug) !== launch) return;
       // raw words to tell the failures apart; plainConnectError gives the line a person reads
       const message = cause instanceof Error ? cause.message : String(cause);
-      if (needsComposioAuthConfig(message) && modeNow.current === "managed") {
-        // the broker's project cannot sign in to it; Composio Connect, or the person's own key, can
+      const keyRefused = composioKeyRefused(message);
+      if (keyRefused || (needsComposioAuthConfig(message) && modeNow.current === "managed")) {
+        // neither the broker's project nor a refused key can sign in to it; Composio Connect, or a working key, can
         unmanaged.current.add(slug);
         if (viaNow.current?.signedIn) viaNext = true; else setKeyFor(slug);
+        if (keyRefused && !viaNext) setError(plainConnectError(message));
       } else if (needsComposioAuthConfig(message)) {
         // no dead end: the tab reserved on the click opens where the person sets it up, and the page says so
         setSetupFor(slug);

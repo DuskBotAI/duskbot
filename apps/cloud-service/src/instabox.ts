@@ -7,14 +7,16 @@
 // DELETE needs X-Confirm-Delete; there is no purge of stopped disks and no region. Snapshots (docs/pricing.md, read
 // 2026-11-13) are free and outlive their machine; a paused machine cannot be saved, a stopped one saves at once. There is
 // no network limit in the API (create and PATCH take none): a machine uploaded at 400 to 600 Mbit/s
-// (2026-11-12), and its kernel has no shaping qdisc, only nftables (egress.ts).
+// (2026-11-12), and its kernel has no shaping qdisc, only nftables (egress.ts). An abuse check (mining, scanning) pauses
+// one machine and locks it for 24 hours: each wake of it answers `machine_cooldown` with an `abuse_*` reason, and the
+// machine reads `cooldownReason` and `cooldownUntil`; `rate_limited` is the workspace's (OpenAPI, read 2026-12-26).
 import { randomUUID } from "node:crypto";
 import type { MachineSpec } from "../../../shared/billing-api.ts";
 import { boundedJson, RetryableCloudError } from "../../dashboard/server/clouds/http.ts";
 import type { ProviderServer } from "../../dashboard/server/clouds/types.ts";
 import { INSTABOX_HOME_VOLUME, INSTABOX_SETUP_FILE, INSTABOX_SETUP_LOG, INSTABOX_SETUP_STATUS, INSTABOX_SNAPSHOT_FILE, INSTABOX_USER_HOME, SNAPSHOT_COMMAND, SNAPSHOT_DONE_COMMAND } from "./home.ts";
 import type { ProviderCostProfile } from "./power/cost.ts";
-import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderPausedError, type MachineCreateInput, type MachineProvider, type MachineRecord, type MachineState, readFailure, type UploadStream, type WorkspaceCost } from "./provider.ts";
+import { ProviderBusyError, ProviderError, ProviderLimitError, ProviderLockedError, ProviderPausedError, ProviderPendingError, type MachineCreateInput, type MachineLock, type MachineProvider, type MachineRecord, type MachineState, readFailure, type UploadStream, type WorkspaceCost } from "./provider.ts";
 
 export const INSTABOX_SIZES = [
   { vcpu: 2, memMiB: 4096 }, { vcpu: 4, memMiB: 8192 }, { vcpu: 8, memMiB: 16384 }, { vcpu: 16, memMiB: 32768 }, { vcpu: 32, memMiB: 65536 },
@@ -74,14 +76,18 @@ const time = (value: unknown) => typeof value === "string" && Number.isFinite(Da
 /** InstaBox refuses every start of a workspace it paused for its own billing (seen 2026-11-27: `payment_failed`) */
 const PAUSED_CODES = new Set(["payment_failed", "payment_required", "billing_suspended", "account_suspended", "workspace_suspended", "workspace_paused"]);
 
+/** a cooldown this long is no short rest after a long run (5 to 20 minutes): it is a lock, even when no reason came with it */
+const LONG_COOLDOWN_SECONDS = 3600;
+
 export class InstaboxError extends ProviderError {
   constructor(status: number, code: string) { super(status, code); this.message = `InstaBox refused the request: ${code}.`; this.name = "InstaboxError"; }
 }
 
 interface RawMachine {
   id: string; name: string; state: string; ready: boolean; preserved: boolean | null; metadata: Record<string, string>;
-  vcpus: number; memMiB: number; diskGiB: number; createdAt: number | null; updatedAt: number | null; operationId: string | null;
+  vcpus: number; memMiB: number; diskGiB: number; createdAt: number | null; updatedAt: number | null; operationId: string | null; lock: MachineLock | null;
 }
+const ABUSE = /^abuse_[a-z_]{1,58}$/;
 function machineOf(value: unknown): RawMachine | null {
   if (!value || typeof value !== "object") return null;
   const m = value as Record<string, any>;
@@ -91,7 +97,8 @@ function machineOf(value: unknown): RawMachine | null {
   return { id: m.id, name: typeof m.name === "string" ? m.name : "", state: m.state, ready: m.runtime?.ready === true,
     preserved: typeof m.runtime?.processesPreserved === "boolean" ? m.runtime.processesPreserved : null, metadata,
     vcpus: Number(m.spec?.vcpus) || 0, memMiB: Number(m.spec?.memMiB) || 0, diskGiB: Number(m.spec?.persistentDiskGiB ?? m.storage?.sizeGiB) || 0,
-    createdAt: time(m.createdAt), updatedAt: time(m.updatedAt), operationId: typeof m.operationId === "string" ? m.operationId : null };
+    createdAt: time(m.createdAt), updatedAt: time(m.updatedAt), operationId: typeof m.operationId === "string" ? m.operationId : null,
+    lock: typeof m.cooldownReason === "string" && ABUSE.test(m.cooldownReason) ? { reason: m.cooldownReason, until: time(m.cooldownUntil) } : null };
 }
 const LIFECYCLE: Record<string, MachineState> = { creating: "creating", starting: "starting", resuming: "starting", running: "running", stopping: "stopping",
   suspending: "stopping", deleting: "stopping", stopped: "stopped", suspended: "stopped", error: "error" };
@@ -100,7 +107,7 @@ function recordOf(m: RawMachine, setup: MachineRecord["setup"]): MachineRecord {
   const state = m.state === "running" && !m.ready ? "starting" : LIFECYCLE[m.state] ?? "starting";
   const cloud = m.metadata["omb.cloud"];
   return { id: m.id, state, cloudId: cloud && CLOUD_ID.test(cloud) ? cloud : null, scope: m.metadata["omb.scope"] ?? null, type: `${m.vcpus}x${m.memMiB}`,
-    stoppedAt: asleep ? m.updatedAt : null, setup, createdAt: m.createdAt, detail: `${m.state}${m.operationId ? ` ${m.operationId}` : ""}` };
+    stoppedAt: asleep ? m.updatedAt : null, setup, lock: m.lock, createdAt: m.createdAt, detail: `${m.state}${m.operationId ? ` ${m.operationId}` : ""}`, operationId: m.operationId };
 }
 function serverOf(m: RawMachine): ProviderServer {
   const states: Record<string, ProviderServer["state"]> = { creating: "creating", starting: "starting", resuming: "starting", running: "running", stopping: "stopping",
@@ -147,6 +154,8 @@ export const SNAPSHOT_READ_MAX_MS = 2 * 3_600_000;
 export function snapshotReadMs(bytes: number): number {
   return Math.min(SNAPSHOT_READ_MAX_MS, Math.max(30 * 60_000, Math.ceil(bytes / (1024 * 1024)) * 1000));
 }
+/** how soon an archive whose snapshot is still being saved is looked at again */
+export const SNAPSHOT_PENDING_RETRY_MS = 60_000;
 /** times a cut backup read is continued before the backup counts as broken off */
 export const SNAPSHOT_READ_RESUMES = 8;
 /** an upload's time limit: 30 minutes, or longer for a body that needs it at 2 MiB/s (a large home's restore) */
@@ -190,8 +199,11 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
     const code = safeCode(error.code ?? data?.code);
     const after = Number(response.headers.get("retry-after")), seconds = typeof error.retryAfterSeconds === "number" ? error.retryAfterSeconds : Number.isFinite(after) && after > 0 ? after : null;
     const retryMs = seconds !== null && seconds > 0 ? Math.min(seconds, 3600) * 1000 : null;
+    const abuse = typeof error.reason === "string" && ABUSE.test(error.reason) ? error.reason as string : null;
+    if (abuse || code === "machine_cooldown" && seconds !== null && seconds >= LONG_COOLDOWN_SECONDS)
+      throw new ProviderLockedError(retryMs, code, { reason: abuse, until: seconds === null ? null : (options.now ?? Date.now)() + seconds * 1000 });
     if (response.status === 429 || code === "machine_cooldown" || code === "no_capacity")
-      throw new ProviderLimitError(retryMs, { nextStartAt: retryMs === null ? null : (options.now ?? Date.now)() + retryMs, window: code === "rate_limited" ? "minute" : null, cause: code, startLimit: code === "rate_limited" });
+      throw new ProviderLimitError(retryMs, { nextStartAt: retryMs === null ? null : (options.now ?? Date.now)() + retryMs, window: code === "rate_limited" ? "minute" : null, cause: code, startLimit: code === "rate_limited" && error.reason !== "creates_per_day" });
     if (response.status === 409 && ["operation_conflict", "idempotency_conflict"].includes(code)) throw new ProviderBusyError(code);
     if (response.status >= 500) throw new RetryableCloudError();
     if (response.status === 402 || PAUSED_CODES.has(code)) throw new ProviderPausedError(response.status, code);
@@ -312,17 +324,23 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
     return null;
   }
   /** InstaBox (seen 2026-11-20) lists a stopped machine's new snapshot only minutes after the save was asked for, and its
-   *  answer may be an operation rather than the snapshot */
-  async function snapshotSaved(name: string, answer: Record<string, any> | null, end: number) {
+   *  answer may be an operation rather than the snapshot. Its saves wait their turn in a save queue that "can take several
+   *  minutes" (createSnapshot, read 2026-12-24); seen 2026-12-22 listed 10 to 12 minutes after the save was asked for */
+  async function snapshotSaved(name: string, answer: Record<string, any> | null, end: number, started: boolean) {
     const operationId = typeof answer?.id === "string" && OPERATION_ID.test(answer.id) ? answer.id : null;
+    let underWay = false;
     for (;;) {
       const snap = await snapshotNamed(name);
       if (snap) return snap;
       if (operationId) {
         const op = await call("GET", `/v1/operations/${operationId}`, { missingOk: true });
         if (op?.state === "failed") throw new InstaboxError(409, "snapshot_failed");
+        underWay = op?.state === "running";
       }
-      if (Date.now() > end) throw new RetryableCloudError("InstaBox snapshot not found after saving it.");
+      if (Date.now() > end) {
+        if (underWay) throw new ProviderPendingError("InstaBox snapshot still saving.", SNAPSHOT_PENDING_RETRY_MS, started);
+        throw new RetryableCloudError("InstaBox snapshot not found after saving it.");
+      }
       await sleep(pollMs);
     }
   }
@@ -525,10 +543,10 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
       let m = await get(serverId);
       if (!m) return null;
       const end = Date.now() + settleMs * 5;
-      let snap = await snapshotNamed(name);
+      let snap = await snapshotNamed(name), resumed = false;
       if (!snap) {
         // a paused machine can be neither saved nor stopped: resumed first; a stopped one saves at once, with nothing copied
-        if (m.state === "suspended") { await call("POST", `/v1/machines/${serverId}/resume`, { body: {}, idempotent: true }); m = await settle(serverId, awake); }
+        if (m.state === "suspended") { resumed = true; await call("POST", `/v1/machines/${serverId}/resume`, { body: {}, idempotent: true }); m = await settle(serverId, awake); }
         if (m.state !== "stopped") {
           if (awake(m)) await exec(serverId, "sync", 30).catch(() => {});
           await call("POST", `/v1/machines/${serverId}/stop`, { body: {}, idempotent: true });
@@ -540,10 +558,10 @@ export function createInstaboxProvider(options: InstaboxProviderOptions): Machin
           // a lost or timed-out answer, or the name taken by the first request: the save may still be running
           if (!(error instanceof RetryableCloudError || error instanceof InstaboxError && error.status === 409)) throw error;
         }
-        snap = snapshotOf(answer) ?? await snapshotSaved(name, answer, end);
+        snap = snapshotOf(answer) ?? await snapshotSaved(name, answer, end, resumed);
       }
       while (snap.status === "pending") {
-        if (Date.now() > end) throw new RetryableCloudError("InstaBox snapshot still saving.");
+        if (Date.now() > end) throw new ProviderPendingError("InstaBox snapshot still saving.", SNAPSHOT_PENDING_RETRY_MS, resumed);
         await sleep(pollMs);
         snap = snapshotOf(await call("GET", `/v1/snapshots/${snap.id}`, { missingOk: true }));
         if (!snap) throw new RetryableCloudError("InstaBox snapshot vanished while saving.");

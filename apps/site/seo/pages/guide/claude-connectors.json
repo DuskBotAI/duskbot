@@ -47,7 +47,7 @@
     "discord"
   ],
   "related": [
-    "/integrations/canva/list-user-designs",
+    "/integrations/canva",
     "/guides/what-is-mcp",
     "/guides/claude-skills",
     "/integrations/gmail",

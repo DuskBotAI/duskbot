@@ -363,6 +363,21 @@ describe("a v1 live view whose stream dropped", () => {
     client.stop();
   });
 
+  it("asks for the browser to be started only when the person opens a sleeping one again", () => {
+    const { handlers } = open();
+    const post = vi.fn(), resume = { viewer: "" };
+    const asked = () => new URL(latest().url, "http://localhost").searchParams.get("wake");
+    const first = createLiveStreamClient("pepper", handlers, post, resume);
+    expect(asked()).toBeNull();
+    latest().fail({ type: "error", retryable: false, asleep: true, message: "Asleep" });
+    first.stop();
+    const second = createLiveStreamClient("pepper", handlers, post, resume);
+    expect(asked()).toBe("1");
+    second.stop();
+    createLiveStreamClient("pepper", handlers, post, resume).stop();
+    expect(asked()).toBeNull();
+  });
+
   it("does not retry a refusal for good on focus", () => {
     const { client } = open();
     latest().fail({ message: "Browser access is disabled" });

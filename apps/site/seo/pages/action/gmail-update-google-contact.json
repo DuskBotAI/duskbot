@@ -27,7 +27,7 @@
   ],
   "related": [
     "/integrations/gmail",
-    "/integrations/gmail/search-people"
+    "/integrations/gmail/fetch-emails"
   ],
   "art": {
     "logo": "gmail",

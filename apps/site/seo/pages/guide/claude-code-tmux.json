@@ -1,0 +1,212 @@
+{
+  "path": "/guides/claude-code-tmux",
+  "type": "guide",
+  "title": "How to run Claude Code in tmux and reconnect over SSH",
+  "nav": "claude code in tmux",
+  "h1": "how do i run claude code in tmux?",
+  "description": "Keep Claude Code running when SSH drops, fix Shift+Enter and missing alerts in tmux, and decide when Claude Code's background mode is enough.",
+  "keyword": "claude code tmux",
+  "keywords": [
+    "tmux claude code",
+    "claude code in tmux"
+  ],
+  "tags": [
+    "claude code",
+    "tmux",
+    "ssh",
+    "terminal"
+  ],
+  "related": [
+    "/guides/restart-claude-code",
+    "/guides/claude-code-cheat-sheet",
+    "/guides/claude-code-agent-teams",
+    "/agents-when-laptop-closed"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Claude Code",
+    "props": [
+      "p-laptop",
+      "s-server"
+    ],
+    "bubble": "still running?"
+  },
+  "og_line": "get the same terminal back after ssh drops.",
+  "answer": "tmux is a terminal manager that keeps claude code running when ssh drops.[^1] log in to the server first, start tmux there, then run `claude` inside it.[^2][^10] if you only need claude code to keep working, skip tmux. use `/bg` before disconnecting and `claude agents` when you return.[^commands.claude-code-subagents-view.background_session]",
+  "table": {
+    "h": "which tmux command or setting do i need for claude code?",
+    "intro": "put the tmux settings in `~/.tmux.conf` on the machine running tmux.[^4] commands and settings from the docs, read 28 december 2026.",
+    "cols": [
+      "what you want",
+      "what to use",
+      "what happens"
+    ],
+    "rows": [
+      {
+        "label": "return to the same terminal",
+        "cells": [
+          "`tmux new -s mysession` on the server, then `claude` inside tmux",
+          "[[Ctrl B]] then [[d]] detaches. reconnect over ssh and run `tmux attach -t mysession`"
+        ],
+        "src": [
+          1,
+          3
+        ]
+      },
+      {
+        "label": "a new line with shift+enter",
+        "cells": [
+          "`set -s extended-keys on` and `set -as terminal-features 'xterm*:extkeys'`",
+          "without both settings, shift+enter can send the prompt. [[Ctrl J]] works right away"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "desktop alerts",
+        "cells": [
+          "`allow-passthrough` set to `on`",
+          "ghostty, kitty and iterm2 can receive alerts from visible panes. hidden windows stay quiet"
+        ],
+        "src": [
+          4
+        ]
+      },
+      {
+        "label": "keep typing while a command runs",
+        "cells": [
+          "[[Ctrl B]] twice with the default tmux keys",
+          "the command runs in the background. you stay in the chat"
+        ],
+        "src": [
+          5
+        ]
+      },
+      {
+        "label": "leave claude code working without tmux",
+        "cells": [
+          "`/bg` in the conversation, then `claude agents` from the shell",
+          "agent view shows which chats need a reply. the machine must stay awake"
+        ],
+        "src": [
+          6
+        ]
+      },
+      {
+        "label": "get a chat back after claude code exited",
+        "cells": [
+          "`claude --resume` in the project folder",
+          "choose a saved conversation. you'll need to rerun any interrupted tests"
+        ],
+        "src": [
+          7
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "how do i keep claude code running if ssh drops?",
+      "md": "start tmux **after you log in over ssh**. starting tmux only on your laptop leaves the remote shell vulnerable to a dropped connection.[^1][^2]\n\nopen the project folder on the server. start a session named `mysession` or substitute your project name.[^3]\n\n```sh\ntmux new -s mysession\n```\n\nwhen you see the tmux status bar, start claude code at the new prompt.[^2][^10]\n\n```sh\nclaude\n```\n\nto leave, press [[Ctrl B]], release both keys, then press [[d]]. once you see the detach message, you can log out. if ssh drops first, tmux keeps the session alive.[^1][^2]\n\nlog back in to the same server with the same account. reattach by name.[^1][^3]\n\n```sh\ntmux attach -t mysession\n```\n\ntry this once with an idle shell before leaving a long job. if tmux disappears at logout, ask whether the linux server has `KillUserProcesses=yes` enabled for your account. that setting can stop tmux when your login ends.[^8]"
+    },
+    {
+      "h": "why does shift+enter send my prompt in tmux?",
+      "md": "without extended key support, tmux makes [[Shift Enter]] look like [[Enter]] to claude code. press [[Ctrl J]] for a new line without sending the prompt.[^commands.claude-code-terminals.newline_universal]\n\nanthropic's full setup goes in `~/.tmux.conf` on the machine running tmux. the first line lets programs in any visible pane send control codes directly to your terminal. if you only want shift+enter, copy **the last two lines**.[^1][^4]\n\n```tmux\nset -g allow-passthrough on\nset -g focus-events on\nset -s extended-keys on\nset -as terminal-features 'xterm*:extkeys'\n```\n\n`extended-keys` lets tmux pass along the shift key. `terminal-features` marks terminals matching `xterm*` as supporting extended keys. `focus-events` tells programs when the terminal gains or loses focus.[^1][^4]\n\ntmux reads the file at startup. if tmux is already running, reload the file from a shell prompt.[^1][^commands.claude-code-tmux.reload]\n\n```sh\ntmux source-file ~/.tmux.conf\n```\n\nlet the current task finish. detach, attach again, then [restart claude code](/guides/restart-claude-code) for the new keys to take effect.[^4]\n\nin vs code, cursor (now grok build)[^agents.cursor.what_it_is] or zed, shift+enter may fail outside tmux too. run this once in claude code **outside tmux** to add the shortcut to your editor's settings.[^commands.claude-code-terminals.terminal_setup]\n\n```\n/terminal-setup\n```"
+    },
+    {
+      "h": "why do i miss claude code notifications in tmux?",
+      "md": "tmux blocks desktop alerts by default. the `allow-passthrough` line lets alerts through from a visible pane after you restart claude code. switch to another tmux window and the hidden pane can't notify you.[^commands.claude-code-tmux.passthrough]\n\nif a visible pane stays quiet, check your terminal's notification permissions. in iterm2, open **settings › profiles › terminal**. turn on **notification center alerts**, then enable escape sequence alerts under **filter alerts**.[^4]\n\ntmux before 3.3 doesn't recognize `allow-passthrough` so omit that line.[^4] on those versions or with claude code before v2.1.326, set `preferredNotifChannel` manually.[^4] choose `ghostty`, `kitty` or `iterm2` under **local notifications** in claude code's `/config` menu.[^9]"
+    },
+    {
+      "h": "do i still need tmux if claude code can run in the background?",
+      "md": "no. claude code can keep working after you close the terminal. use tmux if you also want to see the test output in the next pane when you return.[^2][^commands.claude-code-subagents-view.agent_view]\n\nafter your first message, send the conversation to the background from the claude code prompt. a shell command claude is running in the foreground stops when the chat moves. press [[Ctrl B]] first to keep it running, or twice inside tmux. if a warning names a monitor you need, choose **stay**.[^commands.claude-code-subagents-view.background_session]\n\n```\n/bg\n```\n\nback on the same machine, open agent view from the shell.[^commands.claude-code-subagents-view.agent_view]\n\n```sh\nclaude agents\n```\n\nlook under **needs input** for questions or permission requests. select a conversation and press [[Enter]] to join it. agent view is a research preview, so its shortcuts can change.[^commands.claude-code-subagents-view.research_preview]\n\nmoving an open chat with `/bg` keeps edits in the folder you were using.[^6] to start a separate task from the shell, use the background flag.[^10]\n\n```sh\nclaude --bg \"investigate the flaky test\"\n```\n\nin a regular git checkout, a new background session normally creates a separate working copy before editing. if you can't see the changes in your folder, look for that worktree under `.claude/worktrees/` in your project.[^6]\n\ncommit what you want to keep before deleting a session. deleting it in agent view removes the worktree claude created, including **uncommitted changes**.[^6]\n\nclaude code v2.1.283 and later starts interactive terminal sessions in auto mode by default when available.[^agents.claude-code.permission_default] a model can approve edits and shell commands without asking you. moving a chat to the background keeps its permission mode.[^agents.claude-code.permission_default][^6]"
+    },
+    {
+      "h": "what if i reconnect and can't find my tmux session?",
+      "md": "list the sessions on the server before starting another copy of claude code.[^3]\n\n```sh\ntmux ls\n```\n\nif you see the name, reattach. if tmux and claude code both exited, open the project folder on the server. that's where claude code can find your saved chat.[^3][^commands.claude-code-restart-and-resume.saved]\n\nreopen the latest chat in that folder.[^commands.claude-code-restart-and-resume.continue]\n\n```sh\nclaude --continue\n```\n\nif you had several chats open, choose one from the list instead.[^commands.claude-code-restart-and-resume.resume_picker]\n\n```sh\nclaude --resume\n```\n\nif a background command died with the old process, look for a note about unfinished work in the transcript.[^7]"
+    },
+    {
+      "h": "do i need the --tmux flag to run claude code in tmux?",
+      "md": "no. start claude code normally inside a pane. the `--tmux` flag opens a session for a separate git worktree. pair it with `--worktree` or its short form `-w` as shown here.[^commands.claude-code-tmux.worktree_flag]\n\n```sh\nclaude -w feature-auth --tmux\n```\n\nclaude code uses native iterm2 panes when available. use `--tmux=classic` for traditional tmux panes.[^commands.claude-code-tmux.worktree_flag]\n\na new worktree doesn't include ignored files such as `.env` unless you list them in `.worktreeinclude`. claude code doesn't count ignored files as work when you exit, so you can lose them. copy out any you need first.[^11]"
+    }
+  ],
+  "faq": [
+    {
+      "q": "why do i have to press ctrl+b twice in claude code?",
+      "a": "tmux uses the first [[Ctrl B]] to start a shortcut. the second sends [[Ctrl B]] to claude code to move a running bash command into the background.[^commands.claude-code-tmux.background_keys][^1] use `/tasks` to find the command again.[^commands.claude-code-subagents-view.tasks_command] the [claude code cheat sheet](/guides/claude-code-cheat-sheet) covers the other shortcuts."
+    },
+    {
+      "q": "how do i put a shell next to claude code in tmux?",
+      "a": "press [[Ctrl B]] then [[%]] to open a shell beside claude code. press [[Ctrl B]] then a left or right arrow to switch panes.[^2] for [claude code agent teams](/guides/claude-code-agent-teams), teammates share one terminal by default. with teams enabled, set `teammateMode` to `auto` before starting claude code inside tmux for a pane per teammate.[^commands.claude-code-tmux.agent_teams]"
+    },
+    {
+      "q": "will claude code keep working if i close my laptop?",
+      "a": "yes, if claude code runs in tmux on a server that keeps your session alive.[^1] a local background session pauses when your laptop sleeps and resumes on wake. shutdown stops it.[^6] for uninterrupted work, [choose a machine that stays awake](/agents-when-laptop-closed)."
+    }
+  ],
+  "sources": [
+    {
+      "label": "tmux manual on ssh disconnects, configuration and key bindings",
+      "url": "https://man.openbsd.org/tmux.1",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "tmux getting started guide to sessions, windows and panes",
+      "url": "https://github.com/tmux/tmux/wiki/Getting-Started",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "university of maryland on naming and reattaching tmux sessions",
+      "url": "https://wiki.umiacs.umd.edu/umiacs/index.php/Tmux",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on terminal shortcuts, tmux settings and notifications",
+      "url": "https://code.claude.com/docs/en/terminal-config",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code keyboard shortcuts in interactive mode",
+      "url": "https://code.claude.com/docs/en/interactive-mode",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code agent view, background sessions and worktrees",
+      "url": "https://code.claude.com/docs/en/agent-view",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic on what a resumed claude code session restores",
+      "url": "https://code.claude.com/docs/en/sessions",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "systemd on what happens to tmux at logout",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/logind.conf.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "claude code settings for local notifications",
+      "url": "https://code.claude.com/docs/en/settings-reference#preferrednotifchannel",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic's claude code commands and launch flags",
+      "url": "https://code.claude.com/docs/en/cli-reference",
+      "checked": "2026-12-28"
+    },
+    {
+      "label": "anthropic: worktrees",
+      "url": "https://code.claude.com/docs/en/worktrees",
+      "checked": "2026-12-28"
+    }
+  ],
+  "updated": "2026-12-28",
+  "review": {
+    "status": "approved",
+    "by": "lead agent, after an independent reviewer checked the claims against live sources (2026-12-28); findings applied",
+    "at": "2026-12-28"
+  },
+  "voice": 2
+}

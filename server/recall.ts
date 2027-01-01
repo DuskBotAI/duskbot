@@ -211,21 +211,24 @@ export function conversationPassages(input: RecallInput, query: string, notes: r
 
 const CURRENT_SHOWN = 2;
 
-/** The struck note a current one took over from: same file, struck on or after the day the current one was written, and
- * about the same thing (two content words in common). */
-function replacedBy(fact: FactRow): FactRow | undefined {
+/** Only infer a correction from words and dates for older notes without a recorded link. */
+function replacedBy(fact: FactRow, hides: RecallInput["hides"]): FactRow | undefined {
+  const prior = factsOf([fact.owner], ["superseded"]);
+  const linked = prior.find((old) => old.replacedBy === fact.id);
+  if (linked) return linked.validUntil && !hides?.(linked) ? linked : undefined;
   const noted = factDay(fact);
   if (!noted) return undefined;
   const words = new Set(recallTerms(fact.text));
-  return factsOf([fact.owner], ["superseded"])
+  return prior
+    .filter((old) => !old.replacedBy && !hides?.(old))
     .filter((old) => old.file === fact.file && (old.validUntil ?? "") >= noted && recallTerms(old.text).filter((word) => words.has(word)).length >= 2)
     .sort((a, b) => (b.validUntil ?? "").localeCompare(a.validUntil ?? ""))[0];
 }
 
 /** A note already in the prompt that answers the message and replaced an older one: said again here, with the old one
  * named as old, so the old words in the chat where it changed never pass for current. */
-function correctedPassage(fact: FactRow): RecallPassage | null {
-  const old = replacedBy(fact);
+function correctedPassage(fact: FactRow, hides: RecallInput["hides"]): RecallPassage | null {
+  const old = replacedBy(fact, hides);
   return old ? { source: "memory", label: factLabel(fact), when: `current; it replaced the old note "${old.text}" on ${old.validUntil}`, id: fact.id, snippet: fact.text } : null;
 }
 
@@ -257,7 +260,7 @@ export async function buildRecall(input: RecallInput): Promise<RecallResult | nu
   });
   const past = queryTime(query, today).past;
   const notes = past ? [] : [...current, ...facts.filter((item) => !item.past).map((item) => item.fact)];
-  const now = past ? [] : current.slice(0, CURRENT_SHOWN).flatMap((fact) => correctedPassage(fact) ?? []);
+  const now = past ? [] : current.slice(0, CURRENT_SHOWN).flatMap((fact) => correctedPassage(fact, input.hides) ?? []);
   const rendered = renderRecall([...now, ...passages, ...conversationPassages(input, query, notes)]);
   if (rendered) return rendered;
   // the answer is already in the prompt: "nothing matches" would send the bot to search old chats instead

@@ -212,6 +212,12 @@ describe("own clouds", () => {
     fetcher.mockResolvedValueOnce(response({ clouds: [listed({ payment: { fixBy: 1_900_000_000_000 } }), listed({ id: "second", primary: false, payment: { fixBy: "x" } })] }));
     expect((await client.clouds())?.map((cloud) => cloud.payment ?? null)).toEqual([{ fixBy: 1_900_000_000_000 }, null]);
   });
+  it("keeps when a trial was paused early, only with an unpaid trial", async () => {
+    await signIn();
+    const fixBy = 1_900_000_000_000, trialHold = { since: 5 };
+    fetcher.mockResolvedValueOnce(response({ clouds: [listed({ payment: { fixBy, trial: true, hold: trialHold } }), listed({ id: "second", primary: false, payment: { fixBy, hold: trialHold } }), listed({ id: "third", primary: false, payment: { fixBy, trial: true, hold: { since: "x" } } })] }));
+    expect((await client.clouds())?.map((cloud) => cloud.payment)).toEqual([{ fixBy, trial: true, trialHold }, { fixBy }, { fixBy, trial: true }]);
+  });
   it("drops an origin that is not plain https", async () => {
     await signIn();
     fetcher.mockResolvedValueOnce(response({ clouds: [listed({ origin: "http://d1.dusk.bot" })] }));
@@ -266,7 +272,7 @@ describe("own clouds", () => {
     fetcher.mockResolvedValueOnce(response({ v: 1, link, expiresAt: Date.now() + 300_000 }));
     expect(await client.pairComputer({ id: "ws_mac" })).toEqual({ outcome: "paired", link });
     expect(fetcher.mock.calls.at(-1)![0]).toBe(`${origin}/v1/app/computers/ws_mac/pair`);
-    for (const [status, code, outcome] of [[409, "computer_offline", "asleep"], [409, "computer_unreachable", "unavailable"], [404, "not_found", "unavailable"], [429, "rate_limited", "limited"], [401, "invalid_token", "signed-out"]] as const) {
+    for (const [status, code, outcome] of [[409, "computer_offline", "asleep"], [409, "computer_unreachable", "unreachable"], [409, "pair_refused", "failed"], [404, "not_found", "unavailable"], [429, "rate_limited", "limited"], [401, "invalid_token", "signed-out"]] as const) {
       fetcher.mockResolvedValueOnce(response({ error: "words", code }, status));
       expect(await client.pairComputer({ id: "ws_mac" })).toEqual({ outcome });
     }

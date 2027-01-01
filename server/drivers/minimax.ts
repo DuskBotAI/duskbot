@@ -106,7 +106,7 @@ export const MinimaxDriver: ProviderDriver<MinimaxConfig> = {
       ? { ...MODELS, default: local.defaultModel }
       : MODELS;
 
-    return createOpenAIChatRuntime({
+    const runtime = createOpenAIChatRuntime({
       input,
       driverKind: DRIVER_KIND,
       apiKey,
@@ -135,5 +135,6 @@ export const MinimaxDriver: ProviderDriver<MinimaxConfig> = {
         incoming: ({ text, usage }) => ({ textLength: text.length, usage }),
       },
     });
+    return Object.assign(runtime, { modelCatalogKey: DRIVER_KIND });
   },
 };

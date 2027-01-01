@@ -1,0 +1,393 @@
+{
+  "path": "/vs/copilot-cli-vs-claude-code",
+  "type": "comparison",
+  "title": "Copilot CLI vs Claude Code for the same terminal tasks",
+  "nav": "copilot cli vs claude code",
+  "h1": "github copilot cli vs claude code",
+  "description": "Compare GitHub Copilot CLI and Claude Code commands for the same jobs. See who approves edits, which branch you get and what scripts return.",
+  "keyword": "copilot cli vs claude code",
+  "keywords": [
+    "claude code vs copilot cli",
+    "github copilot cli vs claude code",
+    "claude code cli vs github copilot cli"
+  ],
+  "tags": [
+    "copilot cli",
+    "claude code",
+    "github copilot",
+    "coding agents",
+    "terminal",
+    "comparison"
+  ],
+  "related": [
+    "/ai-plans/claude-code-vs-github-copilot",
+    "/vs/codex-vs-copilot",
+    "/ai-plans/claude-code-vs-opencode",
+    "/guides/claude-md-vs-agents-md"
+  ],
+  "connectors": [],
+  "art": {
+    "label": "Copilot CLI / Claude Code",
+    "props": [
+      "p-laptop",
+      "p-folder"
+    ],
+    "bubble": "which branch am i on?"
+  },
+  "og_line": "same command, different starting branch.",
+  "answer": "pick copilot cli to work from github issues or switch between claude and gpt.[^1][^3] pick claude code to find a past session by pull request number or require specific fields in a script's reply.[^2][^commands.copilot-cli-vs-claude-code.claude_schema] both can edit several files and run shell commands from your terminal.[^11][^12]",
+  "verdict": {
+    "them_title": "copilot cli",
+    "them": [
+      "you want github code search ready when you sign in, provided your account allows mcp.[^commands.copilot-cli-vs-claude-code.github_server]",
+      "you want a second working directory that starts at your current commit by default.[^commands.copilot-cli-vs-claude-code.copilot_worktree]",
+      "you need a local shell sandbox on a supported windows 11 machine without wsl.[^13][^14]"
+    ],
+    "dusk_title": "claude code",
+    "dusk": [
+      "you want to reopen the conversation that produced a pull request.[^2]",
+      "you want new worktrees to start from the remote default branch while you work on a feature.[^9]",
+      "your script needs a reply that follows a json schema and a limit on how many turns claude takes.[^2][^17]"
+    ]
+  },
+  "compare": {
+    "h": "which commands do the same job in each tool?",
+    "cols": [
+      "Copilot CLI",
+      "Claude Code"
+    ],
+    "rows": [
+      {
+        "label": "sign in from the shell",
+        "cells": [
+          "`copilot login`",
+          "`claude auth login`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "start a conversation",
+        "cells": [
+          "`copilot`",
+          "`claude`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "start in plan mode",
+        "cells": [
+          "`copilot --plan`",
+          "`claude --permission-mode plan`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "choose a model inside a session",
+        "cells": [
+          "`/model`",
+          "`/model`"
+        ],
+        "src": [
+          7,
+          4
+        ]
+      },
+      {
+        "label": "see mcp connections inside a session",
+        "cells": [
+          "`/mcp list`",
+          "`/mcp`"
+        ],
+        "src": [
+          1,
+          4
+        ]
+      },
+      {
+        "label": "pick a previous conversation",
+        "cells": [
+          "`copilot --resume`",
+          "`claude --resume`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "resume a session named checkout",
+        "cells": [
+          "`copilot --resume=checkout`",
+          "`claude --resume checkout`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "continue the most recent match",
+        "cells": [
+          "`copilot --continue`",
+          "`claude --continue`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "open a separate git worktree",
+        "cells": [
+          "`copilot --worktree=review`",
+          "`claude --worktree review`"
+        ],
+        "src": [
+          1,
+          9
+        ]
+      },
+      {
+        "label": "limit built-in tools to reading files",
+        "cells": [
+          "`copilot --available-tools=view`",
+          "`claude --tools Read`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      },
+      {
+        "label": "see usage inside a session",
+        "cells": [
+          "`/usage`",
+          "`/usage`"
+        ],
+        "src": [
+          1,
+          25
+        ]
+      },
+      {
+        "label": "see the installed version",
+        "cells": [
+          "`copilot version`",
+          "`claude --version`"
+        ],
+        "src": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "h": "does choosing claude in copilot cli give me claude code?",
+      "md": "**no. you change the model and keep copilot's tools, permissions and billing.**[^3][^11]\n\nall github copilot plans include the cli. if work provides your account, your organization must enable copilot cli.[^5] claude code accepts a pro, max, ultra, team or enterprise account, a claude console account or a supported cloud provider.[^6] see [claude code vs github copilot](/ai-plans/claude-code-vs-github-copilot) if you're choosing a subscription.\n\nin copilot, enter `/model` and press [[Shift+Tab]] to group models by maker. your plan and organization decide which ones appear.[^7] the choice lasts for that session. in claude code, `/model` saves your choice for future sessions. press [[s]] on a model to use it for this session alone.[^1][^4]\n\ncopilot also accepts your own provider, including ollama. the model needs streaming and tool calls.[^3] anthropic doesn't support routing claude code to other makers' models.[^8] compare [codex and copilot](/vs/codex-vs-copilot) for gpt or [claude code and opencode](/ai-plans/claude-code-vs-opencode) for a choice of providers."
+    },
+    {
+      "h": "can both tools read the same project instructions?",
+      "md": "**yes. put shared instructions in `AGENTS.md` at the repository root.** copilot also reads `CLAUDE.md`, `.claude/rules/` and `.github/copilot-instructions.md` together.[^1]\n\nclaude code gained direct `AGENTS.md` support in v2.1.277.[^commands.copilot-cli-vs-claude-code.claude_agents_md] by default, a project `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` in your folder or above it takes precedence.[^10]\n\nif copilot knows your test command and claude doesn't, open `/config` inside claude code. choose `Project instructions` and set it to `claude-md-and-agents-md`.[^10] if that setting is missing, put `@AGENTS.md` on its own line in the adjacent `CLAUDE.md` file.[^10]\n\nto see which instruction files copilot found, run this in your project shell.[^1]\n\n```sh\ncopilot instruction list\n```\n\nkeep the test command in one place so the [two instruction files](/guides/claude-md-vs-agents-md) can't disagree."
+    },
+    {
+      "h": "which one asks before editing my files?",
+      "md": "**choose manual approval in either tool if you want to review edits yourself.** copilot can start in manual or assisted mode when neither you nor an administrator sets a preference.[^commands.copilot-cli-vs-claude-code.copilot_start_mode]\n\ncopilot generally allows reads. in assisted mode, a model can approve other requests it considers safe.[^11] enter these commands one at a time inside copilot to see the current mode and switch to manual.[^11]\n\n```text\n/permissions show\n/permissions manual\n```\n\ncopilot can remember an approval for the whole repository. choose `Yes` for a single command if you want another prompt next time.[^3][^11]\n\nfrom v2.1.283, claude code starts eligible interactive terminal sessions in auto mode.[^commands.copilot-cli-vs-claude-code.claude_start_mode] a model reviews actions and edits can go ahead without you. unsupported models fall back to manual.[^12] to start in manual, run this in your shell.[^2]\n\n```sh\nclaude --permission-mode default\n```\n\nfor a review, use the reading tools in the table. keep a separate backup of uncommitted work. reserve blanket approvals for a disposable container with no internet access.[^3][^12]\n\nyou risk losing the only copy of a file for good. either tool can run commands and delete files without asking if you use copilot's `--allow-all-tools` or claude's `--dangerously-skip-permissions`.[^3][^2]"
+    },
+    {
+      "h": "can i sandbox shell commands on windows?",
+      "md": "**copilot supports a native windows 11 sandbox. claude code needs wsl2 for its shell sandbox**.[^13][^14]\n\nboth tools also run directly on windows.[^5][^26]\n\ncopilot needs windows 11 25h2 with `KB5124010` or later, or 26h1 with `KB5124006` or later. the machine must support the `BaseContainer` tier.[^13]\n\nboth local shell sandboxes start off unless settings turn them on.[^15][^27]\n\n- **copilot.** enter `/sandbox enable` inside the cli. outbound connections stay on by default. open `/sandbox`, press [[Tab]] to reach `Network`, then turn off `Allow outbound connections`.[^13] the sandbox also covers local mcp servers by default.[^15]\n- **claude code.** enter `/sandbox`, open `Mode` and choose `Sandbox commands, with regular permissions`.[^16] on linux and wsl2, install `bubblewrap` and `socat` first.[^16] manual mode asks before connecting to a new host. local mcp servers and built-in file edits sit outside the [shell sandbox](/guides/claude-code-sandbox).[^14]"
+    },
+    {
+      "h": "why did a second session miss my latest commit?",
+      "md": "**copilot starts a new worktree at your current commit. claude code starts at the remote default branch.**[^commands.copilot-cli-vs-claude-code.copilot_worktree][^9]\n\nsay you committed a fix on `checkout` and haven't merged it into `main`. the copilot worktree command in the table starts with that fix. the claude command starts without it if `main` is the default branch.[^1][^9]\n\nto include your local commits, set `worktree.baseRef` to `\"head\"` in claude code.[^commands.copilot-cli-vs-claude-code.claude_worktree_head] to start copilot from the remote default branch instead, set `worktreeBaseRef` to `\"defaultBranch\"`.[^1]\n\nfor a review, you may only need subagents. each one makes its own model requests and can use more of your allowance.[^18][^19] prefix a copilot prompt with `/fleet` to let it divide independent tasks.[^19] in claude code, ask a subagent to trace checkout retries while another looks for missing tests. each gets its own conversation context.[^18]"
+    },
+    {
+      "h": "can i swap copilot and claude in a shell script?",
+      "md": "**both accept `-p` and exit after answering. their json output needs different handling.**[^1][^17]\n\ncopilot uses ai credits for the prompt. claude counts usage against your plan or bills your api account.[^3][^25] run either example in the shell of a trusted project with a `package.json` file.\n\nfor copilot cli, read one json object per line.[^commands.copilot-cli-vs-claude-code.copilot_json]\n\n```sh\ncopilot -p \"list the test scripts in package.json\" --available-tools=view --output-format=json\n```\n\nfor claude code, read the `result` field from the json response.[^17] the extra deny rule excludes mcp tools because `--tools` controls built-in tools alone.[^2]\n\n```sh\nclaude -p \"list the test scripts in package.json\" --output-format json --tools Read --disallowedTools \"mcp__*\"\n```\n\nif your script expects an array of test names, give claude a schema with `--json-schema`. read `structured_output` and handle a missing field before using it. claude can finish without returning a valid structured reply.[^17]"
+    }
+  ],
+  "method": "we read github's and anthropic's command references and setup guides on 29 december 2026. we compared local terminal sessions with no personal overrides. the table pairs commands by job. the makers describe what each command does, but they don't tell you which tool will write a better fix for your repository.",
+  "faq": [
+    {
+      "q": "why does --continue open a different conversation?",
+      "a": "copilot looks for your repository and branch first. it can fall back to the repository, the working directory and finally your most recent session anywhere.[^1] claude looks in the current directory and skips ordinary `-p` sessions when you resume interactively.[^commands.copilot-cli-vs-claude-code.claude_continue] use `--resume` to pick the conversation yourself.[^1][^2]"
+    },
+    {
+      "q": "how do i get back to a github pull request?",
+      "a": "inside copilot, enter `/pr view` for the current branch.[^1] if github tools are missing, enter `/mcp list` and look for `github-mcp-server`. an organization can disable it.[^1] in your shell, `claude --from-pr 123` lists conversations linked to pull request 123. claude links the session automatically when it creates the pull request.[^2]"
+    },
+    {
+      "q": "can either tool undo a change after i've edited the file myself?",
+      "a": "copilot skips a file if your later edits changed what it last wrote.[^29] claude's code restore can discard your later edits to a file it tracked. save a copy before using `/rewind`. claude can't restore a file that only shell commands changed.[^28]"
+    },
+    {
+      "q": "where do my chats go, and can the makers train on them?",
+      "a": "copilot keeps local sessions in `~/.copilot/session-state/` and normally syncs them to github. use `--sync-session=off` for one run. earlier uploads remain.[^20][^1] on individual plans, github may train on interactions. under `Copilot settings`, set `Allow GitHub to use my data for AI model training` to `Disabled`.[^22]\n\nclaude saves transcripts under `~/.claude/projects/`.[^21] anthropic trains on consumer conversations when you allow model improvement. commercial accounts exclude training unless the customer opts in.[^23]\n\ntelemetry has separate controls. copilot's `--disable-client-telemetry` applies to one run and leaves server collection on.[^24] claude accepts `DISABLE_TELEMETRY=1` for usage metrics and `DISABLE_ERROR_REPORTING=1` for error reports.[^23]"
+    }
+  ],
+  "sources": [
+    {
+      "label": "github copilot cli command reference",
+      "url": "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code cli commands and flags",
+      "url": "https://code.claude.com/docs/en/cli-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github copilot cli modes, models and github tasks",
+      "url": "https://docs.github.com/en/copilot/concepts/agents/copilot-cli/about-copilot-cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code interactive commands",
+      "url": "https://code.claude.com/docs/en/commands",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "copilot cli installation and account requirements",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code quickstart and account options",
+      "url": "https://code.claude.com/docs/en/quickstart",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "choosing a model in copilot cli",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/choose-a-model",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "anthropic's model support through gateways",
+      "url": "https://code.claude.com/docs/en/llm-gateway",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code worktrees and starting branches",
+      "url": "https://code.claude.com/docs/en/worktrees",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code project instructions and file precedence",
+      "url": "https://code.claude.com/docs/en/memory",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "allowing and denying tools in copilot cli",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code permission modes and starting defaults",
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "copilot local sandbox settings and windows requirements",
+      "url": "https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/configuring-local-sandbox-settings",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code shell sandbox coverage and limits",
+      "url": "https://code.claude.com/docs/en/sandboxing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github copilot local sandbox defaults",
+      "url": "https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code sandbox setup and dependencies",
+      "url": "https://code.claude.com/docs/en/sandbox-setup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code scripts and structured output",
+      "url": "https://code.claude.com/docs/en/headless",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code subagents and usage",
+      "url": "https://code.claude.com/docs/en/sub-agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "copilot fleet mode and subagent usage",
+      "url": "https://docs.github.com/en/copilot/concepts/agent-capabilities/choosing-and-delegating-agent-work/delegating-and-parallelizing-work-with-agents",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github copilot session storage and syncing",
+      "url": "https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/session-data",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code session history and transcripts",
+      "url": "https://code.claude.com/docs/en/sessions",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "github copilot personal model training settings",
+      "url": "https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code data use, training and telemetry",
+      "url": "https://code.claude.com/docs/en/data-usage",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "copilot cli telemetry controls",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/configure-copilot-cli",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code usage and api costs",
+      "url": "https://code.claude.com/docs/en/costs",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code on native windows and wsl",
+      "url": "https://code.claude.com/docs/en/setup",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code settings and sandbox defaults",
+      "url": "https://code.claude.com/docs/en/settings-reference",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "claude code rewind and file recovery limits",
+      "url": "https://code.claude.com/docs/en/checkpointing",
+      "checked": "2026-12-29"
+    },
+    {
+      "label": "copilot cli rollback and skipped files",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/roll-back-changes",
+      "checked": "2026-12-29"
+    }
+  ],
+  "updated": "2026-12-29",
+  "review": {
+    "status": "approved",
+    "by": "track lead, after a separate claude run that did not write the page checked each claim against the makers' pages read 2026-12-29; findings applied",
+    "at": "2026-12-29"
+  },
+  "voice": 2
+}

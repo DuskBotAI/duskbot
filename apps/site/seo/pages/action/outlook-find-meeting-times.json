@@ -45,7 +45,7 @@
     "toolkit": "outlook",
     "slug": "OUTLOOK_FIND_MEETING_TIMES"
   },
-  "what": "**get a shortlist you can put in front of the group.** name the people, room or location limits, meeting length and your time zone. ask for reasons beside each option.\n\noutlook’s defaults can surprise you:\n- no attendees means it looks only at your calendar\n- the meeting length starts at 30 minutes\n- times come back in utc\n- half the group free can be enough\n\nset those choices before the search and spare everyone another scheduling round.\n\npicked a slot? [create calendar event](/integrations/outlook/create-calendar-event) books it with the same start, end and time zone.",
+  "what": "**get a shortlist you can put in front of the group.** name the people, room or location limits, meeting length and your time zone. ask for reasons beside each option.\n\noutlook’s defaults can surprise you:\n- no attendees means it looks only at your calendar\n- the meeting length starts at 30 minutes\n- times come back in utc\n- half the group free can be enough\n\nset those choices before the search and spare everyone another scheduling round.\n\npicked a slot? [create calendar event](/integrations/outlook) books it with the same start, end and time zone.",
   "uses": [
     "**include the people who matter.** find a supplier call with both buyer and workshop lead.",
     "**make room for a longer session.** search agreed afternoon windows instead of accepting 30 minutes.",

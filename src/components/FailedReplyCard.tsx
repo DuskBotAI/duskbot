@@ -73,7 +73,7 @@ type CardAction = { label: string; onClick: () => void };
 
 /** grok's failed-reply card: one card just above the composer for every reply the newest turn lost, gone once anything
  * newer lands or it is closed. In a group it names who couldn't reply and says the reason a person can fix. */
-export function FailedReplyCard({ rows, group = false, botId: ownBotId, threadId, onRetry, routine }: {
+export function FailedReplyCard({ rows: trailing, group = false, botId: ownBotId, threadId, onRetry, routine }: {
   rows: TrailingRows | null;
   group?: boolean;
   /** a direct chat's bot, whose rows carry no sender */
@@ -85,6 +85,7 @@ export function FailedReplyCard({ rows, group = false, botId: ownBotId, threadId
   routine?: RoutineRetry;
 }) {
   const { state, dispatch } = useStore();
+  const rows = state.instancesPending ? null : trailing;
   const { capabilities } = useDesktopCapabilities();
   // a test or an older desktop may hand over no host facts
   const platform = capabilities.host?.platform;

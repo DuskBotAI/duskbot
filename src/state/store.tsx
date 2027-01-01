@@ -539,6 +539,7 @@ export interface AppState {
   groups: Group[];
   sections?: string[];
   instances: InstanceInfo[];
+  instancesPending: boolean;
   modelVariantSessions: Record<string, ModelVariantSession>;
   config: ConfigStatus | null;
   liveCall: LiveCallState | null;
@@ -692,7 +693,7 @@ export type Action =
   | { type: "deleteGroupTask"; groupId: string; threadId: string }
   | { type: "interruptGroup"; groupId: string; threadId?: string; onError?: () => void }
   | { type: "setGroupHold"; groupId: string; botId: string; held: boolean }
-  | { type: "instances"; instances: InstanceInfo[] }
+  | { type: "instances"; instances: InstanceInfo[] | null }
   | { type: "configStatus"; config: ConfigStatus }
   | { type: "liveCall"; call: LiveCallState | null }
   /** Applied only if no live.call frame landed and no later lookup answered while it was out. */
@@ -1097,7 +1098,7 @@ export function reducer(state: AppState, received: Action): AppState { const act
       return { ...state, groups, selectedId };
     }
     case "instances":
-      return { ...state, instances: action.instances };
+      return { ...state, instances: action.instances ?? state.instances, instancesPending: false };
     case "configStatus":
       return { ...state, config: action.config };
     case "liveCall":
@@ -1864,6 +1865,7 @@ export const initialState: AppState = {
   groups: [],
   sections: [],
   instances: [],
+  instancesPending: true,
   config: null,
   liveCall: null,
   liveCallVersion: 0,
@@ -2974,7 +2976,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         key: "instances",
         request: async ({ read }) => {
           const answer = await unlessRefused<{ instances: InstanceInfo[] } | null>("/api/instances", async () => snapshotArrays<{ instances: InstanceInfo[] }>(await read("/api/instances"), "instances"), null);
-          return () => { if (answer) rawDispatch({ type: "instances", instances: answer.instances }); };
+          return () => rawDispatch({ type: "instances", instances: answer?.instances ?? null });
         },
       },
       {

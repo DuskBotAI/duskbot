@@ -10,7 +10,7 @@ const fixture = vi.hoisted(() => {
 });
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
-  return { ...original, useStore: () => ({ state: { ...original.initialState, config: {}, instances: fixture.instances, bots: fixture.bots }, dispatch: fixture.dispatch }) };
+  return { ...original, useStore: () => ({ state: { ...original.initialState, config: {}, instances: fixture.instances, instancesPending: false, bots: fixture.bots }, dispatch: fixture.dispatch }) };
 });
 // this Mac's desktop says all it can: the card and the grid still read only the workspace's own engines
 vi.mock("./DesktopCapabilities", async (importOriginal) => ({

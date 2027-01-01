@@ -11,7 +11,7 @@ const fixture = vi.hoisted(() => {
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
   return { ...original, useStore: () => ({
-    state: { ...original.initialState, instances: fixture.instances, bots: fixture.bots },
+    state: { ...original.initialState, instances: fixture.instances, instancesPending: false, bots: fixture.bots },
     dispatch: vi.fn(), refreshInstances: vi.fn(), refreshModels: vi.fn(),
   }) };
 });

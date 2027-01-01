@@ -2703,6 +2703,85 @@ mod tests {
         }
     }
 
+    /// Friday 1 January 2027, 10:30 in Sydney.
+    fn read_in_sydney(text: &str) -> Result<String, String> {
+        let now = Utc.with_ymd_and_hms(2026, 12, 31, 23, 30, 0).unwrap();
+        Schedule::parse_natural_at(text, now, Some("Australia/Sydney")).map(|schedule| schedule.describe().replace(" (Australia/Sydney)", "")).map_err(|error| error.0)
+    }
+
+    #[test]
+    fn each_time_keeps_its_own_part_of_the_day() {
+        for (text, expected) in [
+            ("every morning at 9 and every evening at 6", "Every day at 09:00 and 18:00"),
+            ("every morning at 8 and every evening at 8", "Every day at 08:00 and 20:00"),
+            ("at 9 every morning and at 6 every evening", "Every day at 09:00 and 18:00"),
+            ("every day at 9 and every evening at 7", "Every day at 09:00 and 19:00"),
+            ("every day at 7 and 8 in the evening", "Every day at 19:00 and 20:00"),
+            ("every day at 9 and 7 in the evening", "Every day at 09:00 and 19:00"),
+            ("every evening at 7 and 9 in the morning", "Every day at 09:00 and 19:00"),
+            ("every day at 6 and 9 in the morning and 7 in the evening", "Every day at 06:00, 09:00 and 19:00"),
+            ("every evening at 6 and 7", "Every day at 18:00 and 19:00"),
+            ("at 6 tomorrow evening", "Once on Sat 2 Jan 2027 at 18:00"),
+            ("8am every morning", "Every day at 08:00"),
+            ("every evening on weekdays at 6", "Weekdays at 18:00"),
+        ] {
+            assert_eq!(read_in_sydney(text).as_deref(), Ok(expected), "{text}");
+        }
+    }
+
+    #[test]
+    fn a_part_of_the_day_without_a_time_uses_its_usual_time() {
+        for (text, expected) in [
+            ("every day in the evening", "Every day at 18:00"),
+            ("every day in the afternoon", "Every day at 15:00"),
+            ("tomorrow in the evening", "Once on Sat 2 Jan 2027 at 18:00"),
+            ("every day in the evening at 7", "Every day at 19:00"),
+            ("every morning and evening", "Every day at 09:00 and 18:00"),
+            ("every morning at 8 and evening", "Every day at 08:00 and 18:00"),
+        ] {
+            assert_eq!(read_in_sydney(text).as_deref(), Ok(expected), "{text}");
+        }
+        assert!(read_in_sydney("every morning and evening at 8").unwrap_err().contains("each part of the day"));
+        assert!(read_in_sydney("every 30 minutes in the morning").unwrap_err().contains("range of hours"));
+    }
+
+    #[test]
+    fn a_night_goes_on_after_midnight() {
+        for (text, expected) in [
+            ("tonight at 12", "Once on Sat 2 Jan 2027 at 00:00"),
+            ("tonight at midnight", "Once on Sat 2 Jan 2027 at 00:00"),
+            ("tonight at 1am", "Once on Sat 2 Jan 2027 at 01:00"),
+            ("tomorrow night at 12", "Once on Sun 3 Jan 2027 at 00:00"),
+            ("friday night at 12", "Once on Sat 2 Jan 2027 at 00:00"),
+            ("every saturday night at 12:30", "Sundays at 00:30"),
+            ("every friday night at 11", "Fridays at 23:00"),
+            ("every night at 12", "Every day at 00:00"),
+            ("every friday at midnight", "Fridays at 00:00"),
+        ] {
+            assert_eq!(read_in_sydney(text).as_deref(), Ok(expected), "{text}");
+        }
+        assert!(read_in_sydney("every friday night at 11 and 12").unwrap_err().contains("next day"));
+        let after_midnight = Utc.with_ymd_and_hms(2026, 12, 31, 13, 30, 0).unwrap();
+        let at_one = Schedule::parse_natural_at("tonight at 1am", after_midnight, Some("Australia/Sydney")).unwrap();
+        assert_eq!(at_one.describe(), "Once on Fri 1 Jan 2027 at 01:00 (Australia/Sydney)");
+    }
+
+    #[test]
+    fn words_one_routine_cannot_follow_are_refused() {
+        for text in ["every monday at 9 and friday at 5pm", "every weekday morning at 8:30 and friday evening at 5", "every day at 9 and every friday at 5pm", "at 9 on mondays and at 10 on tuesdays", "every monday morning and friday evening"] {
+            assert!(read_in_sydney(text).unwrap_err().contains("separate routine"), "{text}");
+        }
+        assert!(read_in_sydney("every 1st and 15th at 9am").unwrap_err().contains("one day of the month"));
+        for (text, expected) in [
+            ("every monday at 9 and friday at 9", "Mondays and Fridays at 09:00"),
+            ("every monday morning at 9 and monday evening at 6", "Mondays at 09:00 and 18:00"),
+            ("every monday and friday at 9 and 5pm", "Mondays and Fridays at 09:00 and 17:00"),
+            ("every monday at 9 and friday", "Mondays and Fridays at 09:00"),
+        ] {
+            assert_eq!(read_in_sydney(text).as_deref(), Ok(expected), "{text}");
+        }
+    }
+
     #[test]
     fn natural_text_errors_say_what_is_wrong() {
         assert!(parse_error("").contains("every weekday at 8"));
